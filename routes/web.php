@@ -83,6 +83,7 @@ use App\Http\Controllers\StaffPaymentsController;
 use App\Http\Controllers\StaffPolicyChangeController;
 use App\Http\Controllers\StaffPrimaryMarketController;
 use App\Http\Controllers\StaffReconciliationController;
+use App\Http\Controllers\StaffRepaymentsController;
 use App\Http\Controllers\StaffRoleApplicationController;
 use App\Http\Controllers\StaffSecondaryMarketController;
 use App\Http\Controllers\StaffSectionController;
@@ -454,6 +455,7 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
         ->name('staff.secondary.listings.cancel');
     Route::get('admin/primary-market', StaffPrimaryMarketController::class)->name('staff.primary-market.index');
     Route::get('admin/payments', StaffPaymentsController::class)->name('staff.payments.index');
+    Route::get('admin/repayments', StaffRepaymentsController::class)->name('staff.repayments.index');
     Route::get('admin/repayments/data', StaffServicingController::class)->name('staff.repayments.data');
     Route::get('admin/coverage', StaffCoverageController::class)->name('staff.coverage.index');
     Route::get('admin/access-requests', [RoleAccessRequestController::class, 'index'])->name('staff.access-requests.index');
