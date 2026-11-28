@@ -16,6 +16,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Support\InvestorWalletFixture;
 use Tests\Support\PrimaryHoldingFixture;
 use Tests\Support\PrimaryIssuanceFixture;
 use Tests\Support\StaffFixture;
@@ -157,6 +158,53 @@ it('halts the whole market, offers no second market halt, and refuses lifting a 
     ($this->command)('staff.secondary.lift', ['reason' => 'Review closed.'])->assertSessionHasNoErrors();
     PrimaryHoldingFixture::flushDeferredChecks();
     expect(resaleNotices($this->sellerParty)[1] ?? null)->toBe(['market.resale_reopened', ['title' => '', 'reason' => 'Review closed.']]);
+});
+
+/**
+ * The reopen notices a Party holds, as their facts, oldest first.
+ *
+ * @return list<array<string, mixed>>
+ */
+function reopenNotices(string $partyId): array
+{
+    return array_values(array_map(fn (array $notice): array => $notice[1],
+        array_filter(resaleNotices($partyId), fn (array $notice): bool => $notice[0] === 'market.resale_reopened')));
+}
+
+it('keeps a note shut while the whole market stays halted, then tells its seller and buyer once resale is really open (#843 review)', function (): void {
+    $buyer = InvestorWalletFixture::funded('1000000');
+    app(EloquentSecondaryMarket::class)->reserve($buyer['user']->id, 1, $this->listing['listing_id'], '4', (string) Str::uuid());
+    PrimaryHoldingFixture::flushDeferredChecks();
+    $buyerParty = (string) $buyer['party']->id;
+    $this->travelTo(now()->addSecond()->setMicrosecond(250000));
+    ($this->command)('staff.secondary.halt', ['note_id' => $this->noteId, 'reason' => 'Business under review.'])->assertSessionHasNoErrors();
+    $this->travelTo(now()->addSecond()->setMicrosecond(500000));
+    ($this->command)('staff.secondary.halt', ['note_id' => '', 'reason' => 'Suspected wash trading.'])->assertSessionHasNoErrors();
+    PrimaryHoldingFixture::flushDeferredChecks();
+    expect(resaleNotices($buyerParty)[0][0] ?? null)->toBe('market.reservation_released');
+
+    ($this->command)('staff.secondary.lift', ['note_id' => $this->noteId, 'reason' => 'Review closed.'])->assertSessionHasNoErrors();
+    PrimaryHoldingFixture::flushDeferredChecks();
+    expect(reopenNotices($this->sellerParty))->toBe([])->and(reopenNotices($buyerParty))->toBe([]);
+
+    ($this->command)('staff.secondary.lift', ['reason' => 'Surveillance cleared.'])->assertSessionHasNoErrors();
+    PrimaryHoldingFixture::flushDeferredChecks();
+    expect(reopenNotices($this->sellerParty))->toBe([['title' => '', 'reason' => 'Surveillance cleared.']])
+        ->and(reopenNotices($buyerParty))->toBe([['title' => '', 'reason' => 'Surveillance cleared.']]);
+});
+
+it('keeps a note shut after the market halt lifts while its own halt holds, then says that note reopened (#843 review)', function (): void {
+    $this->travelTo(now()->addSecond()->setMicrosecond(250000));
+    ($this->command)('staff.secondary.halt', ['note_id' => '', 'reason' => 'Suspected wash trading.'])->assertSessionHasNoErrors();
+    $this->travelTo(now()->addSecond()->setMicrosecond(500000));
+    ($this->command)('staff.secondary.halt', ['note_id' => $this->noteId, 'reason' => 'Business under review.'])->assertSessionHasNoErrors();
+    ($this->command)('staff.secondary.lift', ['reason' => 'Surveillance cleared.'])->assertSessionHasNoErrors();
+    PrimaryHoldingFixture::flushDeferredChecks();
+    expect(reopenNotices($this->sellerParty))->toBe([]);
+
+    ($this->command)('staff.secondary.lift', ['note_id' => $this->noteId, 'reason' => 'Review closed.'])->assertSessionHasNoErrors();
+    PrimaryHoldingFixture::flushDeferredChecks();
+    expect(reopenNotices($this->sellerParty))->toBe([['title' => app(CampaignTitles::class)->title(strtoupper($this->noteId)), 'reason' => 'Review closed.']]);
 });
 
 it('cancels one listing with the reason shown to the seller, and refuses one that has ended (SEC-R09)', function (): void {

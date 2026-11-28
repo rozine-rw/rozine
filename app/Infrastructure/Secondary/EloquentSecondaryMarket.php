@@ -492,24 +492,45 @@ final readonly class EloquentSecondaryMarket implements SecondaryBoard, Secondar
     }
 
     /**
-     * Tells everyone the halt stopped (each seller whose listing it cancelled, each buyer whose
-     * reservation it released) that resale has reopened, with the reason for the lift (SEC-R08).
+     * Tells everyone whom resale is open to again, with the reason for the lift (SEC-R08): each seller
+     * whose listing a halt cancelled and each buyer whose reservation it released. Halts can overlap,
+     * so a lift reopens nothing while the whole market stays halted, and nothing on a note whose own
+     * halt is still in force. When a lift does reopen resale, it also tells the people stopped by an
+     * overlapping halt that was lifted earlier, while this one still held (Hussain, #843 review).
      */
     private function noticeReopened(SecondaryHalt $halt, string $reason): void
     {
+        if ($this->activeHalt(null) !== null) {
+            return;
+        }
         $noteId = $halt->business_campaign_id;
-        // A bound DateTime loses its microseconds, so the halt's exact instant is matched as text.
-        $haltedAt = $halt->halted_at->utc()->format('Y-m-d H:i:s.uP');
-        $sellers = SecondaryListingRecord::query()->where('cancelled_by', 'halt')->where('updated_at', $haltedAt)
-            ->when($noteId !== null, fn ($query) => $query->where('business_campaign_id', $noteId))->pluck('seller_party_id')->all();
-        $buyers = SecondaryReservationRecord::query()->where('end_reason', 'halted')->where('ended_at', $haltedAt)
-            ->when($noteId !== null, fn ($query) => $query->whereIn('listing_id',
-                SecondaryListingRecord::query()->select('id')->where('business_campaign_id', $noteId)))->pluck('buyer_party_id')->all();
-        $title = $noteId === null ? '' : $this->titles->title($noteId);
-        $parties = array_values(array_unique([...$sellers, ...$buyers]));
+        // A bound DateTime loses its microseconds, so a halt's exact instant is matched as text.
+        $instant = fn (SecondaryHalt $stop): string => $stop->halted_at->utc()->format('Y-m-d H:i:s.uP');
+        $stillHalted = SecondaryHalt::query()->whereNotNull('business_campaign_id')->whereDoesntHave('lift')->pluck('business_campaign_id')->all();
+        $stops = SecondaryHalt::query()->whereKey($halt->id)->orWhere(fn ($query) => $query->whereKeyNot($halt->id)
+            ->whereHas('lift', fn ($lift) => $lift->where('lifted_at', '>=', $instant($halt)))
+            ->when($noteId !== null, fn ($overlap) => $overlap->where(fn ($scope) => $scope->whereNull('business_campaign_id')
+                ->orWhere('business_campaign_id', $noteId))))->get();
+        $stopped = [];
+        foreach ($stops as $stop) {
+            $scope = $noteId ?? $stop->business_campaign_id;
+            foreach (SecondaryListingRecord::query()->where('cancelled_by', 'halt')->where('updated_at', $instant($stop))
+                ->when($scope !== null, fn ($query) => $query->where('business_campaign_id', $scope))
+                ->get(['seller_party_id', 'business_campaign_id']) as $listing) {
+                $stopped[] = [(string) $listing->seller_party_id, $listing->business_campaign_id];
+            }
+            foreach (SecondaryReservationRecord::query()->where('end_reason', 'halted')->where('ended_at', $instant($stop))
+                ->when($scope !== null, fn ($query) => $query->where('business_campaign_id', $scope))
+                ->get(['buyer_party_id', 'business_campaign_id']) as $reservation) {
+                $stopped[] = [(string) $reservation->buyer_party_id, $reservation->business_campaign_id];
+            }
+        }
+        $parties = array_values(array_unique(array_map(fn (array $pair): string => $pair[0],
+            array_filter($stopped, fn (array $pair): bool => ! in_array($pair[1], $stillHalted, true)))));
         sort($parties);
+        $title = $noteId === null ? '' : $this->titles->title($noteId);
         foreach ($parties as $partyId) {
-            $this->notices->record((string) $partyId, PartyNoticeKind::ResaleReopened, ['title' => $title, 'reason' => $reason],
+            $this->notices->record($partyId, PartyNoticeKind::ResaleReopened, ['title' => $title, 'reason' => $reason],
                 'secondary-reopen:'.$halt->id.':'.$partyId);
         }
     }
