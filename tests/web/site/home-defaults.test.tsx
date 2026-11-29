@@ -36,7 +36,7 @@ describe('the landing page address', () => {
         window.history.replaceState(null, '', '/#investors');
         render(<Home />);
 
-        expect(h1()).toHaveTextContent('Earn up to 15%');
+        expect(h1()).toHaveTextContent('Earn up to 14%');
     });
 
     it('follows back and forward between views', () => {
@@ -52,7 +52,7 @@ describe('the landing page address', () => {
             window.history.replaceState(null, '', '/');
             window.dispatchEvent(new PopStateEvent('popstate'));
         });
-        expect(h1()).toHaveTextContent('Earn up to 15%');
+        expect(h1()).toHaveTextContent('Earn up to 14%');
     });
 
     it('stays on the current view when the waitlist anchor is followed', () => {

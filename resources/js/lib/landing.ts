@@ -49,14 +49,15 @@ export function pageFromHash(hash: string): LandingPage | null {
 export const TERMS = [3, 4, 5, 6] as const;
 export const BANDS: readonly Band[] = ['Strong', 'Stable', 'Distressed'];
 
+/** The 3-month rate each label starts from (BRS v4.1 UW-R05). */
 const BAND_RATE: Record<Band, number> = {
-    Strong: 12.5,
+    Strong: 13,
     Stable: 13.5,
     Distressed: 14.5,
 };
 
-/** Rozine keeps 15% of what an investor earns. */
-const EARNINGS_KEPT = 0.85;
+/** Investors receive the rate less Rozine's 2-point spread, with no fee on their earnings. */
+const SPREAD_POINTS = 2;
 
 export const rwf = (amount: number): string =>
     'RWF ' + Math.round(amount).toLocaleString('en-US');
@@ -64,15 +65,20 @@ export const rwf = (amount: number): string =>
 const millions = (amount: number): string =>
     'RWF ' + (amount / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
 
-/** The whole-term rate for a band and term: half a point more for every three extra months. */
+/** The whole-term rate the business pays for a band and term: half a point more for each month beyond three. */
 export function rateFor(band: Band, term: number): number {
-    return Math.round((BAND_RATE[band] + ((term - 3) * 0.5) / 3) * 10) / 10;
+    return Math.round((BAND_RATE[band] + (term - 3) * 0.5) * 10) / 10;
+}
+
+/** The whole-term return investors receive: the rate less the 2-point spread. */
+export function investorReturnFor(band: Band, term: number): number {
+    return Math.round((rateFor(band, term) - SPREAD_POINTS) * 10) / 10;
 }
 
 /** The "What you could earn" example, formatted for display. */
 export function investorExample(amount: number, term: number, band: Band) {
-    const rate = rateFor(band, term);
-    const earn = ((amount * rate) / 100) * EARNINGS_KEPT;
+    const rate = investorReturnFor(band, term);
+    const earn = (amount * rate) / 100;
     const back = amount + earn;
 
     return {
@@ -148,7 +154,7 @@ export const BIZ_STEPS = step([
     ],
     [
         'Get the money',
-        'The moment your raise reaches 100%, the money is sent to your account.',
+        'Once your raise reaches 100% and the 12-hour cooling-off has ended, the money is sent to your account.',
     ],
     [
         'Repay monthly',
@@ -171,11 +177,11 @@ export const JOURNEY = step([
     ],
     [
         'You commit to a raise',
-        'The amount leaves your available balance right away, so you always know what you have. You can withdraw until the raise fills.',
+        'The amount leaves your available balance right away, so you always know what you have. You can withdraw within 12 hours, or any time until the raise fills.',
     ],
     [
         'The raise fills, or refunds',
-        "At 100% the money goes to the business. If it doesn't fill in 30 days, it all comes back to you.",
+        "At 100%, once every 12-hour cooling-off has ended, the money goes to the business. If it doesn't fill in 30 days, it all comes back to you.",
     ],
     [
         "You're paid monthly",
@@ -197,12 +203,12 @@ const INVESTING: ReadonlyArray<Faq> = [
         'RWF 5,000. Every raise is split into RWF 5,000 units, so you can spread RWF 100,000 across twenty businesses.',
     ],
     [
-        'Is 15% per year?',
-        'No. Each note pays its rate once, over its whole term of 3 to 6 months. A 13.5% note over 5 months pays 13.5% of what you put in, before our fee.',
+        'Is 14% per year?',
+        'No. Each note pays its return once, over its whole term of 3 to 6 months. A 12.5% note over 5 months pays 12.5% of what you put in, with no fee taken from it.',
     ],
     [
         'What does Rozine charge me?',
-        "Nothing to invest. We take 15% of the return you earn, less once your portfolio grows. If you sell a note early, there's a 2% fee.",
+        "Nothing to invest and nothing on what you earn. The return you see is what you get. If you sell a note early, there's a 2% fee.",
     ],
     [
         'How do I get paid?',
@@ -221,7 +227,7 @@ const MONEY: ReadonlyArray<Faq> = [
     ],
     [
         'Can I change my mind?',
-        'Yes, any time before the raise reaches 100%, for a full refund. Once it fills, the money goes to the business.',
+        'Yes. Within 12 hours of committing, or any time before the raise reaches 100%, for a full refund. Once both have passed, the money goes to the business.',
     ],
     [
         'Can I get my money out early?',
@@ -244,11 +250,11 @@ export const BIZ_FAQS: ReadonlyArray<Faq> = [
     ],
     [
         'How long does it take?',
-        "After your accountant's visit, your listing goes live with a full prospectus. Investors have 30 days to fill it, and the money is sent the moment it reaches 100%.",
+        "After your accountant's visit, your listing goes live with a full prospectus. Investors have 30 days to fill it, and the money is sent once it reaches 100% and the 12-hour cooling-off has ended.",
     ],
     [
         'What does it cost?',
-        'A return to investors of 12.5% to 15% of the amount for the whole term, set by your rating and term, plus a one-time 3% platform fee. Both are shown before you accept.',
+        'A rate of 13% to 16% of the amount for the whole term, set by your rating and term, plus a one-time 2% platform fee. Both are shown before you accept.',
     ],
     [
         'What if I pay late?',
@@ -271,7 +277,7 @@ const ACCOUNT: ReadonlyArray<Faq> = [
     ],
     [
         'Is there a limit on how much I invest?',
-        'No single investor can hold more than 50% of any raise, so every business is backed by many people.',
+        'In each raise, one person can commit at most 10% and one institution at most 25%, so every business is backed by many people.',
     ],
     ['How do I contact Rozine?', 'Email admin@rozine.rw. A person answers.'],
 ];

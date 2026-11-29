@@ -10,24 +10,31 @@ import {
     formatPosition,
     investorExample,
     pageFromHash,
+    investorReturnFor,
     rateFor,
     rwf,
 } from '@/lib/landing';
 
 describe('the landing page arithmetic', () => {
-    it('adds half a point to the band rate for every three extra months', () => {
-        expect(rateFor('Strong', 3)).toBe(12.5);
-        expect(rateFor('Stable', 5)).toBe(13.8);
-        expect(rateFor('Distressed', 6)).toBe(15);
+    it('adds half a point to the band rate for each month beyond three (BRS v4.1 UW-R05)', () => {
+        expect(rateFor('Strong', 3)).toBe(13);
+        expect(rateFor('Stable', 5)).toBe(14.5);
+        expect(rateFor('Distressed', 6)).toBe(16);
+    });
+
+    it('pays investors the rate less the 2-point spread', () => {
+        expect(investorReturnFor('Strong', 3)).toBe(11);
+        expect(investorReturnFor('Strong', 6)).toBe(12.5);
+        expect(investorReturnFor('Distressed', 6)).toBe(14);
     });
 
     it('shows the design example for RWF 100,000 over 5 months in a Stable business', () => {
         expect(investorExample(100000, 5, 'Stable')).toEqual({
             amount: 'RWF 100,000',
-            rate: '13.8%',
-            earn: '+RWF 11,730',
-            back: 'RWF 111,730',
-            month: 'RWF 22,346',
+            rate: '12.5%',
+            earn: '+RWF 12,500',
+            back: 'RWF 112,500',
+            month: 'RWF 22,500',
         });
     });
 

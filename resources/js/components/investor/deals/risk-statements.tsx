@@ -8,7 +8,7 @@ import type { InvestorRiskStatements } from '@/types/investor';
 import type { RouteAction } from '@/types/routing';
 
 /**
- * The five risk statements (BRS v3.0 KYC-R05) on one screen with a single tick, "I understand all
+ * The six risk statements (BRS v4.1 KYC-R05) on one screen with a single tick, "I understand all
  * of the above", asked once at app open and never inside checkout. The statements are the
  * server's exact words, since the acknowledgement binds their version and digest. Accepting
  * reloads the page; a wording change comes back as `RISK_STATEMENTS_STALE` and reloads the new

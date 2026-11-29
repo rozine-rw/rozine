@@ -99,7 +99,7 @@ describe('Checkout with the risk acknowledgement still due (BRS v3.0 KYC-R05)', 
         const user = userEvent.setup();
         inertia.shared = {
             risk_acknowledgement: {
-                version: 'brs-3.0-kyc-r05',
+                version: 'brs-4.1-kyc-r05',
                 statements_sha256: 'a'.repeat(64),
                 statements: [
                     {
@@ -1262,7 +1262,7 @@ describe('Checkout: the risk statements (BRS KYC-R05)', () => {
     const withRisks = (acknowledged = false) => {
         const page = props();
         page.risks = {
-            version: 'brs-3.0-kyc-r05',
+            version: 'brs-4.1-kyc-r05',
             statements_sha256: 'a'.repeat(64),
             statements: [
                 { key: 'total_loss', text: 'You can lose all of your money.' },

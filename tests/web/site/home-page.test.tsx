@@ -29,10 +29,10 @@ describe('the landing page views', () => {
     it('opens on Invest with its calculator', () => {
         render(<Home />);
 
-        expect(heading(/Earn up to 15% lending/)).toBeInTheDocument();
+        expect(heading(/Earn up to 14% lending/)).toBeInTheDocument();
         expect(tab('Invest')).toHaveAttribute('aria-current', 'page');
         expect(screen.getByTestId('earn-back')).toHaveTextContent(
-            'RWF 111,730',
+            'RWF 112,500',
         );
         expect(
             screen.getByRole('heading', {
@@ -89,7 +89,7 @@ describe('the landing page views', () => {
         expect(window.location.hash).toBe('#help');
 
         fireEvent.click(tab('Invest'));
-        expect(heading(/Earn up to 15%/)).toBeInTheDocument();
+        expect(heading(/Earn up to 14%/)).toBeInTheDocument();
         expect(window.location.hash).toBe('');
         expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
     });
@@ -159,7 +159,7 @@ describe('the Invest calculator', () => {
             },
         );
         expect(screen.getByTestId('earn-back')).toHaveTextContent(
-            'RWF 1,117,300',
+            'RWF 1,125,000',
         );
 
         const term = within(screen.getByRole('group', { name: 'Term' }));
@@ -169,17 +169,17 @@ describe('the Invest calculator', () => {
             'true',
         );
         expect(screen.getByTestId('earn-back')).toHaveTextContent(
-            'RWF 1,114,750',
+            'RWF 1,115,000',
         );
 
         const rating = within(screen.getByRole('group', { name: 'Rating' }));
         fireEvent.click(rating.getByRole('button', { name: 'Strong' }));
         expect(screen.getByTestId('earn-back')).toHaveTextContent(
-            'RWF 1,106,250',
+            'RWF 1,110,000',
         );
         fireEvent.click(rating.getByRole('button', { name: 'Distressed' }));
         expect(screen.getByTestId('earn-back')).toHaveTextContent(
-            'RWF 1,123,250',
+            'RWF 1,125,000',
         );
     });
 });
@@ -201,21 +201,21 @@ describe('the Businesses view', () => {
             expect(
                 screen.getByRole('heading', {
                     level: 2,
-                    name: 'Pay 12.5–15% for the whole term, plus a 3% fee only if your raise succeeds.',
+                    name: 'Pay 13–16% for the whole term, plus a 2% fee only if your raise succeeds.',
                 }),
             ).toBeInTheDocument();
             const explanation = screen.getByText(
-                /Your return to investors is set from your verified rating and term/u,
+                /Your rate is set from your verified rating and term/u,
             );
             expect(explanation).toHaveTextContent(
-                '12.5% to 15% of the amount, for the whole term, never per year.',
+                '13% to 16% of the amount, for the whole term, never per year.',
             );
             expect(explanation).toHaveTextContent(
-                'one-time 3% platform fee when your raise is funded.',
+                'one-time 2% platform fee when your raise is funded.',
             );
             expect(explanation).not.toHaveTextContent(/10\s*[–-]\s*15%/u);
             expect(
-                screen.getByText('Platform fee (3%, once)'),
+                screen.getByText('Platform fee (2%, once)'),
             ).toBeInTheDocument();
         },
     );
@@ -275,7 +275,7 @@ describe('the How it works view', () => {
             screen.getByRole('heading', { name: 'Your money is back' }),
         ).toBeInTheDocument();
         expect(screen.getByText('Day 31')).toBeInTheDocument();
-        expect(screen.getByText('15%, less as you grow')).toBeInTheDocument();
+        expect(screen.getByText('On the return you earn')).toBeInTheDocument();
     });
 });
 
@@ -296,7 +296,7 @@ describe('the Help view', () => {
         ).toHaveAttribute('aria-expanded', 'true');
 
         fireEvent.click(
-            screen.getByRole('button', { name: /Is 15% per year\?/ }),
+            screen.getByRole('button', { name: /Is 14% per year\?/ }),
         );
         fireEvent.click(topics.getByRole('tab', { name: 'Account' }));
         expect(topics.getByRole('tab', { name: 'Account' })).toHaveAttribute(
