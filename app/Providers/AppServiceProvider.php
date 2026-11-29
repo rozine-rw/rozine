@@ -641,7 +641,7 @@ class AppServiceProvider extends ServiceProvider
     protected function configureHead(): void
     {
         // Mirrors the headline and standfirst the marketing site actually shows.
-        $description = 'Earn up to 15% lending to profitable Rwandan businesses. Buy 3 to 6 month debt notes in audited private businesses, from just RWF 5,000.';
+        $description = 'Earn up to 14% lending to profitable Rwandan businesses. Buy 3 to 6 month debt notes in audited private businesses, from just RWF 5,000.';
 
         // Stable browser hints, rendered into the first HTML response and then left untouched.
         Head::inertiaGlobals(fn (HeadBuilder $head) => $head
@@ -659,7 +659,7 @@ class AppServiceProvider extends ServiceProvider
             ->meta('author', 'Rozine')
             ->canonical()
             ->og(type: OgType::Website, title: 'Rozine', siteName: 'Rozine', locale: 'en_RW')
-            ->ogImage(url('/og-image-v2.png'), alt: 'Rozine: earn up to 15% lending to profitable Rwandan businesses', width: 1200, height: 630, type: ImageType::Png)
+            ->ogImage(url('/og-image-v3.png'), alt: 'Rozine: earn up to 14% lending to profitable Rwandan businesses', width: 1200, height: 630, type: ImageType::Png)
             ->twitter(card: TwitterCard::SummaryWithLargeImage, title: 'Rozine')
             ->robots(app()->isProduction()
                 ? [RobotsRule::Index, RobotsRule::Follow]

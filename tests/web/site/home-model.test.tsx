@@ -15,19 +15,19 @@ import {
 } from '@/lib/landing';
 
 describe('the landing page arithmetic', () => {
-    it('adds half a point to the band rate for every three extra months', () => {
-        expect(rateFor('Strong', 3)).toBe(12.5);
-        expect(rateFor('Stable', 5)).toBe(13.8);
-        expect(rateFor('Distressed', 6)).toBe(15);
+    it("adds half a point to the band's investor rate for every extra month", () => {
+        expect(rateFor('Strong', 3)).toBe(11);
+        expect(rateFor('Stable', 5)).toBe(12.5);
+        expect(rateFor('Distressed', 6)).toBe(14);
     });
 
     it('shows the design example for RWF 100,000 over 5 months in a Stable business', () => {
         expect(investorExample(100000, 5, 'Stable')).toEqual({
             amount: 'RWF 100,000',
-            rate: '13.8%',
-            earn: '+RWF 11,730',
-            back: 'RWF 111,730',
-            month: 'RWF 22,346',
+            rate: '12.5%',
+            earn: '+RWF 12,500',
+            back: 'RWF 112,500',
+            month: 'RWF 22,500',
         });
     });
 
@@ -105,13 +105,13 @@ describe('the landing page content', () => {
     it('carries the design copy for every list', () => {
         expect(BIZ_STEPS).toHaveLength(7);
         expect(JOURNEY).toHaveLength(6);
-        expect(BIZ_FAQS).toHaveLength(6);
+        expect(BIZ_FAQS).toHaveLength(7);
         expect(
             HELP_TABS.map(([, label, faqs]) => [label, faqs.length]),
         ).toEqual([
-            ['Investing', 5],
-            ['Your money', 5],
-            ['For businesses', 6],
+            ['Investing', 8],
+            ['Your money', 6],
+            ['For businesses', 7],
             ['Account', 4],
         ]);
     });
