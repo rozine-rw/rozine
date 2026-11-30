@@ -2700,3 +2700,56 @@ export type AdminInstitutionsProps = AdminFrameShellProps & {
     application: RoleApplicationReview | null;
     applications_close: string;
 };
+
+/* ------------------------------------------------------------------------------------------ */
+/* Repayments board (#815) from `staff-servicing-read-v1` (#841)                               */
+/* ------------------------------------------------------------------------------------------ */
+
+export type ServicingPolicyStage =
+    | 'late'
+    | 'escalation'
+    | 'legal_demand'
+    | 'default';
+
+/** One repaying note. An unavailable note carries no servicing figures at all. */
+export type ServicingNoteRow = {
+    id: string;
+    title: string | null;
+    availability: 'simulation' | 'recorded' | 'unavailable';
+    reason: 'outside_simulation_coverage' | 'servicing_unavailable' | null;
+    state: 'current' | 'due_today' | 'overdue' | 'repaid' | null;
+    dpd: number | null;
+    next_due_on: string | null;
+    next_amount: Money | null;
+    principal_outstanding: Money | null;
+    repaid_pct: string | null;
+    payments_made: number | null;
+    payments_total: number | null;
+    policy_stage_due: ServicingPolicyStage | null;
+    link: RouteLink;
+};
+
+export type AdminServicingProps = AdminFrameShellProps & {
+    contract_version: 'staff-servicing-read-v1';
+    staff_access_version: 'staff-access-v1';
+    allowed_actions: never[];
+    mode: 'simulation' | 'unavailable';
+    as_of: string;
+    coverage: {
+        issued_notes: number;
+        available_notes: number;
+        complete: boolean;
+    };
+    par30: {
+        state: 'unavailable' | 'no_outstanding_principal' | 'simulation';
+        percent: string | null;
+        principal_outstanding: Money | null;
+        principal_at_risk: Money | null;
+        threshold_percent: string;
+        threshold_exceeded: boolean | null;
+        basis: string;
+    };
+    pd: { state: 'not_calibrated'; value: null };
+    unavailable_capabilities: string[];
+    notes: ServicingNoteRow[];
+};

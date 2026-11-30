@@ -44,6 +44,7 @@ class StaffNavigationResource extends JsonResource
         'primary_market' => ['permission' => 'primary.view', 'route' => 'staff.primary-market.index'],
         'notes' => ['permission' => 'primary.view', 'route' => 'staff.notes.index'],
         'payments' => ['permission' => 'payments.view', 'route' => 'staff.payments.index'],
+        'repayments' => ['permission' => 'payments.view', 'route' => 'staff.repayments.index'],
         'coverage' => ['permission' => 'audit.partners.verify', 'route' => 'staff.coverage.index'],
         'reports' => ['permission' => 'audit.reports.view', 'route' => 'staff.reports.index'],
         'complaints' => ['permission' => 'complaints.answer', 'route' => 'staff.complaints.index'],
@@ -87,7 +88,7 @@ class StaffNavigationResource extends JsonResource
             'risk' => $links['exceptions'] ?? $pendingPage('risk'), 'compliance' => $compliance,
             'messaging' => in_array('messaging.view', $permissions, true)
                 ? ['url' => route($prefix.'staff.messaging.index', [], false), 'method' => 'get'] : $pendingPage('messaging'),
-            'repayments' => null, 'mail_testers' => $mailTesters,
+            'mail_testers' => $mailTesters,
             // The old Business and Auditor access requests page (#616) is retired from the console:
             // business KYB is decided on Businesses and auditor licences on Auditors (Erastus, 23 Nov 2026).
             'access_requests' => null];

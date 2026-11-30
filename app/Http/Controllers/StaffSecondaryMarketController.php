@@ -36,6 +36,7 @@ class StaffSecondaryMarketController extends Controller
     private const array DONE = [
         'SECONDARY_HALTED' => 'Halted. Affected sellers and buyers have been told why.',
         'SECONDARY_HALT_LIFTED' => 'Halt lifted. The people it stopped have been told resale reopened.',
+        'SECONDARY_HALT_LIFTED_MARKET_HALTED' => 'Halt lifted. Resale stays shut while the whole market is halted, so no one has been told it reopened yet.',
         'SECONDARY_LISTING_CANCELLED' => 'Listing cancelled. The seller has been told why.',
     ];
 
@@ -57,7 +58,7 @@ class StaffSecondaryMarketController extends Controller
             (string) $request->validated('request_id')));
     }
 
-    /** @param  callable(): array{status: string, code: string}  $command */
+    /** @param  callable(): array{status: string, code: string, data: array<string, mixed>}  $command */
     private function answer(callable $command): RedirectResponse
     {
         $result = $command();
@@ -65,7 +66,9 @@ class StaffSecondaryMarketController extends Controller
             throw ValidationException::withMessages(['reason' => [self::MESSAGES[$result['code']] ?? 'We could not record this. Try again.']]);
         }
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __(self::DONE[$result['code']] ?? 'Done.')]);
+        $done = $result['code'] === 'SECONDARY_HALT_LIFTED' && ($result['data']['market_still_halted'] ?? false) === true
+            ? 'SECONDARY_HALT_LIFTED_MARKET_HALTED' : $result['code'];
+        Inertia::flash('toast', ['type' => 'success', 'message' => __(self::DONE[$done] ?? 'Done.')]);
 
         return to_route('staff.sections.show', ['section' => 'secondary-market']);
     }
