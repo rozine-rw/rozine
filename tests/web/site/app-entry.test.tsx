@@ -23,6 +23,9 @@ describe('Site app entry', () => {
             within(group).getByRole('link', { name: 'Sign in' }),
         ).toHaveAttribute('href', '/login');
         expect(
+            within(group).getByRole('link', { name: 'Sign in' }),
+        ).toHaveClass('rz-tap');
+        expect(
             within(group).getByRole('link', { name: 'Create account' }),
         ).toHaveAttribute('href', '/register');
         expect(

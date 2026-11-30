@@ -212,7 +212,7 @@ const INVESTING: ReadonlyArray<Faq> = [
     ],
     [
         'What does Reinvest balance do?',
-        'When it is on, your monthly payouts go back to work automatically. It starts on. Turn it and automatic investing off, and all your money comes back as your notes end, within 6 months at most.',
+        'When it is on, your monthly payouts go back to work automatically. It starts on. If you turn off both Reinvest balance and automatic investing, all your money comes back as your notes end, within 6 months at most.',
     ],
     [
         'How do I get paid?',

@@ -50,6 +50,7 @@ export function AppEntry({ enabled, signedIn, tone = 'light' }: AppEntryProps) {
                 <>
                     <a
                         href={login().url}
+                        className="rz-tap"
                         style={{ ...PILL, color: onDark ? '#fff' : '#0c1830' }}
                     >
                         {t('site.app_entry.sign_in')}
