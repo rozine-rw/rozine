@@ -185,6 +185,43 @@ it('carries a counteroffer schedule into allocation without changing any promise
         ->and((string) v41Sum(array_values($settled['allocations']), 'spread'))->toBe((string) $plan->spreadTotal);
 });
 
+it('never pays the final CPA rounding carry out of money not received', function (): void {
+    $plan = V41NoteSchedule::build('3005000', 'Stable', 6);
+    $before = V41RepaymentAllocation::allocate((string) $plan->businessTotal->minus(1), $plan, range(1, 6));
+    $last = V41RepaymentAllocation::allocate('1', $plan, range(1, 6), $before['paid']);
+    expect($plan->instalments[5])->toMatchArray(['spread' => '10015', 'audit_partner_spread' => '2505'])
+        ->and($last['allocations'][6])->toMatchArray(['spread' => '1', 'audit_partner_spread' => '1', 'rozine_spread' => '0'])
+        ->and(v41Sum(array_values($before['allocations']), 'audit_partner_spread')->plus(v41Sum(array_values($last['allocations']), 'audit_partner_spread'))->multipliedBy(4)->isEqualTo($plan->spreadTotal))->toBeTrue();
+});
+
+it('conserves nonnegative CPA and Rozine shares through every last-franc rounding boundary', function (): void {
+    foreach (['Strong', 'Stable', 'Distressed'] as $label) {
+        foreach ([3, 4, 5, 6] as $months) {
+            foreach (['3005000', '11175000'] as $principal) {
+                $plan = V41NoteSchedule::build($principal, $label, $months);
+                $state = [];
+                $audit = BigInteger::zero();
+                $rozine = BigInteger::zero();
+                foreach ($plan->instalments as $row) {
+                    foreach ([BigInteger::of($row['business'])->minus(8), ...array_fill(0, 8, BigInteger::one())] as $part) {
+                        $result = V41RepaymentAllocation::allocate((string) $part, $plan, range(1, $row['index']), $state);
+                        $state = $result['paid'];
+                        $applied = $result['allocations'][$row['index']];
+                        expect(BigInteger::of($applied['audit_partner_spread'])->isNegative())->toBeFalse()
+                            ->and(BigInteger::of($applied['rozine_spread'])->isNegative())->toBeFalse()
+                            ->and((string) BigInteger::of($applied['audit_partner_spread'])->plus($applied['rozine_spread']))->toBe($applied['spread'])
+                            ->and($result['unapplied'])->toBe('0');
+                        $audit = $audit->plus($applied['audit_partner_spread']);
+                        $rozine = $rozine->plus($applied['rozine_spread']);
+                    }
+                }
+                expect($audit->multipliedBy(4)->isEqualTo($plan->spreadTotal))->toBeTrue()
+                    ->and($audit->plus($rozine)->isEqualTo($plan->spreadTotal))->toBeTrue();
+            }
+        }
+    }
+});
+
 it('conserves split receipts and preserves the same cumulative aggregate entitlement', function (): void {
     $plan = V41NoteSchedule::build('3005000', 'Strong', 4);
     $parts = ['1', '999999', '500001', '777', '2330000'];

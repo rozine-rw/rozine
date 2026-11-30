@@ -75,11 +75,9 @@ final class V41RepaymentAllocation
             if ($component === 'spread' && ! $amount->isZero()) {
                 $audit = BigInteger::of($schedule->instalments[$index - 1]['audit_partner_spread']);
                 $total = $limits[$index]['spread'];
-                $before = $state[$index]['spread']->isEqualTo($total) ? $audit
-                    : $state[$index]['spread']->multipliedBy(V41NoteSchedule::CPA_SPREAD_BPS)->dividedBy(10000, RoundingMode::Down);
+                $before = self::cumulativeAuditShare($state[$index]['spread'], $total, $audit);
                 $afterSpread = $state[$index]['spread']->plus($amount);
-                $after = $afterSpread->isEqualTo($total) ? $audit
-                    : $afterSpread->multipliedBy(V41NoteSchedule::CPA_SPREAD_BPS)->dividedBy(10000, RoundingMode::Down);
+                $after = self::cumulativeAuditShare($afterSpread, $total, $audit);
                 $applied[$index]['audit_partner_spread'] = $applied[$index]['audit_partner_spread']->plus($after->minus($before));
                 $applied[$index]['rozine_spread'] = $applied[$index]['rozine_spread']->plus($amount->minus($after->minus($before)));
             }
@@ -108,6 +106,19 @@ final class V41RepaymentAllocation
 
         return ['version' => self::VERSION, 'received' => (string) $received, 'applied' => (string) $received->minus($remaining),
             'unapplied' => (string) $remaining, 'allocations' => $allocations, 'paid' => $paidState];
+    }
+
+    /**
+     * Round the 25% partial share while retaining the fixed final-instalment carry, without
+     * funding a multi-franc rounding catch-up from a one-franc receipt. The carry consumes
+     * the final available spread francs; neither beneficiary can receive a negative amount.
+     */
+    private static function cumulativeAuditShare(BigInteger $paid, BigInteger $total, BigInteger $audit): BigInteger
+    {
+        return BigInteger::min($audit, BigInteger::max(
+            $paid->multipliedBy(V41NoteSchedule::CPA_SPREAD_BPS)->dividedBy(10000, RoundingMode::Down),
+            $paid->minus($total->minus($audit)),
+        ));
     }
 
     private static function amount(mixed $value): BigInteger
