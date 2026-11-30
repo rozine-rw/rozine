@@ -363,6 +363,7 @@ describe('the Help view', () => {
         const legalLinks = within(
             screen.getByRole('navigation', { name: 'Legal' }),
         ).getAllByRole('link');
+
         for (const link of legalLinks) {
             expect(link).toHaveClass('rz-tap');
         }
