@@ -1,6 +1,6 @@
 # Rozine Disclaimers
 
-Version `disclaimers-2026-11-23-r2` · Effective 23 November 2026 · Issued by Rozine Technologies Ltd (TIN 156642791), Kigali, Rwanda
+Version `disclaimers-2026-11-30-r2` · Effective 30 November 2026 · Issued by Rozine Technologies Ltd (TIN 156642791), Kigali, Rwanda
 
 This page brings together every warning that appears on Rozine, word for word where it is shown in the apps, and explains what each one means for you. When you sign up, you tick a box to confirm you have read and understood them. We record the version and the exact time. These disclaimers form part of our [Terms and Conditions](/terms).
 
@@ -20,14 +20,15 @@ This page brings together every warning that appears on Rozine, word for word wh
 
 **What it means:** you lend your money to a real business. If the business cannot pay, you can get back less than you put in, or nothing at all.
 
-## 3. The five risk statements
+## 3. The six risk statements
 
 **Shown:** once, after your identity is verified and before your wallet opens. You tick one box: "I understand all of the above". If the wording changes, you see it again.
 
 > - I can lose all the money I invest.
-> - There is no guarantee or collateral.
+> - There is no guarantee, collateral or reserve fund.
 > - Returns are paid only if the business pays.
 > - I may not find a buyer if I want to sell early.
+> - My investment is not covered by any investor compensation scheme.
 > - Rozine operates in the CMA sandbox under limits.
 
 **What they mean:**
@@ -36,6 +37,7 @@ This page brings together every warning that appears on Rozine, word for word wh
 - **Nothing backs your money.** There is no collateral, guarantee, insurance or reserve fund behind any note, and Rozine does not cover losses.
 - **You are paid only when the business pays.** Rozine passes on what it collects. It does not advance payments from its own money.
 - **Selling early is not certain.** Resale needs another investor willing to buy at your price.
+- **No compensation scheme.** No investor compensation scheme covers your investment if a business or Rozine fails.
 - **Limits apply.** The sandbox caps how big Rozine can grow, and the CMA can change or end it.
 
 ## 4. Rozine is a platform, not a lender
@@ -60,17 +62,17 @@ A note's return and repayment schedule are what the business has agreed to pay. 
 
 **Shown:** in your portfolio when a note is late.
 
-> Late charges and penalty fees are accrued daily upon default and are payable to note holders only as and when collected from the borrower. Rozine does not guarantee or advance late fee recoveries.
+> Late charges of 5% of the unpaid amount are added at the due date, day 7 and day 30, up to 15% of the instalment. They are paid to note holders only as and when collected from the business. Rozine does not guarantee or advance late charge recoveries.
 
-**What it means:** late charges are added to what the business owes. You receive your share only if and when the business actually pays them.
+**What it means:** late charges are added on those three days, not daily, and every franc collected goes to the note's holders. You receive your share only if and when the business actually pays them. If the arrears are not cleared by day 31, the note is in default and recovery starts, as set out in section 4.8 of the [Terms and Conditions](/terms).
 
-## 8. Fee figures
+## 8. Return figures
 
-**Shown:** at checkout.
+**Shown:** on the home page, beside the example returns.
 
-> The exact fee is worked out on each repayment once your notes are reserved, so it can differ by a few francs.
+> Rates are for the whole term, not per year. No fee on what you earn. Not guaranteed.
 
-**What it means:** the earnings fee is a percentage of each return payment, rounded to whole francs. The total you see at checkout is an estimate that can differ by a few francs from the sum of the actual fees.
+**What it means:** the rate a business pays covers the whole term of 3 to 6 months. It is not an annual rate. You receive that rate less Rozine's 2-point spread, and Rozine takes no fee from your earnings. The spread is taken from the business's instalment only after investors are paid in full. Payouts are rounded to whole francs. A return is paid only if the business pays.
 
 ## 9. Business information and CPA checks
 
@@ -106,7 +108,7 @@ staging.rozine.rw is a test site. Businesses, deals, wallets, payments, disburse
 
 ## 15. Taxes
 
-You are responsible for any tax due on your returns or your business's income. Rozine does not give tax advice.
+Investors' returns are subject to 15% withholding tax on interest, a final tax that is the investor's responsibility. Rozine does not withhold it yet; see section 9.5 of the [Terms and Conditions](/terms). Businesses are responsible for any tax on their own income. Rozine does not give tax advice.
 
 ## 16. Language and translations
 

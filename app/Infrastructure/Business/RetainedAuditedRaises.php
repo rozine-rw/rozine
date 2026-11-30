@@ -32,7 +32,7 @@ final class RetainedAuditedRaises implements AuditedRaises
         foreach (BusinessCampaign::query()->whereIn('business_application_id', $applicationIds)->orderByDesc('live_at')->orderByDesc('id')->select('id')->lazy(100)->pluck('id') as $campaignId) {
             $card = $this->deals->card($campaignId);
             $closure = $this->closures->find($campaignId);
-            if ($card === null || ($closure === null && $card['lifecycle'] === 'funded')) {
+            if ($card === null || ($closure === null && in_array($card['lifecycle'], ['funded', 'disbursing', 'issued'], true))) {
                 continue;
             }
             $raises[] = ['campaign_id' => $campaignId, 'business' => (string) $card['name'], 'title' => (string) $this->publications->find($campaignId)['title'],

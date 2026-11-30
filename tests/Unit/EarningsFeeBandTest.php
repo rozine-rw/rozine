@@ -31,8 +31,8 @@ it('refuses negative active capital', function (): void {
     expect(fn () => EarningsFeeBand::forActiveCapital(BigInteger::of('-1')))->toThrow(PrimaryViolation::class, 'INVALID_MONEY');
 });
 
-it('pins the five KYC-R05 statements to their version and digest', function (): void {
-    expect(RiskStatements::STATEMENTS)->toHaveCount(5)
-        ->and(RiskStatements::VERSION)->toBe('brs-3.0-kyc-r05')
+it('pins the six KYC-R05 statements to their version and digest', function (): void {
+    expect(RiskStatements::STATEMENTS)->toHaveCount(6)
+        ->and(RiskStatements::VERSION)->toBe('brs-4.1-kyc-r05')
         ->and(RiskStatements::sha256())->toMatch('/^[0-9a-f]{64}$/')->toBe(RiskStatements::sha256());
 });

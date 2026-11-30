@@ -118,6 +118,7 @@ use App\Application\Operations\Contracts\PolicySettings;
 use App\Application\Operations\Contracts\ReconciliationStore;
 use App\Application\Operations\Contracts\ReconciliationVarianceAlerts;
 use App\Application\Operations\Contracts\ReconciliationVariances;
+use App\Application\Operations\Contracts\StaffServicingStore;
 use App\Application\Primary\Contracts\BusinessHolders;
 use App\Application\Primary\Contracts\CampaignCommitments;
 use App\Application\Primary\Contracts\CampaignDisbursementProgress;
@@ -274,6 +275,7 @@ use App\Infrastructure\Operations\EloquentPolicyChangeStore;
 use App\Infrastructure\Operations\EloquentPolicySettings;
 use App\Infrastructure\Operations\EloquentReconciliationStore;
 use App\Infrastructure\Operations\EloquentReconciliationVariances;
+use App\Infrastructure\Operations\EloquentStaffServicingStore;
 use App\Infrastructure\Operations\JcsCanonicalJson;
 use App\Infrastructure\Operations\PostgresChangeFeed;
 use App\Infrastructure\Operations\UnavailableClearingStatements;
@@ -432,6 +434,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(AuditReportRegisterStore::class, EloquentAuditReportRegisterStore::class);
         $this->app->bind(StaffDirectoryStore::class, EloquentStaffDirectoryStore::class);
         $this->app->bind(OperationsDashboardStore::class, EloquentOperationsDashboardStore::class);
+        $this->app->bind(StaffServicingStore::class, EloquentStaffServicingStore::class);
         $this->app->bind(ActivityTrailStore::class, EloquentActivityTrailStore::class);
         $this->app->bind(StagingMailTesterStore::class, EloquentStagingMailTesterStore::class);
         $this->app->bind(AuditAssignmentStore::class, EloquentAuditAssignmentStore::class);
@@ -647,7 +650,7 @@ class AppServiceProvider extends ServiceProvider
     protected function configureHead(): void
     {
         // Mirrors the headline and standfirst the marketing site actually shows.
-        $description = 'Earn up to 15% lending to profitable Rwandan businesses. Buy 3 to 6 month debt notes in audited private businesses, from just RWF 5,000.';
+        $description = 'Earn up to 14% lending to profitable Rwandan businesses. Buy 3 to 6 month debt notes in audited private businesses, from just RWF 5,000.';
 
         // Stable browser hints, rendered into the first HTML response and then left untouched.
         Head::inertiaGlobals(fn (HeadBuilder $head) => $head
@@ -665,7 +668,7 @@ class AppServiceProvider extends ServiceProvider
             ->meta('author', 'Rozine')
             ->canonical()
             ->og(type: OgType::Website, title: 'Rozine', siteName: 'Rozine', locale: 'en_RW')
-            ->ogImage(url('/og-image-v2.png'), alt: 'Rozine: earn up to 15% lending to profitable Rwandan businesses', width: 1200, height: 630, type: ImageType::Png)
+            ->ogImage(url('/og-image-v3.png'), alt: 'Rozine: earn up to 14% lending to profitable Rwandan businesses', width: 1200, height: 630, type: ImageType::Png)
             ->twitter(card: TwitterCard::SummaryWithLargeImage, title: 'Rozine')
             ->robots(app()->isProduction()
                 ? [RobotsRule::Index, RobotsRule::Follow]

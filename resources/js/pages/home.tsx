@@ -1,5 +1,5 @@
 import { Head, useHttp } from '@inertiajs/react';
-import type { CSSProperties, FormEvent } from 'react';
+import type { CSSProperties, FormEvent, ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import legal from '@/routes/legal';
 
@@ -74,39 +74,700 @@ const photoBox = (extra: CSSProperties = {}): CSSProperties => ({
     ...extra,
 });
 
-/** A numbered marker pinned over an app screenshot. */
+/** A numbered marker placed on an app mockup. */
 function Pin({
     n,
-    top,
-    left,
     ring,
+    style,
 }: {
     n: number;
-    top: string;
-    left: string;
     ring: string;
+    style: CSSProperties;
 }) {
     return (
         <span
             style={{
-                position: 'absolute',
-                top,
-                left,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                width: '28px',
-                height: '28px',
+                width: '24px',
+                height: '24px',
                 borderRadius: '50%',
                 background: '#1e3aff',
                 color: '#ffffff',
-                fontSize: '13px',
+                fontSize: '12px',
                 fontWeight: 900,
-                boxShadow: `0 0 0 4px ${ring}`,
+                boxShadow: `0 0 0 3px ${ring}`,
+                zIndex: 2,
+                ...style,
             }}
         >
             {n}
         </span>
+    );
+}
+
+const PHONE_SCREEN: CSSProperties = {
+    background: '#f6f8fc',
+    borderRadius: '26px',
+    overflow: 'hidden',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '10px',
+    padding: '14px 12px 12px',
+    color: '#0c1830',
+    fontFamily: 'Inter,system-ui,sans-serif',
+};
+
+const PHONE_MUTED = '#7c869a';
+const PHONE_GOLD = '#b08f5e';
+const PHONE_LINE = '1px solid #e3e8f1';
+
+const tag: CSSProperties = {
+    fontSize: '8.5px',
+    fontWeight: 800,
+    letterSpacing: '.06em',
+    padding: '4px 7px',
+    borderRadius: '999px',
+    background: 'rgba(12,24,48,.78)',
+    color: '#ffffff',
+};
+
+/** A switch drawn in its "on" position. */
+function PhoneToggle() {
+    return (
+        <span
+            style={{
+                width: '34px',
+                height: '20px',
+                borderRadius: '99px',
+                background: PHONE_GOLD,
+                position: 'relative',
+                flexShrink: 0,
+            }}
+        >
+            <span
+                style={{
+                    position: 'absolute',
+                    top: '2px',
+                    right: '2px',
+                    width: '16px',
+                    height: '16px',
+                    borderRadius: '50%',
+                    background: '#ffffff',
+                    boxShadow: '0 1px 3px rgba(0,0,0,.25)',
+                }}
+            />
+        </span>
+    );
+}
+
+/** The Invest screen of the app: a live raise and what an investment gets back. */
+function DealPhone() {
+    return (
+        <div style={PHONE_SCREEN}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div
+                    style={{
+                        flex: 1,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                        background: '#ffffff',
+                        border: PHONE_LINE,
+                        borderRadius: '14px',
+                        padding: '8px 10px',
+                    }}
+                >
+                    <span
+                        style={{
+                            width: '22px',
+                            height: '22px',
+                            borderRadius: '7px',
+                            background: '#eef1f7',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                        }}
+                    >
+                        <svg
+                            width="13"
+                            height="13"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="#3a465e"
+                            strokeWidth="2.2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                        >
+                            <rect x="3" y="6" width="18" height="13" rx="3" />
+                            <path d="M16 12.5h2" />
+                            <path d="M3 9h18" />
+                        </svg>
+                    </span>
+                    <span
+                        style={{
+                            fontSize: '13px',
+                            fontWeight: 800,
+                            letterSpacing: '-.02em',
+                        }}
+                    >
+                        RWF 1,250,000
+                    </span>
+                </div>
+                <span
+                    style={{
+                        width: '34px',
+                        height: '34px',
+                        borderRadius: '12px',
+                        background: '#ffffff',
+                        border: PHONE_LINE,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                    }}
+                >
+                    <svg
+                        width="15"
+                        height="15"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="#3a465e"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                        <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                    </svg>
+                </span>
+            </div>
+            <div
+                style={{
+                    position: 'relative',
+                    background: '#ffffff',
+                    borderRadius: '18px',
+                    boxShadow: '0 12px 24px -18px rgba(12,24,48,.5)',
+                    overflow: 'hidden',
+                }}
+            >
+                <Pin
+                    n={1}
+                    ring="#ffffff"
+                    style={{ position: 'absolute', top: '8px', left: '8px' }}
+                />
+                <div
+                    style={{
+                        height: '74px',
+                        background:
+                            'linear-gradient(135deg,#7d93ad 0%,#c9d3df 55%,#a9b59a 100%)',
+                        position: 'relative',
+                    }}
+                >
+                    <div
+                        style={{
+                            position: 'absolute',
+                            top: '8px',
+                            right: '8px',
+                            display: 'flex',
+                            gap: '5px',
+                        }}
+                    >
+                        <span style={tag}>AUDITED</span>
+                        <span style={tag}>
+                            STABLE{' '}
+                            <span
+                                style={{
+                                    background: '#1e43a0',
+                                    borderRadius: '999px',
+                                    padding: '1px 5px',
+                                    marginLeft: '2px',
+                                }}
+                            >
+                                3.4
+                            </span>
+                        </span>
+                    </div>
+                    <span
+                        style={{
+                            position: 'absolute',
+                            left: '10px',
+                            bottom: '-14px',
+                            width: '34px',
+                            height: '34px',
+                            borderRadius: '10px',
+                            background: '#ffffff',
+                            color: '#1e3aff',
+                            fontWeight: 900,
+                            fontSize: '15px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            boxShadow: '0 4px 10px -4px rgba(0,0,0,.3)',
+                        }}
+                    >
+                        S
+                    </span>
+                </div>
+                <div
+                    style={{
+                        padding: '20px 12px 12px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '8px',
+                    }}
+                >
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        <span
+                            style={{
+                                fontSize: '14px',
+                                fontWeight: 800,
+                                letterSpacing: '-.02em',
+                            }}
+                        >
+                            Sebeya Logistics
+                        </span>
+                        <span
+                            style={{ fontSize: '10.5px', color: PHONE_MUTED }}
+                        >
+                            Logistics · Musanze
+                        </span>
+                    </div>
+                    <div
+                        style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '5px',
+                        }}
+                    >
+                        <div
+                            style={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                fontSize: '10px',
+                                color: PHONE_MUTED,
+                                fontWeight: 700,
+                                letterSpacing: '.04em',
+                            }}
+                        >
+                            <span>RAISED</span>
+                            <span>AVG MO. REV.</span>
+                        </div>
+                        <div
+                            style={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                fontSize: '11.5px',
+                                fontWeight: 800,
+                            }}
+                        >
+                            <span>
+                                RWF 50.4M{' '}
+                                <span
+                                    style={{
+                                        color: PHONE_MUTED,
+                                        fontWeight: 600,
+                                    }}
+                                >
+                                    / 60M
+                                </span>
+                            </span>
+                            <span>RWF 43M</span>
+                        </div>
+                        <div
+                            style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '6px',
+                            }}
+                        >
+                            <div
+                                style={{
+                                    flex: 1,
+                                    height: '5px',
+                                    borderRadius: '99px',
+                                    background: '#eef1f7',
+                                    overflow: 'hidden',
+                                }}
+                            >
+                                <div
+                                    style={{
+                                        width: '84%',
+                                        height: '100%',
+                                        background: PHONE_GOLD,
+                                    }}
+                                />
+                            </div>
+                            <Pin
+                                n={2}
+                                ring="#ffffff"
+                                style={{
+                                    flexShrink: 0,
+                                    width: '20px',
+                                    height: '20px',
+                                    fontSize: '11px',
+                                    boxShadow: 'none',
+                                }}
+                            />
+                        </div>
+                        <div
+                            style={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                fontSize: '10.5px',
+                                fontWeight: 700,
+                            }}
+                        >
+                            <span style={{ color: '#c0392b' }}>
+                                ◷ 6h 12m left for manual
+                            </span>
+                            <span style={{ color: '#17795a' }}>
+                                ● 824 investors
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div
+                style={{
+                    position: 'relative',
+                    background: '#ffffff',
+                    borderRadius: '18px',
+                    border: PHONE_LINE,
+                    padding: '12px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '9px',
+                }}
+            >
+                <Pin
+                    n={3}
+                    ring="#f6f8fc"
+                    style={{ position: 'absolute', top: '-8px', left: '-8px' }}
+                />
+                <div
+                    style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        fontSize: '10px',
+                        fontWeight: 700,
+                        letterSpacing: '.05em',
+                        color: PHONE_MUTED,
+                    }}
+                >
+                    <span>INVEST</span>
+                    <span>RETURN</span>
+                    <span>GET BACK</span>
+                </div>
+                <div
+                    style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'baseline',
+                        fontWeight: 800,
+                        letterSpacing: '-.02em',
+                    }}
+                >
+                    <span style={{ fontSize: '12.5px' }}>RWF 100,000</span>
+                    <span style={{ fontSize: '12px', color: PHONE_GOLD }}>
+                        + 13.0% =
+                    </span>
+                    <span style={{ fontSize: '12.5px', color: '#17795a' }}>
+                        RWF 113,000
+                    </span>
+                </div>
+                <div
+                    style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '10px',
+                    }}
+                >
+                    <div
+                        style={{
+                            flex: 1,
+                            height: '4px',
+                            borderRadius: '99px',
+                            background: '#e3e8f1',
+                            position: 'relative',
+                        }}
+                    >
+                        <span
+                            style={{
+                                position: 'absolute',
+                                left: '22%',
+                                top: '50%',
+                                width: '14px',
+                                height: '14px',
+                                margin: '-7px 0 0 -7px',
+                                borderRadius: '50%',
+                                background: PHONE_GOLD,
+                                boxShadow:
+                                    '0 0 0 3px #ffffff, 0 2px 6px rgba(0,0,0,.25)',
+                            }}
+                        />
+                    </div>
+                    <span
+                        style={{
+                            height: '34px',
+                            padding: '0 18px',
+                            borderRadius: '12px',
+                            background: PHONE_GOLD,
+                            color: '#ffffff',
+                            fontSize: '12.5px',
+                            fontWeight: 800,
+                            display: 'flex',
+                            alignItems: 'center',
+                        }}
+                    >
+                        Invest
+                    </span>
+                </div>
+                <span
+                    style={{
+                        position: 'relative',
+                        fontSize: '10px',
+                        color: PHONE_MUTED,
+                        paddingLeft: '30px',
+                    }}
+                >
+                    <Pin
+                        n={4}
+                        ring="#ffffff"
+                        style={{
+                            position: 'absolute',
+                            left: 0,
+                            top: '50%',
+                            marginTop: '-12px',
+                        }}
+                    />
+                    6 months · cancel within 12 hours
+                </span>
+            </div>
+        </div>
+    );
+}
+
+const PHONE_ROW: CSSProperties = {
+    position: 'relative',
+    background: '#ffffff',
+    border: PHONE_LINE,
+    borderRadius: '16px',
+    padding: '11px 12px 11px 18px',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '7px',
+};
+
+const ROW_PIN: CSSProperties = {
+    position: 'absolute',
+    top: '50%',
+    marginTop: '-12px',
+    left: '-12px',
+};
+
+const ROW_LABEL: CSSProperties = {
+    fontSize: '9.5px',
+    fontWeight: 800,
+    letterSpacing: '.08em',
+    color: PHONE_MUTED,
+};
+
+/** A setting with a title, a hint and a control on the right. */
+function PhoneSetting({
+    n,
+    title,
+    hint,
+    children,
+}: {
+    n: number;
+    title: string;
+    hint: string;
+    children: ReactNode;
+}) {
+    return (
+        <div style={PHONE_ROW}>
+            <Pin n={n} ring="#f6f8fc" style={ROW_PIN} />
+            <div
+                style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: '10px',
+                }}
+            >
+                <div
+                    style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '1px',
+                    }}
+                >
+                    <span style={{ fontSize: '12.5px', fontWeight: 800 }}>
+                        {title}
+                    </span>
+                    <span style={{ fontSize: '10px', color: PHONE_MUTED }}>
+                        {hint}
+                    </span>
+                </div>
+                {children}
+            </div>
+        </div>
+    );
+}
+
+/** The automatic investing settings screen of the app. */
+function AutomationPhone() {
+    return (
+        <div style={PHONE_SCREEN}>
+            <div
+                style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    padding: '2px 2px 0',
+                }}
+            >
+                <span
+                    style={{
+                        fontSize: '16px',
+                        fontWeight: 900,
+                        letterSpacing: '-.03em',
+                    }}
+                >
+                    Automatic investing
+                </span>
+                <PhoneToggle />
+            </div>
+            <div style={PHONE_ROW}>
+                <Pin n={1} ring="#f6f8fc" style={ROW_PIN} />
+                <span style={ROW_LABEL}>MONTHLY BUDGET</span>
+                <span
+                    style={{
+                        fontSize: '19px',
+                        fontWeight: 900,
+                        letterSpacing: '-.03em',
+                    }}
+                >
+                    <span
+                        style={{
+                            fontSize: '11px',
+                            color: PHONE_MUTED,
+                            fontWeight: 700,
+                            marginRight: '4px',
+                        }}
+                    >
+                        RWF
+                    </span>
+                    100,000
+                </span>
+                <div
+                    style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        fontSize: '10px',
+                        color: PHONE_MUTED,
+                    }}
+                >
+                    <span>This month so far</span>
+                    <span style={{ fontWeight: 800, color: '#17795a' }}>
+                        RWF 70,000
+                    </span>
+                </div>
+                <div
+                    style={{
+                        height: '5px',
+                        borderRadius: '99px',
+                        background: '#eef1f7',
+                        overflow: 'hidden',
+                    }}
+                >
+                    <div
+                        style={{
+                            width: '70%',
+                            height: '100%',
+                            background: PHONE_GOLD,
+                        }}
+                    />
+                </div>
+            </div>
+            <div style={PHONE_ROW}>
+                <Pin n={2} ring="#f6f8fc" style={ROW_PIN} />
+                <span style={ROW_LABEL}>INVESTING STYLE</span>
+                <div
+                    style={{
+                        display: 'flex',
+                        background: '#eef1f7',
+                        borderRadius: '11px',
+                        padding: '3px',
+                        gap: '3px',
+                    }}
+                >
+                    {['Steady', 'Balanced', 'Ambitious'].map((style) => {
+                        const picked = style === 'Balanced';
+
+                        return (
+                            <span
+                                key={style}
+                                style={{
+                                    flex: 1,
+                                    textAlign: 'center',
+                                    fontSize: '11px',
+                                    fontWeight: 800,
+                                    padding: '7px 0',
+                                    borderRadius: '8px',
+                                    background: picked ? '#ffffff' : undefined,
+                                    color: picked ? '#0c1830' : PHONE_MUTED,
+                                    boxShadow: picked
+                                        ? '0 1px 3px rgba(12,24,48,.15)'
+                                        : undefined,
+                                }}
+                            >
+                                {style}
+                            </span>
+                        );
+                    })}
+                </div>
+                <span style={{ fontSize: '10px', color: PHONE_MUTED }}>
+                    Up to 25% in higher-return businesses
+                </span>
+            </div>
+            <PhoneSetting
+                n={3}
+                title="Reinvest balance"
+                hint="Payouts go back to work"
+            >
+                <PhoneToggle />
+            </PhoneSetting>
+            <PhoneSetting n={4} title="Sectors to skip" hint="Optional">
+                <span
+                    style={{
+                        fontSize: '11px',
+                        fontWeight: 700,
+                        color: PHONE_MUTED,
+                    }}
+                >
+                    None ›
+                </span>
+            </PhoneSetting>
+            <span
+                style={{
+                    height: '38px',
+                    borderRadius: '12px',
+                    background: PHONE_GOLD,
+                    color: '#ffffff',
+                    fontSize: '13px',
+                    fontWeight: 800,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                }}
+            >
+                Save
+            </span>
+        </div>
     );
 }
 
@@ -686,8 +1347,8 @@ function EarnCard() {
                     textWrap: 'pretty',
                 }}
             >
-                Example rates for the whole term, after Rozine's 15% earnings
-                fee. Not guaranteed.
+                Rates are for the whole term, not per year. No fee on what you
+                earn. Not guaranteed.
             </span>
         </div>
     );
@@ -1158,12 +1819,12 @@ const SECTOR_TILES: ReadonlyArray<[string, string, string, string]> = [
 
 const FOUR_TAPS: ReadonlyArray<[string, string]> = [
     [
-        'Pick a business',
-        "Its verified numbers, its rating and exactly what you'd get back, all before you commit.",
+        'Choose how you invest',
+        'Pick businesses yourself, or let automatic investing back the ones that match your settings.',
     ],
     [
-        'Watch it fill',
-        "Raises fill within 30 days. If one ever doesn't, every franc comes straight back to you.",
+        'Change your mind in 12 hours',
+        "Cancel any investment within 12 hours for a full refund. If a raise doesn't fill in 30 days, every franc comes back.",
     ],
     [
         'Paid every month',
@@ -1171,7 +1832,7 @@ const FOUR_TAPS: ReadonlyArray<[string, string]> = [
     ],
     [
         'Reinvest or cash out',
-        'Back the next business, withdraw to mobile money, or sell your note to another investor any time.',
+        'Keep Reinvest balance on to put payouts back to work, withdraw to mobile money, or sell your note to another investor.',
     ],
 ];
 
@@ -1185,7 +1846,7 @@ const WHY_ROWS: ReadonlyArray<[string, string]> = [
 const BIZ_STATS: ReadonlyArray<[string, string]> = [
     ['RWF 30M+', 'yearly revenue to qualify'],
     ['0', 'collateral'],
-    ['30 days', 'to raise'],
+    ['13–16%', 'for the whole term'],
     ['1.5×', 'bigger on your next raise'],
 ];
 
@@ -1204,7 +1865,7 @@ const QUALIFY_CARDS: ReadonlyArray<[string, string, string]> = [
     [
         'RW',
         'Registered in Rwanda',
-        'An RDB-registered business with a tax record in good standing.',
+        'An RDB-registered operating company with a tax record in good standing.',
     ],
     ['30M+', 'RWF 30M+ a year', 'Yearly revenue an accountant can verify.'],
     [
@@ -1234,8 +1895,8 @@ const MONEY_TILES: ReadonlyArray<[string, string, string]> = [
 
 const LATE_DAYS: ReadonlyArray<[string, string, string]> = [
     [
-        'Day 1',
-        'Payment missed. A 5% penalty is added and reminders start.',
+        'Due date',
+        'Payment missed. A 5% penalty is added and daily reminders start.',
         '#8ea0ff',
     ],
     ['Day 7', 'Still unpaid. Another 5%.', '#8ea0ff'],
@@ -1247,9 +1908,32 @@ const LATE_DAYS: ReadonlyArray<[string, string, string]> = [
     ['Day 31', 'Legal recovery begins for everything owed.', '#ff8a8e'],
 ];
 
+const RAISE_FILLS: ReadonlyArray<[string, string, string]> = [
+    [
+        'Hour 0',
+        'The raise opens to everyone. Automatic investing can take up to 80% straight away.',
+        '#1e3aff',
+    ],
+    [
+        'Hours 0–12',
+        'The other 20% is held for investors choosing by hand.',
+        '#1e3aff',
+    ],
+    [
+        'After 12 hours',
+        'Automatic investing fills what is left. Anything cancelled is refilled at once.',
+        '#1e3aff',
+    ],
+    [
+        'Funded',
+        'At 100%, once every investor’s 12 hours to change their mind have passed, the money goes to the business.',
+        '#17795a',
+    ],
+];
+
 const FEES: ReadonlyArray<[string, string]> = [
     ['To invest', 'Nothing'],
-    ['On the return you earn', '15%, less as you grow'],
+    ['On the return you earn', 'Nothing'],
     ['Selling a note early', '2%, seller only'],
     ['Buying a resale note', 'Nothing'],
 ];
@@ -1259,19 +1943,19 @@ const RATING_CARDS: ReadonlyArray<[string, string, string, string]> = [
         'STRONG',
         'rgba(29,158,117,.1)',
         '#1d9e75',
-        'Long, steady, profitable records. The lowest returns, because the lowest risk.',
+        'Long, steady, profitable records. You earn 11.0% to 12.5% for the whole term.',
     ],
     [
         'STABLE',
         'rgba(30,58,255,.08)',
         '#1e3aff',
-        'Healthy businesses with a solid record. The middle of the range.',
+        'Healthy businesses with a solid record. You earn 11.5% to 13.0% for the whole term.',
     ],
     [
         'DISTRESSED',
         'rgba(229,72,77,.09)',
         '#c0392b',
-        'Still verified and still covering repayments 1.5 times, but a weaker record. The highest returns, and the highest risk.',
+        'Still verified and still covering repayments 1.5 times, but a weaker record. You earn 12.5% to 14.0%, with the highest risk.',
     ],
 ];
 
@@ -1527,7 +2211,7 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                                 whiteSpace: 'nowrap',
                                             }}
                                         >
-                                            15%
+                                            14%
                                         </span>{' '}
                                         lending to profitable businesses.
                                     </h1>
@@ -1782,10 +2466,9 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                     textWrap: 'balance',
                                 }}
                             >
-                                Pick verified businesses, fund them alongside
-                                other investors,{' '}
+                                Invest in verified businesses.{' '}
                                 <span style={{ color: '#1e3aff' }}>
-                                    get paid back monthly.
+                                    Get paid back monthly.
                                 </span>
                             </h2>
                             <div
@@ -1883,8 +2566,10 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                     maxWidth: '820px',
                                 }}
                             >
-                                Pick every business yourself. Or set your rules
-                                once.
+                                Pick businesses yourself, or{' '}
+                                <span style={{ color: '#1e3aff' }}>
+                                    invest automatically.
+                                </span>
                             </h2>
                             <div
                                 style={{
@@ -1899,64 +2584,54 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                     dark={false}
                                     label="YOU CHOOSE"
                                     title="Every listing shows CPA-verified financials, the rating and exactly what you'll get back."
-                                    image="app-deals.png"
                                     alt="The Rozine app showing a business raising"
-                                    pins={[
-                                        ['10%', '1.5%'],
-                                        ['19%', '29%'],
-                                        ['40.5%', '1.5%'],
-                                        ['75.5%', '1.5%'],
-                                    ]}
                                     notes={[
-                                        [
-                                            'Your wallet and your fee.',
-                                            'The fee on your returns drops as your portfolio grows.',
-                                        ],
                                         [
                                             'Verified and rated.',
                                             'An accountant has checked this business in person before you ever see it.',
                                         ],
                                         [
                                             'The raise, live.',
-                                            'How much is filled, time left, and how many investors are in.',
+                                            'How much is filled and how long the 20% kept for manual investors stays open.',
                                         ],
                                         [
                                             'Invest + return = get back.',
                                             'Slide your amount and see the exact figure before you commit.',
                                         ],
+                                        [
+                                            '12 hours to change your mind.',
+                                            'Cancel any investment within 12 hours for a full refund.',
+                                        ],
                                     ]}
-                                />
+                                >
+                                    <DealPhone />
+                                </AppCard>
                                 <AppCard
                                     dark
-                                    label="ON AUTOPILOT"
-                                    title="Set your rules. Rozine invests for you."
-                                    image="app-automation.png"
-                                    alt="The Rozine app showing automatic investing rules"
-                                    pins={[
-                                        ['23%', '1.5%'],
-                                        ['39%', '1.5%'],
-                                        ['49.2%', '44.5%'],
-                                        ['79.5%', '1.5%'],
-                                    ]}
+                                    label="AUTOMATIC INVESTING"
+                                    title="Set up when you sign up. Change it or switch it off any time."
+                                    alt="The Rozine app showing automatic investing settings"
                                     notes={[
                                         [
-                                            'How much each month.',
-                                            'The amount Rozine puts to work for you.',
+                                            'Monthly budget.',
+                                            "The least you plan to invest each month. Everything in your wallet is invested, and you're reminded if you're short.",
                                         ],
                                         [
-                                            'The most per business.',
-                                            'So no single business ever carries too much of your money.',
+                                            'Investing style.',
+                                            'Steady, Balanced or Ambitious: how much of your money can go to higher-return businesses.',
                                         ],
                                         [
-                                            'What to expect.',
-                                            "Roughly how many businesses you'll back, and the fee you'll pay.",
+                                            'Reinvest balance.',
+                                            'On from the start: payouts go back to work. Turn it off and your money comes back as notes end.',
                                         ],
                                         [
-                                            'New raises, resale, or both.',
-                                            'Back new businesses first, or buy notes from investors selling early.',
+                                            'Sectors to skip.',
+                                            'Optional. Rozine spreads the rest across many businesses and tells you about every investment.',
                                         ],
                                     ]}
-                                />
+                                >
+                                    <AutomationPhone />
+                                </AppCard>
                             </div>
                         </section>
 
@@ -2185,7 +2860,8 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                         FOR BUSINESSES
                                     </span>
                                     <h2 style={H2_BIG}>
-                                        Growth capital without collateral.
+                                        Raise RWF 3M to RWF 100M without
+                                        collateral.
                                     </h2>
                                     <p
                                         style={{
@@ -2197,9 +2873,9 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                             textWrap: 'pretty',
                                         }}
                                     >
-                                        Raise RWF 3M to RWF 100M from Rwandan
-                                        investors. Repay over 3 to 6 months,
-                                        then raise again, bigger.
+                                        Rwandan investors fund you on your
+                                        verified numbers. Repay over 3 to 6
+                                        months, then raise again, bigger.
                                     </p>
                                     <button
                                         type="button"
@@ -2364,8 +3040,10 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                     >
                                         Rwandan investors fund your growth on
                                         your verified numbers, not your
-                                        collateral. Money in 30 days, repaid
-                                        over 3 to 6 months.
+                                        collateral. Once your raise is fully
+                                        funded and investors' 12 hours have
+                                        passed, the money is sent to your
+                                        account. Repay over 3 to 6 months.
                                     </p>
                                     <a
                                         href="#join"
@@ -2545,8 +3223,8 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                             textWrap: 'balance',
                                         }}
                                     >
-                                        Pay 12.5–15% for the whole term, plus a
-                                        3% fee only if your raise succeeds.
+                                        Pay 13–16% for the whole term, plus a 2%
+                                        fee only if your raise succeeds.
                                     </h2>
                                     <p
                                         style={{
@@ -2557,11 +3235,11 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                             textWrap: 'pretty',
                                         }}
                                     >
-                                        Your return to investors is set from
-                                        your verified rating and term: 12.5% to
-                                        15% of the amount, for the whole term,
-                                        never per year. Rozine charges a
-                                        one-time 3% platform fee when your raise
+                                        Your rate comes from one published
+                                        table, by your verified rating and term:
+                                        13% to 16% of the amount, for the whole
+                                        term, never per year. Rozine charges a
+                                        one-time 2% platform fee when your raise
                                         is funded. Stronger businesses pay less.
                                     </p>
                                 </div>
@@ -2586,18 +3264,20 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                             color: '#8894a8',
                                         }}
                                     >
-                                        EXAMPLE · RWF 20M OVER 6 MONTHS AT 14%
+                                        EXAMPLE · RWF 24M OVER 6 MONTHS, RATED
+                                        STRONG
                                     </span>
                                     {(
                                         [
-                                            ['You raise', 'RWF 20,000,000'],
+                                            ['You raise', 'RWF 24,000,000'],
                                             [
-                                                'Return to investors (14%)',
-                                                'RWF 2,800,000',
+                                                'Platform fee (2%, once)',
+                                                '− RWF 480,000',
                                             ],
+                                            ['You receive', 'RWF 23,520,000'],
                                             [
-                                                'Platform fee (3%, once)',
-                                                'RWF 600,000',
+                                                'Rate for the whole term (14.5%)',
+                                                'RWF 3,480,000',
                                             ],
                                         ] as const
                                     ).map(([name, value]) => (
@@ -2607,11 +3287,17 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                                 display: 'flex',
                                                 justifyContent: 'space-between',
                                                 fontSize: '15px',
+                                                gap: '12px',
                                                 color: '#dfe4ef',
                                             }}
                                         >
                                             <span>{name}</span>
-                                            <span style={{ fontWeight: 700 }}>
+                                            <span
+                                                style={{
+                                                    fontWeight: 700,
+                                                    whiteSpace: 'nowrap',
+                                                }}
+                                            >
                                                 {value}
                                             </span>
                                         </div>
@@ -2628,6 +3314,8 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                             display: 'flex',
                                             justifyContent: 'space-between',
                                             alignItems: 'baseline',
+                                            flexWrap: 'wrap',
+                                            gap: '4px 12px',
                                         }}
                                     >
                                         <span
@@ -2644,9 +3332,10 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                                 fontWeight: 900,
                                                 letterSpacing: '-.04em',
                                                 color: '#6fd7b1',
+                                                whiteSpace: 'nowrap',
                                             }}
                                         >
-                                            RWF 3,800,000
+                                            RWF 4,580,000
                                         </span>
                                     </div>
                                     <span
@@ -2679,14 +3368,14 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                         'A café owner serving a customer',
                                         '35% 40%',
                                         'GROW WITH US',
-                                        'Repay on time, raise bigger.',
-                                        'After a clean repayment you can raise again straight away, up to 1.5 times your last loan. Every loan you repay builds a public track record investors can see.',
+                                        'Repay on time and raise up to 1.5× more.',
+                                        'Pay every instalment on time and open your next raise in your final month, up to 1.5 times your current loan. The new money arrives once the current loan is repaid. Every loan you repay builds a public track record investors can see.',
                                     ],
                                     [
                                         'laptop-w.jpg',
                                         'Two business owners reviewing their numbers on a laptop',
                                         '50% 35%',
-                                        'BE INVESTMENT READY',
+                                        'ROZINE ACADEMY',
                                         'A readiness plan built from your own numbers, from first raise to the Rwanda Stock Exchange.',
                                         'Every month, the app shows you what to fix next, based on your own verified numbers, with short lessons to help. Stronger books mean bigger raises.',
                                     ],
@@ -2829,7 +3518,7 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                                     '0 12px 28px -14px rgba(12,24,48,.55)',
                                             }}
                                         >
-                                            Yes. Up to 1.5× your last loan.
+                                            Yes. Up to 1.5× your current loan.
                                         </span>
                                     </div>
                                 </div>
@@ -2920,7 +3609,7 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                 >
                                     What happens to your money, who checks what,
                                     what you pay, and what happens if a business
-                                    pays late. No small print.
+                                    pays late.
                                 </p>
                             </div>
                         </section>
@@ -3085,6 +3774,74 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                 padding: `${SECTION_TOP} ${PAD_X} 0`,
                             }}
                         >
+                            <span style={kicker('#1e3aff')}>
+                                HOW A RAISE FILLS
+                            </span>
+                            <h2
+                                style={{
+                                    ...H2_BIG,
+                                    margin: '14px 0 0',
+                                    maxWidth: '820px',
+                                    fontSize: 'clamp(34px,5vw,62px)',
+                                }}
+                            >
+                                Every raise keeps 20% for investors who pick by
+                                hand.
+                            </h2>
+                            <div
+                                style={{
+                                    marginTop: 'clamp(28px,4vw,44px)',
+                                    display: 'grid',
+                                    gridTemplateColumns:
+                                        'repeat(auto-fit,minmax(220px,1fr))',
+                                    gap: '1px',
+                                    background: '#dbe2ee',
+                                    border: '1px solid #dbe2ee',
+                                    borderRadius: '22px',
+                                    overflow: 'hidden',
+                                }}
+                            >
+                                {RAISE_FILLS.map(([when, text, color]) => (
+                                    <div
+                                        key={when}
+                                        style={{
+                                            background: '#ffffff',
+                                            padding: '22px',
+                                            display: 'flex',
+                                            flexDirection: 'column',
+                                            gap: '8px',
+                                        }}
+                                    >
+                                        <span
+                                            style={{
+                                                fontSize: '22px',
+                                                fontWeight: 900,
+                                                letterSpacing: '-.03em',
+                                                color,
+                                            }}
+                                        >
+                                            {when}
+                                        </span>
+                                        <span
+                                            style={{
+                                                fontSize: '14.5px',
+                                                lineHeight: 1.55,
+                                                color: '#3a465e',
+                                            }}
+                                        >
+                                            {text}
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
+                        </section>
+
+                        <section
+                            style={{
+                                ...WRAP,
+                                padding: `${SECTION_TOP} ${PAD_X} 0`,
+                            }}
+                        >
                             <span style={kicker('#1e3aff')}>RATINGS</span>
                             <h2
                                 style={{
@@ -3109,9 +3866,9 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                             >
                                 Each business gets a label from verified facts:
                                 how long it has traded, how profitable and how
-                                consistent it has been, and its size. It
-                                describes the business. It is not a
-                                recommendation.
+                                consistent it has been, and its size. The label
+                                and the term set the rate. Longer terms pay
+                                more.
                             </p>
                             <div
                                 style={{
@@ -3314,6 +4071,19 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                         </span>
                                     </div>
                                 ))}
+                                <p
+                                    style={{
+                                        margin: 0,
+                                        fontSize: '14px',
+                                        lineHeight: 1.6,
+                                        color: '#69748a',
+                                        textWrap: 'pretty',
+                                    }}
+                                >
+                                    Rozine is paid by businesses: a 2% fee when
+                                    a raise is funded, and 2 points of their
+                                    rate.
+                                </p>
                             </div>
                             <div
                                 style={{
@@ -3337,7 +4107,8 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                         letterSpacing: '-.035em',
                                     }}
                                 >
-                                    Sell any time, to another investor.
+                                    Sell your note to another investor before it
+                                    ends.
                                 </h3>
                                 <p
                                     style={{
@@ -3348,10 +4119,12 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                         textWrap: 'pretty',
                                     }}
                                 >
-                                    List your note at your price. It can never
-                                    be priced above what it still has to pay
-                                    out, so buyers are protected. A sale happens
-                                    when a buyer takes it, which isn't
+                                    List your note at your price, while the
+                                    business is paying on time. It can never be
+                                    priced above what it still has to pay out.
+                                    Sale money goes to your Sale proceeds
+                                    wallet, to withdraw or move to your main
+                                    wallet. A sale needs a buyer, so it isn't
                                     guaranteed.
                                 </p>
                             </div>
@@ -3400,14 +4173,14 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                 >
                                     Still have a question? Email us at&nbsp;
                                     <a
-                                        href="mailto:admin@rozine.rw"
+                                        href="mailto:info@rozine.rw"
                                         style={{
                                             color: '#ffffff',
                                             fontWeight: 700,
                                             textDecoration: 'underline',
                                         }}
                                     >
-                                        admin@rozine.rw
+                                        info@rozine.rw
                                     </a>
                                     .
                                 </p>
@@ -3616,6 +4389,7 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                     <a
                                         key={href}
                                         href={href}
+                                        className="rz-tap"
                                         style={{
                                             color: '#ffffff',
                                             fontWeight: 600,
@@ -3626,10 +4400,11 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                 ))}
                             </nav>
                             <a
-                                href="mailto:admin@rozine.rw"
+                                href="mailto:info@rozine.rw"
+                                className="rz-tap"
                                 style={{ color: '#ffffff', fontWeight: 600 }}
                             >
-                                admin@rozine.rw
+                                info@rozine.rw
                             </a>
                         </div>
                     </div>
@@ -3644,18 +4419,16 @@ function AppCard({
     dark,
     label,
     title,
-    image,
     alt,
-    pins,
     notes,
+    children,
 }: {
     dark: boolean;
     label: string;
     title: string;
-    image: string;
     alt: string;
-    pins: ReadonlyArray<[string, string]>;
     notes: ReadonlyArray<[string, string]>;
+    children: ReactNode;
 }) {
     return (
         <div
@@ -3695,35 +4468,22 @@ function AppCard({
                 </h3>
             </div>
             <div
+                role="img"
+                aria-label={alt}
                 style={{
                     position: 'relative',
                     width: '100%',
                     maxWidth: '320px',
                     margin: '0 auto',
+                    background: '#ffffff',
+                    borderRadius: '34px',
+                    padding: '10px',
+                    boxShadow: dark
+                        ? '0 40px 70px -40px rgba(0,0,0,.7)'
+                        : '0 40px 70px -40px rgba(12,24,48,.45), 0 0 0 1px #e3e8f1',
                 }}
             >
-                <img
-                    src={IMG + image}
-                    alt={alt}
-                    style={{
-                        display: 'block',
-                        width: '100%',
-                        height: 'auto',
-                        borderRadius: '22px',
-                        boxShadow: dark
-                            ? '0 40px 70px -40px rgba(0,0,0,.7)'
-                            : '0 40px 70px -40px rgba(12,24,48,.45)',
-                    }}
-                />
-                {pins.map(([top, left], index) => (
-                    <Pin
-                        key={index}
-                        n={index + 1}
-                        top={top}
-                        left={left}
-                        ring={dark ? '#0c1830' : '#ffffff'}
-                    />
-                ))}
+                {children}
             </div>
             <div
                 style={{

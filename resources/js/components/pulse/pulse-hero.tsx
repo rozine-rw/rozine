@@ -102,7 +102,7 @@ export function PulseHero({
                     onClick={onInvest}
                     heading={
                         <>
-                            Earn up to <HeroMark tone="blue">15%</HeroMark>{' '}
+                            Earn up to <HeroMark tone="blue">14%</HeroMark>{' '}
                             backing profitable Rwandan businesses.
                         </>
                     }

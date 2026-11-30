@@ -1959,6 +1959,14 @@ const fr: Catalog = {
     'admin.market.listings.title': 'Annonces ouvertes',
     'admin.market.listings.table': 'Annonces de revente ouvertes',
     'admin.market.listings.empty': 'Aucune annonce ouverte.',
+    'admin.market.state.simulated':
+        "La revente fonctionne dans la simulation monétaire de staging. Une suspension annule chaque annonce ouverte qu'elle couvre et libère les réservations. Les personnes concernées reçoivent le motif dans l'application et par e-mail.",
+    'admin.market.notes.title': 'Titres émis',
+    'admin.market.notes.table': 'Titres émis',
+    'admin.market.notes.explain':
+        "Suspendre la revente d'un titre, qu'il ait ou non une annonce ouverte.",
+    'admin.market.notes.empty': "Aucun titre n'a encore été émis.",
+    'admin.market.notes.halted': 'Suspendu',
     'admin.market.col.scope': 'Couvre',
     'admin.market.col.reason': 'Motif',
     'admin.market.col.halted_at': 'Suspendu',
@@ -2393,6 +2401,12 @@ const fr: Catalog = {
         'Un achat sur le marché secondaire est réglé',
     'admin.messaging.trigger.market.units_sold':
         "Les parts mises en vente d'un détenteur sont vendues",
+    'admin.messaging.trigger.market.listing_cancelled':
+        "La Conformité ou une suspension annule l'annonce d'un détenteur",
+    'admin.messaging.trigger.market.reservation_released':
+        "Une suspension libère la réservation d'un acheteur",
+    'admin.messaging.trigger.market.resale_reopened':
+        'Une suspension qui a arrêté un ordre est levée',
     'admin.messaging.trigger.wallet.payout_received':
         'Le service verse à un détenteur sa part d’un remboursement',
     'admin.messaging.trigger.wallet.deposit_received':
@@ -5305,6 +5319,7 @@ const fr: Catalog = {
     'investor.market.order_detail.status_expired': 'Expirée',
     'investor.market.order_detail.listed': 'Parts proposées',
     'investor.market.order_detail.ended': 'Terminée',
+    'investor.market.order_detail.reason': 'Motif',
     'investor.market.order_detail.status_reserved': 'Réservé par un acheteur',
     'investor.market.order_detail.status_reserved_for_you': 'Réservé pour vous',
     'investor.market.order_detail.filled': 'Exécuté',
@@ -6695,7 +6710,7 @@ const fr: Catalog = {
     'investor.help.risk.late.q':
         'Que se passe-t-il si une entreprise paie en retard ou fait défaut ?',
     'investor.help.risk.late.a':
-        'À l’échéance, ce qui se trouve dans le portefeuille de l’entreprise est prélevé et versé, et tout ce qui arrive ensuite est prélevé immédiatement. Des pénalités de retard de 5 % du montant impayé à l’échéance, au jour 7 et au jour 30 reviennent toutes aux détenteurs. Rozine n’en garde rien.\n\nLes frais de retard et pénalités courent chaque jour en cas de défaut et ne sont payables aux détenteurs de notes que lorsqu’ils sont effectivement recouvrés auprès de l’emprunteur. Rozine ne garantit ni n’avance le recouvrement des frais de retard.\n\nSi l’arriéré n’est pas réglé au jour 31, la note est en défaut. Un recouvrement est engagé mais peut ne pas restituer la totalité.',
+        'À l’échéance, ce qui se trouve dans le portefeuille de l’entreprise est prélevé et versé, et tout ce qui arrive ensuite est prélevé immédiatement. Des pénalités de retard de 5 % du montant impayé à l’échéance, au jour 7 et au jour 30 reviennent toutes aux détenteurs. Rozine n’en garde rien.\n\nLes pénalités de retard sont plafonnées à 15 % de l’échéance et ne sont versées aux détenteurs que lorsqu’elles sont effectivement recouvrées auprès de l’entreprise. Rozine ne les garantit ni ne les avance.\n\nSi l’arriéré n’est pas réglé au jour 31, la note est en défaut. Un recouvrement est engagé mais peut ne pas restituer la totalité.',
     'investor.help.portfolio.diversify.q': 'Comment diversifier ?',
     'investor.help.portfolio.diversify.a':
         'Répartissez votre argent entre plusieurs entreprises, secteurs et durées plutôt qu’une seule note. Si une entreprise paie en retard, les autres en atténuent l’effet.\n\nBeaucoup d’investisseurs fixent une limite par note et ajoutent de la variété au fil du temps.',
@@ -8535,6 +8550,25 @@ const fr: Catalog = {
         one: 'Votre {count} part de {title} est vendue. {amount} a été crédité sur votre portefeuille après {fee} de frais de revente.',
         other: 'Vos {count} parts de {title} sont vendues. {amount} a été crédité sur votre portefeuille après {fee} de frais de revente.',
     },
+    'investor.notices.market.listing_cancelled.title': 'Annonce annulée',
+    'investor.notices.market.listing_cancelled.body': {
+        one: 'Rozine a annulé votre annonce de {count} part de {title}. Motif : {reason}',
+        other: 'Rozine a annulé votre annonce de {count} parts de {title}. Motif : {reason}',
+    },
+    'investor.notices.market.listing_cancelled.body_halt': {
+        one: 'La revente de {title} est suspendue, votre annonce de {count} part a donc été annulée. Motif : {reason}',
+        other: 'La revente de {title} est suspendue, votre annonce de {count} parts a donc été annulée. Motif : {reason}',
+    },
+    'investor.notices.market.reservation_released.title': 'Réservation libérée',
+    'investor.notices.market.reservation_released.body': {
+        one: 'La revente de {title} est suspendue, votre réservation de {count} part a donc pris fin. Les fonds sont de retour dans votre portefeuille. Motif : {reason}',
+        other: 'La revente de {title} est suspendue, votre réservation de {count} parts a donc pris fin. Les fonds sont de retour dans votre portefeuille. Motif : {reason}',
+    },
+    'investor.notices.market.resale_reopened.title': 'Revente rouverte',
+    'investor.notices.market.resale_reopened.body':
+        'La revente de {title} a rouvert. Motif : {reason}',
+    'investor.notices.market.resale_reopened.body_market':
+        'Le marché de revente a rouvert. Motif : {reason}',
     'investor.notices.wallet.payout_received.title': 'Paiement reçu',
     'investor.notices.wallet.payout_received.body':
         '{net} est arrivé dans votre portefeuille de {title}, échéance {instalments} : {gross} moins {fee} de frais sur les gains.',
@@ -8631,7 +8665,7 @@ const fr: Catalog = {
         'La Conformité n’a pas pu l’approuver : {note}',
     'investor.checkout.risks.title': 'Avant d’investir',
     'investor.checkout.risks.lead':
-        'Lisez ces cinq déclarations. Vous les confirmez une seule fois ; le paiement ne vous demandera rien de plus.',
+        'Lisez ces six déclarations. Vous les confirmez une seule fois ; le paiement ne vous demandera rien de plus.',
     'investor.checkout.risks.understood': 'Je comprends tout ce qui précède',
     'investor.checkout.risks.accept': 'Continuer',
     'investor.checkout.risks.failed':
@@ -9083,7 +9117,7 @@ const fr: Catalog = {
     'investor.servicing.late_fees.total.collected': 'Encaissé',
     'investor.servicing.late_fees.total.outstanding': 'Pas encore encaissé',
     'investor.servicing.late_fees.disclosure':
-        'Les frais de retard et pénalités courent chaque jour en cas de défaut et ne sont payables aux détenteurs de notes que lorsqu’ils sont effectivement recouvrés auprès de l’emprunteur. Rozine ne garantit ni n’avance le recouvrement des frais de retard. Mention {version}.',
+        'Des pénalités de retard de 5 % du montant impayé s’ajoutent à l’échéance, au jour 7 et au jour 30, dans la limite de 15 % de l’échéance. Elles ne sont versées aux détenteurs de notes que lorsqu’elles sont effectivement recouvrées auprès de l’entreprise. Rozine ne garantit ni n’avance leur recouvrement. Mention {version}.',
     'investor.servicing.payouts.title': 'Versements',
     'investor.servicing.payouts.empty': 'Aucun versement pour le moment.',
     'investor.servicing.payouts.row': 'Échéance {index} · crédité le {date}',

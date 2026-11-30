@@ -29,10 +29,10 @@ describe('the landing page views', () => {
     it('opens on Invest with its calculator', () => {
         render(<Home />);
 
-        expect(heading(/Earn up to 15% lending/)).toBeInTheDocument();
+        expect(heading(/Earn up to 14% lending/)).toBeInTheDocument();
         expect(tab('Invest')).toHaveAttribute('aria-current', 'page');
         expect(screen.getByTestId('earn-back')).toHaveTextContent(
-            'RWF 111,730',
+            'RWF 112,500',
         );
         expect(
             screen.getByRole('heading', {
@@ -89,7 +89,7 @@ describe('the landing page views', () => {
         expect(window.location.hash).toBe('#help');
 
         fireEvent.click(tab('Invest'));
-        expect(heading(/Earn up to 15%/)).toBeInTheDocument();
+        expect(heading(/Earn up to 14%/)).toBeInTheDocument();
         expect(window.location.hash).toBe('');
         expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
     });
@@ -159,7 +159,7 @@ describe('the Invest calculator', () => {
             },
         );
         expect(screen.getByTestId('earn-back')).toHaveTextContent(
-            'RWF 1,117,300',
+            'RWF 1,125,000',
         );
 
         const term = within(screen.getByRole('group', { name: 'Term' }));
@@ -169,18 +169,47 @@ describe('the Invest calculator', () => {
             'true',
         );
         expect(screen.getByTestId('earn-back')).toHaveTextContent(
-            'RWF 1,114,750',
+            'RWF 1,115,000',
         );
 
         const rating = within(screen.getByRole('group', { name: 'Rating' }));
         fireEvent.click(rating.getByRole('button', { name: 'Strong' }));
         expect(screen.getByTestId('earn-back')).toHaveTextContent(
-            'RWF 1,106,250',
+            'RWF 1,110,000',
         );
         fireEvent.click(rating.getByRole('button', { name: 'Distressed' }));
         expect(screen.getByTestId('earn-back')).toHaveTextContent(
-            'RWF 1,123,250',
+            'RWF 1,125,000',
         );
+    });
+});
+
+describe('the app tour on Invest', () => {
+    it('draws the invest screen and the automatic investing settings', () => {
+        render(<Home />);
+
+        const deal = screen.getByRole('img', {
+            name: 'The Rozine app showing a business raising',
+        });
+        expect(deal).toHaveTextContent('Sebeya Logistics');
+        expect(deal).toHaveTextContent('6h 12m left for manual');
+        expect(deal).toHaveTextContent('RWF 113,000');
+        expect(deal).toHaveTextContent('6 months · cancel within 12 hours');
+
+        const automatic = screen.getByRole('img', {
+            name: 'The Rozine app showing automatic investing settings',
+        });
+        expect(automatic).toHaveTextContent('MONTHLY BUDGET');
+        expect(automatic).toHaveTextContent(
+            'Up to 25% in higher-return businesses',
+        );
+        expect(automatic).toHaveTextContent('Reinvest balance');
+        expect(automatic).toHaveTextContent('Sectors to skip');
+        expect(
+            screen.getByText(
+                'Cancel any investment within 12 hours for a full refund.',
+            ),
+        ).toBeInTheDocument();
     });
 });
 
@@ -201,24 +230,35 @@ describe('the Businesses view', () => {
             expect(
                 screen.getByRole('heading', {
                     level: 2,
-                    name: 'Pay 12.5–15% for the whole term, plus a 3% fee only if your raise succeeds.',
+                    name: 'Pay 13–16% for the whole term, plus a 2% fee only if your raise succeeds.',
                 }),
             ).toBeInTheDocument();
             const explanation = screen.getByText(
-                /Your return to investors is set from your verified rating and term/u,
+                /Your rate comes from one published table, by your verified rating and term/u,
             );
             expect(explanation).toHaveTextContent(
-                '12.5% to 15% of the amount, for the whole term, never per year.',
+                '13% to 16% of the amount, for the whole term, never per year.',
             );
             expect(explanation).toHaveTextContent(
-                'one-time 3% platform fee when your raise is funded.',
+                'one-time 2% platform fee when your raise is funded.',
             );
             expect(explanation).not.toHaveTextContent(/10\s*[–-]\s*15%/u);
             expect(
-                screen.getByText('Platform fee (3%, once)'),
+                screen.getByText('Platform fee (2%, once)'),
             ).toBeInTheDocument();
         },
     );
+
+    it('promises the money only once the raise is funded and the 12 hours have passed', () => {
+        render(<Home />);
+        fireEvent.click(tab('Businesses'));
+
+        const hero = screen.getByText(/Rwandan investors fund your growth/u);
+        expect(hero).toHaveTextContent(
+            "Once your raise is fully funded and investors' 12 hours have passed, the money is sent to your account.",
+        );
+        expect(hero).not.toHaveTextContent(/about a day/u);
+    });
 
     it('estimates the raise from yearly revenue', () => {
         render(<Home />);
@@ -254,7 +294,7 @@ describe('the Businesses view', () => {
         expect(first).toHaveAttribute('aria-expanded', 'false');
         expect(
             screen.getByText(
-                'Yes. After a clean repayment, you can raise again straight away, up to 1.5 times your last loan.',
+                'Yes. Pay on time and open your next raise in your final month, up to 1.5 times your current loan. The new money arrives once the current loan is repaid.',
             ),
         ).toBeInTheDocument();
 
@@ -275,7 +315,18 @@ describe('the How it works view', () => {
             screen.getByRole('heading', { name: 'Your money is back' }),
         ).toBeInTheDocument();
         expect(screen.getByText('Day 31')).toBeInTheDocument();
-        expect(screen.getByText('15%, less as you grow')).toBeInTheDocument();
+        expect(screen.getByText('Due date')).toBeInTheDocument();
+        expect(
+            screen.getByRole('heading', {
+                name: 'Every raise keeps 20% for investors who pick by hand.',
+            }),
+        ).toBeInTheDocument();
+        expect(screen.getByText('After 12 hours')).toBeInTheDocument();
+        expect(
+            screen.getByText(
+                'Rozine is paid by businesses: a 2% fee when a raise is funded, and 2 points of their rate.',
+            ),
+        ).toBeInTheDocument();
     });
 });
 
@@ -296,7 +347,7 @@ describe('the Help view', () => {
         ).toHaveAttribute('aria-expanded', 'true');
 
         fireEvent.click(
-            screen.getByRole('button', { name: /Is 15% per year\?/ }),
+            screen.getByRole('button', { name: /Is 14% per year\?/ }),
         );
         fireEvent.click(topics.getByRole('tab', { name: 'Account' }));
         expect(topics.getByRole('tab', { name: 'Account' })).toHaveAttribute(
@@ -307,8 +358,15 @@ describe('the Help view', () => {
             screen.getByRole('button', { name: /Who can invest\?/ }),
         ).toHaveAttribute('aria-expanded', 'true');
         expect(
-            screen.getAllByRole('link', { name: 'admin@rozine.rw' })[0],
-        ).toHaveAttribute('href', 'mailto:admin@rozine.rw');
+            screen.getAllByRole('link', { name: 'info@rozine.rw' })[0],
+        ).toHaveAttribute('href', 'mailto:info@rozine.rw');
+        const legalLinks = within(
+            screen.getByRole('navigation', { name: 'Legal' }),
+        ).getAllByRole('link');
+
+        for (const link of legalLinks) {
+            expect(link).toHaveClass('rz-tap');
+        }
 
         fireEvent.click(topics.getByRole('tab', { name: 'Your money' }));
         expect(
