@@ -24,7 +24,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 const ISSUED_LEGAL_DOCUMENTS = [
     'terms' => ['terms-2026-11-30', '0df8698f863c78cfc231e94347455ef0eca5e12aac13e675be9a28607366e441'],
     'privacy' => ['privacy-2026-11-23', '268c15329d9fd92ebe20e34ae19cb37481dd3e4db41bac7edfdcb1ee8943f250'],
-    'disclaimers' => ['disclaimers-2026-11-30', '912bfaa0e13bbb3a91012be38ebbe0108bba79ff11b2572e8e51337c1bcb55ad'],
+    'disclaimers' => ['disclaimers-2026-11-30-r2', '7fd74520facf3447ba8d24b728e289308149ed943300e023f4d96d177cc73f06'],
 ];
 
 function personWithoutLegalConsent(): User

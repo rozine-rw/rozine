@@ -1,6 +1,6 @@
 # Rozine Disclaimers
 
-Version `disclaimers-2026-11-30` · Effective 30 November 2026 · Issued by Rozine Technologies Ltd (TIN 156642791), Kigali, Rwanda
+Version `disclaimers-2026-11-30-r2` · Effective 30 November 2026 · Issued by Rozine Technologies Ltd (TIN 156642791), Kigali, Rwanda
 
 This page brings together every warning that appears on Rozine, word for word where it is shown in the apps, and explains what each one means for you. When you sign up, you tick a box to confirm you have read and understood them. We record the version and the exact time. These disclaimers form part of our [Terms and Conditions](/terms).
 
@@ -62,9 +62,9 @@ A note's return and repayment schedule are what the business has agreed to pay. 
 
 **Shown:** in your portfolio when a note is late.
 
-> Late charges and penalty fees are accrued daily upon default and are payable to note holders only as and when collected from the borrower. Rozine does not guarantee or advance late fee recoveries.
+> Late charges of 5% of the unpaid amount are added at the due date, day 7 and day 30, up to 15% of the instalment. They are paid to note holders only as and when collected from the business. Rozine does not guarantee or advance late charge recoveries.
 
-**What it means:** late charges are added to what the business owes. You receive your share only if and when the business actually pays them.
+**What it means:** late charges are added on those three days, not daily, and every franc collected goes to the note's holders. You receive your share only if and when the business actually pays them. If the arrears are not cleared by day 31, the note is in default and recovery starts, as set out in section 4.8 of the [Terms and Conditions](/terms).
 
 ## 8. Return figures
 
