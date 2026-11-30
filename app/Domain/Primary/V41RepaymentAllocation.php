@@ -10,7 +10,8 @@ use Brick\Math\RoundingMode;
 
 /**
  * NOTE-R05/COL-R01/OD-11 arithmetic, not a collection or wallet-posting capability.
- * The caller must authenticate the receipt, eligible dates and cumulative paid state under locks.
+ * The caller must authenticate the receipt, eligible dates and cumulative paid state under locks,
+ * and enforce note-state authority. This is not a default/recovery or acceleration implementation.
  * Holder amounts are aggregate budgets, not proof of individual pro-rata wallet payouts.
  * Late-charge allocations are holder-only budgets and never part of the CPA/Rozine spread.
  *
