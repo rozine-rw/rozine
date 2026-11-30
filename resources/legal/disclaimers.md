@@ -1,6 +1,6 @@
 # Rozine Disclaimers
 
-Version `disclaimers-2026-11-23-r2` · Effective 23 November 2026 · Issued by Rozine Technologies Ltd (TIN 156642791), Kigali, Rwanda
+Version `disclaimers-2026-11-29` · Effective 29 November 2026 · Issued by Rozine Technologies Ltd (TIN 156642791), Kigali, Rwanda
 
 This page brings together every warning that appears on Rozine, word for word where it is shown in the apps, and explains what each one means for you. When you sign up, you tick a box to confirm you have read and understood them. We record the version and the exact time. These disclaimers form part of our [Terms and Conditions](/terms).
 
@@ -20,14 +20,15 @@ This page brings together every warning that appears on Rozine, word for word wh
 
 **What it means:** you lend your money to a real business. If the business cannot pay, you can get back less than you put in, or nothing at all.
 
-## 3. The five risk statements
+## 3. The six risk statements
 
 **Shown:** once, after your identity is verified and before your wallet opens. You tick one box: "I understand all of the above". If the wording changes, you see it again.
 
 > - I can lose all the money I invest.
-> - There is no guarantee or collateral.
+> - There is no guarantee, collateral or reserve fund.
 > - Returns are paid only if the business pays.
 > - I may not find a buyer if I want to sell early.
+> - My investment is not covered by any investor compensation scheme.
 > - Rozine operates in the CMA sandbox under limits.
 
 **What they mean:**
@@ -36,6 +37,7 @@ This page brings together every warning that appears on Rozine, word for word wh
 - **Nothing backs your money.** There is no collateral, guarantee, insurance or reserve fund behind any note, and Rozine does not cover losses.
 - **You are paid only when the business pays.** Rozine passes on what it collects. It does not advance payments from its own money.
 - **Selling early is not certain.** Resale needs another investor willing to buy at your price.
+- **No compensation scheme.** No investor compensation scheme covers your investment if a business or Rozine fails.
 - **Limits apply.** The sandbox caps how big Rozine can grow, and the CMA can change or end it.
 
 ## 4. Rozine is a platform, not a lender
@@ -106,7 +108,7 @@ staging.rozine.rw is a test site. Businesses, deals, wallets, payments, disburse
 
 ## 15. Taxes
 
-You are responsible for any tax due on your returns or your business's income. Rozine does not give tax advice.
+Investors' returns are subject to 15% withholding tax on interest, a final tax that is the investor's responsibility. Rozine does not withhold it yet; see section 9.5 of the [Terms and Conditions](/terms). Businesses are responsible for any tax on their own income. Rozine does not give tax advice.
 
 ## 16. Language and translations
 

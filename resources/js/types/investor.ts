@@ -1729,7 +1729,7 @@ export type Commitment = {
 };
 
 /**
- * The five risk statements an Investor ticks before a first investment (BRS v2.0 KYC-R05). The
+ * The six risk statements an Investor ticks before a first investment (BRS v4.1 KYC-R05). The
  * server's exact wording is shown, because the acknowledgement binds its version and digest.
  * `action` is null once they are acknowledged.
  */

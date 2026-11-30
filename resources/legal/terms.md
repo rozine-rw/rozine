@@ -1,6 +1,6 @@
 # Rozine Terms and Conditions
 
-Version `terms-2026-11-23-r2` · Effective 23 November 2026 · Issued by Rozine Technologies Ltd (TIN 156642791), Kigali, Rwanda
+Version `terms-2026-11-29` · Effective 29 November 2026 · Issued by Rozine Technologies Ltd (TIN 156642791), Kigali, Rwanda
 
 These Terms are the agreement between you and Rozine Technologies Ltd ("Rozine", "we", "us"). They apply to everyone who uses Rozine: investors, businesses, Audit Partners and anyone who opens an account. Please read them with our [Privacy Notice](/privacy) and our [Disclaimers](/disclaimers). When you sign up, you tick a box to agree to each of the three. We record the version you agreed to and the exact time.
 
@@ -55,7 +55,7 @@ Platforms like Rozine must follow clear rules that protect investors and busines
 
 4.1. **What you buy.** A note is a fixed-return loan to one business. The business owes each holder directly, in proportion to the units they hold. One unit is RWF 5,000 of principal. Units are recorded on Rozine's ledger.
 
-4.2. **Risks you confirm.** After your identity is verified, and before your wallet opens, you confirm on one screen that you understand these five statements: I can lose all the money I invest. There is no guarantee or collateral. Returns are paid only if the business pays. I may not find a buyer if I want to sell early. Rozine operates in the CMA sandbox under limits. If this wording changes, you see the new wording once and confirm it again.
+4.2. **Risks you confirm.** After your identity is verified, and before your wallet opens, you confirm on one screen that you understand these six statements: I can lose all the money I invest. There is no guarantee, collateral or reserve fund. Returns are paid only if the business pays. I may not find a buyer if I want to sell early. My investment is not covered by any investor compensation scheme. Rozine operates in the CMA sandbox under limits. If this wording changes, you see the new wording once and confirm it again.
 
 4.3. **Return and schedule.** Each note pays a fixed total return, set when the note is issued, in equal monthly instalments over 3, 4, 5 or 6 months. The full schedule is shown before you commit.
 
@@ -75,7 +75,7 @@ Platforms like Rozine must follow clear rules that protect investors and busines
 
 ## 5. For businesses
 
-5.1. **Who may apply.** The business must be registered in Rwanda, have verified annual revenue of RWF 30,000,000 or more, and upload 36 months of bank and Mobile Money statements (12 months for a repeat issuer).
+5.1. **Who may apply.** The business must be an operating company registered in Rwanda that runs the activity being funded, have verified annual revenue of RWF 30,000,000 or more, and upload 36 months of bank and Mobile Money statements (12 months for a repeat issuer). A holding company cannot raise on behalf of its subsidiaries. A business that would lend or invest the money onward, such as a lender, a microfinance institution or an investment company, cannot apply.
 
 5.2. **Official representative.** One official representative acts for the business for every approval, acceptance and dispute. The person who signs up for the business confirms that they can bind it. A second signatory is never required on Rozine.
 
@@ -126,11 +126,13 @@ Rozine takes no share of late charges, no interest spread and nothing from a def
 
 9.1. **Our mistakes.** If Rozine causes you a loss, for example through a ledger error or staff misconduct, Rozine will compensate you in full from its own money. Losses because a business does not pay are the risk you accept and are not compensated.
 
-9.2. **Complaints.** You can complain in the app, by email to info@rozine.rw, or on WhatsApp Business. You get a reference number, an answer within 4 hours that we have it, and a resolution within 48 hours, or an explanation of why it will take longer and when to expect it. You may take your complaint to the CMA at any time.
+9.2. **Complaints.** You can complain in the app, by email to info@rozine.rw, or on WhatsApp Business. You get a reference number, an answer within 4 hours that we have it, and a resolution within 48 hours, or an explanation of why it will take longer and when to expect it. If you are not satisfied, your complaint goes to our Compliance Officer (the CEO, until a Head of Legal, Risk & Compliance is appointed), then to Rozine's board. You may take your complaint to the CMA at any time.
 
 9.3. **If Rozine stops operating.** We stop new raises, tell you and the CMA, and refund every commitment in raises that have not filled. Notes already issued continue to be collected and paid out to the end of their terms. You can withdraw your whole wallet balance free of charge.
 
 9.4. **Limits of our liability.** Apart from section 9.1, and as far as Rwandan law allows, Rozine is not liable for indirect or consequential losses, or for losses caused by a business not paying, a business failing, or events outside our control.
+
+9.5. **Tax on your returns.** Returns paid to investors are subject to 15% withholding tax on interest under Rwandan law. It is a final tax, and paying it is your responsibility. Rozine does not withhold this tax yet. During the sandbox we are asking the Rwanda Revenue Authority how Rozine can withhold and pay it for you, so that you have nothing to declare. We will tell you before that starts. Figures in the app are shown before tax.
 
 ## 10. General
 

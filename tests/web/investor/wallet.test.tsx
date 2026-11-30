@@ -253,7 +253,7 @@ describe('Wallet (C3)', () => {
     it('asks for the risk statements on Deposit instead of on every wallet visit (#663)', () => {
         inertia.shared = {
             risk_acknowledgement: {
-                version: 'brs-3.0-kyc-r05',
+                version: 'brs-4.1-kyc-r05',
                 statements_sha256: 'a'.repeat(64),
                 statements: [
                     {

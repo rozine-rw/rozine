@@ -8628,7 +8628,7 @@ const rw: Catalog = {
         'Compliance ntiyashoboye kuyemeza: {note}',
     'investor.checkout.risks.title': 'Mbere yo gushora',
     'investor.checkout.risks.lead':
-        'Soma aya magambo atanu. Uyemeza rimwe gusa; kwishyura ntibizongera kugira ikindi bikubaza.',
+        'Soma aya magambo atandatu. Uyemeza rimwe gusa; kwishyura ntibizongera kugira ikindi bikubaza.',
     'investor.checkout.risks.understood': 'Ndumva ibivuzwe haruguru byose',
     'investor.checkout.risks.accept': 'Komeza',
     'investor.checkout.risks.failed':
