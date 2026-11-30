@@ -9460,6 +9460,20 @@ const en = {
     'admin.coverage.open': 'View',
     'admin.coverage.open_named': 'Audit Partners in {district}',
     'admin.servicing.title': 'Repaying notes',
+    'admin.nav.arrears': 'Arrears',
+    'admin.section.arrears.title': 'Arrears and defaults',
+    'admin.section.arrears.subtitle':
+        'Late notes with the collection step now due, PAR30 against its 1.5% threshold, and PD.',
+    'admin.section.arrears.search': 'Search late notes by name or ID…',
+    'admin.servicing.arrears.title': 'Late notes',
+    'admin.servicing.arrears.table': 'Late notes',
+    'admin.servicing.arrears.caption':
+        'Most days past due first. Late from the due date, escalation at day 7, legal demand at day 30, default at day 31 unless cured. Nothing here charges, escalates or defaults a note.',
+    'admin.servicing.arrears.empty_title': 'No note is late',
+    'admin.servicing.arrears.empty_body':
+        'Notes appear here from the first day an instalment is past due.',
+    'admin.servicing.arrears.stats.late': 'Notes past due',
+    'admin.servicing.arrears.stats.pd': 'PD: not calibrated',
     'admin.servicing.table': 'Repaying notes',
     'admin.servicing.caption':
         'Latest first by days past due. Figures are read from servicing; nothing here collects, charges or escalates.',

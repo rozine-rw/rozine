@@ -9762,6 +9762,21 @@ const rw: Catalog = {
     'admin.coverage.open': 'Reba',
     'admin.coverage.open_named': 'Abafatanyabikorwa b’igenzura muri {district}',
     'admin.servicing.title': 'Inguzanyo ziri kwishyurwa',
+    'admin.nav.arrears': 'Ibirarane',
+    'admin.section.arrears.title': 'Ibirarane n’ibyananiranye',
+    'admin.section.arrears.subtitle':
+        'Inyandiko zatinze n’intambwe yo kwishyuza igezweho, PAR30 ugereranyije n’urugero rwa 1.5%, na PD.',
+    'admin.section.arrears.search':
+        'Shaka inyandiko yatinze ukoresheje izina cyangwa ID…',
+    'admin.servicing.arrears.title': 'Inyandiko zatinze',
+    'admin.servicing.arrears.table': 'Inyandiko zatinze',
+    'admin.servicing.arrears.caption':
+        'Izatinze cyane mbere. Gutinda bitangira ku munsi wo kwishyura, kuzamura ikibazo ku munsi wa 7, integuza y’amategeko ku munsi wa 30, kunanirwa ku munsi wa 31 keretse byakemuwe. Nta kintu hano gica amande, kizamura ikibazo cyangwa gitangaza ko inyandiko yananiranye.',
+    'admin.servicing.arrears.empty_title': 'Nta nyandiko yatinze',
+    'admin.servicing.arrears.empty_body':
+        'Inyandiko igaragara hano guhera ku munsi wa mbere igice cyayo kitishyuwe ku gihe.',
+    'admin.servicing.arrears.stats.late': 'Inyandiko zatinze',
+    'admin.servicing.arrears.stats.pd': 'PD: ntiripimwa',
     'admin.servicing.table': 'Inguzanyo ziri kwishyurwa',
     'admin.servicing.caption':
         'Izikererewe cyane ni zo zibanza. Imibare ivuye mu ikurikirana ry’ubwishyu; nta kintu hano cyishyuza, gica amande cyangwa kizamura ikibazo.',

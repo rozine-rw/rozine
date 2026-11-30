@@ -24,7 +24,7 @@ class StaffRepaymentsController extends Controller
         $read = $servicing->handle($actorId);
         $staff = $access->handle($actorId);
 
-        $resource = new StaffRepaymentsBoardResource([...$read, 'search' => trim((string) $request->validated('q', '')),
+        $resource = new StaffRepaymentsBoardResource([...$read, 'board' => 'repayments', 'search' => trim((string) $request->validated('q', '')),
             'roles' => $staff['roles'], 'permissions' => $staff['allowed_actions']]);
 
         return Inertia::render('admin/servicing', $resource->resolve($request));

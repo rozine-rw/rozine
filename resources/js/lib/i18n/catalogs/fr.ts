@@ -9805,6 +9805,21 @@ const fr: Catalog = {
     'admin.coverage.open': 'Voir',
     'admin.coverage.open_named': 'Partenaires d’audit à {district}',
     'admin.servicing.title': 'Notes en remboursement',
+    'admin.nav.arrears': 'Impayés',
+    'admin.section.arrears.title': 'Impayés et défauts',
+    'admin.section.arrears.subtitle':
+        'Les notes en retard avec l’étape de recouvrement due, le PAR30 face à son seuil de 1,5 % et la PD.',
+    'admin.section.arrears.search':
+        'Rechercher une note en retard par nom ou ID…',
+    'admin.servicing.arrears.title': 'Notes en retard',
+    'admin.servicing.arrears.table': 'Notes en retard',
+    'admin.servicing.arrears.caption':
+        'Les plus en retard d’abord. En retard dès l’échéance, escalade au jour 7, mise en demeure au jour 30, défaut au jour 31 sauf régularisation. Rien ici ne facture, n’escalade ni ne met une note en défaut.',
+    'admin.servicing.arrears.empty_title': 'Aucune note en retard',
+    'admin.servicing.arrears.empty_body':
+        'Une note apparaît ici dès le premier jour de retard d’une échéance.',
+    'admin.servicing.arrears.stats.late': 'Notes en retard',
+    'admin.servicing.arrears.stats.pd': 'PD : non calibrée',
     'admin.servicing.table': 'Notes en remboursement',
     'admin.servicing.caption':
         'Les plus en retard d’abord. Les chiffres viennent du suivi des remboursements ; rien ici ne prélève, ne facture ni n’escalade.',

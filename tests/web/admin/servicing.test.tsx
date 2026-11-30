@@ -41,6 +41,8 @@ const props = (
         contract_version: 'staff-servicing-read-v1',
         staff_access_version: 'staff-access-v1',
         allowed_actions: [],
+        board: 'repayments',
+        in_arrears: 1,
         mode: 'simulation',
         as_of: shell.server_time,
         coverage: { issued_notes: 1, available_notes: 1, complete: true },
@@ -248,5 +250,26 @@ describe('Repayments board', () => {
         expect(screen.getByText('Escalation due')).toBeInTheDocument();
         expect(screen.getByText('Legal demand due')).toBeInTheDocument();
         expect(screen.getByText('Late')).toBeInTheDocument();
+    });
+
+    it('shows the Risk Center arrears board with how many notes are late and PD as not calibrated', () => {
+        render(<AdminServicing {...props({ board: 'arrears' })} />);
+
+        expect(
+            screen.getByRole('group', { name: 'Late notes' }),
+        ).toBeInTheDocument();
+        expect(screen.getByText('Notes past due')).toBeInTheDocument();
+        expect(screen.getByText('PD: not calibrated')).toBeInTheDocument();
+        expect(screen.queryByText('Repaying notes')).not.toBeInTheDocument();
+    });
+
+    it('says no note is late on an empty arrears board', () => {
+        render(
+            <AdminServicing
+                {...props({ board: 'arrears', in_arrears: 0, notes: [] })}
+            />,
+        );
+
+        expect(screen.getByText('No note is late')).toBeInTheDocument();
     });
 });

@@ -64,6 +64,7 @@ export type StaffViewer = {
  * shows one only when its link is sent.
  */
 export type AdminOptionalSection =
+    | 'arrears'
     | 'book'
     | 'exceptions'
     | 'reconciliation'
@@ -2748,6 +2749,10 @@ export type AdminServicingProps = AdminFrameShellProps & {
     contract_version: 'staff-servicing-read-v1';
     staff_access_version: 'staff-access-v1';
     allowed_actions: never[];
+    /** Repayments under Payments, or the Risk Center's arrears board (late or unreadable notes only). */
+    board: 'repayments' | 'arrears';
+    /** How many listed notes are past due. */
+    in_arrears: number;
     mode: 'simulation' | 'unavailable';
     as_of: string;
     coverage: {
