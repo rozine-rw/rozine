@@ -249,6 +249,17 @@ describe('the Businesses view', () => {
         },
     );
 
+    it('promises the money only once the raise is funded and the 12 hours have passed', () => {
+        render(<Home />);
+        fireEvent.click(tab('Businesses'));
+
+        const hero = screen.getByText(/Rwandan investors fund your growth/u);
+        expect(hero).toHaveTextContent(
+            "Once your raise is fully funded and investors' 12 hours have passed, the money is sent to your account.",
+        );
+        expect(hero).not.toHaveTextContent(/about a day/u);
+    });
+
     it('estimates the raise from yearly revenue', () => {
         render(<Home />);
         fireEvent.click(tab('Businesses'));
@@ -349,6 +360,13 @@ describe('the Help view', () => {
         expect(
             screen.getAllByRole('link', { name: 'admin@rozine.rw' })[0],
         ).toHaveAttribute('href', 'mailto:admin@rozine.rw');
+        const legalLinks = within(
+            screen.getByRole('navigation', { name: 'Legal' }),
+        ).getAllByRole('link');
+
+        for (const link of legalLinks) {
+            expect(link).toHaveClass('rz-tap');
+        }
 
         fireEvent.click(topics.getByRole('tab', { name: 'Your money' }));
         expect(
