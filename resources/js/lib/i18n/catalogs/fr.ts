@@ -8665,7 +8665,7 @@ const fr: Catalog = {
         'La Conformité n’a pas pu l’approuver : {note}',
     'investor.checkout.risks.title': 'Avant d’investir',
     'investor.checkout.risks.lead':
-        'Lisez ces cinq déclarations. Vous les confirmez une seule fois ; le paiement ne vous demandera rien de plus.',
+        'Lisez ces six déclarations. Vous les confirmez une seule fois ; le paiement ne vous demandera rien de plus.',
     'investor.checkout.risks.understood': 'Je comprends tout ce qui précède',
     'investor.checkout.risks.accept': 'Continuer',
     'investor.checkout.risks.failed':

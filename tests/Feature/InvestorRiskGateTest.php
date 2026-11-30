@@ -10,12 +10,12 @@ use Illuminate\Support\Str;
 use Tests\Support\InvestorWalletFixture;
 
 /*
- * BRS v3.0 KYC-R05: a verified Investor acknowledges the five risk statements once, with one tick,
+ * BRS v4.1 KYC-R05: a verified Investor acknowledges the six risk statements once, with one tick,
  * when the Investor app opens. The shared `risk_acknowledgement` prop carries them on every Investor
  * page until they are acknowledged in their current wording, and checkout asks nothing extra.
  */
 
-it('carries the five statements and the acknowledge command on every Investor page until they are acknowledged', function (): void {
+it('carries the six statements and the acknowledge command on every Investor page until they are acknowledged', function (): void {
     $investor = InvestorWalletFixture::investor();
     $this->actingAs($investor['user']);
     $revision = (int) app(GetIdentityContext::class)->handle($investor['user']->id)['context_revision'];
@@ -23,7 +23,7 @@ it('carries the five statements and the acknowledge command on every Investor pa
     foreach (['investor.portfolio', 'investor.deals', 'investor.wallet'] as $route) {
         $due = $this->get(route($route))->assertOk()->viewData('page')['props']['risk_acknowledgement'];
 
-        expect($due)->toMatchArray(['version' => 'brs-3.0-kyc-r05', 'statements_sha256' => RiskStatements::sha256(), 'acknowledged' => false,
+        expect($due)->toMatchArray(['version' => 'brs-4.1-kyc-r05', 'statements_sha256' => RiskStatements::sha256(), 'acknowledged' => false,
             'identity_context_revision' => $revision, 'action' => ['url' => '/investor/risk-statements/acknowledgements', 'method' => 'post']])
             ->and(array_column($due['statements'], 'text'))->toBe(array_values(RiskStatements::STATEMENTS));
     }

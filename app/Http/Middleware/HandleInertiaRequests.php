@@ -115,7 +115,7 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
-     * The five risk statements a verified Investor has not yet acknowledged in their current wording
+     * The six risk statements a verified Investor has not yet acknowledged in their current wording
      * (BRS v3.0 KYC-R05), with the command that acknowledges them all with one tick. Null off the
      * Investor app, once acknowledged, and for anyone who is not an active, verified Investor.
      *
