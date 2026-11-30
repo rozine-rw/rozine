@@ -75,8 +75,11 @@ final class V41RepaymentAllocation
             if ($component === 'spread' && ! $amount->isZero()) {
                 $audit = BigInteger::of($schedule->instalments[$index - 1]['audit_partner_spread']);
                 $total = $limits[$index]['spread'];
-                $before = $state[$index]['spread']->multipliedBy($audit)->dividedBy($total, RoundingMode::Down);
-                $after = $state[$index]['spread']->plus($amount)->multipliedBy($audit)->dividedBy($total, RoundingMode::Down);
+                $before = $state[$index]['spread']->isEqualTo($total) ? $audit
+                    : $state[$index]['spread']->multipliedBy(V41NoteSchedule::CPA_SPREAD_BPS)->dividedBy(10000, RoundingMode::Down);
+                $afterSpread = $state[$index]['spread']->plus($amount);
+                $after = $afterSpread->isEqualTo($total) ? $audit
+                    : $afterSpread->multipliedBy(V41NoteSchedule::CPA_SPREAD_BPS)->dividedBy(10000, RoundingMode::Down);
                 $applied[$index]['audit_partner_spread'] = $applied[$index]['audit_partner_spread']->plus($after->minus($before));
                 $applied[$index]['rozine_spread'] = $applied[$index]['rozine_spread']->plus($amount->minus($after->minus($before)));
             }

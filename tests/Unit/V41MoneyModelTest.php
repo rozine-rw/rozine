@@ -165,6 +165,15 @@ it('pays all remaining holder shares before any remaining spread on full early r
         ->and($spread['unapplied'])->toBe('0');
 });
 
+it('calculates a partial CPA share before rounding the scheduled full-payment share', function (): void {
+    $plan = V41NoteSchedule::build('3005000', 'Strong', 4);
+    $partial = V41RepaymentAllocation::allocate('852667', $plan, [1]);
+    expect($partial['allocations'][1])->toMatchArray(['holders' => '837643', 'spread' => '15024',
+        'audit_partner_spread' => '3756', 'rozine_spread' => '11268']);
+    $last = V41RepaymentAllocation::allocate('1', $plan, [1], $partial['paid']);
+    expect($last['allocations'][1])->toMatchArray(['spread' => '1', 'audit_partner_spread' => '0', 'rozine_spread' => '1']);
+});
+
 it('carries a counteroffer schedule into allocation without changing any promised term', function (): void {
     $quote = (new V41LoanCapacity)->evaluate('12000000', 'Strong', 6, BigRational::of('3200000'), BigRational::of('160000000'));
     $plan = V41NoteSchedule::build($quote['offer']['principal'], 'Strong', 6);
