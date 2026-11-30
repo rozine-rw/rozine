@@ -488,7 +488,7 @@ final readonly class EloquentSecondaryMarket implements SecondaryBoard, Secondar
         $this->noticeReopened($halt, $reason);
 
         return new OperationResult('SECONDARY_HALT_LIFTED', ['halt_id' => $halt->id, 'note_id' => $noteId, 'reason' => $reason,
-            'lifted_at' => $now->format(DateTimeInterface::ATOM)], 1);
+            'lifted_at' => $now->format(DateTimeInterface::ATOM), 'market_still_halted' => $this->activeHalt(null) !== null], 1);
     }
 
     /**

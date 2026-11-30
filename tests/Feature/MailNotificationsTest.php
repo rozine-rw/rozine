@@ -238,7 +238,7 @@ test('a resale update names the note, what happened to the order and the reason 
     'one note reopened' => [fn () => ResaleUpdate::reopened('Kivu Harvest', 'Business under review.', 'https://rozine.test/investor/market'),
         'Resale has reopened on Kivu Harvest', 'success', 'Compliance lifted the halt on Kivu Harvest.'],
     'market reopened' => [fn () => ResaleUpdate::reopened('', 'Business under review.', 'https://rozine.test/investor/market'),
-        'Resale has reopened on the resale market', 'success', 'Compliance lifted the halt on the resale market.'],
+        'The resale market has reopened', 'success', 'Compliance lifted the halt on the resale market.'],
 ]);
 
 test('an application decision gives its outcome and, unless approved, the reason', function (ApplicationOutcome $outcome, ?string $reason, string $subject, string $tone, string $line) {

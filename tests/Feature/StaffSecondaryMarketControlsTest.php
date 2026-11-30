@@ -207,6 +207,18 @@ it('keeps a note shut after the market halt lifts while its own halt holds, then
     expect(reopenNotices($this->sellerParty))->toBe([['title' => app(CampaignTitles::class)->title(strtoupper($this->noteId)), 'reason' => 'Review closed.']]);
 });
 
+it('says resale stays shut when a note halt lifts while the whole market is still halted (QA #816)', function (): void {
+    ($this->command)('staff.secondary.halt', ['note_id' => $this->noteId, 'reason' => 'Business under review.'])->assertSessionHasNoErrors();
+    ($this->command)('staff.secondary.halt', ['note_id' => '', 'reason' => 'Suspected wash trading.'])->assertSessionHasNoErrors();
+    ($this->command)('staff.secondary.lift', ['note_id' => $this->noteId, 'reason' => 'Review closed.'])->assertSessionHasNoErrors();
+    PrimaryHoldingFixture::flushDeferredChecks();
+
+    $this->actingAs($this->compliance)->get('/admin/secondary-market')->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->hasFlash('toast', ['type' => 'success',
+            'message' => 'Halt lifted. Resale stays shut while the whole market is halted, so no one has been told it reopened yet.']));
+    expect(reopenNotices($this->sellerParty))->toBe([]);
+});
+
 it('cancels one listing with the reason shown to the seller, and refuses one that has ended (SEC-R09)', function (): void {
     $cancel = fn (string $reason) => ($this->command)('staff.secondary.listings.cancel', ['reason' => $reason], ['listing' => $this->listing['listing_id']]);
 
