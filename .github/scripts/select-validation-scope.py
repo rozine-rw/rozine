@@ -162,7 +162,7 @@ class PreflightPublicationPending(PublicationPending):
 
 
 class CoordinationArtifactIndex(dict):
-    """Complete identity descriptors and per-run sizes from one inventory."""
+    """Complete identity descriptors and per-run sizes for pinned failed runs."""
 
     def __init__(self):
         super().__init__()
@@ -853,9 +853,9 @@ def select_canonical_candidate(env):
     # Its immutable claim remains authoritative; a waiter cannot take over.
     retry = not intent and (int(current["run_attempt"]) > 1 or current["event"] == "workflow_dispatch")
     retry_started = datetime.datetime.fromisoformat(current.get("run_started_at", current["created_at"]).replace("Z", "+00:00"))
-    inventory = coordination_artifact_index(repository)
     failed_peers = []
     relevant_names = set()
+    historical_runs = []
     refreshed_sources = set()
 
     def refresh_inventory_before_source(source):
@@ -877,6 +877,10 @@ def select_canonical_candidate(env):
             continue
         name = f"ci-coordination-identity-{run['id']}-{run['run_attempt']}"
         relevant_names.add(name)
+        historical_runs.append(run)
+    inventory = coordination_artifact_index(repository, historical_runs)
+    for run in historical_runs:
+        name = f"ci-coordination-identity-{run['id']}-{run['run_attempt']}"
         if name not in inventory:
             continue
         if inventory.run_sizes.get(run["id"], 0) > 1000:
@@ -1224,10 +1228,77 @@ def workflow_history(repository):
         return runs
 
 
-def coordination_artifact_index(repository):
-    # One bounded paginated request replaces a serial lookup for every old
-    # unsuccessful run. Absence is usable only from a complete stable inventory.
+def stable_coordination_artifacts(endpoint, maximum, remaining):
+    """Complete a bounded endpoint, never combine pages from different reads."""
+    for attempt in range(3):
+        first = api(endpoint, timeout=remaining())
+        total = first["total_count"]
+        if type(total) is not int or not 0 <= total <= maximum:
+            raise CoordinationRefusal("coordination_artifact_inventory_exceeds_bound")
+        count = max(1, (total + 99) // 100)
+        responses = [first] + [api(f"{endpoint}&page={page}", timeout=remaining()) for page in range(2, count + 1)]
+        artifacts = [item for response in responses for item in response["artifacts"]]
+        if any(not isinstance(item, dict) or not isinstance(item.get("name"), str)
+               or type(item.get("id")) is not int or item["id"] <= 0 for item in artifacts):
+            raise CoordinationRefusal("coordination_artifact_inventory_invalid_descriptor")
+        complete = (all(response["total_count"] == total for response in responses)
+                    and len(artifacts) == total and len({item["id"] for item in artifacts}) == total
+                    and all(len(response["artifacts"]) == min(100, max(0, total - page * 100))
+                            for page, response in enumerate(responses)))
+        if complete and count > 1:
+            anchor = api(endpoint, timeout=remaining())
+            complete = anchor["total_count"] == total and anchor["artifacts"] == first["artifacts"]
+        if complete:
+            remaining()
+            return artifacts
+        if attempt == 2:
+            raise CoordinationRefusal("coordination_artifact_inventory_incomplete_or_changed")
+        diagnostic("retrying_unstable_coordination_artifact_inventory")
+        time.sleep(min(1, remaining()))
+
+
+def complete_global_coordination_artifacts(repository, first, remaining):
+    """Cheaper dense-history path: use only a complete stable repository read.
+
+    One unstable pass falls back to scoped reads under the SAME deadline. No
+    descriptor or absence from the discarded pass is used in the decision.
+    """
     endpoint = f"repos/{repository}/actions/artifacts?per_page=100"
+    total = first["total_count"]
+    count = max(1, (total + 99) // 100)
+    responses = [first] + [None] * (count - 1)
+    if count > 1:
+        readers = ThreadPoolExecutor(max_workers=4)
+        def read_page(page):
+            return api(f"{endpoint}&page={page}", timeout=remaining())
+        try:
+            futures = {readers.submit(contextvars.copy_context().run, read_page, page): page for page in range(2, count + 1)}
+            for future in as_completed(futures, timeout=remaining()):
+                responses[futures[future] - 1] = future.result()
+        except TimeoutError:
+            raise CoordinationRefusal("coordination_artifact_inventory_incomplete_or_changed") from None
+        finally:
+            readers.shutdown(wait=True, cancel_futures=True)
+    artifacts = [item for response in responses for item in response["artifacts"]]
+    if any(not isinstance(item, dict) or not isinstance(item.get("name"), str)
+           or type(item.get("id")) is not int or item["id"] <= 0 for item in artifacts):
+        raise CoordinationRefusal("coordination_artifact_inventory_invalid_descriptor")
+    complete = (all(response["total_count"] == total for response in responses)
+                and len(artifacts) == total and len({item["id"] for item in artifacts}) == total
+                and all(len(response["artifacts"]) == min(100, max(0, total - page * 100))
+                        for page, response in enumerate(responses)))
+    if complete and count > 1:
+        anchor = api(endpoint, timeout=remaining())
+        complete = anchor["total_count"] == total and anchor["artifacts"] == first["artifacts"]
+    remaining()
+    return artifacts if complete else None
+
+
+def coordination_artifact_index(repository, runs):
+    # Scope is the already-eligible failed run/attempt set, not every artifact in
+    # the repository. Both full run inventories and exact-name lookups matter:
+    # a name published under another run must not become false absence, and a
+    # second run must not hide a duplicate identity behind a valid first match.
     count_lookup("repository_inventory_reads")
     deadline = bounded_read_deadline()
     parent_deadline = _follower_read_deadline.get()
@@ -1241,64 +1312,88 @@ def coordination_artifact_index(repository):
             raise CoordinationRefusal("coordination_artifact_inventory_incomplete_or_changed")
         return min(seconds, parent_deadline - now) if parent_deadline is not None else seconds
 
-    def read_page(number):
-        return api(f"{endpoint}&page={number}", timeout=remaining())
+    remaining()
+    if (len(runs) > 5000 or any(type(run.get(key)) is not int or run[key] <= 0 for run in runs for key in ("id", "run_attempt"))
+            or len({run["id"] for run in runs}) != len(runs)):
+        raise CoordinationRefusal("coordination_artifact_inventory_invalid_run_scope")
+    if not runs:
+        return CoordinationArtifactIndex()
+    # One advisory page chooses the cheaper bounded strategy. Its contents are
+    # never evidence unless the whole repository read completes and reanchors.
+    first = api(f"repos/{repository}/actions/artifacts?per_page=100", timeout=remaining())
+    total = first["total_count"]
+    if type(total) is not int or total < 0:
+        raise CoordinationRefusal("coordination_artifact_inventory_exceeds_bound")
+    pages_needed = max(1, (total + 99) // 100)
+    if total <= 10000 and pages_needed + int(pages_needed > 1) <= 2 * len(runs):
+        artifacts = complete_global_coordination_artifacts(repository, first, remaining)
+        if artifacts is not None:
+            names = {f"ci-coordination-identity-{run['id']}-{run['run_attempt']}": run["id"] for run in runs}
+            index = CoordinationArtifactIndex()
+            run_ids = set(names.values())
+            for item in artifacts:
+                run_id = item["workflow_run"]["id"]
+                if run_id in run_ids:
+                    index.run_sizes[run_id] = index.run_sizes.get(run_id, 0) + 1
+                if item["name"] in names:
+                    if item["name"] in index:
+                        raise CoordinationRefusal("coordination_artifact_inventory_duplicate_identity")
+                    if type(run_id) is not int or run_id != names[item["name"]]:
+                        raise CoordinationRefusal("coordination_artifact_inventory_run_binding_mismatch")
+                    index[item["name"]] = copy.deepcopy(item)
+            if any(size > 1000 for size in index.run_sizes.values()):
+                raise CoordinationRefusal("coordination_artifact_inventory_exceeds_bound")
+            count_lookup("complete_global_coordination_inventories")
+            return index
+        diagnostic("unstable_global_inventory_using_scoped_reads")
+    count_lookup("scoped_coordination_inventories")
 
-    for attempt in range(3):
-        # Concurrent uploads can move page boundaries. Discard every page of
-        # an unstable read; never combine it with a later inventory.
-        first = api(endpoint, timeout=remaining())
-        total = first["total_count"]
-        if not isinstance(total, int) or not 0 <= total <= 10000:
-            raise CoordinationRefusal("coordination_artifact_inventory_exceeds_bound")
-        count = max(1, (total + 99) // 100)
-        responses = [first] + [None] * (count - 1)
-        if count > 1:
-            readers = ThreadPoolExecutor(max_workers=4)
-            try:
-                futures = {readers.submit(contextvars.copy_context().run, read_page, number): number for number in range(2, count + 1)}
-                for future in as_completed(futures, timeout=remaining()):
-                    responses[futures[future] - 1] = future.result()
-            except TimeoutError:
-                raise CoordinationRefusal("coordination_artifact_inventory_incomplete_or_changed") from None
-            finally:
-                readers.shutdown(wait=True, cancel_futures=True)
-        artifacts = [artifact for response in responses for artifact in response["artifacts"]]
-        for artifact in artifacts:
-            if not isinstance(artifact["name"], str):
-                raise CoordinationRefusal("coordination_artifact_inventory_invalid_name")
-        complete = (all(response["total_count"] == total for response in responses)
-                    and len(artifacts) == total and len({artifact["id"] for artifact in artifacts}) == total
-                    and all(len(response["artifacts"]) == min(100, max(0, total - page * 100))
-                            for page, response in enumerate(responses)))
-        if complete and count > 1:
-            anchor = api(endpoint, timeout=remaining())
-            complete = anchor["total_count"] == total and anchor["artifacts"] == first["artifacts"]
-        if not complete:
-            if attempt == 2:
-                raise CoordinationRefusal("coordination_artifact_inventory_incomplete_or_changed")
-            diagnostic("retrying_unstable_coordination_artifact_inventory")
-            time.sleep(min(1, remaining()))
-            continue
-        remaining()  # Do not accept a read that finished outside its budget.
-        index = CoordinationArtifactIndex()
-        for artifact in artifacts:
-            run_id = artifact["workflow_run"]["id"]
-            index.run_sizes[run_id] = index.run_sizes.get(run_id, 0) + 1
-            if artifact["name"].startswith("ci-coordination-identity-"):
-                name = artifact["name"]
-                if name in index:
+    def read(run):
+        name = f"ci-coordination-identity-{run['id']}-{run['run_attempt']}"
+        count_lookup("coordination_run_inventory_reads")
+        artifacts = stable_coordination_artifacts(f"repos/{repository}/actions/runs/{run['id']}/artifacts?per_page=100", 1000, remaining)
+        if any(type(item.get("workflow_run", {}).get("id")) is not int or item["workflow_run"]["id"] != run["id"] for item in artifacts):
+            raise CoordinationRefusal("coordination_artifact_inventory_run_binding_mismatch")
+        matching = [item for item in artifacts if item["name"] == name]
+        if len(matching) > 1:
+            raise CoordinationRefusal("coordination_artifact_inventory_duplicate_identity")
+        count_lookup("coordination_name_inventory_reads")
+        filtered = stable_coordination_artifacts(f"repos/{repository}/actions/artifacts?per_page=100&name={name}", 1, remaining)
+        if any(item["name"] != name or type(item.get("workflow_run", {}).get("id")) is not int
+               or item["workflow_run"]["id"] != run["id"] for item in filtered):
+            raise CoordinationRefusal("coordination_artifact_inventory_run_binding_mismatch")
+        if matching != filtered:
+            raise CoordinationRefusal("coordination_artifact_inventory_incomplete_or_changed")
+        return name, filtered, len(artifacts)
+
+    index = CoordinationArtifactIndex()
+    readers = ThreadPoolExecutor(max_workers=4)
+    try:
+        futures = [readers.submit(contextvars.copy_context().run, read, run) for run in runs]
+        ids = set()
+        for future in as_completed(futures, timeout=remaining()):
+            name, artifacts, size = future.result()
+            index.run_sizes[int(name.rsplit("-", 2)[1])] = size
+            for artifact in artifacts:
+                if artifact["id"] in ids:
                     raise CoordinationRefusal("coordination_artifact_inventory_duplicate_identity")
+                ids.add(artifact["id"])
                 index[name] = copy.deepcopy(artifact)
-        return index
+    except TimeoutError:
+        raise CoordinationRefusal("coordination_artifact_inventory_incomplete_or_changed") from None
+    finally:
+        readers.shutdown(wait=True, cancel_futures=True)
+    remaining()
+    return index
 
 
 def revalidate_historical_inventory(repository, original, names):
     # Absence also matters: a failed peer can publish its identity after the
     # initial read. Compare complete descriptors, never only IDs or counts.
     if names:
-        latest = coordination_artifact_index(repository)
-        runs = {int(name.rsplit("-", 2)[1]) for name in names}
+        scope = [{"id": int(name.rsplit("-", 2)[1]), "run_attempt": int(name.rsplit("-", 1)[1])} for name in sorted(names)]
+        latest = coordination_artifact_index(repository, scope)
+        runs = {run["id"] for run in scope}
         if (any(original.get(name) != latest.get(name) for name in names)
                 or any(original.run_sizes.get(run, 0) != latest.run_sizes.get(run, 0) for run in runs)):
             raise CoordinationRefusal("coordination_inventory_changed_before_decision")
