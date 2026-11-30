@@ -358,8 +358,8 @@ describe('the Help view', () => {
             screen.getByRole('button', { name: /Who can invest\?/ }),
         ).toHaveAttribute('aria-expanded', 'true');
         expect(
-            screen.getAllByRole('link', { name: 'admin@rozine.rw' })[0],
-        ).toHaveAttribute('href', 'mailto:admin@rozine.rw');
+            screen.getAllByRole('link', { name: 'info@rozine.rw' })[0],
+        ).toHaveAttribute('href', 'mailto:info@rozine.rw');
         const legalLinks = within(
             screen.getByRole('navigation', { name: 'Legal' }),
         ).getAllByRole('link');
