@@ -686,8 +686,8 @@ function EarnCard() {
                     textWrap: 'pretty',
                 }}
             >
-                Example rates for the whole term, after Rozine's 15% earnings
-                fee. Not guaranteed.
+                Example returns for the whole term. Rozine takes no fee from
+                them. Not guaranteed.
             </span>
         </div>
     );
@@ -1249,7 +1249,7 @@ const LATE_DAYS: ReadonlyArray<[string, string, string]> = [
 
 const FEES: ReadonlyArray<[string, string]> = [
     ['To invest', 'Nothing'],
-    ['On the return you earn', '15%, less as you grow'],
+    ['On the return you earn', 'Nothing'],
     ['Selling a note early', '2%, seller only'],
     ['Buying a resale note', 'Nothing'],
 ];
@@ -1527,7 +1527,7 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                                 whiteSpace: 'nowrap',
                                             }}
                                         >
-                                            15%
+                                            14%
                                         </span>{' '}
                                         lending to profitable businesses.
                                     </h1>
@@ -2545,8 +2545,8 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                             textWrap: 'balance',
                                         }}
                                     >
-                                        Pay 12.5–15% for the whole term, plus a
-                                        3% fee only if your raise succeeds.
+                                        Pay 13–16% for the whole term, plus a 2%
+                                        fee only if your raise succeeds.
                                     </h2>
                                     <p
                                         style={{
@@ -2557,12 +2557,12 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                             textWrap: 'pretty',
                                         }}
                                     >
-                                        Your return to investors is set from
-                                        your verified rating and term: 12.5% to
-                                        15% of the amount, for the whole term,
-                                        never per year. Rozine charges a
-                                        one-time 3% platform fee when your raise
-                                        is funded. Stronger businesses pay less.
+                                        Your rate is set from your verified
+                                        rating and term: 13% to 16% of the
+                                        amount, for the whole term, never per
+                                        year. Rozine charges a one-time 2%
+                                        platform fee when your raise is funded.
+                                        Stronger businesses pay less.
                                     </p>
                                 </div>
                                 <div
@@ -2586,18 +2586,18 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                             color: '#8894a8',
                                         }}
                                     >
-                                        EXAMPLE · RWF 20M OVER 6 MONTHS AT 14%
+                                        EXAMPLE · RWF 24M OVER 6 MONTHS AT 14.5%
                                     </span>
                                     {(
                                         [
-                                            ['You raise', 'RWF 20,000,000'],
+                                            ['You raise', 'RWF 24,000,000'],
                                             [
-                                                'Return to investors (14%)',
-                                                'RWF 2,800,000',
+                                                'Rate for the term (14.5%)',
+                                                'RWF 3,480,000',
                                             ],
                                             [
-                                                'Platform fee (3%, once)',
-                                                'RWF 600,000',
+                                                'Platform fee (2%, once)',
+                                                'RWF 480,000',
                                             ],
                                         ] as const
                                     ).map(([name, value]) => (
@@ -2646,7 +2646,7 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                                 color: '#6fd7b1',
                                             }}
                                         >
-                                            RWF 3,800,000
+                                            RWF 4,580,000
                                         </span>
                                     </div>
                                     <span

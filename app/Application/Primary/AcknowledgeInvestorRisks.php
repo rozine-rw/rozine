@@ -6,7 +6,7 @@ namespace App\Application\Primary;
 
 use App\Application\Primary\Contracts\RiskAcknowledgements;
 
-/** The Investor's acknowledgement of the five risk statements before a first investment (KYC-R05). */
+/** The Investor's acknowledgement of the six risk statements before a first investment (KYC-R05). */
 final readonly class AcknowledgeInvestorRisks
 {
     public function __construct(private RiskAcknowledgements $acknowledgements) {}

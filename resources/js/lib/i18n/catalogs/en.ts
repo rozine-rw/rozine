@@ -8311,7 +8311,7 @@ const en = {
         'Compliance could not approve it: {note}',
     'investor.checkout.risks.title': 'Before you invest',
     'investor.checkout.risks.lead':
-        'Please read these five statements. You confirm them once; checkout then has nothing extra to ask.',
+        'Please read these six statements. You confirm them once; checkout then has nothing extra to ask.',
     'investor.checkout.risks.understood': 'I understand all of the above',
     'investor.checkout.risks.accept': 'Continue',
     'investor.checkout.risks.failed':

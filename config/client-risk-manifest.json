@@ -15,8 +15,8 @@
         }
     },
     "nonCriticalApprovals": {},
-    "sourceManifestSha256": "6f359cd5ea7f47201adf8bd01a4f4287c5b6305fd3fd23fe1563dbff47487080",
-    "coverageSetSha256": "7702c7982f02129cb1cc28cb4a11398f26a343d738c442bd2156186c0fb04aad",
+    "sourceManifestSha256": "fc6aa047b201d8a224b79fc9df8787f63d251a9a59db7781e2528c0cdfd26e6e",
+    "coverageSetSha256": "f6e32834b2e0e9efbce328823bdb1483a9af5072811913b997bf75fb82bf2492",
     "thresholds": {
         "critical": {
             "global": {
@@ -64,9 +64,12 @@
         "resources/js/components/admin/kyc-documents.tsx",
         "resources/js/components/admin/kyc-review.tsx",
         "resources/js/components/admin/ledger/entry-drawer.tsx",
+        "resources/js/components/admin/market-oversight.tsx",
         "resources/js/components/admin/parties/action-log.tsx",
         "resources/js/components/admin/parties/business-audit.tsx",
+        "resources/js/components/admin/parties/business-readiness.tsx",
         "resources/js/components/admin/parties/directory-table.tsx",
+        "resources/js/components/admin/parties/institution-drawer.tsx",
         "resources/js/components/admin/parties/invite-operator.tsx",
         "resources/js/components/admin/parties/onboard-business.tsx",
         "resources/js/components/admin/parties/party-drawer.tsx",
@@ -413,6 +416,7 @@
         "resources/js/lib/landing.ts",
         "resources/js/lib/pass-card-image.ts",
         "resources/js/lib/pulse.ts",
+        "resources/js/lib/role-application-answers.ts",
         "resources/js/lib/rozine/dispute-note.ts",
         "resources/js/lib/rozine/format.ts",
         "resources/js/lib/rozine/operation.ts",
@@ -430,6 +434,7 @@
         "resources/js/pages/admin/disbursements.tsx",
         "resources/js/pages/admin/events.tsx",
         "resources/js/pages/admin/exceptions.tsx",
+        "resources/js/pages/admin/institutions.tsx",
         "resources/js/pages/admin/investor-verifications.tsx",
         "resources/js/pages/admin/ledger.tsx",
         "resources/js/pages/admin/messaging.tsx",
