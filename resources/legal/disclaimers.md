@@ -1,6 +1,6 @@
 # Rozine Disclaimers
 
-Version `disclaimers-2026-11-29` · Effective 29 November 2026 · Issued by Rozine Technologies Ltd (TIN 156642791), Kigali, Rwanda
+Version `disclaimers-2026-11-30` · Effective 30 November 2026 · Issued by Rozine Technologies Ltd (TIN 156642791), Kigali, Rwanda
 
 This page brings together every warning that appears on Rozine, word for word where it is shown in the apps, and explains what each one means for you. When you sign up, you tick a box to confirm you have read and understood them. We record the version and the exact time. These disclaimers form part of our [Terms and Conditions](/terms).
 
@@ -66,13 +66,13 @@ A note's return and repayment schedule are what the business has agreed to pay. 
 
 **What it means:** late charges are added to what the business owes. You receive your share only if and when the business actually pays them.
 
-## 8. Fee figures
+## 8. Return figures
 
-**Shown:** at checkout.
+**Shown:** on the home page, beside the example returns.
 
-> The exact fee is worked out on each repayment once your notes are reserved, so it can differ by a few francs.
+> Rates are for the whole term, not per year. No fee on what you earn. Not guaranteed.
 
-**What it means:** the earnings fee is a percentage of each return payment, rounded to whole francs. The total you see at checkout is an estimate that can differ by a few francs from the sum of the actual fees.
+**What it means:** the rate a business pays covers the whole term of 3 to 6 months. It is not an annual rate. You receive that rate less Rozine's 2-point spread, and Rozine takes no fee from your earnings. The spread is taken from the business's instalment only after investors are paid in full. Payouts are rounded to whole francs. A return is paid only if the business pays.
 
 ## 9. Business information and CPA checks
 
