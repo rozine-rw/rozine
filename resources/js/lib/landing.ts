@@ -291,7 +291,7 @@ const ACCOUNT: ReadonlyArray<Faq> = [
         'Is there a limit on how much I invest?',
         'In each raise, a person can invest up to 10% and a company up to 25%, so every business is backed by many investors.',
     ],
-    ['How do I contact Rozine?', 'Email admin@rozine.rw. A person answers.'],
+    ['How do I contact Rozine?', 'Email info@rozine.rw. A person answers.'],
 ];
 
 /** The Help view's topics and their questions. */
