@@ -34,6 +34,9 @@ const oversight = (
         },
     ],
     notes: [],
+    trades: [],
+    trade_count: 0,
+    fees_collected: { currency: 'RWF', amount: '0' },
     ...overrides,
 });
 
@@ -250,6 +253,45 @@ describe('Secondary Market resale controls (SEC-R08, SEC-R09)', () => {
                 reason: 'Business under review.',
             }),
         });
+    });
+
+    it("lists settled trades with the sellers' fees that Finance counts (#824)", () => {
+        render(
+            page(
+                oversight({
+                    trades: [
+                        {
+                            transfer_id: '01jx5b3m2k4q6r8t0v2w4y6z8e',
+                            note_id: NOTE,
+                            deal_name: 'Kivu Harvest',
+                            units: '3',
+                            price: { currency: 'RWF', amount: '2700' },
+                            gross: { currency: 'RWF', amount: '8100' },
+                            seller_fee: { currency: 'RWF', amount: '81' },
+                            settled_at: '2026-11-26T09:30:00+00:00',
+                        },
+                    ],
+                    trade_count: 1,
+                    fees_collected: { currency: 'RWF', amount: '81' },
+                }),
+            ),
+        );
+
+        const trades = screen.getByRole('group', { name: 'Recent trades' });
+        expect(
+            within(trades).getByText(/^1 trade so far\. Its seller paid/),
+        ).toBeInTheDocument();
+        const row = within(trades).getAllByRole('row')[1];
+        expect(within(row).getByText('Kivu Harvest')).toBeInTheDocument();
+        expect(within(row).getByText('3')).toBeInTheDocument();
+    });
+
+    it('says when no resale trade has settled', () => {
+        render(page(oversight()));
+
+        expect(
+            screen.getByText('No resale trade has settled yet.'),
+        ).toBeInTheDocument();
     });
 
     it('says resale runs in the staging simulation rather than that it is off', () => {

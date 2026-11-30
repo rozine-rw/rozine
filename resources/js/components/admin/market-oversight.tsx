@@ -29,6 +29,11 @@ const GRID =
 
 const NOTE_GRID = 'grid grid-cols-[minmax(0,1fr)_auto] gap-3 px-5';
 
+const TRADE_GRID =
+    'grid grid-cols-[minmax(0,2fr)_minmax(0,0.6fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.9fr)_minmax(0,1.2fr)] gap-3 px-5';
+
+const NUMBER_CELL = 'text-right text-[12.5px] text-rz-body tabular-nums';
+
 const DANGER_BUTTON =
     'h-[32px] rounded-[9px] border border-[#e5484d] px-3 text-[12.5px] font-bold whitespace-nowrap text-[#c2292e] dark:text-rz-danger-text';
 
@@ -361,6 +366,84 @@ export function MarketOversight({
                                     {t('admin.market.halt_note')}
                                 </button>
                             )}
+                        </div>
+                    </div>
+                ))}
+            </TableCard>
+            <TableCard
+                label={t('admin.market.trades.table')}
+                minWidth="min-w-[760px]"
+                header={
+                    <div className="px-5 pt-4 pb-2">
+                        <CardTitle>{t('admin.market.trades.title')}</CardTitle>
+                        <p
+                            className={cn(
+                                'mt-1 text-[12.5px] leading-[1.55]',
+                                EXPLAIN,
+                            )}
+                        >
+                            {t('admin.market.trades.summary', {
+                                count: oversight.trade_count,
+                                fees: formatRwf(oversight.fees_collected),
+                            })}
+                        </p>
+                    </div>
+                }
+                empty={
+                    oversight.trades.length === 0 && (
+                        <EmptyState title={t('admin.market.trades.empty')} />
+                    )
+                }
+            >
+                {oversight.trades.length > 0 && (
+                    <div role="row" className={cn(TRADE_GRID, TABLE_HEAD)}>
+                        <HeadCell>{t('admin.market.col.note')}</HeadCell>
+                        <HeadCell end>
+                            {t('admin.market.col.units_traded')}
+                        </HeadCell>
+                        <HeadCell end>{t('admin.market.col.price')}</HeadCell>
+                        <HeadCell end>{t('admin.market.col.gross')}</HeadCell>
+                        <HeadCell end>
+                            {t('admin.market.col.seller_fee')}
+                        </HeadCell>
+                        <HeadCell>{t('admin.market.col.settled_at')}</HeadCell>
+                    </div>
+                )}
+                {oversight.trades.map((trade) => (
+                    <div
+                        key={trade.transfer_id}
+                        role="row"
+                        className={cn(
+                            TRADE_GRID,
+                            ROW_RULE,
+                            'items-center py-3',
+                        )}
+                    >
+                        <div
+                            role="cell"
+                            className="truncate text-[13px] font-semibold text-rz-ink"
+                        >
+                            {trade.deal_name}
+                        </div>
+                        <div role="cell" className={NUMBER_CELL}>
+                            {trade.units}
+                        </div>
+                        <div role="cell" className={NUMBER_CELL}>
+                            {formatRwf(trade.price)}
+                        </div>
+                        <div role="cell" className={NUMBER_CELL}>
+                            {formatRwf(trade.gross)}
+                        </div>
+                        <div role="cell" className={NUMBER_CELL}>
+                            {formatRwf(trade.seller_fee)}
+                        </div>
+                        <div
+                            role="cell"
+                            className="text-[12px] text-rz-muted tabular-nums"
+                        >
+                            <time dateTime={trade.settled_at}>
+                                {formatTimestamp(trade.settled_at)}
+                            </time>
                         </div>
                     </div>
                 ))}

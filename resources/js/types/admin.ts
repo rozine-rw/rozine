@@ -164,6 +164,18 @@ export type MarketNote = {
     halt: RouteAction | null;
 };
 
+/** One settled resale trade, with the fee the seller paid on it. */
+export type MarketTrade = {
+    transfer_id: string;
+    note_id: string;
+    deal_name: string;
+    units: string;
+    price: Money;
+    gross: Money;
+    seller_fee: Money;
+    settled_at: string;
+};
+
 /**
  * Compliance's controls on the secondary market. `halt` is null while the market is halted.
  * `mode` is how resale runs: switched on, served by UAT's money simulation, or off.
@@ -176,6 +188,9 @@ export type MarketOversight = {
     halts: MarketHalt[];
     listings: MarketListing[];
     notes: MarketNote[];
+    trades: MarketTrade[];
+    trade_count: number;
+    fees_collected: Money;
 };
 
 /** One rated Business in the rating book. */

@@ -9,6 +9,7 @@ use App\Models\PartyNotice;
 use App\Models\PrimaryHolding;
 use App\Models\SecondaryHalt;
 use App\Models\SecondaryListingRecord;
+use App\Models\SecondaryTransfer;
 use App\Models\User;
 use App\Notifications\Investor\ResaleUpdate;
 use Carbon\CarbonImmutable;
@@ -217,6 +218,28 @@ it('says resale stays shut when a note halt lifts while the whole market is stil
         ->assertInertia(fn (Assert $page) => $page->hasFlash('toast', ['type' => 'success',
             'message' => 'Halt lifted. Resale stays shut while the whole market is halted, so no one has been told it reopened yet.']));
     expect(reopenNotices($this->sellerParty))->toBe([]);
+});
+
+it('lists settled trades with the sellers\' fees that Finance counts, so the two pages agree (#824)', function (): void {
+    $this->actingAs($this->compliance)->get('/admin/secondary-market')->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('market_oversight.trades', [])->where('market_oversight.trade_count', 0)
+            ->where('market_oversight.fees_collected', ['currency' => 'RWF', 'amount' => '0']));
+
+    $buyer = InvestorWalletFixture::funded('1000000');
+    $market = app(EloquentSecondaryMarket::class);
+    $reservation = $market->reserve($buyer['user']->id, 1, $this->listing['listing_id'], '4', (string) Str::uuid())['data']['reservation'];
+    $market->settle($buyer['user']->id, 1, $this->listing['listing_id'], $reservation['reservation_id'], (string) Str::uuid());
+    PrimaryHoldingFixture::flushDeferredChecks();
+    $trade = SecondaryTransfer::query()->sole();
+
+    $this->actingAs($this->compliance)->get('/admin/secondary-market')->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('market_oversight.trade_count', 1)
+            ->where('market_oversight.fees_collected', ['currency' => 'RWF', 'amount' => $trade->seller_fee])
+            ->where('market_oversight.trades', [['transfer_id' => $trade->id, 'note_id' => $this->noteId,
+                'deal_name' => app(CampaignTitles::class)->title(strtoupper($this->noteId)), 'units' => '4',
+                'price' => ['currency' => 'RWF', 'amount' => '2700'], 'gross' => ['currency' => 'RWF', 'amount' => $trade->gross],
+                'seller_fee' => ['currency' => 'RWF', 'amount' => $trade->seller_fee], 'settled_at' => $trade->settled_at->utc()->format(DateTimeInterface::ATOM)]]));
+    expect($trade->gross)->toBe('10800')->and((int) $trade->seller_fee)->toBeGreaterThan(0);
 });
 
 it('cancels one listing with the reason shown to the seller, and refuses one that has ended (SEC-R09)', function (): void {

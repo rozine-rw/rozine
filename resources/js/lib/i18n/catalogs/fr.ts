@@ -1967,6 +1967,18 @@ const fr: Catalog = {
         "Suspendre la revente d'un titre, qu'il ait ou non une annonce ouverte.",
     'admin.market.notes.empty': "Aucun titre n'a encore été émis.",
     'admin.market.notes.halted': 'Suspendu',
+    'admin.market.trades.title': 'Échanges récents',
+    'admin.market.trades.table': 'Échanges récents',
+    'admin.market.trades.summary': {
+        one: '{count} échange à ce jour. Son vendeur a payé {fees} de frais de revente, le montant affiché par la Finance.',
+        other: '{count} échanges à ce jour. Les vendeurs ont payé {fees} de frais de revente, le montant affiché par la Finance.',
+    },
+    'admin.market.trades.empty':
+        'Aucun échange de revente n’a encore été réglé.',
+    'admin.market.col.units_traded': 'Unités',
+    'admin.market.col.gross': 'Valeur',
+    'admin.market.col.seller_fee': 'Frais vendeur',
+    'admin.market.col.settled_at': 'Réglé',
     'admin.market.col.scope': 'Couvre',
     'admin.market.col.reason': 'Motif',
     'admin.market.col.halted_at': 'Suspendu',
