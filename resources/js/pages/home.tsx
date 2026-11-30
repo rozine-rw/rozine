@@ -4173,14 +4173,14 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                 >
                                     Still have a question? Email us at&nbsp;
                                     <a
-                                        href="mailto:admin@rozine.rw"
+                                        href="mailto:info@rozine.rw"
                                         style={{
                                             color: '#ffffff',
                                             fontWeight: 700,
                                             textDecoration: 'underline',
                                         }}
                                     >
-                                        admin@rozine.rw
+                                        info@rozine.rw
                                     </a>
                                     .
                                 </p>
@@ -4400,11 +4400,11 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                 ))}
                             </nav>
                             <a
-                                href="mailto:admin@rozine.rw"
+                                href="mailto:info@rozine.rw"
                                 className="rz-tap"
                                 style={{ color: '#ffffff', fontWeight: 600 }}
                             >
-                                admin@rozine.rw
+                                info@rozine.rw
                             </a>
                         </div>
                     </div>
