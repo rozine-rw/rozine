@@ -7592,6 +7592,15 @@ const fr: Catalog = {
     'auditor.engagement.document.master_services': 'Contrat-cadre de services',
     'auditor.engagement.document.agreed_procedures': 'Procédures convenues',
     'auditor.engagement.document_meta': 'Version {version} · SHA-256 {hash}…',
+    'auditor.engagement.open_document': 'Ouvrir le document complet : {title}',
+    'auditor.engagement.platform_terms':
+        'Ces conditions complètent les documents de Rozine que vous avez déjà acceptés :',
+    'auditor.engagement.platform.terms': 'Conditions générales',
+    'auditor.engagement.platform.privacy': 'Avis de confidentialité',
+    'auditor.engagement.platform.disclaimers': 'Avertissements',
+    'auditor.engagement.print': 'Imprimer ou enregistrer en PDF',
+    'auditor.engagement.back': 'Retour aux conditions de mission',
+    'auditor.engagement.back_to_accept': 'Retour pour accepter les conditions',
     'auditor.engagement.acceptance_title': 'Votre acceptation',
     'auditor.engagement.release_meta':
         'Version {version} · procédure {procedure}',

@@ -8,6 +8,7 @@ use App\Application\Auditor\AcceptAuditEngagementTerms;
 use App\Application\Auditor\FindAuditEngagementOperation;
 use App\Application\Auditor\GetAuditEngagementTerms;
 use App\Application\Auditor\ListAuditJobs;
+use App\Application\Auditor\PublishedAuditEngagementTerms;
 use App\Application\Identity\AuthorizeActiveRole;
 use App\Http\Requests\Auditor\AcceptEngagementTermsRequest;
 use App\Http\Resources\AuditorEngagementResource;
@@ -40,6 +41,29 @@ class AuditorEngagementController extends Controller
 
         return Inertia::render('auditor/engagement', [...$page, 'open_jobs' => AuditorJobsResource::openJobs($jobs->handle($userId, $revision)),
             'links' => [...Arr::except(AuditorJobsResource::links($request), ['operation']), ...$page['links']]]);
+    }
+
+    /**
+     * One engagement document of the current release on a page of its own, rendered in full for
+     * reading and printing. With no current release there is nothing to read.
+     */
+    public function document(Request $request, GetAuditEngagementTerms $terms, ListAuditJobs $jobs): Response
+    {
+        [$userId, $revision] = $this->readContext($request);
+        $kind = (string) $request->route('kind');
+        /** @var array{release: array{version: string, procedure_version: string, sha256: string, synthetic: bool, documents: array<string, array{title: string, body: string, sha256: string}>}|null, acceptance: array<string, mixed>|null} $page */
+        $page = $terms->handle($userId, $revision);
+        abort_if($page['release'] === null, 404);
+        $release = $page['release'];
+        $document = $release['documents'][$kind];
+
+        return Inertia::render('auditor/engagement-document', ['kind' => $kind,
+            'document' => ['title' => $document['title'], 'sha256' => $document['sha256'], 'html' => PublishedAuditEngagementTerms::html($document['body'])],
+            'version' => $release['version'], 'procedure_version' => $release['procedure_version'], 'synthetic' => $release['synthetic'],
+            'accepted' => $page['acceptance'] !== null,
+            'open_jobs' => AuditorJobsResource::openJobs($jobs->handle($userId, $revision)),
+            'links' => [...Arr::except(AuditorJobsResource::links($request), ['operation']),
+                'engagement' => ['url' => route('auditor.engagement.show', [], false), 'method' => 'get']]]);
     }
 
     public function accept(AcceptEngagementTermsRequest $request, AcceptAuditEngagementTerms $terms): OperationResource

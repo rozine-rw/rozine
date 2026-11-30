@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\AuditorEngagementController::show
-* @see app/Http/Controllers/AuditorEngagementController.php:31
+* @see app/Http/Controllers/AuditorEngagementController.php:32
 * @route '/auditor/engagement'
 */
 export const show = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\AuditorEngagementController::show
-* @see app/Http/Controllers/AuditorEngagementController.php:31
+* @see app/Http/Controllers/AuditorEngagementController.php:32
 * @route '/auditor/engagement'
 */
 show.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ show.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AuditorEngagementController::show
-* @see app/Http/Controllers/AuditorEngagementController.php:31
+* @see app/Http/Controllers/AuditorEngagementController.php:32
 * @route '/auditor/engagement'
 */
 show.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ show.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\AuditorEngagementController::show
-* @see app/Http/Controllers/AuditorEngagementController.php:31
+* @see app/Http/Controllers/AuditorEngagementController.php:32
 * @route '/auditor/engagement'
 */
 show.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ show.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\AuditorEngagementController::show
-* @see app/Http/Controllers/AuditorEngagementController.php:31
+* @see app/Http/Controllers/AuditorEngagementController.php:32
 * @route '/auditor/engagement'
 */
 const showForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const showForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\AuditorEngagementController::show
-* @see app/Http/Controllers/AuditorEngagementController.php:31
+* @see app/Http/Controllers/AuditorEngagementController.php:32
 * @route '/auditor/engagement'
 */
 showForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ showForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\AuditorEngagementController::show
-* @see app/Http/Controllers/AuditorEngagementController.php:31
+* @see app/Http/Controllers/AuditorEngagementController.php:32
 * @route '/auditor/engagement'
 */
 showForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ show.form = showForm
 
 /**
 * @see \App\Http\Controllers\AuditorEngagementController::accept
-* @see app/Http/Controllers/AuditorEngagementController.php:45
+* @see app/Http/Controllers/AuditorEngagementController.php:69
 * @route '/auditor/engagement/accept'
 */
 export const accept = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -97,7 +97,7 @@ accept.definition = {
 
 /**
 * @see \App\Http\Controllers\AuditorEngagementController::accept
-* @see app/Http/Controllers/AuditorEngagementController.php:45
+* @see app/Http/Controllers/AuditorEngagementController.php:69
 * @route '/auditor/engagement/accept'
 */
 accept.url = (options?: RouteQueryOptions) => {
@@ -106,7 +106,7 @@ accept.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AuditorEngagementController::accept
-* @see app/Http/Controllers/AuditorEngagementController.php:45
+* @see app/Http/Controllers/AuditorEngagementController.php:69
 * @route '/auditor/engagement/accept'
 */
 accept.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -116,7 +116,7 @@ accept.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\AuditorEngagementController::accept
-* @see app/Http/Controllers/AuditorEngagementController.php:45
+* @see app/Http/Controllers/AuditorEngagementController.php:69
 * @route '/auditor/engagement/accept'
 */
 const acceptForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -126,7 +126,7 @@ const acceptForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> =>
 
 /**
 * @see \App\Http\Controllers\AuditorEngagementController::accept
-* @see app/Http/Controllers/AuditorEngagementController.php:45
+* @see app/Http/Controllers/AuditorEngagementController.php:69
 * @route '/auditor/engagement/accept'
 */
 acceptForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -138,7 +138,7 @@ accept.form = acceptForm
 
 /**
 * @see \App\Http\Controllers\AuditorEngagementController::operation
-* @see app/Http/Controllers/AuditorEngagementController.php:53
+* @see app/Http/Controllers/AuditorEngagementController.php:77
 * @route '/auditor/engagement/operations/{request_id}'
 */
 export const operation = (args: { request_id: string | number } | [request_id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -153,7 +153,7 @@ operation.definition = {
 
 /**
 * @see \App\Http\Controllers\AuditorEngagementController::operation
-* @see app/Http/Controllers/AuditorEngagementController.php:53
+* @see app/Http/Controllers/AuditorEngagementController.php:77
 * @route '/auditor/engagement/operations/{request_id}'
 */
 operation.url = (args: { request_id: string | number } | [request_id: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -180,7 +180,7 @@ operation.url = (args: { request_id: string | number } | [request_id: string | n
 
 /**
 * @see \App\Http\Controllers\AuditorEngagementController::operation
-* @see app/Http/Controllers/AuditorEngagementController.php:53
+* @see app/Http/Controllers/AuditorEngagementController.php:77
 * @route '/auditor/engagement/operations/{request_id}'
 */
 operation.get = (args: { request_id: string | number } | [request_id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -190,7 +190,7 @@ operation.get = (args: { request_id: string | number } | [request_id: string | n
 
 /**
 * @see \App\Http\Controllers\AuditorEngagementController::operation
-* @see app/Http/Controllers/AuditorEngagementController.php:53
+* @see app/Http/Controllers/AuditorEngagementController.php:77
 * @route '/auditor/engagement/operations/{request_id}'
 */
 operation.head = (args: { request_id: string | number } | [request_id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -200,7 +200,7 @@ operation.head = (args: { request_id: string | number } | [request_id: string | 
 
 /**
 * @see \App\Http\Controllers\AuditorEngagementController::operation
-* @see app/Http/Controllers/AuditorEngagementController.php:53
+* @see app/Http/Controllers/AuditorEngagementController.php:77
 * @route '/auditor/engagement/operations/{request_id}'
 */
 const operationForm = (args: { request_id: string | number } | [request_id: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -210,7 +210,7 @@ const operationForm = (args: { request_id: string | number } | [request_id: stri
 
 /**
 * @see \App\Http\Controllers\AuditorEngagementController::operation
-* @see app/Http/Controllers/AuditorEngagementController.php:53
+* @see app/Http/Controllers/AuditorEngagementController.php:77
 * @route '/auditor/engagement/operations/{request_id}'
 */
 operationForm.get = (args: { request_id: string | number } | [request_id: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -220,7 +220,7 @@ operationForm.get = (args: { request_id: string | number } | [request_id: string
 
 /**
 * @see \App\Http\Controllers\AuditorEngagementController::operation
-* @see app/Http/Controllers/AuditorEngagementController.php:53
+* @see app/Http/Controllers/AuditorEngagementController.php:77
 * @route '/auditor/engagement/operations/{request_id}'
 */
 operationForm.head = (args: { request_id: string | number } | [request_id: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -235,6 +235,105 @@ operationForm.head = (args: { request_id: string | number } | [request_id: strin
 
 operation.form = operationForm
 
-const AuditorEngagementController = { show, accept, operation }
+/**
+* @see \App\Http\Controllers\AuditorEngagementController::document
+* @see app/Http/Controllers/AuditorEngagementController.php:50
+* @route '/auditor/engagement/documents/{kind}'
+*/
+export const document = (args: { kind: string | number } | [kind: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: document.url(args, options),
+    method: 'get',
+})
+
+document.definition = {
+    methods: ["get","head"],
+    url: '/auditor/engagement/documents/{kind}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\AuditorEngagementController::document
+* @see app/Http/Controllers/AuditorEngagementController.php:50
+* @route '/auditor/engagement/documents/{kind}'
+*/
+document.url = (args: { kind: string | number } | [kind: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { kind: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            kind: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        kind: args.kind,
+    }
+
+    return document.definition.url
+            .replace('{kind}', parsedArgs.kind.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\AuditorEngagementController::document
+* @see app/Http/Controllers/AuditorEngagementController.php:50
+* @route '/auditor/engagement/documents/{kind}'
+*/
+document.get = (args: { kind: string | number } | [kind: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: document.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\AuditorEngagementController::document
+* @see app/Http/Controllers/AuditorEngagementController.php:50
+* @route '/auditor/engagement/documents/{kind}'
+*/
+document.head = (args: { kind: string | number } | [kind: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: document.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\AuditorEngagementController::document
+* @see app/Http/Controllers/AuditorEngagementController.php:50
+* @route '/auditor/engagement/documents/{kind}'
+*/
+const documentForm = (args: { kind: string | number } | [kind: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: document.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\AuditorEngagementController::document
+* @see app/Http/Controllers/AuditorEngagementController.php:50
+* @route '/auditor/engagement/documents/{kind}'
+*/
+documentForm.get = (args: { kind: string | number } | [kind: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: document.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\AuditorEngagementController::document
+* @see app/Http/Controllers/AuditorEngagementController.php:50
+* @route '/auditor/engagement/documents/{kind}'
+*/
+documentForm.head = (args: { kind: string | number } | [kind: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: document.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+document.form = documentForm
+
+const AuditorEngagementController = { show, accept, operation, document }
 
 export default AuditorEngagementController

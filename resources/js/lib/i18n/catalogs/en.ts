@@ -8431,6 +8431,15 @@ const en = {
     'auditor.engagement.document.master_services': 'Master Services Agreement',
     'auditor.engagement.document.agreed_procedures': 'Agreed Procedures',
     'auditor.engagement.document_meta': 'Version {version} · SHA-256 {hash}…',
+    'auditor.engagement.open_document': 'Open the full {title}',
+    'auditor.engagement.platform_terms':
+        'These terms add to Rozine’s own documents, which you already agreed to:',
+    'auditor.engagement.platform.terms': 'Terms and Conditions',
+    'auditor.engagement.platform.privacy': 'Privacy Notice',
+    'auditor.engagement.platform.disclaimers': 'Disclaimers',
+    'auditor.engagement.print': 'Print or save as PDF',
+    'auditor.engagement.back': 'Back to the engagement terms',
+    'auditor.engagement.back_to_accept': 'Back to accept the terms',
     'auditor.engagement.acceptance_title': 'Your acceptance',
     'auditor.engagement.release_meta':
         'Version {version} · procedure {procedure}',
