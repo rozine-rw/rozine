@@ -30,6 +30,14 @@ describe('the landing page stylesheet', () => {
         );
     });
 
+    it('gives small links a tap area at least 44px tall', () => {
+        expect(css).toContain(
+            '.rz-site .rz-tap { position: relative; display: inline-flex; align-items: center; }',
+        );
+        expect(css).toContain('.rz-site .rz-tap::after {');
+        expect(css).toContain('height: 44px; min-height: 100%;');
+    });
+
     it('loads Inter up to the heaviest weight the design uses', () => {
         expect(css).toContain('font-weight: 800 900;');
     });

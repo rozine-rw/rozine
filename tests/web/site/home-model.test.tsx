@@ -116,3 +116,18 @@ describe('the landing page content', () => {
         ]);
     });
 });
+
+describe('the Help answers', () => {
+    it('says plainly what turning off Reinvest balance and automatic investing does', () => {
+        const reinvest = HELP_TABS.flatMap(([, , faqs]) => faqs).find(
+            ([question]) => question === 'What does Reinvest balance do?',
+        );
+
+        expect(reinvest?.[1]).toContain(
+            'If you turn off both Reinvest balance and automatic investing, all your money comes back as your notes end',
+        );
+        expect(reinvest?.[1]).not.toContain(
+            'Turn it and automatic investing off',
+        );
+    });
+});

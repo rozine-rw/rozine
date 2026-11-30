@@ -3040,9 +3040,10 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                     >
                                         Rwandan investors fund your growth on
                                         your verified numbers, not your
-                                        collateral. Your money can arrive about
-                                        a day after your raise goes live. Repay
-                                        over 3 to 6 months.
+                                        collateral. Once your raise is fully
+                                        funded and investors' 12 hours have
+                                        passed, the money is sent to your
+                                        account. Repay over 3 to 6 months.
                                     </p>
                                     <a
                                         href="#join"
@@ -4388,6 +4389,7 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                     <a
                                         key={href}
                                         href={href}
+                                        className="rz-tap"
                                         style={{
                                             color: '#ffffff',
                                             fontWeight: 600,
@@ -4399,6 +4401,7 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                             </nav>
                             <a
                                 href="mailto:admin@rozine.rw"
+                                className="rz-tap"
                                 style={{ color: '#ffffff', fontWeight: 600 }}
                             >
                                 admin@rozine.rw
