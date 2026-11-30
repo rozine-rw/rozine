@@ -121,6 +121,7 @@
         "resources/js/actions/App/Http/Controllers/StaffPolicyChangeController.ts",
         "resources/js/actions/App/Http/Controllers/StaffPrimaryMarketController.ts",
         "resources/js/actions/App/Http/Controllers/StaffReconciliationController.ts",
+        "resources/js/actions/App/Http/Controllers/StaffRepaymentsController.ts",
         "resources/js/actions/App/Http/Controllers/StaffRoleApplicationController.ts",
         "resources/js/actions/App/Http/Controllers/StaffSecondaryMarketController.ts",
         "resources/js/actions/App/Http/Controllers/StaffSectionController.ts",
@@ -900,10 +901,10 @@
         "resources/js/pages/welcome.tsx"
     ],
     "counts": {
-        "totalTrackedSources": 868,
-        "generated": 378,
+        "totalTrackedSources": 870,
+        "generated": 379,
         "declarationOnly": 22,
-        "authoredExecutable": 468
+        "authoredExecutable": 469
     },
-    "coverageSetSha256": "f6e32834b2e0e9efbce328823bdb1483a9af5072811913b997bf75fb82bf2492"
+    "coverageSetSha256": "accbf5702a33e703f3408e64fbc79487521c0fe1577e7ee3a6a664733a4c2bfc"
 }
