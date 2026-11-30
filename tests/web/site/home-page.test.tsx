@@ -184,6 +184,35 @@ describe('the Invest calculator', () => {
     });
 });
 
+describe('the app tour on Invest', () => {
+    it('draws the invest screen and the automatic investing settings', () => {
+        render(<Home />);
+
+        const deal = screen.getByRole('img', {
+            name: 'The Rozine app showing a business raising',
+        });
+        expect(deal).toHaveTextContent('Sebeya Logistics');
+        expect(deal).toHaveTextContent('6h 12m left for manual');
+        expect(deal).toHaveTextContent('RWF 113,000');
+        expect(deal).toHaveTextContent('6 months · cancel within 12 hours');
+
+        const automatic = screen.getByRole('img', {
+            name: 'The Rozine app showing automatic investing settings',
+        });
+        expect(automatic).toHaveTextContent('MONTHLY BUDGET');
+        expect(automatic).toHaveTextContent(
+            'Up to 25% in higher-return businesses',
+        );
+        expect(automatic).toHaveTextContent('Reinvest balance');
+        expect(automatic).toHaveTextContent('Sectors to skip');
+        expect(
+            screen.getByText(
+                'Cancel any investment within 12 hours for a full refund.',
+            ),
+        ).toBeInTheDocument();
+    });
+});
+
 describe('the Businesses view', () => {
     it.each(['tab', 'shared link'])(
         'explains offer pricing with one consistent range via the %s',
@@ -205,7 +234,7 @@ describe('the Businesses view', () => {
                 }),
             ).toBeInTheDocument();
             const explanation = screen.getByText(
-                /Your rate is set from your verified rating and term/u,
+                /Your rate comes from one published table, by your verified rating and term/u,
             );
             expect(explanation).toHaveTextContent(
                 '13% to 16% of the amount, for the whole term, never per year.',
@@ -254,7 +283,7 @@ describe('the Businesses view', () => {
         expect(first).toHaveAttribute('aria-expanded', 'false');
         expect(
             screen.getByText(
-                'Yes. After a clean repayment, you can raise again straight away, up to 1.5 times your last loan.',
+                'Yes. Pay on time and open your next raise in your final month, up to 1.5 times your current loan. The new money arrives once the current loan is repaid.',
             ),
         ).toBeInTheDocument();
 
@@ -275,7 +304,18 @@ describe('the How it works view', () => {
             screen.getByRole('heading', { name: 'Your money is back' }),
         ).toBeInTheDocument();
         expect(screen.getByText('Day 31')).toBeInTheDocument();
-        expect(screen.getByText('On the return you earn')).toBeInTheDocument();
+        expect(screen.getByText('Due date')).toBeInTheDocument();
+        expect(
+            screen.getByRole('heading', {
+                name: 'Every raise keeps 20% for investors who pick by hand.',
+            }),
+        ).toBeInTheDocument();
+        expect(screen.getByText('After 12 hours')).toBeInTheDocument();
+        expect(
+            screen.getByText(
+                'Rozine is paid by businesses: a 2% fee when a raise is funded, and 2 points of their rate.',
+            ),
+        ).toBeInTheDocument();
     });
 });
 
