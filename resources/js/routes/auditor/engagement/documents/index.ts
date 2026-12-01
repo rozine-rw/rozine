@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\AuditorEngagementController::show
-* @see app/Http/Controllers/AuditorEngagementController.php:50
+* @see app/Http/Controllers/AuditorEngagementController.php:52
 * @route '/auditor/engagement/documents/{kind}'
 */
 export const show = (args: { kind: string | number } | [kind: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\AuditorEngagementController::show
-* @see app/Http/Controllers/AuditorEngagementController.php:50
+* @see app/Http/Controllers/AuditorEngagementController.php:52
 * @route '/auditor/engagement/documents/{kind}'
 */
 show.url = (args: { kind: string | number } | [kind: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ show.url = (args: { kind: string | number } | [kind: string | number ] | string 
 
 /**
 * @see \App\Http\Controllers\AuditorEngagementController::show
-* @see app/Http/Controllers/AuditorEngagementController.php:50
+* @see app/Http/Controllers/AuditorEngagementController.php:52
 * @route '/auditor/engagement/documents/{kind}'
 */
 show.get = (args: { kind: string | number } | [kind: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ show.get = (args: { kind: string | number } | [kind: string | number ] | string 
 
 /**
 * @see \App\Http\Controllers\AuditorEngagementController::show
-* @see app/Http/Controllers/AuditorEngagementController.php:50
+* @see app/Http/Controllers/AuditorEngagementController.php:52
 * @route '/auditor/engagement/documents/{kind}'
 */
 show.head = (args: { kind: string | number } | [kind: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ show.head = (args: { kind: string | number } | [kind: string | number ] | string
 
 /**
 * @see \App\Http\Controllers\AuditorEngagementController::show
-* @see app/Http/Controllers/AuditorEngagementController.php:50
+* @see app/Http/Controllers/AuditorEngagementController.php:52
 * @route '/auditor/engagement/documents/{kind}'
 */
 const showForm = (args: { kind: string | number } | [kind: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ const showForm = (args: { kind: string | number } | [kind: string | number ] | s
 
 /**
 * @see \App\Http\Controllers\AuditorEngagementController::show
-* @see app/Http/Controllers/AuditorEngagementController.php:50
+* @see app/Http/Controllers/AuditorEngagementController.php:52
 * @route '/auditor/engagement/documents/{kind}'
 */
 showForm.get = (args: { kind: string | number } | [kind: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ showForm.get = (args: { kind: string | number } | [kind: string | number ] | str
 
 /**
 * @see \App\Http\Controllers\AuditorEngagementController::show
-* @see app/Http/Controllers/AuditorEngagementController.php:50
+* @see app/Http/Controllers/AuditorEngagementController.php:52
 * @route '/auditor/engagement/documents/{kind}'
 */
 showForm.head = (args: { kind: string | number } | [kind: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

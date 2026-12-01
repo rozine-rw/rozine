@@ -83,7 +83,7 @@ show.form = showForm
 
 /**
 * @see \App\Http\Controllers\Api\V1\AuditorEngagementController::accept
-* @see app/Http/Controllers/Api/V1/AuditorEngagementController.php:69
+* @see app/Http/Controllers/Api/V1/AuditorEngagementController.php:71
 * @route '/api/v1/auditor/engagement/accept'
 */
 export const accept = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -98,7 +98,7 @@ accept.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\V1\AuditorEngagementController::accept
-* @see app/Http/Controllers/Api/V1/AuditorEngagementController.php:69
+* @see app/Http/Controllers/Api/V1/AuditorEngagementController.php:71
 * @route '/api/v1/auditor/engagement/accept'
 */
 accept.url = (options?: RouteQueryOptions) => {
@@ -107,7 +107,7 @@ accept.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Api\V1\AuditorEngagementController::accept
-* @see app/Http/Controllers/Api/V1/AuditorEngagementController.php:69
+* @see app/Http/Controllers/Api/V1/AuditorEngagementController.php:71
 * @route '/api/v1/auditor/engagement/accept'
 */
 accept.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -117,7 +117,7 @@ accept.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\V1\AuditorEngagementController::accept
-* @see app/Http/Controllers/Api/V1/AuditorEngagementController.php:69
+* @see app/Http/Controllers/Api/V1/AuditorEngagementController.php:71
 * @route '/api/v1/auditor/engagement/accept'
 */
 const acceptForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -127,7 +127,7 @@ const acceptForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> =>
 
 /**
 * @see \App\Http\Controllers\Api\V1\AuditorEngagementController::accept
-* @see app/Http/Controllers/Api/V1/AuditorEngagementController.php:69
+* @see app/Http/Controllers/Api/V1/AuditorEngagementController.php:71
 * @route '/api/v1/auditor/engagement/accept'
 */
 acceptForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -84,7 +84,7 @@ show.form = showForm
 
 /**
 * @see \App\Http\Controllers\AuditorEngagementController::accept
-* @see app/Http/Controllers/AuditorEngagementController.php:69
+* @see app/Http/Controllers/AuditorEngagementController.php:71
 * @route '/auditor/engagement/accept'
 */
 export const accept = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -99,7 +99,7 @@ accept.definition = {
 
 /**
 * @see \App\Http\Controllers\AuditorEngagementController::accept
-* @see app/Http/Controllers/AuditorEngagementController.php:69
+* @see app/Http/Controllers/AuditorEngagementController.php:71
 * @route '/auditor/engagement/accept'
 */
 accept.url = (options?: RouteQueryOptions) => {
@@ -108,7 +108,7 @@ accept.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AuditorEngagementController::accept
-* @see app/Http/Controllers/AuditorEngagementController.php:69
+* @see app/Http/Controllers/AuditorEngagementController.php:71
 * @route '/auditor/engagement/accept'
 */
 accept.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -118,7 +118,7 @@ accept.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\AuditorEngagementController::accept
-* @see app/Http/Controllers/AuditorEngagementController.php:69
+* @see app/Http/Controllers/AuditorEngagementController.php:71
 * @route '/auditor/engagement/accept'
 */
 const acceptForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -128,7 +128,7 @@ const acceptForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> =>
 
 /**
 * @see \App\Http\Controllers\AuditorEngagementController::accept
-* @see app/Http/Controllers/AuditorEngagementController.php:69
+* @see app/Http/Controllers/AuditorEngagementController.php:71
 * @route '/auditor/engagement/accept'
 */
 acceptForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
