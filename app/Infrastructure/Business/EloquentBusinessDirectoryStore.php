@@ -33,7 +33,7 @@ final class EloquentBusinessDirectoryStore implements BusinessDirectoryStore
     {
         /** @var array<string, string> $names */
         $names = $businessIds === [] ? [] : DB::table('business_profiles')->whereIn('id', array_values(array_unique($businessIds)))
-            ->whereRaw("coalesce(profile->>'name', '') <> ''")->pluck(DB::raw("profile->>'name'"), 'id')
+            ->whereRaw("coalesce(profile->>'name', '') <> ''")->selectRaw("id, profile->>'name' AS name")->pluck('name', 'id')
             ->mapWithKeys(fn (mixed $name, mixed $id): array => [(string) $id => (string) $name])->all();
 
         return $names;

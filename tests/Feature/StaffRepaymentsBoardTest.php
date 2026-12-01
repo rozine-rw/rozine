@@ -80,7 +80,7 @@ it('finds a note by its Business name or a fragment of the Business id, and show
     ['campaign' => $campaign] = PrimaryIssuanceFixture::close(now()->toIso8601String());
     repaymentsBoardSimulation([$campaign->businessId]);
     $staff = repaymentsBoardStaff(['treasury']);
-    $name = (string) DB::table('business_profiles')->where('id', $campaign->businessId)->value(DB::raw("profile->>'name'"));
+    $name = (string) DB::table('business_profiles')->where('id', $campaign->businessId)->value('profile->name');
 
     $row = ($this->page)($staff)['notes'][0];
     expect($name)->not->toBe('')

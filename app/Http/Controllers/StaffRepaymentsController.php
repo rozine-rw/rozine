@@ -28,7 +28,7 @@ class StaffRepaymentsController extends Controller
         $notes = $read['notes'];
 
         $resource = new StaffRepaymentsBoardResource([...$read, 'board' => 'repayments',
-            'business_names' => $directory->names(array_values(array_map(fn (array $note): string => (string) $note['business_id'], $notes))), 'search' => trim((string) $request->validated('q', '')),
+            'business_names' => $directory->names(array_map(fn (array $note): string => (string) $note['business_id'], $notes)), 'search' => trim((string) $request->validated('q', '')),
             'roles' => $staff['roles'], 'permissions' => $staff['allowed_actions']]);
 
         return Inertia::render('admin/servicing', $resource->resolve($request));
