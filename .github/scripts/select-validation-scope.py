@@ -1173,15 +1173,36 @@ def newer_run_blocks(repository, run, source, tree):
     return False
 
 
+# Up to this many history pages fit the base 45 s read cap with four readers.
+# A longer history (2,600+ runs, 27 pages, on 1 Dec 2026) gets 2 s more per extra
+# page and eight readers, still bounded by any follower or recovery cap, so a
+# complete, stable snapshot stays reachable as history grows (#857 follow-up).
+HISTORY_BASE_PAGES = 12
+HISTORY_SECONDS_PER_EXTRA_PAGE = 2
+
+
+def history_readers(count):
+    return 8 if count > HISTORY_BASE_PAGES else 4
+
+
 def workflow_history(repository):
     endpoint = f"repos/{repository}/actions/workflows/tests.yml/runs?per_page=100"
-    deadline = bounded_read_deadline()
+    caps = [value for value in (_follower_read_deadline.get(), _recovery_read_deadline.get()) if value is not None]
+    started = time.monotonic()
+    # The same cap as bounded_read_deadline(), read from one clock sample.
+    deadline = min([started + 45, *caps])
 
     def remaining():
         seconds = deadline - time.monotonic()
         if seconds <= 0:
             raise CoordinationRefusal("workflow_history_incomplete_or_changed")
         return seconds
+
+    def widen(count):
+        nonlocal deadline
+        extra = max(0, count - HISTORY_BASE_PAGES) * HISTORY_SECONDS_PER_EXTRA_PAGE
+        if extra:
+            deadline = max(deadline, min([started + 45 + extra, *caps]))
 
     def read_page(number):
         return api(f"{endpoint}&page={number}", timeout=remaining())
@@ -1192,9 +1213,10 @@ def workflow_history(repository):
         if type(total) is not int or not 0 <= total <= 5000:
             raise ValueError("workflow history exceeds the verified lookup bound")
         count = max(1, (total + 99) // 100)
+        widen(count)
         responses = [first] + [None] * (count - 1)
         if count > 1:
-            readers = ThreadPoolExecutor(max_workers=4)
+            readers = ThreadPoolExecutor(max_workers=history_readers(count))
             try:
                 futures = {readers.submit(contextvars.copy_context().run, read_page, number): number for number in range(2, count + 1)}
                 for future in as_completed(futures, timeout=remaining()):
