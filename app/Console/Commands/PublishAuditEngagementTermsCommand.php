@@ -8,7 +8,6 @@ use App\Application\Auditor\PublishedAuditEngagementTerms;
 use App\Application\Auditor\RecordAuditEngagementTerms;
 use App\Domain\Identity\IdentityViolation;
 use App\Domain\Operations\CommandRejection;
-use App\Models\AuditEngagementRelease;
 use Illuminate\Console\Command;
 use Ramsey\Uuid\Uuid;
 
@@ -26,12 +25,12 @@ class PublishAuditEngagementTermsCommand extends Command
     public function handle(RecordAuditEngagementTerms $action, PublishedAuditEngagementTerms $terms): int
     {
         $version = PublishedAuditEngagementTerms::VERSION;
-        if (AuditEngagementRelease::query()->where('version', $version)->exists()) {
+        $revision = $terms->expectedRevision();
+        if ($revision === null) {
             $this->components->info('AUDIT_ENGAGEMENT_TERMS_ALREADY_PUBLISHED: '.$version);
 
             return self::SUCCESS;
         }
-        $revision = (int) (AuditEngagementRelease::query()->max('revision') ?? 0);
         $requestId = Uuid::uuid5(Uuid::NAMESPACE_URL, 'rozine:audit-engagement-terms:'.$version.':'.$revision)->toString();
 
         try {

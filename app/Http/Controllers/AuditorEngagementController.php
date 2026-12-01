@@ -32,7 +32,9 @@ class AuditorEngagementController extends Controller
     public function show(Request $request, GetAuditEngagementTerms $terms, ListAuditJobs $jobs): Response|AuditorEngagementResource
     {
         [$userId, $revision] = $this->readContext($request);
-        $resource = new AuditorEngagementResource([...$terms->handle($userId, $revision), 'identity_context_revision' => $revision]);
+        $page = $terms->handle($userId, $revision);
+        $resource = new AuditorEngagementResource([...$page, 'document_html' => PublishedAuditEngagementTerms::documentsHtml($page['release']),
+            'identity_context_revision' => $revision]);
         if ($request->routeIs('api.*')) {
             return $resource;
         }

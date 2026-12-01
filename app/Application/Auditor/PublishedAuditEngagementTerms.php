@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\Auditor;
 
+use App\Application\Auditor\Contracts\AuditEngagementStore;
 use Illuminate\Support\Str;
 
 /**
@@ -21,6 +22,34 @@ final class PublishedAuditEngagementTerms
         'master_services' => ['title' => 'Audit Partner Master Services Agreement', 'file' => 'master-services.md'],
         'agreed_procedures' => ['title' => 'Agreed Procedures', 'file' => 'agreed-procedures.md'],
     ];
+
+    public function __construct(private AuditEngagementStore $engagements) {}
+
+    /**
+     * The catalog revision a new release must name, or null once this version is already recorded.
+     */
+    public function expectedRevision(): ?int
+    {
+        $catalog = $this->engagements->catalog();
+
+        return in_array(self::VERSION, $catalog['versions'], true) ? null : $catalog['revision'];
+    }
+
+    /**
+     * Each document of a release as reading HTML, keyed by kind; null with no release.
+     *
+     * @param  array{documents: array<string, array{body: string}>}|null  $release
+     * @return array{master_services: string, agreed_procedures: string}|null
+     */
+    public static function documentsHtml(?array $release): ?array
+    {
+        if ($release === null) {
+            return null;
+        }
+
+        return ['master_services' => self::html($release['documents']['master_services']['body']),
+            'agreed_procedures' => self::html($release['documents']['agreed_procedures']['body'])];
+    }
 
     /** @return array{master_services: array{title: string, body: string}, agreed_procedures: array{title: string, body: string}} */
     public function documents(): array
