@@ -104,7 +104,7 @@ const rowOf = (reference: string) => {
 beforeEach(resetInertia);
 
 describe('Payment Center', () => {
-    it('links the disbursement queue and the ledger that sit under Payments', () => {
+    it('links the disbursement queue, repayments and the ledger that sit under Payments', () => {
         render(<AdminPayments {...props()} />);
 
         const related = screen.getByRole('navigation', {
@@ -118,6 +118,9 @@ describe('Payment Center', () => {
             within(related).getByRole('link', { name: 'Disbursements' }),
         ).toHaveAttribute('href', '/preview/admin-disbursements');
         expect(
+            within(related).getByRole('link', { name: 'Repayments' }),
+        ).toHaveAttribute('href', '/preview/admin-repayments');
+        expect(
             within(related).getByRole('link', { name: 'Ledger' }),
         ).toHaveAttribute('href', '/preview/admin-ledger');
     });
@@ -127,7 +130,12 @@ describe('Payment Center', () => {
         render(
             <AdminPayments
                 {...page}
-                nav={{ ...page.nav, disbursements: null, ledger: null }}
+                nav={{
+                    ...page.nav,
+                    disbursements: null,
+                    repayments: null,
+                    ledger: null,
+                }}
             />,
         );
 

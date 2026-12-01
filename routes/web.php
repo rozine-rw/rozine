@@ -83,6 +83,7 @@ use App\Http\Controllers\StaffPaymentsController;
 use App\Http\Controllers\StaffPolicyChangeController;
 use App\Http\Controllers\StaffPrimaryMarketController;
 use App\Http\Controllers\StaffReconciliationController;
+use App\Http\Controllers\StaffRepaymentsController;
 use App\Http\Controllers\StaffRoleApplicationController;
 use App\Http\Controllers\StaffSecondaryMarketController;
 use App\Http\Controllers\StaffSectionController;
@@ -241,6 +242,7 @@ Route::middleware(['auth', 'throttle:60,1'])->prefix('auditor')->name('auditor.'
     Route::get('engagement', [AuditorEngagementController::class, 'show'])->middleware('cache.headers:private;no_store')->name('engagement.show');
     Route::post('engagement/accept', [AuditorEngagementController::class, 'accept'])->middleware('cache.headers:private;no_store')->name('engagement.accept');
     Route::get('engagement/operations/{request_id}', [AuditorEngagementController::class, 'operation'])->whereUuid('request_id')->middleware('cache.headers:private;no_store')->name('engagement.operations.show');
+    Route::get('engagement/documents/{kind}', [AuditorEngagementController::class, 'document'])->whereIn('kind', ['master_services', 'agreed_procedures'])->middleware('cache.headers:private;no_store')->name('engagement.documents.show');
     Route::get('jobs', [AuditorJobsController::class, 'index'])->middleware('cache.headers:private;no_store')->name('jobs.index');
     Route::get('jobs/{assignment}', [AuditorJobsController::class, 'show'])->where('assignment', '[0-9a-z]{26}')->middleware('cache.headers:private;no_store')->name('jobs.show');
     Route::get('conflicts', [AuditorJobsController::class, 'conflicts'])->middleware('cache.headers:private;no_store')->name('conflicts.index');
@@ -454,6 +456,7 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
         ->name('staff.secondary.listings.cancel');
     Route::get('admin/primary-market', StaffPrimaryMarketController::class)->name('staff.primary-market.index');
     Route::get('admin/payments', StaffPaymentsController::class)->name('staff.payments.index');
+    Route::get('admin/repayments', StaffRepaymentsController::class)->name('staff.repayments.index');
     Route::get('admin/repayments/data', StaffServicingController::class)->name('staff.repayments.data');
     Route::get('admin/coverage', StaffCoverageController::class)->name('staff.coverage.index');
     Route::get('admin/access-requests', [RoleAccessRequestController::class, 'index'])->name('staff.access-requests.index');

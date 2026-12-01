@@ -1839,11 +1839,35 @@ export type AuditorEngagementProps = {
     server_time: string;
     /** Null while no usable terms are published. */
     release: EngagementRelease | null;
+    /** Each document's body rendered from its Markdown, raw HTML stripped; null with no release. */
+    document_html: Record<EngagementDocumentKind, string> | null;
     acceptance: EngagementAcceptance | null;
     allowed_actions: EngagementAllowedAction[];
     actions: { accept: RouteAction | null };
     /** Eligible Flash Audits right now, for the Jobs tab badge; the web page sends none. */
     open_jobs: number;
-    links: AuditorAppLinks & OperationLookupLinks & { current: RouteLink };
+    links: AuditorAppLinks &
+        OperationLookupLinks & {
+            current: RouteLink;
+            /** Each document on a page of its own; null on the API or with no release. */
+            documents: Record<EngagementDocumentKind, RouteLink> | null;
+        };
     preview_outcome?: EngagementPreviewOutcome;
+};
+
+export type EngagementDocumentKind = 'master_services' | 'agreed_procedures';
+
+/**
+ * One engagement document on a page of its own (GET `/auditor/engagement/documents/{kind}`,
+ * `auditor.engagement.documents.show`), for reading in full and printing.
+ */
+export type AuditorEngagementDocumentProps = {
+    kind: EngagementDocumentKind;
+    document: { title: string; sha256: string; html: string };
+    version: string;
+    procedure_version: string;
+    synthetic: boolean;
+    accepted: boolean;
+    open_jobs: number;
+    links: AuditorAppLinks & { engagement: RouteLink };
 };

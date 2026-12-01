@@ -6,6 +6,7 @@
         "server_time": "2026-10-03T17:00:00Z",
         "release": null,
         "acceptance": null,
+        "document_html": null,
         "allowed_actions": [],
         "actions": {
             "accept": null
@@ -43,7 +44,8 @@
             "operation": {
                 "url": "/preview/auditor-engagement-operation-{request_id}",
                 "method": "get"
-            }
+            },
+            "documents": null
         }
     }
 }

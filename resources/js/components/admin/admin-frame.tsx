@@ -367,11 +367,11 @@ const LIT_BY: Partial<Record<AdminFrameSection, AdminFrameSection>> = {
 /**
  * Pages a sidebar entry holds beyond its own, offered as a row of links at the top of each of them,
  * so a queue the design's sidebar does not name is still one click away (staging audit, 27 Nov
- * 2026): the disbursement queue and the ledger under Payments, reconciliation under Finance and
+ * 2026): the disbursement queue, repayments and the ledger under Payments, reconciliation under Finance and
  * complaints under Users. Only the links the server sends appear.
  */
 const SUB_PAGES: Partial<Record<AdminFrameSection, AdminFrameSection[]>> = {
-    payments: ['disbursements', 'ledger'],
+    payments: ['disbursements', 'repayments', 'ledger'],
     finance: ['reconciliation'],
     users: ['complaints'],
 };

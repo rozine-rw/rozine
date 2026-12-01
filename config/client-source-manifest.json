@@ -121,6 +121,7 @@
         "resources/js/actions/App/Http/Controllers/StaffPolicyChangeController.ts",
         "resources/js/actions/App/Http/Controllers/StaffPrimaryMarketController.ts",
         "resources/js/actions/App/Http/Controllers/StaffReconciliationController.ts",
+        "resources/js/actions/App/Http/Controllers/StaffRepaymentsController.ts",
         "resources/js/actions/App/Http/Controllers/StaffRoleApplicationController.ts",
         "resources/js/actions/App/Http/Controllers/StaffSecondaryMarketController.ts",
         "resources/js/actions/App/Http/Controllers/StaffSectionController.ts",
@@ -268,6 +269,7 @@
         "resources/js/routes/auditor/address/index.ts",
         "resources/js/routes/auditor/availability/index.ts",
         "resources/js/routes/auditor/conflicts/index.ts",
+        "resources/js/routes/auditor/engagement/documents/index.ts",
         "resources/js/routes/auditor/engagement/index.ts",
         "resources/js/routes/auditor/engagement/operations/index.ts",
         "resources/js/routes/auditor/home/index.ts",
@@ -827,6 +829,7 @@
         "resources/js/pages/admin/repayments.tsx",
         "resources/js/pages/admin/reports.tsx",
         "resources/js/pages/admin/section.tsx",
+        "resources/js/pages/admin/servicing.tsx",
         "resources/js/pages/admin/staging-mail-testers.tsx",
         "resources/js/pages/admin/system-health.tsx",
         "resources/js/pages/admin/today.tsx",
@@ -834,6 +837,7 @@
         "resources/js/pages/audit/verify-seal.tsx",
         "resources/js/pages/auditor/audit.tsx",
         "resources/js/pages/auditor/conflicts.tsx",
+        "resources/js/pages/auditor/engagement-document.tsx",
         "resources/js/pages/auditor/engagement.tsx",
         "resources/js/pages/auditor/file.tsx",
         "resources/js/pages/auditor/home.tsx",
@@ -899,10 +903,10 @@
         "resources/js/pages/welcome.tsx"
     ],
     "counts": {
-        "totalTrackedSources": 868,
-        "generated": 378,
+        "totalTrackedSources": 872,
+        "generated": 380,
         "declarationOnly": 22,
-        "authoredExecutable": 468
+        "authoredExecutable": 470
     },
-    "coverageSetSha256": "f6e32834b2e0e9efbce328823bdb1483a9af5072811913b997bf75fb82bf2492"
+    "coverageSetSha256": "6c1e767c2d32652935da9cf5bcc16ba2ca1b72a6ea5ff0e4063f9a7e2152a165"
 }

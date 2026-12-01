@@ -50,7 +50,7 @@ class ResaleUpdate extends RozineMail
                 'listing_cancelled' => __('Rozine cancelled your :title listing', ['title' => $this->title]),
                 'listing_halted' => __('Resale of :title is halted: your listing was cancelled', ['title' => $this->title]),
                 'reservation_released' => __('Resale of :title is halted: your reservation was released', ['title' => $this->title]),
-                default => __('Resale has reopened on :scope', ['scope' => $scope]),
+                default => $this->title === '' ? __('The resale market has reopened') : __('Resale has reopened on :title', ['title' => $this->title]),
             })
             ->markdown('mail.investor.resale-update', [
                 'event' => $this->event,
