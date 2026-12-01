@@ -2573,6 +2573,7 @@ const en = {
     'admin.section.events.search': 'Search the trail…',
     'admin.search.label': 'Search this section',
     'admin.search.empty_title': 'No matches',
+    'admin.search.clear': 'Clear search',
     'admin.search.empty_body':
         'Nothing in {section} matches “{term}”. Try a shorter or different term.',
     'admin.account.open': 'Account, {name}',
@@ -8216,11 +8217,19 @@ const en = {
         one: 'Resale of {title} is halted, so your listing of {count} note was cancelled. Reason: {reason}',
         other: 'Resale of {title} is halted, so your listing of {count} notes was cancelled. Reason: {reason}',
     },
+    'investor.notices.market.listing_cancelled.body_halt_market': {
+        one: 'The resale market is halted, so your listing of {count} note of {title} was cancelled. Reason: {reason}',
+        other: 'The resale market is halted, so your listing of {count} notes of {title} was cancelled. Reason: {reason}',
+    },
     'investor.notices.market.reservation_released.title':
         'Reservation released',
     'investor.notices.market.reservation_released.body': {
         one: 'Resale of {title} is halted, so your reservation of {count} note ended. Its cash is back in your wallet. Reason: {reason}',
         other: 'Resale of {title} is halted, so your reservation of {count} notes ended. Its cash is back in your wallet. Reason: {reason}',
+    },
+    'investor.notices.market.reservation_released.body_market': {
+        one: 'The resale market is halted, so your reservation of {count} note of {title} ended. Its cash is back in your wallet. Reason: {reason}',
+        other: 'The resale market is halted, so your reservation of {count} notes of {title} ended. Its cash is back in your wallet. Reason: {reason}',
     },
     'investor.notices.market.resale_reopened.title': 'Resale reopened',
     'investor.notices.market.resale_reopened.body':
@@ -8859,8 +8868,7 @@ const en = {
     'admin.section.repayments.title': 'Repayments',
     'admin.section.repayments.subtitle':
         'Receipts against notes, reconciled at the policy tolerance and allocated by the core. Exceptions stay blocked.',
-    'admin.section.repayments.search':
-        'Search repayments by business, note or reference…',
+    'admin.section.repayments.search': 'Search business or note',
     'admin.repayments.title': 'Repayments',
     'admin.repayments.table': 'Repayments',
     'admin.repayments.older': 'Older repayments',
@@ -9473,7 +9481,7 @@ const en = {
     'admin.section.arrears.title': 'Arrears and defaults',
     'admin.section.arrears.subtitle':
         'Late notes with the collection step now due, PAR30 against its 1.5% threshold, and PD.',
-    'admin.section.arrears.search': 'Search late notes by name or ID…',
+    'admin.section.arrears.search': 'Search business or note',
     'admin.servicing.arrears.title': 'Late notes',
     'admin.servicing.arrears.table': 'Late notes',
     'admin.servicing.arrears.caption':
@@ -9516,7 +9524,7 @@ const en = {
     'admin.servicing.col.payments': 'Payments',
     'admin.servicing.col.stage': 'Policy stage',
     'admin.servicing.col.open': 'Open',
-    'admin.servicing.stats.notes': 'Repaying notes',
+    'admin.servicing.stats.notes': 'Issued notes',
     'admin.servicing.stats.par30': 'PAR30',
     'admin.servicing.stats.outstanding': 'Principal outstanding',
     'admin.servicing.stats.at_risk': 'More than 30 days late',

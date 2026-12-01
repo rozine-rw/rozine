@@ -49,4 +49,12 @@ interface BusinessDirectoryStore
 
     /** @return Detail|null */
     public function business(string $businessId): ?array;
+
+    /**
+     * The registered name of each listed Business, keyed by its id; an unknown id is left out.
+     *
+     * @param  list<string>  $businessIds
+     * @return array<string, string>
+     */
+    public function names(array $businessIds): array;
 }

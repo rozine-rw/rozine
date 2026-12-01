@@ -780,9 +780,11 @@ function body(
             });
         case 'market.listing_cancelled':
             return t(
-                notice.facts.by === 'halt'
-                    ? 'investor.notices.market.listing_cancelled.body_halt'
-                    : 'investor.notices.market.listing_cancelled.body',
+                notice.facts.by !== 'halt'
+                    ? 'investor.notices.market.listing_cancelled.body'
+                    : notice.facts.scope === 'market'
+                      ? 'investor.notices.market.listing_cancelled.body_halt_market'
+                      : 'investor.notices.market.listing_cancelled.body_halt',
                 {
                     count: Number(notice.facts.units),
                     title: notice.facts.title,
@@ -790,11 +792,16 @@ function body(
                 },
             );
         case 'market.reservation_released':
-            return t('investor.notices.market.reservation_released.body', {
-                count: Number(notice.facts.units),
-                title: notice.facts.title,
-                reason: notice.facts.reason,
-            });
+            return t(
+                notice.facts.scope === 'market'
+                    ? 'investor.notices.market.reservation_released.body_market'
+                    : 'investor.notices.market.reservation_released.body',
+                {
+                    count: Number(notice.facts.units),
+                    title: notice.facts.title,
+                    reason: notice.facts.reason,
+                },
+            );
         case 'market.resale_reopened':
             return notice.facts.title === ''
                 ? t('investor.notices.market.resale_reopened.body_market', {

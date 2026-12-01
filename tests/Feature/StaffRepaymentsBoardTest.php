@@ -6,6 +6,7 @@ use App\Application\Environment\EnvironmentIsolation;
 use App\Http\Resources\StaffNavigationResource;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\PrimaryIssuanceFixture;
 use Tests\Support\StaffFixture;
@@ -73,6 +74,20 @@ it('lists each repaying note with its lateness, what is owed and the policy stag
         ->and($row['payments_total'])->toBeGreaterThan(0)->and($row['next_due_on'])->toBeString()
         ->and(($this->page)($staff, ['q' => $campaign->campaignId])['notes'])->toHaveCount(1)
         ->and(($this->page)($staff, ['q' => 'Atlantis']))->toMatchArray(['notes' => [], 'search' => 'Atlantis']);
+});
+
+it('finds a note by its Business name or a fragment of the Business id, and shows the name (QA #864)', function (): void {
+    ['campaign' => $campaign] = PrimaryIssuanceFixture::close(now()->toIso8601String());
+    repaymentsBoardSimulation([$campaign->businessId]);
+    $staff = repaymentsBoardStaff(['treasury']);
+    $name = (string) DB::table('business_profiles')->where('id', $campaign->businessId)->value(DB::raw("profile->>'name'"));
+
+    $row = ($this->page)($staff)['notes'][0];
+    expect($name)->not->toBe('')
+        ->and($row)->toMatchArray(['business_id' => $campaign->businessId, 'business' => $name])
+        ->and(array_column(($this->page)($staff, ['q' => mb_strtoupper($name)])['notes'], 'id'))->toBe([$campaign->campaignId])
+        ->and(array_column(($this->page)($staff, ['q' => substr($campaign->businessId, -8)])['notes'], 'id'))->toBe([$campaign->campaignId])
+        ->and(array_column(($this->page)($staff, ['q' => $name], 'staff.arrears.index')['notes'], 'id'))->toBe([]);
 });
 
 it('leads with a note it cannot read and never shows it as current', function (): void {

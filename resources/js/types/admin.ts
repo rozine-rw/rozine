@@ -2731,6 +2731,9 @@ export type ServicingPolicyStage =
 export type ServicingNoteRow = {
     id: string;
     title: string | null;
+    business_id: string;
+    /** The Business's registered name; null when its profile has none. */
+    business: string | null;
     availability: 'simulation' | 'recorded' | 'unavailable';
     reason: 'outside_simulation_coverage' | 'servicing_unavailable' | null;
     state: 'current' | 'due_today' | 'overdue' | 'repaid' | null;

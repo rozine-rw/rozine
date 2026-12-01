@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\StaffArrearsController::__invoke
-* @see app/Http/Controllers/StaffArrearsController.php:23
+* @see app/Http/Controllers/StaffArrearsController.php:24
 * @route '/admin/arrears'
 */
 const StaffArrearsController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ StaffArrearsController.definition = {
 
 /**
 * @see \App\Http\Controllers\StaffArrearsController::__invoke
-* @see app/Http/Controllers/StaffArrearsController.php:23
+* @see app/Http/Controllers/StaffArrearsController.php:24
 * @route '/admin/arrears'
 */
 StaffArrearsController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ StaffArrearsController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\StaffArrearsController::__invoke
-* @see app/Http/Controllers/StaffArrearsController.php:23
+* @see app/Http/Controllers/StaffArrearsController.php:24
 * @route '/admin/arrears'
 */
 StaffArrearsController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ StaffArrearsController.get = (options?: RouteQueryOptions): RouteDefinition<'get
 
 /**
 * @see \App\Http\Controllers\StaffArrearsController::__invoke
-* @see app/Http/Controllers/StaffArrearsController.php:23
+* @see app/Http/Controllers/StaffArrearsController.php:24
 * @route '/admin/arrears'
 */
 StaffArrearsController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ StaffArrearsController.head = (options?: RouteQueryOptions): RouteDefinition<'he
 
 /**
 * @see \App\Http\Controllers\StaffArrearsController::__invoke
-* @see app/Http/Controllers/StaffArrearsController.php:23
+* @see app/Http/Controllers/StaffArrearsController.php:24
 * @route '/admin/arrears'
 */
 const StaffArrearsControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const StaffArrearsControllerForm = (options?: RouteQueryOptions): RouteFormDefin
 
 /**
 * @see \App\Http\Controllers\StaffArrearsController::__invoke
-* @see app/Http/Controllers/StaffArrearsController.php:23
+* @see app/Http/Controllers/StaffArrearsController.php:24
 * @route '/admin/arrears'
 */
 StaffArrearsControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ StaffArrearsControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinit
 
 /**
 * @see \App\Http\Controllers\StaffArrearsController::__invoke
-* @see app/Http/Controllers/StaffArrearsController.php:23
+* @see app/Http/Controllers/StaffArrearsController.php:24
 * @route '/admin/arrears'
 */
 StaffArrearsControllerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

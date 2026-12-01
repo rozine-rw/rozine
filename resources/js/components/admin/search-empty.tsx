@@ -1,15 +1,22 @@
+import { Link } from '@inertiajs/react';
 import { TONAL } from '@/components/admin/ui';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import type { AdminFrameSection } from '@/types/admin';
+import type { RouteDefinition } from '@/wayfinder';
 
-/** "No matches on this page" (design T184–190): the top-bar search found nothing here. */
+/**
+ * "No matches on this page" (design T184–190): the top-bar search found nothing here. With
+ * `clearHref` it also offers a way back to the unfiltered list.
+ */
 export function SearchEmpty({
     section,
     term,
+    clearHref,
 }: {
     section: AdminFrameSection;
     term: string;
+    clearHref?: RouteDefinition<'get'>;
 }) {
     const { t } = useTranslation();
 
@@ -54,6 +61,14 @@ export function SearchEmpty({
                     })}
                 </div>
             </div>
+            {clearHref !== undefined && (
+                <Link
+                    href={clearHref}
+                    className="ml-auto shrink-0 rounded-full border border-rz-border px-3 py-1.5 text-[12.5px] font-semibold text-rz-ink hover:bg-rz-hairline focus-visible:outline-2 focus-visible:outline-offset-2"
+                >
+                    {t('admin.search.clear')}
+                </Link>
+            )}
         </div>
     );
 }

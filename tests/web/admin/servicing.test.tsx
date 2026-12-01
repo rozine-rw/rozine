@@ -12,6 +12,8 @@ const rwf = (amount: string) => ({ currency: 'RWF' as const, amount });
 const note = (overrides: Partial<ServicingNoteRow> = {}): ServicingNoteRow => ({
     id: '01KNOTE0000000000000000001',
     title: 'Kivu Harvest working capital',
+    business_id: '01KBIZ',
+    business: 'Kivu Harvest Ltd',
     availability: 'simulation',
     reason: null,
     state: 'overdue',
@@ -73,6 +75,7 @@ describe('Repayments board', () => {
             .find((candidate) =>
                 within(candidate).queryByText('Kivu Harvest working capital'),
             ) as HTMLElement;
+        expect(within(row).getByText('Kivu Harvest Ltd')).toBeInTheDocument();
         expect(within(row).getByText('Overdue')).toBeInTheDocument();
         expect(within(row).getByText('31')).toBeInTheDocument();
         expect(within(row).getByText('3 of 12 paid')).toBeInTheDocument();
@@ -205,6 +208,21 @@ describe('Repayments board', () => {
             screen.queryByText('No notes are repaying'),
         ).not.toBeInTheDocument();
         expect(screen.getByRole('status')).toHaveTextContent('Atlantis');
+        expect(
+            screen.getByRole('link', { name: 'Clear search' }),
+        ).toHaveAttribute('href', '/admin/repayments');
+    });
+
+    it('clears a search on the arrears board back to every late note', () => {
+        render(
+            <AdminServicing
+                {...props({ board: 'arrears', search: 'Atlantis', notes: [] })}
+            />,
+        );
+
+        expect(
+            screen.getByRole('link', { name: 'Clear search' }),
+        ).toHaveAttribute('href', '/admin/arrears');
     });
 
     it('tones a due-today, repaid and escalation-due note', () => {
@@ -260,7 +278,7 @@ describe('Repayments board', () => {
         ).toBeInTheDocument();
         expect(screen.getByText('Notes past due')).toBeInTheDocument();
         expect(screen.getByText('PD: not calibrated')).toBeInTheDocument();
-        expect(screen.queryByText('Repaying notes')).not.toBeInTheDocument();
+        expect(screen.queryByText('Issued notes')).not.toBeInTheDocument();
     });
 
     it('says no note is late on an empty arrears board', () => {

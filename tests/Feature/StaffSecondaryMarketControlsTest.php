@@ -119,7 +119,7 @@ it('halts one note, tells its seller why, shows the halt in force without a seco
 
     expect(SecondaryHalt::query()->sole()->lift)->not->toBeNull()
         ->and(resaleNotices($this->sellerParty))->toBe([
-            ['market.listing_cancelled', ['by' => 'halt', 'title' => $title, 'units' => '10', 'reason' => 'Business under review.']],
+            ['market.listing_cancelled', ['by' => 'halt', 'scope' => 'note', 'title' => $title, 'units' => '10', 'reason' => 'Business under review.']],
             ['market.resale_reopened', ['title' => $title, 'reason' => 'Review closed.']],
         ]);
     Notification::assertSentToTimes($this->seller, ResaleUpdate::class, 2);
@@ -145,11 +145,19 @@ it('halts and lifts a note that has no open listing, telling nobody when nobody 
 });
 
 it('halts the whole market, offers no second market halt, and refuses lifting a halt that is not there', function (): void {
+    Notification::fake();
     ($this->command)('staff.secondary.lift', ['reason' => 'Nothing to lift.'])
         ->assertSessionHasErrors(['reason' => 'The whole market is not halted. Refresh the page.']);
     $this->travelTo(now()->addSecond()->setMicrosecond(654321));
     ($this->command)('staff.secondary.halt', ['note_id' => '', 'reason' => 'Suspected wash trading.'])->assertSessionHasNoErrors();
     PrimaryHoldingFixture::flushDeferredChecks();
+
+    // QA #865: the seller is told the whole market is halted, not only their note.
+    $title = app(CampaignTitles::class)->title(strtoupper($this->noteId));
+    expect(resaleNotices($this->sellerParty)[0] ?? null)->toBe(['market.listing_cancelled',
+        ['by' => 'halt', 'scope' => 'market', 'title' => $title, 'units' => '10', 'reason' => 'Suspected wash trading.']]);
+    Notification::assertSentTo($this->seller, fn (ResaleUpdate $mail): bool => $mail->event === 'listing_halted' && $mail->marketWide
+        && $mail->toMail($this->seller)->subject === 'The resale market is halted: your listing was cancelled');
 
     $this->actingAs($this->compliance)->get('/admin/secondary-market')->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('market_oversight.market_halted', true)->where('market_oversight.halt', null)

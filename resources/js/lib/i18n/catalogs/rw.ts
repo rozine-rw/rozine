@@ -2690,6 +2690,7 @@ const rw: Catalog = {
     'admin.section.events.search': 'Shakisha mu byakozwe…',
     'admin.search.label': 'Shakisha muri iki gice',
     'admin.search.empty_title': 'Nta bihuye',
+    'admin.search.clear': 'Siba ibyo washakishije',
     'admin.search.empty_body':
         'Nta kintu muri {section} gihuye na “{term}”. Gerageza ijambo rigufi cyangwa irindi.',
     'admin.account.open': 'Konti, {name}',
@@ -8540,11 +8541,19 @@ const rw: Catalog = {
         one: "Igurisha rya {title} ryahagaritswe, bityo itangazo ryawe ry'urupapuro {count} ryakuweho. Impamvu: {reason}",
         other: "Igurisha rya {title} ryahagaritswe, bityo itangazo ryawe ry'impapuro {count} ryakuweho. Impamvu: {reason}",
     },
+    'investor.notices.market.listing_cancelled.body_halt_market': {
+        one: "Isoko ryose ry'igurisha ryahagaritswe, bityo itangazo ryawe ry'urupapuro {count} rwa {title} ryakuweho. Impamvu: {reason}",
+        other: "Isoko ryose ry'igurisha ryahagaritswe, bityo itangazo ryawe ry'impapuro {count} za {title} ryakuweho. Impamvu: {reason}",
+    },
     'investor.notices.market.reservation_released.title':
         'Ibyo wafashe byarekuwe',
     'investor.notices.market.reservation_released.body': {
         one: "Igurisha rya {title} ryahagaritswe, bityo ibyo wafashe by'urupapuro {count} byarangiye. Amafaranga yasubiye mu gikapu cyawe. Impamvu: {reason}",
         other: "Igurisha rya {title} ryahagaritswe, bityo ibyo wafashe by'impapuro {count} byarangiye. Amafaranga yasubiye mu gikapu cyawe. Impamvu: {reason}",
+    },
+    'investor.notices.market.reservation_released.body_market': {
+        one: "Isoko ryose ry'igurisha ryahagaritswe, bityo ibyo wafashe by'urupapuro {count} rwa {title} byarangiye. Amafaranga yasubiye mu gikapu cyawe. Impamvu: {reason}",
+        other: "Isoko ryose ry'igurisha ryahagaritswe, bityo ibyo wafashe by'impapuro {count} za {title} byarangiye. Amafaranga yasubiye mu gikapu cyawe. Impamvu: {reason}",
     },
     'investor.notices.market.resale_reopened.title':
         'Igurisha ryongeye gufungura',
@@ -9147,8 +9156,7 @@ const rw: Catalog = {
     'admin.section.repayments.title': 'Ibyishyuwe',
     'admin.section.repayments.subtitle':
         'Ubwishyu bwakiriwe ku nyandiko, buhujwe hakurikijwe urugero rwemewe na politiki kandi bugabanywa na sisitemu nkuru. Ibidasanzwe bikomeza guhagarikwa.',
-    'admin.section.repayments.search':
-        'Shakisha ukoresheje ikigo, inyandiko cyangwa indango…',
+    'admin.section.repayments.search': 'Shakisha ikigo cyangwa inyandiko',
     'admin.repayments.title': 'Ibyishyuwe',
     'admin.repayments.table': 'Ibyishyuwe',
     'admin.repayments.older': 'Ibyishyuwe bya kera',
@@ -9775,8 +9783,7 @@ const rw: Catalog = {
     'admin.section.arrears.title': 'Ibirarane n’ibyananiranye',
     'admin.section.arrears.subtitle':
         'Inyandiko zatinze n’intambwe yo kwishyuza igezweho, PAR30 ugereranyije n’urugero rwa 1.5%, na PD.',
-    'admin.section.arrears.search':
-        'Shaka inyandiko yatinze ukoresheje izina cyangwa ID…',
+    'admin.section.arrears.search': 'Shakisha ikigo cyangwa inyandiko',
     'admin.servicing.arrears.title': 'Inyandiko zatinze',
     'admin.servicing.arrears.table': 'Inyandiko zatinze',
     'admin.servicing.arrears.caption':
@@ -9818,7 +9825,7 @@ const rw: Catalog = {
     'admin.servicing.col.payments': 'Ubwishyu',
     'admin.servicing.col.stage': 'Icyiciro cya politiki',
     'admin.servicing.col.open': 'Fungura',
-    'admin.servicing.stats.notes': 'Inguzanyo ziri kwishyurwa',
+    'admin.servicing.stats.notes': 'Inguzanyo zatanzwe',
     'admin.servicing.stats.par30': 'PAR30',
     'admin.servicing.stats.outstanding': 'Igishoro gisigaye',
     'admin.servicing.stats.at_risk': 'Byakererewe iminsi irenga 30',

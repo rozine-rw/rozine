@@ -25,6 +25,20 @@ final class EloquentBusinessDirectoryStore implements BusinessDirectoryStore
 {
     public function __construct(private ServicingRecord $servicing) {}
 
+    /**
+     * @param  list<string>  $businessIds
+     * @return array<string, string>
+     */
+    public function names(array $businessIds): array
+    {
+        /** @var array<string, string> $names */
+        $names = $businessIds === [] ? [] : DB::table('business_profiles')->whereIn('id', array_values(array_unique($businessIds)))
+            ->whereRaw("coalesce(profile->>'name', '') <> ''")->pluck(DB::raw("profile->>'name'"), 'id')
+            ->mapWithKeys(fn (mixed $name, mixed $id): array => [(string) $id => (string) $name])->all();
+
+        return $names;
+    }
+
     /** @return Directory */
     public function directory(string $chip, string $sort, string $sector, string $search, int $limit): array
     {

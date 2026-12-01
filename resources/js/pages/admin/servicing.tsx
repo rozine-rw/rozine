@@ -14,6 +14,8 @@ import {
 import { useTranslation } from '@/hooks/use-translation';
 import { formatCount, formatDate, formatRwfShort } from '@/lib/rozine/format';
 import { cn } from '@/lib/utils';
+import { index as arrearsIndex } from '@/routes/staff/arrears';
+import { index as repaymentsIndex } from '@/routes/staff/repayments';
 import type {
     AdminServicingProps,
     ServicingNoteRow,
@@ -51,6 +53,11 @@ function Row({ row }: { row: ServicingNoteRow }) {
                 className="min-w-0 text-[12.5px] font-semibold break-words text-rz-ink"
             >
                 {title}
+                {row.business !== null && (
+                    <span className="mt-0.5 block text-[11.5px] font-medium text-[#636e86] dark:text-rz-muted">
+                        {row.business}
+                    </span>
+                )}
                 {row.reason !== null && (
                     <span className="mt-0.5 block text-[11px] font-medium text-rz-muted">
                         {t(`admin.servicing.reason.${row.reason}`)}
@@ -215,7 +222,15 @@ export default function AdminServicing(props: AdminServicingProps) {
                     : t('admin.servicing.caption_incomplete')}
             </p>
             {props.notes.length === 0 && props.search !== '' && (
-                <SearchEmpty section={props.board} term={props.search} />
+                <SearchEmpty
+                    section={props.board}
+                    term={props.search}
+                    clearHref={
+                        props.board === 'arrears'
+                            ? arrearsIndex()
+                            : repaymentsIndex()
+                    }
+                />
             )}
             <TableCard
                 label={copy('table')}
