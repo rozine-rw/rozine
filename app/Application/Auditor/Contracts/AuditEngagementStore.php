@@ -21,6 +21,14 @@ interface AuditEngagementStore
      */
     public function record(int $actorId, int $expectedRevision, string $status, ?string $version, array $documents, bool $synthetic, string $approvalReference, string $reason, string $requestId): array;
 
+    /**
+     * The catalog's current revision and every version ever recorded, for a publisher that must
+     * name the expected revision and must not repeat a version.
+     *
+     * @return array{revision: int, versions: list<string>}
+     */
+    public function catalog(): array;
+
     /** @return Page */
     public function get(int $userId, int $contextRevision): array;
 

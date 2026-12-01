@@ -20,7 +20,7 @@ function withTargets(html: string, targets: LegalDocumentTargets): string {
 }
 
 /** Reading styles for the rendered Markdown of a legal document. */
-const PROSE = cn(
+export const PROSE = cn(
     'text-[15px] leading-[1.65] text-rz-ink',
     '[&_h1]:text-2xl [&_h1]:leading-tight [&_h1]:font-semibold sm:[&_h1]:text-3xl',
     '[&_h1+p]:mt-2 [&_h1+p]:text-[13px] [&_h1+p]:text-rz-secondary',

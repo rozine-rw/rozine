@@ -79,6 +79,15 @@ final class EloquentAuditEngagementStore implements AuditEngagementStore
         });
     }
 
+    /** @return array{revision: int, versions: list<string>} */
+    public function catalog(): array
+    {
+        /** @var list<string> $versions */
+        $versions = AuditEngagementRelease::query()->whereNotNull('version')->orderBy('revision')->pluck('version')->all();
+
+        return ['revision' => (int) (AuditEngagementRelease::query()->max('revision') ?? 0), 'versions' => $versions];
+    }
+
     /** @return Page */
     public function get(int $userId, int $contextRevision): array
     {

@@ -32,6 +32,10 @@
             "accepted_at": "2026-10-02T08:14:05Z",
             "sha256": "f8304adf3d36063e15f7a404bd53fb3d7b32e5cc902cd58964ff7a33f086ce76"
         },
+        "document_html": {
+            "master_services": "<p>SYNTHETIC ALPHA ONLY. These are example platform terms for review and testing. No real professional engagement is represented.</p>\n<ol>\n<li>\n<p>Parties<br>\nThis example agreement is between Rozine (the platform) and the accredited partner who accepts it (the practitioner).</p>\n</li>\n<li>\n<p>Scope<br>\nThe practitioner performs the agreed procedures on files the platform offers and the practitioner accepts. Each file is a separate engagement under these terms.</p>\n</li>\n<li>\n<p>Independence<br>\nThe practitioner declares any family, business or financial link to a business before starting work on its file, and stops work on a file where such a link exists.</p>\n</li>\n<li>\n<p>Records<br>\nFindings are factual. The practitioner records what was seen, counted and reconciled, and gives no credit verdict.</p>\n</li>\n<li>\n<p>Confidentiality<br>\nBusiness records seen during a procedure are used only for that procedure.</p>\n</li>\n</ol>\n",
+            "agreed_procedures": "<p>SYNTHETIC ALPHA ONLY. Minimum agreed procedures MVP-AUP-1, for review and testing.</p>\n<p>A. On site</p>\n<ul>\n<li>Check in at the business premises named on the file.</li>\n<li>Photograph the premises and the stock areas listed on the file.</li>\n</ul>\n<p>B. Records</p>\n<ul>\n<li>Review the original ledgers and bank statements the business provides.</li>\n<li>Reconcile the statements with the ledger totals and record every variance.</li>\n</ul>\n<p>C. Reporting</p>\n<ul>\n<li>Record factual findings only, with the evidence each finding rests on.</li>\n<li>Retain the source lineage of every document relied upon.</li>\n</ul>\n"
+        },
         "allowed_actions": [],
         "actions": {
             "accept": null
@@ -69,6 +73,16 @@
             "operation": {
                 "url": "/preview/auditor-engagement-operation-{request_id}",
                 "method": "get"
+            },
+            "documents": {
+                "master_services": {
+                    "url": "/preview/auditor-engagement-document",
+                    "method": "get"
+                },
+                "agreed_procedures": {
+                    "url": "/preview/auditor-engagement-document",
+                    "method": "get"
+                }
             }
         }
     }

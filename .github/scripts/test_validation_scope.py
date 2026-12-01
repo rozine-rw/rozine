@@ -1084,6 +1084,33 @@ class WorkflowHistoryTests(unittest.TestCase):
         self.assertEqual(sorted(number for number, _ in calls), [1, 1, *range(2, 12)])
         self.assertTrue(all(0 < timeout <= 45 for _, timeout in calls))
 
+    def test_a_long_history_gets_more_time_and_readers_within_any_outer_cap(self):
+        total = 2612
+        pages = (total + 99) // 100
+        for cap in [None, 60]:
+            clock = [0]
+            calls = []
+            def read(endpoint, *, timeout=45):
+                number = int(endpoint.rsplit("&page=", 1)[1]) if "&page=" in endpoint else 1
+                calls.append((number, timeout))
+                if number == 1 and len(calls) == 1: clock[0] += 40
+                return self.page(number, total)
+            token = policy._recovery_read_deadline.set(cap)
+            try:
+                with self.subTest(cap=cap), patch.object(policy.time, "monotonic", side_effect=lambda: clock[0]), patch.object(policy, "api", side_effect=read), patch.object(policy, "ThreadPoolExecutor", wraps=policy.ThreadPoolExecutor) as factory, patch.object(policy.time, "sleep") as sleep:
+                    self.assertEqual(policy.workflow_history("rozine-rw/rozine"), [{"id": value} for value in range(1, total + 1)])
+                    factory.assert_called_once_with(max_workers=8)
+                    sleep.assert_not_called()
+            finally:
+                policy._recovery_read_deadline.reset(token)
+            limit = 45 + (pages - policy.HISTORY_BASE_PAGES) * policy.HISTORY_SECONDS_PER_EXTRA_PAGE if cap is None else cap
+            self.assertEqual(calls[0], (1, 45))
+            self.assertTrue(all(timeout == limit - 40 for number, timeout in calls[1:]))
+            self.assertEqual(sorted(number for number, _ in calls), [1, 1, *range(2, pages + 1)])
+
+    def test_reader_count_steps_up_only_past_the_base_page_budget(self):
+        self.assertEqual([policy.history_readers(count) for count in [1, 11, 12, 13, 27]], [4, 4, 4, 8, 8])
+
     def test_every_run_field_is_preserved_for_provenance_and_failure_checks(self):
         rows = [
             {"id": number, "run_attempt": 3, "status": "completed", "conclusion": "failure",

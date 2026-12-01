@@ -15,8 +15,8 @@
         }
     },
     "nonCriticalApprovals": {},
-    "sourceManifestSha256": "816dd163a6744ae3e30471fb70abd23287c126f4115fc4f9ea07e536aef8f9e3",
-    "coverageSetSha256": "accbf5702a33e703f3408e64fbc79487521c0fe1577e7ee3a6a664733a4c2bfc",
+    "sourceManifestSha256": "050fee5ed0f0bd18f48e0f3177ce356cda0c6299331ce7b0b0757479b9c494a6",
+    "coverageSetSha256": "6c1e767c2d32652935da9cf5bcc16ba2ca1b72a6ea5ff0e4063f9a7e2152a165",
     "thresholds": {
         "critical": {
             "global": {
@@ -454,6 +454,7 @@
         "resources/js/pages/audit/verify-seal.tsx",
         "resources/js/pages/auditor/audit.tsx",
         "resources/js/pages/auditor/conflicts.tsx",
+        "resources/js/pages/auditor/engagement-document.tsx",
         "resources/js/pages/auditor/engagement.tsx",
         "resources/js/pages/auditor/file.tsx",
         "resources/js/pages/auditor/home.tsx",
