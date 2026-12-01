@@ -1084,6 +1084,33 @@ class WorkflowHistoryTests(unittest.TestCase):
         self.assertEqual(sorted(number for number, _ in calls), [1, 1, *range(2, 12)])
         self.assertTrue(all(0 < timeout <= 45 for _, timeout in calls))
 
+    def test_a_long_history_gets_more_time_and_readers_within_any_outer_cap(self):
+        total = 2612
+        pages = (total + 99) // 100
+        for cap in [None, 60]:
+            clock = [0]
+            calls = []
+            def read(endpoint, *, timeout=45):
+                number = int(endpoint.rsplit("&page=", 1)[1]) if "&page=" in endpoint else 1
+                calls.append((number, timeout))
+                if number == 1 and len(calls) == 1: clock[0] += 40
+                return self.page(number, total)
+            token = policy._recovery_read_deadline.set(cap)
+            try:
+                with self.subTest(cap=cap), patch.object(policy.time, "monotonic", side_effect=lambda: clock[0]), patch.object(policy, "api", side_effect=read), patch.object(policy, "ThreadPoolExecutor", wraps=policy.ThreadPoolExecutor) as factory, patch.object(policy.time, "sleep") as sleep:
+                    self.assertEqual(policy.workflow_history("rozine-rw/rozine"), [{"id": value} for value in range(1, total + 1)])
+                    factory.assert_called_once_with(max_workers=8)
+                    sleep.assert_not_called()
+            finally:
+                policy._recovery_read_deadline.reset(token)
+            limit = 45 + (pages - policy.HISTORY_BASE_PAGES) * policy.HISTORY_SECONDS_PER_EXTRA_PAGE if cap is None else cap
+            self.assertEqual(calls[0], (1, 45))
+            self.assertTrue(all(timeout == limit - 40 for number, timeout in calls[1:]))
+            self.assertEqual(sorted(number for number, _ in calls), [1, 1, *range(2, pages + 1)])
+
+    def test_reader_count_steps_up_only_past_the_base_page_budget(self):
+        self.assertEqual([policy.history_readers(count) for count in [1, 11, 12, 13, 27]], [4, 4, 4, 8, 8])
+
     def test_every_run_field_is_preserved_for_provenance_and_failure_checks(self):
         rows = [
             {"id": number, "run_attempt": 3, "status": "completed", "conclusion": "failure",
@@ -1752,12 +1779,17 @@ class NativeCoordinationFixture(unittest.TestCase):
             artifacts = [{"id": number * 10 + index, "name": f"{prefix}-{number}-{self.runs[number]['run_attempt']}",
                           "workflow_run": {"id": number}, "expired": False, "size_in_bytes": 1024}
                          for number in self.artifacts for index, prefix in enumerate(self.artifacts[number])]
-            page = int(endpoint.split("&page=", 1)[1]) if "&page=" in endpoint else 1
+            if "&name=" in endpoint:
+                name = endpoint.split("&name=", 1)[1].split("&", 1)[0]
+                artifacts = [item for item in artifacts if item["name"] == name]
+            page = int(endpoint.split("&page=", 1)[1].split("&", 1)[0]) if "&page=" in endpoint else 1
             return {"total_count": len(artifacts), "artifacts": artifacts[(page - 1) * 100:page * 100]}
         if "/artifacts?" in endpoint:
             number = int(endpoint.split("/runs/")[1].split("/")[0])
-            artifacts = [{"id": number * 10 + index, "name": f"{prefix}-{number}-{self.runs[number]['run_attempt']}", "expired": False, "size_in_bytes": 1024} for index, prefix in enumerate(self.artifacts[number])]
-            return {"total_count": len(artifacts), "artifacts": artifacts}
+            artifacts = [{"id": number * 10 + index, "name": f"{prefix}-{number}-{self.runs[number]['run_attempt']}",
+                          "workflow_run": {"id": number}, "expired": False, "size_in_bytes": 1024} for index, prefix in enumerate(self.artifacts[number])]
+            page = int(endpoint.split("&page=", 1)[1]) if "&page=" in endpoint else 1
+            return {"total_count": len(artifacts), "artifacts": artifacts[(page - 1) * 100:page * 100]}
         return self.runs[int(endpoint.rsplit("/", 1)[-1])]
 
     def pages(self, endpoint, *, timeout=45):
@@ -2238,13 +2270,13 @@ class CanonicalCoordinationTests(NativeCoordinationFixture):
                 return second if "&page=2" in endpoint else first
             with self.subTest(scenario=scenario), patch.object(policy, "api", side_effect=api), patch.object(policy.time, "sleep"):
                 if scenario == "complete":
-                    self.assertEqual(policy.coordination_artifact_index(self.repository), {artifacts[0]["name"]: artifacts[0]})
+                    self.assertEqual(policy.coordination_artifact_index(self.repository, [self.runs[200], self.runs[201]]), {artifacts[0]["name"]: artifacts[0]})
                 else:
-                    with self.assertRaises(policy.CoordinationRefusal): policy.coordination_artifact_index(self.repository)
+                    with self.assertRaises(policy.CoordinationRefusal): policy.coordination_artifact_index(self.repository, [self.runs[200], self.runs[201]])
 
     def test_artifact_index_restarts_complete_read_after_concurrent_publication(self):
-        old = [{"id": n, "name": f"ci-coordination-identity-{n}-1", "workflow_run": {"id": n}} for n in range(1, 3406)]
-        new = [{"id": 3406, "name": "ci-coordination-identity-3406-1", "workflow_run": {"id": 3406}}, *old]
+        old = [{"id": n, "name": f"output-{n}"} for n in range(1, 306)]
+        new = [{"id": 306, "name": "new-output"}, *old]
         for scenario in ["upload after first read", "upload between pages", "overlapping page IDs"]:
             base_reads = []
             def api(endpoint, **kwargs):
@@ -2261,13 +2293,13 @@ class CanonicalCoordinationTests(NativeCoordinationFixture):
                     response["artifacts"][0] = old[0]
                 return response
             with self.subTest(scenario=scenario), patch.object(policy, "api", side_effect=api), patch.object(policy.time, "sleep"):
-                self.assertEqual(policy.coordination_artifact_index(self.repository), {a["name"]: a for a in new})
-                self.assertEqual(len(base_reads), 3)  # unstable snapshot, retry, fresh anchor
+                self.assertEqual(policy.stable_coordination_artifacts("run-scope?per_page=100", 1000, lambda: 45), new)
+                self.assertEqual(len(base_reads), 3)  # discarded pass, fresh pass, anchor
 
     def test_stable_single_page_inventory_needs_no_retry_or_pagination(self):
         artifact = {"id": 1, "name": "ci-coordination-identity-200-1", "workflow_run": {"id": 200}}
         with patch.object(policy, "api", return_value={"total_count": 1, "artifacts": [artifact]}) as api, patch.object(policy, "pages") as pages, patch.object(policy.time, "sleep") as sleep:
-            self.assertEqual(policy.coordination_artifact_index(self.repository), {artifact["name"]: artifact})
+            self.assertEqual(policy.coordination_artifact_index(self.repository, [self.runs[200]]), {artifact["name"]: artifact})
         self.assertEqual(api.call_count, 1)
         pages.assert_not_called()
         sleep.assert_not_called()
@@ -2287,17 +2319,20 @@ class CanonicalCoordinationTests(NativeCoordinationFixture):
         self.assertNotIn("ci-coordination-decision", self.artifacts[200])
 
     def test_artifact_index_persistent_instability_is_bounded_and_cannot_claim_ownership(self):
-        first = {"total_count": 2, "artifacts": [{"id": 1, "name": "unrelated"}]}
-        inventory_reads = []
+        self.failed_peer(300)
+        reads = []
         def api(endpoint, **kwargs):
             if endpoint.endswith("actions/artifacts?per_page=100"):
-                inventory_reads.append(endpoint)
-                return first
-            return self.api(endpoint, **kwargs)
+                return {"total_count": 4800, "artifacts": []}  # estimate only
+            result = copy.deepcopy(self.api(endpoint, **kwargs))
+            if "/runs/300/artifacts?" in endpoint:
+                reads.append(endpoint)
+                result["total_count"] += 1
+            return result
         with self.server(), patch.object(policy, "api", side_effect=api), patch.object(policy.time, "sleep"), self.assertRaisesRegex(policy.CoordinationRefusal, "inventory_incomplete_or_changed"):
             policy.canonical_selection(self.env())
-        self.assertEqual(len(inventory_reads), 3)
-        self.assertNotIn("ci-coordination-decision", self.artifacts[200])
+        self.assertEqual(len(reads), 3)
+        self.assertFalse(Path("ci-coordination-decision/coordination-decision.json").exists())
 
     def test_artifact_index_uses_one_deadline_for_both_native_commands(self):
         artifacts = [{"id": n, "name": "unrelated"} for n in range(101)]
@@ -2311,7 +2346,7 @@ class CanonicalCoordinationTests(NativeCoordinationFixture):
             clock[0] = 20
             return json.dumps(first)
         with patch.object(policy.time, "monotonic", side_effect=lambda: clock[0]), patch.object(policy.subprocess, "check_output", side_effect=command) as calls, self.assertRaisesRegex(policy.CoordinationRefusal, "inventory_incomplete_or_changed"):
-            policy.coordination_artifact_index(self.repository)
+            policy.coordination_artifact_index(self.repository, [self.runs[200], self.runs[201]])
         self.assertEqual([call.kwargs["timeout"] for call in calls.call_args_list], [45, 25])
 
     def test_artifact_index_hard_failures_are_not_retried(self):
@@ -2325,31 +2360,28 @@ class CanonicalCoordinationTests(NativeCoordinationFixture):
             if scenario == "API failure": error = subprocess.CalledProcessError(1, "gh api")
             if scenario == "API timeout": error = subprocess.TimeoutExpired("gh api", 45)
             with self.subTest(scenario=scenario), patch.object(policy, "api", return_value=response, side_effect=error) as api, patch.object(policy.time, "sleep") as sleep, self.assertRaises((policy.CoordinationRefusal, subprocess.CalledProcessError, subprocess.TimeoutExpired)):
-                policy.coordination_artifact_index(self.repository)
-            self.assertEqual(api.call_count, 1)
+                policy.coordination_artifact_index(self.repository, [self.runs[200]])
+            self.assertEqual(api.call_count, 2 if scenario == "exceeds bound" else 1)
             sleep.assert_not_called()
 
     def test_artifact_retry_cannot_publish_for_a_changed_run_attempt(self):
-        native_api = self.api
-        reads = 0
+        self.failed_peer(300)
+        reads = []
         def api(endpoint, **kwargs):
-            nonlocal reads
-            result = copy.deepcopy(native_api(endpoint, **kwargs))
             if endpoint.endswith("actions/artifacts?per_page=100"):
-                reads += 1
-                if reads == 1:
+                return {"total_count": 4800, "artifacts": []}
+            result = copy.deepcopy(self.api(endpoint, **kwargs))
+            if "/runs/300/artifacts?" in endpoint:
+                reads.append(endpoint)
+                if len(reads) == 1:
                     result["total_count"] += 1
                 else:
                     self.runs[200]["run_attempt"] = 2
             return result
-        def pages(endpoint, **kwargs):
-            if endpoint.endswith("actions/artifacts?per_page=100"):
-                return [{"total_count": 0, "artifacts": []}]
-            return self.pages(endpoint, **kwargs)
-        with self.server(), patch.object(policy, "api", side_effect=api), patch.object(policy, "pages", side_effect=pages), patch.object(policy.time, "sleep"), self.assertRaisesRegex(policy.CoordinationRefusal, "current_run_is_not_trusted_attempt"):
+        with self.server(), patch.object(policy, "api", side_effect=api), patch.object(policy.time, "sleep"), self.assertRaisesRegex(policy.CoordinationRefusal, "current_run_is_not_trusted_attempt"):
             policy.canonical_selection(self.env())
-        self.assertEqual(reads, 2)
-        self.assertNotIn("ci-coordination-decision", self.artifacts[200])
+        self.assertEqual(len(reads), 2)
+        self.assertFalse(Path("ci-coordination-decision/coordination-decision.json").exists())
 
     def test_artifact_index_timeout_never_grants_execute_ownership(self):
         with self.server(), patch.object(policy, "coordination_artifact_index", side_effect=subprocess.TimeoutExpired("gh api", 45)), self.assertRaises(subprocess.TimeoutExpired):
@@ -2615,22 +2647,23 @@ class CanonicalCoordinationTests(NativeCoordinationFixture):
                 hints.assert_not_called()
 
     def test_parallel_inventory_reanchors_all_metadata_even_when_count_and_ids_are_unchanged(self):
-        artifacts = [{"id": n, "name": f"ci-coordination-identity-{n}-1", "workflow_run": {"id": n}} for n in range(101)]
+        artifacts = [{"id": n, "name": f"ci-coordination-identity-{n}-1", "workflow_run": {"id": n}} for n in range(1, 102)]
         base_reads = []
         def api(endpoint, **kwargs):
             if "&page=" in endpoint:
                 return {"total_count": 101, "artifacts": copy.deepcopy(artifacts[100:])}
             base_reads.append(endpoint)
             first = copy.deepcopy(artifacts[:100])
-            if len(base_reads) % 2 == 0:
+            if len(base_reads) == 2:
                 first[0]["workflow_run"]["id"] = 999
             return {"total_count": 101, "artifacts": first}
-        with patch.object(policy, "api", side_effect=api), patch.object(policy.time, "sleep"), self.assertRaisesRegex(policy.CoordinationRefusal, "inventory_incomplete_or_changed"):
-            policy.coordination_artifact_index(self.repository)
-        self.assertEqual(len(base_reads), 6)
+        with patch.object(policy, "api", side_effect=api):
+            first = api("root")
+            self.assertIsNone(policy.complete_global_coordination_artifacts(self.repository, first, lambda: 45))
+        self.assertEqual(len(base_reads), 2)
 
     def test_parallel_inventory_covers_49_pages_with_at_most_four_readers(self):
-        artifacts = [{"id": n, "name": f"ci-coordination-identity-{n}-1", "workflow_run": {"id": n}} for n in range(4828)]
+        artifacts = [{"id": n, "name": f"ci-coordination-identity-{n}-1", "workflow_run": {"id": n}} for n in range(1, 4829)]
         barrier, lock = threading.Barrier(4), threading.Lock()
         active, peak, pages = [0], [0], []
         def api(endpoint, **kwargs):
@@ -2647,7 +2680,7 @@ class CanonicalCoordinationTests(NativeCoordinationFixture):
             finally:
                 with lock: active[0] -= 1
         with patch.object(policy, "api", side_effect=api) as calls:
-            result = policy.coordination_artifact_index(self.repository)
+            result = policy.coordination_artifact_index(self.repository, [{"id": a["workflow_run"]["id"], "run_attempt": 1} for a in artifacts])
         self.assertEqual(result, {a["name"]: a for a in artifacts})
         self.assertEqual(sorted(pages), list(range(2, 50)))
         self.assertEqual((peak[0], active[0], calls.call_count), (4, 0, 50))
@@ -2664,10 +2697,227 @@ class CanonicalCoordinationTests(NativeCoordinationFixture):
         token = policy._follower_read_deadline.set(99)
         try:
             with patch.object(policy.time, "monotonic", return_value=100), patch.object(policy, "api") as api, self.assertRaisesRegex(policy.CoordinationRefusal, "^follower_decision_publication_timeout$"):
-                policy.coordination_artifact_index(self.repository)
+                policy.coordination_artifact_index(self.repository, [self.runs[200], self.runs[201]])
             api.assert_not_called()
         finally:
             policy._follower_read_deadline.reset(token)
+
+    def busy_repository_artifacts(self, *, unrelated=4800, uploads=True):
+        """Native exact-name filtering, with unrelated newest-first pages moving."""
+        endpoint = f"repos/{self.repository}/actions/artifacts?per_page=100"
+        first = self.api(endpoint)
+        base = copy.deepcopy(first["artifacts"])
+        for page in range(2, (first["total_count"] + 99) // 100 + 1):
+            base.extend(copy.deepcopy(self.api(f"{endpoint}&page={page}")["artifacts"]))
+        self.assertEqual(len(base), first["total_count"])
+        extra = [{"id": 10000 + n, "name": f"coverage-{n}", "workflow_run": {"id": 999}} for n in range(unrelated)]
+        calls, epoch, lock = [], [0], threading.Lock()
+        def api(endpoint, **kwargs):
+            with lock:
+                calls.append(endpoint)
+                if "/actions/artifacts?" in endpoint and "&name=" not in endpoint:
+                    epoch[0] += int(uploads)
+                    revision = epoch[0]
+                else:
+                    revision = None
+            if revision is not None:
+                rows = ([{"id": 900000 + n, "name": f"new-coverage-{n}", "workflow_run": {"id": 999}} for n in range(revision)]
+                        + base + extra)
+                page = int(endpoint.split("&page=", 1)[1]) if "&page=" in endpoint else 1
+                return {"total_count": len(rows), "artifacts": copy.deepcopy(rows[(page - 1) * 100:page * 100])}
+            return copy.deepcopy(self.api(endpoint, **kwargs))
+        return api, calls
+
+    def test_busy_unrelated_uploads_leave_cli_selection_reuse_and_receipt_unchanged(self):
+        for number in range(300, 318):
+            self.failed_peer(number)
+        api, calls = self.busy_repository_artifacts()
+        with self.server(), patch.object(policy, "api", side_effect=api), patch.dict(policy.os.environ, self.env(
+                GITHUB_EVENT_NAME="push", GITHUB_REF="refs/heads/dev", GITHUB_OUTPUT="scope-output"), clear=True), \
+                patch.object(policy.sys, "argv", ["select-validation-scope.py"]), contextlib.redirect_stdout(io.StringIO()):
+            policy.main()
+            output = Path("scope-output").read_text()
+            self.assertIn("scope=poc\nreused=true\nsource_run=100\nsource_attempt=1\n", output)
+            decision = json.loads(Path("ci-coordination-decision/coordination-decision.json").read_text())
+            self.assertEqual((decision["mode"], decision["source_run"], decision["run_id"]), ("reuse", "100", "200"))
+        inventories = [e for e in calls if "/artifacts?" in e]
+        scoped = [e for e in inventories if any(f"/runs/{n}/artifacts?" in e or f"&name=ci-coordination-identity-{n}-1" in e for n in range(300, 318))]
+        self.assertEqual(len(scoped), 72)  # 18 runs × run/name × discovery/final refresh
+        self.assertEqual(sum(e.endswith("actions/artifacts?per_page=100") for e in calls), 2)
+        self.assertFalse(any("/actions/artifacts?" in e and "&page=" in e for e in calls))
+        print("Busy CLI fixture: " + json.dumps({"failed_peers": 18, "unrelated_artifacts": 4800, "coordination_inventory_commands": len(scoped) + 2}))
+
+    def test_busy_repository_request_bound_at_current_and_dense_scale(self):
+        for peers in (0, 1, 18, 192):
+            self.setUp()
+            for number in range(300, 300 + peers):
+                self.failed_peer(number)
+            api, calls = self.busy_repository_artifacts(uploads=False)
+            result, counts = self.measured_historical_selection(api_override=api)
+            # The existing 100-source search horizon excludes the old success in
+            # dense history; execution rather than stale reuse is mandatory.
+            self.assertEqual((result[0], result[1]["mode"]), ("decision", "execute" if peers >= 100 else "reuse"))
+            repository_total = self.api(f"repos/{self.repository}/actions/artifacts?per_page=100")["total_count"] + 4800
+            pages = (repository_total + 99) // 100
+            selected_cost = min(pages + int(pages > 1), 1 + 2 * peers) if peers else 0
+            inventory_calls = [e for e in calls if "/artifacts?" in e and ("/runs/3" in e or "/runs/4" in e or "/actions/artifacts?" in e)]
+            self.assertEqual(len(inventory_calls), 2 * selected_cost)
+            self.assertLess(counts["total"], 700)
+            self.assertGreaterEqual(counts["archives"], peers)
+            print("Busy repository benchmark: " + json.dumps({"peers": peers, "repository_artifacts": repository_total, "coordination_inventory_commands": len(inventory_calls), **counts}, sort_keys=True))
+
+    def test_scoped_filter_refuses_cross_run_duplicates_wrong_names_and_misbound_absence(self):
+        for case in ("duplicate elsewhere", "wrong run", "wrong name", "missing run binding", "misbound absent identity"):
+            self.setUp()
+            self.failed_peer(300)
+            if case == "misbound absent identity": self.artifacts[300].clear()
+            native, _ = self.busy_repository_artifacts()
+            def api(endpoint, **kwargs):
+                result = native(endpoint, **kwargs)
+                if "&name=ci-coordination-identity-300-1" in endpoint:
+                    if case == "misbound absent identity":
+                        result["artifacts"] = [{"id": 8888, "name": "ci-coordination-identity-300-1", "workflow_run": {"id": 301}}]
+                    elif case == "duplicate elsewhere":
+                        result["artifacts"].append(dict(result["artifacts"][0], id=8888, workflow_run={"id": 301}))
+                    elif case == "wrong run": result["artifacts"][0]["workflow_run"]["id"] = 301
+                    elif case == "wrong name": result["artifacts"][0]["name"] = "ci-coordination-identity-300-2"
+                    else: result["artifacts"][0].pop("workflow_run")
+                    result["total_count"] = len(result["artifacts"])
+                return result
+            with self.subTest(case=case), self.server(), patch.object(policy, "api", side_effect=api):
+                with self.assertRaises(policy.CoordinationRefusal):
+                    policy.canonical_selection(self.env())
+                self.assertFalse(Path("ci-coordination-decision/coordination-decision.json").exists())
+
+    def test_scoped_final_refresh_refuses_relevant_insert_remove_descriptor_and_run_size_changes(self):
+        for case in ("publish absent", "delete", "replace id", "expiry", "size", "metadata", "run binding", "duplicate", "run inventory grows", "absent run inventory grows"):
+            self.setUp()
+            self.failed_peer(300)
+            if case in ("publish absent", "absent run inventory grows"): self.artifacts[300].clear()
+            native, _ = self.busy_repository_artifacts()
+            reads = []
+            def api(endpoint, **kwargs):
+                result = native(endpoint, **kwargs)
+                if "/runs/300/artifacts?" in endpoint: reads.append(endpoint)
+                if len(reads) >= 2 and ("/runs/300/artifacts?" in endpoint or "&name=ci-coordination-identity-300-1" in endpoint):
+                    row = next((a for a in result["artifacts"] if a["name"] == "ci-coordination-identity-300-1"), None)
+                    if case == "publish absent": result["artifacts"].append({"id": 3000, "name": "ci-coordination-identity-300-1", "workflow_run": {"id": 300}, "expired": False, "size_in_bytes": 1024})
+                    elif case == "delete": result["artifacts"].remove(row)
+                    elif case == "replace id": row["id"] += 1
+                    elif case == "expiry": row["expired"] = True
+                    elif case == "size": row["size_in_bytes"] += 1
+                    elif case == "metadata": row["updated_at"] = "changed"
+                    elif case == "run binding": row["workflow_run"]["id"] = 301
+                    elif case == "duplicate": result["artifacts"].append(dict(row, id=8888))
+                    elif "/runs/300/artifacts?" in endpoint: result["artifacts"].append({"id": 8888, "name": "new-output", "workflow_run": {"id": 300}})
+                    result["total_count"] = len(result["artifacts"])
+                return result
+            with self.subTest(case=case), self.server(), patch.object(policy, "api", side_effect=api):
+                with self.assertRaises(policy.CoordinationRefusal):
+                    policy.canonical_selection(self.env())
+                self.assertFalse(Path("ci-coordination-decision/coordination-decision.json").exists())
+
+    def test_scoped_reads_above_repository_bound_still_require_complete_run_scope(self):
+        self.failed_peer(300)
+        native, calls = self.busy_repository_artifacts(unrelated=20000)
+        result, _ = self.measured_historical_selection(api_override=native)
+        self.assertEqual((result[0], result[1]["mode"]), ("decision", "reuse"))
+        self.assertFalse(any("/actions/artifacts?" in e and "&page=" in e for e in calls))
+
+    def test_zero_failed_scope_reads_no_artifacts_and_rejects_invalid_scope_without_network(self):
+        with patch.object(policy, "api") as api:
+            self.assertEqual(policy.coordination_artifact_index(self.repository, []), {})
+            for scope in ([{"id": True, "run_attempt": 1}], [{"id": 300, "run_attempt": 0}], [{"id": 300, "run_attempt": 1}] * 2):
+                with self.assertRaisesRegex(policy.CoordinationRefusal, "invalid_run_scope"):
+                    policy.coordination_artifact_index(self.repository, scope)
+        api.assert_not_called()
+
+    def test_scoped_inventory_keeps_four_readers_and_copies_parent_context(self):
+        peers = list(range(300, 308))
+        for number in peers: self.failed_peer(number)
+        native, _ = self.busy_repository_artifacts()
+        barrier, lock = threading.Barrier(4), threading.Lock()
+        active, peak, calls = [0], [0], []
+        def api(endpoint, **kwargs):
+            self.assertEqual(policy._follower_read_deadline.get(), 500)
+            with lock:
+                calls.append(endpoint)
+                active[0] += 1
+                peak[0] = max(peak[0], active[0])
+            try:
+                if any(f"/runs/{n}/artifacts?" in endpoint for n in peers[:4]): barrier.wait(timeout=3)
+                return native(endpoint, **kwargs)
+            finally:
+                with lock: active[0] -= 1
+        token = policy._follower_read_deadline.set(500)
+        try:
+            with patch.object(policy.time, "monotonic", return_value=0), patch.object(policy, "api", side_effect=api):
+                result = policy.coordination_artifact_index(self.repository, [self.runs[n] for n in peers])
+            self.assertEqual(len(result), 8)
+            self.assertEqual((peak[0], active[0], len(calls)), (4, 0, 17))
+        finally:
+            policy._follower_read_deadline.reset(token)
+
+    def test_scoped_deadline_includes_estimate_run_and_exact_name_reads(self):
+        descriptor = {"id": 1, "name": "ci-coordination-identity-200-1", "workflow_run": {"id": 200}}
+        for parent, timeouts, reason in ((None, [45, 35, 10], "inventory_incomplete_or_changed"),
+                                         (37, [37, 27, 2], "follower_decision_publication_timeout")):
+            clock = [0]
+            def command(*args, **kwargs):
+                endpoint = args[0][-1]
+                if "&name=" in endpoint:
+                    clock[0] = 46
+                    return json.dumps({"total_count": 1, "artifacts": [descriptor]})
+                if "/runs/" in endpoint:
+                    clock[0] = 35
+                    return json.dumps({"total_count": 1, "artifacts": [descriptor]})
+                clock[0] = 10
+                return json.dumps({"total_count": 4800, "artifacts": []})
+            token = policy._follower_read_deadline.set(parent)
+            try:
+                with self.subTest(parent=parent), patch.object(policy.time, "monotonic", side_effect=lambda: clock[0]), \
+                        patch.object(policy.subprocess, "check_output", side_effect=command) as calls, \
+                        self.assertRaisesRegex(policy.CoordinationRefusal, reason):
+                    policy.coordination_artifact_index(self.repository, [self.runs[200]])
+                self.assertEqual([call.kwargs["timeout"] for call in calls.call_args_list], timeouts)
+            finally:
+                policy._follower_read_deadline.reset(token)
+
+    def test_scoped_fallback_cannot_restart_deadline_after_unstable_global_read(self):
+        clock, scoped_timeouts = [0], []
+        first = [{"id": n, "name": f"output-{n}", "workflow_run": {"id": 999}} for n in range(1, 101)]
+        def api(endpoint, **kwargs):
+            if "/runs/" in endpoint:
+                scoped_timeouts.append(kwargs["timeout"])
+                clock[0] = 46
+                return {"total_count": 0, "artifacts": []}
+            if "&page=" in endpoint:
+                clock[0] = 40
+                return {"total_count": 102, "artifacts": [{"id": 101, "name": "new-output", "workflow_run": {"id": 999}}]}
+            clock[0] = 5
+            return {"total_count": 101, "artifacts": first}
+        with patch.object(policy.time, "monotonic", side_effect=lambda: clock[0]), patch.object(policy, "api", side_effect=api), \
+                self.assertRaisesRegex(policy.CoordinationRefusal, "inventory_incomplete_or_changed"):
+            policy.coordination_artifact_index(self.repository, [self.runs[200], self.runs[201]])
+        self.assertTrue(scoped_timeouts)
+        self.assertTrue(all(timeout <= 5 for timeout in scoped_timeouts))
+
+    def test_unstable_cheaper_global_read_discards_descriptors_before_scoped_fallback(self):
+        self.failed_peer(300)
+        self.failed_peer(301)
+        native = self.api
+        global_reads = []
+        def api(endpoint, **kwargs):
+            if "/actions/artifacts?" in endpoint and "&name=" not in endpoint:
+                global_reads.append(endpoint)
+                if "&page=" in endpoint:
+                    return {"total_count": 102, "artifacts": [{"id": 9999, "name": "moving-unrelated-output", "workflow_run": {"id": 999}}]}
+                bad = {"id": 9998, "name": "ci-coordination-identity-300-1", "workflow_run": {"id": 300}, "expired": True}
+                return {"total_count": 101, "artifacts": [bad, *[{"id": 10000 + n, "name": f"output-{n}", "workflow_run": {"id": 999}} for n in range(99)]]}
+            return copy.deepcopy(native(endpoint, **kwargs))
+        result, _ = self.measured_historical_selection(api_override=api)
+        self.assertEqual((result[0], result[1]["mode"]), ("decision", "reuse"))
+        self.assertEqual(len(global_reads), 4)  # one discarded two-page pass per snapshot
 
     def measured_historical_selection(self, *, legacy=False, api_override=None):
         """Compare the old per-peer read strategy against indexed reads."""
@@ -2734,29 +2984,35 @@ class CanonicalCoordinationTests(NativeCoordinationFixture):
 
     def test_small_peer_set_with_large_inventory_reports_the_extra_final_page_cost(self):
         self.failed_peer(300)
+        base = self.api(f"repos/{self.repository}/actions/artifacts?per_page=100")["artifacts"]
+        rows = base + [{"id": 10000 + n, "name": f"unrelated-{n}", "workflow_run": {"id": 999}} for n in range(4800)]
+        calls = []
         def api(endpoint, **kwargs):
-            if "/actions/artifacts?" not in endpoint: return self.api(endpoint, **kwargs)
-            rows = self.api(f"repos/{self.repository}/actions/artifacts?per_page=100")["artifacts"]
-            rows += [{"id": 10000 + n, "name": f"unrelated-{n}", "workflow_run": {"id": 999}} for n in range(200)]
-            page = int(endpoint.split("&page=", 1)[1]) if "&page=" in endpoint else 1
-            return {"total_count": len(rows), "artifacts": rows[(page - 1) * 100:page * 100]}
+            calls.append(endpoint)
+            if endpoint.endswith("actions/artifacts?per_page=100"):
+                return {"total_count": len(rows), "artifacts": rows[:100]}
+            return self.api(endpoint, **kwargs)
         old, before = self.measured_historical_selection(legacy=True, api_override=api)
+        calls.clear()
         new, after = self.measured_historical_selection(api_override=api)
         self.assertEqual(old, new)
-        self.assertEqual(after["total"], before["total"] + 3 - 2)
-        print("Small-peer large-inventory fixture: " + json.dumps({"old": before, "new": after}, sort_keys=True))
+        self.assertEqual((new[0], new[1]["mode"]), ("decision", "reuse"))
+        self.assertEqual(after["total"], before["total"])
+        self.assertFalse(any("/actions/artifacts?" in endpoint and "&page=" in endpoint for endpoint in calls))
+        self.assertEqual(after["repository_pages"], 4)  # two estimates, two exact names
+        print("Small-peer scoped fixture: " + json.dumps({"old": before, "new": after}, sort_keys=True))
 
     def test_indexed_reads_retain_the_original_per_run_thousand_artifact_bound(self):
         self.failed_peer(300)
         def api(endpoint, **kwargs):
-            if "/actions/artifacts?" not in endpoint: return self.api(endpoint, **kwargs)
-            rows = self.api(f"repos/{self.repository}/actions/artifacts?per_page=100")["artifacts"]
-            rows += [{"id": 10000 + n, "name": f"unrelated-{n}", "workflow_run": {"id": 300}} for n in range(1000)]
-            page = int(endpoint.split("&page=", 1)[1]) if "&page=" in endpoint else 1
-            return {"total_count": len(rows), "artifacts": rows[(page - 1) * 100:page * 100]}
+            if endpoint.endswith("actions/artifacts?per_page=100"):
+                return {"total_count": 4800, "artifacts": []}
+            if "/runs/300/artifacts?" in endpoint:
+                return {"total_count": 1001, "artifacts": []}
+            return self.api(endpoint, **kwargs)
         result, _ = self.measured_historical_selection(api_override=api)
         self.assertEqual(result[0], "refusal")
-        self.assertIn("artifact inventory exceeds", result[2])
+        self.assertIn("coordination_artifact_inventory_exceeds_bound", result[2])
 
     def test_snapshot_static_decision_and_refusal_equivalence(self):
         cases = ("reuse", "execute", "matching tree", "wrong repository", "wrong run", "wrong attempt", "wrong sha",
@@ -2829,7 +3085,7 @@ class CanonicalCoordinationTests(NativeCoordinationFixture):
         def api(endpoint, **kwargs):
             nonlocal reads
             result = copy.deepcopy(self.api(endpoint, **kwargs))
-            if "/actions/artifacts?" in endpoint:
+            if "/actions/artifacts?" in endpoint and "&name=" not in endpoint:
                 reads += 1
                 if reads > 1:
                     result["artifacts"].append({"id": 9999, "name": "unrelated-new-publication", "workflow_run": {"id": 999}})
@@ -2940,7 +3196,7 @@ class CanonicalCoordinationTests(NativeCoordinationFixture):
         with patch.object(policy.time, "sleep"):
             result, _ = self.measured_historical_selection(api_override=api)
         self.assertEqual(result[0], "refusal")
-        self.assertEqual(reads, 4)  # Initial read, then three bounded unstable passes.
+        self.assertEqual(reads, 5)  # Initial global read, discarded final global read, three scoped name attempts.
 
     def test_final_comparison_keeps_current_attempt_recheck_after_inventory(self):
         self.failed_peer(300)
@@ -2972,7 +3228,7 @@ class CanonicalCoordinationTests(NativeCoordinationFixture):
     def test_descriptor_index_is_an_independent_snapshot_of_response_metadata(self):
         row = {"id": 1, "name": "ci-coordination-identity-300-1", "workflow_run": {"id": 300}, "expired": False, "size_in_bytes": 1024}
         with patch.object(policy, "api", return_value={"total_count": 1, "artifacts": [row]}):
-            index = policy.coordination_artifact_index(self.repository)
+            index = policy.coordination_artifact_index(self.repository, [{"id": 300, "run_attempt": 1}])
         row["workflow_run"]["id"] = 301
         row["size_in_bytes"] = 0
         self.assertEqual(index[row["name"]]["workflow_run"]["id"], 300)
@@ -3849,9 +4105,9 @@ class FreshCompleteRecoveryTests(NativeCoordinationFixture):
             env = self.consumer()
             events = []
             inventory, history, refresh = policy.coordination_artifact_index, policy.workflow_history, policy.refresh_recovery_source
-            def read_inventory(repository):
+            def read_inventory(repository, runs):
                 events.append(("inventory", policy._recovery_read_deadline.get()))
-                return inventory(repository)
+                return inventory(repository, runs)
             def read_history(repository):
                 events.append(("history", policy._recovery_read_deadline.get()))
                 return history(repository)
@@ -3875,9 +4131,9 @@ class FreshCompleteRecoveryTests(NativeCoordinationFixture):
                 env = self.consumer()
                 original = policy.coordination_artifact_index
                 reads = 0
-                def inventory(repository):
+                def inventory(repository, runs):
                     nonlocal reads
-                    result = original(repository)
+                    result = original(repository, runs)
                     reads += 1
                     if reads == 2:
                         if change == "source attempt": self.runs[200]["run_attempt"] = 2
@@ -3902,14 +4158,14 @@ class FreshCompleteRecoveryTests(NativeCoordinationFixture):
             reads = 0
             expiry = []
             with self.delayed_recovery_reads(1) as (clock, calls):
-                def inventory(repository):
+                def inventory(repository, runs):
                     nonlocal reads
                     reads += 1
                     if reads == 2:
                         expiry.append(policy._recovery_read_deadline.get())
                         self.assertIsNotNone(expiry[-1])
                         clock[0] = expiry[-1] - 0.25
-                    return original(repository)
+                    return original(repository, runs)
                 with patch.object(policy, "coordination_artifact_index", side_effect=inventory), patch.object(policy, "refresh_recovery_source") as refresh, self.assertRaises(policy.CoordinationRefusal):
                     policy.canonical_selection(env)
                 self.assertEqual(clock[0], expiry[0])

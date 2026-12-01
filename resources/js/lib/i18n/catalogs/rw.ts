@@ -7577,6 +7577,15 @@ const rw: Catalog = {
         'Amasezerano Rusange ya Serivisi',
     'auditor.engagement.document.agreed_procedures': 'Uburyo Bwumvikanyweho',
     'auditor.engagement.document_meta': 'Verisiyo {version} · SHA-256 {hash}…',
+    'auditor.engagement.open_document': 'Fungura inyandiko yose: {title}',
+    'auditor.engagement.platform_terms':
+        'Aya mabwiriza yiyongera ku nyandiko za Rozine wemeye:',
+    'auditor.engagement.platform.terms': 'Amategeko n’amabwiriza',
+    'auditor.engagement.platform.privacy': 'Itangazo ry’ibanga',
+    'auditor.engagement.platform.disclaimers': 'Imenyesha',
+    'auditor.engagement.print': 'Capa cyangwa ubike nka PDF',
+    'auditor.engagement.back': 'Subira ku mabwiriza y’akazi',
+    'auditor.engagement.back_to_accept': 'Subira wemere amabwiriza',
     'auditor.engagement.acceptance_title': 'Kwemera kwawe',
     'auditor.engagement.release_meta':
         'Verisiyo {version} · uburyo {procedure}',
