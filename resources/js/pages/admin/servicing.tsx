@@ -152,10 +152,28 @@ export default function AdminServicing(props: AdminServicingProps) {
             <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
                 {arrears ? (
                     <KpiTile
-                        index={props.in_arrears > 0 ? 7 : 0}
+                        index={
+                            props.in_arrears > 0 || !props.coverage.complete
+                                ? 7
+                                : 0
+                        }
                         label={t('admin.servicing.arrears.stats.late')}
-                        value={formatCount(props.in_arrears)}
-                        sub={t('admin.servicing.arrears.stats.pd')}
+                        value={
+                            props.coverage.complete
+                                ? formatCount(props.in_arrears)
+                                : t('admin.servicing.arrears.stats.partial', {
+                                      count: props.in_arrears,
+                                  })
+                        }
+                        sub={
+                            props.coverage.complete
+                                ? t('admin.servicing.arrears.stats.pd')
+                                : t('admin.servicing.arrears.stats.unread', {
+                                      count:
+                                          props.coverage.issued_notes -
+                                          props.coverage.available_notes,
+                                  })
+                        }
                     />
                 ) : (
                     <KpiTile

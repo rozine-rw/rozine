@@ -281,6 +281,32 @@ describe('Repayments board', () => {
         expect(screen.queryByText('Issued notes')).not.toBeInTheDocument();
     });
 
+    it('marks the late-note count as partial when some notes cannot be read (#863 review)', () => {
+        render(
+            <AdminServicing
+                {...props({
+                    board: 'arrears',
+                    in_arrears: 0,
+                    coverage: {
+                        issued_notes: 3,
+                        available_notes: 1,
+                        complete: false,
+                    },
+                })}
+            />,
+        );
+
+        expect(screen.getByText('At least 0')).toBeInTheDocument();
+        expect(
+            screen.getByText(
+                '2 notes can’t be read, so this is a partial count',
+            ),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByText('PD: not calibrated'),
+        ).not.toBeInTheDocument();
+    });
+
     it('says no note is late on an empty arrears board', () => {
         render(
             <AdminServicing

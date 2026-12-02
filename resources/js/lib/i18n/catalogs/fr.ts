@@ -9836,6 +9836,11 @@ const fr: Catalog = {
         'Une note apparaît ici dès le premier jour de retard d’une échéance.',
     'admin.servicing.arrears.stats.late': 'Notes en retard',
     'admin.servicing.arrears.stats.pd': 'PD : non calibrée',
+    'admin.servicing.arrears.stats.partial': 'Au moins {count}',
+    'admin.servicing.arrears.stats.unread': {
+        one: '{count} note illisible : décompte partiel',
+        other: '{count} notes illisibles : décompte partiel',
+    },
     'admin.servicing.table': 'Notes en remboursement',
     'admin.servicing.caption':
         'Les plus en retard d’abord. Les chiffres viennent du suivi des remboursements ; rien ici ne prélève, ne facture ni n’escalade.',

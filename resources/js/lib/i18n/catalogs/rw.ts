@@ -9793,6 +9793,11 @@ const rw: Catalog = {
         'Inyandiko igaragara hano guhera ku munsi wa mbere igice cyayo kitishyuwe ku gihe.',
     'admin.servicing.arrears.stats.late': 'Inyandiko zatinze',
     'admin.servicing.arrears.stats.pd': 'PD: ntiripimwa',
+    'admin.servicing.arrears.stats.partial': 'Nibura {count}',
+    'admin.servicing.arrears.stats.unread': {
+        one: 'Inyandiko {count} ntisomeka, uyu ni umubare utuzuye',
+        other: 'Inyandiko {count} ntizisomeka, uyu ni umubare utuzuye',
+    },
     'admin.servicing.table': 'Inguzanyo ziri kwishyurwa',
     'admin.servicing.caption':
         'Izikererewe cyane ni zo zibanza. Imibare ivuye mu ikurikirana ry’ubwishyu; nta kintu hano cyishyuza, gica amande cyangwa kizamura ikibazo.',

@@ -9491,6 +9491,11 @@ const en = {
         'Notes appear here from the first day an instalment is past due.',
     'admin.servicing.arrears.stats.late': 'Notes past due',
     'admin.servicing.arrears.stats.pd': 'PD: not calibrated',
+    'admin.servicing.arrears.stats.partial': 'At least {count}',
+    'admin.servicing.arrears.stats.unread': {
+        one: '{count} note can’t be read, so this is a partial count',
+        other: '{count} notes can’t be read, so this is a partial count',
+    },
     'admin.servicing.table': 'Repaying notes',
     'admin.servicing.caption':
         'Latest first by days past due. Figures are read from servicing; nothing here collects, charges or escalates.',
