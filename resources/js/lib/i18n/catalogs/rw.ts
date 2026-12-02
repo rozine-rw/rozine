@@ -2212,9 +2212,9 @@ const rw: Catalog = {
     'admin.design.secondary_market.kpi.orders.sub': 'Biri ku isoko',
     'admin.design.secondary_market.kpi.trades': 'Ubucuruzi bwose',
     'admin.design.secondary_market.kpi.trades.sub': 'Kuva mu ntangiriro',
-    'admin.design.secondary_market.kpi.tradable': 'Inoti zicuruzwa',
+    'admin.design.secondary_market.kpi.tradable': 'Inoti zatanzwe',
     'admin.design.secondary_market.kpi.tradable.sub':
-        'Ziri kwishyurwa · zuzuye',
+        'Zahawe abashoramari, uko zaba zimeze kose',
     'admin.design.secondary_market.activity.title': "Ibikorwa by'ubucuruzi",
     'admin.design.secondary_market.activity.empty':
         'Nta bucuruzi bwo kugaragaza ubu.',

@@ -2222,9 +2222,9 @@ const fr: Catalog = {
     'admin.design.secondary_market.kpi.orders.sub': 'Dans le carnet',
     'admin.design.secondary_market.kpi.trades': 'Total des transactions',
     'admin.design.secondary_market.kpi.trades.sub': 'Depuis le début',
-    'admin.design.secondary_market.kpi.tradable': 'Notes négociables',
+    'admin.design.secondary_market.kpi.tradable': 'Notes émises',
     'admin.design.secondary_market.kpi.tradable.sub':
-        'En remboursement · financées',
+        'Émises aux investisseurs, tout état',
     'admin.design.secondary_market.activity.title': 'Activité de négociation',
     'admin.design.secondary_market.activity.empty':
         'Aucune transaction à représenter pour le moment.',

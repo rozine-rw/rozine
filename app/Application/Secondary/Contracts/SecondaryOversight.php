@@ -10,7 +10,7 @@ namespace App\Application\Secondary\Contracts;
  * market when `note_id` is null, else one note) and the open listings a staff cancel could end,
  * newest first, the issued notes a halt can name whether or not they are listed, and the newest
  * settled trades with the count of trades and the sellers' fees on all of them (#824), and the page's
- * headline figures: open orders, tradable notes, today's traded value (Kigali day) and each day's
+ * headline figures: open orders, issued notes (whatever their state, so not only tradable ones), today's traded value (Kigali day) and each day's
  * trades over the last 30 days (QA #867). It reads
  * whether or not trading is switched on, so a halt can be seen and lifted; `mode` says how resale
  * runs: `live` when switched on, `simulated` while UAT's money simulation serves it, else `off`.

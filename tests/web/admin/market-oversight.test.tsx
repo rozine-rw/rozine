@@ -312,6 +312,8 @@ describe('Secondary Market resale controls (SEC-R08, SEC-R09)', () => {
         expect(screen.getByText('13')).toBeInTheDocument();
         expect(screen.getByText('7')).toBeInTheDocument();
         expect(screen.getByText('5')).toBeInTheDocument();
+        expect(screen.getByText('Issued Notes')).toBeInTheDocument();
+        expect(screen.queryByText('Tradable Notes')).not.toBeInTheDocument();
         expect(
             screen.queryByText('No trades to chart yet.'),
         ).not.toBeInTheDocument();
