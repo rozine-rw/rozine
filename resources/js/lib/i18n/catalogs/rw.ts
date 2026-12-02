@@ -1959,6 +1959,18 @@ const rw: Catalog = {
         "Hagarika igurisha ry'urupapuro rumwe, rwaba rufite itangazo rifunguye cyangwa rutarifite.",
     'admin.market.notes.empty': 'Nta rupapuro rwari rwatangwa.',
     'admin.market.notes.halted': 'Byahagaritswe',
+    'admin.market.trades.title': 'Ubucuruzi buheruka',
+    'admin.market.trades.table': 'Ubucuruzi buheruka',
+    'admin.market.trades.summary': {
+        one: 'Ubucuruzi {count} kugeza ubu. Ugurisha yishyuye {fees} by’amafaranga yo kongera kugurisha, ari yo Imari yerekana.',
+        other: 'Ubucuruzi {count} kugeza ubu. Abagurisha bishyuye {fees} by’amafaranga yo kongera kugurisha, ari yo Imari yerekana.',
+    },
+    'admin.market.trades.empty':
+        'Nta bucuruzi bwo kongera kugurisha burarangira.',
+    'admin.market.col.units_traded': 'Imigabane',
+    'admin.market.col.gross': 'Agaciro',
+    'admin.market.col.seller_fee': 'Amafaranga y’ugurisha',
+    'admin.market.col.settled_at': 'Byarangiye',
     'admin.market.col.scope': 'Bireba',
     'admin.market.col.reason': 'Impamvu',
     'admin.market.col.halted_at': 'Byahagaritswe',
@@ -2678,6 +2690,7 @@ const rw: Catalog = {
     'admin.section.events.search': 'Shakisha mu byakozwe…',
     'admin.search.label': 'Shakisha muri iki gice',
     'admin.search.empty_title': 'Nta bihuye',
+    'admin.search.clear': 'Siba ibyo washakishije',
     'admin.search.empty_body':
         'Nta kintu muri {section} gihuye na “{term}”. Gerageza ijambo rigufi cyangwa irindi.',
     'admin.account.open': 'Konti, {name}',
@@ -8528,11 +8541,19 @@ const rw: Catalog = {
         one: "Igurisha rya {title} ryahagaritswe, bityo itangazo ryawe ry'urupapuro {count} ryakuweho. Impamvu: {reason}",
         other: "Igurisha rya {title} ryahagaritswe, bityo itangazo ryawe ry'impapuro {count} ryakuweho. Impamvu: {reason}",
     },
+    'investor.notices.market.listing_cancelled.body_halt_market': {
+        one: "Isoko ryose ry'igurisha ryahagaritswe, bityo itangazo ryawe ry'urupapuro {count} rwa {title} ryakuweho. Impamvu: {reason}",
+        other: "Isoko ryose ry'igurisha ryahagaritswe, bityo itangazo ryawe ry'impapuro {count} za {title} ryakuweho. Impamvu: {reason}",
+    },
     'investor.notices.market.reservation_released.title':
         'Ibyo wafashe byarekuwe',
     'investor.notices.market.reservation_released.body': {
         one: "Igurisha rya {title} ryahagaritswe, bityo ibyo wafashe by'urupapuro {count} byarangiye. Amafaranga yasubiye mu gikapu cyawe. Impamvu: {reason}",
         other: "Igurisha rya {title} ryahagaritswe, bityo ibyo wafashe by'impapuro {count} byarangiye. Amafaranga yasubiye mu gikapu cyawe. Impamvu: {reason}",
+    },
+    'investor.notices.market.reservation_released.body_market': {
+        one: "Isoko ryose ry'igurisha ryahagaritswe, bityo ibyo wafashe by'urupapuro {count} rwa {title} byarangiye. Amafaranga yasubiye mu gikapu cyawe. Impamvu: {reason}",
+        other: "Isoko ryose ry'igurisha ryahagaritswe, bityo ibyo wafashe by'impapuro {count} za {title} byarangiye. Amafaranga yasubiye mu gikapu cyawe. Impamvu: {reason}",
     },
     'investor.notices.market.resale_reopened.title':
         'Igurisha ryongeye gufungura',
@@ -9135,8 +9156,7 @@ const rw: Catalog = {
     'admin.section.repayments.title': 'Ibyishyuwe',
     'admin.section.repayments.subtitle':
         'Ubwishyu bwakiriwe ku nyandiko, buhujwe hakurikijwe urugero rwemewe na politiki kandi bugabanywa na sisitemu nkuru. Ibidasanzwe bikomeza guhagarikwa.',
-    'admin.section.repayments.search':
-        'Shakisha ukoresheje ikigo, inyandiko cyangwa indango…',
+    'admin.section.repayments.search': 'Shakisha ikigo cyangwa inyandiko',
     'admin.repayments.title': 'Ibyishyuwe',
     'admin.repayments.table': 'Ibyishyuwe',
     'admin.repayments.older': 'Ibyishyuwe bya kera',
@@ -9759,6 +9779,25 @@ const rw: Catalog = {
     'admin.coverage.open': 'Reba',
     'admin.coverage.open_named': 'Abafatanyabikorwa b’igenzura muri {district}',
     'admin.servicing.title': 'Inguzanyo ziri kwishyurwa',
+    'admin.nav.arrears': 'Ibirarane',
+    'admin.section.arrears.title': 'Ibirarane n’ibyananiranye',
+    'admin.section.arrears.subtitle':
+        'Inyandiko zatinze n’intambwe yo kwishyuza igezweho, PAR30 ugereranyije n’urugero rwa 1.5%, na PD.',
+    'admin.section.arrears.search': 'Shakisha ikigo cyangwa inyandiko',
+    'admin.servicing.arrears.title': 'Inyandiko zatinze',
+    'admin.servicing.arrears.table': 'Inyandiko zatinze',
+    'admin.servicing.arrears.caption':
+        'Izatinze cyane mbere. Gutinda bitangira ku munsi wo kwishyura, kuzamura ikibazo ku munsi wa 7, integuza y’amategeko ku munsi wa 30, kunanirwa ku munsi wa 31 keretse byakemuwe. Nta kintu hano gica amande, kizamura ikibazo cyangwa gitangaza ko inyandiko yananiranye.',
+    'admin.servicing.arrears.empty_title': 'Nta nyandiko yatinze',
+    'admin.servicing.arrears.empty_body':
+        'Inyandiko igaragara hano guhera ku munsi wa mbere igice cyayo kitishyuwe ku gihe.',
+    'admin.servicing.arrears.stats.late': 'Inyandiko zatinze',
+    'admin.servicing.arrears.stats.pd': 'PD: ntiripimwa',
+    'admin.servicing.arrears.stats.partial': 'Nibura {count}',
+    'admin.servicing.arrears.stats.unread': {
+        one: 'Inyandiko {count} ntisomeka, uyu ni umubare utuzuye',
+        other: 'Inyandiko {count} ntizisomeka, uyu ni umubare utuzuye',
+    },
     'admin.servicing.table': 'Inguzanyo ziri kwishyurwa',
     'admin.servicing.caption':
         'Izikererewe cyane ni zo zibanza. Imibare ivuye mu ikurikirana ry’ubwishyu; nta kintu hano cyishyuza, gica amande cyangwa kizamura ikibazo.',
@@ -9791,7 +9830,7 @@ const rw: Catalog = {
     'admin.servicing.col.payments': 'Ubwishyu',
     'admin.servicing.col.stage': 'Icyiciro cya politiki',
     'admin.servicing.col.open': 'Fungura',
-    'admin.servicing.stats.notes': 'Inguzanyo ziri kwishyurwa',
+    'admin.servicing.stats.notes': 'Inguzanyo zatanzwe',
     'admin.servicing.stats.par30': 'PAR30',
     'admin.servicing.stats.outstanding': 'Igishoro gisigaye',
     'admin.servicing.stats.at_risk': 'Byakererewe iminsi irenga 30',

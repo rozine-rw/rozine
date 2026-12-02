@@ -1901,6 +1901,17 @@ const en = {
         'Halt resale of one note, whether or not it has a listing open.',
     'admin.market.notes.empty': 'No note has been issued yet.',
     'admin.market.notes.halted': 'Halted',
+    'admin.market.trades.title': 'Recent trades',
+    'admin.market.trades.table': 'Recent trades',
+    'admin.market.trades.summary': {
+        one: '{count} trade so far. Its seller paid {fees} in resale fees, the figure Finance shows.',
+        other: '{count} trades so far. Sellers paid {fees} in resale fees, the figure Finance shows.',
+    },
+    'admin.market.trades.empty': 'No resale trade has settled yet.',
+    'admin.market.col.units_traded': 'Units',
+    'admin.market.col.gross': 'Value',
+    'admin.market.col.seller_fee': 'Seller fee',
+    'admin.market.col.settled_at': 'Settled',
     'admin.market.col.scope': 'Covers',
     'admin.market.col.reason': 'Reason',
     'admin.market.col.halted_at': 'Halted',
@@ -2562,6 +2573,7 @@ const en = {
     'admin.section.events.search': 'Search the trail…',
     'admin.search.label': 'Search this section',
     'admin.search.empty_title': 'No matches',
+    'admin.search.clear': 'Clear search',
     'admin.search.empty_body':
         'Nothing in {section} matches “{term}”. Try a shorter or different term.',
     'admin.account.open': 'Account, {name}',
@@ -8205,11 +8217,19 @@ const en = {
         one: 'Resale of {title} is halted, so your listing of {count} note was cancelled. Reason: {reason}',
         other: 'Resale of {title} is halted, so your listing of {count} notes was cancelled. Reason: {reason}',
     },
+    'investor.notices.market.listing_cancelled.body_halt_market': {
+        one: 'The resale market is halted, so your listing of {count} note of {title} was cancelled. Reason: {reason}',
+        other: 'The resale market is halted, so your listing of {count} notes of {title} was cancelled. Reason: {reason}',
+    },
     'investor.notices.market.reservation_released.title':
         'Reservation released',
     'investor.notices.market.reservation_released.body': {
         one: 'Resale of {title} is halted, so your reservation of {count} note ended. Its cash is back in your wallet. Reason: {reason}',
         other: 'Resale of {title} is halted, so your reservation of {count} notes ended. Its cash is back in your wallet. Reason: {reason}',
+    },
+    'investor.notices.market.reservation_released.body_market': {
+        one: 'The resale market is halted, so your reservation of {count} note of {title} ended. Its cash is back in your wallet. Reason: {reason}',
+        other: 'The resale market is halted, so your reservation of {count} notes of {title} ended. Its cash is back in your wallet. Reason: {reason}',
     },
     'investor.notices.market.resale_reopened.title': 'Resale reopened',
     'investor.notices.market.resale_reopened.body':
@@ -8848,8 +8868,7 @@ const en = {
     'admin.section.repayments.title': 'Repayments',
     'admin.section.repayments.subtitle':
         'Receipts against notes, reconciled at the policy tolerance and allocated by the core. Exceptions stay blocked.',
-    'admin.section.repayments.search':
-        'Search repayments by business, note or reference…',
+    'admin.section.repayments.search': 'Search business or note',
     'admin.repayments.title': 'Repayments',
     'admin.repayments.table': 'Repayments',
     'admin.repayments.older': 'Older repayments',
@@ -9458,6 +9477,25 @@ const en = {
     'admin.coverage.open': 'View',
     'admin.coverage.open_named': 'Audit Partners in {district}',
     'admin.servicing.title': 'Repaying notes',
+    'admin.nav.arrears': 'Arrears',
+    'admin.section.arrears.title': 'Arrears and defaults',
+    'admin.section.arrears.subtitle':
+        'Late notes with the collection step now due, PAR30 against its 1.5% threshold, and PD.',
+    'admin.section.arrears.search': 'Search business or note',
+    'admin.servicing.arrears.title': 'Late notes',
+    'admin.servicing.arrears.table': 'Late notes',
+    'admin.servicing.arrears.caption':
+        'Most days past due first. Late from the due date, escalation at day 7, legal demand at day 30, default at day 31 unless cured. Nothing here charges, escalates or defaults a note.',
+    'admin.servicing.arrears.empty_title': 'No note is late',
+    'admin.servicing.arrears.empty_body':
+        'Notes appear here from the first day an instalment is past due.',
+    'admin.servicing.arrears.stats.late': 'Notes past due',
+    'admin.servicing.arrears.stats.pd': 'PD: not calibrated',
+    'admin.servicing.arrears.stats.partial': 'At least {count}',
+    'admin.servicing.arrears.stats.unread': {
+        one: '{count} note can’t be read, so this is a partial count',
+        other: '{count} notes can’t be read, so this is a partial count',
+    },
     'admin.servicing.table': 'Repaying notes',
     'admin.servicing.caption':
         'Latest first by days past due. Figures are read from servicing; nothing here collects, charges or escalates.',
@@ -9491,7 +9529,7 @@ const en = {
     'admin.servicing.col.payments': 'Payments',
     'admin.servicing.col.stage': 'Policy stage',
     'admin.servicing.col.open': 'Open',
-    'admin.servicing.stats.notes': 'Repaying notes',
+    'admin.servicing.stats.notes': 'Issued notes',
     'admin.servicing.stats.par30': 'PAR30',
     'admin.servicing.stats.outstanding': 'Principal outstanding',
     'admin.servicing.stats.at_risk': 'More than 30 days late',

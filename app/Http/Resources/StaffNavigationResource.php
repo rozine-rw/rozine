@@ -45,6 +45,8 @@ class StaffNavigationResource extends JsonResource
         'notes' => ['permission' => 'primary.view', 'route' => 'staff.notes.index'],
         'payments' => ['permission' => 'payments.view', 'route' => 'staff.payments.index'],
         'repayments' => ['permission' => 'payments.view', 'route' => 'staff.repayments.index'],
+        // Arrears and defaults sit in the Risk Center, from the same servicing read (#815).
+        'arrears' => ['permission' => 'payments.view', 'route' => 'staff.arrears.index'],
         'coverage' => ['permission' => 'audit.partners.verify', 'route' => 'staff.coverage.index'],
         'reports' => ['permission' => 'audit.reports.view', 'route' => 'staff.reports.index'],
         'complaints' => ['permission' => 'complaints.answer', 'route' => 'staff.complaints.index'],

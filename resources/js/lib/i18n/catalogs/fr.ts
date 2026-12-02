@@ -1967,6 +1967,18 @@ const fr: Catalog = {
         "Suspendre la revente d'un titre, qu'il ait ou non une annonce ouverte.",
     'admin.market.notes.empty': "Aucun titre n'a encore été émis.",
     'admin.market.notes.halted': 'Suspendu',
+    'admin.market.trades.title': 'Échanges récents',
+    'admin.market.trades.table': 'Échanges récents',
+    'admin.market.trades.summary': {
+        one: '{count} échange à ce jour. Son vendeur a payé {fees} de frais de revente, le montant affiché par la Finance.',
+        other: '{count} échanges à ce jour. Les vendeurs ont payé {fees} de frais de revente, le montant affiché par la Finance.',
+    },
+    'admin.market.trades.empty':
+        'Aucun échange de revente n’a encore été réglé.',
+    'admin.market.col.units_traded': 'Unités',
+    'admin.market.col.gross': 'Valeur',
+    'admin.market.col.seller_fee': 'Frais vendeur',
+    'admin.market.col.settled_at': 'Réglé',
     'admin.market.col.scope': 'Couvre',
     'admin.market.col.reason': 'Motif',
     'admin.market.col.halted_at': 'Suspendu',
@@ -2695,6 +2707,7 @@ const fr: Catalog = {
     'admin.section.events.search': 'Rechercher dans le journal…',
     'admin.search.label': 'Rechercher dans cette section',
     'admin.search.empty_title': 'Aucun résultat',
+    'admin.search.clear': 'Effacer la recherche',
     'admin.search.empty_body':
         'Rien dans {section} ne correspond à « {term} ». Essayez un terme plus court ou différent.',
     'admin.account.open': 'Compte, {name}',
@@ -8568,10 +8581,18 @@ const fr: Catalog = {
         one: 'La revente de {title} est suspendue, votre annonce de {count} part a donc été annulée. Motif : {reason}',
         other: 'La revente de {title} est suspendue, votre annonce de {count} parts a donc été annulée. Motif : {reason}',
     },
+    'investor.notices.market.listing_cancelled.body_halt_market': {
+        one: 'Le marché de revente est suspendu, votre annonce de {count} part de {title} a donc été annulée. Motif : {reason}',
+        other: 'Le marché de revente est suspendu, votre annonce de {count} parts de {title} a donc été annulée. Motif : {reason}',
+    },
     'investor.notices.market.reservation_released.title': 'Réservation libérée',
     'investor.notices.market.reservation_released.body': {
         one: 'La revente de {title} est suspendue, votre réservation de {count} part a donc pris fin. Les fonds sont de retour dans votre portefeuille. Motif : {reason}',
         other: 'La revente de {title} est suspendue, votre réservation de {count} parts a donc pris fin. Les fonds sont de retour dans votre portefeuille. Motif : {reason}',
+    },
+    'investor.notices.market.reservation_released.body_market': {
+        one: 'Le marché de revente est suspendu, votre réservation de {count} part de {title} a donc pris fin. Les fonds sont de retour dans votre portefeuille. Motif : {reason}',
+        other: 'Le marché de revente est suspendu, votre réservation de {count} parts de {title} a donc pris fin. Les fonds sont de retour dans votre portefeuille. Motif : {reason}',
     },
     'investor.notices.market.resale_reopened.title': 'Revente rouverte',
     'investor.notices.market.resale_reopened.body':
@@ -9178,8 +9199,7 @@ const fr: Catalog = {
     'admin.section.repayments.title': 'Remboursements',
     'admin.section.repayments.subtitle':
         'Encaissements sur les titres, rapprochés selon la tolérance de la politique et répartis par le système central. Les exceptions restent bloquées.',
-    'admin.section.repayments.search':
-        'Rechercher par entreprise, titre ou référence…',
+    'admin.section.repayments.search': 'Rechercher entreprise ou note',
     'admin.repayments.title': 'Remboursements',
     'admin.repayments.table': 'Remboursements',
     'admin.repayments.older': 'Remboursements plus anciens',
@@ -9802,6 +9822,25 @@ const fr: Catalog = {
     'admin.coverage.open': 'Voir',
     'admin.coverage.open_named': 'Partenaires d’audit à {district}',
     'admin.servicing.title': 'Notes en remboursement',
+    'admin.nav.arrears': 'Impayés',
+    'admin.section.arrears.title': 'Impayés et défauts',
+    'admin.section.arrears.subtitle':
+        'Les notes en retard avec l’étape de recouvrement due, le PAR30 face à son seuil de 1,5 % et la PD.',
+    'admin.section.arrears.search': 'Rechercher entreprise ou note',
+    'admin.servicing.arrears.title': 'Notes en retard',
+    'admin.servicing.arrears.table': 'Notes en retard',
+    'admin.servicing.arrears.caption':
+        'Les plus en retard d’abord. En retard dès l’échéance, escalade au jour 7, mise en demeure au jour 30, défaut au jour 31 sauf régularisation. Rien ici ne facture, n’escalade ni ne met une note en défaut.',
+    'admin.servicing.arrears.empty_title': 'Aucune note en retard',
+    'admin.servicing.arrears.empty_body':
+        'Une note apparaît ici dès le premier jour de retard d’une échéance.',
+    'admin.servicing.arrears.stats.late': 'Notes en retard',
+    'admin.servicing.arrears.stats.pd': 'PD : non calibrée',
+    'admin.servicing.arrears.stats.partial': 'Au moins {count}',
+    'admin.servicing.arrears.stats.unread': {
+        one: '{count} note illisible : décompte partiel',
+        other: '{count} notes illisibles : décompte partiel',
+    },
     'admin.servicing.table': 'Notes en remboursement',
     'admin.servicing.caption':
         'Les plus en retard d’abord. Les chiffres viennent du suivi des remboursements ; rien ici ne prélève, ne facture ni n’escalade.',
@@ -9835,7 +9874,7 @@ const fr: Catalog = {
     'admin.servicing.col.payments': 'Paiements',
     'admin.servicing.col.stage': 'Étape de la politique',
     'admin.servicing.col.open': 'Ouvrir',
-    'admin.servicing.stats.notes': 'Notes en remboursement',
+    'admin.servicing.stats.notes': 'Notes émises',
     'admin.servicing.stats.par30': 'PAR30',
     'admin.servicing.stats.outstanding': 'Capital restant dû',
     'admin.servicing.stats.at_risk': 'Plus de 30 jours de retard',

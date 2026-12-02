@@ -21,6 +21,7 @@ import secondary from './secondary'
 import primaryMarket from './primary-market'
 import payments from './payments'
 import repayments from './repayments'
+import arrears from './arrears'
 import coverage from './coverage'
 import accessRequests from './access-requests'
 import complaints from './complaints'
@@ -134,6 +135,7 @@ const staffNamespace = {
     primaryMarket: Object.assign(primaryMarket, primaryMarket),
     payments: Object.assign(payments, payments),
     repayments: Object.assign(repayments, repayments),
+    arrears: Object.assign(arrears, arrears),
     coverage: Object.assign(coverage, coverage),
     accessRequests: Object.assign(accessRequests, accessRequests),
     complaints: Object.assign(complaints, complaints),

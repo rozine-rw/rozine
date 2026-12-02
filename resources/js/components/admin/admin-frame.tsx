@@ -190,6 +190,16 @@ const GLYPHS: Record<AdminFrameSection, ReactNode> = {
             />
         </>
     ),
+    arrears: (
+        <>
+            <circle cx="12" cy="12" r="8" />
+            <path
+                d="M12 8v4.5l3 2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+            />
+        </>
+    ),
     book: (
         <>
             <rect x="4" y="4" width="16" height="16" rx="2.5" />
@@ -359,6 +369,7 @@ const LIT_BY: Partial<Record<AdminFrameSection, AdminFrameSection>> = {
     ledger: 'payments',
     book: 'notes',
     exceptions: 'risk',
+    arrears: 'risk',
     reconciliation: 'finance',
     coverage: 'auditors',
     complaints: 'compliance',
@@ -372,6 +383,7 @@ const LIT_BY: Partial<Record<AdminFrameSection, AdminFrameSection>> = {
  */
 const SUB_PAGES: Partial<Record<AdminFrameSection, AdminFrameSection[]>> = {
     payments: ['disbursements', 'repayments', 'ledger'],
+    risk: ['arrears'],
     finance: ['reconciliation'],
     users: ['complaints'],
 };

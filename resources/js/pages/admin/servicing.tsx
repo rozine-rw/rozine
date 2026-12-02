@@ -14,6 +14,8 @@ import {
 import { useTranslation } from '@/hooks/use-translation';
 import { formatCount, formatDate, formatRwfShort } from '@/lib/rozine/format';
 import { cn } from '@/lib/utils';
+import { index as arrearsIndex } from '@/routes/staff/arrears';
+import { index as repaymentsIndex } from '@/routes/staff/repayments';
 import type {
     AdminServicingProps,
     ServicingNoteRow,
@@ -51,6 +53,11 @@ function Row({ row }: { row: ServicingNoteRow }) {
                 className="min-w-0 text-[12.5px] font-semibold break-words text-rz-ink"
             >
                 {title}
+                {row.business !== null && (
+                    <span className="mt-0.5 block text-[11.5px] font-medium text-[#636e86] dark:text-rz-muted">
+                        {row.business}
+                    </span>
+                )}
                 {row.reason !== null && (
                     <span className="mt-0.5 block text-[11px] font-medium text-rz-muted">
                         {t(`admin.servicing.reason.${row.reason}`)}
@@ -125,23 +132,59 @@ function Row({ row }: { row: ServicingNoteRow }) {
  * instalment, principal still owed and the policy stage now due, under the portfolio's PAR30 and
  * its 1.5% threshold. Every figure is the server's: an incomplete read shows PAR30 as unavailable,
  * never zero, and PD stays not calibrated. Read-only: nothing collects, charges or escalates here.
+ * The Risk Center's arrears board (`board: 'arrears'`, COL-R01 to R06, FR-409) is the same page
+ * holding only late or unreadable notes, led by how many are late and PD as not calibrated.
  */
 export default function AdminServicing(props: AdminServicingProps) {
     const { t } = useTranslation();
     const par30 = props.par30;
     const unavailable = t('admin.servicing.unavailable');
+    const arrears = props.board === 'arrears';
+    const copy = (
+        key: 'title' | 'table' | 'caption' | 'empty_title' | 'empty_body',
+    ) =>
+        arrears
+            ? t(`admin.servicing.arrears.${key}`)
+            : t(`admin.servicing.${key}`);
 
     return (
-        <AdminFrame section="repayments" {...props}>
+        <AdminFrame section={props.board} {...props}>
             <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-                <KpiTile
-                    index={0}
-                    label={t('admin.servicing.stats.notes')}
-                    value={formatCount(props.coverage.issued_notes)}
-                    sub={t('admin.servicing.stats.readable', {
-                        count: props.coverage.available_notes,
-                    })}
-                />
+                {arrears ? (
+                    <KpiTile
+                        index={
+                            props.in_arrears > 0 || !props.coverage.complete
+                                ? 7
+                                : 0
+                        }
+                        label={t('admin.servicing.arrears.stats.late')}
+                        value={
+                            props.coverage.complete
+                                ? formatCount(props.in_arrears)
+                                : t('admin.servicing.arrears.stats.partial', {
+                                      count: props.in_arrears,
+                                  })
+                        }
+                        sub={
+                            props.coverage.complete
+                                ? t('admin.servicing.arrears.stats.pd')
+                                : t('admin.servicing.arrears.stats.unread', {
+                                      count:
+                                          props.coverage.issued_notes -
+                                          props.coverage.available_notes,
+                                  })
+                        }
+                    />
+                ) : (
+                    <KpiTile
+                        index={0}
+                        label={t('admin.servicing.stats.notes')}
+                        value={formatCount(props.coverage.issued_notes)}
+                        sub={t('admin.servicing.stats.readable', {
+                            count: props.coverage.available_notes,
+                        })}
+                    />
+                )}
                 <KpiTile
                     index={par30.threshold_exceeded === true ? 7 : 2}
                     label={t('admin.servicing.stats.par30')}
@@ -186,28 +229,36 @@ export default function AdminServicing(props: AdminServicingProps) {
                 </p>
             )}
             <div className="mb-3.5 flex flex-wrap items-center gap-2.5">
-                <CardTitle>{t('admin.servicing.title')}</CardTitle>
+                <CardTitle>{copy('title')}</CardTitle>
                 <Chip tone={props.mode === 'simulation' ? 'purple' : 'grey'}>
                     {t(`admin.servicing.mode.${props.mode}`)}
                 </Chip>
             </div>
             <p className="-mt-2 mb-3.5 text-[12px] text-rz-muted">
                 {props.coverage.complete
-                    ? t('admin.servicing.caption')
+                    ? copy('caption')
                     : t('admin.servicing.caption_incomplete')}
             </p>
             {props.notes.length === 0 && props.search !== '' && (
-                <SearchEmpty section="repayments" term={props.search} />
+                <SearchEmpty
+                    section={props.board}
+                    term={props.search}
+                    clearHref={
+                        props.board === 'arrears'
+                            ? arrearsIndex()
+                            : repaymentsIndex()
+                    }
+                />
             )}
             <TableCard
-                label={t('admin.servicing.table')}
+                label={copy('table')}
                 minWidth="min-w-[980px]"
                 empty={
                     props.notes.length === 0 &&
                     props.search === '' && (
                         <EmptyState
-                            title={t('admin.servicing.empty_title')}
-                            body={t('admin.servicing.empty_body')}
+                            title={copy('empty_title')}
+                            body={copy('empty_body')}
                         />
                     )
                 }

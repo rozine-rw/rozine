@@ -121,7 +121,8 @@ class StaffSectionController extends Controller
      *
      * @param  array{mode: 'live'|'simulated'|'off', halts: list<array{halt_id: string, note_id: string|null, deal_name: string|null, reason: string, halted_at: string}>,
      *     listings: list<array{listing_id: string, note_id: string, deal_name: string, remaining_units: string, price: array{currency: string, amount: string}, listed_at: string, expires_at: string}>,
-     *     notes: list<array{note_id: string, deal_name: string}>}  $overview
+     *     notes: list<array{note_id: string, deal_name: string}>, trades: list<array<string, mixed>>, trade_count: int,
+     *     fees_collected: array{currency: string, amount: string}}  $overview
      * @return array<string, mixed>
      */
     private static function oversight(array $overview, bool $mayCancel): array
@@ -137,7 +138,8 @@ class StaffSectionController extends Controller
                 'cancel' => $mayCancel ? $route('staff.secondary.listings.cancel', ['listing' => $listing['listing_id']]) : null], $overview['listings']),
             // While the whole market is halted every note already is, so none offers its own halt (QA #816).
             'notes' => array_map(fn (array $note): array => [...$note,
-                'halt' => in_array(null, $halted, true) || in_array($note['note_id'], $halted, true) ? null : $route('staff.secondary.halt')], $overview['notes'])];
+                'halt' => in_array(null, $halted, true) || in_array($note['note_id'], $halted, true) ? null : $route('staff.secondary.halt')], $overview['notes']),
+            'trades' => $overview['trades'], 'trade_count' => $overview['trade_count'], 'fees_collected' => $overview['fees_collected']];
     }
 
     /**

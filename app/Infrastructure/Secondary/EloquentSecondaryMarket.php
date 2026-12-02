@@ -449,6 +449,8 @@ final readonly class EloquentSecondaryMarket implements SecondaryBoard, Secondar
         $listings = SecondaryListingRecord::query()->where('state', 'open')->when($noteId !== null, fn ($query) => $query->where('business_campaign_id', $noteId))
             ->orderBy('id')->pluck('id');
         $titles = [];
+        // A whole-market halt says so in each notice, so no one reads it as a halt on their note alone.
+        $scope = $noteId === null ? 'market' : 'note';
         foreach ($listings as $listingId) {
             $row = $this->lockListing($listingId);
             $title = $titles[$row->business_campaign_id] ??= $this->titles->title($row->business_campaign_id);
@@ -459,14 +461,14 @@ final readonly class EloquentSecondaryMarket implements SecondaryBoard, Secondar
                 $released++;
                 if ($why === 'halted') {
                     $this->notices->record($open->buyer_party_id, PartyNoticeKind::ReservationReleased, ['title' => $title, 'units' => (string) $open->units,
-                        'reason' => $reason], 'secondary-halt-release:'.$halt->id.':'.$open->id);
+                        'reason' => $reason, 'scope' => $scope], 'secondary-halt-release:'.$halt->id.':'.$open->id);
                 }
             }
             if ($current->state === 'open') {
                 $current = $current->halt($reason, $now);
                 $cancelled++;
                 $this->notices->record($row->seller_party_id, PartyNoticeKind::ListingCancelled, ['title' => $title,
-                    'units' => (string) $current->remainingUnits, 'reason' => $reason, 'by' => 'halt'], 'secondary-halt-cancel:'.$halt->id.':'.$row->id);
+                    'units' => (string) $current->remainingUnits, 'reason' => $reason, 'by' => 'halt', 'scope' => $scope], 'secondary-halt-cancel:'.$halt->id.':'.$row->id);
             }
             $this->persist($row, $current, $now);
         }
