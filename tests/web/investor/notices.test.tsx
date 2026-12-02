@@ -461,6 +461,29 @@ describe('Notices behind the bell (BRS NTF-R01)', () => {
             },
             {
                 ...first,
+                id: 'market-halted',
+                kind: 'market.listing_cancelled',
+                facts: {
+                    title: 'Kivu Harvest Ltd',
+                    units: '3',
+                    reason: 'Market review.',
+                    by: 'halt',
+                    scope: 'market',
+                },
+            },
+            {
+                ...first,
+                id: 'market-released',
+                kind: 'market.reservation_released',
+                facts: {
+                    title: 'Kivu Harvest Ltd',
+                    units: '1',
+                    reason: 'Market review.',
+                    scope: 'market',
+                },
+            },
+            {
+                ...first,
                 id: 'reopened',
                 kind: 'market.resale_reopened',
                 facts: { title: '', reason: 'Review closed.' },
@@ -487,6 +510,12 @@ describe('Notices behind the bell (BRS NTF-R01)', () => {
             ),
             expect.stringContaining(
                 'Resale of Kivu Harvest Ltd is halted, so your reservation of 2 notes ended. Its cash is back in your wallet. Reason: Business under review.',
+            ),
+            expect.stringContaining(
+                'The resale market is halted, so your listing of 3 notes of Kivu Harvest Ltd was cancelled. Reason: Market review.',
+            ),
+            expect.stringContaining(
+                'The resale market is halted, so your reservation of 1 note of Kivu Harvest Ltd ended. Its cash is back in your wallet. Reason: Market review.',
             ),
             expect.stringContaining(
                 'The resale market has reopened. Reason: Review closed.',

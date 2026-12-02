@@ -62,6 +62,7 @@ use App\Http\Controllers\RoleHomeController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\StaffActivityController;
 use App\Http\Controllers\StaffApplicationReleaseController;
+use App\Http\Controllers\StaffArrearsController;
 use App\Http\Controllers\StaffAuditorDirectoryController;
 use App\Http\Controllers\StaffAuditReportController;
 use App\Http\Controllers\StaffBusinessDirectoryController;
@@ -457,6 +458,7 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
     Route::get('admin/primary-market', StaffPrimaryMarketController::class)->name('staff.primary-market.index');
     Route::get('admin/payments', StaffPaymentsController::class)->name('staff.payments.index');
     Route::get('admin/repayments', StaffRepaymentsController::class)->name('staff.repayments.index');
+    Route::get('admin/arrears', StaffArrearsController::class)->name('staff.arrears.index');
     Route::get('admin/repayments/data', StaffServicingController::class)->name('staff.repayments.data');
     Route::get('admin/coverage', StaffCoverageController::class)->name('staff.coverage.index');
     Route::get('admin/access-requests', [RoleAccessRequestController::class, 'index'])->name('staff.access-requests.index');

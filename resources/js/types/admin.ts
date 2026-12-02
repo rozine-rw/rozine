@@ -64,6 +64,7 @@ export type StaffViewer = {
  * shows one only when its link is sent.
  */
 export type AdminOptionalSection =
+    | 'arrears'
     | 'book'
     | 'exceptions'
     | 'reconciliation'
@@ -164,6 +165,18 @@ export type MarketNote = {
     halt: RouteAction | null;
 };
 
+/** One settled resale trade, with the fee the seller paid on it. */
+export type MarketTrade = {
+    transfer_id: string;
+    note_id: string;
+    deal_name: string;
+    units: string;
+    price: Money;
+    gross: Money;
+    seller_fee: Money;
+    settled_at: string;
+};
+
 /**
  * Compliance's controls on the secondary market. `halt` is null while the market is halted.
  * `mode` is how resale runs: switched on, served by UAT's money simulation, or off.
@@ -176,6 +189,9 @@ export type MarketOversight = {
     halts: MarketHalt[];
     listings: MarketListing[];
     notes: MarketNote[];
+    trades: MarketTrade[];
+    trade_count: number;
+    fees_collected: Money;
 };
 
 /** One rated Business in the rating book. */
@@ -2715,6 +2731,9 @@ export type ServicingPolicyStage =
 export type ServicingNoteRow = {
     id: string;
     title: string | null;
+    business_id: string;
+    /** The Business's registered name; null when its profile has none. */
+    business: string | null;
     availability: 'simulation' | 'recorded' | 'unavailable';
     reason: 'outside_simulation_coverage' | 'servicing_unavailable' | null;
     state: 'current' | 'due_today' | 'overdue' | 'repaid' | null;
@@ -2733,6 +2752,10 @@ export type AdminServicingProps = AdminFrameShellProps & {
     contract_version: 'staff-servicing-read-v1';
     staff_access_version: 'staff-access-v1';
     allowed_actions: never[];
+    /** Repayments under Payments, or the Risk Center's arrears board (late or unreadable notes only). */
+    board: 'repayments' | 'arrears';
+    /** How many listed notes are past due. */
+    in_arrears: number;
     mode: 'simulation' | 'unavailable';
     as_of: string;
     coverage: {

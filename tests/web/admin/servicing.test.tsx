@@ -12,6 +12,8 @@ const rwf = (amount: string) => ({ currency: 'RWF' as const, amount });
 const note = (overrides: Partial<ServicingNoteRow> = {}): ServicingNoteRow => ({
     id: '01KNOTE0000000000000000001',
     title: 'Kivu Harvest working capital',
+    business_id: '01KBIZ',
+    business: 'Kivu Harvest Ltd',
     availability: 'simulation',
     reason: null,
     state: 'overdue',
@@ -41,6 +43,8 @@ const props = (
         contract_version: 'staff-servicing-read-v1',
         staff_access_version: 'staff-access-v1',
         allowed_actions: [],
+        board: 'repayments',
+        in_arrears: 1,
         mode: 'simulation',
         as_of: shell.server_time,
         coverage: { issued_notes: 1, available_notes: 1, complete: true },
@@ -71,6 +75,7 @@ describe('Repayments board', () => {
             .find((candidate) =>
                 within(candidate).queryByText('Kivu Harvest working capital'),
             ) as HTMLElement;
+        expect(within(row).getByText('Kivu Harvest Ltd')).toBeInTheDocument();
         expect(within(row).getByText('Overdue')).toBeInTheDocument();
         expect(within(row).getByText('31')).toBeInTheDocument();
         expect(within(row).getByText('3 of 12 paid')).toBeInTheDocument();
@@ -203,6 +208,21 @@ describe('Repayments board', () => {
             screen.queryByText('No notes are repaying'),
         ).not.toBeInTheDocument();
         expect(screen.getByRole('status')).toHaveTextContent('Atlantis');
+        expect(
+            screen.getByRole('link', { name: 'Clear search' }),
+        ).toHaveAttribute('href', '/admin/repayments');
+    });
+
+    it('clears a search on the arrears board back to every late note', () => {
+        render(
+            <AdminServicing
+                {...props({ board: 'arrears', search: 'Atlantis', notes: [] })}
+            />,
+        );
+
+        expect(
+            screen.getByRole('link', { name: 'Clear search' }),
+        ).toHaveAttribute('href', '/admin/arrears');
     });
 
     it('tones a due-today, repaid and escalation-due note', () => {
@@ -248,5 +268,52 @@ describe('Repayments board', () => {
         expect(screen.getByText('Escalation due')).toBeInTheDocument();
         expect(screen.getByText('Legal demand due')).toBeInTheDocument();
         expect(screen.getByText('Late')).toBeInTheDocument();
+    });
+
+    it('shows the Risk Center arrears board with how many notes are late and PD as not calibrated', () => {
+        render(<AdminServicing {...props({ board: 'arrears' })} />);
+
+        expect(
+            screen.getByRole('group', { name: 'Late notes' }),
+        ).toBeInTheDocument();
+        expect(screen.getByText('Notes past due')).toBeInTheDocument();
+        expect(screen.getByText('PD: not calibrated')).toBeInTheDocument();
+        expect(screen.queryByText('Issued notes')).not.toBeInTheDocument();
+    });
+
+    it('marks the late-note count as partial when some notes cannot be read (#863 review)', () => {
+        render(
+            <AdminServicing
+                {...props({
+                    board: 'arrears',
+                    in_arrears: 0,
+                    coverage: {
+                        issued_notes: 3,
+                        available_notes: 1,
+                        complete: false,
+                    },
+                })}
+            />,
+        );
+
+        expect(screen.getByText('At least 0')).toBeInTheDocument();
+        expect(
+            screen.getByText(
+                '2 notes can’t be read, so this is a partial count',
+            ),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByText('PD: not calibrated'),
+        ).not.toBeInTheDocument();
+    });
+
+    it('says no note is late on an empty arrears board', () => {
+        render(
+            <AdminServicing
+                {...props({ board: 'arrears', in_arrears: 0, notes: [] })}
+            />,
+        );
+
+        expect(screen.getByText('No note is late')).toBeInTheDocument();
     });
 });

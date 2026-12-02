@@ -1788,11 +1788,18 @@ export type InvestorNotice = {
               units: string;
               reason: string;
               by: 'staff' | 'halt';
+              /** Which halt cancelled it; absent on notices recorded before halts carried it. */
+              scope?: 'market' | 'note';
           };
       }
     | {
           kind: 'market.reservation_released';
-          facts: { title: string; units: string; reason: string };
+          facts: {
+              title: string;
+              units: string;
+              reason: string;
+              scope?: 'market' | 'note';
+          };
       }
     | {
           kind: 'market.resale_reopened';

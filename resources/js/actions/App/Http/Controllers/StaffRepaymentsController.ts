@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\StaffRepaymentsController::__invoke
-* @see app/Http/Controllers/StaffRepaymentsController.php:21
+* @see app/Http/Controllers/StaffRepaymentsController.php:22
 * @route '/admin/repayments'
 */
 const StaffRepaymentsController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ StaffRepaymentsController.definition = {
 
 /**
 * @see \App\Http\Controllers\StaffRepaymentsController::__invoke
-* @see app/Http/Controllers/StaffRepaymentsController.php:21
+* @see app/Http/Controllers/StaffRepaymentsController.php:22
 * @route '/admin/repayments'
 */
 StaffRepaymentsController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ StaffRepaymentsController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\StaffRepaymentsController::__invoke
-* @see app/Http/Controllers/StaffRepaymentsController.php:21
+* @see app/Http/Controllers/StaffRepaymentsController.php:22
 * @route '/admin/repayments'
 */
 StaffRepaymentsController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ StaffRepaymentsController.get = (options?: RouteQueryOptions): RouteDefinition<'
 
 /**
 * @see \App\Http\Controllers\StaffRepaymentsController::__invoke
-* @see app/Http/Controllers/StaffRepaymentsController.php:21
+* @see app/Http/Controllers/StaffRepaymentsController.php:22
 * @route '/admin/repayments'
 */
 StaffRepaymentsController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ StaffRepaymentsController.head = (options?: RouteQueryOptions): RouteDefinition<
 
 /**
 * @see \App\Http\Controllers\StaffRepaymentsController::__invoke
-* @see app/Http/Controllers/StaffRepaymentsController.php:21
+* @see app/Http/Controllers/StaffRepaymentsController.php:22
 * @route '/admin/repayments'
 */
 const StaffRepaymentsControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const StaffRepaymentsControllerForm = (options?: RouteQueryOptions): RouteFormDe
 
 /**
 * @see \App\Http\Controllers\StaffRepaymentsController::__invoke
-* @see app/Http/Controllers/StaffRepaymentsController.php:21
+* @see app/Http/Controllers/StaffRepaymentsController.php:22
 * @route '/admin/repayments'
 */
 StaffRepaymentsControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ StaffRepaymentsControllerForm.get = (options?: RouteQueryOptions): RouteFormDefi
 
 /**
 * @see \App\Http\Controllers\StaffRepaymentsController::__invoke
-* @see app/Http/Controllers/StaffRepaymentsController.php:21
+* @see app/Http/Controllers/StaffRepaymentsController.php:22
 * @route '/admin/repayments'
 */
 StaffRepaymentsControllerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
