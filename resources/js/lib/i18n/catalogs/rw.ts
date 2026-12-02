@@ -1959,6 +1959,11 @@ const rw: Catalog = {
         "Hagarika igurisha ry'urupapuro rumwe, rwaba rufite itangazo rifunguye cyangwa rutarifite.",
     'admin.market.notes.empty': 'Nta rupapuro rwari rwatangwa.',
     'admin.market.notes.halted': 'Byahagaritswe',
+    'admin.market.activity.label': "Ibikorwa by'igurisha ku munsi",
+    'admin.market.activity.day': {
+        one: '{day}: igurisha {count} rifite agaciro ka {value}',
+        other: '{day}: amagurisha {count} afite agaciro ka {value}',
+    },
     'admin.market.trades.title': 'Ubucuruzi buheruka',
     'admin.market.trades.table': 'Ubucuruzi buheruka',
     'admin.market.trades.summary': {

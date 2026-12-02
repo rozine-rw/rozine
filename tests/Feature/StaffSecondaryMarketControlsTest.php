@@ -231,7 +231,8 @@ it('says resale stays shut when a note halt lifts while the whole market is stil
 it('lists settled trades with the sellers\' fees that Finance counts, so the two pages agree (#824)', function (): void {
     $this->actingAs($this->compliance)->get('/admin/secondary-market')->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('market_oversight.trades', [])->where('market_oversight.trade_count', 0)
-            ->where('market_oversight.fees_collected', ['currency' => 'RWF', 'amount' => '0']));
+            ->where('market_oversight.fees_collected', ['currency' => 'RWF', 'amount' => '0'])->where('market_oversight.activity', [])
+            ->where('counts', ['orders' => 1, 'trades' => 0, 'tradable' => 1])->where('figures', ['volume' => ['currency' => 'RWF', 'amount' => '0']]));
 
     $buyer = InvestorWalletFixture::funded('1000000');
     $market = app(EloquentSecondaryMarket::class);
@@ -248,6 +249,17 @@ it('lists settled trades with the sellers\' fees that Finance counts, so the two
                 'price' => ['currency' => 'RWF', 'amount' => '2700'], 'gross' => ['currency' => 'RWF', 'amount' => $trade->gross],
                 'seller_fee' => ['currency' => 'RWF', 'amount' => $trade->seller_fee], 'settled_at' => $trade->settled_at->utc()->format(DateTimeInterface::ATOM)]]));
     expect($trade->gross)->toBe('10800')->and((int) $trade->seller_fee)->toBeGreaterThan(0);
+
+    // QA #867: the tiles and the chart read the same trades as the table.
+    $this->actingAs($this->compliance)->get('/admin/secondary-market')->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('counts', ['orders' => 1, 'trades' => 1, 'tradable' => 1])
+            ->where('figures', ['volume' => ['currency' => 'RWF', 'amount' => '10800']])
+            ->where('market_oversight.activity', [['day' => $trade->settled_at->setTimezone('Africa/Kigali')->format('Y-m-d'), 'trades' => 1,
+                'gross' => ['currency' => 'RWF', 'amount' => '10800']]]));
+    $this->travelTo(now()->addDays(30));
+    $this->actingAs($this->compliance)->get('/admin/secondary-market')->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('market_oversight.activity', [])->where('counts.trades', 1)
+            ->where('figures', ['volume' => ['currency' => 'RWF', 'amount' => '0']]));
 });
 
 it('cancels one listing with the reason shown to the seller, and refuses one that has ended (SEC-R09)', function (): void {

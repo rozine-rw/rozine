@@ -1967,6 +1967,11 @@ const fr: Catalog = {
         "Suspendre la revente d'un titre, qu'il ait ou non une annonce ouverte.",
     'admin.market.notes.empty': "Aucun titre n'a encore été émis.",
     'admin.market.notes.halted': 'Suspendu',
+    'admin.market.activity.label': 'Activité des échanges par jour',
+    'admin.market.activity.day': {
+        one: '{day} : {count} échange pour {value}',
+        other: '{day} : {count} échanges pour {value}',
+    },
     'admin.market.trades.title': 'Échanges récents',
     'admin.market.trades.table': 'Échanges récents',
     'admin.market.trades.summary': {

@@ -177,6 +177,9 @@ export type MarketTrade = {
     settled_at: string;
 };
 
+/** One Kigali day's settled resale trades and their value (QA #867). */
+export type MarketTradeDay = { day: string; trades: number; gross: Money };
+
 /**
  * Compliance's controls on the secondary market. `halt` is null while the market is halted.
  * `mode` is how resale runs: switched on, served by UAT's money simulation, or off.
@@ -192,6 +195,8 @@ export type MarketOversight = {
     trades: MarketTrade[];
     trade_count: number;
     fees_collected: Money;
+    /** Each day with a trade over the last 30 Kigali days, oldest first. */
+    activity: MarketTradeDay[];
 };
 
 /** One rated Business in the rating book. */

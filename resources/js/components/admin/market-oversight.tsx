@@ -13,7 +13,12 @@ import {
     TableCard,
 } from '@/components/admin/ui';
 import { useTranslation } from '@/hooks/use-translation';
-import { formatRwf } from '@/lib/rozine/format';
+import {
+    formatDate,
+    formatDayMonth,
+    formatRwf,
+    formatRwfShort,
+} from '@/lib/rozine/format';
 import { cn } from '@/lib/utils';
 import type { RouteAction } from '@/types';
 import type {
@@ -21,6 +26,7 @@ import type {
     MarketListing,
     MarketNote,
     MarketOversight as Oversight,
+    MarketTradeDay,
     StaffViewer,
 } from '@/types/admin';
 
@@ -503,4 +509,52 @@ export function MarketOversight({
                       };
         }
     }
+}
+
+/**
+ * Trade activity (QA #867): each day with a settled trade over the last 30 Kigali days, as a bar of
+ * its traded value with the day and how many trades settled. Read from the same trades as Recent
+ * trades and the tiles, so the three agree.
+ */
+export function TradeActivity({ days }: { days: MarketTradeDay[] }) {
+    const { t, locale } = useTranslation();
+    const highest = Math.max(...days.map((day) => Number(day.gross.amount)), 1);
+
+    return (
+        <ul
+            aria-label={t('admin.market.activity.label')}
+            className="flex h-[180px] items-end gap-2 overflow-x-auto px-5 pt-5 pb-3"
+        >
+            {days.map((day) => {
+                const noon = `${day.day}T12:00:00+02:00`;
+                const label = formatDate(noon, locale);
+
+                return (
+                    <li
+                        key={day.day}
+                        aria-label={t('admin.market.activity.day', {
+                            day: label,
+                            count: day.trades,
+                            value: formatRwf(day.gross),
+                        })}
+                        className="flex h-full min-w-[44px] flex-1 flex-col items-center justify-end gap-1.5"
+                    >
+                        <span className="text-[11px] font-semibold text-rz-ink tabular-nums">
+                            {formatRwfShort(day.gross)}
+                        </span>
+                        <span
+                            aria-hidden
+                            className="w-full max-w-[36px] rounded-t-md bg-rz-accent-fill"
+                            style={{
+                                height: `${Math.max(4, (Number(day.gross.amount) / highest) * 110)}px`,
+                            }}
+                        />
+                        <span className="text-[10.5px] whitespace-nowrap text-rz-muted">
+                            {formatDayMonth(noon, locale)}
+                        </span>
+                    </li>
+                );
+            })}
+        </ul>
+    );
 }

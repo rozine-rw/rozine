@@ -1901,6 +1901,11 @@ const en = {
         'Halt resale of one note, whether or not it has a listing open.',
     'admin.market.notes.empty': 'No note has been issued yet.',
     'admin.market.notes.halted': 'Halted',
+    'admin.market.activity.label': 'Trade activity by day',
+    'admin.market.activity.day': {
+        one: '{day}: {count} trade worth {value}',
+        other: '{day}: {count} trades worth {value}',
+    },
     'admin.market.trades.title': 'Recent trades',
     'admin.market.trades.table': 'Recent trades',
     'admin.market.trades.summary': {

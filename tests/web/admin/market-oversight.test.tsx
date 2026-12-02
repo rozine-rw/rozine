@@ -37,6 +37,7 @@ const oversight = (
     trades: [],
     trade_count: 0,
     fees_collected: { currency: 'RWF', amount: '0' },
+    activity: [],
     ...overrides,
 });
 
@@ -284,6 +285,52 @@ describe('Secondary Market resale controls (SEC-R08, SEC-R09)', () => {
         const row = within(trades).getAllByRole('row')[1];
         expect(within(row).getByText('Kivu Harvest')).toBeInTheDocument();
         expect(within(row).getByText('3')).toBeInTheDocument();
+    });
+
+    it('fills the tiles and charts trade activity from the same read as Recent trades (QA #867)', () => {
+        render(
+            <AdminPendingSection
+                {...({
+                    ...structuredClone(sectionFixture.props),
+                    section: 'secondary_market',
+                    counts: { orders: 1, trades: 3, tradable: 2 },
+                    figures: { volume: { currency: 'RWF', amount: '0' } },
+                    market_oversight: oversight({
+                        trade_count: 3,
+                        activity: [
+                            {
+                                day: '2026-11-16',
+                                trades: 3,
+                                gross: { currency: 'RWF', amount: '904500' },
+                            },
+                        ],
+                    }),
+                } as AdminPendingSectionProps)}
+            />,
+        );
+
+        const tile = (label: string) =>
+            screen.getByText(label).closest('div')
+                ?.parentElement as HTMLElement;
+        expect(tile('Total Trades')).toHaveTextContent('3');
+        expect(tile('Open Orders')).toHaveTextContent('1');
+        expect(tile('Tradable Notes')).toHaveTextContent('2');
+        expect(
+            screen.queryByText('No trades to chart yet.'),
+        ).not.toBeInTheDocument();
+        expect(
+            within(
+                screen.getByRole('list', { name: 'Trade activity by day' }),
+            ).getByRole('listitem', {
+                name: /16 Nov 2026: 3 trades worth RWF\s?904,500/u,
+            }),
+        ).toBeInTheDocument();
+    });
+
+    it('keeps the empty chart when no trade settled in the last 30 days', () => {
+        render(page(oversight()));
+
+        expect(screen.getByText('No trades to chart yet.')).toBeInTheDocument();
     });
 
     it('says when no resale trade has settled', () => {
