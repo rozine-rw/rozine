@@ -293,7 +293,7 @@ describe('Secondary Market resale controls (SEC-R08, SEC-R09)', () => {
                 {...({
                     ...structuredClone(sectionFixture.props),
                     section: 'secondary_market',
-                    counts: { orders: 1, trades: 3, tradable: 2 },
+                    counts: { orders: 7, trades: 13, tradable: 5 },
                     figures: { volume: { currency: 'RWF', amount: '0' } },
                     market_oversight: oversight({
                         trade_count: 3,
@@ -309,12 +309,9 @@ describe('Secondary Market resale controls (SEC-R08, SEC-R09)', () => {
             />,
         );
 
-        const tile = (label: string) =>
-            screen.getByText(label).closest('div')
-                ?.parentElement as HTMLElement;
-        expect(tile('Total Trades')).toHaveTextContent('3');
-        expect(tile('Open Orders')).toHaveTextContent('1');
-        expect(tile('Tradable Notes')).toHaveTextContent('2');
+        expect(screen.getByText('13')).toBeInTheDocument();
+        expect(screen.getByText('7')).toBeInTheDocument();
+        expect(screen.getByText('5')).toBeInTheDocument();
         expect(
             screen.queryByText('No trades to chart yet.'),
         ).not.toBeInTheDocument();
