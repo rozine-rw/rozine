@@ -21,6 +21,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Tests\Support\AccountFreezeFixture;
 use Tests\Support\InvestorWalletFixture;
 use Tests\Support\PrimaryHoldingFixture;
 use Tests\Support\PrimaryIssuanceFixture;
@@ -92,6 +93,17 @@ it('lists whole units at a whole-franc price within the cap for exactly seven da
         ->and($listed['data']['listing'])->toMatchArray(['note_id' => $this->noteId, 'lot_id' => $this->holding->id, 'listed_units' => '10',
             'remaining_units' => '10', 'price' => ['currency' => 'RWF', 'amount' => (string) $cap], 'state' => 'open', 'reservation' => null,
             'listed_at' => '2026-10-10T08:00:00+00:00', 'expires_at' => '2026-10-17T08:00:00+00:00']);
+});
+
+it('lets no frozen account list, reserve or buy, and trades again once reactivated (#812)', function (): void {
+    $listed = ($this->list)('10');
+    $officer = AccountFreezeFixture::freeze($this->seller->party_id);
+    expect(($this->list)('10'))->toMatchArray(['status' => 'rejected', 'code' => 'RESTRICTION_ACTIVE', 'http_status' => 409]);
+    AccountFreezeFixture::freeze($this->buyer['party']->id, $officer);
+    expect(($this->reserve)($listed['data']['listing']['listing_id']))->toMatchArray(['status' => 'rejected', 'code' => 'RESTRICTION_ACTIVE']);
+
+    AccountFreezeFixture::release($this->buyer['party']->id, $officer);
+    expect(($this->reserve)($listed['data']['listing']['listing_id'])['status'])->toBe('completed');
 });
 
 it('lists only units the seller holds that no other listing already offers', function (): void {

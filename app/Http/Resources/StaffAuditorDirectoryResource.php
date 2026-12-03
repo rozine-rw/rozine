@@ -18,7 +18,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * carries verify and reject, which run the accreditation review that already exists. Every licence
  * waiting for review is also queued above the directory, as the design's ICPAR verification desk
  * (a first licence) and partner change requests (a renewal): approving or rejecting one opens that
- * partner's 360 on the decision's reason stage, since every decision carries a reason. The 360
+ * partner's 360 on the decision's reason stage, since every decision carries a reason. A staff
+ * freeze (#812) marks the row and its 360, where Compliance and Super-admins freeze or reactivate. The 360
  * shows the partner's registered address and the districts they accept, which dispatch matches a
  * Business's district against; nothing about it needs staff verification (Erastus, 24 Nov 2026).
  *
@@ -26,10 +27,11 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * @phpstan-import-type Counts from \App\Application\Auditor\Contracts\AuditorDirectoryStore
  * @phpstan-import-type Detail from \App\Application\Auditor\Contracts\AuditorDirectoryStore
  * @phpstan-import-type QueueEntry from \App\Application\Auditor\Contracts\AuditorDirectoryStore
+ * @phpstan-import-type Fields from StaffAccountFreezeResource
  *
  * @phpstan-type Page array{
  *     rows: list<DirectoryRow>, matching: int, counts: Counts, licences_expiring: int, active_audits: int, chip: string, search: string,
- *     queue: list<QueueEntry>, partner: Detail|null, coverage?: array{accepting: bool, districts: list<string>, max_jobs_per_week: int, address: array<string, string>|null}|null, decide: 'approve'|'reject'|null, roles: list<string>, permissions: list<string>
+ *     queue: list<QueueEntry>, partner: Detail|null, freeze?: Fields|null, frozen?: list<string>, coverage?: array{accepting: bool, districts: list<string>, max_jobs_per_week: int, address: array<string, string>|null}|null, decide: 'approve'|'reject'|null, roles: list<string>, permissions: list<string>
  * }
  */
 class StaffAuditorDirectoryResource extends JsonResource
@@ -77,11 +79,12 @@ class StaffAuditorDirectoryResource extends JsonResource
             'filters' => [], 'shown' => count($page['rows']), 'total' => $page['matching'],
             'directory' => ['kind' => 'auditor', 'rows' => array_map(fn (array $row): array => ['id' => $row['party_id'], 'name' => $row['name'],
                 'firm' => null, 'licence' => $row['licence'], 'district' => $row['district'], 'active_engagements' => $row['active_engagements'],
-                'on_time_pct' => null, 'share_mtd' => null, 'standing' => $row['standing'], 'frozen' => false,
+                'on_time_pct' => null, 'share_mtd' => null, 'standing' => $row['standing'], 'frozen' => in_array($row['party_id'], $page['frozen'] ?? [], true),
                 'link' => $link([...$position, 'auditor' => $row['party_id']])], $page['rows'])],
             'desk' => self::queue(array_filter($page['queue'], fn (array $entry): bool => ! $entry['renewal']), $link, $position, $verify),
             'requests' => self::queue(array_filter($page['queue'], fn (array $entry): bool => $entry['renewal']), $link, $position, $verify),
-            'party' => $page['partner'] === null ? null : [...self::partner($page['partner'], $link($position), $verify ? $prefix : null, $page['decide']),
+            'party' => $page['partner'] === null ? null : [...self::withFreeze(self::partner($page['partner'], $link($position), $verify ? $prefix : null, $page['decide']),
+                (new StaffAccountFreezeResource(['party_id' => $page['partner']['row']['party_id'], 'fields' => $page['freeze'] ?? null, 'permissions' => $page['permissions']]))->resolve($request)),
                 'coverage' => ($page['coverage'] ?? null) === null ? null : [...$page['coverage'],
                     'address_line' => $page['coverage']['address'] === null ? null : self::addressLine($page['coverage']['address'])]]];
     }
@@ -133,6 +136,20 @@ class StaffAuditorDirectoryResource extends JsonResource
             'freeze' => null, 'release_blocked' => null, 'restrictions' => [], 'links' => ['close' => $close],
             'actions' => $waiting ? ['verify_licence' => $decision('approve'), 'reject_licence' => $decision('reject')] : (object) [],
             'stage' => $waiting && $decide !== null ? ($decide === 'approve' ? 'verify_licence' : 'reject_licence') : null];
+    }
+
+    /**
+     * The partner's 360 with its freeze fields; the licence decisions and the freeze command sit side by side.
+     *
+     * @param  array<string, mixed>  $partner
+     * @param  array<string, mixed>  $freeze
+     * @return array<string, mixed>
+     */
+    private static function withFreeze(array $partner, array $freeze): array
+    {
+        $actions = [...(array) $partner['actions'], ...(array) $freeze['actions']];
+
+        return [...$partner, ...$freeze, 'actions' => $actions === [] ? (object) [] : $actions];
     }
 
     /**
