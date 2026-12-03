@@ -1,8 +1,12 @@
 import { router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { AdminAcademies } from '@/components/admin/academies';
 import { AdminFrame } from '@/components/admin/admin-frame';
-import { MarketOversight } from '@/components/admin/market-oversight';
+import {
+    MarketOversight,
+    TradeActivity,
+} from '@/components/admin/market-oversight';
 import { PolicyChanges } from '@/components/admin/policy-changes';
 import { SECTION_DESIGNS } from '@/components/admin/section-designs';
 import type {
@@ -167,6 +171,18 @@ function DesignedSection(props: AdminPendingSectionProps) {
                                 key={block.key}
                                 block={block}
                                 rows={rowsOf(block, tab, props, t)}
+                                chart={
+                                    block.key === 'activity' &&
+                                    (props.market_oversight?.activity.length ??
+                                        0) > 0 ? (
+                                        <TradeActivity
+                                            days={
+                                                props.market_oversight
+                                                    ?.activity ?? []
+                                            }
+                                        />
+                                    ) : undefined
+                                }
                             />
                         ))}
                 </div>
@@ -477,7 +493,15 @@ function rowsOf(
 type BlockRow = { key: string; cells: string[]; hint?: string };
 
 /** One designed panel: its title and caption over a chart's or a table's rows or empty state. */
-function Block({ block, rows }: { block: DesignBlock; rows: BlockRow[] }) {
+function Block({
+    block,
+    rows,
+    chart,
+}: {
+    block: DesignBlock;
+    rows: BlockRow[];
+    chart?: ReactNode;
+}) {
     const { t } = useTranslation();
     const title = t(block.title);
     const columns = block.columns ?? [];
@@ -501,7 +525,7 @@ function Block({ block, rows }: { block: DesignBlock; rows: BlockRow[] }) {
                     aria-label={title}
                     className={cn(CARD, CARD_SHADOW, 'rounded-[20px]')}
                 >
-                    {empty}
+                    {chart ?? empty}
                 </section>
             ) : (
                 <TableCard

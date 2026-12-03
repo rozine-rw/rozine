@@ -1959,6 +1959,11 @@ const rw: Catalog = {
         "Hagarika igurisha ry'urupapuro rumwe, rwaba rufite itangazo rifunguye cyangwa rutarifite.",
     'admin.market.notes.empty': 'Nta rupapuro rwari rwatangwa.',
     'admin.market.notes.halted': 'Byahagaritswe',
+    'admin.market.activity.label': "Ibikorwa by'igurisha ku munsi",
+    'admin.market.activity.day': {
+        one: '{day}: igurisha {count} rifite agaciro ka {value}',
+        other: '{day}: amagurisha {count} afite agaciro ka {value}',
+    },
     'admin.market.trades.title': 'Ubucuruzi buheruka',
     'admin.market.trades.table': 'Ubucuruzi buheruka',
     'admin.market.trades.summary': {
@@ -2207,9 +2212,9 @@ const rw: Catalog = {
     'admin.design.secondary_market.kpi.orders.sub': 'Biri ku isoko',
     'admin.design.secondary_market.kpi.trades': 'Ubucuruzi bwose',
     'admin.design.secondary_market.kpi.trades.sub': 'Kuva mu ntangiriro',
-    'admin.design.secondary_market.kpi.tradable': 'Inoti zicuruzwa',
+    'admin.design.secondary_market.kpi.tradable': 'Inoti zatanzwe',
     'admin.design.secondary_market.kpi.tradable.sub':
-        'Ziri kwishyurwa · zuzuye',
+        'Zahawe abashoramari, uko zaba zimeze kose',
     'admin.design.secondary_market.activity.title': "Ibikorwa by'ubucuruzi",
     'admin.design.secondary_market.activity.empty':
         'Nta bucuruzi bwo kugaragaza ubu.',

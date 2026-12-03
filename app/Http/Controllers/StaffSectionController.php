@@ -92,9 +92,12 @@ class StaffSectionController extends Controller
             ? self::content($businesses->directory((int) $request->user()?->getAuthIdentifier(), 'all', 'raised', '', '', self::CONTENT_LIMIT)['rows']) : [];
         $book = $section === 'ratings' && in_array('businesses.view', $permissions, true)
             ? self::book($businesses->directory((int) $request->user()?->getAuthIdentifier(), 'all', 'name', '', '', self::BOOK_LIMIT)['rows']) : [];
-        $market = $section === 'secondary-market' && in_array('secondary.halt', $permissions, true)
-            ? ['market_oversight' => self::oversight($oversight->overview((int) $request->user()?->getAuthIdentifier()),
-                in_array('secondary.listings.cancel', $permissions, true))] : [];
+        $overview = $section === 'secondary-market' && in_array('secondary.halt', $permissions, true)
+            ? $oversight->overview((int) $request->user()?->getAuthIdentifier()) : null;
+        // The page's tiles read the same overview as its tables, so they never contradict them (QA #867).
+        $market = $overview === null ? [] : ['market_oversight' => self::oversight($overview, in_array('secondary.listings.cancel', $permissions, true)),
+            'counts' => ['orders' => $overview['open_orders'], 'trades' => $overview['trade_count'], 'tradable' => $overview['tradable_notes']],
+            'figures' => ['volume' => $overview['volume_today']]];
 
         return Inertia::render('admin/section', ['server_time' => now()->toIso8601String(),
             'viewer' => ['id' => (string) $request->user()?->getAuthIdentifier(), 'name' => $name, 'email' => (string) $request->user()?->email,
@@ -122,7 +125,7 @@ class StaffSectionController extends Controller
      * @param  array{mode: 'live'|'simulated'|'off', halts: list<array{halt_id: string, note_id: string|null, deal_name: string|null, reason: string, halted_at: string}>,
      *     listings: list<array{listing_id: string, note_id: string, deal_name: string, remaining_units: string, price: array{currency: string, amount: string}, listed_at: string, expires_at: string}>,
      *     notes: list<array{note_id: string, deal_name: string}>, trades: list<array<string, mixed>>, trade_count: int,
-     *     fees_collected: array{currency: string, amount: string}}  $overview
+     *     fees_collected: array{currency: string, amount: string}, activity: list<array{day: string, trades: int, gross: array{currency: string, amount: string}}>}  $overview
      * @return array<string, mixed>
      */
     private static function oversight(array $overview, bool $mayCancel): array
@@ -139,7 +142,8 @@ class StaffSectionController extends Controller
             // While the whole market is halted every note already is, so none offers its own halt (QA #816).
             'notes' => array_map(fn (array $note): array => [...$note,
                 'halt' => in_array(null, $halted, true) || in_array($note['note_id'], $halted, true) ? null : $route('staff.secondary.halt')], $overview['notes']),
-            'trades' => $overview['trades'], 'trade_count' => $overview['trade_count'], 'fees_collected' => $overview['fees_collected']];
+            'trades' => $overview['trades'], 'trade_count' => $overview['trade_count'], 'fees_collected' => $overview['fees_collected'],
+            'activity' => $overview['activity']];
     }
 
     /**

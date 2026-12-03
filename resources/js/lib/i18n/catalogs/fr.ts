@@ -1967,6 +1967,11 @@ const fr: Catalog = {
         "Suspendre la revente d'un titre, qu'il ait ou non une annonce ouverte.",
     'admin.market.notes.empty': "Aucun titre n'a encore été émis.",
     'admin.market.notes.halted': 'Suspendu',
+    'admin.market.activity.label': 'Activité des échanges par jour',
+    'admin.market.activity.day': {
+        one: '{day} : {count} échange pour {value}',
+        other: '{day} : {count} échanges pour {value}',
+    },
     'admin.market.trades.title': 'Échanges récents',
     'admin.market.trades.table': 'Échanges récents',
     'admin.market.trades.summary': {
@@ -2217,9 +2222,9 @@ const fr: Catalog = {
     'admin.design.secondary_market.kpi.orders.sub': 'Dans le carnet',
     'admin.design.secondary_market.kpi.trades': 'Total des transactions',
     'admin.design.secondary_market.kpi.trades.sub': 'Depuis le début',
-    'admin.design.secondary_market.kpi.tradable': 'Notes négociables',
+    'admin.design.secondary_market.kpi.tradable': 'Notes émises',
     'admin.design.secondary_market.kpi.tradable.sub':
-        'En remboursement · financées',
+        'Émises aux investisseurs, tout état',
     'admin.design.secondary_market.activity.title': 'Activité de négociation',
     'admin.design.secondary_market.activity.empty':
         'Aucune transaction à représenter pour le moment.',
