@@ -42,7 +42,7 @@ describe('Ledger', () => {
         expect(
             screen.getByText('Rozine Platform → Diane Uwase, CPA'),
         ).toBeInTheDocument();
-        expect(screen.getByText('Contra entry')).toBeInTheDocument();
+        expect(screen.getByText('Correction')).toBeInTheDocument();
         expect(screen.getByText('RWF 4.8M')).toBeInTheDocument();
         expect(
             screen.getByRole('link', { name: 'Open entry LED-1928' }),
@@ -215,6 +215,9 @@ describe('Ledger', () => {
         ).toHaveAttribute('href', '/preview/admin-ledger-entry');
         expect(within(drawer).queryByRole('textbox')).not.toBeInTheDocument();
         expect(
+            within(drawer).queryByRole('button', { name: 'Correct this entry' }),
+        ).not.toBeInTheDocument();
+        expect(
             within(drawer).getByRole('link', {
                 name: 'See this entry in the event log →',
             }),
@@ -252,11 +255,123 @@ describe('Ledger', () => {
             screen.getByText(/Reason: Duplicate credit/),
         ).toBeInTheDocument();
         expect(
-            screen.getByText('This contra entry reverses'),
+            screen.getByText('This correction is linked to'),
         ).toBeInTheDocument();
         expect(
-            screen.queryByText('Reversed by contra entry'),
+            screen.queryByText('Corrected by entry'),
         ).not.toBeInTheDocument();
+    });
+
+    it('corrects an entry with a linked entry once an amount and a reason are given (#814)', async () => {
+        const fixture = ledgerProps(entryFixture);
+
+        if (fixture.entry === null) {
+            throw new Error('fixture has an entry');
+        }
+
+        fixture.entry = {
+            ...fixture.entry,
+            contra_by: null,
+            actions: {
+                correct: {
+                    url: '/admin/ledger/LED-1928/corrections',
+                    method: 'post',
+                },
+            },
+        };
+        const { user } = renderWithUser(<AdminLedger {...fixture} />);
+
+        await user.click(
+            screen.getByRole('button', { name: 'Correct this entry' }),
+        );
+        const form = screen.getByRole('form', {
+            name: 'Correct entry LED-1928',
+        });
+        const next = within(form).getByRole('button', { name: 'Continue' });
+
+        expect(next).toBeDisabled();
+        await user.type(
+            within(form).getByRole('textbox', { name: 'Amount (RWF)' }),
+            '2,500',
+        );
+        expect(next).toBeEnabled();
+        await user.click(
+            within(form).getByRole('radio', {
+                name: 'Take back money credited in error',
+            }),
+        );
+        await user.click(next);
+
+        const stage = screen.getByRole('form', {
+            name: 'Post the correction',
+        });
+
+        expect(stage).toHaveTextContent(
+            'Takes RWF 2,500 back from the wallet’s available balance, linked to entry LED-1928.',
+        );
+        const post = within(stage).getByRole('button', {
+            name: 'Post correction',
+        });
+
+        expect(post).toBeDisabled();
+        await user.type(
+            within(stage).getByRole('textbox'),
+            'Deposit credited twice.',
+        );
+        await user.click(post);
+
+        expect(inertia.posts).toEqual([
+            {
+                url: '/admin/ledger/LED-1928/corrections',
+                data: expect.objectContaining({
+                    direction: 'debit',
+                    amount: '2500',
+                    reason: 'Deposit credited twice.',
+                    request_id: expect.any(String),
+                }),
+            },
+        ]);
+    });
+
+    it('puts the correction away again on cancel', async () => {
+        const fixture = ledgerProps(entryFixture);
+
+        if (fixture.entry === null) {
+            throw new Error('fixture has an entry');
+        }
+
+        fixture.entry = {
+            ...fixture.entry,
+            actions: { correct: { url: '/c', method: 'post' } },
+        };
+        const { user } = renderWithUser(<AdminLedger {...fixture} />);
+
+        await user.click(
+            screen.getByRole('button', { name: 'Correct this entry' }),
+        );
+        await user.type(
+            screen.getByRole('textbox', { name: 'Amount (RWF)' }),
+            '100',
+        );
+        await user.click(screen.getByRole('button', { name: 'Continue' }));
+        await user.click(screen.getByRole('button', { name: 'Cancel' }));
+        await user.click(
+            screen.getByRole('button', { name: 'Correct this entry' }),
+        );
+        await user.type(
+            screen.getByRole('textbox', { name: 'Amount (RWF)' }),
+            '50',
+        );
+        expect(
+            screen.getByRole('radio', {
+                name: 'Pay the customer from Rozine’s own funds',
+            }),
+        ).toBeChecked();
+        await user.click(screen.getByRole('button', { name: 'Cancel' }));
+        expect(
+            screen.queryByRole('form', { name: 'Correct entry LED-1928' }),
+        ).not.toBeInTheDocument();
+        expect(inertia.posts).toEqual([]);
     });
 });
 

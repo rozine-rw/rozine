@@ -314,6 +314,9 @@
                     "method": "get"
                 }
             },
+            "actions": {
+                "correct": null
+            },
             "links": {
                 "close": {
                     "url": "/preview/admin-ledger",

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Application\Operations;
 
 use App\Application\Identity\AuthorizeStaffPermission;
+use App\Application\Operations\Contracts\LedgerCorrections;
 use App\Application\Operations\Contracts\LedgerJournal;
 use App\Application\Operations\Contracts\OperationRecords;
 use App\Domain\Operations\CommandRejection;
@@ -13,7 +14,8 @@ use Carbon\CarbonImmutable;
 /**
  * The Admin Ledger for Treasury, Compliance and superadmin (`ledger.view`): every wallet ledger
  * posting, newest first, searched on the server and paged back with a cursor, and one entry opened
- * to its lines. Nothing here can be posted, edited or reversed.
+ * to its lines. Nothing here is posted or edited; an opened entry says how it links to corrections
+ * (#814), which are their own entries.
  *
  * An entry records only the operation its money flow started in, not the one that posted it: a
  * confirmation, release, refund or issue keeps its reservation's origin. So the opened entry names
@@ -21,17 +23,20 @@ use Carbon\CarbonImmutable;
  *
  * @phpstan-import-type Entry from LedgerJournal
  * @phpstan-import-type Line from LedgerJournal
+ * @phpstan-import-type CorrectionLinks from LedgerCorrections
  *
  * @phpstan-type Origin array{actor: string, at: string}
  * @phpstan-type OpenedEntry array{
- *     id: string, kind: string, at: string, reference: string|null, operation_id: string|null, lines: list<Line>, origin: Origin|null
+ *     id: string, kind: string, at: string, reference: string|null, operation_id: string|null, lines: list<Line>, origin: Origin|null,
+ *     correction: CorrectionLinks, correctable: bool
  * }
  */
 final readonly class BrowseLedger
 {
     private const string ZONE = 'Africa/Kigali';
 
-    public function __construct(private LedgerJournal $journal, private AuthorizeStaffPermission $staff, private OperationRecords $operations) {}
+    public function __construct(private LedgerJournal $journal, private AuthorizeStaffPermission $staff, private OperationRecords $operations,
+        private LedgerCorrections $corrections) {}
 
     /** @return array{entries: list<Entry>, total: int, next_before: string|null, newer_before: string|null, entry: OpenedEntry|null} */
     public function handle(int $actorId, ?string $search, int $limit, ?string $entryId, ?string $before = null): array
@@ -43,7 +48,8 @@ final readonly class BrowseLedger
         }
 
         return [...$this->journal->entries($search, $limit, $before),
-            'entry' => $entry === null ? null : [...$entry, 'origin' => $this->origin($entry['operation_id'])]];
+            'entry' => $entry === null ? null : [...$entry, 'origin' => $this->origin($entry['operation_id']),
+                'correction' => $this->corrections->links($entry['id']), 'correctable' => $this->corrections->correctable($entry['id'])]];
     }
 
     /**

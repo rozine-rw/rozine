@@ -78,6 +78,7 @@ use App\Http\Controllers\StaffInstitutionDirectoryController;
 use App\Http\Controllers\StaffInvestorDirectoryController;
 use App\Http\Controllers\StaffInvestorVerificationController;
 use App\Http\Controllers\StaffLedgerController;
+use App\Http\Controllers\StaffLedgerCorrectionController;
 use App\Http\Controllers\StaffMessagingController;
 use App\Http\Controllers\StaffNotesController;
 use App\Http\Controllers\StaffPaymentsController;
@@ -449,6 +450,7 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
     Route::get('admin/reconciliation', StaffReconciliationController::class)->name('staff.reconciliation.index');
     Route::get('admin/messaging/history', StaffMessagingController::class)->name('staff.messaging.index');
     Route::get('admin/ledger', StaffLedgerController::class)->name('staff.ledger.index');
+    Route::post('admin/ledger/{entry}/corrections', StaffLedgerCorrectionController::class)->whereUlid('entry')->name('staff.ledger.correct');
     Route::get('admin/exceptions', StaffExceptionsController::class)->name('staff.exceptions.index');
     Route::post('admin/exceptions/cart-releases/{checkout}/retry', StaffCartReleaseController::class)->whereUlid('checkout')->name('staff.exceptions.cart-releases.retry');
     Route::post('admin/secondary-market/halt', [StaffSecondaryMarketController::class, 'halt'])->name('staff.secondary.halt');
