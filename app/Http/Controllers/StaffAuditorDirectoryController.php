@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Application\Identity\Contracts\AccountFreezes;
 use App\Application\Auditor\BrowseAuditorDirectory;
 use App\Application\Auditor\GetAuditorCoverage;
 use App\Application\Auditor\RecordAuditorStanding;
@@ -41,7 +42,7 @@ class StaffAuditorDirectoryController extends Controller
         'IDEMPOTENCY_CONFLICT' => 'That request was already used for different details. Try again.',
     ];
 
-    public function __construct(private BrowseAuditorDirectory $directory) {}
+    public function __construct(private BrowseAuditorDirectory $directory, private AccountFreezes $freezes) {}
 
     public function index(ListAuditorDirectoryRequest $request, GetStaffAccess $access, GetAuditorCoverage $coverage, ReviewRoleApplications $applications): Response|StaffAuditorDirectoryResource
     {
@@ -53,11 +54,14 @@ class StaffAuditorDirectoryController extends Controller
         $staff = $access->handle($actorId);
         $partner = $selected === null ? null : $this->directory->partner($actorId, (string) $selected);
 
-        $resource = new StaffAuditorDirectoryResource([...$this->directory->directory($actorId, $chip, $search, self::LIMIT),
+        $directory = $this->directory->directory($actorId, $chip, $search, self::LIMIT);
+        $resource = new StaffAuditorDirectoryResource([...$directory,
             'chip' => $chip, 'search' => $search, 'partner' => $partner,
             'coverage' => $partner === null || ! in_array('audit.partners.verify', $staff['allowed_actions'], true)
                 ? null : $coverage->handle($actorId, $partner['row']['party_id']),
             'decide' => $request->validated('decide'),
+            'freeze' => $partner === null ? null : ['freeze' => $this->freezes->current($partner['row']['party_id']), 'trail' => $this->freezes->trail($partner['row']['party_id'])],
+            'frozen' => $this->freezes->frozen(array_column($directory['rows'], 'party_id')),
             'roles' => $staff['roles'], 'permissions' => $staff['allowed_actions']]);
 
         if ($request->routeIs('api.*')) {

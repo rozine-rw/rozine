@@ -138,7 +138,8 @@ test('rows carry real standing, licences and engagements, and the chips and sear
             ->where('party.history.0.action', ['code' => 'accreditation.approved', 'label' => 'Licence verified', 'tone' => 'green'])
             ->where('party.history.0.actor', $verified['staff']->name)->where('party.history.0.reason', 'Synthetic reviewed evidence.')
             ->where('party.history.1.action.label', 'Submitted a licence for verification')->where('party.history.1.actor', 'Claude Niyonzima')
-            ->where('party.kyc', null)->where('party.actions', []));
+            ->where('party.kyc', null)
+            ->where('party.actions', ['freeze' => ['url' => '/admin/accounts/'.$verified['party']->id.'/freeze', 'method' => 'post']]));
     $this->actingAs($this->officer)->get(route('staff.auditors.index', ['auditor' => $joined['party']->id]))->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('party.health', 'licence_pending')->where('party.licence', null)->where('party.history', [])
             ->where('party.list.rows', []));
@@ -171,7 +172,8 @@ test("a partner's 360 reads every accreditation event, and a waiting licence car
             ->where('party.history.6.action', ['code' => 'accreditation.rejected', 'label' => 'Licence rejected', 'tone' => 'red'])
             ->where('party.licence', ['member_id' => null, 'licence' => 'PPC-0412', 'expires_on' => now()->addYears(2)->format('Y-m-d'), 'district' => null,
                 'state' => 'pending', 'review' => ['revision' => 10, 'submission_id' => $renewal['data']['submission_id']]])
-            ->where('party.actions', ['verify_licence' => ['url' => '/admin/auditors/'.$partner['party']->id.'/licence/approve', 'method' => 'post'],
+            ->where('party.actions', ['freeze' => ['url' => '/admin/accounts/'.$partner['party']->id.'/freeze', 'method' => 'post'],
+                'verify_licence' => ['url' => '/admin/auditors/'.$partner['party']->id.'/licence/approve', 'method' => 'post'],
                 'reject_licence' => ['url' => '/admin/auditors/'.$partner['party']->id.'/licence/reject', 'method' => 'post']]));
 });
 
@@ -197,7 +199,8 @@ test('staff verify or reject a waiting licence from the 360 with a reason, and a
 
     $this->actingAs($this->officer)->get(route('staff.auditors.index', ['auditor' => $partner['party']->id]))->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('party.history.0.reason', 'ICPAR register checked today; practising certificate current.')
-            ->where('party.history.0.actor', $this->officer->name)->where('party.actions', []));
+            ->where('party.history.0.actor', $this->officer->name)
+            ->where('party.actions', ['freeze' => ['url' => '/admin/accounts/'.$partner['party']->id.'/freeze', 'method' => 'post']]));
 
     $other = auditorDirectoryPartner('Aline Mukamana');
     $waiting = AuditorFixture::submit($other['user'])['data']['submission_id'];
@@ -207,7 +210,8 @@ test('staff verify or reject a waiting licence from the 360 with a reason, and a
         ->toBe(['status' => 'rejected', 'id' => $waiting, 'reason' => 'Member ID not on the ICPAR register.']);
     // A rejected first submission leaves no licence to show and nothing to decide.
     $this->actingAs($this->officer)->get(route('staff.auditors.index', ['auditor' => $other['party']->id]))->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->where('party.licence', null)->where('party.actions', [])->where('directory.rows.0.licence', null)
+        ->assertInertia(fn (Assert $page) => $page->where('party.licence', null)
+            ->where('party.actions', ['freeze' => ['url' => '/admin/accounts/'.$other['party']->id.'/freeze', 'method' => 'post']])->where('directory.rows.0.licence', null)
             ->where('party.history.0.action.label', 'Licence rejected')->where('party.history.0.reason', 'Member ID not on the ICPAR register.'));
 });
 

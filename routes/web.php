@@ -60,6 +60,7 @@ use App\Http\Controllers\RoleApplicationController;
 use App\Http\Controllers\RoleBookmarkController;
 use App\Http\Controllers\RoleHomeController;
 use App\Http\Controllers\SiteController;
+use App\Http\Controllers\StaffAccountFreezeController;
 use App\Http\Controllers\StaffActivityController;
 use App\Http\Controllers\StaffApplicationReleaseController;
 use App\Http\Controllers\StaffArrearsController;
@@ -404,6 +405,11 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
 
 Route::get('admin/{section}', [StaffSectionController::class, 'show'])->whereIn('section', array_keys(StaffSectionController::SECTIONS))
     ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.sections.show');
+
+Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->prefix('admin/accounts')->name('staff.accounts.')->group(function (): void {
+    Route::post('{party}/freeze', [StaffAccountFreezeController::class, 'freeze'])->whereUlid('party')->name('freeze');
+    Route::post('{party}/release', [StaffAccountFreezeController::class, 'release'])->whereUlid('party')->name('release');
+});
 
 Route::get('admin/investors', [StaffInvestorDirectoryController::class, 'index'])
     ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.investors.index');

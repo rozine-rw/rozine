@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Application\Identity\Contracts\AccountFreezes;
 use App\Application\Auditor\GetBusinessAuditEngagement;
 use App\Application\Auditor\ManageBusinessAudit;
 use App\Application\Business\BrowseBusinessDirectory;
@@ -93,7 +94,7 @@ class StaffBusinessDirectoryController extends Controller
         'IDEMPOTENCY_KEY_REUSED' => ['reason', 'That request was already used for different details. Try again.'],
     ];
 
-    public function __construct(private BrowseBusinessDirectory $directory) {}
+    public function __construct(private BrowseBusinessDirectory $directory, private AccountFreezes $freezes) {}
 
     public function index(ListBusinessDirectoryRequest $request, GetStaffAccess $access, GetBusinessAuditEngagement $audits,
         GetStaffStatementAuditReadiness $statements, BrowseRoleAccessRequests $requests, ReviewRoleApplications $applications,
@@ -121,6 +122,7 @@ class StaffBusinessDirectoryController extends Controller
                 ? ['engagement' => $audits->handle($actorId, $business['row']['business_id']), 'closed' => $audits->closed($business['row']['business_id']),
                     'partners' => $audits->partners($actorId, $business['row']['business_id']),
                     'statements' => $statements->handle($actorId, $business['row']['business_id'])] : null,
+            'freeze' => $business === null ? null : ['freeze' => $this->freezes->current($business['party_id']), 'trail' => $this->freezes->trail($business['party_id'])],
             'roles' => $staff['roles'], 'permissions' => $staff['allowed_actions'], 'onboarded' => session('business_onboarded'),
             'onboarding_sectors' => OnboardBusiness::sectors(),
             'onboarding_prefill' => $prefill, 'onboarding_request_closed' => $onboard !== null && $prefill === null]);
