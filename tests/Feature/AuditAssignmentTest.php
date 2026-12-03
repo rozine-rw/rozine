@@ -270,13 +270,13 @@ it('keeps expired offers private until the persisted redispatch takes place', fu
     expect(fn () => app(GetAuditAssignment::class)->handle($fixture['partners'][0]['user']->id, 1, $record->id))->toThrow(CommandRejection::class, 'ASSIGNMENT_ACCEPTANCE_EXPIRED');
 });
 
-it('rechecks standing availability district coverage and reviewed independence on acceptance', function (string $change, string $code): void {
+it('rechecks standing availability district coverage and a reviewed conflict on acceptance', function (string $change, string $code): void {
     $fixture = Fixture::make(1);
     $record = Fixture::request($fixture);
     $partner = $fixture['partners'][0];
     if ($change === 'review') {
         $review = AuditorIndependenceReview::query()->firstOrFail();
-        $review->forceFill(['state' => [...$review->state, 'mandate_version' => 99]])->save();
+        $review->forceFill(['state' => [...$review->state, 'facts' => [...$review->state['facts'], 'financial_interest' => true]]])->save();
     } elseif ($change === 'coverage') {
         app(SetAuditorAvailability::class)->handle($partner['user']->id, 1, 3, true, (string) Str::uuid(), ['Rubavu'], 4);
     } else {
@@ -293,7 +293,7 @@ it('rechecks standing availability district coverage and reviewed independence o
     if (! in_array($change, ['standing', 'review'], true)) {
         expect(app(GetAuditAssignment::class)->handle($partner['user']->id, 1, $record->id)['allowed_actions'])->not->toContain('assignment.accept');
     }
-})->with([['review', 'AUDITOR_INDEPENDENCE_REVIEW_REQUIRED'], ['coverage', 'AUDITOR_OUTSIDE_COVERAGE'], ['pause', 'AUDITOR_UNAVAILABLE'], ['standing', 'ACCREDITATION_SUSPENDED']]);
+})->with([['review', 'AUDITOR_CONFLICT'], ['coverage', 'AUDITOR_OUTSIDE_COVERAGE'], ['pause', 'AUDITOR_UNAVAILABLE'], ['standing', 'ACCREDITATION_SUSPENDED']]);
 
 it('records conflicts after acceptance and when the Business identity or mandate has lapsed', function (string $change): void {
     $fixture = Fixture::make();

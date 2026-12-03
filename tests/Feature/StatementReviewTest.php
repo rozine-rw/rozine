@@ -269,15 +269,17 @@ it('dispatches the monthly audit in the same month once the review that held it 
 });
 
 it('reviews a Business with completed audit history but not one whose last audit was closed', function (): void {
+    // Closed before any partner covers the district, so dispatch finds nobody and it waits on Operations.
+    $closed = Fixture::make(0);
+    Fixture::statements($closed);
+    $assignment = Fixture::request($closed);
+    app(ResolveAuditAssignment::class)->handle($closed['staff']->id, $assignment->id, 1, 'close', 'No eligible partner.', (string) Str::uuid());
+
     $fixture = Fixture::make(1);
     Fixture::statements($fixture);
     Fixture::engagement($fixture['partners'][0]['party']->id, 'completed', $fixture['business']);
     expect(requestReview($fixture)['code'])->toBe('AUDIT_ASSIGNMENT_REQUESTED');
 
-    $closed = Fixture::make(0);
-    Fixture::statements($closed);
-    $assignment = Fixture::request($closed);
-    app(ResolveAuditAssignment::class)->handle($closed['staff']->id, $assignment->id, 1, 'close', 'No eligible partner.', (string) Str::uuid());
     expect(requestReview($closed))->toMatchArray(['status' => 'rejected', 'code' => 'AUDIT_ENGAGEMENT_CLOSED']);
 });
 

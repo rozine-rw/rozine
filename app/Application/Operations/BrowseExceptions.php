@@ -16,7 +16,7 @@ use Carbon\CarbonImmutable;
  * Exceptions for Treasury, Compliance and superadmin (`exceptions.view`, MVP-ADMIN-SCR-06): every
  * open variance, halt and overdue audit, aged in Kigali days. A variance is an open reconciliation
  * break; a halt is an Investor account case in force; an overdue audit is a Flash Audit still
- * unfinished after its 24-hour clock (BRS AUD-R07); a late complaint is one not acknowledged within 4
+ * unfinished after its 24-hour clock (BRS AUD-R07), or any audit dispatch found no partner for; a late complaint is one not acknowledged within 4
  * hours or not resolved within 48 (BRS CMP-R03); a stuck cart release is a whole-cart checkout whose group
  * expiry failed or has not run (#383 step 4c), the one exception a viewer with `cart.releases.resolve`
  * can retry here. Arrears wait on the servicing schedule, so none is read yet. Nothing here can be
@@ -33,7 +33,7 @@ use Carbon\CarbonImmutable;
  *     id: string, party_id: string, name: string|null, cause: string, scope: list<string>, effective_at: string, expires_at: string|null, age_days: int
  * }
  * @phpstan-type Audit array{
- *     id: string, business_id: string, business: string, partner: string|null, status: 'offered'|'accepted'|'operations', due_at: string, age_days: int
+ *     id: string, business_id: string, business: string, partner: string|null, status: 'offered'|'accepted'|'operations', due_at: string, age_days: int, overdue: bool
  * }
  * @phpstan-type StuckCartRelease array{
  *     checkout_id: string, party_id: string, investor: string|null, total: string, lines: int, settles_at: string, attempts: int,
@@ -73,7 +73,11 @@ final readonly class BrowseExceptions
         $audits = [];
         foreach ($this->audits->flashOverdue($now) as $audit) {
             $due = $kigali($audit['due_at']);
-            $audits[] = [...$audit, 'due_at' => $due->toIso8601String(), 'age_days' => $age($due)];
+            $audits[] = [...$audit, 'due_at' => $due->toIso8601String(), 'age_days' => $age($due), 'overdue' => true];
+        }
+        foreach ($this->audits->waitingForPartner($now) as $audit) {
+            $due = $kigali($audit['due_at']);
+            $audits[] = [...$audit, 'due_at' => $due->toIso8601String(), 'age_days' => 0, 'overdue' => false];
         }
 
         $complaints = [];

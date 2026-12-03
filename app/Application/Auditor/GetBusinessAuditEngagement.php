@@ -11,16 +11,18 @@ use App\Application\Operations\Contracts\OverdueAudits;
  * The audit still open on a Business as staff who manage assignments see it in its 360. An accepted
  * audit whose report is published counts as done, since the next request completes it. While one
  * waits on Audit Operations it carries the dispatch attempts used, whether a partner can take it now
- * or why not (premises not verified, no partner office within 30 km, no independence review for the
- * partners in range, or none of them able to) and the Operations actions still allowed; once it can
- * no longer be redispatched (attempts used up or the Flash deadline passed) it says so. Alongside it,
- * the partners within 30 km and whether each has been reviewed as independent of the Business. It is
+ * or why not (no district, no partner accepting the district, or none of them able to) and the
+ * Operations actions still allowed; once it can no longer be redispatched (attempts used up or the
+ * Flash deadline passed) it says so. It also says when it was requested, who it is offered to or
+ * accepted by, and their deadlines. Alongside it, the partners covering the Business's district and
+ * why dispatch would pass each over now; a staff independence review is optional (BRS v4.1 AUD-R01:
+ * the partner declares their conflicts). It is
  * overdue exactly when Admin Exceptions lists it: a Flash audit past its 24-hour clock with no sealed report.
  * An overdue audit, or one waiting on Audit Operations, may be withdrawn (#489): that ends this audit
  * only, so unlike close the Business can be audited again.
  *
- * @phpstan-type Engagement array{id: string, revision: int, kind: string, purpose: string, status: string, complete_by: string|null, overdue: bool, attempt: int|null, operations_reason: string|null, allowed_actions: list<string>}
- * @phpstan-type NearbyPartner array{party_id: string, name: string, revision: int, reviewed: bool}
+ * @phpstan-type Engagement array{id: string, revision: int, kind: string, purpose: string, status: string, complete_by: string|null, requested_at: string, offered_at: string|null, accept_by: string|null, accepted_at: string|null, partner: string|null, tried: int, overdue: bool, attempt: int|null, operations_reason: string|null, allowed_actions: list<string>}
+ * @phpstan-type NearbyPartner array{party_id: string, name: string, revision: int, reviewed: bool, blockers: list<string>}
  */
 final class GetBusinessAuditEngagement
 {

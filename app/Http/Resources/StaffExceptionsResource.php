@@ -75,11 +75,12 @@ class StaffExceptionsResource extends JsonResource
         foreach ($resource['audits'] as $audit) {
             $items[] = ['id' => $audit['id'], 'kind' => 'audit', 'reference' => 'AUD-'.Str::upper(Str::substr($audit['id'], -6)),
                 'subject' => ['kind' => 'business', 'label' => $audit['business']], 'note_title' => null,
-                'description' => 'Flash audit unfinished after 24 hours: '.match ($audit['status']) {
-                    'offered' => 'offered to a partner, not yet accepted',
-                    'accepted' => 'with '.($audit['partner'] ?? 'its partner').', report not sealed',
-                    'operations' => 'no partner found, with Audit Operations',
-                }, 'amount' => null, 'dpd' => null, 'opened_at' => $audit['due_at'], 'age_days' => $audit['age_days'],
+                'description' => ! $audit['overdue'] ? 'No Audit Partner can take this audit: open the business to see why and redispatch'
+                    : 'Flash audit unfinished after 24 hours: '.match ($audit['status']) {
+                        'offered' => 'offered to a partner, not yet accepted',
+                        'accepted' => 'with '.($audit['partner'] ?? 'its partner').', report not sealed',
+                        'operations' => 'no partner found, with Audit Operations',
+                    }, 'amount' => null, 'dpd' => null, 'opened_at' => $audit['due_at'], 'age_days' => $audit['age_days'],
                 'owner' => null, 'link' => $businesses ? $route('staff.businesses.index', ['business' => $audit['business_id']]) : null];
         }
         foreach ($resource['complaints'] as $complaint) {

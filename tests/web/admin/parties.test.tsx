@@ -1861,6 +1861,12 @@ describe('Party 360', () => {
                         operations_reason: 'AUDIT_PARTNER_AVAILABLE',
                         due_at: null,
                         overdue: false,
+                        requested_at: '2026-10-30T11:42:00Z',
+                        partner: null,
+                        offered_at: null,
+                        accept_by: null,
+                        accepted_at: null,
+                        tried: 0,
                     },
                     closed: false,
                     request_flash: null,
@@ -1934,6 +1940,12 @@ describe('Party 360', () => {
                         operations_reason: 'AUDIT_DISTRICT_MISSING',
                         due_at: null,
                         overdue: false,
+                        requested_at: '2026-10-30T11:42:00Z',
+                        partner: null,
+                        offered_at: null,
+                        accept_by: null,
+                        accepted_at: null,
+                        tried: 0,
                     },
                     closed: false,
                     request_flash: null,
@@ -1975,6 +1987,12 @@ describe('Party 360', () => {
                         operations_reason: 'AUDIT_DISPATCH_EXHAUSTED',
                         due_at: null,
                         overdue: false,
+                        requested_at: '2026-10-30T11:42:00Z',
+                        partner: null,
+                        offered_at: null,
+                        accept_by: null,
+                        accepted_at: null,
+                        tried: 0,
                     },
                     closed: false,
                     request_flash: null,
@@ -2016,6 +2034,12 @@ describe('Party 360', () => {
                         operations_reason: null,
                         due_at: '2026-10-31T11:42:00Z',
                         overdue: true,
+                        requested_at: '2026-10-30T11:42:00Z',
+                        partner: null,
+                        offered_at: null,
+                        accept_by: null,
+                        accepted_at: null,
+                        tried: 0,
                     },
                     closed: false,
                     request_flash: null,
@@ -2057,6 +2081,12 @@ describe('Party 360', () => {
                         operations_reason: 'AUDIT_NO_PARTNER_IN_DISTRICT',
                         due_at: null,
                         overdue: false,
+                        requested_at: '2026-10-30T11:42:00Z',
+                        partner: null,
+                        offered_at: null,
+                        accept_by: null,
+                        accepted_at: null,
+                        tried: 0,
                     },
                     closed: false,
                     request_flash: null,
@@ -2141,6 +2171,12 @@ describe('Party 360', () => {
                         operations_reason: null,
                         due_at: '2026-10-31T11:42:00Z',
                         overdue: true,
+                        requested_at: '2026-10-30T11:42:00Z',
+                        partner: null,
+                        offered_at: null,
+                        accept_by: null,
+                        accepted_at: null,
+                        tried: 0,
                     },
                     closed: false,
                     request_flash: null,
@@ -2233,7 +2269,97 @@ describe('Party 360', () => {
         expect(send).toHaveAttribute('aria-busy', 'true');
     });
 
-    it('asks for an independence review of a nearby partner and records one', async () => {
+    it('shows who a Flash audit is offered to, their deadline and the 24-hour clock', async () => {
+        const clock = vi
+            .spyOn(Date, 'now')
+            .mockReturnValue(Date.parse('2026-10-30T14:12:00Z'));
+        const { user } = renderWithUser(
+            <AdminParties
+                {...withAudit({
+                    engagement: {
+                        id: 'aud_1',
+                        kind: 'flash',
+                        status: 'offered',
+                        revision: 1,
+                        attempt: null,
+                        operations_reason: null,
+                        due_at: '2026-10-31T11:42:00Z',
+                        overdue: false,
+                        requested_at: '2026-10-30T11:42:00Z',
+                        partner: 'Sticity Kirui',
+                        offered_at: '2026-10-30T11:42:00Z',
+                        accept_by: '2026-10-30T12:42:00Z',
+                        accepted_at: null,
+                        tried: 1,
+                    },
+                    closed: false,
+                    request_flash: null,
+                    redispatch: null,
+                    withdraw: null,
+                    close: null,
+                    remedy: null,
+                    partners: [],
+                })}
+            />,
+        );
+
+        await user.click(screen.getByRole('tab', { name: 'Controls' }));
+        const audit = screen.getByRole('region', { name: 'Audit' });
+
+        expect(audit).toHaveTextContent('What happens next');
+        expect(audit).toHaveTextContent('Requested');
+        expect(audit).toHaveTextContent(
+            'Offered to Sticity Kirui, who has been emailed and sees it on their Auditor Home.',
+        );
+        expect(audit).toHaveTextContent('Report sealed by');
+        expect(audit).toHaveTextContent('21h 30m left on the 24-hour clock');
+        expect(audit).toHaveTextContent('Offered to 1 partner so far.');
+        clock.mockRestore();
+    });
+
+    it('says when the partner accepted it, and when the 24-hour clock ran out', async () => {
+        const clock = vi
+            .spyOn(Date, 'now')
+            .mockReturnValue(Date.parse('2026-10-31T12:00:00Z'));
+        const { user } = renderWithUser(
+            <AdminParties
+                {...withAudit({
+                    engagement: {
+                        id: 'aud_1',
+                        kind: 'flash',
+                        status: 'accepted',
+                        revision: 2,
+                        attempt: null,
+                        operations_reason: null,
+                        due_at: '2026-10-31T11:42:00Z',
+                        overdue: true,
+                        requested_at: '2026-10-30T11:42:00Z',
+                        partner: 'Sticity Kirui',
+                        offered_at: '2026-10-30T11:42:00Z',
+                        accept_by: null,
+                        accepted_at: '2026-10-30T12:00:00Z',
+                        tried: 1,
+                    },
+                    closed: false,
+                    request_flash: null,
+                    redispatch: null,
+                    withdraw: null,
+                    close: null,
+                    remedy: null,
+                    partners: [],
+                })}
+            />,
+        );
+
+        await user.click(screen.getByRole('tab', { name: 'Controls' }));
+        const audit = screen.getByRole('region', { name: 'Audit' });
+
+        expect(audit).toHaveTextContent('Accepted by Sticity Kirui on');
+        expect(audit).toHaveTextContent('The 24-hour clock has run out');
+        clock.mockRestore();
+    });
+
+    it('says why each partner cannot take the audit and records an optional independence review', async () => {
         inertia.succeed = true;
         vi.spyOn(crypto, 'randomUUID').mockReturnValue(
             '7a6b5c4d-8e9f-4a0b-9c1d-2e3f4a5b6c7d',
@@ -2247,9 +2373,15 @@ describe('Party 360', () => {
                         status: 'operations',
                         revision: 1,
                         attempt: 1,
-                        operations_reason: 'AUDIT_INDEPENDENCE_REVIEW_REQUIRED',
+                        operations_reason: 'AUDIT_NO_ELIGIBLE_PARTNER',
                         due_at: null,
                         overdue: false,
+                        requested_at: '2026-10-30T11:42:00Z',
+                        partner: null,
+                        offered_at: null,
+                        accept_by: null,
+                        accepted_at: null,
+                        tried: 0,
                     },
                     closed: false,
                     request_flash: null,
@@ -2265,6 +2397,7 @@ describe('Party 360', () => {
                             party_id: 'party_a',
                             name: 'Amina Uwase',
                             reviewed: true,
+                            blockers: ['AUDITOR_UNAVAILABLE'],
                             revision: 1,
                             review: null,
                             checked_at: '2026-10-30T12:00:00Z',
@@ -2273,6 +2406,7 @@ describe('Party 360', () => {
                             party_id: 'party_b',
                             name: 'Bosco Habimana',
                             reviewed: false,
+                            blockers: [],
                             revision: 0,
                             review: {
                                 url: '/admin/businesses/biz_1/auditors/party_b/independence',
@@ -2289,7 +2423,14 @@ describe('Party 360', () => {
         const audit = screen.getByRole('region', { name: 'Audit' });
 
         expect(audit).toHaveTextContent(
-            'none has been reviewed as independent of this business',
+            'none can take this audit now. Each partner below says why.',
+        );
+        expect(audit).toHaveTextContent('What happens next');
+        expect(audit).toHaveTextContent(
+            'Waiting on Audit Operations: no Audit Partner can take it yet.',
+        );
+        expect(audit).toHaveTextContent(
+            'Each partner declares their own conflicts',
         );
         expect(
             within(audit).queryByRole('button', { name: 'Redispatch' }),
@@ -2298,16 +2439,20 @@ describe('Party 360', () => {
         expect(
             within(audit).getByText('Independence reviewed'),
         ).toBeInTheDocument();
-        expect(within(audit).getByText('Not reviewed')).toBeInTheDocument();
+        expect(
+            within(audit).getByText('Can’t take it now'),
+        ).toBeInTheDocument();
+        expect(audit).toHaveTextContent('They paused “Accepting audits”.');
+        expect(within(audit).getByText('Can take it')).toBeInTheDocument();
         expect(
             within(audit).queryByRole('button', {
-                name: 'Record independence review for Amina Uwase',
+                name: 'Record an independence review for Amina Uwase (optional)',
             }),
         ).not.toBeInTheDocument();
         const open = () =>
             user.click(
                 within(audit).getByRole('button', {
-                    name: 'Record independence review for Bosco Habimana',
+                    name: 'Record an independence review for Bosco Habimana (optional)',
                 }),
             );
 
@@ -2394,6 +2539,7 @@ describe('Party 360', () => {
                             party_id: 'party_b',
                             name: 'Bosco Habimana',
                             reviewed: false,
+                            blockers: [],
                             revision: 2,
                             review: {
                                 url: '/admin/businesses/biz_1/auditors/party_b/independence',
@@ -2411,7 +2557,7 @@ describe('Party 360', () => {
 
         await user.click(
             within(audit).getByRole('button', {
-                name: 'Record independence review for Bosco Habimana',
+                name: 'Record an independence review for Bosco Habimana (optional)',
             }),
         );
         const form = within(audit).getByRole('form', {

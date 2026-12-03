@@ -49,7 +49,7 @@ it('requests a Flash audit from a Business with none open and then shows it offe
     $page = route('staff.businesses.index', ['business' => $id]);
     $url = '/admin/businesses/'.$id.'/flash-audit';
     $partner = $fixture['partners'][0];
-    $partners = [['party_id' => $partner['party']->id, 'name' => $partner['user']->name, 'reviewed' => true, 'revision' => 1,
+    $partners = [['party_id' => $partner['party']->id, 'name' => $partner['user']->name, 'reviewed' => true, 'revision' => 1, 'blockers' => [],
         'review' => ['url' => '/admin/businesses/'.$id.'/auditors/'.$partner['party']->id.'/independence', 'method' => 'post'],
         'checked_at' => now('UTC')->format('Y-m-d\TH:i:s\Z')]];
 
@@ -71,7 +71,10 @@ it('requests a Flash audit from a Business with none open and then shows it offe
 
     $this->get($page)->assertInertia(fn (Assert $page): Assert => $page->where('party.audit', ['engagement' => ['id' => $assignment->id,
         'kind' => 'flash', 'status' => 'offered', 'revision' => 1, 'attempt' => null, 'operations_reason' => null,
-        'due_at' => now('UTC')->addDay()->format('Y-m-d\TH:i:s\Z'), 'overdue' => false], 'closed' => false,
+        'due_at' => now('UTC')->addDay()->format('Y-m-d\TH:i:s\Z'), 'overdue' => false,
+        // Staff see who it is offered to and until when (Erastus, 3 Dec 2026).
+        'requested_at' => now('UTC')->format('Y-m-d\TH:i:s\Z'), 'partner' => $partner['user']->name, 'offered_at' => now('UTC')->format('Y-m-d\TH:i:s\Z'),
+        'accept_by' => now('UTC')->addHour()->format('Y-m-d\TH:i:s\Z'), 'accepted_at' => null, 'tried' => 1], 'closed' => false,
         'request_flash' => null, 'redispatch' => null, 'close' => null, 'withdraw' => null, 'remedy' => null, 'partners' => $partners,
         'statement_review' => noStatementReview(['STATEMENT_ORIGINAL_REQUIRED', 'AUDIT_ENGAGEMENT_OPEN'])]));
 
@@ -82,7 +85,7 @@ it('requests a Flash audit from a Business with none open and then shows it offe
     expect(AuditAssignment::query()->count())->toBe(1);
 });
 
-it('says no partner covers the Business\'s district, then asks for an independence review and redispatches once one is recorded', function (): void {
+it('says no partner covers the Business\'s district, then offers a redispatch once one does, with an optional independence review', function (): void {
     $fixture = Fixture::make(0);
     $assignment = Fixture::request($fixture);
     $id = $fixture['business'];
@@ -92,7 +95,8 @@ it('says no partner covers the Business\'s district, then asks for an independen
     $this->actingAs($fixture['staff'])->get($page)->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page->where('party.audit', ['engagement' => ['id' => $assignment->id,
             'kind' => 'flash', 'status' => 'operations', 'revision' => 1, 'attempt' => 0, 'operations_reason' => 'AUDIT_NO_PARTNER_IN_DISTRICT',
-            'due_at' => now('UTC')->addDay()->format('Y-m-d\TH:i:s\Z'), 'overdue' => false], 'closed' => false,
+            'due_at' => now('UTC')->addDay()->format('Y-m-d\TH:i:s\Z'), 'overdue' => false, 'requested_at' => now('UTC')->format('Y-m-d\TH:i:s\Z'),
+            'partner' => null, 'offered_at' => null, 'accept_by' => null, 'accepted_at' => null, 'tried' => 0], 'closed' => false,
             'request_flash' => null, 'redispatch' => null,
             'close' => ['url' => '/admin/businesses/'.$id.'/audits/'.$assignment->id.'/close', 'method' => 'post'],
             'withdraw' => ['url' => '/admin/businesses/'.$id.'/audits/'.$assignment->id.'/withdraw', 'method' => 'post'],
@@ -107,12 +111,12 @@ it('says no partner covers the Business\'s district, then asks for an independen
     $this->from($page)->post($url, ['expected_revision' => 1, ...flashAuditRequest('Stale.')])
         ->assertSessionHasErrors(['reason' => 'This audit changed since you opened it. Review it again.']);
 
-    // A partner approved for the business's district, but never reviewed as independent of it, is not offered the audit.
+    // BRS v4.1 AUD-R01: a partner declares their own conflicts, so one approved for the district can take it without a staff review.
     $partner = Fixture::make(1)['partners'][0];
     $review = '/admin/businesses/'.$id.'/auditors/'.$partner['party']->id.'/independence';
-    $this->get($page)->assertInertia(fn (Assert $page): Assert => $page->where('party.audit.engagement.operations_reason', 'AUDIT_INDEPENDENCE_REVIEW_REQUIRED')
-        ->where('party.audit.redispatch', null)->where('party.audit.remedy', null)
-        ->where('party.audit.partners', [['party_id' => $partner['party']->id, 'name' => $partner['user']->name, 'reviewed' => false, 'revision' => 0,
+    $this->get($page)->assertInertia(fn (Assert $page): Assert => $page->where('party.audit.engagement.operations_reason', 'AUDIT_PARTNER_AVAILABLE')
+        ->where('party.audit.redispatch', ['url' => $url, 'method' => 'post'])->where('party.audit.remedy', null)
+        ->where('party.audit.partners', [['party_id' => $partner['party']->id, 'name' => $partner['user']->name, 'reviewed' => false, 'revision' => 0, 'blockers' => [],
             'review' => ['url' => $review, 'method' => 'post'], 'checked_at' => now('UTC')->format('Y-m-d\TH:i:s\Z')]]));
 
     $facts = ['financial_interest' => false, 'current_role_tie' => false, 'family_or_business_conflict' => false, 'unresolved_conflict' => false];

@@ -13,6 +13,8 @@ import type {
 } from '@/types/admin';
 import type { RouteAction } from '@/types/routing';
 
+type Engagement = NonNullable<BusinessAudit['engagement']>;
+
 const STATUS_TONE = {
     operations: 'amber',
     offered: 'blue',
@@ -21,7 +23,7 @@ const STATUS_TONE = {
 } as const;
 
 /** Where an open audit stands; a Flash audit past its 24-hour deadline reads overdue whatever its status. */
-const statusOf = (engagement: NonNullable<BusinessAudit['engagement']>) =>
+const statusOf = (engagement: Engagement) =>
     engagement.overdue ? 'overdue' : engagement.status;
 
 type Command = 'flash' | 'redispatch' | 'withdraw' | 'close' | 'review';
@@ -132,9 +134,9 @@ const FACTS = [
 type Partner = BusinessAudit['partners'][number];
 
 /**
- * An independence review of one nearby Audit Partner against this Business, under the viewer's name:
- * the conflict facts checked, when any past role at the Business ended, what was checked and why.
- * Dispatch offers the partner this Business's audits only once one is recorded for the current mandate.
+ * An optional independence review of one Audit Partner against this Business, under the viewer's
+ * name: the conflict facts checked, when any past role at the Business ended, what was checked and
+ * why. A review that finds a conflict stops dispatch offering the partner this Business's audits.
  */
 function IndependenceForm({
     partner,
@@ -272,8 +274,9 @@ function IndependenceForm({
 }
 
 /**
- * The Audit Partners whose verified office is within 30 km of this Business, whether each has been
- * reviewed as independent of it for the current mandate, and a review for staff on the console.
+ * The Audit Partners who accept this Business's district, whether each can take its audit now and,
+ * if not, why; and an optional independence review for staff on the console (partners declare their
+ * own conflicts, BRS v4.1 AUD-R01).
  */
 function NearbyPartners({
     partners,
@@ -290,6 +293,9 @@ function NearbyPartners({
             <h4 className="text-[11.5px] font-bold text-rz-slate">
                 {t('admin.parties.audit.partners.title')}
             </h4>
+            <p className={cn('mt-1 text-[12px] leading-[1.5]', EXPLAIN)}>
+                {t('admin.parties.audit.partners.hint')}
+            </p>
             <ul className="mt-1.5">
                 {partners.map((partner) => (
                     <li key={partner.party_id} className="py-1.5">
@@ -297,14 +303,42 @@ function NearbyPartners({
                             <span className="text-[13px] text-rz-ink">
                                 {partner.name}
                             </span>
-                            <Chip tone={partner.reviewed ? 'green' : 'amber'}>
+                            <Chip
+                                tone={
+                                    partner.blockers.length === 0
+                                        ? 'green'
+                                        : 'amber'
+                                }
+                            >
                                 {t(
-                                    partner.reviewed
-                                        ? 'admin.parties.audit.partners.reviewed'
-                                        : 'admin.parties.audit.partners.unreviewed',
+                                    partner.blockers.length === 0
+                                        ? 'admin.parties.audit.partners.can_take'
+                                        : 'admin.parties.audit.partners.cannot_take',
                                 )}
                             </Chip>
                         </div>
+                        {partner.blockers.length > 0 && (
+                            <ul className="mt-1 list-disc pl-4">
+                                {partner.blockers.map((blocker) => (
+                                    <li
+                                        key={blocker}
+                                        className={cn(
+                                            'text-[12px] leading-[1.5]',
+                                            EXPLAIN,
+                                        )}
+                                    >
+                                        {t(
+                                            `admin.parties.audit.blocker.${blocker}`,
+                                        )}
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                        {partner.reviewed && (
+                            <p className="mt-1 text-[11.5px] text-rz-muted">
+                                {t('admin.parties.audit.partners.reviewed')}
+                            </p>
+                        )}
                         {partner.review !== null &&
                             reviewing !== partner.party_id && (
                                 <button
@@ -334,6 +368,147 @@ function NearbyPartners({
                     </li>
                 ))}
             </ul>
+        </div>
+    );
+}
+
+/** Hours and minutes left until the deadline, or null once it has passed. */
+function timeLeft(deadline: string, now: number) {
+    const ms = Date.parse(deadline) - now;
+
+    if (ms <= 0) {
+        return null;
+    }
+
+    const minutes = Math.floor(ms / 60000);
+
+    return {
+        hours: String(Math.floor(minutes / 60)),
+        minutes: String(minutes % 60),
+    };
+}
+
+/** The step where the audit stands with its partner: waiting, offered or accepted. */
+function partnerStep(
+    engagement: Engagement,
+    at: (value: string) => string,
+    t: ReturnType<typeof useTranslation>['t'],
+) {
+    if (
+        engagement.status === 'accepted' &&
+        engagement.partner !== null &&
+        engagement.accepted_at !== null
+    ) {
+        return {
+            done: true,
+            text: t('admin.parties.audit.step.accepted', {
+                name: engagement.partner,
+                date: at(engagement.accepted_at),
+            }),
+        };
+    }
+
+    if (
+        engagement.status === 'offered' &&
+        engagement.partner !== null &&
+        engagement.accept_by !== null
+    ) {
+        return {
+            done: false,
+            text: t('admin.parties.audit.step.offered', {
+                name: engagement.partner,
+                date: at(engagement.accept_by),
+            }),
+        };
+    }
+
+    return {
+        done: false,
+        text: t(
+            engagement.status === 'operations'
+                ? 'admin.parties.audit.step.waiting'
+                : 'admin.parties.audit.step.accept_pending',
+        ),
+    };
+}
+
+/**
+ * What happens next on an open audit (Erastus, 3 Dec 2026: admin must not be blind after requesting
+ * one): when it was requested, who it is offered to and until when, who accepted it, and the report
+ * deadline with the time left on a Flash audit's 24-hour clock (BRS v4.1 AUD-R07).
+ */
+function AuditTimeline({ engagement }: { engagement: Engagement }) {
+    const { t, locale } = useTranslation();
+    const [now] = useState(() => Date.now());
+    const at = (value: string) => formatDateTime(value, locale);
+    const left =
+        engagement.due_at === null ? null : timeLeft(engagement.due_at, now);
+    const steps = [
+        {
+            key: 'requested',
+            done: true,
+            text: t('admin.parties.audit.step.requested', {
+                date: at(engagement.requested_at),
+            }),
+        },
+        { key: 'partner', ...partnerStep(engagement, at, t) },
+        {
+            key: 'report',
+            done: false,
+            text:
+                engagement.due_at === null
+                    ? t('admin.parties.audit.step.report')
+                    : t('admin.parties.audit.step.report_due', {
+                          date: at(engagement.due_at),
+                      }),
+        },
+    ];
+
+    return (
+        <div className="mt-3">
+            <h4 className="text-[11.5px] font-bold text-rz-slate">
+                {t('admin.parties.audit.next.title')}
+            </h4>
+            <ol className="mt-1.5 space-y-1.5">
+                {steps.map((step) => (
+                    <li
+                        key={step.key}
+                        className="flex items-start gap-2 text-[12.5px] leading-[1.5] text-rz-body"
+                    >
+                        <span
+                            aria-hidden
+                            className={cn(
+                                'mt-[5px] size-2 shrink-0 rounded-full',
+                                step.done
+                                    ? 'bg-[#1d9e75]'
+                                    : 'border border-rz-muted',
+                            )}
+                        />
+                        {step.text}
+                    </li>
+                ))}
+            </ol>
+            {engagement.kind === 'flash' && engagement.due_at !== null && (
+                <p
+                    className={cn(
+                        'mt-2 text-[12.5px] font-semibold',
+                        left === null
+                            ? 'text-[#b3352a] dark:text-[#ff6b6f]'
+                            : 'text-[#8a6d2b] dark:text-[#e3b56a]',
+                    )}
+                >
+                    {left === null
+                        ? t('admin.parties.audit.clock.passed')
+                        : t('admin.parties.audit.clock.left', left)}
+                </p>
+            )}
+            {engagement.tried > 0 && (
+                <p className="mt-1 text-[11.5px] text-rz-muted">
+                    {t('admin.parties.audit.offered_count', {
+                        count: engagement.tried,
+                    })}
+                </p>
+            )}
         </div>
     );
 }
@@ -479,6 +654,7 @@ export function BusinessAuditSection({
                                 )}
                             </Chip>
                         </div>
+                        <AuditTimeline engagement={engagement} />
                         {engagement.overdue && engagement.due_at !== null && (
                             <p
                                 role="alert"

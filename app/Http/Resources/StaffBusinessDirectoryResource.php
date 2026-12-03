@@ -120,7 +120,10 @@ class StaffBusinessDirectoryResource extends JsonResource
             'kind' => $engagement['purpose'] === 'statement_review' ? 'statement_review' : $engagement['kind'], 'status' => $engagement['status'],
             'revision' => $engagement['revision'], 'attempt' => $engagement['attempt'], 'operations_reason' => $reason,
             // A Flash audit with no sealed report by its 24-hour deadline is overdue (FR-303), whatever its status.
-            'due_at' => $engagement['complete_by'], 'overdue' => $engagement['overdue']],
+            'due_at' => $engagement['complete_by'], 'overdue' => $engagement['overdue'],
+            // What happens next: when it was requested, the partner it is offered to or accepted by, and their deadline.
+            'requested_at' => $engagement['requested_at'], 'partner' => $engagement['partner'], 'offered_at' => $engagement['offered_at'],
+            'accept_by' => $engagement['accept_by'], 'accepted_at' => $engagement['accepted_at'], 'tried' => $engagement['tried']],
             // A Business whose last audit Audit Operations closed can't be sent a new one from here.
             'closed' => $engagement === null && $closed,
             'request_flash' => $console && $engagement === null && ! $closed ? ['url' => route('staff.businesses.audit.flash', ['business' => $businessId], false), 'method' => 'post'] : null,
@@ -132,6 +135,7 @@ class StaffBusinessDirectoryResource extends JsonResource
             'remedy' => $console && $reason === 'AUDIT_NO_PARTNER_IN_DISTRICT' ? ['url' => route('staff.auditors.index', [], false), 'method' => 'get'] : null,
             // The review is checked as of when the drawer issued the form, so an exact retry replays it.
             'partners' => array_map(fn (array $partner): array => ['party_id' => $partner['party_id'], 'name' => $partner['name'], 'reviewed' => $partner['reviewed'],
+                'blockers' => $partner['blockers'],
                 'revision' => $partner['revision'], 'review' => $console ? ['url' => route('staff.businesses.audit.independence',
                     ['business' => $businessId, 'party' => $partner['party_id']], false), 'method' => 'post'] : null,
                 'checked_at' => now('UTC')->format('Y-m-d\TH:i:s\Z')], $partners),

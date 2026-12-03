@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\Auditor;
 
 use App\Application\Auditor\Contracts\AuditAssignmentStore;
+use App\Application\Auditor\Contracts\AuditDispatchAlerts;
 use App\Application\Auditor\Contracts\AuditEngagementStore;
 use App\Application\Auditor\Contracts\AuditReportLifecycle;
 use App\Application\Business\Contracts\BusinessAuthorityStore;
@@ -58,6 +59,8 @@ use Throwable;
  * @phpstan-import-type OperationsCase from AuditAssignmentStore
  * @phpstan-import-type AuditContext from BusinessAuthorityStore
  * @phpstan-import-type Candidate from AuditorDispatch
+ * @phpstan-import-type State from AuditorIndependence as IndependenceState
+ * @phpstan-import-type Facts from AuditorIndependence
  */
 final class EloquentAuditAssignmentStore implements AuditAssignmentStore
 {
@@ -87,6 +90,7 @@ final class EloquentAuditAssignmentStore implements AuditAssignmentStore
         private AuditReportWindow $window,
         private StatementReviews $reviews,
         private OverdueAudits $overdue,
+        private AuditDispatchAlerts $alerts,
     ) {}
 
     /** @return array<string, mixed> */
@@ -404,14 +408,15 @@ final class EloquentAuditAssignmentStore implements AuditAssignmentStore
                 if ($candidate['engagement'] === null) {
                     throw new CommandRejection('AUDIT_ENGAGEMENT_ACCEPTANCE_REQUIRED', 403);
                 }
-                $review = AuditorIndependenceReview::query()->where('business_id', $record->business_id)->where('party_id', $candidate['id'])->firstOrFail();
+                $review = AuditorIndependenceReview::query()->where('business_id', $record->business_id)->where('party_id', $candidate['id'])->first();
 
                 return $operation(['id' => $record->id, 'business_id' => $record->business_id, 'party_id' => $candidate['id'],
                     'revision' => $revision, 'kind' => $record->state['kind'], 'original_dispatch_at' => $record->state['original_dispatch_at'],
                     'period' => AuditEngagementState::period($record->state), 'business_revision' => $context['business']['revision'],
                     'engagement' => $candidate['engagement'],
                     'mandate_version' => $context['business']['mandate_version'], 'mandate_sha256' => hash('sha256', $this->json->encode($context['business']['mandate'])),
-                    'independence' => ['id' => $review->id, 'revision' => $review->revision, 'checked_at' => $review->state['checked_at'],
+                    // BRS v4.1 AUD-R01: the partner declares conflicts; a staff review is optional evidence on top.
+                    'independence' => $review === null ? null : ['id' => $review->id, 'revision' => $review->revision, 'checked_at' => $review->state['checked_at'],
                         'evidence_reference' => $review->state['evidence_reference'], 'sha256' => hash('sha256', $this->json->encode($review->state))],
                     'accreditation' => ['status' => $candidate['standing']['status'],
                         'profile_revision' => $profile->revision, 'licence' => $candidate['standing']['licence'],
@@ -527,11 +532,7 @@ final class EloquentAuditAssignmentStore implements AuditAssignmentStore
             return false;
         }
         $review = AuditorIndependenceReview::query()->where('business_id', $assignment['business_id'])->where('party_id', $assignment['party_id'])->first();
-        try {
-            $facts = $this->independence->facts($review?->state, $assignment['mandate_version'], now()->toDateTimeImmutable());
-        } catch (CommandRejection) {
-            return false;
-        }
+        $facts = $this->declaredFacts($review?->state, $assignment['mandate_version']);
 
         return ! $this->dispatch->hasConflict($facts, now()->toDateTimeImmutable());
     }
@@ -709,7 +710,10 @@ final class EloquentAuditAssignmentStore implements AuditAssignmentStore
 
         return $open === null || in_array($open->status, ['completed', 'closed', 'withdrawn'], true) ? null
             : ['id' => $open->id, 'revision' => $open->revision, 'kind' => $open->state['kind'], 'purpose' => AuditEngagementState::purpose($open->state), 'status' => $open->status,
-                'complete_by' => $open->state['complete_by']];
+                'complete_by' => $open->state['complete_by'], 'requested_at' => $open->state['original_dispatch_at'],
+                'offered_at' => $open->state['offered_at'], 'accept_by' => $open->state['accept_by'], 'accepted_at' => $open->state['accepted_at'],
+                'partner' => $open->state['party_id'] === null ? null : (string) (DB::table('users')->where('party_id', $open->state['party_id'])->orderBy('id')->value('name') ?? ''),
+                'tried' => count($open->state['tried'])];
     }
 
     public function purpose(string $assignmentId): string
@@ -762,13 +766,9 @@ final class EloquentAuditAssignmentStore implements AuditAssignmentStore
             if ($nearby === []) {
                 return 'AUDIT_NO_PARTNER_IN_DISTRICT';
             }
-            // Dispatch only considers partners with a current independence review for this mandate.
-            $reviewed = array_filter($candidates, fn (array $candidate): bool => in_array($candidate['id'], $nearby, true));
-            if ($reviewed === []) {
-                return 'AUDIT_INDEPENDENCE_REVIEW_REQUIRED';
-            }
+            $covering = array_filter($candidates, fn (array $candidate): bool => in_array($candidate['id'], $nearby, true));
             $tried = AuditAssignment::query()->findOrFail($assignmentId)->state['tried'];
-            $available = array_values(array_filter($reviewed, fn (array $candidate): bool => ! in_array($candidate['id'], $tried, true)));
+            $available = array_values(array_filter($covering, fn (array $candidate): bool => ! in_array($candidate['id'], $tried, true)));
 
             return $context['current'] && $this->dispatch->select($available, $now) !== null ? null : 'AUDIT_NO_ELIGIBLE_PARTNER';
         });
@@ -778,20 +778,43 @@ final class EloquentAuditAssignmentStore implements AuditAssignmentStore
     {
         $this->staff->check($actorId, 'audit.assignments.manage');
 
-        return $this->scope($actorId, null, $businessId, false, function (array $context) use ($businessId): array {
+        return $this->scope($actorId, null, $businessId, false, function (array $context, array $candidates) use ($businessId): array {
             $nearby = $this->covering($this->businessDistrict($businessId, $context['business']['profile']['district']));
             $names = DB::table('users')->whereIn('party_id', $nearby)->orderBy('id')->get(['party_id', 'name'])->unique('party_id')->pluck('name', 'party_id');
             $reviews = AuditorIndependenceReview::query()->where('business_id', $businessId)->whereIn('party_id', $nearby)->get()->keyBy('party_id');
-            $partners = array_map(function (string $partyId) use ($names, $reviews, $context): array {
+            $now = now()->toDateTimeImmutable();
+            $partners = array_map(function (string $partyId) use ($names, $reviews, $context, $candidates, $now): array {
                 $review = $reviews->get($partyId);
+                $candidate = $this->candidate($candidates, $partyId);
 
+                // Why dispatch would pass this partner over right now, so staff can see who can take the audit.
                 return ['party_id' => $partyId, 'name' => (string) ($names[$partyId] ?? ''), 'revision' => $review->revision ?? 0,
-                    'reviewed' => $review !== null && $review->state['mandate_version'] === $context['business']['mandate_version']];
+                    'reviewed' => $review !== null && $review->state['mandate_version'] === $context['business']['mandate_version'],
+                    'blockers' => $candidate === null ? ['AUDITOR_ROLE_INACTIVE'] : $this->dispatch->reasons($candidate, $now)];
             }, $nearby);
             usort($partners, fn (array $left, array $right): int => strcmp($left['name'], $right['name']) ?: strcmp($left['party_id'], $right['party_id']));
 
             return $partners;
         });
+    }
+
+    /**
+     * A partner's conflict facts against the Business (BRS v4.1 AUD-R01/AUD-R02): the partner declares
+     * their own conflicts, so without a current staff review they start clear. Their declarations,
+     * role ties under the Business's mandate and rotation are still applied by dispatch, and a staff
+     * review that finds a conflict still blocks them.
+     *
+     * @param  IndependenceState|null  $review
+     * @return Facts
+     */
+    private function declaredFacts(?array $review, int $mandateVersion): array
+    {
+        try {
+            return $this->independence->facts($review, $mandateVersion, now()->toDateTimeImmutable());
+        } catch (CommandRejection) {
+            return ['financial_interest' => false, 'current_role_tie' => false, 'role_tie_ended_at' => null,
+                'family_or_business_conflict' => false, 'unresolved_conflict' => false];
+        }
     }
 
     /**
@@ -958,11 +981,7 @@ final class EloquentAuditAssignmentStore implements AuditAssignmentStore
                         if (! in_array($profile->party_id, $context['candidate_ids'], true)) {
                             continue;
                         }
-                        try {
-                            $facts = $this->independence->facts($reviews->get($profile->party_id)?->state, $context['business']['mandate_version'], now()->toDateTimeImmutable());
-                        } catch (CommandRejection) {
-                            continue;
-                        }
+                        $facts = $this->declaredFacts($reviews->get($profile->party_id)?->state, $context['business']['mandate_version']);
                         $state = $this->profiles->normalize($profile->state);
                         $tie = $context['role_ties'][$profile->party_id] ?? null;
                         $last = $lastOffers->get($profile->party_id);
@@ -1124,12 +1143,20 @@ final class EloquentAuditAssignmentStore implements AuditAssignmentStore
     {
         $offered = $state['status'] === 'offered' && $state['party_id'] !== null && $state['accept_by'] !== null
             && ($record->status !== 'offered' || $record->party_id !== $state['party_id'] || $record->state['offered_at'] !== $state['offered_at']);
+        $stranded = $state['status'] === 'operations' && $record->status !== 'operations';
         $this->version($record, $state, $actorId, $command, $reason,
             ['business_revision' => $context['business']['revision'], 'mandate_version' => $context['business']['mandate_version'], 'candidates' => $candidates]);
         if ($offered) {
             $this->notices->record((string) $state['party_id'], PartyNoticeKind::AuditorJobOffered, ['type' => $state['kind'],
                 'business' => (string) $context['business']['profile']['name'], 'location' => (string) $context['business']['profile']['district'],
                 'accept_by' => (string) $state['accept_by'], 'assignment_id' => $record->id], 'audit-job-offered:'.$record->id.':'.$record->revision);
+        }
+        if ($stranded) {
+            // Staff hear at once when dispatch finds nobody (Erastus, 3 Dec 2026), once the move is committed.
+            $assignmentId = $record->id;
+            $businessId = $context['business']['id'];
+            $business = (string) $context['business']['profile']['name'];
+            DB::afterCommit(fn () => $this->alerts->needsPartner($assignmentId, $businessId, $business, $state['kind'], $state['complete_by']));
         }
     }
 
