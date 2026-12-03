@@ -2804,6 +2804,8 @@ const fr: Catalog = {
         'Jour où les institutions commencent à recevoir les rappels de recharge pour le mois suivant.',
     'admin.role.founder': 'Fondateur',
     'admin.role.access.founder': 'Approuve les changements de politique',
+    'admin.role.supervisor': "Superviseur CMA",
+    'admin.role.access.supervisor': "Consulte tout, ne modifie rien",
     'admin.policy_changes.title': 'Politiques approuvées par les fondateurs',
     'admin.policy_changes.intro': {
         one: "Un changement ne prend effet qu'après l'approbation de {count} fondateur.",

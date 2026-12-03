@@ -117,7 +117,7 @@ test('the directory answers over the API with the read ability and links API rou
         ->assertJsonPath('data.nav.events.url', '/api/v1/staff/activity')
         ->assertJsonPath('data.directory.rows.0.link.url', '/api/v1/staff/staff?operator='.$viewer->id)
         ->assertJsonPath('data.party.links.close.url', '/api/v1/staff/staff')
-        ->assertJsonPath('data.permission_matrix.0', ['key' => 'admin.open', 'roles' => ['superadmin', 'founder', 'compliance', 'approver', 'treasury', 'analyst']]);
+        ->assertJsonPath('data.permission_matrix.0', ['key' => 'admin.open', 'roles' => ['superadmin', 'founder', 'compliance', 'approver', 'treasury', 'analyst', 'supervisor']]);
     Sanctum::actingAs($viewer, ['staff:investors:read']);
     $this->getJson('/api/v1/staff/staff')->assertForbidden();
 });
@@ -131,8 +131,8 @@ test('the permission matrix lists what each role may do from the role definition
                 && $matrix->whereNotNull('withheld')->pluck('withheld', 'key')->all() === ['accounts.freeze' => 'not_built',
                     'capacity.adjust' => 'not_built', 'records.edit' => 'not_built', 'ledger.correct' => 'not_built', 'records.delete' => 'by_rule']
                 && $matrix->whereNotNull('withheld')->every(fn (array $row): bool => $row['roles'] === [])
-                && $roles['admin.open'] === ['superadmin', 'founder', 'compliance', 'approver', 'treasury', 'analyst']
-                && $roles['primary.view'] === ['superadmin', 'compliance', 'approver', 'treasury', 'analyst']
+                && $roles['admin.open'] === ['superadmin', 'founder', 'compliance', 'approver', 'treasury', 'analyst', 'supervisor']
+                && $roles['primary.view'] === ['superadmin', 'compliance', 'approver', 'treasury', 'analyst', 'supervisor']
                 && $roles['investors.verify'] === ['superadmin', 'compliance']
                 && $roles['disbursements.hold'] === ['compliance', 'approver', 'treasury']
                 && $roles['disbursements.requery'] === ['treasury']

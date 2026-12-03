@@ -1,0 +1,75 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Domain\Identity\IdentityViolation;
+use App\Domain\Identity\StaffPermission;
+use App\Models\StaffAccount;
+use App\Models\User;
+use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Support\StaffFixture;
+
+/*
+ * The CMA supervisor seat (#818; BRS ADM-R06): a staff role that reads the whole console
+ * (originations, holdings, trading, CPA reports, ledger, reconciliation and exceptions) and holds no
+ * permission that changes anything, so every action is hidden from them and refused if tried.
+ */
+
+/** Every read permission the console has, and nothing that acts. */
+const SUPERVISOR_READS = ['admin.open', 'audit.reports.view', 'businesses.view', 'disbursements.view', 'exceptions.view', 'health.view',
+    'ledger.view', 'messaging.view', 'payments.view', 'primary.view', 'reconciliation.view'];
+
+function supervisor(): User
+{
+    $user = User::factory()->withTwoFactor()->create(['name' => 'Claire Supervisor']);
+    StaffFixture::provision($user, ['supervisor'], 'CMA supervisor seat for the sandbox.');
+
+    return $user;
+}
+
+it('holds every read permission and nothing that changes anything', function (): void {
+    $held = StaffFixture::permissions(['supervisor']);
+    sort($held);
+
+    expect($held)->toBe(SUPERVISOR_READS)
+        ->and(array_filter($held, fn (string $permission): bool => ! str_ends_with($permission, '.view') && $permission !== 'admin.open'))->toBe([])
+        ->and(StaffPermission::roles())->toContain('supervisor');
+});
+
+it('is held alone, never beside a role that acts', function (): void {
+    expect(fn () => StaffPermission::normalizeRoles(['supervisor', 'analyst']))->toThrow(IdentityViolation::class, 'STAFF_ROLE_EXCLUSIVE')
+        ->and(StaffPermission::normalizeRoles(['supervisor', 'supervisor']))->toBe(['supervisor']);
+});
+
+it('opens the console’s views, named as the supervisor, with every action hidden', function (): void {
+    $seat = supervisor();
+
+    $this->actingAs($seat)->get(route('staff.ledger.index'))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('viewer.role', 'supervisor'));
+    foreach (['staff.reconciliation.index', 'staff.exceptions.index', 'staff.payments.index', 'staff.disbursements.index', 'staff.notes.index',
+        'staff.businesses.index', 'staff.reports.index', 'staff.repayments.index', 'staff.arrears.index', 'staff.primary-market.index', 'staff.system-health.index', 'staff.messaging.index'] as $route) {
+        $this->actingAs($seat)->get(route($route))->assertOk();
+    }
+    $this->actingAs($seat)->get(route('staff.staff.index'))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('grant', null));
+});
+
+it('is refused when it tries to act', function (): void {
+    $seat = supervisor();
+    $person = User::factory()->withTwoFactor()->create();
+
+    $this->actingAs($seat)->post(route('staff.staff.grant'), ['request_id' => (string) Str::uuid(), 'email' => $person->email, 'role' => 'analyst',
+        'reason' => 'Trying to add an operator.'])->assertForbidden();
+});
+
+it('can be granted by a Super-admin as an operator’s one role', function (): void {
+    $superadmin = User::factory()->withTwoFactor()->create();
+    StaffFixture::provision($superadmin, ['superadmin'], 'Platform administration.');
+    $person = User::factory()->withTwoFactor()->create(['name' => 'Cleo CMA']);
+
+    $this->actingAs($superadmin)->post(route('staff.staff.grant'), ['request_id' => (string) Str::uuid(), 'email' => $person->email,
+        'role' => 'supervisor', 'reason' => 'CMA supervisor seat under ADM-R06.'])->assertSessionHasNoErrors();
+
+    expect(StaffAccount::query()->findOrFail($person->id)->roleNames())->toBe(['supervisor']);
+});
