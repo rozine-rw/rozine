@@ -54,4 +54,11 @@ interface StaffDirectoryStore
      * @return list<array{id: string, recipient_id: int, requester_id: int, recipient: string, email: string, requester: string, operation: string, reason: string}>
      */
     public function pending(): array;
+
+    /**
+     * Every enabled staff member holding a staff permission, by name.
+     *
+     * @return list<array{id: int, name: string}>
+     */
+    public function holders(string $permission): array;
 }

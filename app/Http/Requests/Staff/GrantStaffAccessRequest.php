@@ -18,7 +18,7 @@ class GrantStaffAccessRequest extends FormRequest
     public function rules(): array
     {
         return ['request_id' => ['required', 'uuid'], 'email' => ['required', 'email', 'max:255'],
-            'role' => ['required', 'in:analyst,approver,treasury,compliance,superadmin'], 'reason' => ['required', 'string', 'max:1000']];
+            'role' => ['required', 'in:supervisor,analyst,approver,treasury,compliance,superadmin'], 'reason' => ['required', 'string', 'max:1000']];
     }
 
     /** @return array<string, string> */

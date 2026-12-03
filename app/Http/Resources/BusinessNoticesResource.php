@@ -37,7 +37,7 @@ class BusinessNoticesResource extends JsonResource
                     'business.readiness_requirement_overdue' => route('business.readiness', ['business' => $business], false),
                     'business.visit_ready_open', 'business.visit_ready_reminder' => route('business.repayments.show', ['business' => $business], false),
                     'business.repayment_received' => route($prefix.'business.wallet.show', ['business' => $business, 'receipt' => (string) $notice['facts']['repayment_id']], false),
-                    'support.complaint_answered', 'support.complaint_resolved' => route('business.profile', ['business' => $business, 'section' => 'support'], false),
+                    'support.complaint_acknowledged', 'support.complaint_answered', 'support.complaint_resolved' => route('business.profile', ['business' => $business, 'section' => 'support'], false),
                     default => route($prefix.'business.wallet.show', ['business' => $business], false),
                 }, 'method' => 'get'],
                 'read_action' => $notice['read'] ? null

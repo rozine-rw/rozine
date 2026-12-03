@@ -17,6 +17,7 @@ const ROLES: StaffRole[] = [
     'approver',
     'treasury',
     'analyst',
+    'supervisor',
 ];
 
 /** The design's role colours on the column heads. */
@@ -27,6 +28,7 @@ const ROLE_TEXT: Record<StaffRole, string> = {
     approver: 'text-[#157357] dark:text-[#3fcda0]',
     treasury: 'text-[#1428a8] dark:text-[#99a3ff]',
     analyst: 'text-[#7c3aed] dark:text-[#b199fb]',
+    supervisor: 'text-[#475467] dark:text-[#c3cad9]',
 };
 
 const GRID =
