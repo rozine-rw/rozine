@@ -98,6 +98,7 @@
         "resources/js/actions/App/Http/Controllers/Settings/SecurityController.ts",
         "resources/js/actions/App/Http/Controllers/Settings/index.ts",
         "resources/js/actions/App/Http/Controllers/SiteController.ts",
+        "resources/js/actions/App/Http/Controllers/StaffAccountFreezeController.ts",
         "resources/js/actions/App/Http/Controllers/StaffActivityController.ts",
         "resources/js/actions/App/Http/Controllers/StaffApplicationReleaseController.ts",
         "resources/js/actions/App/Http/Controllers/StaffArrearsController.ts",
@@ -110,6 +111,7 @@
         "resources/js/actions/App/Http/Controllers/StaffDashboardController.ts",
         "resources/js/actions/App/Http/Controllers/StaffDirectoryController.ts",
         "resources/js/actions/App/Http/Controllers/StaffDisbursementController.ts",
+        "resources/js/actions/App/Http/Controllers/StaffExceptionActionController.ts",
         "resources/js/actions/App/Http/Controllers/StaffExceptionsController.ts",
         "resources/js/actions/App/Http/Controllers/StaffHomeController.ts",
         "resources/js/actions/App/Http/Controllers/StaffInstitutionDirectoryController.ts",
@@ -358,6 +360,7 @@
         "resources/js/routes/site/investor/index.ts",
         "resources/js/routes/site/waitlist/index.ts",
         "resources/js/routes/staff/access-requests/index.ts",
+        "resources/js/routes/staff/accounts/index.ts",
         "resources/js/routes/staff/applications/index.ts",
         "resources/js/routes/staff/applications/operations/index.ts",
         "resources/js/routes/staff/arrears/index.ts",
@@ -907,8 +910,8 @@
         "resources/js/pages/welcome.tsx"
     ],
     "counts": {
-        "totalTrackedSources": 876,
-        "generated": 382,
+        "totalTrackedSources": 879,
+        "generated": 385,
         "declarationOnly": 22,
         "authoredExecutable": 472
     },
