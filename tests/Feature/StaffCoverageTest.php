@@ -126,10 +126,23 @@ it('is for staff who verify Audit Partners, and over API v1 with its own ability
 it('says why each partner who accepts a district cannot take an audit there now', function (): void {
     $partner = fn (string $id, ?string $reason): array => ['party_id' => $id, 'name' => 'Partner '.$id, 'reason' => $reason];
     $district = ['district' => 'Huye', 'province' => 'Southern', 'businesses' => 0, 'active_partners' => 0, 'audits_open' => 0, 'covered' => false,
-        'partners' => [$partner('a', 'AUDIT_ENGAGEMENT_ACCEPTANCE_REQUIRED'), $partner('b', 'AUDITOR_CAPACITY_REACHED'), $partner('c', 'ACCREDITATION_EXPIRED')]];
+        'partners' => [$partner('a', 'AUDIT_ENGAGEMENT_ACCEPTANCE_REQUIRED'), $partner('b', 'AUDITOR_CAPACITY_REACHED'), $partner('c', 'ACCREDITATION_EXPIRED'), $partner('d', 'AUDITOR_WEEKLY_LIMIT_REACHED')]];
     $props = (new StaffCoverageResource(['districts' => [$district], 'search' => '', 'district' => 'Huye', 'roles' => ['compliance'], 'permissions' => []]))->resolve(request());
 
-    expect(array_column($props['detail']['partners'], 'status', 'id'))->toBe(['a' => 'terms', 'b' => 'full', 'c' => 'standing'])
-        ->and($props['districts'][0])->toMatchArray(['accepting_partners' => 3, 'capacity' => 'uncovered',
+    expect(array_column($props['detail']['partners'], 'status', 'id'))->toBe(['a' => 'terms', 'b' => 'full', 'c' => 'standing', 'd' => 'weekly'])
+        ->and($props['districts'][0])->toMatchArray(['accepting_partners' => 4, 'capacity' => 'uncovered',
             'link' => ['url' => '/admin/coverage?district=Huye', 'method' => 'get']]);
+});
+
+it('counts a partner at their weekly limit as not ready, as dispatch would', function (): void {
+    $fixture = AuditAssignmentFixture::make(1);
+    $district = (string) BusinessProfile::query()->whereKey($fixture['business'])->sole()->profile['district'];
+    $partner = $fixture['partners'][0];
+    AuditAssignmentFixture::respond($partner['user'], AuditAssignmentFixture::request($fixture));
+    app(SetAuditorAvailability::class)->handle($partner['user']->id, 1, 3, true, (string) Str::uuid(), null, 1);
+    $props = ($this->page)(coverageStaff(['compliance']), ['district' => $district]);
+
+    expect(array_column($props['detail']['partners'], 'status', 'id'))->toBe([$partner['party']->id => 'weekly'])
+        ->and(coverageRows($props, fn (array $row): bool => $row['district'] === $district)[0])
+        ->toMatchArray(['active_partners' => 0, 'accepting_partners' => 1, 'audits_open' => 1, 'capacity' => 'uncovered']);
 });

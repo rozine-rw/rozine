@@ -61,6 +61,7 @@ class StaffCoverageResource extends JsonResource
             'AUDITOR_UNAVAILABLE' => 'paused',
             'AUDIT_ENGAGEMENT_ACCEPTANCE_REQUIRED' => 'terms',
             'AUDITOR_CAPACITY_REACHED' => 'full',
+            'AUDITOR_WEEKLY_LIMIT_REACHED' => 'weekly',
             default => 'standing',
         };
     }

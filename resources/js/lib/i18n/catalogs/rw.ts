@@ -9769,7 +9769,7 @@ const rw: Catalog = {
         'Raporo igaragara hano iyo igihe cyayo gitangiye.',
     'admin.coverage.title': 'Uturere',
     'admin.coverage.caption':
-        'Akarere gafite ugakorera iyo nibura umufatanyabikorwa w’igenzura umwe ukemera ashobora gufata igenzura ubu: uruhushya rugezweho, yemera akazi, yemeye amasezerano y’akazi kandi afite igenzura riri munsi ya 3 rikorwa.',
+        'Akarere gafite ugakorera iyo nibura umufatanyabikorwa w’igenzura umwe ukemera ashobora gufata igenzura ubu: uruhushya rugezweho, yemera akazi, yemeye amasezerano y’akazi, afite igenzura riri munsi ya 3 rikorwa kandi atarageza ku mubare w’icyumweru.',
     'admin.coverage.table': 'Aho abafatanyabikorwa bakorera mu turere',
     'admin.coverage.stats.districts': 'Uturere',
     'admin.coverage.stats.uncovered': 'Tudafite ugakorera',
@@ -9798,6 +9798,7 @@ const rw: Catalog = {
     'admin.coverage.status.paused': 'Ntiyemera akazi',
     'admin.coverage.status.terms': 'Ntiyemeye amasezerano y’akazi',
     'admin.coverage.status.full': 'Afite igenzura 3 rikorwa',
+    'admin.coverage.status.weekly': 'Yageze ku mubare w’icyumweru',
     'admin.coverage.status.standing':
         'Uruhushya cyangwa uko ahagaze ntibigezweho',
     'admin.servicing.title': 'Inguzanyo ziri kwishyurwa',

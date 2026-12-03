@@ -2090,6 +2090,7 @@ export type CoveragePartnerStatus =
     | 'paused'
     | 'terms'
     | 'full'
+    | 'weekly'
     | 'standing';
 
 export type CoveragePartner = {

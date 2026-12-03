@@ -9812,7 +9812,7 @@ const fr: Catalog = {
         'Un dossier apparaît ici dès que sa période commence.',
     'admin.coverage.title': 'Districts',
     'admin.coverage.caption':
-        'Un district est couvert quand au moins un partenaire d’audit qui l’accepte peut prendre un audit maintenant : licence à jour, disponible, conditions d’engagement acceptées et moins de 3 audits en cours.',
+        'Un district est couvert quand au moins un partenaire d’audit qui l’accepte peut prendre un audit maintenant : licence à jour, disponible, conditions d’engagement acceptées, moins de 3 audits en cours et sous sa limite hebdomadaire.',
     'admin.coverage.table': 'Couverture par district',
     'admin.coverage.stats.districts': 'Districts',
     'admin.coverage.stats.uncovered': 'Non couverts',
@@ -9842,6 +9842,7 @@ const fr: Catalog = {
     'admin.coverage.status.terms':
         'N’a pas accepté les conditions d’engagement',
     'admin.coverage.status.full': 'A 3 audits en cours',
+    'admin.coverage.status.weekly': 'A atteint sa limite hebdomadaire',
     'admin.coverage.status.standing': 'Licence ou statut non à jour',
     'admin.servicing.title': 'Notes en remboursement',
     'admin.nav.arrears': 'Impayés',

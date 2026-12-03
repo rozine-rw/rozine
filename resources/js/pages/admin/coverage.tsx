@@ -39,6 +39,7 @@ const STATUS_TONE: Record<CoveragePartnerStatus, Tone> = {
     paused: 'grey',
     terms: 'amber',
     full: 'blue',
+    weekly: 'blue',
     standing: 'red',
 };
 
