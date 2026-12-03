@@ -2519,8 +2519,9 @@ const fr: Catalog = {
     'admin.messaging.template.account.reset_password':
         'Réinitialisation du mot de passe',
     'admin.messaging.template.account.verify_email':
-    'admin.messaging.template.account.account_recovered': "Compte récupéré par l’équipe",
         'Vérification de l’adresse e-mail',
+    'admin.messaging.template.account.account_recovered':
+        'Compte récupéré par l’équipe',
     'admin.messaging.template.auditor.accreditation_decided':
         'Décision d’accréditation',
     'admin.messaging.template.auditor.job_offered': 'Mission d’audit proposée',
@@ -3816,9 +3817,9 @@ const fr: Catalog = {
     'admin.permission.accounts.freeze': 'Geler / suspendre',
     'admin.permission_detail.accounts.freeze':
         "Suspendre l'accès d'un investisseur ou d'une entreprise à son application.",
-    'admin.permission.accounts.recover': "Récupérer des comptes",
+    'admin.permission.accounts.recover': 'Récupérer des comptes',
     'admin.permission_detail.accounts.recover':
-        "Réinitialiser la double authentification d’une personne bloquée ou changer son e-mail de connexion, avec un motif.",
+        'Réinitialiser la double authentification d’une personne bloquée ou changer son e-mail de connexion, avec un motif.',
     'admin.permission.capacity.adjust': 'Ajuster la capacité',
     'admin.permission_detail.capacity.adjust':
         "Modifier le montant qu'une entreprise peut lever.",
@@ -9495,23 +9496,32 @@ const fr: Catalog = {
     'admin.users.empty_deleted':
         'Aucun compte supprimé ne correspond à ces filtres',
     'admin.users.action.account.close': 'A fermé son compte',
-    'admin.users.action.account.two_factor_reset': "Double authentification réinitialisée par l’équipe",
-    'admin.users.action.account.email_change': "E-mail de connexion modifié par l’équipe",
-    'admin.users.recover.title': "Récupérer le compte",
-    'admin.users.recover.explain': "Pour une personne bloquée hors de son compte. Chaque changement la déconnecte partout, lui envoie un e-mail et est enregistré avec votre nom et votre motif.",
-    'admin.users.recover.reset_open': "Réinitialiser la double authentification",
-    'admin.users.recover.reset_title': "Réinitialiser la double authentification",
-    'admin.users.recover.reset_body': "{name} sera déconnecté partout et devra configurer à nouveau la double authentification. Vérifiez son identité avant de le faire.",
-    'admin.users.recover.reset_cta': "Réinitialiser",
-    'admin.users.recover.email_open': "Changer l’e-mail de connexion",
-    'admin.users.recover.email_title': "Changer l’e-mail de connexion",
-    'admin.users.recover.email_explain': "Le compte se connecte aujourd’hui avec {email}. Saisissez l’adresse que la personne peut joindre maintenant.",
-    'admin.users.recover.email_label': "Nouvelle adresse e-mail",
-    'admin.users.recover.email_body': "{name} se connectera désormais avec {email} et devra la confirmer avec un code. Les deux adresses reçoivent un e-mail. Vérifiez son identité avant de le faire.",
-    'admin.users.recover.email_cta': "Changer l’e-mail",
-    'admin.users.recover.placeholder': "Comment avez-vous vérifié son identité ? Par exemple : appel au numéro enregistré et pièce d’identité vérifiée.",
-    'admin.users.recover.cancel': "Annuler",
-    'admin.users.recover.continue': "Continuer",
+    'admin.users.action.account.two_factor_reset':
+        'Double authentification réinitialisée par l’équipe',
+    'admin.users.action.account.email_change':
+        'E-mail de connexion modifié par l’équipe',
+    'admin.users.recover.title': 'Récupérer le compte',
+    'admin.users.recover.explain':
+        'Pour une personne bloquée hors de son compte. Chaque changement la déconnecte partout, lui envoie un e-mail et est enregistré avec votre nom et votre motif.',
+    'admin.users.recover.reset_open':
+        'Réinitialiser la double authentification',
+    'admin.users.recover.reset_title':
+        'Réinitialiser la double authentification',
+    'admin.users.recover.reset_body':
+        '{name} sera déconnecté partout et devra configurer à nouveau la double authentification. Vérifiez son identité avant de le faire.',
+    'admin.users.recover.reset_cta': 'Réinitialiser',
+    'admin.users.recover.email_open': 'Changer l’e-mail de connexion',
+    'admin.users.recover.email_title': 'Changer l’e-mail de connexion',
+    'admin.users.recover.email_explain':
+        'Le compte se connecte aujourd’hui avec {email}. Saisissez l’adresse que la personne peut joindre maintenant.',
+    'admin.users.recover.email_label': 'Nouvelle adresse e-mail',
+    'admin.users.recover.email_body':
+        '{name} se connectera désormais avec {email} et devra la confirmer avec un code. Les deux adresses reçoivent un e-mail. Vérifiez son identité avant de le faire.',
+    'admin.users.recover.email_cta': 'Changer l’e-mail',
+    'admin.users.recover.placeholder':
+        'Comment avez-vous vérifié son identité ? Par exemple : appel au numéro enregistré et pièce d’identité vérifiée.',
+    'admin.users.recover.cancel': 'Annuler',
+    'admin.users.recover.continue': 'Continuer',
     'admin.users.chip.all': 'Tous',
     'admin.users.chip.investor': 'Investisseurs',
     'admin.users.chip.business': 'Entreprises',

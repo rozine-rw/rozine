@@ -56,6 +56,23 @@ final readonly class EloquentAccountRecoveries implements AccountRecoveries
      */
     private function command(int $staffUserId, string $command, int $userId, array $input, string $requestId, \Closure $step): array
     {
+        try {
+            return $this->journaled($staffUserId, $command, $userId, $input, $requestId, $step);
+        } catch (CommandRejection $rejection) {
+            return ['status' => 'rejected', 'code' => $rejection->reason, 'data' => []];
+        }
+    }
+
+    /**
+     * The command under the staff member's journal, in one transaction. A refusal the journal raises
+     * before the step runs, such as a reused request id, is thrown.
+     *
+     * @param  array<string, string>  $input
+     * @param  \Closure(User, string): OperationResult  $step
+     * @return RecoveryResult
+     */
+    private function journaled(int $staffUserId, string $command, int $userId, array $input, string $requestId, \Closure $step): array
+    {
         return DB::transaction(fn (): array => $this->staff->handle($staffUserId, 'accounts.recover', function () use ($staffUserId, $command, $userId, $input, $requestId, $step): array {
             $recorded = $this->journal->execute('staff:'.$staffUserId, $staffUserId, $command, $requestId, 'user', (string) $userId, $input,
                 function (): void {}, function (string $operationId) use ($staffUserId, $userId, $input, $step): OperationResult {

@@ -633,7 +633,10 @@ describe('Users', () => {
         });
 
         expect(stage).toHaveTextContent('new@example.test');
-        await user.type(within(stage).getByRole('textbox'), 'Old inbox closed.');
+        await user.type(
+            within(stage).getByRole('textbox'),
+            'Old inbox closed.',
+        );
         await user.click(
             within(stage).getByRole('button', { name: 'Change email' }),
         );

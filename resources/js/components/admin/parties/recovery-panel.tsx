@@ -87,6 +87,7 @@ export function RecoveryPanel({
                 aria-label={t('admin.users.recover.email_title')}
                 onSubmit={(event) => {
                     event.preventDefault();
+
                     if (valid) {
                         setStep('email_reason');
                     }
