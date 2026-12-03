@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -87,7 +88,7 @@ class StaffActivityController extends Controller
         $entries = $trail->export((int) $request->user()?->getAuthIdentifier(), $export);
 
         return response()->streamDownload(function () use ($entries): void {
-            $out = fopen('php://output', 'wb');
+            $out = fopen('php://output', 'wb') ?: throw new RuntimeException('The CSV output stream could not be opened.');
             fputcsv($out, self::COLUMNS, escape: '');
             foreach ($entries as $entry) {
                 fputcsv($out, array_map(self::cell(...), [$entry['id'], $entry['at'], $entry['journal'], $entry['actor'], $entry['actor_kind'], $entry['code'],

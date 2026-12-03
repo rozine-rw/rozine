@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Application\Operations;
 
 use App\Application\Identity\GetStaffAccess;
+use App\Application\Operations\Contracts\ActivityTrailStore;
 use App\Application\Operations\Contracts\OperationJournal;
 use App\Domain\Operations\CommandRejection;
 use App\Domain\Operations\OperationResult;
-use App\Application\Operations\Contracts\ActivityTrailStore;
 use Carbon\CarbonImmutable;
 
 /**
@@ -51,14 +51,18 @@ final class BrowseActivityTrail
     {
         $this->staff->requiring($actorId, 'activity.view');
 
-        return $this->journal->execute('staff:'.$actorId, $actorId, 'activity.export', $requestId, 'activity', 'trail', [...$filters, 'reason' => $reason],
-            function (): void {}, function () use ($filters, $reason): OperationResult {
-                if (trim($reason) === '') {
-                    throw new CommandRejection('REASON_REQUIRED', 422);
-                }
+        try {
+            return $this->journal->execute('staff:'.$actorId, $actorId, 'activity.export', $requestId, 'activity', 'trail', [...$filters, 'reason' => $reason],
+                function (): void {}, function () use ($filters, $reason): OperationResult {
+                    if (trim($reason) === '') {
+                        throw new CommandRejection('REASON_REQUIRED', 422);
+                    }
 
-                return new OperationResult('ACTIVITY_EXPORT_READY', $filters, 1);
-            });
+                    return new OperationResult('ACTIVITY_EXPORT_READY', $filters, 1);
+                });
+        } catch (CommandRejection $rejection) {
+            return ['status' => 'rejected', 'code' => $rejection->reason, 'data' => []];
+        }
     }
 
     /**

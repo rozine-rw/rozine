@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Application\Operations\BrowseActivityTrail;
 use App\Models\BusinessCampaign;
 use App\Models\BusinessProfile;
 use App\Models\CommandOperation;
@@ -247,13 +248,16 @@ test('an export is asked for with a reason, recorded, and downloads every entry 
         ->and($csv)->toContain("'=HYPERLINK")->and($csv)->toContain('activity.export')->and(count($lines))->toBeGreaterThan(2);
 
     $this->actingAs(trailStaff(['superadmin']))->get(route('staff.events.exports.download', ['export' => $request]))->assertNotFound();
+    $this->actingAs($officer)->get(route('staff.events.exports.download', ['export' => (string) Str::uuid()]))->assertNotFound();
     $this->actingAs($officer)->post(route('staff.events.exports.request'), ['reason' => '  x  ', 'request_id' => $request, 'preset' => 'today'])
         ->assertSessionHasErrors(['reason' => 'This export was already asked for with different details. Start again.']);
     $blank = (string) Str::uuid();
     $this->actingAs($officer)->post(route('staff.events.exports.request'), ['reason' => '   ', 'request_id' => $blank])
         ->assertSessionHasErrors('reason');
-    expect(app(\App\Application\Operations\BrowseActivityTrail::class)->requestExport($officer->id, ['q' => '', 'preset' => null, 'from' => null, 'to' => null],
-        ' ', (string) Str::uuid())['code'])->toBe('REASON_REQUIRED');
+    $refused = (string) Str::uuid();
+    expect(app(BrowseActivityTrail::class)->requestExport($officer->id, ['q' => '', 'preset' => null, 'from' => null, 'to' => null],
+        ' ', $refused)['code'])->toBe('REASON_REQUIRED');
+    $this->actingAs($officer)->get(route('staff.events.exports.download', ['export' => $refused]))->assertNotFound();
     $this->actingAs(trailStaff(['treasury']))->post(route('staff.events.exports.request'), ['reason' => 'Mine.', 'request_id' => (string) Str::uuid()])
         ->assertForbidden();
 });
