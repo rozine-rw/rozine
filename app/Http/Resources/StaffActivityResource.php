@@ -48,6 +48,7 @@ class StaffActivityResource extends JsonResource
         'disbursement.authorize' => ['Authorized a disbursement', 'blue'], 'disbursement.approve' => ['Approved a disbursement', 'green'],
         'disbursement.reject' => ['Rejected a disbursement', 'red'], 'disbursement.hold' => ['Held a disbursement', 'amber'],
         'disbursement.release_hold' => ['Released a disbursement hold', 'blue'], 'disbursement.requery' => ['Re-queried a disbursement', 'grey'],
+        'account.freeze' => ['Froze an account', 'red'], 'account.release' => ['Reactivated a frozen account', 'green'],
         'investor.verification.approve' => ['Approved an identity submission', 'green'],
         'investor.verification.reject' => ['Rejected an identity submission', 'red'],
         'business.authority.configure' => ['Configured a Business mandate', 'purple'], 'consent.release.record' => ['Recorded a consent release', 'blue'],

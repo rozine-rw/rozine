@@ -1131,7 +1131,7 @@ describe('Party 360', () => {
         });
 
         expect(stage).toHaveTextContent(
-            'Access to the Business app comes back at once.',
+            'Everything the freeze stopped in the Business app works again at once.',
         );
         await user.type(within(stage).getByRole('textbox'), 'Cleared.');
         await user.click(
@@ -1203,7 +1203,7 @@ describe('Party 360', () => {
         });
 
         expect(stage).toHaveTextContent(
-            'Access to the Investor app stops at once.',
+            'Deposits, investing, trading, withdrawals and new raises in the Investor app stop at once.',
         );
         expect(
             screen.getByText('This account has never been frozen.'),

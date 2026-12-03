@@ -128,13 +128,14 @@ test('the permission matrix lists what each role may do from the role definition
             $roles = $matrix->pluck('roles', 'key');
 
             return $matrix->count() === 33 && $matrix->pluck('key')->unique()->count() === 33
-                && $matrix->whereNotNull('withheld')->pluck('withheld', 'key')->all() === ['accounts.freeze' => 'not_built',
+                && $matrix->whereNotNull('withheld')->pluck('withheld', 'key')->all() === [
                     'capacity.adjust' => 'not_built', 'records.edit' => 'not_built', 'ledger.correct' => 'not_built', 'records.delete' => 'by_rule']
                 && $matrix->whereNotNull('withheld')->every(fn (array $row): bool => $row['roles'] === [])
                 && $roles['admin.open'] === ['superadmin', 'founder', 'compliance', 'approver', 'treasury', 'analyst', 'supervisor']
                 && $roles['activity.view'] === ['superadmin', 'compliance', 'supervisor']
                 && $roles['primary.view'] === ['superadmin', 'compliance', 'approver', 'treasury', 'analyst', 'supervisor']
                 && $roles['investors.verify'] === ['superadmin', 'compliance']
+                && $roles['accounts.freeze'] === ['superadmin', 'compliance']
                 && $roles['disbursements.hold'] === ['compliance', 'approver', 'treasury']
                 && $roles['disbursements.requery'] === ['treasury']
                 && $roles['cart.releases.resolve'] === ['superadmin', 'compliance', 'treasury']

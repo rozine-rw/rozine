@@ -3966,18 +3966,18 @@ const en = {
         "Freezing isn't available for this account from the console yet, so there's no Freeze button here.",
     'admin.table.scroll_hint': 'Swipe sideways to see every column.',
     'admin.parties.freeze_caption':
-        "Freezing instantly revokes the account's access in the {app} app. Reversible at any time, and both the freeze and the release carry a reason and a name.",
+        'Freezing at once stops deposits, investing, trading, withdrawals and new raises in the {app} app. Repayments and payouts on issued notes keep running. Reversible at any time, and both the freeze and the release carry a reason and a name.',
     'admin.parties.restrictions': 'Freeze history',
     'admin.parties.restrictions_empty': 'This account has never been frozen.',
     'admin.parties.stage.freeze.title': 'Freeze {name}',
     'admin.parties.stage.freeze.body':
-        'Access to the {app} app stops at once. Say why, so the release can be judged against it.',
+        'Deposits, investing, trading, withdrawals and new raises in the {app} app stop at once. Say why, so the release can be judged against it.',
     'admin.parties.stage.freeze.cta': 'Freeze account',
     'admin.parties.stage.freeze.placeholder':
         'e.g. Provider fraud alert FA-2291 on the payout destination.',
     'admin.parties.stage.release.title': 'Reactivate {name}',
     'admin.parties.stage.release.body':
-        'Access to the {app} app comes back at once. Say what cleared the reason for the freeze.',
+        'Everything the freeze stopped in the {app} app works again at once. Say what cleared the reason for the freeze.',
     'admin.parties.stage.release.cta': 'Reactivate account',
     'admin.parties.stage.release.placeholder':
         'e.g. Provider closed FA-2291 as a false positive; destination re-verified.',
@@ -9016,7 +9016,7 @@ const en = {
     'admin.book.filtered_body': 'Choose All to see the whole book.',
     'admin.exceptions.title': 'Open exceptions',
     'admin.exceptions.caption':
-        'Every exception stays here, aged, until it is resolved. Assigning, escalating and remedies are not available yet.',
+        'Every exception stays here, aged, until it is resolved. Assign an owner, escalate with a reason, and resolve with a written resolution.',
     'admin.exceptions.table': 'Open exceptions',
     'admin.exceptions.filter': 'Filter by kind',
     'admin.exceptions.count.open': {
@@ -9034,6 +9034,30 @@ const en = {
     'admin.exceptions.kind.audit': 'Overdue flash audit',
     'admin.exceptions.kind.complaint': 'Complaint',
     'admin.exceptions.kind.cart_release': 'Cart release',
+    'admin.exceptions.handle': 'Handle',
+    'admin.exceptions.handle_named': 'Handle {reference}',
+    'admin.exceptions.due': 'Due {time}',
+    'admin.exceptions.overdue_since': 'Overdue since {time}',
+    'admin.exceptions.escalated': 'Escalated by {name}',
+    'admin.exceptions.assign.label': 'Owner',
+    'admin.exceptions.assign.choose': 'Choose an owner',
+    'admin.exceptions.assign.send': 'Assign',
+    'admin.exceptions.escalate.open': 'Escalate',
+    'admin.exceptions.escalate.title': 'Escalate {reference}',
+    'admin.exceptions.escalate.body':
+        'Say why it needs more senior attention. The reason is recorded with your name and shown on the row.',
+    'admin.exceptions.escalate.cta': 'Escalate',
+    'admin.exceptions.escalate.placeholder': 'Why it is escalated',
+    'admin.exceptions.resolve.open': 'Resolve',
+    'admin.exceptions.resolve.title': 'Resolve {reference}',
+    'admin.exceptions.resolve.body':
+        'Write what was found and what was done. The resolution is recorded with your name, and the exception closes for good.',
+    'admin.exceptions.resolve.cta': 'Resolve and close',
+    'admin.exceptions.resolve.placeholder': 'What was found and done',
+    'admin.exceptions.resolve.elsewhere.complaint':
+        'A complaint is resolved on Complaints.',
+    'admin.exceptions.resolve.elsewhere.cart_release':
+        'A cart release is resolved by retrying it.',
     'admin.exceptions.retry': 'Retry release',
     'admin.exceptions.retry_named': 'Retry the release of {reference}',
     'admin.exceptions.retrying': 'Releasing…',

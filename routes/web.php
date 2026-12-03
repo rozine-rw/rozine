@@ -60,6 +60,7 @@ use App\Http\Controllers\RoleApplicationController;
 use App\Http\Controllers\RoleBookmarkController;
 use App\Http\Controllers\RoleHomeController;
 use App\Http\Controllers\SiteController;
+use App\Http\Controllers\StaffAccountFreezeController;
 use App\Http\Controllers\StaffActivityController;
 use App\Http\Controllers\StaffApplicationReleaseController;
 use App\Http\Controllers\StaffArrearsController;
@@ -72,6 +73,7 @@ use App\Http\Controllers\StaffCoverageController;
 use App\Http\Controllers\StaffDashboardController;
 use App\Http\Controllers\StaffDirectoryController;
 use App\Http\Controllers\StaffDisbursementController;
+use App\Http\Controllers\StaffExceptionActionController;
 use App\Http\Controllers\StaffExceptionsController;
 use App\Http\Controllers\StaffHomeController;
 use App\Http\Controllers\StaffInstitutionDirectoryController;
@@ -405,6 +407,11 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
 Route::get('admin/{section}', [StaffSectionController::class, 'show'])->whereIn('section', array_keys(StaffSectionController::SECTIONS))
     ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.sections.show');
 
+Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->prefix('admin/accounts')->name('staff.accounts.')->group(function (): void {
+    Route::post('{party}/freeze', [StaffAccountFreezeController::class, 'freeze'])->whereUlid('party')->name('freeze');
+    Route::post('{party}/release', [StaffAccountFreezeController::class, 'release'])->whereUlid('party')->name('release');
+});
+
 Route::get('admin/investors', [StaffInvestorDirectoryController::class, 'index'])
     ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.investors.index');
 
@@ -453,6 +460,12 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
     Route::get('admin/ledger', StaffLedgerController::class)->name('staff.ledger.index');
     Route::get('admin/exceptions', StaffExceptionsController::class)->name('staff.exceptions.index');
     Route::post('admin/exceptions/cart-releases/{checkout}/retry', StaffCartReleaseController::class)->whereUlid('checkout')->name('staff.exceptions.cart-releases.retry');
+    Route::post('admin/exceptions/{kind}/{subject}/assign', [StaffExceptionActionController::class, 'assign'])
+        ->where(['kind' => '[a-z_]{1,16}', 'subject' => '[0-9a-z]{1,64}'])->name('staff.exceptions.assign');
+    Route::post('admin/exceptions/{kind}/{subject}/escalate', [StaffExceptionActionController::class, 'escalate'])
+        ->where(['kind' => '[a-z_]{1,16}', 'subject' => '[0-9a-z]{1,64}'])->name('staff.exceptions.escalate');
+    Route::post('admin/exceptions/{kind}/{subject}/resolve', [StaffExceptionActionController::class, 'resolve'])
+        ->where(['kind' => '[a-z_]{1,16}', 'subject' => '[0-9a-z]{1,64}'])->name('staff.exceptions.resolve');
     Route::post('admin/secondary-market/halt', [StaffSecondaryMarketController::class, 'halt'])->name('staff.secondary.halt');
     Route::post('admin/secondary-market/lift', [StaffSecondaryMarketController::class, 'lift'])->name('staff.secondary.lift');
     Route::post('admin/secondary-market/listings/{listing}/cancel', [StaffSecondaryMarketController::class, 'cancel'])->where('listing', '[0-9A-Za-z]{26}')

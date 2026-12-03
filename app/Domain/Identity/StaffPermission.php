@@ -8,11 +8,11 @@ final class StaffPermission
 {
     /**
      * The design's capabilities no role holds, and why: `not_built` until the console has the
-     * command (a participant freeze, capacity override, record edit and ledger correction as a linked
-     * entry under ADM-R02), and `by_rule` where BRS v2.0 bars every role, Superadmin included
-     * (ledger and audit entries are never deleted).
+     * command (a capacity override, record edit and ledger correction as a linked entry under
+     * ADM-R02), and `by_rule` where BRS v2.0 bars every role, Superadmin included (ledger and audit
+     * entries are never deleted). Freezing an account is built (#812), so it is held, not withheld.
      */
-    private const WITHHELD = ['accounts.freeze' => 'not_built', 'capacity.adjust' => 'not_built', 'records.edit' => 'not_built',
+    private const WITHHELD = ['capacity.adjust' => 'not_built', 'records.edit' => 'not_built',
         'ledger.correct' => 'not_built', 'records.delete' => 'by_rule'];
 
     /**
