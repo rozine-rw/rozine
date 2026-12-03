@@ -94,7 +94,7 @@ class StaffDashboardResource extends JsonResource
                 ['key' => 'frozen_accounts', 'count' => $board['frozen_accounts'], 'link' => $board['frozen_accounts'] > 0 ? $nav['staff'] : null]],
             'breaks' => $page['breaks'] === null ? null : array_map(fn (array $break): array => ['id' => $break['id'], 'reference' => $break['reference'],
                 'description' => StaffReconciliationResource::describe($break), 'gap' => $money($break['amount']), 'opened_at' => $break['opened_at'],
-                'age_days' => $break['age_days'], 'owner' => null, 'actions' => (object) []], $page['breaks']),
+                'age_days' => $break['age_days'], 'owner' => $break['owner'], 'actions' => (object) []], $page['breaks']),
             'capital_raised' => self::capitalRaised($board['capital']),
             'portfolio_health' => ['total' => $health['total'], 'healthy' => ['count' => $health['healthy'], 'pct' => $healthyPct],
                 'watch' => ['count' => $health['watch'], 'pct' => $health['total'] === 0 ? 0 : 100 - $healthyPct], 'distressed' => null],

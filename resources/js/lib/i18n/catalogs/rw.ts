@@ -9305,7 +9305,7 @@ const rw: Catalog = {
     'admin.book.filtered_body': 'Hitamo Byose urebe inyandiko zose.',
     'admin.exceptions.title': 'Ibidasanzwe bifunguye',
     'admin.exceptions.caption':
-        'Buri kidasanzwe kiguma hano, gifite igihe kimaze, kugeza gikemutse. Kugena ugikurikirana, kukizamura no kugikemura ntibiraboneka.',
+        'Buri kibazo kiguma hano, n’igihe kimaze, kugeza gikemutse. Shyiraho ugishinzwe, cyohereze hejuru ufite impamvu, kandi ugikemure wanditse uko cyakemutse.',
     'admin.exceptions.table': 'Ibidasanzwe bifunguye',
     'admin.exceptions.filter': 'Tandukanya ukurikije ubwoko',
     'admin.exceptions.count.open': {
@@ -9323,6 +9323,30 @@ const rw: Catalog = {
     'admin.exceptions.kind.audit': 'Igenzura ryihuse ryatinze',
     'admin.exceptions.kind.complaint': 'Ikirego',
     'admin.exceptions.kind.cart_release': "Irekurwa ry'agakapu",
+    'admin.exceptions.handle': 'Kurikirana',
+    'admin.exceptions.handle_named': 'Kurikirana {reference}',
+    'admin.exceptions.due': 'Kigomba gukemurwa {time}',
+    'admin.exceptions.overdue_since': 'Cyararenze kuva {time}',
+    'admin.exceptions.escalated': 'Cyoherejwe hejuru na {name}',
+    'admin.exceptions.assign.label': 'Ugishinzwe',
+    'admin.exceptions.assign.choose': 'Hitamo ugishinzwe',
+    'admin.exceptions.assign.send': 'Shyiraho',
+    'admin.exceptions.escalate.open': 'Ohereza hejuru',
+    'admin.exceptions.escalate.title': 'Ohereza hejuru {reference}',
+    'admin.exceptions.escalate.body':
+        'Vuga impamvu gikeneye abayobozi bo hejuru. Impamvu yandikwa n’izina ryawe kandi ikagaragara ku murongo.',
+    'admin.exceptions.escalate.cta': 'Ohereza hejuru',
+    'admin.exceptions.escalate.placeholder': 'Impamvu cyoherejwe hejuru',
+    'admin.exceptions.resolve.open': 'Gikemure',
+    'admin.exceptions.resolve.title': 'Gikemure {reference}',
+    'admin.exceptions.resolve.body':
+        'Andika ibyabonetse n’ibyakozwe. Uko cyakemutse byandikwa n’izina ryawe, kandi ikibazo kigafungwa burundu.',
+    'admin.exceptions.resolve.cta': 'Gikemure ugifunge',
+    'admin.exceptions.resolve.placeholder': 'Ibyabonetse n’ibyakozwe',
+    'admin.exceptions.resolve.elsewhere.complaint':
+        'Ikirego gikemurirwa ku rupapuro rw’Ibirego.',
+    'admin.exceptions.resolve.elsewhere.cart_release':
+        'Irekurwa ry’igitebo rikemurwa no kongera kurigerageza.',
     'admin.exceptions.retry': 'Ongera urekure',
     'admin.exceptions.retry_named': 'Ongera urekure {reference}',
     'admin.exceptions.retrying': 'Birarekurwa…',

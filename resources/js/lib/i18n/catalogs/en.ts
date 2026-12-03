@@ -9014,7 +9014,7 @@ const en = {
     'admin.book.filtered_body': 'Choose All to see the whole book.',
     'admin.exceptions.title': 'Open exceptions',
     'admin.exceptions.caption':
-        'Every exception stays here, aged, until it is resolved. Assigning, escalating and remedies are not available yet.',
+        'Every exception stays here, aged, until it is resolved. Assign an owner, escalate with a reason, and resolve with a written resolution.',
     'admin.exceptions.table': 'Open exceptions',
     'admin.exceptions.filter': 'Filter by kind',
     'admin.exceptions.count.open': {
@@ -9032,6 +9032,30 @@ const en = {
     'admin.exceptions.kind.audit': 'Overdue flash audit',
     'admin.exceptions.kind.complaint': 'Complaint',
     'admin.exceptions.kind.cart_release': 'Cart release',
+    'admin.exceptions.handle': 'Handle',
+    'admin.exceptions.handle_named': 'Handle {reference}',
+    'admin.exceptions.due': 'Due {time}',
+    'admin.exceptions.overdue_since': 'Overdue since {time}',
+    'admin.exceptions.escalated': 'Escalated by {name}',
+    'admin.exceptions.assign.label': 'Owner',
+    'admin.exceptions.assign.choose': 'Choose an owner',
+    'admin.exceptions.assign.send': 'Assign',
+    'admin.exceptions.escalate.open': 'Escalate',
+    'admin.exceptions.escalate.title': 'Escalate {reference}',
+    'admin.exceptions.escalate.body':
+        'Say why it needs more senior attention. The reason is recorded with your name and shown on the row.',
+    'admin.exceptions.escalate.cta': 'Escalate',
+    'admin.exceptions.escalate.placeholder': 'Why it is escalated',
+    'admin.exceptions.resolve.open': 'Resolve',
+    'admin.exceptions.resolve.title': 'Resolve {reference}',
+    'admin.exceptions.resolve.body':
+        'Write what was found and what was done. The resolution is recorded with your name, and the exception closes for good.',
+    'admin.exceptions.resolve.cta': 'Resolve and close',
+    'admin.exceptions.resolve.placeholder': 'What was found and done',
+    'admin.exceptions.resolve.elsewhere.complaint':
+        'A complaint is resolved on Complaints.',
+    'admin.exceptions.resolve.elsewhere.cart_release':
+        'A cart release is resolved by retrying it.',
     'admin.exceptions.retry': 'Retry release',
     'admin.exceptions.retry_named': 'Retry the release of {reference}',
     'admin.exceptions.retrying': 'Releasing…',
