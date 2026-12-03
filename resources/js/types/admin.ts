@@ -44,6 +44,7 @@ export type AdminSection =
 export type StaffRole =
     | 'founder'
     | 'analyst'
+    | 'supervisor'
     | 'approver'
     | 'compliance'
     | 'treasury'

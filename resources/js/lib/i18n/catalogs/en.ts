@@ -2671,6 +2671,8 @@ const en = {
         'Day institutions start getting reminders to top up for next month.',
     'admin.role.founder': 'Founder',
     'admin.role.access.founder': 'Approves policy changes',
+    'admin.role.supervisor': 'CMA supervisor',
+    'admin.role.access.supervisor': 'Reads everything, changes nothing',
     'admin.policy_changes.title': 'Policies the founders approve',
     'admin.policy_changes.intro': {
         one: 'A change to these takes effect only after {count} founder approves it.',

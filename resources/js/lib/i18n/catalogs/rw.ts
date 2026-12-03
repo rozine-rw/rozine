@@ -2787,6 +2787,8 @@ const rw: Catalog = {
         "Umunsi ibigo bitangira kwibutswa kongeramo amafaranga y'ukwezi gutaha.",
     'admin.role.founder': 'Uwashinze',
     'admin.role.access.founder': "Yemeza impinduka z'amategeko",
+    'admin.role.supervisor': 'Umugenzuzi wa CMA',
+    'admin.role.access.supervisor': 'Areba byose, nta cyo ahindura',
     'admin.policy_changes.title': 'Amategeko abashinze bemeza',
     'admin.policy_changes.intro': {
         one: 'Impinduka ikurikizwa ari uko uwashinze {count} ayemeje.',
