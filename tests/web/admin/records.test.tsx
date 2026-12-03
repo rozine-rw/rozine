@@ -215,7 +215,9 @@ describe('Ledger', () => {
         ).toHaveAttribute('href', '/preview/admin-ledger-entry');
         expect(within(drawer).queryByRole('textbox')).not.toBeInTheDocument();
         expect(
-            within(drawer).queryByRole('button', { name: 'Correct this entry' }),
+            within(drawer).queryByRole('button', {
+                name: 'Correct this entry',
+            }),
         ).not.toBeInTheDocument();
         expect(
             within(drawer).getByRole('link', {

@@ -93,7 +93,13 @@ it('pays an Investor back from Rozine’s own funds with a new entry linked both
             ->where('entry.from', 'Rozine compensation (own funds)')
             ->where('entry.postings.0.account_code', 'RZN-CMP')
             ->where('entry.actions.correct', ['url' => '/admin/ledger/'.$correction->id.'/corrections', 'method' => 'post']));
-    $this->actingAs($this->treasury)->get(route('staff.events.index'))->assertOk();
+    $events = [];
+    $this->actingAs(correctionStaff(['compliance'], 'Diane Compliance'))->get(route('staff.events.index'))->assertOk()
+        ->assertInertia(function (Assert $page) use (&$events): void {
+            $events = $page->toArray()['props']['events'];
+        });
+    expect(array_values(array_filter(array_column($events, 'action'), fn (array $action): bool => $action['code'] === 'ledger.correct')))
+        ->toBe([['code' => 'ledger.correct', 'label' => 'Corrected a ledger entry', 'tone' => 'amber']]);
 });
 
 it('takes back money credited in error, never below the available balance, and corrects an entry once', function (): void {
@@ -146,7 +152,8 @@ it('refuses what it cannot do, says why on the reason, and replays a repeated re
     $this->actingAs($this->treasury)->post(route('staff.ledger.correct', ['entry' => strtolower((string) Str::ulid())]), ($this->body)())
         ->assertSessionHasErrors(['reason' => 'This ledger entry no longer exists.']);
     expect($service->handle($this->treasury->id, $this->entry, 'sideways', '100', 'Reason.', (string) Str::uuid()))->toBe($refused('DIRECTION_INVALID'))
-        ->and($service->handle($this->treasury->id, $this->entry, 'credit', '0', 'Reason.', (string) Str::uuid()))->toBe($refused('AMOUNT_INVALID'));
+        ->and($service->handle($this->treasury->id, $this->entry, 'credit', '0', 'Reason.', (string) Str::uuid()))->toBe($refused('AMOUNT_INVALID'))
+        ->and($service->handle($this->treasury->id, $this->entry, 'credit', '100', '   ', (string) Str::uuid()))->toBe($refused('REASON_REQUIRED'));
 
     foreach (['compliance', 'analyst', 'approver'] as $role) {
         $post(($this->body)(), correctionStaff([$role], ucfirst($role)))->assertForbidden();

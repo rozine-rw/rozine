@@ -4225,21 +4225,26 @@ const fr: Catalog = {
     'admin.ledger.immutable':
         'Les écritures ne sont jamais modifiées. Une correction est une contre-passation distincte, liée ici.',
     'admin.ledger.open_events': 'Voir cette écriture dans le journal →',
-    'admin.ledger.correct.open': "Corriger cette écriture",
-    'admin.ledger.correct.title': "Corriger l’écriture {id}",
-    'admin.ledger.correct.explain': "Une correction est une nouvelle écriture liée à celle-ci. Cette écriture ne change jamais.",
-    'admin.ledger.correct.direction': "Dans quel sens va l’argent ?",
-    'admin.ledger.correct.credit': "Payer le client sur les fonds propres de Rozine",
-    'admin.ledger.correct.debit': "Reprendre un montant crédité par erreur",
-    'admin.ledger.correct.amount': "Montant (RWF)",
-    'admin.ledger.correct.amount_hint': "RWF entiers, 12 chiffres au plus.",
-    'admin.ledger.correct.continue': "Continuer",
-    'admin.ledger.correct.cancel': "Annuler",
-    'admin.ledger.correct.stage_title': "Passer la correction",
-    'admin.ledger.correct.stage_body_credit': "Verse {amount} sur le solde disponible du portefeuille, sur les fonds propres de Rozine, lié à l’écriture {id}.",
-    'admin.ledger.correct.stage_body_debit': "Reprend {amount} sur le solde disponible du portefeuille, lié à l’écriture {id}.",
-    'admin.ledger.correct.cta': "Passer la correction",
-    'admin.ledger.correct.placeholder': "Pourquoi corriger cette écriture ? ex. Dépôt crédité deux fois par le prestataire, ticket T-1042.",
+    'admin.ledger.correct.open': 'Corriger cette écriture',
+    'admin.ledger.correct.title': 'Corriger l’écriture {id}',
+    'admin.ledger.correct.explain':
+        'Une correction est une nouvelle écriture liée à celle-ci. Cette écriture ne change jamais.',
+    'admin.ledger.correct.direction': 'Dans quel sens va l’argent ?',
+    'admin.ledger.correct.credit':
+        'Payer le client sur les fonds propres de Rozine',
+    'admin.ledger.correct.debit': 'Reprendre un montant crédité par erreur',
+    'admin.ledger.correct.amount': 'Montant (RWF)',
+    'admin.ledger.correct.amount_hint': 'RWF entiers, 12 chiffres au plus.',
+    'admin.ledger.correct.continue': 'Continuer',
+    'admin.ledger.correct.cancel': 'Annuler',
+    'admin.ledger.correct.stage_title': 'Passer la correction',
+    'admin.ledger.correct.stage_body_credit':
+        'Verse {amount} sur le solde disponible du portefeuille, sur les fonds propres de Rozine, lié à l’écriture {id}.',
+    'admin.ledger.correct.stage_body_debit':
+        'Reprend {amount} sur le solde disponible du portefeuille, lié à l’écriture {id}.',
+    'admin.ledger.correct.cta': 'Passer la correction',
+    'admin.ledger.correct.placeholder':
+        'Pourquoi corriger cette écriture ? ex. Dépôt crédité deux fois par le prestataire, ticket T-1042.',
     'admin.events.immutable':
         "Les journaux d'audit sont immuables. Rien sur cet écran ne peut être modifié ni supprimé.",
     'admin.events.title': "Piste d'audit",

@@ -40,7 +40,9 @@ export default function AdminLedger(props: AdminLedgerProps) {
     const typing = useSearchAsYouType(props.search, runSearch);
     const search = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        typing.submit(String(new FormData(event.currentTarget).get('q')));
+        const term = new FormData(event.currentTarget).get('q');
+
+        typing.submit(typeof term === 'string' ? term : '');
     };
 
     return (

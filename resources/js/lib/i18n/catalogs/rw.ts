@@ -4202,21 +4202,26 @@ const rw: Catalog = {
     'admin.ledger.immutable':
         'Ibyanditswe mu gitabo ntibihindurwa. Ikosora ni icyanditswe cyaryo kinyuranye, gihuzwa hano.',
     'admin.ledger.open_events': "Reba iki cyanditswe mu bubiko bw'ibikorwa →",
-    'admin.ledger.correct.open': "Kosora iki cyanditswe",
-    'admin.ledger.correct.title': "Kosora icyanditswe {id}",
-    'admin.ledger.correct.explain': "Ikosora ni icyanditswe gishya gihujwe n’iki. Iki cyanditswe ntigihinduka.",
-    'admin.ledger.correct.direction': "Amafaranga ajya he?",
-    'admin.ledger.correct.credit': "Kwishyura umukiriya mu mafaranga ya Rozine ubwayo",
-    'admin.ledger.correct.debit': "Gusubiza amafaranga yashyizweho ku makosa",
-    'admin.ledger.correct.amount': "Amafaranga (RWF)",
-    'admin.ledger.correct.amount_hint': "RWF zuzuye, imibare 12 ntarengwa.",
-    'admin.ledger.correct.continue': "Komeza",
-    'admin.ledger.correct.cancel': "Hagarika",
-    'admin.ledger.correct.stage_title': "Shyiraho ikosora",
-    'admin.ledger.correct.stage_body_credit': "Ishyira {amount} ku mafaranga aboneka mu gikapu, avuye mu mafaranga ya Rozine, bihujwe n’icyanditswe {id}.",
-    'admin.ledger.correct.stage_body_debit': "Ikura {amount} ku mafaranga aboneka mu gikapu, bihujwe n’icyanditswe {id}.",
-    'admin.ledger.correct.cta': "Shyiraho ikosora",
-    'admin.ledger.correct.placeholder': "Kuki iki cyanditswe gikosorwa? urugero: Kubitsa kwanditswe kabiri, itike T-1042.",
+    'admin.ledger.correct.open': 'Kosora iki cyanditswe',
+    'admin.ledger.correct.title': 'Kosora icyanditswe {id}',
+    'admin.ledger.correct.explain':
+        'Ikosora ni icyanditswe gishya gihujwe n’iki. Iki cyanditswe ntigihinduka.',
+    'admin.ledger.correct.direction': 'Amafaranga ajya he?',
+    'admin.ledger.correct.credit':
+        'Kwishyura umukiriya mu mafaranga ya Rozine ubwayo',
+    'admin.ledger.correct.debit': 'Gusubiza amafaranga yashyizweho ku makosa',
+    'admin.ledger.correct.amount': 'Amafaranga (RWF)',
+    'admin.ledger.correct.amount_hint': 'RWF zuzuye, imibare 12 ntarengwa.',
+    'admin.ledger.correct.continue': 'Komeza',
+    'admin.ledger.correct.cancel': 'Hagarika',
+    'admin.ledger.correct.stage_title': 'Shyiraho ikosora',
+    'admin.ledger.correct.stage_body_credit':
+        'Ishyira {amount} ku mafaranga aboneka mu gikapu, avuye mu mafaranga ya Rozine, bihujwe n’icyanditswe {id}.',
+    'admin.ledger.correct.stage_body_debit':
+        'Ikura {amount} ku mafaranga aboneka mu gikapu, bihujwe n’icyanditswe {id}.',
+    'admin.ledger.correct.cta': 'Shyiraho ikosora',
+    'admin.ledger.correct.placeholder':
+        'Kuki iki cyanditswe gikosorwa? urugero: Kubitsa kwanditswe kabiri, itike T-1042.',
     'admin.events.immutable':
         "Inyandiko z'igenzura ntizihinduka. Nta kintu kuri iyi paji gishobora guhindurwa cyangwa gusibwa.",
     'admin.events.title': "Ububiko bw'igenzura",

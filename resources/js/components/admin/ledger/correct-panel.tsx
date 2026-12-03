@@ -26,9 +26,7 @@ export function CorrectPanel({
     viewer: StaffViewer;
 }) {
     const { t } = useTranslation();
-    const [step, setStep] = useState<'closed' | 'amount' | 'reason'>(
-        'closed',
-    );
+    const [step, setStep] = useState<'closed' | 'amount' | 'reason'>('closed');
     const [direction, setDirection] = useState<Direction>('credit');
     const [amount, setAmount] = useState('');
     const [requestId, setRequestId] = useState(() => crypto.randomUUID());
@@ -75,6 +73,7 @@ export function CorrectPanel({
             aria-label={t('admin.ledger.correct.title', { id: entryId })}
             onSubmit={(event) => {
                 event.preventDefault();
+
                 if (valid) {
                     setStep('reason');
                 }
