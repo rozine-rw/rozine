@@ -29,7 +29,6 @@ use Illuminate\Support\Str;
  * @phpstan-import-type Engagement from \App\Application\Auditor\GetBusinessAuditEngagement
  * @phpstan-import-type NearbyPartner from \App\Application\Auditor\GetBusinessAuditEngagement
  * @phpstan-import-type Readiness from \App\Application\Evidence\Contracts\StatementStore
- *
  * @phpstan-import-type Fields from StaffAccountFreezeResource
  *
  * @phpstan-type Page array{

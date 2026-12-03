@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 use App\Application\Business\Contracts\AcceptedApplicationStore;
 use App\Domain\Operations\CommandRejection;
-use App\Models\BusinessProfile;
 use App\Models\BusinessExposureReservation;
+use App\Models\BusinessProfile;
 use Tests\Support\AccountFreezeFixture;
 use Tests\Support\AuditSealingFixture;
 use Tests\Support\BusinessCreditFactsFixture;

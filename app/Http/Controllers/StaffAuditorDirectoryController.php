@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Application\Identity\Contracts\AccountFreezes;
 use App\Application\Auditor\BrowseAuditorDirectory;
 use App\Application\Auditor\GetAuditorCoverage;
 use App\Application\Auditor\RecordAuditorStanding;
+use App\Application\Identity\Contracts\AccountFreezes;
 use App\Application\Identity\GetStaffAccess;
 use App\Application\Identity\ReviewRoleApplications;
 use App\Http\Requests\Staff\DecideAuditorLicenceRequest;

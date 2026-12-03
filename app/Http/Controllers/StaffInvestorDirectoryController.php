@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Application\Identity\Contracts\AccountFreezes;
 use App\Application\Identity\BrowseInvestorDirectory;
+use App\Application\Identity\Contracts\AccountFreezes;
 use App\Application\Identity\GetStaffAccess;
 use App\Application\Identity\ReviewInvestorVerifications;
 use App\Http\Requests\Staff\ListInvestorDirectoryRequest;

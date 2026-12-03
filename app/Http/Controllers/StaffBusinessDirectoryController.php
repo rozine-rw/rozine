@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Application\Identity\Contracts\AccountFreezes;
 use App\Application\Auditor\GetBusinessAuditEngagement;
 use App\Application\Auditor\ManageBusinessAudit;
 use App\Application\Business\BrowseBusinessDirectory;
@@ -13,6 +12,7 @@ use App\Application\Business\OnboardBusiness;
 use App\Application\Evidence\GetStaffStatementAuditReadiness;
 use App\Application\Evidence\RequestStatementReview;
 use App\Application\Identity\BrowseRoleAccessRequests;
+use App\Application\Identity\Contracts\AccountFreezes;
 use App\Application\Identity\GetStaffAccess;
 use App\Application\Identity\ReviewRoleApplications;
 use App\Application\Operations\PlatformPolicies;
