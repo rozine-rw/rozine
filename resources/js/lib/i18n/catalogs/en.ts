@@ -1901,6 +1901,11 @@ const en = {
         'Halt resale of one note, whether or not it has a listing open.',
     'admin.market.notes.empty': 'No note has been issued yet.',
     'admin.market.notes.halted': 'Halted',
+    'admin.market.activity.label': 'Trade activity by day',
+    'admin.market.activity.day': {
+        one: '{day}: {count} trade worth {value}',
+        other: '{day}: {count} trades worth {value}',
+    },
     'admin.market.trades.title': 'Recent trades',
     'admin.market.trades.table': 'Recent trades',
     'admin.market.trades.summary': {
@@ -2135,8 +2140,9 @@ const en = {
     'admin.design.secondary_market.kpi.orders.sub': 'On the book',
     'admin.design.secondary_market.kpi.trades': 'Total Trades',
     'admin.design.secondary_market.kpi.trades.sub': 'All time',
-    'admin.design.secondary_market.kpi.tradable': 'Tradable Notes',
-    'admin.design.secondary_market.kpi.tradable.sub': 'Repaying · funded',
+    'admin.design.secondary_market.kpi.tradable': 'Issued Notes',
+    'admin.design.secondary_market.kpi.tradable.sub':
+        'Issued to investors, any state',
     'admin.design.secondary_market.activity.title': 'Trade activity',
     'admin.design.secondary_market.activity.empty': 'No trades to chart yet.',
     'admin.design.secondary_market.market.title': 'Market by note',
