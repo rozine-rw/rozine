@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use PragmaRX\Google2FA\Google2FA;
+use Tests\Support\AccountFreezeFixture;
 use Tests\Support\DecoratedPrimaryReservations;
 use Tests\Support\InvestorWalletFixture;
 use Tests\Support\PrimaryReservationFixture;
@@ -256,6 +257,14 @@ it('refuses a stale revision or acknowledgement, an unknown checkout and an elap
     expect(($this->confirm)($checkout->id, $quote))->toMatchArray(['status' => 'rejected', 'code' => 'CART_RESERVATION_EXPIRED'])
         ->and(PrimaryCommitment::query()->count())->toBe(0)
         ->and(InvestorCartCheckoutVersion::query()->count())->toBe(1);
+});
+
+it('buys nothing from a held checkout once the account is frozen (#812)', function (): void {
+    ['checkout' => $checkout, 'quote' => $quote] = ($this->held)();
+    AccountFreezeFixture::freeze($this->party);
+
+    expect(($this->confirm)($checkout->id, $quote))->toMatchArray(['status' => 'rejected', 'code' => 'RESTRICTION_ACTIVE', 'http_status' => 409])
+        ->and(PrimaryCommitment::query()->count())->toBe(0);
 });
 
 it('refuses the whole cart when one line can no longer be admitted, naming it', function (): void {

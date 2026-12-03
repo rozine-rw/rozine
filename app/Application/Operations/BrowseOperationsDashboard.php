@@ -8,6 +8,7 @@ use App\Application\Business\Contracts\InvestorDealCatalogue;
 use App\Application\Business\Contracts\ServicingRecord;
 use App\Application\Business\Contracts\StaffApplicationQueue;
 use App\Application\Identity\AuthorizeStaffPermission;
+use App\Application\Identity\Contracts\Complaints;
 use App\Application\Identity\Contracts\InvestorDirectoryStore;
 use App\Application\Identity\Contracts\StaffDirectoryStore;
 use App\Application\Operations\Contracts\OperationsDashboardStore;
@@ -22,6 +23,10 @@ use Carbon\CarbonImmutable;
  * viewer who holds `applications.review`, as the queue itself requires: anyone else gets neither
  * the count nor a single row, so unreleased application details never leave the queue's guard.
  *
+ * Complaints late counts the unresolved complaints past their 4-hour acknowledgement or 48-hour
+ * resolution clock (BRS v4.1 CMP-R03), for a viewer who holds `complaints.answer`; anyone else gets
+ * null, as for the applications queue.
+ *
  * Frozen accounts counts frozen operators, the only accounts that can be frozen today.
  *
  * Portfolio health reads every issued note (repaying) by its Business's newest published monthly
@@ -35,7 +40,7 @@ use Carbon\CarbonImmutable;
  * @phpstan-type RiskSector array{sector: string, principal: string, notes: int, campaigns: list<string>, at_risk: bool}
  * @phpstan-type Dashboard array{
  *     figures: Figures, matured: int|null, verified_investors: int, kyc_awaiting: int, applications_pending: int|null, frozen_accounts: int,
- *     pending: list<array<string, mixed>>, sectors: list<RiskSector>,
+ *     complaints_late: int|null, pending: list<array<string, mixed>>, sectors: list<RiskSector>,
  *     health: array{total: int, healthy: int, watch: int, distressed: null},
  *     capital: array{from: string|null, to: string|null, grain: 'year'|'month'|'day'|'hour', bars: list<Bar>}
  * }
@@ -50,7 +55,7 @@ final class BrowseOperationsDashboard
 
     public function __construct(private OperationsDashboardStore $store, private InvestorDirectoryStore $investors,
         private StaffApplicationQueue $applications, private AuthorizeStaffPermission $staff, private InvestorDealCatalogue $deals,
-        private StaffDirectoryStore $operators, private ServicingRecord $servicing) {}
+        private StaffDirectoryStore $operators, private ServicingRecord $servicing, private Complaints $complaints) {}
 
     /**
      * @param  string|null  $from  a Kigali local `Y-m-d\TH:i`, or null for no lower bound
@@ -73,6 +78,7 @@ final class BrowseOperationsDashboard
         return ['figures' => $figures, 'matured' => $matured === 0 ? null : $matured, 'verified_investors' => $investors['counts']['verified'], 'kyc_awaiting' => $investors['awaiting_review'],
             'applications_pending' => $queue === null ? null : (int) $queue['counts']['pending'], 'pending' => $pending,
             'frozen_accounts' => $this->operators->directory('all', '')['counts']['frozen'],
+            'complaints_late' => $this->staff->currentlyHolds($actorId, 'complaints.answer') ? count($this->complaints->overdue(CarbonImmutable::now('UTC'))) : null,
             ...$this->health(), 'capital' => $this->capitalChart($from, $to)];
     }
 

@@ -1923,7 +1923,10 @@ export type InvestorNotice = {
           };
       }
     | {
-          kind: 'support.complaint_answered' | 'support.complaint_resolved';
+          kind:
+              | 'support.complaint_acknowledged'
+              | 'support.complaint_answered'
+              | 'support.complaint_resolved';
           facts: { reference: string };
       }
     | {
