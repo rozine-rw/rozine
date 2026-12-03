@@ -32,7 +32,9 @@ namespace App\Application\Business\Contracts;
  *     id: string, at: string, actor: string, subject: string|null, reason: string|null,
  *     command: 'business.authority.configure'|'business.authority.revoke'|'campaign.publish'|'campaign.cancel'|'campaign.expire'|'campaign.failed_closing'|'campaign.disburse'|'note.repay'|'report.publish'
  * }
- * @phpstan-type Detail array{row: DirectoryRow, notes: list<Note>, history: list<HistoryEntry>}
+ * @phpstan-type Detail array{row: DirectoryRow, party_id: string, notes: list<Note>, history: list<HistoryEntry>}
+ *
+ * A Detail's `party_id` is the Business's entity Party, which a staff freeze (#812) acts on.
  */
 interface BusinessDirectoryStore
 {

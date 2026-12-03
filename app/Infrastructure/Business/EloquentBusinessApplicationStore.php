@@ -17,6 +17,7 @@ use App\Application\Business\Contracts\ServicingRecord;
 use App\Application\Business\WithBusinessAuthority;
 use App\Application\Evidence\Contracts\StatementStore;
 use App\Application\Evidence\WithBusinessStatementVerification;
+use App\Application\Identity\Contracts\AccountFreezes;
 use App\Application\Identity\Contracts\IdentityAccessStore;
 use App\Application\Identity\Contracts\IdentityRepository;
 use App\Application\Identity\WithCurrentConsent;
@@ -45,6 +46,7 @@ use App\Models\BusinessApplicationSubmission;
 use App\Models\BusinessApplicationVersion;
 use App\Models\BusinessCampaign;
 use App\Models\BusinessExposureReservation;
+use App\Models\BusinessProfile;
 use Closure;
 use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -92,6 +94,7 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
         private PublishedApplicationReport $publishedReports,
         private ChangeFeed $changes,
         private ServicingRecord $servicing,
+        private AccountFreezes $freezes,
     ) {}
 
     /**
@@ -127,7 +130,9 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
             }
 
             return $this->creditFacts->withCurrent($business['id'], function (?array $credit) use ($business, $verification, $application, $binding, $submitted, $reservation, $operation, $passedGate): mixed {
-                if ($credit['facts']['restriction_active'] ?? false) {
+                // A frozen Business cannot launch a new raise (#812).
+                if (($credit['facts']['restriction_active'] ?? false)
+                    || $this->freezes->isFrozen((string) BusinessProfile::query()->whereKey($business['id'])->value('entity_party_id'))) {
                     throw new CommandRejection('RESTRICTION_ACTIVE', revision: $application->revision);
                 }
                 $quote = $this->currentQuote($application, $business, $verification, $credit, $reservation->id);

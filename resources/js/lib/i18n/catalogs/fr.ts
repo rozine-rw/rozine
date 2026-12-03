@@ -4146,18 +4146,18 @@ const fr: Catalog = {
     'admin.table.scroll_hint':
         'Faites défiler sur le côté pour voir toutes les colonnes.',
     'admin.parties.freeze_caption':
-        "Le gel retire immédiatement l'accès du compte à l'application {app}. Réversible à tout moment ; le gel et la levée portent un motif et un nom.",
+        "Le gel arrête aussitôt les dépôts, investissements, échanges, retraits et nouvelles levées dans l'application {app}. Les remboursements et versements sur les titres émis continuent. Réversible à tout moment ; le gel et la levée portent un motif et un nom.",
     'admin.parties.restrictions': 'Historique des gels',
     'admin.parties.restrictions_empty': "Ce compte n'a jamais été gelé.",
     'admin.parties.stage.freeze.title': 'Geler {name}',
     'admin.parties.stage.freeze.body':
-        "L'accès à l'application {app} s'arrête aussitôt. Dites pourquoi, pour que la levée puisse être jugée.",
+        "Les dépôts, investissements, échanges, retraits et nouvelles levées dans l'application {app} s'arrêtent aussitôt. Dites pourquoi, pour que la levée puisse être jugée.",
     'admin.parties.stage.freeze.cta': 'Geler le compte',
     'admin.parties.stage.freeze.placeholder':
         'ex. Alerte fraude FA-2291 du prestataire sur la destination de versement.',
     'admin.parties.stage.release.title': 'Réactiver {name}',
     'admin.parties.stage.release.body':
-        "L'accès à l'application {app} revient aussitôt. Dites ce qui a levé le motif du gel.",
+        "Tout ce que le gel avait arrêté dans l'application {app} fonctionne de nouveau. Dites ce qui a levé le motif du gel.",
     'admin.parties.stage.release.cta': 'Réactiver le compte',
     'admin.parties.stage.release.placeholder':
         'ex. Le prestataire a clos FA-2291 comme faux positif ; destination revérifiée.',

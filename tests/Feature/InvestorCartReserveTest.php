@@ -28,6 +28,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use PragmaRX\Google2FA\Google2FA;
+use Tests\Support\AccountFreezeFixture;
 use Tests\Support\InvestorWalletFixture;
 use Tests\Support\PrimaryReservationFixture;
 
@@ -306,6 +307,13 @@ it('defers campaign expiry while a cart checkout still holds a line in it, expir
             ->settleExpiredCampaign($this->campaign->id, (string) Str::ulid()))))->reason->toBe('CAMPAIGN_SETTLEMENT_REQUIRED')
         ->and(DB::table('primary_campaign_expiry_settlements')->count())->toBe(0)
         ->and($held['data']['lines'])->toHaveCount(2);
+});
+
+it('gives a frozen account no cart hold (#812)', function (): void {
+    $quote = ($this->cart)();
+    AccountFreezeFixture::freeze($this->party);
+
+    expect(($this->refusal)(fn () => ($this->reserve)($quote)))->reason->toBe('RESTRICTION_ACTIVE');
 });
 
 it('gives a restricted account no cart hold', function (): void {

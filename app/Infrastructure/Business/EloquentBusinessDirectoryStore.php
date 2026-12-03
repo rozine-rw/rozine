@@ -127,6 +127,7 @@ final class EloquentBusinessDirectoryStore implements BusinessDirectoryStore
         usort($history, fn (array $first, array $second): int => [$second['at'], $second['id']] <=> [$first['at'], $first['id']]);
 
         return ['row' => $this->row($record, $this->ratings([$businessId])),
+            'party_id' => (string) DB::table('business_profiles')->where('id', $businessId)->value('entity_party_id'),
             'notes' => array_values($campaigns->map(fn (BusinessCampaign $campaign): array => ['id' => $campaign->id, 'title' => $title($campaign),
                 'status' => match (true) {
                     $closures->has($campaign->id) => 'failed',
