@@ -146,6 +146,21 @@ test('rows carry real KYC states, ledger money and issued holdings, and the chip
     expect($case->status)->toBe('submitted');
 });
 
+test('someone whose Investor role ended when they switched to another role is not counted as an Investor (#824)', function (): void {
+    $switched = User::factory()->create(['name' => 'Diane Mukamana', 'party_id' => Party::factory()]);
+    directorySubmitted($switched);
+    RoleMembership::factory()->create(['party_id' => $switched->party_id, 'role' => 'investor', 'status' => 'revoked']);
+    RoleMembership::factory()->active()->create(['party_id' => $switched->party_id, 'role' => 'auditor']);
+    $investor = User::factory()->create(['name' => 'Eric Nshuti', 'party_id' => Party::factory()]);
+    RoleMembership::factory()->active()->create(['party_id' => $investor->party_id, 'role' => 'investor']);
+
+    $this->actingAs($this->officer)->get(route('staff.investors.index'))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('stats.0.value.value', 1)
+            ->where('chips', fn (Collection $chips): bool => $chips->pluck('count', 'key')->all()
+                === ['all' => 1, 'verified' => 0, 'pending' => 1, 'kyc_overdue' => 0, 'frozen' => 0, 'restricted' => 0])
+            ->where('directory.rows', fn (Collection $rows): bool => $rows->pluck('name')->all() === ['Eric Nshuti']));
+});
+
 test("a person's committed cash shows beside their holdings until the notes issue", function (): void {
     ['commitments' => $commitments] = PrimaryHoldingFixture::committed(['540'], fund: false);
     $partyId = DB::table('primary_reservations')->where('id', $commitments[0]->primary_reservation_id)->value('party_id');

@@ -9,8 +9,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Str;
 
 /**
- * `AdminCoverageProps` (`staff-coverage-v1`) from the live coverage read. Each district a Business
- * operates in carries the server's count of reachable partners and open audits and its verdict;
+ * `AdminCoverageProps` (`staff-coverage-v1`) from the live coverage read. Every district of Rwanda
+ * carries the server's count of reachable partners and open audits and its verdict;
  * a district with partners opens the Audit Partner directory. The figures count every district,
  * whatever the search; the search matches the district and its province.
  *
