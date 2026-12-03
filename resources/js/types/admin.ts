@@ -1136,7 +1136,11 @@ export type PartyDetail = {
     audit?: BusinessAudit | null;
     /** A Business's readiness requirements triggered so far (RDY-R03); absent for other parties. */
     readiness?: ReadinessRequirementRow[];
-    links: { close: RouteLink };
+    links: {
+        close: RouteLink;
+        /** A party managed on its own full page (a Business): the drawer becomes a quick look that opens it. */
+        workspace?: RouteLink;
+    };
     actions: {
         freeze?: RouteAction;
         release?: RouteAction;
@@ -1236,6 +1240,12 @@ export type AdminPartiesProps = AdminFrameShellProps & {
     onboard?: OnboardBusinessAction | null;
     /** Businesses only: the business just onboarded, and whether its representative can open the Business app yet. */
     onboarded?: BusinessOnboarded | null;
+};
+
+/** One party's full-page workspace: its 360 and every control on it, side by side (Erastus, 3 Dec 2026). */
+export type AdminPartyWorkspaceProps = AdminFrameShellProps & {
+    party: PartyDetail;
+    links: { directory: RouteLink };
 };
 
 export type BusinessOnboarded = {

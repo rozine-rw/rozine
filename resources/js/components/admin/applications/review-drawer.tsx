@@ -101,6 +101,7 @@ export function ReviewDrawer({
         <Drawer
             label={t('admin.review.label', { business: review.business })}
             close={review.links.close}
+            variant="page"
         >
             <div className="rz-scroll min-h-0 flex-1 overflow-y-auto">
                 <div className="bg-[#0d1a31] px-[26px] py-[22px] text-white">

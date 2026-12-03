@@ -27,6 +27,23 @@ class StaffInvestorDirectoryController extends Controller
 
     public function index(ListInvestorDirectoryRequest $request, GetStaffAccess $access): Response|StaffInvestorDirectoryResource
     {
+        return $this->page($request, $access, null);
+    }
+
+    /**
+     * One Investor's full-page workspace (Erastus, 3 Dec 2026): the same 360 and controls as the
+     * directory's drawer, laid out on their own page. An Investor the viewer can't see is not found.
+     */
+    public function show(ListInvestorDirectoryRequest $request, GetStaffAccess $access, string $investor): Response
+    {
+        /** @var Response $page */
+        $page = $this->page($request, $access, $investor);
+
+        return $page;
+    }
+
+    private function page(ListInvestorDirectoryRequest $request, GetStaffAccess $access, ?string $workspace): Response|StaffInvestorDirectoryResource
+    {
         $actorId = (int) $request->user()?->getAuthIdentifier();
         /** @var 'all'|'verified'|'pending'|'kyc_overdue'|'frozen'|'restricted' $chip */
         $chip = (string) $request->validated('chip', 'all');
@@ -34,8 +51,9 @@ class StaffInvestorDirectoryController extends Controller
         $sort = (string) $request->validated('sort', 'portfolio');
         $search = trim((string) $request->validated('q', ''));
         $verification = $request->validated('verification');
-        $selected = $verification === null ? $request->validated('investor') : $this->directory->partyForVerification($actorId, (string) $verification);
+        $selected = $workspace ?? ($verification === null ? $request->validated('investor') : $this->directory->partyForVerification($actorId, (string) $verification));
         $party = $selected === null ? null : $this->directory->party($actorId, (string) $selected);
+        abort_if($workspace !== null && $party === null, 404);
         $caseId = $party['row']['verification_id'] ?? null;
         $staff = $access->handle($actorId);
 
@@ -45,6 +63,12 @@ class StaffInvestorDirectoryController extends Controller
             'roles' => $staff['roles'], 'permissions' => $staff['allowed_actions'],
             'freeze' => $party === null ? null : ['freeze' => $this->freezes->current($party['row']['party_id']), 'trail' => $this->freezes->trail($party['row']['party_id'])]]);
 
-        return $request->routeIs('api.*') ? $resource : Inertia::render('admin/parties', $resource->resolve($request));
+        if ($request->routeIs('api.*')) {
+            return $resource;
+        }
+
+        return $workspace === null ? Inertia::render('admin/parties', $resource->resolve($request))
+            : Inertia::render('admin/party-workspace', [...$resource->resolve($request),
+                'links' => ['directory' => ['url' => route('staff.investors.index', [], false), 'method' => 'get']]]);
     }
 }

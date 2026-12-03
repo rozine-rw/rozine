@@ -458,6 +458,7 @@
         "resources/js/components/admin/parties/invite-operator.tsx",
         "resources/js/components/admin/parties/onboard-business.tsx",
         "resources/js/components/admin/parties/party-drawer.tsx",
+        "resources/js/components/admin/parties/party-sections.tsx",
         "resources/js/components/admin/parties/pending-staff-approvals.tsx",
         "resources/js/components/admin/parties/permission-matrix.tsx",
         "resources/js/components/admin/parties/review-queue.tsx",
@@ -825,6 +826,7 @@
         "resources/js/pages/admin/messaging.tsx",
         "resources/js/pages/admin/notes.tsx",
         "resources/js/pages/admin/parties.tsx",
+        "resources/js/pages/admin/party-workspace.tsx",
         "resources/js/pages/admin/payments.tsx",
         "resources/js/pages/admin/primary-market.tsx",
         "resources/js/pages/admin/reconciliation.tsx",
@@ -905,10 +907,10 @@
         "resources/js/pages/welcome.tsx"
     ],
     "counts": {
-        "totalTrackedSources": 874,
+        "totalTrackedSources": 876,
         "generated": 382,
         "declarationOnly": 22,
-        "authoredExecutable": 470
+        "authoredExecutable": 472
     },
-    "coverageSetSha256": "6c1e767c2d32652935da9cf5bcc16ba2ca1b72a6ea5ff0e4063f9a7e2152a165"
+    "coverageSetSha256": "ccaaf0b4b3ef56567370b42ce0c31ad55df303ae4ae63b287e349a078011d597"
 }

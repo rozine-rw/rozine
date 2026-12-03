@@ -10511,6 +10511,10 @@ const fr: Catalog = {
     'admin.parties.coverage.weekly': 'Missions max par semaine',
     'admin.parties.coverage.address': 'Adresse enregistrée',
     'admin.parties.coverage.no_address': 'Pas encore fournie',
+    'admin.workspace.breadcrumb': "Fil d'Ariane",
+    'admin.workspace.quick_look':
+        'Ceci est un aperçu. Les vérifications, décisions et contrôles du compte sont sur la page complète.',
+    'admin.workspace.open': 'Ouvrir la page complète',
 };
 
 export default fr;

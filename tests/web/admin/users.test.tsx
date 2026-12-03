@@ -335,6 +335,8 @@ describe('Users', () => {
         const drawer = screen.getByRole('dialog', {
             name: 'Bosco Mixed, user account',
         });
+        // Reviews open as a full page over the list (Erastus, 3 Dec 2026).
+        expect(drawer).toHaveAttribute('data-variant', 'page');
         expect(drawer).toHaveTextContent('2@example.test');
         expect(
             within(drawer).getByRole('region', { name: 'Roles' }),
