@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 
@@ -17,7 +18,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $reason
  * @property int $actor_user_id
  * @property string $operation_id
- * @property \Carbon\CarbonImmutable $created_at
+ * @property CarbonImmutable $created_at
  */
 class LedgerCorrection extends Model
 {
