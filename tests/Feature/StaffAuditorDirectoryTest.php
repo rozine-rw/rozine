@@ -91,6 +91,8 @@ test('rows carry real standing, licences and engagements, and the chips and sear
     $engagement = AuditAssignmentFixture::engagement($verified['party']->id, 'accepted', $business->id);
     AuditAssignmentFixture::engagement($verified['party']->id, 'completed');
     $expiring = auditorDirectoryStanding('Diane Uwase', 'active', now('Africa/Kigali')->addDays(10)->format('Y-m-d'));
+    // A partner's registered address gives the registry its District column (#824).
+    $expiring->forceFill(['state' => [...$expiring->state, 'address' => ['province' => 'Northern', 'district' => 'Musanze', 'sector' => 'Muhoza', 'cell' => 'Ruhengeri', 'street' => 'NM 12 St']]])->save();
     auditorDirectoryStanding('Eric Nkusi', 'active', now('Africa/Kigali')->subDay()->format('Y-m-d'));
     auditorDirectoryStanding('Fabrice Gatete', 'revoked', now('Africa/Kigali')->addYear()->format('Y-m-d'));
 
@@ -110,6 +112,8 @@ test('rows carry real standing, licences and engagements, and the chips and sear
                         'licence' => 'SYNTHETIC-CPA', 'district' => null, 'active_engagements' => 1, 'on_time_pct' => null, 'share_mtd' => null,
                         'standing' => 'active', 'frozen' => false, 'link' => ['url' => '/admin/auditors?auditor='.$verified['party']->id, 'method' => 'get']]
                     && $rows->firstWhere('name', 'Diane Uwase')['licence'] === $expiring->state['standing']['licence']
+                    && $rows->pluck('district', 'name')->all() === ['Aline Mukamana' => null, 'Bosco Habimana' => null, 'Claude Niyonzima' => null,
+                        'Diane Uwase' => 'Musanze', 'Eric Nkusi' => null, 'Fabrice Gatete' => null]
                     && $rows->firstWhere('name', 'Aline Mukamana')['id'] === $joined['party']->id;
             }));
 

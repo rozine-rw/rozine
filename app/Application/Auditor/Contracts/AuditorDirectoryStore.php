@@ -15,7 +15,7 @@ namespace App\Application\Auditor\Contracts;
  *
  * @phpstan-type Standing 'active'|'pending'|'licence_expired'|'suspended'
  * @phpstan-type DirectoryRow array{
- *     party_id: string, name: string, email: string, licence: string|null, standing: Standing, active_engagements: int
+ *     party_id: string, name: string, email: string, licence: string|null, standing: Standing, active_engagements: int, district: string|null
  * }
  * @phpstan-type Counts array{all: int, active: int, pending: int, licence_expired: int, suspended: int}
  * @phpstan-type QueueEntry array{party_id: string, name: string, licence: string, expires_on: string, submitted_at: string, renewal: bool}

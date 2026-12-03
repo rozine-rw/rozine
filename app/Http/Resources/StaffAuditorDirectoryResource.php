@@ -11,9 +11,10 @@ use Illuminate\Http\Resources\Json\JsonResource;
 /**
  * The designed Audit Partner network (`admin/parties`, kind auditor) from live records: the four
  * figures, the chips with their counts, the first sixty matches and one partner's 360 with their
- * licence, engagements and accreditation history. Fields the platform does not record yet are not
- * invented: no firm, ICPAR member ID or district is captured, no on-time record is kept and no audit
- * fee has been paid, so those read null; no partner can be frozen. A licence waiting for review
+ * licence, engagements and accreditation history. A row's district is the district of the partner's
+ * registered address (#824). Fields the platform does not record yet are not invented: no firm or
+ * ICPAR member ID is captured, no report deadline is kept to judge on-time filing and no audit fee
+ * has been paid, so those read null; no partner can be frozen. A licence waiting for review
  * carries verify and reject, which run the accreditation review that already exists. Every licence
  * waiting for review is also queued above the directory, as the design's ICPAR verification desk
  * (a first licence) and partner change requests (a renewal): approving or rejecting one opens that
@@ -75,7 +76,7 @@ class StaffAuditorDirectoryResource extends JsonResource
                 'active' => $chip === $page['chip']], self::CHIPS),
             'filters' => [], 'shown' => count($page['rows']), 'total' => $page['matching'],
             'directory' => ['kind' => 'auditor', 'rows' => array_map(fn (array $row): array => ['id' => $row['party_id'], 'name' => $row['name'],
-                'firm' => null, 'licence' => $row['licence'], 'district' => null, 'active_engagements' => $row['active_engagements'],
+                'firm' => null, 'licence' => $row['licence'], 'district' => $row['district'], 'active_engagements' => $row['active_engagements'],
                 'on_time_pct' => null, 'share_mtd' => null, 'standing' => $row['standing'], 'frozen' => false,
                 'link' => $link([...$position, 'auditor' => $row['party_id']])], $page['rows'])],
             'desk' => self::queue(array_filter($page['queue'], fn (array $entry): bool => ! $entry['renewal']), $link, $position, $verify),
