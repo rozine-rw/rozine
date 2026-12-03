@@ -17,7 +17,7 @@ use Tests\Support\StaffFixture;
  */
 
 /** Every read permission the console has, and nothing that acts. */
-const SUPERVISOR_READS = ['admin.open', 'audit.reports.view', 'businesses.view', 'disbursements.view', 'exceptions.view', 'health.view',
+const SUPERVISOR_READS = ['activity.view', 'admin.open', 'audit.reports.view', 'businesses.view', 'disbursements.view', 'exceptions.view', 'health.view',
     'ledger.view', 'messaging.view', 'payments.view', 'primary.view', 'reconciliation.view'];
 
 function supervisor(): User

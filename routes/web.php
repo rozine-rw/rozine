@@ -446,6 +446,8 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
     Route::post('admin/staff/{operator}/suspend', [StaffDirectoryController::class, 'access'])->whereNumber('operator')->defaults('enabled', false)->name('staff.staff.suspend');
     Route::post('admin/staff/{operator}/reactivate', [StaffDirectoryController::class, 'access'])->whereNumber('operator')->defaults('enabled', true)->name('staff.staff.reactivate');
     Route::get('admin/activity', [StaffActivityController::class, 'index'])->name('staff.events.index');
+    Route::post('admin/activity/exports', [StaffActivityController::class, 'requestExport'])->name('staff.events.exports.request');
+    Route::get('admin/activity/exports/{export}', [StaffActivityController::class, 'export'])->whereUuid('export')->name('staff.events.exports.download');
     Route::get('admin/reconciliation', StaffReconciliationController::class)->name('staff.reconciliation.index');
     Route::get('admin/messaging/history', StaffMessagingController::class)->name('staff.messaging.index');
     Route::get('admin/ledger', StaffLedgerController::class)->name('staff.ledger.index');
