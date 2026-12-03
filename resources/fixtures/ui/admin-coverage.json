@@ -177,6 +177,7 @@
                 "district": "Gasabo",
                 "province": "Kigali City",
                 "active_partners": 3,
+                "accepting_partners": 3,
                 "audits_open": 5,
                 "capacity": "covered",
                 "link": {
@@ -189,6 +190,7 @@
                 "district": "Kicukiro",
                 "province": "Kigali City",
                 "active_partners": 2,
+                "accepting_partners": 2,
                 "audits_open": 3,
                 "capacity": "covered",
                 "link": {
@@ -201,6 +203,7 @@
                 "district": "Nyarugenge",
                 "province": "Kigali City",
                 "active_partners": 2,
+                "accepting_partners": 2,
                 "audits_open": 2,
                 "capacity": "covered",
                 "link": {
@@ -213,6 +216,7 @@
                 "district": "Bugesera",
                 "province": "Eastern Province",
                 "active_partners": 1,
+                "accepting_partners": 1,
                 "audits_open": 2,
                 "capacity": "covered",
                 "link": {
@@ -225,6 +229,7 @@
                 "district": "Gatsibo",
                 "province": "Eastern Province",
                 "active_partners": 0,
+                "accepting_partners": 0,
                 "audits_open": 0,
                 "capacity": "uncovered",
                 "link": null
@@ -234,6 +239,7 @@
                 "district": "Kayonza",
                 "province": "Eastern Province",
                 "active_partners": 0,
+                "accepting_partners": 0,
                 "audits_open": 0,
                 "capacity": "uncovered",
                 "link": null
@@ -243,6 +249,7 @@
                 "district": "Kirehe",
                 "province": "Eastern Province",
                 "active_partners": 0,
+                "accepting_partners": 0,
                 "audits_open": 0,
                 "capacity": "uncovered",
                 "link": null
@@ -252,6 +259,7 @@
                 "district": "Ngoma",
                 "province": "Eastern Province",
                 "active_partners": 0,
+                "accepting_partners": 0,
                 "audits_open": 0,
                 "capacity": "uncovered",
                 "link": null
@@ -261,6 +269,7 @@
                 "district": "Nyagatare",
                 "province": "Eastern Province",
                 "active_partners": 1,
+                "accepting_partners": 1,
                 "audits_open": 1,
                 "capacity": "covered",
                 "link": {
@@ -273,6 +282,7 @@
                 "district": "Rwamagana",
                 "province": "Eastern Province",
                 "active_partners": 1,
+                "accepting_partners": 1,
                 "audits_open": 1,
                 "capacity": "covered",
                 "link": {
@@ -285,6 +295,7 @@
                 "district": "Burera",
                 "province": "Northern Province",
                 "active_partners": 0,
+                "accepting_partners": 0,
                 "audits_open": 0,
                 "capacity": "uncovered",
                 "link": null
@@ -294,6 +305,7 @@
                 "district": "Gakenke",
                 "province": "Northern Province",
                 "active_partners": 0,
+                "accepting_partners": 0,
                 "audits_open": 0,
                 "capacity": "uncovered",
                 "link": null
@@ -303,6 +315,7 @@
                 "district": "Gicumbi",
                 "province": "Northern Province",
                 "active_partners": 0,
+                "accepting_partners": 0,
                 "audits_open": 0,
                 "capacity": "uncovered",
                 "link": null
@@ -312,6 +325,7 @@
                 "district": "Musanze",
                 "province": "Northern Province",
                 "active_partners": 1,
+                "accepting_partners": 1,
                 "audits_open": 3,
                 "capacity": "covered",
                 "link": {
@@ -324,6 +338,7 @@
                 "district": "Rulindo",
                 "province": "Northern Province",
                 "active_partners": 0,
+                "accepting_partners": 0,
                 "audits_open": 0,
                 "capacity": "uncovered",
                 "link": null
@@ -333,6 +348,7 @@
                 "district": "Gisagara",
                 "province": "Southern Province",
                 "active_partners": 0,
+                "accepting_partners": 0,
                 "audits_open": 0,
                 "capacity": "uncovered",
                 "link": null
@@ -342,6 +358,7 @@
                 "district": "Huye",
                 "province": "Southern Province",
                 "active_partners": 1,
+                "accepting_partners": 1,
                 "audits_open": 1,
                 "capacity": "covered",
                 "link": {
@@ -354,6 +371,7 @@
                 "district": "Kamonyi",
                 "province": "Southern Province",
                 "active_partners": 1,
+                "accepting_partners": 1,
                 "audits_open": 1,
                 "capacity": "covered",
                 "link": {
@@ -366,6 +384,7 @@
                 "district": "Muhanga",
                 "province": "Southern Province",
                 "active_partners": 1,
+                "accepting_partners": 1,
                 "audits_open": 2,
                 "capacity": "covered",
                 "link": {
@@ -378,6 +397,7 @@
                 "district": "Nyamagabe",
                 "province": "Southern Province",
                 "active_partners": 0,
+                "accepting_partners": 0,
                 "audits_open": 1,
                 "capacity": "uncovered",
                 "link": null
@@ -387,6 +407,7 @@
                 "district": "Nyanza",
                 "province": "Southern Province",
                 "active_partners": 0,
+                "accepting_partners": 0,
                 "audits_open": 0,
                 "capacity": "uncovered",
                 "link": null
@@ -396,6 +417,7 @@
                 "district": "Nyaruguru",
                 "province": "Southern Province",
                 "active_partners": 0,
+                "accepting_partners": 0,
                 "audits_open": 0,
                 "capacity": "uncovered",
                 "link": null
@@ -405,6 +427,7 @@
                 "district": "Ruhango",
                 "province": "Southern Province",
                 "active_partners": 0,
+                "accepting_partners": 0,
                 "audits_open": 0,
                 "capacity": "uncovered",
                 "link": null
@@ -414,6 +437,7 @@
                 "district": "Karongi",
                 "province": "Western Province",
                 "active_partners": 0,
+                "accepting_partners": 0,
                 "audits_open": 0,
                 "capacity": "uncovered",
                 "link": null
@@ -423,6 +447,7 @@
                 "district": "Ngororero",
                 "province": "Western Province",
                 "active_partners": 0,
+                "accepting_partners": 0,
                 "audits_open": 0,
                 "capacity": "uncovered",
                 "link": null
@@ -432,6 +457,7 @@
                 "district": "Nyabihu",
                 "province": "Western Province",
                 "active_partners": 0,
+                "accepting_partners": 0,
                 "audits_open": 0,
                 "capacity": "uncovered",
                 "link": null
@@ -441,6 +467,7 @@
                 "district": "Nyamasheke",
                 "province": "Western Province",
                 "active_partners": 0,
+                "accepting_partners": 0,
                 "audits_open": 0,
                 "capacity": "uncovered",
                 "link": null
@@ -450,6 +477,7 @@
                 "district": "Rubavu",
                 "province": "Western Province",
                 "active_partners": 0,
+                "accepting_partners": 0,
                 "audits_open": 2,
                 "capacity": "uncovered",
                 "link": null
@@ -459,6 +487,7 @@
                 "district": "Rusizi",
                 "province": "Western Province",
                 "active_partners": 1,
+                "accepting_partners": 1,
                 "audits_open": 1,
                 "capacity": "covered",
                 "link": {
@@ -471,10 +500,12 @@
                 "district": "Rutsiro",
                 "province": "Western Province",
                 "active_partners": 0,
+                "accepting_partners": 0,
                 "audits_open": 0,
                 "capacity": "uncovered",
                 "link": null
             }
-        ]
+        ],
+        "detail": null
     }
 }

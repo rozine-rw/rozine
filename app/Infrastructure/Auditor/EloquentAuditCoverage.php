@@ -18,7 +18,9 @@ use Illuminate\Support\Facades\DB;
  * Coverage from the same facts dispatch reads: the partners' profiles (with the districts they
  * accept) and engagement acceptances, run through `AuditorDispatch::reasons` for every district of
  * Rwanda with no Business-specific conflict, rotation or weekly count. Each Business's registered
- * district gives that district's Business and open-audit counts.
+ * district gives that district's Business and open-audit counts. Every partner who accepts a
+ * district is listed there with the first reason dispatch would pass them over, so a district a
+ * partner accepts but cannot serve yet says why.
  */
 final class EloquentAuditCoverage implements AuditCoverage
 {
@@ -42,6 +44,8 @@ final class EloquentAuditCoverage implements AuditCoverage
             $located[is_string($saved) && $saved !== '' ? $saved : (string) $business->district][] = (string) $business->id;
         }
         $states = $profiles->mapWithKeys(fn (AuditorProfile $profile): array => [$profile->party_id => $this->accreditation->normalize($profile->state)]);
+        $people = DB::table('users')->whereIn('party_id', $ids)->whereNull('closed_at')->orderBy('id')->get(['party_id', 'name'])
+            ->unique('party_id')->pluck('name', 'party_id');
 
         $districts = [];
         /** @var array<string, list<string>> $provinces */
@@ -49,19 +53,25 @@ final class EloquentAuditCoverage implements AuditCoverage
         foreach ($provinces as $province => $names) {
             foreach ($names as $district) {
                 $partners = 0;
+                $accepting = [];
                 foreach ($states as $partyId => $state) {
                     $candidate = ['id' => (string) $partyId, 'standing' => $state['standing'], 'engagement' => $acceptances[$partyId] ?? null,
                         'accepting' => $state['accepting'], 'active_count' => (int) $active->get($partyId, 0), 'consecutive_reports' => 0,
                         'last_assigned_at' => null, 'districts' => $state['districts'], 'business_district' => $district,
                         'accepted_this_week' => 0, 'max_jobs_per_week' => $state['max_jobs_per_week'],
                         'financial_interest' => false, 'current_role_tie' => false, 'role_tie_ended_at' => null, 'family_or_business_conflict' => false, 'unresolved_conflict' => false];
-                    if ($this->dispatch->reasons($candidate, $now) === []) {
+                    $reasons = $this->dispatch->reasons($candidate, $now);
+                    if ($reasons === []) {
                         $partners++;
+                    }
+                    if (AuditorDispatch::covers($state['districts'], $district)) {
+                        $accepting[] = ['party_id' => (string) $partyId, 'name' => (string) $people->get($partyId, ''), 'reason' => $reasons[0] ?? null];
                     }
                 }
                 $here = $located[$district] ?? [];
                 $districts[] = ['district' => $district, 'province' => $province, 'businesses' => count($here), 'active_partners' => $partners,
-                    'audits_open' => array_sum(array_map(fn (string $id): int => (int) $open->get($id, 0), $here)), 'covered' => $partners > 0];
+                    'audits_open' => array_sum(array_map(fn (string $id): int => (int) $open->get($id, 0), $here)), 'covered' => $partners > 0,
+                    'partners' => $accepting];
             }
         }
 

@@ -2074,16 +2074,44 @@ export type CoverageDistrict = {
     id: string;
     district: string;
     province: string;
+    /** Partners who can take an audit here now. */
     active_partners: number;
+    /** Partners who list this district, ready or not. */
+    accepting_partners: number;
     audits_open: number;
     capacity: 'covered' | 'uncovered';
+    /** Opens this district's partners; null when nobody lists it. */
     link: RouteLink | null;
+};
+
+/** Why audit dispatch would pass a partner over in a district, or `ready`. */
+export type CoveragePartnerStatus =
+    | 'ready'
+    | 'paused'
+    | 'terms'
+    | 'full'
+    | 'standing';
+
+export type CoveragePartner = {
+    id: string;
+    name: string;
+    status: CoveragePartnerStatus;
+    link: RouteLink;
+};
+
+/** One district's partners, opened from its row. */
+export type CoverageDetail = {
+    district: string;
+    province: string;
+    close: RouteLink;
+    partners: CoveragePartner[];
 };
 
 export type AdminCoverageProps = AdminFrameShellProps &
     StaffCoveragePageContract & {
         stats: { key: CoverageStatKey; value: StatValue }[];
         districts: CoverageDistrict[];
+        detail?: CoverageDetail | null;
     };
 
 /* ------------------------------------------------------------------------------------------ */
