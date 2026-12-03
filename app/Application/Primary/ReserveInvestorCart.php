@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\Primary;
 
+use App\Application\Identity\Contracts\AccountFreezes;
 use App\Application\Primary\Contracts\CartCheckouts;
 use App\Domain\Operations\CommandRejection;
 
@@ -17,7 +18,8 @@ use App\Domain\Operations\CommandRejection;
  */
 final readonly class ReserveInvestorCart
 {
-    public function __construct(private GetInvestorViewer $viewer, private CartCheckouts $checkouts, private QuoteInvestorCart $quote) {}
+    public function __construct(private GetInvestorViewer $viewer, private CartCheckouts $checkouts, private QuoteInvestorCart $quote,
+        private AccountFreezes $freezes) {}
 
     /** @return array<string, mixed> */
     public function handle(int $userId, int $contextRevision, int $expectedCartRevision, string $quoteId, int $expectedQuoteRevision,
@@ -32,7 +34,7 @@ final readonly class ReserveInvestorCart
         }
 
         return $this->checkouts->reserve($userId, $contextRevision, $expectedCartRevision, $quoteId, $expectedQuoteRevision, $quoteDisclosureSha256,
-            $requestId, fn (string $partyId, array $cart, array $campaigns): array => $this->quote->price($userId, $partyId, $cart, $campaigns));
+            $requestId, fn (string $partyId, array $cart, array $campaigns): array => $this->quote->price($userId, $this->open($partyId), $cart, $campaigns));
     }
 
     /**
@@ -47,7 +49,7 @@ final readonly class ReserveInvestorCart
     {
         return $this->checkouts->confirm($userId, $contextRevision, $checkoutId, $expectedRevision, $quoteId, $expectedQuoteRevision,
             $acknowledgedDisclosureSha256, $requestId,
-            fn (string $partyId, array $cart, array $campaigns): array => $this->quote->price($userId, $partyId, $cart, $campaigns, held: true));
+            fn (string $partyId, array $cart, array $campaigns): array => $this->quote->price($userId, $this->open($partyId), $cart, $campaigns, held: true));
     }
 
     /** @return CartReservation */
@@ -76,5 +78,15 @@ final readonly class ReserveInvestorCart
     public function findOperation(int $userId, int $contextRevision, string $command, string $checkoutId, string $requestId): array
     {
         return $this->checkouts->findOperation($userId, $contextRevision, $command, $checkoutId, $requestId);
+    }
+
+    /** The Party, once it is not frozen (#812): a frozen account cannot invest, even with a checkout already held. */
+    private function open(string $partyId): string
+    {
+        if ($this->freezes->isFrozen($partyId)) {
+            throw new CommandRejection('RESTRICTION_ACTIVE', 409);
+        }
+
+        return $partyId;
     }
 }

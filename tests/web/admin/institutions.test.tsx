@@ -325,6 +325,8 @@ describe('Institutions', () => {
         render(<AdminInstitutions {...page({ institution: detail() })} />);
 
         const drawer = screen.getByRole('dialog');
+        // Reviews open as a full page over the list (Erastus, 3 Dec 2026).
+        expect(drawer).toHaveAttribute('data-variant', 'page');
         expect(drawer).toHaveTextContent('Share of each raise');
         expect(drawer).toHaveTextContent('Kivu Harvest');
         expect(drawer).toHaveTextContent('Grace Officer');

@@ -2493,6 +2493,8 @@ const fr: Catalog = {
         'L’équipe rappelle un rapport au partenaire d’audit',
     'admin.messaging.trigger.auditor.accreditation_renewal_due':
         'Le renouvellement de la licence arrive à échéance',
+    'admin.messaging.trigger.support.complaint_acknowledged':
+        'Le support accuse réception d’une réclamation',
     'admin.messaging.trigger.support.complaint_answered':
         'Le support répond à une réclamation',
     'admin.messaging.trigger.support.complaint_resolved':
@@ -2804,6 +2806,8 @@ const fr: Catalog = {
         'Jour où les institutions commencent à recevoir les rappels de recharge pour le mois suivant.',
     'admin.role.founder': 'Fondateur',
     'admin.role.access.founder': 'Approuve les changements de politique',
+    'admin.role.supervisor': 'Superviseur CMA',
+    'admin.role.access.supervisor': 'Consulte tout, ne modifie rien',
     'admin.policy_changes.title': 'Politiques approuvées par les fondateurs',
     'admin.policy_changes.intro': {
         one: "Un changement ne prend effet qu'après l'approbation de {count} fondateur.",
@@ -3296,6 +3300,7 @@ const fr: Catalog = {
     'admin.today.attention.notes_late': 'Titres en retard de paiement',
     'admin.today.attention.notes_default_risk': 'Titres à risque de défaut',
     'admin.today.attention.frozen_accounts': 'Comptes gelés',
+    'admin.today.attention.complaints_late': 'Réclamations hors délai',
     'admin.today.breaks.title': 'Écarts de rapprochement',
     'admin.today.breaks.caption':
         "Chaque écart reste ici, daté, jusqu'à son explication. Attribuez-le ou escaladez-le.",
@@ -4146,18 +4151,18 @@ const fr: Catalog = {
     'admin.table.scroll_hint':
         'Faites défiler sur le côté pour voir toutes les colonnes.',
     'admin.parties.freeze_caption':
-        "Le gel retire immédiatement l'accès du compte à l'application {app}. Réversible à tout moment ; le gel et la levée portent un motif et un nom.",
+        "Le gel arrête aussitôt les dépôts, investissements, échanges, retraits et nouvelles levées dans l'application {app}. Les remboursements et versements sur les titres émis continuent. Réversible à tout moment ; le gel et la levée portent un motif et un nom.",
     'admin.parties.restrictions': 'Historique des gels',
     'admin.parties.restrictions_empty': "Ce compte n'a jamais été gelé.",
     'admin.parties.stage.freeze.title': 'Geler {name}',
     'admin.parties.stage.freeze.body':
-        "L'accès à l'application {app} s'arrête aussitôt. Dites pourquoi, pour que la levée puisse être jugée.",
+        "Les dépôts, investissements, échanges, retraits et nouvelles levées dans l'application {app} s'arrêtent aussitôt. Dites pourquoi, pour que la levée puisse être jugée.",
     'admin.parties.stage.freeze.cta': 'Geler le compte',
     'admin.parties.stage.freeze.placeholder':
         'ex. Alerte fraude FA-2291 du prestataire sur la destination de versement.',
     'admin.parties.stage.release.title': 'Réactiver {name}',
     'admin.parties.stage.release.body':
-        "L'accès à l'application {app} revient aussitôt. Dites ce qui a levé le motif du gel.",
+        "Tout ce que le gel avait arrêté dans l'application {app} fonctionne de nouveau. Dites ce qui a levé le motif du gel.",
     'admin.parties.stage.release.cta': 'Réactiver le compte',
     'admin.parties.stage.release.placeholder':
         'ex. Le prestataire a clos FA-2291 comme faux positif ; destination revérifiée.',
@@ -8479,6 +8484,10 @@ const fr: Catalog = {
         "Rozine vous rappelle que l'audit de {month} pour {business} est attendu au plus tard le {date}.",
     'investor.notices.auditor.report_reminder.body_flash':
         "Rozine vous rappelle que l'audit flash pour {business} est attendu au plus tard le {date}.",
+    'investor.notices.support.complaint_acknowledged.title':
+        'Rozine a bien reçu votre réclamation',
+    'investor.notices.support.complaint_acknowledged.body':
+        'Nous avons bien reçu la réclamation {reference} et l’examinons. Nous visons à la résoudre sous 48 heures.',
     'investor.notices.support.complaint_answered.title':
         'Rozine a répondu à votre réclamation',
     'investor.notices.support.complaint_answered.body':
@@ -9346,7 +9355,7 @@ const fr: Catalog = {
         'Choisissez Tous pour voir tout le portefeuille.',
     'admin.exceptions.title': 'Exceptions ouvertes',
     'admin.exceptions.caption':
-        "Chaque exception reste ici, datée, jusqu'à sa résolution. L'attribution, l'escalade et les remèdes ne sont pas encore disponibles.",
+        'Chaque exception reste ici, datée, jusqu’à sa résolution. Attribuez un responsable, escaladez avec un motif et résolvez avec une résolution écrite.',
     'admin.exceptions.table': 'Exceptions ouvertes',
     'admin.exceptions.filter': 'Filtrer par type',
     'admin.exceptions.count.open': {
@@ -9364,6 +9373,30 @@ const fr: Catalog = {
     'admin.exceptions.kind.audit': 'Audit éclair en retard',
     'admin.exceptions.kind.complaint': 'Réclamation',
     'admin.exceptions.kind.cart_release': 'Libération de panier',
+    'admin.exceptions.handle': 'Traiter',
+    'admin.exceptions.handle_named': 'Traiter {reference}',
+    'admin.exceptions.due': 'Échéance {time}',
+    'admin.exceptions.overdue_since': 'En retard depuis {time}',
+    'admin.exceptions.escalated': 'Escaladée par {name}',
+    'admin.exceptions.assign.label': 'Responsable',
+    'admin.exceptions.assign.choose': 'Choisir un responsable',
+    'admin.exceptions.assign.send': 'Attribuer',
+    'admin.exceptions.escalate.open': 'Escalader',
+    'admin.exceptions.escalate.title': 'Escalader {reference}',
+    'admin.exceptions.escalate.body':
+        'Dites pourquoi elle demande une attention plus élevée. Le motif est enregistré avec votre nom et affiché sur la ligne.',
+    'admin.exceptions.escalate.cta': 'Escalader',
+    'admin.exceptions.escalate.placeholder': 'Pourquoi elle est escaladée',
+    'admin.exceptions.resolve.open': 'Résoudre',
+    'admin.exceptions.resolve.title': 'Résoudre {reference}',
+    'admin.exceptions.resolve.body':
+        'Écrivez ce qui a été constaté et fait. La résolution est enregistrée avec votre nom et l’exception est close définitivement.',
+    'admin.exceptions.resolve.cta': 'Résoudre et clore',
+    'admin.exceptions.resolve.placeholder': 'Ce qui a été constaté et fait',
+    'admin.exceptions.resolve.elsewhere.complaint':
+        'Une réclamation se résout dans Réclamations.',
+    'admin.exceptions.resolve.elsewhere.cart_release':
+        'Une libération de panier se résout en la relançant.',
     'admin.exceptions.retry': 'Relancer la libération',
     'admin.exceptions.retry_named': 'Relancer la libération de {reference}',
     'admin.exceptions.retrying': 'Libération…',
@@ -9812,13 +9845,13 @@ const fr: Catalog = {
         'Un dossier apparaît ici dès que sa période commence.',
     'admin.coverage.title': 'Districts',
     'admin.coverage.caption':
-        'Partenaires d’audit actifs et audits ouverts dans chaque district, avec l’avis de couverture du système central.',
+        'Un district est couvert quand au moins un partenaire d’audit qui l’accepte peut prendre un audit maintenant : licence à jour, disponible, conditions d’engagement acceptées, moins de 3 audits en cours et sous sa limite hebdomadaire.',
     'admin.coverage.table': 'Couverture par district',
     'admin.coverage.stats.districts': 'Districts',
     'admin.coverage.stats.uncovered': 'Non couverts',
     'admin.coverage.stats.audits_open': 'Audits ouverts',
     'admin.coverage.col.district': 'District',
-    'admin.coverage.col.partners': 'Partenaires d’audit actifs',
+    'admin.coverage.col.partners': 'Partenaires disponibles',
     'admin.coverage.col.audits': 'Audits ouverts',
     'admin.coverage.col.capacity': 'Couverture',
     'admin.coverage.col.open': 'Partenaires',
@@ -9826,6 +9859,24 @@ const fr: Catalog = {
     'admin.coverage.capacity.uncovered': 'Non couvert',
     'admin.coverage.open': 'Voir',
     'admin.coverage.open_named': 'Partenaires d’audit à {district}',
+    'admin.coverage.accepting': 'Accepté par {count}',
+    'admin.coverage.detail.title':
+        'Partenaires d’audit qui acceptent {district}',
+    'admin.coverage.detail.caption':
+        'Toutes les personnes qui indiquent ce district, et si un audit peut leur être confié maintenant.',
+    'admin.coverage.detail.close': 'Fermer',
+    'admin.coverage.detail.empty':
+        'Aucun partenaire d’audit n’indique encore ce district.',
+    'admin.coverage.detail.unnamed': 'Partenaire sans nom',
+    'admin.coverage.detail.open': 'Ouvrir',
+    'admin.coverage.detail.open_named': 'Ouvrir {name}',
+    'admin.coverage.status.ready': 'Peut prendre un audit maintenant',
+    'admin.coverage.status.paused': 'N’accepte pas de travail',
+    'admin.coverage.status.terms':
+        'N’a pas accepté les conditions d’engagement',
+    'admin.coverage.status.full': 'A 3 audits en cours',
+    'admin.coverage.status.weekly': 'A atteint sa limite hebdomadaire',
+    'admin.coverage.status.standing': 'Licence ou statut non à jour',
     'admin.servicing.title': 'Notes en remboursement',
     'admin.nav.arrears': 'Impayés',
     'admin.section.arrears.title': 'Impayés et défauts',
@@ -9989,7 +10040,7 @@ const fr: Catalog = {
     'admin.health.frozen.action': 'Ouvrir Personnel et rôles',
     'admin.complaints.title': 'Réclamations',
     'admin.complaints.caption':
-        'Accuser réception sous 4 heures et résoudre sous 48, ou dire au client pourquoi et quand (BRS CMP-R03).',
+        'Accuser réception sous 4 heures et résoudre sous 48, ou expliquer au client pourquoi et quand. Escalader au responsable de la conformité, puis au conseil (BRS CMP-R03).',
     'admin.complaints.table': 'Réclamations',
     'admin.complaints.stats.unresolved': 'Non résolues',
     'admin.complaints.stats.awaiting': "En attente d'accusé",
@@ -10024,6 +10075,23 @@ const fr: Catalog = {
     'admin.complaints.answer.send': 'Envoyer la réponse',
     'admin.complaints.answer.hint':
         "Le client la lit dans l'application et reçoit une notification. Une résolution clôt la réclamation.",
+    'admin.complaints.level.compliance_officer': 'Responsable de la conformité',
+    'admin.complaints.level.board': 'Conseil',
+    'admin.complaints.escalated_to': 'Escaladée : {level}',
+    'admin.complaints.acknowledge.send': 'Accuser réception',
+    'admin.complaints.acknowledge.hint':
+        'Informe le client que sa réclamation est reçue et arrête le délai de 4 heures.',
+    'admin.complaints.acknowledged_at': 'Réception accusée {time}',
+    'admin.complaints.escalate.title': 'Escalader',
+    'admin.complaints.escalate.level': 'Escalader à',
+    'admin.complaints.escalate.reason': 'Motif',
+    'admin.complaints.escalate.placeholder':
+        'Ce qui demande leur décision, et pourquoi maintenant',
+    'admin.complaints.escalate.send': 'Envoyer l’escalade',
+    'admin.complaints.escalate.hint':
+        'Enregistré avec votre nom. Les responsables des réclamations reçoivent un e-mail.',
+    'admin.complaints.escalations': 'Escalades',
+    'admin.complaints.escalation': '{actor} a escaladé : {level} · {time}',
     'admin.complaints.closed':
         'Cette réclamation est résolue. Rien ne peut plus y être ajouté.',
     'auditor.academy.title': 'Académie de l’auditeur',
@@ -10511,6 +10579,10 @@ const fr: Catalog = {
     'admin.parties.coverage.weekly': 'Missions max par semaine',
     'admin.parties.coverage.address': 'Adresse enregistrée',
     'admin.parties.coverage.no_address': 'Pas encore fournie',
+    'admin.workspace.breadcrumb': "Fil d'Ariane",
+    'admin.workspace.quick_look':
+        'Ceci est un aperçu. Les vérifications, décisions et contrôles du compte sont sur la page complète.',
+    'admin.workspace.open': 'Ouvrir la page complète',
 };
 
 export default fr;

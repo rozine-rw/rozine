@@ -2380,6 +2380,8 @@ const en = {
         'Staff reminds the Audit Partner about a report',
     'admin.messaging.trigger.auditor.accreditation_renewal_due':
         'The licence renewal falls due',
+    'admin.messaging.trigger.support.complaint_acknowledged':
+        'Support acknowledges a complaint',
     'admin.messaging.trigger.support.complaint_answered':
         'Support answers a complaint',
     'admin.messaging.trigger.support.complaint_resolved':
@@ -2671,6 +2673,8 @@ const en = {
         'Day institutions start getting reminders to top up for next month.',
     'admin.role.founder': 'Founder',
     'admin.role.access.founder': 'Approves policy changes',
+    'admin.role.supervisor': 'CMA supervisor',
+    'admin.role.access.supervisor': 'Reads everything, changes nothing',
     'admin.policy_changes.title': 'Policies the founders approve',
     'admin.policy_changes.intro': {
         one: 'A change to these takes effect only after {count} founder approves it.',
@@ -3137,6 +3141,7 @@ const en = {
     'admin.today.attention.notes_late': 'Notes late on payment',
     'admin.today.attention.notes_default_risk': 'Notes at default risk',
     'admin.today.attention.frozen_accounts': 'Frozen accounts',
+    'admin.today.attention.complaints_late': 'Complaints past a clock',
     'admin.today.breaks.title': 'Reconciliation breaks',
     'admin.today.breaks.caption':
         'Every break stays here, aged, until it is explained. Give it an owner or escalate it.',
@@ -3964,18 +3969,18 @@ const en = {
         "Freezing isn't available for this account from the console yet, so there's no Freeze button here.",
     'admin.table.scroll_hint': 'Swipe sideways to see every column.',
     'admin.parties.freeze_caption':
-        "Freezing instantly revokes the account's access in the {app} app. Reversible at any time, and both the freeze and the release carry a reason and a name.",
+        'Freezing at once stops deposits, investing, trading, withdrawals and new raises in the {app} app. Repayments and payouts on issued notes keep running. Reversible at any time, and both the freeze and the release carry a reason and a name.',
     'admin.parties.restrictions': 'Freeze history',
     'admin.parties.restrictions_empty': 'This account has never been frozen.',
     'admin.parties.stage.freeze.title': 'Freeze {name}',
     'admin.parties.stage.freeze.body':
-        'Access to the {app} app stops at once. Say why, so the release can be judged against it.',
+        'Deposits, investing, trading, withdrawals and new raises in the {app} app stop at once. Say why, so the release can be judged against it.',
     'admin.parties.stage.freeze.cta': 'Freeze account',
     'admin.parties.stage.freeze.placeholder':
         'e.g. Provider fraud alert FA-2291 on the payout destination.',
     'admin.parties.stage.release.title': 'Reactivate {name}',
     'admin.parties.stage.release.body':
-        'Access to the {app} app comes back at once. Say what cleared the reason for the freeze.',
+        'Everything the freeze stopped in the {app} app works again at once. Say what cleared the reason for the freeze.',
     'admin.parties.stage.release.cta': 'Reactivate account',
     'admin.parties.stage.release.placeholder':
         'e.g. Provider closed FA-2291 as a false positive; destination re-verified.',
@@ -8116,6 +8121,10 @@ const en = {
         'Rozine reminds you that the {month} audit for {business} is due by {date}.',
     'investor.notices.auditor.report_reminder.body_flash':
         'Rozine reminds you that the Flash Audit for {business} is due by {date}.',
+    'investor.notices.support.complaint_acknowledged.title':
+        'Rozine received your complaint',
+    'investor.notices.support.complaint_acknowledged.body':
+        'We have received complaint {reference} and are looking into it. We aim to resolve it within 48 hours.',
     'investor.notices.support.complaint_answered.title':
         'Rozine answered your complaint',
     'investor.notices.support.complaint_answered.body':
@@ -9014,7 +9023,7 @@ const en = {
     'admin.book.filtered_body': 'Choose All to see the whole book.',
     'admin.exceptions.title': 'Open exceptions',
     'admin.exceptions.caption':
-        'Every exception stays here, aged, until it is resolved. Assigning, escalating and remedies are not available yet.',
+        'Every exception stays here, aged, until it is resolved. Assign an owner, escalate with a reason, and resolve with a written resolution.',
     'admin.exceptions.table': 'Open exceptions',
     'admin.exceptions.filter': 'Filter by kind',
     'admin.exceptions.count.open': {
@@ -9032,6 +9041,30 @@ const en = {
     'admin.exceptions.kind.audit': 'Overdue flash audit',
     'admin.exceptions.kind.complaint': 'Complaint',
     'admin.exceptions.kind.cart_release': 'Cart release',
+    'admin.exceptions.handle': 'Handle',
+    'admin.exceptions.handle_named': 'Handle {reference}',
+    'admin.exceptions.due': 'Due {time}',
+    'admin.exceptions.overdue_since': 'Overdue since {time}',
+    'admin.exceptions.escalated': 'Escalated by {name}',
+    'admin.exceptions.assign.label': 'Owner',
+    'admin.exceptions.assign.choose': 'Choose an owner',
+    'admin.exceptions.assign.send': 'Assign',
+    'admin.exceptions.escalate.open': 'Escalate',
+    'admin.exceptions.escalate.title': 'Escalate {reference}',
+    'admin.exceptions.escalate.body':
+        'Say why it needs more senior attention. The reason is recorded with your name and shown on the row.',
+    'admin.exceptions.escalate.cta': 'Escalate',
+    'admin.exceptions.escalate.placeholder': 'Why it is escalated',
+    'admin.exceptions.resolve.open': 'Resolve',
+    'admin.exceptions.resolve.title': 'Resolve {reference}',
+    'admin.exceptions.resolve.body':
+        'Write what was found and what was done. The resolution is recorded with your name, and the exception closes for good.',
+    'admin.exceptions.resolve.cta': 'Resolve and close',
+    'admin.exceptions.resolve.placeholder': 'What was found and done',
+    'admin.exceptions.resolve.elsewhere.complaint':
+        'A complaint is resolved on Complaints.',
+    'admin.exceptions.resolve.elsewhere.cart_release':
+        'A cart release is resolved by retrying it.',
     'admin.exceptions.retry': 'Retry release',
     'admin.exceptions.retry_named': 'Retry the release of {reference}',
     'admin.exceptions.retrying': 'Releasing…',
@@ -9468,13 +9501,13 @@ const en = {
     'admin.reports.empty_body': 'A pack appears here once its period starts.',
     'admin.coverage.title': 'Districts',
     'admin.coverage.caption':
-        'Active Audit Partners and open audits in each district, with the core’s coverage verdict.',
+        'A district is covered when at least one Audit Partner who accepts it can take an audit now: licence current, taking work, engagement terms accepted, fewer than 3 audits in progress and under their weekly limit.',
     'admin.coverage.table': 'District coverage',
     'admin.coverage.stats.districts': 'Districts',
     'admin.coverage.stats.uncovered': 'Uncovered',
     'admin.coverage.stats.audits_open': 'Audits open',
     'admin.coverage.col.district': 'District',
-    'admin.coverage.col.partners': 'Active Audit Partners',
+    'admin.coverage.col.partners': 'Ready partners',
     'admin.coverage.col.audits': 'Audits open',
     'admin.coverage.col.capacity': 'Coverage',
     'admin.coverage.col.open': 'Partners',
@@ -9482,6 +9515,21 @@ const en = {
     'admin.coverage.capacity.uncovered': 'Uncovered',
     'admin.coverage.open': 'View',
     'admin.coverage.open_named': 'Audit Partners in {district}',
+    'admin.coverage.accepting': 'Accepted by {count}',
+    'admin.coverage.detail.title': 'Audit Partners who accept {district}',
+    'admin.coverage.detail.caption':
+        'Everyone who lists this district, and whether an audit can be sent to them now.',
+    'admin.coverage.detail.close': 'Close',
+    'admin.coverage.detail.empty': 'No Audit Partner lists this district yet.',
+    'admin.coverage.detail.unnamed': 'Unnamed partner',
+    'admin.coverage.detail.open': 'Open',
+    'admin.coverage.detail.open_named': 'Open {name}',
+    'admin.coverage.status.ready': 'Can take an audit now',
+    'admin.coverage.status.paused': 'Not taking work',
+    'admin.coverage.status.terms': 'Hasn’t accepted the engagement terms',
+    'admin.coverage.status.full': 'Has 3 audits in progress',
+    'admin.coverage.status.weekly': 'Reached their weekly limit',
+    'admin.coverage.status.standing': 'Licence or standing not current',
     'admin.servicing.title': 'Repaying notes',
     'admin.nav.arrears': 'Arrears',
     'admin.section.arrears.title': 'Arrears and defaults',
@@ -9641,7 +9689,7 @@ const en = {
     'admin.health.frozen.action': 'Open Staff & Roles',
     'admin.complaints.title': 'Complaints',
     'admin.complaints.caption':
-        'Acknowledge within 4 hours and resolve within 48, or tell the customer why and when (BRS CMP-R03).',
+        'Acknowledge within 4 hours and resolve within 48, or tell the customer why and when. Escalate to the Compliance Officer, then the board (BRS CMP-R03).',
     'admin.complaints.table': 'Complaints',
     'admin.complaints.stats.unresolved': 'Unresolved',
     'admin.complaints.stats.awaiting': 'Awaiting acknowledgement',
@@ -9675,6 +9723,23 @@ const en = {
     'admin.complaints.answer.send': 'Send answer',
     'admin.complaints.answer.hint':
         'The customer reads this in the app and gets a notice. A resolution closes the complaint.',
+    'admin.complaints.level.compliance_officer': 'Compliance Officer',
+    'admin.complaints.level.board': 'Board',
+    'admin.complaints.escalated_to': 'Escalated to {level}',
+    'admin.complaints.acknowledge.send': 'Acknowledge',
+    'admin.complaints.acknowledge.hint':
+        'Tells the customer it was received and stops the 4-hour clock.',
+    'admin.complaints.acknowledged_at': 'Acknowledged {time}',
+    'admin.complaints.escalate.title': 'Escalate',
+    'admin.complaints.escalate.level': 'Escalate to',
+    'admin.complaints.escalate.reason': 'Why',
+    'admin.complaints.escalate.placeholder':
+        'What needs their decision, and why now',
+    'admin.complaints.escalate.send': 'Send escalation',
+    'admin.complaints.escalate.hint':
+        'Recorded with your name. Complaint handlers are e-mailed.',
+    'admin.complaints.escalations': 'Escalations',
+    'admin.complaints.escalation': '{actor} escalated to {level} · {time}',
     'admin.complaints.closed':
         'This complaint is resolved. Nothing more can be added.',
     'auditor.academy.title': 'Auditor Academy',
@@ -10139,6 +10204,10 @@ const en = {
     'admin.parties.coverage.weekly': 'Max jobs per week',
     'admin.parties.coverage.address': 'Registered address',
     'admin.parties.coverage.no_address': 'Not given yet',
+    'admin.workspace.breadcrumb': 'Breadcrumb',
+    'admin.workspace.quick_look':
+        'This is a quick look. Reviews, decisions and account controls are on the full page.',
+    'admin.workspace.open': 'Open full page',
 } as const;
 
 export default en;

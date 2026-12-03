@@ -29,6 +29,7 @@ use Illuminate\Support\Str;
  * @phpstan-import-type Engagement from \App\Application\Auditor\GetBusinessAuditEngagement
  * @phpstan-import-type NearbyPartner from \App\Application\Auditor\GetBusinessAuditEngagement
  * @phpstan-import-type Readiness from \App\Application\Evidence\Contracts\StatementStore
+ * @phpstan-import-type Fields from StaffAccountFreezeResource
  *
  * @phpstan-type Page array{
  *     rows: list<DirectoryRow>, matching: int, counts: Counts, active_notes: int, raised: string, average_score: string|null,
@@ -36,7 +37,8 @@ use Illuminate\Support\Str;
  *     readiness?: list<array{code: string, status: string, triggered_on: string, due_on: string|null, met_on: string|null}>|null, audit?: array{engagement: Engagement|null, closed: bool, partners: list<NearbyPartner>, statements: Readiness}|null,
  *     roles: list<string>, permissions: list<string>, policy: list<array{key: string, value: string}>,
  *     onboarded?: array{business_id: string, representative: string, business_access: bool}|null, onboarding_sectors?: list<string>,
- *     onboarding_prefill?: array{name: string, rdb_code: string, representative_email: string}|null, onboarding_request_closed?: bool
+ *     onboarding_prefill?: array{name: string, rdb_code: string, representative_email: string}|null, onboarding_request_closed?: bool,
+ *     freeze?: Fields|null
  * }
  */
 class StaffBusinessDirectoryResource extends JsonResource
@@ -97,7 +99,8 @@ class StaffBusinessDirectoryResource extends JsonResource
                 'sector' => $row['sector'], 'rating' => $row['rating'], 'active_notes' => $row['active_notes'], 'investors' => $row['investors'],
                 'raised' => $money($row['raised']), 'capacity_used_pct' => null, 'health' => $row['stage'], 'frozen' => null, 'kyc' => $row['kyc'],
                 'link' => $link([...$position, 'business' => $row['business_id']])], $page['rows'])],
-            'party' => $page['business'] === null ? null : [...self::business($page['business'], $link($position)),
+            'party' => $page['business'] === null ? null : [...self::business($page['business'], $link($position), $prefix === ''),
+                ...(new StaffAccountFreezeResource(['party_id' => $page['business']['party_id'], 'fields' => $page['freeze'] ?? null, 'permissions' => $page['permissions']]))->resolve($request),
                 'readiness' => $page['readiness'] ?? [],
                 'audit' => ($page['audit'] ?? null) === null ? null : self::audit($page['audit']['engagement'], $page['audit']['closed'], $page['audit']['partners'], $page['audit']['statements'], $page['business']['row']['business_id'], $prefix === '')]];
     }
@@ -163,7 +166,7 @@ class StaffBusinessDirectoryResource extends JsonResource
      * @param  array{url: string, method: string}  $close
      * @return array<string, mixed>
      */
-    private static function business(array $business, array $close): array
+    private static function business(array $business, array $close, bool $console): array
     {
         $row = $business['row'];
 
@@ -182,6 +185,8 @@ class StaffBusinessDirectoryResource extends JsonResource
                     'label' => self::COMMANDS[$entry['command']][0].($entry['subject'] === null ? '' : ' · '.$entry['subject'])],
                 'reason' => $entry['reason']], $business['history']),
             'kyc' => ['state' => $row['kyc'], 'due_on' => null], 'licence' => null, 'freeze' => null, 'release_blocked' => null, 'restrictions' => [],
-            'links' => ['close' => $close], 'actions' => (object) []];
+            // The console manages a Business on its own page; the drawer is a quick look that opens it.
+            'links' => ['close' => $close, ...($console ? ['workspace' => ['url' => route('staff.businesses.show', ['business' => $row['business_id']], false), 'method' => 'get']] : [])],
+            'actions' => (object) []];
     }
 }

@@ -12,6 +12,7 @@ use App\Application\Business\OnboardBusiness;
 use App\Application\Evidence\GetStaffStatementAuditReadiness;
 use App\Application\Evidence\RequestStatementReview;
 use App\Application\Identity\BrowseRoleAccessRequests;
+use App\Application\Identity\Contracts\AccountFreezes;
 use App\Application\Identity\GetStaffAccess;
 use App\Application\Identity\ReviewRoleApplications;
 use App\Application\Operations\PlatformPolicies;
@@ -93,11 +94,34 @@ class StaffBusinessDirectoryController extends Controller
         'IDEMPOTENCY_KEY_REUSED' => ['reason', 'That request was already used for different details. Try again.'],
     ];
 
-    public function __construct(private BrowseBusinessDirectory $directory) {}
+    public function __construct(private BrowseBusinessDirectory $directory, private AccountFreezes $freezes) {}
 
     public function index(ListBusinessDirectoryRequest $request, GetStaffAccess $access, GetBusinessAuditEngagement $audits,
         GetStaffStatementAuditReadiness $statements, BrowseRoleAccessRequests $requests, ReviewRoleApplications $applications,
         GetStaffBusinessReadiness $readiness): Response|StaffBusinessDirectoryResource
+    {
+        $selected = $request->validated('business');
+
+        return $this->page($request, $access, $audits, $statements, $requests, $applications, $readiness, $selected === null ? null : (string) $selected, false);
+    }
+
+    /**
+     * One Business's full-page workspace (Erastus, 3 Dec 2026): the same 360 and controls as the
+     * directory's drawer, laid out on their own page. A Business the viewer can't see is not found.
+     */
+    public function show(ListBusinessDirectoryRequest $request, GetStaffAccess $access, GetBusinessAuditEngagement $audits,
+        GetStaffStatementAuditReadiness $statements, BrowseRoleAccessRequests $requests, ReviewRoleApplications $applications,
+        GetStaffBusinessReadiness $readiness, string $business): Response
+    {
+        /** @var Response $page */
+        $page = $this->page($request, $access, $audits, $statements, $requests, $applications, $readiness, $business, true);
+
+        return $page;
+    }
+
+    private function page(ListBusinessDirectoryRequest $request, GetStaffAccess $access, GetBusinessAuditEngagement $audits,
+        GetStaffStatementAuditReadiness $statements, BrowseRoleAccessRequests $requests, ReviewRoleApplications $applications,
+        GetStaffBusinessReadiness $readiness, ?string $selected, bool $workspace): Response|StaffBusinessDirectoryResource
     {
         $actorId = (int) $request->user()?->getAuthIdentifier();
         /** @var 'all' $chip */
@@ -107,9 +131,9 @@ class StaffBusinessDirectoryController extends Controller
         $sector = trim((string) $request->validated('sector', ''));
         $sector = $sector === 'all' ? '' : $sector;
         $search = trim((string) $request->validated('q', ''));
-        $selected = $request->validated('business');
         $staff = $access->handle($actorId);
-        $business = $selected === null ? null : $this->directory->business($actorId, (string) $selected);
+        $business = $selected === null ? null : $this->directory->business($actorId, $selected);
+        abort_if($workspace && $business === null, 404);
 
         $onboard = $request->validated('onboard_request');
         $prefill = $onboard === null ? null : $requests->onboardingPrefill($actorId, (string) $onboard);
@@ -121,12 +145,17 @@ class StaffBusinessDirectoryController extends Controller
                 ? ['engagement' => $audits->handle($actorId, $business['row']['business_id']), 'closed' => $audits->closed($business['row']['business_id']),
                     'partners' => $audits->partners($actorId, $business['row']['business_id']),
                     'statements' => $statements->handle($actorId, $business['row']['business_id'])] : null,
+            'freeze' => $business === null ? null : ['freeze' => $this->freezes->current($business['party_id']), 'trail' => $this->freezes->trail($business['party_id'])],
             'roles' => $staff['roles'], 'permissions' => $staff['allowed_actions'], 'onboarded' => session('business_onboarded'),
             'onboarding_sectors' => OnboardBusiness::sectors(),
             'onboarding_prefill' => $prefill, 'onboarding_request_closed' => $onboard !== null && $prefill === null]);
 
         if ($request->routeIs('api.*')) {
             return $resource;
+        }
+        if ($workspace) {
+            return Inertia::render('admin/party-workspace', [...$resource->resolve($request),
+                'links' => ['directory' => ['url' => route('staff.businesses.index', [], false), 'method' => 'get']]]);
         }
         $tab = (string) $request->query('kyb', 'submitted');
         $selectedApplication = $request->query('application');
@@ -146,7 +175,7 @@ class StaffBusinessDirectoryController extends Controller
         $this->audit($audits->requestFlash((int) $request->user()?->getAuthIdentifier(), $businessId,
             (string) $request->validated('reason', ''), (string) $request->validated('request_id')));
 
-        return redirect()->route('staff.businesses.index', ['business' => $businessId]);
+        return redirect()->route('staff.businesses.show', ['business' => $businessId]);
     }
 
     /**
@@ -192,7 +221,7 @@ class StaffBusinessDirectoryController extends Controller
                 'family_or_business_conflict' => $request->boolean('family_or_business_conflict'), 'unresolved_conflict' => $request->boolean('unresolved_conflict')],
             (string) $request->validated('reference', ''), (string) $request->validated('reason', ''), (string) $request->validated('request_id')), self::INDEPENDENCE_MESSAGES);
 
-        return redirect()->route('staff.businesses.index', ['business' => $businessId]);
+        return redirect()->route('staff.businesses.show', ['business' => $businessId]);
     }
 
     /**
@@ -208,7 +237,7 @@ class StaffBusinessDirectoryController extends Controller
         abort_if($result['code'] === 'STAFF_PERMISSION_REQUIRED', 403);
         $this->audit($result, self::REVIEW_MESSAGES);
 
-        return redirect()->route('staff.businesses.index', ['business' => $businessId]);
+        return redirect()->route('staff.businesses.show', ['business' => $businessId]);
     }
 
     private function resolveAudit(ResolveAuditAssignmentRequest $request, ManageBusinessAudit $audits, string $decision): RedirectResponse
@@ -216,7 +245,7 @@ class StaffBusinessDirectoryController extends Controller
         $this->audit($audits->resolve((int) $request->user()?->getAuthIdentifier(), (string) $request->route('assignment'),
             (int) $request->validated('expected_revision'), $decision, (string) $request->validated('reason', ''), (string) $request->validated('request_id')));
 
-        return redirect()->route('staff.businesses.index', ['business' => (string) $request->route('business')]);
+        return redirect()->route('staff.businesses.show', ['business' => (string) $request->route('business')]);
     }
 
     /**

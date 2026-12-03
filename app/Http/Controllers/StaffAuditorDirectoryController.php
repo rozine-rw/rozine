@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Application\Auditor\BrowseAuditorDirectory;
 use App\Application\Auditor\GetAuditorCoverage;
 use App\Application\Auditor\RecordAuditorStanding;
+use App\Application\Identity\Contracts\AccountFreezes;
 use App\Application\Identity\GetStaffAccess;
 use App\Application\Identity\ReviewRoleApplications;
 use App\Http\Requests\Staff\DecideAuditorLicenceRequest;
@@ -41,27 +42,55 @@ class StaffAuditorDirectoryController extends Controller
         'IDEMPOTENCY_CONFLICT' => 'That request was already used for different details. Try again.',
     ];
 
-    public function __construct(private BrowseAuditorDirectory $directory) {}
+    public function __construct(private BrowseAuditorDirectory $directory, private AccountFreezes $freezes) {}
 
     public function index(ListAuditorDirectoryRequest $request, GetStaffAccess $access, GetAuditorCoverage $coverage, ReviewRoleApplications $applications): Response|StaffAuditorDirectoryResource
+    {
+        return $this->page($request, $access, $coverage, $applications, null);
+    }
+
+    /**
+     * One Audit Partner's full-page workspace (Erastus, 3 Dec 2026): the same 360, licence decision,
+     * coverage and freeze as the directory's drawer, laid out on their own page. The licence queue's
+     * approve and reject open it on that decision. A partner the viewer can't see is not found.
+     */
+    public function show(ListAuditorDirectoryRequest $request, GetStaffAccess $access, GetAuditorCoverage $coverage, ReviewRoleApplications $applications,
+        string $auditor): Response
+    {
+        /** @var Response $page */
+        $page = $this->page($request, $access, $coverage, $applications, $auditor);
+
+        return $page;
+    }
+
+    private function page(ListAuditorDirectoryRequest $request, GetStaffAccess $access, GetAuditorCoverage $coverage, ReviewRoleApplications $applications,
+        ?string $workspace): Response|StaffAuditorDirectoryResource
     {
         $actorId = (int) $request->user()?->getAuthIdentifier();
         /** @var 'all'|'active'|'pending'|'licence_expired' $chip */
         $chip = (string) $request->validated('chip', 'all');
         $search = trim((string) $request->validated('q', ''));
-        $selected = $request->validated('auditor');
+        $selected = $workspace ?? $request->validated('auditor');
         $staff = $access->handle($actorId);
         $partner = $selected === null ? null : $this->directory->partner($actorId, (string) $selected);
+        abort_if($workspace !== null && $partner === null, 404);
 
-        $resource = new StaffAuditorDirectoryResource([...$this->directory->directory($actorId, $chip, $search, self::LIMIT),
+        $directory = $this->directory->directory($actorId, $chip, $search, self::LIMIT);
+        $resource = new StaffAuditorDirectoryResource([...$directory,
             'chip' => $chip, 'search' => $search, 'partner' => $partner,
             'coverage' => $partner === null || ! in_array('audit.partners.verify', $staff['allowed_actions'], true)
                 ? null : $coverage->handle($actorId, $partner['row']['party_id']),
             'decide' => $request->validated('decide'),
+            'freeze' => $partner === null ? null : ['freeze' => $this->freezes->current($partner['row']['party_id']), 'trail' => $this->freezes->trail($partner['row']['party_id'])],
+            'frozen' => $this->freezes->frozen(array_column($directory['rows'], 'party_id')),
             'roles' => $staff['roles'], 'permissions' => $staff['allowed_actions']]);
 
         if ($request->routeIs('api.*')) {
             return $resource;
+        }
+        if ($workspace !== null) {
+            return Inertia::render('admin/party-workspace', [...$resource->resolve($request),
+                'links' => ['directory' => ['url' => route('staff.auditors.index', [], false), 'method' => 'get']]]);
         }
         $tab = (string) $request->query('kyb', 'submitted');
         $selectedApplication = $request->query('application');
@@ -89,6 +118,6 @@ class StaffAuditorDirectoryController extends Controller
             throw ValidationException::withMessages(['reason' => [self::MESSAGES[$result['code']] ?? 'We could not record this decision. Try again.']]);
         }
 
-        return redirect()->route('staff.auditors.index', ['auditor' => $partyId]);
+        return redirect()->route('staff.auditors.show', ['auditor' => $partyId]);
     }
 }

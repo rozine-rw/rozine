@@ -11,7 +11,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * The designed Investor directory (`admin/parties`, kind investor) from live records: the four
  * figures, the chips with their counts, the first sixty matches and one person's 360. Fields the
  * platform does not record yet are not invented: no country is captured at sign-up, and no
- * Investor can be frozen or fall KYC-overdue, so those read empty or zero. The person's identity
+ * Investor can fall KYC-overdue, so those read empty or zero. A staff freeze (#812) marks the row and
+ * its 360, where Compliance and Super-admins freeze or reactivate the account with a reason. The person's identity
  * submission rides on the 360 with the same documents and decisions as the review queue. The 360
  * lists the person's holdings by Business, largest first, with the principal and the notes held,
  * and the cash committed to raises whose notes are not issued yet, which the portfolio also counts.
@@ -20,10 +21,12 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * @phpstan-import-type Counts from \App\Application\Identity\Contracts\InvestorDirectoryStore
  * @phpstan-import-type Detail from \App\Application\Identity\Contracts\InvestorDirectoryStore
  * @phpstan-import-type Review from \App\Application\Identity\Contracts\InvestorVerificationReviewStore
+ * @phpstan-import-type Fields from StaffAccountFreezeResource
  *
  * @phpstan-type Page array{
  *     rows: list<DirectoryRow>, matching: int, counts: Counts, awaiting_review: int, aum: string, chip: string, sort: string,
- *     search: string, party: Detail|null, review: Review|null, roles: list<string>, permissions: list<string>
+ *     search: string, party: Detail|null, review: Review|null, roles: list<string>, permissions: list<string>,
+ *     freeze?: Fields|null
  * }
  */
 class StaffInvestorDirectoryResource extends JsonResource
@@ -68,17 +71,19 @@ class StaffInvestorDirectoryResource extends JsonResource
             'shown' => count($page['rows']), 'total' => $page['matching'],
             'directory' => ['kind' => 'investor', 'rows' => array_map(fn (array $row): array => ['id' => $row['party_id'], 'name' => $row['name'], 'country' => '',
                 'kyc' => $row['kyc'], 'portfolio' => $money($row['portfolio']), 'wallet' => $money($row['wallet']), 'holdings' => $row['holdings'],
-                'businesses' => $row['businesses'], 'frozen' => false, 'restricted' => $row['restricted'], 'link' => $link([...$position, 'investor' => $row['party_id']])], $page['rows'])],
-            'party' => $page['party'] === null ? null : self::party($page['party'], $page['review'], $link($position), $prefix)];
+                'businesses' => $row['businesses'], 'frozen' => $row['frozen'], 'restricted' => $row['restricted'], 'link' => $link([...$position, 'investor' => $row['party_id']])], $page['rows'])],
+            'party' => $page['party'] === null ? null : self::party($page['party'], $page['review'], $link($position), $prefix,
+                (new StaffAccountFreezeResource(['party_id' => $page['party']['row']['party_id'], 'fields' => $page['freeze'] ?? null, 'permissions' => $page['permissions']]))->resolve($request))];
     }
 
     /**
      * @param  Detail  $party
      * @param  Review|null  $review
      * @param  array{url: string, method: string}  $close
+     * @param  array<string, mixed>  $freeze  the freeze fields and actions, from `StaffAccountFreezeResource`
      * @return array<string, mixed>
      */
-    private static function party(array $party, ?array $review, array $close, string $prefix): array
+    private static function party(array $party, ?array $review, array $close, string $prefix, array $freeze): array
     {
         $row = $party['row'];
         $money = fn (string $amount): array => ['kind' => 'money', 'value' => ['currency' => 'RWF', 'amount' => $amount]];
@@ -95,8 +100,10 @@ class StaffInvestorDirectoryResource extends JsonResource
             'history' => array_map(fn (array $entry): array => ['id' => $entry['id'], 'at' => $entry['at'], 'actor' => $entry['actor'],
                 'action' => ['code' => $entry['command'], 'label' => self::COMMANDS[$entry['command']][0] ?? $entry['command'], 'tone' => self::COMMANDS[$entry['command']][1] ?? 'grey'],
                 'reason' => $entry['reason']], $party['history']),
-            'kyc' => ['state' => $row['kyc'], 'due_on' => null], 'licence' => null, 'freeze' => null, 'release_blocked' => null, 'restrictions' => [],
-            'restricted_since' => $party['restricted_since'], 'links' => ['close' => $close], 'actions' => (object) [],
+            'kyc' => ['state' => $row['kyc'], 'due_on' => null], 'licence' => null, ...$freeze,
+            'restricted_since' => $party['restricted_since'],
+            // The console manages an Investor on their own page; the drawer is a quick look that opens it.
+            'links' => ['close' => $close, ...($prefix === '' ? ['workspace' => ['url' => route('staff.investors.show', ['investor' => $row['party_id']], false), 'method' => 'get']] : [])],
             // KYC is decided in the Users drawer only (Erastus, 23 Nov 2026): on the web the 360 shows
             // the submission read-only, with a link to the account there.
             'verification' => $review === null ? null : ($prefix === '' ? [...StaffInvestorVerificationsResource::review($review, $close, $prefix),
