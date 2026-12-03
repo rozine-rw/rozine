@@ -466,6 +466,8 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
     Route::get('admin/complaints', [StaffComplaintController::class, 'index'])->name('staff.complaints.index');
     Route::get('admin/system-health', StaffSystemHealthController::class)->name('staff.system-health.index');
     Route::post('admin/complaints/{complaint}/answers', [StaffComplaintController::class, 'answer'])->whereUlid('complaint')->name('staff.complaints.answer');
+    Route::post('admin/complaints/{complaint}/acknowledge', [StaffComplaintController::class, 'acknowledge'])->whereUlid('complaint')->name('staff.complaints.acknowledge');
+    Route::post('admin/complaints/{complaint}/escalations', [StaffComplaintController::class, 'escalate'])->whereUlid('complaint')->name('staff.complaints.escalate');
 });
 
 Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->prefix('admin/role-applications')->name('staff.role-applications.')->group(function (): void {

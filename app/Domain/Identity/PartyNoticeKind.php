@@ -64,6 +64,7 @@ enum PartyNoticeKind: string
     case AuditorJobOffered = 'auditor.job_offered';
     case AuditorAccreditationRenewalDue = 'auditor.accreditation_renewal_due';
     case AuditorReportReminder = 'auditor.report_reminder';
+    case ComplaintAcknowledged = 'support.complaint_acknowledged';
     case ComplaintAnswered = 'support.complaint_answered';
     case ComplaintResolved = 'support.complaint_resolved';
 
@@ -117,7 +118,7 @@ enum PartyNoticeKind: string
             self::BusinessDisbursementSent, self::BusinessRepaymentReceived => 'payments',
             self::AuditorAccreditationApproved, self::AuditorAccreditationRejected, self::AuditorJobOffered,
             self::AuditorAccreditationRenewalDue, self::AuditorReportReminder => 'audits',
-            self::ComplaintAnswered, self::ComplaintResolved => 'support',
+            self::ComplaintAcknowledged, self::ComplaintAnswered, self::ComplaintResolved => 'support',
         };
     }
 }

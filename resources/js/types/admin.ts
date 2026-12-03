@@ -541,7 +541,8 @@ export type AttentionKey =
     | 'kyc_awaiting'
     | 'notes_late'
     | 'notes_default_risk'
-    | 'frozen_accounts';
+    | 'frozen_accounts'
+    | 'complaints_late';
 
 export type AttentionTile = {
     key: AttentionKey;
@@ -2087,7 +2088,7 @@ export type AdminCoverageProps = AdminFrameShellProps &
     };
 
 /* ------------------------------------------------------------------------------------------ */
-/* Phase 2: Complaints (BRS v2.0 CMP-R03), `staff-complaints-v1`                                */
+/* Phase 2: Complaints (BRS v4.1 CMP-R03), `staff-complaints-v1`                                */
 /* ------------------------------------------------------------------------------------------ */
 
 export type ComplaintStatusKey = 'awaiting' | 'answered' | 'resolved';
@@ -2096,6 +2097,9 @@ export type ComplaintStatusKey = 'awaiting' | 'answered' | 'resolved';
 export type ComplaintLate = 'acknowledge' | 'resolve' | null;
 
 export type ComplaintStatKey = 'unresolved' | 'awaiting' | 'late';
+
+/** Who a complaint is escalated to, in order (BRS v4.1): the Compliance Officer, then the board. */
+export type ComplaintEscalationLevel = 'compliance_officer' | 'board';
 
 /** One complaint as the list shows it; `link` opens it in the drawer. */
 export type ComplaintRow = {
@@ -2108,12 +2112,35 @@ export type ComplaintRow = {
     opened_at: string;
     acknowledge_by: string;
     resolve_by: string;
+    /** When staff acknowledged it, by the Acknowledge step or their first answer; null until then. */
+    acknowledged_at: string | null;
     messages: number;
+    /** The highest level it is escalated to, or null. */
+    escalated_to: ComplaintEscalationLevel | null;
     link: RouteLink;
 };
 
-/** The complaint open in the drawer, with its whole conversation; `answer` is null once resolved. */
-export type ComplaintDetail = Omit<ComplaintRow, 'messages' | 'link'> & {
+/**
+ * The complaint open in the drawer, with its whole conversation and escalations. Every action is
+ * null once it is resolved; `acknowledge` once it is acknowledged; `escalate` offers only the levels
+ * it has not reached yet.
+ */
+export type ComplaintDetail = Omit<
+    ComplaintRow,
+    'messages' | 'link' | 'escalated_to'
+> & {
+    escalations: {
+        level: ComplaintEscalationLevel;
+        reason: string;
+        actor: string;
+        at: string;
+    }[];
+    acknowledge: { url: string; method: 'post' } | null;
+    escalate: {
+        url: string;
+        method: 'post';
+        levels: ComplaintEscalationLevel[];
+    } | null;
     messages: {
         id: string;
         author: 'customer' | 'staff';

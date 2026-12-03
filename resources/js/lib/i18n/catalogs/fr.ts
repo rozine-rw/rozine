@@ -2493,6 +2493,8 @@ const fr: Catalog = {
         'L’équipe rappelle un rapport au partenaire d’audit',
     'admin.messaging.trigger.auditor.accreditation_renewal_due':
         'Le renouvellement de la licence arrive à échéance',
+    'admin.messaging.trigger.support.complaint_acknowledged':
+        'Le support accuse réception d’une réclamation',
     'admin.messaging.trigger.support.complaint_answered':
         'Le support répond à une réclamation',
     'admin.messaging.trigger.support.complaint_resolved':
@@ -3296,6 +3298,7 @@ const fr: Catalog = {
     'admin.today.attention.notes_late': 'Titres en retard de paiement',
     'admin.today.attention.notes_default_risk': 'Titres à risque de défaut',
     'admin.today.attention.frozen_accounts': 'Comptes gelés',
+    'admin.today.attention.complaints_late': 'Réclamations hors délai',
     'admin.today.breaks.title': 'Écarts de rapprochement',
     'admin.today.breaks.caption':
         "Chaque écart reste ici, daté, jusqu'à son explication. Attribuez-le ou escaladez-le.",
@@ -8479,6 +8482,10 @@ const fr: Catalog = {
         "Rozine vous rappelle que l'audit de {month} pour {business} est attendu au plus tard le {date}.",
     'investor.notices.auditor.report_reminder.body_flash':
         "Rozine vous rappelle que l'audit flash pour {business} est attendu au plus tard le {date}.",
+    'investor.notices.support.complaint_acknowledged.title':
+        'Rozine a bien reçu votre réclamation',
+    'investor.notices.support.complaint_acknowledged.body':
+        'Nous avons bien reçu la réclamation {reference} et l’examinons. Nous visons à la résoudre sous 48 heures.',
     'investor.notices.support.complaint_answered.title':
         'Rozine a répondu à votre réclamation',
     'investor.notices.support.complaint_answered.body':
@@ -9989,7 +9996,7 @@ const fr: Catalog = {
     'admin.health.frozen.action': 'Ouvrir Personnel et rôles',
     'admin.complaints.title': 'Réclamations',
     'admin.complaints.caption':
-        'Accuser réception sous 4 heures et résoudre sous 48, ou dire au client pourquoi et quand (BRS CMP-R03).',
+        'Accuser réception sous 4 heures et résoudre sous 48, ou expliquer au client pourquoi et quand. Escalader au responsable de la conformité, puis au conseil (BRS CMP-R03).',
     'admin.complaints.table': 'Réclamations',
     'admin.complaints.stats.unresolved': 'Non résolues',
     'admin.complaints.stats.awaiting': "En attente d'accusé",
@@ -10024,6 +10031,23 @@ const fr: Catalog = {
     'admin.complaints.answer.send': 'Envoyer la réponse',
     'admin.complaints.answer.hint':
         "Le client la lit dans l'application et reçoit une notification. Une résolution clôt la réclamation.",
+    'admin.complaints.level.compliance_officer': 'Responsable de la conformité',
+    'admin.complaints.level.board': 'Conseil',
+    'admin.complaints.escalated_to': 'Escaladée : {level}',
+    'admin.complaints.acknowledge.send': 'Accuser réception',
+    'admin.complaints.acknowledge.hint':
+        'Informe le client que sa réclamation est reçue et arrête le délai de 4 heures.',
+    'admin.complaints.acknowledged_at': 'Réception accusée {time}',
+    'admin.complaints.escalate.title': 'Escalader',
+    'admin.complaints.escalate.level': 'Escalader à',
+    'admin.complaints.escalate.reason': 'Motif',
+    'admin.complaints.escalate.placeholder':
+        'Ce qui demande leur décision, et pourquoi maintenant',
+    'admin.complaints.escalate.send': 'Envoyer l’escalade',
+    'admin.complaints.escalate.hint':
+        'Enregistré avec votre nom. Les responsables des réclamations reçoivent un e-mail.',
+    'admin.complaints.escalations': 'Escalades',
+    'admin.complaints.escalation': '{actor} a escaladé : {level} · {time}',
     'admin.complaints.closed':
         'Cette réclamation est résolue. Rien ne peut plus y être ajouté.',
     'auditor.academy.title': 'Académie de l’auditeur',

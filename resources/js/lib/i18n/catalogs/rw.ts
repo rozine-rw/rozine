@@ -2478,6 +2478,8 @@ const rw: Catalog = {
         'Abakozi bibutsa umugenzuzi raporo',
     'admin.messaging.trigger.auditor.accreditation_renewal_due':
         'Igihe cyo kuvugurura uruhushya kirageze',
+    'admin.messaging.trigger.support.complaint_acknowledged':
+        'Ubufasha bwakiriye ikirego',
     'admin.messaging.trigger.support.complaint_answered':
         'Ubufasha busubije ikirego',
     'admin.messaging.trigger.support.complaint_resolved': 'Ikirego gikemutse',
@@ -3283,6 +3285,7 @@ const rw: Catalog = {
     'admin.today.attention.notes_late': 'Inyandiko zatinze kwishyurwa',
     'admin.today.attention.notes_default_risk': 'Inyandiko zishobora kunanirwa',
     'admin.today.attention.frozen_accounts': 'Konti zahagaritswe',
+    'admin.today.attention.complaints_late': 'Ibirego byarengeje igihe',
     'admin.today.breaks.title': 'Ibitandukanye mu guhuza konti',
     'admin.today.breaks.caption':
         'Buri kinyuranyo kiguma hano, kibarwa iminsi, kugeza gisobanuwe. Gihe ugikurikirana cyangwa ukizamure.',
@@ -8439,6 +8442,10 @@ const rw: Catalog = {
         'Rozine irakwibutsa ko igenzura rya {month} rya {business} rigomba kurangira bitarenze {date}.',
     'investor.notices.auditor.report_reminder.body_flash':
         'Rozine irakwibutsa ko igenzura ryihuse rya {business} rigomba kurangira bitarenze {date}.',
+    'investor.notices.support.complaint_acknowledged.title':
+        'Rozine yakiriye ikirego cyawe',
+    'investor.notices.support.complaint_acknowledged.body':
+        'Twakiriye ikirego {reference} kandi turimo kugisuzuma. Tugamije kugikemura mu masaha 48.',
     'investor.notices.support.complaint_answered.title':
         'Rozine yashubije ikirego cyawe',
     'investor.notices.support.complaint_answered.body':
@@ -9941,7 +9948,7 @@ const rw: Catalog = {
     'admin.health.frozen.action': "Fungura Abakozi n'inshingano",
     'admin.complaints.title': 'Ibirego',
     'admin.complaints.caption':
-        'Emeza ko cyakiriwe mu masaha 4 ugikemure mu masaha 48, cyangwa ubwire umukiriya impamvu n’igihe (BRS CMP-R03).',
+        'Emeza ko wakiriye mu masaha 4, ukemure mu masaha 48, cyangwa ubwire umukiriya impamvu n’igihe. Ohereza ku Ushinzwe kubahiriza amategeko, hanyuma ku Nama y’ubuyobozi (BRS CMP-R03).',
     'admin.complaints.table': 'Ibirego',
     'admin.complaints.stats.unresolved': 'Bitarakemuka',
     'admin.complaints.stats.awaiting': 'Bitegereje kwemezwa',
@@ -9976,6 +9983,24 @@ const rw: Catalog = {
     'admin.complaints.answer.send': 'Ohereza igisubizo',
     'admin.complaints.answer.hint':
         'Umukiriya agisoma muri porogaramu kandi akabona ubutumwa. Igisubizo gikemura gifunga ikirego.',
+    'admin.complaints.level.compliance_officer':
+        'Ushinzwe kubahiriza amategeko',
+    'admin.complaints.level.board': 'Inama y’ubuyobozi',
+    'admin.complaints.escalated_to': 'Cyoherejwe: {level}',
+    'admin.complaints.acknowledge.send': 'Emeza ko cyakiriwe',
+    'admin.complaints.acknowledge.hint':
+        'Bimenyesha umukiriya ko cyakiriwe kandi bigahagarika igihe cy’amasaha 4.',
+    'admin.complaints.acknowledged_at': 'Cyemejwe {time}',
+    'admin.complaints.escalate.title': 'Ohereza hejuru',
+    'admin.complaints.escalate.level': 'Ohereza kuri',
+    'admin.complaints.escalate.reason': 'Impamvu',
+    'admin.complaints.escalate.placeholder':
+        'Icyo bakeneye gufataho icyemezo, n’impamvu ubu',
+    'admin.complaints.escalate.send': 'Ohereza',
+    'admin.complaints.escalate.hint':
+        'Byandikwa n’izina ryawe. Abashinzwe ibirego bohererezwa imeri.',
+    'admin.complaints.escalations': 'Ibyoherejwe hejuru',
+    'admin.complaints.escalation': '{actor} yohereje kuri {level} · {time}',
     'admin.complaints.closed':
         'Iki kirego cyakemutse. Nta kindi gishobora kongerwaho.',
     'auditor.academy.title': 'Ishuri ry’Umugenzuzi',
