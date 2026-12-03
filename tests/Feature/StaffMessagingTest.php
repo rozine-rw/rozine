@@ -93,6 +93,7 @@ it('lists every automation with its audience and channels, and every email templ
             'investor.investment_confirmed' => 'investor', 'investor.payment_delayed' => 'investor', 'investor.payout_received' => 'investor',
             'investor.purchase_confirmed' => 'investor', 'investor.raise_expired' => 'investor', 'investor.report_published' => 'investor', 'investor.resale_update' => 'investor', 'investor.verification_decided' => 'investor',
             'investor.wallet_transfer_completed' => 'investor', 'staff.cart_settlement_stuck' => 'staff',
+            'staff.complaint_breached' => 'staff', 'staff.complaint_escalated' => 'staff',
         ]);
 });
 

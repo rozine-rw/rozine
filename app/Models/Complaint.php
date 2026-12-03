@@ -39,6 +39,12 @@ class Complaint extends Model
         return $this->hasMany(ComplaintMessage::class)->orderBy('created_at')->orderBy('id');
     }
 
+    /** @return HasMany<ComplaintEvent, $this> */
+    public function events(): HasMany
+    {
+        return $this->hasMany(ComplaintEvent::class)->orderBy('created_at')->orderBy('id');
+    }
+
     /** @return array<string, string> */
     protected function casts(): array
     {

@@ -2380,6 +2380,8 @@ const en = {
         'Staff reminds the Audit Partner about a report',
     'admin.messaging.trigger.auditor.accreditation_renewal_due':
         'The licence renewal falls due',
+    'admin.messaging.trigger.support.complaint_acknowledged':
+        'Support acknowledges a complaint',
     'admin.messaging.trigger.support.complaint_answered':
         'Support answers a complaint',
     'admin.messaging.trigger.support.complaint_resolved':
@@ -3139,6 +3141,7 @@ const en = {
     'admin.today.attention.notes_late': 'Notes late on payment',
     'admin.today.attention.notes_default_risk': 'Notes at default risk',
     'admin.today.attention.frozen_accounts': 'Frozen accounts',
+    'admin.today.attention.complaints_late': 'Complaints past a clock',
     'admin.today.breaks.title': 'Reconciliation breaks',
     'admin.today.breaks.caption':
         'Every break stays here, aged, until it is explained. Give it an owner or escalate it.',
@@ -8118,6 +8121,10 @@ const en = {
         'Rozine reminds you that the {month} audit for {business} is due by {date}.',
     'investor.notices.auditor.report_reminder.body_flash':
         'Rozine reminds you that the Flash Audit for {business} is due by {date}.',
+    'investor.notices.support.complaint_acknowledged.title':
+        'Rozine received your complaint',
+    'investor.notices.support.complaint_acknowledged.body':
+        'We have received complaint {reference} and are looking into it. We aim to resolve it within 48 hours.',
     'investor.notices.support.complaint_answered.title':
         'Rozine answered your complaint',
     'investor.notices.support.complaint_answered.body':
@@ -9667,7 +9674,7 @@ const en = {
     'admin.health.frozen.action': 'Open Staff & Roles',
     'admin.complaints.title': 'Complaints',
     'admin.complaints.caption':
-        'Acknowledge within 4 hours and resolve within 48, or tell the customer why and when (BRS CMP-R03).',
+        'Acknowledge within 4 hours and resolve within 48, or tell the customer why and when. Escalate to the Compliance Officer, then the board (BRS CMP-R03).',
     'admin.complaints.table': 'Complaints',
     'admin.complaints.stats.unresolved': 'Unresolved',
     'admin.complaints.stats.awaiting': 'Awaiting acknowledgement',
@@ -9701,6 +9708,23 @@ const en = {
     'admin.complaints.answer.send': 'Send answer',
     'admin.complaints.answer.hint':
         'The customer reads this in the app and gets a notice. A resolution closes the complaint.',
+    'admin.complaints.level.compliance_officer': 'Compliance Officer',
+    'admin.complaints.level.board': 'Board',
+    'admin.complaints.escalated_to': 'Escalated to {level}',
+    'admin.complaints.acknowledge.send': 'Acknowledge',
+    'admin.complaints.acknowledge.hint':
+        'Tells the customer it was received and stops the 4-hour clock.',
+    'admin.complaints.acknowledged_at': 'Acknowledged {time}',
+    'admin.complaints.escalate.title': 'Escalate',
+    'admin.complaints.escalate.level': 'Escalate to',
+    'admin.complaints.escalate.reason': 'Why',
+    'admin.complaints.escalate.placeholder':
+        'What needs their decision, and why now',
+    'admin.complaints.escalate.send': 'Send escalation',
+    'admin.complaints.escalate.hint':
+        'Recorded with your name. Complaint handlers are e-mailed.',
+    'admin.complaints.escalations': 'Escalations',
+    'admin.complaints.escalation': '{actor} escalated to {level} · {time}',
     'admin.complaints.closed':
         'This complaint is resolved. Nothing more can be added.',
     'auditor.academy.title': 'Auditor Academy',
