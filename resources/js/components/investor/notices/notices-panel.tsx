@@ -360,6 +360,11 @@ const TONES: Record<InvestorNotice['kind'], Tone> = {
         tile: 'bg-[rgba(179,56,60,.1)] text-[#b3383c] dark:text-rz-danger-text',
         icon: <path d="M12 7v6M12 16.5v.5" {...stroke} />,
     },
+    'support.complaint_acknowledged': {
+        bar: 'bg-[#1e3aff]',
+        tile: 'bg-[rgba(30,58,255,.1)] text-[#1e3aff] dark:text-rz-investor-text',
+        icon: <path d="m5 12.5 4.5 4.5L19 7.5" {...stroke} />,
+    },
     'support.complaint_answered': {
         bar: 'bg-[#1e3aff]',
         tile: 'bg-[rgba(30,58,255,.1)] text-[#1e3aff] dark:text-rz-investor-text',
@@ -1061,6 +1066,7 @@ function body(
             return t('investor.notices.auditor.accreditation_rejected.body', {
                 reason: notice.facts.reason,
             });
+        case 'support.complaint_acknowledged':
         case 'support.complaint_answered':
         case 'support.complaint_resolved':
             return t(`investor.notices.${notice.kind}.body`, {

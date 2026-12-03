@@ -342,6 +342,8 @@ describe('Underwriting review', () => {
         const drawer = screen.getByRole('dialog', {
             name: 'Underwriting review, Kigali Motors',
         });
+        // Reviews open as a full page over the list (Erastus, 3 Dec 2026).
+        expect(drawer).toHaveAttribute('data-variant', 'page');
 
         expect(
             within(drawer).getByText('0 active notes · RWF 0 out'),

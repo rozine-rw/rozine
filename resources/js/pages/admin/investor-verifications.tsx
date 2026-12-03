@@ -320,7 +320,11 @@ function ReviewDrawer({
     const { t } = useTranslation();
 
     return (
-        <Drawer label={t('admin.kyc.drawer')} close={review.links.close}>
+        <Drawer
+            label={t('admin.kyc.drawer')}
+            close={review.links.close}
+            variant="page"
+        >
             <div className="flex items-start gap-3 border-b border-rz-hairline px-[22px] py-[18px]">
                 <div className="min-w-0 flex-1">
                     <h2 className="truncate text-[17px] font-bold text-rz-ink">

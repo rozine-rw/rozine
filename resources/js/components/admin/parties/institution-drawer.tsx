@@ -141,6 +141,7 @@ export function InstitutionDrawer({
         <Drawer
             label={t('admin.institutions.drawer_label', { name })}
             close={institution.links.close}
+            variant="page"
         >
             <div className="shrink-0 border-b border-rz-hairline bg-rz-surface px-[18px] py-4">
                 <div className="flex items-center gap-3">

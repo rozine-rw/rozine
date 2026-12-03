@@ -211,6 +211,7 @@ export function RoleApplicationDrawer({
         <Drawer
             label={t('admin.role_applications.drawer_label', { name: title })}
             close={closeLink}
+            variant="page"
         >
             <div className="shrink-0 border-b border-rz-hairline bg-rz-surface px-[18px] py-4">
                 <div className="flex items-center gap-3">
