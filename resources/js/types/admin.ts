@@ -1790,7 +1790,23 @@ export type ExceptionItem = {
     dpd: number | null;
     opened_at: string;
     age_days: number;
+    /** When it should be dealt with (BRS ADM-R04); null for a halt with no expiry. */
+    deadline: string | null;
     owner: Attribution | null;
+    /** Its latest escalation, with the reason. */
+    escalation: Attribution | null;
+    /**
+     * Assign, Escalate and, for a variance, halt or overdue audit, Resolve (#813). Null over the
+     * API, which reads the handling but offers no command.
+     */
+    actions: {
+        assign: RouteAction & {
+            owners: { id: number; name: string }[];
+            current: number | null;
+        };
+        escalate: RouteAction;
+        resolve: RouteAction | null;
+    } | null;
     /** The record it sits on, null when the viewer may not open it. */
     link: RouteLink | null;
     /**
