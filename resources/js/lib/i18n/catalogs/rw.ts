@@ -10517,6 +10517,10 @@ const rw: Catalog = {
     'admin.parties.coverage.weekly': 'Imirimo ntarengwa ku cyumweru',
     'admin.parties.coverage.address': 'Aderesi yanditse',
     'admin.parties.coverage.no_address': 'Ntiyatanzwe',
+    'admin.workspace.breadcrumb': 'Inzira',
+    'admin.workspace.quick_look':
+        'Iri ni isuzuma ryihuse. Igenzura, ibyemezo n’ubugenzuzi bwa konti biri ku rupapuro rwuzuye.',
+    'admin.workspace.open': 'Fungura urupapuro rwuzuye',
 };
 
 export default rw;

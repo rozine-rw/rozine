@@ -10189,6 +10189,10 @@ const en = {
     'admin.parties.coverage.weekly': 'Max jobs per week',
     'admin.parties.coverage.address': 'Registered address',
     'admin.parties.coverage.no_address': 'Not given yet',
+    'admin.workspace.breadcrumb': 'Breadcrumb',
+    'admin.workspace.quick_look':
+        'This is a quick look. Reviews, decisions and account controls are on the full page.',
+    'admin.workspace.open': 'Open full page',
 } as const;
 
 export default en;

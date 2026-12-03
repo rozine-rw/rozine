@@ -101,7 +101,9 @@ class StaffInvestorDirectoryResource extends JsonResource
                 'action' => ['code' => $entry['command'], 'label' => self::COMMANDS[$entry['command']][0] ?? $entry['command'], 'tone' => self::COMMANDS[$entry['command']][1] ?? 'grey'],
                 'reason' => $entry['reason']], $party['history']),
             'kyc' => ['state' => $row['kyc'], 'due_on' => null], 'licence' => null, ...$freeze,
-            'restricted_since' => $party['restricted_since'], 'links' => ['close' => $close],
+            'restricted_since' => $party['restricted_since'],
+            // The console manages an Investor on their own page; the drawer is a quick look that opens it.
+            'links' => ['close' => $close, ...($prefix === '' ? ['workspace' => ['url' => route('staff.investors.show', ['investor' => $row['party_id']], false), 'method' => 'get']] : [])],
             // KYC is decided in the Users drawer only (Erastus, 23 Nov 2026): on the web the 360 shows
             // the submission read-only, with a link to the account there.
             'verification' => $review === null ? null : ($prefix === '' ? [...StaffInvestorVerificationsResource::review($review, $close, $prefix),
