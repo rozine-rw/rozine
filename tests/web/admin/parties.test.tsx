@@ -972,6 +972,7 @@ describe('Party directories', () => {
             'Approver',
             'Treasury',
             'Analyst',
+            'CMA supervisor',
         ]);
         expect(
             screen.getByText(
@@ -986,7 +987,7 @@ describe('Party directories', () => {
                 'No role, by rule: ledger and audit entries are never deleted',
             ),
         ).toBeInTheDocument();
-        expect(within(remove).getAllByLabelText('Not allowed')).toHaveLength(6);
+        expect(within(remove).getAllByLabelText('Not allowed')).toHaveLength(7);
 
         // Capabilities the design names carry its words.
         expect(
@@ -1019,6 +1020,7 @@ describe('Party directories', () => {
             'Not allowed',
             'Not allowed',
             'Allowed',
+            'Not allowed',
             'Not allowed',
         ]);
         expect(within(matrix).getAllByRole('row')).toHaveLength(28);
@@ -1129,7 +1131,7 @@ describe('Party 360', () => {
         });
 
         expect(stage).toHaveTextContent(
-            'Access to the Business app comes back at once.',
+            'Everything the freeze stopped in the Business app works again at once.',
         );
         await user.type(within(stage).getByRole('textbox'), 'Cleared.');
         await user.click(
@@ -1201,7 +1203,7 @@ describe('Party 360', () => {
         });
 
         expect(stage).toHaveTextContent(
-            'Access to the Investor app stops at once.',
+            'Deposits, investing, trading, withdrawals and new raises in the Investor app stop at once.',
         );
         expect(
             screen.getByText('This account has never been frozen.'),

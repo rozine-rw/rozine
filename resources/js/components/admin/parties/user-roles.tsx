@@ -9,6 +9,7 @@ import type {
 } from '@/types/admin';
 
 const STAFF_ROLES: string[] = [
+    'supervisor',
     'analyst',
     'approver',
     'compliance',

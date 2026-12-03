@@ -83,9 +83,11 @@ import StaffNotesController from './StaffNotesController'
 import StaffAuditReportController from './StaffAuditReportController'
 import StaffPolicyChangeController from './StaffPolicyChangeController'
 import StaffSectionController from './StaffSectionController'
+import StaffAccountFreezeController from './StaffAccountFreezeController'
 import StaffUserDirectoryController from './StaffUserDirectoryController'
 import StaffInstitutionDirectoryController from './StaffInstitutionDirectoryController'
 import StaffCartReleaseController from './StaffCartReleaseController'
+import StaffExceptionActionController from './StaffExceptionActionController'
 import StaffSecondaryMarketController from './StaffSecondaryMarketController'
 import StaffRepaymentsController from './StaffRepaymentsController'
 import StaffArrearsController from './StaffArrearsController'
@@ -178,9 +180,11 @@ const Controllers = {
     StaffAuditReportController: Object.assign(StaffAuditReportController, StaffAuditReportController),
     StaffPolicyChangeController: Object.assign(StaffPolicyChangeController, StaffPolicyChangeController),
     StaffSectionController: Object.assign(StaffSectionController, StaffSectionController),
+    StaffAccountFreezeController: Object.assign(StaffAccountFreezeController, StaffAccountFreezeController),
     StaffUserDirectoryController: Object.assign(StaffUserDirectoryController, StaffUserDirectoryController),
     StaffInstitutionDirectoryController: Object.assign(StaffInstitutionDirectoryController, StaffInstitutionDirectoryController),
     StaffCartReleaseController: Object.assign(StaffCartReleaseController, StaffCartReleaseController),
+    StaffExceptionActionController: Object.assign(StaffExceptionActionController, StaffExceptionActionController),
     StaffSecondaryMarketController: Object.assign(StaffSecondaryMarketController, StaffSecondaryMarketController),
     StaffRepaymentsController: Object.assign(StaffRepaymentsController, StaffRepaymentsController),
     StaffArrearsController: Object.assign(StaffArrearsController, StaffArrearsController),

@@ -16,7 +16,7 @@ namespace App\Application\Identity\Contracts;
  *
  * @phpstan-type DirectoryRow array{
  *     party_id: string, name: string, email: string, kyc: 'verified'|'pending'|'rejected',
- *     verification_id: string|null, wallet: string, portfolio: string, holdings: int, businesses: int, restricted: bool
+ *     verification_id: string|null, wallet: string, portfolio: string, holdings: int, businesses: int, restricted: bool, frozen: bool
  * }
  * @phpstan-type Counts array{all: int, verified: int, pending: int, kyc_overdue: int, frozen: int, restricted: int}
  * @phpstan-type Directory array{rows: list<DirectoryRow>, matching: int, counts: Counts, awaiting_review: int, aum: string}

@@ -18,8 +18,12 @@ use Illuminate\Support\Str;
  * 4-hour acknowledgement or 48-hour resolution clock (BRS CMP-R03), opening it on Complaints where the
  * viewer may answer it; a cart release is a whole-cart checkout whose group expiry failed or has not
  * run (#383 step 4c), which a viewer with `cart.releases.resolve` can retry from here. Arrears wait on
- * the servicing schedule, so their chip counts none. Nothing can be assigned yet, so no exception has
- * an owner.
+ * the servicing schedule, so their chip counts none.
+ *
+ * Each exception carries its deadline, its owner and its latest escalation (#813; BRS ADM-R04). On
+ * the web console it offers Assign (to anyone who works exceptions), Escalate, and Resolve where it
+ * is resolved here: a variance, halt or overdue audit. The API reads the handling but offers no
+ * command. Unassigned counts the matched exceptions with no owner.
  *
  * The search matches the reference, the subject and the description; the chips count what the
  * search matches, and the kind filter and the limit then cut the list, oldest first.
@@ -29,16 +33,22 @@ use Illuminate\Support\Str;
  * @phpstan-import-type Audit from \App\Application\Operations\BrowseExceptions
  * @phpstan-import-type LateComplaint from \App\Application\Operations\BrowseExceptions
  * @phpstan-import-type StuckCartRelease from \App\Application\Operations\BrowseExceptions
+ * @phpstan-import-type State from \App\Application\Operations\Contracts\ExceptionActions
+ * @phpstan-import-type Owner from \App\Application\Operations\Contracts\ExceptionActions
  *
  * @phpstan-type Item array{
  *     id: string, kind: 'arrears'|'halt'|'variance'|'audit'|'complaint'|'cart_release', reference: string, subject: array{kind: 'account'|'investor'|'business', label: string},
  *     note_title: null, description: string, amount: array{currency: string, amount: string}|null, dpd: null, opened_at: string, age_days: int,
- *     owner: null, link: array{url: string, method: string}|null, retry: array{url: string, method: string}|null
+ *     owner: array{actor: string, at: string, reason: null}|null, link: array{url: string, method: string}|null,
+ *     retry: array{url: string, method: string}|null
  * }
  */
 class StaffExceptionsResource extends JsonResource
 {
     private const array KINDS = ['arrears', 'halt', 'variance', 'audit', 'complaint', 'cart_release'];
+
+    /** Resolved on this queue; a complaint and a cart release have their own remedy. */
+    private const array RESOLVABLE = ['variance', 'halt', 'audit'];
 
     private const array ACCOUNTS = ['deposits' => 'Deposit collections (provider clearing)', 'withdrawals' => 'Withdrawal payouts (provider clearing)'];
 
@@ -48,7 +58,7 @@ class StaffExceptionsResource extends JsonResource
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
-        /** @var array{variances: list<Variance>, halts: list<Halt>, audits: list<Audit>, complaints: list<LateComplaint>, cart_releases: list<StuckCartRelease>, search: string, kind: string|null, limit: int, roles: list<string>, permissions: list<string>} $resource */
+        /** @var array{variances: list<Variance>, halts: list<Halt>, audits: list<Audit>, complaints: list<LateComplaint>, cart_releases: list<StuckCartRelease>, owners: list<Owner>, search: string, kind: string|null, limit: int, roles: list<string>, permissions: list<string>} $resource */
         $resource = $this->resource;
         $prefix = $request->routeIs('api.*') ? 'api.v1.' : '';
         $route = fn (string $name, array $query = []): array => ['url' => route($prefix.$name, $query, false), 'method' => 'get'];
@@ -57,20 +67,28 @@ class StaffExceptionsResource extends JsonResource
         $businesses = in_array('businesses.view', $resource['permissions'], true);
         $complaints = in_array('complaints.answer', $resource['permissions'], true);
         $resolve = $prefix === '' && in_array('cart.releases.resolve', $resource['permissions'], true);
+        $command = fn (string $step, string $kind, string $id): array => ['url' => route('staff.exceptions.'.$step, ['kind' => $kind, 'subject' => $id], false), 'method' => 'post'];
+        /** @param State $handling */
+        $handled = fn (string $kind, string $id, ?string $deadline, array $handling): array => ['deadline' => $deadline,
+            'owner' => $handling['owner'] === null ? null : ['actor' => $handling['owner']['name'], 'at' => $handling['owner']['at'], 'reason' => null],
+            'escalation' => $handling['escalation'],
+            'actions' => $prefix !== '' ? null : ['assign' => [...$command('assign', $kind, $id), 'owners' => $resource['owners'],
+                'current' => $handling['owner']['id'] ?? null], 'escalate' => $command('escalate', $kind, $id),
+                'resolve' => in_array($kind, self::RESOLVABLE, true) ? $command('resolve', $kind, $id) : null]];
 
         $items = [];
         foreach ($resource['variances'] as $break) {
             $items[] = ['id' => $break['id'], 'kind' => 'variance', 'reference' => $break['reference'],
                 'subject' => ['kind' => 'account', 'label' => self::ACCOUNTS[$break['account_id']]], 'note_title' => null,
                 'description' => StaffReconciliationResource::describe($break), 'amount' => ['currency' => 'RWF', 'amount' => $break['amount']], 'dpd' => null,
-                'opened_at' => $break['opened_at'], 'age_days' => $break['age_days'], 'owner' => null,
+                'opened_at' => $break['opened_at'], 'age_days' => $break['age_days'], ...$handled('variance', $break['id'], $break['deadline'], $break['handling']),
                 'link' => $reconciliation ? $route('staff.reconciliation.index') : null];
         }
         foreach ($resource['halts'] as $hold) {
             $items[] = ['id' => $hold['id'], 'kind' => 'halt', 'reference' => 'HLD-'.Str::upper(Str::substr($hold['id'], -6)),
                 'subject' => ['kind' => 'investor', 'label' => $hold['name'] ?? 'Investor without an account'], 'note_title' => null,
                 'description' => self::hold($hold), 'amount' => null, 'dpd' => null, 'opened_at' => $hold['effective_at'], 'age_days' => $hold['age_days'],
-                'owner' => null, 'link' => $investors ? $route('staff.investors.index', ['investor' => $hold['party_id']]) : null];
+                ...$handled('halt', $hold['id'], $hold['deadline'], $hold['handling']), 'link' => $investors ? $route('staff.investors.index', ['investor' => $hold['party_id']]) : null];
         }
         foreach ($resource['audits'] as $audit) {
             $items[] = ['id' => $audit['id'], 'kind' => 'audit', 'reference' => 'AUD-'.Str::upper(Str::substr($audit['id'], -6)),
@@ -81,14 +99,14 @@ class StaffExceptionsResource extends JsonResource
                         'accepted' => 'with '.($audit['partner'] ?? 'its partner').', report not sealed',
                         'operations' => 'no partner found, with Audit Operations',
                     }, 'amount' => null, 'dpd' => null, 'opened_at' => $audit['due_at'], 'age_days' => $audit['age_days'],
-                'owner' => null, 'link' => $businesses ? $route('staff.businesses.index', ['business' => $audit['business_id']]) : null];
+                ...$handled('audit', $audit['id'], $audit['deadline'], $audit['handling']), 'link' => $businesses ? $route('staff.businesses.index', ['business' => $audit['business_id']]) : null];
         }
         foreach ($resource['complaints'] as $complaint) {
             $items[] = ['id' => $complaint['id'], 'kind' => 'complaint', 'reference' => $complaint['reference'],
                 'subject' => ['kind' => $complaint['role'], 'label' => $complaint['customer']], 'note_title' => null,
                 'description' => $complaint['stage'] === 'acknowledge' ? 'Complaint not acknowledged within 4 hours'
                     : 'Complaint acknowledged but not resolved within 48 hours', 'amount' => null, 'dpd' => null, 'opened_at' => $complaint['due_at'],
-                'age_days' => $complaint['age_days'], 'owner' => null,
+                'age_days' => $complaint['age_days'], ...$handled('complaint', $complaint['id'], $complaint['deadline'], $complaint['handling']),
                 'link' => $complaints ? $route('staff.complaints.index', ['complaint' => $complaint['id']]) : null];
         }
         foreach ($resource['cart_releases'] as $release) {
@@ -98,7 +116,7 @@ class StaffExceptionsResource extends JsonResource
                     : 'Cart release failed ('.$release['reason_code'].', '.$release['attempts'].' '.Str::plural('attempt', $release['attempts']).')')
                     .': '.$release['lines'].' '.Str::plural('line', $release['lines']).' still held',
                 'amount' => ['currency' => 'RWF', 'amount' => $release['total']], 'dpd' => null, 'opened_at' => $release['settles_at'],
-                'age_days' => $release['age_days'], 'owner' => null,
+                'age_days' => $release['age_days'], ...$handled('cart_release', $release['checkout_id'], $release['deadline'], $release['handling']),
                 'link' => $investors ? $route('staff.investors.index', ['investor' => $release['party_id']]) : null,
                 'retry' => $resolve ? ['url' => route('staff.exceptions.cart-releases.retry', ['checkout' => $release['checkout_id']], false), 'method' => 'post'] : null];
         }
@@ -116,7 +134,7 @@ class StaffExceptionsResource extends JsonResource
             'allowed_actions' => [], 'viewer' => (new StaffViewerResource($resource['roles']))->resolve($request),
             'nav' => (new StaffNavigationResource($resource['permissions']))->resolve($request),
             'badges' => ['applications' => null, 'disbursements' => null], 'search' => $search,
-            'counts' => ['open' => count($matched), 'unassigned' => count($matched)],
+            'counts' => ['open' => count($matched), 'unassigned' => count(array_filter($matched, fn (array $item): bool => $item['owner'] === null))],
             'chips' => [['key' => 'all', 'count' => count($matched), 'link' => $route('staff.exceptions.index', array_diff_key($query, ['kind' => true])), 'active' => $kind === null],
                 ...array_map(fn (string $key): array => ['key' => $key, 'count' => count(array_filter($matched, fn (array $item): bool => $item['kind'] === $key)),
                     'link' => $route('staff.exceptions.index', [...$query, 'kind' => $key]), 'active' => $kind === $key], self::KINDS)],
