@@ -972,6 +972,7 @@ describe('Party directories', () => {
             'Approver',
             'Treasury',
             'Analyst',
+            'CMA supervisor',
         ]);
         expect(
             screen.getByText(
@@ -986,7 +987,7 @@ describe('Party directories', () => {
                 'No role, by rule: ledger and audit entries are never deleted',
             ),
         ).toBeInTheDocument();
-        expect(within(remove).getAllByLabelText('Not allowed')).toHaveLength(6);
+        expect(within(remove).getAllByLabelText('Not allowed')).toHaveLength(7);
 
         // Capabilities the design names carry its words.
         expect(
@@ -1019,6 +1020,7 @@ describe('Party directories', () => {
             'Not allowed',
             'Not allowed',
             'Allowed',
+            'Not allowed',
             'Not allowed',
         ]);
         expect(within(matrix).getAllByRole('row')).toHaveLength(28);
