@@ -26,6 +26,21 @@ function coverageStaff(array $roles): User
     return $user;
 }
 
+/**
+ * The page's district rows that match.
+ *
+ * @param  array<string, mixed>  $props
+ * @param  callable(array<string, mixed>): bool  $matches
+ * @return list<array<string, mixed>>
+ */
+function coverageRows(array $props, callable $matches): array
+{
+    /** @var list<array<string, mixed>> $rows */
+    $rows = $props['districts'];
+
+    return array_values(array_filter($rows, $matches));
+}
+
 beforeEach(function (): void {
     $this->freezeSecond();
     $this->page = function (User $staff, array $query = []): array {
@@ -48,8 +63,8 @@ it('counts the partners dispatch could reach in each district and its open audit
     $row = fn (int $partners, int $audits, string $capacity): array => ['id' => 'dst_'.Str::lower($district), 'district' => $district, 'province' => $province,
         'active_partners' => $partners, 'audits_open' => $audits, 'capacity' => $capacity,
         'link' => $partners > 0 ? ['url' => '/admin/auditors', 'method' => 'get'] : null];
-    $mine = fn (array $props): array => collect($props['districts'])->firstWhere('district', $district);
-    $uncovered = fn (array $props): int => collect($props['districts'])->where('capacity', 'uncovered')->count();
+    $mine = fn (array $props): array => coverageRows($props, fn (array $row): bool => $row['district'] === $district)[0];
+    $uncovered = fn (array $props): int => count(coverageRows($props, fn (array $row): bool => $row['capacity'] === 'uncovered'));
 
     $props = ($this->page)($staff);
     expect($props)->toMatchArray(['contract_version' => 'staff-coverage-v1', 'allowed_actions' => [], 'search' => ''])
@@ -76,7 +91,7 @@ it('shows every district uncovered before any Audit Partner takes work', functio
     $props = ($this->page)(coverageStaff(['superadmin']));
 
     expect($props['districts'])->toHaveCount(30)
-        ->and(collect($props['districts'])->every(fn (array $row): bool => $row['capacity'] === 'uncovered' && $row['active_partners'] === 0 && $row['link'] === null))->toBeTrue()
+        ->and(coverageRows($props, fn (array $row): bool => $row['capacity'] === 'uncovered' && $row['active_partners'] === 0 && $row['link'] === null))->toHaveCount(30)
         ->and(array_column(array_column($props['stats'], 'value'), 'value'))->toBe([30, 30, 0])
         ->and((new StaffCoverageResource(['districts' => [], 'search' => '', 'roles' => ['analyst'], 'permissions' => []]))->resolve(request())['nav']['coverage'])->toBeNull();
 });
