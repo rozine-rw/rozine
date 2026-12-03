@@ -114,7 +114,8 @@ final class EloquentAuditorDirectoryStore implements AuditorDirectoryStore
                 $standing['status'] === 'active' => 'active',
                 default => 'pending',
             },
-            'active_engagements' => (int) $record['active_engagements']];
+            'active_engagements' => (int) $record['active_engagements'],
+            'district' => is_string($state['address']['district'] ?? null) && $state['address']['district'] !== '' ? $state['address']['district'] : null];
     }
 
     /**

@@ -7,21 +7,22 @@ namespace App\Application\Auditor\Contracts;
 use DateTimeImmutable;
 
 /**
- * Audit Partner coverage by the districts Businesses operate in (MVP-ADMIN-SCR-07). Reads only;
+ * Audit Partner coverage across every district of Rwanda (MVP-ADMIN-SCR-07). Reads only;
  * the caller checks the staff permission.
  *
  * A partner reaches a Business when dispatch would accept them on everything that does not depend
  * on that Business (BRS AUD-R01, AUD-R02): current standing, accepting work, accepted engagement
  * terms, open capacity, and the Business's district among the districts the partner accepts.
  * Conflicts and rotation are judged per assignment, so they are not counted here. A district is
- * covered when every Business in it is reached by at least one partner.
+ * covered when at least one partner reaches it, whether or not a Business operates there yet, so
+ * staff see the gaps before a Business in that district asks for an audit.
  *
  * @phpstan-type District array{district: string, province: string, businesses: int, active_partners: int, audits_open: int, covered: bool}
  */
 interface AuditCoverage
 {
     /**
-     * Every district with at least one Business, in the order of `config/rwanda.php`.
+     * Every district of Rwanda, in the order of `config/rwanda.php`.
      *
      * @return list<District>
      */

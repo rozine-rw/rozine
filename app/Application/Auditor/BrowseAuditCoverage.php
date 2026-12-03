@@ -9,8 +9,8 @@ use App\Application\Identity\AuthorizeStaffPermission;
 use Carbon\CarbonImmutable;
 
 /**
- * Partner coverage for staff who verify Audit Partners (`audit.partners.verify`): every district a
- * Business operates in, with the partners dispatch could reach there and the audits still open.
+ * Partner coverage for staff who verify Audit Partners (`audit.partners.verify`): every district of
+ * Rwanda, with the partners dispatch could reach there and the audits still open.
  *
  * @phpstan-import-type District from AuditCoverage
  */
