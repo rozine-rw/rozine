@@ -144,7 +144,7 @@ final readonly class JournalEntry
             'investor' => 'investor_available', 'business' => 'business_available', default => throw new WalletViolation('WALLET_POSTING_KIND_INVALID'),
         };
         [$debit, $credit] = match ($direction) {
-            'credit' => ['rozine_compensation', $bucket], 'debit' => [$bucket, 'rozine_compensation'], default => throw new WalletViolation('WALLET_POSTING_KIND_INVALID'),
+            'credit' => ['error_compensation', $bucket], 'debit' => [$bucket, 'error_compensation'], default => throw new WalletViolation('WALLET_POSTING_KIND_INVALID'),
         };
 
         return new self($owner.'_correction', [new JournalLine($debit, 'debit', $amount), new JournalLine($credit, 'credit', $amount)]);

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Operations;
+namespace App\Infrastructure\Wallet;
 
 use App\Application\Identity\AuthorizeStaffPermission;
 use App\Application\Operations\Contracts\CanonicalJson;
@@ -129,7 +129,7 @@ final readonly class EloquentLedgerCorrections implements LedgerCorrections
     /** A ledger account's id, created on first use: the wallet's own bucket, or Rozine's compensation account. */
     private function account(string $kind, string $walletId): string
     {
-        $owned = $kind !== 'rozine_compensation';
+        $owned = $kind !== 'error_compensation';
         DB::insert('INSERT INTO ledger_accounts (id, wallet_id, kind, currency, created_at) VALUES (?, ?, ?, \'RWF\', now())
             ON CONFLICT '.($owned ? '(wallet_id, kind) WHERE wallet_id IS NOT NULL' : '(kind) WHERE wallet_id IS NULL').' DO NOTHING',
             [strtolower((string) Str::ulid()), $owned ? $walletId : null, $kind]);

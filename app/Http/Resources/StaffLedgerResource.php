@@ -51,7 +51,7 @@ class StaffLedgerResource extends JsonResource
         'withdrawal_clearing' => ['Withdrawal clearing (provider)', 'WDR-CLR'], 'platform_fee_revenue' => ['Platform fee revenue', 'PLT-FEE'],
         'audit_partner_fee_payable' => ['Audit Partner fee payable', 'AUD-PAY'], 'earnings_fee_revenue' => ['Earnings fee revenue', 'ERN-FEE'],
         'secondary_settlement' => ['Resale settlement', 'SEC-SET'], 'secondary_fee_revenue' => ['Resale fee revenue', 'SEC-FEE'],
-        'rozine_compensation' => ['Rozine compensation (own funds)', 'RZN-CMP'],
+        'error_compensation' => ['Rozine compensation (own funds)', 'RZN-CMP'],
     ];
 
     /** Each wallet bucket's name and code. */

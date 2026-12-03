@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
  * - `investor_correction` and `business_correction` are entries on the corrected entry's wallet,
  *   sourced from it (`source_type = 'ledger_entry'`), so the ledger's unique source allows one
  *   correction per entry. A correction can itself be corrected.
- * - Each moves one amount between the wallet's available bucket and `rozine_compensation`, Rozine's
+ * - Each moves one amount between the wallet's available bucket and `error_compensation`, Rozine's
  *   own funds: a credit pays the customer back (FEE-R03), a debit takes back what was credited in
  *   error and can never leave the bucket below zero.
  * - `ledger_corrections` keeps who, why, which way and how much, append-only. A deferred check binds
@@ -51,7 +51,7 @@ return new class extends Migration
                     OR (kind IN ('business_available', 'business_withdrawing') AND wallet_id IS NOT NULL)
                     OR (kind IN ('deposit_clearing', 'deposit_fee_revenue', 'disbursement_settlement', 'repayment_clearing', 'withdrawal_clearing',
                         'platform_fee_revenue', 'audit_partner_fee_payable', 'secondary_settlement', 'secondary_fee_revenue',
-                        'earnings_fee_revenue', 'rozine_compensation') AND wallet_id IS NULL));
+                        'earnings_fee_revenue', 'error_compensation') AND wallet_id IS NULL));
 
                 ALTER TABLE ledger_entries DROP CONSTRAINT ledger_entry_source;
                 ALTER TABLE ledger_entries ADD CONSTRAINT ledger_entry_source CHECK (
@@ -122,7 +122,7 @@ return new class extends Migration
                     END IF;
                     SELECT count(*),
                             coalesce(sum(line.amount) FILTER (WHERE line.direction = correction.direction AND account.kind = bucket AND account.wallet_id = entry.wallet_id), 0),
-                            coalesce(sum(line.amount) FILTER (WHERE line.direction <> correction.direction AND account.kind = 'rozine_compensation' AND account.wallet_id IS NULL), 0)
+                            coalesce(sum(line.amount) FILTER (WHERE line.direction <> correction.direction AND account.kind = 'error_compensation' AND account.wallet_id IS NULL), 0)
                         INTO line_count, bucket_moved, compensation_moved
                         FROM ledger_lines line JOIN ledger_accounts account ON account.id = line.account_id WHERE line.entry_id = checked_entry;
                     IF line_count <> 2 OR bucket_moved <> correction.amount OR compensation_moved <> correction.amount THEN
@@ -182,7 +182,7 @@ return new class extends Migration
                 LOCK TABLE ledger_entries, ledger_accounts, ledger_lines IN ACCESS EXCLUSIVE MODE;
                 DO $$ BEGIN
                     IF EXISTS (SELECT 1 FROM ledger_entries WHERE kind IN ('investor_correction', 'business_correction'))
-                        OR EXISTS (SELECT 1 FROM ledger_accounts WHERE kind = 'rozine_compensation') THEN
+                        OR EXISTS (SELECT 1 FROM ledger_accounts WHERE kind = 'error_compensation') THEN
                         RAISE EXCEPTION 'Recorded ledger corrections require a forward migration; rollback is refused' USING ERRCODE = '23514';
                     END IF;
                 END; $$;
