@@ -9346,7 +9346,7 @@ const fr: Catalog = {
         'Choisissez Tous pour voir tout le portefeuille.',
     'admin.exceptions.title': 'Exceptions ouvertes',
     'admin.exceptions.caption':
-        "Chaque exception reste ici, datée, jusqu'à sa résolution. L'attribution, l'escalade et les remèdes ne sont pas encore disponibles.",
+        'Chaque exception reste ici, datée, jusqu’à sa résolution. Attribuez un responsable, escaladez avec un motif et résolvez avec une résolution écrite.',
     'admin.exceptions.table': 'Exceptions ouvertes',
     'admin.exceptions.filter': 'Filtrer par type',
     'admin.exceptions.count.open': {
@@ -9364,6 +9364,30 @@ const fr: Catalog = {
     'admin.exceptions.kind.audit': 'Audit éclair en retard',
     'admin.exceptions.kind.complaint': 'Réclamation',
     'admin.exceptions.kind.cart_release': 'Libération de panier',
+    'admin.exceptions.handle': 'Traiter',
+    'admin.exceptions.handle_named': 'Traiter {reference}',
+    'admin.exceptions.due': 'Échéance {time}',
+    'admin.exceptions.overdue_since': 'En retard depuis {time}',
+    'admin.exceptions.escalated': 'Escaladée par {name}',
+    'admin.exceptions.assign.label': 'Responsable',
+    'admin.exceptions.assign.choose': 'Choisir un responsable',
+    'admin.exceptions.assign.send': 'Attribuer',
+    'admin.exceptions.escalate.open': 'Escalader',
+    'admin.exceptions.escalate.title': 'Escalader {reference}',
+    'admin.exceptions.escalate.body':
+        'Dites pourquoi elle demande une attention plus élevée. Le motif est enregistré avec votre nom et affiché sur la ligne.',
+    'admin.exceptions.escalate.cta': 'Escalader',
+    'admin.exceptions.escalate.placeholder': 'Pourquoi elle est escaladée',
+    'admin.exceptions.resolve.open': 'Résoudre',
+    'admin.exceptions.resolve.title': 'Résoudre {reference}',
+    'admin.exceptions.resolve.body':
+        'Écrivez ce qui a été constaté et fait. La résolution est enregistrée avec votre nom et l’exception est close définitivement.',
+    'admin.exceptions.resolve.cta': 'Résoudre et clore',
+    'admin.exceptions.resolve.placeholder': 'Ce qui a été constaté et fait',
+    'admin.exceptions.resolve.elsewhere.complaint':
+        'Une réclamation se résout dans Réclamations.',
+    'admin.exceptions.resolve.elsewhere.cart_release':
+        'Une libération de panier se résout en la relançant.',
     'admin.exceptions.retry': 'Relancer la libération',
     'admin.exceptions.retry_named': 'Relancer la libération de {reference}',
     'admin.exceptions.retrying': 'Libération…',

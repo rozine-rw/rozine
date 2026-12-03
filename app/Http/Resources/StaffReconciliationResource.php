@@ -14,7 +14,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * difference (ledger minus statement). The provider's signed outcomes are the statement feed, so
  * it is always available. A break names what the provider reported and links to the Investor or
  * Business it belongs to when the viewer may open that directory; otherwise it links nowhere.
- * Nothing can be assigned or escalated yet, so no break has an owner.
+ * A break is worked as a variance on Exceptions (#813), which names its owner here.
  *
  * @phpstan-import-type Reconciliation from \App\Application\Operations\BrowseReconciliation
  */
@@ -56,7 +56,7 @@ class StaffReconciliationResource extends JsonResource
                 'difference' => $money((string) BigInteger::of($account['ledger'])->minus($account['statement'])), 'feed' => ['state' => 'available']], $page['accounts']),
             'breaks' => array_map(fn (array $break): array => ['id' => $break['id'], 'reference' => $break['reference'], 'account_id' => $break['account_id'],
                 'description' => self::describe($break),
-                'gap' => $money($break['amount']), 'opened_at' => $break['opened_at'], 'age_days' => $break['age_days'], 'owner' => null,
+                'gap' => $money($break['amount']), 'opened_at' => $break['opened_at'], 'age_days' => $break['age_days'], 'owner' => $break['owner'],
                 'link' => match (true) {
                     $break['party_id'] !== null && $investors => ['url' => route($prefix.'staff.investors.index', ['investor' => $break['party_id']], false), 'method' => 'get'],
                     $break['business_id'] !== null && $businesses => ['url' => route($prefix.'staff.businesses.index', ['business' => $break['business_id']], false), 'method' => 'get'],

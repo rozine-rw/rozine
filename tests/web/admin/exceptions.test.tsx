@@ -26,7 +26,7 @@ const nav = () =>
 beforeEach(resetInertia);
 
 describe('Exceptions', () => {
-    it('lists every open arrears, halt and variance with its age, owner and record, read-only', () => {
+    it('lists every open arrears, halt and variance with its age, owner, escalation and record, and offers no handling in the preview', () => {
         render(<AdminExceptions {...props(exceptionsFixture)} />);
 
         expect(screen.getByTestId('head')).toHaveTextContent('Risk Center');
@@ -111,10 +111,18 @@ describe('Exceptions', () => {
         expect(halt).toHaveTextContent('Rugali Freight');
         expect(halt).not.toHaveTextContent('Rugali Freight ·');
         expect(halt).toHaveTextContent('—');
+        expect(halt).not.toHaveTextContent(/Due|Overdue/);
+        expect(
+            within(statement).getByText('Escalated by A. Diane'),
+        ).toHaveAttribute(
+            'title',
+            'Bank has not confirmed the RWF 3,100 fee in two days.',
+        );
+        expect(statement).toHaveTextContent('Overdue since');
 
         expect(
             screen.queryAllByRole('button', {
-                name: /assign|escalate|halt|remedy|resolve/i,
+                name: /assign|escalate|halt|handle|remedy|resolve/i,
             }),
         ).toEqual([]);
         expect(
@@ -334,5 +342,244 @@ describe('Exceptions', () => {
         expect(rowOf('CRT-000000')).toHaveTextContent(
             'This cart was already released. Refresh the list.',
         );
+    });
+
+    describe('handling', () => {
+        const actions = (kind: string, id: string, resolvable: boolean) => ({
+            assign: {
+                url: `/admin/exceptions/${kind}/${id}/assign`,
+                method: 'post' as const,
+                owners: [
+                    { id: 7, name: 'Eric Nshuti' },
+                    { id: 9, name: 'Grace Mukamana' },
+                ],
+                current: null,
+            },
+            escalate: {
+                url: `/admin/exceptions/${kind}/${id}/escalate`,
+                method: 'post' as const,
+            },
+            resolve: resolvable
+                ? {
+                      url: `/admin/exceptions/${kind}/${id}/resolve`,
+                      method: 'post' as const,
+                  }
+                : null,
+        });
+
+        const handled = (
+            overrides: Partial<AdminExceptionsProps['exceptions'][number]>,
+        ) => {
+            const page = props(exceptionsFixture);
+            const base = page.exceptions.find(
+                (item) => item.reference === 'RPY-2026-0303',
+            )!;
+
+            page.exceptions = [
+                {
+                    ...base,
+                    actions: actions('variance', 'var01', true),
+                    ...overrides,
+                },
+            ];
+
+            return page;
+        };
+
+        const openPanel = async (
+            user: ReturnType<typeof userEvent.setup>,
+            reference: string,
+        ) =>
+            user.click(
+                screen.getByRole('button', { name: `Handle ${reference}` }),
+            );
+
+        it('shows a deadline as due or overdue, and none when there is no deadline', () => {
+            const page = handled({ deadline: '2020-01-01T10:00:00+02:00' });
+
+            page.exceptions.push(
+                {
+                    ...page.exceptions[0],
+                    id: 'var02',
+                    reference: 'RPY-2099-0001',
+                    deadline: '2099-01-01T10:00:00+02:00',
+                },
+                {
+                    ...page.exceptions[0],
+                    id: 'var03',
+                    reference: 'RPY-2099-0002',
+                    deadline: null,
+                    escalation: {
+                        actor: 'Eric Nshuti',
+                        at: '2027-01-20T09:00:00+02:00',
+                        reason: null,
+                    },
+                },
+            );
+            render(<AdminExceptions {...page} />);
+
+            expect(rowOf('RPY-2026-0303')).toHaveTextContent(/Overdue since /);
+            expect(rowOf('RPY-2099-0001')).toHaveTextContent(/Due /);
+            expect(rowOf('RPY-2099-0001')).not.toHaveTextContent(/Overdue/);
+            expect(rowOf('RPY-2099-0002')).not.toHaveTextContent(/Due|Overdue/);
+            expect(
+                within(rowOf('RPY-2099-0002')).getByText(
+                    'Escalated by Eric Nshuti',
+                ),
+            ).not.toHaveAttribute('title');
+        });
+
+        it('assigns an owner, sending the owner and a request id', async () => {
+            const user = userEvent.setup();
+
+            render(<AdminExceptions {...handled({})} />);
+            await openPanel(user, 'RPY-2026-0303');
+
+            const assign = screen.getByRole('button', { name: 'Assign' });
+
+            expect(assign).toBeDisabled();
+            await user.selectOptions(
+                screen.getByRole('combobox', { name: 'Owner' }),
+                '9',
+            );
+            await user.click(assign);
+
+            expect(inertia.posts).toHaveLength(1);
+            expect(inertia.posts[0].url).toBe(
+                '/admin/exceptions/variance/var01/assign',
+            );
+            expect(inertia.posts[0].data.owner).toBe('9');
+            expect(inertia.posts[0].data.request_id).toMatch(/^[0-9a-f-]{36}$/);
+        });
+
+        it('keeps the current owner selected and says why an assignment was refused', async () => {
+            const user = userEvent.setup();
+            const page = handled({});
+
+            page.exceptions[0].actions!.assign.current = 7;
+            inertia.errors = { owner: 'Choose someone who works exceptions.' };
+            render(<AdminExceptions {...page} />);
+            await openPanel(user, 'RPY-2026-0303');
+
+            expect(screen.getByRole('combobox', { name: 'Owner' })).toHaveValue(
+                '7',
+            );
+            expect(
+                screen.getByRole('button', { name: 'Assign' }),
+            ).toBeDisabled();
+            expect(
+                screen.getByText('Choose someone who works exceptions.'),
+            ).toBeInTheDocument();
+        });
+
+        it('escalates only once a reason is written', async () => {
+            const user = userEvent.setup();
+
+            render(<AdminExceptions {...handled({})} />);
+            await openPanel(user, 'RPY-2026-0303');
+            await user.click(screen.getByRole('button', { name: 'Escalate' }));
+
+            const stage = screen.getByRole('form', {
+                name: 'Escalate RPY-2026-0303',
+            });
+            const confirm = within(stage).getByRole('button', {
+                name: 'Escalate',
+            });
+
+            expect(confirm).toBeDisabled();
+            await user.type(within(stage).getByRole('textbox'), '   ');
+            expect(confirm).toBeDisabled();
+            await user.type(
+                within(stage).getByRole('textbox'),
+                'Provider silent for two days.',
+            );
+            expect(confirm).toBeEnabled();
+            await user.click(confirm);
+
+            expect(inertia.posts).toHaveLength(1);
+            expect(inertia.posts[0].url).toBe(
+                '/admin/exceptions/variance/var01/escalate',
+            );
+            expect(inertia.posts[0].data.reason).toBe(
+                '   Provider silent for two days.',
+            );
+            expect(inertia.posts[0].data.request_id).toMatch(/^[0-9a-f-]{36}$/);
+
+            await user.click(
+                within(stage).getByRole('button', { name: 'Cancel' }),
+            );
+            expect(
+                screen.queryByRole('form', { name: 'Escalate RPY-2026-0303' }),
+            ).not.toBeInTheDocument();
+        });
+
+        it('resolves a variance with a written resolution', async () => {
+            const user = userEvent.setup();
+
+            render(<AdminExceptions {...handled({})} />);
+            await openPanel(user, 'RPY-2026-0303');
+            await user.click(screen.getByRole('button', { name: 'Resolve' }));
+
+            const stage = screen.getByRole('form', {
+                name: 'Resolve RPY-2026-0303',
+            });
+            const confirm = within(stage).getByRole('button', {
+                name: 'Resolve and close',
+            });
+
+            expect(confirm).toBeDisabled();
+            await user.type(
+                within(stage).getByRole('textbox'),
+                'Manual credit posted as LED-0042.',
+            );
+            await user.click(confirm);
+
+            expect(inertia.posts).toHaveLength(1);
+            expect(inertia.posts[0].url).toBe(
+                '/admin/exceptions/variance/var01/resolve',
+            );
+            expect(inertia.posts[0].data.reason).toBe(
+                'Manual credit posted as LED-0042.',
+            );
+        });
+
+        it('sends a complaint or cart release elsewhere to be resolved, with no Resolve button', async () => {
+            const user = userEvent.setup();
+            const page = handled({
+                id: 'cmp01',
+                kind: 'complaint',
+                reference: 'CMP-AB12CD34',
+                actions: actions('complaint', 'cmp01', false),
+            });
+
+            page.exceptions.push({
+                ...page.exceptions[0],
+                id: 'crt01',
+                kind: 'cart_release',
+                reference: 'CRT-000001',
+                actions: actions('cart_release', 'crt01', false),
+            });
+            render(<AdminExceptions {...page} />);
+
+            await openPanel(user, 'CMP-AB12CD34');
+            expect(
+                screen.getByText('A complaint is resolved on Complaints.'),
+            ).toBeInTheDocument();
+            await openPanel(user, 'CRT-000001');
+            expect(
+                screen.getByText('A cart release is resolved by retrying it.'),
+            ).toBeInTheDocument();
+            expect(
+                screen.queryByRole('button', { name: 'Resolve' }),
+            ).not.toBeInTheDocument();
+            expect(
+                screen.getAllByRole('button', { name: 'Escalate' }),
+            ).toHaveLength(2);
+
+            await openPanel(user, 'CMP-AB12CD34');
+            expect(
+                screen.queryByText('A complaint is resolved on Complaints.'),
+            ).not.toBeInTheDocument();
+        });
     });
 });
