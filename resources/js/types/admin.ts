@@ -928,6 +928,7 @@ export type StaffPermissionKey =
     | 'secondary.listings.cancel'
     | 'staff.manage'
     | 'accounts.freeze'
+    | 'accounts.recover'
     | 'capacity.adjust'
     | 'records.edit'
     | 'ledger.correct'
@@ -2363,6 +2364,7 @@ export type MessageAutomation = {
 /** One transactional email template, by folder and name. */
 export type MessageTemplate = {
     key:
+        | 'account.account_recovered'
         | 'account.new_device_sign_in'
         | 'account.one_time_code'
         | 'account.reset_password'
@@ -2560,6 +2562,11 @@ export type UserDetail = Omit<UserRow, 'link'> & {
         auditor: RouteLink | null;
         staff: RouteLink | null;
         access_requests: RouteLink | null;
+    };
+    /** Account recovery (#822): offered to a Super-admin on open, non-staff accounts other than their own. */
+    actions: {
+        reset_two_factor: RouteAction | null;
+        change_email: RouteAction | null;
     };
 };
 
