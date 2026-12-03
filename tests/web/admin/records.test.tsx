@@ -695,6 +695,7 @@ describe('Event log', () => {
                 url: '/admin/events/export',
                 data: {
                     reason: 'RCMA request',
+                    request_id: expect.any(String),
                     q: '',
                     preset: '',
                     from: '',

@@ -17,6 +17,7 @@ class AuditorNoticesResource extends InvestorNoticesResource
         'security.new_device' => ['auditor.profile', []],
         'security.payout_account_linked' => ['auditor.profile', []],
         'security.payout_account_unlinked' => ['auditor.profile', []],
+        'support.complaint_acknowledged' => ['auditor.profile', []],
         'support.complaint_answered' => ['auditor.profile', []],
         'support.complaint_resolved' => ['auditor.profile', []],
     ];

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\StaffInvestorDirectoryController::index
-* @see app/Http/Controllers/StaffInvestorDirectoryController.php:27
+* @see app/Http/Controllers/StaffInvestorDirectoryController.php:28
 * @route '/api/v1/staff/investors'
 */
 const index4cb6f36ff06cf2dabb5481e6076e1a2c = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index4cb6f36ff06cf2dabb5481e6076e1a2c.definition = {
 
 /**
 * @see \App\Http\Controllers\StaffInvestorDirectoryController::index
-* @see app/Http/Controllers/StaffInvestorDirectoryController.php:27
+* @see app/Http/Controllers/StaffInvestorDirectoryController.php:28
 * @route '/api/v1/staff/investors'
 */
 index4cb6f36ff06cf2dabb5481e6076e1a2c.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index4cb6f36ff06cf2dabb5481e6076e1a2c.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\StaffInvestorDirectoryController::index
-* @see app/Http/Controllers/StaffInvestorDirectoryController.php:27
+* @see app/Http/Controllers/StaffInvestorDirectoryController.php:28
 * @route '/api/v1/staff/investors'
 */
 index4cb6f36ff06cf2dabb5481e6076e1a2c.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index4cb6f36ff06cf2dabb5481e6076e1a2c.get = (options?: RouteQueryOptions): Route
 
 /**
 * @see \App\Http\Controllers\StaffInvestorDirectoryController::index
-* @see app/Http/Controllers/StaffInvestorDirectoryController.php:27
+* @see app/Http/Controllers/StaffInvestorDirectoryController.php:28
 * @route '/api/v1/staff/investors'
 */
 index4cb6f36ff06cf2dabb5481e6076e1a2c.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index4cb6f36ff06cf2dabb5481e6076e1a2c.head = (options?: RouteQueryOptions): Rout
 
 /**
 * @see \App\Http\Controllers\StaffInvestorDirectoryController::index
-* @see app/Http/Controllers/StaffInvestorDirectoryController.php:27
+* @see app/Http/Controllers/StaffInvestorDirectoryController.php:28
 * @route '/api/v1/staff/investors'
 */
 const index4cb6f36ff06cf2dabb5481e6076e1a2cForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const index4cb6f36ff06cf2dabb5481e6076e1a2cForm = (options?: RouteQueryOptions):
 
 /**
 * @see \App\Http\Controllers\StaffInvestorDirectoryController::index
-* @see app/Http/Controllers/StaffInvestorDirectoryController.php:27
+* @see app/Http/Controllers/StaffInvestorDirectoryController.php:28
 * @route '/api/v1/staff/investors'
 */
 index4cb6f36ff06cf2dabb5481e6076e1a2cForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ index4cb6f36ff06cf2dabb5481e6076e1a2cForm.get = (options?: RouteQueryOptions): R
 
 /**
 * @see \App\Http\Controllers\StaffInvestorDirectoryController::index
-* @see app/Http/Controllers/StaffInvestorDirectoryController.php:27
+* @see app/Http/Controllers/StaffInvestorDirectoryController.php:28
 * @route '/api/v1/staff/investors'
 */
 index4cb6f36ff06cf2dabb5481e6076e1a2cForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -81,7 +81,7 @@ index4cb6f36ff06cf2dabb5481e6076e1a2cForm.head = (options?: RouteQueryOptions): 
 index4cb6f36ff06cf2dabb5481e6076e1a2c.form = index4cb6f36ff06cf2dabb5481e6076e1a2cForm
 /**
 * @see \App\Http\Controllers\StaffInvestorDirectoryController::index
-* @see app/Http/Controllers/StaffInvestorDirectoryController.php:27
+* @see app/Http/Controllers/StaffInvestorDirectoryController.php:28
 * @route '/admin/investors'
 */
 const index934c2335ea7976074d571b6035b4ddbf = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -96,7 +96,7 @@ index934c2335ea7976074d571b6035b4ddbf.definition = {
 
 /**
 * @see \App\Http\Controllers\StaffInvestorDirectoryController::index
-* @see app/Http/Controllers/StaffInvestorDirectoryController.php:27
+* @see app/Http/Controllers/StaffInvestorDirectoryController.php:28
 * @route '/admin/investors'
 */
 index934c2335ea7976074d571b6035b4ddbf.url = (options?: RouteQueryOptions) => {
@@ -105,7 +105,7 @@ index934c2335ea7976074d571b6035b4ddbf.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\StaffInvestorDirectoryController::index
-* @see app/Http/Controllers/StaffInvestorDirectoryController.php:27
+* @see app/Http/Controllers/StaffInvestorDirectoryController.php:28
 * @route '/admin/investors'
 */
 index934c2335ea7976074d571b6035b4ddbf.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -115,7 +115,7 @@ index934c2335ea7976074d571b6035b4ddbf.get = (options?: RouteQueryOptions): Route
 
 /**
 * @see \App\Http\Controllers\StaffInvestorDirectoryController::index
-* @see app/Http/Controllers/StaffInvestorDirectoryController.php:27
+* @see app/Http/Controllers/StaffInvestorDirectoryController.php:28
 * @route '/admin/investors'
 */
 index934c2335ea7976074d571b6035b4ddbf.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -125,7 +125,7 @@ index934c2335ea7976074d571b6035b4ddbf.head = (options?: RouteQueryOptions): Rout
 
 /**
 * @see \App\Http\Controllers\StaffInvestorDirectoryController::index
-* @see app/Http/Controllers/StaffInvestorDirectoryController.php:27
+* @see app/Http/Controllers/StaffInvestorDirectoryController.php:28
 * @route '/admin/investors'
 */
 const index934c2335ea7976074d571b6035b4ddbfForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -135,7 +135,7 @@ const index934c2335ea7976074d571b6035b4ddbfForm = (options?: RouteQueryOptions):
 
 /**
 * @see \App\Http\Controllers\StaffInvestorDirectoryController::index
-* @see app/Http/Controllers/StaffInvestorDirectoryController.php:27
+* @see app/Http/Controllers/StaffInvestorDirectoryController.php:28
 * @route '/admin/investors'
 */
 index934c2335ea7976074d571b6035b4ddbfForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -145,7 +145,7 @@ index934c2335ea7976074d571b6035b4ddbfForm.get = (options?: RouteQueryOptions): R
 
 /**
 * @see \App\Http\Controllers\StaffInvestorDirectoryController::index
-* @see app/Http/Controllers/StaffInvestorDirectoryController.php:27
+* @see app/Http/Controllers/StaffInvestorDirectoryController.php:28
 * @route '/admin/investors'
 */
 index934c2335ea7976074d571b6035b4ddbfForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

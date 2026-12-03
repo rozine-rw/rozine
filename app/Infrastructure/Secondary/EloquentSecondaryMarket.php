@@ -7,6 +7,7 @@ namespace App\Infrastructure\Secondary;
 use App\Application\Business\Contracts\CampaignTitles;
 use App\Application\Identity\AuthorizeActiveRole;
 use App\Application\Identity\AuthorizeStaffPermission;
+use App\Application\Identity\Contracts\AccountFreezes;
 use App\Application\Identity\Contracts\PartyNotices;
 use App\Application\Operations\Contracts\OperationJournal;
 use App\Application\Operations\Contracts\PolicySettings;
@@ -71,7 +72,7 @@ final readonly class EloquentSecondaryMarket implements SecondaryBoard, Secondar
 
     public function __construct(private AuthorizeActiveRole $authority, private AuthorizeStaffPermission $staff, private OperationJournal $journal,
         private SecondaryNotes $notes, private NoteUnitHolders $holders, private InvestorHoldings $holdings, private WalletPostings $wallets, private SecondaryLedger $postings,
-        private CampaignTitles $titles, private PartyNotices $notices, private PolicySettings $policies) {}
+        private CampaignTitles $titles, private PartyNotices $notices, private PolicySettings $policies, private AccountFreezes $freezes) {}
 
     public function list(int $userId, int $contextRevision, string $holdingId, string $units, string $price, string $requestId): array
     {
@@ -551,7 +552,9 @@ final readonly class EloquentSecondaryMarket implements SecondaryBoard, Secondar
 
                 return self::result($this->journal->execute('party:'.$partyId, $userId, $command, $requestId, $targetType, $targetId,
                     ['identity_context_revision' => $contextRevision, ...$input], function (): void {},
-                    fn (string $operationId): OperationResult => $operation($partyId, $operationId)), $requestId);
+                    // A frozen account cannot trade (#812): no new listing, reservation, purchase or price change.
+                    fn (string $operationId): OperationResult => $this->freezes->isFrozen($partyId)
+                        ? throw new CommandRejection('RESTRICTION_ACTIVE', 409) : $operation($partyId, $operationId)), $requestId);
             }), 3);
     }
 

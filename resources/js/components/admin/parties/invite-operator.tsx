@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import type { RouteAction } from '@/types';
 
 const ROLES = [
+    'supervisor',
     'analyst',
     'approver',
     'treasury',

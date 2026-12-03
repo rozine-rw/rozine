@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Primary;
 
+use App\Application\Identity\Contracts\AccountFreezes;
 use App\Application\Primary\Contracts\InvestorCheckoutFacts;
 use App\Application\Primary\Contracts\PrimaryAdmission;
 use App\Application\Primary\Contracts\RiskAcknowledgements;
@@ -21,6 +22,7 @@ use Closure;
  * role (which requires a verified Party), the campaign, its unit capacity, the 50% concentration
  * limit and the declared connections have already been checked:
  *
+ * - the Party is not frozen by staff (#812), or it is refused `RESTRICTION_ACTIVE`;
  * - the Party has acknowledged the current KYC-R05 risk statements, or it is refused
  *   `RISK_ACKNOWLEDGEMENT_REQUIRED`;
  * - the earnings-fee band is chosen from active capital after this checkout (INV-R04): cash
@@ -36,7 +38,7 @@ final readonly class CurrentPrimaryAdmission implements PrimaryAdmission
     /** The campaign publication is immutable, so its only revision is the first. */
     private const int CAMPAIGN_REVISION = 1;
 
-    public function __construct(private RiskAcknowledgements $acknowledgements, private InvestorCheckoutFacts $facts) {}
+    public function __construct(private RiskAcknowledgements $acknowledgements, private InvestorCheckoutFacts $facts, private AccountFreezes $freezes) {}
 
     public function forReserve(int $userId, int $expectedCampaignRevision, int $quoteRevision): Closure
     {
@@ -58,6 +60,9 @@ final readonly class CurrentPrimaryAdmission implements PrimaryAdmission
     private function terms(int $userId, UnitRights $rights, array $campaign): PrimaryTerms
     {
         $partyId = (string) User::query()->whereKey($userId)->value('party_id');
+        if ($partyId !== '' && $this->freezes->isFrozen($partyId)) {
+            throw new CommandRejection('RESTRICTION_ACTIVE', 409);
+        }
         if ($partyId === '' || ! $this->acknowledgements->current($partyId)) {
             throw new CommandRejection('RISK_ACKNOWLEDGEMENT_REQUIRED', 409);
         }

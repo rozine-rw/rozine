@@ -1,4 +1,4 @@
-import { Link, router, usePage } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { AdminFrame } from '@/components/admin/admin-frame';
@@ -138,6 +138,9 @@ function EventLine({ row }: { row: EventRow }) {
 export default function AdminEvents(props: AdminEventsProps) {
     const { t } = useTranslation();
     const [exporting, setExporting] = useState(false);
+    const [exportRequest, setExportRequest] = useState(() =>
+        crypto.randomUUID(),
+    );
     const [loadingMore, setLoadingMore] = useState(false);
     const [loadFailed, setLoadFailed] = useState(false);
     const [accessRevoked, setAccessRevoked] = useState(false);
@@ -337,12 +340,13 @@ export default function AdminEvents(props: AdminEventsProps) {
                                     </span>
                                 )}
                                 {props.export.state === 'ready' && (
-                                    <Link
-                                        href={props.export.download}
+                                    <a
+                                        href={props.export.download.url}
+                                        download
                                         className="rounded-lg bg-[#157357] px-3 py-1.5 text-[11.5px] font-semibold text-white"
                                     >
                                         {t('admin.events.export_download')}
-                                    </Link>
+                                    </a>
                                 )}
                                 {exportAction &&
                                     props.export.state !== 'running' &&
@@ -368,8 +372,12 @@ export default function AdminEvents(props: AdminEventsProps) {
                                 tone="blue"
                                 action={exportAction}
                                 viewer={props.viewer}
-                                onCancel={() => setExporting(false)}
+                                onCancel={() => {
+                                    setExporting(false);
+                                    setExportRequest(crypto.randomUUID());
+                                }}
                                 payload={{
+                                    request_id: exportRequest,
                                     q: filters.q,
                                     preset: filters.preset ?? '',
                                     from: filters.from ?? '',

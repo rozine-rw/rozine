@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Application\Identity\BrowseInvestorDirectory;
+use App\Application\Identity\Contracts\AccountFreezes;
 use App\Application\Identity\GetStaffAccess;
 use App\Application\Identity\ReviewInvestorVerifications;
 use App\Http\Requests\Staff\ListInvestorDirectoryRequest;
@@ -22,7 +23,7 @@ class StaffInvestorDirectoryController extends Controller
     /** The design's directory shows the first sixty matches and says how many more there are. */
     private const LIMIT = 60;
 
-    public function __construct(private BrowseInvestorDirectory $directory, private ReviewInvestorVerifications $review) {}
+    public function __construct(private BrowseInvestorDirectory $directory, private ReviewInvestorVerifications $review, private AccountFreezes $freezes) {}
 
     public function index(ListInvestorDirectoryRequest $request, GetStaffAccess $access): Response|StaffInvestorDirectoryResource
     {
@@ -41,7 +42,8 @@ class StaffInvestorDirectoryController extends Controller
         $resource = new StaffInvestorDirectoryResource([...$this->directory->directory($actorId, $chip, $sort, $search, self::LIMIT),
             'chip' => $chip, 'sort' => $sort, 'search' => $search, 'party' => $party,
             'review' => $caseId === null ? null : $this->review->show($actorId, $caseId),
-            'roles' => $staff['roles'], 'permissions' => $staff['allowed_actions']]);
+            'roles' => $staff['roles'], 'permissions' => $staff['allowed_actions'],
+            'freeze' => $party === null ? null : ['freeze' => $this->freezes->current($party['row']['party_id']), 'trail' => $this->freezes->trail($party['row']['party_id'])]]);
 
         return $request->routeIs('api.*') ? $resource : Inertia::render('admin/parties', $resource->resolve($request));
     }

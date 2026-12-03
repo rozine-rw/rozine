@@ -29,7 +29,7 @@ class StaffNavigationResource extends JsonResource
     private const SECTIONS = [
         'today' => ['permission' => 'admin.open', 'route' => 'staff.dashboard'],
         'staff' => ['permission' => 'admin.open', 'route' => 'staff.staff.index'],
-        'events' => ['permission' => 'investors.verify', 'route' => 'staff.events.index'],
+        'events' => ['permission' => 'activity.view', 'route' => 'staff.events.index'],
         'investors' => ['permission' => 'investors.verify', 'route' => 'staff.investors.index'],
         'users' => ['permission' => 'investors.verify', 'route' => 'staff.users.index'],
         // Institutions are reviewed with business KYB, so whoever verifies Businesses sees them (27 Nov 2026).

@@ -6,6 +6,7 @@ namespace App\Infrastructure\Wallet;
 
 use App\Application\Business\Contracts\CampaignTitles;
 use App\Application\Identity\AuthorizeActiveRole;
+use App\Application\Identity\Contracts\AccountFreezes;
 use App\Application\Identity\Contracts\PartyNotices;
 use App\Application\Operations\Contracts\CanonicalJson;
 use App\Application\Operations\Contracts\ChangeFeed;
@@ -76,7 +77,7 @@ final class EloquentWalletStore implements WalletStore
     public function __construct(private AuthorizeActiveRole $authority, private OperationJournal $journal, private CanonicalJson $json,
         private DepositProvider $provider, private SyntheticWalletGuard $guard, private ChangeFeed $changes, private SyntheticDepositAdmission $admission,
         private PartyNotices $notices, private PrimaryPurchaseIndex $purchases, private OperationRecords $operations,
-        private WithdrawalProvider $payouts, private CampaignTitles $titles) {}
+        private WithdrawalProvider $payouts, private CampaignTitles $titles, private AccountFreezes $freezes) {}
 
     /**
      * @param  array{currency: string, amount: string}  $amount
@@ -143,7 +144,7 @@ final class EloquentWalletStore implements WalletStore
 
             return ['identity_context_revision' => $identity['context_revision'],
                 'allowed_actions' => array_keys(array_filter(['wallet.deposit' => $canDeposit, 'wallet.withdraw' => $canWithdraw])),
-                'wallet' => $this->balances($wallet, $cases->first()?->effective_at->toIso8601String()),
+                'wallet' => $this->balances($wallet, $cases->first()?->effective_at->toIso8601String() ?? $this->freezes->current($partyId)['at'] ?? null),
                 'funding' => ['kind' => $kind, 'policy' => $policy === null ? null : [
                     'version' => $policy['terms']->version, 'synthetic' => $policy['terms']->synthetic, 'fee' => $policy['terms']->fee->money(),
                     'minimum' => $policy['terms']->minimum?->money(), 'maximum' => $policy['terms']->maximum?->money()],
@@ -769,10 +770,10 @@ final class EloquentWalletStore implements WalletStore
         return $this->guard->allowed() ? new WithdrawalTerms(WalletMoney::of($this->payouts->charge())) : null;
     }
 
-    /** Whether any current case's recorded scope covers withdrawals. The 11.4 hold always does. */
+    /** Whether a staff freeze (#812) or any current case's recorded scope covers withdrawals. The 11.4 hold always does. */
     private function withdrawalBlocked(string $partyId): bool
     {
-        return $this->currentCases($partyId)->contains(fn (InvestorAccountRestriction $case): bool => (new AccountRestriction($case->cause, $case->scope))->blocksWithdrawal());
+        return $this->freezes->isFrozen($partyId) || $this->currentCases($partyId)->contains(fn (InvestorAccountRestriction $case): bool => (new AccountRestriction($case->cause, $case->scope))->blocksWithdrawal());
     }
 
     /** The wallet's spendable balance, from its postings. */
@@ -1137,10 +1138,10 @@ final class EloquentWalletStore implements WalletStore
             ->where(fn ($query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', now()))->orderBy('effective_at')->orderBy('id')->get();
     }
 
-    /** Whether any current case's recorded scope covers deposits. The 11.4 hold never does. */
+    /** Whether a staff freeze (#812) or any current case's recorded scope covers deposits. The 11.4 hold never does. */
     private function depositBlocked(string $partyId): bool
     {
-        return $this->currentCases($partyId)->contains(fn (InvestorAccountRestriction $case): bool => (new AccountRestriction($case->cause, $case->scope))->blocksDeposit());
+        return $this->freezes->isFrozen($partyId) || $this->currentCases($partyId)->contains(fn (InvestorAccountRestriction $case): bool => (new AccountRestriction($case->cause, $case->scope))->blocksDeposit());
     }
 
     /** @param Policy $policy */
