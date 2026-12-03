@@ -20,13 +20,14 @@ class SendBroadcastRequest extends FormRequest
     /** @return array<string, list<string>> */
     public function rules(): array
     {
-        return ['audience' => ['required', 'string', 'in:everyone,investor,business,auditor'], 'subject' => ['required', 'string', 'max:120'],
-            'body' => ['required', 'string', 'max:2000'], 'reason' => ['required', 'string', 'max:1000'], 'request_id' => ['required', 'uuid']];
+        return ['audience' => ['required', 'string', 'in:everyone,investor,business,auditor'], 'subject' => ['nullable', 'string', 'max:120'],
+            'body' => ['nullable', 'string', 'max:2000'], 'reason' => ['required', 'string', 'max:1000'], 'request_id' => ['required', 'uuid']];
     }
 
     /** @return array<string, string> */
     public function messages(): array
     {
-        return ['reason.required' => 'Write the reason. It is recorded with your name.', 'reason.max' => 'Keep the reason under 1,000 characters.'];
+        return ['reason.required' => 'Write the reason. It is recorded with your name.', 'reason.max' => 'Keep the reason under 1,000 characters.',
+            'subject.max' => 'Write a subject of at most 120 characters.', 'body.max' => 'Write the message, at most 2,000 characters.'];
     }
 }

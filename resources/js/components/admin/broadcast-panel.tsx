@@ -29,9 +29,7 @@ export function BroadcastPanel({
     viewer: StaffViewer;
 }) {
     const { t } = useTranslation();
-    const [step, setStep] = useState<'closed' | 'compose' | 'reason'>(
-        'closed',
-    );
+    const [step, setStep] = useState<'closed' | 'compose' | 'reason'>('closed');
     const [audience, setAudience] =
         useState<MessageBroadcast['audience']>('everyone');
     const [subject, setSubject] = useState('');
@@ -94,6 +92,7 @@ export function BroadcastPanel({
             aria-label={t('admin.messaging.broadcast.title')}
             onSubmit={(event) => {
                 event.preventDefault();
+
                 if (valid) {
                     setStep('reason');
                 }

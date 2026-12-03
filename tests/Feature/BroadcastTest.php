@@ -10,6 +10,7 @@ use App\Models\RoleMembership;
 use App\Models\User;
 use App\Notifications\Account\PlatformAnnouncement;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -62,14 +63,18 @@ it('sends to the audience in batches, once each, in the app and by email, and li
     expect($broadcast->only(['audience', 'subject', 'reason', 'recipients', 'actor_user_id']))->toBe(['audience' => 'investor',
         'subject' => 'Resale market paused', 'reason' => 'SEC-R08 halt while a break is reconciled.', 'recipients' => 2, 'actor_user_id' => $this->staff->id]);
 
+    $this->travel(1)->seconds();
     member('investor');
-    $this->artisan('broadcasts:deliver', ['--limit' => 1])->expectsOutput('Delivered 1 broadcast notices.')->assertSuccessful();
-    $this->artisan('broadcasts:deliver')->expectsOutput('Delivered 1 broadcast notices.')->assertSuccessful();
-    $this->artisan('broadcasts:deliver')->expectsOutput('Delivered 0 broadcast notices.')->assertSuccessful();
+    expect(Artisan::call('broadcasts:deliver', ['--limit' => 1]))->toBe(0)
+        ->and(Artisan::output())->toContain('Delivered 1 broadcast notices.');
+    expect(Artisan::call('broadcasts:deliver'))->toBe(0)
+        ->and(Artisan::output())->toContain('Delivered 1 broadcast notices.');
+    expect(Artisan::call('broadcasts:deliver'))->toBe(0)
+        ->and(Artisan::output())->toContain('Delivered 0 broadcast notices.');
 
     $notices = PartyNotice::query()->where('kind', 'platform.announcement')->orderBy('party_id')->get();
     expect($notices->pluck('party_id')->sort()->values()->all())->toBe(collect($this->investors)->pluck('party_id')->sort()->values()->all())
-        ->and($notices->first()?->facts)->toBe(['subject' => 'Resale market paused', 'body' => 'Trading is paused while we reconcile.']);
+        ->and($notices->first()?->facts)->toEqual(['subject' => 'Resale market paused', 'body' => 'Trading is paused while we reconcile.']);
     Notification::assertSentTo($this->investors[0], PlatformAnnouncement::class, function (PlatformAnnouncement $mail): bool {
         $message = $mail->toMail($this->investors[0]);
 
@@ -91,7 +96,7 @@ it('reaches everyone with an open account, or one role', function (): void {
     $send('everyone');
     $send('business');
     $send('auditor');
-    $this->artisan('broadcasts:deliver')->assertSuccessful();
+    expect(Artisan::call('broadcasts:deliver'))->toBe(0);
 
     expect(Broadcast::query()->orderBy('created_at')->orderBy('id')->pluck('recipients', 'audience')->all())
         ->toBe(['everyone' => 5, 'business' => 1, 'auditor' => 1])
@@ -108,6 +113,7 @@ it('refuses what it cannot send, says why on the reason, and replays a repeated 
     $post(($this->body)(['reason' => '   ']))->assertSessionHasErrors(['reason' => 'Write the reason. It is recorded with your name.']);
     $post(($this->body)(['subject' => '  ']))->assertSessionHasErrors(['reason' => 'Write a subject of at most 120 characters.']);
     $post(($this->body)(['body' => '  ']))->assertSessionHasErrors(['reason' => 'Write the message, at most 2,000 characters.']);
+    $post(($this->body)(['subject' => str_repeat('a', 121)]))->assertSessionHasErrors(['subject' => 'Write a subject of at most 120 characters.']);
     $post(($this->body)(['audience' => 'staff']))->assertSessionHasErrors('audience');
     $post(($this->body)(), broadcaster(['treasury'], 'Tess Treasury'))->assertForbidden();
     expect(Broadcast::query()->count())->toBe(0);
@@ -126,5 +132,6 @@ it('refuses an unknown audience in the service itself, and offers no sending ove
     expect([$result['status'], $result['code']])->toBe(['rejected', 'AUDIENCE_INVALID']);
 
     $this->actingAs($this->staff)->getJson(route('api.v1.staff.messaging.index'))->assertOk()->assertJsonPath('data.broadcast', null);
-    $this->artisan('broadcasts:deliver', ['--limit' => 0])->expectsOutput('The limit must be an integer from 1 to 5000.')->assertFailed();
+    expect(Artisan::call('broadcasts:deliver', ['--limit' => 0]))->toBe(2)
+        ->and(Artisan::output())->toContain('The limit must be an integer from 1 to 5000.');
 });

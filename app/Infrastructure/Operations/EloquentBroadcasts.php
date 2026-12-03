@@ -33,24 +33,28 @@ final readonly class EloquentBroadcasts implements Broadcasts
 
     public function send(int $staffUserId, string $audience, string $subject, string $body, string $reason, string $requestId): array
     {
-        return DB::transaction(fn (): array => $this->staff->handle($staffUserId, 'messaging.broadcast', function () use ($staffUserId, $audience, $subject, $body, $reason, $requestId): array {
-            $recorded = $this->journal->execute('staff:'.$staffUserId, $staffUserId, 'messaging.broadcast', $requestId, 'platform', 'broadcasts',
-                ['audience' => $audience, 'subject' => $subject, 'body' => $body, 'reason' => $reason], function (): void {},
-                fn (string $operationId): OperationResult => $this->record($staffUserId, $audience, trim($subject), trim($body), trim($reason), $operationId));
+        try {
+            return DB::transaction(fn (): array => $this->staff->handle($staffUserId, 'messaging.broadcast', function () use ($staffUserId, $audience, $subject, $body, $reason, $requestId): array {
+                $recorded = $this->journal->execute('staff:'.$staffUserId, $staffUserId, 'messaging.broadcast', $requestId, 'platform', 'broadcasts',
+                    ['audience' => $audience, 'subject' => $subject, 'body' => $body, 'reason' => $reason], function (): void {},
+                    fn (string $operationId): OperationResult => $this->record($staffUserId, $audience, trim($subject), trim($body), trim($reason), $operationId));
 
-            return ['status' => (string) $recorded['status'], 'code' => (string) $recorded['code'], 'data' => (array) $recorded['data']];
-        }), 3);
+                return ['status' => (string) $recorded['status'], 'code' => (string) $recorded['code'], 'data' => (array) $recorded['data']];
+            }), 3);
+        } catch (CommandRejection $rejection) {
+            return ['status' => 'rejected', 'code' => $rejection->reason, 'data' => []];
+        }
     }
 
     public function recent(int $limit): array
     {
-        return Broadcast::query()->leftJoin('users', 'users.id', '=', 'broadcasts.actor_user_id')->orderByDesc('broadcasts.created_at')->orderByDesc('broadcasts.id')
+        return array_values(Broadcast::query()->leftJoin('users', 'users.id', '=', 'broadcasts.actor_user_id')->orderByDesc('broadcasts.created_at')->orderByDesc('broadcasts.id')
             ->limit($limit)->get(['broadcasts.*', 'users.name AS actor_name'])
             ->map(fn (Broadcast $broadcast): array => ['id' => $broadcast->id, 'audience' => self::audience($broadcast), 'subject' => $broadcast->subject,
                 'body' => $broadcast->body, 'reason' => $broadcast->reason, 'actor' => (string) $broadcast->getAttribute('actor_name'),
                 'sent_at' => $broadcast->created_at->utc()->toIso8601String(), 'recipients' => $broadcast->recipients,
                 'delivered' => DB::table('party_notices')->where('kind', PartyNoticeKind::Announcement->value)
-                    ->where('event_key', 'like', 'broadcast:'.$broadcast->id.':%')->count()])->values()->all();
+                    ->where('event_key', 'like', 'broadcast:'.$broadcast->id.':%')->count()])->all());
     }
 
     public function deliver(int $limit): int
