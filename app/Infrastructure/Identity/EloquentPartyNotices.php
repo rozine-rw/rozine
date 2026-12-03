@@ -26,6 +26,7 @@ use App\Notifications\Investor\ResaleUpdate;
 use App\Notifications\Investor\VerificationDecided;
 use App\Notifications\Investor\WalletTransfer;
 use App\Notifications\Investor\WalletTransferCompleted;
+use App\Notifications\Account\PlatformAnnouncement;
 use App\Notifications\RozineMail;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -218,6 +219,7 @@ final readonly class EloquentPartyNotices implements PartyNotices
             PartyNoticeKind::ReservationReleased => ResaleUpdate::reservationReleased($facts['title'], $facts['units'], $facts['reason'], route('investor.market'),
                 ($facts['scope'] ?? 'note') === 'market'),
             PartyNoticeKind::ResaleReopened => ResaleUpdate::reopened($facts['title'], $facts['reason'], route('investor.market')),
+            PartyNoticeKind::Announcement => new PlatformAnnouncement($facts['subject'], $facts['body'], route('dashboard')),
             PartyNoticeKind::RoleApplicationRejected => OnboardingUpdate::roleRejected(self::role($facts), $facts['company'] ?? null, $facts['note'] ?? '', route('dashboard')),
             default => VerificationDecided::rejected($facts['reason'], route('investor.verification'), $items),
         };

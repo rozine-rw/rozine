@@ -1927,6 +1927,11 @@ export type InvestorNotice = {
           facts: { reference: string };
       }
     | {
+          /** A broadcast from Rozine (#823): the subject and message staff wrote. */
+          kind: 'platform.announcement';
+          facts: { subject: string; body: string };
+      }
+    | {
           kind: 'auditor.job_offered';
           facts: {
               /** The job's real type; a statement review is named as one (#587). */

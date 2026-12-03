@@ -65,6 +65,7 @@ use App\Http\Controllers\StaffApplicationReleaseController;
 use App\Http\Controllers\StaffArrearsController;
 use App\Http\Controllers\StaffAuditorDirectoryController;
 use App\Http\Controllers\StaffAuditReportController;
+use App\Http\Controllers\StaffBroadcastController;
 use App\Http\Controllers\StaffBusinessDirectoryController;
 use App\Http\Controllers\StaffCartReleaseController;
 use App\Http\Controllers\StaffComplaintController;
@@ -448,6 +449,7 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
     Route::get('admin/activity', [StaffActivityController::class, 'index'])->name('staff.events.index');
     Route::get('admin/reconciliation', StaffReconciliationController::class)->name('staff.reconciliation.index');
     Route::get('admin/messaging/history', StaffMessagingController::class)->name('staff.messaging.index');
+    Route::post('admin/messaging/broadcasts', StaffBroadcastController::class)->name('staff.messaging.broadcast');
     Route::get('admin/ledger', StaffLedgerController::class)->name('staff.ledger.index');
     Route::get('admin/exceptions', StaffExceptionsController::class)->name('staff.exceptions.index');
     Route::post('admin/exceptions/cart-releases/{checkout}/retry', StaffCartReleaseController::class)->whereUlid('checkout')->name('staff.exceptions.cart-releases.retry');

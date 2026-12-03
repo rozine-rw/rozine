@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { useState } from 'react';
 import { AdminFrame } from '@/components/admin/admin-frame';
+import { BroadcastPanel } from '@/components/admin/broadcast-panel';
 import { formatTimestamp } from '@/components/admin/format';
 import type { DesignColumn } from '@/components/admin/section-designs';
 import {
@@ -31,7 +32,7 @@ type Tab = (typeof TABS)[number];
 
 type CatalogueTab = Exclude<Tab, 'history' | 'automations'>;
 
-/** Each catalogue tab's columns; Campaigns has no read yet and keeps its empty state. */
+/** Each catalogue tab's columns; Campaigns lists Rozine's broadcasts (#823). */
 const COLUMNS: Record<CatalogueTab, DesignColumn[]> = {
     templates: ['template', 'audience', 'channel'],
     campaigns: ['campaign', 'audience', 'sent'],
@@ -121,8 +122,8 @@ function HistoryLine({ row }: { row: MessageHistoryRow }) {
 export default function AdminMessaging(props: AdminMessagingProps) {
     const { t } = useTranslation();
     const searched = props.search !== '';
-    /* The page lives at /admin/messaging/history, so it opens on History. */
-    const [tab, setTab] = useState<Tab>('history');
+    /* The page lives at /admin/messaging/history, so it opens on History unless a link names a tab. */
+    const [tab, setTab] = useState<Tab>(props.tab);
 
     return (
         <AdminFrame section="messaging" searchQuery={SEARCH_QUERY} {...props}>
@@ -205,7 +206,18 @@ export default function AdminMessaging(props: AdminMessagingProps) {
             ) : tab === 'automations' ? (
                 <Automations automations={props.automations} />
             ) : (
-                <CatalogueTable tab={tab} rows={catalogueRows(tab, props, t)} />
+                <>
+                    {tab === 'campaigns' && props.broadcast !== null && (
+                        <BroadcastPanel
+                            action={props.broadcast}
+                            viewer={props.viewer}
+                        />
+                    )}
+                    <CatalogueTable
+                        tab={tab}
+                        rows={catalogueRows(tab, props, t)}
+                    />
+                </>
             )}
         </AdminFrame>
     );
@@ -387,7 +399,18 @@ function catalogueRows(
         }));
     }
 
-    return [];
+    return props.campaigns.map((campaign) => ({
+        key: campaign.id,
+        cells: [
+            campaign.subject,
+            t(`admin.messaging.audience.${campaign.audience}`),
+            t('admin.messaging.broadcast.sent', {
+                delivered: campaign.delivered,
+                recipients: campaign.recipients,
+                date: formatTimestamp(campaign.sent_at),
+            }),
+        ],
+    }));
 }
 
 /** Automations, Templates or Campaigns: the design's columns over the server's catalogue. */
