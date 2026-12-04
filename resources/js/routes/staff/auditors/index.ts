@@ -1,8 +1,9 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 import licence from './licence'
+import independence from './independence'
 /**
 * @see \App\Http\Controllers\StaffAuditorDirectoryController::index
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:47
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:57
 * @route '/admin/auditors'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -17,7 +18,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\StaffAuditorDirectoryController::index
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:47
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:57
 * @route '/admin/auditors'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -26,7 +27,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\StaffAuditorDirectoryController::index
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:47
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:57
 * @route '/admin/auditors'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -36,7 +37,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\StaffAuditorDirectoryController::index
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:47
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:57
 * @route '/admin/auditors'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -46,7 +47,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\StaffAuditorDirectoryController::index
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:47
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:57
 * @route '/admin/auditors'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -56,7 +57,7 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\StaffAuditorDirectoryController::index
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:47
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:57
 * @route '/admin/auditors'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -66,7 +67,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\StaffAuditorDirectoryController::index
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:47
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:57
 * @route '/admin/auditors'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +84,7 @@ index.form = indexForm
 
 /**
 * @see \App\Http\Controllers\StaffAuditorDirectoryController::show
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:57
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:67
 * @route '/admin/auditors/{auditor}'
 */
 export const show = (args: { auditor: string | number } | [auditor: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -98,7 +99,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\StaffAuditorDirectoryController::show
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:57
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:67
 * @route '/admin/auditors/{auditor}'
 */
 show.url = (args: { auditor: string | number } | [auditor: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -125,7 +126,7 @@ show.url = (args: { auditor: string | number } | [auditor: string | number ] | s
 
 /**
 * @see \App\Http\Controllers\StaffAuditorDirectoryController::show
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:57
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:67
 * @route '/admin/auditors/{auditor}'
 */
 show.get = (args: { auditor: string | number } | [auditor: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -135,7 +136,7 @@ show.get = (args: { auditor: string | number } | [auditor: string | number ] | s
 
 /**
 * @see \App\Http\Controllers\StaffAuditorDirectoryController::show
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:57
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:67
 * @route '/admin/auditors/{auditor}'
 */
 show.head = (args: { auditor: string | number } | [auditor: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -145,7 +146,7 @@ show.head = (args: { auditor: string | number } | [auditor: string | number ] | 
 
 /**
 * @see \App\Http\Controllers\StaffAuditorDirectoryController::show
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:57
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:67
 * @route '/admin/auditors/{auditor}'
 */
 const showForm = (args: { auditor: string | number } | [auditor: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -155,7 +156,7 @@ const showForm = (args: { auditor: string | number } | [auditor: string | number
 
 /**
 * @see \App\Http\Controllers\StaffAuditorDirectoryController::show
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:57
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:67
 * @route '/admin/auditors/{auditor}'
 */
 showForm.get = (args: { auditor: string | number } | [auditor: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -165,7 +166,7 @@ showForm.get = (args: { auditor: string | number } | [auditor: string | number ]
 
 /**
 * @see \App\Http\Controllers\StaffAuditorDirectoryController::show
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:57
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:67
 * @route '/admin/auditors/{auditor}'
 */
 showForm.head = (args: { auditor: string | number } | [auditor: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -184,6 +185,7 @@ const auditors = {
     index: Object.assign(index, index),
     show: Object.assign(show, show),
     licence: Object.assign(licence, licence),
+    independence: Object.assign(independence, independence),
 }
 
 export default auditors

@@ -26,7 +26,8 @@
                 "assignment.accept",
                 "assignment.decline",
                 "conflict.declare"
-            ]
+            ],
+            "independence": null
         },
         "file": {
             "raise": {
@@ -175,7 +176,8 @@
                         "conflict.declare"
                     ],
                     "deadline": null,
-                    "reassigned_from": null
+                    "reassigned_from": null,
+                    "independence": null
                 }
             ],
             "assigned": [],

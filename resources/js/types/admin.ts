@@ -1029,7 +1029,54 @@ export type AuditPartnerBlocker =
     | 'AUDITOR_WEEKLY_LIMIT_REACHED'
     | 'AUDITOR_ROTATION_REQUIRED'
     | 'AUDITOR_CONFLICT'
+    | 'AUDITOR_BLOCKED'
+    | 'AUDITOR_ALREADY_OFFERED'
     | 'AUDITOR_OUTSIDE_COVERAGE';
+
+/** The four questions an Audit Partner answers about a Business before their first job there. */
+export type IndependenceAnswers = {
+    financial_interest: boolean;
+    role_tie: boolean;
+    family_or_business: boolean;
+    other: boolean;
+};
+
+/** One version of a partner's declaration at a Business; every one is kept. */
+export type IndependenceVersion = {
+    revision: number;
+    /** declared: answered the questions; confirmed: ticked nothing has changed; conflict: declared on an offer. */
+    kind: 'declared' | 'confirmed' | 'conflict' | 'reviewed';
+    source: 'partner' | 'staff';
+    answers: IndependenceAnswers;
+    note: string;
+    at: string;
+    by: string;
+};
+
+/** Compliance's ruling on a partner at a Business, with the reason kept. */
+export type IndependenceRuling = {
+    kind: 'block' | 'unblock' | 'false_declaration';
+    reason: string;
+    at: string;
+    by: string;
+};
+
+/** A partner's declaration at one Business, with its versions and compliance's rulings. */
+export type IndependenceDeclaration = {
+    business_id: string;
+    business: string;
+    revision: number;
+    /** Declared for the Business's current directors and owners. */
+    current: boolean;
+    answers: IndependenceAnswers;
+    conflict: boolean;
+    blocked: boolean;
+    flagged: boolean;
+    versions: IndependenceVersion[];
+    rulings: IndependenceRuling[];
+    /** Block, lift or flag; staff who verify partners only. */
+    rule?: RouteAction;
+};
 
 /**
  * The audit open on a Business, as staff who manage audit assignments see it (BR-48, #446), with
@@ -1077,18 +1124,30 @@ export type BusinessAudit = {
     close: RouteAction | null;
     /** Where to fix a district no partner accepts. */
     remedy: RouteLink | null;
-    /** Audit Partners who accept the Business's district, and why dispatch would pass each over now. */
+    /**
+     * Audit Partners who accept the Business's district, as counts and grouped reasons (Erastus, 4 Dec
+     * 2026): never everyone. Items are those who can take it, or the ones a search or reason picks.
+     */
     partners: {
-        party_id: string;
-        name: string;
-        reviewed: boolean;
-        /** Why dispatch would pass this partner over now; empty when they can take the audit. */
-        blockers: AuditPartnerBlocker[];
-        revision: number;
-        review: RouteAction | null;
-        /** The server time the review is checked as of, fixed when the form is issued. */
-        checked_at: string;
-    }[];
+        total: number;
+        can_take: number;
+        cannot_take: number;
+        reasons: { code: AuditPartnerBlocker; count: number }[];
+        items: {
+            party_id: string;
+            name: string;
+            /** They have declared their independence at this Business before. */
+            declared: boolean;
+            /** Why dispatch would pass this partner over now; empty when they can take the audit. */
+            blockers: AuditPartnerBlocker[];
+        }[];
+        /** How many partners the search or reason matched; items holds the first 20. */
+        matched: number;
+        search: string;
+        reason: AuditPartnerBlocker | null;
+    };
+    /** The offered or accepting partner's declaration at this Business, with every version. */
+    declaration: IndependenceDeclaration | null;
     /** Whether the Business's uploaded statements are ready for a factual review, and why not (#396). */
     statement_review: StatementReview;
 };
@@ -1194,6 +1253,11 @@ export type PartyDetail = {
         } | null;
         address_line: string | null;
     } | null;
+    /**
+     * An Audit Partner's independence declarations at Businesses, every version, with block, lift and
+     * flag; sent only to viewers who verify partners, absent for other parties.
+     */
+    independence?: IndependenceDeclaration[] | null;
     /** A Business's open audit; sent only to viewers who manage audit assignments. */
     audit?: BusinessAudit | null;
     /** A Business's readiness requirements triggered so far (RDY-R03); absent for other parties. */

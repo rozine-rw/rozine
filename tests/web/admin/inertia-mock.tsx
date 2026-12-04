@@ -169,6 +169,14 @@ export const router = {
         inertia.visits.push(url);
         inertia.visitOptions.push(options);
     },
+    get: (
+        url: string,
+        _data: Record<string, unknown> = {},
+        options: Record<string, unknown> = {},
+    ) => {
+        inertia.visits.push(url);
+        inertia.visitOptions.push(options);
+    },
 };
 
 /** The page's shared props: only the validation errors a failed visit left behind. */

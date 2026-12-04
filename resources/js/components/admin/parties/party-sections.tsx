@@ -4,6 +4,7 @@ import { KycReview } from '@/components/admin/kyc-review';
 import { BusinessAuditSection } from '@/components/admin/parties/business-audit';
 import { BusinessReadiness } from '@/components/admin/parties/business-readiness';
 import { KYC_TONE } from '@/components/admin/parties/directory-table';
+import { PartnerIndependence } from '@/components/admin/parties/independence';
 import { ReasonStage } from '@/components/admin/reason-stage';
 import type { StageTone } from '@/components/admin/reason-stage';
 import { TrailList } from '@/components/admin/trail-list';
@@ -466,6 +467,14 @@ export function PartyControls({
                 </section>
             )}
             {party.coverage && <PartnerCoverage coverage={party.coverage} />}
+            {party.independence && (
+                <PartnerIndependence
+                    declarations={party.independence}
+                    viewer={viewer}
+                    section={SECTION}
+                    box={BOX}
+                />
+            )}
             {party.readiness !== undefined && (
                 <BusinessReadiness
                     requirements={party.readiness}

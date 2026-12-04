@@ -15,8 +15,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * carries a download link and a view link that serves the same private file for display in place.
  *
  * Each queued case lists the automated checks it passed: no case reaches the queue without them, and
- * approval reruns them under its locks. AML alerts and sanctions hits stay null until screening
- * (KYC-R04) is connected, so the console says so rather than showing a count.
+ * approval reruns them under its locks. Sanctions hits count the open sanctions or PEP matches (#817);
+ * AML alerts stay null until transaction monitoring is connected, so the console says so.
  *
  * @phpstan-type Entry array{id: string, revision: int, status: string, submitted_at: string, decided_at: string|null, name: string, email: string, id_type: string, purpose: string, blocked: string|null}
  * @phpstan-type Review array{
@@ -29,7 +29,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * @phpstan-type Page array{
  *     tab: string, search: string, limit: int, before: string|null, entries: list<Entry>, next_cursor: string|null,
  *     counts: array{submitted: int, decided: int},
- *     stats: array{completion_pct: string|null, verified: int, total: int, turnaround_hours: string|null, approved_30d: int, rejected_30d: int}, review: Review|null, roles: list<string>, permissions: list<string>,
+ *     stats: array{completion_pct: string|null, verified: int, total: int, turnaround_hours: string|null, approved_30d: int, rejected_30d: int, sanctions_hits: int}, review: Review|null, roles: list<string>, permissions: list<string>,
  *     policy: list<array{key: string, value: string}>
  * }
  */

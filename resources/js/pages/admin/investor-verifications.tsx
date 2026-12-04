@@ -238,8 +238,8 @@ export default function AdminInvestorVerifications(
 }
 
 /**
- * The design's four compliance figures, from every case the server holds. AML alerts and sanctions
- * hits read "Not connected" until screening (KYC-R04) is built; no count is shown for them.
+ * The design's four compliance figures, from every case the server holds. Sanctions hits count the
+ * open sanctions or PEP matches (#817); AML alerts read "Not connected" until transaction monitoring is.
  */
 function KycStats({
     stats,
@@ -271,7 +271,7 @@ function KycStats({
                 stats.aml_alerts === null
                     ? t('admin.kyc.stats.not_connected')
                     : String(stats.aml_alerts),
-            sub: t('admin.kyc.stats.screening_sub'),
+            sub: t('admin.kyc.stats.aml_sub'),
         },
         {
             key: 'sanctions',
@@ -280,7 +280,7 @@ function KycStats({
                 stats.sanctions_hits === null
                     ? t('admin.kyc.stats.not_connected')
                     : String(stats.sanctions_hits),
-            sub: t('admin.kyc.stats.screening_sub'),
+            sub: t('admin.kyc.stats.sanctions_sub'),
         },
         {
             key: 'pending',

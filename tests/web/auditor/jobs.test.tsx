@@ -124,6 +124,125 @@ describe('Auditor Jobs', () => {
         );
     });
 
+    it('asks for an independence declaration before accepting at a new business, and sends the answers', async () => {
+        inertia.queue.push(answers(operation({ code: 'ASSIGNMENT_ACCEPTED' })));
+        const page = props();
+
+        page.eligible[0].independence = {
+            step: 'declare',
+            answers: null,
+            declared_at: null,
+            changed: false,
+        };
+        const { user } = renderWithUser(<AuditorJobs {...page} />);
+
+        await user.click(
+            screen.getByRole('button', { name: 'Accept · due 4 Oct · 16:00' }),
+        );
+        const sheet = screen.getByRole('dialog', {
+            name: /^Independence at /u,
+        });
+
+        expect(inertia.calls).toHaveLength(0);
+        const accept = within(sheet).getByRole('button', {
+            name: 'Accept the job',
+        });
+
+        expect(accept).toBeDisabled();
+
+        for (const group of within(sheet).getAllByRole('radiogroup')) {
+            await user.click(within(group).getByRole('radio', { name: 'No' }));
+        }
+
+        await user.type(
+            within(sheet).getByLabelText('Anything to add (optional)'),
+            'No ties.',
+        );
+        await user.click(accept);
+        expect(inertia.calls[0]?.body).toMatchObject({
+            assignment_id: 'fa_huye',
+            independence: {
+                answers: {
+                    financial_interest: false,
+                    role_tie: false,
+                    family_or_business: false,
+                    other: false,
+                },
+                note: 'No ties.',
+            },
+        });
+    });
+
+    it('turns a “yes” into a conflict declaration instead of an acceptance', async () => {
+        const page = props();
+
+        page.eligible[0].independence = {
+            step: 'declare',
+            answers: null,
+            declared_at: null,
+            changed: true,
+        };
+        const { user } = renderWithUser(<AuditorJobs {...page} />);
+
+        await user.click(
+            screen.getByRole('button', { name: 'Accept · due 4 Oct · 16:00' }),
+        );
+        const sheet = screen.getByRole('dialog', {
+            name: /^Independence at /u,
+        });
+
+        expect(sheet).toHaveTextContent(
+            'This business changed its directors or owners',
+        );
+        const [first] = within(sheet).getAllByRole('radiogroup');
+
+        await user.click(within(first).getByRole('radio', { name: 'Yes' }));
+        expect(
+            within(sheet).queryByRole('button', { name: 'Accept the job' }),
+        ).not.toBeInTheDocument();
+        await user.click(
+            within(sheet).getByRole('button', { name: 'Declare the conflict' }),
+        );
+        expect(
+            screen.queryByRole('dialog', { name: /^Independence at /u }),
+        ).not.toBeInTheDocument();
+        expect(inertia.calls).toHaveLength(0);
+    });
+
+    it('lets a partner who already declared confirm nothing has changed in one tick', async () => {
+        inertia.queue.push(answers(operation({ code: 'ASSIGNMENT_ACCEPTED' })));
+        const page = props();
+
+        page.eligible[0].independence = {
+            step: 'confirm',
+            answers: {
+                financial_interest: false,
+                role_tie: false,
+                family_or_business: false,
+                other: false,
+            },
+            declared_at: '2026-10-01T08:00:00Z',
+        };
+        const { user } = renderWithUser(<AuditorJobs {...page} />);
+
+        await user.click(
+            screen.getByRole('button', { name: 'Accept · due 4 Oct · 16:00' }),
+        );
+        const sheet = screen.getByRole('dialog', {
+            name: /^Independence at /u,
+        });
+
+        await user.click(
+            within(sheet).getByLabelText('Nothing has changed since then'),
+        );
+        await user.click(
+            within(sheet).getByRole('button', { name: 'Accept the job' }),
+        );
+        expect(inertia.calls[0]?.body).toMatchObject({
+            independence: { confirmed: true },
+        });
+    });
+
     it('holds a command whose answer is still coming, allowing only a conflict declaration meanwhile', async () => {
         const { user } = renderWithUser(<AuditorJobs {...props()} />);
         const accept = screen.getByRole('button', {

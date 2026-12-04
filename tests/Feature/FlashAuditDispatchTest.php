@@ -39,7 +39,12 @@ it('still passes over a partner who declared a conflict with the Business', func
 
     expect($assignment->refresh()->status)->toBe('operations');
     $this->actingAs($fixture['staff'])->get(route('staff.businesses.index', ['business' => $fixture['business']]))
-        ->assertInertia(fn (Assert $page): Assert => $page->where('party.audit.partners.0.blockers', ['AUDITOR_CONFLICT']));
+        ->assertInertia(fn (Assert $page): Assert => $page->where('party.audit.partners.can_take', 0)->where('party.audit.partners.cannot_take', 1)
+            ->where('party.audit.partners.reasons', [['code' => 'AUDITOR_ALREADY_OFFERED', 'count' => 1], ['code' => 'AUDITOR_CONFLICT', 'count' => 1]])
+            ->where('party.audit.partners.items', []));
+    $this->get(route('staff.businesses.index', ['business' => $fixture['business'], 'partner_reason' => 'AUDITOR_CONFLICT']))
+        ->assertInertia(fn (Assert $page): Assert => $page->where('party.audit.partners.items.0.blockers', ['AUDITOR_CONFLICT', 'AUDITOR_ALREADY_OFFERED'])
+            ->where('party.audit.partners.items.0.declared', true));
 });
 
 it('tells staff why each partner in the district cannot take the audit', function (): void {
@@ -52,7 +57,9 @@ it('tells staff why each partner in the district cannot take the audit', functio
         ->assertInertia(fn (Assert $page): Assert => $page->where('party.audit.engagement.status', 'operations')
             ->where('party.audit.engagement.id', $assignment->id)
             ->where('party.audit.engagement.operations_reason', 'AUDIT_NO_ELIGIBLE_PARTNER')
-            ->where('party.audit.partners.0.blockers', ['AUDITOR_UNAVAILABLE']));
+            ->where('party.audit.partners.reasons', [['code' => 'AUDITOR_UNAVAILABLE', 'count' => 1]]));
+    $this->get(route('staff.businesses.index', ['business' => $fixture['business'], 'partner_q' => mb_substr($partner['user']->name, 0, 4)]))
+        ->assertInertia(fn (Assert $page): Assert => $page->where('party.audit.partners.items.0.blockers', ['AUDITOR_UNAVAILABLE']));
 });
 
 it('e-mails the staff who manage audits the moment dispatch finds no partner, once', function (): void {
