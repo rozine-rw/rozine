@@ -2922,7 +2922,7 @@ const fr: Catalog = {
     'admin.kyc.submitted_ago': 'Envoyé {ago}',
     'admin.kyc.checks.passed': 'Tous les contrôles KYC automatiques réussis',
     'admin.kyc.checks.screening':
-        "Âge, numéro d'identité, documents, selfie · pas encore de filtrage",
+        "Âge, numéro d'identité, documents, selfie · sanctions et PPE filtrées chaque heure et avant l'approbation",
     'admin.kyc.check.age': '18 ans ou plus',
     'admin.kyc.check.id_number': "Format du numéro d'identité",
     'admin.kyc.check.documents': 'Photos du document envoyées',
@@ -2930,7 +2930,10 @@ const fr: Catalog = {
     'admin.kyc.stats.aml': 'Alertes LBC',
     'admin.kyc.stats.sanctions': 'Correspondances sanctions',
     'admin.kyc.stats.not_connected': 'Non connecté',
-    'admin.kyc.stats.screening_sub': 'Filtrage (KYC-R04) pas encore disponible',
+    'admin.kyc.stats.aml_sub':
+        "La surveillance des transactions n'est pas encore connectée",
+    'admin.kyc.stats.sanctions_sub':
+        'Correspondances sanctions ou PPE ouvertes, levées dans Exceptions',
     'admin.kyc.col.status': 'Statut',
     'admin.kyc.col.decision': 'Décision',
     'admin.kyc.review': 'Examiner',

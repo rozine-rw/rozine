@@ -2901,7 +2901,7 @@ const rw: Catalog = {
     'admin.kyc.submitted_ago': 'Byoherejwe {ago}',
     'admin.kyc.checks.passed': 'Igenzura rya KYC ryikora ryose ryatsinze',
     'admin.kyc.checks.screening':
-        "Imyaka, nimero y'indangamuntu, inyandiko, ifoto · nta isuzuma ry'urutonde",
+        "Imyaka, nimero y'indangamuntu, inyandiko, ifoto · ibihano na PEP bigenzurwa buri saha na mbere yo kwemeza",
     'admin.kyc.check.age': 'Imyaka 18 cyangwa irenga',
     'admin.kyc.check.id_number': "Imiterere ya nimero y'indangamuntu",
     'admin.kyc.check.documents': "Amafoto y'inyandiko yoherejwe",
@@ -2909,7 +2909,10 @@ const rw: Catalog = {
     'admin.kyc.stats.aml': "Imenyesha ry'iyezandonke",
     'admin.kyc.stats.sanctions': "Abahuye n'ibihano",
     'admin.kyc.stats.not_connected': 'Ntibihujwe',
-    'admin.kyc.stats.screening_sub': 'Isuzuma (KYC-R04) ntirirubakwa',
+    'admin.kyc.stats.aml_sub':
+        "Igenzura ry'ibikorwa by'amafaranga ntiriratangira",
+    'admin.kyc.stats.sanctions_sub':
+        "Abahuye n'ibihano cyangwa PEP bategereje, bakemurirwa muri Exceptions",
     'admin.kyc.col.status': 'Uko bihagaze',
     'admin.kyc.col.decision': 'Icyemezo',
     'admin.kyc.review': 'Gusuzuma',

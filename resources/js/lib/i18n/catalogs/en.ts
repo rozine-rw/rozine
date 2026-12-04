@@ -2786,7 +2786,7 @@ const en = {
     'admin.kyc.submitted_ago': 'Submitted {ago}',
     'admin.kyc.checks.passed': 'All automated KYC checks passed',
     'admin.kyc.checks.screening':
-        'Age, ID number, documents, selfie · no screening yet',
+        'Age, ID number, documents, selfie · sanctions and PEP screened hourly and before approval',
     'admin.kyc.check.age': 'Age 18 or over',
     'admin.kyc.check.id_number': 'ID number format',
     'admin.kyc.check.documents': 'Document photos uploaded',
@@ -2794,7 +2794,9 @@ const en = {
     'admin.kyc.stats.aml': 'AML alerts',
     'admin.kyc.stats.sanctions': 'Sanctions hits',
     'admin.kyc.stats.not_connected': 'Not connected',
-    'admin.kyc.stats.screening_sub': 'Screening (KYC-R04) not built yet',
+    'admin.kyc.stats.aml_sub': 'Transaction monitoring is not connected yet',
+    'admin.kyc.stats.sanctions_sub':
+        'Open sanctions or PEP matches, cleared on Exceptions',
     'admin.kyc.col.status': 'Status',
     'admin.kyc.col.decision': 'Decision',
     'admin.kyc.review': 'Review',
