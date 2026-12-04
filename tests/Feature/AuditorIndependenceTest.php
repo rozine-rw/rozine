@@ -163,8 +163,8 @@ it('refuses a ruling of an unknown kind or on a partner who is not a candidate',
     $rule = app(RuleAuditorIndependence::class);
     expect(fn () => $rule->handle($fixture['staff']->id, $fixture['business'], $fixture['partners'][0]['party']->id, 'warn', 'Not a ruling.', (string) Str::uuid()))
         ->toThrow(CommandRejection::class, 'AUDITOR_RULING_INVALID')
-        ->and(fn () => $rule->handle($fixture['staff']->id, $fixture['business'], (string) Str::ulid(), 'block', 'Unknown partner.', (string) Str::uuid()))
-        ->toThrow(CommandRejection::class, 'AUDITOR_NOT_FOUND');
+        ->and($rule->handle($fixture['staff']->id, $fixture['business'], (string) Str::ulid(), 'block', 'Unknown partner.', (string) Str::uuid())['code'])
+        ->toBe('AUDITOR_NOT_FOUND');
 });
 
 it('lets only staff who verify partners rule on or read declarations', function (): void {
