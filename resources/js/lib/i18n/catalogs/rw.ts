@@ -2439,6 +2439,8 @@ const rw: Catalog = {
         'Utanga serivisi yemeje kubitsa kw’ikigo',
     'admin.messaging.trigger.business.application_approved':
         'Ubusabe bw’inoti bwemejwe',
+    'admin.messaging.trigger.business.application_closed':
+        'Ubusabe bwatanzwe ntibugishobora kwemezwa bugafungwa',
     'admin.messaging.trigger.business.raise_expired':
         'Ikusanya rirangiye ritageze ku ntego',
     'admin.messaging.trigger.business.raise_funded':
@@ -3392,6 +3394,7 @@ const rw: Catalog = {
     'admin.applications.tab.escalated': 'Byazamuwe',
     'admin.applications.tab.approved': 'Byemejwe',
     'admin.applications.tab.rejected': 'Byanzwe',
+    'admin.applications.tab.closed': 'Byafunzwe',
     'admin.applications.table': 'Ubusabe',
     'admin.applications.col.business': 'Ikigo · Inyandiko',
     'admin.applications.col.sector': 'Urwego',
@@ -3410,6 +3413,16 @@ const rw: Catalog = {
         'Ubwishingizi buri munsi ya 1,25: amafaranga yinjira ntashobora kwishyura igice.',
     'admin.decision.reason_code.RESTRICTION_ACTIVE':
         "Inzitizi y'inguzanyo iriho ibuza kongera kuguza.",
+    'admin.decision.reason_code.QUOTE_STALE':
+        "Byafunze ubwabyo: imibare itanga byashingiyeho yarahindutse, bityo itanga ntikiri iy'ubu.",
+    'admin.decision.reason_code.AUTHORITY_CHANGED':
+        'Byafunze ubwabyo: abasinyira ikigo barahindutse nyuma yo gusinya.',
+    'admin.decision.reason_code.TERMS_CHANGED':
+        'Byafunze ubwabyo: amabwiriza ya Rozine yarahindutse nyuma yo gusinya.',
+    'admin.decision.reason_code.ENGINE_GATE_FAILED':
+        'Byafunze ubwabyo: itanga ntirikinyura mu igenzura ryatangajwe.',
+    'admin.decision.reason_code.SIGNATURES_REQUIRED':
+        'Byafunze ubwabyo: imikono yabyo ntikigaragaza itanga.',
     'admin.applications.term_only': 'Amezi {term}',
     'admin.applications.decision.approve': 'Kwemeza byikora',
     'admin.applications.decision.reject': 'Ikimenyetso: kwanga',
@@ -3426,6 +3439,7 @@ const rw: Catalog = {
     'admin.applications.state.escalated': 'Byazamuwe',
     'admin.applications.state.approved': 'Byemejwe',
     'admin.applications.state.rejected': 'Byanzwe',
+    'admin.applications.state.closed': 'Byafunzwe',
     'admin.review.label': 'Isuzuma ryo kwemeza, {business}',
     'admin.review.eyebrow': 'Isuzuma ryo kwemeza',
     'admin.review.recommend.approve': 'Inama: Emeza',
@@ -8489,6 +8503,9 @@ const rw: Catalog = {
     'investor.notices.business.application_approved.title': 'Ubusabe bwemejwe',
     'investor.notices.business.application_approved.body':
         '{title} yemerewe {amount} mu mezi {months}. Suzuma kandi usinye kugira ngo ikusanyamari ritangazwe.',
+    'investor.notices.business.application_closed.title': 'Ubusabe bwafunzwe',
+    'investor.notices.business.application_closed.body':
+        '{title} ya {amount} yafunzwe kuko itanga ryayo ritagishobora kwemezwa. Tangira ubusabe bushya kugira ngo ubone itanga rishya.',
     'investor.notices.business.repayment_received.title': 'Kwishyura kwakiriwe',
     'investor.notices.business.repayment_received.body':
         '{amount} yishyuwe ivuye mu gikapu cyawe kuri {title}, igice {instalments}.',

@@ -665,14 +665,16 @@ export type ApplicationState =
     | 'info_requested'
     | 'escalated'
     | 'approved'
-    | 'rejected';
+    | 'rejected'
+    | 'closed';
 
 export type ApplicationTab =
     | 'pending'
     | 'under_review'
     | 'escalated'
     | 'approved'
-    | 'rejected';
+    | 'rejected'
+    | 'closed';
 
 /** The underwriting engine's recommendation. Staff never score or rate (AC-04). */
 export type EngineDecision = {

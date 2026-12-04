@@ -39,6 +39,7 @@ use App\Domain\Underwriting\LoanCapacity;
 use App\Domain\Underwriting\UnderwritingObservationWindow;
 use App\Domain\Underwriting\UnderwritingViolation;
 use App\Models\BusinessApplication;
+use App\Models\BusinessApplicationClosure;
 use App\Models\BusinessApplicationQuote;
 use App\Models\BusinessApplicationRelease;
 use App\Models\BusinessApplicationSignature;
@@ -110,6 +111,9 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
             $application = $this->application($business['id'], $applicationId);
             if ($application->status !== 'submitted') {
                 throw new CommandRejection('APPLICATION_NOT_SUBMITTED', revision: $application->revision);
+            }
+            if (BusinessApplicationClosure::query()->where('business_application_id', $application->id)->exists()) {
+                throw new CommandRejection('APPLICATION_CLOSED', revision: $application->revision);
             }
             $binding = $this->auditBinding($application);
             $submitted = $this->submittedSnapshot($application);
@@ -277,7 +281,7 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
         $pending = $this->pendingApplication($business['id']);
         $canCreate = $canCreate && $pending === null;
         $application = $pending ?? BusinessApplication::query()->where('business_id', $business['id'])
-            ->orderByRaw('CASE WHEN status = ? THEN 0 ELSE 1 END', ['draft'])->orderByDesc('id')->first();
+            ->whereNotIn('id', BusinessApplicationClosure::query()->select('business_application_id'))->orderByRaw('CASE WHEN status = ? THEN 0 ELSE 1 END', ['draft'])->orderByDesc('id')->first();
 
         return ['business_id' => $business['id'], 'name' => $business['profile']['name'],
             'audit_report' => $this->reports->latestForBusiness($business['id']),
@@ -1122,7 +1126,8 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
                 ->where(fn (Builder $ended): Builder => $ended->whereExists(fn ($funding) => $funding->selectRaw('1')->from('primary_campaign_fundings')
                     ->whereColumn('primary_campaign_fundings.business_campaign_id', 'business_campaigns.id'))
                     ->orWhereExists(fn ($closure) => $closure->selectRaw('1')->from('business_campaign_closures')
-                        ->whereColumn('business_campaign_closures.business_campaign_id', 'business_campaigns.id'))));
+                        ->whereColumn('business_campaign_closures.business_campaign_id', 'business_campaigns.id'))))
+            ->whereNotIn('id', BusinessApplicationClosure::query()->select('business_application_id'));
         if ($exceptApplicationId !== null) {
             $query->where('id', '!=', $exceptApplicationId);
         }

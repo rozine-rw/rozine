@@ -265,6 +265,7 @@ final class EloquentAccountClosures implements AccountClosures
 
         $inReview = DB::table('business_applications')->where('business_id', $businessId)->where('status', 'submitted')
             ->whereNotExists(fn ($query) => $query->from('business_application_releases')->whereColumn('business_application_releases.business_application_id', 'business_applications.id'))
+            ->whereNotExists(fn ($query) => $query->from('business_application_closures')->whereColumn('business_application_closures.business_application_id', 'business_applications.id'))
             ->exists();
         if ($inReview) {
             $blockers[] = self::blocker('BUSINESS_APPLICATION_IN_REVIEW', 'business', $businessId);
