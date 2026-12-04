@@ -152,6 +152,35 @@
             "open": 6,
             "unassigned": 3
         },
+        "owners": [
+            {
+                "key": "all",
+                "count": 6,
+                "link": {
+                    "url": "/admin/exceptions",
+                    "method": "get"
+                },
+                "active": true
+            },
+            {
+                "key": "mine",
+                "count": 1,
+                "link": {
+                    "url": "/admin/exceptions?owner=mine",
+                    "method": "get"
+                },
+                "active": false
+            },
+            {
+                "key": "unassigned",
+                "count": 3,
+                "link": {
+                    "url": "/admin/exceptions?owner=unassigned",
+                    "method": "get"
+                },
+                "active": false
+            }
+        ],
         "chips": [
             {
                 "key": "all",
