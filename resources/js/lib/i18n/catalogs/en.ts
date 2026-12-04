@@ -9931,6 +9931,7 @@ const en = {
     'admin.complaints.col.clock': 'Next clock',
     'admin.complaints.col.open': 'Conversation',
     'admin.complaints.status.awaiting': 'Awaiting',
+    'admin.complaints.status.acknowledged': 'Acknowledged',
     'admin.complaints.status.answered': 'Answered',
     'admin.complaints.status.resolved': 'Resolved',
     'admin.complaints.late.acknowledge': 'Not acknowledged within 4 hours',

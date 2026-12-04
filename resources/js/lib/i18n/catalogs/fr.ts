@@ -10293,6 +10293,7 @@ const fr: Catalog = {
     'admin.complaints.col.clock': 'Prochain délai',
     'admin.complaints.col.open': 'Conversation',
     'admin.complaints.status.awaiting': 'En attente',
+    'admin.complaints.status.acknowledged': 'Accusé de réception',
     'admin.complaints.status.answered': 'Répondue',
     'admin.complaints.status.resolved': 'Résolue',
     'admin.complaints.late.acknowledge':

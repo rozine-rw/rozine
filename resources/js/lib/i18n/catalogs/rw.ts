@@ -10239,6 +10239,7 @@ const rw: Catalog = {
     'admin.complaints.col.clock': 'Igihe gikurikira',
     'admin.complaints.col.open': 'Ibiganiro',
     'admin.complaints.status.awaiting': 'Gitegereje',
+    'admin.complaints.status.acknowledged': 'Byakiriwe',
     'admin.complaints.status.answered': 'Cyashubijwe',
     'admin.complaints.status.resolved': 'Cyakemutse',
     'admin.complaints.late.acknowledge':

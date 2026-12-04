@@ -34,7 +34,8 @@ class StaffAuditReportController extends Controller
 
     public function remind(Request $request, RemindAuditReport $remind, string $assignment): RedirectResponse
     {
-        $remind->handle((int) $request->user()?->getAuthIdentifier(), $assignment);
+        $reminded = $remind->handle((int) $request->user()?->getAuthIdentifier(), $assignment);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __($reminded === 'auditor' ? 'Reminder sent to the Audit Partner.' : 'Reminder sent to the Business.')]);
 
         return back(fallback: route('staff.reports.index'));
     }

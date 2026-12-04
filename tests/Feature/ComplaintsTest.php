@@ -125,10 +125,15 @@ it('lets Compliance answer and then resolve a complaint, with a notice each time
 
     $this->post(route('staff.complaints.answer', ['complaint' => $complaint->id]), [...complaintMessage('We are checking the duplicate charge.'), 'resolves' => false])
         ->assertRedirect(route('staff.complaints.index', ['complaint' => $complaint->id]))->assertSessionHasNoErrors();
+    // The desk confirms each answer in a toast (QA #897).
+    $this->get(route('staff.complaints.index', ['complaint' => $complaint->id]))
+        ->assertInertia(fn (Assert $page): Assert => $page->hasFlash('toast', ['type' => 'success', 'message' => 'Answer sent.']));
     expect(($this->support)($investor['user'])['complaints'][0]['status'])->toBe('answered');
 
     $this->actingAs($staff)->post(route('staff.complaints.answer', ['complaint' => $complaint->id]),
         [...complaintMessage('The duplicate charge was refunded to your wallet.'), 'resolves' => true])->assertSessionHasNoErrors();
+    $this->get(route('staff.complaints.index', ['complaint' => $complaint->id]))
+        ->assertInertia(fn (Assert $page): Assert => $page->hasFlash('toast', ['type' => 'success', 'message' => 'Answer sent. The complaint is resolved.']));
     $support = ($this->support)($investor['user']);
     expect($support['complaints'][0])->toMatchArray(['status' => 'resolved', 'reply' => null])
         ->and(array_column($support['complaints'][0]['messages'], 'resolves'))->toBe([false, false, true])
