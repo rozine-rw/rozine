@@ -48,10 +48,16 @@ function breakRelease(mixed $fixture, string $cause): void
             facts: [...BusinessCreditFactsFixture::facts(), 'restriction_active' => false]),
         'TERMS_CHANGED' => app(RecordConsentRelease::class)->handle($fixture['audit']['staff']->id, 1, 'withdrawn', [], [], false,
             'fixture:withdrawn', 'Withdraw the accepted release.', (string) Str::uuid()),
-        'AUTHORITY_CHANGED' => BusinessAuthorityFixture::configure([...$fixture['audit']['authority'], 'terms' => [...$fixture['audit']['authority']['terms'],
-            'effective_at' => now('UTC')->subSeconds(30)->format('Y-m-d\TH:i:s\Z')]], 1),
+        'AUTHORITY_CHANGED' => BusinessAuthorityFixture::configure(newerMandate($fixture), 1),
         default => throw new LogicException('Unknown cause.'),
     };
+}
+
+/** The fixture's mandate made effective again just now, which changes the authority its submission bound. */
+function newerMandate(mixed $fixture): mixed
+{
+    return [...$fixture['audit']['authority'], 'terms' => [...$fixture['audit']['authority']['terms'],
+        'effective_at' => now('UTC')->subSeconds(30)->format('Y-m-d\TH:i:s\Z')]];
 }
 
 /** Submits another application for the Business straight at the database boundary. */
