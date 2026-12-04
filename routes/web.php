@@ -6,6 +6,7 @@ use App\Application\Business\GetBusinessProfile;
 use App\Http\Controllers\AuditDisputeController;
 use App\Http\Controllers\AuditOperationsController;
 use App\Http\Controllers\AuditorEngagementController;
+use App\Http\Controllers\AuditorFlashVisitController;
 use App\Http\Controllers\AuditorHomeController;
 use App\Http\Controllers\AuditorHomeVersionController;
 use App\Http\Controllers\AuditorJobsController;
@@ -260,6 +261,9 @@ Route::middleware(['auth', 'throttle:60,1'])->prefix('auditor')->name('auditor.'
         Route::post('jobs/{assignment}/'.$decision, [AuditorJobsController::class, 'respond'])->where('assignment', '[0-9a-z]{26}')->defaults('decision', $decision)->name('jobs.'.$decision);
     }
     Route::get('assignment-operations/{request_id}', [AuditorJobsController::class, 'operation'])->whereUuid('request_id')->middleware('cache.headers:private;no_store')->name('jobs.operations.show');
+    Route::post('jobs/{assignment}/visit', [AuditorFlashVisitController::class, 'step'])->where('assignment', '[0-9a-z]{26}')->middleware('cache.headers:private;no_store')->name('jobs.visit.step');
+    Route::post('jobs/{assignment}/visit/photos', [AuditorFlashVisitController::class, 'photo'])->where('assignment', '[0-9a-z]{26}')->middleware('cache.headers:private;no_store')->name('jobs.visit.photos.store');
+    Route::get('jobs/{assignment}/visit/photos/{photo}', [AuditorFlashVisitController::class, 'showPhoto'])->where(['assignment' => '[0-9a-z]{26}', 'photo' => '[0-9a-z]{26}'])->middleware('cache.headers:private;no_store')->name('jobs.visit.photos.show');
     Route::get('jobs/{assignment}/statements/{document}', [AuditorStatementVerificationController::class, 'original'])->where(['assignment' => '[0-9a-z]{26}', 'document' => '[0-9a-z]{26}'])->middleware('cache.headers:private;no_store')->name('jobs.statements.show');
     Route::post('jobs/{assignment}/statement-verification', [AuditorStatementVerificationController::class, 'store'])->where('assignment', '[0-9a-z]{26}')->middleware('cache.headers:private;no_store')->name('jobs.verification.store');
     Route::get('statement-operations/{request_id}', [AuditorStatementVerificationController::class, 'operation'])->whereUuid('request_id')->middleware('cache.headers:private;no_store')->name('jobs.verification.operations.show');
@@ -344,6 +348,7 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
     foreach (['escalate', 'resolve'] as $decision) {
         Route::post('{assignment}/reports/{report}/dispute/'.$decision, [AuditDisputeController::class, 'resolve'])->whereUlid(['assignment', 'report'])->defaults('decision_kind', $decision)->name('disputes.'.$decision);
     }
+    Route::get('{assignment}/visit/photos/{photo}', [AuditorFlashVisitController::class, 'staffPhoto'])->where(['assignment' => '[0-9a-z]{26}', 'photo' => '[0-9a-z]{26}'])->name('visit.photo');
     Route::get('{assignment}', [AuditOperationsController::class, 'show'])->where('assignment', '[0-9a-z]{26}')->middleware(RedirectBrowserVisit::class.':staff.dashboard')->name('show');
     foreach (['redispatch', 'close'] as $decision) {
         Route::post('{assignment}/'.$decision, [AuditOperationsController::class, 'resolve'])->where('assignment', '[0-9a-z]{26}')->defaults('decision', $decision)->name($decision);

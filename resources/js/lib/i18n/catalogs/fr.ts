@@ -2478,6 +2478,8 @@ const fr: Catalog = {
         'Un retrait revient dans le portefeuille',
     'admin.messaging.trigger.primary.refunded':
         'Une levée se clôt sans atteindre son objectif',
+    'admin.messaging.trigger.primary.flash_audit_red_flag':
+        "Un audit éclair échoue ou l'auditeur ne peut pas entrer",
     'admin.messaging.trigger.primary.report_published':
         'Le rapport mensuel d’une entreprise détenue est scellé',
     'admin.messaging.trigger.primary.raise_funded':
@@ -4106,6 +4108,12 @@ const fr: Catalog = {
     'admin.parties.verify_licence': '✓ Valider la licence',
     'admin.parties.reject': 'Refuser',
     'admin.parties.licence_title': 'Licence ICPAR et vérification',
+    'admin.parties.audit.visit.title': 'Visite sur place',
+    'admin.parties.audit.visit.event.checked_in': 'Arrivée {date}',
+    'admin.parties.audit.visit.event.fieldwork': 'Terrain terminé {date}',
+    'admin.parties.audit.visit.event.findings': 'Constats enregistrés {date}',
+    'admin.parties.audit.visit.event.no_access': 'Accès impossible {date}',
+    'admin.parties.audit.visit.event.sealed': 'Scellée {date}',
     'admin.parties.audit.title': 'Audit',
     'admin.parties.audit.none':
         'Aucun audit n’est en cours pour cette entreprise.',
@@ -4689,8 +4697,125 @@ const fr: Catalog = {
         one: 'Reçu le {date} · {count} enregistrement',
         other: 'Reçu le {date} · {count} enregistrements',
     },
+    'auditor.file.title_flash': "Visiter l'entreprise",
+    'auditor.file.no_raise':
+        "L'entreprise n'a pas encore soumis sa levée. Vous pouvez quand même la visiter et confirmer l'entreprise, son stock et ses registres.",
+    'auditor.file.viewer.open': 'Ouvrir {name}',
+    'auditor.file.viewer.view': 'Voir',
+    'auditor.file.viewer.download': 'Télécharger',
+    'auditor.file.viewer.close': 'Fermer',
+    'auditor.file.viewer.loading': 'Ouverture du document…',
+    'auditor.file.viewer.failed':
+        "Ce document n'a pas pu s'ouvrir. Essayez Télécharger.",
+    'auditor.visit.steps': 'Avancement de la visite',
+    'auditor.visit.step.accepted': 'Acceptée',
+    'auditor.visit.step.checked_in': 'Arrivée',
+    'auditor.visit.step.fieldwork': 'Terrain',
+    'auditor.visit.step.findings': 'Constats',
+    'auditor.visit.step.sealed': 'Scellée',
+    'auditor.visit.primary.check_in': 'Enregistrer mon arrivée',
+    'auditor.visit.primary.fieldwork': 'Terminer le terrain',
+    'auditor.visit.primary.findings': 'Enregistrer les constats',
+    'auditor.visit.primary.seal': 'Sceller la visite',
+    'auditor.visit.primary.no_access': "Signaler l'accès impossible",
+    'auditor.visit.primary.working': 'En cours…',
+    'auditor.visit.no_access.open': "Impossible d'accéder à l'entreprise ?",
+    'auditor.visit.no_access.cancel': "Annuler, j'ai pu entrer",
+    'auditor.visit.no_access.title': "Accès impossible à l'entreprise",
+    'auditor.visit.no_access.lead':
+        "Dites ce qui s'est passé. Votre position en direct est consignée. La visite est scellée comme signal d'alerte : l'équipe Rozine et les investisseurs de l'entreprise sont prévenus.",
+    'auditor.visit.no_access.closed': 'Les locaux étaient fermés',
+    'auditor.visit.no_access.refused': "On m'a refusé l'entrée",
+    'auditor.visit.no_access.not_found':
+        "L'entreprise n'est pas à cette adresse",
+    'auditor.visit.no_access.note': "Ce qui s'est passé (obligatoire)",
+    'auditor.visit.site.title': 'Où aller',
+    'auditor.visit.site.map': 'Ouvrir dans Maps',
+    'auditor.visit.site.call': 'Appeler {phone}',
+    'auditor.visit.site.unannounced':
+        "Les audits éclair sont inopinés. N'appelez que si vous ne trouvez pas les locaux.",
+    'auditor.visit.photos.title': 'Photos',
+    'auditor.visit.photos.lead':
+        "Prenez-les avec l'appareil photo de l'app sur place. Chaque photo est consignée avec votre position en direct. L'import depuis la galerie est bloqué.",
+    'auditor.visit.photos.required': '(obligatoire)',
+    'auditor.visit.photos.alt': 'Photo {label} prise à {time}',
+    'auditor.visit.photo.premises': 'Locaux',
+    'auditor.visit.photo.stock': 'Stock',
+    'auditor.visit.photo.records': 'Registres',
+    'auditor.visit.photo.other': 'Autre',
+    'auditor.visit.camera.title': 'Photo : {label}',
+    'auditor.visit.camera.close': 'Fermer',
+    'auditor.visit.camera.rule':
+        'Seules les photos prises en direct avec cet appareil sont acceptées.',
+    'auditor.visit.camera.take': 'Prendre la photo',
+    'auditor.visit.camera.saving': 'Enregistrement…',
+    'auditor.visit.camera.starting': "Démarrage de l'appareil photo…",
+    'auditor.visit.camera.denied':
+        "L'accès à l'appareil photo est bloqué. Autorisez-le pour Rozine dans les réglages du navigateur, puis réessayez.",
+    'auditor.visit.camera.unsupported':
+        "Cet appareil ou navigateur ne peut pas ouvrir l'appareil photo. Utilisez un téléphone avec un navigateur récent.",
+    'auditor.visit.stock.title': 'Inventaire du stock',
+    'auditor.visit.stock.lead':
+        "Comptez le stock sur place et évaluez-le en RWF. Saisissez la valeur déclarée par l'entreprise.",
+    'auditor.visit.stock.counted': 'Valeur comptée (RWF)',
+    'auditor.visit.stock.declared': 'Valeur déclarée (RWF)',
+    'auditor.visit.stock.no_difference': 'Aucun écart',
+    'auditor.visit.stock.difference': 'Écart : {amount} RWF',
+    'auditor.visit.stock.explain': "Expliquez l'écart (obligatoire)",
+    'auditor.visit.ledgers.title': 'Registres et relevés',
+    'auditor.visit.ledgers.lead':
+        'Rapprochez les registres papier et reçus des relevés soumis (procédures convenues ISRS 4400).',
+    'auditor.visit.ledgers.reconciled': 'Ils concordent avec les relevés',
+    'auditor.visit.ledgers.exceptions': "J'ai relevé des écarts",
+    'auditor.visit.ledgers.describe': 'Décrivez les écarts (obligatoire)',
+    'auditor.visit.saved.saving': 'Enregistrement…',
+    'auditor.visit.saved.saved': 'Enregistré',
+    'auditor.visit.saved.failed': 'Non enregistré. Vérifiez votre connexion.',
+    'auditor.visit.findings.title': 'Constats',
+    'auditor.visit.findings.lead':
+        'Choisissez le résultat de votre visite et résumez ce que vous avez constaté.',
+    'auditor.visit.findings.pass_hint':
+        "L'entreprise, son stock et ses registres sont conformes aux déclarations.",
+    'auditor.visit.findings.concern_hint':
+        'Réelle, avec des écarts que les investisseurs doivent connaître.',
+    'auditor.visit.findings.fail_hint':
+        "Non conforme aux déclarations. L'équipe Rozine et les investisseurs sont alertés.",
+    'auditor.visit.findings.summary':
+        'Résumé (obligatoire pour une réserve ou un échec)',
+    'auditor.visit.outcome.pass': 'Conforme',
+    'auditor.visit.outcome.concern': 'Réserve',
+    'auditor.visit.outcome.fail': 'Échec',
+    'auditor.visit.outcome.no_access': 'Accès impossible',
+    'auditor.visit.seal.title': 'Sceller la visite',
+    'auditor.visit.seal.serious':
+        "Un échec est un signal d'alerte : l'équipe Rozine est alertée et les investisseurs de l'entreprise reçoivent un avis.",
+    'auditor.visit.seal.confirm':
+        "J'ai visité les locaux en personne et ce dossier est exact et complet. Une fois scellé, il ne peut plus être modifié.",
+    'auditor.visit.sealed.title': 'Visite scellée',
+    'auditor.visit.sealed.at': 'Scellée à {time}',
+    'auditor.visit.sealed.done':
+        "L'équipe Rozine a votre dossier. Rien d'autre n'est requis de votre part pour cette mission.",
+    'auditor.visit.sealed.red_flag':
+        "Enregistré comme signal d'alerte. L'équipe Rozine a été alertée et pourra vous contacter.",
+    'auditor.visit.sealed.digest': 'Sceau {digest}',
+    'auditor.visit.checked_in':
+        'Arrivée à {time} (position à {accuracy} m près)',
+    'auditor.visit.location.denied':
+        "L'accès à la position est bloqué. Autorisez-le pour Rozine dans les réglages du navigateur, puis réessayez.",
+    'auditor.visit.location.unsupported':
+        'Cet appareil ne peut pas partager sa position. Utilisez un téléphone avec la localisation activée.',
+    'auditor.visit.location.unavailable':
+        "Votre position est introuvable. Approchez-vous d'une fenêtre ou sortez, puis réessayez.",
+    'auditor.visit.error.conflict':
+        'Cette visite a changé sur un autre appareil. Rechargez la page pour voir la dernière version.',
+    'auditor.visit.error.generic':
+        "Cela n'a pas abouti. Vérifiez votre connexion et réessayez.",
+    'auditor.visit.next.accepted_title':
+        'Prochaine étape : rendez-vous sur place et enregistrez votre arrivée',
+    'auditor.visit.next.accepted_body':
+        "Visitez sans prévenir dans les 24 heures suivant l'acceptation. Enregistrez votre arrivée sur place ; votre position doit être proche de l'adresse de l'entreprise.",
     'auditor.file.brief.flash.reason':
-        "Aucune note ne peut être listée avant qu'un Audit Partner ait visité l'entreprise et scellé un rapport de référence. Rozine a vérifié à distance les relevés soumis ; votre visite confirme sur place que l'entreprise, son stock et ses registres sont réels avant tout versement du principal.",
+        "Avant que cette entreprise puisse lever des fonds, un Audit Partner la visite sans prévenir et confirme sur place qu'elle est réelle : les locaux, le stock et les registres. Rozine a déjà vérifié les relevés à distance. Suivez les étapes ci-dessous ; chacune s'enregistre au fur et à mesure.",
     'auditor.file.brief.flash.step_1':
         "Enregistrez votre arrivée dans les locaux de l'entreprise ; votre position en direct est consignée avec l'audit.",
     'auditor.file.brief.flash.step_2':
@@ -8818,6 +8943,11 @@ const fr: Catalog = {
         '{amount} pour {title} ont été envoyés vers {account}.',
     'investor.notices.business.disbursement_sent.body_fee':
         '{amount} pour {title} ont été envoyés vers {account} : les {principal} levés moins les frais de plateforme de 3 % ({fee}).',
+    'investor.notices.primary.flash_audit_red_flag.title': "Alerte d'audit",
+    'investor.notices.primary.flash_audit_red_flag.body':
+        "La visite sur place d'un Audit Partner chez {business} a révélé une situation non conforme. L'équipe Rozine examine le dossier.",
+    'investor.notices.primary.flash_audit_red_flag.body_no_access':
+        "Un Audit Partner n'a pas pu accéder à {business} pour son contrôle sur place. L'équipe Rozine fait le suivi.",
     'investor.notices.primary.report_published.title': 'Rapport mensuel publié',
     'investor.notices.primary.report_published.body':
         '{business} a publié son rapport de {month}, vérifié par {partner}.',

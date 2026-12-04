@@ -38,6 +38,7 @@ class InvestorNoticesResource extends JsonResource
         'market.resale_reopened' => ['investor.market', []],
         'primary.refunded' => ['investor.wallet', []],
         'primary.report_published' => ['investor.portfolio', []],
+        'primary.flash_audit_red_flag' => ['investor.portfolio', []],
         'primary.raise_funded' => ['investor.portfolio', []],
         'primary.commitment_confirmed' => ['investor.commitments.show', ['commitment' => ':commitment_id']],
         'primary.holding_issued' => ['investor.holdings.show', ['holding' => ':holding_id']],

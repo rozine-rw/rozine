@@ -666,6 +666,10 @@ export type AuditorJobsProps = AuditorPageContract &
 
 /** A statement the business submitted: its format, the Kigali day it arrived and, once its text was extracted, how many records it held. */
 export type FileDocument = {
+    /** Set once the work is the partner's: the statement opens in the in-app viewer. */
+    id?: string;
+    filename?: string;
+    open?: RouteLink;
     kind: 'statement';
     format: 'pdf' | 'csv';
     status: 'parsed' | 'present';
@@ -788,6 +792,13 @@ export type AuditorFileProps = AuditorPageContract &
          * absent for any other engagement.
          */
         review?: StatementReviewFile | null;
+        /**
+         * A Flash audit worked on site (BRS v4.1 AUD-R07) when there is no audit report to start:
+         * check in, fieldwork, findings and seal. Null for any other job.
+         */
+        visit?: FlashVisit | null;
+        /** The business's address and contact, once the job is the partner's. */
+        site?: SiteContact | null;
     } & (
         | { file: BusinessFile; blocked: null }
         /** A blocking conflict: the file is withheld and only the partner's receipt remains. */
@@ -1870,4 +1881,78 @@ export type AuditorEngagementDocumentProps = {
     accepted: boolean;
     open_jobs: number;
     links: AuditorAppLinks & { engagement: RouteLink };
+};
+
+/** The steps of a Flash audit worked on site, in order. */
+export type FlashVisitStep =
+    | 'accepted'
+    | 'checked_in'
+    | 'fieldwork'
+    | 'findings'
+    | 'sealed';
+
+export type FlashVisitOutcome = 'pass' | 'concern' | 'fail' | 'no_access';
+
+export type FlashVisitPhotoLabel = 'premises' | 'stock' | 'records' | 'other';
+
+export type FlashVisitFieldwork = {
+    /** Whole RWF, as digits. */
+    stock_counted: string | null;
+    stock_declared: string | null;
+    stock_note: string;
+    ledgers: 'reconciled' | 'exceptions' | null;
+    ledgers_note: string;
+};
+
+/** A Flash audit's on-site visit, as the partner's job page reads it. */
+export type FlashVisit = {
+    id: string | null;
+    revision: number;
+    step: FlashVisitStep;
+    outcome: FlashVisitOutcome | null;
+    check_in: {
+        at: string;
+        accuracy_m: number;
+        latitude: number;
+        longitude: number;
+    } | null;
+    fieldwork: FlashVisitFieldwork;
+    /** Counted less declared stock value, once both are entered. */
+    difference: string | null;
+    photos: {
+        id: string;
+        label: FlashVisitPhotoLabel;
+        captured_at: string;
+        distance_m: number;
+        url: string;
+    }[];
+    /** What still keeps the fieldwork open, by field. */
+    open_items: Record<string, string[]>;
+    findings: { outcome: 'pass' | 'concern' | 'fail'; summary: string } | null;
+    no_access: {
+        reason: 'closed' | 'refused' | 'not_found';
+        note: string;
+        at: string;
+    } | null;
+    timeline: {
+        step: 'checked_in' | 'fieldwork' | 'findings' | 'no_access' | 'sealed';
+        at: string;
+    }[];
+    sealed_at: string | null;
+    seal_sha256: string | null;
+    actions: { step: RouteAction; photo: RouteAction } | null;
+};
+
+export type SiteContact = {
+    province: string;
+    district: string;
+    sector: string;
+    cell: string;
+    street: string;
+    phone: string;
+    email: string;
+    /** The full address on one line. */
+    address: string;
+    map_url: string;
+    phone_url: string | null;
 };

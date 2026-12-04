@@ -29,12 +29,13 @@ use Illuminate\Support\Str;
  * @phpstan-import-type Engagement from \App\Application\Auditor\GetBusinessAuditEngagement
  * @phpstan-import-type NearbyPartner from \App\Application\Auditor\GetBusinessAuditEngagement
  * @phpstan-import-type Readiness from \App\Application\Evidence\Contracts\StatementStore
+ * @phpstan-import-type Visit from \App\Application\Auditor\Contracts\FlashAuditVisitStore as FlashVisit
  * @phpstan-import-type Fields from StaffAccountFreezeResource
  *
  * @phpstan-type Page array{
  *     rows: list<DirectoryRow>, matching: int, counts: Counts, active_notes: int, raised: string, average_score: string|null,
  *     sectors: list<string>, chip: string, sort: string, sector: string, search: string, business: Detail|null,
- *     readiness?: list<array{code: string, status: string, triggered_on: string, due_on: string|null, met_on: string|null}>|null, audit?: array{engagement: Engagement|null, closed: bool, partners: list<NearbyPartner>, statements: Readiness}|null,
+ *     readiness?: list<array{code: string, status: string, triggered_on: string, due_on: string|null, met_on: string|null}>|null, audit?: array{engagement: Engagement|null, closed: bool, partners: list<NearbyPartner>, statements: Readiness, visit: array{assignment_id: string, visit: FlashVisit}|null}|null,
  *     roles: list<string>, permissions: list<string>, policy: list<array{key: string, value: string}>,
  *     onboarded?: array{business_id: string, representative: string, business_access: bool}|null, onboarding_sectors?: list<string>,
  *     onboarding_prefill?: array{name: string, rdb_code: string, representative_email: string}|null, onboarding_request_closed?: bool,
@@ -102,7 +103,10 @@ class StaffBusinessDirectoryResource extends JsonResource
             'party' => $page['business'] === null ? null : [...self::business($page['business'], $link($position), $prefix === ''),
                 ...(new StaffAccountFreezeResource(['party_id' => $page['business']['party_id'], 'fields' => $page['freeze'] ?? null, 'permissions' => $page['permissions']]))->resolve($request),
                 'readiness' => $page['readiness'] ?? [],
-                'audit' => ($page['audit'] ?? null) === null ? null : self::audit($page['audit']['engagement'], $page['audit']['closed'], $page['audit']['partners'], $page['audit']['statements'], $page['business']['row']['business_id'], $prefix === '')]];
+                'audit' => ($page['audit'] ?? null) === null ? null : [...self::audit($page['audit']['engagement'], $page['audit']['closed'], $page['audit']['partners'], $page['audit']['statements'], $page['business']['row']['business_id'], $prefix === ''),
+                    // The latest on-site Flash visit, its photos opening through the staff route.
+                    'visit' => $page['audit']['visit'] === null ? null
+                        : (new FlashAuditVisitResource(['visit' => $page['audit']['visit']['visit'], 'assignment_id' => $page['audit']['visit']['assignment_id'], 'staff' => true]))->resolve($request)]]];
     }
 
     /**

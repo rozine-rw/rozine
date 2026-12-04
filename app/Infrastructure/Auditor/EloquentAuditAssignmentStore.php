@@ -40,6 +40,7 @@ use App\Models\AuditReport;
 use App\Models\AuditReportPublication;
 use App\Models\AuditReportSeal;
 use App\Models\BusinessContactVersion;
+use App\Models\FlashAuditVisit;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as Query;
@@ -742,6 +743,26 @@ final class EloquentAuditAssignmentStore implements AuditAssignmentStore
         return true;
     }
 
+    /** @param AcceptedAssignment $assignment */
+    public function completeFlashVisit(array $assignment, string $visitId, int $userId): bool
+    {
+        $record = AuditAssignment::query()->lockForUpdate()->findOrFail($assignment['id']);
+        if ($record->status !== 'accepted' || $record->state['kind'] !== 'flash' || ! $this->visited($record)) {
+            return false;
+        }
+        $this->version($record, $this->states->complete($record->state, now()->toDateTimeImmutable()), $userId, 'audit.assignment.complete', 'Flash audit visit '.$visitId.' sealed.',
+            ['business_revision' => $assignment['business_revision'], 'mandate_version' => $assignment['mandate_version'], 'candidates' => []]);
+
+        return true;
+    }
+
+    /** A Flash engagement whose on-site visit its own partner sealed. */
+    private function visited(AuditAssignment $record): bool
+    {
+        return $record->state['kind'] === 'flash' && FlashAuditVisit::query()->where('assignment_id', $record->id)
+            ->where('party_id', $record->party_id)->where('stage', 'sealed')->exists();
+    }
+
     public function lastClosed(string $businessId): bool
     {
         return AuditAssignment::query()->where('business_id', $businessId)->orderByDesc('id')->value('status') === 'closed';
@@ -1197,7 +1218,7 @@ final class EloquentAuditAssignmentStore implements AuditAssignmentStore
      */
     private function done(AuditAssignment $record, int $businessRevision): bool
     {
-        return AuditEngagementState::purpose($record->state) === AuditEngagementState::PURPOSE_STATEMENT_REVIEW ? $this->reviewed($record, $businessRevision) : $this->published($record);
+        return AuditEngagementState::purpose($record->state) === AuditEngagementState::PURPOSE_STATEMENT_REVIEW ? $this->reviewed($record, $businessRevision) : ($this->published($record) || ($record->status === 'accepted' && $this->visited($record)));
     }
 
     /**
