@@ -78,11 +78,14 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     // Screening cases reference Business profiles, so they come off first and go back last.
     $screeningCases = require database_path('migrations/2026_12_04_060000_create_screening_cases.php');
     // Staff freezes, broadcasts and Audit Partner pay holds reference parties, so they come off first, newest first, and go back last.
-    $partyRecords = array_map(fn (string $name): object => require database_path('migrations/'.$name.'.php'), ['2026_12_04_090000_allow_broadcast_to_one_account',
-        '2026_12_04_080000_create_partner_pay_holds', '2026_12_03_220000_create_broadcasts', '2026_12_03_160000_create_account_freezes']);
-    foreach ($partyRecords as $partyRecord) {
-        $partyRecord->down();
-    }
+    $broadcastToOne = require database_path('migrations/2026_12_04_090000_allow_broadcast_to_one_account.php');
+    $partnerPayHolds = require database_path('migrations/2026_12_04_080000_create_partner_pay_holds.php');
+    $broadcasts = require database_path('migrations/2026_12_03_220000_create_broadcasts.php');
+    $accountFreezes = require database_path('migrations/2026_12_03_160000_create_account_freezes.php');
+    $broadcastToOne->down();
+    $partnerPayHolds->down();
+    $broadcasts->down();
+    $accountFreezes->down();
     $screeningCases->down();
     $applicationClosures->down();
     $permissionData->down();
@@ -571,9 +574,10 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     $complaintEvents->up();
     $applicationClosures->up();
     $screeningCases->up();
-    foreach (array_reverse($partyRecords) as $partyRecord) {
-        $partyRecord->up();
-    }
+    $accountFreezes->up();
+    $broadcasts->up();
+    $partnerPayHolds->up();
+    $broadcastToOne->up();
     expect(Schema::hasColumn('business_photos', 'url'))->toBeTrue();
     expect(Schema::hasTable('investor_cart_lines'))->toBeTrue()
         ->and(DB::scalar("SELECT count(*) FROM pg_constraint WHERE conname = 'investor_cart_line_units'"))->toBe(1);
