@@ -102,6 +102,7 @@
         "resources/js/actions/App/Http/Controllers/StaffActivityController.ts",
         "resources/js/actions/App/Http/Controllers/StaffApplicationReleaseController.ts",
         "resources/js/actions/App/Http/Controllers/StaffArrearsController.ts",
+        "resources/js/actions/App/Http/Controllers/StaffAuditOperationsController.ts",
         "resources/js/actions/App/Http/Controllers/StaffAuditReportController.ts",
         "resources/js/actions/App/Http/Controllers/StaffAuditorDirectoryController.ts",
         "resources/js/actions/App/Http/Controllers/StaffBusinessDirectoryController.ts",
@@ -371,6 +372,7 @@
         "resources/js/routes/staff/audit/operations/index.ts",
         "resources/js/routes/staff/auditors/index.ts",
         "resources/js/routes/staff/auditors/licence/index.ts",
+        "resources/js/routes/staff/audits/index.ts",
         "resources/js/routes/staff/businesses/audit/index.ts",
         "resources/js/routes/staff/businesses/index.ts",
         "resources/js/routes/staff/changes/index.ts",
@@ -816,6 +818,7 @@
         "resources/js/pages/admin/access-requests.tsx",
         "resources/js/pages/admin/applications.tsx",
         "resources/js/pages/admin/audit-reports.tsx",
+        "resources/js/pages/admin/audits.tsx",
         "resources/js/pages/admin/auth/login.tsx",
         "resources/js/pages/admin/book.tsx",
         "resources/js/pages/admin/complaints.tsx",
@@ -910,10 +913,10 @@
         "resources/js/pages/welcome.tsx"
     ],
     "counts": {
-        "totalTrackedSources": 879,
-        "generated": 385,
+        "totalTrackedSources": 882,
+        "generated": 387,
         "declarationOnly": 22,
-        "authoredExecutable": 472
+        "authoredExecutable": 473
     },
-    "coverageSetSha256": "ccaaf0b4b3ef56567370b42ce0c31ad55df303ae4ae63b287e349a078011d597"
+    "coverageSetSha256": "727dd9b36dc293f50532d910aa6637a44a54664ad705743c3a2929eb5c6ba343"
 }

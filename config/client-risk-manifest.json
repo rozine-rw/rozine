@@ -15,8 +15,8 @@
         }
     },
     "nonCriticalApprovals": {},
-    "sourceManifestSha256": "cdf1b6dbdb8d81d38a1e15044dce768eef249c0a2e32f86c8c93a67302edfd01",
-    "coverageSetSha256": "ccaaf0b4b3ef56567370b42ce0c31ad55df303ae4ae63b287e349a078011d597",
+    "sourceManifestSha256": "d854c5e8aec0e0b3a408f9102519babcefa0cbb5f8ca76f542fa14734f19c842",
+    "coverageSetSha256": "727dd9b36dc293f50532d910aa6637a44a54664ad705743c3a2929eb5c6ba343",
     "thresholds": {
         "critical": {
             "global": {
@@ -428,6 +428,7 @@
         "resources/js/pages/admin/access-requests.tsx",
         "resources/js/pages/admin/applications.tsx",
         "resources/js/pages/admin/audit-reports.tsx",
+        "resources/js/pages/admin/audits.tsx",
         "resources/js/pages/admin/auth/login.tsx",
         "resources/js/pages/admin/book.tsx",
         "resources/js/pages/admin/complaints.tsx",

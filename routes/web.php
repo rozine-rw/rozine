@@ -64,6 +64,7 @@ use App\Http\Controllers\StaffAccountFreezeController;
 use App\Http\Controllers\StaffActivityController;
 use App\Http\Controllers\StaffApplicationReleaseController;
 use App\Http\Controllers\StaffArrearsController;
+use App\Http\Controllers\StaffAuditOperationsController;
 use App\Http\Controllers\StaffAuditorDirectoryController;
 use App\Http\Controllers\StaffAuditReportController;
 use App\Http\Controllers\StaffBusinessDirectoryController;
@@ -391,6 +392,9 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
 
 Route::get('admin/notes', StaffNotesController::class)
     ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.notes.index');
+
+Route::get('admin/audits', StaffAuditOperationsController::class)
+    ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.audits.index');
 
 Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->prefix('admin/reports')->name('staff.reports.')->group(function (): void {
     Route::get('/', [StaffAuditReportController::class, 'index'])->name('index');

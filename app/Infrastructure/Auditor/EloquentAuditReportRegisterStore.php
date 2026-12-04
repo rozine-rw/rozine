@@ -31,6 +31,7 @@ use Illuminate\Support\Facades\DB;
  * @phpstan-import-type RegisterRow from AuditReportRegisterStore
  * @phpstan-import-type RegisterStatus from AuditReportRegisterStore
  * @phpstan-import-type SealedReport from AuditReportRegisterStore
+ * @phpstan-import-type WaitingRow from AuditReportRegisterStore
  */
 final class EloquentAuditReportRegisterStore implements AuditReportRegisterStore
 {
@@ -44,6 +45,41 @@ final class EloquentAuditReportRegisterStore implements AuditReportRegisterStore
     public function register(DateTimeImmutable $now): array
     {
         return $this->rows(AuditAssignment::query()->whereIn('status', ['accepted', 'completed'])->whereNotNull('party_id')->get(), $now);
+    }
+
+    /** @return list<WaitingRow> */
+    public function waiting(DateTimeImmutable $now): array
+    {
+        $assignments = AuditAssignment::query()->whereIn('status', ['pending', 'offered', 'operations'])->get();
+        $businesses = DB::table('business_profiles')->whereIn('id', $assignments->pluck('business_id')->all())
+            ->selectRaw("id, profile->>'name' AS name")->pluck('name', 'id');
+        $partners = DB::table('users')->whereIn('party_id', $assignments->pluck('party_id')->filter()->all())->orderBy('id')
+            ->get(['party_id', 'name'])->unique('party_id')->pluck('name', 'party_id');
+        $time = fn (mixed $at): ?string => $at === null ? null : CarbonImmutable::parse($at)->utc()->format('Y-m-d\TH:i:s\Z');
+        $rows = [];
+        foreach ($assignments as $assignment) {
+            $state = $assignment->state;
+            $period = $state['kind'] === 'routine' ? AuditEngagementState::period($state) : null;
+            $offered = $assignment->status === 'offered' && $assignment->party_id !== null;
+            $rows[] = ['assignment_id' => $assignment->id, 'business_id' => $assignment->business_id, 'business' => (string) ($businesses[$assignment->business_id] ?? ''),
+                'kind' => $state['kind'] === 'routine' ? 'monthly' : 'flash', 'period' => $period,
+                'status' => match ($assignment->status) {
+                    'offered' => 'offered',
+                    'operations' => 'operations',
+                    default => 'pending',
+                },
+                'auditor' => $offered ? (string) ($partners[$assignment->party_id] ?? '') : null,
+                'accept_by' => $offered ? $time($assignment->accept_by) : null,
+                'due_at' => $time($period === null ? $state['complete_by'] : $this->window->dueAt($period)),
+                'dispatched_at' => (string) $state['original_dispatch_at']];
+        }
+        usort($rows, fn (array $a, array $b): int => [$b['dispatched_at'], $b['assignment_id']] <=> [$a['dispatched_at'], $a['assignment_id']]);
+
+        return array_map(function (array $row): array {
+            unset($row['dispatched_at']);
+
+            return $row;
+        }, $rows);
     }
 
     /** @return RegisterRow|null */
