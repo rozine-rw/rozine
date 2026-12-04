@@ -2369,6 +2369,27 @@ const fr: Catalog = {
     'admin.design.messaging.campaigns.title': 'Campagnes',
     'admin.design.messaging.campaigns.empty':
         'Aucune campagne à afficher pour le moment.',
+    'admin.messaging.broadcast.open': 'Nouvelle diffusion',
+    'admin.messaging.broadcast.title': 'Envoyer une diffusion',
+    'admin.messaging.broadcast.explain':
+        'Pour un arrêt du marché, une liquidation ou toute information que chaque compte doit connaître. Chaque personne la reçoit dans l’application et par e-mail.',
+    'admin.messaging.broadcast.audience': 'Destinataires',
+    'admin.messaging.broadcast.subject': 'Objet',
+    'admin.messaging.broadcast.body': 'Message',
+    'admin.messaging.broadcast.cancel': 'Annuler',
+    'admin.messaging.broadcast.continue': 'Continuer',
+    'admin.messaging.broadcast.stage_title': 'Envoyer cette diffusion',
+    'admin.messaging.broadcast.stage_body':
+        '« {subject} » sera envoyé à {audience} dans l’application et par e-mail. Il ne peut pas être rappelé.',
+    'admin.messaging.broadcast.cta': 'Envoyer la diffusion',
+    'admin.messaging.broadcast.placeholder':
+        'Pourquoi envoyez-vous ce message ? Par exemple : marché suspendu selon SEC-R08 pendant le rapprochement.',
+    'admin.messaging.broadcast.sent': '{delivered} sur {recipients} · {date}',
+    'admin.messaging.trigger.platform.announcement':
+        'Quand la Conformité ou un super-admin envoie une diffusion',
+    'admin.messaging.template.account.platform_announcement':
+        'Message de Rozine',
+    'investor.notices.platform.announcement.title': 'Message de Rozine',
     'admin.design.messaging.history.title': 'Historique',
     'admin.design.messaging.history.empty':
         'Aucun message à afficher pour le moment.',
