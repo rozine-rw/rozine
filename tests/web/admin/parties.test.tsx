@@ -355,6 +355,135 @@ describe('Party directories', () => {
         });
     });
 
+    it('lifts a block, keeps every ruling, and shows a business the partner never declared at without actions', async () => {
+        inertia.succeed = true;
+        const fixture = props(licenceFixture);
+        const clear = {
+            financial_interest: false,
+            role_tie: false,
+            family_or_business: false,
+            other: false,
+        };
+
+        fixture.party = {
+            ...party(licenceFixture),
+            independence: [
+                {
+                    business_id: 'biz_1',
+                    business: '',
+                    revision: 3,
+                    current: false,
+                    answers: clear,
+                    conflict: false,
+                    blocked: true,
+                    flagged: true,
+                    versions: [
+                        {
+                            revision: 3,
+                            kind: 'confirmed',
+                            source: 'partner',
+                            answers: clear,
+                            note: '',
+                            at: '2026-12-04T08:00:00Z',
+                            by: '',
+                        },
+                    ],
+                    rulings: [
+                        {
+                            kind: 'false_declaration',
+                            reason: 'Their brother runs the business.',
+                            at: '2026-12-04T09:00:00Z',
+                            by: 'Grace Mukamana',
+                        },
+                        {
+                            kind: 'block',
+                            reason: 'Pending a check.',
+                            at: '2026-12-04T08:30:00Z',
+                            by: '',
+                        },
+                    ],
+                    rule: {
+                        url: '/admin/auditors/party_a/independence/biz_1',
+                        method: 'post',
+                    },
+                },
+                {
+                    business_id: 'biz_2',
+                    business: 'Huye Motors',
+                    revision: 0,
+                    current: false,
+                    answers: clear,
+                    conflict: false,
+                    blocked: false,
+                    flagged: false,
+                    versions: [],
+                    rulings: [],
+                },
+            ],
+        };
+        const { user } = renderWithUser(<AdminParties {...fixture} />);
+
+        await user.click(screen.getByRole('tab', { name: 'Controls' }));
+        const section = screen.getByRole('region', {
+            name: 'Independence declarations',
+        });
+        expect(section).toHaveTextContent('Business');
+        expect(section).toHaveTextContent('Owners or directors changed since');
+        expect(section).toHaveTextContent('Blocked here');
+        expect(section).toHaveTextContent('Flagged false');
+        expect(section).toHaveTextContent('Their brother runs the business.');
+        expect(section).toHaveTextContent('Grace Mukamana');
+        expect(section).toHaveTextContent('No ties declared');
+        expect(section).toHaveTextContent('Huye Motors');
+        expect(
+            within(section).queryByRole('button', {
+                name: 'Block at this business',
+            }),
+        ).not.toBeInTheDocument();
+        expect(
+            within(section).queryByRole('button', { name: 'Flag as false' }),
+        ).not.toBeInTheDocument();
+        await user.click(
+            within(section).getByRole('button', { name: 'Lift the block' }),
+        );
+        const form = within(section).getByRole('form', {
+            name: 'Lift the block at Business',
+        });
+
+        await user.type(
+            within(form).getByLabelText('Reason'),
+            'The check cleared them.',
+        );
+        await user.click(
+            within(form).getByRole('button', { name: 'Lift block' }),
+        );
+        expect(inertia.posts[0]).toMatchObject({
+            url: '/admin/auditors/party_a/independence/biz_1',
+            data: { kind: 'unblock', reason: 'The check cleared them.' },
+        });
+        expect(
+            within(section).queryByRole('form', {
+                name: 'Lift the block at Business',
+            }),
+        ).not.toBeInTheDocument();
+    });
+
+    it('says when a partner has declared at no business yet', async () => {
+        const fixture = props(licenceFixture);
+
+        fixture.party = { ...party(licenceFixture), independence: [] };
+        const { user } = renderWithUser(<AdminParties {...fixture} />);
+
+        await user.click(screen.getByRole('tab', { name: 'Controls' }));
+        const section = screen.getByRole('region', {
+            name: 'Independence declarations',
+        });
+
+        expect(section).toHaveTextContent(
+            'This partner has not declared at any business yet.',
+        );
+    });
+
     it('keeps a licence awaiting a name identifiable and reviewable', () => {
         const fixture = props(auditorsFixture);
 
@@ -2617,8 +2746,60 @@ describe('Party 360', () => {
         ).toHaveAttribute('aria-pressed', 'true');
         expect(audit).toHaveTextContent('No conflict');
         expect(audit).toHaveTextContent('1 version');
+        await user.click(
+            within(audit).getByRole('button', {
+                name: 'Compliance blocked them from this business. 2',
+            }),
+        );
+        expect(inertia.visits.at(-1)).not.toContain('partner_reason');
         await user.click(within(audit).getByRole('button', { name: 'Clear' }));
         expect(inertia.visits.at(-1)).not.toContain('partner_reason');
+    });
+
+    it('lists the partners who can take the audit when no reason or name is picked', async () => {
+        const { user } = renderWithUser(
+            <AdminParties
+                {...withAudit({
+                    engagement: null,
+                    closed: false,
+                    request_flash: null,
+                    redispatch: null,
+                    withdraw: null,
+                    close: null,
+                    remedy: null,
+                    partners: {
+                        total: 2,
+                        can_take: 1,
+                        cannot_take: 1,
+                        reasons: [{ code: 'AUDITOR_BLOCKED', count: 1 }],
+                        items: [
+                            {
+                                party_id: 'party_b',
+                                name: 'Jean Bosco',
+                                declared: false,
+                                blockers: [],
+                            },
+                        ],
+                        matched: 1,
+                        search: '',
+                        reason: null,
+                    },
+                    declaration: null,
+                })}
+            />,
+        );
+
+        await user.click(screen.getByRole('tab', { name: 'Controls' }));
+        const audit = screen.getByRole('region', { name: 'Audit' });
+
+        expect(audit).toHaveTextContent('Jean Bosco');
+        expect(within(audit).getByText('Can take it')).toBeInTheDocument();
+        expect(audit).toHaveTextContent(
+            'Showing 1 of the 1 partners who can take it.',
+        );
+        expect(audit).toHaveTextContent(
+            'Declares their independence when they accept',
+        );
     });
 
     it('says the business can never be audited again after Audit Operations closed its last audit', async () => {
