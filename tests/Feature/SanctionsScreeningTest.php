@@ -59,6 +59,14 @@ function screenedSubmission(User $user): InvestorVerification
     return InvestorVerification::query()->where('party_id', $user->party_id)->sole();
 }
 
+/** The fixture's mandate with its second person named as on the PEP stub list. */
+function withExposedDirector(mixed $authority): mixed
+{
+    $authority['terms']['people'][1]['name'] = 'Exposed Test Person';
+
+    return $authority;
+}
+
 beforeEach(function (): void {
     $this->freezeSecond();
     $this->withoutVite();
@@ -148,9 +156,7 @@ it('approves once Compliance clears a false match with a reason, and never reope
 });
 
 it('screens directors and beneficial owners on current mandates and everyone under review, every hour', function (): void {
-    $authority = BusinessAuthorityFixture::make('organization', 2);
-    $authority['terms']['people'][1]['name'] = 'Exposed Test Person';
-    $business = BusinessAuthorityFixture::configure($authority)['data']['business']['id'];
+    $business = BusinessAuthorityFixture::configure(withExposedDirector(BusinessAuthorityFixture::make('organization', 2)))['data']['business']['id'];
     screenedSubmission(User::factory()->create(['name' => 'person  TEST, ofac', 'party_id' => Party::factory()]));
     screenedSubmission(User::factory()->create(['name' => 'Aline Uwase', 'party_id' => Party::factory()]));
     User::factory()->create(['name' => 'Eu Test Person', 'party_id' => Party::factory()]);

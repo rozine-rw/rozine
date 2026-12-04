@@ -84,9 +84,10 @@ final class EloquentInvestorVerificationReviewStore implements InvestorVerificat
     /**
      * The compliance figures over every case: how many identities are verified of all started, and
      * over the last 30 days how many decisions went each way and how long a decision took from
-     * submission. A decision is the case's last update, so its time is `updated_at`.
+     * submission. A decision is the case's last update, so its time is `updated_at`. Sanctions hits
+     * are the possible sanctions or PEP matches Compliance has not cleared (#817).
      *
-     * @return array{completion_pct: string|null, verified: int, total: int, turnaround_hours: string|null, approved_30d: int, rejected_30d: int}
+     * @return array{completion_pct: string|null, verified: int, total: int, turnaround_hours: string|null, approved_30d: int, rejected_30d: int, sanctions_hits: int}
      */
     private function stats(): array
     {
