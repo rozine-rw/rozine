@@ -1139,7 +1139,11 @@ export type PartyDetail = {
     audit?: BusinessAudit | null;
     /** A Business's readiness requirements triggered so far (RDY-R03); absent for other parties. */
     readiness?: ReadinessRequirementRow[];
-    links: { close: RouteLink };
+    links: {
+        close: RouteLink;
+        /** A party managed on its own full page (a Business): the drawer becomes a quick look that opens it. */
+        workspace?: RouteLink;
+    };
     actions: {
         freeze?: RouteAction;
         release?: RouteAction;
@@ -1239,6 +1243,12 @@ export type AdminPartiesProps = AdminFrameShellProps & {
     onboard?: OnboardBusinessAction | null;
     /** Businesses only: the business just onboarded, and whether its representative can open the Business app yet. */
     onboarded?: BusinessOnboarded | null;
+};
+
+/** One party's full-page workspace: its 360 and every control on it, side by side (Erastus, 3 Dec 2026). */
+export type AdminPartyWorkspaceProps = AdminFrameShellProps & {
+    party: PartyDetail;
+    links: { directory: RouteLink };
 };
 
 export type BusinessOnboarded = {
@@ -2093,16 +2103,45 @@ export type CoverageDistrict = {
     id: string;
     district: string;
     province: string;
+    /** Partners who can take an audit here now. */
     active_partners: number;
+    /** Partners who list this district, ready or not. */
+    accepting_partners: number;
     audits_open: number;
     capacity: 'covered' | 'uncovered';
+    /** Opens this district's partners; null when nobody lists it. */
     link: RouteLink | null;
+};
+
+/** Why audit dispatch would pass a partner over in a district, or `ready`. */
+export type CoveragePartnerStatus =
+    | 'ready'
+    | 'paused'
+    | 'terms'
+    | 'full'
+    | 'weekly'
+    | 'standing';
+
+export type CoveragePartner = {
+    id: string;
+    name: string;
+    status: CoveragePartnerStatus;
+    link: RouteLink;
+};
+
+/** One district's partners, opened from its row. */
+export type CoverageDetail = {
+    district: string;
+    province: string;
+    close: RouteLink;
+    partners: CoveragePartner[];
 };
 
 export type AdminCoverageProps = AdminFrameShellProps &
     StaffCoveragePageContract & {
         stats: { key: CoverageStatKey; value: StatValue }[];
         districts: CoverageDistrict[];
+        detail?: CoverageDetail | null;
     };
 
 /* ------------------------------------------------------------------------------------------ */

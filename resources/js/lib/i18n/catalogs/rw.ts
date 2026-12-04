@@ -9831,13 +9831,13 @@ const rw: Catalog = {
         'Raporo igaragara hano iyo igihe cyayo gitangiye.',
     'admin.coverage.title': 'Uturere',
     'admin.coverage.caption':
-        'Abafatanyabikorwa b’igenzura bakora n’igenzura rifunguye muri buri karere, n’icyemezo cya sisitemu nkuru ku kuba gafite ugakorera.',
+        'Akarere gafite ugakorera iyo nibura umufatanyabikorwa w’igenzura umwe ukemera ashobora gufata igenzura ubu: uruhushya rugezweho, yemera akazi, yemeye amasezerano y’akazi, afite igenzura riri munsi ya 3 rikorwa kandi atarageza ku mubare w’icyumweru.',
     'admin.coverage.table': 'Aho abafatanyabikorwa bakorera mu turere',
     'admin.coverage.stats.districts': 'Uturere',
     'admin.coverage.stats.uncovered': 'Tudafite ugakorera',
     'admin.coverage.stats.audits_open': 'Igenzura rifunguye',
     'admin.coverage.col.district': 'Akarere',
-    'admin.coverage.col.partners': 'Abafatanyabikorwa b’igenzura bakora',
+    'admin.coverage.col.partners': 'Abafatanyabikorwa biteguye',
     'admin.coverage.col.audits': 'Igenzura rifunguye',
     'admin.coverage.col.capacity': 'Uko gakorerwa',
     'admin.coverage.col.open': 'Abafatanyabikorwa',
@@ -9845,6 +9845,24 @@ const rw: Catalog = {
     'admin.coverage.capacity.uncovered': 'Nta ugakorera',
     'admin.coverage.open': 'Reba',
     'admin.coverage.open_named': 'Abafatanyabikorwa b’igenzura muri {district}',
+    'admin.coverage.accepting': 'Kemewe na {count}',
+    'admin.coverage.detail.title':
+        'Abafatanyabikorwa b’igenzura bemera {district}',
+    'admin.coverage.detail.caption':
+        'Abanditse aka karere bose, n’uko bashobora guhabwa igenzura ubu.',
+    'admin.coverage.detail.close': 'Funga',
+    'admin.coverage.detail.empty':
+        'Nta mufatanyabikorwa w’igenzura uranditse aka karere.',
+    'admin.coverage.detail.unnamed': 'Umufatanyabikorwa utagira izina',
+    'admin.coverage.detail.open': 'Fungura',
+    'admin.coverage.detail.open_named': 'Fungura {name}',
+    'admin.coverage.status.ready': 'Ashobora gufata igenzura ubu',
+    'admin.coverage.status.paused': 'Ntiyemera akazi',
+    'admin.coverage.status.terms': 'Ntiyemeye amasezerano y’akazi',
+    'admin.coverage.status.full': 'Afite igenzura 3 rikorwa',
+    'admin.coverage.status.weekly': 'Yageze ku mubare w’icyumweru',
+    'admin.coverage.status.standing':
+        'Uruhushya cyangwa uko ahagaze ntibigezweho',
     'admin.servicing.title': 'Inguzanyo ziri kwishyurwa',
     'admin.nav.arrears': 'Ibirarane',
     'admin.section.arrears.title': 'Ibirarane n’ibyananiranye',
@@ -10546,6 +10564,10 @@ const rw: Catalog = {
     'admin.parties.coverage.weekly': 'Imirimo ntarengwa ku cyumweru',
     'admin.parties.coverage.address': 'Aderesi yanditse',
     'admin.parties.coverage.no_address': 'Ntiyatanzwe',
+    'admin.workspace.breadcrumb': 'Inzira',
+    'admin.workspace.quick_look':
+        'Iri ni isuzuma ryihuse. Igenzura, ibyemezo n’ubugenzuzi bwa konti biri ku rupapuro rwuzuye.',
+    'admin.workspace.open': 'Fungura urupapuro rwuzuye',
 };
 
 export default rw;

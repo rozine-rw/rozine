@@ -9529,13 +9529,13 @@ const en = {
     'admin.reports.empty_body': 'A pack appears here once its period starts.',
     'admin.coverage.title': 'Districts',
     'admin.coverage.caption':
-        'Active Audit Partners and open audits in each district, with the core’s coverage verdict.',
+        'A district is covered when at least one Audit Partner who accepts it can take an audit now: licence current, taking work, engagement terms accepted, fewer than 3 audits in progress and under their weekly limit.',
     'admin.coverage.table': 'District coverage',
     'admin.coverage.stats.districts': 'Districts',
     'admin.coverage.stats.uncovered': 'Uncovered',
     'admin.coverage.stats.audits_open': 'Audits open',
     'admin.coverage.col.district': 'District',
-    'admin.coverage.col.partners': 'Active Audit Partners',
+    'admin.coverage.col.partners': 'Ready partners',
     'admin.coverage.col.audits': 'Audits open',
     'admin.coverage.col.capacity': 'Coverage',
     'admin.coverage.col.open': 'Partners',
@@ -9543,6 +9543,21 @@ const en = {
     'admin.coverage.capacity.uncovered': 'Uncovered',
     'admin.coverage.open': 'View',
     'admin.coverage.open_named': 'Audit Partners in {district}',
+    'admin.coverage.accepting': 'Accepted by {count}',
+    'admin.coverage.detail.title': 'Audit Partners who accept {district}',
+    'admin.coverage.detail.caption':
+        'Everyone who lists this district, and whether an audit can be sent to them now.',
+    'admin.coverage.detail.close': 'Close',
+    'admin.coverage.detail.empty': 'No Audit Partner lists this district yet.',
+    'admin.coverage.detail.unnamed': 'Unnamed partner',
+    'admin.coverage.detail.open': 'Open',
+    'admin.coverage.detail.open_named': 'Open {name}',
+    'admin.coverage.status.ready': 'Can take an audit now',
+    'admin.coverage.status.paused': 'Not taking work',
+    'admin.coverage.status.terms': 'Hasn’t accepted the engagement terms',
+    'admin.coverage.status.full': 'Has 3 audits in progress',
+    'admin.coverage.status.weekly': 'Reached their weekly limit',
+    'admin.coverage.status.standing': 'Licence or standing not current',
     'admin.servicing.title': 'Repaying notes',
     'admin.nav.arrears': 'Arrears',
     'admin.section.arrears.title': 'Arrears and defaults',
@@ -10217,6 +10232,10 @@ const en = {
     'admin.parties.coverage.weekly': 'Max jobs per week',
     'admin.parties.coverage.address': 'Registered address',
     'admin.parties.coverage.no_address': 'Not given yet',
+    'admin.workspace.breadcrumb': 'Breadcrumb',
+    'admin.workspace.quick_look':
+        'This is a quick look. Reviews, decisions and account controls are on the full page.',
+    'admin.workspace.open': 'Open full page',
 } as const;
 
 export default en;
