@@ -19,6 +19,6 @@ return [
     // so a fresh retest needs a fresh account. Never read in production.
     'staging_entries' => [
         ['list' => 'UN', 'name' => 'QA KYC Tester 3'],
-        ['list' => 'UN', 'name' => 'QA KYC Tester 2'],
+        ['list' => 'UN', 'name' => 'Walk Three Again'],
     ],
 ];
