@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Application\Auditor\Contracts\AuditAssignmentStore;
 use App\Application\Auditor\Contracts\AuditDispatchAlerts;
 use App\Application\Auditor\Contracts\FlashAuditVisitStore;
+use App\Application\Auditor\GetFlashAuditVisit;
 use App\Application\Auditor\ReadFlashAuditPhoto;
 use App\Application\Auditor\RequestAuditAssignment;
 use App\Application\Business\Contracts\BusinessContacts;
@@ -282,6 +283,15 @@ it('seals a visit the partner could not get into as a red flag and tells staff a
             ->where('party.audit.past_visits.0.outcome', 'no_access')->count('party.audit.past_visits', 1)
             // The red flag stays on the business while a newer, clean visit is under way.
             ->where('party.audit.red_flag', true));
+
+    // The flag does not depend on the visits loaded: with only the newest (clean) visit in the window,
+    // the no-access visit outside it still flags the business.
+    $visits = app(GetFlashAuditVisit::class);
+    $window = $visits->forBusiness($fixture['staff']->id, $fixture['business'], 1);
+    expect($window)->toHaveCount(1)
+        ->and($window[0]['assignment_id'])->toBe($again->id)
+        ->and($window[0]['visit']['outcome'])->toBeNull()
+        ->and($visits->redFlagged($fixture['staff']->id, $fixture['business']))->toBeTrue();
 });
 
 it('records each way in which the partner could not get in, and a failed visit, as a red flag', function (string $reason, string $text): void {
