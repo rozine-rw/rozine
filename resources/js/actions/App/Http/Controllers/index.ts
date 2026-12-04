@@ -67,6 +67,7 @@ import AuditorProcedureController from './AuditorProcedureController'
 import AuditorEngagementController from './AuditorEngagementController'
 import AuditorJobsController from './AuditorJobsController'
 import AuditorPortfolioController from './AuditorPortfolioController'
+import AuditorFlashVisitController from './AuditorFlashVisitController'
 import AuditorStatementVerificationController from './AuditorStatementVerificationController'
 import BusinessContactController from './BusinessContactController'
 import BusinessPayoutAccountController from './BusinessPayoutAccountController'
@@ -170,6 +171,7 @@ const Controllers = {
     AuditorEngagementController: Object.assign(AuditorEngagementController, AuditorEngagementController),
     AuditorJobsController: Object.assign(AuditorJobsController, AuditorJobsController),
     AuditorPortfolioController: Object.assign(AuditorPortfolioController, AuditorPortfolioController),
+    AuditorFlashVisitController: Object.assign(AuditorFlashVisitController, AuditorFlashVisitController),
     AuditorStatementVerificationController: Object.assign(AuditorStatementVerificationController, AuditorStatementVerificationController),
     BusinessContactController: Object.assign(BusinessContactController, BusinessContactController),
     BusinessPayoutAccountController: Object.assign(BusinessPayoutAccountController, BusinessPayoutAccountController),

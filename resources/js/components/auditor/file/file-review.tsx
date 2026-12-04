@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import type { ReactNode } from 'react';
+import { DocumentViewer } from '@/components/auditor/file/document-viewer';
 import { compactRwf } from '@/components/auditor/money';
 import {
     AMBER_TEXT,
@@ -11,7 +13,7 @@ import {
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate } from '@/lib/rozine/format';
 import { cn } from '@/lib/utils';
-import type { BusinessFile } from '@/types/auditor';
+import type { BusinessFile, FileDocument } from '@/types/auditor';
 
 /** The visit's agreed steps, in order, under each brief. */
 const MANDATE_STEPS = [1, 2, 3, 4] as const;
@@ -74,6 +76,8 @@ type FileReviewProps = {
      * presence is used: the other partner is never named.
      */
     reassignedFrom: string | null;
+    /** A Flash audit worked as an on-site visit: the file is headed as the visit it prepares. */
+    onSite?: boolean;
 };
 
 /**
@@ -87,6 +91,7 @@ export function FileReview({
     business,
     file,
     reassignedFrom,
+    onSite = false,
 }: FileReviewProps) {
     const { t, locale } = useTranslation();
     const { raise, history } = file;
@@ -105,11 +110,17 @@ export function FileReview({
         raise.return_pct !== null;
     const screened = file.prescreen.length > 0;
     const submittedAndScreened = submitted && screened;
+    /* A business with no raise on file yet (a Flash audit of a draft) says so instead of three dashes. */
+    const noRaise =
+        raise.requested === null &&
+        raise.term_months === null &&
+        raise.return_pct === null;
+    const [viewing, setViewing] = useState<FileDocument | null>(null);
 
     return (
         <>
             <h3 className="text-[16px] font-bold text-rz-ink">
-                {t('auditor.file.title')}
+                {t(onSite ? 'auditor.file.title_flash' : 'auditor.file.title')}
             </h3>
             <p className="mt-1 text-[12.5px] leading-[1.5] text-rz-secondary">
                 {submittedAndScreened
@@ -146,42 +157,48 @@ export function FileReview({
                 <Eyebrow as="h3" className="tracking-[.04em]">
                     {t('auditor.file.raise')}
                 </Eyebrow>
-                <div className="mt-2.5 flex gap-2">
-                    <StatTile
-                        label={t('auditor.jobs.requested')}
-                        value={
-                            raise.requested === null
-                                ? NO_FIGURE
-                                : compactRwf(raise.requested)
-                        }
-                        className={cn(INSET, 'p-2.5')}
-                        valueClassName="text-[13.5px]"
-                    />
-                    <StatTile
-                        label={t('auditor.jobs.term')}
-                        value={
-                            raise.term_months === null
-                                ? NO_FIGURE
-                                : t('auditor.file.term_months', {
-                                      months: raise.term_months,
-                                  })
-                        }
-                        className={cn(INSET, 'p-2.5')}
-                        valueClassName="text-[13.5px]"
-                    />
-                    <StatTile
-                        label={t('auditor.file.return')}
-                        value={
-                            raise.return_pct === null
-                                ? NO_FIGURE
-                                : t('auditor.file.return_value', {
-                                      pct: raise.return_pct,
-                                  })
-                        }
-                        className={cn(INSET, 'p-2.5')}
-                        valueClassName="text-[13.5px]"
-                    />
-                </div>
+                {noRaise ? (
+                    <p className="mt-2 text-[12.5px] leading-[1.5] text-rz-secondary">
+                        {t('auditor.file.no_raise')}
+                    </p>
+                ) : (
+                    <div className="mt-2.5 flex gap-2">
+                        <StatTile
+                            label={t('auditor.jobs.requested')}
+                            value={
+                                raise.requested === null
+                                    ? NO_FIGURE
+                                    : compactRwf(raise.requested)
+                            }
+                            className={cn(INSET, 'p-2.5')}
+                            valueClassName="text-[13.5px]"
+                        />
+                        <StatTile
+                            label={t('auditor.jobs.term')}
+                            value={
+                                raise.term_months === null
+                                    ? NO_FIGURE
+                                    : t('auditor.file.term_months', {
+                                          months: raise.term_months,
+                                      })
+                            }
+                            className={cn(INSET, 'p-2.5')}
+                            valueClassName="text-[13.5px]"
+                        />
+                        <StatTile
+                            label={t('auditor.file.return')}
+                            value={
+                                raise.return_pct === null
+                                    ? NO_FIGURE
+                                    : t('auditor.file.return_value', {
+                                          pct: raise.return_pct,
+                                      })
+                            }
+                            className={cn(INSET, 'p-2.5')}
+                            valueClassName="text-[13.5px]"
+                        />
+                    </div>
+                )}
                 <p className="mt-[11px] text-[10px] font-bold tracking-[.03em] text-rz-slate">
                     <span className="uppercase">
                         {t('auditor.file.use_of_funds')}
@@ -247,10 +264,34 @@ export function FileReview({
                                     `auditor.file.doc_status.${document.status}`,
                                 )}
                             </span>
+                            {document.open && (
+                                <button
+                                    type="button"
+                                    onClick={() => setViewing(document)}
+                                    aria-label={t('auditor.file.viewer.open', {
+                                        name: document.filename ?? '',
+                                    })}
+                                    className="shrink-0 rounded-[10px] border border-rz-border px-2.5 py-1 text-[11px] font-bold text-rz-ink hover:bg-rz-page"
+                                >
+                                    {t('auditor.file.viewer.view')}
+                                </button>
+                            )}
                         </li>
                     ))}
                 </ul>
             </Section>
+
+            {viewing?.open && (
+                <DocumentViewer
+                    title={
+                        viewing.filename ??
+                        t(`auditor.file.document.${viewing.format}`)
+                    }
+                    open={viewing.open}
+                    format={viewing.format}
+                    onClose={() => setViewing(null)}
+                />
+            )}
 
             <Section title={t('auditor.file.prescreen')}>
                 {file.prescreen.length === 0 && (

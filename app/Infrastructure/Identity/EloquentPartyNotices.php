@@ -19,6 +19,7 @@ use App\Notifications\Business\ApplicationDecided;
 use App\Notifications\Business\ApplicationOutcome;
 use App\Notifications\Business\RaiseExpired as BusinessRaiseExpired;
 use App\Notifications\Business\ReportingWindowOpen;
+use App\Notifications\Investor\FlashAuditRedFlag;
 use App\Notifications\Investor\InvestmentConfirmed;
 use App\Notifications\Investor\PurchaseConfirmed;
 use App\Notifications\Investor\RaiseExpired;
@@ -189,6 +190,7 @@ final readonly class EloquentPartyNotices implements PartyNotices
             PartyNoticeKind::RaiseRefunded => new RaiseExpired($facts['business'], $facts['amount'], route('investor.wallet')),
             PartyNoticeKind::ReportPublished => new ReportPublished($facts['business'], CarbonImmutable::parse($facts['period'].'-01')->format('F Y'),
                 $facts['partner'], route('investor.portfolio')),
+            PartyNoticeKind::FlashAuditRedFlag => new FlashAuditRedFlag($facts['business'], $facts['outcome'], route('investor.portfolio')),
             PartyNoticeKind::CommitmentConfirmed => new PurchaseConfirmed($facts['business'], $facts['amount'], (int) $facts['units'], $facts['fee_tier'],
                 (int) $facts['fee_rate_bps'], $facts['reference'], route('investor.commitments.show', ['commitment' => $facts['commitment_id']])),
             PartyNoticeKind::HoldingIssued => new InvestmentConfirmed($facts['business'], $facts['amount'], (int) $facts['units'], $facts['expected_return'],

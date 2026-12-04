@@ -2382,6 +2382,8 @@ const en = {
         'A withdrawal comes back to the wallet',
     'admin.messaging.trigger.primary.refunded':
         'A raise closes without reaching its target',
+    'admin.messaging.trigger.primary.flash_audit_red_flag':
+        "A flash audit fails or the partner can't get in",
     'admin.messaging.trigger.primary.report_published':
         "A held business's monthly report is sealed",
     'admin.messaging.trigger.primary.raise_funded':
@@ -3946,6 +3948,12 @@ const en = {
     'admin.parties.verify_licence': '✓ Verify licence',
     'admin.parties.reject': 'Reject',
     'admin.parties.licence_title': 'ICPAR licence & verification',
+    'admin.parties.audit.visit.title': 'On-site visit',
+    'admin.parties.audit.visit.event.checked_in': 'Checked in {date}',
+    'admin.parties.audit.visit.event.fieldwork': 'Fieldwork finished {date}',
+    'admin.parties.audit.visit.event.findings': 'Findings recorded {date}',
+    'admin.parties.audit.visit.event.no_access': 'Could not get in {date}',
+    'admin.parties.audit.visit.event.sealed': 'Sealed {date}',
     'admin.parties.audit.title': 'Audit',
     'admin.parties.audit.none': 'No audit is open on this business.',
     'admin.parties.audit.closed_last':
@@ -4512,8 +4520,124 @@ const en = {
         one: 'Received {date} · {count} record',
         other: 'Received {date} · {count} records',
     },
+    'auditor.file.title_flash': 'Visit the business',
+    'auditor.file.no_raise':
+        "The business hasn't submitted its raise yet. You can still visit and confirm the business, its stock and its records.",
+    'auditor.file.viewer.open': 'Open {name}',
+    'auditor.file.viewer.view': 'View',
+    'auditor.file.viewer.download': 'Download',
+    'auditor.file.viewer.close': 'Close',
+    'auditor.file.viewer.loading': 'Opening the document…',
+    'auditor.file.viewer.failed':
+        "This document couldn't be opened. Try Download instead.",
+    'auditor.visit.steps': 'Visit progress',
+    'auditor.visit.step.accepted': 'Accepted',
+    'auditor.visit.step.checked_in': 'Checked in',
+    'auditor.visit.step.fieldwork': 'Fieldwork',
+    'auditor.visit.step.findings': 'Findings',
+    'auditor.visit.step.sealed': 'Sealed',
+    'auditor.visit.primary.check_in': 'Check in at the business',
+    'auditor.visit.primary.fieldwork': 'Finish fieldwork',
+    'auditor.visit.primary.findings': 'Record findings',
+    'auditor.visit.primary.seal': 'Seal the visit',
+    'auditor.visit.primary.no_access': 'Report no access',
+    'auditor.visit.primary.working': 'Working…',
+    'auditor.visit.no_access.open': "Couldn't access the business?",
+    'auditor.visit.no_access.cancel': 'Cancel, I got in',
+    'auditor.visit.no_access.title': "Couldn't access the business",
+    'auditor.visit.no_access.lead':
+        "Say what happened. Your live location is logged. This seals the visit as a red flag: Rozine's team and the business's investors are told.",
+    'auditor.visit.no_access.closed': 'The premises were closed',
+    'auditor.visit.no_access.refused': 'I was refused entry',
+    'auditor.visit.no_access.not_found': "The business isn't at this address",
+    'auditor.visit.no_access.note': 'What happened (required)',
+    'auditor.visit.site.title': 'Where to go',
+    'auditor.visit.site.map': 'Open in Maps',
+    'auditor.visit.site.call': 'Call {phone}',
+    'auditor.visit.site.unannounced':
+        "Flash audits are unannounced. Call only if you can't find the premises.",
+    'auditor.visit.photos.title': 'Photos',
+    'auditor.visit.photos.lead':
+        'Take them with the in-app camera at the business. Each photo is logged with your live location. Gallery uploads are blocked.',
+    'auditor.visit.photos.required': '(required)',
+    'auditor.visit.photos.alt': '{label} photo taken at {time}',
+    'auditor.visit.photo.premises': 'Premises',
+    'auditor.visit.photo.stock': 'Stock',
+    'auditor.visit.photo.records': 'Records',
+    'auditor.visit.photo.other': 'Other',
+    'auditor.visit.camera.title': 'Photo: {label}',
+    'auditor.visit.camera.close': 'Close',
+    'auditor.visit.camera.rule':
+        'Only live photos from this camera are accepted.',
+    'auditor.visit.camera.take': 'Take photo',
+    'auditor.visit.camera.saving': 'Saving…',
+    'auditor.visit.camera.starting': 'Starting the camera…',
+    'auditor.visit.camera.denied':
+        'Camera access was blocked. Allow the camera for Rozine in your browser settings, then try again.',
+    'auditor.visit.camera.unsupported':
+        "This device or browser can't open the camera. Use a phone with a recent browser.",
+    'auditor.visit.stock.title': 'Stock count',
+    'auditor.visit.stock.lead':
+        'Count the stock on site and value it in RWF. Enter the value the business declared.',
+    'auditor.visit.stock.counted': 'Counted value (RWF)',
+    'auditor.visit.stock.declared': 'Declared value (RWF)',
+    'auditor.visit.stock.no_difference': 'No difference',
+    'auditor.visit.stock.difference': 'Difference: RWF {amount}',
+    'auditor.visit.stock.explain': 'Explain the difference (required)',
+    'auditor.visit.ledgers.title': 'Ledgers and statements',
+    'auditor.visit.ledgers.lead':
+        'Agree the paper ledgers and receipts with the statements the business submitted (ISRS 4400 agreed-upon procedures).',
+    'auditor.visit.ledgers.reconciled': 'They agree with the statements',
+    'auditor.visit.ledgers.exceptions': 'I found exceptions',
+    'auditor.visit.ledgers.describe': 'Describe the exceptions (required)',
+    'auditor.visit.saved.saving': 'Saving…',
+    'auditor.visit.saved.saved': 'Saved',
+    'auditor.visit.saved.failed': 'Not saved. Check your connection.',
+    'auditor.visit.findings.title': 'Findings',
+    'auditor.visit.findings.lead':
+        'Choose the result of your visit and summarise what you saw.',
+    'auditor.visit.findings.pass_hint':
+        'The business, its stock and its records are as declared.',
+    'auditor.visit.findings.concern_hint':
+        'Real, with differences investors should know about.',
+    'auditor.visit.findings.fail_hint':
+        "Not as declared. Rozine's team and investors are alerted.",
+    'auditor.visit.findings.summary':
+        'Summary (required for a concern or fail)',
+    'auditor.visit.outcome.pass': 'Pass',
+    'auditor.visit.outcome.concern': 'Concern',
+    'auditor.visit.outcome.fail': 'Fail',
+    'auditor.visit.outcome.no_access': "Couldn't access the business",
+    'auditor.visit.seal.title': 'Seal the visit',
+    'auditor.visit.seal.serious':
+        "A fail is a red flag: Rozine's team is alerted and investors in this business get a notice.",
+    'auditor.visit.seal.confirm':
+        "I visited the premises in person and this record is true and complete. Once sealed it can't be changed.",
+    'auditor.visit.sealed.title': 'Visit sealed',
+    'auditor.visit.sealed.at': 'Sealed at {time}',
+    'auditor.visit.sealed.done':
+        "Rozine's team has your record. Nothing else is needed from you on this job.",
+    'auditor.visit.sealed.red_flag':
+        "Recorded as a red flag. Rozine's team has been alerted and may contact you.",
+    'auditor.visit.sealed.digest': 'Seal {digest}',
+    'auditor.visit.checked_in':
+        'Checked in at {time} (location within {accuracy} m)',
+    'auditor.visit.location.denied':
+        'Location access is blocked. Allow location for Rozine in your browser settings, then try again.',
+    'auditor.visit.location.unsupported':
+        "This device can't share its location. Use a phone with location turned on.",
+    'auditor.visit.location.unavailable':
+        "Your location couldn't be found. Move near a window or outside and try again.",
+    'auditor.visit.error.conflict':
+        'This visit changed on another device. Reload the page to see the latest.',
+    'auditor.visit.error.generic':
+        "That didn't go through. Check your connection and try again.",
+    'auditor.visit.next.accepted_title':
+        'Next: go to the business and check in',
+    'auditor.visit.next.accepted_body':
+        "Visit unannounced within 24 hours of accepting. Check in when you arrive; your live location must be near the business's address.",
     'auditor.file.brief.flash.reason':
-        'No note can list until an Audit Partner has visited the business and sealed a baseline report. Rozine checked the submitted statements remotely; your visit confirms on site that the business, its stock and its ledgers are real before any principal is issued.',
+        'Before this business can raise, an Audit Partner visits unannounced and confirms on site that it is real: the premises, its stock and its records. Rozine already checked the submitted statements remotely. Work through the steps below; each one saves as you go.',
     'auditor.file.brief.flash.step_1':
         'Check in at the business premises; your live location is logged with the audit.',
     'auditor.file.brief.flash.step_2':
@@ -8516,6 +8640,11 @@ const en = {
         '{amount} for {title} was sent to {account}.',
     'investor.notices.business.disbursement_sent.body_fee':
         '{amount} for {title} was sent to {account}: the {principal} raised less the 3% platform fee of {fee}.',
+    'investor.notices.primary.flash_audit_red_flag.title': 'Audit alert',
+    'investor.notices.primary.flash_audit_red_flag.body':
+        "An Audit Partner's on-site visit to {business} found it was not as declared. Rozine's team is reviewing it.",
+    'investor.notices.primary.flash_audit_red_flag.body_no_access':
+        "An Audit Partner couldn't access {business} for its on-site check. Rozine's team is following up.",
     'investor.notices.primary.report_published.title':
         'Monthly report published',
     'investor.notices.primary.report_published.body':

@@ -2482,6 +2482,8 @@ const rw: Catalog = {
         'Amafaranga yabikujwe agarutse mu gikapu',
     'admin.messaging.trigger.primary.refunded':
         'Ikusanya rirangiye ritageze ku ntego',
+    'admin.messaging.trigger.primary.flash_audit_red_flag':
+        'Igenzura ritunguranye ryatsinzwe cyangwa umugenzuzi ntiyinjiye',
     'admin.messaging.trigger.primary.report_published':
         'Raporo y’ukwezi y’ikigo ufitemo imigabane ifunzwe',
     'admin.messaging.trigger.primary.raise_funded':
@@ -4108,6 +4110,12 @@ const rw: Catalog = {
     'admin.parties.verify_licence': '✓ Emeza uruhushya',
     'admin.parties.reject': 'Anga',
     'admin.parties.licence_title': 'Uruhushya rwa ICPAR no kwemeza',
+    'admin.parties.audit.visit.title': 'Uruzinduko ku kibanza',
+    'admin.parties.audit.visit.event.checked_in': 'Yageze {date}',
+    'admin.parties.audit.visit.event.fieldwork': 'Igenzura ryarangiye {date}',
+    'admin.parties.audit.visit.event.findings': 'Ibyavuyemo byanditswe {date}',
+    'admin.parties.audit.visit.event.no_access': 'Ntiyashoboye kwinjira {date}',
+    'admin.parties.audit.visit.event.sealed': 'Byafunzwe {date}',
     'admin.parties.audit.title': 'Igenzura',
     'admin.parties.audit.none': 'Nta genzura rifunguye kuri ubu bucuruzi.',
     'admin.parties.audit.closed_last':
@@ -4683,8 +4691,124 @@ const rw: Catalog = {
         one: 'Yakiriwe {date} · inyandiko {count}',
         other: 'Yakiriwe {date} · inyandiko {count}',
     },
+    'auditor.file.title_flash': 'Sura ubucuruzi',
+    'auditor.file.no_raise':
+        "Ubucuruzi ntiburatanga ubusabe bw'amafaranga. Ushobora gusura ukemeza ubucuruzi, ububiko bwabwo n'ibitabo byabwo.",
+    'auditor.file.viewer.open': 'Fungura {name}',
+    'auditor.file.viewer.view': 'Reba',
+    'auditor.file.viewer.download': 'Kuramo',
+    'auditor.file.viewer.close': 'Funga',
+    'auditor.file.viewer.loading': 'Inyandiko irafunguka…',
+    'auditor.file.viewer.failed':
+        'Iyi nyandiko ntiyafungutse. Gerageza Kuramo.',
+    'auditor.visit.steps': 'Aho uruzinduko rugeze',
+    'auditor.visit.step.accepted': 'Byemewe',
+    'auditor.visit.step.checked_in': 'Wageze',
+    'auditor.visit.step.fieldwork': 'Igenzura',
+    'auditor.visit.step.findings': 'Ibyavuyemo',
+    'auditor.visit.step.sealed': 'Byafunzwe',
+    'auditor.visit.primary.check_in': 'Iyandikishe ko wageze',
+    'auditor.visit.primary.fieldwork': 'Rangiza igenzura',
+    'auditor.visit.primary.findings': 'Andika ibyavuyemo',
+    'auditor.visit.primary.seal': 'Funga uruzinduko',
+    'auditor.visit.primary.no_access': 'Menyesha ko utinjiye',
+    'auditor.visit.primary.working': 'Birakorwa…',
+    'auditor.visit.no_access.open': 'Ntiwashoboye kwinjira mu bucuruzi?',
+    'auditor.visit.no_access.cancel': 'Hagarika, nashoboye kwinjira',
+    'auditor.visit.no_access.title': 'Ntiwashoboye kwinjira mu bucuruzi',
+    'auditor.visit.no_access.lead':
+        "Vuga ibyabaye. Aho uri ako kanya harandikwa. Uruzinduko rufungwa nk'ikimenyetso cy'akaga: itsinda rya Rozine n'abashoramari b'ubucuruzi baramenyeshwa.",
+    'auditor.visit.no_access.closed': 'Aho bakorera hari hafunze',
+    'auditor.visit.no_access.refused': 'Banyangiye kwinjira',
+    'auditor.visit.no_access.not_found': 'Ubucuruzi ntibuba kuri iyi aderesi',
+    'auditor.visit.no_access.note': 'Ibyabaye (birakenewe)',
+    'auditor.visit.site.title': 'Aho ujya',
+    'auditor.visit.site.map': 'Fungura ku ikarita',
+    'auditor.visit.site.call': 'Hamagara {phone}',
+    'auditor.visit.site.unannounced':
+        'Igenzura ritunguranye ntirimenyeshwa mbere. Hamagara gusa niba utabonye aho bakorera.',
+    'auditor.visit.photos.title': 'Amafoto',
+    'auditor.visit.photos.lead':
+        "Zifate ukoresheje kamera ya porogaramu uri ku bucuruzi. Buri foto yandikwa hamwe n'aho uri ako kanya. Gushyiraho amafoto yo muri telefoni birabujijwe.",
+    'auditor.visit.photos.required': '(birakenewe)',
+    'auditor.visit.photos.alt': 'Ifoto ya {label} yafashwe saa {time}',
+    'auditor.visit.photo.premises': 'Aho bakorera',
+    'auditor.visit.photo.stock': 'Ububiko',
+    'auditor.visit.photo.records': 'Ibitabo',
+    'auditor.visit.photo.other': 'Ibindi',
+    'auditor.visit.camera.title': 'Ifoto: {label}',
+    'auditor.visit.camera.close': 'Funga',
+    'auditor.visit.camera.rule':
+        "Amafoto afashwe ako kanya n'iyi kamera ni yo yemewe gusa.",
+    'auditor.visit.camera.take': 'Fata ifoto',
+    'auditor.visit.camera.saving': 'Birabikwa…',
+    'auditor.visit.camera.starting': 'Kamera iratangira…',
+    'auditor.visit.camera.denied':
+        'Kamera yafunzwe. Yemerera Rozine gukoresha kamera mu igenamiterere rya mushakisha, hanyuma wongere ugerageze.',
+    'auditor.visit.camera.unsupported':
+        'Iki gikoresho cyangwa mushakisha ntibishobora gufungura kamera. Koresha telefoni ifite mushakisha nshya.',
+    'auditor.visit.stock.title': 'Kubara ububiko',
+    'auditor.visit.stock.lead':
+        'Bara ububiko uri aho ubugenere agaciro mu RWF. Andika agaciro ubucuruzi bwatangaje.',
+    'auditor.visit.stock.counted': 'Agaciro wabaze (RWF)',
+    'auditor.visit.stock.declared': 'Agaciro katangajwe (RWF)',
+    'auditor.visit.stock.no_difference': 'Nta tandukaniro',
+    'auditor.visit.stock.difference': 'Itandukaniro: RWF {amount}',
+    'auditor.visit.stock.explain': 'Sobanura itandukaniro (birakenewe)',
+    'auditor.visit.ledgers.title': 'Ibitabo na raporo za konti',
+    'auditor.visit.ledgers.lead':
+        "Huza ibitabo n'inyemezabwishyu n'amaraporo ubucuruzi bwatanze (uburyo bwumvikanyweho bwa ISRS 4400).",
+    'auditor.visit.ledgers.reconciled': "Bihuye n'amaraporo",
+    'auditor.visit.ledgers.exceptions': 'Nabonye ibidahuye',
+    'auditor.visit.ledgers.describe': 'Sobanura ibidahuye (birakenewe)',
+    'auditor.visit.saved.saving': 'Birabikwa…',
+    'auditor.visit.saved.saved': 'Byabitswe',
+    'auditor.visit.saved.failed': 'Ntibyabitswe. Reba murandasi yawe.',
+    'auditor.visit.findings.title': 'Ibyavuyemo',
+    'auditor.visit.findings.lead':
+        'Hitamo icyavuye mu ruzinduko rwawe kandi uvuge muri make ibyo wabonye.',
+    'auditor.visit.findings.pass_hint':
+        "Ubucuruzi, ububiko n'ibitabo bihuye n'ibyatangajwe.",
+    'auditor.visit.findings.concern_hint':
+        'Ni ukuri, ariko hari itandukaniro abashoramari bagomba kumenya.',
+    'auditor.visit.findings.fail_hint':
+        "Ntibihuye n'ibyatangajwe. Itsinda rya Rozine n'abashoramari baramenyeshwa.",
+    'auditor.visit.findings.summary':
+        'Incamake (irakenewe ku mpungenge cyangwa gutsindwa)',
+    'auditor.visit.outcome.pass': 'Byatsinze',
+    'auditor.visit.outcome.concern': 'Impungenge',
+    'auditor.visit.outcome.fail': 'Byatsinzwe',
+    'auditor.visit.outcome.no_access': 'Ntiwashoboye kwinjira',
+    'auditor.visit.seal.title': 'Funga uruzinduko',
+    'auditor.visit.seal.serious':
+        "Gutsindwa ni ikimenyetso cy'akaga: itsinda rya Rozine riramenyeshwa kandi abashoramari b'ubu bucuruzi bahabwa ubutumwa.",
+    'auditor.visit.seal.confirm':
+        'Nasuye aho bakorera ubwanjye kandi ibi byanditswe ni ukuri kandi byuzuye. Nibimara gufungwa ntibishobora guhinduka.',
+    'auditor.visit.sealed.title': 'Uruzinduko rwafunzwe',
+    'auditor.visit.sealed.at': 'Rwafunzwe saa {time}',
+    'auditor.visit.sealed.done':
+        'Itsinda rya Rozine ryabonye raporo yawe. Nta kindi ukeneweho kuri aka kazi.',
+    'auditor.visit.sealed.red_flag':
+        "Byanditswe nk'ikimenyetso cy'akaga. Itsinda rya Rozine ryamenyeshejwe kandi rishobora kukuvugisha.",
+    'auditor.visit.sealed.digest': 'Ikimenyetso {digest}',
+    'auditor.visit.checked_in':
+        'Wageze saa {time} (aho uri hafi ya m {accuracy})',
+    'auditor.visit.location.denied':
+        'Aho uri harafunzwe. Yemerera Rozine kumenya aho uri mu igenamiterere rya mushakisha, hanyuma wongere ugerageze.',
+    'auditor.visit.location.unsupported':
+        'Iki gikoresho ntigishobora kugaragaza aho uri. Koresha telefoni ifunguye aho iri.',
+    'auditor.visit.location.unavailable':
+        'Aho uri ntihabonetse. Egera idirishya cyangwa usohoke hanyuma wongere ugerageze.',
+    'auditor.visit.error.conflict':
+        'Uru ruzinduko rwahinduwe ku kindi gikoresho. Ongera ufungure urupapuro urebe ibishya.',
+    'auditor.visit.error.generic':
+        'Ntibyakunze. Reba murandasi yawe wongere ugerageze.',
+    'auditor.visit.next.accepted_title':
+        'Igikurikira: jya ku bucuruzi wiyandikishe ko wageze',
+    'auditor.visit.next.accepted_body':
+        "Sura udatanze integuza mu masaha 24 umaze kwemera. Iyandikishe ugezeyo; aho uri hagomba kuba hafi ya aderesi y'ubucuruzi.",
     'auditor.file.brief.flash.reason':
-        "Nta noti ishobora gushyirwa ku isoko mbere y'uko Umugenzuzi asura ubucuruzi agafunga raporo y'ibanze. Rozine yagenzuye kure raporo za konti zatanzwe; uruzinduko rwawe rwemeza ku kibanza ko ubucuruzi, ububiko bwabwo n'ibitabo byabwo ari ukuri mbere y'uko amafaranga atangwa.",
+        "Mbere y'uko ubu bucuruzi bushaka amafaranga, Umugenzuzi abusura atabimenyesheje akemeza ku kibanza ko ari ukuri: aho bakorera, ububiko n'ibitabo. Rozine yamaze kugenzura kure amaraporo yatanzwe. Kurikiza intambwe ziri hepfo; buri imwe ibikwa uko ugenda.",
     'auditor.file.brief.flash.step_1':
         "Iyandikishe ugeze aho ubucuruzi bukorera; aho uri ako kanya handikwa hamwe n'igenzura.",
     'auditor.file.brief.flash.step_2':
@@ -8852,6 +8976,12 @@ const rw: Catalog = {
         '{amount} ya {title} yoherejwe kuri {account}.',
     'investor.notices.business.disbursement_sent.body_fee':
         '{amount} ya {title} yoherejwe kuri {account}: ni {principal} zakusanyijwe havuyemo amafaranga ya serivisi ya 3% angana na {fee}.',
+    'investor.notices.primary.flash_audit_red_flag.title':
+        "Iburira ry'igenzura",
+    'investor.notices.primary.flash_audit_red_flag.body':
+        "Uruzinduko rw'Umugenzuzi kuri {business} rwasanze bidahuye n'ibyatangajwe. Itsinda rya Rozine riri kubisuzuma.",
+    'investor.notices.primary.flash_audit_red_flag.body_no_access':
+        'Umugenzuzi ntiyashoboye kwinjira muri {business} ngo agenzure. Itsinda rya Rozine riri gukurikirana.',
     'investor.notices.primary.report_published.title':
         'Raporo y’ukwezi yasohotse',
     'investor.notices.primary.report_published.body':
