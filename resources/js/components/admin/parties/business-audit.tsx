@@ -234,9 +234,9 @@ export const isEscalated = (
     visit.step === 'sealed' &&
     (visit.outcome === 'fail' || visit.outcome === 'no_access');
 
-/** Whether any of the Business's on-site visits, the latest or an earlier one, is a red flag. */
+/** Whether any of the Business's on-site visits on record, however old, is a red flag. */
 export const hasRedFlag = (audit: BusinessAudit | null | undefined): boolean =>
-    isEscalated(audit?.visit) || (audit?.past_visits ?? []).some(isEscalated);
+    audit?.red_flag === true;
 
 /** The Business's earlier on-site visits, each opening to its findings and photos (#924). */
 function EarlierVisits({ visits }: { visits: FlashVisit[] }) {

@@ -2236,7 +2236,9 @@ describe('Party 360', () => {
             actions: null,
         };
         const { user, unmount } = renderWithUser(
-            <AdminParties {...withAudit({ ...noAudit, visit })} />,
+            <AdminParties
+                {...withAudit({ ...noAudit, visit, red_flag: true })}
+            />,
         );
 
         await user.click(screen.getByRole('tab', { name: 'Controls' }));
@@ -2299,6 +2301,8 @@ describe('Party 360', () => {
         expect(audit).toHaveTextContent('Checked in');
         expect(within(audit).queryByRole('img')).not.toBeInTheDocument();
         expect(audit).not.toHaveTextContent('Stock count');
+        /* No red flag on record, no badge. */
+        expect(screen.queryByText('Audit red flag')).not.toBeInTheDocument();
         view.unmount();
 
         const utils = renderWithUser(
@@ -2372,6 +2376,7 @@ describe('Party 360', () => {
                             sealed_at: null,
                         },
                     ],
+                    red_flag: true,
                 })}
             />,
         );

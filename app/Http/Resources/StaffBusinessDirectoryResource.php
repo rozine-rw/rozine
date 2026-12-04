@@ -36,7 +36,7 @@ use Illuminate\Support\Str;
  * @phpstan-type Page array{
  *     rows: list<DirectoryRow>, matching: int, counts: Counts, active_notes: int, raised: string, average_score: string|null,
  *     sectors: list<string>, chip: string, sort: string, sector: string, search: string, business: Detail|null,
- *     readiness?: list<array{code: string, status: string, triggered_on: string, due_on: string|null, met_on: string|null}>|null, audit?: array{engagement: Engagement|null, closed: bool, declaration?: Declaration|null, partners: PartnerSummary, statements: Readiness, visit?: array{assignment_id: string, visit: FlashVisit}|null, past_visits?: list<array{assignment_id: string, visit: FlashVisit}>}|null,
+ *     readiness?: list<array{code: string, status: string, triggered_on: string, due_on: string|null, met_on: string|null}>|null, audit?: array{engagement: Engagement|null, closed: bool, declaration?: Declaration|null, partners: PartnerSummary, statements: Readiness, visit?: array{assignment_id: string, visit: FlashVisit}|null, past_visits?: list<array{assignment_id: string, visit: FlashVisit}>, red_flag?: bool}|null,
  *     roles: list<string>, permissions: list<string>, policy: list<array{key: string, value: string}>,
  *     onboarded?: array{business_id: string, representative: string, business_access: bool}|null, onboarding_sectors?: list<string>,
  *     onboarding_prefill?: array{name: string, rdb_code: string, representative_email: string}|null, onboarding_request_closed?: bool,
@@ -114,7 +114,9 @@ class StaffBusinessDirectoryResource extends JsonResource
                         : (new FlashAuditVisitResource(['visit' => $page['audit']['visit']['visit'], 'assignment_id' => $page['audit']['visit']['assignment_id'], 'staff' => true]))->resolve($request),
                     // Earlier visits stay reachable with their photos once a newer one is dispatched (#924).
                     'past_visits' => array_map(fn (array $past): array => (new FlashAuditVisitResource(['visit' => $past['visit'], 'assignment_id' => $past['assignment_id'], 'staff' => true]))->resolve($request),
-                        $page['audit']['past_visits'] ?? [])]]];
+                        $page['audit']['past_visits'] ?? []),
+                    // Any red-flagged visit on record, not only the ones loaded above, keeps the badge on.
+                    'red_flag' => $page['audit']['red_flag'] ?? false]]];
     }
 
     /**

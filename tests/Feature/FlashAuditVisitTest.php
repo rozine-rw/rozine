@@ -110,7 +110,7 @@ it('shows the partner where to go and the visit to work when the business has no
     ['fixture' => $fixture, 'user' => $user, 'assignment' => $assignment] = flashVisitJob();
 
     $this->actingAs($fixture['staff'])->get(route('staff.businesses.index', ['business' => $fixture['business']]))->assertOk()
-        ->assertInertia(fn (Assert $page): Assert => $page->where('party.audit.visit', null));
+        ->assertInertia(fn (Assert $page): Assert => $page->where('party.audit.visit', null)->where('party.audit.red_flag', false));
     $this->actingAs($user)->get('/auditor/jobs/'.$assignment->id)->assertOk()->assertInertia(fn (Assert $page): Assert => $page
         ->component('auditor/file')
         ->where('visit.step', 'accepted')->where('visit.revision', 0)->where('visit.photos', [])->where('visit.check_in', null)
@@ -279,7 +279,9 @@ it('seals a visit the partner could not get into as a red flag and tells staff a
     flashVisitStep($user, $again, 0, 'check_in', FLASH_VISIT_DOOR)->assertOk();
     $this->actingAs($fixture['staff'])->get(route('staff.businesses.index', ['business' => $fixture['business']]))->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page->where('party.audit.visit.step', 'checked_in')
-            ->where('party.audit.past_visits.0.outcome', 'no_access')->count('party.audit.past_visits', 1));
+            ->where('party.audit.past_visits.0.outcome', 'no_access')->count('party.audit.past_visits', 1)
+            // The red flag stays on the business while a newer, clean visit is under way.
+            ->where('party.audit.red_flag', true));
 });
 
 it('records each way in which the partner could not get in, and a failed visit, as a red flag', function (string $reason, string $text): void {
@@ -306,7 +308,7 @@ it('seals a failed visit as a red flag for staff', function (): void {
         fn (FlashAuditVisitUpdate $mail): bool => $mail->event === 'fieldwork' && str_contains($mail->detail, 'no difference') && str_contains($mail->detail, 'reconciled'));
     Notification::assertSentTo($fixture['staff'], FlashAuditVisitUpdate::class, fn (FlashAuditVisitUpdate $mail): bool => $mail->event === 'sealed' && $mail->outcome === 'fail');
     $this->actingAs($fixture['staff'])->get(route('staff.businesses.index', ['business' => $fixture['business']]))->assertOk()
-        ->assertInertia(fn (Assert $page): Assert => $page->where('party.audit.visit.step', 'sealed')->where('party.audit.visit.outcome', 'fail')
+        ->assertInertia(fn (Assert $page): Assert => $page->where('party.audit.visit.step', 'sealed')->where('party.audit.visit.outcome', 'fail')->where('party.audit.red_flag', true)
             ->where('party.audit.visit.actions', null)
             ->where('party.audit.visit.photos.0.url', fn (string $url): bool => str_starts_with($url, '/admin/audit-assignments/'.$assignment->id.'/visit/photos/'))
             // The business's activity shows the audit and each step of the visit, the fail as a red flag (#924).

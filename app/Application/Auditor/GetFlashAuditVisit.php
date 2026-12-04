@@ -33,6 +33,11 @@ final class GetFlashAuditVisit
         return $this->store->earlierAtBusiness($userId, $contextRevision, $assignmentId);
     }
 
+    public function redFlagged(int $actorId, string $businessId): bool
+    {
+        return $this->store->redFlagged($actorId, $businessId);
+    }
+
     /** @return list<array{assignment_id: string, visit: Visit}> */
     public function forBusiness(int $actorId, string $businessId, int $limit): array
     {
