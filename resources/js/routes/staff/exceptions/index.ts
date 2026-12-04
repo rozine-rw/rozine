@@ -1,5 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 import cartReleases from './cart-releases'
+import screening from './screening'
 /**
 * @see \App\Http\Controllers\StaffExceptionsController::__invoke
 * @see app/Http/Controllers/StaffExceptionsController.php:24
@@ -303,6 +304,7 @@ resolve.form = resolveForm
 const exceptions = {
     index: Object.assign(index, index),
     cartReleases: Object.assign(cartReleases, cartReleases),
+    screening: Object.assign(screening, screening),
     assign: Object.assign(assign, assign),
     escalate: Object.assign(escalate, escalate),
     resolve: Object.assign(resolve, resolve),

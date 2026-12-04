@@ -93,6 +93,7 @@ use App\Http\Controllers\StaffPrimaryMarketController;
 use App\Http\Controllers\StaffReconciliationController;
 use App\Http\Controllers\StaffRepaymentsController;
 use App\Http\Controllers\StaffRoleApplicationController;
+use App\Http\Controllers\StaffScreeningMatchController;
 use App\Http\Controllers\StaffSecondaryMarketController;
 use App\Http\Controllers\StaffSectionController;
 use App\Http\Controllers\StaffServicingController;
@@ -484,6 +485,7 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
     Route::post('admin/ledger/{entry}/corrections', StaffLedgerCorrectionController::class)->whereUlid('entry')->name('staff.ledger.correct');
     Route::get('admin/exceptions', StaffExceptionsController::class)->name('staff.exceptions.index');
     Route::post('admin/exceptions/cart-releases/{checkout}/retry', StaffCartReleaseController::class)->whereUlid('checkout')->name('staff.exceptions.cart-releases.retry');
+    Route::post('admin/exceptions/screening/{match}/confirm', StaffScreeningMatchController::class)->whereUlid('match')->name('staff.exceptions.screening.confirm');
     Route::post('admin/exceptions/{kind}/{subject}/assign', [StaffExceptionActionController::class, 'assign'])
         ->where(['kind' => '[a-z_]{1,16}', 'subject' => '[0-9a-z]{1,64}'])->name('staff.exceptions.assign');
     Route::post('admin/exceptions/{kind}/{subject}/escalate', [StaffExceptionActionController::class, 'escalate'])

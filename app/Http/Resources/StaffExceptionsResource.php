@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use App\Models\ScreeningCase;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -82,7 +83,9 @@ class StaffExceptionsResource extends JsonResource
             'escalation' => $handling['escalation'],
             'actions' => $prefix !== '' ? null : ['assign' => [...$command('assign', $kind, $id), 'owners' => $resource['owners'],
                 'current' => $handling['owner']['id'] ?? null], 'escalate' => $command('escalate', $kind, $id),
-                'resolve' => in_array($kind, self::RESOLVABLE, true) ? $command('resolve', $kind, $id) : null]];
+                'resolve' => in_array($kind, self::RESOLVABLE, true) ? $command('resolve', $kind, $id) : null,
+                // A sanctions or PEP match is cleared as a false positive by Resolve, or confirmed here (#817 QA).
+                'confirm' => $kind === 'screening' ? ['url' => route('staff.exceptions.screening.confirm', ['match' => $id], false), 'method' => 'post'] : null]];
 
         $items = [];
         foreach ($resource['variances'] as $break) {
@@ -141,9 +144,11 @@ class StaffExceptionsResource extends JsonResource
                 'link' => $disbursements ? $route('staff.disbursements.index') : null];
         }
         foreach ($resource['screenings'] as $case) {
-            $items[] = ['id' => $case['id'], 'kind' => 'screening', 'reference' => 'SCR-'.Str::upper(Str::substr($case['id'], -6)),
+            $items[] = ['id' => $case['id'], 'kind' => 'screening', 'reference' => ScreeningCase::reference($case['id']),
                 'subject' => $case['business'] === null ? ['kind' => 'investor', 'label' => $case['name']] : ['kind' => 'business', 'label' => $case['name'].' ('.$case['business'].')'],
-                'note_title' => null, 'description' => 'Possible match on the '.self::LISTS[$case['list']].': '.$case['entry'],
+                // What it matched against, so Compliance can judge it (#817 QA): the stub list matches every word of the name.
+                'note_title' => null, 'description' => 'Possible match on the '.self::LISTS[$case['list']].'. Listed entry: '.$case['entry']
+                    .'. Screened name: '.$case['name'].'. Basis: every word of the name matches the entry; the list gives no date of birth or nationality.',
                 'amount' => null, 'dpd' => null, 'opened_at' => $case['opened_at'], 'age_days' => $case['age_days'],
                 ...$handled('screening', $case['id'], null, $case['handling']),
                 'link' => $investors && $case['verification_id'] !== null ? $route('staff.investor-verifications.index', ['verification' => $case['verification_id']]) : null];

@@ -629,6 +629,20 @@ describe('Compliance review drawer', () => {
                 {...queue({
                     review: review({
                         blocked: 'SCREENING_MATCH',
+                        screening: [
+                            {
+                                reference: 'SCR-00ABCD',
+                                list: 'UN',
+                                entry: 'Sanctions Test Person',
+                                status: 'open',
+                            },
+                            {
+                                reference: 'SCR-00EFGH',
+                                list: 'PEP',
+                                entry: 'Exposed Test Person',
+                                status: 'confirmed',
+                            },
+                        ],
                         revisable: {
                             id_number: 'National ID number',
                             selfie: 'Selfie',
@@ -646,6 +660,15 @@ describe('Compliance review drawer', () => {
 
         expect(screen.getByRole('alert')).toHaveTextContent(
             'A possible sanctions or PEP list match holds this check',
+        );
+        const matches = screen.getByRole('region', {
+            name: 'Sanctions and PEP screening',
+        });
+        expect(matches).toHaveTextContent(
+            'SCR-00ABCDUN sanctions list: Sanctions Test PersonOpen on Exceptions',
+        );
+        expect(matches).toHaveTextContent(
+            'SCR-00EFGHPolitically exposed persons list: Exposed Test PersonConfirmed match',
         );
         expect(
             screen.queryByRole('button', { name: 'Approve' }),
