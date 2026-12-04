@@ -33,6 +33,7 @@ class StaffInvestorVerificationController extends Controller
         'VERIFICATION_NOT_SUBMITTED' => 'This case is no longer waiting for review.',
         'VERIFICATION_NOT_FOUND' => 'This case no longer exists.',
         'IDENTITY_VERIFIED_FOR_ANOTHER_PERSON' => 'This ID number is already verified for another person, so it cannot be approved. Reject the case so the person can check the ID they gave.',
+        'SCREENING_MATCH' => 'A possible sanctions or PEP list match holds this case. Compliance clears it on Exceptions before it can be approved.',
         'IDENTITY_RECONCILIATION_REQUIRED' => 'This account needs an identity operator: it has several accounts, or its Party already holds roles or another identity. It cannot be approved here.',
         'VERIFIED_PARTICIPANT_ACCOUNT_REQUIRED' => 'The account needs a verified email and cannot be a staff or operator account.',
         'IDEMPOTENCY_CONFLICT' => 'That request was already used for different details. Try again.',

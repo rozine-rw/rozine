@@ -37,7 +37,7 @@ class StaffInvestorDirectoryResource extends JsonResource
     private const COMMANDS = [
         'verification.save' => ['Saved a step', 'grey'], 'verification.upload' => ['Uploaded a document', 'grey'],
         'verification.submit' => ['Submitted for review', 'blue'], 'verification.approve' => ['Approved by Compliance', 'green'],
-        'verification.reject' => ['Rejected by Compliance', 'red'],
+        'verification.reject' => ['Sent back by Compliance', 'red'],
     ];
 
     /** @return array<string, mixed> */

@@ -423,6 +423,10 @@ const fr: Catalog = {
         'Ce numéro de pièce est déjà vérifié pour une autre personne, il ne peut donc pas être approuvé. Renvoyez la vérification pour que la personne contrôle la pièce indiquée.',
     'admin.kyc.blocked.IDENTITY_VERIFIED_FOR_ANOTHER_PERSON_reason':
         'Le numéro de pièce indiqué est déjà vérifié sur un autre compte. Vérifiez-le et renvoyez votre demande.',
+    'admin.kyc.checks.blocked.SCREENING_MATCH':
+        'Correspondance possible avec une liste de sanctions ou de PPE',
+    'admin.kyc.blocked.SCREENING_MATCH':
+        'Une correspondance possible avec une liste de sanctions ou de PPE bloque cette vérification. La Conformité la lève dans Exceptions avant toute approbation ; si la correspondance est réelle, renvoyez la vérification.',
     'role.apply.people.share_number':
         'Indiquez la part en chiffres, par exemple 25 ou 25,5.',
     'suite.app.switch.kyc_fix_summary':
@@ -1800,26 +1804,26 @@ const fr: Catalog = {
     'business.help.capacity.how.q':
         'Comment le montant de ma note est-il fixé ?',
     'business.help.capacity.how.a':
-        'Rozine calcule la trésorerie qui reste chaque mois à votre entreprise après les charges d’exploitation, les prélèvements du propriétaire et les autres remboursements de dettes, et dimensionne la note pour que cette trésorerie couvre 1,5 fois la mensualité. Une entreprise qui la couvrirait moins de 1,25 fois ne se voit pas proposer de note.\n\nUne note ne dépasse jamais 35 % de votre chiffre d’affaires annuel vérifié et se situe entre 3 000 000 et 100 000 000 RWF.',
+        'Rozine calcule la trésorerie qui reste chaque mois à votre entreprise après les charges d’exploitation, les prélèvements du propriétaire et les autres remboursements de dettes, et dimensionne la note pour que cette trésorerie couvre au moins 1,5 fois la mensualité. Si le montant demandé serait couvert moins que cela, on vous propose le montant qui maintient la couverture à 1,5 fois, et vous choisissez de l’accepter ou non.\n\nUne note ne dépasse jamais 35 % de votre chiffre d’affaires annuel vérifié et se situe entre 3 000 000 et 100 000 000 RWF.',
     'business.help.capacity.rate.q': 'Quel rendement vais-je payer ?',
     'business.help.capacity.rate.a':
-        'Un rendement total de 10,0 % à 15,0 % du principal pour toute la durée, fixé selon votre note, avec une petite prime pour les durées plus longues. Il est figé à l’ouverture de la levée.\n\nUn changement ultérieur de votre note ne modifie jamais les conditions d’une note déjà émise.',
+        'Un rendement total de 13 % à 16 % du principal pour toute la durée, fixé selon votre note et votre durée dans une grille publiée. Il est figé à l’ouverture de la levée.\n\nLes investisseurs reçoivent ce taux moins l’écart de 2 points de Rozine. Un changement ultérieur de votre note ne modifie jamais les conditions d’une note déjà émise.',
     'business.help.capacity.more.q':
         'Puis-je lever plus que ce qui m’est proposé ?',
     'business.help.capacity.more.a':
-        'Non. Une levée ne peut pas dépasser le montant que Rozine calcule à partir de vos chiffres vérifiés.\n\nRembourser à temps et tenir votre vérification mensuelle à jour améliorent votre prochaine offre.',
+        'Non. Une levée ne peut pas dépasser le montant que Rozine calcule à partir de vos chiffres vérifiés, et une nouvelle levée est au plus de 1,5 fois votre note en cours.\n\nSi vous avez payé chaque mensualité à son échéance, votre prochaine levée peut s’ouvrir pendant le dernier mois de votre note en cours. Si une mensualité a été en retard, elle peut s’ouvrir 30 jours après le remboursement complet.',
     'business.help.raise.time.q':
         'Combien de temps une levée reste-t-elle ouverte ?',
     'business.help.raise.time.a':
-        'Une levée est ouverte aux investisseurs pendant 30 jours, ou jusqu’à son financement complet. Les investisseurs achètent des parts de 5 000 RWF, et aucun ne peut détenir plus d’une part fixée de votre levée ; plusieurs investisseurs la remplissent donc.\n\nVous pouvez suivre à tout moment le montant engagé dans l’application.',
+        'Une levée est ouverte aux investisseurs pendant 30 jours, ou jusqu’à son financement complet. Les investisseurs achètent des parts de 5 000 RWF, et aucun ne peut détenir plus d’une part fixée de votre levée ; plusieurs investisseurs la remplissent donc.\n\nChaque investisseur dispose de 12 heures pour retirer un engagement. Vous pouvez suivre à tout moment le montant engagé dans l’application.',
     'business.help.raise.unfunded.q':
         'Que se passe-t-il si ma levée n’est pas entièrement financée ?',
     'business.help.raise.unfunded.a':
-        'Si la levée n’atteint pas 100 % en 30 jours, elle expire et chaque investisseur est intégralement remboursé. Rien n’est versé et rien n’est dû.\n\nVous pourrez postuler de nouveau plus tard.',
+        'Si la levée n’atteint pas 100 % en 30 jours, elle expire et chaque investisseur est intégralement remboursé. Rien n’est versé, rien n’est dû et aucun frais n’est prélevé.\n\nVous pourrez postuler de nouveau après 60 jours.',
     'business.help.raise.schedule.q':
         'Quand est-ce que je connais mon échéancier ?',
     'business.help.raise.schedule.a':
-        'Avant tout engagement. La mensualité correspond au principal plus le rendement total, divisé par le nombre de mois. La première mensualité est due un mois après le versement des fonds, puis chaque mensualité le même jour du mois suivant.\n\nPar exemple, 12 000 000 RWF à 11,1 % sur 6 mois donnent 13 332 000 au total, soit 2 222 000 par mois.',
+        'Avant tout engagement. La mensualité correspond au principal plus le rendement total, divisé par le nombre de mois. La première mensualité est due un mois après le versement des fonds, puis chaque mensualité le même jour du mois suivant.\n\nPar exemple, 12 000 000 RWF à 14 % sur 6 mois donnent 13 680 000 au total, soit 2 280 000 par mois.',
     'business.help.repay.how.q': 'Comment effectuer un remboursement ?',
     'business.help.repay.how.a':
         'Gardez le montant de la mensualité dans votre portefeuille Rozine d’entreprise. À 23 h 59 le jour de l’échéance, il est prélevé et réparti automatiquement entre les détenteurs de la note.\n\nAlimentez le portefeuille depuis un compte bancaire ou mobile money au nom de votre entreprise.',
@@ -1841,18 +1845,18 @@ const fr: Catalog = {
         'Vous disposez de 24 heures après la remise pour contester un rapport scellé, avec un texte justificatif ou jusqu’à cinq pièces. Tant qu’une contestation est ouverte, votre note est suspendue sur le marché.\n\nSi vous ne contestez pas à temps, le rapport est publié.',
     'business.help.fees.fees.q': 'Quels frais Rozine facture-t-il ?',
     'business.help.fees.fees.a':
-        'Chaque frais est affiché en RWF avant votre confirmation, avec le montant que vous recevrez et celui que vous rembourserez.\n\nLe rendement que vous payez est calculé sur le principal complet. Les retraits ne comportent aucun frais Rozine ; les frais du prestataire sont affichés d’abord.',
+        'Des frais de plateforme de 2 % du principal levé, déduits des fonds qui vous sont versés. L’écart de 2 points de Rozine est déjà inclus dans votre taux ; rien d’autre n’est ajouté à vos mensualités. Si une levée n’est pas complète, vous ne payez rien.\n\nChaque montant est affiché en RWF avant votre confirmation. Les retraits ne comportent aucun frais Rozine ; les frais du prestataire sont affichés d’abord.',
     'business.help.fees.funds.q':
         'Quand est-ce que je reçois les fonds levés ?',
     'business.help.fees.funds.a':
-        'Dès que votre levée atteint 100 %, les fonds sont versés à votre entreprise et votre échéancier commence.\n\nVous êtes averti lorsque les fonds sont envoyés et pouvez les retirer vers un compte vérifié au nom de votre entreprise.',
+        'Dès que votre levée atteint 100 % et que le délai de réflexion de 12 heures de chaque investisseur est écoulé, les fonds, moins les frais de plateforme de 2 %, sont versés à votre entreprise et votre échéancier commence.\n\nVous êtes averti lorsque les fonds sont envoyés et pouvez les retirer vers un compte vérifié au nom de votre entreprise.',
     'business.help.investors.who.q': 'Qui finance ma levée ?',
     'business.help.investors.who.a':
         'Des investisseurs vérifiés sur Rozine, chacun détenant des parts de 5 000 RWF de votre note.\n\nVous ne traitez pas avec eux un par un : Rozine répartit chaque paiement entre eux et leur publie vos rapports scellés.',
     'business.help.investors.secondary.q':
         'Le marché secondaire me concerne-t-il ?',
     'business.help.investors.secondary.a':
-        'À l’ouverture du marché secondaire, les investisseurs pourront se revendre des parts de votre note. Cela ne change jamais ce que vous devez ni quand.\n\nTant que votre note est en retard, en défaut ou contestée, ses parts ne peuvent pas être échangées.',
+        'Les investisseurs peuvent se revendre des parts de votre note. Cela ne change jamais ce que vous devez ni quand.\n\nTant que votre note est en retard, en défaut ou contestée, ses parts ne peuvent pas être échangées.',
     'business.help.account.team.q': 'Qui peut agir pour mon entreprise ?',
     'business.help.account.team.a':
         'Profil > Autorisations et rôles indique chaque personne de votre compte et ce qu’elle peut faire.\n\nAjoutez une application d’authentification dans le Centre de sécurité pour qu’un code soit demandé à chaque connexion.',
@@ -2158,6 +2162,13 @@ const fr: Catalog = {
     'admin.design.col.rate': 'Taux',
     'admin.design.col.paid_by': 'Payé par',
     'admin.design.col.collected': 'Perçu',
+    'admin.design.col.earned': 'Gagné',
+    'admin.design.col.swept': 'Transféré',
+    'admin.design.col.awaiting': 'En attente de transfert',
+    'admin.design.col.partner': 'Partenaire d’audit',
+    'admin.design.col.credits': 'Crédits',
+    'admin.design.col.owed': 'Dû',
+    'admin.design.col.paid_out': 'Payé',
     'admin.design.col.position': 'Position',
     'admin.design.col.updated': 'Mis à jour',
     'admin.design.col.entry': 'Écriture',
@@ -2356,6 +2367,19 @@ const fr: Catalog = {
     'admin.design.finance.ledger.title': 'Grand livre et versements',
     'admin.design.finance.ledger.empty':
         'Aucune écriture à afficher pour le moment.',
+    'admin.design.finance.tab.sweep': 'Transfert des frais',
+    'admin.design.finance.tab.partner_pay':
+        'Rémunération des partenaires d’audit',
+    'admin.design.finance.sweep.title': 'Transfert des frais',
+    'admin.design.finance.sweep.sub':
+        'Les frais gagnés par Rozine passent sur son compte d’exploitation uniquement par instruction du système, rapprochés des écritures de frais. Aucun compte d’exploitation n’est encore relié, donc rien n’a été transféré. Depuis le début.',
+    'admin.design.finance.sweep.empty': 'Aucun frais gagné pour l’instant.',
+    'admin.design.finance.partner_pay.title':
+        'Rémunération des partenaires d’audit',
+    'admin.design.finance.partner_pay.sub':
+        'Chaque partenaire gagne 40 % des frais de plateforme sur les notes qu’il vérifie. Les paiements ne fonctionnent pas encore, donc tout ce qui est crédité reste dû. Une suspension retient la rémunération d’un partenaire jusqu’à ce que la Trésorerie la lève.',
+    'admin.design.finance.partner_pay.empty':
+        'Aucun partenaire d’audit n’a encore été crédité.',
     'admin.design.messaging.tab.automations': 'Automatisations',
     'admin.design.messaging.tab.templates': 'Modèles',
     'admin.design.messaging.tab.campaigns': 'Campagnes',
@@ -3278,6 +3302,31 @@ const fr: Catalog = {
     'admin.finance.stream.resale_fee': 'Frais de revente',
     'admin.finance.stream.withdrawal_fee': 'Frais de retrait',
     'admin.finance.stream.loss_reserve': 'Réserve pour pertes',
+    'admin.finance.sweep.total': 'Total',
+    'admin.finance.sweep.next':
+        'Transféré chaque jour après rapprochement, une fois le compte d’exploitation relié',
+    'admin.finance.partner_pay.actions': 'Actions',
+    'admin.finance.partner_pay.owed': 'Dû',
+    'admin.finance.partner_pay.held': 'Suspendu',
+    'admin.finance.partner_pay.held_by': 'Suspendu par {actor} le {at}',
+    'admin.finance.partner_pay.hold': 'Suspendre',
+    'admin.finance.partner_pay.release': 'Lever la suspension',
+    'admin.finance.partner_pay.hold_label':
+        'Suspendre la rémunération de {name}',
+    'admin.finance.partner_pay.release_label':
+        'Lever la suspension de la rémunération de {name}',
+    'admin.finance.partner_pay.stage.hold.title':
+        'Suspendre la rémunération de {name}',
+    'admin.finance.partner_pay.stage.hold.body':
+        'Sa rémunération reste chez Rozine jusqu’à ce que la Trésorerie la libère. Le partenaire continue d’accumuler des crédits. Votre motif est enregistré avec votre nom.',
+    'admin.finance.partner_pay.stage.hold.cta': 'Suspendre',
+    'admin.finance.partner_pay.stage.release.title':
+        'Lever la suspension de la rémunération de {name}',
+    'admin.finance.partner_pay.stage.release.body':
+        'Sa rémunération part avec le prochain paiement. Votre motif est enregistré avec votre nom.',
+    'admin.finance.partner_pay.stage.release.cta': 'Lever la suspension',
+    'admin.finance.partner_pay.stage.placeholder':
+        'Pourquoi ? Par exemple : licence en cours d’examen, ou compte de paiement en vérification.',
     'admin.policy.dual_control_threshold': 'Deux approbateurs à partir de',
     'admin.time.now': "à l'instant",
     'admin.time.minutes': 'il y a {count} min',
@@ -3855,6 +3904,10 @@ const fr: Catalog = {
     'admin.permission.accounts.freeze': 'Geler / suspendre',
     'admin.permission_detail.accounts.freeze':
         "Suspendre l'accès d'un investisseur ou d'une entreprise à son application.",
+    'admin.permission.partners.pay.hold':
+        'Suspendre la rémunération des partenaires d’audit',
+    'admin.permission_detail.partners.pay.hold':
+        'Suspendre la rémunération d’un partenaire d’audit avec un motif, et la libérer.',
     'admin.permission.accounts.recover': 'Récupérer des comptes',
     'admin.permission_detail.accounts.recover':
         'Réinitialiser la double authentification d’une personne bloquée ou changer son e-mail de connexion, avec un motif.',
@@ -3991,6 +4044,9 @@ const fr: Catalog = {
         'Annuler des annonces de revente',
     'admin.permission_detail.secondary.listings.cancel':
         'Annuler une annonce de revente, avec un motif montré au vendeur.',
+    'admin.permission.screening.clear': 'Lever les correspondances de filtrage',
+    'admin.permission_detail.screening.clear':
+        'Lever une correspondance possible avec une liste de sanctions ou de PPE, avec un motif enregistré.',
     'admin.parties.you': 'Vous',
     'admin.parties.drawer_label': '{name}, fiche de la partie',
     'admin.parties.type.business': 'Entreprise',
@@ -6789,7 +6845,7 @@ const fr: Catalog = {
         'Quand l’entreprise le décide',
     'investor.academy.lesson.repayments.topic2.title': 'Réinvestir ou retirer',
     'investor.academy.lesson.repayments.topic2.body':
-        'Chaque versement vous appartient : placez-le dans une autre levée ouverte ou retirez-le. Rien n’est réinvesti automatiquement.',
+        'Chaque versement vous appartient : placez-le dans une autre levée ouverte ou retirez-le. Avec l’investissement automatique, Réinvestir le solde est activé par défaut et investit vos versements pour vous ; vous pouvez le désactiver à tout moment.',
     'investor.academy.lesson.repayments.topic2.q':
         'Quand vous recevez un versement, vous pouvez…',
     'investor.academy.lesson.repayments.topic2.option1':
@@ -6813,23 +6869,23 @@ const fr: Catalog = {
         'Rozine vous permet de prêter à des entreprises rwandaises vérifiées au moyen de notes. Vous achetez des parts dans la levée d’une entreprise ; une fois la levée entièrement financée, l’entreprise rembourse par mensualités égales, et votre part du principal et du rendement est créditée sur votre portefeuille Rozine.\n\nRozine opère dans le bac à sable réglementaire de l’Autorité des marchés de capitaux ; certaines limites s’appliquent donc pendant sa durée.',
     'investor.help.start.first.q': 'Comment faire mon premier investissement ?',
     'investor.help.start.first.a':
-        'Vérifiez votre identité, puis alimentez votre portefeuille depuis un compte mobile money ou bancaire à votre nom. Ouvrez une offre dans Marché pour voir sa note, son rendement, sa durée, son échéancier et les chiffres vérifiés de l’entreprise, choisissez le nombre de parts et confirmez.\n\nAvant de confirmer, vous voyez le montant, chaque frais en RWF et exactement ce que vous recevrez.',
+        'Vérifiez votre identité, puis alimentez votre portefeuille depuis un compte mobile money ou bancaire à votre nom. Ouvrez une offre dans Marché pour voir sa note, son rendement, sa durée, son échéancier et les chiffres vérifiés de l’entreprise, choisissez le nombre de parts et confirmez.\n\nAvant de confirmer, vous voyez le montant et exactement ce que vous recevrez. Vous pouvez retirer un engagement contre un remboursement intégral dans les 12 heures, et à tout moment avant que la levée atteigne 100 %.',
     'investor.help.start.minimum.q': 'Y a-t-il un investissement minimum ?',
     'investor.help.start.minimum.a':
-        'Les notes sont vendues par parts de 5 000 RWF ; vous pouvez donc commencer avec une seule part.\n\nVous ne pouvez détenir qu’une part fixée d’une levée, et un investissement ne peut jamais dépasser ce qui reste à financer.',
+        'Les notes sont vendues par parts de 5 000 RWF ; vous pouvez donc commencer avec une seule part.\n\nDans une même levée, vous pouvez engager au plus 10 % de l’objectif, ou 25 % pour un investisseur institutionnel, et un investissement ne peut jamais dépasser ce qui reste à financer. Les parts achetées en revente ne comptent pas dans ces limites.',
     'investor.help.returns.when.q':
         'Comment et quand mes rendements sont-ils versés ?',
     'investor.help.returns.when.a':
         'La première mensualité est due un mois après le décaissement, puis chaque mensualité le même jour du mois suivant. À chaque échéance, le paiement de l’entreprise est réparti entre les détenteurs au prorata de leurs parts et crédité sur leurs portefeuilles.\n\nL’échéancier complet est affiché avant votre engagement et ne change jamais après l’émission de la note.',
     'investor.help.returns.yield.q': 'Quel rendement puis-je attendre ?',
     'investor.help.returns.yield.a':
-        'Chaque note a un rendement total fixe de 10 % à 15 % du principal pour toute sa durée de 3 à 6 mois, fixé à l’ouverture de la levée.\n\nLes frais sur gains de Rozine sont prélevés sur la part de rendement de chaque versement, jamais sur votre principal. Leur taux dépend de votre capital actif et est figé pour chaque investissement.',
+        'Chaque note verse aux investisseurs un rendement total fixe de 11 % à 14 % du principal pour toute sa durée de 3 à 6 mois, fixé selon la note et la durée de l’entreprise à l’ouverture de la levée. Ce n’est pas un taux annuel.\n\nVous ne payez aucun frais sur vos gains. Rozine est rémunérée par un écart de 2 points inclus dans la mensualité de l’entreprise, prélevé seulement après que les investisseurs ont été payés en totalité.',
     'investor.help.returns.guaranteed.q': 'Mes rendements sont-ils garantis ?',
     'investor.help.returns.guaranteed.a':
         'Non. Le rendement affiché est ce que l’entreprise s’est engagée à payer, pas une garantie. Vous pouvez perdre tout ou partie de votre investissement si une entreprise ne rembourse pas.\n\nDiversifier sur plusieurs notes limite l’effet d’une seule entreprise.',
     'investor.help.risk.protected.q': 'Mon capital est-il protégé ?',
     'investor.help.risk.protected.a':
-        'Non. Votre capital est exposé au risque. Chaque entreprise est contrôlée à partir de ses relevés et visitée par un expert-comptable agréé indépendant avant de pouvoir lever des fonds, puis chaque mois tant que sa note court. Cela réduit le risque sans le supprimer.\n\nLes notes ne peuvent pas être encaissées avant leur terme ; n’investissez que l’argent dont vous n’aurez pas besoin pendant la durée.',
+        'Non. Votre capital est exposé au risque. Chaque entreprise est contrôlée à partir de ses relevés et visitée par un expert-comptable agréé indépendant avant de pouvoir lever des fonds, puis chaque mois tant que sa note court. Cela réduit le risque sans le supprimer.\n\nVous ne pouvez vendre des parts avant le terme qu’en revente, si un autre investisseur achète à votre prix ; n’investissez donc que l’argent dont vous n’aurez pas besoin pendant la durée.',
     'investor.help.risk.vetting.q':
         'Comment les entreprises sont-elles vérifiées avant une levée ?',
     'investor.help.risk.vetting.a':
@@ -6849,15 +6905,15 @@ const fr: Catalog = {
         'Portefeuille affiche chaque détention avec son principal, ce qui a été payé et ce qui reste dû. Le rapport mensuel scellé de chaque entreprise apparaît sur la détention.\n\nChaque versement figure dans l’historique de votre portefeuille, et Profil > Relevés et impôts contient vos relevés.',
     'investor.help.portfolio.reinvest.q': 'Puis-je réinvestir mes versements ?',
     'investor.help.portfolio.reinvest.a':
-        'Oui. Les versements arrivent sur votre portefeuille et vous pouvez placer ce solde dans une autre levée ouverte quand vous le souhaitez.\n\nRien n’est réinvesti automatiquement.',
+        'Oui. Avec l’investissement automatique, Réinvestir le solde est activé par défaut : les versements et le principal remboursé de votre portefeuille principal sont investis dans de nouvelles levées selon le style choisi. Vous pouvez le désactiver à tout moment.\n\nVous pouvez aussi placer vous-même votre solde dans une levée ouverte. L’argent de votre portefeuille Produits de vente n’est jamais investi automatiquement.',
     'investor.help.secondary.exit.q':
         'Puis-je sortir d’un investissement plus tôt ?',
     'investor.help.secondary.exit.a':
-        'Le marché secondaire n’est pas encore ouvert ; pour l’instant, vous conservez chaque note jusqu’à sa dernière mensualité.\n\nÀ son ouverture, vous pourrez mettre en vente des parts d’une note à jour pour qu’un autre investisseur les achète. Les notes en retard, en défaut ou contestées ne peuvent pas être échangées.',
+        'Oui, par la revente, lorsqu’elle est ouverte. Vous pouvez mettre en vente des parts d’une note à jour pour qu’un autre investisseur les achète ; l’argent, moins les frais vendeur de 2 %, arrive sur votre portefeuille Produits de vente.\n\nLes notes en retard, en défaut ou contestées ne peuvent pas être échangées, et les échanges d’une note sont suspendus autour de chaque échéance jusqu’à la publication des versements du mois.',
     'investor.help.secondary.price.q':
         'Comment le prix de revente sera-t-il fixé ?',
     'investor.help.secondary.price.a':
-        'Vous choisirez le nombre de parts et un prix par part en francs entiers. Le prix ne peut jamais dépasser les versements restant dus sur ces parts, mais il peut être inférieur pour vendre plus vite.\n\nUne annonce dure 7 jours et peut être republiée sans frais. Le vendeur paie des frais de 2 % du prix de vente ; l’acheteur ne paie rien.',
+        'Vous choisissez le nombre de parts et un prix par part en francs entiers. Le prix ne peut jamais dépasser les versements restant dus sur ces parts, mais il peut être inférieur pour vendre plus vite.\n\nUne annonce dure 7 jours et peut être republiée sans frais. Le vendeur paie des frais de 2 % du prix de vente ; l’acheteur ne paie rien.',
     'investor.help.secondary.guaranteed.q': 'Une vente sera-t-elle garantie ?',
     'investor.help.secondary.guaranteed.a':
         'Non. Une vente nécessite qu’un autre investisseur achète à votre prix ; une annonce peut donc ne se vendre qu’en partie, ou pas du tout.\n\nLes parts invendues restent à vous et continuent de recevoir les versements.',
@@ -6867,7 +6923,7 @@ const fr: Catalog = {
     'investor.help.wallet.fees.q':
         'Quels frais Rozine facture-t-il aux investisseurs ?',
     'investor.help.wallet.fees.a':
-        'Les frais sur gains de Rozine sont prélevés sur la part de rendement de chaque versement : 15 % sous 1 M RWF de capital actif, 12 % de 1 M à 5 M, 10 % de 5 M à 25 M, 9 % de 25 M à 100 M et 8 % au-delà. Ils ne s’appliquent jamais au principal.\n\nLes retraits ne comportent aucun frais Rozine ; les frais propres du prestataire sont affichés avant confirmation.',
+        'Aucun pour investir et aucun sur vos gains. Rozine est rémunérée par un écart de 2 points inclus dans la mensualité de l’entreprise, prélevé seulement après que les investisseurs ont été payés en totalité.\n\nSi vous vendez des parts en revente, vous payez 2 % du prix de vente. Les retraits ne comportent aucun frais Rozine ; les frais propres du prestataire sont affichés avant confirmation.',
     'investor.help.wallet.speed.q':
         'En combien de temps les retraits sont-ils traités ?',
     'investor.help.wallet.speed.a':
@@ -9488,6 +9544,7 @@ const fr: Catalog = {
     'admin.exceptions.kind.complaint': 'Réclamation',
     'admin.exceptions.kind.cart_release': 'Libération de panier',
     'admin.exceptions.kind.disbursement': 'Levée non versée',
+    'admin.exceptions.kind.screening': 'Correspondance de filtrage',
     'admin.exceptions.handle': 'Traiter',
     'admin.exceptions.handle_named': 'Traiter {reference}',
     'admin.exceptions.due': 'Échéance {time}',

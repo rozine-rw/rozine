@@ -248,7 +248,8 @@ export function KycReview({
                         stage.kind === 'reject' ? review.revisable : undefined
                     }
                     {...(stage.kind === 'reject' &&
-                        review.blocked && {
+                        review.blocked ===
+                            'IDENTITY_VERIFIED_FOR_ANOTHER_PERSON' && {
                             initialReason: t(
                                 `admin.kyc.blocked.${review.blocked}_reason`,
                             ),

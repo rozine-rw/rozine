@@ -12,7 +12,7 @@ use Closure;
  * written resolution; resolving closes it for good. Every step is journaled under the staff
  * member, idempotent by its request id, and recorded with their name.
  *
- * @phpstan-type Kind 'variance'|'halt'|'audit'|'complaint'|'cart_release'|'disbursement'
+ * @phpstan-type Kind 'variance'|'halt'|'audit'|'complaint'|'cart_release'|'disbursement'|'screening'
  * @phpstan-type Step array{actor: string, at: string, reason: string|null}
  * @phpstan-type State array{owner: array{id: int, name: string, at: string}|null, escalation: Step|null, resolution: Step|null}
  * @phpstan-type Owner array{id: int, name: string}

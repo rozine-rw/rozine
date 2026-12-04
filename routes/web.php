@@ -86,6 +86,7 @@ use App\Http\Controllers\StaffLedgerController;
 use App\Http\Controllers\StaffLedgerCorrectionController;
 use App\Http\Controllers\StaffMessagingController;
 use App\Http\Controllers\StaffNotesController;
+use App\Http\Controllers\StaffPartnerPayController;
 use App\Http\Controllers\StaffPaymentsController;
 use App\Http\Controllers\StaffPolicyChangeController;
 use App\Http\Controllers\StaffPrimaryMarketController;
@@ -417,6 +418,11 @@ Route::get('admin/{section}', [StaffSectionController::class, 'show'])->whereIn(
 Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->prefix('admin/accounts')->name('staff.accounts.')->group(function (): void {
     Route::post('{party}/freeze', [StaffAccountFreezeController::class, 'freeze'])->whereUlid('party')->name('freeze');
     Route::post('{party}/release', [StaffAccountFreezeController::class, 'release'])->whereUlid('party')->name('release');
+});
+
+Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->prefix('admin/finance/partner-pay')->name('staff.partner-pay.')->group(function (): void {
+    Route::post('{party}/hold', [StaffPartnerPayController::class, 'hold'])->whereUlid('party')->name('hold');
+    Route::post('{party}/release', [StaffPartnerPayController::class, 'release'])->whereUlid('party')->name('release');
 });
 
 Route::get('admin/investors', [StaffInvestorDirectoryController::class, 'index'])

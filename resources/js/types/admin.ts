@@ -121,6 +121,10 @@ export type AdminPendingSectionProps = AdminFrameShellProps & {
     streams?: FinanceStream[];
     /** Finance only: the window of Kigali dates `Y-m-d` every figure covers; null ends are open. */
     period?: { from: string | null; to: string | null };
+    /** Finance only: each fee stream Rozine earned, swept and still awaiting the sweep, all time. */
+    sweep?: FeeSweepRow[];
+    /** Finance only: what Rozine owes each Audit Partner, and Treasury's hold on it. */
+    partner_pay?: PartnerPayRow[];
     /** Engines and Ratings, for underwriters: the engine's settings and the rating scorecard. */
     engine?: EngineRow[];
     /** A KPI tile's count by its design key, where the server reads one (Ratings). */
@@ -275,6 +279,28 @@ export type SandboxUsage = {
     used: string;
     cap: string;
     used_pct: number;
+};
+
+/** One stream on Finance's fee sweep (BRS LED-R06): earned since the ledger began, moved, waiting. */
+export type FeeSweepRow = {
+    key: 'platform_fee' | 'deposit_fees' | 'earnings_fee' | 'resale_fee';
+    earned: Money;
+    swept: Money;
+    awaiting: Money;
+};
+
+/**
+ * An Audit Partner Rozine owes (BRS FEE-R02): their credited shares, what was paid out, Treasury's
+ * hold if one is in force, and the hold or release command for a viewer who may use it.
+ */
+export type PartnerPayRow = {
+    party_id: string;
+    name: string;
+    credits: number;
+    owed: Money;
+    paid: Money;
+    hold: { actor: string; at: string; reason: string } | null;
+    actions: Partial<Record<'hold' | 'release', RouteAction>>;
 };
 
 export type FinanceStream = {
@@ -937,6 +963,7 @@ export type StaffPermissionKey =
     | 'capacity.adjust'
     | 'records.edit'
     | 'ledger.correct'
+    | 'partners.pay.hold'
     | 'policies.change'
     | 'policies.approve'
     | 'records.delete';
@@ -1797,7 +1824,8 @@ export type ExceptionKind =
     | 'audit'
     | 'complaint'
     | 'cart_release'
-    | 'disbursement';
+    | 'disbursement'
+    | 'screening';
 
 /** A server-counted filter over the open exceptions; `all` is every open one. */
 export type ExceptionChip = {
@@ -2313,7 +2341,7 @@ export type InvestorVerificationEntry = {
     /** The automated checks the case passed before it could be submitted. */
     checks: KycCheck[];
     /** Set when approval would be refused (QA #794), so the row doesn't say every check passed. */
-    blocked?: 'IDENTITY_VERIFIED_FOR_ANOTHER_PERSON' | null;
+    blocked?: 'IDENTITY_VERIFIED_FOR_ANOTHER_PERSON' | 'SCREENING_MATCH' | null;
     selected: boolean;
     link: RouteLink;
 };
@@ -2380,7 +2408,7 @@ export type InvestorVerificationReview = {
     /** The answers and documents Compliance may ask the person to change, key to label. */
     revisable?: Record<string, string>;
     /** Why approval would be refused, read before anyone tries (QA #765); approve is then not offered. */
-    blocked?: 'IDENTITY_VERIFIED_FOR_ANOTHER_PERSON' | null;
+    blocked?: 'IDENTITY_VERIFIED_FOR_ANOTHER_PERSON' | 'SCREENING_MATCH' | null;
     /** Present only while the case waits for review. */
     actions: { approve?: RouteAction; reject?: RouteAction };
 };
