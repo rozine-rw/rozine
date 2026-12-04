@@ -8,6 +8,7 @@ import reports from './reports'
 import policies from './policies'
 import sections from './sections'
 import accounts from './accounts'
+import partnerPay from './partner-pay'
 import investors from './investors'
 import users from './users'
 import institutions from './institutions'
@@ -123,6 +124,7 @@ const staffNamespace = {
     policies: Object.assign(policies, policies),
     sections: Object.assign(sections, sections),
     accounts: Object.assign(accounts, accounts),
+    partnerPay: Object.assign(partnerPay, partnerPay),
     investors: Object.assign(investors, investors),
     users: Object.assign(users, users),
     institutions: Object.assign(institutions, institutions),

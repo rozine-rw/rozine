@@ -322,7 +322,12 @@ export const SECTION_DESIGNS: Record<
             finance.captioned('investor_fees'),
             finance.captioned('secondary'),
         ],
-        tabs: [finance.tab('streams'), finance.tab('ledger')],
+        tabs: [
+            finance.tab('streams'),
+            finance.tab('sweep'),
+            finance.tab('partner_pay'),
+            finance.tab('ledger'),
+        ],
         blocks: [
             ...FINANCE_GROUPS.map((key) =>
                 finance.block(key, {
@@ -331,6 +336,15 @@ export const SECTION_DESIGNS: Record<
                     columns: ['stream', 'rate', 'paid_by', 'collected'],
                 }),
             ),
+            finance.block('sweep', {
+                tab: 'sweep',
+                sub: finance.sub('sweep'),
+                columns: ['stream', 'earned', 'swept', 'awaiting'],
+            }),
+            finance.block('partner_pay', {
+                tab: 'partner_pay',
+                sub: finance.sub('partner_pay'),
+            }),
             finance.block('ledger', {
                 tab: 'ledger',
                 columns: ['entry', 'account', 'debit', 'credit', 'posted'],
