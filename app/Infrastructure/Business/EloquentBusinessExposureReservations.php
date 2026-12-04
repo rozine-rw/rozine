@@ -11,6 +11,7 @@ use App\Application\Operations\Contracts\CanonicalJson;
 use App\Domain\Operations\CommandRejection;
 use App\Domain\Underwriting\ExactFinancialValue;
 use App\Models\BusinessApplication;
+use App\Models\BusinessApplicationClosure;
 use App\Models\BusinessApplicationQuote;
 use App\Models\BusinessApplicationSubmission;
 use App\Models\BusinessExposureReservation;
@@ -38,8 +39,11 @@ final class EloquentBusinessExposureReservations implements BusinessExposureStor
 
             $released = $this->closures->released($businessId);
             $repaid = array_column($this->servicing->forBusiness($businessId)['repaid'], 'exposure_reservation_id');
+            // A submission closed because it can never be released (#820) frees the exposure it reserved.
+            $closed = BusinessApplicationClosure::query()->where('business_id', $businessId)->pluck('business_application_id')->all();
 
-            return array_values(BusinessExposureReservation::query()->where('business_id', $businessId)->orderBy('id')->get()
+            return array_values(BusinessExposureReservation::query()->where('business_id', $businessId)
+                ->whereNotIn('business_application_id', $closed)->orderBy('id')->get()
                 ->map(function (BusinessExposureReservation $record) use ($released, $repaid): ?array {
                     $payload = $record->payload;
                     if (! hash_equals($record->sha256, hash('sha256', $this->json->encode($payload)))
