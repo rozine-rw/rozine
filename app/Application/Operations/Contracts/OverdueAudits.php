@@ -39,4 +39,10 @@ interface OverdueAudits
 
     /** Whether this assignment is one of those Flash Audits at the given instant. */
     public function isFlashOverdue(string $assignmentId, DateTimeInterface $at): bool;
+
+    /**
+     * Records that this Flash Audit's overdue alert went out, the one write here. True only the
+     * first time for an audit, so the alert is raised once even across deploys and restarts.
+     */
+    public function claimFlashOverdueAlert(string $assignmentId, DateTimeInterface $at): bool;
 }
