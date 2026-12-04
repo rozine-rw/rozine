@@ -1793,7 +1793,7 @@ const rw: Catalog = {
         "Rozine ifasha ubucuruzi bwo mu Rwanda bwagenzuwe kuguza abashoramari benshi binyuze mu nyandiko y'umwenda. Ukusanya RWF 3,000,000 kugeza kuri 100,000,000 mu mezi 3 kugeza kuri 6 kandi ukishyura mu byiciro bingana buri kwezi by'igishoro n'inyungu idahinduka.\n\nNta mugabane w'ubucuruzi bwawe utanga. Buri mushoramari yishyurwa hakurikijwe imigabane afite.",
     'business.help.start.eligible.q': 'Ni ubuhe bucuruzi bushobora gukusanya?',
     'business.help.start.eligible.a':
-        "Ubucuruzi bwanditse mu Rwanda bufite amafaranga yinjiye ku mwaka yagenzuwe angana nibura na RWF 30,000,000 n'inyandiko za banki na mobile money z'amezi 36. Ubucuruzi bwongera gukusanya bwishyuye ku gihe inyandiko yabwo iheruka bukenera amezi 12.\n\nAmanota yawe agomba kuba nibura 2.0, kandi Umufatanyabikorwa w'igenzura agomba gusura aho ukorera agashyira umukono kuri raporo y'ibanze mbere y'uko ikusanya ryawe rishyirwa ku isoko.",
+        "Ubucuruzi bwanditse mu Rwanda bufite amafaranga yinjiye ku mwaka yagenzuwe angana nibura na RWF 30,000,000 n'inyandiko za banki na mobile money z'amezi 36. Ubucuruzi bwongera gukusanya bwishyuye ku gihe inyandiko yabwo iheruka bukenera amezi 12.\n\nUbucuruzi bufite icyiciro icyo ari cyo cyose cy'amanota bushobora gukusanya. Umufatanyabikorwa w'igenzura agomba gusura aho ukorera agashyira umukono kuri raporo y'ibanze mbere y'uko ikusanya ryawe rishyirwa ku isoko.",
     'business.help.start.documents.q': 'Nkeneye iki kugira ngo nsabe?',
     'business.help.start.documents.a':
         "Amakuru y'iyandikwa ry'ubucuruzi bwawe n'inyandiko za banki na mobile money, wohereza muri porogaramu. Porogaramu ikumenyesha niba hari ikindi gikenewe.\n\nNta mafaranga yo gusaba yishyurwa muri iki gihe cy'igerageza.",
@@ -1818,7 +1818,7 @@ const rw: Catalog = {
     'business.help.raise.schedule.q':
         "Menya ryari ingengabihe yanjye y'ubwishyu?",
     'business.help.raise.schedule.a':
-        "Mbere y'uko hagira uwiyemeza. Icyiciro ni igishoro wongeyeho inyungu yose, ugabanyije umubare w'amezi. Icyiciro cya mbere kigomba kwishyurwa ukwezi kumwe nyuma yo guhabwa amafaranga, ibindi bikishyurwa ku munsi nk'uwo w'ukwezi gukurikiyeho.\n\nUrugero, RWF 12,000,000 kuri 14% mu mezi 6 ni 13,680,000 yose, cyangwa 2,280,000 buri kwezi.",
+        "Mbere y'uko hagira uwiyemeza. Icyiciro ni igishoro wongeyeho inyungu yose, ugabanyije umubare w'amezi. Icyiciro cya mbere kigomba kwishyurwa ukwezi kumwe nyuma yo guhabwa amafaranga, ibindi bikishyurwa ku munsi nk'uwo w'ukwezi gukurikiyeho.\n\nUrugero, RWF 12,000,000 ku bucuruzi Bukomeye mu mezi 6 ni ku gipimo cya 14.5%, ni ukuvuga 13,740,000 yose, cyangwa 2,290,000 buri kwezi.",
     'business.help.repay.how.q': 'Nishyura nte?',
     'business.help.repay.how.a':
         "Shyira amafaranga y'icyiciro mu gasanduku k'ubucuruzi bwawe kuri Rozine. Saa 23:59 ku itariki y'ubwishyu arafatwa akagabanywa abafite inyandiko mu buryo bwikora.\n\nShyira amafaranga mu gasanduku uyakuye kuri konti ya banki cyangwa mobile money iri mu izina ry'ubucuruzi bwawe.",
@@ -1833,7 +1833,7 @@ const rw: Catalog = {
         "Buri kwezi igihe inyandiko yawe ikiriho, utanga inyandiko z'imari n'iz'ibikorwa by'ukwezi, Umufatanyabikorwa wawe w'igenzura akazigenzura aje aho ukorera, agashyira umukono kuri raporo itangazwa ku bashoramari bawe mbere y'umunsi w'ubwishyu.\n\nUmenyeshwa igihe raporo ifite umukono igutegereje.",
     'business.help.reports.rating.q': 'Amanota yanjye ya Rozine agenwa gute?',
     'business.help.reports.rating.a':
-        "Amanota yawe ni umubare umwe kuri 5.0, ugaragazwa nka Ikomeye (4.0 kugeza 5.0), Ihamye (3.0 kugeza 3.9), Idakomeye (2.0 kugeza 2.9) cyangwa Iri mu bibazo (munsi ya 2.0). Yongera kubarwa kuri buri raporo y'ukwezi ifite umukono kandi agatangazwa ku bafite inyandiko yawe.\n\nKwishyura ku gihe no gutegura inyandiko zawe kuri buri gusurwa ni byo biyafasha cyane.",
+        "Ubucuruzi bwawe buhabwa kimwe mu byiciro bitatu: Ikomeye, Ihamye cyangwa Iri mu bibazo. Kigenwa n'uburyo bwatangajwe bukoresha amakuru yagenzuwe: igihe bumaze bukora, inyungu, ihame ry'inyungu n'ingano. Cyongera kubarwa kuri buri raporo y'ukwezi ifite umukono kandi kigatangazwa ku bafite inyandiko yawe.\n\nIcyiciro icyo ari cyo cyose gishobora gukusanya, kandi igipimo cyawe gikurikira icyiciro cyawe. Icyiciro gishya ntigihindura amasezerano y'inyandiko yamaze gutangwa.",
     'business.help.reports.dispute.q': 'Bigenda bite ntemeranya na raporo?',
     'business.help.reports.dispute.a':
         "Ufite amasaha 24 uhereye igihe wayihawe kugira ngo ujurire raporo ifite umukono, utanga ibisobanuro cyangwa inyandiko z'ibimenyetso zigera kuri eshanu. Igihe ubujurire bugisuzumwa, inyandiko yawe ihagarikwa ku isoko.\n\nNiba utajuriye ku gihe, raporo iratangazwa.",
@@ -6714,15 +6714,17 @@ const rw: Catalog = {
     'investor.academy.lesson.wallet.topic2.option3':
         'Ahita ajya mu yindi nyandiko',
     'investor.academy.lesson.rating.title': 'Gusoma amanota ya Rozine',
-    'investor.academy.lesson.rating.sub': 'Amanota amwe, ijambo rimwe',
+    'investor.academy.lesson.rating.sub': 'Icyiciro kimwe cyoroshye',
     'investor.academy.lesson.rating.topic1.title': 'Icyo amanota asobanura',
     'investor.academy.lesson.rating.topic1.body':
-        'Buri bucuruzi buhabwa amanota kuri 5.0 aherekejwe n’ijambo: Ikomeye (4.0 kugeza 5.0), Ihamye (3.0 kugeza 3.9), Intege nke (2.0 kugeza 2.9) cyangwa Mu bibazo (munsi ya 2.0). Ubucuruzi bugomba kugira nibura 2.0 kugira ngo bukusanye.',
+        "Buri bucuruzi buhabwa icyiciro kimwe cyoroshye: Ikomeye, Ihamye cyangwa Mu bibazo, kigenwa n'uburyo bwatangajwe bukoresha amakuru yagenzuwe. Icyiciro icyo ari cyo cyose gishobora gukusanya, kandi icyiciro gifite ingaruka nyinshi cyishyura igipimo kiri hejuru gato.",
     'investor.academy.lesson.rating.topic1.q':
-        'Ubucuruzi bufite amanota 4.4 ni…',
-    'investor.academy.lesson.rating.topic1.option1': 'Mu bibazo',
-    'investor.academy.lesson.rating.topic1.option2': 'Ikomeye',
-    'investor.academy.lesson.rating.topic1.option3': 'Ntibwemerewe gukusanya',
+        "Ubucuruzi buri Mu bibazo bwatsinze isuzuma ry'ubushobozi bwo kwishyura…",
+    'investor.academy.lesson.rating.topic1.option1': 'Ntibushobora gukusanya',
+    'investor.academy.lesson.rating.topic1.option2':
+        'Bushobora gukusanya, ku gipimo kiri hejuru gato',
+    'investor.academy.lesson.rating.topic1.option3':
+        'Bwizeye kwishyura byanze bikunze',
     'investor.academy.lesson.rating.topic2.title': 'Kuyakoresha neza',
     'investor.academy.lesson.rating.topic2.body':
         'Amanota yongera kubarwa kuri buri raporo y’ukwezi ifite umukono. Amanota menshi asobanura ingaruka nke, si ukubura ingaruka, bityo gabanya amafaranga yawe mu nyandiko nyinshi.',
@@ -6886,7 +6888,7 @@ const rw: Catalog = {
         "Ubucuruzi bugomba kugira amafaranga yinjiye ku mwaka yagenzuwe angana nibura na RWF 30,000,000 n'inyandiko za banki na mobile money z'amezi 36 (12 ku bucuruzi bwongera gukusanya bwishyuye ku gihe). Rozine igena ingano ya buri nyandiko ku buryo ubucuruzi bwinjiza nibura inshuro 1.5 z'icyiciro cyabwo cya buri kwezi.\n\nNta nyandiko ishyirwa ku isoko mbere y'uko Umufatanyabikorwa w'igenzura asura aho ubucuruzi bukorera agashyira umukono kuri raporo y'ibanze.",
     'investor.help.risk.rating.q': 'Amanota ya Rozine ni iki?',
     'investor.help.risk.rating.a':
-        "Buri bucuruzi buhabwa amanota kuri 5.0, afite umubare umwe nyuma y'akadomo, aherekejwe n'ijambo: Ikomeye (4.0 kugeza 5.0), Ihamye (3.0 kugeza 3.9), Intege nke (2.0 kugeza 2.9) cyangwa Mu bibazo (munsi ya 2.0). Ubucuruzi bugomba kugira nibura 2.0 kugira ngo bukusanye.\n\nAmanota yongera kubarwa kuri buri raporo y'ukwezi ifite umukono. Amanota mashya ntahindura amasezerano y'inyandiko yamaze gutangwa.",
+        "Buri bucuruzi buhabwa kimwe mu byiciro bitatu: Ikomeye, Ihamye cyangwa Mu bibazo. Ni amakuru yagenzuwe ava ku buryo bwatangajwe bukoresha igihe bumaze bukora, inyungu, ihame ry'inyungu n'ingano, si inama yo gushora. Icyiciro icyo ari cyo cyose gishobora gukusanya, kandi igipimo gikurikira icyiciro.\n\nIcyiciro cyongera kubarwa kuri buri raporo y'ukwezi ifite umukono kandi kikerekwa abafite inyandiko. Icyiciro gishya ntigihindura amasezerano y'inyandiko yamaze gutangwa.",
     'investor.help.risk.late.q':
         'Bigenda bite iyo ubucuruzi butinze kwishyura cyangwa bunaniwe kwishyura?',
     'investor.help.risk.late.a':
