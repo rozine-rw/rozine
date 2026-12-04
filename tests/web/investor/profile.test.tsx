@@ -643,7 +643,7 @@ describe('Profile', () => {
         expect(sheet).toHaveTextContent(
             'Strong (4.0 to 5.0), Stable (3.0 to 3.9), Weak (2.0 to 2.9) or Distressed (below 2.0)',
         );
-        expect(sheet).toHaveTextContent('Last updated 15 October 2026');
+        expect(sheet).toHaveTextContent('Last updated 4 December 2026');
 
         await user.click(within(sheet).getByRole('button', { name: 'Close' }));
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -676,6 +676,59 @@ describe('Profile', () => {
                 screen.getByRole('dialog', { name: 'Rozine Support' }),
             ).getByText('Reference CMP-00000001'),
         ).toBeInTheDocument();
+    });
+
+    it('answers money questions with the BRS v4.1 model, not the old earnings fee (#894)', async () => {
+        const user = userEvent.setup();
+        const answer = async (question: RegExp, name: string) => {
+            await user.click(screen.getByRole('button', { name: question }));
+            const sheet = screen.getByRole('dialog', { name });
+            const text = sheet.textContent ?? '';
+            await user.click(
+                within(sheet).getByRole('button', { name: 'Close' }),
+            );
+
+            return text;
+        };
+
+        render(<InvestorProfile {...profile(helpFixture)} />);
+
+        const answers = [
+            await answer(
+                /What return can I expect\?/u,
+                'What return can I expect?',
+            ),
+            await answer(
+                /Can I reinvest my payouts\?/u,
+                'Can I reinvest my payouts?',
+            ),
+            await answer(
+                /Can I exit an investment early\?/u,
+                'Can I exit an investment early?',
+            ),
+            await answer(
+                /What fees does Rozine charge investors\?/u,
+                'What fees does Rozine charge investors?',
+            ),
+        ];
+
+        expect(answers[0]).toContain('11% to 14% of principal');
+        expect(answers[0]).toContain('You pay no fee on what you earn.');
+        expect(answers[1]).toContain('Reinvest balance is on by default');
+        expect(answers[1]).toContain(
+            'Sale proceeds wallet is never invested automatically',
+        );
+        expect(answers[2]).toContain('Yes, through resale');
+        expect(answers[3]).toContain(
+            'None to invest and none on what you earn',
+        );
+        expect(answers[3]).toContain('2% of the sale price');
+
+        for (const text of answers) {
+            expect(text).not.toMatch(
+                /earnings fee|10% to 15%|Nothing is reinvested|not open yet/iu,
+            );
+        }
     });
 
     it('shows the Help center answers, with the support chat over real complaints', async () => {

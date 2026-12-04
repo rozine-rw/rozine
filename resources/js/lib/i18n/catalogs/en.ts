@@ -1746,23 +1746,23 @@ const en = {
         'Your registration details and your bank and mobile money statements, uploaded in the app. The app tells you if anything else is needed.\n\nThere is no application fee during the sandbox.',
     'business.help.capacity.how.q': 'How is the size of my note decided?',
     'business.help.capacity.how.a':
-        'Rozine works out the cash your business has left each month after operating costs, owner drawings and other debt payments, and sizes the note so that this cash covers the monthly instalment 1.5 times. A business that would cover it less than 1.25 times is not offered a note.\n\nA note is never more than 35% of your verified annual revenue, and is between RWF 3,000,000 and 100,000,000.',
+        'Rozine works out the cash your business has left each month after operating costs, owner drawings and other debt payments, and sizes the note so that this cash covers the monthly instalment at least 1.5 times. If the amount you ask for would be covered less than that, you are offered the amount that keeps it at 1.5 times, and you choose whether to accept.\n\nA note is never more than 35% of your verified annual revenue, and is between RWF 3,000,000 and 100,000,000.',
     'business.help.capacity.rate.q': 'What return will I pay?',
     'business.help.capacity.rate.a':
-        'A total return of 10.0% to 15.0% of principal for the whole term, set by your rating, with a small premium for longer terms. It is fixed when the raise opens.\n\nA later change in your rating never changes the terms of a note already issued.',
+        "A total return of 13% to 16% of principal for the whole term, set from your rating and term in a published table. It is fixed when the raise opens.\n\nInvestors receive this rate less Rozine's 2-point spread. A later change in your rating never changes the terms of a note already issued.",
     'business.help.capacity.more.q': 'Can I raise more than I am offered?',
     'business.help.capacity.more.a':
-        'No. A raise cannot be larger than the size Rozine calculates from your verified figures.\n\nRepaying on time and keeping your monthly verification on track are what improve your next offer.',
+        'No. A raise cannot be larger than the size Rozine calculates from your verified figures, and a repeat raise is at most 1.5 times your current note.\n\nIf you paid every instalment on its due date, your next raise may open in the final month of your current note. If any instalment was late, it can open 30 days after full repayment.',
     'business.help.raise.time.q': 'How long does a raise stay open?',
     'business.help.raise.time.a':
-        'A raise is open to investors for 30 days, or until it is fully funded. Investors buy units of RWF 5,000, and no single investor can hold more than a set share of your raise, so it is filled by several investors.\n\nYou can follow how much is committed in the app at any time.',
+        'A raise is open to investors for 30 days, or until it is fully funded. Investors buy units of RWF 5,000, and no single investor can hold more than a set share of your raise, so it is filled by several investors.\n\nEach investor has 12 hours to withdraw a commitment. You can follow how much is committed in the app at any time.',
     'business.help.raise.unfunded.q':
         'What happens if my raise is not fully funded?',
     'business.help.raise.unfunded.a':
-        'If the raise does not reach 100% within 30 days, it expires and every investor is refunded in full. Nothing is paid out and nothing is owed.\n\nYou can apply again later.',
+        'If the raise does not reach 100% within 30 days, it expires and every investor is refunded in full. Nothing is paid out and nothing is owed, and no fee is charged.\n\nYou can apply again after 60 days.',
     'business.help.raise.schedule.q': 'When do I know my repayment schedule?',
     'business.help.raise.schedule.a':
-        'Before anyone commits. The instalment is the principal plus the total return, divided by the number of months. The first instalment is due one month after the money is paid out, and each later one on the same day of the following month.\n\nFor example, RWF 12,000,000 at 11.1% for 6 months means 13,332,000 in total, or 2,222,000 a month.',
+        'Before anyone commits. The instalment is the principal plus the total return, divided by the number of months. The first instalment is due one month after the money is paid out, and each later one on the same day of the following month.\n\nFor example, RWF 12,000,000 at 14% for 6 months means 13,680,000 in total, or 2,280,000 a month.',
     'business.help.repay.how.q': 'How do I make a repayment?',
     'business.help.repay.how.a':
         "Keep the instalment in your Rozine business wallet. At 23:59 on the due date it is collected and shared among the note's holders automatically.\n\nAdd money to the wallet from a bank or mobile money account in your business's name.",
@@ -1784,17 +1784,17 @@ const en = {
         'You have 24 hours from delivery to dispute a sealed report, with supporting text or up to five proof files. While a dispute is open, your note pauses on the market.\n\nIf you do not dispute it in time, the report is published.',
     'business.help.fees.fees.q': 'What fees does Rozine charge?',
     'business.help.fees.fees.a':
-        "Every fee is shown in RWF before you confirm, with the amount you will receive and the amount you will repay.\n\nThe return you pay is calculated on the full principal. Withdrawals carry no Rozine fee; the provider's own charge is shown first.",
+        "A 2% platform fee on the principal raised, taken from the money paid out to you. Rozine's 2-point spread is already inside your rate, so nothing else is added to your instalments. If a raise does not fill, you pay nothing.\n\nEvery amount is shown in RWF before you confirm. Withdrawals carry no Rozine fee; the provider's own charge is shown first.",
     'business.help.fees.funds.q': 'When do I receive the money raised?',
     'business.help.fees.funds.a':
-        "Once your raise reaches 100%, the money is paid out to your business and your repayment schedule starts.\n\nYou are notified when the money is sent, and can withdraw it to a verified account in your business's name.",
+        "Once your raise reaches 100% and every investor's 12-hour cooling-off has passed, the money, less the 2% platform fee, is paid out to your business and your repayment schedule starts.\n\nYou are notified when the money is sent, and can withdraw it to a verified account in your business's name.",
     'business.help.investors.who.q': 'Who funds my raise?',
     'business.help.investors.who.a':
         'Verified investors on Rozine, each holding units of RWF 5,000 in your note.\n\nYou do not deal with them one by one: Rozine shares each payment among them and publishes your sealed reports to them.',
     'business.help.investors.secondary.q':
         'Does the secondary market affect me?',
     'business.help.investors.secondary.a':
-        'When the secondary market opens, investors will be able to sell units of your note to each other. That never changes what you owe or when.\n\nWhile your note is late, in default or disputed, its units cannot be traded.',
+        'Investors may sell units of your note to each other on resale. That never changes what you owe or when.\n\nWhile your note is late, in default or disputed, its units cannot be traded.',
     'business.help.account.team.q': 'Who can act for my business?',
     'business.help.account.team.a':
         'Profile > Permissions & roles shows each person on your account and what they may do.\n\nAdd an authenticator app under Security center so every sign-in needs a code.',
@@ -6593,7 +6593,7 @@ const en = {
         'Whenever the business chooses',
     'investor.academy.lesson.repayments.topic2.title': 'Reinvest or withdraw',
     'investor.academy.lesson.repayments.topic2.body':
-        'Each payout is yours to put into another open raise or to withdraw. Nothing is reinvested automatically.',
+        'Each payout is yours to put into another open raise or to withdraw. With automatic investing, Reinvest balance is on by default and invests payouts for you; you can switch it off at any time.',
     'investor.academy.lesson.repayments.topic2.q':
         'When you receive a payout you can…',
     'investor.academy.lesson.repayments.topic2.option1':
@@ -6616,22 +6616,22 @@ const en = {
         "Rozine lets you lend to verified Rwandan businesses through notes. You buy units in a business's raise; once the raise is fully funded, the business repays in equal monthly instalments, and your share of principal and return is credited to your Rozine wallet.\n\nRozine runs inside the Capital Market Authority's regulatory sandbox, so some limits apply while the sandbox lasts.",
     'investor.help.start.first.q': 'How do I make my first investment?',
     'investor.help.start.first.a':
-        "Verify your identity, then add money to your wallet from a mobile money or bank account in your own name. Open a deal on Market to see its rating, return, term, schedule and the business's verified figures, choose how many units you want, and confirm.\n\nBefore you confirm, you see the amount, every fee in RWF and exactly what you get back.",
+        "Verify your identity, then add money to your wallet from a mobile money or bank account in your own name. Open a deal on Market to see its rating, return, term, schedule and the business's verified figures, choose how many units you want, and confirm.\n\nBefore you confirm, you see the amount and exactly what you get back. You can withdraw a commitment for a full refund within 12 hours, and at any time before the raise reaches 100%.",
     'investor.help.start.minimum.q': 'Is there a minimum investment?',
     'investor.help.start.minimum.a':
-        'Notes are sold in units of RWF 5,000, so you can start with a single unit.\n\nYou can hold only a set share of any one raise, and an investment can never be larger than what is left to fill.',
+        'Notes are sold in units of RWF 5,000, so you can start with a single unit.\n\nIn any one raise you can commit at most 10% of the target, or 25% for an institutional investor, and an investment can never be larger than what is left to fill. Units bought on resale do not count towards these limits.',
     'investor.help.returns.when.q': 'How and when are my returns paid?',
     'investor.help.returns.when.a':
         "The first instalment is due one month after the money is disbursed, and each later one on the same day of the following month. On each due date, the business's payment is shared among holders in proportion to the units they hold, and credited to their wallets.\n\nThe full schedule is shown before you commit, and it never changes after the note is issued.",
     'investor.help.returns.yield.q': 'What return can I expect?',
     'investor.help.returns.yield.a':
-        "Each note has a fixed total return of 10% to 15% of principal for the whole term of 3 to 6 months, set when the raise opens.\n\nRozine's earnings fee is taken from the return part of each payout, never from your principal. Its rate depends on your active capital and is locked for each investment.",
+        "Each note pays investors a fixed total return of 11% to 14% of principal for the whole term of 3 to 6 months, set from the business's rating and term when the raise opens. It is not a yearly rate.\n\nYou pay no fee on what you earn. Rozine is paid through a 2-point spread inside the business's instalment, taken only after investors are paid in full.",
     'investor.help.returns.guaranteed.q': 'Are my returns guaranteed?',
     'investor.help.returns.guaranteed.a':
         'No. The return shown is what the business has agreed to pay, not a guarantee. You can lose some or all of the money you invest if a business does not repay.\n\nDiversifying across several notes limits the effect of any one business.',
     'investor.help.risk.protected.q': 'Is my capital protected?',
     'investor.help.risk.protected.a':
-        'No. Your capital is at risk. Every business is checked from its statements and visited by an independent licensed accountant before it can raise, and every month while its note is outstanding. That lowers the risk, but it does not remove it.\n\nNotes cannot be cashed in before they end, so only invest money you will not need during the term.',
+        'No. Your capital is at risk. Every business is checked from its statements and visited by an independent licensed accountant before it can raise, and every month while its note is outstanding. That lowers the risk, but it does not remove it.\n\nYou can sell units early only on resale, when another investor buys at your price, so only invest money you will not need during the term.',
     'investor.help.risk.vetting.q':
         'How are businesses vetted before they raise?',
     'investor.help.risk.vetting.a':
@@ -6651,13 +6651,13 @@ const en = {
         "Portfolio shows every holding with its principal, what has been paid and what is still due. Each business's sealed monthly report appears on the holding.\n\nEvery payout is listed in your wallet history, and Profile > Statements & tax holds your statements.",
     'investor.help.portfolio.reinvest.q': 'Can I reinvest my payouts?',
     'investor.help.portfolio.reinvest.a':
-        'Yes. Payouts land in your wallet, and you can put that balance into another open raise whenever you choose.\n\nNothing is reinvested automatically.',
+        'Yes. With automatic investing, Reinvest balance is on by default, so payouts and repaid principal in your main wallet are invested in new raises by the style you chose. You can switch it off at any time.\n\nYou can also put your balance into any open raise yourself. Money in your Sale proceeds wallet is never invested automatically.',
     'investor.help.secondary.exit.q': 'Can I exit an investment early?',
     'investor.help.secondary.exit.a':
-        'The secondary market is not open yet, so for now you hold each note until its last instalment.\n\nWhen it opens, you will be able to list units of a current note for another investor to buy. Late, defaulted or disputed notes cannot be traded.',
+        "Yes, through resale, while it is open. You can list units of a current note for another investor to buy, and the money, less the 2% seller fee, goes to your Sale proceeds wallet.\n\nLate, defaulted or disputed notes cannot be traded, and trading in a note pauses around each due date until that month's payouts are posted.",
     'investor.help.secondary.price.q': 'How will a resale price be decided?',
     'investor.help.secondary.price.a':
-        'You will choose the number of units and a whole-franc price per unit. The price can never be higher than the payouts the units still have to come, but it can be lower for a quicker sale.\n\nA listing lasts 7 days and can be relisted at no cost. The seller pays a 2% fee on the sale price; the buyer pays nothing.',
+        'You choose the number of units and a whole-franc price per unit. The price can never be higher than the payouts the units still have to come, but it can be lower for a quicker sale.\n\nA listing lasts 7 days and can be relisted at no cost. The seller pays a 2% fee on the sale price; the buyer pays nothing.',
     'investor.help.secondary.guaranteed.q': 'Will a sale be guaranteed?',
     'investor.help.secondary.guaranteed.a':
         'No. A sale needs another investor to buy at your price, so a listing may sell only in part, or not at all.\n\nUnits that do not sell stay yours and keep receiving payouts.',
@@ -6666,7 +6666,7 @@ const en = {
         'Deposits come by mobile money or bank from a verified account in your own name. Withdrawals go only to your own verified account, between RWF 1,000 and RWF 2,000,000 each.\n\nManage your accounts under Profile > Linked accounts.',
     'investor.help.wallet.fees.q': 'What fees does Rozine charge investors?',
     'investor.help.wallet.fees.a':
-        "Rozine's earnings fee is taken from the return part of each payout: 15% under RWF 1M of active capital, 12% from 1M to 5M, 10% from 5M to 25M, 9% from 25M to 100M and 8% above. It is never charged on principal.\n\nWithdrawals carry no Rozine fee; the provider's own charge is shown before you confirm.",
+        "None to invest and none on what you earn. Rozine is paid through a 2-point spread inside the business's instalment, taken only after investors are paid in full.\n\nIf you sell units on resale, you pay 2% of the sale price. Withdrawals carry no Rozine fee; the provider's own charge is shown before you confirm.",
     'investor.help.wallet.speed.q': 'How quickly are withdrawals processed?',
     'investor.help.wallet.speed.a':
         'Once you confirm, the withdrawal is sent to your account through the payment provider. An unusual request may be held for review for up to 24 hours.\n\nYou can follow each withdrawal in your wallet history. Money committed to an open raise cannot be withdrawn.',
