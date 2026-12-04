@@ -246,6 +246,9 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     $automaticDisbursement->down();
     $platformFee->down();
     expect(Schema::hasTable('audit_partner_credits'))->toBeFalse();
+    // Complaint events reference complaints, so they come off just before them and go back last.
+    $complaintEvents = require database_path('migrations/2026_12_03_170000_create_complaint_events.php');
+    $complaintEvents->down();
     $complaints->down();
     $businessContacts->down();
     expect(Schema::hasTable('business_contact_versions'))->toBeFalse()
@@ -360,6 +363,9 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     $quoteMigration->down();
     $creditMigration->down();
     $verificationMigration->down();
+    // The once-only overdue alert marks reference assignments and read audit reports, so they come off just before assignments and go back last.
+    $overdueAlerts = require database_path('migrations/2026_12_04_100000_create_flash_audit_overdue_alerts.php');
+    $overdueAlerts->down();
     $assignmentMigration->down();
     $independenceMigration->down();
     $locationMigration->down();
@@ -537,6 +543,8 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     $servicingPayouts->up();
     $disbursementPayouts->up();
     $concurrentReservations->up();
+    $overdueAlerts->up();
+    $complaintEvents->up();
     expect(Schema::hasColumn('business_photos', 'url'))->toBeTrue();
     expect(Schema::hasTable('investor_cart_lines'))->toBeTrue()
         ->and(DB::scalar("SELECT count(*) FROM pg_constraint WHERE conname = 'investor_cart_line_units'"))->toBe(1);
