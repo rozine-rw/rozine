@@ -90,10 +90,11 @@ it('lists every automation with its audience and channels, and every email templ
             'account.verify_email' => 'everyone', 'auditor.accreditation_decided' => 'auditor', 'auditor.job_offered' => 'auditor',
             'business.application_decided' => 'business', 'business.disbursement_sent' => 'business', 'business.raise_expired' => 'business',
             'business.repayment_reminder' => 'business', 'business.reporting_window_open' => 'business',
-            'investor.investment_confirmed' => 'investor', 'investor.payment_delayed' => 'investor', 'investor.payout_received' => 'investor',
+            'investor.flash_audit_red_flag' => 'investor', 'investor.investment_confirmed' => 'investor', 'investor.payment_delayed' => 'investor', 'investor.payout_received' => 'investor',
             'investor.purchase_confirmed' => 'investor', 'investor.raise_expired' => 'investor', 'investor.report_published' => 'investor', 'investor.resale_update' => 'investor', 'investor.verification_decided' => 'investor',
             'investor.wallet_transfer_completed' => 'investor', 'staff.audit_needs_partner' => 'staff', 'staff.cart_settlement_stuck' => 'staff',
             'staff.complaint_breached' => 'staff', 'staff.complaint_escalated' => 'staff', 'staff.flash_audit_overdue' => 'staff',
+            'staff.flash_audit_visit' => 'staff',
         ]);
 });
 

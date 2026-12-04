@@ -5,15 +5,16 @@ declare(strict_types=1);
 use App\Application\Disbursement\Contracts\FundedCampaigns;
 use App\Application\Environment\EnvironmentIsolation;
 use App\Infrastructure\Disbursement\UnavailableFundedCampaigns;
-use App\Models\BusinessApplication;
-use App\Models\BusinessProfile;
 use App\Models\ExceptionAction;
 use App\Models\PrimaryCampaignFunding;
 use App\Models\User;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Sanctum\Sanctum;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 use Tests\Support\PrimaryHoldingFixture;
 use Tests\Support\PrimaryReservationFixture;
 use Tests\Support\StaffFixture;
@@ -38,6 +39,8 @@ beforeEach(function (): void {
     $this->withoutVite();
     $this->campaign = PrimaryReservationFixture::campaign();
     PrimaryHoldingFixture::committed(live: $this->campaign->id);
+    // Exceptions name a raise by its campaign id in lower case, as the handling journal stores it.
+    $this->subject = strtolower($this->campaign->id);
     $this->funding = PrimaryCampaignFunding::query()->where('business_campaign_id', $this->campaign->id)->sole();
     $this->page = function (User $staff, array $query = []): array {
         $props = [];
@@ -62,27 +65,31 @@ it('lists a raise funded ten minutes ago with no disbursement, with why, and whe
     expect(($this->raise)($treasury))->toBeNull();
 
     $this->travel(2)->minutes();
-    $business = (string) BusinessProfile::query()->whereKey($this->campaign->business_id)->value('profile->name');
-    $title = (string) BusinessApplication::query()->whereKey($this->campaign->business_application_id)->value('draft->title');
+    $business = (string) DB::table('business_profiles')->where('id', $this->campaign->business_id)->value('profile->name');
+    $title = (string) DB::table('business_applications')->where('id', $this->campaign->business_application_id)->value('draft->title');
     $funded = $this->funding->created_at->setTimezone('Africa/Kigali')->toIso8601String();
     $props = ($this->page)($treasury, ['kind' => 'disbursement']);
     /** @var list<array{key: string, count: int}> $chips */
     $chips = $props['chips'];
 
     expect($props['exceptions'])->toHaveCount(1)
-        ->and($props['exceptions'][0])->toMatchArray(['id' => $this->campaign->id, 'kind' => 'disbursement',
+        ->and($props['exceptions'][0])->toMatchArray(['id' => $this->subject, 'kind' => 'disbursement',
             'reference' => 'RSE-'.Str::upper(Str::substr($this->campaign->id, -6)), 'subject' => ['kind' => 'business', 'label' => $business],
             'note_title' => $title, 'description' => 'Funded in full but not paid out: the disbursement was never opened',
             'amount' => ['currency' => 'RWF', 'amount' => $this->funding->principal], 'opened_at' => $funded, 'deadline' => $funded,
             'age_days' => 0, 'link' => ['url' => '/admin/disbursements', 'method' => 'get'], 'retry' => null])
-        ->and($props['exceptions'][0]['actions']['resolve'])->toBe(['url' => '/admin/exceptions/disbursement/'.$this->campaign->id.'/resolve', 'method' => 'post'])
+        ->and($props['exceptions'][0]['actions']['resolve'])->toBe(['url' => '/admin/exceptions/disbursement/'.$this->subject.'/resolve', 'method' => 'post'])
         ->and(collect($chips)->firstWhere('key', 'disbursement')['count'])->toBe(1);
 
-    expect(($this->raise)(unpaidRaiseStaff(['compliance']))['link'])->toBeNull();
+    // Every role that works exceptions can open Disbursements today, so the link is withheld only once that permission is gone.
+    $withoutDisbursements = unpaidRaiseStaff(['compliance']);
+    Role::findByName('compliance', 'staff')->revokePermissionTo('disbursements.view');
+    app(PermissionRegistrar::class)->forgetCachedPermissions();
+    expect(($this->raise)($withoutDisbursements)['link'])->toBeNull();
 
     Sanctum::actingAs($treasury, ['staff:exceptions:read']);
     $this->getJson(route('api.v1.staff.exceptions.index', ['kind' => 'disbursement']))->assertOk()
-        ->assertJsonPath('data.exceptions.0.id', $this->campaign->id)->assertJsonPath('data.exceptions.0.actions', null)
+        ->assertJsonPath('data.exceptions.0.id', $this->subject)->assertJsonPath('data.exceptions.0.actions', null)
         ->assertJsonPath('data.exceptions.0.link.url', route('api.v1.staff.disbursements.index', [], false));
 });
 
@@ -106,7 +113,7 @@ it('says when no payout source exists here, or when staging pays out only the Bu
 it('leaves a raise once its disbursement is recorded, and once staff resolve it', function (): void {
     $treasury = unpaidRaiseStaff(['treasury']);
     $this->travel(11)->minutes();
-    $this->actingAs($treasury)->post(route('staff.exceptions.resolve', ['kind' => 'disbursement', 'subject' => $this->campaign->id]),
+    $this->actingAs($treasury)->post(route('staff.exceptions.resolve', ['kind' => 'disbursement', 'subject' => $this->subject]),
         ['request_id' => (string) Str::uuid(), 'reason' => 'Paid by bank transfer while the payout provider is built; reference TRX-0042.'])
         ->assertSessionHasNoErrors();
     // The desk confirms the step in a toast (QA #897).
@@ -115,7 +122,7 @@ it('leaves a raise once its disbursement is recorded, and once staff resolve it'
 
     expect(($this->raise)($treasury))->toBeNull()
         ->and(ExceptionAction::query()->where('action', 'resolve')->sole()->only(['kind', 'subject_id']))
-        ->toBe(['kind' => 'disbursement', 'subject_id' => $this->campaign->id]);
+        ->toBe(['kind' => 'disbursement', 'subject_id' => $this->subject]);
 });
 
 it('keeps unpaid raise handling on record past a rollback', function (): void {
@@ -124,7 +131,7 @@ it('keeps unpaid raise handling on record past a rollback', function (): void {
     $migration->up();
     $treasury = unpaidRaiseStaff(['treasury']);
     $this->travel(11)->minutes();
-    $this->actingAs($treasury)->post(route('staff.exceptions.escalate', ['kind' => 'disbursement', 'subject' => $this->campaign->id]),
+    $this->actingAs($treasury)->post(route('staff.exceptions.escalate', ['kind' => 'disbursement', 'subject' => $this->subject]),
         ['request_id' => (string) Str::uuid(), 'reason' => 'Payout provider not live yet.'])->assertSessionHasNoErrors();
 
     expect(fn () => $migration->down())->toThrow(QueryException::class, 'Unpaid raise exceptions are on record; rollback is refused');

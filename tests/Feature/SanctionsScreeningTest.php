@@ -59,6 +59,17 @@ function screenedSubmission(User $user): InvestorVerification
     return InvestorVerification::query()->where('party_id', $user->party_id)->sole();
 }
 
+/**
+ * Runs a statement the database refuses in its own savepoint, so the test's transaction carries on.
+ *
+ * @param  Closure(): mixed  $statement
+ * @return Closure(): mixed
+ */
+function inScreeningSavepoint(Closure $statement): Closure
+{
+    return fn (): mixed => DB::transaction($statement);
+}
+
 /** The fixture's mandate with its second person named as on the PEP stub list. */
 function withExposedDirector(mixed $authority): mixed
 {
@@ -102,7 +113,8 @@ it('blocks a listed name at approval and opens one case on the Compliance queue'
     $kyc = ($this->props)($this->compliance, 'staff.investor-verifications.index', ['verification' => $case->id]);
     expect($kyc['entries'][0]['blocked'])->toBe('SCREENING_MATCH')
         ->and($kyc['review']['blocked'])->toBe('SCREENING_MATCH')
-        ->and($kyc['review']['allowed_actions'])->toBe(['reject'])
+        // The web queue is read-only (QA #743): the case is decided from the Users drawer.
+        ->and($kyc['review']['actions'])->toBe([])->and($kyc['review']['decide']['method'])->toBe('get')
         ->and($kyc['stats']['sanctions_hits'])->toBe(1)
         ->and($kyc['stats']['aml_alerts'])->toBeNull();
 
@@ -206,7 +218,7 @@ it('keeps screening cases append-only and on record past a rollback', function (
     screenedSubmission($this->listed);
     app(ScreeningCases::class)->sweep();
 
-    expect(fn () => DB::table('screening_cases')->update(['entry' => 'Someone else']))->toThrow(QueryException::class, 'Screening cases are append-only')
-        ->and(fn () => DB::table('screening_cases')->delete())->toThrow(QueryException::class, 'Screening cases are append-only')
-        ->and(fn () => $migration->down())->toThrow(QueryException::class, 'Screening cases are on record; rollback is refused');
+    expect(inScreeningSavepoint(fn () => DB::table('screening_cases')->update(['entry' => 'Someone else'])))->toThrow(QueryException::class, 'Screening cases are append-only')
+        ->and(inScreeningSavepoint(fn () => DB::table('screening_cases')->delete()))->toThrow(QueryException::class, 'Screening cases are append-only')
+        ->and(inScreeningSavepoint(fn () => $migration->down()))->toThrow(QueryException::class, 'Screening cases are on record; rollback is refused');
 });
