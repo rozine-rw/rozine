@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\AuditAssignmentFixture as Fixture;
 
+use function Pest\Laravel\actingAs;
+
 /*
  * Audit operations (Erastus, 3 Dec 2026): every audit in play on one board, by stage, each opening
  * its Business's own page where the audit decisions are taken.
@@ -25,7 +27,7 @@ beforeEach(function (): void {
 function auditBoard(User $user, array $query = []): array
 {
     $props = [];
-    test()->actingAs($user)->get(route('staff.audits.index', $query))->assertOk()->assertInertia(function (Assert $page) use (&$props): Assert {
+    actingAs($user)->get(route('staff.audits.index', $query))->assertOk()->assertInertia(function (Assert $page) use (&$props): Assert {
         $props = $page->toArray()['props'];
 
         return $page->component('admin/audits')->where('contract_version', 'staff-audit-operations-v1');
