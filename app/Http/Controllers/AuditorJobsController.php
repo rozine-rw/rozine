@@ -96,7 +96,8 @@ class AuditorJobsController extends Controller
         $revision = (int) $request->validated('identity_context_revision');
         $decision = (string) $request->route('decision');
         $result = $action->handle($userId, $revision, (string) $request->route('assignment'), (int) $request->validated('expected_revision'),
-            $decision, $request->validated('kind'), (string) $request->validated('reason', ''), (string) $request->validated('request_id'), $request->validated('reason_code'));
+            $decision, $request->validated('kind'), (string) $request->validated('reason', ''), (string) $request->validated('request_id'), $request->validated('reason_code'),
+            $decision === 'accept' ? $request->validated('independence') : null);
 
         return $this->present($request, $result, $userId, $revision);
     }

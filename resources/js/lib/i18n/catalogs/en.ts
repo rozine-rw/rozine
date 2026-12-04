@@ -2788,7 +2788,7 @@ const en = {
     'admin.kyc.submitted_ago': 'Submitted {ago}',
     'admin.kyc.checks.passed': 'All automated KYC checks passed',
     'admin.kyc.checks.screening':
-        'Age, ID number, documents, selfie · no screening yet',
+        'Age, ID number, documents, selfie · sanctions and PEP screened hourly and before approval',
     'admin.kyc.check.age': 'Age 18 or over',
     'admin.kyc.check.id_number': 'ID number format',
     'admin.kyc.check.documents': 'Document photos uploaded',
@@ -2796,7 +2796,9 @@ const en = {
     'admin.kyc.stats.aml': 'AML alerts',
     'admin.kyc.stats.sanctions': 'Sanctions hits',
     'admin.kyc.stats.not_connected': 'Not connected',
-    'admin.kyc.stats.screening_sub': 'Screening (KYC-R04) not built yet',
+    'admin.kyc.stats.aml_sub': 'Transaction monitoring is not connected yet',
+    'admin.kyc.stats.sanctions_sub':
+        'Open sanctions or PEP matches, cleared on Exceptions',
     'admin.kyc.col.status': 'Status',
     'admin.kyc.col.decision': 'Decision',
     'admin.kyc.review': 'Review',
@@ -4004,27 +4006,21 @@ const en = {
     'admin.parties.audit.reason.AUDIT_INDEPENDENCE_REVIEW_REQUIRED':
         'Audit Partners accept this business’s district, but none has been reviewed as independent of this business for its current mandate, so dispatch can’t offer it to them. Record an independence review for a partner below. Dispatch attempts used: {attempts} of 3.',
     'admin.parties.audit.partners.title': 'Audit Partners in this district',
-    'admin.parties.audit.partners.reviewed': 'Independence reviewed',
-    'admin.parties.audit.partners.unreviewed': 'Not reviewed',
-    'admin.parties.audit.independence.open':
-        'Record an independence review for {name} (optional)',
-    'admin.parties.audit.independence.form': 'Independence review of {name}',
-    'admin.parties.audit.independence.form_body':
-        'Record what you checked about this partner’s ties to the business. If any of these apply, or a past role here ended less than 24 months ago, dispatch stops offering them this business’s audits.',
-    'admin.parties.audit.independence.fact.financial_interest':
-        'Has a financial interest in the business',
-    'admin.parties.audit.independence.fact.current_role_tie':
-        'Holds a role at the business now',
-    'admin.parties.audit.independence.fact.family_or_business_conflict':
-        'Has a family or business tie to its owners',
-    'admin.parties.audit.independence.fact.unresolved_conflict':
-        'Has another conflict not yet resolved',
-    'admin.parties.audit.independence.field.ended':
-        'If they held a role here, the date it ended (optional)',
-    'admin.parties.audit.independence.field.reference': 'Evidence checked',
-    'admin.parties.audit.independence.placeholder.reference':
-        'e.g. Partner declaration of 30 Oct and RDB shareholder record.',
-    'admin.parties.audit.independence.cta': 'Record review',
+    'admin.parties.audit.partners.counts': '{can} can take it · {cannot} can’t',
+    'admin.parties.audit.partners.reasons': 'Why partners can’t take it',
+    'admin.parties.audit.partners.search': 'Search partners by name',
+    'admin.parties.audit.partners.find': 'Find',
+    'admin.parties.audit.partners.clear': 'Clear',
+    'admin.parties.audit.partners.matched':
+        'Showing {shown} of {count} matching partners.',
+    'admin.parties.audit.partners.showing_can':
+        'Showing {shown} of the {count} partners who can take it. Pick a reason above or search to see others.',
+    'admin.parties.audit.partners.pick_reason':
+        'No partner can take it now. Pick a reason above, or search by name, to see who is held back.',
+    'admin.parties.audit.partners.declared':
+        'Has declared their independence here',
+    'admin.parties.audit.partners.first_time':
+        'Declares their independence when they accept',
     'admin.parties.audit.next.title': 'What happens next',
     'admin.parties.audit.step.requested': 'Requested {date}',
     'admin.parties.audit.step.waiting':
@@ -4045,8 +4041,6 @@ const en = {
     },
     'admin.parties.audit.partners.can_take': 'Can take it',
     'admin.parties.audit.partners.cannot_take': 'Can’t take it now',
-    'admin.parties.audit.partners.hint':
-        'Each partner declares their own conflicts when they are offered a job (BRS AUD-R01), so no review is needed before dispatch. Record an independence review only if you know of a conflict.',
     'admin.parties.audit.blocker.AUDITOR_ROLE_INACTIVE':
         'Their Auditor role isn’t active or verified.',
     'admin.parties.audit.blocker.ACCREDITATION_SUSPENDED':
@@ -4071,6 +4065,10 @@ const en = {
         'Rotation: they sealed this business’s last 3 reports.',
     'admin.parties.audit.blocker.AUDITOR_CONFLICT':
         'A conflict of interest is recorded with this business.',
+    'admin.parties.audit.blocker.AUDITOR_BLOCKED':
+        'Compliance blocked them from this business.',
+    'admin.parties.audit.blocker.AUDITOR_ALREADY_OFFERED':
+        'This audit was already offered to them.',
     'admin.parties.audit.blocker.AUDITOR_OUTSIDE_COVERAGE':
         'They don’t accept this business’s district.',
     'admin.parties.audit.review.title': 'Statement review',
@@ -4976,6 +4974,51 @@ const en = {
     'auditor.profile.section.security': 'Security & devices',
     'auditor.profile.section.learn': 'Auditor Academy',
     'auditor.profile.section.legal': 'Terms & legal',
+    'auditor.profile.section.independence': 'Independence',
+    'auditor.independence.section': 'Independence',
+    'auditor.independence.section_sub':
+        'Your independence declaration for each business you have audited. Update one any time; every version is kept.',
+    'auditor.independence.empty':
+        'You declare your independence when you accept your first job at a business. Your declarations show here.',
+    'auditor.independence.title': 'Independence at {business}',
+    'auditor.independence.lead':
+        'Before your first job at a business, tell us about any ties to it. It takes a minute and fits inside the Flash window.',
+    'auditor.independence.confirm_title_lead':
+        'You declared your independence here before.',
+    'auditor.independence.confirm_lead':
+        'Your declaration from {date} says you have no ties to this business.',
+    'auditor.independence.unchanged': 'Nothing has changed since then',
+    'auditor.independence.something_changed': 'Something changed',
+    'auditor.independence.accept': 'Accept the job',
+    'auditor.independence.changed':
+        'This business changed its directors or owners since you last declared, so declare again.',
+    'auditor.independence.conflict_note':
+        'A “yes” means you can’t audit this business. Declare the conflict and the job goes to the next partner. Your declaration is kept on your record.',
+    'auditor.independence.note': 'Anything to add (optional)',
+    'auditor.independence.note_placeholder':
+        'e.g. I audited a supplier of theirs in 2025.',
+    'auditor.independence.cancel': 'Cancel',
+    'auditor.independence.declare_conflict': 'Declare the conflict',
+    'auditor.independence.question.financial_interest':
+        'Do you or your family hold a financial interest in this business?',
+    'auditor.independence.question.role_tie':
+        'Have you held a role at this business in the last 24 months?',
+    'auditor.independence.question.family_or_business':
+        'Do you have family or business ties to its owners or directors?',
+    'auditor.independence.question.other': 'Any other conflict of interest?',
+    'auditor.independence.yes': 'Yes',
+    'auditor.independence.no': 'No',
+    'auditor.independence.update_title':
+        'Update your declaration for {business}',
+    'auditor.independence.update_lead':
+        'Your answers are saved as a new version. If you now have a conflict, you’ll stop getting this business’s audits.',
+    'auditor.independence.save_failed': 'We could not save that. Try again.',
+    'auditor.independence.save': 'Save declaration',
+    'auditor.independence.blocked': 'Compliance has blocked you here',
+    'auditor.independence.conflict': 'Conflict declared',
+    'auditor.independence.clear': 'No conflict',
+    'auditor.independence.stale': 'Owners changed: declare again',
+    'auditor.independence.update': 'Update',
     'auditor.profile.contact.title': 'Personal & contact',
     'auditor.profile.contact.phone': 'Phone',
     'auditor.profile.contact.email': 'Email',
@@ -10568,6 +10611,63 @@ const en = {
     'admin.parties.audit.reason.AUDIT_NO_PARTNER_IN_DISTRICT':
         'No Audit Partner accepts audits in this business’s district. Approve a partner who covers it, or ask a partner to add it to their districts. Dispatch attempts used: {attempts} of 3.',
     'admin.parties.coverage.title': 'Dispatch coverage',
+    'admin.independence.title': 'Independence declarations',
+    'admin.independence.hint':
+        'What this partner declared about each business they audit, every version, and compliance’s rulings. Block them at a business, lift a block, or flag a declaration as false.',
+    'admin.independence.empty':
+        'This partner has not declared at any business yet. They declare before their first job at each one.',
+    'admin.independence.question.financial_interest':
+        'Financial interest in the business',
+    'admin.independence.question.role_tie':
+        'A role at the business, now or in the last 24 months',
+    'admin.independence.question.family_or_business':
+        'Family or business ties to its owners or directors',
+    'admin.independence.question.other': 'Any other conflict',
+    'admin.independence.short.financial_interest': 'financial interest',
+    'admin.independence.short.role_tie': 'role',
+    'admin.independence.short.family_or_business': 'family or business tie',
+    'admin.independence.short.other': 'other conflict',
+    'admin.independence.yes': 'Yes',
+    'admin.independence.no': 'No',
+    'admin.independence.conflict': 'Conflict declared',
+    'admin.independence.clear': 'No conflict',
+    'admin.independence.stale': 'Owners or directors changed since',
+    'admin.independence.blocked': 'Blocked here',
+    'admin.independence.flagged': 'Flagged false',
+    'admin.independence.history': {
+        one: '{count} version',
+        other: '{count} versions',
+    },
+    'admin.independence.version': 'Version {revision}',
+    'admin.independence.none': 'No ties declared',
+    'admin.independence.kind.declared': 'Declared',
+    'admin.independence.kind.confirmed': 'Confirmed nothing changed',
+    'admin.independence.kind.conflict': 'Conflict declared on an offer',
+    'admin.independence.kind.reviewed': 'Staff review',
+    'admin.independence.ruling.block': 'Blocked',
+    'admin.independence.ruling.unblock': 'Block lifted',
+    'admin.independence.ruling.false_declaration': 'Flagged as false',
+    'admin.independence.audit_title': '{name}’s independence declaration',
+    'admin.independence.reason': 'Reason',
+    'admin.independence.unnamed_business': 'Business',
+    'admin.independence.not_declared':
+        'No declaration yet; only compliance rulings.',
+    'admin.independence.rule.block.form': 'Block from {business}',
+    'admin.independence.rule.block.body':
+        'They won’t be offered this business’s audits. An audit they hold here moves to the next partner.',
+    'admin.independence.rule.block.cta': 'Block',
+    'admin.independence.rule.block.open': 'Block at this business',
+    'admin.independence.rule.unblock.form': 'Lift the block at {business}',
+    'admin.independence.rule.unblock.body':
+        'They can be offered this business’s audits again.',
+    'admin.independence.rule.unblock.cta': 'Lift block',
+    'admin.independence.rule.unblock.open': 'Lift the block',
+    'admin.independence.rule.false_declaration.form':
+        'Flag the declaration at {business} as false',
+    'admin.independence.rule.false_declaration.body':
+        'This goes on their record and blocks them here. An audit they hold here moves to the next partner.',
+    'admin.independence.rule.false_declaration.cta': 'Flag as false',
+    'admin.independence.rule.false_declaration.open': 'Flag as false',
     'admin.parties.coverage.status': 'Status',
     'admin.parties.coverage.accepting': 'Accepting audits',
     'admin.parties.coverage.paused': 'Paused',

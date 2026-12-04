@@ -1,6 +1,7 @@
-import { Link, useForm } from '@inertiajs/react';
+import { Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
+import { AuditDeclaration } from '@/components/admin/parties/independence';
 import { Chip, EXPLAIN } from '@/components/admin/ui';
 import { FieldError } from '@/components/rozine/form';
 import { useTranslation } from '@/hooks/use-translation';
@@ -206,250 +207,190 @@ function AuditReasonForm({
     );
 }
 
-const FACTS = [
-    'financial_interest',
-    'current_role_tie',
-    'family_or_business_conflict',
-    'unresolved_conflict',
-] as const;
-
-type Partner = BusinessAudit['partners'][number];
+type Partners = BusinessAudit['partners'];
 
 /**
- * An optional independence review of one Audit Partner against this Business, under the viewer's
- * name: the conflict facts checked, when any past role at the Business ended, what was checked and
- * why. A review that finds a conflict stops dispatch offering the partner this Business's audits.
+ * Where the panel's partner search and reason filter live: the page's query string, so the server
+ * answers with the matching partners and a reload keeps them.
  */
-function IndependenceForm({
-    partner,
-    action,
-    viewer,
-    onCancel,
-}: {
-    partner: Partner;
-    action: RouteAction;
-    viewer: StaffViewer;
-    onCancel: () => void;
-}) {
-    const { t } = useTranslation();
-    const [requestId] = useState(() => crypto.randomUUID());
-    const form = useForm({
-        financial_interest: false,
-        current_role_tie: false,
-        family_or_business_conflict: false,
-        unresolved_conflict: false,
-        role_tie_ended_on: '',
-        reference: '',
-        reason: '',
-        request_id: requestId,
-        expected_revision: partner.revision,
-        checked_at: partner.checked_at,
-    });
+function visitPartners(search: string, reason: string | null) {
+    const query = new URLSearchParams(window.location.search);
+    query.delete('partner_q');
+    query.delete('partner_reason');
 
-    const submit = (event: FormEvent) => {
-        event.preventDefault();
-        form.transform((data) => ({
-            ...data,
-            role_tie_ended_on:
-                data.role_tie_ended_on === '' ? null : data.role_tie_ended_on,
-        }));
-        form.post(action.url, { preserveScroll: true, onSuccess: onCancel });
-    };
-    const field =
-        'mt-1 w-full rounded-[11px] border border-rz-hairline bg-[#f7f9fd] px-3 py-2.5 text-[13px] text-rz-ink outline-none focus:border-rz-focus-border dark:bg-rz-field';
+    if (search.trim() !== '') {
+        query.set('partner_q', search.trim());
+    }
 
-    return (
-        <form
-            onSubmit={submit}
-            aria-label={t('admin.parties.audit.independence.form', {
-                name: partner.name,
-            })}
-            className="mt-3 rounded-[13px] border-[1.5px] border-[#1d9e75] bg-rz-surface p-4"
-        >
-            <p className={cn('text-[12.5px] leading-[1.55]', EXPLAIN)}>
-                {t('admin.parties.audit.independence.form_body')}
-            </p>
-            {FACTS.map((fact) => (
-                <label
-                    key={fact}
-                    className="mt-2.5 flex items-start gap-2 text-[12.5px] text-rz-body"
-                >
-                    <input
-                        type="checkbox"
-                        checked={form.data[fact]}
-                        onChange={(event) =>
-                            form.setData(fact, event.target.checked)
-                        }
-                        className="mt-0.5"
-                    />
-                    {t(`admin.parties.audit.independence.fact.${fact}`)}
-                </label>
-            ))}
-            <label className="mt-2.5 block text-[11px] font-bold text-rz-slate">
-                {t('admin.parties.audit.independence.field.ended')}
-                <input
-                    type="date"
-                    value={form.data.role_tie_ended_on}
-                    onChange={(event) =>
-                        form.setData('role_tie_ended_on', event.target.value)
-                    }
-                    className={field}
-                />
-            </label>
-            <label className="mt-2.5 block text-[11px] font-bold text-rz-slate">
-                {t('admin.parties.audit.independence.field.reference')}
-                <input
-                    value={form.data.reference}
-                    onChange={(event) =>
-                        form.setData('reference', event.target.value)
-                    }
-                    placeholder={t(
-                        'admin.parties.audit.independence.placeholder.reference',
-                    )}
-                    className={field}
-                />
-            </label>
-            <label className="mt-2.5 block text-[11px] font-bold text-rz-slate">
-                {t('admin.parties.audit.field.reason')}
-                <textarea
-                    value={form.data.reason}
-                    onChange={(event) =>
-                        form.setData('reason', event.target.value)
-                    }
-                    aria-invalid={form.errors.reason !== undefined || undefined}
-                    aria-describedby="audit-independence-reason-error"
-                    className={cn('min-h-[60px] resize-y', field)}
-                />
-            </label>
-            <FieldError id="audit-independence-reason-error">
-                {form.errors.reason}
-            </FieldError>
-            <p className="mt-2 text-[11.5px] text-rz-muted">
-                {t('admin.stage.logged_as', {
-                    name: viewer.name,
-                    role: t(`admin.role.${viewer.role}`),
-                })}
-            </p>
-            <div className="mt-3 flex gap-2.5">
-                <button
-                    type="button"
-                    onClick={onCancel}
-                    className="h-[40px] rounded-[11px] border border-rz-hairline bg-rz-surface px-4 text-[13px] font-semibold text-rz-slate"
-                >
-                    {t('admin.stage.cancel')}
-                </button>
-                <button
-                    type="submit"
-                    disabled={
-                        form.data.reference.trim() === '' ||
-                        form.data.reason.trim() === '' ||
-                        form.processing
-                    }
-                    aria-busy={form.processing || undefined}
-                    className="h-[40px] flex-1 rounded-[11px] bg-[#1d9e75] text-[13px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                    {t('admin.parties.audit.independence.cta')}
-                </button>
-            </div>
-        </form>
+    if (reason !== null) {
+        query.set('partner_reason', reason);
+    }
+
+    router.get(
+        `${window.location.pathname}${query.size > 0 ? `?${query.toString()}` : ''}`,
+        {},
+        { preserveState: true, preserveScroll: true, replace: true },
     );
 }
 
 /**
- * The Audit Partners who accept this Business's district, whether each can take its audit now and,
- * if not, why; and an optional independence review for staff on the console (partners declare their
- * own conflicts, BRS v4.1 AUD-R01).
+ * The Audit Partners who accept this Business's district, as counts and grouped reasons (Erastus, 4
+ * Dec 2026): how many can take the audit now, how many can't and why, with a search. It lists the
+ * partners who can take it, or the ones a search or reason picks, never everyone. Partners declare
+ * their own independence before their first job here (BRS v4.1 AUD-R01).
  */
-function NearbyPartners({
-    partners,
-    viewer,
-}: {
-    partners: Partner[];
-    viewer: StaffViewer;
-}) {
+function NearbyPartners({ partners }: { partners: Partners }) {
     const { t } = useTranslation();
-    const [reviewing, setReviewing] = useState<string | null>(null);
+    const [search, setSearch] = useState(partners.search);
+    const filtered = partners.search !== '' || partners.reason !== null;
+    const submit = (event: FormEvent) => {
+        event.preventDefault();
+        visitPartners(search, partners.reason);
+    };
 
     return (
         <div className="mt-4 border-t border-[#e3e9f3] pt-3 dark:border-rz-border">
             <h4 className="text-[11.5px] font-bold text-rz-slate">
                 {t('admin.parties.audit.partners.title')}
             </h4>
-            <p className={cn('mt-1 text-[12px] leading-[1.5]', EXPLAIN)}>
-                {t('admin.parties.audit.partners.hint')}
+            <p className="mt-1 text-[13px] font-semibold text-rz-ink">
+                {t('admin.parties.audit.partners.counts', {
+                    can: partners.can_take,
+                    cannot: partners.cannot_take,
+                })}
             </p>
-            <ul className="mt-1.5">
-                {partners.map((partner) => (
-                    <li key={partner.party_id} className="py-1.5">
-                        <div className="flex items-center justify-between gap-3">
-                            <span className="text-[13px] text-rz-ink">
-                                {partner.name}
-                            </span>
-                            <Chip
-                                tone={
-                                    partner.blockers.length === 0
-                                        ? 'green'
-                                        : 'amber'
+            {partners.reasons.length > 0 && (
+                <div
+                    role="group"
+                    aria-label={t('admin.parties.audit.partners.reasons')}
+                    className="mt-2 flex flex-wrap gap-1.5"
+                >
+                    {partners.reasons.map((reason) => {
+                        const active = partners.reason === reason.code;
+
+                        return (
+                            <button
+                                key={reason.code}
+                                type="button"
+                                aria-pressed={active}
+                                onClick={() =>
+                                    visitPartners(
+                                        partners.search,
+                                        active ? null : reason.code,
+                                    )
                                 }
+                                className={cn(
+                                    'rounded-[9px] border px-2.5 py-1 text-left text-[11.5px] leading-[1.4] transition-colors',
+                                    active
+                                        ? 'border-[#a4521a] bg-[rgba(210,120,45,.14)] font-semibold text-[#a4521a] dark:border-[#f0a060] dark:text-[#f0a060]'
+                                        : 'border-rz-hairline text-rz-slate hover:text-rz-ink',
+                                )}
                             >
                                 {t(
-                                    partner.blockers.length === 0
-                                        ? 'admin.parties.audit.partners.can_take'
-                                        : 'admin.parties.audit.partners.cannot_take',
-                                )}
-                            </Chip>
-                        </div>
-                        {partner.blockers.length > 0 && (
-                            <ul className="mt-1 list-disc pl-4">
-                                {partner.blockers.map((blocker) => (
-                                    <li
-                                        key={blocker}
-                                        className={cn(
-                                            'text-[12px] leading-[1.5]',
-                                            EXPLAIN,
-                                        )}
-                                    >
-                                        {t(
-                                            `admin.parties.audit.blocker.${blocker}`,
-                                        )}
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                        {partner.reviewed && (
-                            <p className="mt-1 text-[11.5px] text-rz-muted">
-                                {t('admin.parties.audit.partners.reviewed')}
-                            </p>
-                        )}
-                        {partner.review !== null &&
-                            reviewing !== partner.party_id && (
-                                <button
-                                    type="button"
-                                    onClick={() =>
-                                        setReviewing(partner.party_id)
+                                    `admin.parties.audit.blocker.${reason.code}`,
+                                )}{' '}
+                                <span className="font-bold">
+                                    {reason.count}
+                                </span>
+                            </button>
+                        );
+                    })}
+                </div>
+            )}
+            <form role="search" onSubmit={submit} className="mt-2.5 flex gap-2">
+                <label htmlFor="audit-partner-search" className="sr-only">
+                    {t('admin.parties.audit.partners.search')}
+                </label>
+                <input
+                    id="audit-partner-search"
+                    type="search"
+                    value={search}
+                    maxLength={120}
+                    onChange={(event) => setSearch(event.target.value)}
+                    placeholder={t('admin.parties.audit.partners.search')}
+                    className="h-[36px] min-w-0 flex-1 rounded-[10px] border border-rz-hairline bg-[#f7f9fd] px-3 text-[13px] text-rz-ink outline-none focus:border-rz-focus-border dark:bg-rz-field"
+                />
+                <button
+                    type="submit"
+                    className="h-[36px] rounded-[10px] border border-rz-hairline px-3 text-[12.5px] font-semibold text-rz-slate"
+                >
+                    {t('admin.parties.audit.partners.find')}
+                </button>
+                {filtered && (
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setSearch('');
+                            visitPartners('', null);
+                        }}
+                        className="h-[36px] px-1 text-[12px] font-semibold text-[#157357] underline dark:text-rz-positive"
+                    >
+                        {t('admin.parties.audit.partners.clear')}
+                    </button>
+                )}
+            </form>
+            <p className={cn('mt-2 text-[11.5px] leading-[1.5]', EXPLAIN)}>
+                {filtered
+                    ? t('admin.parties.audit.partners.matched', {
+                          shown: partners.items.length,
+                          count: partners.matched,
+                      })
+                    : partners.can_take > 0
+                      ? t('admin.parties.audit.partners.showing_can', {
+                            shown: partners.items.length,
+                            count: partners.can_take,
+                        })
+                      : t('admin.parties.audit.partners.pick_reason')}
+            </p>
+            {partners.items.length > 0 && (
+                <ul className="mt-1">
+                    {partners.items.map((partner) => (
+                        <li key={partner.party_id} className="py-1.5">
+                            <div className="flex items-center justify-between gap-3">
+                                <span className="min-w-0 truncate text-[13px] text-rz-ink">
+                                    {partner.name}
+                                </span>
+                                <Chip
+                                    tone={
+                                        partner.blockers.length === 0
+                                            ? 'green'
+                                            : 'amber'
                                     }
-                                    className="mt-1 text-[12px] font-semibold text-[#157357] underline dark:text-rz-positive"
                                 >
                                     {t(
-                                        'admin.parties.audit.independence.open',
-                                        {
-                                            name: partner.name,
-                                        },
+                                        partner.blockers.length === 0
+                                            ? 'admin.parties.audit.partners.can_take'
+                                            : 'admin.parties.audit.partners.cannot_take',
                                     )}
-                                </button>
+                                </Chip>
+                            </div>
+                            {partner.blockers.length > 0 && (
+                                <p
+                                    className={cn(
+                                        'mt-0.5 text-[12px] leading-[1.5]',
+                                        EXPLAIN,
+                                    )}
+                                >
+                                    {partner.blockers
+                                        .map((blocker) =>
+                                            t(
+                                                `admin.parties.audit.blocker.${blocker}`,
+                                            ),
+                                        )
+                                        .join(' · ')}
+                                </p>
                             )}
-                        {partner.review !== null &&
-                            reviewing === partner.party_id && (
-                                <IndependenceForm
-                                    partner={partner}
-                                    action={partner.review}
-                                    viewer={viewer}
-                                    onCancel={() => setReviewing(null)}
-                                />
-                            )}
-                    </li>
-                ))}
-            </ul>
+                            <p className="mt-0.5 text-[11.5px] text-rz-muted">
+                                {t(
+                                    partner.declared
+                                        ? 'admin.parties.audit.partners.declared'
+                                        : 'admin.parties.audit.partners.first_time',
+                                )}
+                            </p>
+                        </li>
+                    ))}
+                </ul>
+            )}
         </div>
     );
 }
@@ -810,8 +751,14 @@ export function BusinessAuditSection({
                 )}
                 <StatementReviewSummary review={review} />
                 {start('review', review.request, null)}
-                {audit.partners.length > 0 && (
-                    <NearbyPartners partners={audit.partners} viewer={viewer} />
+                {audit.declaration && (
+                    <AuditDeclaration
+                        declaration={audit.declaration}
+                        partner={engagement?.partner ?? null}
+                    />
+                )}
+                {audit.partners.total > 0 && (
+                    <NearbyPartners partners={audit.partners} />
                 )}
                 {open !== null && (
                     <AuditReasonForm

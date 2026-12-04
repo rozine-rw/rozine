@@ -2,20 +2,24 @@
 
 declare(strict_types=1);
 
-use App\Application\Auditor\GetAuditorIndependence;
-use App\Application\Auditor\RecordAuditorIndependence;
-use App\Application\Identity\ConfigureStaffAccess;
-use App\Domain\Auditor\AuditorIndependence;
-use App\Domain\Identity\IdentityViolation;
-use App\Domain\Operations\CommandRejection;
+use App\Application\Auditor\DeclareAuditorIndependence;
+use App\Application\Auditor\GetAuditAssignment;
+use App\Application\Auditor\ListAuditorDeclarations;
+use App\Application\Auditor\RespondToAuditAssignment;
+use App\Application\Auditor\RuleAuditorIndependence;
+use App\Models\AuditAssignment;
 use App\Models\AuditorIndependenceReview;
+use App\Models\AuditorIndependenceRuling;
 use App\Models\AuditorIndependenceVersion;
+use App\Models\BusinessProfile;
 use App\Models\CommandOperation;
+use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Tests\Support\AuditAssignmentFixture as Fixture;
 use Tests\Support\AuditorIndependenceFixture as Independence;
 use Tests\Support\BusinessAuthorityFixture;
 
@@ -23,139 +27,174 @@ beforeEach(function (): void {
     $this->freezeTime();
 });
 
-it('records encrypted independence evidence and immutable revisions with a minimal exact retry receipt', function (): void {
-    $fixture = Independence::make();
-    $read = app(GetAuditorIndependence::class);
-    expect($read->handle($fixture['staff']->id, $fixture['business'], $fixture['party']->id))->toBeNull();
+/**
+ * Accept with the partner's own declaration, or with their "nothing has changed".
+ *
+ * @param  array<string, mixed>|null  $independence
+ * @return array<string, mixed>
+ */
+function acceptWith(AuditAssignment $assignment, int $userId, ?array $independence): array
+{
+    return app(RespondToAuditAssignment::class)->handle($userId, 1, $assignment->id, $assignment->revision, 'accept', null, '', (string) Str::uuid(), null, $independence);
+}
+
+it('asks a partner new to the Business to declare before accepting and keeps the declaration encrypted with its version', function (): void {
+    $fixture = Fixture::make(1, declared: false);
+    $assignment = Fixture::request($fixture);
+    $partner = $fixture['partners'][0];
+    $view = app(GetAuditAssignment::class)->handle($partner['user']->id, 1, $assignment->id);
+    expect($view['independence'] ?? null)->toBe(['step' => 'declare', 'answers' => null, 'declared_at' => null, 'changed' => false])
+        ->and(acceptWith($assignment, $partner['user']->id, null)['code'])->toBe('AUDITOR_INDEPENDENCE_DECLARATION_REQUIRED')
+        ->and(acceptWith($assignment, $partner['user']->id, ['confirmed' => true])['code'])->toBe('AUDITOR_INDEPENDENCE_DECLARATION_REQUIRED')
+        ->and(AuditorIndependenceReview::query()->count())->toBe(0);
+
+    $result = acceptWith($assignment, $partner['user']->id, ['answers' => Independence::answers(), 'note' => 'No ties at all.']);
+    $review = AuditorIndependenceReview::query()->firstOrFail();
+    $version = AuditorIndependenceVersion::query()->firstOrFail();
+    expect($result['code'])->toBe('ASSIGNMENT_ACCEPTED')->and($assignment->refresh()->status)->toBe('accepted')
+        ->and($review->revision)->toBe(1)->and($review->party_id)->toBe($partner['party']->id)
+        ->and($version->snapshot['source'] ?? null)->toBe('partner')->and($version->snapshot['kind'] ?? null)->toBe('declared')
+        ->and($version->reason)->toBe('No ties at all.')->and($version->actor_user_id)->toBe($partner['user']->id)
+        ->and($review->getRawOriginal('state'))->not->toContain('financial_interest')
+        ->and($version->getRawOriginal('reason'))->not->toContain('No ties');
+});
+
+it('lets a partner who already declared at the Business confirm nothing has changed in one tick', function (): void {
+    $fixture = Fixture::make(1, declared: false);
+    $partner = $fixture['partners'][0];
+    Independence::declare($fixture['business'], $partner['party']->id, userId: $partner['user']->id);
+    $assignment = Fixture::request($fixture);
+    $view = app(GetAuditAssignment::class)->handle($partner['user']->id, 1, $assignment->id);
+    expect($view['independence']['step'] ?? null)->toBe('confirm')->and($view['independence']['answers'] ?? null)->toBe(Independence::answers())
+        ->and(acceptWith($assignment, $partner['user']->id, ['confirmed' => true])['code'])->toBe('ASSIGNMENT_ACCEPTED')
+        ->and(AuditorIndependenceReview::query()->firstOrFail()->revision)->toBe(2)
+        ->and(AuditorIndependenceVersion::query()->where('revision', 2)->firstOrFail()->snapshot['kind'] ?? null)->toBe('confirmed');
+});
+
+it('asks for a fresh declaration once the Business changes its directors or owners', function (): void {
+    $fixture = Fixture::make(1, declared: false);
+    $partner = $fixture['partners'][0];
+    Independence::declare($fixture['business'], $partner['party']->id, userId: $partner['user']->id);
+    $before = BusinessProfile::query()->whereKey($fixture['business'])->value('mandate_version');
+    $authority = $fixture['authority'];
+    $authority['profile']['name'] = 'Renamed owner trading name';
+    BusinessAuthorityFixture::configure($authority, 1);
+    expect(BusinessProfile::query()->whereKey($fixture['business'])->value('mandate_version'))->toBeGreaterThan($before);
+
+    $assignment = Fixture::request($fixture);
+    $view = app(GetAuditAssignment::class)->handle($partner['user']->id, 1, $assignment->id);
+    expect($view['independence'] ?? null)->toBe(['step' => 'declare', 'answers' => null, 'declared_at' => null, 'changed' => true])
+        ->and(acceptWith($assignment, $partner['user']->id, ['confirmed' => true])['code'])->toBe('AUDITOR_INDEPENDENCE_DECLARATION_REQUIRED')
+        ->and(acceptWith($assignment, $partner['user']->id, ['answers' => Independence::answers()])['code'])->toBe('ASSIGNMENT_ACCEPTED');
+});
+
+it('records a conflict declared on an offer and moves dispatch on to the next partner', function (): void {
+    $fixture = Fixture::make(2, declared: false);
+    $assignment = Fixture::request($fixture);
+    $first = Fixture::recipient($fixture, $assignment);
+    Fixture::respond($first['user'], $assignment, 'conflict', 'My cousin keeps their books.', 'family_or_business');
+    $assignment->refresh();
+    $declaration = app(ListAuditorDeclarations::class)->own($first['user']->id, 1)[0];
+    expect($assignment->party_id)->not->toBe($first['party']->id)->and($assignment->status)->toBe('offered')
+        ->and($declaration['conflict'])->toBeTrue()->and($declaration['answers']['family_or_business'])->toBeTrue()
+        ->and($declaration['versions'][0]['kind'])->toBe('conflict');
+});
+
+it('lets a partner update a declaration at any time, keeping every version, but not declare a conflict while they hold a job there', function (): void {
+    $fixture = Fixture::make(1, declared: false);
+    $assignment = Fixture::request($fixture);
+    $partner = $fixture['partners'][0];
+    $declare = app(DeclareAuditorIndependence::class);
+    expect($declare->handle($partner['user']->id, 1, $fixture['business'], 1, Independence::answers(), '', (string) Str::uuid()))
+        ->toBe(['status' => 'rejected', 'code' => 'AUDITOR_INDEPENDENCE_NOT_FOUND']);
+    Fixture::respond($partner['user'], $assignment);
+    $conflict = [...Independence::answers(), 'other' => true];
+    expect($declare->handle($partner['user']->id, 1, $fixture['business'], 1, $conflict, 'I just bought shares.', (string) Str::uuid())['code'])->toBe('AUDITOR_INDEPENDENCE_OPEN_JOB')
+        ->and($declare->handle($partner['user']->id, 1, $fixture['business'], 3, Independence::answers(), '', (string) Str::uuid())['code'])->toBe('VERSION_CONFLICT');
+
     $request = (string) Str::uuid();
-    $result = Independence::record($fixture, request: $request);
-    $record = AuditorIndependenceReview::query()->firstOrFail();
-    $history = AuditorIndependenceVersion::query()->firstOrFail();
-    expect($result['code'])->toBe('AUDITOR_INDEPENDENCE_RECORDED')->and($result['revision'])->toBe(1)
-        ->and(Independence::record($fixture, request: $request))->toBe($result)
-        ->and($read->handle($fixture['staff']->id, $fixture['business'], $fixture['party']->id))->toBe($history->snapshot)
-        ->and($record->getRawOriginal('state'))->not->toContain('synthetic:independence-evidence', 'financial_interest')
-        ->and($history->getRawOriginal('snapshot'))->not->toContain('synthetic:independence-evidence')
-        ->and($history->getRawOriginal('reason'))->not->toContain('conflict evidence')
-        ->and($record->toArray())->not->toHaveKey('state')->and($history->toArray())->not->toHaveKeys(['snapshot', 'reason'])
-        ->and(json_encode($result, JSON_THROW_ON_ERROR))->not->toContain('financial_interest', 'synthetic:independence-evidence');
-    $changed = [...Independence::facts(), 'financial_interest' => true];
-    expect(Independence::record($fixture, facts: $changed)['code'])->toBe('VERSION_CONFLICT');
-    expect(fn () => Independence::record($fixture, request: $request, facts: $changed))->toThrow(CommandRejection::class, 'IDEMPOTENCY_CONFLICT');
-    expect(Independence::record($fixture, 1, facts: $changed)['revision'])->toBe(2)
-        ->and(Independence::record($fixture, request: $request))->toBe($result)
-        ->and($record->refresh()->state['facts']['financial_interest'])->toBeTrue();
-    $this->assertDatabaseCount('auditor_independence_reviews', 1);
-    $this->assertDatabaseCount('auditor_independence_versions', 2);
+    $updated = $declare->handle($partner['user']->id, 1, $fixture['business'], 1, Independence::answers(), 'Checked again.', $request);
+    expect($updated['status'])->toBe('completed')
+        ->and($declare->handle($partner['user']->id, 1, $fixture['business'], 1, Independence::answers(), 'Checked again.', $request)['operation_id'])->toBe($updated['operation_id'])
+        ->and(AuditorIndependenceVersion::query()->count())->toBe(2)
+        ->and(CommandOperation::query()->where('command', 'audit.independence.declare')->count())->toBe(3);
+
+    AuditAssignment::query()->whereKey($assignment->id)->update(['status' => 'completed', 'completed_at' => now()]);
+    expect($declare->handle($partner['user']->id, 1, $fixture['business'], 2, $conflict, 'I just bought shares.', (string) Str::uuid())['status'])->toBe('completed');
+    $rows = app(ListAuditorDeclarations::class)->own($partner['user']->id, 1);
+    expect($rows)->toHaveCount(1)->and($rows[0]['conflict'])->toBeTrue()->and($rows[0]['versions'])->toHaveCount(3)
+        ->and(array_column($rows[0]['versions'], 'revision'))->toBe([3, 2, 1]);
 });
 
-it('requires current Operations permission and verified authority for every declared person including the Auditor', function (): void {
-    $fixture = Independence::make();
-    $request = (string) Str::uuid();
-    Independence::record($fixture, request: $request);
-    $fixture['party']->forceFill(['verified_at' => null])->save();
-    expect(fn () => Independence::record($fixture, request: $request))->toThrow(IdentityViolation::class, 'PARTY_AUTHORITY_REQUIRED');
-    $fixture['party']->forceFill(['verified_at' => now()])->save();
-    app(ConfigureStaffAccess::class)->handle($fixture['staff']->id, true, 'Compliance can verify identity but not clear assignment conflicts.', (string) Str::uuid(), ['compliance']);
-    expect(fn () => Independence::record($fixture, request: $request))->toThrow(IdentityViolation::class, 'STAFF_PERMISSION_REQUIRED');
-    expect(fn () => app(GetAuditorIndependence::class)->handle($fixture['staff']->id, $fixture['business'], $fixture['party']->id))->toThrow(IdentityViolation::class, 'STAFF_PERMISSION_REQUIRED');
-    $this->assertDatabaseCount('auditor_independence_versions', 1);
+it('lets compliance block a partner at a Business, taking their job to the next partner, and lift the block', function (): void {
+    $fixture = Fixture::make(2, declared: false);
+    $assignment = Fixture::request($fixture);
+    $holder = Fixture::recipient($fixture, $assignment);
+    Fixture::respond($holder['user'], $assignment);
+    $rule = app(RuleAuditorIndependence::class);
+    expect($rule->handle($fixture['staff']->id, $fixture['business'], $holder['party']->id, 'unblock', 'Nothing to lift.', (string) Str::uuid())['code'])->toBe('AUDITOR_NOT_BLOCKED')
+        ->and($rule->handle($fixture['staff']->id, $fixture['business'], $holder['party']->id, 'block', 'Holds shares through a relative.', (string) Str::uuid())['code'])->toBe('AUDITOR_INDEPENDENCE_RULED');
+    $assignment->refresh();
+    $declarations = app(ListAuditorDeclarations::class)->partner($fixture['staff']->id, $holder['party']->id);
+    expect($assignment->party_id)->not->toBe($holder['party']->id)
+        ->and($declarations[0]['blocked'])->toBeTrue()->and($declarations[0]['rulings'][0])->toMatchArray(['kind' => 'block', 'reason' => 'Holds shares through a relative.']);
+
+    expect($rule->handle($fixture['staff']->id, $fixture['business'], $holder['party']->id, 'unblock', 'Shares sold.', (string) Str::uuid())['code'])->toBe('AUDITOR_INDEPENDENCE_RULED')
+        ->and(app(ListAuditorDeclarations::class)->partner($fixture['staff']->id, $holder['party']->id)[0]['blocked'])->toBeFalse();
 });
 
-it('never lets a submitted false flag clear an actual current mandate relationship', function (): void {
-    $fixture = Independence::make();
-    $fixture['party'] = $fixture['authority']['people'][0];
-    Independence::record($fixture);
-    expect(AuditorIndependenceReview::query()->firstOrFail()->state['facts']['current_role_tie'])->toBeTrue();
+it('flags a false declaration on the partner record and keeps them out of the Business', function (): void {
+    $fixture = Fixture::make(2, declared: false);
+    $partner = $fixture['partners'][0];
+    $rule = app(RuleAuditorIndependence::class);
+    expect($rule->handle($fixture['staff']->id, $fixture['business'], $partner['party']->id, 'false_declaration', 'Undisclosed directorship.', (string) Str::uuid())['code'])
+        ->toBe('AUDITOR_INDEPENDENCE_NOT_FOUND');
+    Independence::declare($fixture['business'], $partner['party']->id, userId: $partner['user']->id);
+    expect($rule->handle($fixture['staff']->id, $fixture['business'], $partner['party']->id, 'false_declaration', 'Undisclosed directorship.', (string) Str::uuid())['code'])
+        ->toBe('AUDITOR_INDEPENDENCE_RULED');
+    $row = app(ListAuditorDeclarations::class)->partner($fixture['staff']->id, $partner['party']->id)[0];
+    expect($row['flagged'])->toBeTrue()->and($row['blocked'])->toBeTrue()
+        ->and(Fixture::request($fixture)->party_id)->not->toBe($partner['party']->id);
 });
 
-it('requires renewed review after the Business mandate changes and preserves old reviewed facts', function (): void {
-    $fixture = Independence::make();
-    Independence::record($fixture);
-    $state = AuditorIndependenceReview::query()->firstOrFail()->state;
-    $policy = new AuditorIndependence;
-    expect($policy->facts($state, 1, now()->toDateTimeImmutable()))->toBe(Independence::facts());
-    BusinessAuthorityFixture::configure($fixture['authority'], 1);
-    expect(fn () => $policy->facts($state, 2, now()->toDateTimeImmutable()))->toThrow(CommandRejection::class, 'AUDITOR_INDEPENDENCE_REVIEW_REQUIRED');
-    Independence::record($fixture, 1);
-    expect(AuditorIndependenceReview::query()->firstOrFail()->state['mandate_version'])->toBe(2)
-        ->and(AuditorIndependenceVersion::query()->where('revision', 1)->firstOrFail()->snapshot['state'])->toBe($state);
+it('lets only staff who verify partners rule on or read declarations', function (): void {
+    $fixture = Fixture::make(1, declared: false);
+    $partner = $fixture['partners'][0];
+    $outsider = User::factory()->create();
+    expect(fn () => app(RuleAuditorIndependence::class)->handle($outsider->id, $fixture['business'], $partner['party']->id, 'block', 'No access.', (string) Str::uuid()))
+        ->toThrow(Exception::class)
+        ->and(fn () => app(ListAuditorDeclarations::class)->partner($outsider->id, $partner['party']->id))->toThrow(Exception::class)
+        ->and(AuditorIndependenceRuling::query()->count())->toBe(0);
 });
 
-it('denies missing malformed or future independence facts instead of treating them as clearance', function (string $case): void {
-    $review = AuditorIndependenceReview::factory()->make()->state;
-    if ($case === 'missing') {
-        $review = null;
-    } elseif ($case === 'malformed') {
-        $review['checked_at'] = 'unknown';
-    } else {
-        $review['checked_at'] = now('UTC')->addSecond()->format('Y-m-d\TH:i:s\Z');
-    }
-    expect(fn () => (new AuditorIndependence)->facts($review, 1, now()->toDateTimeImmutable()))->toThrow(CommandRejection::class, 'AUDITOR_INDEPENDENCE_REVIEW_REQUIRED');
-})->with(['missing', 'malformed', 'future']);
+it('saves a profile update over the web and shows staff every version with block, lift and flag', function (): void {
+    $this->withoutVite();
+    $fixture = Fixture::make(1, declared: false);
+    $partner = $fixture['partners'][0];
+    $assignment = Fixture::request($fixture);
+    Fixture::respond($partner['user'], $assignment);
+    AuditAssignment::query()->whereKey($assignment->id)->update(['status' => 'completed', 'completed_at' => now()]);
 
-it('validates exact conflict facts time and review evidence without persisting a partial decision', function (string $case, string $code): void {
-    $fixture = Independence::make();
-    $facts = Independence::facts();
-    $time = now('UTC')->format('Y-m-d\TH:i:s\Z');
-    $reference = 'synthetic:review';
-    $reason = 'Reviewed full conflict evidence.';
-    switch ($case) {
-        case 'missing flag': unset($facts['financial_interest']);
-            break;
-        case 'unknown flag': $facts['rating'] = 'Strong';
-            break;
-        case 'false text': $facts['financial_interest'] = 'false';
-            break;
-        case 'role flag': $facts['current_role_tie'] = 0;
-            break;
-        case 'family flag': $facts['family_or_business_conflict'] = null;
-            break;
-        case 'unresolved flag': $facts['unresolved_conflict'] = [];
-            break;
-        case 'ended number': $facts['role_tie_ended_at'] = 0;
-            break;
-        case 'ended malformed': $facts['role_tie_ended_at'] = 'yesterday';
-            break;
-        case 'ended future': $facts['role_tie_ended_at'] = now('UTC')->addSecond()->format('Y-m-d\TH:i:s\Z');
-            break;
-        case 'future check': $time = now('UTC')->addSecond()->format('Y-m-d\TH:i:s\Z');
-            break;
-        case 'invalid check': $time = '2026-02-30T00:00:00Z';
-            break;
-        case 'empty reference': $reference = '';
-            break;
-        case 'long reference': $reference = str_repeat('x', 256);
-            break;
-        case 'control reason': $reason = "hidden\u{202E}reason";
-            break;
-    }
-    $request = (string) Str::uuid();
-    $action = fn (): array => app(RecordAuditorIndependence::class)->handle($fixture['staff']->id, $fixture['business'], $fixture['party']->id, 0,
-        $facts, $time, $reference, $reason, $request);
-    $result = $action();
-    expect($result['code'])->toBe($code)->and($result['http_status'])->toBe(422)->and($action())->toBe($result);
-    $this->assertDatabaseCount('auditor_independence_reviews', 0);
-    $this->assertDatabaseCount('auditor_independence_versions', 0);
-})->with([
-    ['missing flag', 'AUDITOR_INDEPENDENCE_FACTS_INVALID'], ['unknown flag', 'AUDITOR_INDEPENDENCE_FACTS_INVALID'],
-    ['false text', 'AUDITOR_INDEPENDENCE_FACTS_INVALID'], ['role flag', 'AUDITOR_INDEPENDENCE_FACTS_INVALID'],
-    ['family flag', 'AUDITOR_INDEPENDENCE_FACTS_INVALID'], ['unresolved flag', 'AUDITOR_INDEPENDENCE_FACTS_INVALID'],
-    ['ended number', 'AUDITOR_INDEPENDENCE_FACTS_INVALID'], ['ended malformed', 'AUDITOR_INDEPENDENCE_FACTS_INVALID'], ['ended future', 'AUDITOR_INDEPENDENCE_FACTS_INVALID'],
-    ['future check', 'AUDITOR_INDEPENDENCE_TIME_INVALID'], ['invalid check', 'AUDITOR_INDEPENDENCE_TIME_INVALID'],
-    ['empty reference', 'AUDITOR_INDEPENDENCE_EVIDENCE_REQUIRED'], ['long reference', 'AUDITOR_INDEPENDENCE_EVIDENCE_REQUIRED'], ['control reason', 'AUDITOR_INDEPENDENCE_EVIDENCE_REQUIRED'],
-]);
+    $this->actingAs($partner['user'])->get(route('auditor.profile'))->assertOk()
+        ->assertInertia(fn ($page) => $page->where('independence.0.business_id', $fixture['business'])->where('independence.0.revision', 1)
+            ->where('independence.0.update.url', '/auditor/independence/'.$fixture['business']));
+    $this->post('/auditor/independence/'.$fixture['business'], ['expected_revision' => 9, 'request_id' => (string) Str::uuid(), 'answers' => Independence::answers()])
+        ->assertSessionHasErrors('independence');
+    $this->post('/auditor/independence/'.$fixture['business'], ['expected_revision' => 1, 'request_id' => (string) Str::uuid(),
+        'answers' => [...Independence::answers(), 'role_tie' => true], 'note' => 'Joined their board.'])
+        ->assertRedirect(route('auditor.profile', ['section' => 'independence']));
 
-it('records ended ties and refuses to replace a newer review with an older observation', function (): void {
-    $fixture = Independence::make();
-    $facts = [...Independence::facts(), 'role_tie_ended_at' => now('UTC')->subMonths(23)->format('Y-m-d\TH:i:s\Z')];
-    Independence::record($fixture, facts: $facts);
-    expect(AuditorIndependenceReview::query()->firstOrFail()->state['facts'])->toBe($facts);
-    expect(app(RecordAuditorIndependence::class)->handle($fixture['staff']->id, $fixture['business'], $fixture['party']->id, 1,
-        Independence::facts(), now('UTC')->subSecond()->format('Y-m-d\TH:i:s\Z'), 'synthetic:older', 'Older evidence.', (string) Str::uuid())['code'])->toBe('AUDITOR_INDEPENDENCE_TIME_INVALID');
+    $this->actingAs($fixture['staff'])->get(route('staff.auditors.show', ['auditor' => $partner['party']->id]))->assertOk()
+        ->assertInertia(fn ($page) => $page->where('party.independence.0.conflict', true)->where('party.independence.0.versions.0.note', 'Joined their board.')
+            ->where('party.independence.0.rule.url', '/admin/auditors/'.$partner['party']->id.'/independence/'.$fixture['business']));
+    $this->post('/admin/auditors/'.$partner['party']->id.'/independence/'.$fixture['business'], ['kind' => 'false_declaration', 'reason' => 'Board seat hidden earlier.', 'request_id' => (string) Str::uuid()])
+        ->assertRedirect(route('staff.auditors.show', ['auditor' => $partner['party']->id]));
+    $this->post('/admin/auditors/'.$partner['party']->id.'/independence/'.$fixture['business'], ['kind' => 'remove', 'reason' => 'x', 'request_id' => (string) Str::uuid()])
+        ->assertSessionHasErrors('kind');
+    expect(AuditorIndependenceRuling::query()->sole()->kind)->toBe('false_declaration');
 });
 
-it('enforces immutable independence history valid revisions and one current review per pair', function (): void {
+it('enforces immutable declaration and ruling history and one current declaration per pair', function (): void {
     $history = AuditorIndependenceVersion::factory()->create();
     expect(fn () => DB::transaction(fn () => $history->forceFill(['actor_user_id' => 42])->save()))->toThrow(QueryException::class, 'immutable');
     expect(fn () => DB::transaction(fn () => $history->delete()))->toThrow(QueryException::class, 'immutable');
@@ -164,28 +203,38 @@ it('enforces immutable independence history valid revisions and one current revi
     expect(fn () => DB::transaction(fn () => AuditorIndependenceReview::factory()->create([
         'business_id' => $history->snapshot['business_id'], 'party_id' => $history->snapshot['party_id'],
     ])))->toThrow(QueryException::class);
+    $ruling = AuditorIndependenceRuling::factory()->create();
+    expect(fn () => DB::transaction(fn () => $ruling->forceFill(['reason' => 'Changed.'])->save()))->toThrow(QueryException::class, 'immutable')
+        ->and(fn () => DB::transaction(fn () => $ruling->delete()))->toThrow(QueryException::class, 'immutable')
+        ->and(fn () => DB::transaction(fn () => AuditorIndependenceRuling::factory()->create(['kind' => 'pardon'])))->toThrow(QueryException::class)
+        ->and($ruling->getRawOriginal('reason'))->not->toContain('Synthetic');
 });
 
-it('rolls back the review and receipt if immutable history cannot be stored', function (): void {
-    $fixture = Independence::make();
+it('rolls back the acceptance and its receipt if the declaration history cannot be stored', function (): void {
+    $fixture = Fixture::make(1, declared: false);
+    $assignment = Fixture::request($fixture);
     $count = CommandOperation::query()->count();
     $event = 'eloquent.creating: '.AuditorIndependenceVersion::class;
     Event::listen($event, fn () => throw new RuntimeException('Synthetic independence failure'));
     try {
-        expect(fn () => Independence::record($fixture))->toThrow(RuntimeException::class, 'Synthetic independence failure');
+        expect(fn () => Fixture::respond($fixture['partners'][0]['user'], $assignment))->toThrow(RuntimeException::class, 'Synthetic independence failure');
     } finally {
         Event::forget($event);
     }
+    expect($assignment->refresh()->status)->toBe('offered');
     $this->assertDatabaseCount('auditor_independence_reviews', 0);
-    $this->assertDatabaseCount('auditor_independence_versions', 0);
     $this->assertDatabaseCount('command_operations', $count);
 });
 
 it('reverses and reapplies the isolated independence history schema', function (): void {
+    $rulings = require database_path('migrations/2026_12_04_093000_create_auditor_independence_rulings.php');
     $migration = require database_path('migrations/2026_09_24_110246_create_auditor_independence_reviews_and_history.php');
+    $rulings->down();
     $migration->down();
-    expect(Schema::hasTable('auditor_independence_reviews'))->toBeFalse();
+    expect(Schema::hasTable('auditor_independence_reviews'))->toBeFalse()->and(Schema::hasTable('auditor_independence_rulings'))->toBeFalse();
     $migration->up();
+    $rulings->up();
     expect(Schema::hasTable('auditor_independence_versions'))->toBeTrue()
-        ->and(AuditorIndependenceVersion::factory()->create()->snapshot['revision'])->toBe(1);
+        ->and(AuditorIndependenceVersion::factory()->create()->snapshot['revision'])->toBe(1)
+        ->and(AuditorIndependenceRuling::factory()->create()->kind)->toBe('block');
 });

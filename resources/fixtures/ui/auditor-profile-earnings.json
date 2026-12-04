@@ -220,6 +220,10 @@
                     "url": "/preview/auditor-profile-availability",
                     "method": "get"
                 },
+                "independence": {
+                    "url": "/preview/auditor-profile-independence",
+                    "method": "get"
+                },
                 "telemetry": {
                     "url": "/preview/auditor-profile-telemetry",
                     "method": "get"
@@ -261,6 +265,7 @@
                 "url": "/preview/auditor-profile",
                 "method": "post"
             }
-        }
+        },
+        "independence": []
     }
 }

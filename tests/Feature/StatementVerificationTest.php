@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Application\Auditor\RecordAuditorIndependence;
 use App\Application\Auditor\RespondToAuditAssignment;
 use App\Application\Auditor\SubmitAuditorAccreditation;
 use App\Application\Auditor\WithdrawAuditorAccreditation;
@@ -21,6 +20,7 @@ use App\Domain\Operations\CommandRejection;
 use App\Domain\Operations\OperationResult;
 use App\Domain\Underwriting\CashFlowEvidence;
 use App\Models\AuditorIndependenceReview;
+use App\Models\AuditorIndependenceRuling;
 use App\Models\AuditorProfile;
 use App\Models\BusinessMandate;
 use App\Models\CommandOperation;
@@ -38,7 +38,6 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Tests\Support\AuditAssignmentFixture as Fixture;
 use Tests\Support\AuditorFixture;
-use Tests\Support\AuditorIndependenceFixture;
 use Tests\Support\BusinessAuthorityFixture;
 use Tests\Support\StatementFixture;
 
@@ -447,8 +446,7 @@ it('preserves historical source verification while withdrawing its current statu
         $authority['profile']['name'] = 'Updated legal business name';
         BusinessAuthorityFixture::configure($authority, 1);
     } elseif ($fault === 'review') {
-        app(RecordAuditorIndependence::class)->handle($fixture['staff']->id, $fixture['business'], $partner['party']->id, 1,
-            [...AuditorIndependenceFixture::facts(), 'financial_interest' => true], now('UTC')->format('Y-m-d\TH:i:s\Z'), 'new:interest', 'Current interest found.', (string) Str::uuid());
+        AuditorIndependenceRuling::factory()->create(['business_id' => $fixture['business'], 'party_id' => $partner['party']->id]);
     } else {
         $independence = AuditorIndependenceReview::query()->firstOrFail();
         $independence->forceFill(['state' => [...$independence->state, 'mandate_version' => 99]])->save();

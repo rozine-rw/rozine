@@ -2924,7 +2924,7 @@ const fr: Catalog = {
     'admin.kyc.submitted_ago': 'Envoyé {ago}',
     'admin.kyc.checks.passed': 'Tous les contrôles KYC automatiques réussis',
     'admin.kyc.checks.screening':
-        "Âge, numéro d'identité, documents, selfie · pas encore de filtrage",
+        "Âge, numéro d'identité, documents, selfie · sanctions et PPE filtrées chaque heure et avant l'approbation",
     'admin.kyc.check.age': '18 ans ou plus',
     'admin.kyc.check.id_number': "Format du numéro d'identité",
     'admin.kyc.check.documents': 'Photos du document envoyées',
@@ -2932,7 +2932,10 @@ const fr: Catalog = {
     'admin.kyc.stats.aml': 'Alertes LBC',
     'admin.kyc.stats.sanctions': 'Correspondances sanctions',
     'admin.kyc.stats.not_connected': 'Non connecté',
-    'admin.kyc.stats.screening_sub': 'Filtrage (KYC-R04) pas encore disponible',
+    'admin.kyc.stats.aml_sub':
+        "La surveillance des transactions n'est pas encore connectée",
+    'admin.kyc.stats.sanctions_sub':
+        'Correspondances sanctions ou PPE ouvertes, levées dans Exceptions',
     'admin.kyc.col.status': 'Statut',
     'admin.kyc.col.decision': 'Décision',
     'admin.kyc.review': 'Examiner',
@@ -4190,27 +4193,23 @@ const fr: Catalog = {
     'admin.parties.audit.reason.AUDIT_INDEPENDENCE_REVIEW_REQUIRED':
         'Des partenaires d’audit acceptent le district de cette entreprise, mais aucun n’a été examiné comme indépendant de celle-ci pour son mandat actuel : l’affectation ne peut pas le leur proposer. Enregistrez un examen d’indépendance pour un partenaire ci-dessous. Tentatives d’affectation utilisées : {attempts} sur 3.',
     'admin.parties.audit.partners.title': 'Partenaires d’audit de ce district',
-    'admin.parties.audit.partners.reviewed': 'Indépendance examinée',
-    'admin.parties.audit.partners.unreviewed': 'Non examiné',
-    'admin.parties.audit.independence.open':
-        'Enregistrer un examen d’indépendance de {name} (facultatif)',
-    'admin.parties.audit.independence.form': 'Examen d’indépendance de {name}',
-    'admin.parties.audit.independence.form_body':
-        'Indiquez ce que vous avez vérifié sur les liens de ce partenaire avec l’entreprise. Si l’un de ces points s’applique, ou si un rôle passé ici a pris fin il y a moins de 24 mois, l’affectation cesse de lui proposer les audits de cette entreprise.',
-    'admin.parties.audit.independence.fact.financial_interest':
-        'A un intérêt financier dans l’entreprise',
-    'admin.parties.audit.independence.fact.current_role_tie':
-        'Occupe actuellement un rôle dans l’entreprise',
-    'admin.parties.audit.independence.fact.family_or_business_conflict':
-        'A un lien familial ou d’affaires avec ses propriétaires',
-    'admin.parties.audit.independence.fact.unresolved_conflict':
-        'A un autre conflit non résolu',
-    'admin.parties.audit.independence.field.ended':
-        'S’il a occupé un rôle ici, la date de fin (facultatif)',
-    'admin.parties.audit.independence.field.reference': 'Preuves vérifiées',
-    'admin.parties.audit.independence.placeholder.reference':
-        'ex. Déclaration du partenaire du 30 oct. et registre des actionnaires RDB.',
-    'admin.parties.audit.independence.cta': 'Enregistrer l’examen',
+    'admin.parties.audit.partners.counts':
+        '{can} peuvent le prendre · {cannot} ne peuvent pas',
+    'admin.parties.audit.partners.reasons':
+        'Pourquoi des partenaires ne peuvent pas le prendre',
+    'admin.parties.audit.partners.search': 'Rechercher un partenaire par nom',
+    'admin.parties.audit.partners.find': 'Rechercher',
+    'admin.parties.audit.partners.clear': 'Effacer',
+    'admin.parties.audit.partners.matched':
+        '{shown} partenaires affichés sur {count} correspondants.',
+    'admin.parties.audit.partners.showing_can':
+        '{shown} affichés sur les {count} partenaires qui peuvent le prendre. Choisissez une raison ci-dessus ou recherchez pour voir les autres.',
+    'admin.parties.audit.partners.pick_reason':
+        'Aucun partenaire ne peut le prendre pour l’instant. Choisissez une raison ci-dessus, ou recherchez par nom, pour voir qui est retenu.',
+    'admin.parties.audit.partners.declared':
+        'A déjà déclaré son indépendance ici',
+    'admin.parties.audit.partners.first_time':
+        'Déclare son indépendance en acceptant',
     'admin.parties.audit.next.title': 'Prochaines étapes',
     'admin.parties.audit.step.requested': 'Demandé le {date}',
     'admin.parties.audit.step.waiting':
@@ -4232,8 +4231,6 @@ const fr: Catalog = {
     },
     'admin.parties.audit.partners.can_take': 'Peut le prendre',
     'admin.parties.audit.partners.cannot_take': 'Ne peut pas le prendre',
-    'admin.parties.audit.partners.hint':
-        'Chaque partenaire déclare lui-même ses conflits lorsqu’une mission lui est proposée (BRS AUD-R01) : aucun examen n’est requis avant l’affectation. N’enregistrez un examen d’indépendance que si vous avez connaissance d’un conflit.',
     'admin.parties.audit.blocker.AUDITOR_ROLE_INACTIVE':
         'Son rôle d’auditeur n’est pas actif ou vérifié.',
     'admin.parties.audit.blocker.ACCREDITATION_SUSPENDED':
@@ -4258,6 +4255,10 @@ const fr: Catalog = {
         'Rotation : il a scellé les 3 derniers rapports de cette entreprise.',
     'admin.parties.audit.blocker.AUDITOR_CONFLICT':
         'Un conflit d’intérêts est enregistré avec cette entreprise.',
+    'admin.parties.audit.blocker.AUDITOR_BLOCKED':
+        'La conformité l’a exclu de cette entreprise.',
+    'admin.parties.audit.blocker.AUDITOR_ALREADY_OFFERED':
+        'Cet audit lui a déjà été proposé.',
     'admin.parties.audit.blocker.AUDITOR_OUTSIDE_COVERAGE':
         'Il n’accepte pas le district de cette entreprise.',
     'admin.parties.audit.review.title': 'Examen des relevés',
@@ -5177,6 +5178,52 @@ const fr: Catalog = {
     'auditor.profile.section.security': 'Sécurité et appareils',
     'auditor.profile.section.learn': 'Académie des auditeurs',
     'auditor.profile.section.legal': 'Conditions et mentions légales',
+    'auditor.profile.section.independence': 'Indépendance',
+    'auditor.independence.section': 'Indépendance',
+    'auditor.independence.section_sub':
+        'Votre déclaration d’indépendance pour chaque entreprise auditée. Mettez-la à jour à tout moment ; chaque version est conservée.',
+    'auditor.independence.empty':
+        'Vous déclarez votre indépendance en acceptant votre première mission dans une entreprise. Vos déclarations s’affichent ici.',
+    'auditor.independence.title': 'Indépendance vis-à-vis de {business}',
+    'auditor.independence.lead':
+        'Avant votre première mission dans une entreprise, indiquez vos éventuels liens avec elle. Cela prend une minute et tient dans le délai Flash.',
+    'auditor.independence.confirm_title_lead':
+        'Vous avez déjà déclaré votre indépendance ici.',
+    'auditor.independence.confirm_lead':
+        'Votre déclaration du {date} indique que vous n’avez aucun lien avec cette entreprise.',
+    'auditor.independence.unchanged': 'Rien n’a changé depuis',
+    'auditor.independence.something_changed': 'Quelque chose a changé',
+    'auditor.independence.accept': 'Accepter la mission',
+    'auditor.independence.changed':
+        'Cette entreprise a changé de dirigeants ou de propriétaires depuis votre dernière déclaration : déclarez de nouveau.',
+    'auditor.independence.conflict_note':
+        'Un « oui » signifie que vous ne pouvez pas auditer cette entreprise. Déclarez le conflit et la mission passe au partenaire suivant. Votre déclaration est conservée à votre dossier.',
+    'auditor.independence.note': 'Un ajout (facultatif)',
+    'auditor.independence.note_placeholder':
+        'ex. J’ai audité l’un de ses fournisseurs en 2025.',
+    'auditor.independence.cancel': 'Annuler',
+    'auditor.independence.declare_conflict': 'Déclarer le conflit',
+    'auditor.independence.question.financial_interest':
+        'Vous ou votre famille détenez-vous un intérêt financier dans cette entreprise ?',
+    'auditor.independence.question.role_tie':
+        'Avez-vous exercé une fonction dans cette entreprise au cours des 24 derniers mois ?',
+    'auditor.independence.question.family_or_business':
+        'Avez-vous des liens familiaux ou d’affaires avec ses propriétaires ou dirigeants ?',
+    'auditor.independence.question.other': 'Un autre conflit d’intérêts ?',
+    'auditor.independence.yes': 'Oui',
+    'auditor.independence.no': 'Non',
+    'auditor.independence.update_title':
+        'Mettre à jour votre déclaration pour {business}',
+    'auditor.independence.update_lead':
+        'Vos réponses sont enregistrées comme une nouvelle version. En cas de conflit, les audits de cette entreprise ne vous seront plus proposés.',
+    'auditor.independence.save_failed': 'Enregistrement impossible. Réessayez.',
+    'auditor.independence.save': 'Enregistrer la déclaration',
+    'auditor.independence.blocked': 'La conformité vous a exclu ici',
+    'auditor.independence.conflict': 'Conflit déclaré',
+    'auditor.independence.clear': 'Aucun conflit',
+    'auditor.independence.stale':
+        'Propriétaires modifiés : déclarez de nouveau',
+    'auditor.independence.update': 'Mettre à jour',
     'auditor.profile.contact.title': 'Informations personnelles',
     'auditor.profile.contact.phone': 'Téléphone',
     'auditor.profile.contact.email': 'E-mail',
@@ -10955,6 +11002,64 @@ const fr: Catalog = {
     'admin.parties.audit.reason.AUDIT_NO_PARTNER_IN_DISTRICT':
         'Aucun partenaire d’audit n’accepte d’audits dans le district de cette entreprise. Approuvez un partenaire qui le couvre, ou demandez à un partenaire de l’ajouter à ses districts. Tentatives d’affectation utilisées : {attempts} sur 3.',
     'admin.parties.coverage.title': 'Couverture d’affectation',
+    'admin.independence.title': 'Déclarations d’indépendance',
+    'admin.independence.hint':
+        'Ce que ce partenaire a déclaré pour chaque entreprise qu’il audite, chaque version, et les décisions de la conformité. Excluez-le d’une entreprise, levez une exclusion ou signalez une déclaration comme fausse.',
+    'admin.independence.empty':
+        'Ce partenaire n’a encore rien déclaré. Il déclare avant sa première mission dans chaque entreprise.',
+    'admin.independence.question.financial_interest':
+        'Intérêt financier dans l’entreprise',
+    'admin.independence.question.role_tie':
+        'Une fonction dans l’entreprise, actuelle ou dans les 24 derniers mois',
+    'admin.independence.question.family_or_business':
+        'Liens familiaux ou d’affaires avec ses propriétaires ou dirigeants',
+    'admin.independence.question.other': 'Tout autre conflit',
+    'admin.independence.short.financial_interest': 'intérêt financier',
+    'admin.independence.short.role_tie': 'fonction',
+    'admin.independence.short.family_or_business':
+        'lien familial ou d’affaires',
+    'admin.independence.short.other': 'autre conflit',
+    'admin.independence.yes': 'Oui',
+    'admin.independence.no': 'Non',
+    'admin.independence.conflict': 'Conflit déclaré',
+    'admin.independence.clear': 'Aucun conflit',
+    'admin.independence.stale': 'Propriétaires ou dirigeants modifiés depuis',
+    'admin.independence.blocked': 'Exclu ici',
+    'admin.independence.flagged': 'Signalée fausse',
+    'admin.independence.history': {
+        one: '{count} version',
+        other: '{count} versions',
+    },
+    'admin.independence.version': 'Version {revision}',
+    'admin.independence.none': 'Aucun lien déclaré',
+    'admin.independence.kind.declared': 'Déclarée',
+    'admin.independence.kind.confirmed': 'Rien n’a changé, confirmé',
+    'admin.independence.kind.conflict': 'Conflit déclaré sur une offre',
+    'admin.independence.kind.reviewed': 'Revue du personnel',
+    'admin.independence.ruling.block': 'Exclu',
+    'admin.independence.ruling.unblock': 'Exclusion levée',
+    'admin.independence.ruling.false_declaration': 'Signalée comme fausse',
+    'admin.independence.audit_title': 'Déclaration d’indépendance de {name}',
+    'admin.independence.reason': 'Motif',
+    'admin.independence.unnamed_business': 'Entreprise',
+    'admin.independence.not_declared':
+        'Pas encore de déclaration ; seulement des décisions de la conformité.',
+    'admin.independence.rule.block.form': 'Exclure de {business}',
+    'admin.independence.rule.block.body':
+        'Les audits de cette entreprise ne lui seront plus proposés. Un audit qu’il détient ici passe au partenaire suivant.',
+    'admin.independence.rule.block.cta': 'Exclure',
+    'admin.independence.rule.block.open': 'Exclure de cette entreprise',
+    'admin.independence.rule.unblock.form': 'Lever l’exclusion pour {business}',
+    'admin.independence.rule.unblock.body':
+        'Les audits de cette entreprise pourront de nouveau lui être proposés.',
+    'admin.independence.rule.unblock.cta': 'Lever l’exclusion',
+    'admin.independence.rule.unblock.open': 'Lever l’exclusion',
+    'admin.independence.rule.false_declaration.form':
+        'Signaler la déclaration pour {business} comme fausse',
+    'admin.independence.rule.false_declaration.body':
+        'Cela figure à son dossier et l’exclut ici. Un audit qu’il détient ici passe au partenaire suivant.',
+    'admin.independence.rule.false_declaration.cta': 'Signaler comme fausse',
+    'admin.independence.rule.false_declaration.open': 'Signaler comme fausse',
     'admin.parties.coverage.status': 'Statut',
     'admin.parties.coverage.accepting': 'Accepte des audits',
     'admin.parties.coverage.paused': 'En pause',

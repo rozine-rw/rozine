@@ -21,6 +21,18 @@ import { inertia, resetInertia } from './inertia-mock';
 
 vi.mock('@inertiajs/react', () => import('./inertia-mock'));
 
+/** An audit panel with no partner in the district. */
+const NO_PARTNERS = {
+    total: 0,
+    can_take: 0,
+    cannot_take: 0,
+    reasons: [],
+    items: [],
+    matched: 0,
+    search: '',
+    reason: null,
+};
+
 const props = (fixture: { props: unknown }) =>
     structuredClone(fixture.props) as AdminPartiesProps & LicenceQueues;
 
@@ -270,6 +282,77 @@ describe('Party directories', () => {
             'text-[#7a5d33]',
             'dark:text-[#f0a060]',
         );
+    });
+
+    it('shows a partner’s independence declarations with every version, and blocks them at a business with a reason', async () => {
+        inertia.succeed = true;
+        const fixture = props(licenceFixture);
+        const answers = {
+            financial_interest: false,
+            role_tie: true,
+            family_or_business: false,
+            other: false,
+        };
+
+        fixture.party = {
+            ...party(licenceFixture),
+            independence: [
+                {
+                    business_id: 'biz_1',
+                    business: 'Kivu Harvest',
+                    revision: 2,
+                    current: true,
+                    answers,
+                    conflict: true,
+                    blocked: false,
+                    flagged: false,
+                    versions: [
+                        {
+                            revision: 2,
+                            kind: 'declared',
+                            source: 'partner',
+                            answers,
+                            note: 'Joined their board.',
+                            at: '2026-12-04T08:00:00Z',
+                            by: 'Amina Uwase',
+                        },
+                    ],
+                    rulings: [],
+                    rule: {
+                        url: '/admin/auditors/party_a/independence/biz_1',
+                        method: 'post',
+                    },
+                },
+            ],
+        };
+        const { user } = renderWithUser(<AdminParties {...fixture} />);
+
+        await user.click(screen.getByRole('tab', { name: 'Controls' }));
+        const section = screen.getByRole('region', {
+            name: 'Independence declarations',
+        });
+
+        expect(section).toHaveTextContent('Kivu Harvest');
+        expect(section).toHaveTextContent('Conflict declared');
+        expect(section).toHaveTextContent('Joined their board.');
+        await user.click(
+            within(section).getByRole('button', {
+                name: 'Block at this business',
+            }),
+        );
+        const form = within(section).getByRole('form', {
+            name: 'Block from Kivu Harvest',
+        });
+
+        await user.type(
+            within(form).getByLabelText('Reason'),
+            'Sits on their board.',
+        );
+        await user.click(within(form).getByRole('button', { name: 'Block' }));
+        expect(inertia.posts[0]).toMatchObject({
+            url: '/admin/auditors/party_a/independence/biz_1',
+            data: { kind: 'block', reason: 'Sits on their board.' },
+        });
     });
 
     it('keeps a licence awaiting a name identifiable and reviewable', () => {
@@ -1531,7 +1614,8 @@ describe('Party 360', () => {
         withdraw: null,
         close: null,
         remedy: null,
-        partners: [],
+        partners: NO_PARTNERS,
+        declaration: null,
     };
 
     it("shows a Business's readiness requirements with their status and date (RDY-R03)", async () => {
@@ -1796,7 +1880,8 @@ describe('Party 360', () => {
                     withdraw: null,
                     close: null,
                     remedy: null,
-                    partners: [],
+                    partners: NO_PARTNERS,
+                    declaration: null,
                 })}
             />,
         );
@@ -1879,7 +1964,8 @@ describe('Party 360', () => {
                     withdraw: null,
                     close: null,
                     remedy: null,
-                    partners: [],
+                    partners: NO_PARTNERS,
+                    declaration: null,
                 })}
             />,
         );
@@ -1961,7 +2047,8 @@ describe('Party 360', () => {
                         method: 'post',
                     },
                     remedy: null,
-                    partners: [],
+                    partners: NO_PARTNERS,
+                    declaration: null,
                 })}
             />,
         );
@@ -2114,7 +2201,8 @@ describe('Party 360', () => {
                         method: 'post',
                     },
                     remedy: null,
-                    partners: [],
+                    partners: NO_PARTNERS,
+                    declaration: null,
                 })}
             />,
         );
@@ -2158,7 +2246,8 @@ describe('Party 360', () => {
                     withdraw: null,
                     close: null,
                     remedy: null,
-                    partners: [],
+                    partners: NO_PARTNERS,
+                    declaration: null,
                 })}
             />,
         );
@@ -2208,7 +2297,8 @@ describe('Party 360', () => {
                         method: 'post',
                     },
                     remedy: { url: '/admin/auditors', method: 'get' },
-                    partners: [],
+                    partners: NO_PARTNERS,
+                    declaration: null,
                 })}
             />,
         );
@@ -2298,7 +2388,8 @@ describe('Party 360', () => {
                     },
                     close: null,
                     remedy: null,
-                    partners: [],
+                    partners: NO_PARTNERS,
+                    declaration: null,
                 })}
             />,
         );
@@ -2361,7 +2452,8 @@ describe('Party 360', () => {
                     withdraw: null,
                     close: null,
                     remedy: null,
-                    partners: [],
+                    partners: NO_PARTNERS,
+                    declaration: null,
                 })}
             />,
         );
@@ -2409,7 +2501,8 @@ describe('Party 360', () => {
                     withdraw: null,
                     close: null,
                     remedy: null,
-                    partners: [],
+                    partners: NO_PARTNERS,
+                    declaration: null,
                 })}
             />,
         );
@@ -2457,7 +2550,8 @@ describe('Party 360', () => {
                     withdraw: null,
                     close: null,
                     remedy: null,
-                    partners: [],
+                    partners: NO_PARTNERS,
+                    declaration: null,
                 })}
             />,
         );
@@ -2470,11 +2564,7 @@ describe('Party 360', () => {
         clock.mockRestore();
     });
 
-    it('says why each partner cannot take the audit and records an optional independence review', async () => {
-        inertia.succeed = true;
-        vi.spyOn(crypto, 'randomUUID').mockReturnValue(
-            '7a6b5c4d-8e9f-4a0b-9c1d-2e3f4a5b6c7d',
-        );
+    it('counts the partners who can and cannot take the audit, groups why, and filters by reason or name', async () => {
         const { user } = renderWithUser(
             <AdminParties
                 {...withAudit({
@@ -2503,29 +2593,20 @@ describe('Party 360', () => {
                         method: 'post',
                     },
                     remedy: null,
-                    partners: [
-                        {
-                            party_id: 'party_a',
-                            name: 'Amina Uwase',
-                            reviewed: true,
-                            blockers: ['AUDITOR_UNAVAILABLE'],
-                            revision: 1,
-                            review: null,
-                            checked_at: '2026-10-30T12:00:00Z',
-                        },
-                        {
-                            party_id: 'party_b',
-                            name: 'Bosco Habimana',
-                            reviewed: false,
-                            blockers: [],
-                            revision: 0,
-                            review: {
-                                url: '/admin/businesses/biz_1/auditors/party_b/independence',
-                                method: 'post',
-                            },
-                            checked_at: '2026-10-30T12:00:00Z',
-                        },
-                    ],
+                    partners: {
+                        total: 42,
+                        can_take: 0,
+                        cannot_take: 42,
+                        reasons: [
+                            { code: 'AUDITOR_UNAVAILABLE', count: 30 },
+                            { code: 'AUDITOR_CONFLICT', count: 12 },
+                        ],
+                        items: [],
+                        matched: 0,
+                        search: '',
+                        reason: null,
+                    },
+                    declaration: null,
                 })}
             />,
         );
@@ -2533,108 +2614,39 @@ describe('Party 360', () => {
         await user.click(screen.getByRole('tab', { name: 'Controls' }));
         const audit = screen.getByRole('region', { name: 'Audit' });
 
-        expect(audit).toHaveTextContent(
-            'none can take this audit now. Each partner below says why.',
-        );
-        expect(audit).toHaveTextContent('What happens next');
-        expect(audit).toHaveTextContent(
-            'Waiting on Audit Operations: no Audit Partner can take it yet.',
-        );
-        expect(audit).toHaveTextContent(
-            'Each partner declares their own conflicts',
-        );
-        expect(
-            within(audit).queryByRole('button', { name: 'Redispatch' }),
-        ).not.toBeInTheDocument();
         expect(audit).toHaveTextContent('Audit Partners in this district');
-        expect(
-            within(audit).getByText('Independence reviewed'),
-        ).toBeInTheDocument();
-        expect(
-            within(audit).getByText('Can’t take it now'),
-        ).toBeInTheDocument();
-        expect(audit).toHaveTextContent('They paused “Accepting audits”.');
-        expect(within(audit).getByText('Can take it')).toBeInTheDocument();
-        expect(
-            within(audit).queryByRole('button', {
-                name: 'Record an independence review for Amina Uwase (optional)',
-            }),
-        ).not.toBeInTheDocument();
-        const open = () =>
-            user.click(
-                within(audit).getByRole('button', {
-                    name: 'Record an independence review for Bosco Habimana (optional)',
-                }),
-            );
-
-        await open();
-        let form = within(audit).getByRole('form', {
-            name: 'Independence review of Bosco Habimana',
+        expect(audit).toHaveTextContent('0 can take it · 42 can’t');
+        expect(audit).toHaveTextContent(
+            'No partner can take it now. Pick a reason above',
+        );
+        const reasons = within(audit).getByRole('group', {
+            name: 'Why partners can’t take it',
         });
 
-        expect(
-            within(form).getByRole('button', { name: 'Record review' }),
-        ).toBeDisabled();
-        await user.click(within(form).getByRole('button', { name: 'Cancel' }));
-        expect(
-            within(audit).queryByRole('form', {
-                name: 'Independence review of Bosco Habimana',
+        expect(within(reasons).getAllByRole('button')).toHaveLength(2);
+        await user.click(
+            within(reasons).getByRole('button', {
+                name: 'They paused “Accepting audits”. 30',
             }),
-        ).not.toBeInTheDocument();
-        await open();
-        form = within(audit).getByRole('form', {
-            name: 'Independence review of Bosco Habimana',
+        );
+        expect(inertia.visits.at(-1)).toContain(
+            'partner_reason=AUDITOR_UNAVAILABLE',
+        );
+        expect(inertia.visitOptions.at(-1)).toMatchObject({
+            preserveState: true,
+            preserveScroll: true,
         });
-        await user.click(
-            within(form).getByLabelText(
-                'Has another conflict not yet resolved',
-            ),
-        );
-        await user.click(
-            within(form).getByLabelText(
-                'Has another conflict not yet resolved',
-            ),
-        );
         await user.type(
-            within(form).getByLabelText('Evidence checked'),
-            'Partner declaration and RDB record.',
-        );
-        await user.type(
-            within(form).getByLabelText('Reason'),
-            'No ties to the business.',
-        );
-        await user.click(
-            within(form).getByRole('button', { name: 'Record review' }),
-        );
-
-        expect(inertia.posts).toEqual([
-            {
-                url: '/admin/businesses/biz_1/auditors/party_b/independence',
-                data: {
-                    financial_interest: false,
-                    current_role_tie: false,
-                    family_or_business_conflict: false,
-                    unresolved_conflict: false,
-                    role_tie_ended_on: null,
-                    reference: 'Partner declaration and RDB record.',
-                    reason: 'No ties to the business.',
-                    request_id: '7a6b5c4d-8e9f-4a0b-9c1d-2e3f4a5b6c7d',
-                    expected_revision: 0,
-                    checked_at: '2026-10-30T12:00:00Z',
-                },
-            },
-        ]);
-        expect(
-            within(audit).queryByRole('form', {
-                name: 'Independence review of Bosco Habimana',
+            within(audit).getByRole('searchbox', {
+                name: 'Search partners by name',
             }),
-        ).not.toBeInTheDocument();
+            'Bosco',
+        );
+        await user.click(within(audit).getByRole('button', { name: 'Find' }));
+        expect(inertia.visits.at(-1)).toContain('partner_q=Bosco');
     });
 
-    it('sends the date a past role ended with an independence review and shows its refusal', async () => {
-        inertia.errors = {
-            reason: "The date the role ended can't be in the future.",
-        };
+    it('lists the partners a reason picks with why each is held back, and shows the current partner’s declaration', async () => {
         const { user } = renderWithUser(
             <AdminParties
                 {...withAudit({
@@ -2645,20 +2657,55 @@ describe('Party 360', () => {
                     withdraw: null,
                     close: null,
                     remedy: null,
-                    partners: [
-                        {
-                            party_id: 'party_b',
-                            name: 'Bosco Habimana',
-                            reviewed: false,
-                            blockers: [],
-                            revision: 2,
-                            review: {
-                                url: '/admin/businesses/biz_1/auditors/party_b/independence',
-                                method: 'post',
+                    partners: {
+                        total: 3,
+                        can_take: 1,
+                        cannot_take: 2,
+                        reasons: [{ code: 'AUDITOR_BLOCKED', count: 2 }],
+                        items: [
+                            {
+                                party_id: 'party_a',
+                                name: 'Amina Uwase',
+                                declared: true,
+                                blockers: ['AUDITOR_BLOCKED'],
                             },
-                            checked_at: '2026-10-30T12:00:00Z',
+                        ],
+                        matched: 2,
+                        search: '',
+                        reason: 'AUDITOR_BLOCKED',
+                    },
+                    declaration: {
+                        business_id: 'biz_1',
+                        business: 'Kivu Harvest',
+                        revision: 2,
+                        current: true,
+                        answers: {
+                            financial_interest: false,
+                            role_tie: false,
+                            family_or_business: false,
+                            other: false,
                         },
-                    ],
+                        conflict: false,
+                        blocked: false,
+                        flagged: false,
+                        versions: [
+                            {
+                                revision: 2,
+                                kind: 'confirmed',
+                                source: 'partner',
+                                answers: {
+                                    financial_interest: false,
+                                    role_tie: false,
+                                    family_or_business: false,
+                                    other: false,
+                                },
+                                note: 'Confirmed nothing has changed.',
+                                at: '2026-12-04T08:00:00Z',
+                                by: 'Sticity Kirui',
+                            },
+                        ],
+                        rulings: [],
+                    },
                 })}
             />,
         );
@@ -2666,40 +2713,21 @@ describe('Party 360', () => {
         await user.click(screen.getByRole('tab', { name: 'Controls' }));
         const audit = screen.getByRole('region', { name: 'Audit' });
 
-        await user.click(
+        expect(audit).toHaveTextContent('Showing 1 of 2 matching partners.');
+        expect(audit).toHaveTextContent('Amina Uwase');
+        expect(audit).toHaveTextContent(
+            'Compliance blocked them from this business.',
+        );
+        expect(audit).toHaveTextContent('Has declared their independence here');
+        expect(
             within(audit).getByRole('button', {
-                name: 'Record an independence review for Bosco Habimana (optional)',
+                name: 'Compliance blocked them from this business. 2',
             }),
-        );
-        const form = within(audit).getByRole('form', {
-            name: 'Independence review of Bosco Habimana',
-        });
-
-        await user.click(
-            within(form).getByLabelText(
-                'Has a financial interest in the business',
-            ),
-        );
-        await user.type(
-            within(form).getByLabelText(
-                'If they held a role here, the date it ended (optional)',
-            ),
-            '2024-05-31',
-        );
-        await user.type(within(form).getByLabelText('Evidence checked'), 'Ref');
-        await user.type(within(form).getByLabelText('Reason'), 'Checked.');
-        await user.click(
-            within(form).getByRole('button', { name: 'Record review' }),
-        );
-
-        expect(inertia.posts[0]?.data).toMatchObject({
-            financial_interest: true,
-            role_tie_ended_on: '2024-05-31',
-            expected_revision: 2,
-        });
-        expect(form).toHaveTextContent(
-            "The date the role ended can't be in the future.",
-        );
+        ).toHaveAttribute('aria-pressed', 'true');
+        expect(audit).toHaveTextContent('No conflict');
+        expect(audit).toHaveTextContent('1 version');
+        await user.click(within(audit).getByRole('button', { name: 'Clear' }));
+        expect(inertia.visits.at(-1)).not.toContain('partner_reason');
     });
 
     it('says the business can never be audited again after Audit Operations closed its last audit', async () => {
@@ -2713,7 +2741,8 @@ describe('Party 360', () => {
                     withdraw: null,
                     close: null,
                     remedy: null,
-                    partners: [],
+                    partners: NO_PARTNERS,
+                    declaration: null,
                 })}
             />,
         );

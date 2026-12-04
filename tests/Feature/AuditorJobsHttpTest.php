@@ -22,6 +22,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Sanctum\Sanctum;
 use Tests\Support\AuditAssignmentFixture as Fixture;
 use Tests\Support\AuditorFixture;
+use Tests\Support\AuditorIndependenceFixture;
 use Tests\Support\BusinessApplicationFixture;
 use Tests\Support\BusinessAuthorityFixture;
 use Tests\Support\BusinessQuoteFixture;
@@ -34,7 +35,8 @@ beforeEach(function (): void {
 /** @return array{identity_context_revision: int, expected_revision: int, request_id: string} */
 function jobsHttpEnvelope(AuditAssignment $assignment): array
 {
-    return ['identity_context_revision' => 1, 'expected_revision' => $assignment->revision, 'request_id' => (string) Str::uuid()];
+    return ['identity_context_revision' => 1, 'expected_revision' => $assignment->revision, 'request_id' => (string) Str::uuid(),
+        'independence' => ['answers' => AuditorIndependenceFixture::answers()]];
 }
 
 it('presents the same real offered case over web and API without exposing original evidence or private prose', function (): void {

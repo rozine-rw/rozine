@@ -465,6 +465,42 @@ export type JobActions = {
     conflict: RouteAction;
 };
 
+/** The four questions a partner answers about a Business before their first job there (BRS v4.1 AUD-R01). */
+export type IndependenceAnswers = {
+    financial_interest: boolean;
+    role_tie: boolean;
+    family_or_business: boolean;
+    other: boolean;
+};
+
+/**
+ * What accepting an offer asks (Erastus, 4 Dec 2026): a declaration for a Business the partner has
+ * not declared at (or whose directors or owners changed since, `changed`), or one tick that nothing
+ * has changed since their current one. Null once accepted.
+ */
+export type OfferIndependence =
+    | {
+          step: 'declare';
+          answers: null;
+          declared_at: null;
+          changed: boolean;
+      }
+    | { step: 'confirm'; answers: IndependenceAnswers; declared_at: string };
+
+/** One of the partner's own declarations, on their profile; they may update it at any time. */
+export type AuditorDeclaration = {
+    business_id: string;
+    business: string;
+    revision: number;
+    /** Declared for the Business's current directors and owners. */
+    current: boolean;
+    answers: IndependenceAnswers;
+    conflict: boolean;
+    blocked: boolean;
+    declared_at: string | null;
+    update: RouteAction | null;
+};
+
 /**
  * A Flash Audit or monthly visit this partner is eligible for, offered by dispatch. A persisted
  * draft can lack any of its figures: each missing one is null and reads "—" or "Unavailable",
@@ -508,6 +544,8 @@ export type EligibleJob = {
     deadline: null;
     /** Offers are never shown as reassigned: always null. */
     reassigned_from: null;
+    /** What accepting asks: a declaration or a one-tick confirmation. */
+    independence: OfferIndependence | null;
     link: RouteLink;
     actions: JobActions;
     /**
@@ -744,6 +782,8 @@ export type FileJob = {
     complete_by: string | null;
     /** Set when the file was reassigned to this partner; never shown, so no partner is named. */
     reassigned_from: string | null;
+    /** While offered: what accepting asks, a declaration or a one-tick confirmation. */
+    independence: OfferIndependence | null;
     /**
      * Where the sealed report stands, as Jobs shows it (#490): awaiting the Business's co-signature,
      * disputed, escalated or published. The file then shows that state and runs no countdown; null
@@ -1694,6 +1734,7 @@ export type ProfileSection =
     | 'accreditation'
     | 'payout'
     | 'availability'
+    | 'independence'
     | 'telemetry'
     | 'security'
     | 'learn'
@@ -1750,6 +1791,8 @@ export type AuditorProfileProps = AuditorPageContract &
         /** Whether dispatch may offer work now; read with `availability.accepting`. */
         standing: DispatchStanding;
         availability: AuditorAvailability;
+        /** The partner's own independence declarations, each updatable at any time (4 Dec 2026). */
+        independence: AuditorDeclaration[];
         /**
          * Where the accreditation commands go: a first-time submission, a renewal and a withdrawal.
          * `allowed_actions` decides which are offered.

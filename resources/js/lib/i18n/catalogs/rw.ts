@@ -2903,7 +2903,7 @@ const rw: Catalog = {
     'admin.kyc.submitted_ago': 'Byoherejwe {ago}',
     'admin.kyc.checks.passed': 'Igenzura rya KYC ryikora ryose ryatsinze',
     'admin.kyc.checks.screening':
-        "Imyaka, nimero y'indangamuntu, inyandiko, ifoto · nta isuzuma ry'urutonde",
+        "Imyaka, nimero y'indangamuntu, inyandiko, ifoto · ibihano na PEP bigenzurwa buri saha na mbere yo kwemeza",
     'admin.kyc.check.age': 'Imyaka 18 cyangwa irenga',
     'admin.kyc.check.id_number': "Imiterere ya nimero y'indangamuntu",
     'admin.kyc.check.documents': "Amafoto y'inyandiko yoherejwe",
@@ -2911,7 +2911,10 @@ const rw: Catalog = {
     'admin.kyc.stats.aml': "Imenyesha ry'iyezandonke",
     'admin.kyc.stats.sanctions': "Abahuye n'ibihano",
     'admin.kyc.stats.not_connected': 'Ntibihujwe',
-    'admin.kyc.stats.screening_sub': 'Isuzuma (KYC-R04) ntirirubakwa',
+    'admin.kyc.stats.aml_sub':
+        "Igenzura ry'ibikorwa by'amafaranga ntiriratangira",
+    'admin.kyc.stats.sanctions_sub':
+        "Abahuye n'ibihano cyangwa PEP bategereje, bakemurirwa muri Exceptions",
     'admin.kyc.col.status': 'Uko bihagaze',
     'admin.kyc.col.decision': 'Icyemezo',
     'admin.kyc.review': 'Gusuzuma',
@@ -4164,28 +4167,23 @@ const rw: Catalog = {
     'admin.parties.audit.reason.AUDIT_INDEPENDENCE_REVIEW_REQUIRED':
         'Hari abagenzuzi bemera akarere k’ubu bucuruzi, ariko nta n’umwe wasuzumwe ko yigenga kuri ubu bucuruzi muri manda yabwo y’ubu, bityo ntibashobora kurihabwa. Andika isuzuma ry’ubwigenge ry’umugenzuzi uri hasi. Inshuro zo kohereza zakoreshejwe: {attempts} kuri 3.',
     'admin.parties.audit.partners.title': 'Abagenzuzi bo muri aka karere',
-    'admin.parties.audit.partners.reviewed': 'Ubwigenge bwasuzumwe',
-    'admin.parties.audit.partners.unreviewed': 'Ntirasuzumwa',
-    'admin.parties.audit.independence.open':
-        'Andika isuzuma ry’ubwigenge rya {name} (si ngombwa)',
-    'admin.parties.audit.independence.form': 'Isuzuma ry’ubwigenge rya {name}',
-    'admin.parties.audit.independence.form_body':
-        'Andika ibyo wagenzuye ku mubano w’uyu mugenzuzi n’ubucuruzi. Niba kimwe muri ibi kimureba, cyangwa umwanya yigeze kugira hano warangiye mu mezi atarenze 24, ntazongera guhabwa igenzura ry’ubu bucuruzi.',
-    'admin.parties.audit.independence.fact.financial_interest':
-        'Afite inyungu z’amafaranga mu bucuruzi',
-    'admin.parties.audit.independence.fact.current_role_tie':
-        'Afite umwanya mu bucuruzi ubu',
-    'admin.parties.audit.independence.fact.family_or_business_conflict':
-        'Afitanye isano y’umuryango cyangwa y’ubucuruzi na ba nyirabwo',
-    'admin.parties.audit.independence.fact.unresolved_conflict':
-        'Afite irindi kinyuranyo kitarakemuka',
-    'admin.parties.audit.independence.field.ended':
-        'Niba yarigeze agira umwanya hano, itariki warangiriyeho (si ngombwa)',
-    'admin.parties.audit.independence.field.reference':
-        'Ibimenyetso byagenzuwe',
-    'admin.parties.audit.independence.placeholder.reference':
-        'urugero: Imenyekanisha ry’umugenzuzi ryo ku wa 30 Ukwakira n’urutonde rw’abanyamigabane muri RDB.',
-    'admin.parties.audit.independence.cta': 'Andika isuzuma',
+    'admin.parties.audit.partners.counts':
+        '{can} bashobora kuyifata · {cannot} ntibabishobora',
+    'admin.parties.audit.partners.reasons': 'Impamvu bamwe batabishobora',
+    'admin.parties.audit.partners.search':
+        'Shakisha umugenzuzi ukoresheje izina',
+    'admin.parties.audit.partners.find': 'Shakisha',
+    'admin.parties.audit.partners.clear': 'Siba',
+    'admin.parties.audit.partners.matched':
+        'Herekanwa {shown} muri {count} bahuye n’ishakisha.',
+    'admin.parties.audit.partners.showing_can':
+        'Herekanwa {shown} muri {count} bashobora kuyifata. Hitamo impamvu hejuru cyangwa ushakishe kugira ngo ubone abandi.',
+    'admin.parties.audit.partners.pick_reason':
+        'Nta mugenzuzi ushobora kuyifata ubu. Hitamo impamvu hejuru, cyangwa ushakishe ukoresheje izina, urebe abatabishobora.',
+    'admin.parties.audit.partners.declared':
+        'Yamaze kumenyekanisha ubwigenge bwe hano',
+    'admin.parties.audit.partners.first_time':
+        'Azamenyekanisha ubwigenge bwe yemera akazi',
     'admin.parties.audit.next.title': 'Ibikurikiraho',
     'admin.parties.audit.step.requested': 'Ryasabwe {date}',
     'admin.parties.audit.step.waiting':
@@ -4206,8 +4204,6 @@ const rw: Catalog = {
     },
     'admin.parties.audit.partners.can_take': 'Arashobora kurifata',
     'admin.parties.audit.partners.cannot_take': 'Ntashobora kurifata ubu',
-    'admin.parties.audit.partners.hint':
-        'Buri mugenzuzi ubwe atangaza amakimbirane y’inyungu iyo ahawe akazi (BRS AUD-R01), bityo nta suzuma rikenewe mbere yo kohereza. Andika isuzuma ry’ubwigenge gusa niba uzi amakimbirane y’inyungu.',
     'admin.parties.audit.blocker.AUDITOR_ROLE_INACTIVE':
         'Uruhare rwe rw’umugenzuzi ntirukora cyangwa ntirwemejwe.',
     'admin.parties.audit.blocker.ACCREDITATION_SUSPENDED':
@@ -4232,6 +4228,10 @@ const rw: Catalog = {
         'Gusimburana: yafunze raporo 3 ziheruka z’ubu bucuruzi.',
     'admin.parties.audit.blocker.AUDITOR_CONFLICT':
         'Hari amakimbirane y’inyungu yanditswe n’ubu bucuruzi.',
+    'admin.parties.audit.blocker.AUDITOR_BLOCKED':
+        'Ishami ry’iyubahirizwa ry’amategeko ryamubujije gukorera iki kigo.',
+    'admin.parties.audit.blocker.AUDITOR_ALREADY_OFFERED':
+        'Iri genzura ryamaze kumuhabwa.',
     'admin.parties.audit.blocker.AUDITOR_OUTSIDE_COVERAGE':
         'Ntiyemera akarere k’ubu bucuruzi.',
     'admin.parties.audit.review.title': 'Isuzuma ry’inyandiko za konti',
@@ -5146,6 +5146,55 @@ const rw: Catalog = {
     'auditor.profile.section.security': "Umutekano n'ibikoresho",
     'auditor.profile.section.learn': "Ishuri ry'abagenzuzi",
     'auditor.profile.section.legal': "Amategeko n'amabwiriza",
+    'auditor.profile.section.independence': 'Ubwigenge',
+    'auditor.independence.section': 'Ubwigenge',
+    'auditor.independence.section_sub':
+        'Imenyekanisha ry’ubwigenge bwawe kuri buri kigo wagenzuye. Rivugurure igihe icyo ari cyo cyose; buri verisiyo irabikwa.',
+    'auditor.independence.empty':
+        'Umenyekanisha ubwigenge bwawe igihe wemeye akazi kawe ka mbere ku kigo. Imenyekanisha ryawe rigaragara hano.',
+    'auditor.independence.title': 'Ubwigenge ku kigo {business}',
+    'auditor.independence.lead':
+        'Mbere y’akazi kawe ka mbere ku kigo, tubwire isano iyo ari yo yose ufitanye na cyo. Bifata umunota umwe kandi bikwirwa mu gihe cya Flash.',
+    'auditor.independence.confirm_title_lead':
+        'Wamaze kumenyekanisha ubwigenge bwawe hano.',
+    'auditor.independence.confirm_lead':
+        'Imenyekanisha ryawe ryo ku wa {date} rivuga ko nta sano ufitanye n’iki kigo.',
+    'auditor.independence.unchanged': 'Nta cyahindutse kuva icyo gihe',
+    'auditor.independence.something_changed': 'Hari icyahindutse',
+    'auditor.independence.accept': 'Emera akazi',
+    'auditor.independence.changed':
+        'Iki kigo cyahinduye abayobozi cyangwa ba nyiracyo kuva wamenyekanisha, ongera umenyekanishe.',
+    'auditor.independence.conflict_note':
+        '“Yego” bivuze ko udashobora kugenzura iki kigo. Menyekanisha inyungu ivuguruzanya maze akazi gahabwe undi mugenzuzi. Imenyekanisha ryawe ribikwa mu nyandiko zawe.',
+    'auditor.independence.note': 'Icyo wakongeraho (si ngombwa)',
+    'auditor.independence.note_placeholder':
+        'urugero: Nagenzuye umwe mu babagemurira muri 2025.',
+    'auditor.independence.cancel': 'Hagarika',
+    'auditor.independence.declare_conflict':
+        'Menyekanisha inyungu ivuguruzanya',
+    'auditor.independence.question.financial_interest':
+        'Wowe cyangwa umuryango wawe mufite inyungu y’amafaranga muri iki kigo?',
+    'auditor.independence.question.role_tie':
+        'Wigeze ugira umwanya muri iki kigo mu mezi 24 ashize?',
+    'auditor.independence.question.family_or_business':
+        'Ufitanye isano y’umuryango cyangwa y’ubucuruzi na ba nyiracyo cyangwa abayobozi bacyo?',
+    'auditor.independence.question.other': 'Hari indi nyungu ivuguruzanya?',
+    'auditor.independence.yes': 'Yego',
+    'auditor.independence.no': 'Oya',
+    'auditor.independence.update_title':
+        'Vugurura imenyekanisha ryawe kuri {business}',
+    'auditor.independence.update_lead':
+        'Ibisubizo byawe bibikwa nka verisiyo nshya. Niba ubu ufite inyungu ivuguruzanya, ntuzongera guhabwa igenzura ry’iki kigo.',
+    'auditor.independence.save_failed':
+        'Ntibyashobotse kubika. Ongera ugerageze.',
+    'auditor.independence.save': 'Bika imenyekanisha',
+    'auditor.independence.blocked':
+        'Ishami ry’iyubahirizwa ryakubujije gukorera hano',
+    'auditor.independence.conflict': 'Wamenyekanishije inyungu ivuguruzanya',
+    'auditor.independence.clear': 'Nta nyungu ivuguruzanya',
+    'auditor.independence.stale':
+        'Ba nyiracyo barahindutse: ongera umenyekanishe',
+    'auditor.independence.update': 'Vugurura',
     'auditor.profile.contact.title': "Umwirondoro n'aho ubarizwa",
     'auditor.profile.contact.phone': 'Telefoni',
     'auditor.profile.contact.email': 'Imeyili',
@@ -10905,6 +10954,67 @@ const rw: Catalog = {
     'admin.parties.audit.reason.AUDIT_NO_PARTNER_IN_DISTRICT':
         'Nta mugenzuzi wemera amagenzura mu karere k’ubu bucuruzi. Emeza umugenzuzi ugakorera, cyangwa usabe umugenzuzi kukongera mu turere twe. Inshuro zo kohereza zakoreshejwe: {attempts} kuri 3.',
     'admin.parties.coverage.title': 'Aho yoherezwa imirimo',
+    'admin.independence.title': 'Imenyekanisha ry’ubwigenge',
+    'admin.independence.hint':
+        'Ibyo uyu mugenzuzi yamenyekanishije kuri buri kigo agenzura, buri verisiyo, n’ibyemezo by’ishami ry’iyubahirizwa. Mubuze gukorera ikigo, kuraho uko kubuzwa, cyangwa werekane ko imenyekanisha ari ibinyoma.',
+    'admin.independence.empty':
+        'Uyu mugenzuzi ntaramenyekanisha ku kigo icyo ari cyo cyose. Amenyekanisha mbere y’akazi ke ka mbere kuri buri kigo.',
+    'admin.independence.question.financial_interest':
+        'Inyungu y’amafaranga muri iki kigo',
+    'admin.independence.question.role_tie':
+        'Umwanya afite muri iki kigo, ubu cyangwa mu mezi 24 ashize',
+    'admin.independence.question.family_or_business':
+        'Isano y’umuryango cyangwa y’ubucuruzi na ba nyiracyo cyangwa abayobozi bacyo',
+    'admin.independence.question.other': 'Indi nyungu ivuguruzanya',
+    'admin.independence.short.financial_interest': 'inyungu y’amafaranga',
+    'admin.independence.short.role_tie': 'umwanya',
+    'admin.independence.short.family_or_business':
+        'isano y’umuryango cyangwa y’ubucuruzi',
+    'admin.independence.short.other': 'indi nyungu ivuguruzanya',
+    'admin.independence.yes': 'Yego',
+    'admin.independence.no': 'Oya',
+    'admin.independence.conflict': 'Yamenyekanishije inyungu ivuguruzanya',
+    'admin.independence.clear': 'Nta nyungu ivuguruzanya',
+    'admin.independence.stale': 'Ba nyiracyo cyangwa abayobozi barahindutse',
+    'admin.independence.blocked': 'Yabujijwe hano',
+    'admin.independence.flagged': 'Byagaragajwe ko ari ibinyoma',
+    'admin.independence.history': {
+        one: 'Verisiyo {count}',
+        other: 'Verisiyo {count}',
+    },
+    'admin.independence.version': 'Verisiyo {revision}',
+    'admin.independence.none': 'Nta sano yamenyekanishijwe',
+    'admin.independence.kind.declared': 'Yamenyekanishijwe',
+    'admin.independence.kind.confirmed': 'Yemeje ko nta cyahindutse',
+    'admin.independence.kind.conflict':
+        'Inyungu ivuguruzanya yamenyekanishijwe ku kazi',
+    'admin.independence.kind.reviewed': 'Isuzuma ry’abakozi',
+    'admin.independence.ruling.block': 'Yabujijwe',
+    'admin.independence.ruling.unblock': 'Kubuzwa kwakuweho',
+    'admin.independence.ruling.false_declaration':
+        'Byagaragajwe ko ari ibinyoma',
+    'admin.independence.audit_title': 'Imenyekanisha ry’ubwigenge rya {name}',
+    'admin.independence.reason': 'Impamvu',
+    'admin.independence.unnamed_business': 'Ikigo',
+    'admin.independence.not_declared':
+        'Nta menyekanisha rirabaho; hari ibyemezo by’iyubahirizwa gusa.',
+    'admin.independence.rule.block.form': 'Mubuze gukorera {business}',
+    'admin.independence.rule.block.body':
+        'Ntazongera guhabwa igenzura ry’iki kigo. Igenzura afite hano rihabwa undi mugenzuzi.',
+    'admin.independence.rule.block.cta': 'Mubuze',
+    'admin.independence.rule.block.open': 'Mubuze gukorera iki kigo',
+    'admin.independence.rule.unblock.form': 'Kuraho kubuzwa kuri {business}',
+    'admin.independence.rule.unblock.body':
+        'Ashobora kongera guhabwa igenzura ry’iki kigo.',
+    'admin.independence.rule.unblock.cta': 'Kuraho kubuzwa',
+    'admin.independence.rule.unblock.open': 'Kuraho kubuzwa',
+    'admin.independence.rule.false_declaration.form':
+        'Garagaza ko imenyekanisha kuri {business} ari ibinyoma',
+    'admin.independence.rule.false_declaration.body':
+        'Bijya mu nyandiko ze kandi bimubuza gukorera hano. Igenzura afite hano rihabwa undi mugenzuzi.',
+    'admin.independence.rule.false_declaration.cta': 'Garagaza ko ari ibinyoma',
+    'admin.independence.rule.false_declaration.open':
+        'Garagaza ko ari ibinyoma',
     'admin.parties.coverage.status': 'Uko ahagaze',
     'admin.parties.coverage.accepting': 'Yemera amagenzura',
     'admin.parties.coverage.paused': 'Yahagaritse',

@@ -10,7 +10,10 @@ use Closure;
  * @phpstan-import-type State from \App\Domain\Auditor\AuditEngagementState
  * @phpstan-import-type Acceptance from \App\Domain\Auditor\AuditEngagementDocuments
  *
- * @phpstan-type View array{id: string, business_id: string, revision: int, kind: string, status: string, offered_at: string|null, accept_by: string|null, complete_by: string|null, visit_by: string|null, allowed_actions: list<string>, period: string|null, purpose: string}
+ * @phpstan-type Answers array{financial_interest: bool, role_tie: bool, family_or_business: bool, other: bool}
+ * @phpstan-type Independence array{step: 'declare'|'confirm', answers: Answers|null, declared_at: string|null, changed?: bool}
+ * @phpstan-type Declaration array{business_id: string, business: string, revision: int, current: bool, answers: Answers, conflict: bool, blocked: bool, flagged: bool, versions: list<array{revision: int, kind: string, source: string, answers: Answers, note: string, at: string, by: string}>, rulings: list<array{kind: string, reason: string, at: string, by: string}>}
+ * @phpstan-type View array{id: string, business_id: string, revision: int, kind: string, status: string, offered_at: string|null, accept_by: string|null, complete_by: string|null, visit_by: string|null, allowed_actions: list<string>, period: string|null, purpose: string, independence?: Independence|null}
  * @phpstan-type ConflictReceipt array{conflict_id: string, kind: string, declared_at: string, note: string, blocking: true, status: 'reassignment_pending'|'reassigned'|'closed'}
  * @phpstan-type OwnConflict array{assignment_id: string, business_id: string, conflict: ConflictReceipt}
  * @phpstan-type ConflictPage array{data: list<OwnConflict>, next_cursor: string|null}
@@ -45,8 +48,40 @@ interface AuditAssignmentStore
      */
     public function findStatementReviewOperation(int $actorId, string $businessId, string $requestId): array;
 
-    /** @return array<string, mixed> */
-    public function respond(int $userId, int $contextRevision, string $assignmentId, int $expectedRevision, string $decision, ?string $conflictKind, string $reason, string $requestId, ?string $reasonCode = null): array;
+    /**
+     * Accept, decline or declare a conflict on an offer. Accepting carries the partner's independence
+     * (Erastus, 4 Dec 2026): `answers` (and an optional `note`) the first time at the Business or after
+     * its mandate changed, otherwise `confirmed: true` that nothing has changed.
+     *
+     * @param  array<string, mixed>|null  $independence
+     * @return array<string, mixed>
+     */
+    public function respond(int $userId, int $contextRevision, string $assignmentId, int $expectedRevision, string $decision, ?string $conflictKind, string $reason, string $requestId, ?string $reasonCode = null, ?array $independence = null): array;
+
+    /**
+     * The partner changes their declaration at a Business they declared for, at any time. A conflict
+     * on a job they hold there is refused here: they declare it on the job, which hands it on.
+     *
+     * @param  array<string, mixed>  $answers
+     * @return array<string, mixed>
+     */
+    public function declareIndependence(int $userId, int $contextRevision, string $businessId, int $expectedRevision, array $answers, string $note, string $requestId): array;
+
+    /**
+     * Compliance blocks a partner at a Business, lifts the block, or flags their declaration there as
+     * false, with a reason (`audit.partners.verify`).
+     *
+     * @return array<string, mixed>
+     */
+    public function rule(int $actorId, string $businessId, string $partyId, string $kind, string $reason, string $requestId): array;
+
+    /**
+     * A partner's declarations and compliance's rulings, newest first, with every version. Callers
+     * authorize the reader.
+     *
+     * @return list<Declaration>
+     */
+    public function declarations(string $partyId, ?string $businessId = null, int $limit = 50): array;
 
     /** @return View */
     public function get(int $userId, int $contextRevision, string $assignmentId): array;
@@ -170,7 +205,7 @@ interface AuditAssignmentStore
      * and for staff following it: when it was requested, offered and accepted, the partner it is with
      * (offered or accepted), their acceptance deadline and how many partners it has been offered to.
      *
-     * @return array{id: string, revision: int, kind: string, purpose: string, status: string, complete_by: string|null, requested_at: string, offered_at: string|null, accept_by: string|null, accepted_at: string|null, partner: string|null, tried: int}|null
+     * @return array{id: string, revision: int, kind: string, purpose: string, status: string, complete_by: string|null, requested_at: string, offered_at: string|null, accept_by: string|null, accepted_at: string|null, partner: string|null, partner_id: string|null, tried: int}|null
      */
     public function openEngagement(string $businessId): ?array;
 
@@ -220,11 +255,10 @@ interface AuditAssignmentStore
     public function dispatchBlocker(int $actorId, string $assignmentId): ?string;
 
     /**
-     * The Audit Partners who accept audits in the Business's district, whether each has an optional
-     * staff independence review for the Business's current mandate, and why dispatch would pass
-     * each over now (empty when they can take it).
+     * The Audit Partners who accept audits in the Business's district, whether each has declared
+     * their independence from it, and why dispatch would pass each over now (empty when they can).
      *
-     * @return list<array{party_id: string, name: string, revision: int, reviewed: bool, blockers: list<string>}>
+     * @return list<array{party_id: string, name: string, declared: bool, blockers: list<string>}>
      */
     public function nearbyPartners(int $actorId, string $businessId): array;
 

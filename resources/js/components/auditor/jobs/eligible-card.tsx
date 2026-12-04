@@ -1,9 +1,12 @@
 import { Link } from '@inertiajs/react';
+import { useState } from 'react';
 import { useAgo } from '@/components/auditor/clock';
 import { useAuditorCommands } from '@/components/auditor/commands';
 import { useJobCommands } from '@/components/auditor/job-commands';
 import { OfferAccept } from '@/components/auditor/jobs/offer-accept';
 import { compactRwf } from '@/components/auditor/money';
+import { IndependenceSheet } from '@/components/auditor/sheets/independence-sheet';
+import type { IndependencePayload } from '@/components/auditor/sheets/independence-sheet';
 import { SectorTile, StatTile, StatusPill } from '@/components/auditor/ui';
 import { useTranslation } from '@/hooks/use-translation';
 import type { DeclineReason, EligibleJob, ServerOption } from '@/types/auditor';
@@ -40,14 +43,25 @@ export function EligibleCard({
         decline: { route: job.actions.decline, options: declineOptions },
     });
 
+    const [declaring, setDeclaring] = useState(false);
+    const send = (independence: IndependencePayload | null) =>
+        center.send(
+            {
+                name: 'assignment.accept',
+                business: job.business,
+                route: job.actions.accept,
+                scope: job.allowed_actions,
+                payload: {
+                    assignment_id: job.id,
+                    expected_revision: job.revision,
+                    ...(independence === null ? {} : { independence }),
+                },
+            },
+            { onCompleted: () => setDeclaring(false) },
+        );
+    /* Accepting first asks for the partner's independence declaration, or their one tick. */
     const accept = () =>
-        center.send({
-            name: 'assignment.accept',
-            business: job.business,
-            route: job.actions.accept,
-            scope: job.allowed_actions,
-            payload: { assignment_id: job.id, expected_revision: job.revision },
-        });
+        job.independence === null ? send(null) : setDeclaring(true);
 
     return (
         <article
@@ -126,6 +140,23 @@ export function EligibleCard({
                 <div className="mt-2.5">{commands.links}</div>
             )}
             {commands.sheet}
+            {declaring && job.independence !== null && (
+                <IndependenceSheet
+                    business={job.business}
+                    independence={job.independence}
+                    busy={center.busy}
+                    onAccept={send}
+                    onConflict={
+                        commands.openConflict === null
+                            ? null
+                            : () => {
+                                  setDeclaring(false);
+                                  commands.openConflict?.();
+                              }
+                    }
+                    onClose={() => setDeclaring(false)}
+                />
+            )}
         </article>
     );
 }
