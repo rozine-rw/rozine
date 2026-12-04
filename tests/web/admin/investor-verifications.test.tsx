@@ -922,8 +922,13 @@ describe('Compliance figures and decisions', () => {
         expect(screen.getByText('Sanctions hits')).toBeInTheDocument();
         expect(screen.getAllByText('Not connected')).toHaveLength(2);
         expect(
-            screen.getAllByText('Screening (KYC-R04) not built yet'),
-        ).toHaveLength(2);
+            screen.getByText('Transaction monitoring is not connected yet'),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText(
+                'Open sanctions or PEP matches, cleared on Exceptions',
+            ),
+        ).toBeInTheDocument();
         expect(screen.getByText('Avg 6.0h turnaround')).toBeInTheDocument();
 
         const jean = screen.getByRole('row', { name: /Jean Habimana/ });
@@ -933,7 +938,7 @@ describe('Compliance figures and decisions', () => {
         ).toBeInTheDocument();
         expect(
             within(jean).getByText(
-                'Age, ID number, documents, selfie · no screening yet',
+                'Age, ID number, documents, selfie · sanctions and PEP screened hourly and before approval',
             ),
         ).toHaveAttribute(
             'title',
