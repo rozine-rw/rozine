@@ -59,6 +59,12 @@ interface FlashAuditVisitStore
     public function earlierAtBusiness(int $userId, int $contextRevision, string $assignmentId): array;
 
     /**
+     * Whether any of the business's sealed Flash visits, however old, failed or could not get in:
+     * a red flag stays on the business whatever the length of its visit history.
+     */
+    public function redFlagged(int $actorId, string $businessId): bool;
+
+    /**
      * The business's Flash audit visits, newest first, for the staff who manage audits.
      *
      * @return list<array{assignment_id: string, visit: Visit}>

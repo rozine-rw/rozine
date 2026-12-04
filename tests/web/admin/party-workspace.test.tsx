@@ -104,7 +104,7 @@ describe('Party workspace', () => {
         ]);
     });
 
-    it('badges a Business whose on-site Flash visit sealed as a red flag (#924)', () => {
+    it('badges a Business with a red-flagged Flash visit on record, even when the visits shown are clean (#924)', () => {
         const props = workspace(frozenFixture, '/admin/businesses');
         const audit: BusinessAudit = {
             engagement: null,
@@ -139,7 +139,7 @@ describe('Party workspace', () => {
                 id: 'v1',
                 revision: 7,
                 step: 'sealed',
-                outcome: 'fail',
+                outcome: 'pass',
                 check_in: null,
                 fieldwork: {
                     stock_counted: null,
@@ -151,13 +151,14 @@ describe('Party workspace', () => {
                 difference: null,
                 photos: [],
                 open_items: {},
-                findings: { outcome: 'fail', summary: 'Stock is missing.' },
+                findings: { outcome: 'pass', summary: 'All in order.' },
                 no_access: null,
                 timeline: [],
                 sealed_at: '2026-10-30T10:00:00Z',
                 seal_sha256: 'a'.repeat(64),
                 actions: null,
             },
+            red_flag: true,
         };
         props.party = { ...props.party, audit };
 
