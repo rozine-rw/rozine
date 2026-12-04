@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { useState } from 'react';
 import { AuditorShell } from '@/components/auditor/auditor-shell';
 import {
     AuditorCommandNotice,
