@@ -1796,7 +1796,8 @@ export type ExceptionKind =
     | 'variance'
     | 'audit'
     | 'complaint'
-    | 'cart_release';
+    | 'cart_release'
+    | 'disbursement';
 
 /** A server-counted filter over the open exceptions; `all` is every open one. */
 export type ExceptionChip = {

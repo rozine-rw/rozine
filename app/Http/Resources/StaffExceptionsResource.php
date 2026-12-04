@@ -22,7 +22,7 @@ use Illuminate\Support\Str;
  *
  * Each exception carries its deadline, its owner and its latest escalation (#813; BRS ADM-R04). On
  * the web console it offers Assign (to anyone who works exceptions), Escalate, and Resolve where it
- * is resolved here: a variance, halt or overdue audit. The API reads the handling but offers no
+ * is resolved here: a variance, halt, overdue audit or a raise funded but never paid out (#810). The API reads the handling but offers no
  * command. Unassigned counts the matched exceptions with no owner.
  *
  * The search matches the reference, the subject and the description; the chips count what the
@@ -37,7 +37,7 @@ use Illuminate\Support\Str;
  * @phpstan-import-type Owner from \App\Application\Operations\Contracts\ExceptionActions
  *
  * @phpstan-type Item array{
- *     id: string, kind: 'arrears'|'halt'|'variance'|'audit'|'complaint'|'cart_release', reference: string, subject: array{kind: 'account'|'investor'|'business', label: string},
+ *     id: string, kind: 'arrears'|'halt'|'variance'|'audit'|'complaint'|'cart_release'|'disbursement', reference: string, subject: array{kind: 'account'|'investor'|'business', label: string},
  *     note_title: null, description: string, amount: array{currency: string, amount: string}|null, dpd: null, opened_at: string, age_days: int,
  *     owner: array{actor: string, at: string, reason: null}|null, link: array{url: string, method: string}|null,
  *     retry: array{url: string, method: string}|null
@@ -45,10 +45,10 @@ use Illuminate\Support\Str;
  */
 class StaffExceptionsResource extends JsonResource
 {
-    private const array KINDS = ['arrears', 'halt', 'variance', 'audit', 'complaint', 'cart_release'];
+    private const array KINDS = ['arrears', 'halt', 'variance', 'audit', 'complaint', 'cart_release', 'disbursement'];
 
     /** Resolved on this queue; a complaint and a cart release have their own remedy. */
-    private const array RESOLVABLE = ['variance', 'halt', 'audit'];
+    private const array RESOLVABLE = ['variance', 'halt', 'audit', 'disbursement'];
 
     private const array ACCOUNTS = ['deposits' => 'Deposit collections (provider clearing)', 'withdrawals' => 'Withdrawal payouts (provider clearing)'];
 
@@ -58,7 +58,7 @@ class StaffExceptionsResource extends JsonResource
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
-        /** @var array{variances: list<Variance>, halts: list<Halt>, audits: list<Audit>, complaints: list<LateComplaint>, cart_releases: list<StuckCartRelease>, owners: list<Owner>, search: string, kind: string|null, limit: int, roles: list<string>, permissions: list<string>} $resource */
+        /** @var array{variances: list<Variance>, halts: list<Halt>, audits: list<Audit>, complaints: list<LateComplaint>, cart_releases: list<StuckCartRelease>, disbursements: list<array<string, mixed>>, owners: list<Owner>, search: string, kind: string|null, limit: int, roles: list<string>, permissions: list<string>} $resource */
         $resource = $this->resource;
         $prefix = $request->routeIs('api.*') ? 'api.v1.' : '';
         $route = fn (string $name, array $query = []): array => ['url' => route($prefix.$name, $query, false), 'method' => 'get'];
@@ -119,6 +119,18 @@ class StaffExceptionsResource extends JsonResource
                 'age_days' => $release['age_days'], ...$handled('cart_release', $release['checkout_id'], $release['deadline'], $release['handling']),
                 'link' => $investors ? $route('staff.investors.index', ['investor' => $release['party_id']]) : null,
                 'retry' => $resolve ? ['url' => route('staff.exceptions.cart-releases.retry', ['checkout' => $release['checkout_id']], false), 'method' => 'post'] : null];
+        }
+        $disbursements = in_array('disbursements.view', $resource['permissions'], true);
+        foreach ($resource['disbursements'] as $raise) {
+            $items[] = ['id' => $raise['id'], 'kind' => 'disbursement', 'reference' => 'RSE-'.Str::upper(Str::substr($raise['id'], -6)),
+                'subject' => ['kind' => 'business', 'label' => $raise['business']], 'note_title' => $raise['title'],
+                'description' => 'Funded in full but not paid out: '.match ($raise['reason']) {
+                    'PAYOUT_SOURCE_UNAVAILABLE' => 'no payout source exists on this environment',
+                    'OUTSIDE_MONEY_SIMULATION' => 'staging pays out only the Businesses its money simulation names',
+                    default => 'the disbursement was never opened',
+                }, 'amount' => ['currency' => 'RWF', 'amount' => $raise['amount']], 'dpd' => null, 'opened_at' => $raise['funded_at'],
+                'age_days' => $raise['age_days'], ...$handled('disbursement', $raise['id'], $raise['deadline'], $raise['handling']),
+                'link' => $disbursements ? $route('staff.disbursements.index') : null];
         }
         $items = array_map(fn (array $item): array => $item + ['retry' => null], $items);
         usort($items, fn (array $a, array $b): int => [$a['opened_at'], $a['id']] <=> [$b['opened_at'], $b['id']]);

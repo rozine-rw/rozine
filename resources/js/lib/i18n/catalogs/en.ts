@@ -9151,6 +9151,7 @@ const en = {
     'admin.exceptions.kind.audit': 'Audit needs attention',
     'admin.exceptions.kind.complaint': 'Complaint',
     'admin.exceptions.kind.cart_release': 'Cart release',
+    'admin.exceptions.kind.disbursement': 'Raise not paid out',
     'admin.exceptions.handle': 'Handle',
     'admin.exceptions.handle_named': 'Handle {reference}',
     'admin.exceptions.due': 'Due {time}',

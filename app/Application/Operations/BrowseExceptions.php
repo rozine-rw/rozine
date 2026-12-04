@@ -10,6 +10,7 @@ use App\Application\Operations\Contracts\AccountHolds;
 use App\Application\Operations\Contracts\ExceptionActions;
 use App\Application\Operations\Contracts\OverdueAudits;
 use App\Application\Operations\Contracts\ReconciliationStore;
+use App\Application\Operations\Contracts\UnpaidFundedRaises;
 use App\Application\Primary\Contracts\CartCheckouts;
 use Carbon\CarbonImmutable;
 
@@ -20,13 +21,14 @@ use Carbon\CarbonImmutable;
  * unfinished after its 24-hour clock (BRS AUD-R07), or any audit dispatch found no partner for; a late complaint is one not acknowledged within 4
  * hours or not resolved within 48 (BRS CMP-R03); a stuck cart release is a whole-cart checkout whose group
  * expiry failed or has not run (#383 step 4c), the one exception a viewer with `cart.releases.resolve`
- * can retry here. Arrears wait on the servicing schedule, so none is read yet.
+ * can retry here. An unpaid raise is one that funded in full with no disbursement recorded ten minutes later (#810;
+ * BRS SVC-R01), with why. Arrears wait on the servicing schedule, so none is read yet.
  *
  * Staff assign each exception an owner, escalate it and resolve it with a written resolution
  * (#813; BRS ADM-R04, LED-R05); a resolved exception leaves the queue. Each carries its deadline
  * (ADM-R04): a variance is due within a day of opening, as reconciliation runs daily; a late
  * complaint and an overdue audit are due at the clock they passed; a halt at its expiry, if any; a
- * stuck cart release at the moment the hold should have settled. Only a variance, halt or audit is
+ * stuck cart release at the moment the hold should have settled; an unpaid raise when it funded. Only a variance, halt, audit or unpaid raise is
  * resolved here: a complaint is resolved on Complaints and a cart release by retrying it.
  *
  * @phpstan-import-type BreakRecord from ReconciliationStore
@@ -48,6 +50,10 @@ use Carbon\CarbonImmutable;
  *     checkout_id: string, party_id: string, investor: string|null, total: string, lines: int, settles_at: string, attempts: int,
  *     reason_code: string|null, last_attempted_at: string|null, age_days: int, deadline: string|null, handling: State
  * }
+ * @phpstan-type UnpaidRaiseException array{
+ *     id: string, business_id: string, business: string, title: string, amount: string, funded_at: string,
+ *     reason: 'PAYOUT_SOURCE_UNAVAILABLE'|'OUTSIDE_MONEY_SIMULATION'|'NOT_OPENED', age_days: int, deadline: string, handling: State
+ * }
  * @phpstan-type LateComplaint array{
  *     id: string, reference: string, party_id: string, role: 'investor'|'business', customer: string, stage: 'acknowledge'|'resolve', due_at: string, age_days: int, deadline: string|null, handling: State
  * }
@@ -57,14 +63,14 @@ final readonly class BrowseExceptions
     private const string ZONE = 'Africa/Kigali';
 
     /** The kinds of exception resolved on this queue; the others have their own remedy. */
-    public const array RESOLVABLE = ['variance', 'halt', 'audit'];
+    public const array RESOLVABLE = ['variance', 'halt', 'audit', 'disbursement'];
 
     public function __construct(private ReconciliationStore $reconciliation, private AccountHolds $holds, private OverdueAudits $audits, private Complaints $complaints,
-        private AuthorizeStaffPermission $staff, private CartCheckouts $checkouts, private ExceptionActions $actions) {}
+        private AuthorizeStaffPermission $staff, private CartCheckouts $checkouts, private ExceptionActions $actions, private UnpaidFundedRaises $raises) {}
 
     /**
      * @return array{variances: list<Variance>, halts: list<Halt>, audits: list<Audit>, complaints: list<LateComplaint>, cart_releases: list<StuckCartRelease>,
-     *     owners: list<Owner>}
+     *     disbursements: list<UnpaidRaiseException>, owners: list<Owner>}
      */
     public function handle(int $actorId): array
     {
@@ -76,7 +82,7 @@ final readonly class BrowseExceptions
     /**
      * Whether this exception is in the queue now, unresolved.
      *
-     * @param  'variance'|'halt'|'audit'|'complaint'|'cart_release'  $kind
+     * @param  'variance'|'halt'|'audit'|'complaint'|'cart_release'|'disbursement'  $kind
      */
     public function isOpen(string $kind, string $subjectId): bool
     {
@@ -87,12 +93,13 @@ final readonly class BrowseExceptions
             'audit' => array_column($open['audits'], 'id'),
             'complaint' => array_column($open['complaints'], 'id'),
             'cart_release' => array_column($open['cart_releases'], 'checkout_id'),
+            'disbursement' => array_column($open['disbursements'], 'id'),
         };
 
         return in_array(strtolower($subjectId), $ids, true);
     }
 
-    /** @return array{variances: list<Variance>, halts: list<Halt>, audits: list<Audit>, complaints: list<LateComplaint>, cart_releases: list<StuckCartRelease>} */
+    /** @return array{variances: list<Variance>, halts: list<Halt>, audits: list<Audit>, complaints: list<LateComplaint>, cart_releases: list<StuckCartRelease>, disbursements: list<UnpaidRaiseException>} */
     private function open(): array
     {
         $now = CarbonImmutable::now(self::ZONE);
@@ -154,6 +161,17 @@ final readonly class BrowseExceptions
                 'handling' => $handling('cart_release', $release['checkout_id'])];
         }
 
-        return ['variances' => $variances, 'halts' => $halts, 'audits' => $audits, 'complaints' => $complaints, 'cart_releases' => $releases];
+        $disbursements = [];
+        foreach ($this->raises->unopened($now) as $raise) {
+            if ($resolved('disbursement', $raise['id'])) {
+                continue;
+            }
+            $funded = $kigali($raise['funded_at']);
+            $disbursements[] = [...$raise, 'funded_at' => $funded->toIso8601String(), 'age_days' => $age($funded), 'deadline' => $funded->toIso8601String(),
+                'handling' => $handling('disbursement', $raise['id'])];
+        }
+
+        return ['variances' => $variances, 'halts' => $halts, 'audits' => $audits, 'complaints' => $complaints, 'cart_releases' => $releases,
+            'disbursements' => $disbursements];
     }
 }
