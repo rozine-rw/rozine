@@ -54,7 +54,7 @@ it('requests a Flash audit from a Business with none open and then shows it offe
     $this->actingAs($fixture['staff'])->get($page)->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page->where('party.audit', ['engagement' => null, 'closed' => false,
             'request_flash' => ['url' => $url, 'method' => 'post'], 'redispatch' => null, 'close' => null, 'withdraw' => null, 'remedy' => null, 'partners' => $partners,
-            'statement_review' => noStatementReview(['STATEMENT_ORIGINAL_REQUIRED']), 'declaration' => null]));
+            'statement_review' => noStatementReview(['STATEMENT_ORIGINAL_REQUIRED']), 'declaration' => null, 'visit' => null]));
 
     $this->from($page)->post($url, flashAuditRequest(''))->assertSessionHasErrors(['reason' => 'Say why, in plain text.']);
     $this->assertDatabaseCount('audit_assignments', 0);
@@ -77,7 +77,7 @@ it('requests a Flash audit from a Business with none open and then shows it offe
         ->where('party.audit.statement_review', noStatementReview(['STATEMENT_ORIGINAL_REQUIRED', 'AUDIT_ENGAGEMENT_OPEN']))
         // The offered partner's own declaration shows on the audit, with every version.
         ->where('party.audit.declaration.business_id', $id)->where('party.audit.declaration.conflict', false)
-        ->where('party.audit.declaration.versions.0.source', 'partner'));
+        ->where('party.audit.declaration.versions.0.source', 'partner')->where('party.audit.visit', null));
 
     $this->from($page)->post($url, $body)->assertRedirect($page);
     $this->from($page)->post($url, [...$body, 'reason' => 'A different reason.'])
@@ -102,7 +102,7 @@ it('says no partner covers the Business\'s district, then offers a redispatch on
             'close' => ['url' => '/admin/businesses/'.$id.'/audits/'.$assignment->id.'/close', 'method' => 'post'],
             'withdraw' => ['url' => '/admin/businesses/'.$id.'/audits/'.$assignment->id.'/withdraw', 'method' => 'post'],
             'remedy' => ['url' => '/admin/auditors', 'method' => 'get'], 'partners' => ['total' => 0, 'can_take' => 0, 'cannot_take' => 0, 'reasons' => [], 'items' => [], 'matched' => 0, 'search' => '', 'reason' => null],
-            'statement_review' => noStatementReview(['STATEMENT_ORIGINAL_REQUIRED', 'AUDIT_ENGAGEMENT_OPEN']), 'declaration' => null]));
+            'statement_review' => noStatementReview(['STATEMENT_ORIGINAL_REQUIRED', 'AUDIT_ENGAGEMENT_OPEN']), 'declaration' => null, 'visit' => null]));
 
     $body = ['expected_revision' => 1, ...flashAuditRequest('No partner yet; try again.')];
     $this->post($url, $body)->assertRedirect($page);

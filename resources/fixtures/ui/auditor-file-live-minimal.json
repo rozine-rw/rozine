@@ -272,6 +272,8 @@
         },
         "blocked": null,
         "application": null,
-        "review": null
+        "review": null,
+        "visit": null,
+        "site": null
     }
 }

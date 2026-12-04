@@ -12,9 +12,91 @@ import type {
     StaffViewer,
     StatementReview,
 } from '@/types/admin';
+import type { FlashVisit } from '@/types/auditor';
 import type { RouteAction } from '@/types/routing';
 
 type Engagement = NonNullable<BusinessAudit['engagement']>;
+
+const VISIT_TONE = {
+    pass: 'green',
+    concern: 'amber',
+    fail: 'red',
+    no_access: 'red',
+} as const;
+
+/**
+ * The latest on-site Flash audit visit: the step it is on or its sealed outcome, when the partner
+ * checked in, what they found, and the photos they took at the premises.
+ */
+function FlashVisitSummary({ visit }: { visit: FlashVisit }) {
+    const { t, locale } = useTranslation();
+    const at = (value: string) => formatDateTime(value, locale);
+
+    return (
+        <div className="mt-4 border-t border-rz-hairline pt-3">
+            <div className="flex items-center justify-between gap-3">
+                <span className="text-[13px] font-semibold text-rz-ink">
+                    {t('admin.parties.audit.visit.title')}
+                </span>
+                {visit.outcome !== null && visit.step === 'sealed' ? (
+                    <Chip tone={VISIT_TONE[visit.outcome]}>
+                        {t(`auditor.visit.outcome.${visit.outcome}`)}
+                    </Chip>
+                ) : (
+                    <Chip tone="blue">
+                        {t(`auditor.visit.step.${visit.step}`)}
+                    </Chip>
+                )}
+            </div>
+            <ul className={cn('mt-1.5 text-[12px] leading-[1.6]', EXPLAIN)}>
+                {visit.timeline.map((entry) => (
+                    <li key={entry.step}>
+                        {t(`admin.parties.audit.visit.event.${entry.step}`, {
+                            date: at(entry.at),
+                        })}
+                    </li>
+                ))}
+            </ul>
+            {visit.findings !== null && visit.findings.summary !== '' && (
+                <p className="mt-1.5 text-[12.5px] leading-[1.5] whitespace-pre-line text-rz-ink">
+                    {visit.findings.summary}
+                </p>
+            )}
+            {visit.no_access !== null && (
+                <p className="mt-1.5 text-[12.5px] leading-[1.5] text-[#b3352a] dark:text-[#ff6b6f]">
+                    {t(`auditor.visit.no_access.${visit.no_access.reason}`)}:{' '}
+                    {visit.no_access.note}
+                </p>
+            )}
+            {visit.photos.length > 0 && (
+                <ul className="mt-2 grid grid-cols-4 gap-1.5">
+                    {visit.photos.map((photo) => (
+                        <li key={photo.id}>
+                            <a
+                                href={photo.url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="block overflow-hidden rounded-lg border border-rz-hairline"
+                            >
+                                <img
+                                    src={photo.url}
+                                    alt={t('auditor.visit.photos.alt', {
+                                        label: t(
+                                            `auditor.visit.photo.${photo.label}`,
+                                        ),
+                                        time: at(photo.captured_at),
+                                    })}
+                                    loading="lazy"
+                                    className="aspect-square w-full object-cover"
+                                />
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </div>
+    );
+}
 
 const STATUS_TONE = {
     operations: 'amber',
@@ -663,6 +745,9 @@ export function BusinessAuditSection({
                             </div>
                         )}
                     </>
+                )}
+                {audit.visit !== undefined && audit.visit !== null && (
+                    <FlashVisitSummary visit={audit.visit} />
                 )}
                 <StatementReviewSummary review={review} />
                 {start('review', review.request, null)}

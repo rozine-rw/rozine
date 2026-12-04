@@ -8,7 +8,9 @@ use App\Application\Auditor\FindAuditAssignmentOperation;
 use App\Application\Auditor\GetAssignmentAuditReport;
 use App\Application\Auditor\GetAuditEngagementSummary;
 use App\Application\Auditor\GetAuditorProfile;
+use App\Application\Auditor\GetAuditSiteContact;
 use App\Application\Auditor\GetAuditStatementReview;
+use App\Application\Auditor\GetFlashAuditVisit;
 use App\Application\Auditor\GetOwnAuditConflict;
 use App\Application\Auditor\ListAuditJobs;
 use App\Application\Auditor\ListOwnAuditConflicts;
@@ -43,7 +45,7 @@ class AuditorJobsController extends Controller
         return $request->routeIs('api.*') ? $resource : Inertia::render('auditor/jobs', $resource->resolve($request));
     }
 
-    public function show(Request $request, GetAuditApplication $application, ListAuditJobs $jobs, GetAssignmentAuditReport $reports, GetAuditStatements $statements): Response|AuditorFileResource
+    public function show(Request $request, GetAuditApplication $application, ListAuditJobs $jobs, GetAssignmentAuditReport $reports, GetAuditStatements $statements, GetFlashAuditVisit $visits, GetAuditSiteContact $site): Response|AuditorFileResource
     {
         [$userId, $revision] = $this->reader($request);
         $background = $jobs->handle($userId, $revision);
@@ -54,10 +56,19 @@ class AuditorJobsController extends Controller
         $report = $canStart ? $reports->handle($userId, $revision, $record['work']['assignment']['id']) : null;
         // The statements on file open to the partner once the work is theirs; an offer shows none of them.
         $statementFile = $working ? $statements->handle($userId, $revision, $record['work']['assignment']['id']) : null;
+        // A Flash audit with no audit report to start (no submitted application to bind one to) is worked as an on-site visit.
+        $visit = $working && $record['work']['assignment']['kind'] === 'flash' && ! $canStart
+            ? $visits->handle($userId, $revision, $record['work']['assignment']['id']) : null;
         $resource = new AuditorFileResource(['record' => $record, 'report' => $report, 'can_start' => $canStart && $report === null, 'documents' => $statementFile['evidence']['documents'] ?? null, 'review' => $this->statementReview->handle($userId, $revision, $statementFile),
             'jobs' => [...$background, 'identity_context_revision' => $revision, 'limit' => 25, 'engagement' => $engagement]]);
 
-        return $request->routeIs('api.*') ? $resource : Inertia::render('auditor/file', $resource->resolve($request));
+        if ($request->routeIs('api.*')) {
+            return $resource;
+        }
+        $assignmentId = $record['work']['assignment']['id'];
+
+        return Inertia::render('auditor/file', [...$resource->resolve($request),
+            ...AuditorFileResource::onsite($visit, $working ? $site->handle($userId, $revision, $assignmentId) : null, $assignmentId)]);
     }
 
     public function conflicts(ListAuditJobsRequest $request, ListOwnAuditConflicts $conflicts): Response|AuditorConflictsResource

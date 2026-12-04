@@ -15,8 +15,8 @@
         }
     },
     "nonCriticalApprovals": {},
-    "sourceManifestSha256": "d02f142498764ccf8d9b97b3c1cfba80e6f05b0851d56ff4948b603781bd6409",
-    "coverageSetSha256": "0cb59838ecba486aeda876f17f9ee2c741f5fdc45a6e6b0813c509cd9c77bcdb",
+    "sourceManifestSha256": "647e8fba4c828b7182d679b2b8d76e42dcc5a5b3d74adde51902de8c725b983b",
+    "coverageSetSha256": "6a704fa12b2483503fa9d709bebdf296ecb435ede895c724ab9521fc151e8a33",
     "thresholds": {
         "critical": {
             "global": {
@@ -149,6 +149,7 @@
         "resources/js/components/auditor/engagement/acceptance.tsx",
         "resources/js/components/auditor/engagement/engagement-banner.tsx",
         "resources/js/components/auditor/engagement/terms-document.tsx",
+        "resources/js/components/auditor/file/document-viewer.tsx",
         "resources/js/components/auditor/file/file-review.tsx",
         "resources/js/components/auditor/file/statement-verification.tsx",
         "resources/js/components/auditor/home/activity-list.tsx",
@@ -182,6 +183,9 @@
         "resources/js/components/auditor/sheets/reason-sheet.tsx",
         "resources/js/components/auditor/tab-columns.tsx",
         "resources/js/components/auditor/ui.tsx",
+        "resources/js/components/auditor/visit/flash-visit.tsx",
+        "resources/js/components/auditor/visit/use-flash-visit.ts",
+        "resources/js/components/auditor/visit/visit-camera.tsx",
         "resources/js/components/breadcrumbs.tsx",
         "resources/js/components/business/apply/carried-refusal.ts",
         "resources/js/components/business/apply/operation-outcome.ts",

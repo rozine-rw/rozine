@@ -2192,6 +2192,115 @@ describe('Party 360', () => {
         ).toBeInTheDocument();
     });
 
+    it('shows the latest on-site Flash visit with its outcome, findings, timeline and photos', async () => {
+        const visit = {
+            id: 'v1',
+            revision: 7,
+            step: 'sealed' as const,
+            outcome: 'fail' as const,
+            check_in: {
+                at: '2026-10-30T09:00:00Z',
+                accuracy_m: 12,
+                latitude: -1.9441,
+                longitude: 30.0619,
+            },
+            fieldwork: {
+                stock_counted: '500000',
+                stock_declared: '900000',
+                stock_note: 'Sold off.',
+                ledgers: 'exceptions' as const,
+                ledgers_note: 'Missing book.',
+            },
+            difference: '-400000',
+            photos: [
+                {
+                    id: 'p1',
+                    label: 'stock' as const,
+                    captured_at: '2026-10-30T09:10:00Z',
+                    distance_m: 3,
+                    url: '/admin/audit-assignments/aud_1/visit/photos/p1',
+                },
+            ],
+            open_items: {},
+            findings: {
+                outcome: 'fail' as const,
+                summary: 'The shop holds a fraction of its recorded stock.',
+            },
+            no_access: null,
+            timeline: [
+                { step: 'checked_in' as const, at: '2026-10-30T09:00:00Z' },
+                { step: 'sealed' as const, at: '2026-10-30T10:00:00Z' },
+            ],
+            sealed_at: '2026-10-30T10:00:00Z',
+            seal_sha256: 'a'.repeat(64),
+            actions: null,
+        };
+        const { user, unmount } = renderWithUser(
+            <AdminParties {...withAudit({ ...noAudit, visit })} />,
+        );
+
+        await user.click(screen.getByRole('tab', { name: 'Controls' }));
+        let audit = screen.getByRole('region', { name: 'Audit' });
+
+        expect(audit).toHaveTextContent('On-site visit');
+        expect(audit).toHaveTextContent('Fail');
+        expect(audit).toHaveTextContent(
+            'The shop holds a fraction of its recorded stock.',
+        );
+        expect(audit).toHaveTextContent(/Checked in .*Sealed /u);
+        expect(
+            within(audit).getByRole('img', { name: /^Stock photo taken at /u }),
+        ).toHaveAttribute(
+            'src',
+            '/admin/audit-assignments/aud_1/visit/photos/p1',
+        );
+        unmount();
+
+        const view = renderWithUser(
+            <AdminParties
+                {...withAudit({
+                    ...noAudit,
+                    visit: {
+                        ...visit,
+                        step: 'checked_in',
+                        outcome: null,
+                        photos: [],
+                        findings: null,
+                        timeline: [visit.timeline[0]!],
+                    },
+                })}
+            />,
+        );
+        await view.user.click(screen.getByRole('tab', { name: 'Controls' }));
+        audit = screen.getByRole('region', { name: 'Audit' });
+        expect(audit).toHaveTextContent('Checked in');
+        expect(within(audit).queryByRole('img')).not.toBeInTheDocument();
+        view.unmount();
+
+        const utils = renderWithUser(
+            <AdminParties
+                {...withAudit({
+                    ...noAudit,
+                    visit: {
+                        ...visit,
+                        outcome: 'no_access',
+                        photos: [],
+                        findings: { outcome: 'pass', summary: '' },
+                        no_access: {
+                            reason: 'refused',
+                            note: 'The manager refused entry.',
+                            at: '2026-10-30T09:30:00Z',
+                        },
+                    },
+                })}
+            />,
+        );
+        await utils.user.click(screen.getByRole('tab', { name: 'Controls' }));
+        expect(screen.getByRole('region', { name: 'Audit' })).toHaveTextContent(
+            'I was refused entry: The manager refused entry.',
+        );
+    });
+
     it('says when an audit can no longer be redispatched and shows an accepted audit without actions', async () => {
         const { user, unmount } = renderWithUser(
             <AdminParties

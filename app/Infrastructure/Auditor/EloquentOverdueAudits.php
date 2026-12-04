@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Unfinished Flash Audits read from `audit_assignments`: their clock sits in the encrypted state,
- * so the open assignments are read and filtered here. A sealed report finishes the audit.
+ * so the open assignments are read and filtered here. A sealed report, or a sealed on-site visit, finishes the audit.
  */
 final class EloquentOverdueAudits implements OverdueAudits
 {
@@ -79,7 +79,8 @@ final class EloquentOverdueAudits implements OverdueAudits
     private function unfinished(): Builder
     {
         return AuditAssignment::query()->whereIn('status', self::OPEN)
-            ->whereNotExists(fn ($query) => $query->from('audit_reports')->whereColumn('audit_reports.assignment_id', 'audit_assignments.id')->where('audit_reports.status', 'sealed'));
+            ->whereNotExists(fn ($query) => $query->from('audit_reports')->whereColumn('audit_reports.assignment_id', 'audit_assignments.id')->where('audit_reports.status', 'sealed'))
+            ->whereNotExists(fn ($query) => $query->from('flash_audit_visits')->whereColumn('flash_audit_visits.assignment_id', 'audit_assignments.id')->where('flash_audit_visits.stage', 'sealed'));
     }
 
     private function due(AuditAssignment $assignment, CarbonImmutable $now): bool
