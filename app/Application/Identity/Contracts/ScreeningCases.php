@@ -56,10 +56,8 @@ interface ScreeningCases
      * confirmation of the match once, all in one transaction; a replay changes nothing. An
      * exception from the steps undoes everything.
      *
-     * @template T of array{status: string}
-     *
-     * @param  Closure(): T  $steps
-     * @return T
+     * @param  Closure(): array<string, mixed>  $steps
+     * @return array<string, mixed>
      */
     public function confirm(string $caseId, int $actorId, string $reason, Closure $steps): array;
 }

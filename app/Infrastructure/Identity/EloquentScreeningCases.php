@@ -88,7 +88,7 @@ final class EloquentScreeningCases implements ScreeningCases
     {
         return DB::transaction(function () use ($caseId, $actorId, $reason, $steps): array {
             $result = $steps();
-            if ($result['status'] === 'completed') {
+            if (($result['status'] ?? null) === 'completed') {
                 DB::table('screening_confirmations')->insertOrIgnore(['id' => strtolower((string) Str::ulid()), 'case_id' => strtolower($caseId),
                     'reason' => trim($reason), 'actor_user_id' => $actorId, 'created_at' => CarbonImmutable::now('UTC')]);
             }
