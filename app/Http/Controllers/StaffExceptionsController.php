@@ -27,9 +27,10 @@ class StaffExceptionsController extends Controller
         $page = $exceptions->handle($actorId);
         $staff = $access->handle($actorId);
         $kind = $request->validated('kind');
+        $owner = $request->validated('owner');
 
         $resource = new StaffExceptionsResource([...$page, 'search' => trim((string) $request->validated('q', '')),
-            'kind' => $kind === null ? null : (string) $kind, 'limit' => (int) $request->validated('limit', self::LIMIT),
+            'kind' => $kind === null ? null : (string) $kind, 'owner' => $owner === null ? null : (string) $owner, 'viewer_id' => $actorId, 'limit' => (int) $request->validated('limit', self::LIMIT),
             'roles' => $staff['roles'], 'permissions' => $staff['allowed_actions']]);
 
         return $request->routeIs('api.*') ? $resource : Inertia::render('admin/exceptions', $resource->resolve($request));

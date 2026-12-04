@@ -106,6 +106,7 @@
         "resources/js/actions/App/Http/Controllers/StaffAuditOperationsController.ts",
         "resources/js/actions/App/Http/Controllers/StaffAuditReportController.ts",
         "resources/js/actions/App/Http/Controllers/StaffAuditorDirectoryController.ts",
+        "resources/js/actions/App/Http/Controllers/StaffBroadcastController.ts",
         "resources/js/actions/App/Http/Controllers/StaffBusinessDirectoryController.ts",
         "resources/js/actions/App/Http/Controllers/StaffCartReleaseController.ts",
         "resources/js/actions/App/Http/Controllers/StaffComplaintController.ts",
@@ -447,6 +448,7 @@
         "resources/js/components/admin/applications/application-status.tsx",
         "resources/js/components/admin/applications/release-panel.tsx",
         "resources/js/components/admin/applications/review-drawer.tsx",
+        "resources/js/components/admin/broadcast-panel.tsx",
         "resources/js/components/admin/disbursements/command-stage.tsx",
         "resources/js/components/admin/disbursements/disbursement-drawer.tsx",
         "resources/js/components/admin/disbursements/disbursement-status.tsx",
@@ -918,10 +920,10 @@
         "resources/js/pages/welcome.tsx"
     ],
     "counts": {
-        "totalTrackedSources": 887,
-        "generated": 390,
+        "totalTrackedSources": 889,
+        "generated": 391,
         "declarationOnly": 22,
-        "authoredExecutable": 475
+        "authoredExecutable": 476
     },
-    "coverageSetSha256": "696dc1299322be0a91192c925edcfef2ced72cd6572723806f52aec6abf98b0a"
+    "coverageSetSha256": "cab7a1f6d5da57ac3617cc4f120423c1713264e5590cded5344d2ee06120d4fc"
 }

@@ -208,6 +208,49 @@ describe('Exceptions', () => {
         ).not.toBeInTheDocument();
     });
 
+    it('filters by owner: everyone, mine or unassigned', () => {
+        const page = props(emptyFixture);
+        const link = (url: string) => ({ url, method: 'get' as const });
+        page.chips = [];
+        page.owners = [
+            {
+                key: 'all',
+                count: 3,
+                link: link('/admin/exceptions'),
+                active: false,
+            },
+            {
+                key: 'mine',
+                count: 0,
+                link: link('/admin/exceptions?owner=mine'),
+                active: true,
+            },
+            {
+                key: 'unassigned',
+                count: 2,
+                link: link('/admin/exceptions?owner=unassigned'),
+                active: false,
+            },
+        ];
+
+        render(<AdminExceptions {...page} />);
+
+        const owners = screen.getByRole('navigation', {
+            name: 'Filter by owner',
+        });
+        expect(
+            within(owners)
+                .getAllByRole('link')
+                .map((chip) => chip.textContent),
+        ).toEqual(['Everyone 3', 'Mine 0', 'Unassigned 2']);
+        expect(
+            within(owners).getByRole('link', { name: /Mine/ }),
+        ).toHaveAttribute('aria-current', 'page');
+        expect(
+            screen.getByText('No exceptions of this kind'),
+        ).toBeInTheDocument();
+    });
+
     it('offers no Open link on an exception whose record the viewer may not open', () => {
         const page = props(exceptionsFixture);
 

@@ -1856,6 +1856,13 @@ export type ExceptionItem = {
 export type AdminExceptionsProps = AdminFrameShellProps &
     StaffExceptionsPageContract & {
         counts: { open: number; unassigned: number };
+        /** Needs attention: every open exception, the viewer's own, or those nobody owns; the kind chips count within it. */
+        owners?: {
+            key: 'all' | 'mine' | 'unassigned';
+            count: number;
+            link: RouteLink;
+            active: boolean;
+        }[];
         chips: ExceptionChip[];
         exceptions: ExceptionItem[];
         pagination: Pagination;

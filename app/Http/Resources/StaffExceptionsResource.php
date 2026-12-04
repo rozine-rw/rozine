@@ -62,10 +62,13 @@ class StaffExceptionsResource extends JsonResource
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
-        /** @var array{variances: list<Variance>, halts: list<Halt>, audits: list<Audit>, complaints: list<LateComplaint>, cart_releases: list<StuckCartRelease>, disbursements: list<array<string, mixed>>, screenings: list<ScreeningMatch>, owners: list<Owner>, search: string, kind: string|null, limit: int, roles: list<string>, permissions: list<string>} $resource */
+        /** @var array{variances: list<Variance>, halts: list<Halt>, audits: list<Audit>, complaints: list<LateComplaint>, cart_releases: list<StuckCartRelease>, disbursements: list<array<string, mixed>>, screenings: list<ScreeningMatch>, owners: list<Owner>, search: string, kind: string|null, owner?: string|null, viewer_id?: int, limit: int, roles: list<string>, permissions: list<string>} $resource */
         $resource = $this->resource;
         $prefix = $request->routeIs('api.*') ? 'api.v1.' : '';
         $route = fn (string $name, array $query = []): array => ['url' => route($prefix.$name, $query, false), 'method' => 'get'];
+        // The console opens an Investor or Business on its own page (#880); the API keeps the directory link.
+        $investor = fn (string $party): array => $prefix === '' ? $route('staff.investors.show', ['investor' => $party]) : $route('staff.investors.index', ['investor' => $party]);
+        $business = fn (string $id): array => $prefix === '' ? $route('staff.businesses.show', ['business' => $id]) : $route('staff.businesses.index', ['business' => $id]);
         $reconciliation = in_array('reconciliation.view', $resource['permissions'], true);
         $investors = in_array('investors.verify', $resource['permissions'], true);
         $businesses = in_array('businesses.view', $resource['permissions'], true);
@@ -75,6 +78,7 @@ class StaffExceptionsResource extends JsonResource
         /** @param State $handling */
         $handled = fn (string $kind, string $id, ?string $deadline, array $handling): array => ['deadline' => $deadline,
             'owner' => $handling['owner'] === null ? null : ['actor' => $handling['owner']['name'], 'at' => $handling['owner']['at'], 'reason' => null],
+            'owner_id' => $handling['owner']['id'] ?? null,
             'escalation' => $handling['escalation'],
             'actions' => $prefix !== '' ? null : ['assign' => [...$command('assign', $kind, $id), 'owners' => $resource['owners'],
                 'current' => $handling['owner']['id'] ?? null], 'escalate' => $command('escalate', $kind, $id),
@@ -92,7 +96,7 @@ class StaffExceptionsResource extends JsonResource
             $items[] = ['id' => $hold['id'], 'kind' => 'halt', 'reference' => 'HLD-'.Str::upper(Str::substr($hold['id'], -6)),
                 'subject' => ['kind' => 'investor', 'label' => $hold['name'] ?? 'Investor without an account'], 'note_title' => null,
                 'description' => self::hold($hold), 'amount' => null, 'dpd' => null, 'opened_at' => $hold['effective_at'], 'age_days' => $hold['age_days'],
-                ...$handled('halt', $hold['id'], $hold['deadline'], $hold['handling']), 'link' => $investors ? $route('staff.investors.index', ['investor' => $hold['party_id']]) : null];
+                ...$handled('halt', $hold['id'], $hold['deadline'], $hold['handling']), 'link' => $investors ? $investor($hold['party_id']) : null];
         }
         foreach ($resource['audits'] as $audit) {
             $items[] = ['id' => $audit['id'], 'kind' => 'audit', 'reference' => 'AUD-'.Str::upper(Str::substr($audit['id'], -6)),
@@ -103,7 +107,7 @@ class StaffExceptionsResource extends JsonResource
                         'accepted' => 'with '.($audit['partner'] ?? 'its partner').', report not sealed',
                         'operations' => 'no partner found, with Audit Operations',
                     }, 'amount' => null, 'dpd' => null, 'opened_at' => $audit['due_at'], 'age_days' => $audit['age_days'],
-                ...$handled('audit', $audit['id'], $audit['deadline'], $audit['handling']), 'link' => $businesses ? $route('staff.businesses.index', ['business' => $audit['business_id']]) : null];
+                ...$handled('audit', $audit['id'], $audit['deadline'], $audit['handling']), 'link' => $businesses ? $business($audit['business_id']) : null];
         }
         foreach ($resource['complaints'] as $complaint) {
             $items[] = ['id' => $complaint['id'], 'kind' => 'complaint', 'reference' => $complaint['reference'],
@@ -121,7 +125,7 @@ class StaffExceptionsResource extends JsonResource
                     .': '.$release['lines'].' '.Str::plural('line', $release['lines']).' still held',
                 'amount' => ['currency' => 'RWF', 'amount' => $release['total']], 'dpd' => null, 'opened_at' => $release['settles_at'],
                 'age_days' => $release['age_days'], ...$handled('cart_release', $release['checkout_id'], $release['deadline'], $release['handling']),
-                'link' => $investors ? $route('staff.investors.index', ['investor' => $release['party_id']]) : null,
+                'link' => $investors ? $investor($release['party_id']) : null,
                 'retry' => $resolve ? ['url' => route('staff.exceptions.cart-releases.retry', ['checkout' => $release['checkout_id']], false), 'method' => 'post'] : null];
         }
         $disbursements = in_array('disbursements.view', $resource['permissions'], true);
@@ -150,19 +154,32 @@ class StaffExceptionsResource extends JsonResource
         $search = $resource['search'];
         $matched = $search === '' ? $items : array_values(array_filter($items, fn (array $item): bool => Str::contains(
             $item['reference'].' '.$item['subject']['label'].' '.$item['description'], $search, true)));
+        // All, Mine (owned by the viewer) or Unassigned (#880 Needs attention); the kind chips count within it.
+        $owner = $resource['owner'] ?? null;
+        $viewer = $resource['viewer_id'] ?? null;
+        $owned = fn (?string $filter): array => array_values(array_filter($matched, fn (array $item): bool => match ($filter) {
+            'mine' => $item['owner_id'] !== null && $item['owner_id'] === $viewer,
+            'unassigned' => $item['owner'] === null,
+            default => true,
+        }));
+        $mine = $owned($owner);
         $kind = $resource['kind'];
-        $listed = $kind === null ? $matched : array_values(array_filter($matched, fn (array $item): bool => $item['kind'] === $kind));
-        $query = array_filter(['q' => $search === '' ? null : $search, 'kind' => $kind]);
+        $listed = $kind === null ? $mine : array_values(array_filter($mine, fn (array $item): bool => $item['kind'] === $kind));
+        $query = array_filter(['q' => $search === '' ? null : $search, 'owner' => $owner, 'kind' => $kind]);
+        $strip = fn (array $item): array => array_diff_key($item, ['owner_id' => true]);
 
         return ['contract_version' => 'staff-exceptions-v1', 'staff_access_version' => 'staff-access-v1', 'server_time' => now()->toIso8601String(),
             'allowed_actions' => [], 'viewer' => (new StaffViewerResource($resource['roles']))->resolve($request),
             'nav' => (new StaffNavigationResource($resource['permissions']))->resolve($request),
             'badges' => ['applications' => null, 'disbursements' => null], 'search' => $search,
             'counts' => ['open' => count($matched), 'unassigned' => count(array_filter($matched, fn (array $item): bool => $item['owner'] === null))],
-            'chips' => [['key' => 'all', 'count' => count($matched), 'link' => $route('staff.exceptions.index', array_diff_key($query, ['kind' => true])), 'active' => $kind === null],
-                ...array_map(fn (string $key): array => ['key' => $key, 'count' => count(array_filter($matched, fn (array $item): bool => $item['kind'] === $key)),
+            'owners' => array_map(fn (?string $key): array => ['key' => $key ?? 'all', 'count' => count($owned($key)),
+                'link' => $route('staff.exceptions.index', array_filter([...array_diff_key($query, ['owner' => true, 'kind' => true]), 'owner' => $key])), 'active' => $owner === $key],
+                [null, 'mine', 'unassigned']),
+            'chips' => [['key' => 'all', 'count' => count($mine), 'link' => $route('staff.exceptions.index', array_diff_key($query, ['kind' => true])), 'active' => $kind === null],
+                ...array_map(fn (string $key): array => ['key' => $key, 'count' => count(array_filter($mine, fn (array $item): bool => $item['kind'] === $key)),
                     'link' => $route('staff.exceptions.index', [...$query, 'kind' => $key]), 'active' => $kind === $key], self::KINDS)],
-            'exceptions' => array_slice($listed, 0, $resource['limit']),
+            'exceptions' => array_map($strip, array_slice($listed, 0, $resource['limit'])),
             'pagination' => ['next' => count($listed) > $resource['limit'] && $resource['limit'] < 500 ? $route('staff.exceptions.index', [...$query, 'limit' => 500]) : null]];
     }
 

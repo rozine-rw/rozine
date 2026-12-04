@@ -151,12 +151,10 @@ describe('Admin frame', () => {
         ).toHaveAttribute('href', '/preview/admin-disbursements');
 
         for (const group of [
-            'Accounts',
-            'Capital',
-            'Oversight',
-            'Treasury',
-            'Engagement',
-            'Console',
+            'Operations',
+            'People',
+            'Money & markets',
+            'Platform',
         ]) {
             expect(within(nav).getByText(group)).toBeInTheDocument();
         }

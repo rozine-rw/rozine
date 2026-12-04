@@ -2009,10 +2009,10 @@ const rw: Catalog = {
     'admin.nav.open_menu': 'Fungura urutonde',
     'admin.nav.close_menu': 'Funga urutonde',
     'admin.nav.all_apps': '← Porogaramu zose',
-    'admin.nav.group.accounts': 'Konti',
-    'admin.nav.group.capital': 'Imari',
-    'admin.nav.group.treasury': "Ububiko bw'imari",
-    'admin.nav.group.console': 'Konsole',
+    'admin.nav.group.operations': 'Ibikorwa',
+    'admin.nav.group.people': 'Abantu',
+    'admin.nav.group.money': 'Amafaranga n’amasoko',
+    'admin.nav.group.platform': 'Urubuga',
     'admin.nav.notes': 'Inoti',
     'admin.section.notes.title': 'Inoti',
     'admin.section.notes.subtitle': 'Inoti zose zatanzwe kuri Rozine',
@@ -2672,8 +2672,6 @@ const rw: Catalog = {
     'admin.design.system_health.signals.title': 'Ibimenyetso',
     'admin.design.system_health.signals.empty':
         'Nta bimenyetso byo kwerekana ubu.',
-    'admin.nav.group.oversight': 'Igenzura',
-    'admin.nav.group.engagement': 'Imikoranire',
     'admin.pending.title': 'Nta kintu kirahari',
     'admin.pending.body':
         "Iki gice cya konsole ntikirahuzwa. Kizerekana amakuru akimara kwandikwa n'urubuga.",
@@ -9435,6 +9433,10 @@ const rw: Catalog = {
     'admin.exceptions.caption':
         'Buri kibazo kiguma hano, n’igihe kimaze, kugeza gikemutse. Shyiraho ugishinzwe, cyohereze hejuru ufite impamvu, kandi ugikemure wanditse uko cyakemutse.',
     'admin.exceptions.table': 'Ibidasanzwe bifunguye',
+    'admin.exceptions.owner_filter': 'Shungura ukurikije nyirabyo',
+    'admin.exceptions.owner.all': 'Bose',
+    'admin.exceptions.owner.mine': 'Ibyanjye',
+    'admin.exceptions.owner.unassigned': 'Bitagira nyirabyo',
     'admin.exceptions.filter': 'Tandukanya ukurikije ubwoko',
     'admin.exceptions.count.open': {
         one: '{count} gifunguye',
