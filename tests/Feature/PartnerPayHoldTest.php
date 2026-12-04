@@ -13,6 +13,8 @@ use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\PrimaryIssuanceFixture;
 use Tests\Support\StaffFixture;
 
+use function Pest\Laravel\actingAs;
+
 /*
  * Finance's fee sweep and Audit Partner pay (#824; BRS LED-R06, FEE-R02; Erastus, 4 Dec 2026: view
  * and hold only). Finance shows each fee stream Rozine earned, swept (none: no operating account is
@@ -33,7 +35,7 @@ beforeEach(function (): void {
 function financeProps(User $viewer): array
 {
     $props = [];
-    test()->actingAs($viewer)->get(route('staff.sections.show', ['section' => 'finance']))->assertOk()
+    actingAs($viewer)->get(route('staff.sections.show', ['section' => 'finance']))->assertOk()
         ->assertInertia(function (Assert $page) use (&$props): Assert {
             $props = $page->toArray()['props'];
 
@@ -48,7 +50,9 @@ it('shows each fee stream earned, swept and awaiting the sweep, and what each Au
     $credit = AuditPartnerCredit::query()->sole();
     $partner = User::query()->where('party_id', $credit->auditor_party_id)->sole();
     $props = financeProps($this->treasury);
-    $collected = collect($props['streams'])->pluck('collected', 'key');
+    /** @var list<array{key: string, collected: array{currency: string, amount: string}|null}> $streams */
+    $streams = $props['streams'];
+    $collected = array_column($streams, 'collected', 'key');
 
     expect(array_column($props['sweep'], 'key'))->toBe(['platform_fee', 'deposit_fees', 'earnings_fee', 'resale_fee']);
     foreach ($props['sweep'] as $row) {

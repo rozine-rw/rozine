@@ -44,7 +44,7 @@ final readonly class EloquentPartnerPay implements PartnerPay
             ->orderByRaw('SUM(amount) DESC')->orderBy('auditor_party_id')
             ->get(['auditor_party_id', DB::raw('COUNT(*) AS credits'), DB::raw('SUM(amount)::text AS owed'),
                 DB::raw('(SELECT u.name FROM users u WHERE u.party_id = audit_partner_credits.auditor_party_id ORDER BY u.closed_at NULLS FIRST, u.id LIMIT 1) AS name')]);
-        $holds = $this->holds(array_map(strval(...), $owed->pluck('auditor_party_id')->all()));
+        $holds = $this->holds(array_values(array_map(strval(...), $owed->pluck('auditor_party_id')->all())));
         $book = [];
         foreach ($owed as $row) {
             $partyId = (string) $row->auditor_party_id;
