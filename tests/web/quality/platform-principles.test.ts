@@ -76,8 +76,11 @@ describe('Rozine is a platform, never a principal (BRS GEN-R01)', () => {
     it('gives the Finance dashboard no book of Rozine-held notes', () => {
         const finance = SECTION_DESIGNS.finance;
 
+        // The fee sweep and Audit Partner pay (#824) show what Rozine earned and owes, never notes it holds.
         expect(finance?.tabs?.map((tab) => tab.key)).toEqual([
             'streams',
+            'sweep',
+            'partner_pay',
             'ledger',
         ]);
         expect(finance?.blocks.map((block) => block.key)).not.toContain('ramp');
