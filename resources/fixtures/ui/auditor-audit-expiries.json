@@ -239,7 +239,8 @@
                         "conflict.declare"
                     ],
                     "deadline": null,
-                    "reassigned_from": null
+                    "reassigned_from": null,
+                    "independence": null
                 }
             ],
             "assigned": [],

@@ -27,14 +27,15 @@ use Illuminate\Support\Str;
  * @phpstan-import-type Counts from \App\Application\Business\Contracts\BusinessDirectoryStore
  * @phpstan-import-type Detail from \App\Application\Business\Contracts\BusinessDirectoryStore
  * @phpstan-import-type Engagement from \App\Application\Auditor\GetBusinessAuditEngagement
- * @phpstan-import-type NearbyPartner from \App\Application\Auditor\GetBusinessAuditEngagement
+ * @phpstan-import-type Declaration from \App\Application\Auditor\Contracts\AuditAssignmentStore
+ * @phpstan-import-type PartnerSummary from \App\Application\Auditor\GetBusinessAuditEngagement
  * @phpstan-import-type Readiness from \App\Application\Evidence\Contracts\StatementStore
  * @phpstan-import-type Fields from StaffAccountFreezeResource
  *
  * @phpstan-type Page array{
  *     rows: list<DirectoryRow>, matching: int, counts: Counts, active_notes: int, raised: string, average_score: string|null,
  *     sectors: list<string>, chip: string, sort: string, sector: string, search: string, business: Detail|null,
- *     readiness?: list<array{code: string, status: string, triggered_on: string, due_on: string|null, met_on: string|null}>|null, audit?: array{engagement: Engagement|null, closed: bool, partners: list<NearbyPartner>, statements: Readiness}|null,
+ *     readiness?: list<array{code: string, status: string, triggered_on: string, due_on: string|null, met_on: string|null}>|null, audit?: array{engagement: Engagement|null, closed: bool, declaration?: Declaration|null, partners: PartnerSummary, statements: Readiness}|null,
  *     roles: list<string>, permissions: list<string>, policy: list<array{key: string, value: string}>,
  *     onboarded?: array{business_id: string, representative: string, business_access: bool}|null, onboarding_sectors?: list<string>,
  *     onboarding_prefill?: array{name: string, rdb_code: string, representative_email: string}|null, onboarding_request_closed?: bool,
@@ -102,12 +103,13 @@ class StaffBusinessDirectoryResource extends JsonResource
             'party' => $page['business'] === null ? null : [...self::business($page['business'], $link($position), $prefix === ''),
                 ...(new StaffAccountFreezeResource(['party_id' => $page['business']['party_id'], 'fields' => $page['freeze'] ?? null, 'permissions' => $page['permissions']]))->resolve($request),
                 'readiness' => $page['readiness'] ?? [],
-                'audit' => ($page['audit'] ?? null) === null ? null : self::audit($page['audit']['engagement'], $page['audit']['closed'], $page['audit']['partners'], $page['audit']['statements'], $page['business']['row']['business_id'], $prefix === '')]];
+                'audit' => ($page['audit'] ?? null) === null ? null : [...self::audit($page['audit']['engagement'], $page['audit']['closed'], $page['audit']['partners'], $page['audit']['statements'], $page['business']['row']['business_id'], $prefix === ''),
+                    'declaration' => $page['audit']['declaration'] ?? null]]];
     }
 
     /**
      * @param  Engagement|null  $engagement
-     * @param  list<NearbyPartner>  $partners
+     * @param  PartnerSummary  $partners
      * @param  Readiness  $statements
      * @return array<string, mixed>
      */
@@ -136,12 +138,9 @@ class StaffBusinessDirectoryResource extends JsonResource
             // Withdraw ends only this audit (#489), unlike close, so the Business can be sent a new one.
             'withdraw' => $action('withdraw', 'staff.businesses.audit.withdraw'),
             'remedy' => $console && $reason === 'AUDIT_NO_PARTNER_IN_DISTRICT' ? ['url' => route('staff.auditors.index', [], false), 'method' => 'get'] : null,
-            // The review is checked as of when the drawer issued the form, so an exact retry replays it.
-            'partners' => array_map(fn (array $partner): array => ['party_id' => $partner['party_id'], 'name' => $partner['name'], 'reviewed' => $partner['reviewed'],
-                'blockers' => $partner['blockers'],
-                'revision' => $partner['revision'], 'review' => $console ? ['url' => route('staff.businesses.audit.independence',
-                    ['business' => $businessId, 'party' => $partner['party_id']], false), 'method' => 'post'] : null,
-                'checked_at' => now('UTC')->format('Y-m-d\TH:i:s\Z')], $partners),
+            // Counts and grouped reasons for every partner covering the district, and a short list (Erastus, 4 Dec 2026).
+            'partners' => [...$partners, 'items' => array_map(fn (array $partner): array => ['party_id' => $partner['party_id'], 'name' => $partner['name'],
+                'declared' => $partner['declared'], 'blockers' => $partner['blockers']], $partners['items'])],
             'statement_review' => self::statementReview($statements, $businessId, $console)];
     }
 

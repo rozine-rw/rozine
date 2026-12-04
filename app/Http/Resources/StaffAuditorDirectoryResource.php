@@ -21,17 +21,19 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * partner's 360 on the decision's reason stage, since every decision carries a reason. A staff
  * freeze (#812) marks the row and its 360, where Compliance and Super-admins freeze or reactivate. The 360
  * shows the partner's registered address and the districts they accept, which dispatch matches a
- * Business's district against; nothing about it needs staff verification (Erastus, 24 Nov 2026).
+ * Business's district against; nothing about it needs staff verification (Erastus, 24 Nov 2026). Staff who verify partners
+ * also see every independence declaration the partner made, with its versions, and block, lift or flag one (4 Dec 2026).
  *
  * @phpstan-import-type DirectoryRow from \App\Application\Auditor\Contracts\AuditorDirectoryStore
  * @phpstan-import-type Counts from \App\Application\Auditor\Contracts\AuditorDirectoryStore
  * @phpstan-import-type Detail from \App\Application\Auditor\Contracts\AuditorDirectoryStore
  * @phpstan-import-type QueueEntry from \App\Application\Auditor\Contracts\AuditorDirectoryStore
  * @phpstan-import-type Fields from StaffAccountFreezeResource
+ * @phpstan-import-type Declaration from \App\Application\Auditor\Contracts\AuditAssignmentStore
  *
  * @phpstan-type Page array{
  *     rows: list<DirectoryRow>, matching: int, counts: Counts, licences_expiring: int, active_audits: int, chip: string, search: string,
- *     queue: list<QueueEntry>, partner: Detail|null, freeze?: Fields|null, frozen?: list<string>, coverage?: array{accepting: bool, districts: list<string>, max_jobs_per_week: int, address: array<string, string>|null}|null, decide: 'approve'|'reject'|null, roles: list<string>, permissions: list<string>
+ *     queue: list<QueueEntry>, partner: Detail|null, freeze?: Fields|null, frozen?: list<string>, coverage?: array{accepting: bool, districts: list<string>, max_jobs_per_week: int, address: array<string, string>|null}|null, independence?: list<Declaration>|null, decide: 'approve'|'reject'|null, roles: list<string>, permissions: list<string>
  * }
  */
 class StaffAuditorDirectoryResource extends JsonResource
@@ -90,7 +92,10 @@ class StaffAuditorDirectoryResource extends JsonResource
                 $prefix === '' ? ['url' => route('staff.auditors.show', ['auditor' => $page['partner']['row']['party_id']], false), 'method' => 'get'] : null),
                 (new StaffAccountFreezeResource(['party_id' => $page['partner']['row']['party_id'], 'fields' => $page['freeze'] ?? null, 'permissions' => $page['permissions']]))->resolve($request)),
                 'coverage' => ($page['coverage'] ?? null) === null ? null : [...$page['coverage'],
-                    'address_line' => $page['coverage']['address'] === null ? null : self::addressLine($page['coverage']['address'])]]];
+                    'address_line' => $page['coverage']['address'] === null ? null : self::addressLine($page['coverage']['address'])],
+                'independence' => ($page['independence'] ?? null) === null ? null : array_map(fn (array $row): array => [...$row,
+                    'rule' => ['url' => route('staff.auditors.independence.rule', ['auditor' => $page['partner']['row']['party_id'], 'business' => $row['business_id']], false),
+                        'method' => 'post']], $page['independence'])]];
     }
 
     /**

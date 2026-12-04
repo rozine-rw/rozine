@@ -19,7 +19,6 @@ use App\Application\Operations\PlatformPolicies;
 use App\Http\Requests\Auditor\ResolveAuditAssignmentRequest;
 use App\Http\Requests\Staff\ListBusinessDirectoryRequest;
 use App\Http\Requests\Staff\OnboardBusinessRequest;
-use App\Http\Requests\Staff\RecordAuditorIndependenceRequest;
 use App\Http\Requests\Staff\RequestFlashAuditRequest;
 use App\Http\Requests\Staff\RequestStatementReviewRequest;
 use App\Http\Resources\StaffBusinessDirectoryResource;
@@ -34,7 +33,7 @@ use Inertia\Response;
  * onboard a business for its owner (#375); audit dispatch matches the Business's registered district,
  * so no premises location is verified here (Erastus, 24 Nov 2026). A viewer who manages audit assignments sees the audit open
  * on the Business, may request a Flash audit when none is (BR-48), may redispatch or close one that
- * waits on Audit Operations, and may record the independence reviews dispatch needs (#446). The same
+ * waits on Audit Operations (#446). The same
  * viewer sees whether the Business's uploaded statements are ready for a factual review, and may request
  * one against the readiness shown (#396).
  */
@@ -67,15 +66,6 @@ class StaffBusinessDirectoryController extends Controller
         'INITIAL_AUDIT_NOT_READY' => "This business's statements aren't ready for a review yet.",
         'AUDIT_ENGAGEMENT_OPEN' => 'This business already has an audit in progress.',
         'AUDIT_ENGAGEMENT_CLOSED' => "Audit Operations closed this business's last audit, so a new one can't be requested here.",
-        'IDEMPOTENCY_CONFLICT' => 'That request was already used for different details. Try again.',
-    ];
-
-    /** Independence review refusals in the words the form shows. */
-    private const INDEPENDENCE_MESSAGES = [
-        'VERSION_CONFLICT' => "This partner's independence review changed since you opened it. Review it again.",
-        'AUDITOR_INDEPENDENCE_EVIDENCE_REQUIRED' => 'Say what you checked and why, in plain text.',
-        'AUDITOR_INDEPENDENCE_FACTS_INVALID' => "The date the role ended can't be in the future.",
-        'AUDITOR_INDEPENDENCE_TIME_INVALID' => 'A newer review of this partner was recorded since you opened it. Reload and review again.',
         'IDEMPOTENCY_CONFLICT' => 'That request was already used for different details. Try again.',
     ];
 
@@ -142,8 +132,10 @@ class StaffBusinessDirectoryController extends Controller
             'business' => $business,
             'readiness' => $business === null ? null : $readiness->handle($actorId, $business['row']['business_id']),
             'audit' => $business !== null && in_array('audit.assignments.manage', $staff['allowed_actions'], true)
-                ? ['engagement' => $audits->handle($actorId, $business['row']['business_id']), 'closed' => $audits->closed($business['row']['business_id']),
-                    'partners' => $audits->partners($actorId, $business['row']['business_id']),
+                ? ['engagement' => $engagement = $audits->handle($actorId, $business['row']['business_id']), 'closed' => $audits->closed($business['row']['business_id']),
+                    'declaration' => $audits->declaration($engagement, $business['row']['business_id']),
+                    'partners' => $audits->partners($actorId, $business['row']['business_id'], (string) $request->validated('partner_q', ''),
+                        $request->validated('partner_reason') === null ? null : (string) $request->validated('partner_reason')),
                     'statements' => $statements->handle($actorId, $business['row']['business_id'])] : null,
             'freeze' => $business === null ? null : ['freeze' => $this->freezes->current($business['party_id']), 'trail' => $this->freezes->trail($business['party_id'])],
             'roles' => $staff['roles'], 'permissions' => $staff['allowed_actions'], 'onboarded' => session('business_onboarded'),
@@ -204,24 +196,6 @@ class StaffBusinessDirectoryController extends Controller
     public function withdrawAudit(ResolveAuditAssignmentRequest $request, ManageBusinessAudit $audits): RedirectResponse
     {
         return $this->resolveAudit($request, $audits, 'withdraw');
-    }
-
-    /**
-     * Record an independence review of an Audit Partner within 30 km against the Business, so dispatch
-     * may offer the partner the Business's audits when it finds no conflict. It is checked as of the
-     * server time the drawer issued with the form, so a delayed exact retry replays the same review.
-     */
-    public function auditorIndependence(RecordAuditorIndependenceRequest $request, ManageBusinessAudit $audits): RedirectResponse
-    {
-        $businessId = (string) $request->route('business');
-        $ended = $request->validated('role_tie_ended_on');
-        $this->audit($audits->recordIndependence((int) $request->user()?->getAuthIdentifier(), $businessId, (string) $request->route('party'),
-            (int) $request->validated('expected_revision'), (string) $request->validated('checked_at'), ['financial_interest' => $request->boolean('financial_interest'),
-                'current_role_tie' => $request->boolean('current_role_tie'), 'role_tie_ended_at' => $ended === null ? null : $ended.'T00:00:00Z',
-                'family_or_business_conflict' => $request->boolean('family_or_business_conflict'), 'unresolved_conflict' => $request->boolean('unresolved_conflict')],
-            (string) $request->validated('reference', ''), (string) $request->validated('reason', ''), (string) $request->validated('request_id')), self::INDEPENDENCE_MESSAGES);
-
-        return redirect()->route('staff.businesses.show', ['business' => $businessId]);
     }
 
     /**

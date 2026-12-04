@@ -592,7 +592,7 @@ export const respond = {
 
 /**
 * @see \App\Http\Controllers\Api\V1\AuditorJobsController::operation
-* @see app/Http/Controllers/Api/V1/AuditorJobsController.php:93
+* @see app/Http/Controllers/Api/V1/AuditorJobsController.php:94
 * @route '/api/v1/auditor/assignment-operations/{request_id}'
 */
 export const operation = (args: { request_id: string | number } | [request_id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -607,7 +607,7 @@ operation.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\V1\AuditorJobsController::operation
-* @see app/Http/Controllers/Api/V1/AuditorJobsController.php:93
+* @see app/Http/Controllers/Api/V1/AuditorJobsController.php:94
 * @route '/api/v1/auditor/assignment-operations/{request_id}'
 */
 operation.url = (args: { request_id: string | number } | [request_id: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -634,7 +634,7 @@ operation.url = (args: { request_id: string | number } | [request_id: string | n
 
 /**
 * @see \App\Http\Controllers\Api\V1\AuditorJobsController::operation
-* @see app/Http/Controllers/Api/V1/AuditorJobsController.php:93
+* @see app/Http/Controllers/Api/V1/AuditorJobsController.php:94
 * @route '/api/v1/auditor/assignment-operations/{request_id}'
 */
 operation.get = (args: { request_id: string | number } | [request_id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -644,7 +644,7 @@ operation.get = (args: { request_id: string | number } | [request_id: string | n
 
 /**
 * @see \App\Http\Controllers\Api\V1\AuditorJobsController::operation
-* @see app/Http/Controllers/Api/V1/AuditorJobsController.php:93
+* @see app/Http/Controllers/Api/V1/AuditorJobsController.php:94
 * @route '/api/v1/auditor/assignment-operations/{request_id}'
 */
 operation.head = (args: { request_id: string | number } | [request_id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -654,7 +654,7 @@ operation.head = (args: { request_id: string | number } | [request_id: string | 
 
 /**
 * @see \App\Http\Controllers\Api\V1\AuditorJobsController::operation
-* @see app/Http/Controllers/Api/V1/AuditorJobsController.php:93
+* @see app/Http/Controllers/Api/V1/AuditorJobsController.php:94
 * @route '/api/v1/auditor/assignment-operations/{request_id}'
 */
 const operationForm = (args: { request_id: string | number } | [request_id: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -664,7 +664,7 @@ const operationForm = (args: { request_id: string | number } | [request_id: stri
 
 /**
 * @see \App\Http\Controllers\Api\V1\AuditorJobsController::operation
-* @see app/Http/Controllers/Api/V1/AuditorJobsController.php:93
+* @see app/Http/Controllers/Api/V1/AuditorJobsController.php:94
 * @route '/api/v1/auditor/assignment-operations/{request_id}'
 */
 operationForm.get = (args: { request_id: string | number } | [request_id: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -674,7 +674,7 @@ operationForm.get = (args: { request_id: string | number } | [request_id: string
 
 /**
 * @see \App\Http\Controllers\Api\V1\AuditorJobsController::operation
-* @see app/Http/Controllers/Api/V1/AuditorJobsController.php:93
+* @see app/Http/Controllers/Api/V1/AuditorJobsController.php:94
 * @route '/api/v1/auditor/assignment-operations/{request_id}'
 */
 operationForm.head = (args: { request_id: string | number } | [request_id: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

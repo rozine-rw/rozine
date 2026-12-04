@@ -47,7 +47,13 @@ export function useJobCommands({
         sheet: 'decline' | 'conflict';
         reason: string | null;
     } | null;
-}): { links: ReactNode; conflictButton: ReactNode; sheet: ReactNode } {
+}): {
+    links: ReactNode;
+    conflictButton: ReactNode;
+    sheet: ReactNode;
+    /** Opens the conflict sheet, as a "yes" on the independence sheet does; null where it is not offered. */
+    openConflict: (() => void) | null;
+} {
     const { t } = useTranslation();
     const center = useAuditorCommands();
     const [open, setOpen] = useState<Sheet>(initialSheet?.sheet ?? null);
@@ -129,5 +135,10 @@ export function useJobCommands({
         );
     }
 
-    return { links, conflictButton, sheet };
+    return {
+        links,
+        conflictButton,
+        sheet,
+        openConflict: canConflict ? () => setOpen('conflict') : null,
+    };
 }
