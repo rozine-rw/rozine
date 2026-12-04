@@ -167,6 +167,39 @@ describe('Notices behind the bell (BRS NTF-R01)', () => {
         );
     });
 
+    it('words a Flash audit red flag for a failed visit and for a business that could not be visited', async () => {
+        const user = userEvent.setup();
+        const page = notices();
+
+        page.notices = [
+            {
+                ...page.notices[0],
+                kind: 'primary.flash_audit_red_flag',
+                facts: { business: 'Umuganda Supply', outcome: 'fail' },
+            },
+            {
+                ...page.notices[0],
+                id: 'no-access',
+                kind: 'primary.flash_audit_red_flag',
+                facts: { business: 'Rugali Textiles', outcome: 'no_access' },
+            },
+        ] as InvestorNotices['notices'];
+        render(<InvestorDeals {...deals()} />);
+        inertia.queue.push(answers({ data: page }));
+        const panel = await openBell(user);
+
+        expect(
+            await within(panel).findByRole('button', { name: /Umuganda/u }),
+        ).toHaveTextContent(
+            "Audit alertAn Audit Partner's on-site visit to Umuganda Supply found it was not as declared. Rozine's team is reviewing it.",
+        );
+        expect(
+            within(panel).getByRole('button', { name: /Rugali/u }),
+        ).toHaveTextContent(
+            "An Audit Partner couldn't access Rugali Textiles for its on-site check. Rozine's team is following up.",
+        );
+    });
+
     it('marks a notice read on the way to its record, and opens a read one directly', async () => {
         const user = userEvent.setup();
         render(<InvestorDeals {...deals()} />);

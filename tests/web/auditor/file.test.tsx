@@ -83,7 +83,7 @@ describe('Auditor business file', () => {
         expect(within(sheet).getByText('✓ Present')).toBeInTheDocument();
         expect(
             within(sheet).getByText(
-                /^No note can list until an Audit Partner/u,
+                /^Before this business can raise, an Audit Partner visits unannounced/u,
             ),
         ).toBeInTheDocument();
         expect(
@@ -523,8 +523,13 @@ describe('Auditor business file on the live S-C projection', () => {
         const sheet = liveSheet();
 
         expect(within(sheet).getByText('Business file')).toBeInTheDocument();
-        /* Requested, term and total return. */
-        expect(within(sheet).getAllByText('—')).toHaveLength(3);
+        /* No requested amount, term or total return: the raise says it isn't submitted yet, not three dashes. */
+        expect(within(sheet).queryAllByText('—')).toHaveLength(0);
+        expect(
+            within(sheet).getByText(
+                "The business hasn't submitted its raise yet. You can still visit and confirm the business, its stock and its records.",
+            ),
+        ).toBeInTheDocument();
         expect(
             within(sheet).getByText(/· Sector unavailable$/u),
         ).toBeInTheDocument();

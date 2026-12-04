@@ -8,11 +8,13 @@ use App\Application\Auditor\Contracts\AuditReportRegisterStore;
 use App\Domain\Auditor\AuditEngagementState;
 use App\Domain\Auditor\AuditReportWindow;
 use App\Domain\Auditor\AuditVariance;
+use App\Domain\Auditor\FlashFieldVisit;
 use App\Domain\Auditor\MonthlyReportReview;
 use App\Models\AuditAssignment;
 use App\Models\AuditorProfile;
 use App\Models\AuditReport;
 use App\Models\AuditReportSeal;
+use App\Models\FlashAuditVisit;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Collection;
@@ -129,6 +131,8 @@ final class EloquentAuditReportRegisterStore implements AuditReportRegisterStore
             ->whereIn('audit_reports.assignment_id', $assignments->modelKeys())->orderBy('audit_reports.created_at')->orderBy('audit_reports.id')
             ->get(['audit_reports.id', 'audit_reports.assignment_id', 'audit_reports.status', 'audit_reports.kind'])->keyBy('assignment_id');
         $seals = AuditReportSeal::query()->whereIn('audit_report_id', $reports->pluck('id')->all())->get()->keyBy('audit_report_id');
+        // A Flash audit worked as an on-site visit (no submitted application to bind a report to) reads from its visit.
+        $visits = FlashAuditVisit::query()->whereIn('assignment_id', $assignments->modelKeys())->get(['assignment_id', 'stage', 'outcome', 'sealed_at', 'seal_sha256'])->keyBy('assignment_id');
         $publications = DB::table('audit_report_publications')->whereIn('audit_report_id', $reports->pluck('id')->all())
             ->get(['audit_report_id', 'status', 'due_at'])->keyBy('audit_report_id');
         $businesses = DB::table('business_profiles')->whereIn('id', $assignments->pluck('business_id')->all())
@@ -151,7 +155,8 @@ final class EloquentAuditReportRegisterStore implements AuditReportRegisterStore
             $payload = $seal?->payload;
             $business = $businesses->get($assignment->business_id);
             $publication = $report === null ? null : $publications->get($report->id);
-            $status = self::status($report?->status, $publication?->status, $due, $now);
+            $visit = $report === null ? $visits->get($assignment->id) : null;
+            $status = $visit === null ? self::status($report?->status, $publication?->status, $due, $now) : self::visitStatus($visit, $due, $now);
             $owes = match ($status) {
                 'not_started', 'in_progress', 'overdue', 'returned' => 'auditor',
                 'awaiting_cosign' => $publication?->due_at !== null && $this->review->isOpen($publication->status, $publication->due_at, $now) ? 'business' : null,
@@ -165,9 +170,9 @@ final class EloquentAuditReportRegisterStore implements AuditReportRegisterStore
                 'auditor' => $assignment->party_id === null ? null : (string) ($partners[$assignment->party_id] ?? ''), 'auditor_party_id' => $assignment->party_id,
                 'licence' => $payload['report']['licence'] ?? $licences->get((string) $assignment->party_id), 'status' => $status,
                 'due_at' => $due === null ? null : CarbonImmutable::parse($due)->utc()->format('Y-m-d\TH:i:s\Z'),
-                'sealed_at' => $payload['sealed_at'] ?? null,
+                'sealed_at' => $payload['sealed_at'] ?? $visit?->sealed_at?->utc()->format('Y-m-d\TH:i:s\Z'),
                 'cosign_by' => $status === 'awaiting_cosign' && $publication?->due_at !== null ? CarbonImmutable::parse($publication->due_at)->utc()->format('Y-m-d\TH:i:s\Z') : null,
-                'digest' => $seal?->digest,
+                'digest' => $seal === null ? $visit?->seal_sha256 : $seal->digest,
                 'variance_pct' => $payload === null ? null : AuditVariance::weighted($payload['report']['findings'] ?? []),
                 'variance_flagged' => AuditVariance::hasMoneyDifference($payload['report']['findings'] ?? []),
                 'owes' => $owes,
@@ -181,6 +186,22 @@ final class EloquentAuditReportRegisterStore implements AuditReportRegisterStore
 
             return $row;
         }, $rows);
+    }
+
+    /**
+     * A Flash on-site visit's place in the register: open work until it is sealed; a sealed visit is
+     * finished, except that a fail or a business the partner could not get into stays escalated so
+     * Audit Operations acts on it.
+     *
+     * @return RegisterStatus
+     */
+    private static function visitStatus(FlashAuditVisit $visit, ?string $due, DateTimeImmutable $now): string
+    {
+        if ($visit->stage === 'sealed') {
+            return in_array($visit->outcome, FlashFieldVisit::SERIOUS, true) ? 'escalated' : 'published';
+        }
+
+        return $due !== null && CarbonImmutable::parse($due)->lessThan($now) ? 'overdue' : 'in_progress';
     }
 
     /** @return RegisterStatus */
