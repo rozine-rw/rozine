@@ -13,8 +13,10 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * them, where the money came from (the largest debit line's account) and went to (the largest
  * credit line's), the reference it moved under and its amount (the entry's debits). The opened
  * entry lists every line as a posting with its account and code, the totals and whether they
- * balance, and who started its money flow (`origin`), which is not who posted it. No posting has
- * ever been corrected, so no entry links a contra. `older` pages back from the last row shown,
+ * balance, and who started its money flow (`origin`), which is not who posted it. A correction
+ * (#814) is its own entry: it links the entry it corrects (`contra_of`) and names who posted it and
+ * why; the corrected entry links it back (`contra_by`). Staff holding `ledger.correct` get a
+ * `correct` action on an entry with no correction yet, on the web only. `older` pages back from the last row shown,
  * `newer` steps forward one page (#623), and `newest` returns to the first page when that is further.
  *
  * @phpstan-import-type Entry from \App\Application\Operations\Contracts\LedgerJournal
@@ -38,7 +40,7 @@ class StaffLedgerResource extends JsonResource
         'business_withdrawal_hold' => 'withdrawal', 'business_withdrawal_payout' => 'withdrawal', 'business_withdrawal_return' => 'withdrawal',
         'primary_hold' => 'investment', 'primary_commit' => 'investment', 'primary_release' => 'investment', 'primary_refund' => 'investment',
         'primary_issue' => 'disbursement', 'disbursement_payout' => 'disbursement', 'disbursement_platform_fee' => 'platform_fee', 'business_repayment_debit' => 'repayment',
-        'servicing_payout' => 'distribution',
+        'servicing_payout' => 'distribution', 'investor_correction' => 'contra', 'business_correction' => 'contra',
         'secondary_hold' => 'secondary', 'secondary_release' => 'secondary', 'secondary_purchase' => 'secondary', 'secondary_sale' => 'secondary',
     ];
 
@@ -49,6 +51,7 @@ class StaffLedgerResource extends JsonResource
         'withdrawal_clearing' => ['Withdrawal clearing (provider)', 'WDR-CLR'], 'platform_fee_revenue' => ['Platform fee revenue', 'PLT-FEE'],
         'audit_partner_fee_payable' => ['Audit Partner fee payable', 'AUD-PAY'], 'earnings_fee_revenue' => ['Earnings fee revenue', 'ERN-FEE'],
         'secondary_settlement' => ['Resale settlement', 'SEC-SET'], 'secondary_fee_revenue' => ['Resale fee revenue', 'SEC-FEE'],
+        'error_compensation' => ['Rozine compensation (own funds)', 'RZN-CMP'],
     ];
 
     /** Each wallet bucket's name and code. */
@@ -70,6 +73,11 @@ class StaffLedgerResource extends JsonResource
         $more = $page['total'] > count($page['entries']) && $page['limit'] < self::MAX
             ? $link([...array_diff_key($first, ['limit' => true]), 'limit' => self::MAX]) : null;
         $entry = $page['entry'];
+        $correction = $entry === null ? ['corrects' => null, 'corrected_by' => null, 'posted' => null] : $entry['correction'];
+        $posted = $correction['posted'];
+        $opened = fn (?string $id): ?array => $id === null ? null : ['id' => $id, 'link' => $link([...$query, 'entry' => $id])];
+        $correct = $entry !== null && $prefix === '' && $entry['correctable'] && in_array('ledger.correct', $page['permissions'], true)
+            ? ['url' => route('staff.ledger.correct', ['entry' => $entry['id']], false), 'method' => 'post'] : null;
 
         return ['contract_version' => 'staff-ledger-v1', 'server_time' => now()->toIso8601String(),
             'viewer' => (new StaffViewerResource($page['roles']))->resolve($request),
@@ -82,14 +90,16 @@ class StaffLedgerResource extends JsonResource
             'newest' => $page['before'] === null || $page['newer_before'] === null ? null : $link($first),
             'entry' => $entry === null ? null : [...self::row($entry, $link([...$query, 'entry' => $entry['id']])),
                 'operation_id' => $entry['operation_id'] ?? $entry['id'],
-                'posted_by' => ['actor' => 'System · '.str_replace('_', ' ', $entry['kind']), 'at' => $entry['at'], 'reason' => null],
+                'posted_by' => $posted === null ? ['actor' => 'System · '.str_replace('_', ' ', $entry['kind']), 'at' => $entry['at'], 'reason' => null]
+                    : ['actor' => $posted['actor'], 'at' => $posted['at'], 'reason' => $posted['reason']],
                 'origin' => $entry['origin'],
                 'postings' => array_map(fn (array $line): array => ['account' => self::account($line), 'account_code' => self::code($line),
                     'debit' => $line['direction'] === 'debit' ? self::money($line['amount']) : null,
                     'credit' => $line['direction'] === 'credit' ? self::money($line['amount']) : null], $entry['lines']),
                 'totals' => ['debit' => self::money(self::sum($entry['lines'], 'debit')), 'credit' => self::money(self::sum($entry['lines'], 'credit'))],
                 'balanced' => self::sum($entry['lines'], 'debit') === self::sum($entry['lines'], 'credit'),
-                'contra_of' => null, 'contra_by' => null,
+                'contra_of' => $opened($correction['corrects']), 'contra_by' => $opened($correction['corrected_by']),
+                'actions' => ['correct' => $correct],
                 'links' => ['close' => $link($query), 'events' => ['url' => route($prefix.'staff.events.index', ['q' => $entry['operation_id'] ?? $entry['id']], false), 'method' => 'get']]]];
     }
 

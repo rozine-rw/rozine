@@ -86,14 +86,14 @@ it('lists every automation with its audience and channels, and every email templ
         ->and($automations['security.password_changed']['audience'])->toBe('everyone')
         ->and($automations['support.complaint_resolved']['audience'])->toBe('everyone')
         ->and(array_column($props['templates'], 'audience', 'key'))->toBe([
-            'account.new_device_sign_in' => 'everyone', 'account.onboarding_update' => 'everyone', 'account.one_time_code' => 'everyone', 'account.reset_password' => 'everyone',
+            'account.account_recovered' => 'everyone', 'account.new_device_sign_in' => 'everyone', 'account.onboarding_update' => 'everyone', 'account.one_time_code' => 'everyone', 'account.reset_password' => 'everyone',
             'account.verify_email' => 'everyone', 'auditor.accreditation_decided' => 'auditor', 'auditor.job_offered' => 'auditor',
             'business.application_decided' => 'business', 'business.disbursement_sent' => 'business', 'business.raise_expired' => 'business',
             'business.repayment_reminder' => 'business', 'business.reporting_window_open' => 'business',
             'investor.investment_confirmed' => 'investor', 'investor.payment_delayed' => 'investor', 'investor.payout_received' => 'investor',
             'investor.purchase_confirmed' => 'investor', 'investor.raise_expired' => 'investor', 'investor.report_published' => 'investor', 'investor.resale_update' => 'investor', 'investor.verification_decided' => 'investor',
-            'investor.wallet_transfer_completed' => 'investor', 'staff.cart_settlement_stuck' => 'staff',
-            'staff.complaint_breached' => 'staff', 'staff.complaint_escalated' => 'staff',
+            'investor.wallet_transfer_completed' => 'investor', 'staff.audit_needs_partner' => 'staff', 'staff.cart_settlement_stuck' => 'staff',
+            'staff.complaint_breached' => 'staff', 'staff.complaint_escalated' => 'staff', 'staff.flash_audit_overdue' => 'staff',
         ]);
 });
 
