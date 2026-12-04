@@ -8,6 +8,7 @@ use App\Models\AuditorIndependenceReview;
 use App\Notifications\Staff\AuditNeedsPartner;
 use App\Notifications\Staff\FlashAuditOverdue;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -107,6 +108,8 @@ it('raises the 24-hour alert once for an unfinished Flash audit', function (): v
     expect($alert())->toBe('Alerted 0 overdue Flash audits.');
     $this->travel(24)->hours();
     expect($alert())->toBe('Alerted 1 overdue Flash audits.')->and($alert())->toBe('Alerted 0 overdue Flash audits.');
+    Cache::flush(); // A deploy clears the cache; the alert must still not go out again.
+    expect($alert())->toBe('Alerted 0 overdue Flash audits.');
 
     Notification::assertSentToTimes($fixture['staff'], FlashAuditOverdue::class, 1);
     Notification::assertSentTo($fixture['staff'], FlashAuditOverdue::class,

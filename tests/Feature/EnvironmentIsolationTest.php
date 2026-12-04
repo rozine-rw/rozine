@@ -20,6 +20,7 @@ use Illuminate\Contracts\Cache\LockProvider;
 use Illuminate\Database\Console\Migrations\FreshCommand;
 use Illuminate\Database\Console\Seeds\SeedCommand;
 use Illuminate\Http\Client\StrayRequestException;
+use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Mail\Events\MessageSent;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Artisan;
@@ -33,6 +34,9 @@ use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
+use Symfony\Component\Mailer\Exception\TransportException;
+use Symfony\Component\Mailer\SentMessage;
+use Symfony\Component\Mailer\Transport\AbstractTransport;
 use Symfony\Component\Process\Process;
 
 function isolatedConfiguration(string $environment = 'demo'): EnvironmentIsolation
@@ -475,6 +479,133 @@ test('staging mail refuses any other relay or credential shape without exposing 
     'TLS negotiation off' => ['mail.mailers.smtp.auto_tls', false],
     'an unreviewed transport option' => ['mail.mailers.smtp.peer_fingerprint', 'sha256'],
 ]);
+
+/**
+ * Staging's Cloudflare fallback as the server's .env would state it.
+ *
+ * @return array<string, mixed>
+ */
+function stagingCloudflareFallback(): array
+{
+    return ['mail.mailers.cloudflare' => [
+        'transport' => 'smtp',
+        'scheme' => 'smtps',
+        'host' => 'smtp.mx.cloudflare.net',
+        'port' => 465,
+        'username' => 'api_token',
+        'password' => 'cloudflare-token-do-not-expose',
+        'timeout' => null,
+        'local_domain' => 'uat.example.test',
+    ]];
+}
+
+/**
+ * A relay standing in for SMTP: it refuses every message as Resend does once its daily quota is
+ * spent, or records what it accepted.
+ *
+ * @param  Collection<int, string>  $accepted
+ */
+function stagingRelay(?Collection $accepted): AbstractTransport
+{
+    return new class($accepted) extends AbstractTransport
+    {
+        /** @param  Collection<int, string>|null  $accepted */
+        public function __construct(private readonly ?Collection $accepted)
+        {
+            parent::__construct();
+        }
+
+        protected function doSend(SentMessage $message): void
+        {
+            if ($this->accepted === null) {
+                throw new TransportException('550 You have reached your daily email sending quota.');
+            }
+            $this->accepted->push($message->getOriginalMessage()->getSubject());
+        }
+
+        public function __toString(): string
+        {
+            return 'relay';
+        }
+    };
+}
+
+test('staging falls back to Cloudflare only with a Cloudflare token, and keeps Resend first', function () {
+    $isolation = isolatedConfiguration('uat');
+    config([...stagingResendMail(), ...stagingCloudflareFallback()]);
+    $isolation->configure();
+
+    expect($isolation->hasStagingMailFallback())->toBeTrue()
+        ->and($isolation->sendsStagingMail())->toBeTrue()
+        ->and(config('mail.default'))->toBe('failover')
+        ->and(array_keys(config('mail.mailers')))->toBe(['array', 'smtp', 'cloudflare', 'failover'])
+        ->and(config('mail.mailers.failover'))->toBe(['transport' => 'failover', 'mailers' => ['smtp', 'cloudflare'], 'retry_after' => 60])
+        ->and(config('mail.mailers.cloudflare.host'))->toBe('smtp.mx.cloudflare.net');
+
+    $before = config()->all();
+    $isolation->configure();
+    expect(config()->all())->toBe($before)
+        ->and(Artisan::call('isolation:check', ['--expect' => 'uat']))->toBe(0);
+
+    $without = isolatedConfiguration('uat');
+    config([...stagingResendMail(), 'mail.mailers.cloudflare.password' => '']);
+    $without->configure();
+    expect($without->hasStagingMailFallback())->toBeFalse()
+        ->and(config('mail.default'))->toBe('smtp')
+        ->and(array_keys(config('mail.mailers')))->toBe(['array', 'smtp']);
+});
+
+test('the Cloudflare fallback refuses any other relay or credential shape without exposing the token', function (string $key, mixed $value) {
+    $isolation = isolatedConfiguration('staging');
+    config([...stagingResendMail(), ...stagingCloudflareFallback()]);
+    config([$key => $value]);
+
+    try {
+        $isolation->configure();
+        $this->fail('A Cloudflare fallback other than smtp.mx.cloudflare.net was accepted.');
+    } catch (LogicException $exception) {
+        expect($exception->getMessage())->toBe('ISOLATION_MAIL_PROVIDER_DENIED')
+            ->not->toContain('cloudflare-token-do-not-expose');
+    }
+})->with([
+    'another relay' => ['mail.mailers.cloudflare.host', 'smtp.example.test'],
+    'another account' => ['mail.mailers.cloudflare.username', 'apikey'],
+    'plaintext or a STARTTLS downgrade' => ['mail.mailers.cloudflare.scheme', 'smtp'],
+    'an unreviewed transport option' => ['mail.mailers.cloudflare.peer_fingerprint', 'sha256'],
+]);
+
+test('demo and staging without real mail refuse a Cloudflare token', function (string $environment) {
+    $isolation = isolatedConfiguration($environment);
+    config(stagingCloudflareFallback());
+
+    expect($isolation->hasStagingMailFallback())->toBeFalse()
+        ->and(fn () => $isolation->configure())->toThrow(LogicException::class, 'ISOLATION_PROVIDER_CREDENTIALS_DENIED');
+})->with(['demo', 'uat']);
+
+test('when Resend refuses, staging mail still reaches the tester through Cloudflare, checked once', function () {
+    $isolation = isolatedConfiguration('staging');
+    config([...stagingResendMail(), ...stagingCloudflareFallback()]);
+    $isolation->configure();
+    (new EnvironmentSafetyServiceProvider(app()))->boot($isolation);
+    $viaCloudflare = collect();
+    Mail::extend('refusing', fn (): AbstractTransport => stagingRelay(null));
+    Mail::extend('accepting', fn (): AbstractTransport => stagingRelay($viaCloudflare));
+    config(['mail.mailers.smtp' => ['transport' => 'refusing'], 'mail.mailers.cloudflare' => ['transport' => 'accepting']]);
+    Mail::forgetMailers();
+    $sending = 0;
+    Event::listen(MessageSending::class, function () use (&$sending): void {
+        $sending++;
+    });
+
+    Mail::raw('Your code.', fn ($message) => $message->to('tester@example.test')->subject('Verify Email Address'));
+
+    expect($viaCloudflare->all())->toBe(['[Staging] Verify Email Address'])->and($sending)->toBe(1);
+
+    config(['mail.mailers.cloudflare' => ['transport' => 'refusing']]);
+    Mail::forgetMailers();
+    expect(fn () => Mail::raw('Your code.', fn ($message) => $message->to('tester@example.test')->subject('Again')))
+        ->toThrow(TransportException::class);
+});
 
 test('staging mail refuses to start without owner-approved testers and an hourly allowance', function (string $key, mixed $value, string $error) {
     $isolation = isolatedConfiguration('uat');
