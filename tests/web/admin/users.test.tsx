@@ -662,6 +662,12 @@ describe('Users', () => {
         await user.click(
             screen.getByRole('button', { name: 'Change sign-in email' }),
         );
+        fireEvent.submit(
+            screen.getByRole('form', { name: 'Change sign-in email' }),
+        );
+        expect(
+            screen.getByRole('form', { name: 'Change sign-in email' }),
+        ).toBeInTheDocument();
         await user.click(screen.getByRole('button', { name: 'Cancel' }));
         await user.click(
             screen.getByRole('button', { name: 'Reset two-factor sign-in' }),
@@ -671,6 +677,58 @@ describe('Users', () => {
             screen.getByRole('button', { name: 'Reset two-factor sign-in' }),
         ).toBeInTheDocument();
         expect(inertia.posts).toEqual([]);
+    });
+
+    it('reviews the account’s identity check in the drawer and returns to the user after a decision', async () => {
+        const { user } = renderWithUser(
+            <AdminUsers
+                {...page({
+                    user: detail(),
+                    kyc_review: {
+                        id: 'kyc-2',
+                        revision: 3,
+                        status: 'submitted',
+                        purpose: 'investor',
+                        submitted_at: '2027-01-21T08:00:00+02:00',
+                        account: {
+                            name: 'Bosco Mixed',
+                            email: '2@example.test',
+                        },
+                        date_of_birth: '01 / 05 / 1990',
+                        id_type: 'national_id',
+                        id_number: '1199080012345678',
+                        decision: null,
+                        documents: [],
+                        history: [],
+                        links: { close: link('/admin/users?user=2') },
+                        revisable: {},
+                        actions: {
+                            approve: {
+                                url: '/admin/investor-verifications/kyc-2/approve',
+                                method: 'post',
+                            },
+                        },
+                    },
+                })}
+            />,
+        );
+        const section = screen.getByRole('region', {
+            name: 'Identity submission',
+        });
+
+        await user.click(
+            within(section).getByRole('button', { name: 'Approve' }),
+        );
+        await user.type(
+            within(section).getByRole('textbox'),
+            'Documents match.',
+        );
+        await user.click(
+            within(section).getByRole('button', { name: 'Approve identity' }),
+        );
+        expect(inertia.posts[0]).toMatchObject({
+            data: { return_to: 'users', return_user: '2' },
+        });
     });
 
     it('offers no recovery when the account cannot be recovered (#822)', () => {

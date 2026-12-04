@@ -70,6 +70,17 @@ describe('Ledger', () => {
         ]);
     });
 
+    it('searches for nothing when the form carries no search term', () => {
+        render(<AdminLedger {...ledgerProps(ledgerFixture)} />);
+        const box = screen.getByRole('searchbox', {
+            name: 'Search the ledger',
+        });
+
+        box.setAttribute('name', 'other');
+        fireEvent.submit(screen.getByRole('search'));
+        expect(inertia.reload.at(-1)?.data).toMatchObject({ q: '' });
+    });
+
     it('searches the ledger once typing pauses, starting from the newest page', () => {
         vi.useFakeTimers();
 
@@ -292,6 +303,10 @@ describe('Ledger', () => {
         const next = within(form).getByRole('button', { name: 'Continue' });
 
         expect(next).toBeDisabled();
+        fireEvent.submit(form);
+        expect(
+            screen.queryByRole('form', { name: 'Post the correction' }),
+        ).not.toBeInTheDocument();
         await user.type(
             within(form).getByRole('textbox', { name: 'Amount (RWF)' }),
             '2,500',
