@@ -982,6 +982,22 @@ export type PartyListRow = {
         | { kind: 'holding'; value: Money; notes: number };
 };
 
+/** Why audit dispatch would pass an Audit Partner over for a Business right now. */
+export type AuditPartnerBlocker =
+    | 'AUDITOR_ROLE_INACTIVE'
+    | 'ACCREDITATION_SUSPENDED'
+    | 'ACCREDITATION_REQUIRED'
+    | 'ACCREDITATION_EXPIRED'
+    | 'STANDING_CHECK_REQUIRED'
+    | 'AUDITOR_FACTS_INVALID'
+    | 'AUDITOR_UNAVAILABLE'
+    | 'AUDIT_ENGAGEMENT_ACCEPTANCE_REQUIRED'
+    | 'AUDITOR_CAPACITY_REACHED'
+    | 'AUDITOR_WEEKLY_LIMIT_REACHED'
+    | 'AUDITOR_ROTATION_REQUIRED'
+    | 'AUDITOR_CONFLICT'
+    | 'AUDITOR_OUTSIDE_COVERAGE';
+
 /**
  * The audit open on a Business, as staff who manage audit assignments see it (BR-48, #446), with
  * where they request a Flash audit when none is open and redispatch one that waits on Audit
@@ -1001,7 +1017,6 @@ export type BusinessAudit = {
             | 'AUDIT_PARTNER_AVAILABLE'
             | 'AUDIT_DISTRICT_MISSING'
             | 'AUDIT_NO_PARTNER_IN_DISTRICT'
-            | 'AUDIT_INDEPENDENCE_REVIEW_REQUIRED'
             | 'AUDIT_NO_ELIGIBLE_PARTNER'
             | 'AUDIT_DISPATCH_EXHAUSTED'
             | null;
@@ -1009,6 +1024,16 @@ export type BusinessAudit = {
         due_at: string | null;
         /** The Flash deadline passed with the audit still open (FR-303). */
         overdue: boolean;
+        /** When staff or the scheduler requested it (ISO); the Flash clock starts here. */
+        requested_at: string;
+        /** The partner it is offered to or accepted by, if any. */
+        partner: string | null;
+        offered_at: string | null;
+        /** When the offered partner must accept by before it moves on (ISO). */
+        accept_by: string | null;
+        accepted_at: string | null;
+        /** How many partners it has been offered to so far. */
+        tried: number;
     } | null;
     /** Audit Operations closed the Business's last audit, so no new one can be requested here. */
     closed: boolean;
@@ -1019,11 +1044,13 @@ export type BusinessAudit = {
     close: RouteAction | null;
     /** Where to fix a district no partner accepts. */
     remedy: RouteLink | null;
-    /** Audit Partners who accept the Business's district, and whether each is reviewed as independent. */
+    /** Audit Partners who accept the Business's district, and why dispatch would pass each over now. */
     partners: {
         party_id: string;
         name: string;
         reviewed: boolean;
+        /** Why dispatch would pass this partner over now; empty when they can take the audit. */
+        blockers: AuditPartnerBlocker[];
         revision: number;
         review: RouteAction | null;
         /** The server time the review is checked as of, fixed when the form is issued. */
@@ -1138,7 +1165,11 @@ export type PartyDetail = {
     audit?: BusinessAudit | null;
     /** A Business's readiness requirements triggered so far (RDY-R03); absent for other parties. */
     readiness?: ReadinessRequirementRow[];
-    links: { close: RouteLink };
+    links: {
+        close: RouteLink;
+        /** A party managed on its own full page (a Business): the drawer becomes a quick look that opens it. */
+        workspace?: RouteLink;
+    };
     actions: {
         freeze?: RouteAction;
         release?: RouteAction;
@@ -1238,6 +1269,12 @@ export type AdminPartiesProps = AdminFrameShellProps & {
     onboard?: OnboardBusinessAction | null;
     /** Businesses only: the business just onboarded, and whether its representative can open the Business app yet. */
     onboarded?: BusinessOnboarded | null;
+};
+
+/** One party's full-page workspace: its 360 and every control on it, side by side (Erastus, 3 Dec 2026). */
+export type AdminPartyWorkspaceProps = AdminFrameShellProps & {
+    party: PartyDetail;
+    links: { directory: RouteLink };
 };
 
 export type BusinessOnboarded = {
@@ -2094,16 +2131,45 @@ export type CoverageDistrict = {
     id: string;
     district: string;
     province: string;
+    /** Partners who can take an audit here now. */
     active_partners: number;
+    /** Partners who list this district, ready or not. */
+    accepting_partners: number;
     audits_open: number;
     capacity: 'covered' | 'uncovered';
+    /** Opens this district's partners; null when nobody lists it. */
     link: RouteLink | null;
+};
+
+/** Why audit dispatch would pass a partner over in a district, or `ready`. */
+export type CoveragePartnerStatus =
+    | 'ready'
+    | 'paused'
+    | 'terms'
+    | 'full'
+    | 'weekly'
+    | 'standing';
+
+export type CoveragePartner = {
+    id: string;
+    name: string;
+    status: CoveragePartnerStatus;
+    link: RouteLink;
+};
+
+/** One district's partners, opened from its row. */
+export type CoverageDetail = {
+    district: string;
+    province: string;
+    close: RouteLink;
+    partners: CoveragePartner[];
 };
 
 export type AdminCoverageProps = AdminFrameShellProps &
     StaffCoveragePageContract & {
         stats: { key: CoverageStatKey; value: StatValue }[];
         districts: CoverageDistrict[];
+        detail?: CoverageDetail | null;
     };
 
 /* ------------------------------------------------------------------------------------------ */

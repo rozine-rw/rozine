@@ -6,6 +6,7 @@ namespace App\Providers;
 
 use App\Application\Auditor\Contracts\AuditAssignmentStore;
 use App\Application\Auditor\Contracts\AuditCoverage;
+use App\Application\Auditor\Contracts\AuditDispatchAlerts;
 use App\Application\Auditor\Contracts\AuditEngagementStore;
 use App\Application\Auditor\Contracts\AuditLedgerEvidence;
 use App\Application\Auditor\Contracts\AuditLedgerExtractionQueue;
@@ -267,6 +268,7 @@ use App\Infrastructure\Identity\EloquentStaffDirectoryStore;
 use App\Infrastructure\Identity\EloquentUserDirectoryStore;
 use App\Infrastructure\Identity\FileLegalDocumentLibrary;
 use App\Infrastructure\Identity\FortifyAuthenticator;
+use App\Infrastructure\Identity\MailAuditDispatchAlerts;
 use App\Infrastructure\Identity\MailCartSettlementAlerts;
 use App\Infrastructure\Identity\MailComplaintAlerts;
 use App\Infrastructure\Identity\MailReconciliationVarianceAlerts;
@@ -489,6 +491,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(InvestorCartQuotes::class, EloquentInvestorCartQuotes::class);
         $this->app->bind(CartCheckouts::class, EloquentCartCheckouts::class);
         $this->app->bind(CartSettlementAlerts::class, MailCartSettlementAlerts::class);
+        $this->app->bind(AuditDispatchAlerts::class, MailAuditDispatchAlerts::class);
         $this->app->bind(ComplaintAlerts::class, MailComplaintAlerts::class);
         $this->app->bind(PartyNotices::class, EloquentPartyNotices::class);
         $this->app->bind(AccountDevices::class, EloquentAccountDevices::class);

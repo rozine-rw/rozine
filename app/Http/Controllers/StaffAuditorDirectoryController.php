@@ -46,13 +46,34 @@ class StaffAuditorDirectoryController extends Controller
 
     public function index(ListAuditorDirectoryRequest $request, GetStaffAccess $access, GetAuditorCoverage $coverage, ReviewRoleApplications $applications): Response|StaffAuditorDirectoryResource
     {
+        return $this->page($request, $access, $coverage, $applications, null);
+    }
+
+    /**
+     * One Audit Partner's full-page workspace (Erastus, 3 Dec 2026): the same 360, licence decision,
+     * coverage and freeze as the directory's drawer, laid out on their own page. The licence queue's
+     * approve and reject open it on that decision. A partner the viewer can't see is not found.
+     */
+    public function show(ListAuditorDirectoryRequest $request, GetStaffAccess $access, GetAuditorCoverage $coverage, ReviewRoleApplications $applications,
+        string $auditor): Response
+    {
+        /** @var Response $page */
+        $page = $this->page($request, $access, $coverage, $applications, $auditor);
+
+        return $page;
+    }
+
+    private function page(ListAuditorDirectoryRequest $request, GetStaffAccess $access, GetAuditorCoverage $coverage, ReviewRoleApplications $applications,
+        ?string $workspace): Response|StaffAuditorDirectoryResource
+    {
         $actorId = (int) $request->user()?->getAuthIdentifier();
         /** @var 'all'|'active'|'pending'|'licence_expired' $chip */
         $chip = (string) $request->validated('chip', 'all');
         $search = trim((string) $request->validated('q', ''));
-        $selected = $request->validated('auditor');
+        $selected = $workspace ?? $request->validated('auditor');
         $staff = $access->handle($actorId);
         $partner = $selected === null ? null : $this->directory->partner($actorId, (string) $selected);
+        abort_if($workspace !== null && $partner === null, 404);
 
         $directory = $this->directory->directory($actorId, $chip, $search, self::LIMIT);
         $resource = new StaffAuditorDirectoryResource([...$directory,
@@ -66,6 +87,10 @@ class StaffAuditorDirectoryController extends Controller
 
         if ($request->routeIs('api.*')) {
             return $resource;
+        }
+        if ($workspace !== null) {
+            return Inertia::render('admin/party-workspace', [...$resource->resolve($request),
+                'links' => ['directory' => ['url' => route('staff.auditors.index', [], false), 'method' => 'get']]]);
         }
         $tab = (string) $request->query('kyb', 'submitted');
         $selectedApplication = $request->query('application');
@@ -93,6 +118,6 @@ class StaffAuditorDirectoryController extends Controller
             throw ValidationException::withMessages(['reason' => [self::MESSAGES[$result['code']] ?? 'We could not record this decision. Try again.']]);
         }
 
-        return redirect()->route('staff.auditors.index', ['auditor' => $partyId]);
+        return redirect()->route('staff.auditors.show', ['auditor' => $partyId]);
     }
 }

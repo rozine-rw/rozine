@@ -6,7 +6,7 @@ namespace App\Http\Requests\Staff;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-/** The coverage search, on the web or with a `staff:coverage:read` API token. */
+/** The coverage search and the district whose partners are open, on the web or with a `staff:coverage:read` API token. */
 class ListCoverageRequest extends FormRequest
 {
     public function authorize(): bool
@@ -17,6 +17,6 @@ class ListCoverageRequest extends FormRequest
     /** @return array<string, list<mixed>> */
     public function rules(): array
     {
-        return ['q' => ['sometimes', 'nullable', 'string', 'max:120']];
+        return ['q' => ['sometimes', 'nullable', 'string', 'max:120'], 'district' => ['sometimes', 'nullable', 'string', 'max:60']];
     }
 }

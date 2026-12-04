@@ -99,7 +99,7 @@ class StaffBusinessDirectoryResource extends JsonResource
                 'sector' => $row['sector'], 'rating' => $row['rating'], 'active_notes' => $row['active_notes'], 'investors' => $row['investors'],
                 'raised' => $money($row['raised']), 'capacity_used_pct' => null, 'health' => $row['stage'], 'frozen' => null, 'kyc' => $row['kyc'],
                 'link' => $link([...$position, 'business' => $row['business_id']])], $page['rows'])],
-            'party' => $page['business'] === null ? null : [...self::business($page['business'], $link($position)),
+            'party' => $page['business'] === null ? null : [...self::business($page['business'], $link($position), $prefix === ''),
                 ...(new StaffAccountFreezeResource(['party_id' => $page['business']['party_id'], 'fields' => $page['freeze'] ?? null, 'permissions' => $page['permissions']]))->resolve($request),
                 'readiness' => $page['readiness'] ?? [],
                 'audit' => ($page['audit'] ?? null) === null ? null : self::audit($page['audit']['engagement'], $page['audit']['closed'], $page['audit']['partners'], $page['audit']['statements'], $page['business']['row']['business_id'], $prefix === '')]];
@@ -123,7 +123,10 @@ class StaffBusinessDirectoryResource extends JsonResource
             'kind' => $engagement['purpose'] === 'statement_review' ? 'statement_review' : $engagement['kind'], 'status' => $engagement['status'],
             'revision' => $engagement['revision'], 'attempt' => $engagement['attempt'], 'operations_reason' => $reason,
             // A Flash audit with no sealed report by its 24-hour deadline is overdue (FR-303), whatever its status.
-            'due_at' => $engagement['complete_by'], 'overdue' => $engagement['overdue']],
+            'due_at' => $engagement['complete_by'], 'overdue' => $engagement['overdue'],
+            // What happens next: when it was requested, the partner it is offered to or accepted by, and their deadline.
+            'requested_at' => $engagement['requested_at'], 'partner' => $engagement['partner'], 'offered_at' => $engagement['offered_at'],
+            'accept_by' => $engagement['accept_by'], 'accepted_at' => $engagement['accepted_at'], 'tried' => $engagement['tried']],
             // A Business whose last audit Audit Operations closed can't be sent a new one from here.
             'closed' => $engagement === null && $closed,
             'request_flash' => $console && $engagement === null && ! $closed ? ['url' => route('staff.businesses.audit.flash', ['business' => $businessId], false), 'method' => 'post'] : null,
@@ -135,6 +138,7 @@ class StaffBusinessDirectoryResource extends JsonResource
             'remedy' => $console && $reason === 'AUDIT_NO_PARTNER_IN_DISTRICT' ? ['url' => route('staff.auditors.index', [], false), 'method' => 'get'] : null,
             // The review is checked as of when the drawer issued the form, so an exact retry replays it.
             'partners' => array_map(fn (array $partner): array => ['party_id' => $partner['party_id'], 'name' => $partner['name'], 'reviewed' => $partner['reviewed'],
+                'blockers' => $partner['blockers'],
                 'revision' => $partner['revision'], 'review' => $console ? ['url' => route('staff.businesses.audit.independence',
                     ['business' => $businessId, 'party' => $partner['party_id']], false), 'method' => 'post'] : null,
                 'checked_at' => now('UTC')->format('Y-m-d\TH:i:s\Z')], $partners),
@@ -166,7 +170,7 @@ class StaffBusinessDirectoryResource extends JsonResource
      * @param  array{url: string, method: string}  $close
      * @return array<string, mixed>
      */
-    private static function business(array $business, array $close): array
+    private static function business(array $business, array $close, bool $console): array
     {
         $row = $business['row'];
 
@@ -185,6 +189,8 @@ class StaffBusinessDirectoryResource extends JsonResource
                     'label' => self::COMMANDS[$entry['command']][0].($entry['subject'] === null ? '' : ' · '.$entry['subject'])],
                 'reason' => $entry['reason']], $business['history']),
             'kyc' => ['state' => $row['kyc'], 'due_on' => null], 'licence' => null, 'freeze' => null, 'release_blocked' => null, 'restrictions' => [],
-            'links' => ['close' => $close], 'actions' => (object) []];
+            // The console manages a Business on its own page; the drawer is a quick look that opens it.
+            'links' => ['close' => $close, ...($console ? ['workspace' => ['url' => route('staff.businesses.show', ['business' => $row['business_id']], false), 'method' => 'get']] : [])],
+            'actions' => (object) []];
     }
 }
