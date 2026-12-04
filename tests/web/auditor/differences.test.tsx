@@ -71,7 +71,7 @@ describe('Audit procedure — explain the monthly difference', () => {
         expect(within(sheet()).getByText('RWF 26,000')).toBeInTheDocument();
     });
 
-    it('says all three match when the declared parts leave nothing to explain', () => {
+    it('says all three match when every declared part equals what was verified', () => {
         render(
             <AuditorAudit
                 {...page((stage) => ({
@@ -79,7 +79,7 @@ describe('Audit procedure — explain the monthly difference', () => {
                     declared: [
                         {
                             key: 'costs',
-                            declared: null,
+                            declared: { currency: 'RWF', amount: '780000' },
                             verified: { currency: 'RWF', amount: '780000' },
                             difference: null,
                         },
@@ -94,11 +94,35 @@ describe('Audit procedure — explain the monthly difference', () => {
                 'Cash, costs and owner drawings all match, so there is nothing to explain.',
             ),
         ).toBeInTheDocument();
+    });
+
+    it('shows a part the business did not declare as missing, not as a match', () => {
+        render(
+            <AuditorAudit
+                {...page((stage) => ({
+                    ...stage,
+                    declared: [
+                        {
+                            key: 'costs',
+                            declared: null,
+                            verified: { currency: 'RWF', amount: '780000' },
+                            difference: { currency: 'RWF', amount: '780000' },
+                        },
+                    ],
+                    difference: { currency: 'RWF', amount: '780000' },
+                }))}
+            />,
+        );
         expect(
             within(sheet()).getByText(
                 'Costs: declared not recorded, verified RWF 780,000',
             ),
         ).toBeInTheDocument();
+        expect(
+            within(sheet()).queryByText(
+                'Cash, costs and owner drawings all match, so there is nothing to explain.',
+            ),
+        ).not.toBeInTheDocument();
     });
 
     it('shows the reported, counted and difference figures with the saved amounts', () => {
