@@ -9913,7 +9913,7 @@ const rw: Catalog = {
     'admin.reconciliation.feed.since': 'Kuva {time}',
     'admin.reconciliation.breaks.title': 'Ibyuho bifunguye',
     'admin.reconciliation.breaks.caption':
-        'Buri cyuho kiguma hano, gifite igihe kimaze, kugeza gisobanuwe. Kugena ugikurikirana no kukizamura ntibiraboneka.',
+        "Buri cyuho kiguma hano, gifite igihe kimaze, kugeza gisobanuwe. Gena ugikurikirana, ukizamure kandi ugikemure mu Kigo cy'ingaruka, ahanditse Ikinyuranyo.",
     'admin.reconciliation.breaks.table': 'Ibyuho bifunguye',
     'admin.reconciliation.breaks.empty_title': 'Nta cyuho gifunguye',
     'admin.reconciliation.breaks.empty_body':

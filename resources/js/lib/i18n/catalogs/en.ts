@@ -9610,7 +9610,7 @@ const en = {
     'admin.reconciliation.feed.since': 'Since {time}',
     'admin.reconciliation.breaks.title': 'Open breaks',
     'admin.reconciliation.breaks.caption':
-        'Each break stays here, aged, until it is explained. Assigning and escalating are not available yet.',
+        'Each break stays here, aged, until it is explained. Assign, escalate and resolve it on Risk Center, under Variance.',
     'admin.reconciliation.breaks.table': 'Open breaks',
     'admin.reconciliation.breaks.empty_title': 'No open breaks',
     'admin.reconciliation.breaks.empty_body':
