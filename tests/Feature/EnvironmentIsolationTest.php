@@ -37,6 +37,7 @@ use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Symfony\Component\Mailer\SentMessage;
 use Symfony\Component\Mailer\Transport\AbstractTransport;
+use Symfony\Component\Mime\Email;
 use Symfony\Component\Process\Process;
 
 function isolatedConfiguration(string $environment = 'demo'): EnvironmentIsolation
@@ -520,7 +521,8 @@ function stagingRelay(?Collection $accepted): AbstractTransport
             if ($this->accepted === null) {
                 throw new TransportException('550 You have reached your daily email sending quota.');
             }
-            $this->accepted->push($message->getOriginalMessage()->getSubject());
+            $original = $message->getOriginalMessage();
+            $this->accepted->push($original instanceof Email ? (string) $original->getSubject() : '');
         }
 
         public function __toString(): string
