@@ -988,6 +988,10 @@ describe('Policies the founders approve', () => {
         const field = screen.getByLabelText('From Day 1 to Day 28');
         fireEvent.change(field, { target: { value: '31' } });
         expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+        fireEvent.submit(field);
+        expect(
+            screen.queryByRole('form', { name: /^Change Top-up reminders/u }),
+        ).not.toBeInTheDocument();
         fireEvent.change(field, { target: { value: '20' } });
         fireEvent.click(screen.getByRole('button', { name: 'Next' }));
 
@@ -1011,6 +1015,24 @@ describe('Policies the founders approve', () => {
                 }),
             },
         ]);
+    });
+
+    it('puts a value being edited away on Cancel', () => {
+        render(
+            <AdminPendingSection
+                {...props({ section: 'policies', policy_changes: board() })}
+            />,
+        );
+        fireEvent.click(
+            screen.getAllByRole('button', { name: 'Propose change' })[2],
+        );
+        expect(
+            screen.getByLabelText('From Day 1 to Day 28'),
+        ).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+        expect(
+            screen.queryByLabelText('From Day 1 to Day 28'),
+        ).not.toBeInTheDocument();
     });
 
     it('lets a founder approve or refuse the waiting change, and cancel', () => {

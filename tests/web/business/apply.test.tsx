@@ -2818,6 +2818,43 @@ describe('Apply — submitted', () => {
         );
     });
 
+    it('says the business chose a smaller amount, or got the full first raise it asked for', () => {
+        const page = props(submittedStep);
+        const quote = page.quote as Extract<
+            NonNullable<typeof page.quote>,
+            { status: 'ready' }
+        >;
+
+        page.quote = {
+            ...quote,
+            principal: { currency: 'RWF', amount: '20000000' },
+            schedule: [],
+        };
+        const { rerender } = render(<BusinessApply {...page} />);
+        const offer = () => screen.getByRole('region', { name: 'Your offer' });
+
+        expect(offer()).toHaveTextContent('—');
+        expect(offer()).toHaveTextContent(
+            'You chose to raise less than the amount offered.',
+        );
+
+        rerender(
+            <BusinessApply
+                {...page}
+                quote={{
+                    ...quote,
+                    principal: quote.requested_principal,
+                    offered_principal: quote.requested_principal,
+                    reason_codes: [],
+                    repeat_growth_limit: null,
+                }}
+            />,
+        );
+        expect(offer()).toHaveTextContent(
+            'You are raising the full RWF 35,000,000 you asked for',
+        );
+    });
+
     it('shows the note ID once the server has issued one', () => {
         const page = props(submittedStep);
 
