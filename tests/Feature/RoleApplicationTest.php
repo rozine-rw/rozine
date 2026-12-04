@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Application\Business\Contracts\BusinessContacts;
 use App\Application\Identity\Contracts\IdentityAccessStore;
 use App\Application\Identity\Contracts\InstitutionalInvestors;
 use App\Application\Identity\Contracts\RoleApplicationStore;
@@ -878,4 +879,14 @@ it('gives each onboarding email its own subject, naming the institution an inves
         ->and($subject(OnboardingUpdate::roleReturned('business', 'Kivu Harvest Ltd', 'Upload the RDB certificate.', [['label' => 'RDB certificate', 'note' => 'Upload a clear copy.']], '/dashboard')))
         ->toBe('Compliance needs changes to your application')
         ->and($subject(OnboardingUpdate::roleRejected('auditor', null, 'The licence has expired.', '/dashboard')))->toBe('Your application was not approved');
+});
+
+it('keeps the contact adopted at approval, ignoring a second adoption and details that are not a valid contact', function (): void {
+    approveKyc($this, $this->officer, kycSent($this->person));
+    decideApplication($this, $this->officer, businessSent($this, $this->person), 'approve')->assertSessionHasNoErrors();
+    $adopted = BusinessContactVersion::query()->sole();
+    $contacts = app(BusinessContacts::class);
+    $contacts->adopt($adopted->business_id, (string) $this->person->party_id, [...$adopted->payload, 'email' => 'other@example.test']);
+    $contacts->adopt((string) Str::ulid(), (string) $this->person->party_id, ['email' => 'not an email', 'phone' => '12']);
+    expect(BusinessContactVersion::query()->sole()->payload)->toBe($adopted->payload);
 });
