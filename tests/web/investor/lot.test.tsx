@@ -51,6 +51,19 @@ describe('Bought lot (QA #663 item 2)', () => {
         expect(within(rows[2]).getByText(/^Due /)).toBeInTheDocument();
     });
 
+    it('dates a paid instalment by its due day when the payment date is not recorded', () => {
+        const props = page();
+
+        props.lot.schedule[1] = { ...props.lot.schedule[1], paid_on: null };
+        render(<InvestorLot {...props} />);
+
+        const rows = within(
+            screen.getByRole('region', { name: 'Payment schedule' }),
+        ).getAllByRole('listitem');
+
+        expect(within(rows[1]).getByText(/^Paid 1 Nov/u)).toBeInTheDocument();
+    });
+
     it('shows a repaid lot as repaid in full, with nothing to resell', () => {
         const props = page();
         props.lot.repaid = true;

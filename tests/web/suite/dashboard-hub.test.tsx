@@ -169,6 +169,30 @@ describe('Dashboard hub', () => {
         expect(screen.getByText('To do')).toBeInTheDocument();
     });
 
+    it('says when every step is done, naming an investor or unset role step as the business check', () => {
+        render(
+            <HubOverview
+                hub={hub({
+                    steps: [
+                        {
+                            key: 'role',
+                            state: 'done',
+                            role: 'investor',
+                            at: null,
+                        },
+                        { key: 'role', state: 'done', role: null, at: null },
+                    ],
+                    actions: [],
+                })}
+            />,
+        );
+
+        expect(screen.getAllByText('Business check')).toHaveLength(2);
+        expect(
+            screen.getByText(/Your account is set up\./u),
+        ).toBeInTheDocument();
+    });
+
     it('lists what needs the person now with its items and links, then what happens next', () => {
         render(<HubWork hub={hub()} />);
         const needs = screen.getByRole('region', { name: 'Needs you now' });
