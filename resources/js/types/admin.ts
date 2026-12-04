@@ -1826,7 +1826,8 @@ export type ExceptionKind =
     | 'audit'
     | 'complaint'
     | 'cart_release'
-    | 'disbursement';
+    | 'disbursement'
+    | 'screening';
 
 /** A server-counted filter over the open exceptions; `all` is every open one. */
 export type ExceptionChip = {
@@ -2342,7 +2343,7 @@ export type InvestorVerificationEntry = {
     /** The automated checks the case passed before it could be submitted. */
     checks: KycCheck[];
     /** Set when approval would be refused (QA #794), so the row doesn't say every check passed. */
-    blocked?: 'IDENTITY_VERIFIED_FOR_ANOTHER_PERSON' | null;
+    blocked?: 'IDENTITY_VERIFIED_FOR_ANOTHER_PERSON' | 'SCREENING_MATCH' | null;
     selected: boolean;
     link: RouteLink;
 };
@@ -2409,7 +2410,7 @@ export type InvestorVerificationReview = {
     /** The answers and documents Compliance may ask the person to change, key to label. */
     revisable?: Record<string, string>;
     /** Why approval would be refused, read before anyone tries (QA #765); approve is then not offered. */
-    blocked?: 'IDENTITY_VERIFIED_FOR_ANOTHER_PERSON' | null;
+    blocked?: 'IDENTITY_VERIFIED_FOR_ANOTHER_PERSON' | 'SCREENING_MATCH' | null;
     /** Present only while the case waits for review. */
     actions: { approve?: RouteAction; reject?: RouteAction };
 };

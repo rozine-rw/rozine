@@ -8,6 +8,7 @@ use App\Application\Auditor\Contracts\AuditorProfileStore;
 use App\Application\Identity\AuthorizeStaffPermission;
 use App\Application\Identity\Contracts\InvestorVerificationReviewStore;
 use App\Application\Identity\Contracts\PartyNotices;
+use App\Application\Identity\Contracts\ScreeningCases;
 use App\Application\Identity\VerifyInvestorIdentity;
 use App\Application\Operations\Contracts\OperationJournal;
 use App\Domain\Identity\IdentityViolation;
@@ -41,6 +42,7 @@ final class EloquentInvestorVerificationReviewStore implements InvestorVerificat
         private VerifyInvestorIdentity $verify,
         private PartyNotices $notices,
         private AuditorProfileStore $auditors,
+        private ScreeningCases $screening,
     ) {}
 
     /** @return Queue */
@@ -82,9 +84,10 @@ final class EloquentInvestorVerificationReviewStore implements InvestorVerificat
     /**
      * The compliance figures over every case: how many identities are verified of all started, and
      * over the last 30 days how many decisions went each way and how long a decision took from
-     * submission. A decision is the case's last update, so its time is `updated_at`.
+     * submission. A decision is the case's last update, so its time is `updated_at`. Sanctions hits
+     * are the possible sanctions or PEP matches Compliance has not cleared (#817).
      *
-     * @return array{completion_pct: string|null, verified: int, total: int, turnaround_hours: string|null, approved_30d: int, rejected_30d: int}
+     * @return array{completion_pct: string|null, verified: int, total: int, turnaround_hours: string|null, approved_30d: int, rejected_30d: int, sanctions_hits: int}
      */
     private function stats(): array
     {
@@ -99,7 +102,8 @@ final class EloquentInvestorVerificationReviewStore implements InvestorVerificat
 
         return ['completion_pct' => $total === 0 ? null : number_format($verified * 100 / $total, 1, '.', ''), 'verified' => $verified, 'total' => $total,
             'turnaround_hours' => $row?->turnaround === null ? null : number_format((float) $row->turnaround / 3600, 1, '.', ''),
-            'approved_30d' => (int) ($row->approved_recent ?? 0), 'rejected_30d' => (int) ($row->rejected_recent ?? 0)];
+            'approved_30d' => (int) ($row->approved_recent ?? 0), 'rejected_30d' => (int) ($row->rejected_recent ?? 0),
+            'sanctions_hits' => count($this->screening->open())];
     }
 
     /** @return Review */
@@ -134,14 +138,21 @@ final class EloquentInvestorVerificationReviewStore implements InvestorVerificat
     }
 
     /**
-     * Why a waiting case cannot be approved, read before anyone tries: its ID number is already
-     * verified for another person. The writer still refuses it under its own lock.
+     * Why a waiting case cannot be approved, read before anyone tries: a possible sanctions or PEP
+     * match Compliance has not cleared (#817), or its ID number is already verified for another
+     * person. Approval still refuses both under its own lock.
      *
-     * @return 'IDENTITY_VERIFIED_FOR_ANOTHER_PERSON'|null
+     * @return 'IDENTITY_VERIFIED_FOR_ANOTHER_PERSON'|'SCREENING_MATCH'|null
      */
     private function approvalBlocked(InvestorVerification $record): ?string
     {
-        if ($record->status !== 'submitted' || ($record->state['id_type'] ?? null) === null || ($record->state['id_number'] ?? '') === '') {
+        if ($record->status !== 'submitted') {
+            return null;
+        }
+        if ($this->screening->holds($record->party_id)) {
+            return 'SCREENING_MATCH';
+        }
+        if (($record->state['id_type'] ?? null) === null || ($record->state['id_number'] ?? '') === '') {
             return null;
         }
         $identity = VerifiedPersonIdentity::query()->find(hash('sha256', $this->cases->identityReference($record->state)));
@@ -169,6 +180,9 @@ final class EloquentInvestorVerificationReviewStore implements InvestorVerificat
         return $this->command($actorId, $verificationId, $expectedRevision, $reason, $requestId, 'approve', function (?int $participant) use ($actorId, $verificationId, $expectedRevision, $reason, $requestId): OperationResult {
             $record = $this->decidable(InvestorVerification::query()->find($verificationId), $expectedRevision);
             $userId = $this->locked($record, $participant);
+            if ($this->screening->holds($record->party_id)) {
+                throw new CommandRejection('SCREENING_MATCH', 409);
+            }
             try {
                 $result = $this->verify->handle($actorId, $userId, $this->cases->identityReference($record->state),
                     'investor-verification:'.$record->id.'@'.$record->revision, $reason, $requestId,
