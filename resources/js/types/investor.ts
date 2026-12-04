@@ -1887,6 +1887,10 @@ export type InvestorNotice = {
           facts: Money & { title: string; term_months: string };
       }
     | {
+          kind: 'business.application_closed';
+          facts: Money & { title: string; term_months: string; reason: string };
+      }
+    | {
           kind: 'business.repayment_received';
           facts: Money & {
               repayment_id: string;

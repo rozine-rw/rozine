@@ -10,4 +10,5 @@ enum ApplicationOutcome: string
     case Approved = 'approved';
     case Returned = 'returned';
     case Declined = 'declined';
+    case Closed = 'closed';
 }

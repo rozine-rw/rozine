@@ -18,6 +18,15 @@
 
 {{ __('Update your application for :business in the Business app and submit it again.', ['business' => $businessName]) }}
 @break
+@case ('closed')
+# {{ __('Your application has closed') }}
+
+<x-mail::notice tone="warning">
+{{ __('Closed: :reason', ['reason' => $reason]) }}
+</x-mail::notice>
+
+{{ __('A submitted application cannot change, so it can no longer be approved. Start a new application for :business in the Business app to get a current offer.', ['business' => $businessName]) }}
+@break
 @default
 # {{ __('Your application was not approved') }}
 
