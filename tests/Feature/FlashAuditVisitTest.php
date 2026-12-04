@@ -281,10 +281,10 @@ it('seals a failed visit as a red flag for staff', function (): void {
             ->where('party.audit.visit.actions', null)
             ->where('party.audit.visit.photos.0.url', fn (string $url): bool => str_starts_with($url, '/admin/audit-assignments/'.$assignment->id.'/visit/photos/'))
             // The business's activity shows the audit and each step of the visit, the fail as a red flag (#924).
-            ->where('party.history', fn ($history): bool => collect($history)->pluck('action.code')->intersect(
+            ->where('party.history', fn (Collection $history): bool => $history->pluck('action.code')->intersect(
                 ['audit.request', 'audit.accept', 'visit.check_in', 'visit.fieldwork', 'visit.findings', 'visit.red_flag'])->count() === 6
-                && collect($history)->firstWhere('action.code', 'visit.red_flag')['action']['label'] === 'Red flag: visit sealed · Flash audit · Fail'
-                && collect($history)->firstWhere('action.code', 'visit.red_flag')['reason'] === 'The shop holds a fraction of the stock its records show.'));
+                && $history->firstWhere('action.code', 'visit.red_flag')['action']['label'] === 'Red flag: visit sealed · Flash audit · Fail'
+                && $history->firstWhere('action.code', 'visit.red_flag')['reason'] === 'The shop holds a fraction of the stock its records show.'));
 
     // The escalated register row opens the business's page, where the audit is managed (#924).
     $row = collect(auditVisitRegister($fixture['staff']))->firstWhere('id', $assignment->id);
