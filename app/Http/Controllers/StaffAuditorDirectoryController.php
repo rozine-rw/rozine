@@ -6,12 +6,15 @@ namespace App\Http\Controllers;
 
 use App\Application\Auditor\BrowseAuditorDirectory;
 use App\Application\Auditor\GetAuditorCoverage;
+use App\Application\Auditor\ListAuditorDeclarations;
 use App\Application\Auditor\RecordAuditorStanding;
+use App\Application\Auditor\RuleAuditorIndependence;
 use App\Application\Identity\Contracts\AccountFreezes;
 use App\Application\Identity\GetStaffAccess;
 use App\Application\Identity\ReviewRoleApplications;
 use App\Http\Requests\Staff\DecideAuditorLicenceRequest;
 use App\Http\Requests\Staff\ListAuditorDirectoryRequest;
+use App\Http\Requests\Staff\RuleAuditorIndependenceRequest;
 use App\Http\Resources\OperationResource;
 use App\Http\Resources\StaffAuditorDirectoryResource;
 use Illuminate\Http\RedirectResponse;
@@ -42,7 +45,14 @@ class StaffAuditorDirectoryController extends Controller
         'IDEMPOTENCY_CONFLICT' => 'That request was already used for different details. Try again.',
     ];
 
-    public function __construct(private BrowseAuditorDirectory $directory, private AccountFreezes $freezes) {}
+    private const RULING_MESSAGES = [
+        'AUDITOR_NOT_FOUND' => 'This partner was not found.',
+        'AUDITOR_NOT_BLOCKED' => 'This partner is not blocked at that business.',
+        'AUDITOR_INDEPENDENCE_NOT_FOUND' => 'This partner has not declared at that business yet.',
+        'IDEMPOTENCY_CONFLICT' => 'That request was already used for different details. Try again.',
+    ];
+
+    public function __construct(private BrowseAuditorDirectory $directory, private AccountFreezes $freezes, private ListAuditorDeclarations $declarations) {}
 
     public function index(ListAuditorDirectoryRequest $request, GetStaffAccess $access, GetAuditorCoverage $coverage, ReviewRoleApplications $applications): Response|StaffAuditorDirectoryResource
     {
@@ -80,6 +90,8 @@ class StaffAuditorDirectoryController extends Controller
             'chip' => $chip, 'search' => $search, 'partner' => $partner,
             'coverage' => $partner === null || ! in_array('audit.partners.verify', $staff['allowed_actions'], true)
                 ? null : $coverage->handle($actorId, $partner['row']['party_id']),
+            'independence' => $partner === null || ! in_array('audit.partners.verify', $staff['allowed_actions'], true)
+                ? null : $this->declarations->partner($actorId, $partner['row']['party_id']),
             'decide' => $request->validated('decide'),
             'freeze' => $partner === null ? null : ['freeze' => $this->freezes->current($partner['row']['party_id']), 'trail' => $this->freezes->trail($partner['row']['party_id'])],
             'frozen' => $this->freezes->frozen(array_column($directory['rows'], 'party_id')),
@@ -116,6 +128,22 @@ class StaffAuditorDirectoryController extends Controller
         }
         if ($result['status'] !== 'completed') {
             throw ValidationException::withMessages(['reason' => [self::MESSAGES[$result['code']] ?? 'We could not record this decision. Try again.']]);
+        }
+
+        return redirect()->route('staff.auditors.show', ['auditor' => $partyId]);
+    }
+
+    /**
+     * Compliance's veto (Erastus, 4 Dec 2026): block the partner from one Business's audits, lift the
+     * block, or flag their declaration there as false. A job they hold there moves on to the next partner.
+     */
+    public function rule(RuleAuditorIndependenceRequest $request, RuleAuditorIndependence $rulings): RedirectResponse
+    {
+        $partyId = (string) $request->route('auditor');
+        $result = $rulings->handle((int) $request->user()?->getAuthIdentifier(), (string) $request->route('business'), $partyId,
+            (string) $request->validated('kind'), (string) $request->validated('reason'), (string) $request->validated('request_id'));
+        if ($result['status'] !== 'completed') {
+            throw ValidationException::withMessages(['independence' => [self::RULING_MESSAGES[$result['code']] ?? 'We could not record this ruling. Try again.']]);
         }
 
         return redirect()->route('staff.auditors.show', ['auditor' => $partyId]);

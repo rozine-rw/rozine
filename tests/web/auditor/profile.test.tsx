@@ -88,6 +88,56 @@ describe('Auditor Profile on a phone', () => {
 });
 
 describe('Auditor Profile', () => {
+    it('lists the partner’s independence declarations and saves an update as a new version', async () => {
+        const page = props();
+
+        page.section = 'independence';
+        page.independence = [
+            {
+                business_id: 'biz_1',
+                business: 'Kivu Harvest',
+                revision: 1,
+                current: true,
+                answers: {
+                    financial_interest: false,
+                    role_tie: false,
+                    family_or_business: false,
+                    other: false,
+                },
+                conflict: false,
+                blocked: false,
+                declared_at: '2026-12-01T08:00:00Z',
+                update: {
+                    url: '/auditor/independence/biz_1',
+                    method: 'post',
+                },
+            },
+        ];
+        const { user } = renderWithUser(<AuditorProfile {...page} />);
+
+        expect(screen.getAllByText('Kivu Harvest')[0]).toBeInTheDocument();
+        await user.click(screen.getAllByRole('button', { name: 'Update' })[0]);
+        const sheet = screen.getByRole('dialog', {
+            name: 'Update your declaration for Kivu Harvest',
+        });
+
+        await user.click(
+            within(sheet).getByRole('switch', {
+                name: 'Any other conflict of interest?',
+            }),
+        );
+        await user.click(
+            within(sheet).getByRole('button', { name: 'Save declaration' }),
+        );
+        expect(inertia.posts.at(-1)).toMatchObject({
+            url: '/auditor/independence/biz_1',
+            data: {
+                expected_revision: 1,
+                answers: { other: true, financial_interest: false },
+            },
+        });
+    });
+
     it('shows the partner, their accreditation standing and the section menu', () => {
         render(<AuditorProfile {...props()} />);
 
@@ -114,6 +164,7 @@ describe('Auditor Profile', () => {
             'Accreditation',
             'Payout bank account',
             'Availability & coverage',
+            'Independence',
             'Audit-the-Auditor telemetry',
             'Security & devices',
             'Auditor Academy',

@@ -58,7 +58,8 @@
                     "assignment.accept",
                     "assignment.decline",
                     "conflict.declare"
-                ]
+                ],
+                "independence": null
             },
             {
                 "id": "01k6m2h7n4c8d2f5g9j3k6p1q4",
@@ -105,7 +106,8 @@
                     "assignment.accept",
                     "assignment.decline",
                     "conflict.declare"
-                ]
+                ],
+                "independence": null
             }
         ],
         "assigned": [

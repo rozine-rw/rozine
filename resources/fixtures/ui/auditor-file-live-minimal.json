@@ -20,7 +20,8 @@
             "complete_by": "2026-10-04T09:00:00Z",
             "reassigned_from": null,
             "report_state": null,
-            "allowed_actions": ["conflict.declare"]
+            "allowed_actions": ["conflict.declare"],
+            "independence": null
         },
         "file": {
             "raise": {
@@ -138,7 +139,8 @@
                         "assignment.accept",
                         "assignment.decline",
                         "conflict.declare"
-                    ]
+                    ],
+                    "independence": null
                 },
                 {
                     "id": "01k6m2h7n4c8d2f5g9j3k6p1q4",
@@ -185,7 +187,8 @@
                         "assignment.accept",
                         "assignment.decline",
                         "conflict.declare"
-                    ]
+                    ],
+                    "independence": null
                 }
             ],
             "assigned": [

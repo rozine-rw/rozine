@@ -4,15 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
-use App\Application\Auditor\RecordAuditorIndependence;
 use App\Application\Identity\ConfigureStaffAccess;
+use App\Domain\Auditor\AuditorIndependence;
+use App\Models\AuditorIndependenceReview;
+use App\Models\AuditorIndependenceVersion;
+use App\Models\BusinessProfile;
 use App\Models\Party;
 use App\Models\User;
 use Illuminate\Support\Str;
 
 /**
  * @phpstan-import-type Fixture from BusinessAuthorityFixture as AuthorityFixture
- * @phpstan-import-type Facts from \App\Domain\Auditor\AuditorIndependence
  *
  * @phpstan-type Fixture array{staff: User, party: Party, business: string, authority: AuthorityFixture}
  */
@@ -29,21 +31,30 @@ final class AuditorIndependenceFixture
             'business' => $result['data']['business']['id'], 'authority' => $authority];
     }
 
-    /** @return Facts */
-    public static function facts(): array
+    /** @return array{financial_interest: bool, role_tie: bool, family_or_business: bool, other: bool} */
+    public static function answers(): array
     {
-        return ['financial_interest' => false, 'current_role_tie' => false, 'role_tie_ended_at' => null,
-            'family_or_business_conflict' => false, 'unresolved_conflict' => false];
+        return ['financial_interest' => false, 'role_tie' => false, 'family_or_business' => false, 'other' => false];
     }
 
     /**
-     * @param  Fixture  $fixture
-     * @param  array<string, mixed>|null  $facts
-     * @return array<string, mixed>
+     * Writes the partner's own declaration for a Business as if they had made it on an offer: the
+     * answers (all "no" unless overridden) for the Business's current mandate, with a saved version.
+     *
+     * @param  array<string, bool>  $answers
      */
-    public static function record(array $fixture, int $revision = 0, ?string $request = null, ?array $facts = null): array
+    public static function declare(string $businessId, string $partyId, array $answers = [], ?int $userId = null, ?int $mandateVersion = null): AuditorIndependenceReview
     {
-        return app(RecordAuditorIndependence::class)->handle($fixture['staff']->id, $fixture['business'], $fixture['party']->id, $revision,
-            $facts ?? self::facts(), now('UTC')->format('Y-m-d\TH:i:s\Z'), 'synthetic:independence-evidence', 'Reviewed complete conflict evidence.', $request ?? (string) Str::uuid());
+        $review = AuditorIndependenceReview::query()->where('business_id', $businessId)->where('party_id', $partyId)->first();
+        $mandate = $mandateVersion ?? BusinessProfile::query()->whereKey($businessId)->value('mandate_version');
+        $state = app(AuditorIndependence::class)->declare($review?->state, [...self::answers(), ...$answers], (int) $mandate, false, '', now()->toDateTimeImmutable());
+        $record = $review ?? new AuditorIndependenceReview;
+        $record->forceFill(['business_id' => $businessId, 'party_id' => $partyId, 'revision' => ($review->revision ?? 0) + 1, 'state' => $state])->save();
+        (new AuditorIndependenceVersion)->forceFill(['review_id' => $record->id, 'revision' => $record->revision,
+            'snapshot' => ['id' => $record->id, 'business_id' => $businessId, 'party_id' => $partyId, 'revision' => $record->revision, 'state' => $state,
+                'source' => 'partner', 'kind' => 'declared'],
+            'actor_user_id' => $userId ?? User::factory()->create()->id, 'reason' => 'Declared by the Audit Partner.', 'policy_version' => 'brs-4.1-aud-r01-2026-12-04'])->save();
+
+        return $record;
     }
 }

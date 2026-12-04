@@ -10,9 +10,16 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * @phpstan-import-type Review from \App\Application\Auditor\Contracts\AuditorIndependenceStore
+ * @phpstan-import-type State from \App\Domain\Auditor\AuditorIndependence
  *
- * @property Review $snapshot
+ * A declaration's version: the partner's own (`source` partner, `kind` declared, confirmed or
+ * conflict) or, before 4 Dec 2026, a staff review (no `source`).
+ *
+ * @property string $review_id
+ * @property int $revision
+ * @property int $actor_user_id
+ * @property string $reason
+ * @property array{id: string, business_id: string, party_id: string, revision: int, state: State, source?: string, kind?: string} $snapshot
  */
 class AuditorIndependenceVersion extends Model
 {

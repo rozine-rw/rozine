@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import { useState } from 'react';
 import { AuditorShell } from '@/components/auditor/auditor-shell';
 import {
     AuditorCommandNotice,
@@ -15,6 +16,8 @@ import { useJobCommands } from '@/components/auditor/job-commands';
 import { JobsBody, openOffers } from '@/components/auditor/jobs/jobs-body';
 import { OfferAccept } from '@/components/auditor/jobs/offer-accept';
 import type { ReloadScope } from '@/components/auditor/refresh';
+import { IndependenceSheet } from '@/components/auditor/sheets/independence-sheet';
+import type { IndependencePayload } from '@/components/auditor/sheets/independence-sheet';
 import { OutcomeModal } from '@/components/auditor/sheets/outcome-modal';
 import { StatusPill } from '@/components/auditor/ui';
 import type { PillTone } from '@/components/auditor/ui';
@@ -81,13 +84,24 @@ function FileSheet({ receipt, ...props }: FileSheetProps) {
     /* A statement review is verified from its own form; it has no report to start. */
     const review = props.review ?? null;
 
+    const [declaring, setDeclaring] = useState(false);
+    const send = (independence: IndependencePayload | null) =>
+        center.send(
+            {
+                name: 'assignment.accept',
+                business: job.business,
+                route: props.actions.accept,
+                payload: {
+                    assignment_id: job.id,
+                    expected_revision: job.revision,
+                    ...(independence === null ? {} : { independence }),
+                },
+            },
+            { onCompleted: () => setDeclaring(false) },
+        );
+    /* Accepting first asks for the partner's independence declaration, or their one tick. */
     const accept = () =>
-        center.send({
-            name: 'assignment.accept',
-            business: job.business,
-            route: props.actions.accept,
-            payload: { assignment_id: job.id, expected_revision: job.revision },
-        });
+        job.independence === null ? send(null) : setDeclaring(true);
 
     /* A start needs its route, the application it binds and the server's permission. */
     const startRoute = props.actions.start;
@@ -198,7 +212,28 @@ function FileSheet({ receipt, ...props }: FileSheetProps) {
                     {blocked === null && commands.links}
                 </>
             }
-            nested={blocked === null ? commands.sheet : null}
+            nested={
+                blocked !== null ? null : declaring &&
+                  job.independence !== null ? (
+                    <IndependenceSheet
+                        business={job.business}
+                        independence={job.independence}
+                        busy={center.busy}
+                        onAccept={send}
+                        onConflict={
+                            commands.openConflict === null
+                                ? null
+                                : () => {
+                                      setDeclaring(false);
+                                      commands.openConflict?.();
+                                  }
+                        }
+                        onClose={() => setDeclaring(false)}
+                    />
+                ) : (
+                    commands.sheet
+                )
+            }
         >
             {blocked === null && (
                 <EngagementBanner

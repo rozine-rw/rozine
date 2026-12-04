@@ -20,6 +20,7 @@ import { AccreditationSection } from '@/components/auditor/profile/accreditation
 import { AvailabilitySection } from '@/components/auditor/profile/availability-section';
 import { EarningsSection } from '@/components/auditor/profile/earnings-section';
 import { IdentityCard } from '@/components/auditor/profile/identity-card';
+import { IndependenceSection } from '@/components/auditor/profile/independence-section';
 import { COLUMN } from '@/components/auditor/tab-columns';
 import { DIVIDER } from '@/components/auditor/ui';
 import { DeleteAccountRow } from '@/components/delete-user';
@@ -30,13 +31,14 @@ import { useWide } from '@/lib/investor/use-wide';
 import { cn } from '@/lib/utils';
 import type { AuditorProfileProps, ProfileSection } from '@/types/auditor';
 
-/** The design's nine Profile rows (Auditor.dc.html L3528–3536), in its order. */
+/** The design's nine Profile rows (Auditor.dc.html L3528–3536), in its order, with Independence (4 Dec 2026). */
 const SECTIONS: { key: ProfileSection; icon: IconName }[] = [
     { key: 'earnings', icon: 'trend-up' },
     { key: 'contact', icon: 'person' },
     { key: 'accreditation', icon: 'graduation' },
     { key: 'payout', icon: 'bank' },
     { key: 'availability', icon: 'pin' },
+    { key: 'independence', icon: 'shield' },
     { key: 'telemetry', icon: 'bar-chart' },
     { key: 'security', icon: 'lock' },
     { key: 'learn', icon: 'books' },
@@ -50,6 +52,7 @@ const PHONE_ORDER: ProfileSection[] = [
     'accreditation',
     'payout',
     'availability',
+    'independence',
     'telemetry',
     'learn',
     'security',
@@ -101,6 +104,7 @@ export default function AuditorProfile(props: AuditorProfileProps) {
                 provinces={props.provinces}
             />
         ),
+        independence: <IndependenceSection declarations={props.independence} />,
         telemetry: (
             <TelemetrySection
                 onTimePct={props.on_time_pct}

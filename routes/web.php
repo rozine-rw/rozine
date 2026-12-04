@@ -270,6 +270,7 @@ Route::middleware(['auth', 'throttle:60,1'])->prefix('auditor')->name('auditor.'
         ->where('certificate', '[0-9a-z]{26}')->name('accreditation.certificates.show');
     Route::post('availability', [AuditorProfileController::class, 'availability'])->name('availability.update');
     Route::post('address', [AuditorProfileController::class, 'address'])->name('address.update');
+    Route::post('independence/{business}', [AuditorProfileController::class, 'independence'])->whereUlid('business')->name('independence.declare');
     Route::get('operations/{request_id}', [AuditorProfileController::class, 'operation'])->whereUuid('request_id')->name('operations.show');
 });
 
@@ -454,8 +455,6 @@ Route::post('admin/businesses/{business}/audits/{assignment}/withdraw', [StaffBu
     ->where('assignment', '[0-9a-z]{26}')->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.businesses.audit.withdraw');
 Route::post('admin/businesses/{business}/statement-review', [StaffBusinessDirectoryController::class, 'statementReview'])->whereUlid('business')
     ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.businesses.audit.statement-review');
-Route::post('admin/businesses/{business}/auditors/{party}/independence', [StaffBusinessDirectoryController::class, 'auditorIndependence'])->whereUlid(['business', 'party'])
-    ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.businesses.audit.independence');
 Route::post('admin/businesses/onboard', [StaffBusinessDirectoryController::class, 'onboard'])
     ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.businesses.onboard');
 
@@ -465,6 +464,7 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
     foreach (['approve', 'reject'] as $decision) {
         Route::post('{party}/licence/'.$decision, [StaffAuditorDirectoryController::class, 'decide'])->whereUlid('party')->defaults('decision', $decision)->name('licence.'.$decision);
     }
+    Route::post('{auditor}/independence/{business}', [StaffAuditorDirectoryController::class, 'rule'])->whereUlid(['auditor', 'business'])->name('independence.rule');
 });
 
 Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->group(function (): void {
