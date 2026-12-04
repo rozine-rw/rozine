@@ -30,9 +30,11 @@ it('installs the wallet supertype behind an in-flight posting without blocking i
     $servicingPayouts = require database_path('migrations/2026_11_14_120000_create_servicing_payouts.php');
     $disbursementPayouts = require database_path('migrations/2026_11_19_180000_add_disbursement_payout_entries.php');
     $concurrentReservations = require database_path('migrations/2026_11_19_200000_allow_concurrent_secondary_reservations.php');
+    // Ledger corrections rebind the ledger kinds last, so they come off first and go back last.
+    $ledgerCorrections = require database_path('migrations/2026_12_03_190000_add_ledger_corrections.php');
     $secondaryMarket = require database_path('migrations/2026_11_11_060000_create_secondary_market_tables.php');
     $restore = function () use ($migration, $ownerGuard, $businessDeposits, $businessRepayments, $businessWithdrawals, $platformFee,
-        $automaticDisbursement, $secondaryMarket, $servicingPayouts, $disbursementPayouts, $concurrentReservations): void {
+        $automaticDisbursement, $secondaryMarket, $servicingPayouts, $disbursementPayouts, $concurrentReservations, $ledgerCorrections): void {
         if (! Schema::hasTable('business_wallets')) {
             $migration->up();
         }
@@ -46,7 +48,9 @@ it('installs the wallet supertype behind an in-flight posting without blocking i
         $servicingPayouts->up();
         $disbursementPayouts->up();
         $concurrentReservations->up();
+        $ledgerCorrections->up();
     };
+    $ledgerCorrections->down();
     $concurrentReservations->down();
     $disbursementPayouts->down();
     $servicingPayouts->down();

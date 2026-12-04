@@ -191,23 +191,25 @@ it('keeps closures append-only and only for a submission never released', functi
     breakRelease($this->fixture, 'QUOTE_STALE');
     expect(Artisan::call('applications:close-unreleasable'))->toBe(0);
     $closure = BusinessApplicationClosure::query()->sole();
+    // Each refused statement runs in its own savepoint, so PostgreSQL keeps the test's transaction usable after it.
 
-    expect(fn () => DB::table('business_application_closures')->where('id', $closure->id)->update(['reason_code' => 'TERMS_CHANGED']))
+    expect(fn () => DB::transaction(fn () => DB::table('business_application_closures')->where('id', $closure->id)->update(['reason_code' => 'TERMS_CHANGED'])))
         ->toThrow(QueryException::class, 'Business application closures are append-only')
-        ->and(fn () => DB::table('business_application_closures')->where('id', $closure->id)->delete())
+        ->and(fn () => DB::transaction(fn () => DB::table('business_application_closures')->where('id', $closure->id)->delete()))
         ->toThrow(QueryException::class, 'Business application closures are append-only');
 
     $draft = BusinessApplication::factory()->create();
-    expect(fn () => DB::table('business_application_closures')->insert(['id' => (string) Str::ulid(), 'business_application_id' => $draft->id,
-        'business_id' => $draft->business_id, 'reason_code' => 'QUOTE_STALE', 'closed_at' => now('UTC')]))
+    expect(fn () => DB::transaction(fn () => DB::table('business_application_closures')->insert(['id' => (string) Str::ulid(), 'business_application_id' => $draft->id,
+        'business_id' => $draft->business_id, 'reason_code' => 'QUOTE_STALE', 'closed_at' => now('UTC')])))
         ->toThrow(QueryException::class, 'Only a submitted application that was never released can close');
+});
 
-    $released = AuditSealingFixture::ready();
-    AuditSealingFixture::seal($released);
-    AuditSealingFixture::publish($released);
-    app(BusinessCampaignStore::class)->release($released['audit']['staff']->id, $released['application']->id, 0, 'Reviewed.', (string) Str::uuid());
-    expect(fn () => DB::table('business_application_closures')->insert(['id' => (string) Str::ulid(), 'business_application_id' => $released['application']->id,
-        'business_id' => $released['audit']['business'], 'reason_code' => 'QUOTE_STALE', 'closed_at' => now('UTC')]))
+it('refuses a closure for a submission staff already released', function (): void {
+    $application = $this->fixture['application'];
+    expect(app(BusinessCampaignStore::class)->release($this->fixture['audit']['staff']->id, $application->id, 0, 'Reviewed.', (string) Str::uuid())['status'])
+        ->toBe('completed');
+    expect(fn () => DB::transaction(fn () => DB::table('business_application_closures')->insert(['id' => (string) Str::ulid(), 'business_application_id' => $application->id,
+        'business_id' => $this->business, 'reason_code' => 'QUOTE_STALE', 'closed_at' => now('UTC')])))
         ->toThrow(QueryException::class, 'Only a submitted application that was never released can close');
 });
 
