@@ -16,7 +16,7 @@ use Tests\Support\AuditSealingFixture as Fixture;
  */
 
 /** What the Business declared for the month: costs of RWF 785,000 and RWF 2,000 paid to its owners. */
-function declaredMonth(string $business): MonthlySubmissionStore
+function declaredDifferencesMonth(string $business): MonthlySubmissionStore
 {
     return new class($business) implements MonthlySubmissionStore
     {
@@ -47,7 +47,7 @@ it('compares verified costs and drawings with the declaration, explains every di
     $fixture = Fixture::ready(kind: 'monthly');
     $report = $fixture['report']->refresh();
     $business = (string) $fixture['assignment']->business_id;
-    $this->app->instance(MonthlySubmissionStore::class, declaredMonth($business));
+    $this->app->instance(MonthlySubmissionStore::class, declaredDifferencesMonth($business));
     $user = $fixture['user'];
 
     $page = app(GetAuditProcedure::class)->handle($user->id, 1, $report->id);
@@ -116,7 +116,7 @@ it('names every cause the CPA gave for a difference on the seal step', function 
     $fixture = Fixture::ready(kind: 'monthly');
     $report = $fixture['report']->refresh();
     $user = $fixture['user'];
-    $this->app->instance(MonthlySubmissionStore::class, declaredMonth((string) $fixture['assignment']->business_id));
+    $this->app->instance(MonthlySubmissionStore::class, declaredDifferencesMonth((string) $fixture['assignment']->business_id));
     $save = fn (string $step, array $fields): array => app(SaveAuditReportStep::class)->handle($user->id, 1, $report->id, $report->refresh()->revision, $step, $fields, (string) Str::uuid());
     $explained = [['cause' => 'unproven_expense', 'amount' => '1000'], ['cause' => 'wrong_month', 'amount' => '1000'], ['cause' => 'counted_twice', 'amount' => '4000'],
         ['cause' => 'unrecorded_sales', 'amount' => '1000']];
