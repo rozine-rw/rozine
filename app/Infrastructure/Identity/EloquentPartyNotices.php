@@ -11,6 +11,7 @@ use App\Models\PartyNoticeDelivery;
 use App\Models\User;
 use App\Notifications\Account\NewDeviceSignIn;
 use App\Notifications\Account\OnboardingUpdate;
+use App\Notifications\Account\PlatformAnnouncement;
 use App\Notifications\Auditor\AccreditationDecided;
 use App\Notifications\Auditor\AuditJobType;
 use App\Notifications\Auditor\JobOffered;
@@ -218,6 +219,7 @@ final readonly class EloquentPartyNotices implements PartyNotices
             PartyNoticeKind::ReservationReleased => ResaleUpdate::reservationReleased($facts['title'], $facts['units'], $facts['reason'], route('investor.market'),
                 ($facts['scope'] ?? 'note') === 'market'),
             PartyNoticeKind::ResaleReopened => ResaleUpdate::reopened($facts['title'], $facts['reason'], route('investor.market')),
+            PartyNoticeKind::Announcement => new PlatformAnnouncement($facts['subject'], $facts['body'], route('dashboard')),
             PartyNoticeKind::RoleApplicationRejected => OnboardingUpdate::roleRejected(self::role($facts), $facts['company'] ?? null, $facts['note'] ?? '', route('dashboard')),
             default => VerificationDecided::rejected($facts['reason'], route('investor.verification'), $items),
         };

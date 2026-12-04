@@ -2474,11 +2474,25 @@ export type MessageAutomation = {
     channels: ('in_app' | 'mail')[];
 };
 
+/** One broadcast from Rozine (#823): who it went to, what it said, who sent it and why, and how far it has gone out. */
+export type MessageBroadcast = {
+    id: string;
+    audience: 'everyone' | 'investor' | 'business' | 'auditor';
+    subject: string;
+    body: string;
+    reason: string;
+    actor: string;
+    sent_at: string;
+    recipients: number;
+    delivered: number;
+};
+
 /** One transactional email template, by folder and name. */
 export type MessageTemplate = {
     key:
         | 'account.account_recovered'
         | 'account.new_device_sign_in'
+        | 'account.platform_announcement'
         | 'account.one_time_code'
         | 'account.reset_password'
         | 'account.verify_email'
@@ -2506,6 +2520,12 @@ export type AdminMessagingProps = AdminFrameShellProps & {
     history: MessageHistoryRow[];
     automations: MessageAutomation[];
     templates: MessageTemplate[];
+    /** The tab the page opens on. */
+    tab: 'automations' | 'templates' | 'campaigns' | 'history';
+    /** Rozine's broadcasts, newest first (#823). */
+    campaigns: MessageBroadcast[];
+    /** Send a broadcast; null unless the viewer holds `messaging.broadcast`. */
+    broadcast: RouteAction | null;
     /** The next page of older receipts, or null when this page holds the oldest. */
     older: RouteLink | null;
     /** Back to the newest receipts, sent only on an older page. */
