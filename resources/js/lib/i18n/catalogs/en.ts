@@ -3851,7 +3851,7 @@ const en = {
     'admin.parties.audit.overdue':
         'The 24-hour deadline passed on {date} without a sealed report. A Flash audit must be completed within 24 hours, so this one is in breach. It is listed in Open exceptions for Audit Operations to follow up.',
     'admin.parties.audit.reason.AUDIT_NO_ELIGIBLE_PARTNER':
-        'Audit Partners accept this business’s district, but none can take this audit now (availability, weekly limit, capacity or independence). Dispatch attempts used: {attempts} of 3. Redispatch it once one can.',
+        'Audit Partners accept this business’s district, but none can take this audit now. Each partner below says why. Dispatch attempts used: {attempts} of 3. Redispatch it once one can.',
     'admin.parties.audit.reason.AUDIT_DISPATCH_EXHAUSTED':
         'Every dispatch attempt is used, or the deadline has passed, so this audit can no longer be redispatched.',
     'admin.parties.audit.remedy': 'Open Audit Partners',
@@ -3900,10 +3900,10 @@ const en = {
     'admin.parties.audit.partners.reviewed': 'Independence reviewed',
     'admin.parties.audit.partners.unreviewed': 'Not reviewed',
     'admin.parties.audit.independence.open':
-        'Record independence review for {name}',
+        'Record an independence review for {name} (optional)',
     'admin.parties.audit.independence.form': 'Independence review of {name}',
     'admin.parties.audit.independence.form_body':
-        'Record what you checked about this partner’s ties to the business. Dispatch offers them this business’s audits only if none of these apply and any past role here ended over 24 months ago.',
+        'Record what you checked about this partner’s ties to the business. If any of these apply, or a past role here ended less than 24 months ago, dispatch stops offering them this business’s audits.',
     'admin.parties.audit.independence.fact.financial_interest':
         'Has a financial interest in the business',
     'admin.parties.audit.independence.fact.current_role_tie':
@@ -3918,6 +3918,54 @@ const en = {
     'admin.parties.audit.independence.placeholder.reference':
         'e.g. Partner declaration of 30 Oct and RDB shareholder record.',
     'admin.parties.audit.independence.cta': 'Record review',
+    'admin.parties.audit.next.title': 'What happens next',
+    'admin.parties.audit.step.requested': 'Requested {date}',
+    'admin.parties.audit.step.waiting':
+        'Waiting on Audit Operations: no Audit Partner can take it yet. Each partner below says why.',
+    'admin.parties.audit.step.offered':
+        'Offered to {name}, who has been emailed and sees it on their Auditor Home. They must accept by {date}, or it moves to the next partner.',
+    'admin.parties.audit.step.accept_pending': 'An Audit Partner accepts it',
+    'admin.parties.audit.step.accepted':
+        'Accepted by {name} on {date}. They visit the business and seal the report.',
+    'admin.parties.audit.step.report_due': 'Report sealed by {date}',
+    'admin.parties.audit.step.report': 'The partner seals the report',
+    'admin.parties.audit.clock.left':
+        '{hours}h {minutes}m left on the 24-hour clock',
+    'admin.parties.audit.clock.passed': 'The 24-hour clock has run out',
+    'admin.parties.audit.offered_count': {
+        one: 'Offered to {count} partner so far.',
+        other: 'Offered to {count} partners so far.',
+    },
+    'admin.parties.audit.partners.can_take': 'Can take it',
+    'admin.parties.audit.partners.cannot_take': 'Can’t take it now',
+    'admin.parties.audit.partners.hint':
+        'Each partner declares their own conflicts when they are offered a job (BRS AUD-R01), so no review is needed before dispatch. Record an independence review only if you know of a conflict.',
+    'admin.parties.audit.blocker.AUDITOR_ROLE_INACTIVE':
+        'Their Auditor role isn’t active or verified.',
+    'admin.parties.audit.blocker.ACCREDITATION_SUSPENDED':
+        'Their accreditation is suspended.',
+    'admin.parties.audit.blocker.ACCREDITATION_REQUIRED':
+        'They aren’t accredited yet.',
+    'admin.parties.audit.blocker.ACCREDITATION_EXPIRED':
+        'Their ICPAR licence has expired.',
+    'admin.parties.audit.blocker.STANDING_CHECK_REQUIRED':
+        'Their licence needs checking again.',
+    'admin.parties.audit.blocker.AUDITOR_FACTS_INVALID':
+        'Their dispatch record needs checking.',
+    'admin.parties.audit.blocker.AUDITOR_UNAVAILABLE':
+        'They paused “Accepting audits”.',
+    'admin.parties.audit.blocker.AUDIT_ENGAGEMENT_ACCEPTANCE_REQUIRED':
+        'They haven’t accepted the current Audit Partner engagement terms.',
+    'admin.parties.audit.blocker.AUDITOR_CAPACITY_REACHED':
+        'They already have 3 audits open.',
+    'admin.parties.audit.blocker.AUDITOR_WEEKLY_LIMIT_REACHED':
+        'They reached their weekly job limit.',
+    'admin.parties.audit.blocker.AUDITOR_ROTATION_REQUIRED':
+        'Rotation: they sealed this business’s last 3 reports.',
+    'admin.parties.audit.blocker.AUDITOR_CONFLICT':
+        'A conflict of interest is recorded with this business.',
+    'admin.parties.audit.blocker.AUDITOR_OUTSIDE_COVERAGE':
+        'They don’t accept this business’s district.',
     'admin.parties.audit.review.title': 'Statement review',
     'admin.parties.audit.review.months': {
         one: '{count} month transcribed, {first} to {last}.',
@@ -9043,7 +9091,7 @@ const en = {
     'admin.exceptions.kind.arrears': 'Arrears',
     'admin.exceptions.kind.halt': 'Halt',
     'admin.exceptions.kind.variance': 'Variance',
-    'admin.exceptions.kind.audit': 'Overdue flash audit',
+    'admin.exceptions.kind.audit': 'Audit needs attention',
     'admin.exceptions.kind.complaint': 'Complaint',
     'admin.exceptions.kind.cart_release': 'Cart release',
     'admin.exceptions.handle': 'Handle',

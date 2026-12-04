@@ -19,7 +19,7 @@ use Closure;
  * @phpstan-type OperationsCase array{audit_reviews: list<array{report_id: string, status: string, due_at?: string|null, publication_available?: bool, unavailable_reason?: string|null}>, id: string, business_id: string, revision: int, kind: string, status: string, original_dispatch_at: string, complete_by: string|null, attempt: int, operations_reason: string|null, closed_at: string|null, allowed_actions: list<string>}
  * @phpstan-type OfferOutcome array{outcome: 'open'|'accepted'|'declined'|'expired'|'withdrawn', type: 'flash'|'routine'|'statement_review', held: bool}
  * @phpstan-type Assignment array{id: string, business_id: string, revision: int, state: State}
- * @phpstan-type AcceptedAssignment array{id: string, business_id: string, party_id: string, revision: int, kind: string, original_dispatch_at?: string, period?: string, business_revision: int, mandate_version: int, mandate_sha256: string, engagement: Acceptance, independence: array{id: string, revision: int, checked_at: string, evidence_reference: string, sha256: string}, accreditation: array{profile_revision: int, status: string, licence: string|null, expires_on: string|null, checked_at: string|null}}
+ * @phpstan-type AcceptedAssignment array{id: string, business_id: string, party_id: string, revision: int, kind: string, original_dispatch_at?: string, period?: string, business_revision: int, mandate_version: int, mandate_sha256: string, engagement: Acceptance, independence: array{id: string, revision: int, checked_at: string, evidence_reference: string, sha256: string}|null, accreditation: array{profile_revision: int, status: string, licence: string|null, expires_on: string|null, checked_at: string|null}}
  */
 interface AuditAssignmentStore
 {
@@ -166,9 +166,11 @@ interface AuditAssignmentStore
     public function operationsCase(int $actorId, string $assignmentId): array;
 
     /**
-     * The newest engagement on a Business that is still open, as raw metadata for readiness projections.
+     * The newest engagement on a Business that is still open, as raw metadata for readiness projections
+     * and for staff following it: when it was requested, offered and accepted, the partner it is with
+     * (offered or accepted), their acceptance deadline and how many partners it has been offered to.
      *
-     * @return array{id: string, revision: int, kind: string, purpose: string, status: string, complete_by: string|null}|null
+     * @return array{id: string, revision: int, kind: string, purpose: string, status: string, complete_by: string|null, requested_at: string, offered_at: string|null, accept_by: string|null, accepted_at: string|null, partner: string|null, tried: int}|null
      */
     public function openEngagement(string $businessId): ?array;
 
@@ -202,19 +204,19 @@ interface AuditAssignmentStore
     /**
      * Why audit dispatch would find no partner for the assignment now, for staff who manage
      * assignments: the Business has no registered district, no partner accepts audits in its
-     * district, no partner there has an independence review for the current mandate, or the
-     * reviewed partners there cannot take it (availability, capacity, weekly limit, conflict or
-     * already tried). Null when a partner can take it.
+     * district, or the partners there cannot take it (availability, capacity, weekly limit,
+     * engagement terms, a declared conflict or already tried). Null when a partner can take it.
      *
-     * @return 'AUDIT_DISTRICT_MISSING'|'AUDIT_NO_PARTNER_IN_DISTRICT'|'AUDIT_INDEPENDENCE_REVIEW_REQUIRED'|'AUDIT_NO_ELIGIBLE_PARTNER'|null
+     * @return 'AUDIT_DISTRICT_MISSING'|'AUDIT_NO_PARTNER_IN_DISTRICT'|'AUDIT_NO_ELIGIBLE_PARTNER'|null
      */
     public function dispatchBlocker(int $actorId, string $assignmentId): ?string;
 
     /**
-     * The Audit Partners who accept audits in the Business's district, and whether each has an
-     * independence review for the Business's current mandate.
+     * The Audit Partners who accept audits in the Business's district, whether each has an optional
+     * staff independence review for the Business's current mandate, and why dispatch would pass
+     * each over now (empty when they can take it).
      *
-     * @return list<array{party_id: string, name: string, revision: int, reviewed: bool}>
+     * @return list<array{party_id: string, name: string, revision: int, reviewed: bool, blockers: list<string>}>
      */
     public function nearbyPartners(int $actorId, string $businessId): array;
 
