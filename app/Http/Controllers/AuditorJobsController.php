@@ -63,7 +63,9 @@ class AuditorJobsController extends Controller
             ? $visits->handle($userId, $revision, $record['work']['assignment']['id']) : null;
         // Only a sealed on-site visit reopens its completed job; a filed report has its own page.
         abort_if($sealed && ($visit === null || $visit['sealed_at'] === null), 404);
-        $resource = new AuditorFileResource(['record' => $record, 'report' => $report, 'can_start' => $canStart && $report === null, 'documents' => $statementFile['evidence']['documents'] ?? null, 'review' => $this->statementReview->handle($userId, $revision, $statementFile),
+        // A repeat visit reads what the business's earlier on-site visits found, and their red flags.
+        $earlier = $working || $sealed ? $visits->earlierAtBusiness($userId, $revision, $record['work']['assignment']['id']) : [];
+        $resource = new AuditorFileResource(['record' => $record, 'earlier' => $earlier, 'report' => $report, 'can_start' => $canStart && $report === null, 'documents' => $statementFile['evidence']['documents'] ?? null, 'review' => $this->statementReview->handle($userId, $revision, $statementFile),
             'jobs' => [...$background, 'identity_context_revision' => $revision, 'limit' => 25, 'engagement' => $engagement]]);
 
         if ($request->routeIs('api.*')) {

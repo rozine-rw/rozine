@@ -1153,6 +1153,8 @@ export type BusinessAudit = {
     statement_review: StatementReview;
     /** The latest on-site Flash audit visit, its photos opening through the staff route. */
     visit?: FlashVisit | null;
+    /** The Business's earlier on-site visits, newest first, each with its photos (#924). */
+    past_visits?: FlashVisit[];
 };
 
 export type StatementReviewBlocker =

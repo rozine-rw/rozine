@@ -20,6 +20,7 @@ namespace App\Application\Auditor\Contracts;
  *     timeline: list<array{step: string, at: string}>, sealed_at: string|null, seal_sha256: string|null}
  * @phpstan-type Original array{content: string, media_type: string, sha256: string, filename: string}
  * @phpstan-type SealedVisit array{assignment_id: string, business: string, outcome: string, sealed_at: string}
+ * @phpstan-type EarlierVisit array{sealed_at: string, outcome: string, partner: string, summary: string, no_access_reason: string|null}
  */
 interface FlashAuditVisitStore
 {
@@ -50,11 +51,19 @@ interface FlashAuditVisitStore
     public function photo(int $userId, int $contextRevision, string $assignmentId, string $photoId): array;
 
     /**
-     * The business's latest Flash audit visit, for the staff who manage audits; null before any.
+     * The business's other sealed Flash visits, newest first, for the partner working this assignment, so a
+     * repeat visit knows what the last one found and which red flags are on file.
      *
-     * @return array{assignment_id: string, visit: Visit}|null
+     * @return list<EarlierVisit>
      */
-    public function latestForBusiness(int $actorId, string $businessId): ?array;
+    public function earlierAtBusiness(int $userId, int $contextRevision, string $assignmentId): array;
+
+    /**
+     * The business's Flash audit visits, newest first, for the staff who manage audits.
+     *
+     * @return list<array{assignment_id: string, visit: Visit}>
+     */
+    public function forBusiness(int $actorId, string $businessId, int $limit): array;
 
     /**
      * The partner's own sealed visits, newest first, with how many they have sealed in all.

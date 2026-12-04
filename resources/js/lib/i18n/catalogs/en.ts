@@ -3968,6 +3968,16 @@ const en = {
         'If the findings warrant it, freeze the account under Account state, so no new raise goes ahead.',
     'admin.parties.audit.escalated.step_again':
         'Once the business has answered, request another Flash audit.',
+    'admin.parties.audit.visit.earlier': 'Earlier visits ({count})',
+    'admin.parties.audit.visit.earlier_title': 'Earlier on-site visit',
+    'admin.parties.audit.escalated.no_access_review':
+        'Read the partner’s note on why they could not get in, and its time.',
+    'admin.parties.audit.escalated.no_access_contact':
+        'Contact the business representative to confirm the address and opening hours.',
+    'admin.parties.audit.escalated.no_access_again':
+        'Request another Flash audit for a time the business is open.',
+    'admin.parties.audit.escalated.no_access_restrict':
+        'If the business cannot be reached or refuses entry again, freeze the account under Account state.',
     'admin.parties.audit.visit.title': 'On-site visit',
     'admin.parties.audit.visit.event.checked_in': 'Checked in {date}',
     'admin.parties.audit.visit.event.fieldwork': 'Fieldwork finished {date}',
@@ -4562,6 +4572,7 @@ const en = {
     'auditor.visit.primary.findings': 'Record findings',
     'auditor.visit.primary.seal': 'Seal the visit',
     'auditor.visit.primary.no_access': 'Report no access',
+    'auditor.visit.locating': 'Getting your location…',
     'auditor.visit.primary.working': 'Working…',
     'auditor.visit.no_access.open': "Couldn't access the business?",
     'auditor.visit.no_access.cancel': 'Cancel, I got in',

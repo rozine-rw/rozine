@@ -8,6 +8,8 @@ import type { FlashVisitPhotoLabel } from '@/types/auditor';
 type CameraProps = {
     label: FlashVisitPhotoLabel;
     busy: boolean;
+    /** While the live location is still being read, the shutter says so rather than "Saving…". */
+    locating?: boolean;
     /** Why the last photo was refused, shown beside the shutter so it is never hidden behind the sheet. */
     error?: string | null;
     /** Sends the captured frame; resolves true once the server keeps it. */
@@ -27,6 +29,7 @@ const cameraSupported = (): boolean =>
 export function VisitCamera({
     label,
     busy,
+    locating = false,
     error = null,
     onCapture,
     onClose,
@@ -178,7 +181,11 @@ export function VisitCamera({
                     )}
                 >
                     {busy
-                        ? t('auditor.visit.camera.saving')
+                        ? t(
+                              locating
+                                  ? 'auditor.visit.locating'
+                                  : 'auditor.visit.camera.saving',
+                          )
                         : t('auditor.visit.camera.take')}
                 </button>
             </div>

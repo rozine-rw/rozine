@@ -1316,6 +1316,51 @@ describe('Flash audit visit edges', () => {
         expect(sent).toHaveLength(0);
     });
 
+    it('says it is getting the location while the fix is still coming', async () => {
+        Object.defineProperty(navigator, 'geolocation', {
+            configurable: true,
+            value: { getCurrentPosition: () => undefined },
+        });
+        const { unmount } = render(<AuditorFile {...page(visit())} />);
+        fireEvent.click(
+            within(sheet()).getByRole('button', {
+                name: 'Check in at the business',
+            }),
+        );
+        expect(
+            await within(sheet()).findByRole('button', {
+                name: 'Getting your location…',
+            }),
+        ).toBeDisabled();
+        unmount();
+
+        liveCamera(800, new Blob(['x']));
+        render(<AuditorFile {...page(checkedIn())} />);
+        const camera = await shoot();
+        expect(
+            within(camera).getByRole('button', {
+                name: 'Getting your location…',
+            }),
+        ).toBeDisabled();
+        expect(sent).toHaveLength(0);
+    });
+
+    it('says the photo is saving once the location is in and the upload is on its way', async () => {
+        liveCamera(800, new Blob(['x']));
+        position(AT_DOOR);
+        vi.stubGlobal(
+            'fetch',
+            vi.fn(() => new Promise(() => undefined)),
+        );
+        render(<AuditorFile {...page(checkedIn())} />);
+
+        const camera = await shoot();
+
+        expect(
+            await within(camera).findByRole('button', { name: 'Saving…' }),
+        ).toBeDisabled();
+    });
+
     it('words a refused location fix inside the open camera sheet', async () => {
         liveCamera(800, new Blob(['x']));
         position({ code: 1 });

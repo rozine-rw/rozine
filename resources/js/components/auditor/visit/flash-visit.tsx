@@ -289,7 +289,11 @@ export function FlashVisitPrimary({
                 )}
             >
                 {primary.busy
-                    ? t('auditor.visit.primary.working')
+                    ? t(
+                          page.locating
+                              ? 'auditor.visit.locating'
+                              : 'auditor.visit.primary.working',
+                      )
                     : t(primary.label)}
             </button>
             {(step === 'accepted' || step === 'checked_in') && (
@@ -503,6 +507,7 @@ function Photos({ page }: { page: FlashVisitPage }) {
                 <VisitCamera
                     label={camera}
                     busy={controller.busy === 'photo' || page.locating}
+                    locating={page.locating}
                     error={photoError}
                     onClose={() => setCamera(null)}
                     onCapture={(photo, capturedAt) =>

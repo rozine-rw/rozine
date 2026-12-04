@@ -1,7 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { AdminFrame } from '@/components/admin/admin-frame';
 import { avatarColor, initialOf } from '@/components/admin/format';
-import { isEscalated } from '@/components/admin/parties/business-audit';
+import { hasRedFlag } from '@/components/admin/parties/business-audit';
 import { HEALTH_TONE } from '@/components/admin/parties/party-drawer';
 import {
     PartyControls,
@@ -93,7 +93,7 @@ export default function AdminPartyWorkspace(props: AdminPartyWorkspaceProps) {
                                 {t('admin.parties.badge.frozen')}
                             </MicroBadge>
                         )}
-                        {isEscalated(party.audit?.visit) && (
+                        {hasRedFlag(party.audit) && (
                             <MicroBadge>
                                 {t('admin.parties.badge.red_flag')}
                             </MicroBadge>

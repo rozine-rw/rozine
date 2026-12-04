@@ -6,6 +6,7 @@ use App\Application\Auditor\Contracts\AuditAssignmentStore;
 use App\Application\Auditor\Contracts\AuditDispatchAlerts;
 use App\Application\Auditor\Contracts\FlashAuditVisitStore;
 use App\Application\Auditor\ReadFlashAuditPhoto;
+use App\Application\Auditor\RequestAuditAssignment;
 use App\Application\Business\Contracts\BusinessContacts;
 use App\Application\Identity\AuthorizeActiveRole;
 use App\Application\Primary\Contracts\BusinessHolders;
@@ -14,6 +15,7 @@ use App\Domain\Identity\IdentityViolation;
 use App\Domain\Identity\PartyNoticeKind;
 use App\Domain\Operations\CommandRejection;
 use App\Models\AuditAssignment;
+use App\Models\AuditAssignmentVersion;
 use App\Models\FlashAuditPhoto;
 use App\Models\FlashAuditVisit;
 use App\Models\PartyNotice;
@@ -26,6 +28,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
 use Symfony\Component\HttpFoundation\Response;
@@ -58,6 +61,15 @@ function flashVisitJob(bool $contact = true): array
     Fixture::respond($user, $assignment);
 
     return ['fixture' => $fixture, 'user' => $user, 'assignment' => $assignment->refresh()];
+}
+
+/** A second Flash audit of the same business, requested by the staff member who requested the first. */
+function flashVisitRepeat(AuditAssignment $first): AuditAssignment
+{
+    $receipt = app(RequestAuditAssignment::class)->handle((int) AuditAssignmentVersion::query()->where('assignment_id', $first->id)
+        ->where('command', 'audit.assignment.request')->value('actor_user_id'), $first->business_id, 'flash', 'Repeat visit.', (string) Str::uuid());
+
+    return AuditAssignment::query()->whereKey($receipt['data']['assignment_id'])->firstOrFail();
 }
 
 /** @return list<array<string, mixed>> the Audit reports register's rows */
@@ -251,6 +263,23 @@ it('seals a visit the partner could not get into as a red flag and tells staff a
     $this->actingAs($fixture['staff'])->get(route('staff.reports.index'))->assertOk()->assertInertia(fn (Assert $page): Assert => $page
         ->where('rows', fn (Collection $rows): bool => $rows->contains(fn (array $row): bool => $row['id'] === $assignment->id && $row['status'] === 'escalated'
             && $row['sealed_at'] === now('UTC')->format('Y-m-d\TH:i:s\Z'))));
+
+    // A repeat Flash audit shows the partner what the last visit found and its red flag (#924).
+    $this->travel(1)->hours();
+    $again = flashVisitRepeat($assignment);
+    Fixture::respond($user, $again);
+    $again->refresh();
+    $this->actingAs($user)->get('/auditor/jobs/'.$again->id)->assertOk()->assertInertia(fn (Assert $page): Assert => $page
+        ->where('file.history.last_audit.kind', 'flash')->where('file.history.last_audit.by', $user->name)
+        ->where('file.history.last_audit.summary', 'Could not access the business (refused): The manager refused entry and would not give a reason.')
+        ->where('file.history.flags', fn (Collection $flags): bool => $flags->count() === 1
+            && str_contains((string) $flags->first(), 'Could not access the business (refused)')));
+
+    // Staff keep the earlier visit, with its photos, once the new one starts.
+    flashVisitStep($user, $again, 0, 'check_in', FLASH_VISIT_DOOR)->assertOk();
+    $this->actingAs($fixture['staff'])->get(route('staff.businesses.index', ['business' => $fixture['business']]))->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page->where('party.audit.visit.step', 'checked_in')
+            ->where('party.audit.past_visits.0.outcome', 'no_access')->count('party.audit.past_visits', 1));
 });
 
 it('records each way in which the partner could not get in, and a failed visit, as a red flag', function (string $reason, string $text): void {

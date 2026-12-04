@@ -4131,6 +4131,16 @@ const rw: Catalog = {
         'Niba ibyabonetse bibisaba, hagarika konti muri Imiterere ya konti, kugira ngo nta bushoramari bushya bukomeza.',
     'admin.parties.audit.escalated.step_again':
         'Ikigo nikimara gusubiza, saba irindi genzura rya Flash.',
+    'admin.parties.audit.visit.earlier': 'Inzinduko zabanje ({count})',
+    'admin.parties.audit.visit.earlier_title': 'Uruzinduko rwabanje ku kibanza',
+    'admin.parties.audit.escalated.no_access_review':
+        'Soma icyo umufatanyabikorwa yanditse ku mpamvu atashoboye kwinjira, n’igihe byabereye.',
+    'admin.parties.audit.escalated.no_access_contact':
+        'Vugana n’uhagarariye ikigo wemeze aderesi n’amasaha gikora.',
+    'admin.parties.audit.escalated.no_access_again':
+        'Saba irindi genzura rya Flash mu gihe ikigo gifunguye.',
+    'admin.parties.audit.escalated.no_access_restrict':
+        'Niba ikigo kitabonetse cyangwa cyongeye kwanga ko binjira, hagarika konti muri Imiterere ya konti.',
     'admin.parties.audit.visit.title': 'Uruzinduko ku kibanza',
     'admin.parties.audit.visit.event.checked_in': 'Yageze {date}',
     'admin.parties.audit.visit.event.fieldwork': 'Igenzura ryarangiye {date}',
@@ -4734,6 +4744,7 @@ const rw: Catalog = {
     'auditor.visit.primary.findings': 'Andika ibyavuyemo',
     'auditor.visit.primary.seal': 'Funga uruzinduko',
     'auditor.visit.primary.no_access': 'Menyesha ko utinjiye',
+    'auditor.visit.locating': 'Turimo gushaka aho uri…',
     'auditor.visit.primary.working': 'Birakorwa…',
     'auditor.visit.no_access.open': 'Ntiwashoboye kwinjira mu bucuruzi?',
     'auditor.visit.no_access.cancel': 'Hagarika, nashoboye kwinjira',

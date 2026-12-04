@@ -2339,6 +2339,53 @@ describe('Party 360', () => {
                 'alert',
             ),
         ).toHaveTextContent('could not get into the business');
+        /* A visit that could not get in gets its own next steps (#924). */
+        expect(screen.getByRole('region', { name: 'Audit' })).toHaveTextContent(
+            'Request another Flash audit for a time the business is open.',
+        );
+        utils.unmount();
+
+        /* Earlier visits stay reachable with their photos, and keep the red flag, once a newer visit starts. */
+        const { user: repeatUser } = renderWithUser(
+            <AdminParties
+                {...withAudit({
+                    ...noAudit,
+                    visit: {
+                        ...visit,
+                        id: 'v2',
+                        step: 'checked_in',
+                        outcome: null,
+                        photos: [],
+                        findings: null,
+                        sealed_at: null,
+                        timeline: [visit.timeline[0]!],
+                    },
+                    past_visits: [
+                        visit,
+                        {
+                            ...visit,
+                            id: null,
+                            step: 'checked_in',
+                            outcome: null,
+                            photos: [],
+                            findings: null,
+                            sealed_at: null,
+                        },
+                    ],
+                })}
+            />,
+        );
+        await repeatUser.click(screen.getByRole('tab', { name: 'Controls' }));
+        const region = screen.getByRole('region', { name: 'Audit' });
+        expect(region).toHaveTextContent('Earlier visits (2)');
+        expect(within(region).getByText(/^Fail · /u)).toBeInTheDocument();
+        expect(
+            within(region).getByRole('img', {
+                name: /^Stock photo taken at /u,
+            }),
+        ).toBeInTheDocument();
+        expect(screen.getAllByText('Audit red flag').length).toBeGreaterThan(0);
+        expect(within(region).queryByRole('alert')).not.toBeInTheDocument();
     });
 
     it('says when an audit can no longer be redispatched and shows an accepted audit without actions', async () => {

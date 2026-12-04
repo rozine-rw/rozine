@@ -9,6 +9,7 @@ use App\Application\Auditor\Contracts\FlashAuditVisitStore;
 /**
  * @phpstan-import-type Visit from FlashAuditVisitStore
  * @phpstan-import-type SealedVisit from FlashAuditVisitStore
+ * @phpstan-import-type EarlierVisit from FlashAuditVisitStore
  */
 final class GetFlashAuditVisit
 {
@@ -26,9 +27,15 @@ final class GetFlashAuditVisit
         return $this->store->sealedBy($userId, $limit);
     }
 
-    /** @return array{assignment_id: string, visit: Visit}|null */
-    public function latestForBusiness(int $actorId, string $businessId): ?array
+    /** @return list<EarlierVisit> */
+    public function earlierAtBusiness(int $userId, int $contextRevision, string $assignmentId): array
     {
-        return $this->store->latestForBusiness($actorId, $businessId);
+        return $this->store->earlierAtBusiness($userId, $contextRevision, $assignmentId);
+    }
+
+    /** @return list<array{assignment_id: string, visit: Visit}> */
+    public function forBusiness(int $actorId, string $businessId, int $limit): array
+    {
+        return $this->store->forBusiness($actorId, $businessId, $limit);
     }
 }

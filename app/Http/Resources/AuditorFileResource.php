@@ -22,9 +22,10 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * @phpstan-import-type Document from \App\Application\Evidence\Contracts\StatementStore
  * @phpstan-import-type StatementReview from \App\Application\Auditor\GetAuditStatementReview
  * @phpstan-import-type Visit from \App\Application\Auditor\Contracts\FlashAuditVisitStore
+ * @phpstan-import-type EarlierVisit from \App\Application\Auditor\Contracts\FlashAuditVisitStore
  *
  * @phpstan-type Site array{province: string, district: string, sector: string, cell: string, street: string, phone: string, email: string, complete: bool}
- * @phpstan-type File array{record: AuditApplication, jobs: Page, report?: Report|null, can_start?: bool, documents?: list<Document>|null, review?: StatementReview|null}
+ * @phpstan-type File array{record: AuditApplication, earlier?: list<EarlierVisit>, jobs: Page, report?: Report|null, can_start?: bool, documents?: list<Document>|null, review?: StatementReview|null}
  */
 class AuditorFileResource extends JsonResource
 {
@@ -69,7 +70,30 @@ class AuditorFileResource extends JsonResource
                 'documents' => array_map(fn (array $document): array => self::document($document, $job['id']), $file['documents'] ?? []), 'prescreen' => [],
                 'brief' => $record['work']['assignment']['purpose'] === 'statement_review'
                     ? 'statement_review' : self::BRIEF[$record['work']['assignment']['kind']] ?? null,
-                'history' => ['last_audit' => null, 'flags' => []]], 'review' => $review, 'visit' => null, 'site' => null];
+                'history' => self::history($file['earlier'] ?? [])], 'review' => $review, 'visit' => null, 'site' => null];
+    }
+
+    /**
+     * The business's earlier on-site visits as the file's history: the latest one as the last audit, and
+     * each failed or inaccessible one as a flag, so a repeat visit knows what to look for.
+     *
+     * @param  list<EarlierVisit>  $earlier
+     * @return array{last_audit: array{on: string, kind: 'flash', by: string, summary: string}|null, flags: list<string>}
+     */
+    private static function history(array $earlier): array
+    {
+        $outcome = fn (array $visit): string => match ($visit['outcome']) {
+            'pass' => 'Pass', 'concern' => 'Concern', 'fail' => 'Fail',
+            default => 'Could not access the business'.($visit['no_access_reason'] === null ? '' : ' ('.str_replace('_', ' ', $visit['no_access_reason']).')'),
+        };
+        $date = fn (array $visit): string => CarbonImmutable::parse($visit['sealed_at'])->setTimezone('Africa/Kigali')->format('j M Y');
+        $line = fn (array $visit): string => $outcome($visit).($visit['summary'] === '' ? '' : ': '.$visit['summary']);
+        $last = $earlier[0] ?? null;
+
+        return ['last_audit' => $last === null ? null : ['on' => CarbonImmutable::parse($last['sealed_at'])->setTimezone('Africa/Kigali')->format('Y-m-d'),
+            'kind' => 'flash', 'by' => $last['partner'], 'summary' => $line($last)],
+            'flags' => array_values(array_map(fn (array $visit): string => 'Flash audit '.$date($visit).' · '.$line($visit),
+                array_filter($earlier, fn (array $visit): bool => in_array($visit['outcome'], ['fail', 'no_access'], true))))];
     }
 
     /**

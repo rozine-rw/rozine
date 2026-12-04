@@ -2,7 +2,7 @@ import { Link } from '@inertiajs/react';
 import { useState } from 'react';
 import { Drawer, DrawerClose } from '@/components/admin/drawer';
 import { avatarColor, initialOf } from '@/components/admin/format';
-import { isEscalated } from '@/components/admin/parties/business-audit';
+import { hasRedFlag } from '@/components/admin/parties/business-audit';
 import {
     PartyControls,
     PartyOverview,
@@ -110,7 +110,7 @@ export function PartyDrawer({
                                     {t('admin.parties.badge.frozen')}
                                 </MicroBadge>
                             )}
-                            {isEscalated(party.audit?.visit) && (
+                            {hasRedFlag(party.audit) && (
                                 <MicroBadge>
                                     {t('admin.parties.badge.red_flag')}
                                 </MicroBadge>

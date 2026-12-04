@@ -4155,6 +4155,16 @@ const fr: Catalog = {
         'Si les constats le justifient, gelez le compte sous État du compte, afin qu’aucune nouvelle levée n’ait lieu.',
     'admin.parties.audit.escalated.step_again':
         'Une fois que l’entreprise a répondu, demandez un nouvel audit Flash.',
+    'admin.parties.audit.visit.earlier': 'Visites précédentes ({count})',
+    'admin.parties.audit.visit.earlier_title': 'Visite sur place précédente',
+    'admin.parties.audit.escalated.no_access_review':
+        'Lisez la note du partenaire expliquant pourquoi il n’a pas pu entrer, et son heure.',
+    'admin.parties.audit.escalated.no_access_contact':
+        'Contactez le représentant de l’entreprise pour confirmer l’adresse et les heures d’ouverture.',
+    'admin.parties.audit.escalated.no_access_again':
+        'Demandez un nouvel audit Flash à un moment où l’entreprise est ouverte.',
+    'admin.parties.audit.escalated.no_access_restrict':
+        'Si l’entreprise reste injoignable ou refuse à nouveau l’accès, gelez le compte sous État du compte.',
     'admin.parties.audit.visit.title': 'Visite sur place',
     'admin.parties.audit.visit.event.checked_in': 'Arrivée {date}',
     'admin.parties.audit.visit.event.fieldwork': 'Terrain terminé {date}',
@@ -4764,6 +4774,7 @@ const fr: Catalog = {
     'auditor.visit.primary.findings': 'Enregistrer les constats',
     'auditor.visit.primary.seal': 'Sceller la visite',
     'auditor.visit.primary.no_access': "Signaler l'accès impossible",
+    'auditor.visit.locating': 'Recherche de votre position…',
     'auditor.visit.primary.working': 'En cours…',
     'auditor.visit.no_access.open': "Impossible d'accéder à l'entreprise ?",
     'auditor.visit.no_access.cancel': "Annuler, j'ai pu entrer",
