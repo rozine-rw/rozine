@@ -888,6 +888,20 @@ describe('Asking for Business or Auditor access', () => {
             <Launcher
                 identity={investor}
                 role_application={{
+                    kyc: 'approved',
+                    status: 'draft',
+                    role: 'institution',
+                }}
+            />,
+        );
+        expect(
+            screen.getByRole('link', { name: 'Continue your application →' }),
+        ).toHaveAttribute('href', '/role?for=institution');
+
+        rerender(
+            <Launcher
+                identity={investor}
+                role_application={{
                     kyc: 'submitted',
                     status: 'submitted',
                     role: 'institution',

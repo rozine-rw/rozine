@@ -484,3 +484,284 @@ describe('A resent registered address (#771)', () => {
         },
     );
 });
+
+describe('Reviewing an institution application', () => {
+    const company = {
+        legal_name: 'Kivu Pension Fund Ltd',
+        rdb_code: '108 123 456',
+        tin: '108123457',
+        company_type: 'private_limited',
+        incorporation_date: '2015-01-01',
+        industry: 'Financial services',
+        province: 'Kigali City',
+        district: 'Gasabo',
+        sector: 'Remera',
+        cell: 'Rukiri I',
+        street: 'KG 11 Ave',
+        phone: '+250 788 000 111',
+    };
+    const institution = (
+        overrides: Partial<RoleApplicationReview> = {},
+        declared = { automates: true, own_rules: true },
+    ) =>
+        application({
+            role: 'institution',
+            status: 'approved',
+            decided_at: '2026-11-24T08:00:00+02:00',
+            state: {
+                role: 'institution',
+                step: 'review',
+                answers: {
+                    declared: true,
+                    company,
+                    institution: {
+                        type: 'pension_fund',
+                        monthly_commitment: '45000000',
+                        bank_name: 'Bank of Kigali',
+                        account_name: 'Kivu Pension Fund',
+                        account_number: '000123456789',
+                        ...declared,
+                    },
+                    no_major_owner: true,
+                },
+                documents: {},
+                note: null,
+            },
+            people: {
+                '1199080012345678': { full_name: 'Jean Director', roles: [] },
+            },
+            documents: [
+                {
+                    id: 'D1',
+                    slot: 'rdb_certificate',
+                    filename: 'rdb.pdf',
+                    media_type: 'application/pdf',
+                    size_bytes: 2048,
+                    uploaded_at: '2026-11-23T08:00:00+02:00',
+                    current: true,
+                },
+                {
+                    id: 'D2',
+                    slot: 'id:1199080012345678',
+                    filename: 'front.jpg',
+                    media_type: 'image/jpeg',
+                    size_bytes: 2048,
+                    uploaded_at: '2026-11-23T08:00:00+02:00',
+                    current: true,
+                },
+                {
+                    id: 'D3',
+                    slot: 'id:UNKNOWN1',
+                    filename: 'other.jpg',
+                    media_type: 'image/jpeg',
+                    size_bytes: 2048,
+                    uploaded_at: '2026-11-23T08:00:00+02:00',
+                    current: true,
+                },
+            ],
+            history: [
+                {
+                    revision: 1,
+                    status: 'changes_requested',
+                    command: 'application.more',
+                    reason: null,
+                    at: '2026-11-22T08:00:00+02:00',
+                },
+                {
+                    revision: 2,
+                    status: 'changes_requested',
+                    command: 'application.save',
+                    reason: null,
+                    at: '2026-11-22T09:00:00+02:00',
+                },
+                {
+                    revision: 3,
+                    status: 'approved',
+                    command: 'application.approve',
+                    reason: 'Bank letter checked.',
+                    at: '2026-11-24T08:00:00+02:00',
+                },
+            ],
+            problems: ['The bank letter is older than three months.'],
+            blockers: [],
+            ...overrides,
+        });
+
+    it('shows the fund, a differently written account name, each document and the history', () => {
+        renderWithUser(
+            <RoleApplicationDrawer
+                application={institution()}
+                close="/admin/institutions"
+            />,
+        );
+
+        expect(
+            screen.getByText(
+                'Written differently from the registered name, Kivu Pension Fund Ltd.',
+            ),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText('Automates its distribution under its own rules'),
+        ).toBeInTheDocument();
+        expect(screen.getByText('ID of Jean Director')).toBeInTheDocument();
+        expect(screen.getByText('ID of UNKNOWN1')).toBeInTheDocument();
+        expect(
+            screen.getByText(/then 1 save by the applicant/u),
+        ).toBeInTheDocument();
+        expect(screen.getByText('Bank letter checked.')).toBeInTheDocument();
+        expect(
+            screen.getByText('The bank letter is older than three months.'),
+        ).toBeInTheDocument();
+    });
+
+    it('says when the fund has not confirmed both declarations', () => {
+        renderWithUser(
+            <RoleApplicationDrawer
+                application={institution(
+                    { status: 'submitted', decided_at: null },
+                    { automates: true, own_rules: false },
+                )}
+                close="/admin/institutions"
+            />,
+        );
+
+        expect(screen.getByText('Not confirmed')).toBeInTheDocument();
+        expect(
+            screen.getByText(/Approving keeps the applicant an Investor/u),
+        ).toBeInTheDocument();
+    });
+});
+
+describe('Decision refusals and unchanged items', () => {
+    it('shows a refused note beside the decision', () => {
+        inertia.errors = { note: 'Write a note to reject.' };
+        renderWithUser(
+            <RoleApplicationDrawer
+                application={application()}
+                close="/admin/businesses"
+            />,
+        );
+
+        expect(screen.getByText('Write a note to reject.')).toBeInTheDocument();
+        inertia.errors = {};
+    });
+
+    it('shows a refusal of the whole decision beside it', () => {
+        inertia.errors = { form: 'This application changed. Reload it.' };
+        renderWithUser(
+            <RoleApplicationDrawer
+                application={application()}
+                close="/admin/businesses"
+            />,
+        );
+
+        expect(
+            screen.getByText('This application changed. Reload it.'),
+        ).toBeInTheDocument();
+        inertia.errors = {};
+    });
+
+    it('says an auditor has two-factor off and what stops the switch', () => {
+        renderWithUser(
+            <RoleApplicationDrawer
+                application={application({
+                    role: 'auditor',
+                    blockers: ['INVESTOR_WALLET_BALANCE'],
+                    account: {
+                        name: '',
+                        email: 'partner@example.rw',
+                        two_factor: false,
+                    },
+                })}
+                close="/admin/auditors"
+            />,
+        );
+
+        expect(
+            screen.getByText('Two-factor authentication is off.'),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText('Withdraw the money in your Investor wallet.'),
+        ).toBeInTheDocument();
+    });
+
+    it('counts several unchanged items, and cannot compare a send-back recorded before snapshots', async () => {
+        const items = [
+            { key: 'company.tin', label: 'TIN', note: '' },
+            { key: 'documents.articles', label: 'Articles', note: '' },
+        ];
+        const answers = {
+            declared: true,
+            company: {
+                legal_name: 'Kivu Harvest Ltd',
+                rdb_code: '108 123 456',
+                tin: '108123456',
+                company_type: 'private_limited',
+                incorporation_date: '2019-04-02',
+                industry: 'Agriculture',
+                province: 'Western',
+                district: 'Rubavu',
+                sector: 'Gisenyi',
+                cell: 'Amahoro',
+                street: 'KN 4 Ave',
+                phone: '+250 788 000 111',
+            },
+        };
+        const { user, rerender } = renderWithUser(
+            <RoleApplicationDrawer
+                application={application({
+                    state: {
+                        role: 'business',
+                        step: 'review',
+                        answers,
+                        documents: { articles: 'doc-1' },
+                        note: null,
+                        revision: {
+                            note: null,
+                            items,
+                            requested_at: '2026-11-24T08:31:00+02:00',
+                            before: {
+                                answers,
+                                documents: { articles: 'doc-1' },
+                            },
+                        },
+                    },
+                })}
+                close="/admin/businesses"
+            />,
+        );
+
+        await user.click(
+            screen.getByRole('button', { name: 'Approve and onboard' }),
+        );
+        expect(
+            screen.getByText('2 items you asked to change were not changed.'),
+        ).toBeInTheDocument();
+
+        rerender(
+            <RoleApplicationDrawer
+                application={application({
+                    id: 'other',
+                    state: {
+                        role: 'business',
+                        step: 'review',
+                        answers,
+                        documents: {},
+                        note: null,
+                        revision: {
+                            note: null,
+                            items,
+                            requested_at: '2026-11-24T08:31:00+02:00',
+                        },
+                    },
+                })}
+                close="/admin/businesses"
+            />,
+        );
+        expect(
+            screen.getByRole('region', {
+                name: 'Sent again after you asked for changes',
+            }),
+        ).toHaveTextContent('TIN');
+    });
+});

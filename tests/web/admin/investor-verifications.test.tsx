@@ -623,6 +623,63 @@ describe('Compliance review drawer', () => {
         });
     });
 
+    it('keeps a refusal hidden behind a held check and sends back without a pre-ticked ID number', async () => {
+        inertia.errors = { form: 'This case changed since you opened it.' };
+        const { user } = renderWithUser(
+            <AdminInvestorVerifications
+                {...queue({
+                    review: review({
+                        blocked: 'IDENTITY_VERIFIED_FOR_ANOTHER_PERSON',
+                        revisable: { selfie: 'Selfie' },
+                        actions: {
+                            reject: {
+                                url: '/admin/investor-verifications/a/reject',
+                                method: 'post',
+                            },
+                        },
+                    }),
+                })}
+            />,
+        );
+
+        expect(screen.getByRole('alert')).toHaveTextContent(
+            'This ID number is already verified for another person',
+        );
+        expect(
+            screen.queryByText('This case changed since you opened it.'),
+        ).not.toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Send back' }));
+        expect(
+            within(
+                screen.getByRole('form', {
+                    name: 'Send this check back for changes',
+                }),
+            ).getByLabelText('Selfie'),
+        ).not.toBeChecked();
+
+        inertia.errors = {};
+    });
+
+    it('shows an auditor’s ICPAR licence among the facts', () => {
+        renderWithUser(
+            <AdminInvestorVerifications
+                {...queue({
+                    review: review({
+                        purpose: 'auditor',
+                        licence: {
+                            number: 'ICPAR/P-2026/0481',
+                            expires_on: '2027-03-31',
+                        },
+                    }),
+                })}
+            />,
+        );
+
+        expect(
+            screen.getByText(/Licence ICPAR\/P-2026\/0481 · Expires/u),
+        ).toBeInTheDocument();
+    });
+
     it('holds a possible sanctions match without telling the person why on a send-back (#817)', async () => {
         const { user } = renderWithUser(
             <AdminInvestorVerifications

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import InvestorAccess from '@/pages/investor/auth/access';
@@ -1438,6 +1438,97 @@ describe('Verification submission', () => {
             />,
         );
         expect(screen.queryByText(missing)).not.toBeInTheDocument();
+    });
+
+    it('opens a finished step from the side rail, and starts the licence blank when the check turns into an Auditor check', async () => {
+        const user = userEvent.setup();
+        const props = live(documentFixture, {});
+        const { rerender } = render(<InvestorVerification {...props} />);
+
+        rerender(
+            <InvestorVerification
+                {...({
+                    ...props,
+                    purpose: 'auditor',
+                } as InvestorVerificationProps)}
+            />,
+        );
+        expect(screen.getByLabelText('Licence number')).toHaveValue('');
+        expect(screen.getByLabelText('Licence expiry date')).toHaveValue('');
+
+        await user.click(
+            within(screen.getByRole('navigation', { name: 'Steps' })).getByRole(
+                'button',
+                { name: /Personal details/u },
+            ),
+        );
+        expect(screen.getByLabelText('DATE OF BIRTH')).toBeInTheDocument();
+    });
+
+    it('takes an Auditor’s ICPAR licence with the ID, and stops showing the missing-certificate error once it is uploaded (AUD-R01)', async () => {
+        const user = userEvent.setup();
+        const missing = 'Upload your ICPAR certificate.';
+        inertia.errors = { icpar_certificate: missing };
+        const props = {
+            ...live(documentFixture, {}),
+            purpose: 'auditor',
+        } as InvestorVerificationProps;
+        const { rerender } = render(<InvestorVerification {...props} />);
+        const licence = screen.getByRole('region', {
+            name: 'Your ICPAR licence',
+        });
+
+        expect(screen.getByText(missing)).toBeInTheDocument();
+        expect(
+            within(licence).getByText('Upload your ICPAR certificate'),
+        ).toBeInTheDocument();
+        await user.type(
+            within(licence).getByLabelText('Licence number'),
+            'ICPAR-2024-0042',
+        );
+        fireEvent.change(
+            within(licence).getByLabelText('Licence expiry date'),
+            {
+                target: { value: '2027-06-30' },
+            },
+        );
+        expect(within(licence).getByLabelText('Licence number')).toHaveValue(
+            'ICPAR-2024-0042',
+        );
+        expect(
+            within(licence).getByLabelText('Licence expiry date'),
+        ).toHaveValue('2027-06-30');
+
+        const uploaded = {
+            ...props,
+            licence_number: 'ICPAR-2024-0042',
+            licence_expires_on: '2027-06-30',
+            uploads: {
+                ...(props as { uploads: object }).uploads,
+                certificate: { status: 'uploaded' },
+            },
+        } as InvestorVerificationProps;
+
+        rerender(<InvestorVerification {...uploaded} />);
+        expect(screen.queryByText(missing)).not.toBeInTheDocument();
+        expect(
+            within(licence).getByText('Certificate uploaded'),
+        ).toBeInTheDocument();
+        expect(within(licence).getByText('Tap to replace')).toBeInTheDocument();
+
+        rerender(
+            <InvestorVerification
+                {...({
+                    ...uploaded,
+                    status: 'submitted',
+                } as InvestorVerificationProps)}
+            />,
+        );
+        expect(
+            within(
+                screen.getByRole('region', { name: 'Your ICPAR licence' }),
+            ).queryByText('Tap to replace'),
+        ).not.toBeInTheDocument();
     });
 });
 
