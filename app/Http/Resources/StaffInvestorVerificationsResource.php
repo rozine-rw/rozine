@@ -60,7 +60,7 @@ class StaffInvestorVerificationsResource extends JsonResource
             'tabs' => array_map(fn (string $tab): array => ['key' => $tab, 'count' => $page['counts'][$tab], 'link' => $link([...$filters, 'tab' => $tab])], ['submitted', 'decided']),
             'entries' => array_map(fn (array $entry): array => [...$entry, 'checks' => self::CHECKS, 'selected' => $entry['id'] === ($page['review']['id'] ?? null),
                 'link' => $link([...$position, 'verification' => $entry['id']])], $page['entries']),
-            'stats' => [...$page['stats'], 'aml_alerts' => null, 'sanctions_hits' => null],
+            'stats' => [...$page['stats'], 'aml_alerts' => null],
             'pagination' => ['next' => $page['next_cursor'] === null ? null : $link([...$filters, 'before' => $page['next_cursor']])],
             'review' => $page['review'] === null ? null : self::queueReview(self::review($page['review'], $link($position), $prefix), $page['review'], $prefix)];
     }

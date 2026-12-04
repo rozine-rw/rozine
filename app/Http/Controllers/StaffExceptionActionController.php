@@ -19,6 +19,7 @@ class StaffExceptionActionController extends Controller
     private const array MESSAGES = [
         'EXCEPTION_NOT_OPEN' => 'This exception is no longer open. Refresh the page.',
         'OWNER_NOT_ELIGIBLE' => 'Choose someone who works exceptions.',
+        'SCREENING_CLEARANCE_REQUIRED' => 'Only Compliance works and clears a possible sanctions or PEP match.',
         'RESOLVED_ELSEWHERE' => 'Resolve this on its own page: a complaint on Complaints, a cart release by retrying it.',
     ];
 

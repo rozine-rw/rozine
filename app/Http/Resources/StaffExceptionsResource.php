@@ -22,7 +22,8 @@ use Illuminate\Support\Str;
  *
  * Each exception carries its deadline, its owner and its latest escalation (#813; BRS ADM-R04). On
  * the web console it offers Assign (to anyone who works exceptions), Escalate, and Resolve where it
- * is resolved here: a variance, halt, overdue audit or a raise funded but never paid out (#810). The API reads the handling but offers no
+ * is resolved here: a variance, halt, overdue audit, a raise funded but never paid out (#810), or a
+ * possible sanctions or PEP match, which only Compliance sees and clears (#817). The API reads the handling but offers no
  * command. Unassigned counts the matched exceptions with no owner.
  *
  * The search matches the reference, the subject and the description; the chips count what the
@@ -33,22 +34,25 @@ use Illuminate\Support\Str;
  * @phpstan-import-type Audit from \App\Application\Operations\BrowseExceptions
  * @phpstan-import-type LateComplaint from \App\Application\Operations\BrowseExceptions
  * @phpstan-import-type StuckCartRelease from \App\Application\Operations\BrowseExceptions
+ * @phpstan-import-type ScreeningMatch from \App\Application\Operations\BrowseExceptions
  * @phpstan-import-type State from \App\Application\Operations\Contracts\ExceptionActions
  * @phpstan-import-type Owner from \App\Application\Operations\Contracts\ExceptionActions
  *
  * @phpstan-type Item array{
- *     id: string, kind: 'arrears'|'halt'|'variance'|'audit'|'complaint'|'cart_release'|'disbursement', reference: string, subject: array{kind: 'account'|'investor'|'business', label: string},
- *     note_title: null, description: string, amount: array{currency: string, amount: string}|null, dpd: null, opened_at: string, age_days: int,
+ *     id: string, kind: 'arrears'|'halt'|'variance'|'audit'|'complaint'|'cart_release'|'disbursement'|'screening', reference: string, subject: array{kind: 'account'|'investor'|'business', label: string},
+ *     note_title: string|null, description: string, amount: array{currency: string, amount: string}|null, dpd: null, opened_at: string, age_days: int,
  *     owner: array{actor: string, at: string, reason: null}|null, link: array{url: string, method: string}|null,
  *     retry: array{url: string, method: string}|null
  * }
  */
 class StaffExceptionsResource extends JsonResource
 {
-    private const array KINDS = ['arrears', 'halt', 'variance', 'audit', 'complaint', 'cart_release', 'disbursement'];
+    private const array KINDS = ['arrears', 'halt', 'variance', 'audit', 'complaint', 'cart_release', 'disbursement', 'screening'];
 
     /** Resolved on this queue; a complaint and a cart release have their own remedy. */
-    private const array RESOLVABLE = ['variance', 'halt', 'audit', 'disbursement'];
+    private const array RESOLVABLE = ['variance', 'halt', 'audit', 'disbursement', 'screening'];
+
+    private const array LISTS = ['UN' => 'UN sanctions list', 'OFAC' => 'OFAC sanctions list', 'EU' => 'EU sanctions list', 'PEP' => 'politically exposed persons list'];
 
     private const array ACCOUNTS = ['deposits' => 'Deposit collections (provider clearing)', 'withdrawals' => 'Withdrawal payouts (provider clearing)'];
 
@@ -58,7 +62,7 @@ class StaffExceptionsResource extends JsonResource
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
-        /** @var array{variances: list<Variance>, halts: list<Halt>, audits: list<Audit>, complaints: list<LateComplaint>, cart_releases: list<StuckCartRelease>, disbursements: list<array<string, mixed>>, owners: list<Owner>, search: string, kind: string|null, limit: int, roles: list<string>, permissions: list<string>} $resource */
+        /** @var array{variances: list<Variance>, halts: list<Halt>, audits: list<Audit>, complaints: list<LateComplaint>, cart_releases: list<StuckCartRelease>, disbursements: list<array<string, mixed>>, screenings: list<ScreeningMatch>, owners: list<Owner>, search: string, kind: string|null, limit: int, roles: list<string>, permissions: list<string>} $resource */
         $resource = $this->resource;
         $prefix = $request->routeIs('api.*') ? 'api.v1.' : '';
         $route = fn (string $name, array $query = []): array => ['url' => route($prefix.$name, $query, false), 'method' => 'get'];
@@ -131,6 +135,14 @@ class StaffExceptionsResource extends JsonResource
                 }, 'amount' => ['currency' => 'RWF', 'amount' => $raise['amount']], 'dpd' => null, 'opened_at' => $raise['funded_at'],
                 'age_days' => $raise['age_days'], ...$handled('disbursement', $raise['id'], $raise['deadline'], $raise['handling']),
                 'link' => $disbursements ? $route('staff.disbursements.index') : null];
+        }
+        foreach ($resource['screenings'] as $case) {
+            $items[] = ['id' => $case['id'], 'kind' => 'screening', 'reference' => 'SCR-'.Str::upper(Str::substr($case['id'], -6)),
+                'subject' => $case['business'] === null ? ['kind' => 'investor', 'label' => $case['name']] : ['kind' => 'business', 'label' => $case['name'].' ('.$case['business'].')'],
+                'note_title' => null, 'description' => 'Possible match on the '.self::LISTS[$case['list']].': '.$case['entry'],
+                'amount' => null, 'dpd' => null, 'opened_at' => $case['opened_at'], 'age_days' => $case['age_days'],
+                ...$handled('screening', $case['id'], null, $case['handling']),
+                'link' => $investors && $case['verification_id'] !== null ? $route('staff.investor-verifications.index', ['verification' => $case['verification_id']]) : null];
         }
         $items = array_map(fn (array $item): array => $item + ['retry' => null], $items);
         usort($items, fn (array $a, array $b): int => [$a['opened_at'], $a['id']] <=> [$b['opened_at'], $b['id']]);

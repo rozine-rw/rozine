@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Model;
  * written resolution. It is never edited or removed.
  *
  * @property string $id
- * @property 'variance'|'halt'|'audit'|'complaint'|'cart_release'|'disbursement' $kind
+ * @property 'variance'|'halt'|'audit'|'complaint'|'cart_release'|'disbursement'|'screening' $kind
  * @property string $subject_id
  * @property 'assign'|'escalate'|'resolve' $action
  * @property int|null $owner_user_id

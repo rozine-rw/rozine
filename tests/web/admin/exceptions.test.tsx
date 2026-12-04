@@ -280,6 +280,54 @@ describe('Exceptions', () => {
         ).toHaveAttribute('href', '/admin/exceptions?kind=disbursement');
     });
 
+    it('shows a possible sanctions match to Compliance, linked to the identity check it holds (#817)', () => {
+        const page = props(exceptionsFixture);
+
+        page.chips = [
+            ...page.chips.map((chip) => ({ ...chip, active: false })),
+            {
+                key: 'screening',
+                count: 1,
+                link: {
+                    url: '/admin/exceptions?kind=screening',
+                    method: 'get',
+                },
+                active: true,
+            },
+        ];
+        page.exceptions = [
+            {
+                ...page.exceptions[0],
+                id: 'scr',
+                kind: 'screening',
+                reference: 'SCR-00ABCD',
+                subject: { kind: 'investor', label: 'Sanctions Test Person' },
+                note_title: null,
+                description:
+                    'Possible match on the UN sanctions list: Sanctions Test Person',
+                amount: null,
+                dpd: null,
+                owner: null,
+                link: {
+                    url: '/admin/investor-verifications?verification=01kyc',
+                    method: 'get',
+                },
+            },
+        ];
+        render(<AdminExceptions {...page} />);
+
+        const row = rowOf('SCR-00ABCD');
+
+        expect(row).toHaveTextContent('Screening match');
+        expect(row).toHaveTextContent('Sanctions Test Person');
+        expect(row).toHaveTextContent(
+            'Possible match on the UN sanctions list',
+        );
+        expect(
+            screen.getByRole('link', { name: /Screening match/ }),
+        ).toHaveAttribute('href', '/admin/exceptions?kind=screening');
+    });
+
     it('shows a Flash Audit unfinished after 24 hours as an overdue audit on its Business, with its own filter', () => {
         const page = props(exceptionsFixture);
 
