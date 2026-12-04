@@ -357,4 +357,27 @@ describe('Complaints', () => {
             ]),
         );
     });
+
+    it('changes the escalation level and shows a refused level on the form', async () => {
+        inertia.errors = { level: 'Choose a level above the current one.' };
+        render(<AdminComplaints {...page(OPEN)} />);
+        const drawer = screen.getByRole('dialog', {
+            name: 'Complaint CMP-00000001',
+        });
+
+        await userEvent.click(
+            within(drawer).getByText('Escalate', { selector: 'summary' }),
+        );
+        await userEvent.selectOptions(
+            within(drawer).getByLabelText('Escalate to'),
+            'board',
+        );
+        expect(within(drawer).getByLabelText('Escalate to')).toHaveValue(
+            'board',
+        );
+        expect(
+            within(drawer).getByText('Choose a level above the current one.'),
+        ).toBeInTheDocument();
+        inertia.errors = {};
+    });
 });

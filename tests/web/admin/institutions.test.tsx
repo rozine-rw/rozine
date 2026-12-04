@@ -321,6 +321,64 @@ describe('Institutions', () => {
         ).toBeInTheDocument();
     });
 
+    it('says how many of the matches it shows, and when a search finds none', () => {
+        const { rerender } = render(
+            <AdminInstitutions {...page({ shown: 2, total: 40 })} />,
+        );
+
+        expect(
+            screen.getByText('Showing 2 of 40 institutions'),
+        ).toBeInTheDocument();
+
+        rerender(
+            <AdminInstitutions
+                {...page({ rows: [], shown: 0, total: 0, search: 'zz' })}
+            />,
+        );
+        expect(screen.getByText('No matches')).toBeInTheDocument();
+    });
+
+    it('opens an institution’s application over the list', () => {
+        render(
+            <AdminInstitutions
+                {...page({
+                    application: {
+                        id: 'A1',
+                        revision: 9,
+                        role: 'institution',
+                        status: 'submitted',
+                        submitted_at: '2026-11-23T17:02:00+02:00',
+                        decided_at: null,
+                        account: {
+                            name: 'Aline Uwase',
+                            email: 'aline@example.rw',
+                            two_factor: true,
+                        },
+                        kyc: 'approved',
+                        kyc_verification_id: null,
+                        state: {
+                            role: 'institution',
+                            step: 'review',
+                            answers: { declared: true },
+                            documents: {},
+                            note: null,
+                        },
+                        people: {},
+                        documents: [],
+                        history: [],
+                        blockers: [],
+                        problems: [],
+                        business_id: null,
+                        allowed_actions: [],
+                        revisable: {},
+                    },
+                })}
+            />,
+        );
+
+        expect(screen.getByRole('dialog')).toHaveTextContent('Aline Uwase');
+    });
+
     it('opens the 360 with its raises, investments, company, people, documents and history', () => {
         render(<AdminInstitutions {...page({ institution: detail() })} />);
 
@@ -397,5 +455,103 @@ describe('Institutions', () => {
         expect(
             within(drawer).queryByRole('link', { name: 'User account →' }),
         ).not.toBeInTheDocument();
+    });
+
+    it('reads a sparse submitted institution with blanks dashed and its raise at the cap', () => {
+        const base = detail();
+
+        render(
+            <AdminInstitutions
+                {...page({
+                    institution: detail({
+                        name: '',
+                        type: '',
+                        rdb_code: '',
+                        status: 'submitted',
+                        submitted_at: null,
+                        approved_by: null,
+                        auto_deploy: { enabled: true },
+                        raises: [
+                            {
+                                ...base.raises[0],
+                                share_bps: 2500,
+                                cap_percent: 25,
+                            },
+                            {
+                                ...base.raises[0],
+                                campaign_id: 'C2',
+                                business: 'Ruhango Dairy',
+                                share_bps: 0,
+                                cap_percent: 0,
+                            },
+                        ],
+                        company: {
+                            ...base.company!,
+                            tin: '',
+                            industry: '',
+                            incorporation_date: '',
+                            phone: '',
+                            street: '',
+                            cell: '',
+                            sector: '',
+                            district: '',
+                            province: '',
+                        },
+                        directors: [],
+                        owners: [
+                            {
+                                ...base.owners[0],
+                                ownership_pct: undefined,
+                                pep: true,
+                            },
+                        ],
+                        account: {
+                            ...base.account,
+                            name: '',
+                            two_factor: false,
+                            kyc: 'unknown' as never,
+                        },
+                        history: [
+                            {
+                                revision: 9,
+                                status: 'withdrawn',
+                                command: 'withdraw',
+                                reason: null,
+                                at: '2027-01-22T08:00:00+02:00',
+                            },
+                        ],
+                    }),
+                })}
+            />,
+        );
+        const drawer = screen.getByRole('dialog');
+
+        expect(drawer).toHaveTextContent('Name not given yet');
+        expect(
+            within(drawer).getByRole('link', { name: 'Review application' }),
+        ).toBeInTheDocument();
+        expect(drawer).toHaveTextContent('Auto-Deploy is on');
+        expect(drawer).toHaveTextContent('25% of the raise · cap 25%');
+        expect(drawer).toHaveTextContent('0% of the raise · cap 0%');
+        expect(drawer).toHaveTextContent('withdrawn');
+    });
+
+    it('lists no people when none were given, and reads a type it does not know as given', () => {
+        render(
+            <AdminInstitutions
+                {...page({
+                    institution: detail({
+                        type: 'endowment',
+                        directors: [],
+                        owners: [],
+                        no_major_owner: false,
+                    }),
+                })}
+            />,
+        );
+        const drawer = screen.getByRole('dialog');
+
+        expect(drawer).toHaveTextContent('No people listed yet.');
+        expect(drawer).toHaveTextContent('endowment');
     });
 });

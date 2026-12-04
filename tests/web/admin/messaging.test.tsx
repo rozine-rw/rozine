@@ -480,6 +480,28 @@ describe('Messaging History', () => {
         ]);
     });
 
+    it('stays on the draft when an incomplete broadcast is submitted', async () => {
+        const { user } = renderWithUser(
+            <AdminMessaging
+                {...props({
+                    tab: 'campaigns',
+                    broadcast: { url: '/b', method: 'post' },
+                })}
+            />,
+        );
+
+        await user.click(screen.getByRole('button', { name: 'New broadcast' }));
+        const form = screen.getByRole('form', { name: 'Send a broadcast' });
+
+        fireEvent.submit(form);
+        expect(
+            screen.getByRole('form', { name: 'Send a broadcast' }),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByRole('region', { name: 'What will be sent' }),
+        ).not.toBeInTheDocument();
+    });
+
     it('sends a test to one account by its email, reaching nobody else (QA, 4 Dec 2026)', async () => {
         const { user } = renderWithUser(
             <AdminMessaging

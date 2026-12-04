@@ -73,6 +73,23 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
         FROM pg_constraint constraint_record JOIN pg_class source ON source.oid = constraint_record.conrelid
         WHERE constraint_record.contype = 'f' AND source.relnamespace = current_schema()::regnamespace ORDER BY source.relname, constraint_record.conname";
     $originalForeignKeys = DB::select($foreignKeyQuery);
+    // Application closures reference applications by their business key, so they come off first and go back last.
+    $applicationClosures = require database_path('migrations/2026_12_04_040000_create_business_application_closures.php');
+    // Screening cases reference Business profiles, so they come off first and go back last; their confirmations reference them, so those come off before them.
+    $screeningConfirmations = require database_path('migrations/2026_12_04_110000_create_screening_confirmations.php');
+    $screeningCases = require database_path('migrations/2026_12_04_060000_create_screening_cases.php');
+    // Staff freezes, broadcasts and Audit Partner pay holds reference parties, so they come off first, newest first, and go back last.
+    $broadcastToOne = require database_path('migrations/2026_12_04_090000_allow_broadcast_to_one_account.php');
+    $partnerPayHolds = require database_path('migrations/2026_12_04_080000_create_partner_pay_holds.php');
+    $broadcasts = require database_path('migrations/2026_12_03_220000_create_broadcasts.php');
+    $accountFreezes = require database_path('migrations/2026_12_03_160000_create_account_freezes.php');
+    $broadcastToOne->down();
+    $partnerPayHolds->down();
+    $broadcasts->down();
+    $accountFreezes->down();
+    $screeningConfirmations->down();
+    $screeningCases->down();
+    $applicationClosures->down();
     $permissionData->down();
     $permissionSchema->down();
     $sourceFactsMigration->down();
@@ -175,7 +192,10 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     $servicingPayouts = require database_path('migrations/2026_11_14_120000_create_servicing_payouts.php');
     $disbursementPayouts = require database_path('migrations/2026_11_19_180000_add_disbursement_payout_entries.php');
     $concurrentReservations = require database_path('migrations/2026_11_19_200000_allow_concurrent_secondary_reservations.php');
+    // Ledger corrections rebind the ledger kinds last, so they come off first and go back last.
+    $ledgerCorrections = require database_path('migrations/2026_12_03_190000_add_ledger_corrections.php');
     $secondaryMarket = require database_path('migrations/2026_11_11_060000_create_secondary_market_tables.php');
+    $ledgerCorrections->down();
     $concurrentReservations->down();
     $disbursementPayouts->down();
     $servicingPayouts->down();
@@ -366,6 +386,12 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     // The once-only overdue alert marks reference assignments and read audit reports, so they come off just before assignments and go back last.
     $overdueAlerts = require database_path('migrations/2026_12_04_100000_create_flash_audit_overdue_alerts.php');
     $overdueAlerts->down();
+    // Flash audit visits reference assignments, so they come off after the alerts and go back before them.
+    // Independence rulings reuse the independence history guard, so they come off before it and go back last.
+    $independenceRulings = require database_path('migrations/2026_12_04_093000_create_auditor_independence_rulings.php');
+    $independenceRulings->down();
+    $flashVisits = require database_path('migrations/2026_12_04_090000_create_flash_audit_visits.php');
+    $flashVisits->down();
     $assignmentMigration->down();
     $independenceMigration->down();
     $locationMigration->down();
@@ -543,8 +569,18 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     $servicingPayouts->up();
     $disbursementPayouts->up();
     $concurrentReservations->up();
+    $ledgerCorrections->up();
+    $flashVisits->up();
+    $independenceRulings->up();
     $overdueAlerts->up();
     $complaintEvents->up();
+    $applicationClosures->up();
+    $screeningCases->up();
+    $screeningConfirmations->up();
+    $accountFreezes->up();
+    $broadcasts->up();
+    $partnerPayHolds->up();
+    $broadcastToOne->up();
     expect(Schema::hasColumn('business_photos', 'url'))->toBeTrue();
     expect(Schema::hasTable('investor_cart_lines'))->toBeTrue()
         ->and(DB::scalar("SELECT count(*) FROM pg_constraint WHERE conname = 'investor_cart_line_units'"))->toBe(1);

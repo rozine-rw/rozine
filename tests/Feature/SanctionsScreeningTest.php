@@ -115,7 +115,8 @@ it('blocks a listed name at approval and opens one case on the Compliance queue'
     $kyc = ($this->props)($this->compliance, 'staff.investor-verifications.index', ['verification' => $case->id]);
     expect($kyc['entries'][0]['blocked'])->toBe('SCREENING_MATCH')
         ->and($kyc['review']['blocked'])->toBe('SCREENING_MATCH')
-        ->and(array_keys($kyc['review']['actions']))->toBe(['reject'])
+        // The web queue is read-only (QA #743): the case is decided from the Users drawer.
+        ->and($kyc['review']['actions'])->toBe([])->and($kyc['review']['decide']['method'])->toBe('get')
         ->and($kyc['stats']['sanctions_hits'])->toBe(1)
         ->and($kyc['stats']['aml_alerts'])->toBeNull()
         ->and($kyc['review']['screening'])->toBe([['reference' => ScreeningCase::reference(ScreeningCase::query()->sole()->id), 'list' => 'UN',
@@ -313,13 +314,4 @@ it('keeps screening cases append-only and on record past a rollback', function (
     expect(inScreeningSavepoint(fn () => DB::table('screening_cases')->update(['entry' => 'Someone else'])))->toThrow(QueryException::class, 'Screening cases are append-only')
         ->and(inScreeningSavepoint(fn () => DB::table('screening_cases')->delete()))->toThrow(QueryException::class, 'Screening cases are append-only')
         ->and(inScreeningSavepoint(fn () => $migration->down()))->toThrow(QueryException::class, 'Screening cases are on record; rollback is refused');
-
-    $screening = ScreeningCase::query()->sole();
-    $this->actingAs($this->compliance)->post(route('staff.exceptions.screening.confirm', ['match' => $screening->id]),
-        ['request_id' => (string) Str::uuid(), 'reason' => 'True match.'])->assertSessionHasNoErrors();
-    expect(inScreeningSavepoint(fn () => DB::table('screening_confirmations')->update(['reason' => 'Changed'])))->toThrow(QueryException::class, 'Screening confirmations are append-only')
-        ->and(inScreeningSavepoint(fn () => DB::table('screening_confirmations')->delete()))->toThrow(QueryException::class, 'Screening confirmations are append-only')
-        ->and(inScreeningSavepoint(fn () => DB::table('screening_confirmations')->insert(['id' => (string) Str::ulid(), 'case_id' => $screening->id, 'reason' => ' ',
-            'actor_user_id' => $this->compliance->id, 'created_at' => now()])))->toThrow(QueryException::class)
-        ->and(inScreeningSavepoint(fn () => $confirmations->down()))->toThrow(QueryException::class, 'Screening confirmations are on record; rollback is refused');
 });

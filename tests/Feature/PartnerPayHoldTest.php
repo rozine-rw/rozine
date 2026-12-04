@@ -97,7 +97,10 @@ it('holds an Audit Partner\'s pay with a reason, shows who and why, and releases
         ->assertSessionHasNoErrors();
     expect(financeProps($this->treasury)['partner_pay'][0]['hold'])->toBeNull()
         ->and(DB::table('partner_pay_holds')->orderBy('created_at')->pluck('action')->all())->toBe(['hold', 'release']);
-    $this->actingAs($this->treasury)->get(route('staff.events.index'))->assertOk();
+    // The trail is read by those who hold `activity.view` (Super-admin, Compliance, CMA supervisor), not Treasury.
+    $compliance = User::factory()->withTwoFactor()->create();
+    StaffFixture::provision($compliance, ['compliance'], 'Compliance desk.');
+    $this->actingAs($compliance)->get(route('staff.events.index'))->assertOk();
 });
 
 it('refuses a hold without a reason, twice, on a partner owed nothing, or by staff without the permission', function (): void {
