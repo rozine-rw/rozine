@@ -16,15 +16,18 @@ use Illuminate\Http\Resources\Json\JsonResource;
  *
  * `automations` lists every notice kind the platform sends as it happens, with its audience and
  * channels; `templates` lists the transactional email templates under resources/views/mail.
- * Neither can be edited from the console yet.
+ * Neither can be edited from the console yet. `campaigns` lists Rozine's broadcasts, newest first,
+ * with how many accounts each reaches and has reached; `broadcast` sends a new one where the viewer
+ * holds `messaging.broadcast` (#823), on the web only.
  *
  * @phpstan-import-type FiledDelivery from \App\Application\Identity\BrowseMessageHistory
  * @phpstan-import-type Automation from \App\Application\Identity\BrowseMessageHistory
  * @phpstan-import-type Template from \App\Application\Identity\BrowseMessageHistory
+ * @phpstan-import-type SentBroadcast from \App\Application\Operations\Contracts\Broadcasts
  *
  * @phpstan-type Page array{
  *     deliveries: list<FiledDelivery>, older: string|null, automations: list<Automation>, templates: list<Template>, search: string,
- *     paged: bool, roles: list<string>, permissions: list<string>
+ *     paged: bool, roles: list<string>, permissions: list<string>, tab: string, broadcasts: list<SentBroadcast>
  * }
  */
 class StaffMessagingResource extends JsonResource
@@ -46,7 +49,9 @@ class StaffMessagingResource extends JsonResource
                 'recipient_kind' => $delivery['recipient_kind'], 'kind' => $delivery['kind'],
                 'category' => $delivery['category'], 'source' => 'automation',
                 'channel' => $delivery['channel'], 'status' => $delivery['status'], 'at' => $delivery['delivered_at']], $page['deliveries']),
-            'automations' => $page['automations'], 'templates' => $page['templates'],
+            'automations' => $page['automations'], 'templates' => $page['templates'], 'tab' => $page['tab'], 'campaigns' => $page['broadcasts'],
+            'broadcast' => $prefix === '' && in_array('messaging.broadcast', $page['permissions'], true)
+                ? ['url' => route('staff.messaging.broadcast', [], false), 'method' => 'post'] : null,
             'older' => $page['older'] === null ? null : $link([...$query, 'before' => $page['older']]),
             'newest' => $page['paged'] ? $link($query) : null];
     }

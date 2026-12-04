@@ -210,6 +210,11 @@ const TONES: Record<InvestorNotice['kind'], Tone> = {
         tile: 'bg-[rgba(29,158,117,.10)] text-[#157357] dark:text-rz-positive',
         icon: <path d="M5 12.5l4.5 4.5L19 7.5" {...stroke} />,
     },
+    'business.application_closed': {
+        bar: 'bg-[#0c1830] dark:bg-rz-slate',
+        tile: 'bg-[rgba(12,24,48,.08)] text-[#0c1830] dark:text-rz-ink',
+        icon: <path d="M6 6l12 12M18 6L6 18" {...stroke} />,
+    },
     'business.withdrawal_sent': {
         bar: 'bg-[#0c1830] dark:bg-rz-slate',
         tile: 'bg-[rgba(12,24,48,.08)] text-[#0c1830] dark:text-rz-ink',
@@ -371,6 +376,16 @@ const TONES: Record<InvestorNotice['kind'], Tone> = {
         icon: (
             <path
                 d="M21 11.5a8.5 8.5 0 0 1-12.4 7.55L3.5 20.5l1.45-5.05A8.5 8.5 0 1 1 21 11.5Z"
+                {...stroke}
+            />
+        ),
+    },
+    'platform.announcement': {
+        bar: 'bg-[#0c1830] dark:bg-rz-slate',
+        tile: 'bg-[rgba(30,58,255,.1)] text-[#1e3aff] dark:text-rz-investor-text',
+        icon: (
+            <path
+                d="M4 10v4h3l6 4V6L7 10H4ZM16.5 9a4 4 0 0 1 0 6"
                 {...stroke}
             />
         ),
@@ -684,9 +699,12 @@ export function NoticesPanel({
                                             )}
                                         </span>
                                         <span className="mt-px block text-[13px] leading-[1.35] font-semibold text-rz-ink">
-                                            {t(
-                                                `investor.notices.${notice.kind}.title`,
-                                            )}
+                                            {notice.kind ===
+                                            'platform.announcement'
+                                                ? notice.facts.subject
+                                                : t(
+                                                      `investor.notices.${notice.kind}.title`,
+                                                  )}
                                         </span>
                                         <span className="mt-[3px] block text-xs leading-normal text-rz-secondary">
                                             {body(notice, t, locale, audience)}
@@ -981,6 +999,11 @@ function body(
                 amount: formatRwf(notice.facts),
                 months: notice.facts.term_months,
             });
+        case 'business.application_closed':
+            return t('investor.notices.business.application_closed.body', {
+                title: notice.facts.title,
+                amount: formatRwf(notice.facts),
+            });
         case 'business.repayment_received':
             return t('investor.notices.business.repayment_received.body', {
                 amount: formatRwf(notice.facts),
@@ -1066,6 +1089,8 @@ function body(
             return t('investor.notices.auditor.accreditation_rejected.body', {
                 reason: notice.facts.reason,
             });
+        case 'platform.announcement':
+            return notice.facts.body;
         case 'support.complaint_acknowledged':
         case 'support.complaint_answered':
         case 'support.complaint_resolved':

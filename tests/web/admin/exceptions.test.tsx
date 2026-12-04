@@ -278,6 +278,51 @@ describe('Exceptions', () => {
             within(rowOf('HLD-00ABCD')).queryByRole('link'),
         ).not.toBeInTheDocument();
     });
+    it('shows a raise funded but never paid out with why, on its own filter (#810)', () => {
+        const page = props(exceptionsFixture);
+
+        page.chips = [
+            ...page.chips.map((chip) => ({ ...chip, active: false })),
+            {
+                key: 'disbursement',
+                count: 1,
+                link: {
+                    url: '/admin/exceptions?kind=disbursement',
+                    method: 'get',
+                },
+                active: true,
+            },
+        ];
+        page.exceptions = [
+            {
+                ...page.exceptions[0],
+                id: 'rse',
+                kind: 'disbursement',
+                reference: 'RSE-00ABCD',
+                subject: { kind: 'business', label: 'Sebeya Logistics' },
+                note_title: 'Fleet expansion',
+                description:
+                    'Funded in full but not paid out: staging pays out only the Businesses its money simulation names',
+                amount: { currency: 'RWF', amount: '25000000' },
+                dpd: null,
+                owner: null,
+                link: { url: '/admin/disbursements', method: 'get' },
+            },
+        ];
+        render(<AdminExceptions {...page} />);
+
+        const row = rowOf('RSE-00ABCD');
+
+        expect(row).toHaveTextContent('Raise not paid out');
+        expect(row).toHaveTextContent('Sebeya Logistics');
+        expect(row).toHaveTextContent(
+            'staging pays out only the Businesses its money simulation names',
+        );
+        expect(
+            screen.getByRole('link', { name: /Raise not paid out/ }),
+        ).toHaveAttribute('href', '/admin/exceptions?kind=disbursement');
+    });
+
     it('shows a Flash Audit unfinished after 24 hours as an overdue audit on its Business, with its own filter', () => {
         const page = props(exceptionsFixture);
 

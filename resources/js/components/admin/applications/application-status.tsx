@@ -2,7 +2,7 @@ import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import type { ApplicationState, EngineDecision } from '@/types/admin';
 
-/** Application state colours (design S5470): blue, amber, purple, deep orange, green, red. */
+/** Application state colours (design S5470): blue, amber, purple, deep orange, green, red; grey once closed (#820). */
 const STATE_CHIP: Record<ApplicationState, string> = {
     submitted:
         'bg-[rgba(30,58,255,.12)] text-rz-accent-app-text dark:bg-[rgba(99,120,255,.18)]',
@@ -13,6 +13,7 @@ const STATE_CHIP: Record<ApplicationState, string> = {
     escalated: 'bg-[rgba(194,65,12,.12)] text-[#c2410c] dark:text-[#f59a6b]',
     approved: 'bg-[rgba(29,158,117,.12)] text-[#157357] dark:text-[#3fcda0]',
     rejected: 'bg-[rgba(255,77,79,.12)] text-[#b3352a] dark:text-[#ff6b6f]',
+    closed: 'bg-[rgba(12,24,48,.08)] text-rz-slate dark:bg-[rgba(255,255,255,.08)]',
 };
 
 export function ApplicationStateChip({
@@ -69,6 +70,11 @@ const REASON_CODES = [
     'CURRENT_RELEASE_REVIEW_REQUIRED',
     'DSCR_BELOW_CUTOFF',
     'RESTRICTION_ACTIVE',
+    'QUOTE_STALE',
+    'AUTHORITY_CHANGED',
+    'TERMS_CHANGED',
+    'ENGINE_GATE_FAILED',
+    'SIGNATURES_REQUIRED',
 ] as const;
 
 type ReasonCode = (typeof REASON_CODES)[number];

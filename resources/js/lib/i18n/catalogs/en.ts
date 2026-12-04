@@ -2260,6 +2260,27 @@ const en = {
     'admin.design.messaging.templates.empty': 'No templates to show yet.',
     'admin.design.messaging.campaigns.title': 'Campaigns',
     'admin.design.messaging.campaigns.empty': 'No campaigns to show yet.',
+    'admin.messaging.broadcast.open': 'New broadcast',
+    'admin.messaging.broadcast.title': 'Send a broadcast',
+    'admin.messaging.broadcast.explain':
+        'For a market halt, a wind-down or anything every account must know. Each person gets it in the app and by email.',
+    'admin.messaging.broadcast.audience': 'Who receives it',
+    'admin.messaging.broadcast.subject': 'Subject',
+    'admin.messaging.broadcast.body': 'Message',
+    'admin.messaging.broadcast.cancel': 'Cancel',
+    'admin.messaging.broadcast.continue': 'Continue',
+    'admin.messaging.broadcast.stage_title': 'Send this broadcast',
+    'admin.messaging.broadcast.stage_body':
+        '“{subject}” goes to {audience} in the app and by email. It cannot be recalled once sent.',
+    'admin.messaging.broadcast.cta': 'Send broadcast',
+    'admin.messaging.broadcast.placeholder':
+        'Why are you sending this? For example: market halted under SEC-R08 while we reconcile.',
+    'admin.messaging.broadcast.sent': '{delivered} of {recipients} · {date}',
+    'admin.messaging.trigger.platform.announcement':
+        'When Compliance or a Super-admin sends a broadcast',
+    'admin.messaging.template.account.platform_announcement':
+        'Message from Rozine',
+    'investor.notices.platform.announcement.title': 'Message from Rozine',
     'admin.design.messaging.history.title': 'History',
     'admin.design.messaging.history.empty': 'No messages to show yet.',
     'admin.messaging.col.recipient': 'Recipient',
@@ -2341,6 +2362,8 @@ const en = {
         'The provider confirms a business deposit',
     'admin.messaging.trigger.business.application_approved':
         'A note application is approved',
+    'admin.messaging.trigger.business.application_closed':
+        'A submitted application can no longer be approved and closes',
     'admin.messaging.trigger.business.raise_expired':
         'The raise closes without reaching its target',
     'admin.messaging.trigger.business.raise_funded':
@@ -3243,6 +3266,7 @@ const en = {
     'admin.applications.tab.escalated': 'Escalated',
     'admin.applications.tab.approved': 'Approved',
     'admin.applications.tab.rejected': 'Rejected',
+    'admin.applications.tab.closed': 'Closed',
     'admin.applications.table': 'Applications',
     'admin.applications.col.business': 'Business · Note',
     'admin.applications.col.sector': 'Sector',
@@ -3261,6 +3285,16 @@ const en = {
         'Coverage below 1.25: cash flow cannot carry the instalment.',
     'admin.decision.reason_code.RESTRICTION_ACTIVE':
         'An active credit restriction blocks new borrowing.',
+    'admin.decision.reason_code.QUOTE_STALE':
+        'Closed on its own: the figures its offer was based on changed, so the offer is no longer current.',
+    'admin.decision.reason_code.AUTHORITY_CHANGED':
+        'Closed on its own: the people who sign for the business changed after it was signed.',
+    'admin.decision.reason_code.TERMS_CHANGED':
+        "Closed on its own: Rozine's terms changed after it was signed.",
+    'admin.decision.reason_code.ENGINE_GATE_FAILED':
+        'Closed on its own: the offer no longer passes the published checks.',
+    'admin.decision.reason_code.SIGNATURES_REQUIRED':
+        'Closed on its own: its signatures no longer bind the offer.',
     'admin.applications.term_only': '{term}mo',
     'admin.applications.decision.approve': 'Auto-approve',
     'admin.applications.decision.reject': 'Flag: reject',
@@ -3277,6 +3311,7 @@ const en = {
     'admin.applications.state.escalated': 'Escalated',
     'admin.applications.state.approved': 'Approved',
     'admin.applications.state.rejected': 'Rejected',
+    'admin.applications.state.closed': 'Closed',
     'admin.review.label': 'Underwriting review, {business}',
     'admin.review.eyebrow': 'Underwriting review',
     'admin.review.recommend.approve': 'Recommend: Approve',
@@ -8164,6 +8199,9 @@ const en = {
         'Application approved',
     'investor.notices.business.application_approved.body':
         '{title} is approved for {amount} over {months} months. Review and sign to publish the raise.',
+    'investor.notices.business.application_closed.title': 'Application closed',
+    'investor.notices.business.application_closed.body':
+        '{title} for {amount} closed because its offer can no longer be approved. Start a new application to get a current offer.',
     'investor.notices.business.repayment_received.title': 'Repayment received',
     'investor.notices.business.repayment_received.body':
         '{amount} was paid from your wallet to {title}, instalment {instalments}.',
@@ -9115,6 +9153,7 @@ const en = {
     'admin.exceptions.kind.audit': 'Audit needs attention',
     'admin.exceptions.kind.complaint': 'Complaint',
     'admin.exceptions.kind.cart_release': 'Cart release',
+    'admin.exceptions.kind.disbursement': 'Raise not paid out',
     'admin.exceptions.handle': 'Handle',
     'admin.exceptions.handle_named': 'Handle {reference}',
     'admin.exceptions.due': 'Due {time}',
