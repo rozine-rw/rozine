@@ -157,7 +157,7 @@
                 "key": "all",
                 "count": 6,
                 "link": {
-                    "url": "/admin/exceptions",
+                    "url": "/preview/admin-exceptions",
                     "method": "get"
                 },
                 "active": true
@@ -166,7 +166,7 @@
                 "key": "mine",
                 "count": 1,
                 "link": {
-                    "url": "/admin/exceptions?owner=mine",
+                    "url": "/preview/admin-exceptions?owner=mine",
                     "method": "get"
                 },
                 "active": false
@@ -175,7 +175,7 @@
                 "key": "unassigned",
                 "count": 3,
                 "link": {
-                    "url": "/admin/exceptions?owner=unassigned",
+                    "url": "/preview/admin-exceptions?owner=unassigned",
                     "method": "get"
                 },
                 "active": false
