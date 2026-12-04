@@ -6,7 +6,6 @@ namespace App\Infrastructure\Identity;
 
 use App\Application\Identity\Contracts\ScreeningCases;
 use App\Application\Identity\Contracts\ScreeningLists;
-use App\Models\BusinessMandate;
 use App\Models\InvestorVerification;
 use App\Models\ScreeningCase;
 use App\Models\User;
@@ -40,12 +39,16 @@ final class EloquentScreeningCases implements ScreeningCases
         foreach ($people as $person) {
             $opened += $this->screen((string) $person->party_id, (string) $person->name, 'investor', null);
         }
-        $mandates = BusinessMandate::query()
+        // Each Business's current mandate names its directors, beneficial owners and signatories.
+        $mandates = DB::table('business_mandates')
             ->whereRaw('version = (SELECT max(m.version) FROM business_mandates m WHERE m.business_id = business_mandates.business_id)')
-            ->orderBy('business_id')->get();
+            ->orderBy('business_id')->get(['business_id', 'terms']);
         foreach ($mandates as $mandate) {
-            foreach ($mandate->terms['people'] as $person) {
-                $opened += $this->screen($person['party_id'], $person['name'], 'business_person', $mandate->business_id);
+            $terms = json_decode((string) $mandate->terms, true);
+            foreach (is_array($terms) && is_array($terms['people'] ?? null) ? $terms['people'] : [] as $person) {
+                if (is_array($person) && is_string($person['party_id'] ?? null) && is_string($person['name'] ?? null)) {
+                    $opened += $this->screen($person['party_id'], $person['name'], 'business_person', (string) $mandate->business_id);
+                }
             }
         }
 
