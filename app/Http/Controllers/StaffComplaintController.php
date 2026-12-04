@@ -59,6 +59,7 @@ class StaffComplaintController extends Controller
                 ? ['body' => [self::MESSAGES[$result['code']] ?? 'We could not send this answer. Try again.']]
                 : $fields);
         }
+        Inertia::flash('toast', ['type' => 'success', 'message' => __($request->boolean('resolves') ? 'Answer sent. The complaint is resolved.' : 'Answer sent.')]);
 
         return redirect()->route('staff.complaints.index', ['complaint' => $complaint]);
     }
@@ -66,7 +67,7 @@ class StaffComplaintController extends Controller
     public function acknowledge(AcknowledgeComplaintRequest $request, string $complaint, AcknowledgeComplaint $action): RedirectResponse
     {
         $this->refused($action->handle((int) $request->user()?->getAuthIdentifier(), (string) $request->validated('request_id'), $complaint), 'acknowledge',
-            'We could not acknowledge this complaint. Try again.');
+            'We could not acknowledge this complaint. Try again.', 'Complaint acknowledged.');
 
         return redirect()->route('staff.complaints.index', ['complaint' => $complaint]);
     }
@@ -74,20 +75,23 @@ class StaffComplaintController extends Controller
     public function escalate(EscalateComplaintRequest $request, string $complaint, EscalateComplaint $action): RedirectResponse
     {
         $this->refused($action->handle((int) $request->user()?->getAuthIdentifier(), (string) $request->validated('request_id'), $complaint,
-            $request->validated('level'), $request->validated('reason')), 'reason', 'We could not escalate this complaint. Try again.');
+            $request->validated('level'), $request->validated('reason')), 'reason', 'We could not escalate this complaint. Try again.',
+            'Complaint escalated.');
 
         return redirect()->route('staff.complaints.index', ['complaint' => $complaint]);
     }
 
     /**
      * Throws a recorded refusal back to the form: its field errors, or the refusal in the drawer's
-     * words on the given field.
+     * words on the given field. A completed action flashes a toast saying what changed (QA #897).
      *
      * @param  array<string, mixed>  $result
      */
-    private function refused(array $result, string $field, string $fallback): void
+    private function refused(array $result, string $field, string $fallback, string $done): void
     {
         if ($result['status'] === 'completed') {
+            Inertia::flash('toast', ['type' => 'success', 'message' => __($done)]);
+
             return;
         }
         /** @var array<string, list<string>> $fields */

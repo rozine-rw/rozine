@@ -2298,6 +2298,14 @@ const en = {
     'admin.messaging.broadcast.placeholder':
         'Why are you sending this? For example: market halted under SEC-R08 while we reconcile.',
     'admin.messaging.broadcast.sent': '{delivered} of {recipients} · {date}',
+    'admin.messaging.broadcast.recipient': 'Email of the account',
+    'admin.messaging.broadcast.preview': 'What will be sent',
+    'admin.messaging.broadcast.reach': {
+        one: 'Goes to {count} account',
+        other: 'Goes to {count} accounts',
+    },
+    'admin.messaging.broadcast.reach_account': 'Goes to {email} only',
+    'admin.messaging.broadcast.to_account': 'One account · {name}',
     'admin.messaging.trigger.platform.announcement':
         'When Compliance or a Super-admin sends a broadcast',
     'admin.messaging.template.account.platform_announcement':
@@ -2332,6 +2340,7 @@ const en = {
     'admin.messaging.audience.business': 'Businesses',
     'admin.messaging.audience.auditor': 'Audit Partners',
     'admin.messaging.audience.everyone': 'Everyone with an account',
+    'admin.messaging.audience.account': 'One account (to test a message)',
     'admin.messaging.audience.staff': 'Rozine staff',
     'admin.messaging.trigger.verification.approved':
         'Compliance approves an identity check',
@@ -3734,6 +3743,12 @@ const en = {
     'admin.permission.accounts.recover': 'Recover accounts',
     'admin.permission_detail.accounts.recover':
         'Reset a locked-out person’s two-factor sign-in or change their sign-in email, with a reason.',
+    'admin.permission.activity.view': 'Read the activity trail',
+    'admin.permission_detail.activity.view':
+        'See and export every staff and system action on Activity & Audit.',
+    'admin.permission.messaging.broadcast': 'Send broadcasts',
+    'admin.permission_detail.messaging.broadcast':
+        'Send an in-app and email message to a chosen audience, with a reason.',
     'admin.permission.capacity.adjust': 'Adjust capacity',
     'admin.permission_detail.capacity.adjust':
         'Change how much a business may raise.',
@@ -9656,7 +9671,7 @@ const en = {
     'admin.reconciliation.feed.since': 'Since {time}',
     'admin.reconciliation.breaks.title': 'Open breaks',
     'admin.reconciliation.breaks.caption':
-        'Each break stays here, aged, until it is explained. Assigning and escalating are not available yet.',
+        'Each break stays here, aged, until it is explained. Assign, escalate and resolve it on Risk Center, under Variance.',
     'admin.reconciliation.breaks.table': 'Open breaks',
     'admin.reconciliation.breaks.empty_title': 'No open breaks',
     'admin.reconciliation.breaks.empty_body':
@@ -9924,6 +9939,7 @@ const en = {
     'admin.complaints.col.clock': 'Next clock',
     'admin.complaints.col.open': 'Conversation',
     'admin.complaints.status.awaiting': 'Awaiting',
+    'admin.complaints.status.acknowledged': 'Acknowledged',
     'admin.complaints.status.answered': 'Answered',
     'admin.complaints.status.resolved': 'Resolved',
     'admin.complaints.late.acknowledge': 'Not acknowledged within 4 hours',

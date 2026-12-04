@@ -2394,6 +2394,14 @@ const rw: Catalog = {
     'admin.messaging.broadcast.placeholder':
         'Kuki wohereza ubu butumwa? Urugero: isoko ryahagaritswe hakurikijwe SEC-R08 mu gihe tugenzura.',
     'admin.messaging.broadcast.sent': '{delivered} kuri {recipients} · {date}',
+    'admin.messaging.broadcast.recipient': 'Imeri ya konti',
+    'admin.messaging.broadcast.preview': 'Ibizoherezwa',
+    'admin.messaging.broadcast.reach': {
+        one: 'Bizagera kuri konti {count}',
+        other: 'Bizagera kuri konti {count}',
+    },
+    'admin.messaging.broadcast.reach_account': 'Bizagera kuri {email} gusa',
+    'admin.messaging.broadcast.to_account': 'Konti imwe · {name}',
     'admin.messaging.trigger.platform.announcement':
         'Iyo Ubugenzuzi cyangwa Super-admin yohereje ubutumwa rusange',
     'admin.messaging.template.account.platform_announcement':
@@ -2429,6 +2437,7 @@ const rw: Catalog = {
     'admin.messaging.audience.business': 'Ibigo',
     'admin.messaging.audience.auditor': 'Abafatanyabikorwa mu igenzura',
     'admin.messaging.audience.everyone': 'Abafite konti bose',
+    'admin.messaging.audience.account': 'Konti imwe (kugerageza ubutumwa)',
     'admin.messaging.audience.staff': 'Abakozi ba Rozine',
     'admin.messaging.trigger.verification.approved':
         'Ishami ry’iyubahirizwa ryemeje igenzura ry’umwirondoro',
@@ -3889,6 +3898,12 @@ const rw: Catalog = {
     'admin.permission.accounts.recover': 'Kugarura konti',
     'admin.permission_detail.accounts.recover':
         'Gusubizaho kwinjira mu ntambwe ebyiri k’umuntu utagishobora kwinjira cyangwa guhindura imeyili ye yo kwinjira, hamwe n’impamvu.',
+    'admin.permission.activity.view': 'Kureba ibyakozwe',
+    'admin.permission_detail.activity.view':
+        "Kureba no gukuramo buri gikorwa cy'abakozi n'icya sisitemu muri Ibikorwa n'Igenzura.",
+    'admin.permission.messaging.broadcast': 'Kohereza amatangazo',
+    'admin.permission_detail.messaging.broadcast':
+        'Kohereza ubutumwa muri porogaramu no kuri imeri ku bantu bahisemo, ufite impamvu.',
     'admin.permission.capacity.adjust': 'Guhindura ubushobozi',
     'admin.permission_detail.capacity.adjust':
         'Guhindura umubare ubucuruzi bushobora gukusanya.',
@@ -9960,7 +9975,7 @@ const rw: Catalog = {
     'admin.reconciliation.feed.since': 'Kuva {time}',
     'admin.reconciliation.breaks.title': 'Ibyuho bifunguye',
     'admin.reconciliation.breaks.caption':
-        'Buri cyuho kiguma hano, gifite igihe kimaze, kugeza gisobanuwe. Kugena ugikurikirana no kukizamura ntibiraboneka.',
+        "Buri cyuho kiguma hano, gifite igihe kimaze, kugeza gisobanuwe. Gena ugikurikirana, ukizamure kandi ugikemure mu Kigo cy'ingaruka, ahanditse Ikinyuranyo.",
     'admin.reconciliation.breaks.table': 'Ibyuho bifunguye',
     'admin.reconciliation.breaks.empty_title': 'Nta cyuho gifunguye',
     'admin.reconciliation.breaks.empty_body':
@@ -10232,6 +10247,7 @@ const rw: Catalog = {
     'admin.complaints.col.clock': 'Igihe gikurikira',
     'admin.complaints.col.open': 'Ibiganiro',
     'admin.complaints.status.awaiting': 'Gitegereje',
+    'admin.complaints.status.acknowledged': 'Byakiriwe',
     'admin.complaints.status.answered': 'Cyashubijwe',
     'admin.complaints.status.resolved': 'Cyakemutse',
     'admin.complaints.late.acknowledge':

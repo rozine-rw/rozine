@@ -156,7 +156,7 @@ remind.form = remindForm
 
 /**
 * @see \App\Http\Controllers\StaffAuditReportController::pdf
-* @see app/Http/Controllers/StaffAuditReportController.php:42
+* @see app/Http/Controllers/StaffAuditReportController.php:43
 * @route '/admin/reports/{report}/pdf'
 */
 export const pdf = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -171,7 +171,7 @@ pdf.definition = {
 
 /**
 * @see \App\Http\Controllers\StaffAuditReportController::pdf
-* @see app/Http/Controllers/StaffAuditReportController.php:42
+* @see app/Http/Controllers/StaffAuditReportController.php:43
 * @route '/admin/reports/{report}/pdf'
 */
 pdf.url = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -198,7 +198,7 @@ pdf.url = (args: { report: string | number } | [report: string | number ] | stri
 
 /**
 * @see \App\Http\Controllers\StaffAuditReportController::pdf
-* @see app/Http/Controllers/StaffAuditReportController.php:42
+* @see app/Http/Controllers/StaffAuditReportController.php:43
 * @route '/admin/reports/{report}/pdf'
 */
 pdf.get = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -208,7 +208,7 @@ pdf.get = (args: { report: string | number } | [report: string | number ] | stri
 
 /**
 * @see \App\Http\Controllers\StaffAuditReportController::pdf
-* @see app/Http/Controllers/StaffAuditReportController.php:42
+* @see app/Http/Controllers/StaffAuditReportController.php:43
 * @route '/admin/reports/{report}/pdf'
 */
 pdf.head = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -218,7 +218,7 @@ pdf.head = (args: { report: string | number } | [report: string | number ] | str
 
 /**
 * @see \App\Http\Controllers\StaffAuditReportController::pdf
-* @see app/Http/Controllers/StaffAuditReportController.php:42
+* @see app/Http/Controllers/StaffAuditReportController.php:43
 * @route '/admin/reports/{report}/pdf'
 */
 const pdfForm = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -228,7 +228,7 @@ const pdfForm = (args: { report: string | number } | [report: string | number ] 
 
 /**
 * @see \App\Http\Controllers\StaffAuditReportController::pdf
-* @see app/Http/Controllers/StaffAuditReportController.php:42
+* @see app/Http/Controllers/StaffAuditReportController.php:43
 * @route '/admin/reports/{report}/pdf'
 */
 pdfForm.get = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -238,7 +238,7 @@ pdfForm.get = (args: { report: string | number } | [report: string | number ] | 
 
 /**
 * @see \App\Http\Controllers\StaffAuditReportController::pdf
-* @see app/Http/Controllers/StaffAuditReportController.php:42
+* @see app/Http/Controllers/StaffAuditReportController.php:43
 * @route '/admin/reports/{report}/pdf'
 */
 pdfForm.head = (args: { report: string | number } | [report: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

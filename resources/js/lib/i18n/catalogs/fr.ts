@@ -2409,6 +2409,14 @@ const fr: Catalog = {
     'admin.messaging.broadcast.placeholder':
         'Pourquoi envoyez-vous ce message ? Par exemple : marché suspendu selon SEC-R08 pendant le rapprochement.',
     'admin.messaging.broadcast.sent': '{delivered} sur {recipients} · {date}',
+    'admin.messaging.broadcast.recipient': 'E-mail du compte',
+    'admin.messaging.broadcast.preview': 'Ce qui sera envoyé',
+    'admin.messaging.broadcast.reach': {
+        one: 'Envoyé à {count} compte',
+        other: 'Envoyé à {count} comptes',
+    },
+    'admin.messaging.broadcast.reach_account': 'Envoyé à {email} uniquement',
+    'admin.messaging.broadcast.to_account': 'Un compte · {name}',
     'admin.messaging.trigger.platform.announcement':
         'Quand la Conformité ou un super-admin envoie une diffusion',
     'admin.messaging.template.account.platform_announcement':
@@ -2444,6 +2452,7 @@ const fr: Catalog = {
     'admin.messaging.audience.business': 'Entreprises',
     'admin.messaging.audience.auditor': 'Partenaires d’audit',
     'admin.messaging.audience.everyone': 'Tous les titulaires de compte',
+    'admin.messaging.audience.account': 'Un compte (pour tester un message)',
     'admin.messaging.audience.staff': 'Équipe Rozine',
     'admin.messaging.trigger.verification.approved':
         'La conformité approuve une vérification d’identité',
@@ -3911,6 +3920,12 @@ const fr: Catalog = {
     'admin.permission.accounts.recover': 'Récupérer des comptes',
     'admin.permission_detail.accounts.recover':
         'Réinitialiser la double authentification d’une personne bloquée ou changer son e-mail de connexion, avec un motif.',
+    'admin.permission.activity.view': 'Consulter le journal d’activité',
+    'admin.permission_detail.activity.view':
+        'Voir et exporter chaque action du personnel et du système dans Activité et audit.',
+    'admin.permission.messaging.broadcast': 'Envoyer des annonces',
+    'admin.permission_detail.messaging.broadcast':
+        'Envoyer un message dans l’application et par e-mail à un public choisi, avec un motif.',
     'admin.permission.capacity.adjust': 'Ajuster la capacité',
     'admin.permission_detail.capacity.adjust':
         "Modifier le montant qu'une entreprise peut lever.",
@@ -10009,7 +10024,7 @@ const fr: Catalog = {
     'admin.reconciliation.feed.since': 'Depuis le {time}',
     'admin.reconciliation.breaks.title': 'Écarts ouverts',
     'admin.reconciliation.breaks.caption':
-        'Chaque écart reste ici, daté, jusqu’à son explication. L’attribution et l’escalade ne sont pas encore disponibles.',
+        'Chaque écart reste ici, daté, jusqu’à son explication. Attribuez-le, escaladez-le et résolvez-le dans le Centre des risques, sous Écart.',
     'admin.reconciliation.breaks.table': 'Écarts ouverts',
     'admin.reconciliation.breaks.empty_title': 'Aucun écart ouvert',
     'admin.reconciliation.breaks.empty_body':
@@ -10286,6 +10301,7 @@ const fr: Catalog = {
     'admin.complaints.col.clock': 'Prochain délai',
     'admin.complaints.col.open': 'Conversation',
     'admin.complaints.status.awaiting': 'En attente',
+    'admin.complaints.status.acknowledged': 'Accusé de réception',
     'admin.complaints.status.answered': 'Répondue',
     'admin.complaints.status.resolved': 'Résolue',
     'admin.complaints.late.acknowledge':

@@ -109,6 +109,9 @@ it('leaves a raise once its disbursement is recorded, and once staff resolve it'
     $this->actingAs($treasury)->post(route('staff.exceptions.resolve', ['kind' => 'disbursement', 'subject' => $this->campaign->id]),
         ['request_id' => (string) Str::uuid(), 'reason' => 'Paid by bank transfer while the payout provider is built; reference TRX-0042.'])
         ->assertSessionHasNoErrors();
+    // The desk confirms the step in a toast (QA #897).
+    $this->get(route('staff.exceptions.index'))
+        ->assertInertia(fn (Assert $page): Assert => $page->hasFlash('toast', ['type' => 'success', 'message' => 'Exception resolved. Your resolution is on record.']));
 
     expect(($this->raise)($treasury))->toBeNull()
         ->and(ExceptionAction::query()->where('action', 'resolve')->sole()->only(['kind', 'subject_id']))
