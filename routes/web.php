@@ -61,6 +61,7 @@ use App\Http\Controllers\RoleBookmarkController;
 use App\Http\Controllers\RoleHomeController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\StaffAccountFreezeController;
+use App\Http\Controllers\StaffAccountRecoveryController;
 use App\Http\Controllers\StaffActivityController;
 use App\Http\Controllers\StaffApplicationReleaseController;
 use App\Http\Controllers\StaffArrearsController;
@@ -419,6 +420,10 @@ Route::get('admin/investors/{investor}', [StaffInvestorDirectoryController::clas
 
 Route::get('admin/users', [StaffUserDirectoryController::class, 'index'])
     ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.users.index');
+Route::post('admin/users/{user}/two-factor-reset', [StaffAccountRecoveryController::class, 'resetTwoFactor'])->whereNumber('user')
+    ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.users.two-factor-reset');
+Route::post('admin/users/{user}/email', [StaffAccountRecoveryController::class, 'changeEmail'])->whereNumber('user')
+    ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.users.email');
 
 Route::get('admin/institutions', [StaffInstitutionDirectoryController::class, 'index'])
     ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.institutions.index');

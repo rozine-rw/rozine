@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import AdminUsers from '@/pages/admin/users';
 import type { AdminUsersProps, UserDetail, UserRow } from '@/types/admin';
 import coverageFixture from '../../../resources/fixtures/ui/admin-coverage.json';
+import { renderWithUser } from '../helpers/render-with-user';
 import { inertia, resetInertia } from './inertia-mock';
 
 vi.mock('@inertiajs/react', () => import('./inertia-mock'));
@@ -191,9 +192,31 @@ const detail = (overrides: Partial<UserDetail> = {}): UserDetail => {
             staff: null,
             access_requests: link('/admin/access-requests'),
         },
+        actions: { reset_two_factor: null, change_email: null },
         ...overrides,
     };
 };
+
+const recoverable = (): UserDetail =>
+    detail({
+        two_factor: true,
+        history: [
+            {
+                id: 'e3',
+                at: '2027-01-22T10:00:00+02:00',
+                actor: 'Ada Admin',
+                action: 'account.two_factor_reset',
+                reason: 'Lost phone; ID matched on a call.',
+            },
+        ],
+        actions: {
+            reset_two_factor: {
+                url: '/admin/users/2/two-factor-reset',
+                method: 'post',
+            },
+            change_email: { url: '/admin/users/2/email', method: 'post' },
+        },
+    });
 
 beforeEach(resetInertia);
 
@@ -543,5 +566,118 @@ describe('Users', () => {
         expect(screen.getByRole('dialog')).toHaveTextContent(
             'No reason given.',
         );
+    });
+
+    it('resets a locked-out account’s two-factor sign-in once a reason is written (#822)', async () => {
+        const { user } = renderWithUser(
+            <AdminUsers {...page({ user: recoverable() })} />,
+        );
+
+        expect(
+            screen.getByText('Two-factor sign-in reset by staff'),
+        ).toBeInTheDocument();
+        await user.click(
+            screen.getByRole('button', { name: 'Reset two-factor sign-in' }),
+        );
+        const stage = screen.getByRole('form', {
+            name: 'Reset two-factor sign-in',
+        });
+        const reset = within(stage).getByRole('button', {
+            name: 'Reset two-factor',
+        });
+
+        expect(reset).toBeDisabled();
+        await user.type(
+            within(stage).getByRole('textbox'),
+            'Lost phone; ID matched on a call.',
+        );
+        await user.click(reset);
+
+        expect(inertia.posts).toEqual([
+            {
+                url: '/admin/users/2/two-factor-reset',
+                data: expect.objectContaining({
+                    reason: 'Lost phone; ID matched on a call.',
+                    request_id: expect.any(String),
+                }),
+            },
+        ]);
+    });
+
+    it('changes the sign-in email only to a new valid address, then asks for a reason (#822)', async () => {
+        const { user } = renderWithUser(
+            <AdminUsers {...page({ user: recoverable() })} />,
+        );
+
+        await user.click(
+            screen.getByRole('button', { name: 'Change sign-in email' }),
+        );
+        const form = screen.getByRole('form', {
+            name: 'Change sign-in email',
+        });
+        const next = within(form).getByRole('button', { name: 'Continue' });
+        const field = within(form).getByRole('textbox', {
+            name: 'New email address',
+        });
+
+        await user.type(field, 'not-an-email');
+        expect(next).toBeDisabled();
+        await user.clear(field);
+        await user.type(field, ROWS[1].email.toUpperCase());
+        expect(next).toBeDisabled();
+        await user.clear(field);
+        await user.type(field, ' New@Example.test ');
+        expect(next).toBeEnabled();
+        await user.click(next);
+
+        const stage = screen.getByRole('form', {
+            name: 'Change sign-in email',
+        });
+
+        expect(stage).toHaveTextContent('new@example.test');
+        await user.type(
+            within(stage).getByRole('textbox'),
+            'Old inbox closed.',
+        );
+        await user.click(
+            within(stage).getByRole('button', { name: 'Change email' }),
+        );
+
+        expect(inertia.posts).toEqual([
+            {
+                url: '/admin/users/2/email',
+                data: expect.objectContaining({
+                    email: 'new@example.test',
+                    reason: 'Old inbox closed.',
+                }),
+            },
+        ]);
+    });
+
+    it('puts recovery away on cancel, and offers none without the actions (#822)', async () => {
+        const { user } = renderWithUser(
+            <AdminUsers {...page({ user: recoverable() })} />,
+        );
+
+        await user.click(
+            screen.getByRole('button', { name: 'Change sign-in email' }),
+        );
+        await user.click(screen.getByRole('button', { name: 'Cancel' }));
+        await user.click(
+            screen.getByRole('button', { name: 'Reset two-factor sign-in' }),
+        );
+        await user.click(screen.getByRole('button', { name: 'Cancel' }));
+        expect(
+            screen.getByRole('button', { name: 'Reset two-factor sign-in' }),
+        ).toBeInTheDocument();
+        expect(inertia.posts).toEqual([]);
+    });
+
+    it('offers no recovery when the account cannot be recovered (#822)', () => {
+        render(<AdminUsers {...page({ user: detail() })} />);
+
+        expect(
+            screen.queryByRole('region', { name: 'Recover account' }),
+        ).not.toBeInTheDocument();
     });
 });
