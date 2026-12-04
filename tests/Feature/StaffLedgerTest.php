@@ -158,7 +158,8 @@ it('names an owner, account or kind it does not know plainly', function (): void
         'account_id' => '01k0000000000000000000abcd', 'account_kind' => $kind, 'owner' => $owner, 'owner_name' => $name];
     $entry = ['id' => '01k00000000000000000000001', 'kind' => 'future_kind', 'at' => '2027-01-22T08:00:00+00:00', 'reference' => null, 'operation_id' => null,
         'lines' => [$line('debit', '700', 'business_available', 'business', null), $line('debit', '300', 'future_account', null, null)]];
-    $props = (new StaffLedgerResource(['entries' => [$entry], 'total' => 1, 'next_before' => null, 'newer_before' => null, 'entry' => [...$entry, 'origin' => null], 'search' => '',
+    $props = (new StaffLedgerResource(['entries' => [$entry], 'total' => 1, 'next_before' => null, 'newer_before' => null, 'entry' => [...$entry, 'origin' => null,
+        'correction' => ['corrects' => null, 'corrected_by' => null, 'posted' => null], 'correctable' => false], 'search' => '',
         'limit' => 50, 'before' => null, 'roles' => ['treasury'], 'permissions' => ['ledger.view']]))->resolve($request);
 
     expect($props['entries'][0])->toMatchArray(['kind' => 'investment', 'from' => 'Business · available', 'to' => '—', 'reference' => $entry['id'],

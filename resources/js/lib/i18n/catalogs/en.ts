@@ -2426,6 +2426,8 @@ const en = {
     'admin.messaging.template.account.one_time_code': 'One-time code',
     'admin.messaging.template.account.reset_password': 'Reset password',
     'admin.messaging.template.account.verify_email': 'Verify email address',
+    'admin.messaging.template.account.account_recovered':
+        'Account recovered by staff',
     'admin.messaging.template.auditor.accreditation_decided':
         'Accreditation decision',
     'admin.messaging.template.auditor.job_offered': 'Audit job offered',
@@ -3136,7 +3138,7 @@ const en = {
     'admin.ledger.kind.withdrawal': 'Withdrawal',
     'admin.ledger.kind.secondary': 'Secondary trade',
     'admin.ledger.kind.secondary_fee': 'Secondary fee',
-    'admin.ledger.kind.contra': 'Contra entry',
+    'admin.ledger.kind.contra': 'Correction',
     'admin.today.commands': 'Quick commands',
     'admin.today.command.review_queue': 'Review queue',
     'admin.today.command.audit_desk': 'Audit desk',
@@ -3669,6 +3671,9 @@ const en = {
     'admin.permission.accounts.freeze': 'Freeze / suspend',
     'admin.permission_detail.accounts.freeze':
         'Pause an account’s access to either app.',
+    'admin.permission.accounts.recover': 'Recover accounts',
+    'admin.permission_detail.accounts.recover':
+        'Reset a locked-out person’s two-factor sign-in or change their sign-in email, with a reason.',
     'admin.permission.capacity.adjust': 'Adjust capacity',
     'admin.permission_detail.capacity.adjust':
         'Change how much a business may raise.',
@@ -4111,11 +4116,30 @@ const en = {
     'admin.ledger.total': 'Total',
     'admin.ledger.balanced': 'Balanced',
     'admin.ledger.unbalanced': 'Out of balance',
-    'admin.ledger.contra_of': 'This contra entry reverses',
-    'admin.ledger.contra_by': 'Reversed by contra entry',
+    'admin.ledger.contra_of': 'This correction is linked to',
+    'admin.ledger.contra_by': 'Corrected by entry',
     'admin.ledger.immutable':
         'Ledger entries are never edited. A correction is its own contra entry, linked here.',
     'admin.ledger.open_events': 'See this entry in the event log →',
+    'admin.ledger.correct.open': 'Correct this entry',
+    'admin.ledger.correct.title': 'Correct entry {id}',
+    'admin.ledger.correct.explain':
+        'A correction is a new entry linked to this one. This entry never changes.',
+    'admin.ledger.correct.direction': 'Which way does the money move?',
+    'admin.ledger.correct.credit': 'Pay the customer from Rozine’s own funds',
+    'admin.ledger.correct.debit': 'Take back money credited in error',
+    'admin.ledger.correct.amount': 'Amount (RWF)',
+    'admin.ledger.correct.amount_hint': 'Whole RWF, up to 12 digits.',
+    'admin.ledger.correct.continue': 'Continue',
+    'admin.ledger.correct.cancel': 'Cancel',
+    'admin.ledger.correct.stage_title': 'Post the correction',
+    'admin.ledger.correct.stage_body_credit':
+        'Pays {amount} into the wallet’s available balance from Rozine’s own funds, linked to entry {id}.',
+    'admin.ledger.correct.stage_body_debit':
+        'Takes {amount} back from the wallet’s available balance, linked to entry {id}.',
+    'admin.ledger.correct.cta': 'Post correction',
+    'admin.ledger.correct.placeholder':
+        'Why is this entry corrected? e.g. Deposit credited twice by the provider, ticket T-1042.',
     'admin.events.immutable':
         'Audit logs are immutable. Nothing on this screen can be edited or deleted.',
     'admin.events.title': 'Audit trail',
@@ -9260,6 +9284,29 @@ const en = {
     'admin.users.closed_no_reason': 'No reason given.',
     'admin.users.empty_deleted': 'No deleted accounts match these filters',
     'admin.users.action.account.close': 'Closed their account',
+    'admin.users.action.account.two_factor_reset':
+        'Two-factor sign-in reset by staff',
+    'admin.users.action.account.email_change': 'Sign-in email changed by staff',
+    'admin.users.recover.title': 'Recover account',
+    'admin.users.recover.explain':
+        'For a person locked out of their account. Each change signs them out everywhere, emails them, and is recorded with your name and reason.',
+    'admin.users.recover.reset_open': 'Reset two-factor sign-in',
+    'admin.users.recover.reset_title': 'Reset two-factor sign-in',
+    'admin.users.recover.reset_body':
+        '{name} will be signed out everywhere and asked to set up two-factor sign-in again. Confirm who they are before you do this.',
+    'admin.users.recover.reset_cta': 'Reset two-factor',
+    'admin.users.recover.email_open': 'Change sign-in email',
+    'admin.users.recover.email_title': 'Change sign-in email',
+    'admin.users.recover.email_explain':
+        'The account signs in with {email} today. Enter the address the person can reach now.',
+    'admin.users.recover.email_label': 'New email address',
+    'admin.users.recover.email_body':
+        '{name} will sign in with {email} from now on and must confirm it with a code. Both addresses are emailed. Confirm who they are before you do this.',
+    'admin.users.recover.email_cta': 'Change email',
+    'admin.users.recover.placeholder':
+        'How did you confirm who they are? For example: called the number on file and matched their ID.',
+    'admin.users.recover.cancel': 'Cancel',
+    'admin.users.recover.continue': 'Continue',
     'admin.users.chip.all': 'All',
     'admin.users.chip.investor': 'Investors',
     'admin.users.chip.business': 'Businesses',
