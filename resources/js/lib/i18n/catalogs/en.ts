@@ -413,6 +413,14 @@ const en = {
         'Possible sanctions or PEP list match',
     'admin.kyc.blocked.SCREENING_MATCH':
         'A possible sanctions or PEP list match holds this check. Compliance clears it on Exceptions before it can be approved; if the match is real, send the check back.',
+    'admin.kyc.screening.title': 'Sanctions and PEP screening',
+    'admin.kyc.screening.match': '{list}: {entry}',
+    'admin.kyc.screening.list.UN': 'UN sanctions list',
+    'admin.kyc.screening.list.OFAC': 'OFAC sanctions list',
+    'admin.kyc.screening.list.EU': 'EU sanctions list',
+    'admin.kyc.screening.list.PEP': 'Politically exposed persons list',
+    'admin.kyc.screening.status.open': 'Open on Exceptions',
+    'admin.kyc.screening.status.confirmed': 'Confirmed match',
     'role.apply.people.share_number':
         'Enter the share as a number, like 25 or 25.5.',
     'suite.app.switch.kyc_fix_summary':
@@ -9445,6 +9453,18 @@ const en = {
         'A complaint is resolved on Complaints.',
     'admin.exceptions.resolve.elsewhere.cart_release':
         'A cart release is resolved by retrying it.',
+    'admin.exceptions.clear.open': 'Clear as false positive',
+    'admin.exceptions.clear.title': 'Clear {reference} as a false positive',
+    'admin.exceptions.clear.body':
+        'Write why this person is not the listed entry, such as a different date of birth or nationality. The reason is recorded with your name, the match closes for good and the person may be approved.',
+    'admin.exceptions.clear.cta': 'Clear the match',
+    'admin.exceptions.clear.placeholder': 'Why this is not the listed person',
+    'admin.exceptions.confirm.open': 'Confirm match',
+    'admin.exceptions.confirm.title': 'Confirm {reference} as a true match',
+    'admin.exceptions.confirm.body':
+        'Write why this person is the listed entry. The reason is recorded with your name, the account is frozen and the identity approval stays held.',
+    'admin.exceptions.confirm.cta': 'Confirm and freeze',
+    'admin.exceptions.confirm.placeholder': 'Why this is the listed person',
     'admin.exceptions.retry': 'Retry release',
     'admin.exceptions.retry_named': 'Retry the release of {reference}',
     'admin.exceptions.retrying': 'Releasing…',

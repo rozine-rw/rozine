@@ -417,6 +417,15 @@ const rw: Catalog = {
         "Izina rishobora kuba riri ku rutonde rw'ibihano cyangwa urw'abanyapolitiki",
     'admin.kyc.blocked.SCREENING_MATCH':
         "Izina rishobora kuba riri ku rutonde rw'ibihano cyangwa urw'abanyapolitiki ryahagaritse iri genzura. Ishami rya Compliance ribanza kurikuraho muri Exceptions mbere yo kwemeza; niba ari ukuri, subiza iri genzura.",
+    'admin.kyc.screening.title': 'Igenzura ry’ibihano na PEP',
+    'admin.kyc.screening.match': '{list}: {entry}',
+    'admin.kyc.screening.list.UN': 'Urutonde rw’ibihano rwa ONU',
+    'admin.kyc.screening.list.OFAC': 'Urutonde rw’ibihano rwa OFAC',
+    'admin.kyc.screening.list.EU': 'Urutonde rw’ibihano rwa EU',
+    'admin.kyc.screening.list.PEP':
+        'Urutonde rw’abantu bafite imyanya ya politiki',
+    'admin.kyc.screening.status.open': 'Riri muri Exceptions',
+    'admin.kyc.screening.status.confirmed': 'Ihuriro ryemejwe',
     'role.apply.people.share_number':
         'Andika umugabane mu mibare, nka 25 cyangwa 25.5.',
     'suite.app.switch.kyc_fix_summary':
@@ -9747,6 +9756,18 @@ const rw: Catalog = {
         'Ikirego gikemurirwa ku rupapuro rw’Ibirego.',
     'admin.exceptions.resolve.elsewhere.cart_release':
         'Irekurwa ry’igitebo rikemurwa no kongera kurigerageza.',
+    'admin.exceptions.clear.open': 'Kuraho nk’ihuriro ritari ryo',
+    'admin.exceptions.clear.title': 'Kuraho {reference} nk’ihuriro ritari ryo',
+    'admin.exceptions.clear.body':
+        'Andika impamvu uyu muntu atari uri ku rutonde, nk’itariki y’amavuko cyangwa ubwenegihugu bitandukanye. Impamvu yandikwa n’izina ryawe, ihuriro rigafungwa burundu kandi umuntu ashobora kwemezwa.',
+    'admin.exceptions.clear.cta': 'Kuraho ihuriro',
+    'admin.exceptions.clear.placeholder': 'Impamvu atari umuntu uri ku rutonde',
+    'admin.exceptions.confirm.open': 'Emeza ihuriro',
+    'admin.exceptions.confirm.title': 'Emeza {reference} nk’ihuriro nyaryo',
+    'admin.exceptions.confirm.body':
+        'Andika impamvu uyu muntu ari uri ku rutonde. Impamvu yandikwa n’izina ryawe, konti igafatirwa kandi kwemeza umwirondoro bigakomeza guhagarikwa.',
+    'admin.exceptions.confirm.cta': 'Emeza kandi ufatire',
+    'admin.exceptions.confirm.placeholder': 'Impamvu ari umuntu uri ku rutonde',
     'admin.exceptions.retry': 'Ongera urekure',
     'admin.exceptions.retry_named': 'Ongera urekure {reference}',
     'admin.exceptions.retrying': 'Birarekurwa…',

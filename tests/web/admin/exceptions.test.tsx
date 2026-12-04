@@ -347,7 +347,7 @@ describe('Exceptions', () => {
                 subject: { kind: 'investor', label: 'Sanctions Test Person' },
                 note_title: null,
                 description:
-                    'Possible match on the UN sanctions list: Sanctions Test Person',
+                    'Possible match on the UN sanctions list. Listed entry: Sanctions Test Person. Screened name: Sanctions Test Person. Basis: every word of the name matches the entry; the list gives no date of birth or nationality.',
                 amount: null,
                 dpd: null,
                 owner: null,
@@ -364,7 +364,7 @@ describe('Exceptions', () => {
         expect(row).toHaveTextContent('Screening match');
         expect(row).toHaveTextContent('Sanctions Test Person');
         expect(row).toHaveTextContent(
-            'Possible match on the UN sanctions list',
+            'Listed entry: Sanctions Test Person. Screened name: Sanctions Test Person.',
         );
         expect(
             screen.getByRole('link', { name: /Screening match/ }),
@@ -501,6 +501,13 @@ describe('Exceptions', () => {
                       method: 'post' as const,
                   }
                 : null,
+            confirm:
+                kind === 'screening'
+                    ? {
+                          url: `/admin/exceptions/screening/${id}/confirm`,
+                          method: 'post' as const,
+                      }
+                    : null,
         });
 
         const handled = (
@@ -676,6 +683,65 @@ describe('Exceptions', () => {
             );
             expect(inertia.posts[0].data.reason).toBe(
                 'Manual credit posted as LED-0042.',
+            );
+        });
+
+        it('clears a screening match as a false positive or confirms it as a true match, apart (#817 QA)', async () => {
+            const user = userEvent.setup();
+
+            render(
+                <AdminExceptions
+                    {...handled({
+                        id: 'scr01',
+                        kind: 'screening',
+                        reference: 'SCR-00ABCD',
+                        actions: actions('screening', 'scr01', true),
+                    })}
+                />,
+            );
+            await openPanel(user, 'SCR-00ABCD');
+            expect(
+                screen.queryByRole('button', { name: 'Resolve' }),
+            ).not.toBeInTheDocument();
+
+            await user.click(
+                screen.getByRole('button', { name: 'Clear as false positive' }),
+            );
+            const clear = screen.getByRole('form', {
+                name: 'Clear SCR-00ABCD as a false positive',
+            });
+            await user.type(
+                within(clear).getByRole('textbox'),
+                'Different date of birth.',
+            );
+            await user.click(
+                within(clear).getByRole('button', { name: 'Clear the match' }),
+            );
+            expect(inertia.posts[0].url).toBe(
+                '/admin/exceptions/screening/scr01/resolve',
+            );
+
+            await user.click(
+                screen.getByRole('button', { name: 'Confirm match' }),
+            );
+            const confirm = screen.getByRole('form', {
+                name: 'Confirm SCR-00ABCD as a true match',
+            });
+            await user.type(
+                within(confirm).getByRole('textbox'),
+                'Same date of birth and nationality.',
+            );
+            await user.click(
+                within(confirm).getByRole('button', {
+                    name: 'Confirm and freeze',
+                }),
+            );
+            expect(inertia.posts).toHaveLength(2);
+            expect(inertia.posts[1].url).toBe(
+                '/admin/exceptions/screening/scr01/confirm',
+            );
+            expect(inertia.posts[1].data.reason).toBe(
+                'Same date of birth and nationality.',
             );
         });
 

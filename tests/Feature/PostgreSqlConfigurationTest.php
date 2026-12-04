@@ -75,7 +75,8 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     $originalForeignKeys = DB::select($foreignKeyQuery);
     // Application closures reference applications by their business key, so they come off first and go back last.
     $applicationClosures = require database_path('migrations/2026_12_04_040000_create_business_application_closures.php');
-    // Screening cases reference Business profiles, so they come off first and go back last.
+    // Screening cases reference Business profiles, so they come off first and go back last; their confirmations reference them, so those come off before them.
+    $screeningConfirmations = require database_path('migrations/2026_12_04_110000_create_screening_confirmations.php');
     $screeningCases = require database_path('migrations/2026_12_04_060000_create_screening_cases.php');
     // Staff freezes, broadcasts and Audit Partner pay holds reference parties, so they come off first, newest first, and go back last.
     $broadcastToOne = require database_path('migrations/2026_12_04_090000_allow_broadcast_to_one_account.php');
@@ -86,6 +87,7 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     $partnerPayHolds->down();
     $broadcasts->down();
     $accountFreezes->down();
+    $screeningConfirmations->down();
     $screeningCases->down();
     $applicationClosures->down();
     $permissionData->down();
@@ -574,6 +576,7 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     $complaintEvents->up();
     $applicationClosures->up();
     $screeningCases->up();
+    $screeningConfirmations->up();
     $accountFreezes->up();
     $broadcasts->up();
     $partnerPayHolds->up();

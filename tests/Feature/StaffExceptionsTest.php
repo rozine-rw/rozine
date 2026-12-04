@@ -63,7 +63,8 @@ beforeEach(function (): void {
         $url = fn (string $step): array => ['url' => '/admin/exceptions/'.$kind.'/'.$id.'/'.$step, 'method' => 'post'];
 
         return ['assign' => [...$url('assign'), 'owners' => array_map(fn (User $owner): array => ['id' => $owner->id, 'name' => $owner->name], $owners), 'current' => null],
-            'escalate' => $url('escalate'), 'resolve' => $resolvable ? $url('resolve') : null];
+            'escalate' => $url('escalate'), 'resolve' => $resolvable ? $url('resolve') : null,
+            'confirm' => $kind === 'screening' ? ['url' => '/admin/exceptions/screening/'.$id.'/confirm', 'method' => 'post'] : null];
     };
 });
 
