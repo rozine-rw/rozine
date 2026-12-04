@@ -1797,7 +1797,7 @@ const fr: Catalog = {
     'business.help.start.eligible.q':
         'Quelles entreprises peuvent lever des fonds ?',
     'business.help.start.eligible.a':
-        'Une entreprise immatriculée au Rwanda avec un chiffre d’affaires annuel vérifié d’au moins 30 000 000 RWF et 36 mois de relevés bancaires et mobile money. Un émetteur récurrent ayant remboursé sa dernière note Rozine à temps a besoin de 12 mois.\n\nVotre note doit être d’au moins 2,0, et un Partenaire d’audit doit visiter vos locaux et sceller un rapport initial avant la publication de votre levée.',
+        'Une entreprise immatriculée au Rwanda avec un chiffre d’affaires annuel vérifié d’au moins 30 000 000 RWF et 36 mois de relevés bancaires et mobile money. Un émetteur récurrent ayant remboursé sa dernière note Rozine à temps a besoin de 12 mois.\n\nToutes les catégories de notation peuvent lever des fonds. Un Partenaire d’audit doit visiter vos locaux et sceller un rapport initial avant la publication de votre levée.',
     'business.help.start.documents.q': 'De quoi ai-je besoin pour postuler ?',
     'business.help.start.documents.a':
         'Vos informations d’immatriculation et vos relevés bancaires et mobile money, téléversés dans l’application. L’application vous indique si autre chose est nécessaire.\n\nIl n’y a pas de frais de dossier pendant le bac à sable.',
@@ -1823,7 +1823,7 @@ const fr: Catalog = {
     'business.help.raise.schedule.q':
         'Quand est-ce que je connais mon échéancier ?',
     'business.help.raise.schedule.a':
-        'Avant tout engagement. La mensualité correspond au principal plus le rendement total, divisé par le nombre de mois. La première mensualité est due un mois après le versement des fonds, puis chaque mensualité le même jour du mois suivant.\n\nPar exemple, 12 000 000 RWF à 14 % sur 6 mois donnent 13 680 000 au total, soit 2 280 000 par mois.',
+        'Avant tout engagement. La mensualité correspond au principal plus le rendement total, divisé par le nombre de mois. La première mensualité est due un mois après le versement des fonds, puis chaque mensualité le même jour du mois suivant.\n\nPar exemple, 12 000 000 RWF pour une entreprise Solide sur 6 mois sont au taux de 14,5 %, soit 13 740 000 au total, ou 2 290 000 par mois.',
     'business.help.repay.how.q': 'Comment effectuer un remboursement ?',
     'business.help.repay.how.a':
         'Gardez le montant de la mensualité dans votre portefeuille Rozine d’entreprise. À 23 h 59 le jour de l’échéance, il est prélevé et réparti automatiquement entre les détenteurs de la note.\n\nAlimentez le portefeuille depuis un compte bancaire ou mobile money au nom de votre entreprise.',
@@ -1839,7 +1839,7 @@ const fr: Catalog = {
         'Chaque mois tant que votre note court, vous fournissez les relevés et registres du mois, votre Partenaire d’audit les contrôle en personne dans vos locaux et scelle un rapport publié à vos investisseurs avant le jour de paiement.\n\nVous êtes averti lorsqu’un rapport scellé vous attend.',
     'business.help.reports.rating.q': 'Comment ma note Rozine est-elle fixée ?',
     'business.help.reports.rating.a':
-        'Votre note est un score sur 5,0, affiché comme Solide (4,0 à 5,0), Stable (3,0 à 3,9), Faible (2,0 à 2,9) ou En difficulté (moins de 2,0). Elle est recalculée à chaque rapport mensuel scellé et publiée à vos détenteurs.\n\nPayer à temps et tenir vos registres prêts pour chaque visite l’aident le plus.',
+        'Votre entreprise porte l’une de trois catégories : Solide, Stable ou En difficulté. Elle découle d’une formule publiée appliquée à des faits vérifiés : ancienneté d’activité, rentabilité, régularité du bénéfice et taille. Elle est recalculée à chaque rapport mensuel scellé et publiée à vos détenteurs.\n\nToutes les catégories peuvent lever des fonds, et votre taux suit votre catégorie. Une nouvelle catégorie ne modifie jamais les conditions d’une note déjà émise.',
     'business.help.reports.dispute.q': 'Et si je conteste un rapport ?',
     'business.help.reports.dispute.a':
         'Vous disposez de 24 heures après la remise pour contester un rapport scellé, avec un texte justificatif ou jusqu’à cinq pièces. Tant qu’une contestation est ouverte, votre note est suspendue sur le marché.\n\nSi vous ne contestez pas à temps, le rapport est publié.',
@@ -2409,6 +2409,14 @@ const fr: Catalog = {
     'admin.messaging.broadcast.placeholder':
         'Pourquoi envoyez-vous ce message ? Par exemple : marché suspendu selon SEC-R08 pendant le rapprochement.',
     'admin.messaging.broadcast.sent': '{delivered} sur {recipients} · {date}',
+    'admin.messaging.broadcast.recipient': 'E-mail du compte',
+    'admin.messaging.broadcast.preview': 'Ce qui sera envoyé',
+    'admin.messaging.broadcast.reach': {
+        one: 'Envoyé à {count} compte',
+        other: 'Envoyé à {count} comptes',
+    },
+    'admin.messaging.broadcast.reach_account': 'Envoyé à {email} uniquement',
+    'admin.messaging.broadcast.to_account': 'Un compte · {name}',
     'admin.messaging.trigger.platform.announcement':
         'Quand la Conformité ou un super-admin envoie une diffusion',
     'admin.messaging.template.account.platform_announcement':
@@ -2444,6 +2452,7 @@ const fr: Catalog = {
     'admin.messaging.audience.business': 'Entreprises',
     'admin.messaging.audience.auditor': 'Partenaires d’audit',
     'admin.messaging.audience.everyone': 'Tous les titulaires de compte',
+    'admin.messaging.audience.account': 'Un compte (pour tester un message)',
     'admin.messaging.audience.staff': 'Équipe Rozine',
     'admin.messaging.trigger.verification.approved':
         'La conformité approuve une vérification d’identité',
@@ -3911,6 +3920,12 @@ const fr: Catalog = {
     'admin.permission.accounts.recover': 'Récupérer des comptes',
     'admin.permission_detail.accounts.recover':
         'Réinitialiser la double authentification d’une personne bloquée ou changer son e-mail de connexion, avec un motif.',
+    'admin.permission.activity.view': 'Consulter le journal d’activité',
+    'admin.permission_detail.activity.view':
+        'Voir et exporter chaque action du personnel et du système dans Activité et audit.',
+    'admin.permission.messaging.broadcast': 'Envoyer des annonces',
+    'admin.permission_detail.messaging.broadcast':
+        'Envoyer un message dans l’application et par e-mail à un public choisi, avec un motif.',
     'admin.permission.capacity.adjust': 'Ajuster la capacité',
     'admin.permission_detail.capacity.adjust':
         "Modifier le montant qu'une entreprise peut lever.",
@@ -6722,16 +6737,18 @@ const fr: Catalog = {
     'investor.academy.lesson.wallet.topic2.option3':
         'Va directement dans une nouvelle note',
     'investor.academy.lesson.rating.title': 'Lire la notation Rozine',
-    'investor.academy.lesson.rating.sub': 'Une note, un mot',
+    'investor.academy.lesson.rating.sub': 'Une catégorie simple',
     'investor.academy.lesson.rating.topic1.title':
         'Ce que signifie la notation',
     'investor.academy.lesson.rating.topic1.body':
-        'Chaque entreprise reçoit une note sur 5,0 accompagnée d’un mot : Solide (4,0 à 5,0), Stable (3,0 à 3,9), Faible (2,0 à 2,9) ou En difficulté (moins de 2,0). Une entreprise doit obtenir au moins 2,0 pour lever des fonds.',
-    'investor.academy.lesson.rating.topic1.q': 'Une entreprise notée 4,4 est…',
-    'investor.academy.lesson.rating.topic1.option1': 'En difficulté',
-    'investor.academy.lesson.rating.topic1.option2': 'Solide',
-    'investor.academy.lesson.rating.topic1.option3':
-        'Interdite de lever des fonds',
+        'Chaque entreprise porte une catégorie simple : Solide, Stable ou En difficulté, issue d’une formule publiée appliquée à des faits vérifiés. Toutes les catégories peuvent lever des fonds, et une catégorie plus risquée paie un taux légèrement plus élevé.',
+    'investor.academy.lesson.rating.topic1.q':
+        'Une entreprise En difficulté qui passe le test de couverture…',
+    'investor.academy.lesson.rating.topic1.option1':
+        'Ne peut pas lever de fonds',
+    'investor.academy.lesson.rating.topic1.option2':
+        'Peut lever des fonds, à un taux légèrement plus élevé',
+    'investor.academy.lesson.rating.topic1.option3': 'Est sûre de rembourser',
     'investor.academy.lesson.rating.topic2.title': 'Bien s’en servir',
     'investor.academy.lesson.rating.topic2.body':
         'La note est recalculée à chaque rapport mensuel scellé. Une note plus élevée signifie un risque plus faible, pas l’absence de risque : répartissez donc votre argent sur plusieurs notes.',
@@ -6892,7 +6909,7 @@ const fr: Catalog = {
         'Une entreprise doit justifier d’un chiffre d’affaires annuel vérifié d’au moins 30 000 000 RWF et de 36 mois de relevés bancaires et mobile money (12 pour un émetteur récurrent ayant payé à temps). Rozine dimensionne chaque note pour que l’entreprise gagne au moins 1,5 fois sa mensualité.\n\nAucune note n’est publiée avant qu’un Partenaire d’audit n’ait visité les locaux et scellé un rapport initial.',
     'investor.help.risk.rating.q': 'Qu’est-ce que la note Rozine ?',
     'investor.help.risk.rating.a':
-        'Chaque entreprise reçoit une note sur 5,0, à une décimale, accompagnée d’un mot : Solide (4,0 à 5,0), Stable (3,0 à 3,9), Faible (2,0 à 2,9) ou En difficulté (moins de 2,0). Une entreprise doit obtenir au moins 2,0 pour lever des fonds.\n\nLa note est recalculée à chaque rapport mensuel scellé. Une nouvelle note ne modifie jamais les conditions d’une note déjà émise.',
+        'Chaque entreprise porte l’une de trois catégories : Solide, Stable ou En difficulté. C’est une information vérifiée issue d’une formule publiée appliquée à l’ancienneté d’activité, la rentabilité, la régularité du bénéfice et la taille, et non une recommandation. Toutes les catégories peuvent lever des fonds, et le taux suit la catégorie.\n\nLa catégorie est recalculée à chaque rapport mensuel scellé et montrée aux détenteurs. Une nouvelle catégorie ne modifie jamais les conditions d’une note déjà émise.',
     'investor.help.risk.late.q':
         'Que se passe-t-il si une entreprise paie en retard ou fait défaut ?',
     'investor.help.risk.late.a':
@@ -10009,7 +10026,7 @@ const fr: Catalog = {
     'admin.reconciliation.feed.since': 'Depuis le {time}',
     'admin.reconciliation.breaks.title': 'Écarts ouverts',
     'admin.reconciliation.breaks.caption':
-        'Chaque écart reste ici, daté, jusqu’à son explication. L’attribution et l’escalade ne sont pas encore disponibles.',
+        'Chaque écart reste ici, daté, jusqu’à son explication. Attribuez-le, escaladez-le et résolvez-le dans le Centre des risques, sous Écart.',
     'admin.reconciliation.breaks.table': 'Écarts ouverts',
     'admin.reconciliation.breaks.empty_title': 'Aucun écart ouvert',
     'admin.reconciliation.breaks.empty_body':
@@ -10286,6 +10303,7 @@ const fr: Catalog = {
     'admin.complaints.col.clock': 'Prochain délai',
     'admin.complaints.col.open': 'Conversation',
     'admin.complaints.status.awaiting': 'En attente',
+    'admin.complaints.status.acknowledged': 'Accusé de réception',
     'admin.complaints.status.answered': 'Répondue',
     'admin.complaints.status.resolved': 'Résolue',
     'admin.complaints.late.acknowledge':

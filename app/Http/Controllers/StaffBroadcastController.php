@@ -20,7 +20,7 @@ class StaffBroadcastController extends Controller
 {
     private const array MESSAGES = [
         'REASON_REQUIRED' => 'Write the reason. It is recorded with your name.',
-        'AUDIENCE_INVALID' => 'Choose who receives this message.',
+        'AUDIENCE_INVALID' => 'Choose who receives this message.', 'RECIPIENT_NOT_FOUND' => 'No open account uses that email. Check the address.',
         'SUBJECT_REQUIRED' => 'Write a subject of at most 120 characters.',
         'BODY_REQUIRED' => 'Write the message, at most 2,000 characters.',
         'IDEMPOTENCY_CONFLICT' => 'This was already sent with different details. Refresh the page and start again.',
@@ -29,7 +29,8 @@ class StaffBroadcastController extends Controller
     public function __invoke(SendBroadcastRequest $request, SendBroadcast $broadcasts): RedirectResponse
     {
         $result = $broadcasts->handle((int) $request->user()?->getAuthIdentifier(), (string) $request->validated('audience'), (string) $request->validated('subject'),
-            (string) $request->validated('body'), (string) $request->validated('reason'), (string) $request->validated('request_id'));
+            (string) $request->validated('body'), (string) $request->validated('reason'), (string) $request->validated('request_id'),
+            $request->validated('audience') === 'account' ? (string) $request->validated('recipient') : null);
         if ($result['status'] !== 'completed') {
             throw ValidationException::withMessages(['reason' => [self::MESSAGES[$result['code']] ?? 'We could not send this. Try again.']]);
         }

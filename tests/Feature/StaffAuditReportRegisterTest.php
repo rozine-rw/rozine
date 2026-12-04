@@ -119,6 +119,9 @@ it('reminds the Business while a sealed monthly report waits for it, offers no P
         'remind' => ['url' => '/admin/reports/'.$assignment.'/remind', 'method' => 'post']]]);
     actingAs($staff)->get(route('staff.reports.pdf', $report->id))->assertNotFound();
     actingAs($staff)->post(route('staff.reports.remind', $assignment))->assertRedirect();
+    // The desk says who the reminder went to (QA #897).
+    actingAs($staff)->get(route('staff.reports.index'))
+        ->assertInertia(fn (Assert $page): Assert => $page->hasFlash('toast', ['type' => 'success', 'message' => 'Reminder sent to the Audit Partner.']));
     expect(auditRegister($staff)['rows'][0]['links']['remind'])->toBeNull();
 
     AuditSealingFixture::seal($fixture);
@@ -132,6 +135,8 @@ it('reminds the Business while a sealed monthly report waits for it, offers no P
         ->and($row['links']['pdf'])->toBeNull();
 
     actingAs($staff)->post(route('staff.reports.remind', $assignment))->assertRedirect();
+    actingAs($staff)->get(route('staff.reports.index'))
+        ->assertInertia(fn (Assert $page): Assert => $page->hasFlash('toast', ['type' => 'success', 'message' => 'Reminder sent to the Business.']));
     $notice = PartyNotice::query()->where('kind', 'business.report_review_closing')->sole();
     expect($notice->facts)->toEqualCanonicalizing(['due_at' => $row['cosign_by'], 'business_id' => $fixture['audit']['business'], 'report_id' => $report->id]);
 

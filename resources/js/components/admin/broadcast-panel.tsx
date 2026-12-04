@@ -4,13 +4,18 @@ import { EXPLAIN } from '@/components/admin/ui';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import type { RouteAction } from '@/types';
-import type { MessageBroadcast, StaffViewer } from '@/types/admin';
+import type {
+    AdminMessagingProps,
+    MessageBroadcast,
+    StaffViewer,
+} from '@/types/admin';
 
 const AUDIENCES: MessageBroadcast['audience'][] = [
     'everyone',
     'investor',
     'business',
     'auditor',
+    'account',
 ];
 
 const FIELD =
@@ -23,9 +28,11 @@ const FIELD =
  */
 export function BroadcastPanel({
     action,
+    sizes,
     viewer,
 }: {
     action: RouteAction;
+    sizes: AdminMessagingProps['audience_sizes'];
     viewer: StaffViewer;
 }) {
     const { t } = useTranslation();
@@ -34,8 +41,11 @@ export function BroadcastPanel({
         useState<MessageBroadcast['audience']>('everyone');
     const [subject, setSubject] = useState('');
     const [body, setBody] = useState('');
+    const [recipient, setRecipient] = useState('');
     const [requestId, setRequestId] = useState(() => crypto.randomUUID());
+    const toAccount = audience === 'account';
     const valid =
+        (!toAccount || recipient.trim() !== '') &&
         subject.trim() !== '' &&
         subject.length <= 120 &&
         body.trim() !== '' &&
@@ -44,6 +54,7 @@ export function BroadcastPanel({
         setStep('closed');
         setSubject('');
         setBody('');
+        setRecipient('');
         setAudience('everyone');
         setRequestId(crypto.randomUUID());
     };
@@ -63,11 +74,38 @@ export function BroadcastPanel({
     if (step === 'reason') {
         return (
             <div className="mb-4">
+                <section
+                    aria-label={t('admin.messaging.broadcast.preview')}
+                    className="mb-3 rounded-[13px] border border-rz-hairline bg-rz-surface px-4 py-3"
+                >
+                    <p className="text-[12.5px] font-semibold text-rz-ink">
+                        {toAccount
+                            ? t('admin.messaging.broadcast.reach_account', {
+                                  email: recipient.trim(),
+                              })
+                            : t('admin.messaging.broadcast.reach', {
+                                  count: sizes[audience as keyof typeof sizes],
+                              })}
+                    </p>
+                    <p className="mt-2 text-[13px] font-bold text-rz-ink">
+                        {subject.trim()}
+                    </p>
+                    <p
+                        className={cn(
+                            'mt-1 text-[12.5px] leading-[1.55] whitespace-pre-line',
+                            EXPLAIN,
+                        )}
+                    >
+                        {body.trim()}
+                    </p>
+                </section>
                 <ReasonStage
                     key={requestId}
                     title={t('admin.messaging.broadcast.stage_title')}
                     body={t('admin.messaging.broadcast.stage_body', {
-                        audience: t(`admin.messaging.audience.${audience}`),
+                        audience: toAccount
+                            ? recipient.trim()
+                            : t(`admin.messaging.audience.${audience}`),
                         subject: subject.trim(),
                     })}
                     cta={t('admin.messaging.broadcast.cta')}
@@ -77,6 +115,7 @@ export function BroadcastPanel({
                     viewer={viewer}
                     payload={{
                         audience,
+                        ...(toAccount ? { recipient: recipient.trim() } : {}),
                         subject: subject.trim(),
                         body: body.trim(),
                         request_id: requestId,
@@ -123,6 +162,18 @@ export function BroadcastPanel({
                     ))}
                 </select>
             </label>
+            {toAccount && (
+                <label className="mt-3 block text-[12px] font-semibold text-rz-ink">
+                    {t('admin.messaging.broadcast.recipient')}
+                    <input
+                        type="email"
+                        value={recipient}
+                        maxLength={255}
+                        onChange={(event) => setRecipient(event.target.value)}
+                        className={FIELD}
+                    />
+                </label>
+            )}
             <label className="mt-3 block text-[12px] font-semibold text-rz-ink">
                 {t('admin.messaging.broadcast.subject')}
                 <input
