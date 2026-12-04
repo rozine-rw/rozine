@@ -174,6 +174,15 @@ it('works an overdue audit to its resolution, which takes it off the queue', fun
         ->and(array_column(($this->page)($this->compliance)['exceptions'], 'kind'))->toEqualCanonicalizing(['variance', 'halt']);
 });
 
+it('lists an audit no partner could take before it is due, and resolving it takes it off the queue', function (): void {
+    $audit = AuditAssignmentFixture::request(AuditAssignmentFixture::make(0));
+    expect($audit->status)->toBe('operations')
+        ->and(($this->item)('audit', $audit->id))->toMatchArray(['age_days' => 0, 'description' => 'No Audit Partner can take this audit: open the business to see why and redispatch']);
+
+    ($this->step)('resolve', 'audit', $audit->id, ['reason' => 'Offered by phone to a partner in the next district.'])->assertSessionHasNoErrors();
+    expect(($this->item)('audit', $audit->id))->toBeNull();
+});
+
 it('assigns and escalates a late complaint, which stays on the queue until resolved on Complaints', function (): void {
     $this->actingAs($this->investor['user'])->post(route('investor.complaints.store'), ['request_id' => (string) Str::uuid(), 'body' => 'My deposit is missing.'])
         ->assertSessionHasNoErrors();
