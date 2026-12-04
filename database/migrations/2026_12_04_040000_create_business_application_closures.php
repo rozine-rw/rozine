@@ -46,23 +46,19 @@ return new class extends Migration
             CREATE TRIGGER business_application_closures_guarded BEFORE INSERT OR UPDATE OR DELETE ON business_application_closures
                 FOR EACH ROW EXECUTE FUNCTION guard_business_application_closure();
             SQL);
-        DB::unprepared($this->claim(true));
+        DB::unprepared(self::CLAIM_WITH_CLOSURES);
     }
 
     public function down(): void
     {
-        DB::unprepared($this->claim(false));
+        DB::unprepared(self::CLAIM_BEFORE_CLOSURES);
         Schema::drop('business_application_closures');
         DB::unprepared('DROP FUNCTION guard_business_application_closure()');
     }
 
-    /** The pending-slot claim, where the earlier submission's raise funded or closed, or (with closures) the submission itself closed. */
-    private function claim(bool $closures): string
-    {
-        $closed = $closures ? 'AND NOT EXISTS (SELECT 1 FROM business_application_closures x WHERE x.business_application_id = previous)' : '';
-
-        return <<<SQL
-            CREATE OR REPLACE FUNCTION claim_business_application_pending_slot() RETURNS trigger LANGUAGE plpgsql AS \$\$
+    /** The pending-slot claim, where the earlier submission's raise funded or closed, or the submission itself closed. */
+    private const string CLAIM_WITH_CLOSURES = <<<'SQL'
+            CREATE OR REPLACE FUNCTION claim_business_application_pending_slot() RETURNS trigger LANGUAGE plpgsql AS $$
             DECLARE previous varchar;
             BEGIN
                 IF NEW.status <> 'submitted' OR (TG_OP = 'UPDATE' AND OLD.status = 'submitted') THEN
@@ -79,13 +75,40 @@ return new class extends Migration
                     WHERE c.business_application_id = previous
                         AND (EXISTS (SELECT 1 FROM primary_campaign_fundings f WHERE f.business_campaign_id = c.id)
                             OR EXISTS (SELECT 1 FROM business_campaign_closures x WHERE x.business_campaign_id = c.id))
-                ) {$closed} THEN
+                ) AND NOT EXISTS (SELECT 1 FROM business_application_closures x WHERE x.business_application_id = previous) THEN
                     RAISE EXCEPTION 'A business may have only one pending application' USING ERRCODE = '23505';
                 END IF;
                 UPDATE business_application_pending_slots SET business_application_id = NEW.id WHERE business_id = NEW.business_id;
                 RETURN NEW;
             END;
-            \$\$;
+            $$;
             SQL;
-    }
+
+    /** The pending-slot claim as it was before closures. */
+    private const string CLAIM_BEFORE_CLOSURES = <<<'SQL'
+            CREATE OR REPLACE FUNCTION claim_business_application_pending_slot() RETURNS trigger LANGUAGE plpgsql AS $$
+            DECLARE previous varchar;
+            BEGIN
+                IF NEW.status <> 'submitted' OR (TG_OP = 'UPDATE' AND OLD.status = 'submitted') THEN
+                    RETURN NEW;
+                END IF;
+                SELECT business_application_id INTO previous FROM business_application_pending_slots
+                    WHERE business_id = NEW.business_id FOR UPDATE;
+                IF NOT FOUND THEN
+                    INSERT INTO business_application_pending_slots (business_id, business_application_id) VALUES (NEW.business_id, NEW.id);
+                    RETURN NEW;
+                END IF;
+                IF NOT EXISTS (
+                    SELECT 1 FROM business_campaigns c
+                    WHERE c.business_application_id = previous
+                        AND (EXISTS (SELECT 1 FROM primary_campaign_fundings f WHERE f.business_campaign_id = c.id)
+                            OR EXISTS (SELECT 1 FROM business_campaign_closures x WHERE x.business_campaign_id = c.id))
+                ) THEN
+                    RAISE EXCEPTION 'A business may have only one pending application' USING ERRCODE = '23505';
+                END IF;
+                UPDATE business_application_pending_slots SET business_application_id = NEW.id WHERE business_id = NEW.business_id;
+                RETURN NEW;
+            END;
+            $$;
+            SQL;
 };

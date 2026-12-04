@@ -20,6 +20,7 @@ use App\Notifications\Business\ApplicationDecided;
 use App\Notifications\Business\ApplicationOutcome;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
@@ -40,7 +41,7 @@ beforeEach(function (): void {
 });
 
 /** Makes the fixture's submission unreleasable for good, the way each cause happens. */
-function breakRelease(array $fixture, string $cause): void
+function breakRelease(mixed $fixture, string $cause): void
 {
     match ($cause) {
         'QUOTE_STALE' => BusinessCreditFactsFixture::record($fixture['audit']['staff'], $fixture['audit']['business'], 1,
@@ -74,8 +75,8 @@ it('closes a submission that can never be released, frees its slot and exposure,
         ->and(fn () => submitAgain($this->business))->toThrow(QueryException::class, 'A business may have only one pending application');
 
     breakRelease($this->fixture, $cause);
-    $this->artisan('applications:close-unreleasable')->expectsOutput('Closed 1 applications.')->assertSuccessful();
-    $this->artisan('applications:close-unreleasable')->expectsOutput('Closed 0 applications.')->assertSuccessful();
+    expect(Artisan::call('applications:close-unreleasable'))->toBe(0)->and(trim(Artisan::output()))->toBe('Closed 1 applications.');
+    expect(Artisan::call('applications:close-unreleasable'))->toBe(0)->and(trim(Artisan::output()))->toBe('Closed 0 applications.');
 
     $closure = BusinessApplicationClosure::query()->sole();
     expect($closure->business_application_id)->toBe($application->id)->and($closure->business_id)->toBe($this->business)
@@ -113,7 +114,7 @@ it('leaves a submission waiting while it may still be released', function (strin
         breakRelease($this->fixture, 'QUOTE_STALE');
     }
 
-    $this->artisan('applications:close-unreleasable')->expectsOutput('Closed 0 applications.')->assertSuccessful();
+    expect(Artisan::call('applications:close-unreleasable'))->toBe(0)->and(trim(Artisan::output()))->toBe('Closed 0 applications.');
 
     expect(BusinessApplicationClosure::query()->count())->toBe(0)
         ->and(app(BusinessExposureStore::class)->current($this->business))->toHaveCount(1)
@@ -122,16 +123,16 @@ it('leaves a submission waiting while it may still be released', function (strin
 
 it('closes a stale submission whose listing audit is still to come, oldest first within the limit', function (): void {
     $fixture = AuditSealingFixture::ready();
-    $this->artisan('applications:close-unreleasable')->expectsOutput('Closed 0 applications.')->assertSuccessful();
+    expect(Artisan::call('applications:close-unreleasable'))->toBe(0)->and(trim(Artisan::output()))->toBe('Closed 0 applications.');
     breakRelease($fixture, 'QUOTE_STALE');
-    $this->artisan('applications:close-unreleasable', ['--limit' => 1])->expectsOutput('Closed 0 applications.')->assertSuccessful();
-    $this->artisan('applications:close-unreleasable', ['--limit' => 1000])->expectsOutput('Closed 1 applications.')->assertSuccessful();
+    expect(Artisan::call('applications:close-unreleasable', ['--limit' => 1]))->toBe(0)->and(trim(Artisan::output()))->toBe('Closed 0 applications.');
+    expect(Artisan::call('applications:close-unreleasable', ['--limit' => 1000]))->toBe(0)->and(trim(Artisan::output()))->toBe('Closed 1 applications.');
 
     expect(BusinessApplicationClosure::query()->sole()->business_application_id)->toBe($fixture['application']->id);
 });
 
 it('logs a submission the gates cannot read and goes on with the rest', function (): void {
-    Log::spy();
+    $log = Log::spy();
     app()->instance(AcceptedApplicationStore::class, new class implements AcceptedApplicationStore
     {
         public function withReleaseInput(string $businessId, string $applicationId, Closure $operation, ?Closure $passedGate = null): mixed
@@ -145,17 +146,17 @@ it('logs a submission the gates cannot read and goes on with the rest', function
         }
     });
 
-    $this->artisan('applications:close-unreleasable')->expectsOutput('Closed 0 applications.')->assertSuccessful();
+    expect(Artisan::call('applications:close-unreleasable'))->toBe(0)->and(trim(Artisan::output()))->toBe('Closed 0 applications.');
 
     expect(BusinessApplicationClosure::query()->count())->toBe(0);
-    Log::shouldHaveReceived('warning')->once()->with('Application closure check failed.', [
+    $log->shouldHaveReceived('warning', ['Application closure check failed.', [
         'application_id' => $this->fixture['application']->id, 'business_id' => $this->business,
-        'exception' => RuntimeException::class, 'message' => 'APPLICATION_SUBMISSION_INTEGRITY_FAILED']);
+        'exception' => RuntimeException::class, 'message' => 'APPLICATION_SUBMISSION_INTEGRITY_FAILED']]);
 });
 
 it('refuses a sweep limit outside 1 to 1000', function (string $limit): void {
-    $this->artisan('applications:close-unreleasable', ['--limit' => $limit])
-        ->expectsOutput('The limit must be an integer from 1 to 1000.')->assertExitCode(2);
+    expect(Artisan::call('applications:close-unreleasable', ['--limit' => $limit]))->toBe(2)
+        ->and(trim(Artisan::output()))->toBe('The limit must be an integer from 1 to 1000.');
 })->with(['0', '1001', 'many']);
 
 it('runs the sweep every hour without overlapping', function (): void {
@@ -166,7 +167,7 @@ it('runs the sweep every hour without overlapping', function (): void {
 
 it('lists a closed application on its own staff tab with its reason and no review', function (): void {
     breakRelease($this->fixture, 'QUOTE_STALE');
-    $this->artisan('applications:close-unreleasable')->assertSuccessful();
+    expect(Artisan::call('applications:close-unreleasable'))->toBe(0);
     $id = $this->fixture['application']->id;
 
     $this->actingAs($this->fixture['audit']['staff'])->get(route('staff.applications.index'))->assertOk()
@@ -182,7 +183,7 @@ it('lists a closed application on its own staff tab with its reason and no revie
 
 it('keeps closures append-only and only for a submission never released', function (): void {
     breakRelease($this->fixture, 'QUOTE_STALE');
-    $this->artisan('applications:close-unreleasable')->assertSuccessful();
+    expect(Artisan::call('applications:close-unreleasable'))->toBe(0);
     $closure = BusinessApplicationClosure::query()->sole();
 
     expect(fn () => DB::table('business_application_closures')->where('id', $closure->id)->update(['reason_code' => 'TERMS_CHANGED']))
