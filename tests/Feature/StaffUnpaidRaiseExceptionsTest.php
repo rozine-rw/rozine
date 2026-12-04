@@ -48,8 +48,12 @@ beforeEach(function (): void {
 
         return $props;
     };
-    $this->raise = fn (User $staff): ?array => collect(($this->page)($staff)['exceptions'])
-        ->first(fn (array $item): bool => $item['kind'] === 'disbursement');
+    $this->raise = function (User $staff): ?array {
+        /** @var list<array<string, mixed>> $exceptions */
+        $exceptions = ($this->page)($staff)['exceptions'];
+
+        return collect($exceptions)->first(fn (array $item): bool => $item['kind'] === 'disbursement');
+    };
 });
 
 it('lists a raise funded ten minutes ago with no disbursement, with why, and where to look', function (): void {
@@ -62,6 +66,8 @@ it('lists a raise funded ten minutes ago with no disbursement, with why, and whe
     $title = (string) BusinessApplication::query()->whereKey($this->campaign->business_application_id)->value('draft->title');
     $funded = $this->funding->created_at->setTimezone('Africa/Kigali')->toIso8601String();
     $props = ($this->page)($treasury, ['kind' => 'disbursement']);
+    /** @var list<array{key: string, count: int}> $chips */
+    $chips = $props['chips'];
 
     expect($props['exceptions'])->toHaveCount(1)
         ->and($props['exceptions'][0])->toMatchArray(['id' => $this->campaign->id, 'kind' => 'disbursement',
@@ -70,7 +76,7 @@ it('lists a raise funded ten minutes ago with no disbursement, with why, and whe
             'amount' => ['currency' => 'RWF', 'amount' => $this->funding->principal], 'opened_at' => $funded, 'deadline' => $funded,
             'age_days' => 0, 'link' => ['url' => '/admin/disbursements', 'method' => 'get'], 'retry' => null])
         ->and($props['exceptions'][0]['actions']['resolve'])->toBe(['url' => '/admin/exceptions/disbursement/'.$this->campaign->id.'/resolve', 'method' => 'post'])
-        ->and(collect($props['chips'])->firstWhere('key', 'disbursement')['count'])->toBe(1);
+        ->and(collect($chips)->firstWhere('key', 'disbursement')['count'])->toBe(1);
 
     expect(($this->raise)(unpaidRaiseStaff(['compliance']))['link'])->toBeNull();
 

@@ -35,7 +35,6 @@ use Carbon\CarbonImmutable;
  * @phpstan-import-type Hold from AccountHolds
  * @phpstan-import-type State from ExceptionActions
  * @phpstan-import-type Owner from ExceptionActions
- * @phpstan-import-type UnpaidRaise from UnpaidFundedRaises
  *
  * @phpstan-type Variance array{
  *     id: string, account_id: 'deposits'|'withdrawals', flow: 'investor'|'business'|'clearing', kind: 'conflict'|'reversed'|'mismatch'|'key_conflict'|'balance_variance',
@@ -50,6 +49,10 @@ use Carbon\CarbonImmutable;
  * @phpstan-type StuckCartRelease array{
  *     checkout_id: string, party_id: string, investor: string|null, total: string, lines: int, settles_at: string, attempts: int,
  *     reason_code: string|null, last_attempted_at: string|null, age_days: int, deadline: string|null, handling: State
+ * }
+ * @phpstan-type UnpaidRaiseException array{
+ *     id: string, business_id: string, business: string, title: string, amount: string, funded_at: string,
+ *     reason: 'PAYOUT_SOURCE_UNAVAILABLE'|'OUTSIDE_MONEY_SIMULATION'|'NOT_OPENED', age_days: int, deadline: string, handling: State
  * }
  * @phpstan-type LateComplaint array{
  *     id: string, reference: string, party_id: string, role: 'investor'|'business', customer: string, stage: 'acknowledge'|'resolve', due_at: string, age_days: int, deadline: string|null, handling: State
@@ -67,7 +70,7 @@ final readonly class BrowseExceptions
 
     /**
      * @return array{variances: list<Variance>, halts: list<Halt>, audits: list<Audit>, complaints: list<LateComplaint>, cart_releases: list<StuckCartRelease>,
-     *     disbursements: list<UnpaidRaise&array{age_days: int, deadline: string, handling: State}>, owners: list<Owner>}
+     *     disbursements: list<UnpaidRaiseException>, owners: list<Owner>}
      */
     public function handle(int $actorId): array
     {
@@ -96,7 +99,7 @@ final readonly class BrowseExceptions
         return in_array(strtolower($subjectId), $ids, true);
     }
 
-    /** @return array{variances: list<Variance>, halts: list<Halt>, audits: list<Audit>, complaints: list<LateComplaint>, cart_releases: list<StuckCartRelease>, disbursements: list<UnpaidRaise&array{age_days: int, deadline: string, handling: State}>} */
+    /** @return array{variances: list<Variance>, halts: list<Halt>, audits: list<Audit>, complaints: list<LateComplaint>, cart_releases: list<StuckCartRelease>, disbursements: list<UnpaidRaiseException>} */
     private function open(): array
     {
         $now = CarbonImmutable::now(self::ZONE);

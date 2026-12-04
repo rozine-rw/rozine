@@ -47,13 +47,18 @@ final readonly class EloquentUnpaidFundedRaises implements UnpaidFundedRaises
             $available = false;
         }
 
-        return array_values($rows->map(fn (object $row): array => ['id' => (string) $row->business_campaign_id,
-            'business_id' => (string) $row->business_id, 'business' => (string) $row->business_name, 'title' => (string) $row->note_title,
-            'amount' => (string) $row->principal, 'funded_at' => CarbonImmutable::parse((string) $row->created_at)->toIso8601String(),
-            'reason' => match (true) {
-                ! $available => 'PAYOUT_SOURCE_UNAVAILABLE',
-                $this->simulation->active() && ! $this->simulation->covers($row->business_id) => 'OUTSIDE_MONEY_SIMULATION',
-                default => 'NOT_OPENED',
-            }])->all());
+        $raises = [];
+        foreach ($rows as $row) {
+            $raises[] = ['id' => (string) $row->business_campaign_id, 'business_id' => (string) $row->business_id,
+                'business' => (string) $row->business_name, 'title' => (string) $row->note_title, 'amount' => (string) $row->principal,
+                'funded_at' => CarbonImmutable::parse((string) $row->created_at)->toIso8601String(),
+                'reason' => match (true) {
+                    ! $available => 'PAYOUT_SOURCE_UNAVAILABLE',
+                    $this->simulation->active() && ! $this->simulation->covers((string) $row->business_id) => 'OUTSIDE_MONEY_SIMULATION',
+                    default => 'NOT_OPENED',
+                }];
+        }
+
+        return $raises;
     }
 }
