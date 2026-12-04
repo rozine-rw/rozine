@@ -269,6 +269,20 @@ describe('Auditor Home', () => {
         ).toBeInTheDocument();
     });
 
+    it('counts a single accepted district in the singular', () => {
+        const props = fixture();
+
+        props.availability = {
+            ...props.availability,
+            districts: [props.availability.districts[0]],
+        };
+        render(<AuditorHome {...props} />);
+
+        expect(
+            screen.getByText('1 district · max 4 jobs/week'),
+        ).toBeInTheDocument();
+    });
+
     it('marks Home current in the sidebar and tab bar, with the open-jobs badge on the phone', () => {
         render(<AuditorHome {...fixture()} />);
 
