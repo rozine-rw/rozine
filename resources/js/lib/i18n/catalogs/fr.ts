@@ -4048,7 +4048,7 @@ const fr: Catalog = {
     'admin.parties.audit.overdue':
         'Le délai de 24 heures a expiré le {date} sans rapport scellé. Un audit éclair doit être terminé en 24 heures : celui-ci est donc en infraction. Il figure dans les exceptions ouvertes pour suivi par les Opérations d’audit.',
     'admin.parties.audit.reason.AUDIT_NO_ELIGIBLE_PARTNER':
-        'Des partenaires d’audit acceptent le district de cette entreprise, mais aucun ne peut prendre cet audit maintenant (disponibilité, limite hebdomadaire, capacité ou indépendance). Tentatives d’affectation utilisées : {attempts} sur 3. Réaffectez-le dès que l’un d’eux le peut.',
+        'Des partenaires d’audit acceptent le district de cette entreprise, mais aucun ne peut prendre cet audit maintenant. Chaque partenaire ci-dessous indique pourquoi. Tentatives d’affectation utilisées : {attempts} sur 3. Réaffectez-le dès que l’un d’eux le peut.',
     'admin.parties.audit.reason.AUDIT_DISPATCH_EXHAUSTED':
         'Toutes les tentatives d’affectation sont utilisées ou le délai est dépassé : cet audit ne peut plus être réaffecté.',
     'admin.parties.audit.remedy': 'Ouvrir les Partenaires d’audit',
@@ -4097,10 +4097,10 @@ const fr: Catalog = {
     'admin.parties.audit.partners.reviewed': 'Indépendance examinée',
     'admin.parties.audit.partners.unreviewed': 'Non examiné',
     'admin.parties.audit.independence.open':
-        'Enregistrer l’examen d’indépendance de {name}',
+        'Enregistrer un examen d’indépendance de {name} (facultatif)',
     'admin.parties.audit.independence.form': 'Examen d’indépendance de {name}',
     'admin.parties.audit.independence.form_body':
-        'Indiquez ce que vous avez vérifié sur les liens de ce partenaire avec l’entreprise. L’affectation ne lui propose les audits de cette entreprise que si aucun de ces points ne s’applique et que tout rôle passé ici a pris fin il y a plus de 24 mois.',
+        'Indiquez ce que vous avez vérifié sur les liens de ce partenaire avec l’entreprise. Si l’un de ces points s’applique, ou si un rôle passé ici a pris fin il y a moins de 24 mois, l’affectation cesse de lui proposer les audits de cette entreprise.',
     'admin.parties.audit.independence.fact.financial_interest':
         'A un intérêt financier dans l’entreprise',
     'admin.parties.audit.independence.fact.current_role_tie':
@@ -4115,6 +4115,55 @@ const fr: Catalog = {
     'admin.parties.audit.independence.placeholder.reference':
         'ex. Déclaration du partenaire du 30 oct. et registre des actionnaires RDB.',
     'admin.parties.audit.independence.cta': 'Enregistrer l’examen',
+    'admin.parties.audit.next.title': 'Prochaines étapes',
+    'admin.parties.audit.step.requested': 'Demandé le {date}',
+    'admin.parties.audit.step.waiting':
+        'En attente des Opérations d’audit : aucun partenaire d’audit ne peut encore le prendre. Chaque partenaire ci-dessous indique pourquoi.',
+    'admin.parties.audit.step.offered':
+        'Proposé à {name}, qui a reçu un e-mail et le voit sur son accueil Auditeur. Il doit l’accepter avant le {date}, sinon il passe au partenaire suivant.',
+    'admin.parties.audit.step.accept_pending':
+        'Un partenaire d’audit l’accepte',
+    'admin.parties.audit.step.accepted':
+        'Accepté par {name} le {date}. Il se rend dans l’entreprise et scelle le rapport.',
+    'admin.parties.audit.step.report_due': 'Rapport scellé avant le {date}',
+    'admin.parties.audit.step.report': 'Le partenaire scelle le rapport',
+    'admin.parties.audit.clock.left':
+        'Il reste {hours} h {minutes} min sur le délai de 24 heures',
+    'admin.parties.audit.clock.passed': 'Le délai de 24 heures est écoulé',
+    'admin.parties.audit.offered_count': {
+        one: 'Proposé à {count} partenaire jusqu’ici.',
+        other: 'Proposé à {count} partenaires jusqu’ici.',
+    },
+    'admin.parties.audit.partners.can_take': 'Peut le prendre',
+    'admin.parties.audit.partners.cannot_take': 'Ne peut pas le prendre',
+    'admin.parties.audit.partners.hint':
+        'Chaque partenaire déclare lui-même ses conflits lorsqu’une mission lui est proposée (BRS AUD-R01) : aucun examen n’est requis avant l’affectation. N’enregistrez un examen d’indépendance que si vous avez connaissance d’un conflit.',
+    'admin.parties.audit.blocker.AUDITOR_ROLE_INACTIVE':
+        'Son rôle d’auditeur n’est pas actif ou vérifié.',
+    'admin.parties.audit.blocker.ACCREDITATION_SUSPENDED':
+        'Son accréditation est suspendue.',
+    'admin.parties.audit.blocker.ACCREDITATION_REQUIRED':
+        'Il n’est pas encore accrédité.',
+    'admin.parties.audit.blocker.ACCREDITATION_EXPIRED':
+        'Sa licence ICPAR a expiré.',
+    'admin.parties.audit.blocker.STANDING_CHECK_REQUIRED':
+        'Sa licence doit être revérifiée.',
+    'admin.parties.audit.blocker.AUDITOR_FACTS_INVALID':
+        'Son dossier d’affectation doit être vérifié.',
+    'admin.parties.audit.blocker.AUDITOR_UNAVAILABLE':
+        'Il a mis en pause « Accepte des audits ».',
+    'admin.parties.audit.blocker.AUDIT_ENGAGEMENT_ACCEPTANCE_REQUIRED':
+        'Il n’a pas accepté les conditions d’engagement actuelles des partenaires d’audit.',
+    'admin.parties.audit.blocker.AUDITOR_CAPACITY_REACHED':
+        'Il a déjà 3 audits ouverts.',
+    'admin.parties.audit.blocker.AUDITOR_WEEKLY_LIMIT_REACHED':
+        'Il a atteint sa limite hebdomadaire de missions.',
+    'admin.parties.audit.blocker.AUDITOR_ROTATION_REQUIRED':
+        'Rotation : il a scellé les 3 derniers rapports de cette entreprise.',
+    'admin.parties.audit.blocker.AUDITOR_CONFLICT':
+        'Un conflit d’intérêts est enregistré avec cette entreprise.',
+    'admin.parties.audit.blocker.AUDITOR_OUTSIDE_COVERAGE':
+        'Il n’accepte pas le district de cette entreprise.',
     'admin.parties.audit.review.title': 'Examen des relevés',
     'admin.parties.audit.review.months': {
         one: '{count} mois transcrit, de {first} à {last}.',
@@ -9866,13 +9915,13 @@ const fr: Catalog = {
         'Un dossier apparaît ici dès que sa période commence.',
     'admin.coverage.title': 'Districts',
     'admin.coverage.caption':
-        'Partenaires d’audit actifs et audits ouverts dans chaque district, avec l’avis de couverture du système central.',
+        'Un district est couvert quand au moins un partenaire d’audit qui l’accepte peut prendre un audit maintenant : licence à jour, disponible, conditions d’engagement acceptées, moins de 3 audits en cours et sous sa limite hebdomadaire.',
     'admin.coverage.table': 'Couverture par district',
     'admin.coverage.stats.districts': 'Districts',
     'admin.coverage.stats.uncovered': 'Non couverts',
     'admin.coverage.stats.audits_open': 'Audits ouverts',
     'admin.coverage.col.district': 'District',
-    'admin.coverage.col.partners': 'Partenaires d’audit actifs',
+    'admin.coverage.col.partners': 'Partenaires disponibles',
     'admin.coverage.col.audits': 'Audits ouverts',
     'admin.coverage.col.capacity': 'Couverture',
     'admin.coverage.col.open': 'Partenaires',
@@ -9880,6 +9929,24 @@ const fr: Catalog = {
     'admin.coverage.capacity.uncovered': 'Non couvert',
     'admin.coverage.open': 'Voir',
     'admin.coverage.open_named': 'Partenaires d’audit à {district}',
+    'admin.coverage.accepting': 'Accepté par {count}',
+    'admin.coverage.detail.title':
+        'Partenaires d’audit qui acceptent {district}',
+    'admin.coverage.detail.caption':
+        'Toutes les personnes qui indiquent ce district, et si un audit peut leur être confié maintenant.',
+    'admin.coverage.detail.close': 'Fermer',
+    'admin.coverage.detail.empty':
+        'Aucun partenaire d’audit n’indique encore ce district.',
+    'admin.coverage.detail.unnamed': 'Partenaire sans nom',
+    'admin.coverage.detail.open': 'Ouvrir',
+    'admin.coverage.detail.open_named': 'Ouvrir {name}',
+    'admin.coverage.status.ready': 'Peut prendre un audit maintenant',
+    'admin.coverage.status.paused': 'N’accepte pas de travail',
+    'admin.coverage.status.terms':
+        'N’a pas accepté les conditions d’engagement',
+    'admin.coverage.status.full': 'A 3 audits en cours',
+    'admin.coverage.status.weekly': 'A atteint sa limite hebdomadaire',
+    'admin.coverage.status.standing': 'Licence ou statut non à jour',
     'admin.servicing.title': 'Notes en remboursement',
     'admin.nav.arrears': 'Impayés',
     'admin.section.arrears.title': 'Impayés et défauts',
@@ -10582,6 +10649,10 @@ const fr: Catalog = {
     'admin.parties.coverage.weekly': 'Missions max par semaine',
     'admin.parties.coverage.address': 'Adresse enregistrée',
     'admin.parties.coverage.no_address': 'Pas encore fournie',
+    'admin.workspace.breadcrumb': "Fil d'Ariane",
+    'admin.workspace.quick_look':
+        'Ceci est un aperçu. Les vérifications, décisions et contrôles du compte sont sur la page complète.',
+    'admin.workspace.open': 'Ouvrir la page complète',
 };
 
 export default fr;

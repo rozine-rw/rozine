@@ -415,6 +415,8 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
 
 Route::get('admin/investors', [StaffInvestorDirectoryController::class, 'index'])
     ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.investors.index');
+Route::get('admin/investors/{investor}', [StaffInvestorDirectoryController::class, 'show'])->whereUlid('investor')
+    ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.investors.show');
 
 Route::get('admin/users', [StaffUserDirectoryController::class, 'index'])
     ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.users.index');
@@ -424,6 +426,8 @@ Route::get('admin/institutions', [StaffInstitutionDirectoryController::class, 'i
 
 Route::get('admin/businesses', [StaffBusinessDirectoryController::class, 'index'])
     ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.businesses.index');
+Route::get('admin/businesses/{business}', [StaffBusinessDirectoryController::class, 'show'])->whereUlid('business')
+    ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.businesses.show');
 Route::post('admin/businesses/{business}/flash-audit', [StaffBusinessDirectoryController::class, 'flashAudit'])->whereUlid('business')
     ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.businesses.audit.flash');
 Route::post('admin/businesses/{business}/audits/{assignment}/redispatch', [StaffBusinessDirectoryController::class, 'redispatchAudit'])->whereUlid('business')
@@ -441,6 +445,7 @@ Route::post('admin/businesses/onboard', [StaffBusinessDirectoryController::class
 
 Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->prefix('admin/auditors')->name('staff.auditors.')->group(function (): void {
     Route::get('/', [StaffAuditorDirectoryController::class, 'index'])->name('index');
+    Route::get('{auditor}', [StaffAuditorDirectoryController::class, 'show'])->whereUlid('auditor')->name('show');
     foreach (['approve', 'reject'] as $decision) {
         Route::post('{party}/licence/'.$decision, [StaffAuditorDirectoryController::class, 'decide'])->whereUlid('party')->defaults('decision', $decision)->name('licence.'.$decision);
     }

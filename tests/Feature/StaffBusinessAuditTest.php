@@ -46,10 +46,10 @@ function noStatementReview(array $reasons): array
 it('requests a Flash audit from a Business with none open and then shows it offered', function (): void {
     $fixture = Fixture::make(1);
     $id = $fixture['business'];
-    $page = route('staff.businesses.index', ['business' => $id]);
+    $page = route('staff.businesses.show', ['business' => $id]);
     $url = '/admin/businesses/'.$id.'/flash-audit';
     $partner = $fixture['partners'][0];
-    $partners = [['party_id' => $partner['party']->id, 'name' => $partner['user']->name, 'reviewed' => true, 'revision' => 1,
+    $partners = [['party_id' => $partner['party']->id, 'name' => $partner['user']->name, 'reviewed' => true, 'revision' => 1, 'blockers' => [],
         'review' => ['url' => '/admin/businesses/'.$id.'/auditors/'.$partner['party']->id.'/independence', 'method' => 'post'],
         'checked_at' => now('UTC')->format('Y-m-d\TH:i:s\Z')]];
 
@@ -71,7 +71,10 @@ it('requests a Flash audit from a Business with none open and then shows it offe
 
     $this->get($page)->assertInertia(fn (Assert $page): Assert => $page->where('party.audit', ['engagement' => ['id' => $assignment->id,
         'kind' => 'flash', 'status' => 'offered', 'revision' => 1, 'attempt' => null, 'operations_reason' => null,
-        'due_at' => now('UTC')->addDay()->format('Y-m-d\TH:i:s\Z'), 'overdue' => false], 'closed' => false,
+        'due_at' => now('UTC')->addDay()->format('Y-m-d\TH:i:s\Z'), 'overdue' => false,
+        // Staff see who it is offered to and until when (Erastus, 3 Dec 2026).
+        'requested_at' => now('UTC')->format('Y-m-d\TH:i:s\Z'), 'partner' => $partner['user']->name, 'offered_at' => now('UTC')->format('Y-m-d\TH:i:s\Z'),
+        'accept_by' => now('UTC')->addHour()->format('Y-m-d\TH:i:s\Z'), 'accepted_at' => null, 'tried' => 1], 'closed' => false,
         'request_flash' => null, 'redispatch' => null, 'close' => null, 'withdraw' => null, 'remedy' => null, 'partners' => $partners,
         'statement_review' => noStatementReview(['STATEMENT_ORIGINAL_REQUIRED', 'AUDIT_ENGAGEMENT_OPEN'])]));
 
@@ -82,17 +85,18 @@ it('requests a Flash audit from a Business with none open and then shows it offe
     expect(AuditAssignment::query()->count())->toBe(1);
 });
 
-it('says no partner covers the Business\'s district, then asks for an independence review and redispatches once one is recorded', function (): void {
+it('says no partner covers the Business\'s district, then offers a redispatch once one does, with an optional independence review', function (): void {
     $fixture = Fixture::make(0);
     $assignment = Fixture::request($fixture);
     $id = $fixture['business'];
-    $page = route('staff.businesses.index', ['business' => $id]);
+    $page = route('staff.businesses.show', ['business' => $id]);
     $url = '/admin/businesses/'.$id.'/audits/'.$assignment->id.'/redispatch';
 
     $this->actingAs($fixture['staff'])->get($page)->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page->where('party.audit', ['engagement' => ['id' => $assignment->id,
             'kind' => 'flash', 'status' => 'operations', 'revision' => 1, 'attempt' => 0, 'operations_reason' => 'AUDIT_NO_PARTNER_IN_DISTRICT',
-            'due_at' => now('UTC')->addDay()->format('Y-m-d\TH:i:s\Z'), 'overdue' => false], 'closed' => false,
+            'due_at' => now('UTC')->addDay()->format('Y-m-d\TH:i:s\Z'), 'overdue' => false, 'requested_at' => now('UTC')->format('Y-m-d\TH:i:s\Z'),
+            'partner' => null, 'offered_at' => null, 'accept_by' => null, 'accepted_at' => null, 'tried' => 0], 'closed' => false,
             'request_flash' => null, 'redispatch' => null,
             'close' => ['url' => '/admin/businesses/'.$id.'/audits/'.$assignment->id.'/close', 'method' => 'post'],
             'withdraw' => ['url' => '/admin/businesses/'.$id.'/audits/'.$assignment->id.'/withdraw', 'method' => 'post'],
@@ -107,12 +111,12 @@ it('says no partner covers the Business\'s district, then asks for an independen
     $this->from($page)->post($url, ['expected_revision' => 1, ...flashAuditRequest('Stale.')])
         ->assertSessionHasErrors(['reason' => 'This audit changed since you opened it. Review it again.']);
 
-    // A partner approved for the business's district, but never reviewed as independent of it, is not offered the audit.
+    // BRS v4.1 AUD-R01: a partner declares their own conflicts, so one approved for the district can take it without a staff review.
     $partner = Fixture::make(1)['partners'][0];
     $review = '/admin/businesses/'.$id.'/auditors/'.$partner['party']->id.'/independence';
-    $this->get($page)->assertInertia(fn (Assert $page): Assert => $page->where('party.audit.engagement.operations_reason', 'AUDIT_INDEPENDENCE_REVIEW_REQUIRED')
-        ->where('party.audit.redispatch', null)->where('party.audit.remedy', null)
-        ->where('party.audit.partners', [['party_id' => $partner['party']->id, 'name' => $partner['user']->name, 'reviewed' => false, 'revision' => 0,
+    $this->get($page)->assertInertia(fn (Assert $page): Assert => $page->where('party.audit.engagement.operations_reason', 'AUDIT_PARTNER_AVAILABLE')
+        ->where('party.audit.redispatch', ['url' => $url, 'method' => 'post'])->where('party.audit.remedy', null)
+        ->where('party.audit.partners', [['party_id' => $partner['party']->id, 'name' => $partner['user']->name, 'reviewed' => false, 'revision' => 0, 'blockers' => [],
             'review' => ['url' => $review, 'method' => 'post'], 'checked_at' => now('UTC')->format('Y-m-d\TH:i:s\Z')]]));
 
     $facts = ['financial_interest' => false, 'current_role_tie' => false, 'family_or_business_conflict' => false, 'unresolved_conflict' => false];
@@ -156,7 +160,7 @@ it('says a partner covering the district who was already offered the audit canno
     $assignment = Fixture::request($fixture);
     $partner = $fixture['partners'][0];
     Fixture::respond($partner['user'], $assignment, 'decline', 'Not available this week.');
-    $page = route('staff.businesses.index', ['business' => $fixture['business']]);
+    $page = route('staff.businesses.show', ['business' => $fixture['business']]);
 
     $this->actingAs($fixture['staff'])->get($page)
         ->assertInertia(fn (Assert $page): Assert => $page->where('party.audit.engagement.status', 'operations')
@@ -168,7 +172,7 @@ it('offers only Close once a Flash audit has passed its deadline, and says a new
     $fixture = Fixture::make(0);
     $assignment = Fixture::request($fixture);
     $id = $fixture['business'];
-    $page = route('staff.businesses.index', ['business' => $id]);
+    $page = route('staff.businesses.show', ['business' => $id]);
     $this->travel(24)->hours();
 
     $this->actingAs($fixture['staff'])->get($page)
@@ -192,7 +196,7 @@ it('shows an accepted Flash audit as overdue once its 24-hour deadline passes wi
     $fixture = Fixture::make(1);
     $assignment = Fixture::request($fixture);
     Fixture::respond(Fixture::recipient($fixture, $assignment)['user'], $assignment);
-    $page = route('staff.businesses.index', ['business' => $fixture['business']]);
+    $page = route('staff.businesses.show', ['business' => $fixture['business']]);
     $due = now('UTC')->addDay()->format('Y-m-d\TH:i:s\Z');
 
     $this->actingAs($fixture['staff'])->get($page)
@@ -207,7 +211,7 @@ it('shows an accepted Flash audit as overdue once its 24-hour deadline passes wi
 it('does not call a Flash audit overdue once its report is sealed, even before it is published (#478 review)', function (): void {
     $fixture = AuditSealingFixture::ready();
     $audit = $fixture['audit'];
-    $page = route('staff.businesses.index', ['business' => $audit['business']]);
+    $page = route('staff.businesses.show', ['business' => $audit['business']]);
     AuditSealingFixture::seal($fixture);
     $this->travel(25)->hours();
 
@@ -224,7 +228,7 @@ it('leaves the audit out for staff who do not manage audits and gives the API no
     $analyst = User::factory()->withTwoFactor()->create();
     StaffFixture::provision($analyst, ['analyst'], 'Reporting.');
 
-    $this->actingAs($analyst)->get(route('staff.businesses.index', ['business' => $id]))->assertOk()
+    $this->actingAs($analyst)->get(route('staff.businesses.show', ['business' => $id]))->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page->where('party.audit', null));
     $this->post('/admin/businesses/'.$id.'/flash-audit', flashAuditRequest())->assertForbidden();
     $this->post('/admin/businesses/'.$id.'/audits/'.$assignment->id.'/redispatch', ['expected_revision' => 1, ...flashAuditRequest()])->assertForbidden();
@@ -246,7 +250,7 @@ it('says why no partner can take an audit: none covers the district, or partners
     $partner = $fixture['partners'][0];
     app(SetAuditorAvailability::class)->handle($partner['user']->id, 1, 3, false, (string) Str::uuid());
     $assignment = Fixture::request($fixture);
-    $page = route('staff.businesses.index', ['business' => $fixture['business']]);
+    $page = route('staff.businesses.show', ['business' => $fixture['business']]);
 
     $this->actingAs($fixture['staff'])->get($page)
         ->assertInertia(fn (Assert $page): Assert => $page->where('party.audit.engagement.id', $assignment->id)
@@ -261,7 +265,7 @@ it('says why no partner can take an audit: none covers the district, or partners
 it('offers a new Flash audit once the accepted audit\'s report is published, and completes it on that request', function (): void {
     $fixture = AuditSealingFixture::ready();
     $audit = $fixture['audit'];
-    $page = route('staff.businesses.index', ['business' => $audit['business']]);
+    $page = route('staff.businesses.show', ['business' => $audit['business']]);
     AuditSealingFixture::seal($fixture);
 
     $this->actingAs($audit['staff'])->get($page)
@@ -297,7 +301,7 @@ it('requests a statement review from the readiness the drawer showed, and then s
     $fixture = Fixture::make(1);
     $id = $fixture['business'];
     $transcriptionId = Fixture::statements($fixture)['transcription_id'];
-    $page = route('staff.businesses.index', ['business' => $id]);
+    $page = route('staff.businesses.show', ['business' => $id]);
     $url = '/admin/businesses/'.$id.'/statement-review';
 
     $review = $this->actingAs($fixture['staff'])->get($page)->assertOk()->viewData('page')['props']['party']['audit']['statement_review'];
@@ -325,7 +329,7 @@ it('keeps the statement review request to staff who manage audits', function ():
     $fixture = Fixture::make(1);
     $id = $fixture['business'];
     Fixture::statements($fixture);
-    $binding = $this->actingAs($fixture['staff'])->get(route('staff.businesses.index', ['business' => $id]))
+    $binding = $this->actingAs($fixture['staff'])->get(route('staff.businesses.show', ['business' => $id]))
         ->viewData('page')['props']['party']['audit']['statement_review']['request']['binding'];
     $analyst = User::factory()->withTwoFactor()->create();
     StaffFixture::provision($analyst, ['analyst'], 'Reporting.');
@@ -340,7 +344,7 @@ it('withdraws an accepted Flash audit past its deadline from its partner, and th
     $partner = Fixture::recipient($fixture, $assignment)['user'];
     Fixture::respond($partner, $assignment);
     $id = $fixture['business'];
-    $page = route('staff.businesses.index', ['business' => $id]);
+    $page = route('staff.businesses.show', ['business' => $id]);
     $url = '/admin/businesses/'.$id.'/audits/'.$assignment->id.'/withdraw';
 
     $this->actingAs($fixture['staff'])->get($page)
@@ -385,7 +389,7 @@ it('withdraws an audit waiting on Audit Operations without closing the Business 
     $fixture = Fixture::make(0);
     $assignment = Fixture::request($fixture);
     $id = $fixture['business'];
-    $page = route('staff.businesses.index', ['business' => $id]);
+    $page = route('staff.businesses.show', ['business' => $id]);
     $this->travel(24)->hours();
 
     $this->actingAs($fixture['staff'])->from($page)->post('/admin/businesses/'.$id.'/audits/'.$assignment->id.'/withdraw',

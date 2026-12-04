@@ -336,6 +336,8 @@ describe('Compliance review drawer', () => {
         const drawer = screen.getByRole('dialog', {
             name: 'Identity submission',
         });
+        // Reviews open as a full page over the list (Erastus, 3 Dec 2026).
+        expect(drawer).toHaveAttribute('data-variant', 'page');
 
         expect(
             within(drawer).getByText(

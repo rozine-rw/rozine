@@ -1499,11 +1499,11 @@ it('takes no staff row lock during preflight and rechecks a revocation before pr
 
 it('serializes redispatch with a same-Party acceptance on another Business at the capacity limit', function (): void {
     $this->freezeTime();
-    $first = AuditAssignmentFixture::make(1);
+    // The second Business's audit waits on Operations because no partner covered its district when it was requested.
     $second = AuditAssignmentFixture::make(0);
-    $partner = $first['partners'][0];
     $pending = AuditAssignmentFixture::request($second);
-    AuditAssignmentFixture::independence($second['staff'], $second['business'], $partner['party']->id);
+    $first = AuditAssignmentFixture::make(1);
+    $partner = $first['partners'][0];
     $offered = AuditAssignmentFixture::request($first);
     AuditAssignmentFixture::engagement($partner['party']->id);
     AuditAssignmentFixture::engagement($partner['party']->id);

@@ -67,6 +67,10 @@ describe('Asking an applicant for changes', () => {
             />,
         );
 
+        expect(screen.getByRole('dialog')).toHaveAttribute(
+            'data-variant',
+            'page',
+        );
         await user.click(screen.getByRole('button', { name: 'Ask for more' }));
         const picker = screen.getByRole('group', {
             name: 'What must the applicant change?',

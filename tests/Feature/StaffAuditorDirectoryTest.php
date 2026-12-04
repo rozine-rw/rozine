@@ -192,7 +192,7 @@ test('staff verify or reject a waiting licence from the 360 with a reason, and a
         ->assertSessionHasErrors(['reason' => "This partner's record changed since you opened it. Review it again."]);
 
     $approve = $decision();
-    $this->actingAs($this->officer)->post($url('approve'), $approve)->assertRedirect(route('staff.auditors.index', ['auditor' => $partner['party']->id]));
+    $this->actingAs($this->officer)->post($url('approve'), $approve)->assertRedirect(route('staff.auditors.show', ['auditor' => $partner['party']->id]));
     $standing = AuditorProfile::query()->where('party_id', $partner['party']->id)->sole()->state['standing'];
     expect($standing['status'])->toBe('active')->and($standing['licence'])->toBe('SYNTHETIC-CPA')
         ->and($standing['check_reference'])->toBe('admin-console:'.$approve['request_id']);
@@ -205,7 +205,7 @@ test('staff verify or reject a waiting licence from the 360 with a reason, and a
     $other = auditorDirectoryPartner('Aline Mukamana');
     $waiting = AuditorFixture::submit($other['user'])['data']['submission_id'];
     $this->actingAs($this->officer)->post(route('staff.auditors.licence.reject', $other['party']->id), [...$decision(), 'submission_id' => $waiting,
-        'reason' => 'Member ID not on the ICPAR register.'])->assertRedirect(route('staff.auditors.index', ['auditor' => $other['party']->id]));
+        'reason' => 'Member ID not on the ICPAR register.'])->assertRedirect(route('staff.auditors.show', ['auditor' => $other['party']->id]));
     expect(AuditorProfile::query()->where('party_id', $other['party']->id)->sole()->state['submission'])
         ->toBe(['status' => 'rejected', 'id' => $waiting, 'reason' => 'Member ID not on the ICPAR register.']);
     // A rejected first submission leaves no licence to show and nothing to decide.
@@ -254,7 +254,8 @@ test('licences waiting for review queue as the verification desk and change requ
     $renewing->forceFill(['state' => $state])->save();
     auditorDirectoryStanding('Eric Nkusi', 'active', now('Africa/Kigali')->addYear()->format('Y-m-d'));
     $id = $first['party']->id;
-    $open = fn (string $party, string $decide = ''): array => ['url' => '/admin/auditors?chip=pending&auditor='.$party.($decide === '' ? '' : '&decide='.$decide), 'method' => 'get'];
+    // The console reviews each licence on the partner's own page (Erastus, 3 Dec 2026).
+    $open = fn (string $party, string $decide = ''): array => ['url' => '/admin/auditors/'.$party.($decide === '' ? '' : '?decide='.$decide), 'method' => 'get'];
 
     $this->actingAs($this->officer)->get(route('staff.auditors.index', ['chip' => 'pending']))->assertOk()
         ->assertInertia(fn (Assert $page) => $page
@@ -265,16 +266,19 @@ test('licences waiting for review queue as the verification desk and change requ
                 'submitted_at' => $state['submission']['submitted_at'], 'links' => ['review' => $open($renewing->party_id),
                     'approve' => $open($renewing->party_id, 'approve'), 'reject' => $open($renewing->party_id, 'reject')]]]));
 
-    // The queue's approve opens the 360 on the approve reason stage; a decided licence opens on none.
-    $this->actingAs($this->officer)->get(route('staff.auditors.index', ['auditor' => $id, 'decide' => 'approve']))->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->where('party.stage', 'verify_licence'));
-    $this->actingAs($this->officer)->get(route('staff.auditors.index', ['auditor' => $id, 'decide' => 'reject']))->assertOk()
+    // The queue's approve opens the partner's page on the approve reason stage; a decided licence opens on none.
+    $this->actingAs($this->officer)->get(route('staff.auditors.show', ['auditor' => $id, 'decide' => 'approve']))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('admin/party-workspace')->where('party.stage', 'verify_licence')
+            ->where('party.links.workspace', ['url' => '/admin/auditors/'.$id, 'method' => 'get'])
+            ->where('links.directory', ['url' => '/admin/auditors', 'method' => 'get']));
+    $this->actingAs($this->officer)->get(route('staff.auditors.show', ['auditor' => $id, 'decide' => 'reject']))->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('party.stage', 'reject_licence'));
     $this->actingAs($this->officer)->get(route('staff.auditors.index', ['auditor' => $id]))->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->where('party.stage', null));
+        ->assertInertia(fn (Assert $page) => $page->component('admin/parties')->where('party.stage', null));
     $this->actingAs($this->officer)->get(route('staff.auditors.index', ['decide' => 'later']))->assertSessionHasErrors('decide');
+    $this->actingAs($this->officer)->get(route('staff.auditors.show', ['auditor' => strtolower((string) Str::ulid())]))->assertNotFound();
     AuditorFixture::review($first['staff'], $id, 1, 'approve', $submission);
-    $this->actingAs($this->officer)->get(route('staff.auditors.index', ['auditor' => $id, 'decide' => 'approve']))->assertOk()
+    $this->actingAs($this->officer)->get(route('staff.auditors.show', ['auditor' => $id, 'decide' => 'approve']))->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('party.stage', null)->where('desk', []));
 
     // A token without the verify ability may read the queue but is offered no decision.
