@@ -870,3 +870,12 @@ it('switches role only for a verified person who holds the role, replays a repea
         ->and(fn () => $access->grantRequestedAuditorAccess($this->officer->id, (string) Str::ulid(), 'Granted.', (string) Str::uuid()))
         ->toThrow(IdentityViolation::class, 'IDENTITY_RECORD_NOT_FOUND');
 });
+
+it('gives each onboarding email its own subject, naming the institution an investor joins', function (): void {
+    $subject = fn (OnboardingUpdate $mail): string => (string) $mail->toMail($this->person)->subject;
+    expect($subject(OnboardingUpdate::roleReceived('institution', 'Kigali Pension Fund', '/dashboard')))->toBe('We have your institutional investor application')
+        ->and($subject(OnboardingUpdate::roleApproved('institution', 'Kigali Pension Fund', '/dashboard')))->toBe('You now invest for Kigali Pension Fund on Rozine')
+        ->and($subject(OnboardingUpdate::roleReturned('business', 'Kivu Harvest Ltd', 'Upload the RDB certificate.', [['label' => 'RDB certificate', 'note' => 'Upload a clear copy.']], '/dashboard')))
+        ->toBe('Compliance needs changes to your application')
+        ->and($subject(OnboardingUpdate::roleRejected('auditor', null, 'The licence has expired.', '/dashboard')))->toBe('Your application was not approved');
+});
