@@ -73,6 +73,18 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
         FROM pg_constraint constraint_record JOIN pg_class source ON source.oid = constraint_record.conrelid
         WHERE constraint_record.contype = 'f' AND source.relnamespace = current_schema()::regnamespace ORDER BY source.relname, constraint_record.conname";
     $originalForeignKeys = DB::select($foreignKeyQuery);
+    // Application closures reference applications by their business key, so they come off first and go back last.
+    $applicationClosures = require database_path('migrations/2026_12_04_040000_create_business_application_closures.php');
+    // Screening cases reference Business profiles, so they come off first and go back last.
+    $screeningCases = require database_path('migrations/2026_12_04_060000_create_screening_cases.php');
+    // Staff freezes, broadcasts and Audit Partner pay holds reference parties, so they come off first, newest first, and go back last.
+    $partyRecords = array_map(fn (string $name): object => require database_path('migrations/'.$name.'.php'), ['2026_12_04_090000_allow_broadcast_to_one_account',
+        '2026_12_04_080000_create_partner_pay_holds', '2026_12_03_220000_create_broadcasts', '2026_12_03_160000_create_account_freezes']);
+    foreach ($partyRecords as $partyRecord) {
+        $partyRecord->down();
+    }
+    $screeningCases->down();
+    $applicationClosures->down();
     $permissionData->down();
     $permissionSchema->down();
     $sourceFactsMigration->down();
@@ -249,6 +261,9 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     $automaticDisbursement->down();
     $platformFee->down();
     expect(Schema::hasTable('audit_partner_credits'))->toBeFalse();
+    // Complaint events reference complaints, so they come off just before them and go back last.
+    $complaintEvents = require database_path('migrations/2026_12_03_170000_create_complaint_events.php');
+    $complaintEvents->down();
     $complaints->down();
     $businessContacts->down();
     expect(Schema::hasTable('business_contact_versions'))->toBeFalse()
@@ -363,6 +378,15 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     $quoteMigration->down();
     $creditMigration->down();
     $verificationMigration->down();
+    // The once-only overdue alert marks reference assignments and read audit reports, so they come off just before assignments and go back last.
+    $overdueAlerts = require database_path('migrations/2026_12_04_100000_create_flash_audit_overdue_alerts.php');
+    $overdueAlerts->down();
+    // Flash audit visits reference assignments, so they come off after the alerts and go back before them.
+    // Independence rulings reuse the independence history guard, so they come off before it and go back last.
+    $independenceRulings = require database_path('migrations/2026_12_04_093000_create_auditor_independence_rulings.php');
+    $independenceRulings->down();
+    $flashVisits = require database_path('migrations/2026_12_04_090000_create_flash_audit_visits.php');
+    $flashVisits->down();
     $assignmentMigration->down();
     $independenceMigration->down();
     $locationMigration->down();
@@ -541,6 +565,15 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     $disbursementPayouts->up();
     $concurrentReservations->up();
     $ledgerCorrections->up();
+    $flashVisits->up();
+    $independenceRulings->up();
+    $overdueAlerts->up();
+    $complaintEvents->up();
+    $applicationClosures->up();
+    $screeningCases->up();
+    foreach (array_reverse($partyRecords) as $partyRecord) {
+        $partyRecord->up();
+    }
     expect(Schema::hasColumn('business_photos', 'url'))->toBeTrue();
     expect(Schema::hasTable('investor_cart_lines'))->toBeTrue()
         ->and(DB::scalar("SELECT count(*) FROM pg_constraint WHERE conname = 'investor_cart_line_units'"))->toBe(1);

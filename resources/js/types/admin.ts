@@ -1,3 +1,4 @@
+import type { FlashVisit } from './auditor';
 import type { BusinessRating, NoteStatus } from './business';
 import type { InvestorNotice } from './investor';
 import type { Money } from './money';
@@ -1150,6 +1151,8 @@ export type BusinessAudit = {
     declaration: IndependenceDeclaration | null;
     /** Whether the Business's uploaded statements are ready for a factual review, and why not (#396). */
     statement_review: StatementReview;
+    /** The latest on-site Flash audit visit, its photos opening through the staff route. */
+    visit?: FlashVisit | null;
 };
 
 export type StatementReviewBlocker =

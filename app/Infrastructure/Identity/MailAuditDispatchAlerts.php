@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Notifications\RozineMail;
 use App\Notifications\Staff\AuditNeedsPartner;
 use App\Notifications\Staff\FlashAuditOverdue;
+use App\Notifications\Staff\FlashAuditVisitUpdate;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\DB;
@@ -28,6 +29,12 @@ final readonly class MailAuditDispatchAlerts implements AuditDispatchAlerts
     {
         $this->send(new FlashAuditOverdue($business, $partner, CarbonImmutable::parse($dueAt),
             route('staff.businesses.index', ['business' => $businessId])));
+    }
+
+    public function flashVisit(string $assignmentId, string $businessId, string $business, string $partner, string $event, ?string $outcome, string $detail): void
+    {
+        $this->send(new FlashAuditVisitUpdate($business, $partner, $event, $outcome, $detail,
+            route('staff.audits.index', in_array($outcome, ['fail', 'no_access'], true) ? [] : ['tab' => 'flash'])));
     }
 
     private function send(RozineMail $message): void

@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { AuditorShell } from '@/components/auditor/auditor-shell';
 import {
@@ -21,6 +22,13 @@ import type { IndependencePayload } from '@/components/auditor/sheets/independen
 import { OutcomeModal } from '@/components/auditor/sheets/outcome-modal';
 import { StatusPill } from '@/components/auditor/ui';
 import type { PillTone } from '@/components/auditor/ui';
+import {
+    FlashVisitPanel,
+    FlashVisitPrimary,
+    FlashVisitSteps,
+    SiteCard,
+    useFlashVisitPage,
+} from '@/components/auditor/visit/flash-visit';
 import { useTranslation } from '@/hooks/use-translation';
 import { useWide } from '@/lib/investor/use-wide';
 import type {
@@ -29,6 +37,7 @@ import type {
     BusinessFile,
     ConflictReceipt,
     FileReportState,
+    FlashVisit,
 } from '@/types/auditor';
 
 /**
@@ -57,7 +66,44 @@ type FileSheetProps = AuditorFileProps & {
     receipt: ConflictReceipt | null;
 };
 
-function FileSheet({ receipt, ...props }: FileSheetProps) {
+/** A Flash audit worked on site fills the sheet's step bar, its primary action and its first card. */
+type VisitSlots = {
+    steps: ReactNode;
+    primary: ReactNode;
+    panel: ReactNode;
+    sealed: boolean;
+};
+
+/** The file of a Flash audit worked on site: the visit's state lives here, above the sheet. */
+function VisitFileSheet({
+    visit,
+    ...props
+}: FileSheetProps & { visit: FlashVisit }) {
+    const page = useFlashVisitPage(visit);
+
+    return (
+        <FileSheet
+            {...props}
+            slots={{
+                steps: <FlashVisitSteps visit={page.controller.visit} />,
+                primary:
+                    page.primary === null ? null : (
+                        <FlashVisitPrimary page={page} primary={page.primary} />
+                    ),
+                panel: (
+                    <FlashVisitPanel page={page} site={props.site ?? null} />
+                ),
+                sealed: page.controller.visit.step === 'sealed',
+            }}
+        />
+    );
+}
+
+function FileSheet({
+    receipt,
+    slots = null,
+    ...props
+}: FileSheetProps & { slots?: VisitSlots | null }) {
     const { t } = useTranslation();
     const { job, links } = props;
     const allowed = (action: AuditorAllowedAction) =>
@@ -126,7 +172,13 @@ function FileSheet({ receipt, ...props }: FileSheetProps) {
     let primary = null;
 
     if (blocked === null) {
-        if (job.accept_by !== null) {
+        if (slots !== null && job.accept_by === null) {
+            primary = slots.primary ?? (
+                <Link href={links.close} className={SHEET_PRIMARY}>
+                    {t('auditor.audit.back_to_jobs')}
+                </Link>
+            );
+        } else if (job.accept_by !== null) {
             primary = (
                 <OfferAccept
                     serverTime={props.server_time}
@@ -194,7 +246,12 @@ function FileSheet({ receipt, ...props }: FileSheetProps) {
                     district={job.district}
                     serverTime={props.server_time}
                     dueAt={job.deadline?.due_at ?? job.complete_by}
-                    clock={blocked === null && job.report_state === null}
+                    steps={blocked === null ? slots?.steps : undefined}
+                    clock={
+                        blocked === null &&
+                        job.report_state === null &&
+                        !(slots?.sealed ?? false)
+                    }
                     badge={
                         blocked === null && job.report_state !== null ? (
                             <StatusPill
@@ -244,10 +301,19 @@ function FileSheet({ receipt, ...props }: FileSheetProps) {
             <AuditorCommandNotice placement="page" />
             {blocked === null ? (
                 <>
+                    {slots !== null
+                        ? slots.panel
+                        : props.site !== undefined &&
+                          props.site !== null && (
+                              <div className="mb-5">
+                                  <SiteCard site={props.site} />
+                              </div>
+                          )}
                     <FileReview
                         business={job.business}
                         file={props.file as BusinessFile}
                         reassignedFrom={job.reassigned_from}
+                        onSite={slots !== null}
                     />
                     {review !== null && (
                         <StatementVerification
@@ -318,9 +384,20 @@ export default function AuditorFile(props: AuditorFileProps) {
                     backdrop
                     overlay={{
                         column: 'left',
-                        content: (
-                            <FileSheet {...props} receipt={center.blocked} />
-                        ),
+                        content:
+                            props.visit !== undefined &&
+                            props.visit !== null ? (
+                                <VisitFileSheet
+                                    {...props}
+                                    visit={props.visit}
+                                    receipt={center.blocked}
+                                />
+                            ) : (
+                                <FileSheet
+                                    {...props}
+                                    receipt={center.blocked}
+                                />
+                            ),
                     }}
                 />
                 <OutcomeModal

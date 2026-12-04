@@ -455,6 +455,12 @@ it('reverses and reapplies only the assignment schema on the isolated test datab
     // Ledger corrections rebind the ledger entry sources after the payouts, so they come off first and go back last.
     $ledgerCorrections = require database_path('migrations/2026_12_03_190000_add_ledger_corrections.php');
     $ledgerCorrections->down();
+    // The once-only overdue alert marks reference assignments, so they come off first and go back last.
+    $overdueAlerts = require database_path('migrations/2026_12_04_100000_create_flash_audit_overdue_alerts.php');
+    $overdueAlerts->down();
+    // Flash audit visits reference assignments, so they come off after the alerts and go back before them.
+    $flashVisits = require database_path('migrations/2026_12_04_090000_create_flash_audit_visits.php');
+    $flashVisits->down();
     $concurrentReservations->down();
     $disbursementPayouts->down();
     $servicingPayouts->down();
@@ -570,6 +576,9 @@ it('reverses and reapplies only the assignment schema on the isolated test datab
     $disbursementPayouts->up();
     $concurrentReservations->up();
     $ledgerCorrections->up();
+    $flashVisits->up();
+    $overdueAlerts->up();
+    expect(Schema::hasTable('flash_audit_overdue_alerts'))->toBeTrue();
     expect(DB::scalar("SELECT count(*) FROM pg_trigger WHERE tgname IN ('primary_issued_closing_complete', 'primary_funded_closing_complete')"))->toBe(2);
     expect(DB::select($primaryGuardQuery))->toEqual($primaryGuards)
         ->and(DB::select($functionQuery))->toEqual($functions)->and(DB::select($constraintQuery))->toEqual($constraints);
