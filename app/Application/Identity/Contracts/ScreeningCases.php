@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Application\Identity\Contracts;
 
+use Closure;
+
 /**
  * Compliance cases for possible sanctions or PEP matches (#817; BRS KYC-R04). Users, directors and
  * beneficial owners are screened before their identity is approved and periodically after. Each
@@ -45,10 +47,19 @@ interface ScreeningCases
     /**
      * The person a case is about, or null when no such case exists.
      *
-     * @return array{party_id: string, list: 'UN'|'OFAC'|'EU'|'PEP', entry: string}|null
+     * @return array{party_id: string, reference: string, list: 'UN'|'OFAC'|'EU'|'PEP', entry: string}|null
      */
     public function find(string $caseId): ?array;
 
-    /** Records Compliance's confirmation of a match, once; a replay changes nothing. */
-    public function confirm(string $caseId, int $actorId, string $reason): void;
+    /**
+     * Runs the confirmation's other steps and, when they complete, records Compliance's
+     * confirmation of the match once, all in one transaction; a replay changes nothing. An
+     * exception from the steps undoes everything.
+     *
+     * @template T of array{status: string}
+     *
+     * @param  Closure(): T  $steps
+     * @return T
+     */
+    public function confirm(string $caseId, int $actorId, string $reason, Closure $steps): array;
 }

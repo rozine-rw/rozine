@@ -8,8 +8,6 @@ use App\Application\Identity\AuthorizeStaffPermission;
 use App\Application\Identity\Contracts\AccountFreezes;
 use App\Application\Identity\Contracts\ScreeningCases;
 use App\Application\Operations\Contracts\ExceptionActions;
-use App\Models\ScreeningCase;
-use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 /**
@@ -41,16 +39,15 @@ final readonly class ConfirmScreeningMatch
         }
 
         try {
-            return DB::transaction(function () use ($staffId, $requestId, $caseId, $reason, $case): array {
+            return $this->screening->confirm($caseId, $staffId, $reason, function () use ($staffId, $requestId, $caseId, $reason, $case): array {
                 $closed = $this->actions->record($staffId, $requestId, 'screening', strtolower($caseId), 'resolve', null,
                     'Confirmed match. '.$reason, fn (): bool => $this->exceptions->isOpen('screening', strtolower($caseId)));
                 if ($closed['status'] !== 'completed') {
                     return $closed;
                 }
-                $this->screening->confirm($caseId, $staffId, $reason);
                 if (! $this->freezes->isFrozen($case['party_id'])) {
                     $frozen = $this->freezes->freeze($staffId, $case['party_id'], 'Confirmed match on the '.self::LISTS[$case['list']].' ('
-                        .ScreeningCase::reference(strtolower($caseId)).'): '.$reason, $requestId);
+                        .$case['reference'].'): '.$reason, $requestId);
                     if ($frozen['status'] !== 'completed') {
                         throw new RuntimeException($frozen['code']);
                     }

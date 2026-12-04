@@ -10,6 +10,7 @@ use App\Models\InvestorVerification;
 use App\Models\ScreeningCase;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -80,13 +81,20 @@ final class EloquentScreeningCases implements ScreeningCases
     {
         $case = ScreeningCase::query()->find(strtolower($caseId));
 
-        return $case === null ? null : ['party_id' => $case->party_id, 'list' => $case->list, 'entry' => $case->entry];
+        return $case === null ? null : ['party_id' => $case->party_id, 'reference' => ScreeningCase::reference($case->id), 'list' => $case->list, 'entry' => $case->entry];
     }
 
-    public function confirm(string $caseId, int $actorId, string $reason): void
+    public function confirm(string $caseId, int $actorId, string $reason, Closure $steps): array
     {
-        DB::table('screening_confirmations')->insertOrIgnore(['id' => strtolower((string) Str::ulid()), 'case_id' => strtolower($caseId),
-            'reason' => trim($reason), 'actor_user_id' => $actorId, 'created_at' => CarbonImmutable::now('UTC')]);
+        return DB::transaction(function () use ($caseId, $actorId, $reason, $steps): array {
+            $result = $steps();
+            if ($result['status'] === 'completed') {
+                DB::table('screening_confirmations')->insertOrIgnore(['id' => strtolower((string) Str::ulid()), 'case_id' => strtolower($caseId),
+                    'reason' => trim($reason), 'actor_user_id' => $actorId, 'created_at' => CarbonImmutable::now('UTC')]);
+            }
+
+            return $result;
+        });
     }
 
     public function open(): array

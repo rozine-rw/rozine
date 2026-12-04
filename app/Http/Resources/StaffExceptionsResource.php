@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
-use App\Models\ScreeningCase;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -144,7 +143,7 @@ class StaffExceptionsResource extends JsonResource
                 'link' => $disbursements ? $route('staff.disbursements.index') : null];
         }
         foreach ($resource['screenings'] as $case) {
-            $items[] = ['id' => $case['id'], 'kind' => 'screening', 'reference' => ScreeningCase::reference($case['id']),
+            $items[] = ['id' => $case['id'], 'kind' => 'screening', 'reference' => 'SCR-'.Str::upper(Str::substr($case['id'], -6)),
                 'subject' => $case['business'] === null ? ['kind' => 'investor', 'label' => $case['name']] : ['kind' => 'business', 'label' => $case['name'].' ('.$case['business'].')'],
                 // What it matched against, so Compliance can judge it (#817 QA): the stub list matches every word of the name.
                 'note_title' => null, 'description' => 'Possible match on the '.self::LISTS[$case['list']].'. Listed entry: '.$case['entry']
