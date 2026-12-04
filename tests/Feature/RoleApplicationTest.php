@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Application\Identity\Contracts\InstitutionalInvestors;
 use App\Application\Identity\Contracts\RoleApplicationStore;
+use App\Application\Identity\GetInvestorVerification;
+use App\Application\Identity\GetOnboardingHub;
 use App\Application\Identity\ReviewRoleApplications;
 use App\Application\Identity\SaveInvestorVerification;
 use App\Application\Identity\SubmitInvestorVerification;
@@ -843,4 +845,11 @@ test('an application cannot be sent before it is started', function (): void {
 
     expect($result)->toMatchArray(['status' => 'rejected', 'code' => 'APPLICATION_STEP_OUT_OF_ORDER'])
         ->and(RoleApplication::query()->where('party_id', $this->person->party_id)->exists())->toBeFalse();
+});
+
+test('an account without a Party has no onboarding hub and no identity check standing', function (): void {
+    $user = User::factory()->withTwoFactor()->create(['party_id' => null]);
+
+    expect(app(GetOnboardingHub::class)->handle($user->id))->toBeNull()
+        ->and(app(GetInvestorVerification::class)->standing($user->id))->toBeNull();
 });
