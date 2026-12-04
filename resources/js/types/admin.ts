@@ -1155,6 +1155,8 @@ export type BusinessAudit = {
     visit?: FlashVisit | null;
     /** The Business's earlier on-site visits, newest first, each with its photos (#924). */
     past_visits?: FlashVisit[];
+    /** Whether any sealed visit on record, however old, failed or could not get in. */
+    red_flag?: boolean;
 };
 
 export type StatementReviewBlocker =

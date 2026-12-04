@@ -184,6 +184,12 @@ final readonly class EloquentFlashAuditVisitStore implements FlashAuditVisitStor
         });
     }
 
+    public function redFlagged(int $actorId, string $businessId): bool
+    {
+        return $this->staff->handle($actorId, 'audit.assignments.manage', fn (): bool => FlashAuditVisit::query()->where('business_id', $businessId)
+            ->whereNotNull('sealed_at')->whereIn('outcome', FlashFieldVisit::SERIOUS)->exists());
+    }
+
     public function forBusiness(int $actorId, string $businessId, int $limit): array
     {
         return $this->staff->handle($actorId, 'audit.assignments.manage', function () use ($businessId, $limit): array {
