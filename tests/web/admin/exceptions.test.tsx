@@ -270,7 +270,7 @@ describe('Exceptions', () => {
 
         const row = rowOf('AUD-00ABCD');
 
-        expect(row).toHaveTextContent('Overdue flash audit');
+        expect(row).toHaveTextContent('Audit needs attention');
         expect(row).toHaveTextContent('Sebeya Logistics');
         expect(row).toHaveTextContent(
             'Flash audit unfinished after 24 hours: offered to a partner, not yet accepted',
@@ -278,7 +278,7 @@ describe('Exceptions', () => {
         expect(
             within(
                 screen.getByRole('navigation', { name: 'Filter by kind' }),
-            ).getByRole('link', { name: /Overdue flash audit/ }),
+            ).getByRole('link', { name: /Audit needs attention/ }),
         ).toHaveAttribute('href', '/admin/exceptions?kind=audit');
     });
 

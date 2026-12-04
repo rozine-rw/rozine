@@ -454,7 +454,8 @@ it('preserves historical source verification while withdrawing its current statu
         $independence->forceFill(['state' => [...$independence->state, 'mandate_version' => 99]])->save();
     }
     $read = app(GetStatementVerification::class)->handle($fixture['authority']['users'][0]->id, 1, $fixture['business']);
-    expect($read['current'])->toBeFalse()->and($read['payload']['observations'][0]['verified'])->toBeTrue();
+    // A stale staff review no longer withdraws it: the partner declares their own conflicts (BRS v4.1 AUD-R01).
+    expect($read['current'])->toBe($fault === 'stale review')->and($read['payload']['observations'][0]['verified'])->toBeTrue();
     $this->assertDatabaseCount('statement_verifications', 1);
 })->with(['conflict', 'mandate', 'review', 'stale review', 'suspend', 'revoke', 'membership', 'conflicting membership', 'identity', 'certificate']);
 

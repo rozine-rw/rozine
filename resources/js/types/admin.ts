@@ -982,6 +982,22 @@ export type PartyListRow = {
         | { kind: 'holding'; value: Money; notes: number };
 };
 
+/** Why audit dispatch would pass an Audit Partner over for a Business right now. */
+export type AuditPartnerBlocker =
+    | 'AUDITOR_ROLE_INACTIVE'
+    | 'ACCREDITATION_SUSPENDED'
+    | 'ACCREDITATION_REQUIRED'
+    | 'ACCREDITATION_EXPIRED'
+    | 'STANDING_CHECK_REQUIRED'
+    | 'AUDITOR_FACTS_INVALID'
+    | 'AUDITOR_UNAVAILABLE'
+    | 'AUDIT_ENGAGEMENT_ACCEPTANCE_REQUIRED'
+    | 'AUDITOR_CAPACITY_REACHED'
+    | 'AUDITOR_WEEKLY_LIMIT_REACHED'
+    | 'AUDITOR_ROTATION_REQUIRED'
+    | 'AUDITOR_CONFLICT'
+    | 'AUDITOR_OUTSIDE_COVERAGE';
+
 /**
  * The audit open on a Business, as staff who manage audit assignments see it (BR-48, #446), with
  * where they request a Flash audit when none is open and redispatch one that waits on Audit
@@ -1001,7 +1017,6 @@ export type BusinessAudit = {
             | 'AUDIT_PARTNER_AVAILABLE'
             | 'AUDIT_DISTRICT_MISSING'
             | 'AUDIT_NO_PARTNER_IN_DISTRICT'
-            | 'AUDIT_INDEPENDENCE_REVIEW_REQUIRED'
             | 'AUDIT_NO_ELIGIBLE_PARTNER'
             | 'AUDIT_DISPATCH_EXHAUSTED'
             | null;
@@ -1009,6 +1024,16 @@ export type BusinessAudit = {
         due_at: string | null;
         /** The Flash deadline passed with the audit still open (FR-303). */
         overdue: boolean;
+        /** When staff or the scheduler requested it (ISO); the Flash clock starts here. */
+        requested_at: string;
+        /** The partner it is offered to or accepted by, if any. */
+        partner: string | null;
+        offered_at: string | null;
+        /** When the offered partner must accept by before it moves on (ISO). */
+        accept_by: string | null;
+        accepted_at: string | null;
+        /** How many partners it has been offered to so far. */
+        tried: number;
     } | null;
     /** Audit Operations closed the Business's last audit, so no new one can be requested here. */
     closed: boolean;
@@ -1019,11 +1044,13 @@ export type BusinessAudit = {
     close: RouteAction | null;
     /** Where to fix a district no partner accepts. */
     remedy: RouteLink | null;
-    /** Audit Partners who accept the Business's district, and whether each is reviewed as independent. */
+    /** Audit Partners who accept the Business's district, and why dispatch would pass each over now. */
     partners: {
         party_id: string;
         name: string;
         reviewed: boolean;
+        /** Why dispatch would pass this partner over now; empty when they can take the audit. */
+        blockers: AuditPartnerBlocker[];
         revision: number;
         review: RouteAction | null;
         /** The server time the review is checked as of, fixed when the form is issued. */
