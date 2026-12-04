@@ -641,8 +641,10 @@ describe('Profile', () => {
             within(sheet).getByText('Risk & how businesses are vetted'),
         ).toBeInTheDocument();
         expect(sheet).toHaveTextContent(
-            'Strong (4.0 to 5.0), Stable (3.0 to 3.9), Weak (2.0 to 2.9) or Distressed (below 2.0)',
+            'one of three labels: Strong, Stable or Distressed',
         );
+        expect(sheet).toHaveTextContent('Every label may raise');
+        expect(sheet).not.toHaveTextContent(/Weak|2\.0/u);
         expect(sheet).toHaveTextContent('Last updated 4 December 2026');
 
         await user.click(within(sheet).getByRole('button', { name: 'Close' }));
