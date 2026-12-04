@@ -2162,6 +2162,13 @@ const fr: Catalog = {
     'admin.design.col.rate': 'Taux',
     'admin.design.col.paid_by': 'Payé par',
     'admin.design.col.collected': 'Perçu',
+    'admin.design.col.earned': 'Gagné',
+    'admin.design.col.swept': 'Transféré',
+    'admin.design.col.awaiting': 'En attente de transfert',
+    'admin.design.col.partner': 'Partenaire d’audit',
+    'admin.design.col.credits': 'Crédits',
+    'admin.design.col.owed': 'Dû',
+    'admin.design.col.paid_out': 'Payé',
     'admin.design.col.position': 'Position',
     'admin.design.col.updated': 'Mis à jour',
     'admin.design.col.entry': 'Écriture',
@@ -2360,6 +2367,19 @@ const fr: Catalog = {
     'admin.design.finance.ledger.title': 'Grand livre et versements',
     'admin.design.finance.ledger.empty':
         'Aucune écriture à afficher pour le moment.',
+    'admin.design.finance.tab.sweep': 'Transfert des frais',
+    'admin.design.finance.tab.partner_pay':
+        'Rémunération des partenaires d’audit',
+    'admin.design.finance.sweep.title': 'Transfert des frais',
+    'admin.design.finance.sweep.sub':
+        'Les frais gagnés par Rozine passent sur son compte d’exploitation uniquement par instruction du système, rapprochés des écritures de frais. Aucun compte d’exploitation n’est encore relié, donc rien n’a été transféré. Depuis le début.',
+    'admin.design.finance.sweep.empty': 'Aucun frais gagné pour l’instant.',
+    'admin.design.finance.partner_pay.title':
+        'Rémunération des partenaires d’audit',
+    'admin.design.finance.partner_pay.sub':
+        'Chaque partenaire gagne 40 % des frais de plateforme sur les notes qu’il vérifie. Les paiements ne fonctionnent pas encore, donc tout ce qui est crédité reste dû. Une suspension retient la rémunération d’un partenaire jusqu’à ce que la Trésorerie la lève.',
+    'admin.design.finance.partner_pay.empty':
+        'Aucun partenaire d’audit n’a encore été crédité.',
     'admin.design.messaging.tab.automations': 'Automatisations',
     'admin.design.messaging.tab.templates': 'Modèles',
     'admin.design.messaging.tab.campaigns': 'Campagnes',
@@ -3282,6 +3302,31 @@ const fr: Catalog = {
     'admin.finance.stream.resale_fee': 'Frais de revente',
     'admin.finance.stream.withdrawal_fee': 'Frais de retrait',
     'admin.finance.stream.loss_reserve': 'Réserve pour pertes',
+    'admin.finance.sweep.total': 'Total',
+    'admin.finance.sweep.next':
+        'Transféré chaque jour après rapprochement, une fois le compte d’exploitation relié',
+    'admin.finance.partner_pay.actions': 'Actions',
+    'admin.finance.partner_pay.owed': 'Dû',
+    'admin.finance.partner_pay.held': 'Suspendu',
+    'admin.finance.partner_pay.held_by': 'Suspendu par {actor} le {at}',
+    'admin.finance.partner_pay.hold': 'Suspendre',
+    'admin.finance.partner_pay.release': 'Lever la suspension',
+    'admin.finance.partner_pay.hold_label':
+        'Suspendre la rémunération de {name}',
+    'admin.finance.partner_pay.release_label':
+        'Lever la suspension de la rémunération de {name}',
+    'admin.finance.partner_pay.stage.hold.title':
+        'Suspendre la rémunération de {name}',
+    'admin.finance.partner_pay.stage.hold.body':
+        'Sa rémunération reste chez Rozine jusqu’à ce que la Trésorerie la libère. Le partenaire continue d’accumuler des crédits. Votre motif est enregistré avec votre nom.',
+    'admin.finance.partner_pay.stage.hold.cta': 'Suspendre',
+    'admin.finance.partner_pay.stage.release.title':
+        'Lever la suspension de la rémunération de {name}',
+    'admin.finance.partner_pay.stage.release.body':
+        'Sa rémunération part avec le prochain paiement. Votre motif est enregistré avec votre nom.',
+    'admin.finance.partner_pay.stage.release.cta': 'Lever la suspension',
+    'admin.finance.partner_pay.stage.placeholder':
+        'Pourquoi ? Par exemple : licence en cours d’examen, ou compte de paiement en vérification.',
     'admin.policy.dual_control_threshold': 'Deux approbateurs à partir de',
     'admin.time.now': "à l'instant",
     'admin.time.minutes': 'il y a {count} min',
@@ -3859,6 +3904,10 @@ const fr: Catalog = {
     'admin.permission.accounts.freeze': 'Geler / suspendre',
     'admin.permission_detail.accounts.freeze':
         "Suspendre l'accès d'un investisseur ou d'une entreprise à son application.",
+    'admin.permission.partners.pay.hold':
+        'Suspendre la rémunération des partenaires d’audit',
+    'admin.permission_detail.partners.pay.hold':
+        'Suspendre la rémunération d’un partenaire d’audit avec un motif, et la libérer.',
     'admin.permission.accounts.recover': 'Récupérer des comptes',
     'admin.permission_detail.accounts.recover':
         'Réinitialiser la double authentification d’une personne bloquée ou changer son e-mail de connexion, avec un motif.',

@@ -2082,6 +2082,13 @@ const en = {
     'admin.design.col.rate': 'Rate',
     'admin.design.col.paid_by': 'Paid by',
     'admin.design.col.collected': 'Collected',
+    'admin.design.col.earned': 'Earned',
+    'admin.design.col.swept': 'Swept',
+    'admin.design.col.awaiting': 'Awaiting sweep',
+    'admin.design.col.partner': 'Audit Partner',
+    'admin.design.col.credits': 'Credits',
+    'admin.design.col.owed': 'Owed',
+    'admin.design.col.paid_out': 'Paid out',
     'admin.design.col.position': 'Position',
     'admin.design.col.updated': 'Updated',
     'admin.design.col.entry': 'Entry',
@@ -2254,6 +2261,17 @@ const en = {
     'admin.design.finance.residual.empty': 'No residual lines to show yet.',
     'admin.design.finance.ledger.title': 'Ledger & payouts',
     'admin.design.finance.ledger.empty': 'No ledger entries to show yet.',
+    'admin.design.finance.tab.sweep': 'Fee sweep',
+    'admin.design.finance.tab.partner_pay': 'Audit Partner pay',
+    'admin.design.finance.sweep.title': 'Fee sweep',
+    'admin.design.finance.sweep.sub':
+        'Rozine’s earned fees move to its operating account by system instruction only, matched to fee entries. No operating account is connected yet, so nothing has been swept. All time.',
+    'admin.design.finance.sweep.empty': 'No fees earned yet.',
+    'admin.design.finance.partner_pay.title': 'Audit Partner pay',
+    'admin.design.finance.partner_pay.sub':
+        'Each partner earns 40% of the platform fee on the notes they verify. Payouts are not running yet, so everything credited is still owed. A hold keeps a partner’s pay back until Treasury releases it.',
+    'admin.design.finance.partner_pay.empty':
+        'No Audit Partner has been credited yet.',
     'admin.design.messaging.tab.automations': 'Automations',
     'admin.design.messaging.tab.templates': 'Templates',
     'admin.design.messaging.tab.campaigns': 'Campaigns',
@@ -3125,6 +3143,29 @@ const en = {
     'admin.finance.stream.resale_fee': 'Resale fee',
     'admin.finance.stream.withdrawal_fee': 'Withdrawal fee',
     'admin.finance.stream.loss_reserve': 'Loss reserve',
+    'admin.finance.sweep.total': 'Total',
+    'admin.finance.sweep.next':
+        'Swept daily after reconciliation once the operating account is connected',
+    'admin.finance.partner_pay.actions': 'Actions',
+    'admin.finance.partner_pay.owed': 'Owed',
+    'admin.finance.partner_pay.held': 'On hold',
+    'admin.finance.partner_pay.held_by': 'Held by {actor} on {at}',
+    'admin.finance.partner_pay.hold': 'Hold pay',
+    'admin.finance.partner_pay.release': 'Release hold',
+    'admin.finance.partner_pay.hold_label': 'Hold {name}’s pay',
+    'admin.finance.partner_pay.release_label':
+        'Release the hold on {name}’s pay',
+    'admin.finance.partner_pay.stage.hold.title': 'Hold {name}’s pay',
+    'admin.finance.partner_pay.stage.hold.body':
+        'Their pay stays with Rozine until Treasury releases it. They keep earning credits. Your reason is recorded with your name.',
+    'admin.finance.partner_pay.stage.hold.cta': 'Hold pay',
+    'admin.finance.partner_pay.stage.release.title':
+        'Release the hold on {name}’s pay',
+    'admin.finance.partner_pay.stage.release.body':
+        'Their pay goes out with the next payout run. Your reason is recorded with your name.',
+    'admin.finance.partner_pay.stage.release.cta': 'Release hold',
+    'admin.finance.partner_pay.stage.placeholder':
+        'Why? For example: licence under review, or the payout account is being checked.',
     'admin.policy.dual_control_threshold': 'Two approvers from',
     'admin.time.now': 'just now',
     'admin.time.minutes': '{count}m ago',
@@ -3687,6 +3728,9 @@ const en = {
     'admin.permission.accounts.freeze': 'Freeze / suspend',
     'admin.permission_detail.accounts.freeze':
         'Pause an account’s access to either app.',
+    'admin.permission.partners.pay.hold': 'Hold Audit Partner pay',
+    'admin.permission_detail.partners.pay.hold':
+        'Put an Audit Partner’s pay on hold with a reason, and release it.',
     'admin.permission.accounts.recover': 'Recover accounts',
     'admin.permission_detail.accounts.recover':
         'Reset a locked-out person’s two-factor sign-in or change their sign-in email, with a reason.',

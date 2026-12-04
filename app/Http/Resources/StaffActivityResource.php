@@ -49,6 +49,7 @@ class StaffActivityResource extends JsonResource
         'disbursement.reject' => ['Rejected a disbursement', 'red'], 'disbursement.hold' => ['Held a disbursement', 'amber'],
         'disbursement.release_hold' => ['Released a disbursement hold', 'blue'], 'disbursement.requery' => ['Re-queried a disbursement', 'grey'],
         'account.freeze' => ['Froze an account', 'red'], 'account.release' => ['Reactivated a frozen account', 'green'],
+        'partner_pay.hold' => ["Held an Audit Partner's pay", 'amber'], 'partner_pay.release' => ["Released an Audit Partner's pay", 'green'],
         'ledger.correct' => ['Corrected a ledger entry', 'amber'],
         'investor.verification.approve' => ['Approved an identity submission', 'green'],
         'investor.verification.reject' => ['Rejected an identity submission', 'red'],

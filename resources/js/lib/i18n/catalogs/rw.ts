@@ -2152,6 +2152,13 @@ const rw: Catalog = {
     'admin.design.col.rate': 'Igipimo',
     'admin.design.col.paid_by': 'Byishyurwa na',
     'admin.design.col.collected': 'Ayakiriwe',
+    'admin.design.col.earned': 'Byinjijwe',
+    'admin.design.col.swept': 'Byimuwe',
+    'admin.design.col.awaiting': 'Bitegereje kwimurwa',
+    'admin.design.col.partner': 'Umugenzuzi',
+    'admin.design.col.credits': 'Inshuro',
+    'admin.design.col.owed': 'Abereyemo',
+    'admin.design.col.paid_out': 'Byishyuwe',
     'admin.design.col.position': 'Umwanya',
     'admin.design.col.updated': 'Byavuguruwe',
     'admin.design.col.entry': "Inyandiko y'ibaruramari",
@@ -2347,6 +2354,17 @@ const rw: Catalog = {
     'admin.design.finance.ledger.title': "Igitabo cy'imari n'ubwishyu",
     'admin.design.finance.ledger.empty':
         "Nta nyandiko z'ibaruramari zo kwerekana ubu.",
+    'admin.design.finance.tab.sweep': "Kwimura amafaranga y'serivisi",
+    'admin.design.finance.tab.partner_pay': "Igihembo cy'abagenzuzi",
+    'admin.design.finance.sweep.title': "Kwimura amafaranga y'serivisi",
+    'admin.design.finance.sweep.sub':
+        "Amafaranga Rozine yinjije yimurirwa kuri konti yayo y'imikorere n'itegeko rya sisitemu gusa, ahujwe n'inyandiko z'amafaranga. Nta konti y'imikorere irahuzwa, bityo nta kirimurwa. Kuva mu ntangiriro.",
+    'admin.design.finance.sweep.empty': 'Nta mafaranga arinjizwa.',
+    'admin.design.finance.partner_pay.title': "Igihembo cy'abagenzuzi",
+    'admin.design.finance.partner_pay.sub':
+        "Buri mugenzuzi ahabwa 40% by'amafaranga y'urubuga ku nyandiko agenzura. Kwishyura ntikuratangira, bityo ibyo yahawe byose aracyabibereyemo. Guhagarika bigumana igihembo cy'umugenzuzi kugeza Ishami ry'Imari rikuyeho ihagarikwa.",
+    'admin.design.finance.partner_pay.empty':
+        'Nta mugenzuzi urahabwa igihembo.',
     'admin.design.messaging.tab.automations': 'Ibikora ubwabyo',
     'admin.design.messaging.tab.templates': 'Ibyitegererezo',
     'admin.design.messaging.tab.campaigns': 'Ubukangurambaga',
@@ -3269,6 +3287,30 @@ const rw: Catalog = {
     'admin.finance.stream.resale_fee': 'Amafaranga yo kugurisha',
     'admin.finance.stream.withdrawal_fee': 'Amafaranga yo kubikuza',
     'admin.finance.stream.loss_reserve': "Ikigega cy'igihombo",
+    'admin.finance.sweep.total': 'Igiteranyo',
+    'admin.finance.sweep.next':
+        "Byimurwa buri munsi nyuma yo guhuza konti, konti y'imikorere imaze guhuzwa",
+    'admin.finance.partner_pay.actions': 'Ibikorwa',
+    'admin.finance.partner_pay.owed': 'Arabereyemo',
+    'admin.finance.partner_pay.held': 'Byahagaritswe',
+    'admin.finance.partner_pay.held_by': 'Byahagaritswe na {actor} ku wa {at}',
+    'admin.finance.partner_pay.hold': 'Hagarika igihembo',
+    'admin.finance.partner_pay.release': 'Kuraho ihagarikwa',
+    'admin.finance.partner_pay.hold_label': 'Hagarika igihembo cya {name}',
+    'admin.finance.partner_pay.release_label':
+        'Kuraho ihagarikwa ku gihembo cya {name}',
+    'admin.finance.partner_pay.stage.hold.title':
+        'Hagarika igihembo cya {name}',
+    'admin.finance.partner_pay.stage.hold.body':
+        "Igihembo cye kiguma muri Rozine kugeza Ishami ry'Imari rigikuyeho. Akomeza guhabwa inshuro. Impamvu yawe yandikwa n'izina ryawe.",
+    'admin.finance.partner_pay.stage.hold.cta': 'Hagarika igihembo',
+    'admin.finance.partner_pay.stage.release.title':
+        'Kuraho ihagarikwa ku gihembo cya {name}',
+    'admin.finance.partner_pay.stage.release.body':
+        "Igihembo cye kizajyana n'ubwishyu bukurikira. Impamvu yawe yandikwa n'izina ryawe.",
+    'admin.finance.partner_pay.stage.release.cta': 'Kuraho ihagarikwa',
+    'admin.finance.partner_pay.stage.placeholder':
+        'Kubera iki? Urugero: uruhushya rurimo gusuzumwa, cyangwa konti yo kwishyurirwaho irimo kugenzurwa.',
     'admin.policy.dual_control_threshold': 'Abemeza babiri guhera kuri',
     'admin.time.now': 'ubu nyine',
     'admin.time.minutes': 'hashize iminota {count}',
@@ -3841,6 +3883,9 @@ const rw: Catalog = {
     'admin.permission.accounts.freeze': 'Guhagarika konti',
     'admin.permission_detail.accounts.freeze':
         "Guhagarika by'agateganyo uburenganzira bw'umushoramari cyangwa ubucuruzi kuri porogaramu yabo.",
+    'admin.permission.partners.pay.hold': "Guhagarika igihembo cy'abagenzuzi",
+    'admin.permission_detail.partners.pay.hold':
+        "Guhagarika igihembo cy'umugenzuzi ufite impamvu, no kugikuraho.",
     'admin.permission.accounts.recover': 'Kugarura konti',
     'admin.permission_detail.accounts.recover':
         'Gusubizaho kwinjira mu ntambwe ebyiri k’umuntu utagishobora kwinjira cyangwa guhindura imeyili ye yo kwinjira, hamwe n’impamvu.',

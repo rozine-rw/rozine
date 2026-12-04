@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Application\Auditor\Contracts\PartnerPay;
 use App\Application\Business\BrowseBusinessDirectory;
 use App\Application\Identity\GetStaffAccess;
 use App\Application\Operations\BrowseLedger;
@@ -67,7 +68,7 @@ class StaffSectionController extends Controller
      * sent to that queue, and whoever may read message history to Messaging & Automations.
      */
     public function show(Request $request, GetStaffAccess $access, BrowseLedger $ledger, BrowseBusinessDirectory $businesses, ReadSandboxUsage $sandbox,
-        ChangePlatformPolicies $policies, SecondaryOversight $oversight, string $section): Response|RedirectResponse
+        ChangePlatformPolicies $policies, SecondaryOversight $oversight, PartnerPay $pay, string $section): Response|RedirectResponse
     {
         $staff = $access->handle((int) $request->user()?->getAuthIdentifier(), true);
         /** @var list<string> $roles */
@@ -86,7 +87,9 @@ class StaffSectionController extends Controller
             'to' => ['sometimes', 'nullable', 'date_format:Y-m-d', 'after_or_equal:from']]) : [];
         $period = ['from' => $period['from'] ?? null, 'to' => $period['to'] ?? null];
         $finance = $section === 'finance' && in_array('ledger.view', $permissions, true)
-            ? [...self::finance($ledger->revenue((int) $request->user()?->getAuthIdentifier(), $period['from'], $period['to'])), 'period' => $period] : [];
+            ? [...self::finance($ledger->revenue((int) $request->user()?->getAuthIdentifier(), $period['from'], $period['to'])), 'period' => $period,
+                'sweep' => self::sweep($ledger->revenue((int) $request->user()?->getAuthIdentifier())),
+                'partner_pay' => self::partnerPay($pay->book((int) $request->user()?->getAuthIdentifier()), in_array('partners.pay.hold', $permissions, true))] : [];
         $underwriter = in_array('applications.review', $permissions, true);
         $content = $section === 'app-control' && in_array('businesses.view', $permissions, true)
             ? self::content($businesses->directory((int) $request->user()?->getAuthIdentifier(), 'all', 'raised', '', '', self::CONTENT_LIMIT)['rows']) : [];
@@ -228,5 +231,46 @@ class StaffSectionController extends Controller
                 ['key' => 'resale_fee', 'rate' => $rate('resale_fee'), 'paid_by' => 'seller', 'collected' => $money($revenue['resale_fee'])],
                 ['key' => 'withdrawal_fee', 'rate' => $rate('withdrawal_fee'), 'paid_by' => null, 'collected' => null],
                 ['key' => 'loss_reserve', 'rate' => $rate('loss_reserve'), 'paid_by' => null, 'collected' => null]]];
+    }
+
+    /**
+     * The fee sweep (BRS LED-R06): what Rozine has earned on each stream since the ledger began,
+     * what has moved to the operating account and what waits for the next daily sweep. Fees move by
+     * system instruction only, matched to fee entries, once an operating account is connected (OD-18
+     * proposes daily after reconciliation); none is yet, so nothing has been swept and everything
+     * earned is awaiting. The Audit Partners' share is theirs, not Rozine's, so it is not swept.
+     *
+     * @param  array{platform_fee: string, audit_partner_share: string, deposit_fees: string, earnings_fee: string, resale_fee: string}  $revenue
+     * @return list<array{key: string, earned: array{currency: string, amount: string}, swept: array{currency: string, amount: string}, awaiting: array{currency: string, amount: string}}>
+     */
+    private static function sweep(array $revenue): array
+    {
+        $rows = [];
+        foreach (['platform_fee', 'deposit_fees', 'earnings_fee', 'resale_fee'] as $key) {
+            $rows[] = ['key' => $key, 'earned' => ['currency' => 'RWF', 'amount' => $revenue[$key]], 'swept' => ['currency' => 'RWF', 'amount' => '0'],
+                'awaiting' => ['currency' => 'RWF', 'amount' => $revenue[$key]]];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * What Rozine owes each Audit Partner (BRS FEE-R02), with Treasury's hold and, for a viewer who
+     * holds `partners.pay.hold`, the command that holds or releases it.
+     *
+     * @param  list<array{party_id: string, name: string, credits: int, owed: string, paid: string, hold: array{actor: string, at: string, reason: string}|null}>  $book
+     * @return list<array<string, mixed>>
+     */
+    private static function partnerPay(array $book, bool $mayHold): array
+    {
+        $rows = [];
+        foreach ($book as $row) {
+            $command = $row['hold'] === null ? 'hold' : 'release';
+            $rows[] = ['party_id' => $row['party_id'], 'name' => $row['name'], 'credits' => $row['credits'],
+                'owed' => ['currency' => 'RWF', 'amount' => $row['owed']], 'paid' => ['currency' => 'RWF', 'amount' => $row['paid']], 'hold' => $row['hold'],
+                'actions' => $mayHold ? [$command => ['url' => route('staff.partner-pay.'.$command, ['party' => $row['party_id']], false), 'method' => 'post']] : (object) []];
+        }
+
+        return $rows;
     }
 }

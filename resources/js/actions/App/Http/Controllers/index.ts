@@ -85,6 +85,7 @@ import StaffAuditReportController from './StaffAuditReportController'
 import StaffPolicyChangeController from './StaffPolicyChangeController'
 import StaffSectionController from './StaffSectionController'
 import StaffAccountFreezeController from './StaffAccountFreezeController'
+import StaffPartnerPayController from './StaffPartnerPayController'
 import StaffUserDirectoryController from './StaffUserDirectoryController'
 import StaffAccountRecoveryController from './StaffAccountRecoveryController'
 import StaffInstitutionDirectoryController from './StaffInstitutionDirectoryController'
@@ -186,6 +187,7 @@ const Controllers = {
     StaffPolicyChangeController: Object.assign(StaffPolicyChangeController, StaffPolicyChangeController),
     StaffSectionController: Object.assign(StaffSectionController, StaffSectionController),
     StaffAccountFreezeController: Object.assign(StaffAccountFreezeController, StaffAccountFreezeController),
+    StaffPartnerPayController: Object.assign(StaffPartnerPayController, StaffPartnerPayController),
     StaffUserDirectoryController: Object.assign(StaffUserDirectoryController, StaffUserDirectoryController),
     StaffAccountRecoveryController: Object.assign(StaffAccountRecoveryController, StaffAccountRecoveryController),
     StaffInstitutionDirectoryController: Object.assign(StaffInstitutionDirectoryController, StaffInstitutionDirectoryController),
