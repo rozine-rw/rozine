@@ -3840,6 +3840,12 @@ const rw: Catalog = {
     'admin.permission.accounts.recover': 'Kugarura konti',
     'admin.permission_detail.accounts.recover':
         'Gusubizaho kwinjira mu ntambwe ebyiri k’umuntu utagishobora kwinjira cyangwa guhindura imeyili ye yo kwinjira, hamwe n’impamvu.',
+    'admin.permission.activity.view': 'Kureba ibyakozwe',
+    'admin.permission_detail.activity.view':
+        "Kureba no gukuramo buri gikorwa cy'abakozi n'icya sisitemu muri Ibikorwa n'Igenzura.",
+    'admin.permission.messaging.broadcast': 'Kohereza amatangazo',
+    'admin.permission_detail.messaging.broadcast':
+        'Kohereza ubutumwa muri porogaramu no kuri imeri ku bantu bahisemo, ufite impamvu.',
     'admin.permission.capacity.adjust': 'Guhindura ubushobozi',
     'admin.permission_detail.capacity.adjust':
         'Guhindura umubare ubucuruzi bushobora gukusanya.',

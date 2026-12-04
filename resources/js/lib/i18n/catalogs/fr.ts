@@ -3858,6 +3858,12 @@ const fr: Catalog = {
     'admin.permission.accounts.recover': 'Récupérer des comptes',
     'admin.permission_detail.accounts.recover':
         'Réinitialiser la double authentification d’une personne bloquée ou changer son e-mail de connexion, avec un motif.',
+    'admin.permission.activity.view': 'Consulter le journal d’activité',
+    'admin.permission_detail.activity.view':
+        'Voir et exporter chaque action du personnel et du système dans Activité et audit.',
+    'admin.permission.messaging.broadcast': 'Envoyer des annonces',
+    'admin.permission_detail.messaging.broadcast':
+        'Envoyer un message dans l’application et par e-mail à un public choisi, avec un motif.',
     'admin.permission.capacity.adjust': 'Ajuster la capacité',
     'admin.permission_detail.capacity.adjust':
         "Modifier le montant qu'une entreprise peut lever.",

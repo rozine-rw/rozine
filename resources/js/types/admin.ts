@@ -934,6 +934,8 @@ export type StaffPermissionKey =
     | 'staff.manage'
     | 'accounts.freeze'
     | 'accounts.recover'
+    | 'activity.view'
+    | 'messaging.broadcast'
     | 'capacity.adjust'
     | 'records.edit'
     | 'ledger.correct'

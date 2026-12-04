@@ -3686,6 +3686,12 @@ const en = {
     'admin.permission.accounts.recover': 'Recover accounts',
     'admin.permission_detail.accounts.recover':
         'Reset a locked-out person’s two-factor sign-in or change their sign-in email, with a reason.',
+    'admin.permission.activity.view': 'Read the activity trail',
+    'admin.permission_detail.activity.view':
+        'See and export every staff and system action on Activity & Audit.',
+    'admin.permission.messaging.broadcast': 'Send broadcasts',
+    'admin.permission_detail.messaging.broadcast':
+        'Send an in-app and email message to a chosen audience, with a reason.',
     'admin.permission.capacity.adjust': 'Adjust capacity',
     'admin.permission_detail.capacity.adjust':
         'Change how much a business may raise.',
