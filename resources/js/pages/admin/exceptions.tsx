@@ -37,6 +37,7 @@ const KIND_TONE: Record<ExceptionKind, Tone> = {
     audit: 'blue',
     complaint: 'green',
     cart_release: 'red',
+    disbursement: 'amber',
 };
 
 /**

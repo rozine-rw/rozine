@@ -808,4 +808,38 @@ describe('Notices behind the bell (BRS NTF-R01)', () => {
             'Complaint resolvedComplaint CMP-00000002 is resolved. Open it to read the resolution.',
         );
     });
+
+    it('shows a broadcast from Rozine with the subject and message staff wrote (#823)', async () => {
+        const user = userEvent.setup();
+        const inbox = notices();
+        const [first] = inbox.notices;
+
+        inbox.unread = 1;
+        inbox.notices = [
+            {
+                ...first,
+                id: 'announcement',
+                kind: 'platform.announcement',
+                facts: {
+                    subject: 'Resale market paused',
+                    body: 'Trading is paused while we reconcile.',
+                },
+            },
+        ] as InvestorNotices['notices'];
+        render(<InvestorDeals {...deals()} />);
+        const panel = await openBell(user);
+
+        inertia.queue.push(answers({ data: inbox }));
+        await user.click(
+            screen.getByRole('button', { name: /Notifications, \d+ unread/u }),
+        );
+
+        expect(
+            await within(panel).findByRole('button', {
+                name: /Resale market paused/u,
+            }),
+        ).toHaveTextContent(
+            'Resale market pausedTrading is paused while we reconcile.',
+        );
+    });
 });

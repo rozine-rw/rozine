@@ -2356,6 +2356,28 @@ const rw: Catalog = {
     'admin.design.messaging.campaigns.title': 'Ubukangurambaga',
     'admin.design.messaging.campaigns.empty':
         'Nta bukangurambaga bwo kwerekana ubu.',
+    'admin.messaging.broadcast.open': 'Ubutumwa rusange bushya',
+    'admin.messaging.broadcast.title': 'Ohereza ubutumwa rusange',
+    'admin.messaging.broadcast.explain':
+        'Ku ihagarikwa ry’isoko, isozwa ry’ibikorwa cyangwa ikindi buri konti igomba kumenya. Buri muntu abubona muri porogaramu no kuri imeyili.',
+    'admin.messaging.broadcast.audience': 'Ababuhabwa',
+    'admin.messaging.broadcast.subject': 'Umutwe',
+    'admin.messaging.broadcast.body': 'Ubutumwa',
+    'admin.messaging.broadcast.cancel': 'Hagarika',
+    'admin.messaging.broadcast.continue': 'Komeza',
+    'admin.messaging.broadcast.stage_title': 'Ohereza ubu butumwa rusange',
+    'admin.messaging.broadcast.stage_body':
+        '“{subject}” bwoherezwa kuri {audience} muri porogaramu no kuri imeyili. Ntibushobora kugarurwa bumaze koherezwa.',
+    'admin.messaging.broadcast.cta': 'Ohereza ubutumwa',
+    'admin.messaging.broadcast.placeholder':
+        'Kuki wohereza ubu butumwa? Urugero: isoko ryahagaritswe hakurikijwe SEC-R08 mu gihe tugenzura.',
+    'admin.messaging.broadcast.sent': '{delivered} kuri {recipients} · {date}',
+    'admin.messaging.trigger.platform.announcement':
+        'Iyo Ubugenzuzi cyangwa Super-admin yohereje ubutumwa rusange',
+    'admin.messaging.template.account.platform_announcement':
+        'Ubutumwa buvuye kuri Rozine',
+    'investor.notices.platform.announcement.title':
+        'Ubutumwa buvuye kuri Rozine',
     'admin.design.messaging.history.title': 'Amateka',
     'admin.design.messaging.history.empty': 'Nta butumwa bwo kwerekana ubu.',
     'admin.messaging.col.recipient': 'Uwakiriye',
@@ -2439,6 +2461,8 @@ const rw: Catalog = {
         'Utanga serivisi yemeje kubitsa kw’ikigo',
     'admin.messaging.trigger.business.application_approved':
         'Ubusabe bw’inoti bwemejwe',
+    'admin.messaging.trigger.business.application_closed':
+        'Ubusabe bwatanzwe ntibugishobora kwemezwa bugafungwa',
     'admin.messaging.trigger.business.raise_expired':
         'Ikusanya rirangiye ritageze ku ntego',
     'admin.messaging.trigger.business.raise_funded':
@@ -3392,6 +3416,7 @@ const rw: Catalog = {
     'admin.applications.tab.escalated': 'Byazamuwe',
     'admin.applications.tab.approved': 'Byemejwe',
     'admin.applications.tab.rejected': 'Byanzwe',
+    'admin.applications.tab.closed': 'Byafunzwe',
     'admin.applications.table': 'Ubusabe',
     'admin.applications.col.business': 'Ikigo · Inyandiko',
     'admin.applications.col.sector': 'Urwego',
@@ -3410,6 +3435,16 @@ const rw: Catalog = {
         'Ubwishingizi buri munsi ya 1,25: amafaranga yinjira ntashobora kwishyura igice.',
     'admin.decision.reason_code.RESTRICTION_ACTIVE':
         "Inzitizi y'inguzanyo iriho ibuza kongera kuguza.",
+    'admin.decision.reason_code.QUOTE_STALE':
+        "Byafunze ubwabyo: imibare itanga byashingiyeho yarahindutse, bityo itanga ntikiri iy'ubu.",
+    'admin.decision.reason_code.AUTHORITY_CHANGED':
+        'Byafunze ubwabyo: abasinyira ikigo barahindutse nyuma yo gusinya.',
+    'admin.decision.reason_code.TERMS_CHANGED':
+        'Byafunze ubwabyo: amabwiriza ya Rozine yarahindutse nyuma yo gusinya.',
+    'admin.decision.reason_code.ENGINE_GATE_FAILED':
+        'Byafunze ubwabyo: itanga ntirikinyura mu igenzura ryatangajwe.',
+    'admin.decision.reason_code.SIGNATURES_REQUIRED':
+        'Byafunze ubwabyo: imikono yabyo ntikigaragaza itanga.',
     'admin.applications.term_only': 'Amezi {term}',
     'admin.applications.decision.approve': 'Kwemeza byikora',
     'admin.applications.decision.reject': 'Ikimenyetso: kwanga',
@@ -3426,6 +3461,7 @@ const rw: Catalog = {
     'admin.applications.state.escalated': 'Byazamuwe',
     'admin.applications.state.approved': 'Byemejwe',
     'admin.applications.state.rejected': 'Byanzwe',
+    'admin.applications.state.closed': 'Byafunzwe',
     'admin.review.label': 'Isuzuma ryo kwemeza, {business}',
     'admin.review.eyebrow': 'Isuzuma ryo kwemeza',
     'admin.review.recommend.approve': 'Inama: Emeza',
@@ -8489,6 +8525,9 @@ const rw: Catalog = {
     'investor.notices.business.application_approved.title': 'Ubusabe bwemejwe',
     'investor.notices.business.application_approved.body':
         '{title} yemerewe {amount} mu mezi {months}. Suzuma kandi usinye kugira ngo ikusanyamari ritangazwe.',
+    'investor.notices.business.application_closed.title': 'Ubusabe bwafunzwe',
+    'investor.notices.business.application_closed.body':
+        '{title} ya {amount} yafunzwe kuko itanga ryayo ritagishobora kwemezwa. Tangira ubusabe bushya kugira ngo ubone itanga rishya.',
     'investor.notices.business.repayment_received.title': 'Kwishyura kwakiriwe',
     'investor.notices.business.repayment_received.body':
         '{amount} yishyuwe ivuye mu gikapu cyawe kuri {title}, igice {instalments}.',
@@ -9405,6 +9444,7 @@ const rw: Catalog = {
     'admin.exceptions.kind.audit': 'Igenzura ryihuse ryatinze',
     'admin.exceptions.kind.complaint': 'Ikirego',
     'admin.exceptions.kind.cart_release': "Irekurwa ry'agakapu",
+    'admin.exceptions.kind.disbursement': 'Amafaranga atarishyurwa',
     'admin.exceptions.handle': 'Kurikirana',
     'admin.exceptions.handle_named': 'Kurikirana {reference}',
     'admin.exceptions.due': 'Kigomba gukemurwa {time}',
@@ -9932,6 +9972,44 @@ const rw: Catalog = {
     'admin.coverage.status.standing':
         'Uruhushya cyangwa uko ahagaze ntibigezweho',
     'admin.servicing.title': 'Inguzanyo ziri kwishyurwa',
+    'admin.nav.audits': 'Ibikorwa by’igenzura',
+    'admin.section.audits.title': 'Ibikorwa by’igenzura',
+    'admin.section.audits.subtitle':
+        'Igenzura ryose rikiri mu nzira, kuva ryoherejwe kugeza risinywe. Rifungure ukore kuri paji y’ikigo.',
+    'admin.section.audits.search': 'Shakisha…',
+    'admin.audits.caption':
+        'Igenzura ryatinze n’iryo nta mufatanyabikorwa ushobora gufata riza mbere muri Bikeneye igikorwa. Icyemezo cyose gifatirwa kuri paji y’ikigo.',
+    'admin.audits.reports_link': 'Ikurikirana ry’amaraporo',
+    'admin.audits.stats.needs_action': 'Bikeneye igikorwa',
+    'admin.audits.stats.flash': 'Igenzura rya Flash rifunguye',
+    'admin.audits.stats.dispatching': 'Bitegereje umufatanyabikorwa',
+    'admin.audits.stats.cosign': 'Byashyizweho kashe, bitarasohoka',
+    'admin.audits.filter': 'Icyiciro cy’igenzura',
+    'admin.audits.tab.needs_action': 'Bikeneye igikorwa',
+    'admin.audits.tab.flash': 'Flash amasaha 24',
+    'admin.audits.tab.dispatching': 'Kohereza',
+    'admin.audits.tab.fieldwork': 'Ku kibuga',
+    'admin.audits.tab.cosign': 'Gusinya',
+    'admin.audits.tab.sealed': 'Byasohotse',
+    'admin.audits.tab.all': 'Byose',
+    'admin.audits.table': 'Igenzura',
+    'admin.audits.col.business': 'Ikigo',
+    'admin.audits.col.stage': 'Icyiciro',
+    'admin.audits.col.partner': 'Umufatanyabikorwa w’igenzura',
+    'admin.audits.col.clock': 'Igihe',
+    'admin.audits.col.action': 'Igikorwa',
+    'admin.audits.stage.waiting': 'Bitegereje koherezwa',
+    'admin.audits.stage.offered': 'Byatanzwe',
+    'admin.audits.stage.needs_partner':
+        'Nta mufatanyabikorwa ushobora kubifata',
+    'admin.audits.accept_by': 'Kwemera mbere ya {date}',
+    'admin.audits.late': 'Byatinze',
+    'admin.audits.left': 'Hasigaye {time}',
+    'admin.audits.overdue_by': 'Byarenzeho {time}',
+    'admin.audits.open': 'Fungura',
+    'admin.audits.open_named': 'Fungura {business}',
+    'admin.audits.empty_title': 'Nta kintu kirimo',
+    'admin.audits.empty_body': 'Nta genzura riri kuri iki cyiciro ubu.',
     'admin.nav.arrears': 'Ibirarane',
     'admin.section.arrears.title': 'Ibirarane n’ibyananiranye',
     'admin.section.arrears.subtitle':

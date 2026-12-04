@@ -9,12 +9,12 @@ use App\Application\Operations\Contracts\ExceptionActions;
 /**
  * `exception.assign`, `exception.escalate` and `exception.resolve` (`exceptions.view`, #813; BRS
  * ADM-R04, LED-R05): staff give an open exception an owner, escalate it with a reason, or resolve a
- * variance, halt or overdue audit with a written resolution, which closes it. A complaint is resolved
+ * variance, halt, overdue audit or unpaid raise (#810) with a written resolution, which closes it. A complaint is resolved
  * on Complaints and a stuck cart release by retrying it, so neither is resolved here.
  */
 final readonly class HandleException
 {
-    public const array KINDS = ['variance', 'halt', 'audit', 'complaint', 'cart_release'];
+    public const array KINDS = ['variance', 'halt', 'audit', 'complaint', 'cart_release', 'disbursement'];
 
     public function __construct(private ExceptionActions $actions, private BrowseExceptions $exceptions) {}
 

@@ -2369,6 +2369,27 @@ const fr: Catalog = {
     'admin.design.messaging.campaigns.title': 'Campagnes',
     'admin.design.messaging.campaigns.empty':
         'Aucune campagne à afficher pour le moment.',
+    'admin.messaging.broadcast.open': 'Nouvelle diffusion',
+    'admin.messaging.broadcast.title': 'Envoyer une diffusion',
+    'admin.messaging.broadcast.explain':
+        'Pour un arrêt du marché, une liquidation ou toute information que chaque compte doit connaître. Chaque personne la reçoit dans l’application et par e-mail.',
+    'admin.messaging.broadcast.audience': 'Destinataires',
+    'admin.messaging.broadcast.subject': 'Objet',
+    'admin.messaging.broadcast.body': 'Message',
+    'admin.messaging.broadcast.cancel': 'Annuler',
+    'admin.messaging.broadcast.continue': 'Continuer',
+    'admin.messaging.broadcast.stage_title': 'Envoyer cette diffusion',
+    'admin.messaging.broadcast.stage_body':
+        '« {subject} » sera envoyé à {audience} dans l’application et par e-mail. Il ne peut pas être rappelé.',
+    'admin.messaging.broadcast.cta': 'Envoyer la diffusion',
+    'admin.messaging.broadcast.placeholder':
+        'Pourquoi envoyez-vous ce message ? Par exemple : marché suspendu selon SEC-R08 pendant le rapprochement.',
+    'admin.messaging.broadcast.sent': '{delivered} sur {recipients} · {date}',
+    'admin.messaging.trigger.platform.announcement':
+        'Quand la Conformité ou un super-admin envoie une diffusion',
+    'admin.messaging.template.account.platform_announcement':
+        'Message de Rozine',
+    'investor.notices.platform.announcement.title': 'Message de Rozine',
     'admin.design.messaging.history.title': 'Historique',
     'admin.design.messaging.history.empty':
         'Aucun message à afficher pour le moment.',
@@ -2453,6 +2474,8 @@ const fr: Catalog = {
         'Le prestataire confirme un dépôt de l’entreprise',
     'admin.messaging.trigger.business.application_approved':
         'Une demande de note est approuvée',
+    'admin.messaging.trigger.business.application_closed':
+        'Une demande soumise ne peut plus être approuvée et se clôture',
     'admin.messaging.trigger.business.raise_expired':
         'La levée se clôt sans atteindre son objectif',
     'admin.messaging.trigger.business.raise_funded':
@@ -3405,6 +3428,7 @@ const fr: Catalog = {
     'admin.applications.tab.escalated': 'Escaladées',
     'admin.applications.tab.approved': 'Approuvées',
     'admin.applications.tab.rejected': 'Refusées',
+    'admin.applications.tab.closed': 'Clôturées',
     'admin.applications.table': 'Demandes',
     'admin.applications.col.business': 'Entreprise · Titre',
     'admin.applications.col.sector': 'Secteur',
@@ -3423,6 +3447,16 @@ const fr: Catalog = {
         "Couverture inférieure à 1,25 : les flux de trésorerie ne couvrent pas l'échéance.",
     'admin.decision.reason_code.RESTRICTION_ACTIVE':
         'Une restriction de crédit active bloque tout nouvel emprunt.',
+    'admin.decision.reason_code.QUOTE_STALE':
+        "Clôturée d'office : les chiffres de l'offre ont changé, l'offre n'est donc plus à jour.",
+    'admin.decision.reason_code.AUTHORITY_CHANGED':
+        "Clôturée d'office : les signataires de l'entreprise ont changé après la signature.",
+    'admin.decision.reason_code.TERMS_CHANGED':
+        "Clôturée d'office : les conditions de Rozine ont changé après la signature.",
+    'admin.decision.reason_code.ENGINE_GATE_FAILED':
+        "Clôturée d'office : l'offre ne passe plus les contrôles publiés.",
+    'admin.decision.reason_code.SIGNATURES_REQUIRED':
+        "Clôturée d'office : ses signatures ne couvrent plus l'offre.",
     'admin.applications.term_only': '{term} mois',
     'admin.applications.decision.approve': 'Approbation auto',
     'admin.applications.decision.reject': 'Signal : refus',
@@ -3439,6 +3473,7 @@ const fr: Catalog = {
     'admin.applications.state.escalated': 'Escaladée',
     'admin.applications.state.approved': 'Approuvée',
     'admin.applications.state.rejected': 'Refusée',
+    'admin.applications.state.closed': 'Clôturée',
     'admin.review.label': 'Examen de souscription, {business}',
     'admin.review.eyebrow': 'Examen de souscription',
     'admin.review.recommend.approve': 'Recommandation : approuver',
@@ -8531,6 +8566,9 @@ const fr: Catalog = {
     'investor.notices.business.application_approved.title': 'Demande approuvée',
     'investor.notices.business.application_approved.body':
         '{title} est approuvée pour {amount} sur {months} mois. Relisez et signez pour publier la levée.',
+    'investor.notices.business.application_closed.title': 'Demande clôturée',
+    'investor.notices.business.application_closed.body':
+        '{title} pour {amount} est clôturée car son offre ne peut plus être approuvée. Lancez une nouvelle demande pour obtenir une offre à jour.',
     'investor.notices.business.repayment_received.title': 'Remboursement reçu',
     'investor.notices.business.repayment_received.body':
         '{amount} a été payé depuis votre portefeuille pour {title}, échéance {instalments}.',
@@ -9447,6 +9485,7 @@ const fr: Catalog = {
     'admin.exceptions.kind.audit': 'Audit éclair en retard',
     'admin.exceptions.kind.complaint': 'Réclamation',
     'admin.exceptions.kind.cart_release': 'Libération de panier',
+    'admin.exceptions.kind.disbursement': 'Levée non versée',
     'admin.exceptions.handle': 'Traiter',
     'admin.exceptions.handle_named': 'Traiter {reference}',
     'admin.exceptions.due': 'Échéance {time}',
@@ -9978,6 +10017,44 @@ const fr: Catalog = {
     'admin.coverage.status.weekly': 'A atteint sa limite hebdomadaire',
     'admin.coverage.status.standing': 'Licence ou statut non à jour',
     'admin.servicing.title': 'Notes en remboursement',
+    'admin.nav.audits': 'Opérations d’audit',
+    'admin.section.audits.title': 'Opérations d’audit',
+    'admin.section.audits.subtitle':
+        'Tous les audits en cours, de l’envoi à la contre-signature. Ouvrez-en un pour agir depuis la page de l’entreprise.',
+    'admin.section.audits.search': 'Rechercher…',
+    'admin.audits.caption':
+        'Les audits en retard et ceux qu’aucun partenaire ne peut prendre passent en premier sous À traiter. Chaque décision se prend sur la page de l’entreprise.',
+    'admin.audits.reports_link': 'Suivi des rapports',
+    'admin.audits.stats.needs_action': 'À traiter',
+    'admin.audits.stats.flash': 'Audits Flash ouverts',
+    'admin.audits.stats.dispatching': 'En attente d’un partenaire',
+    'admin.audits.stats.cosign': 'Scellés, pas encore publiés',
+    'admin.audits.filter': 'Étape de l’audit',
+    'admin.audits.tab.needs_action': 'À traiter',
+    'admin.audits.tab.flash': 'Flash 24 h',
+    'admin.audits.tab.dispatching': 'Attribution',
+    'admin.audits.tab.fieldwork': 'Terrain',
+    'admin.audits.tab.cosign': 'Contre-signature',
+    'admin.audits.tab.sealed': 'Publiés',
+    'admin.audits.tab.all': 'Tous',
+    'admin.audits.table': 'Audits',
+    'admin.audits.col.business': 'Entreprise',
+    'admin.audits.col.stage': 'Étape',
+    'admin.audits.col.partner': 'Partenaire d’audit',
+    'admin.audits.col.clock': 'Délai',
+    'admin.audits.col.action': 'Action',
+    'admin.audits.stage.waiting': 'En attente d’offre',
+    'admin.audits.stage.offered': 'Proposé',
+    'admin.audits.stage.needs_partner': 'Aucun partenaire disponible',
+    'admin.audits.accept_by': 'À accepter avant {date}',
+    'admin.audits.late': 'En retard',
+    'admin.audits.left': 'Reste {time}',
+    'admin.audits.overdue_by': 'Dépassé de {time}',
+    'admin.audits.open': 'Ouvrir',
+    'admin.audits.open_named': 'Ouvrir {business}',
+    'admin.audits.empty_title': 'Rien ici',
+    'admin.audits.empty_body':
+        'Aucun audit n’est à cette étape pour le moment.',
     'admin.nav.arrears': 'Impayés',
     'admin.section.arrears.title': 'Impayés et défauts',
     'admin.section.arrears.subtitle':

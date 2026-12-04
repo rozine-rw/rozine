@@ -40,7 +40,7 @@ const BAND_FILL = {
     distressed: 'bg-[#9c3a0a] dark:bg-[#ff8285]',
 } as const;
 
-const RESOLVED = new Set(['approved', 'rejected']);
+const RESOLVED = new Set(['approved', 'rejected', 'closed']);
 
 /** The live index searches by `search` and starts from the first page, with no drawer open. */
 const SEARCH_QUERY = { param: 'search', clears: ['before', 'application'] };
@@ -199,7 +199,8 @@ function QueueRow({
                 ) : (
                     <>
                         <ApplicationStateChip state={row.state} />
-                        {row.state === 'rejected' && (
+                        {(row.state === 'rejected' ||
+                            row.state === 'closed') && (
                             <span className="max-w-[220px] truncate text-right text-[11px] text-rz-muted">
                                 {decisionReason(row.decision)}
                             </span>

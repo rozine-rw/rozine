@@ -1887,6 +1887,10 @@ export type InvestorNotice = {
           facts: Money & { title: string; term_months: string };
       }
     | {
+          kind: 'business.application_closed';
+          facts: Money & { title: string; term_months: string; reason: string };
+      }
+    | {
           kind: 'business.repayment_received';
           facts: Money & {
               repayment_id: string;
@@ -1928,6 +1932,11 @@ export type InvestorNotice = {
               | 'support.complaint_answered'
               | 'support.complaint_resolved';
           facts: { reference: string };
+      }
+    | {
+          /** A broadcast from Rozine (#823): the subject and message staff wrote. */
+          kind: 'platform.announcement';
+          facts: { subject: string; body: string };
       }
     | {
           kind: 'auditor.job_offered';

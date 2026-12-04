@@ -15,8 +15,8 @@
         }
     },
     "nonCriticalApprovals": {},
-    "sourceManifestSha256": "cdf1b6dbdb8d81d38a1e15044dce768eef249c0a2e32f86c8c93a67302edfd01",
-    "coverageSetSha256": "ccaaf0b4b3ef56567370b42ce0c31ad55df303ae4ae63b287e349a078011d597",
+    "sourceManifestSha256": "fe49bc34ad6b8695961f2b8d2e35d20faeaf82c41d0e5598e97422e57010d5ef",
+    "coverageSetSha256": "696dc1299322be0a91192c925edcfef2ced72cd6572723806f52aec6abf98b0a",
     "thresholds": {
         "critical": {
             "global": {
@@ -63,6 +63,7 @@
         "resources/js/components/admin/kind-meta.ts",
         "resources/js/components/admin/kyc-documents.tsx",
         "resources/js/components/admin/kyc-review.tsx",
+        "resources/js/components/admin/ledger/correct-panel.tsx",
         "resources/js/components/admin/ledger/entry-drawer.tsx",
         "resources/js/components/admin/market-oversight.tsx",
         "resources/js/components/admin/parties/action-log.tsx",
@@ -76,6 +77,7 @@
         "resources/js/components/admin/parties/party-sections.tsx",
         "resources/js/components/admin/parties/pending-staff-approvals.tsx",
         "resources/js/components/admin/parties/permission-matrix.tsx",
+        "resources/js/components/admin/parties/recovery-panel.tsx",
         "resources/js/components/admin/parties/review-queue.tsx",
         "resources/js/components/admin/parties/role-application-drawer.tsx",
         "resources/js/components/admin/parties/role-application-queue.tsx",
@@ -428,6 +430,7 @@
         "resources/js/pages/admin/access-requests.tsx",
         "resources/js/pages/admin/applications.tsx",
         "resources/js/pages/admin/audit-reports.tsx",
+        "resources/js/pages/admin/audits.tsx",
         "resources/js/pages/admin/auth/login.tsx",
         "resources/js/pages/admin/book.tsx",
         "resources/js/pages/admin/complaints.tsx",

@@ -80,6 +80,7 @@ import RoleAccessRequestController from './RoleAccessRequestController'
 import RoleBookmarkController from './RoleBookmarkController'
 import Settings from './Settings'
 import StaffNotesController from './StaffNotesController'
+import StaffAuditOperationsController from './StaffAuditOperationsController'
 import StaffAuditReportController from './StaffAuditReportController'
 import StaffPolicyChangeController from './StaffPolicyChangeController'
 import StaffSectionController from './StaffSectionController'
@@ -87,6 +88,7 @@ import StaffAccountFreezeController from './StaffAccountFreezeController'
 import StaffUserDirectoryController from './StaffUserDirectoryController'
 import StaffAccountRecoveryController from './StaffAccountRecoveryController'
 import StaffInstitutionDirectoryController from './StaffInstitutionDirectoryController'
+import StaffBroadcastController from './StaffBroadcastController'
 import StaffLedgerCorrectionController from './StaffLedgerCorrectionController'
 import StaffCartReleaseController from './StaffCartReleaseController'
 import StaffExceptionActionController from './StaffExceptionActionController'
@@ -179,6 +181,7 @@ const Controllers = {
     RoleBookmarkController: Object.assign(RoleBookmarkController, RoleBookmarkController),
     Settings: Object.assign(Settings, Settings),
     StaffNotesController: Object.assign(StaffNotesController, StaffNotesController),
+    StaffAuditOperationsController: Object.assign(StaffAuditOperationsController, StaffAuditOperationsController),
     StaffAuditReportController: Object.assign(StaffAuditReportController, StaffAuditReportController),
     StaffPolicyChangeController: Object.assign(StaffPolicyChangeController, StaffPolicyChangeController),
     StaffSectionController: Object.assign(StaffSectionController, StaffSectionController),
@@ -186,6 +189,7 @@ const Controllers = {
     StaffUserDirectoryController: Object.assign(StaffUserDirectoryController, StaffUserDirectoryController),
     StaffAccountRecoveryController: Object.assign(StaffAccountRecoveryController, StaffAccountRecoveryController),
     StaffInstitutionDirectoryController: Object.assign(StaffInstitutionDirectoryController, StaffInstitutionDirectoryController),
+    StaffBroadcastController: Object.assign(StaffBroadcastController, StaffBroadcastController),
     StaffLedgerCorrectionController: Object.assign(StaffLedgerCorrectionController, StaffLedgerCorrectionController),
     StaffCartReleaseController: Object.assign(StaffCartReleaseController, StaffCartReleaseController),
     StaffExceptionActionController: Object.assign(StaffExceptionActionController, StaffExceptionActionController),

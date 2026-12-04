@@ -872,6 +872,33 @@ describe('The live staff applications index (#147)', () => {
         ).toHaveTextContent('Needs review');
     });
 
+    it('shows a closed application with its reason and no review link (#820)', () => {
+        const fixture = props(liveFixture);
+        fixture.applications[0] = {
+            ...fixture.applications[0],
+            state: 'closed',
+            link: null,
+            decision: {
+                code: 'reject',
+                reason: '',
+                reason_code: 'QUOTE_STALE',
+            },
+        };
+        render(<AdminApplications {...fixture} />);
+
+        const [, closed] = screen.getAllByRole('row');
+
+        expect(within(closed).getByText('Closed')).toBeInTheDocument();
+        expect(
+            within(closed).getByText(
+                'Closed on its own: the figures its offer was based on changed, so the offer is no longer current.',
+            ),
+        ).toBeInTheDocument();
+        expect(
+            within(closed).queryByRole('link', { name: /Review/ }),
+        ).not.toBeInTheDocument();
+    });
+
     it('marks a row without a capacity figure while another row has one', () => {
         const fixture = props(liveFixture);
         fixture.applications[1].capacity_used_pct = 40;

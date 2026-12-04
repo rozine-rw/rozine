@@ -90,3 +90,60 @@ export type AdminAuditReportsProps = AdminFrameShellProps & {
     /** The newest published reports, whichever view is chosen. */
     published: AuditRegisterRow[];
 };
+
+/* ------------------------------------------------------------------------------------------ */
+/* Audit operations board (`audit.reports.view`)                                               */
+/* ------------------------------------------------------------------------------------------ */
+
+/** Where an audit stands: before a partner accepts it, or its report's state once one has. */
+export type AuditOperationsStage =
+    | 'waiting'
+    | 'offered'
+    | 'needs_partner'
+    | AuditRegisterStatus;
+
+export type AuditOperationsRow = {
+    /** The audit assignment. */
+    id: string;
+    business: string;
+    kind: 'flash' | 'monthly';
+    /** The audited month's first day; null for a Flash Audit. */
+    period: string | null;
+    stage: AuditOperationsStage;
+    /** The partner it is offered to or accepted by. */
+    auditor: string | null;
+    due_at: string | null;
+    /** While offered: when the partner must answer by. */
+    accept_by: string | null;
+    cosign_by: string | null;
+    /** Past its due date and not yet sealed. */
+    late: boolean;
+    owes: 'auditor' | 'business' | null;
+    reminded_at: string | null;
+    /** The Business's own page, for staff who may see Businesses; Remind as Reports oversight offers it. */
+    links: { workspace: RouteLink | null; remind: RouteAction | null };
+};
+
+export type AuditOperationsTabKey =
+    | 'needs_action'
+    | 'flash'
+    | 'dispatching'
+    | 'fieldwork'
+    | 'cosign'
+    | 'sealed'
+    | 'all';
+
+export type AdminAuditOperationsProps = AdminFrameShellProps & {
+    stats: {
+        key: 'needs_action' | 'flash' | 'dispatching' | 'cosign';
+        value: StatValue;
+    }[];
+    tabs: {
+        key: AuditOperationsTabKey;
+        count: number;
+        link: RouteLink;
+        active: boolean;
+    }[];
+    rows: AuditOperationsRow[];
+    links: { reports: RouteLink };
+};
