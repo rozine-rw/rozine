@@ -6,6 +6,7 @@ namespace App\Application\Operations;
 
 use App\Application\Identity\AuthorizeStaffPermission;
 use App\Application\Identity\Contracts\Complaints;
+use App\Application\Identity\Contracts\ScreeningCases;
 use App\Application\Operations\Contracts\AccountHolds;
 use App\Application\Operations\Contracts\ExceptionActions;
 use App\Application\Operations\Contracts\OverdueAudits;
@@ -29,7 +30,9 @@ use Carbon\CarbonImmutable;
  * (ADM-R04): a variance is due within a day of opening, as reconciliation runs daily; a late
  * complaint and an overdue audit are due at the clock they passed; a halt at its expiry, if any; a
  * stuck cart release at the moment the hold should have settled; an unpaid raise when it funded. Only a variance, halt, audit or unpaid raise is
- * resolved here: a complaint is resolved on Complaints and a cart release by retrying it.
+ * resolved here: a complaint is resolved on Complaints and a cart release by retrying it. A possible
+ * sanctions or PEP match (#817; BRS KYC-R04) has no deadline; only Compliance (`screening.clear`)
+ * sees it, and resolving it clears the match with the recorded reason.
  *
  * @phpstan-import-type BreakRecord from ReconciliationStore
  * @phpstan-import-type Hold from AccountHolds
@@ -54,6 +57,10 @@ use Carbon\CarbonImmutable;
  *     id: string, business_id: string, business: string, title: string, amount: string, funded_at: string,
  *     reason: 'PAYOUT_SOURCE_UNAVAILABLE'|'OUTSIDE_MONEY_SIMULATION'|'NOT_OPENED', age_days: int, deadline: string, handling: State
  * }
+ * @phpstan-type ScreeningMatch array{
+ *     id: string, party_id: string, name: string, list: 'UN'|'OFAC'|'EU'|'PEP', entry: string, source: 'investor'|'business_person',
+ *     business: string|null, verification_id: string|null, opened_at: string, age_days: int, deadline: null, handling: State
+ * }
  * @phpstan-type LateComplaint array{
  *     id: string, reference: string, party_id: string, role: 'investor'|'business', customer: string, stage: 'acknowledge'|'resolve', due_at: string, age_days: int, deadline: string|null, handling: State
  * }
@@ -63,26 +70,32 @@ final readonly class BrowseExceptions
     private const string ZONE = 'Africa/Kigali';
 
     /** The kinds of exception resolved on this queue; the others have their own remedy. */
-    public const array RESOLVABLE = ['variance', 'halt', 'audit', 'disbursement'];
+    public const array RESOLVABLE = ['variance', 'halt', 'audit', 'disbursement', 'screening'];
 
     public function __construct(private ReconciliationStore $reconciliation, private AccountHolds $holds, private OverdueAudits $audits, private Complaints $complaints,
-        private AuthorizeStaffPermission $staff, private CartCheckouts $checkouts, private ExceptionActions $actions, private UnpaidFundedRaises $raises) {}
+        private AuthorizeStaffPermission $staff, private CartCheckouts $checkouts, private ExceptionActions $actions, private UnpaidFundedRaises $raises,
+        private ScreeningCases $screening) {}
 
     /**
      * @return array{variances: list<Variance>, halts: list<Halt>, audits: list<Audit>, complaints: list<LateComplaint>, cart_releases: list<StuckCartRelease>,
-     *     disbursements: list<UnpaidRaiseException>, owners: list<Owner>}
+     *     disbursements: list<UnpaidRaiseException>, screenings: list<ScreeningMatch>, owners: list<Owner>}
      */
     public function handle(int $actorId): array
     {
         $this->staff->check($actorId, 'exceptions.view');
+        $open = $this->open();
+        // A possible sanctions or PEP match is Compliance's alone to see and clear (#817).
+        if (! in_array('screening.clear', $this->staff->permissions($actorId), true)) {
+            $open['screenings'] = [];
+        }
 
-        return [...$this->open(), 'owners' => $this->actions->owners()];
+        return [...$open, 'owners' => $this->actions->owners()];
     }
 
     /**
      * Whether this exception is in the queue now, unresolved.
      *
-     * @param  'variance'|'halt'|'audit'|'complaint'|'cart_release'|'disbursement'  $kind
+     * @param  'variance'|'halt'|'audit'|'complaint'|'cart_release'|'disbursement'|'screening'  $kind
      */
     public function isOpen(string $kind, string $subjectId): bool
     {
@@ -94,12 +107,14 @@ final readonly class BrowseExceptions
             'complaint' => array_column($open['complaints'], 'id'),
             'cart_release' => array_column($open['cart_releases'], 'checkout_id'),
             'disbursement' => array_column($open['disbursements'], 'id'),
+            'screening' => array_column($open['screenings'], 'id'),
         };
 
         return in_array(strtolower($subjectId), $ids, true);
     }
 
-    /** @return array{variances: list<Variance>, halts: list<Halt>, audits: list<Audit>, complaints: list<LateComplaint>, cart_releases: list<StuckCartRelease>, disbursements: list<UnpaidRaiseException>} */
+    /** @return array{variances: list<Variance>, halts: list<Halt>, audits: list<Audit>, complaints: list<LateComplaint>, cart_releases: list<StuckCartRelease>, disbursements: list<UnpaidRaiseException>,
+     *     screenings: list<ScreeningMatch>} */
     private function open(): array
     {
         $now = CarbonImmutable::now(self::ZONE);
@@ -171,7 +186,14 @@ final readonly class BrowseExceptions
                 'handling' => $handling('disbursement', $raise['id'])];
         }
 
+        $screenings = [];
+        foreach ($this->screening->open() as $case) {
+            $opened = $kigali($case['opened_at']);
+            $screenings[] = [...$case, 'opened_at' => $opened->toIso8601String(), 'age_days' => $age($opened), 'deadline' => null,
+                'handling' => $handling('screening', $case['id'])];
+        }
+
         return ['variances' => $variances, 'halts' => $halts, 'audits' => $audits, 'complaints' => $complaints, 'cart_releases' => $releases,
-            'disbursements' => $disbursements];
+            'disbursements' => $disbursements, 'screenings' => $screenings];
     }
 }

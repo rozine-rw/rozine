@@ -413,6 +413,10 @@ const rw: Catalog = {
         'Iyi nomero y’indangamuntu yamaze kwemezwa ku wundi muntu, ntishobora kwemezwa. Subiza igenzura kugira ngo nyirayo agenzure indangamuntu yatanze.',
     'admin.kyc.blocked.IDENTITY_VERIFIED_FOR_ANOTHER_PERSON_reason':
         'Nomero y’indangamuntu watanze yamaze kwemezwa kuri konti indi. Yigenzure maze wongere wohereze.',
+    'admin.kyc.checks.blocked.SCREENING_MATCH':
+        "Izina rishobora kuba riri ku rutonde rw'ibihano cyangwa urw'abanyapolitiki",
+    'admin.kyc.blocked.SCREENING_MATCH':
+        "Izina rishobora kuba riri ku rutonde rw'ibihano cyangwa urw'abanyapolitiki ryahagaritse iri genzura. Ishami rya Compliance ribanza kurikuraho muri Exceptions mbere yo kwemeza; niba ari ukuri, subiza iri genzura.",
     'role.apply.people.share_number':
         'Andika umugabane mu mibare, nka 25 cyangwa 25.5.',
     'suite.app.switch.kyc_fix_summary':
@@ -4015,6 +4019,9 @@ const rw: Catalog = {
         'Guhagarika ibyashyizwe ku isoko',
     'admin.permission_detail.secondary.listings.cancel':
         'Guhagarika ikintu kimwe cyashyizwe ku isoko ryo kongera kugurisha, hatanzwe impamvu igaragarira ugurisha.',
+    'admin.permission.screening.clear': "Gukuraho amazina ahuye n'urutonde",
+    'admin.permission_detail.screening.clear':
+        "Gukuraho izina rishobora kuba riri ku rutonde rw'ibihano cyangwa urw'abanyapolitiki, hamwe n'impamvu yanditswe.",
     'admin.parties.you': 'Wowe',
     'admin.parties.drawer_label': "{name}, amakuru y'uruhande",
     'admin.parties.type.business': 'Ikigo',
@@ -9492,6 +9499,7 @@ const rw: Catalog = {
     'admin.exceptions.kind.complaint': 'Ikirego',
     'admin.exceptions.kind.cart_release': "Irekurwa ry'agakapu",
     'admin.exceptions.kind.disbursement': 'Amafaranga atarishyurwa',
+    'admin.exceptions.kind.screening': "Izina rihuye n'urutonde",
     'admin.exceptions.handle': 'Kurikirana',
     'admin.exceptions.handle_named': 'Kurikirana {reference}',
     'admin.exceptions.due': 'Kigomba gukemurwa {time}',

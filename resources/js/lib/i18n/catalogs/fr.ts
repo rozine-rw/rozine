@@ -423,6 +423,10 @@ const fr: Catalog = {
         'Ce numéro de pièce est déjà vérifié pour une autre personne, il ne peut donc pas être approuvé. Renvoyez la vérification pour que la personne contrôle la pièce indiquée.',
     'admin.kyc.blocked.IDENTITY_VERIFIED_FOR_ANOTHER_PERSON_reason':
         'Le numéro de pièce indiqué est déjà vérifié sur un autre compte. Vérifiez-le et renvoyez votre demande.',
+    'admin.kyc.checks.blocked.SCREENING_MATCH':
+        'Correspondance possible avec une liste de sanctions ou de PPE',
+    'admin.kyc.blocked.SCREENING_MATCH':
+        'Une correspondance possible avec une liste de sanctions ou de PPE bloque cette vérification. La Conformité la lève dans Exceptions avant toute approbation ; si la correspondance est réelle, renvoyez la vérification.',
     'role.apply.people.share_number':
         'Indiquez la part en chiffres, par exemple 25 ou 25,5.',
     'suite.app.switch.kyc_fix_summary':
@@ -4040,6 +4044,9 @@ const fr: Catalog = {
         'Annuler des annonces de revente',
     'admin.permission_detail.secondary.listings.cancel':
         'Annuler une annonce de revente, avec un motif montré au vendeur.',
+    'admin.permission.screening.clear': 'Lever les correspondances de filtrage',
+    'admin.permission_detail.screening.clear':
+        'Lever une correspondance possible avec une liste de sanctions ou de PPE, avec un motif enregistré.',
     'admin.parties.you': 'Vous',
     'admin.parties.drawer_label': '{name}, fiche de la partie',
     'admin.parties.type.business': 'Entreprise',
@@ -9537,6 +9544,7 @@ const fr: Catalog = {
     'admin.exceptions.kind.complaint': 'Réclamation',
     'admin.exceptions.kind.cart_release': 'Libération de panier',
     'admin.exceptions.kind.disbursement': 'Levée non versée',
+    'admin.exceptions.kind.screening': 'Correspondance de filtrage',
     'admin.exceptions.handle': 'Traiter',
     'admin.exceptions.handle_named': 'Traiter {reference}',
     'admin.exceptions.due': 'Échéance {time}',

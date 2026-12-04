@@ -409,6 +409,10 @@ const en = {
         'This ID number is already verified for another person, so it can’t be approved. Send the check back so the person can check the ID they gave.',
     'admin.kyc.blocked.IDENTITY_VERIFIED_FOR_ANOTHER_PERSON_reason':
         'The ID number you gave is already verified on another account. Please check it and send again.',
+    'admin.kyc.checks.blocked.SCREENING_MATCH':
+        'Possible sanctions or PEP list match',
+    'admin.kyc.blocked.SCREENING_MATCH':
+        'A possible sanctions or PEP list match holds this check. Compliance clears it on Exceptions before it can be approved; if the match is real, send the check back.',
     'role.apply.people.share_number':
         'Enter the share as a number, like 25 or 25.5.',
     'suite.app.switch.kyc_fix_summary':
@@ -3855,6 +3859,9 @@ const en = {
     'admin.permission.secondary.listings.cancel': 'Cancel resale listings',
     'admin.permission_detail.secondary.listings.cancel':
         'Cancel one resale listing, with a reason shown to the seller.',
+    'admin.permission.screening.clear': 'Clear screening matches',
+    'admin.permission_detail.screening.clear':
+        'Clear a possible sanctions or PEP list match, with a recorded reason.',
     'admin.parties.you': 'You',
     'admin.parties.drawer_label': '{name}, party record',
     'admin.parties.type.business': 'Business',
@@ -9198,6 +9205,7 @@ const en = {
     'admin.exceptions.kind.complaint': 'Complaint',
     'admin.exceptions.kind.cart_release': 'Cart release',
     'admin.exceptions.kind.disbursement': 'Raise not paid out',
+    'admin.exceptions.kind.screening': 'Screening match',
     'admin.exceptions.handle': 'Handle',
     'admin.exceptions.handle_named': 'Handle {reference}',
     'admin.exceptions.due': 'Due {time}',
