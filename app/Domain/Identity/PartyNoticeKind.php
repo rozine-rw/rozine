@@ -9,7 +9,7 @@ namespace App\Domain\Identity;
  * names the facts it carries; the client words them from its catalogs, and the notice opens the
  * screen that already holds the record. A KYC received, a verification result, a role application received,
  * sent back with the items to change, approved or rejected (24 Nov 2026), a refunded raise, a sent withdrawal,
- * a confirmed purchase, an issued Holding, a Business's approved application, its expired raise and its monthly reporting window, and an Audit
+ * a confirmed purchase, an issued Holding, a Business's approved application, an application that closed because it can never be released (#820), its expired raise and its monthly reporting window, and an Audit
  * Partner's accreditation decision and job offers are also e-mailed, as is every staff or halt action on resale: a cancelled listing
  * and its reason, a reservation a halt released, and the reopening when the halt is lifted (SEC-R08, SEC-R09). Rozine's answer to a complaint and its
  * resolution are in-app only, as are a Business's visit-ready checklist notices (D−14, and D−11 for the
@@ -44,6 +44,7 @@ enum PartyNoticeKind: string
     case NewDevice = 'security.new_device';
     case BusinessDepositReceived = 'business.deposit_received';
     case BusinessApplicationApproved = 'business.application_approved';
+    case BusinessApplicationClosed = 'business.application_closed';
     case BusinessRaiseExpired = 'business.raise_expired';
     case BusinessRaiseFunded = 'business.raise_funded';
     case BusinessDisbursementSent = 'business.disbursement_sent';
@@ -73,7 +74,7 @@ enum PartyNoticeKind: string
     {
         return in_array($this, [self::VerificationApproved, self::VerificationRejected, self::VerificationSubmitted, self::RoleApplicationSubmitted,
             self::RoleApplicationReturned, self::RoleApplicationApproved, self::RoleApplicationRejected, self::RaiseRefunded, self::WithdrawalSent,
-            self::BusinessApplicationApproved, self::BusinessRaiseExpired, self::AuditorAccreditationApproved, self::AuditorAccreditationRejected,
+            self::BusinessApplicationApproved, self::BusinessApplicationClosed, self::BusinessRaiseExpired, self::AuditorAccreditationApproved, self::AuditorAccreditationRejected,
             self::AuditorJobOffered, self::NewDevice, self::ReportPublished, self::CommitmentConfirmed, self::HoldingIssued,
             self::BusinessReportingWindowOpen, self::ListingCancelled, self::ReservationReleased, self::ResaleReopened, self::Announcement], true);
     }
@@ -115,7 +116,7 @@ enum PartyNoticeKind: string
             self::BusinessReadinessStageChanged, self::BusinessReadinessRequirementDue, self::BusinessReadinessRequirementClosing, self::BusinessReadinessRequirementOverdue => 'reporting',
             self::BusinessVisitReadyOpen, self::BusinessVisitReadyReminder => 'reporting',
             self::PasswordChanged, self::PayoutAccountLinked, self::PayoutAccountUnlinked, self::NewDevice => 'security',
-            self::BusinessApplicationApproved => 'underwriting',
+            self::BusinessApplicationApproved, self::BusinessApplicationClosed => 'underwriting',
             self::BusinessDisbursementSent, self::BusinessRepaymentReceived => 'payments',
             self::AuditorAccreditationApproved, self::AuditorAccreditationRejected, self::AuditorJobOffered,
             self::AuditorAccreditationRenewalDue, self::AuditorReportReminder => 'audits',

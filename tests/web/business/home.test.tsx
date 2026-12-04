@@ -149,6 +149,44 @@ describe('Business Home', () => {
         http.submit = submit;
     });
 
+    it('tells the Business its application closed and to apply again (#820)', async () => {
+        const submit = http.submit;
+        http.submit = () =>
+            Promise.resolve({
+                data: {
+                    ...inbox,
+                    notices: [
+                        {
+                            ...inbox.notices[0],
+                            kind: 'business.application_closed',
+                            facts: {
+                                business: 'GreenLeaf Agro',
+                                title: 'Solar Dryer Expansion',
+                                amount: '12000000',
+                                currency: 'RWF',
+                                term_months: '12',
+                                reason: 'QUOTE_STALE',
+                            },
+                        },
+                    ],
+                },
+            });
+        const { user } = renderWithUser(<BusinessHome {...fixture} />);
+
+        await user.click(
+            screen.getByRole('button', { name: 'Notifications, 2 unread' }),
+        );
+        const panel = screen.getByRole('dialog', { name: 'Notifications' });
+        const [item] = await within(panel).findAllByRole('button', {
+            name: /closed/u,
+        });
+
+        expect(item).toHaveTextContent(
+            'Application closedSolar Dryer Expansion for RWF 12,000,000 closed because its offer can no longer be approved. Start a new application to get a current offer.',
+        );
+        http.submit = submit;
+    });
+
     it('lays out the design sections from server facts', () => {
         render(<BusinessHome {...fixture} />);
 

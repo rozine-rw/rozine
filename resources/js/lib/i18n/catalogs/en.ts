@@ -2362,6 +2362,8 @@ const en = {
         'The provider confirms a business deposit',
     'admin.messaging.trigger.business.application_approved':
         'A note application is approved',
+    'admin.messaging.trigger.business.application_closed':
+        'A submitted application can no longer be approved and closes',
     'admin.messaging.trigger.business.raise_expired':
         'The raise closes without reaching its target',
     'admin.messaging.trigger.business.raise_funded':
@@ -3266,6 +3268,7 @@ const en = {
     'admin.applications.tab.escalated': 'Escalated',
     'admin.applications.tab.approved': 'Approved',
     'admin.applications.tab.rejected': 'Rejected',
+    'admin.applications.tab.closed': 'Closed',
     'admin.applications.table': 'Applications',
     'admin.applications.col.business': 'Business · Note',
     'admin.applications.col.sector': 'Sector',
@@ -3284,6 +3287,16 @@ const en = {
         'Coverage below 1.25: cash flow cannot carry the instalment.',
     'admin.decision.reason_code.RESTRICTION_ACTIVE':
         'An active credit restriction blocks new borrowing.',
+    'admin.decision.reason_code.QUOTE_STALE':
+        'Closed on its own: the figures its offer was based on changed, so the offer is no longer current.',
+    'admin.decision.reason_code.AUTHORITY_CHANGED':
+        'Closed on its own: the people who sign for the business changed after it was signed.',
+    'admin.decision.reason_code.TERMS_CHANGED':
+        "Closed on its own: Rozine's terms changed after it was signed.",
+    'admin.decision.reason_code.ENGINE_GATE_FAILED':
+        'Closed on its own: the offer no longer passes the published checks.',
+    'admin.decision.reason_code.SIGNATURES_REQUIRED':
+        'Closed on its own: its signatures no longer bind the offer.',
     'admin.applications.term_only': '{term}mo',
     'admin.applications.decision.approve': 'Auto-approve',
     'admin.applications.decision.reject': 'Flag: reject',
@@ -3300,6 +3313,7 @@ const en = {
     'admin.applications.state.escalated': 'Escalated',
     'admin.applications.state.approved': 'Approved',
     'admin.applications.state.rejected': 'Rejected',
+    'admin.applications.state.closed': 'Closed',
     'admin.review.label': 'Underwriting review, {business}',
     'admin.review.eyebrow': 'Underwriting review',
     'admin.review.recommend.approve': 'Recommend: Approve',
@@ -8187,6 +8201,9 @@ const en = {
         'Application approved',
     'investor.notices.business.application_approved.body':
         '{title} is approved for {amount} over {months} months. Review and sign to publish the raise.',
+    'investor.notices.business.application_closed.title': 'Application closed',
+    'investor.notices.business.application_closed.body':
+        '{title} for {amount} closed because its offer can no longer be approved. Start a new application to get a current offer.',
     'investor.notices.business.repayment_received.title': 'Repayment received',
     'investor.notices.business.repayment_received.body':
         '{amount} was paid from your wallet to {title}, instalment {instalments}.',

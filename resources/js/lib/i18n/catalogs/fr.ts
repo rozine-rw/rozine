@@ -2474,6 +2474,8 @@ const fr: Catalog = {
         'Le prestataire confirme un dépôt de l’entreprise',
     'admin.messaging.trigger.business.application_approved':
         'Une demande de note est approuvée',
+    'admin.messaging.trigger.business.application_closed':
+        'Une demande soumise ne peut plus être approuvée et se clôture',
     'admin.messaging.trigger.business.raise_expired':
         'La levée se clôt sans atteindre son objectif',
     'admin.messaging.trigger.business.raise_funded':
@@ -3426,6 +3428,7 @@ const fr: Catalog = {
     'admin.applications.tab.escalated': 'Escaladées',
     'admin.applications.tab.approved': 'Approuvées',
     'admin.applications.tab.rejected': 'Refusées',
+    'admin.applications.tab.closed': 'Clôturées',
     'admin.applications.table': 'Demandes',
     'admin.applications.col.business': 'Entreprise · Titre',
     'admin.applications.col.sector': 'Secteur',
@@ -3444,6 +3447,16 @@ const fr: Catalog = {
         "Couverture inférieure à 1,25 : les flux de trésorerie ne couvrent pas l'échéance.",
     'admin.decision.reason_code.RESTRICTION_ACTIVE':
         'Une restriction de crédit active bloque tout nouvel emprunt.',
+    'admin.decision.reason_code.QUOTE_STALE':
+        "Clôturée d'office : les chiffres de l'offre ont changé, l'offre n'est donc plus à jour.",
+    'admin.decision.reason_code.AUTHORITY_CHANGED':
+        "Clôturée d'office : les signataires de l'entreprise ont changé après la signature.",
+    'admin.decision.reason_code.TERMS_CHANGED':
+        "Clôturée d'office : les conditions de Rozine ont changé après la signature.",
+    'admin.decision.reason_code.ENGINE_GATE_FAILED':
+        "Clôturée d'office : l'offre ne passe plus les contrôles publiés.",
+    'admin.decision.reason_code.SIGNATURES_REQUIRED':
+        "Clôturée d'office : ses signatures ne couvrent plus l'offre.",
     'admin.applications.term_only': '{term} mois',
     'admin.applications.decision.approve': 'Approbation auto',
     'admin.applications.decision.reject': 'Signal : refus',
@@ -3460,6 +3473,7 @@ const fr: Catalog = {
     'admin.applications.state.escalated': 'Escaladée',
     'admin.applications.state.approved': 'Approuvée',
     'admin.applications.state.rejected': 'Refusée',
+    'admin.applications.state.closed': 'Clôturée',
     'admin.review.label': 'Examen de souscription, {business}',
     'admin.review.eyebrow': 'Examen de souscription',
     'admin.review.recommend.approve': 'Recommandation : approuver',
@@ -8552,6 +8566,9 @@ const fr: Catalog = {
     'investor.notices.business.application_approved.title': 'Demande approuvée',
     'investor.notices.business.application_approved.body':
         '{title} est approuvée pour {amount} sur {months} mois. Relisez et signez pour publier la levée.',
+    'investor.notices.business.application_closed.title': 'Demande clôturée',
+    'investor.notices.business.application_closed.body':
+        '{title} pour {amount} est clôturée car son offre ne peut plus être approuvée. Lancez une nouvelle demande pour obtenir une offre à jour.',
     'investor.notices.business.repayment_received.title': 'Remboursement reçu',
     'investor.notices.business.repayment_received.body':
         '{amount} a été payé depuis votre portefeuille pour {title}, échéance {instalments}.',

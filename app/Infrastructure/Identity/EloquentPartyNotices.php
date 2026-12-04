@@ -200,6 +200,8 @@ final readonly class EloquentPartyNotices implements PartyNotices
                 CarbonImmutable::parse($facts['closes_at'])->setTimezone('Africa/Kigali'), route('business.audit-prep', ['business' => $facts['business_id']])),
             PartyNoticeKind::BusinessApplicationApproved => new ApplicationDecided(ApplicationOutcome::Approved, $facts['business'], $facts['amount'],
                 (int) $facts['term_months'], route('business.applications.publish.show', ['business' => $facts['business_id'], 'application' => $facts['application_id']])),
+            PartyNoticeKind::BusinessApplicationClosed => new ApplicationDecided(ApplicationOutcome::Closed, $facts['business'], $facts['amount'],
+                (int) $facts['term_months'], route('business.show', ['business' => $facts['business_id']]), self::closure($facts['reason'])),
             PartyNoticeKind::WithdrawalSent => new WalletTransferCompleted(WalletTransfer::Withdrawal, $facts['received'], $facts['account'],
                 $facts['reference'], $facts['available'], CarbonImmutable::parse($facts['completed_at']), route('investor.wallet')),
             PartyNoticeKind::AuditorAccreditationApproved => AccreditationDecided::approved(route('auditor.profile')),
@@ -222,6 +224,18 @@ final readonly class EloquentPartyNotices implements PartyNotices
             PartyNoticeKind::Announcement => new PlatformAnnouncement($facts['subject'], $facts['body'], route('dashboard')),
             PartyNoticeKind::RoleApplicationRejected => OnboardingUpdate::roleRejected(self::role($facts), $facts['company'] ?? null, $facts['note'] ?? '', route('dashboard')),
             default => VerificationDecided::rejected($facts['reason'], route('investor.verification'), $items),
+        };
+    }
+
+    /** Why an application closed, as the e-mail words it (#820). */
+    private static function closure(string $reason): string
+    {
+        return match ($reason) {
+            'AUTHORITY_CHANGED' => __('the people who sign for the business changed after it was signed'),
+            'TERMS_CHANGED' => __('Rozine\'s terms changed after it was signed'),
+            'ENGINE_GATE_FAILED' => __('its offer no longer passes the published checks'),
+            'SIGNATURES_REQUIRED' => __('its signatures no longer bind the offer'),
+            default => __('its offer is no longer current because the figures it was based on changed'),
         };
     }
 

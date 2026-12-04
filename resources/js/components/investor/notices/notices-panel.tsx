@@ -210,6 +210,11 @@ const TONES: Record<InvestorNotice['kind'], Tone> = {
         tile: 'bg-[rgba(29,158,117,.10)] text-[#157357] dark:text-rz-positive',
         icon: <path d="M5 12.5l4.5 4.5L19 7.5" {...stroke} />,
     },
+    'business.application_closed': {
+        bar: 'bg-[#0c1830] dark:bg-rz-slate',
+        tile: 'bg-[rgba(12,24,48,.08)] text-[#0c1830] dark:text-rz-ink',
+        icon: <path d="M6 6l12 12M18 6L6 18" {...stroke} />,
+    },
     'business.withdrawal_sent': {
         bar: 'bg-[#0c1830] dark:bg-rz-slate',
         tile: 'bg-[rgba(12,24,48,.08)] text-[#0c1830] dark:text-rz-ink',
@@ -993,6 +998,11 @@ function body(
                 title: notice.facts.title,
                 amount: formatRwf(notice.facts),
                 months: notice.facts.term_months,
+            });
+        case 'business.application_closed':
+            return t('investor.notices.business.application_closed.body', {
+                title: notice.facts.title,
+                amount: formatRwf(notice.facts),
             });
         case 'business.repayment_received':
             return t('investor.notices.business.repayment_received.body', {
