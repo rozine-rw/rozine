@@ -227,7 +227,7 @@ it('rolls back the acceptance and its receipt if the declaration history cannot 
 });
 
 it('reverses and reapplies the isolated independence history schema', function (): void {
-    $rulings = require database_path('migrations/2026_12_04_090000_create_auditor_independence_rulings.php');
+    $rulings = require database_path('migrations/2026_12_04_093000_create_auditor_independence_rulings.php');
     $migration = require database_path('migrations/2026_09_24_110246_create_auditor_independence_reviews_and_history.php');
     $rulings->down();
     $migration->down();
