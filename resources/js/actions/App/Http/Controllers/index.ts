@@ -87,6 +87,7 @@ import StaffAccountFreezeController from './StaffAccountFreezeController'
 import StaffUserDirectoryController from './StaffUserDirectoryController'
 import StaffAccountRecoveryController from './StaffAccountRecoveryController'
 import StaffInstitutionDirectoryController from './StaffInstitutionDirectoryController'
+import StaffLedgerCorrectionController from './StaffLedgerCorrectionController'
 import StaffCartReleaseController from './StaffCartReleaseController'
 import StaffExceptionActionController from './StaffExceptionActionController'
 import StaffSecondaryMarketController from './StaffSecondaryMarketController'
@@ -185,6 +186,7 @@ const Controllers = {
     StaffUserDirectoryController: Object.assign(StaffUserDirectoryController, StaffUserDirectoryController),
     StaffAccountRecoveryController: Object.assign(StaffAccountRecoveryController, StaffAccountRecoveryController),
     StaffInstitutionDirectoryController: Object.assign(StaffInstitutionDirectoryController, StaffInstitutionDirectoryController),
+    StaffLedgerCorrectionController: Object.assign(StaffLedgerCorrectionController, StaffLedgerCorrectionController),
     StaffCartReleaseController: Object.assign(StaffCartReleaseController, StaffCartReleaseController),
     StaffExceptionActionController: Object.assign(StaffExceptionActionController, StaffExceptionActionController),
     StaffSecondaryMarketController: Object.assign(StaffSecondaryMarketController, StaffSecondaryMarketController),

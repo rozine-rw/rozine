@@ -1342,6 +1342,8 @@ export type LedgerEntryDetail = LedgerRow & {
     /** A correction is a contra entry, never an edit (AC-02). */
     contra_of: { id: string; link: RouteLink } | null;
     contra_by: { id: string; link: RouteLink } | null;
+    /** Correct this entry with a new linked entry (#814); null without `ledger.correct` or once corrected. */
+    actions: { correct: RouteAction | null };
     links: { close: RouteLink; events: RouteLink };
 };
 
