@@ -282,6 +282,7 @@
         "resources/js/routes/auditor/engagement/index.ts",
         "resources/js/routes/auditor/engagement/operations/index.ts",
         "resources/js/routes/auditor/home/index.ts",
+        "resources/js/routes/auditor/independence/index.ts",
         "resources/js/routes/auditor/index.ts",
         "resources/js/routes/auditor/jobs/index.ts",
         "resources/js/routes/auditor/jobs/operations/index.ts",
@@ -378,6 +379,7 @@
         "resources/js/routes/staff/audit/index.ts",
         "resources/js/routes/staff/audit/operations/index.ts",
         "resources/js/routes/staff/audit/visit/index.ts",
+        "resources/js/routes/staff/auditors/independence/index.ts",
         "resources/js/routes/staff/auditors/index.ts",
         "resources/js/routes/staff/auditors/licence/index.ts",
         "resources/js/routes/staff/audits/index.ts",
@@ -471,6 +473,7 @@
         "resources/js/components/admin/parties/business-audit.tsx",
         "resources/js/components/admin/parties/business-readiness.tsx",
         "resources/js/components/admin/parties/directory-table.tsx",
+        "resources/js/components/admin/parties/independence.tsx",
         "resources/js/components/admin/parties/institution-drawer.tsx",
         "resources/js/components/admin/parties/invite-operator.tsx",
         "resources/js/components/admin/parties/onboard-business.tsx",
@@ -572,10 +575,12 @@
         "resources/js/components/auditor/profile/availability-section.tsx",
         "resources/js/components/auditor/profile/earnings-section.tsx",
         "resources/js/components/auditor/profile/identity-card.tsx",
+        "resources/js/components/auditor/profile/independence-section.tsx",
         "resources/js/components/auditor/pulse.ts",
         "resources/js/components/auditor/refresh.ts",
         "resources/js/components/auditor/sheets/bottom-sheet.tsx",
         "resources/js/components/auditor/sheets/conflict-sheet.tsx",
+        "resources/js/components/auditor/sheets/independence-sheet.tsx",
         "resources/js/components/auditor/sheets/outcome-modal.tsx",
         "resources/js/components/auditor/sheets/reason-sheet.tsx",
         "resources/js/components/auditor/tab-columns.tsx",
@@ -931,10 +936,10 @@
         "resources/js/pages/welcome.tsx"
     ],
     "counts": {
-        "totalTrackedSources": 900,
-        "generated": 397,
+        "totalTrackedSources": 905,
+        "generated": 399,
         "declarationOnly": 22,
-        "authoredExecutable": 481
+        "authoredExecutable": 484
     },
-    "coverageSetSha256": "296fffe550c91daac6e2ae4113da4bb510234e5e9e188b03307e70b2498a0836"
+    "coverageSetSha256": "6a704fa12b2483503fa9d709bebdf296ecb435ede895c724ab9521fc151e8a33"
 }
