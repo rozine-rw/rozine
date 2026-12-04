@@ -14,6 +14,7 @@ import {
     it,
     vi,
 } from 'vite-plus/test';
+import { parseCsv } from '@/components/auditor/file/document-viewer';
 import AuditorFile from '@/pages/auditor/file';
 import type {
     AuditorFileProps,
@@ -84,6 +85,7 @@ const site: SiteContact = {
     address: 'KG 11 Ave, Bibare, Kimironko, Gasabo, Kigali City, Rwanda',
     map_url: 'https://www.google.com/maps/search/?api=1&query=KG%2011%20Ave',
     phone_url: 'tel:+250788123456',
+    complete: true,
 };
 
 const page = (
@@ -562,11 +564,10 @@ describe('Flash audit visit on the job', () => {
             within(again).getByRole('button', { name: 'Take photo' }),
         );
 
-        expect(
-            await within(sheet()).findByText(
-                'This photo was taken 900 m from where you checked in.',
-            ),
-        ).toBeInTheDocument();
+        /* The refusal is worded inside the camera sheet, beside the shutter (#923). */
+        expect(await within(again).findByRole('alert')).toHaveTextContent(
+            'This photo was taken 900 m from where you checked in.',
+        );
         expect(
             screen.getByRole('dialog', { name: 'Photo: Stock' }),
         ).toBeInTheDocument();
@@ -576,7 +577,7 @@ describe('Flash audit visit on the job', () => {
             within(again).getByRole('button', { name: 'Take photo' }),
         );
         expect(
-            await within(sheet()).findByText(/^That didn't go through\./u),
+            await within(again).findByText(/^That didn't go through\./u),
         ).toBeInTheDocument();
 
         fireEvent.click(within(again).getByRole('button', { name: 'Close' }));
@@ -729,6 +730,8 @@ describe('Flash audit visit on the job', () => {
             expected_revision: 6,
             confirm: true,
         });
+        /* Sealing ends the job, so the page reloads and it leaves In progress at once (#921). */
+        expect(inertia.reloads).toHaveLength(1);
         expect(
             within(sheet()).getByText(/^Recorded as a red flag\./u),
         ).toBeInTheDocument();
@@ -758,6 +761,144 @@ describe('Flash audit visit on the job', () => {
         expect(
             within(sheet()).getByRole('button', { name: 'Finish fieldwork' }),
         ).toBeInTheDocument();
+    });
+
+    it('reads back what was recorded above the findings, and on the sealed visit (#925)', () => {
+        const recorded = {
+            fieldwork: {
+                stock_counted: '1200000',
+                stock_declared: '1500000',
+                stock_note: 'Two sacks sold this morning.',
+                ledgers: 'exceptions' as const,
+                ledgers_note: 'One receipt book missing.',
+            },
+            difference: '-300000',
+            photos: [
+                {
+                    id: 'p1',
+                    label: 'premises' as const,
+                    captured_at: '2026-10-03T17:10:00Z',
+                    distance_m: 4,
+                    url: `${PHOTO_URL}/p1`,
+                },
+            ],
+        };
+        const { rerender } = render(
+            <AuditorFile
+                {...page(
+                    checkedIn({ revision: 5, step: 'fieldwork', ...recorded }),
+                )}
+            />,
+        );
+        const recap = () =>
+            within(sheet()).getByRole('region', { name: 'What you recorded' });
+
+        expect(
+            within(recap()).getByText(
+                /^Counted RWF 1,200,000 · declared RWF 1,500,000/u,
+            ),
+        ).toHaveTextContent('Difference: RWF −300,000');
+        expect(
+            within(recap()).getByText('Two sacks sold this morning.'),
+        ).toBeInTheDocument();
+        expect(
+            within(recap()).getByText('I found exceptions'),
+        ).toBeInTheDocument();
+        expect(
+            within(recap()).getByText('One receipt book missing.'),
+        ).toBeInTheDocument();
+        expect(within(recap()).getByRole('link')).toHaveAttribute(
+            'href',
+            `${PHOTO_URL}/p1`,
+        );
+
+        rerender(
+            <AuditorFile
+                {...page(
+                    checkedIn({
+                        revision: 8,
+                        step: 'sealed',
+                        outcome: 'concern',
+                        sealed_at: '2026-10-03T18:00:00Z',
+                        seal_sha256: 'b'.repeat(64),
+                        findings: {
+                            outcome: 'concern',
+                            summary: 'Records lag the till.',
+                        },
+                        actions: null,
+                        ...recorded,
+                        fieldwork: {
+                            ...recorded.fieldwork,
+                            stock_declared: null,
+                            stock_note: '',
+                            ledgers: 'reconciled',
+                            ledgers_note: '',
+                        },
+                        difference: '0',
+                    }),
+                    null,
+                )}
+            />,
+        );
+        expect(within(recap()).getByText(/declared RWF —/u)).toHaveTextContent(
+            'No difference',
+        );
+        expect(
+            within(recap()).getByText('They agree with the statements'),
+        ).toBeInTheDocument();
+        expect(
+            within(recap()).getByText('Records lag the till.'),
+        ).toBeInTheDocument();
+    });
+
+    it('keeps a visit with nothing recorded free of a recap', () => {
+        render(
+            <AuditorFile
+                {...page(
+                    checkedIn({
+                        revision: 4,
+                        step: 'sealed',
+                        outcome: 'no_access',
+                        sealed_at: '2026-10-03T18:00:00Z',
+                        actions: null,
+                    }),
+                    null,
+                )}
+            />,
+        );
+
+        expect(
+            within(sheet()).queryByRole('heading', {
+                name: 'What you recorded',
+            }),
+        ).not.toBeInTheDocument();
+    });
+
+    it('says when only the district is on file, and where to ask (#922)', () => {
+        render(
+            <AuditorFile
+                {...page(visit(), {
+                    ...site,
+                    sector: '',
+                    cell: '',
+                    street: '',
+                    phone: '',
+                    phone_url: null,
+                    address: 'Gasabo, Kigali City, Rwanda',
+                    complete: false,
+                })}
+            />,
+        );
+
+        expect(within(sheet()).getByRole('note')).toHaveTextContent(
+            /^Only the district is on file for this business\./u,
+        );
+        expect(
+            within(sheet()).getByRole('link', { name: 'info@rozine.rw' }),
+        ).toHaveAttribute('href', 'mailto:info@rozine.rw');
+        expect(
+            within(sheet()).queryByRole('link', { name: /^Call/u }),
+        ).not.toBeInTheDocument();
     });
 
     it('shows a sealed pass as done, with nothing left to do', () => {
@@ -998,17 +1139,18 @@ describe('Submitted documents in the in-app viewer', () => {
         answer(200, '%PDF-1.7');
         fireEvent.click(
             within(sheet()).getByRole('button', {
-                name: 'Open statement-2026-08.pdf',
+                name: 'Open Statement (PDF)',
             }),
         );
+        /* The viewer names the document as the list does, never by its storage name (#925). */
         const pdf = screen.getByRole('dialog', {
-            name: 'statement-2026-08.pdf',
+            name: /^Statement \(PDF\) · Received /u,
         });
         expect(
             within(pdf).getByText('Opening the document…'),
         ).toBeInTheDocument();
         expect(
-            await within(pdf).findByTitle('statement-2026-08.pdf'),
+            await within(pdf).findByTitle(/^Statement \(PDF\) · Received /u),
         ).toHaveAttribute('src', 'blob:statement');
         expect(sent[0]?.url).toBe(`/auditor/jobs/${JOB}/statements/d1`);
         expect(
@@ -1018,11 +1160,24 @@ describe('Submitted documents in the in-app viewer', () => {
         expect(revoked).toHaveBeenCalledWith('blob:statement');
 
         answer(200, 'date,amount\n2026-08-01,5000');
-        fireEvent.click(within(sheet()).getByRole('button', { name: 'Open' }));
-        const csv = screen.getByRole('dialog', { name: 'Statement (CSV)' });
+        fireEvent.click(
+            within(sheet()).getByRole('button', {
+                name: 'Open Statement (CSV)',
+            }),
+        );
+        const csv = screen.getByRole('dialog', {
+            name: /^Statement \(CSV\) · Received /u,
+        });
+        /* A CSV reads as a table: its first row the header, numbers to the right. */
         expect(
-            await within(csv).findByText(/2026-08-01,5000/u),
+            await within(csv).findByRole('columnheader', { name: 'amount' }),
         ).toBeInTheDocument();
+        expect(within(csv).getByRole('cell', { name: '5000' })).toHaveClass(
+            'text-right',
+        );
+        expect(
+            within(csv).getByRole('cell', { name: '2026-08-01' }),
+        ).not.toHaveClass('text-right');
     });
 
     it('says when a document cannot be opened, and drops a late answer once closed', async () => {
@@ -1031,7 +1186,7 @@ describe('Submitted documents in the in-app viewer', () => {
         answer(403, 'no');
         fireEvent.click(
             within(sheet()).getByRole('button', {
-                name: 'Open statement-2026-08.pdf',
+                name: 'Open Statement (PDF)',
             }),
         );
         expect(
@@ -1053,7 +1208,11 @@ describe('Submitted documents in the in-app viewer', () => {
                 return original(url, init);
             }),
         );
-        fireEvent.click(within(sheet()).getByRole('button', { name: 'Open' }));
+        fireEvent.click(
+            within(sheet()).getByRole('button', {
+                name: 'Open Statement (CSV)',
+            }),
+        );
         fireEvent.click(screen.getByRole('button', { name: 'Close' }));
         await act(async () => {
             release();
@@ -1075,7 +1234,11 @@ describe('Submitted documents in the in-app viewer', () => {
                     }),
             ),
         );
-        fireEvent.click(within(sheet()).getByRole('button', { name: 'Open' }));
+        fireEvent.click(
+            within(sheet()).getByRole('button', {
+                name: 'Open Statement (CSV)',
+            }),
+        );
         fireEvent.click(screen.getByRole('button', { name: 'Close' }));
         await act(async () => {
             fail();
@@ -1153,6 +1316,19 @@ describe('Flash audit visit edges', () => {
         expect(sent).toHaveLength(0);
     });
 
+    it('words a refused location fix inside the open camera sheet', async () => {
+        liveCamera(800, new Blob(['x']));
+        position({ code: 1 });
+        render(<AuditorFile {...page(checkedIn())} />);
+
+        const camera = await shoot();
+
+        expect(await within(camera).findByRole('alert')).toHaveTextContent(
+            /^Location access is blocked\./u,
+        );
+        expect(sent).toHaveLength(0);
+    });
+
     it('sends no photo when the visit offers no route for it', async () => {
         liveCamera(800, new Blob(['x']));
         render(<AuditorFile {...page(checkedIn({ actions: null }))} />);
@@ -1221,5 +1397,24 @@ describe('Flash audit visit edges', () => {
 
         expect(within(sheet()).getByText('Visit sealed')).toBeInTheDocument();
         expect(within(sheet()).queryByText('Pass')).not.toBeInTheDocument();
+    });
+});
+
+describe('CSV statements', () => {
+    it('reads quoted cells, doubled quotes and either line ending', () => {
+        expect(
+            parseCsv(
+                'date,memo,amount\r\n2026-08-01,"Rent, August",5000\n2026-08-02,"Said ""paid""",-20\n',
+            ),
+        ).toEqual([
+            ['date', 'memo', 'amount'],
+            ['2026-08-01', 'Rent, August', '5000'],
+            ['2026-08-02', 'Said "paid"', '-20'],
+        ]);
+        expect(parseCsv('a,b\nc,')).toEqual([
+            ['a', 'b'],
+            ['c', ''],
+        ]);
+        expect(parseCsv('')).toEqual([]);
     });
 });

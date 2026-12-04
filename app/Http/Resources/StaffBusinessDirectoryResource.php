@@ -56,6 +56,9 @@ class StaffBusinessDirectoryResource extends JsonResource
         'campaign.failed_closing' => ['Funded note closed after failure', 'red'],
         'campaign.disburse' => ['Note disbursed', 'blue'], 'note.repay' => ['Repayment received', 'green'],
         'report.publish' => ['Evidence re-verified', 'purple'],
+        'audit.request' => ['Audit requested', 'blue'], 'audit.accept' => ['Audit accepted', 'blue'],
+        'visit.check_in' => ['Partner checked in', 'blue'], 'visit.fieldwork' => ['Fieldwork finished', 'blue'],
+        'visit.findings' => ['Findings recorded', 'blue'], 'visit.seal' => ['Visit sealed', 'green'], 'visit.red_flag' => ['Red flag: visit sealed', 'red'],
     ];
 
     /** A note's tone beside its state in the 360's list. */

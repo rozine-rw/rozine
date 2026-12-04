@@ -21,6 +21,15 @@ interface BusinessContacts
     public function current(string $businessId): ?array;
 
     /**
+     * Where to find the Business for a visit: its saved contact, or for a Business registered before
+     * contacts were captured, the district on its profile and its representative's e-mail. `complete`
+     * says whether a street address is on file. Null only when the Business is unknown.
+     *
+     * @return array{province: string, district: string, sector: string, cell: string, street: string, phone: string, email: string, complete: bool}|null
+     */
+    public function onFile(string $businessId): ?array;
+
+    /**
      * Records the contact a Business was approved with (its KYB registered address, the company
      * phone and the representative's e-mail) as its first version, so the Profile and audit dispatch
      * start from it. Does nothing once the Business has a contact, or when the details do not form a

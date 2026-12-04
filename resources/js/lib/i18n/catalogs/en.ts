@@ -3535,6 +3535,8 @@ const en = {
     'admin.audit_reports.remind_business':
         'Remind {business} to review the report',
     'admin.audit_reports.reminded': 'Reminded {date}',
+    'admin.audit_reports.act': 'Review and act',
+    'admin.audit_reports.act_named': 'Review and act on {business}',
     'admin.audit_reports.pdf': 'Generate PDF',
     'admin.audit_reports.pdf_named':
         'Download the sealed report for {business} (PDF)',
@@ -3657,6 +3659,7 @@ const en = {
     'admin.parties.col.operator': 'Operator',
     'admin.parties.col.role': 'Role',
     'admin.parties.badge.frozen': 'Frozen',
+    'admin.parties.badge.red_flag': 'Audit red flag',
     'admin.parties.badge.kyc_overdue': 'KYC overdue',
     'admin.parties.badge.restricted': 'Restricted',
     'admin.parties.health.healthy': 'Healthy',
@@ -3940,6 +3943,23 @@ const en = {
     'admin.parties.verify_licence': '✓ Verify licence',
     'admin.parties.reject': 'Reject',
     'admin.parties.licence_title': 'ICPAR licence & verification',
+    'admin.parties.audit.visit.stock':
+        'counted {counted}, declared {declared}, difference {difference}',
+    'admin.parties.audit.escalated.title': 'Flash audit red flag',
+    'admin.parties.audit.escalated.chip': 'Escalated · needs action',
+    'admin.parties.audit.escalated.fail':
+        'The Audit Partner sealed this visit as a fail. No audit is open now, but the findings need a decision.',
+    'admin.parties.audit.escalated.no_access':
+        'The Audit Partner could not get into the business, so nothing was verified. No audit is open now, but this needs a decision.',
+    'admin.parties.audit.escalated.next': 'What happens next',
+    'admin.parties.audit.escalated.step_review':
+        'Review the findings and photos of the visit below.',
+    'admin.parties.audit.escalated.step_contact':
+        'Contact the business representative about what was found.',
+    'admin.parties.audit.escalated.step_restrict':
+        'If the findings warrant it, freeze the account under Account state, so no new raise goes ahead.',
+    'admin.parties.audit.escalated.step_again':
+        'Once the business has answered, request another Flash audit.',
     'admin.parties.audit.visit.title': 'On-site visit',
     'admin.parties.audit.visit.event.checked_in': 'Checked in {date}',
     'admin.parties.audit.visit.event.fieldwork': 'Fieldwork finished {date}',
@@ -4365,6 +4385,7 @@ const en = {
     'auditor.activity.empty': 'Nothing has happened on your files yet.',
     'auditor.activity.filed': 'Filed · {business}',
     'auditor.activity.filed_sub': '{when} · {variance}% variance',
+    'auditor.activity.visit_sealed': 'Visit sealed · {business}',
     'auditor.activity.published': '{month} report approved',
     'auditor.activity.repayment': 'Repayment received',
     'auditor.activity.missed': 'Repayment missed · {business}',
@@ -4546,6 +4567,8 @@ const en = {
     'auditor.visit.site.title': 'Where to go',
     'auditor.visit.site.map': 'Open in Maps',
     'auditor.visit.site.call': 'Call {phone}',
+    'auditor.visit.site.partial':
+        'Only the district is on file for this business. Before you go, ask the business for its exact address, or write to Rozine at',
     'auditor.visit.site.unannounced':
         "Flash audits are unannounced. Call only if you can't find the premises.",
     'auditor.visit.photos.title': 'Photos',
@@ -4605,6 +4628,9 @@ const en = {
         "A fail is a red flag: Rozine's team is alerted and investors in this business get a notice.",
     'auditor.visit.seal.confirm':
         "I visited the premises in person and this record is true and complete. Once sealed it can't be changed.",
+    'auditor.visit.recap.title': 'What you recorded',
+    'auditor.visit.recap.stock':
+        'Counted RWF {counted} · declared RWF {declared}',
     'auditor.visit.sealed.title': 'Visit sealed',
     'auditor.visit.sealed.at': 'Sealed at {time}',
     'auditor.visit.sealed.done':

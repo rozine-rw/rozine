@@ -23,7 +23,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * @phpstan-import-type StatementReview from \App\Application\Auditor\GetAuditStatementReview
  * @phpstan-import-type Visit from \App\Application\Auditor\Contracts\FlashAuditVisitStore
  *
- * @phpstan-type Site array{province: string, district: string, sector: string, cell: string, street: string, phone: string, email: string}
+ * @phpstan-type Site array{province: string, district: string, sector: string, cell: string, street: string, phone: string, email: string, complete: bool}
  * @phpstan-type File array{record: AuditApplication, jobs: Page, report?: Report|null, can_start?: bool, documents?: list<Document>|null, review?: StatementReview|null}
  */
 class AuditorFileResource extends JsonResource

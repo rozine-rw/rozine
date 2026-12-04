@@ -19,12 +19,14 @@ namespace App\Application\Auditor\Contracts;
  *     findings: array{outcome: string, summary: string}|null, no_access: array{reason: string, note: string, at: string}|null,
  *     timeline: list<array{step: string, at: string}>, sealed_at: string|null, seal_sha256: string|null}
  * @phpstan-type Original array{content: string, media_type: string, sha256: string, filename: string}
+ * @phpstan-type SealedVisit array{assignment_id: string, business: string, outcome: string, sealed_at: string}
  */
 interface FlashAuditVisitStore
 {
     /**
      * The partner's visit for an accepted Flash assignment worked on site, or a fresh one not yet
-     * checked in. Null when the assignment is not a Flash audit or its work is an audit report.
+     * checked in; a sealed visit stays readable on its completed assignment. Null when the
+     * assignment is not a Flash audit or its work is an audit report.
      *
      * @return Visit|null
      */
@@ -53,6 +55,13 @@ interface FlashAuditVisitStore
      * @return array{assignment_id: string, visit: Visit}|null
      */
     public function latestForBusiness(int $actorId, string $businessId): ?array;
+
+    /**
+     * The partner's own sealed visits, newest first, with how many they have sealed in all.
+     *
+     * @return array{count: int, data: list<SealedVisit>}
+     */
+    public function sealedBy(int $userId, int $limit): array;
 
     /** @return Original */
     public function staffPhoto(int $actorId, string $assignmentId, string $photoId): array;

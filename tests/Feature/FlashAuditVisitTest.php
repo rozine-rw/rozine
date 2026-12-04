@@ -48,11 +48,11 @@ beforeEach(function (): void {
  *
  * @return array{fixture: array<string, mixed>, user: User, assignment: AuditAssignment}
  */
-function flashVisitJob(): array
+function flashVisitJob(bool $contact = true): array
 {
     $fixture = Fixture::make(1);
     $user = $fixture['partners'][0]['user'];
-    app(BusinessContacts::class)->adopt($fixture['business'], $fixture['authority']['users'][0]->party_id, ['province' => 'Kigali City', 'district' => 'Gasabo',
+    $contact && app(BusinessContacts::class)->adopt($fixture['business'], $fixture['authority']['users'][0]->party_id, ['province' => 'Kigali City', 'district' => 'Gasabo',
         'sector' => 'Kimironko', 'cell' => 'Bibare', 'street' => 'KG 11 Ave', 'phone' => '0788123456', 'email' => 'shop@example.rw']);
     $assignment = Fixture::request($fixture);
     Fixture::respond($user, $assignment);
@@ -107,12 +107,27 @@ it('shows the partner where to go and the visit to work when the business has no
         ->where('site.district', 'Gasabo')->where('site.phone_url', 'tel:+250788123456')
         ->where('site.address', 'KG 11 Ave, Bibare, Kimironko, Gasabo, Kigali City, Rwanda')
         ->where('site.map_url', fn (string $url): bool => str_starts_with($url, 'https://www.google.com/maps/search/?api=1&query='))
-        ->where('site.address', fn (string $address): bool => str_ends_with($address, 'Rwanda')));
+        ->where('site.address', fn (string $address): bool => str_ends_with($address, 'Rwanda'))->where('site.complete', true));
+});
+
+it('still tells the partner where to go when the business has no saved contact (#922)', function (): void {
+    ['fixture' => $fixture, 'user' => $user, 'assignment' => $assignment] = flashVisitJob(contact: false);
+    $district = (string) DB::table('business_profiles')->where('id', $fixture['business'])->selectRaw("profile->>'district' AS district")->value('district');
+
+    $this->actingAs($user)->get('/auditor/jobs/'.$assignment->id)->assertOk()->assertInertia(fn (Assert $page): Assert => $page
+        ->where('site.complete', false)->where('site.district', $district)->where('site.street', '')->where('site.phone_url', null)
+        ->where('site.email', $fixture['authority']['users'][0]->email)
+        ->where('site.address', fn (string $address): bool => str_contains($address, $district) && str_ends_with($address, 'Rwanda')));
+    expect(app(BusinessContacts::class)->onFile('01aaaaaaaaaaaaaaaaaaaaaaaa'))->toBeNull();
 });
 
 it('walks a Flash audit from check-in to a sealed pass, telling staff at each step', function (): void {
     Notification::fake();
     ['fixture' => $fixture, 'user' => $user, 'assignment' => $assignment] = flashVisitJob();
+    // Staff hear the moment the partner accepts, the first step on the bar (#925).
+    Notification::assertSentTo($fixture['staff'], FlashAuditVisitUpdate::class,
+        fn (FlashAuditVisitUpdate $mail): bool => $mail->event === 'accepted' && str_starts_with($mail->detail, 'Visit due by ') && str_ends_with($mail->detail, ' CAT.'));
+    Notification::fake();
 
     flashVisitPhoto($user, $assignment, 'premises')->assertStatus(409)->assertJsonPath('code', 'FLASH_VISIT_STEP_NOT_OPEN');
     flashVisitStep($user, $assignment, 0, 'save_fieldwork')->assertStatus(409)->assertJsonPath('code', 'FLASH_VISIT_STEP_NOT_OPEN');
@@ -172,6 +187,17 @@ it('walks a Flash audit from check-in to a sealed pass, telling staff at each st
 
     expect($assignment->refresh()->status)->toBe('completed')
         ->and(PartyNotice::query()->where('kind', PartyNoticeKind::FlashAuditRedFlag->value)->exists())->toBeFalse();
+
+    // The sealed visit stays the partner's: the job reopens read-only, and Home and Profile count it as done (#921).
+    $this->actingAs($user)->get('/auditor/jobs/'.$assignment->id)->assertOk()->assertInertia(fn (Assert $page): Assert => $page
+        ->component('auditor/file')->where('visit.step', 'sealed')->where('visit.actions', null)
+        ->where('visit.seal_sha256', fn (string $digest): bool => strlen($digest) === 64)->where('site', null)
+        ->where('jobs.assigned', []));
+    $this->actingAs($user)->get('/auditor')->assertOk()->assertInertia(fn (Assert $page): Assert => $page
+        ->where('standing.jobs_done', 1)->where('in_progress', [])
+        ->where('activity.0.kind', 'visit_sealed')->where('activity.0.outcome', 'pass')
+        ->where('activity.0.link.url', '/auditor/jobs/'.$assignment->id));
+    $this->actingAs($user)->get('/auditor/profile')->assertOk()->assertInertia(fn (Assert $page): Assert => $page->where('jobs_done', 1));
     expect(fn () => DB::transaction(fn () => FlashAuditVisit::query()->sole()->forceFill(['outcome' => 'fail'])->save()))
         ->toThrow(QueryException::class);
 
@@ -253,7 +279,17 @@ it('seals a failed visit as a red flag for staff', function (): void {
     $this->actingAs($fixture['staff'])->get(route('staff.businesses.index', ['business' => $fixture['business']]))->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page->where('party.audit.visit.step', 'sealed')->where('party.audit.visit.outcome', 'fail')
             ->where('party.audit.visit.actions', null)
-            ->where('party.audit.visit.photos.0.url', fn (string $url): bool => str_starts_with($url, '/admin/audit-assignments/'.$assignment->id.'/visit/photos/')));
+            ->where('party.audit.visit.photos.0.url', fn (string $url): bool => str_starts_with($url, '/admin/audit-assignments/'.$assignment->id.'/visit/photos/'))
+            // The business's activity shows the audit and each step of the visit, the fail as a red flag (#924).
+            ->where('party.history', fn ($history): bool => collect($history)->pluck('action.code')->intersect(
+                ['audit.request', 'audit.accept', 'visit.check_in', 'visit.fieldwork', 'visit.findings', 'visit.red_flag'])->count() === 6
+                && collect($history)->firstWhere('action.code', 'visit.red_flag')['action']['label'] === 'Red flag: visit sealed · Flash audit · Fail'
+                && collect($history)->firstWhere('action.code', 'visit.red_flag')['reason'] === 'The shop holds a fraction of the stock its records show.'));
+
+    // The escalated register row opens the business's page, where the audit is managed (#924).
+    $row = collect(auditVisitRegister($fixture['staff']))->firstWhere('id', $assignment->id);
+    expect($row['status'])->toBe('escalated')
+        ->and($row['links']['business'])->toBe(['url' => '/admin/businesses/'.$fixture['business'], 'method' => 'get']);
 });
 
 it('refuses a visit on work that is not an on-site Flash visit and keeps photos to their limits', function (): void {
@@ -331,6 +367,7 @@ it('words each step of the visit for the staff e-mail', function (string $event,
         expect($text)->toContain($verdict);
     }
 })->with([
+    ['accepted', null, 'Jean Habimana accepted the Flash audit of Kivu Harvest', null],
     ['checked_in', null, 'Jean Habimana checked in at Kivu Harvest', null],
     ['fieldwork', null, 'finished fieldwork', null],
     ['findings', 'pass', 'recorded findings', 'Pass'],

@@ -19,6 +19,7 @@ use App\Application\Auditor\RespondToAuditAssignment;
 use App\Application\Business\GetAuditApplication;
 use App\Application\Evidence\GetAuditStatements;
 use App\Application\Identity\AuthorizeActiveRole;
+use App\Domain\Operations\CommandRejection;
 use App\Http\Requests\Auditor\ListAuditJobsRequest;
 use App\Http\Requests\Auditor\RespondToAssignmentRequest;
 use App\Http\Requests\Auditor\ShowAuditorOperationRequest;
@@ -30,6 +31,7 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
+/** @phpstan-import-type AuditApplication from \App\Application\Business\Contracts\BusinessApplicationStore */
 class AuditorJobsController extends Controller
 {
     public function __construct(private AuthorizeActiveRole $identity, private GetOwnAuditConflict $conflicts, private ProjectAuditAssignmentOperation $outcomes, private GetAuditEngagementSummary $engagements, private GetAuditStatementReview $statementReview) {}
@@ -49,7 +51,7 @@ class AuditorJobsController extends Controller
     {
         [$userId, $revision] = $this->reader($request);
         $background = $jobs->handle($userId, $revision);
-        $record = $application->handle($userId, $revision, (string) $request->route('assignment'));
+        $record = $this->record($application, $userId, $revision, (string) $request->route('assignment'));
         $engagement = $this->engagements->handle($userId, $revision);
         $working = $record['work']['assignment']['status'] === 'accepted' && $engagement['status'] === 'current';
         $canStart = $working && ($record['application']['status'] ?? null) === 'submitted';
@@ -57,8 +59,11 @@ class AuditorJobsController extends Controller
         // The statements on file open to the partner once the work is theirs; an offer shows none of them.
         $statementFile = $working ? $statements->handle($userId, $revision, $record['work']['assignment']['id']) : null;
         // A Flash audit with no audit report to start (no submitted application to bind one to) is worked as an on-site visit.
-        $visit = $working && $record['work']['assignment']['kind'] === 'flash' && ! $canStart
+        $sealed = $record['work']['assignment']['status'] === 'completed';
+        $visit = ($working || $sealed) && $record['work']['assignment']['kind'] === 'flash' && ! $canStart
             ? $visits->handle($userId, $revision, $record['work']['assignment']['id']) : null;
+        // Only a sealed on-site visit reopens its completed job; a filed report has its own page.
+        abort_if($sealed && ($visit === null || $visit['sealed_at'] === null), 404);
         $resource = new AuditorFileResource(['record' => $record, 'report' => $report, 'can_start' => $canStart && $report === null, 'documents' => $statementFile['evidence']['documents'] ?? null, 'review' => $this->statementReview->handle($userId, $revision, $statementFile),
             'jobs' => [...$background, 'identity_context_revision' => $revision, 'limit' => 25, 'engagement' => $engagement]]);
 
@@ -108,6 +113,24 @@ class AuditorJobsController extends Controller
 
         return $this->present($request, $action->handle($userId, $revision, (string) $request->validated('command'), (string) $request->route('request_id')),
             $userId, $revision);
+    }
+
+    /**
+     * The job's file; a completed Flash job is read back so its sealed on-site visit stays the partner's to open.
+     *
+     * @return AuditApplication
+     */
+    private function record(GetAuditApplication $application, int $userId, int $revision, string $assignmentId): array
+    {
+        try {
+            return $application->handle($userId, $revision, $assignmentId);
+        } catch (CommandRejection $rejection) {
+            if ($rejection->reason !== 'ASSIGNMENT_NOT_FOUND') {
+                throw $rejection;
+            }
+
+            return $application->handle($userId, $revision, $assignmentId, completed: true);
+        }
     }
 
     /** @return array{int, int} */

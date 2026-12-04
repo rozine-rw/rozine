@@ -51,9 +51,18 @@ function Row({ row }: { row: AuditRegisterRow }) {
     return (
         <div role="row" className={cn(GRID, ROW_RULE, 'items-center py-3.5')}>
             <span role="cell" className="min-w-0">
-                <span className="block truncate text-[13px] font-bold text-rz-ink">
-                    {row.business}
-                </span>
+                {row.links.business ? (
+                    <Link
+                        href={row.links.business}
+                        className="block truncate text-[13px] font-bold text-rz-ink hover:underline"
+                    >
+                        {row.business}
+                    </Link>
+                ) : (
+                    <span className="block truncate text-[13px] font-bold text-rz-ink">
+                        {row.business}
+                    </span>
+                )}
                 <span className="mt-0.5 block text-[11px] text-rz-muted">
                     {t(
                         row.kind === 'monthly'
@@ -142,6 +151,17 @@ function Row({ row }: { row: AuditRegisterRow }) {
                             date: formatDateTime(row.reminded_at, locale),
                         })}
                     </span>
+                )}
+                {row.status === 'escalated' && row.links.business && (
+                    <Link
+                        href={row.links.business}
+                        aria-label={t('admin.audit_reports.act_named', {
+                            business: row.business,
+                        })}
+                        className="rounded-lg bg-[#b3352a] px-2.5 py-1.5 text-[11px] font-bold text-white dark:bg-[#ff6b6f] dark:text-[#1a0d0d]"
+                    >
+                        {t('admin.audit_reports.act')}
+                    </Link>
                 )}
                 {row.links.pdf && (
                     <a

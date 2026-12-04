@@ -14,7 +14,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * and the page shows it as unavailable or leaves it out — the firm and professional body and the
  * quality score — and a destination that does not exist yet (withdraw) is null, so its control
  * stays hidden. The bell opens the partner's own notices. Recent activity is the partner's own
- * filings, newest first, each with its weighted variance. The on-time share, clock expiries and
+ * filings and sealed on-site Flash visits, newest first, each filing with its weighted variance and
+ * each visit with its outcome and link back to the sealed job. The on-time share, clock expiries and
  * average variance are the partner's own track record; the variance is flagged once it is off the
  * published tolerance of zero. The month's earnings are the Kigali month's platform fee shares from
  * the earnings statement, deals are the funded raises that credited the partner, and the wallet is
@@ -26,8 +27,9 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * @phpstan-import-type Accreditation from AuditorProfileResource
  * @phpstan-import-type TrackRecord from \App\Application\Auditor\Contracts\AuditorFiledReportStore
  * @phpstan-import-type Earnings from \App\Application\Auditor\Contracts\AuditorEarningsStore
+ * @phpstan-import-type SealedVisit from \App\Application\Auditor\Contracts\FlashAuditVisitStore
  *
- * @phpstan-type Home array{accreditation: Accreditation, name: string, engagement: Summary, jobs: array{data: list<AuditApplication>, next_cursor: string|null}, reports: FiledReports, unread_notifications?: int, track_record?: TrackRecord, earnings: Earnings, pulse?: string}
+ * @phpstan-type Home array{accreditation: Accreditation, name: string, engagement: Summary, jobs: array{data: list<AuditApplication>, next_cursor: string|null}, reports: FiledReports, visits?: array{count: int, data: list<SealedVisit>}, unread_notifications?: int, track_record?: TrackRecord, earnings: Earnings, pulse?: string}
  */
 class AuditorHomeResource extends JsonResource
 {
@@ -66,13 +68,30 @@ class AuditorHomeResource extends JsonResource
             'in_progress' => $jobs['assigned'],
             'standing' => [...$facts['standing'], 'on_time_pct' => $page['track_record']['on_time_pct'] ?? null, 'avg_variance_pct' => $variance,
                 'variance_flagged' => $page['track_record']['variance_flagged'] ?? false,
-                'jobs_done' => $page['reports']['counts']['all'], 'clock_expiries' => $page['track_record']['clock_expiries'] ?? null],
-            'activity' => array_map(fn (array $report): array => ['kind' => 'report_filed', 'at' => $report['sealed_at'],
-                'business' => $report['business'], 'variance_pct' => $report['variance_pct']], $page['reports']['data']),
+                'jobs_done' => $page['reports']['counts']['all'] + ($page['visits']['count'] ?? 0), 'clock_expiries' => $page['track_record']['clock_expiries'] ?? null],
+            'activity' => self::activity($page['reports']['data'], $page['visits']['data'] ?? []),
             'wallet' => ['available' => AuditorJobsResource::money($page['earnings']['owed'])],
             'unread_notifications' => $page['unread_notifications'] ?? 0,
             'links' => [...AuditorJobsResource::links($request), 'operation' => AuditorProfileResource::operationLink('auditor.'),
                 'statement' => ['url' => route('auditor.profile', ['section' => 'earnings'], false), 'method' => 'get'], 'withdraw' => null, 'notifications' => ['url' => route('auditor.notices', [], false), 'method' => 'get']],
         ];
+    }
+
+    /**
+     * Filings and sealed visits, newest first, five at most as Home shows.
+     *
+     * @param  list<array{sealed_at: string, business: string, variance_pct: string|null}>  $reports
+     * @param  list<SealedVisit>  $visits
+     * @return list<array<string, mixed>>
+     */
+    private static function activity(array $reports, array $visits): array
+    {
+        $items = [...array_map(fn (array $report): array => ['kind' => 'report_filed', 'at' => $report['sealed_at'],
+            'business' => $report['business'], 'variance_pct' => $report['variance_pct']], $reports),
+            ...array_map(fn (array $visit): array => ['kind' => 'visit_sealed', 'at' => $visit['sealed_at'], 'business' => $visit['business'],
+                'outcome' => $visit['outcome'], 'link' => ['url' => route('auditor.jobs.show', ['assignment' => $visit['assignment_id']], false), 'method' => 'get']], $visits)];
+        usort($items, fn (array $a, array $b): int => strcmp((string) $b['at'], (string) $a['at']));
+
+        return array_slice($items, 0, 5);
     }
 }

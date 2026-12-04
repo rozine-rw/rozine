@@ -50,7 +50,7 @@ final readonly class EloquentFlashAuditVisitStore implements FlashAuditVisitStor
 
     public function find(int $userId, int $contextRevision, string $assignmentId): ?array
     {
-        return $this->assignments->handle($userId, $contextRevision, $assignmentId, function (array $assignment): ?array {
+        return $this->assignments->read($userId, $contextRevision, $assignmentId, function (array $assignment): ?array {
             if (! $this->eligible($assignment)) {
                 return null;
             }
@@ -156,6 +156,17 @@ final readonly class EloquentFlashAuditVisitStore implements FlashAuditVisitStor
 
             return $this->original($visit, $photoId);
         });
+    }
+
+    public function sealedBy(int $userId, int $limit): array
+    {
+        $sealed = FlashAuditVisit::query()->where('auditor_user_id', $userId)->whereNotNull('sealed_at');
+        /** @var list<FlashAuditVisit> $visits */
+        $visits = (clone $sealed)->orderByDesc('sealed_at')->orderByDesc('id')->limit($limit)->get()->all();
+
+        return ['count' => $sealed->count(), 'data' => array_map(fn (FlashAuditVisit $visit): array => ['assignment_id' => $visit->assignment_id,
+            'business' => $this->businessName($visit->business_id), 'outcome' => (string) $visit->outcome,
+            'sealed_at' => $visit->sealed_at?->utc()->format('Y-m-d\TH:i:s\Z') ?? ''], $visits)];
     }
 
     public function latestForBusiness(int $actorId, string $businessId): ?array

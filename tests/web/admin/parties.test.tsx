@@ -2248,6 +2248,21 @@ describe('Party 360', () => {
             'The shop holds a fraction of its recorded stock.',
         );
         expect(audit).toHaveTextContent(/Checked in .*Sealed /u);
+        /* A failed visit leaves the business escalated, with what staff do next (#924). */
+        expect(within(audit).getByRole('alert')).toHaveTextContent(
+            /^Flash audit red flagEscalated · needs action.*sealed this visit as a fail.*What happens next/u,
+        );
+        expect(audit).not.toHaveTextContent(
+            'No audit is open on this business',
+        );
+        expect(screen.getAllByText('Audit red flag').length).toBeGreaterThan(0);
+        /* The stock count and ledger check read as their own lines. */
+        expect(audit).toHaveTextContent(
+            'Stock count: counted RWF 500,000, declared RWF 900,000, difference RWF -400,000 · Sold off.',
+        );
+        expect(audit).toHaveTextContent(
+            'Ledgers and statements: I found exceptions · Missing book.',
+        );
         expect(
             within(audit).getByRole('img', { name: /^Stock photo taken at /u }),
         ).toHaveAttribute(
@@ -2266,6 +2281,14 @@ describe('Party 360', () => {
                         outcome: null,
                         photos: [],
                         findings: null,
+                        fieldwork: {
+                            stock_counted: null,
+                            stock_declared: null,
+                            stock_note: '',
+                            ledgers: null,
+                            ledgers_note: '',
+                        },
+                        difference: null,
                         timeline: [visit.timeline[0]!],
                     },
                 })}
@@ -2275,6 +2298,7 @@ describe('Party 360', () => {
         audit = screen.getByRole('region', { name: 'Audit' });
         expect(audit).toHaveTextContent('Checked in');
         expect(within(audit).queryByRole('img')).not.toBeInTheDocument();
+        expect(audit).not.toHaveTextContent('Stock count');
         view.unmount();
 
         const utils = renderWithUser(
@@ -2285,6 +2309,14 @@ describe('Party 360', () => {
                         ...visit,
                         outcome: 'no_access',
                         photos: [],
+                        fieldwork: {
+                            stock_counted: '120000',
+                            stock_declared: null,
+                            stock_note: '',
+                            ledgers: 'reconciled' as const,
+                            ledgers_note: '',
+                        },
+                        difference: null,
                         findings: { outcome: 'pass', summary: '' },
                         no_access: {
                             reason: 'refused',
@@ -2299,6 +2331,14 @@ describe('Party 360', () => {
         expect(screen.getByRole('region', { name: 'Audit' })).toHaveTextContent(
             'I was refused entry: The manager refused entry.',
         );
+        expect(screen.getByRole('region', { name: 'Audit' })).toHaveTextContent(
+            'Stock count: counted RWF 120,000, declared —, difference —Ledgers and statements: They agree with the statements',
+        );
+        expect(
+            within(screen.getByRole('region', { name: 'Audit' })).getByRole(
+                'alert',
+            ),
+        ).toHaveTextContent('could not get into the business');
     });
 
     it('says when an audit can no longer be redispatched and shows an accepted audit without actions', async () => {
