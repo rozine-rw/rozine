@@ -2506,6 +2506,8 @@ const rw: Catalog = {
         'Guhindura ijambo ry’ibanga',
     'admin.messaging.template.account.verify_email':
         'Kwemeza aderesi ya imeyili',
+    'admin.messaging.template.account.account_recovered':
+        'Konti yagaruwe n’abakozi',
     'admin.messaging.template.auditor.accreditation_decided':
         'Icyemezo ku kwemererwa',
     'admin.messaging.template.auditor.job_offered': 'Akazi k’igenzura katanzwe',
@@ -3801,6 +3803,9 @@ const rw: Catalog = {
     'admin.permission.accounts.freeze': 'Guhagarika konti',
     'admin.permission_detail.accounts.freeze':
         "Guhagarika by'agateganyo uburenganzira bw'umushoramari cyangwa ubucuruzi kuri porogaramu yabo.",
+    'admin.permission.accounts.recover': 'Kugarura konti',
+    'admin.permission_detail.accounts.recover':
+        'Gusubizaho kwinjira mu ntambwe ebyiri k’umuntu utagishobora kwinjira cyangwa guhindura imeyili ye yo kwinjira, hamwe n’impamvu.',
     'admin.permission.capacity.adjust': 'Guhindura ubushobozi',
     'admin.permission_detail.capacity.adjust':
         'Guhindura umubare ubucuruzi bushobora gukusanya.',
@@ -9551,6 +9556,30 @@ const rw: Catalog = {
     'admin.users.closed_no_reason': 'Nta mpamvu yatanzwe.',
     'admin.users.empty_deleted': 'Nta konti zasibwe zihuye n’ibi byatoranyijwe',
     'admin.users.action.account.close': 'Yafunze konti ye',
+    'admin.users.action.account.two_factor_reset':
+        'Abakozi basubijeho kwinjira mu ntambwe ebyiri',
+    'admin.users.action.account.email_change':
+        'Abakozi bahinduye imeyili yo kwinjira',
+    'admin.users.recover.title': 'Garura konti',
+    'admin.users.recover.explain':
+        'Ku muntu utagishobora kwinjira muri konti ye. Buri mpinduka imusohora ahantu hose, imwoherereza imeyili, kandi yandikwa n’izina ryawe n’impamvu.',
+    'admin.users.recover.reset_open': 'Subizaho kwinjira mu ntambwe ebyiri',
+    'admin.users.recover.reset_title': 'Subizaho kwinjira mu ntambwe ebyiri',
+    'admin.users.recover.reset_body':
+        '{name} azasohorwa ahantu hose kandi asabwe kongera gushyiraho kwinjira mu ntambwe ebyiri. Banza wemeze uwo ari we.',
+    'admin.users.recover.reset_cta': 'Subizaho',
+    'admin.users.recover.email_open': 'Hindura imeyili yo kwinjira',
+    'admin.users.recover.email_title': 'Hindura imeyili yo kwinjira',
+    'admin.users.recover.email_explain':
+        'Ubu konti yinjira ikoresheje {email}. Andika aderesi umuntu ashobora kubona ubu.',
+    'admin.users.recover.email_label': 'Imeyili nshya',
+    'admin.users.recover.email_body':
+        '{name} azajya yinjira akoresheje {email} kandi agomba kuyemeza akoresheje kode. Aderesi zombi zoherezwa imeyili. Banza wemeze uwo ari we.',
+    'admin.users.recover.email_cta': 'Hindura imeyili',
+    'admin.users.recover.placeholder':
+        'Wemeje ute uwo ari we? Urugero: wahamagaye nimero yanditse ugereranya indangamuntu ye.',
+    'admin.users.recover.cancel': 'Hagarika',
+    'admin.users.recover.continue': 'Komeza',
     'admin.users.chip.all': 'Bose',
     'admin.users.chip.investor': 'Abashoramari',
     'admin.users.chip.business': 'Ubucuruzi',

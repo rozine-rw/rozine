@@ -2405,6 +2405,8 @@ const en = {
     'admin.messaging.template.account.one_time_code': 'One-time code',
     'admin.messaging.template.account.reset_password': 'Reset password',
     'admin.messaging.template.account.verify_email': 'Verify email address',
+    'admin.messaging.template.account.account_recovered':
+        'Account recovered by staff',
     'admin.messaging.template.auditor.accreditation_decided':
         'Accreditation decision',
     'admin.messaging.template.auditor.job_offered': 'Audit job offered',
@@ -3648,6 +3650,9 @@ const en = {
     'admin.permission.accounts.freeze': 'Freeze / suspend',
     'admin.permission_detail.accounts.freeze':
         'Pause an account’s access to either app.',
+    'admin.permission.accounts.recover': 'Recover accounts',
+    'admin.permission_detail.accounts.recover':
+        'Reset a locked-out person’s two-factor sign-in or change their sign-in email, with a reason.',
     'admin.permission.capacity.adjust': 'Adjust capacity',
     'admin.permission_detail.capacity.adjust':
         'Change how much a business may raise.',
@@ -9258,6 +9263,29 @@ const en = {
     'admin.users.closed_no_reason': 'No reason given.',
     'admin.users.empty_deleted': 'No deleted accounts match these filters',
     'admin.users.action.account.close': 'Closed their account',
+    'admin.users.action.account.two_factor_reset':
+        'Two-factor sign-in reset by staff',
+    'admin.users.action.account.email_change': 'Sign-in email changed by staff',
+    'admin.users.recover.title': 'Recover account',
+    'admin.users.recover.explain':
+        'For a person locked out of their account. Each change signs them out everywhere, emails them, and is recorded with your name and reason.',
+    'admin.users.recover.reset_open': 'Reset two-factor sign-in',
+    'admin.users.recover.reset_title': 'Reset two-factor sign-in',
+    'admin.users.recover.reset_body':
+        '{name} will be signed out everywhere and asked to set up two-factor sign-in again. Confirm who they are before you do this.',
+    'admin.users.recover.reset_cta': 'Reset two-factor',
+    'admin.users.recover.email_open': 'Change sign-in email',
+    'admin.users.recover.email_title': 'Change sign-in email',
+    'admin.users.recover.email_explain':
+        'The account signs in with {email} today. Enter the address the person can reach now.',
+    'admin.users.recover.email_label': 'New email address',
+    'admin.users.recover.email_body':
+        '{name} will sign in with {email} from now on and must confirm it with a code. Both addresses are emailed. Confirm who they are before you do this.',
+    'admin.users.recover.email_cta': 'Change email',
+    'admin.users.recover.placeholder':
+        'How did you confirm who they are? For example: called the number on file and matched their ID.',
+    'admin.users.recover.cancel': 'Cancel',
+    'admin.users.recover.continue': 'Continue',
     'admin.users.chip.all': 'All',
     'admin.users.chip.investor': 'Investors',
     'admin.users.chip.business': 'Businesses',

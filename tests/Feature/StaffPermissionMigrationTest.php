@@ -33,10 +33,10 @@ const ORIGINAL_STAFF_PERMISSIONS = [
         'disbursements.view', 'staging.mail.testers.manage', 'staff.manage', 'reconciliation.view', 'exceptions.view', 'messaging.view', 'primary.view', 'payments.view', 'complaints.answer', 'health.view'],
 ];
 
-it('preserves the complete existing permission matrix in Spatie, with the cart release retry, Compliance\'s market halts, the Super-admin\'s policy proposals, account freezes, the activity trail and ledger corrections added later', function (string $role): void {
+it('preserves the complete existing permission matrix in Spatie, with the cart release retry, Compliance\'s market halts, the Super-admin\'s policy proposals and account recovery, account freezes, the activity trail and ledger corrections added later', function (string $role): void {
     $later = [...(in_array($role, ['treasury', 'compliance', 'superadmin'], true) ? ['cart.releases.resolve'] : []),
         ...($role === 'compliance' ? ['secondary.halt', 'secondary.listings.cancel'] : []),
-        ...($role === 'superadmin' ? ['policies.change'] : []),
+        ...($role === 'superadmin' ? ['policies.change', 'accounts.recover'] : []),
         ...(in_array($role, ['compliance', 'superadmin'], true) ? ['accounts.freeze', 'activity.view'] : []),
         ...(in_array($role, ['treasury', 'superadmin'], true) ? ['ledger.correct'] : [])];
     expect(StaffFixture::permissions([$role]))->toEqualCanonicalizing(['admin.open', ...ORIGINAL_STAFF_PERMISSIONS[$role], ...$later]);
