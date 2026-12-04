@@ -9,20 +9,22 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * @phpstan-import-type AuditApplication from \App\Application\Business\Contracts\BusinessApplicationStore
- * @phpstan-import-type Page from AuditorJobsResource
- * @phpstan-import-type Report from \App\Application\Auditor\Contracts\AuditReportStore
- * @phpstan-import-type Document from \App\Application\Evidence\Contracts\StatementStore
- * @phpstan-import-type StatementReview from \App\Application\Auditor\GetAuditStatementReview
- *
- * @phpstan-type File array{record: AuditApplication, jobs: Page, report?: Report|null, can_start?: bool, documents?: list<Document>|null, review?: StatementReview|null}
- *
  * The file states why the field visit is needed and what it must clear from the rules that govern
  * it (BRS v2.0 AUD-R03 and AUD-R07 for a Flash Audit, AUD-R04 for a monthly visit), which match
  * the procedure's own steps. The statements on file are listed once the work is the partner's,
  * each with when it arrived and whether its text was extracted; an offer lists none, and the
  * application's own prose is never shown. An accepted statement review (#396) also carries what its
  * verification binds: each statement to open, the Business's figures on file and the checks to make.
+ *
+ * @phpstan-import-type AuditApplication from \App\Application\Business\Contracts\BusinessApplicationStore
+ * @phpstan-import-type Page from AuditorJobsResource
+ * @phpstan-import-type Report from \App\Application\Auditor\Contracts\AuditReportStore
+ * @phpstan-import-type Document from \App\Application\Evidence\Contracts\StatementStore
+ * @phpstan-import-type StatementReview from \App\Application\Auditor\GetAuditStatementReview
+ * @phpstan-import-type Visit from \App\Application\Auditor\Contracts\FlashAuditVisitStore
+ *
+ * @phpstan-type Site array{province: string, district: string, sector: string, cell: string, street: string, phone: string, email: string}
+ * @phpstan-type File array{record: AuditApplication, jobs: Page, report?: Report|null, can_start?: bool, documents?: list<Document>|null, review?: StatementReview|null}
  */
 class AuditorFileResource extends JsonResource
 {
@@ -64,10 +66,10 @@ class AuditorFileResource extends JsonResource
                 'term_months' => $record['application']['term_months'] ?? null, 'return_pct' => null,
                 'sector' => AuditorJobsResource::sector($record['work']['business']['industry']),
                 'use_of_funds' => implode(', ', $record['application']['use_of_funds'] ?? [])],
-                'documents' => array_map(self::document(...), $file['documents'] ?? []), 'prescreen' => [],
+                'documents' => array_map(fn (array $document): array => self::document($document, $job['id']), $file['documents'] ?? []), 'prescreen' => [],
                 'brief' => $record['work']['assignment']['purpose'] === 'statement_review'
                     ? 'statement_review' : self::BRIEF[$record['work']['assignment']['kind']] ?? null,
-                'history' => ['last_audit' => null, 'flags' => []]], 'review' => $review];
+                'history' => ['last_audit' => null, 'flags' => []]], 'review' => $review, 'visit' => null, 'site' => null];
     }
 
     /**
@@ -125,12 +127,45 @@ class AuditorFileResource extends JsonResource
     }
 
     /**
-     * @param  Document  $document
-     * @return array{kind: string, format: string, status: string, received_on: string, records: int|null}
+     * What the accepted partner needs on site: a Flash audit's on-site visit (worked when there is
+     * no audit report to start) and the business's address and contact.
+     *
+     * @param  Visit|null  $visit
+     * @param  Site|null  $site
+     * @return array{visit: array<string, mixed>|null, site: array<string, mixed>|null}
      */
-    private static function document(array $document): array
+    public static function onsite(?array $visit, ?array $site, string $assignmentId): array
     {
-        return ['kind' => 'statement', 'format' => $document['media_type'] === 'application/pdf' ? 'pdf' : 'csv',
+        return ['visit' => $visit === null ? null : FlashAuditVisitResource::present($visit, $assignmentId), 'site' => self::site($site)];
+    }
+
+    /**
+     * The business's address and contact, with a map search for the address (no coordinates are
+     * captured before the first visit, BRS MAP-R01).
+     *
+     * @param  Site|null  $site
+     * @return array<string, mixed>|null
+     */
+    private static function site(?array $site): ?array
+    {
+        if ($site === null) {
+            return null;
+        }
+        $address = implode(', ', array_filter([$site['street'], $site['cell'], $site['sector'], $site['district'], $site['province'], 'Rwanda'], fn (string $part): bool => trim($part) !== ''));
+
+        return [...$site, 'address' => $address, 'map_url' => 'https://www.google.com/maps/search/?api=1&query='.rawurlencode($address),
+            'phone_url' => $site['phone'] === '' ? null : 'tel:+250'.substr($site['phone'], 1)];
+    }
+
+    /**
+     * @param  Document  $document
+     * @return array{id: string, kind: string, format: string, status: string, received_on: string, records: int|null, filename: string, open: array{url: string, method: string}}
+     */
+    private static function document(array $document, string $assignmentId): array
+    {
+        return ['id' => $document['id'], 'filename' => $document['filename'],
+            'open' => ['url' => route('auditor.jobs.statements.show', ['assignment' => $assignmentId, 'document' => $document['id']], false), 'method' => 'get'],
+            'kind' => 'statement', 'format' => $document['media_type'] === 'application/pdf' ? 'pdf' : 'csv',
             'status' => $document['extraction']['status'] === 'text_extracted' ? 'parsed' : 'present',
             'received_on' => CarbonImmutable::parse($document['received_at'])->setTimezone('Africa/Kigali')->format('Y-m-d'),
             'records' => $document['extraction']['record_count']];

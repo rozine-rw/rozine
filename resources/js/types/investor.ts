@@ -1840,6 +1840,10 @@ export type InvestorNotice = {
           kind: 'primary.report_published';
           facts: { business: string; period: string; partner: string };
       }
+    | {
+          kind: 'primary.flash_audit_red_flag';
+          facts: { business: string; outcome: 'fail' | 'no_access' };
+      }
     | { kind: 'verification.approved'; facts: never[] }
     | { kind: 'security.password_changed'; facts: never[] }
     | { kind: 'security.new_device'; facts: { device: string } }

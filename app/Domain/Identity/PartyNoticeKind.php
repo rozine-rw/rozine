@@ -35,6 +35,7 @@ enum PartyNoticeKind: string
     case WithdrawalReturned = 'wallet.withdrawal_returned';
     case RaiseRefunded = 'primary.refunded';
     case ReportPublished = 'primary.report_published';
+    case FlashAuditRedFlag = 'primary.flash_audit_red_flag';
     case RaiseFunded = 'primary.raise_funded';
     case CommitmentConfirmed = 'primary.commitment_confirmed';
     case HoldingIssued = 'primary.holding_issued';
@@ -75,7 +76,7 @@ enum PartyNoticeKind: string
         return in_array($this, [self::VerificationApproved, self::VerificationRejected, self::VerificationSubmitted, self::RoleApplicationSubmitted,
             self::RoleApplicationReturned, self::RoleApplicationApproved, self::RoleApplicationRejected, self::RaiseRefunded, self::WithdrawalSent,
             self::BusinessApplicationApproved, self::BusinessApplicationClosed, self::BusinessRaiseExpired, self::AuditorAccreditationApproved, self::AuditorAccreditationRejected,
-            self::AuditorJobOffered, self::NewDevice, self::ReportPublished, self::CommitmentConfirmed, self::HoldingIssued,
+            self::AuditorJobOffered, self::NewDevice, self::ReportPublished, self::FlashAuditRedFlag, self::CommitmentConfirmed, self::HoldingIssued,
             self::BusinessReportingWindowOpen, self::ListingCancelled, self::ReservationReleased, self::ResaleReopened, self::Announcement], true);
     }
 
@@ -112,7 +113,7 @@ enum PartyNoticeKind: string
             self::RaiseRefunded, self::RaiseFunded, self::BusinessRaiseExpired, self::BusinessRaiseFunded => 'fundraising',
             self::CommitmentConfirmed, self::HoldingIssued, self::UnitsBought, self::UnitsSold, self::ListingCancelled, self::ReservationReleased,
             self::ResaleReopened => 'portfolio',
-            self::ReportPublished, self::BusinessReportSealed, self::BusinessReportReviewClosing, self::BusinessReportingWindowOpen,
+            self::ReportPublished, self::FlashAuditRedFlag, self::BusinessReportSealed, self::BusinessReportReviewClosing, self::BusinessReportingWindowOpen,
             self::BusinessReadinessStageChanged, self::BusinessReadinessRequirementDue, self::BusinessReadinessRequirementClosing, self::BusinessReadinessRequirementOverdue => 'reporting',
             self::BusinessVisitReadyOpen, self::BusinessVisitReadyReminder => 'reporting',
             self::PasswordChanged, self::PayoutAccountLinked, self::PayoutAccountUnlinked, self::NewDevice => 'security',

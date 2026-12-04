@@ -90,6 +90,11 @@ const TONES: Record<InvestorNotice['kind'], Tone> = {
             />
         ),
     },
+    'primary.flash_audit_red_flag': {
+        bar: 'bg-rz-danger-text',
+        tile: 'bg-[rgba(192,57,43,.10)] text-rz-danger-text',
+        icon: <path d="M12 3l9 16H3zM12 10v4M12 17v.01" {...stroke} />,
+    },
     'primary.report_published': {
         bar: 'bg-[#17795a]',
         tile: 'bg-[rgba(29,158,117,.10)] text-[#157357] dark:text-rz-positive',
@@ -918,6 +923,13 @@ function body(
                 title: notice.facts.title,
                 account: notice.facts.account,
             });
+        case 'primary.flash_audit_red_flag':
+            return t(
+                notice.facts.outcome === 'no_access'
+                    ? 'investor.notices.primary.flash_audit_red_flag.body_no_access'
+                    : 'investor.notices.primary.flash_audit_red_flag.body',
+                { business: notice.facts.business },
+            );
         case 'primary.report_published':
             return t('investor.notices.primary.report_published.body', {
                 business: notice.facts.business,

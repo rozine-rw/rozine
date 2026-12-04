@@ -227,6 +227,14 @@ interface AuditAssignmentStore
      */
     public function completeStatementReview(array $assignment, string $verificationId, int $userId): bool;
 
+    /**
+     * Completes an accepted Flash engagement once its on-site visit is sealed, so the Business can be
+     * audited again. Runs inside the visit's seal, under the locks it already holds.
+     *
+     * @param  AcceptedAssignment  $assignment
+     */
+    public function completeFlashVisit(array $assignment, string $visitId, int $userId): bool;
+
     /** Whether Audit Operations closed the Business's last audit, so no new one can be requested for it. */
     public function lastClosed(string $businessId): bool;
 
