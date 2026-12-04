@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Application\Identity\Contracts\InstitutionalInvestors;
+use App\Application\Identity\Contracts\RoleApplicationStore;
+use App\Application\Identity\ReviewRoleApplications;
 use App\Application\Identity\SaveInvestorVerification;
 use App\Application\Identity\SubmitInvestorVerification;
 use App\Application\Identity\UploadInvestorVerificationDocument;
@@ -789,4 +791,56 @@ test('an institution is not approved while its applicant still holds money in th
     decideApplication($this, $this->officer, $application, 'approve')
         ->assertSessionHasErrors(['form' => 'The applicant still holds investments, open orders or money in their Investor wallet. They must clear these before switching role.']);
     expect($application->refresh()->status)->toBe('submitted')->and(InstitutionalInvestor::query()->count())->toBe(0);
+});
+
+test('staff find sent applications by company, name or email, and each party\'s sent application is listed', function (): void {
+    kycSent($this->person);
+    $application = businessSent($this, $this->person);
+    $review = app(ReviewRoleApplications::class);
+    $found = fn (string $search): array => array_column($review->queue($this->officer->id, 'business', 'submitted', $search)['entries'], 'id');
+
+    expect($found('kivu harvest'))->toBe([$application->id])
+        ->and($found('ALINE'))->toBe([$application->id])
+        ->and($found(Str::before($this->person->email, '@')))->toBe([$application->id])
+        ->and($found('100%_match'))->toBe([])
+        ->and($review->forParties([$this->person->party_id, (string) Str::ulid()]))
+        ->toBe([$this->person->party_id => ['id' => $application->id, 'role' => 'business', 'status' => 'submitted']]);
+});
+
+test('the review page leaves the drawer closed for an application it cannot open', function (): void {
+    expect(app(ReviewRoleApplications::class)->page($this->officer->id, 'business', true, 'submitted', 'no-such-application'))
+        ->toMatchArray(['application' => null]);
+});
+
+test('compliance cannot decide an unknown decision, a rejection without a reason, a missing or stale application, or one not sent', function (): void {
+    kycSent($this->person);
+    $review = app(ReviewRoleApplications::class);
+    $decide = fn (string $id, int $revision, string $decision, string $note = ''): string => $review->decide($this->officer->id, $id, $revision, $decision, $note, (string) Str::uuid())['code'];
+    $this->actingAs($this->person)->post(route('role-application.save'), [...roleEnvelope($this->person), 'role' => 'business', 'step' => 'company', 'answers' => companyAnswers()])
+        ->assertSessionHasNoErrors();
+    $draft = RoleApplication::query()->where('party_id', $this->person->party_id)->sole();
+
+    expect($decide($draft->id, $draft->revision, 'maybe'))->toBe('DECISION_INVALID')
+        ->and($decide($draft->id, $draft->revision, 'reject', '  '))->toBe('DECISION_NOTE_REQUIRED')
+        ->and($decide($draft->id, $draft->revision, 'approve', str_repeat('n', 1001)))->toBe('DECISION_NOTE_REQUIRED')
+        ->and($decide((string) Str::ulid(), 1, 'approve'))->toBe('APPLICATION_NOT_FOUND')
+        ->and($decide($draft->id, $draft->revision + 5, 'approve'))->toBe('VERSION_CONFLICT')
+        ->and($decide($draft->id, $draft->revision, 'approve'))->toBe('APPLICATION_NOT_SUBMITTED');
+});
+
+test('a staff member cannot open a document of a missing application, or a document the application does not hold', function (): void {
+    kycSent($this->person);
+    $application = businessSent($this, $this->person);
+    $review = app(ReviewRoleApplications::class);
+
+    expect(fn () => $review->document($this->officer->id, (string) Str::ulid(), (string) Str::ulid()))->toThrow(CommandRejection::class, 'APPLICATION_NOT_FOUND')
+        ->and(fn () => $review->document($this->officer->id, $application->id, (string) Str::ulid()))->toThrow(CommandRejection::class, 'APPLICATION_DOCUMENT_NOT_FOUND');
+});
+
+test('an application cannot be sent before it is started', function (): void {
+    kycSent($this->person);
+    $result = app(RoleApplicationStore::class)->submit($this->person->id, $this->person->refresh()->context_revision, 0, true, (string) Str::uuid());
+
+    expect($result)->toMatchArray(['status' => 'rejected', 'code' => 'APPLICATION_STEP_OUT_OF_ORDER'])
+        ->and(RoleApplication::query()->where('party_id', $this->person->party_id)->exists())->toBeFalse();
 });

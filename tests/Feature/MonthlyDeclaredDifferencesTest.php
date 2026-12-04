@@ -15,11 +15,10 @@ use Tests\Support\AuditSealingFixture as Fixture;
  * difference step 9 explains to the franc, and the seal records both as findings.
  */
 
-it('compares verified costs and drawings with the declaration, explains every difference and seals them', function (): void {
-    $fixture = Fixture::ready(kind: 'monthly');
-    $report = $fixture['report']->refresh();
-    $business = (string) $fixture['assignment']->business_id;
-    $this->app->instance(MonthlySubmissionStore::class, new class($business) implements MonthlySubmissionStore
+/** What the Business declared for the month: costs of RWF 785,000 and RWF 2,000 paid to its owners. */
+function declaredMonth(string $business): MonthlySubmissionStore
+{
+    return new class($business) implements MonthlySubmissionStore
     {
         public function __construct(private string $business) {}
 
@@ -41,7 +40,14 @@ it('compares verified costs and drawings with the declaration, explains every di
         {
             throw new LogicException('Not used.');
         }
-    });
+    };
+}
+
+it('compares verified costs and drawings with the declaration, explains every difference and seals them', function (): void {
+    $fixture = Fixture::ready(kind: 'monthly');
+    $report = $fixture['report']->refresh();
+    $business = (string) $fixture['assignment']->business_id;
+    $this->app->instance(MonthlySubmissionStore::class, declaredMonth($business));
     $user = $fixture['user'];
 
     $page = app(GetAuditProcedure::class)->handle($user->id, 1, $report->id);
@@ -64,6 +70,9 @@ it('compares verified costs and drawings with the declaration, explains every di
         ->and($refused['field_errors'])->toBe(['explanations' => ['Explain the whole difference of RWF 7,000, to the franc.']]);
     $explained = [['cause' => 'personal_spending', 'amount' => '2000'], ['cause' => 'entry_error', 'amount' => '5000']];
     expect($save('differences', ['explanations' => $explained])['code'])->toBe('AUDIT_STEP_SAVED');
+    $this->actingAs($user)->getJson(route('api.v1.auditor.reports.show', ['report' => $report->id, 'step' => 'differences']))->assertOk()
+        ->assertJsonPath('data.stage.declared.0.key', 'costs')->assertJsonPath('data.stage.declared.0.difference.amount', '5000')
+        ->assertJsonPath('data.stage.declared.1.key', 'drawings')->assertJsonPath('data.stage.declared.1.verified.amount', '0');
     foreach (['staff' => ['staff_count' => '6', 'rssb_checked' => true], 'expiries' => ['tax_clearance_expires_on' => '2027-03-31', 'rssb_clearance_expires_on' => '2027-06-30'],
         // An optional note left empty arrives as null once the request is trimmed (QA #674).
         'loan_use' => ['loan_use' => 'as_planned', 'loan_use_note' => null], 'changes' => ['changes' => ['new_debt' => false, 'director_change' => false, 'ownership_change' => false, 'legal_claim' => false]],
@@ -99,4 +108,26 @@ it('leaves the cash difference alone when the business declared nothing for the 
 
     expect($page['monthly']['difference'])->toBe('1')->and($page['monthly']['parts'])->toBe(['cash' => '1'])
         ->and(array_column($page['seal']['findings'], 'measure'))->toBe(['cash', 'stock_units', 'operational_status']);
+    $this->actingAs($fixture['user'])->getJson(route('api.v1.auditor.reports.show', ['report' => $fixture['report']->id, 'step' => 'differences']))->assertOk()
+        ->assertJsonPath('data.stage.declared', []);
+});
+
+it('names every cause the CPA gave for a difference on the seal step', function (): void {
+    $fixture = Fixture::ready(kind: 'monthly');
+    $report = $fixture['report']->refresh();
+    $user = $fixture['user'];
+    $this->app->instance(MonthlySubmissionStore::class, declaredMonth((string) $fixture['assignment']->business_id));
+    $save = fn (string $step, array $fields): array => app(SaveAuditReportStep::class)->handle($user->id, 1, $report->id, $report->refresh()->revision, $step, $fields, (string) Str::uuid());
+    $explained = [['cause' => 'unproven_expense', 'amount' => '1000'], ['cause' => 'wrong_month', 'amount' => '1000'], ['cause' => 'counted_twice', 'amount' => '4000'],
+        ['cause' => 'unrecorded_sales', 'amount' => '1000']];
+    foreach (['costs' => ['costs' => ['stock' => '400000', 'staff' => '250000', 'premises' => '80000', 'transport' => '30000', 'taxes' => '20000', 'other' => '0']],
+        'drawings' => ['owner_drawings' => '0'], 'loans' => ['loans' => []], 'differences' => ['explanations' => $explained],
+        'staff' => ['staff_count' => '6', 'rssb_checked' => true], 'expiries' => ['tax_clearance_expires_on' => '2027-03-31', 'rssb_clearance_expires_on' => '2027-06-30'],
+        'loan_use' => ['loan_use' => 'as_planned', 'loan_use_note' => null], 'changes' => ['changes' => ['new_debt' => false, 'director_change' => false, 'ownership_change' => false, 'legal_claim' => false]],
+        'photos' => ['titles' => ['extra-1' => 'Stock room']], 'seal' => ['note' => 'Costs and drawings differ from the declaration.']] as $step => $fields) {
+        expect($save($step, $fields)['code'])->toBe('AUDIT_STEP_SAVED');
+    }
+
+    $this->actingAs($user)->getJson(route('api.v1.auditor.reports.show', ['report' => $report->id, 'step' => 'seal']))->assertOk()
+        ->assertJsonFragment(['label' => 'Explained in step 9', 'value' => 'Sales not recorded RWF 1,000 · Expense without proof RWF 1,000 · Recorded in the wrong month RWF 1,000 · Counted twice RWF 4,000', 'tone' => 'neutral']);
 });
