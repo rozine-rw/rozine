@@ -427,6 +427,15 @@ const fr: Catalog = {
         'Correspondance possible avec une liste de sanctions ou de PPE',
     'admin.kyc.blocked.SCREENING_MATCH':
         'Une correspondance possible avec une liste de sanctions ou de PPE bloque cette vérification. La Conformité la lève dans Exceptions avant toute approbation ; si la correspondance est réelle, renvoyez la vérification.',
+    'admin.kyc.screening.title': 'Filtrage sanctions et PPE',
+    'admin.kyc.screening.match': '{list} : {entry}',
+    'admin.kyc.screening.list.UN': 'Liste de sanctions de l’ONU',
+    'admin.kyc.screening.list.OFAC': 'Liste de sanctions OFAC',
+    'admin.kyc.screening.list.EU': 'Liste de sanctions de l’UE',
+    'admin.kyc.screening.list.PEP':
+        'Liste des personnes politiquement exposées',
+    'admin.kyc.screening.status.open': 'Ouverte dans Exceptions',
+    'admin.kyc.screening.status.confirmed': 'Correspondance confirmée',
     'role.apply.people.share_number':
         'Indiquez la part en chiffres, par exemple 25 ou 25,5.',
     'suite.app.switch.kyc_fix_summary':
@@ -9763,6 +9772,20 @@ const fr: Catalog = {
         'Une réclamation se résout dans Réclamations.',
     'admin.exceptions.resolve.elsewhere.cart_release':
         'Une libération de panier se résout en la relançant.',
+    'admin.exceptions.clear.open': 'Écarter comme faux positif',
+    'admin.exceptions.clear.title': 'Écarter {reference} comme faux positif',
+    'admin.exceptions.clear.body':
+        'Écrivez pourquoi cette personne n’est pas l’entrée listée, par exemple une date de naissance ou une nationalité différente. Le motif est enregistré avec votre nom, la correspondance est close définitivement et la personne peut être approuvée.',
+    'admin.exceptions.clear.cta': 'Écarter la correspondance',
+    'admin.exceptions.clear.placeholder':
+        'Pourquoi ce n’est pas la personne listée',
+    'admin.exceptions.confirm.open': 'Confirmer la correspondance',
+    'admin.exceptions.confirm.title':
+        'Confirmer {reference} comme vraie correspondance',
+    'admin.exceptions.confirm.body':
+        'Écrivez pourquoi cette personne est l’entrée listée. Le motif est enregistré avec votre nom, le compte est gelé et l’approbation d’identité reste bloquée.',
+    'admin.exceptions.confirm.cta': 'Confirmer et geler',
+    'admin.exceptions.confirm.placeholder': 'Pourquoi c’est la personne listée',
     'admin.exceptions.retry': 'Relancer la libération',
     'admin.exceptions.retry_named': 'Relancer la libération de {reference}',
     'admin.exceptions.retrying': 'Libération…',

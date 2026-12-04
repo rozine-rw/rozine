@@ -132,6 +132,7 @@
         "resources/js/actions/App/Http/Controllers/StaffReconciliationController.ts",
         "resources/js/actions/App/Http/Controllers/StaffRepaymentsController.ts",
         "resources/js/actions/App/Http/Controllers/StaffRoleApplicationController.ts",
+        "resources/js/actions/App/Http/Controllers/StaffScreeningMatchController.ts",
         "resources/js/actions/App/Http/Controllers/StaffSecondaryMarketController.ts",
         "resources/js/actions/App/Http/Controllers/StaffSectionController.ts",
         "resources/js/actions/App/Http/Controllers/StaffServicingController.ts",
@@ -394,6 +395,7 @@
         "resources/js/routes/staff/events/index.ts",
         "resources/js/routes/staff/exceptions/cart-releases/index.ts",
         "resources/js/routes/staff/exceptions/index.ts",
+        "resources/js/routes/staff/exceptions/screening/index.ts",
         "resources/js/routes/staff/index.ts",
         "resources/js/routes/staff/institutions/index.ts",
         "resources/js/routes/staff/investor-verifications/index.ts",
@@ -936,8 +938,8 @@
         "resources/js/pages/welcome.tsx"
     ],
     "counts": {
-        "totalTrackedSources": 905,
-        "generated": 399,
+        "totalTrackedSources": 907,
+        "generated": 401,
         "declarationOnly": 22,
         "authoredExecutable": 484
     },

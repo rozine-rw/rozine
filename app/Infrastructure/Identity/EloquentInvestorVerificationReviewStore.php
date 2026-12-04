@@ -132,6 +132,8 @@ final class EloquentInvestorVerificationReviewStore implements InvestorVerificat
                     'at' => (string) $version->getAttribute('created_at')?->toIso8601String(),
                 ])->all()),
             'revisable' => $this->cases->revisable($record->state, $record->purpose),
+            // Open or confirmed sanctions and PEP matches on this person, so staff see them on the record (#817 QA).
+            'screening' => $this->screening->forParty($record->party_id),
             'blocked' => $blocked = $this->approvalBlocked($record),
             // An approval the writer would refuse is not offered (QA #765): only sending it back is.
             'allowed_actions' => $record->status === 'submitted' ? ($blocked === null ? ['approve', 'reject'] : ['reject']) : []];
