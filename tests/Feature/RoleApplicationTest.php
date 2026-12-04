@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Application\Identity\Contracts\IdentityAccessStore;
 use App\Application\Identity\Contracts\InstitutionalInvestors;
 use App\Application\Identity\Contracts\RoleApplicationStore;
 use App\Application\Identity\GetInvestorVerification;
@@ -11,6 +12,7 @@ use App\Application\Identity\SaveInvestorVerification;
 use App\Application\Identity\SubmitInvestorVerification;
 use App\Application\Identity\UploadInvestorVerificationDocument;
 use App\Application\Operations\Contracts\PolicySettings;
+use App\Domain\Identity\IdentityViolation;
 use App\Domain\Identity\InstitutionalInvestorTerms;
 use App\Domain\Operations\CommandRejection;
 use App\Models\AuditorProfile;
@@ -852,4 +854,19 @@ test('an account without a Party has no onboarding hub and no identity check sta
 
     expect(app(GetOnboardingHub::class)->handle($user->id))->toBeNull()
         ->and(app(GetInvestorVerification::class)->standing($user->id))->toBeNull();
+});
+
+it('switches role only for a verified person who holds the role, replays a repeat, and refuses an unknown access request', function (): void {
+    $access = app(IdentityAccessStore::class);
+    $switch = fn (bool $business, ?string $request = null): array => $access->switchRole($this->officer->id, 'audit.partners.verify', (string) $this->person->party_id,
+        $business ? 'business' : 'auditor', 'Role application approved.', $request ?? (string) Str::uuid());
+    expect(fn () => $switch(false))->toThrow(IdentityViolation::class, 'IDENTITY_VERIFICATION_REQUIRED');
+
+    approveKyc($this, $this->officer, kycSent($this->person));
+    expect(fn () => $switch(true))->toThrow(IdentityViolation::class, 'ROLE_MEMBERSHIP_REQUIRED');
+    $request = (string) Str::uuid();
+    $switched = $switch(false, $request);
+    expect($switched['membership']['role'])->toBe('auditor')->and($switch(false, $request))->toBe($switched)
+        ->and(fn () => $access->grantRequestedAuditorAccess($this->officer->id, (string) Str::ulid(), 'Granted.', (string) Str::uuid()))
+        ->toThrow(IdentityViolation::class, 'IDENTITY_RECORD_NOT_FOUND');
 });
