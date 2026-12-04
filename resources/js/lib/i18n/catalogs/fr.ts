@@ -9429,6 +9429,10 @@ const fr: Catalog = {
     'admin.exceptions.caption':
         'Chaque exception reste ici, datée, jusqu’à sa résolution. Attribuez un responsable, escaladez avec un motif et résolvez avec une résolution écrite.',
     'admin.exceptions.table': 'Exceptions ouvertes',
+    'admin.exceptions.owner_filter': 'Filtrer par responsable',
+    'admin.exceptions.owner.all': 'Tout le monde',
+    'admin.exceptions.owner.mine': 'Les miennes',
+    'admin.exceptions.owner.unassigned': 'Non attribuées',
     'admin.exceptions.filter': 'Filtrer par type',
     'admin.exceptions.count.open': {
         one: '{count} ouverte',

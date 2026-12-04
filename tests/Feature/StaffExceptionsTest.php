@@ -87,7 +87,7 @@ it('lists every halt in force and every open variance, oldest first, with what i
         ->and($props['exceptions'][0])->toEqual(['id' => $hold->id, 'kind' => 'halt', 'reference' => 'HLD-'.Str::upper(Str::substr($hold->id, -6)),
             'subject' => ['kind' => 'investor', 'label' => 'Aline Uwase'], ...$common,
             'description' => 'Account on high-risk hold: withdrawals, new purchases, secondary trading paused',
-            'opened_at' => $kigali($hold), 'age_days' => 3, 'link' => ['url' => '/admin/investors?investor='.$investor['party']->id, 'method' => 'get'],
+            'opened_at' => $kigali($hold), 'age_days' => 3, 'link' => ['url' => '/admin/investors/'.$investor['party']->id, 'method' => 'get'],
             'retry' => null, 'deadline' => null, 'escalation' => null, 'actions' => ($this->actions)('halt', $hold->id, [$compliance])])
         ->and($props['exceptions'][1])->toMatchArray(['id' => $order->id, 'kind' => 'halt', 'subject' => ['kind' => 'investor', 'label' => 'Investor without an account'],
             'description' => 'Account restricted by an external order: deposits paused until '.now('Africa/Kigali')->addDays(10)->format('j M Y'),
@@ -148,7 +148,7 @@ it('raises a Flash Audit still unfinished after its 24-hour clock until its repo
         'opened_at' => $dueAt->setTimezone('Africa/Kigali')->toIso8601String(), 'age_days' => (int) $dueAt->setTimezone('Africa/Kigali')->startOfDay()->diffInDays(now('Africa/Kigali')->startOfDay()),
         'deadline' => $dueAt->setTimezone('Africa/Kigali')->toIso8601String(), 'owner' => null, 'escalation' => null,
         'actions' => ($this->actions)('audit', $offered->id, $owners),
-        'link' => ['url' => '/admin/businesses?business='.$fixture['business'], 'method' => 'get'], 'retry' => null]])
+        'link' => ['url' => '/admin/businesses/'.$fixture['business'], 'method' => 'get'], 'retry' => null]])
         ->and(array_column($props['chips'], 'count', 'key'))->toMatchArray(['all' => 1, 'audit' => 1]);
 
     $offered->forceFill(['status' => 'operations', 'party_id' => null, 'state' => [...$offered->state, 'status' => 'operations']])->save();

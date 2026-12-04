@@ -9095,6 +9095,10 @@ const en = {
     'admin.exceptions.caption':
         'Every exception stays here, aged, until it is resolved. Assign an owner, escalate with a reason, and resolve with a written resolution.',
     'admin.exceptions.table': 'Open exceptions',
+    'admin.exceptions.owner_filter': 'Filter by owner',
+    'admin.exceptions.owner.all': 'Everyone',
+    'admin.exceptions.owner.mine': 'Mine',
+    'admin.exceptions.owner.unassigned': 'Unassigned',
     'admin.exceptions.filter': 'Filter by kind',
     'admin.exceptions.count.open': {
         one: '{count} open',

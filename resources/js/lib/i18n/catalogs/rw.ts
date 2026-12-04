@@ -9387,6 +9387,10 @@ const rw: Catalog = {
     'admin.exceptions.caption':
         'Buri kibazo kiguma hano, n’igihe kimaze, kugeza gikemutse. Shyiraho ugishinzwe, cyohereze hejuru ufite impamvu, kandi ugikemure wanditse uko cyakemutse.',
     'admin.exceptions.table': 'Ibidasanzwe bifunguye',
+    'admin.exceptions.owner_filter': 'Shungura ukurikije nyirabyo',
+    'admin.exceptions.owner.all': 'Bose',
+    'admin.exceptions.owner.mine': 'Ibyanjye',
+    'admin.exceptions.owner.unassigned': 'Bitagira nyirabyo',
     'admin.exceptions.filter': 'Tandukanya ukurikije ubwoko',
     'admin.exceptions.count.open': {
         one: '{count} gifunguye',

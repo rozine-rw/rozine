@@ -83,6 +83,24 @@ it('assigns an owner from everyone who works exceptions, and reassigns', functio
     expect(ExceptionAction::query()->count())->toBe(2);
 });
 
+it('lists what the viewer owns, what nobody owns, or everything (Needs attention)', function (): void {
+    ($this->step)('assign', 'halt', $this->hold->id, ['owner' => (string) $this->compliance->id])->assertSessionHasNoErrors();
+    $ids = fn (array $query, ?User $as = null): array => array_column(($this->page)($as ?? $this->compliance, $query)['exceptions'], 'kind');
+
+    expect($ids(['owner' => 'mine']))->toBe(['halt'])->and($ids(['owner' => 'unassigned']))->toBe(['variance'])
+        ->and($ids([]))->toHaveCount(2)->and($ids(['owner' => 'mine'], $this->treasury))->toBe([])
+        ->and($ids(['owner' => 'mine', 'kind' => 'variance']))->toBe([]);
+    $page = ($this->page)($this->compliance, ['owner' => 'mine']);
+    expect($page['owners'])->toBe([
+        ['key' => 'all', 'count' => 2, 'link' => ['url' => '/admin/exceptions', 'method' => 'get'], 'active' => false],
+        ['key' => 'mine', 'count' => 1, 'link' => ['url' => '/admin/exceptions?owner=mine', 'method' => 'get'], 'active' => true],
+        ['key' => 'unassigned', 'count' => 1, 'link' => ['url' => '/admin/exceptions?owner=unassigned', 'method' => 'get'], 'active' => false],
+    ])->and(array_column($page['chips'], 'count', 'key'))->toMatchArray(['all' => 1, 'halt' => 1, 'variance' => 0])
+        ->and($page['chips'][0]['link'])->toBe(['url' => '/admin/exceptions?owner=mine', 'method' => 'get'])
+        ->and($page['exceptions'][0])->not->toHaveKey('owner_id');
+    $this->actingAs($this->compliance)->get(route('staff.exceptions.index', ['owner' => 'theirs']))->assertSessionHasErrors('owner');
+});
+
 it('escalates with a reason, shown on the row, and replays a repeated request', function (): void {
     ($this->step)('escalate', 'variance', $this->variance, ['reason' => '  '])
         ->assertSessionHasErrors(['reason' => 'Write why it is escalated. It is recorded with your name.']);

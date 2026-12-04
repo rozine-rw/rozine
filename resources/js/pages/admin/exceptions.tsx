@@ -367,7 +367,7 @@ function Row({
  */
 export default function AdminExceptions(props: AdminExceptionsProps) {
     const { t } = useTranslation();
-    const filtered = props.chips.some(
+    const filtered = [...props.chips, ...(props.owners ?? [])].some(
         (chip) => chip.active && chip.key !== 'all',
     );
 
@@ -400,6 +400,15 @@ export default function AdminExceptions(props: AdminExceptionsProps) {
                         {t('admin.exceptions.caption')}
                     </p>
                 </div>
+                {props.owners && (
+                    <SegmentedChips
+                        label={t('admin.exceptions.owner_filter')}
+                        chips={props.owners.map((owner) => ({
+                            ...owner,
+                            label: t(`admin.exceptions.owner.${owner.key}`),
+                        }))}
+                    />
+                )}
                 {props.chips.length > 0 && (
                     <SegmentedChips
                         label={t('admin.exceptions.filter')}

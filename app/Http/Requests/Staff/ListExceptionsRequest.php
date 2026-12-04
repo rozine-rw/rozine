@@ -19,6 +19,6 @@ class ListExceptionsRequest extends FormRequest
     public function rules(): array
     {
         return ['q' => ['sometimes', 'nullable', 'string', 'max:120'], 'kind' => ['sometimes', 'nullable', Rule::in(['arrears', 'halt', 'variance', 'audit', 'complaint', 'cart_release'])],
-            'limit' => ['sometimes', 'integer', 'min:1', 'max:500']];
+            'limit' => ['sometimes', 'integer', 'min:1', 'max:500'], 'owner' => ['sometimes', 'nullable', Rule::in(['mine', 'unassigned'])]];
     }
 }
