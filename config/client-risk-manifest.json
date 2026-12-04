@@ -15,8 +15,8 @@
         }
     },
     "nonCriticalApprovals": {},
-    "sourceManifestSha256": "2f380996ba28b0ea4d1d479ab184994ad07a80aef685697e271ada34d1c44277",
-    "coverageSetSha256": "f05da99469a6c728b08b0d9cbe94450f3bcec3ae49b97012741706eafab1c687",
+    "sourceManifestSha256": "95b752d771c03b24f2b75de3c1152afbb0b5fe8c082e9bbc6c38ff1e97b2ac60",
+    "coverageSetSha256": "0cb59838ecba486aeda876f17f9ee2c741f5fdc45a6e6b0813c509cd9c77bcdb",
     "thresholds": {
         "critical": {
             "global": {
@@ -71,6 +71,7 @@
         "resources/js/components/admin/parties/business-audit.tsx",
         "resources/js/components/admin/parties/business-readiness.tsx",
         "resources/js/components/admin/parties/directory-table.tsx",
+        "resources/js/components/admin/parties/independence.tsx",
         "resources/js/components/admin/parties/institution-drawer.tsx",
         "resources/js/components/admin/parties/invite-operator.tsx",
         "resources/js/components/admin/parties/onboard-business.tsx",
@@ -171,10 +172,12 @@
         "resources/js/components/auditor/profile/availability-section.tsx",
         "resources/js/components/auditor/profile/earnings-section.tsx",
         "resources/js/components/auditor/profile/identity-card.tsx",
+        "resources/js/components/auditor/profile/independence-section.tsx",
         "resources/js/components/auditor/pulse.ts",
         "resources/js/components/auditor/refresh.ts",
         "resources/js/components/auditor/sheets/bottom-sheet.tsx",
         "resources/js/components/auditor/sheets/conflict-sheet.tsx",
+        "resources/js/components/auditor/sheets/independence-sheet.tsx",
         "resources/js/components/auditor/sheets/outcome-modal.tsx",
         "resources/js/components/auditor/sheets/reason-sheet.tsx",
         "resources/js/components/auditor/tab-columns.tsx",

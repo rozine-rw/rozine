@@ -186,11 +186,13 @@ export function AuditDeclaration({
 /** Block, lift or flag, with the reason the record keeps, under the viewer's name. */
 function RuleForm({
     declaration,
+    url,
     rule,
     viewer,
     onDone,
 }: {
     declaration: IndependenceDeclaration;
+    url: string;
     rule: Rule;
     viewer: StaffViewer;
     onDone: () => void;
@@ -201,13 +203,7 @@ function RuleForm({
     const id = `independence-${declaration.business_id}-${rule}`;
     const submit = (event: FormEvent) => {
         event.preventDefault();
-
-        if (declaration.rule) {
-            form.post(declaration.rule.url, {
-                preserveScroll: true,
-                onSuccess: onDone,
-            });
-        }
+        form.post(url, { preserveScroll: true, onSuccess: onDone });
     };
     const errors = form.errors as Record<string, string | undefined>;
 
@@ -215,7 +211,9 @@ function RuleForm({
         <form
             onSubmit={submit}
             aria-label={t(`admin.independence.rule.${rule}.form`, {
-                business: declaration.business,
+                business:
+                    declaration.business ||
+                    t('admin.independence.unnamed_business'),
             })}
             className="mt-2.5 rounded-[11px] border border-rz-hairline p-3"
         >
@@ -306,33 +304,34 @@ function DeclarationRow({
                 </p>
             )}
             <DeclarationHistory declaration={declaration} />
-            {declaration.rule && open === null && (
-                <div className="mt-2.5 flex flex-wrap gap-3">
-                    {rules.map((rule) => (
-                        <button
-                            key={rule}
-                            type="button"
-                            onClick={() => setOpen(rule)}
-                            className={cn(
-                                'text-[12px] font-semibold underline',
-                                rule === 'unblock'
-                                    ? 'text-[#157357] dark:text-rz-positive'
-                                    : 'text-[#b3352a] dark:text-[#ff6b6f]',
-                            )}
-                        >
-                            {t(`admin.independence.rule.${rule}.open`)}
-                        </button>
-                    ))}
-                </div>
-            )}
-            {open !== null && (
-                <RuleForm
-                    declaration={declaration}
-                    rule={open}
-                    viewer={viewer}
-                    onDone={() => setOpen(null)}
-                />
-            )}
+            {declaration.rule &&
+                (open === null ? (
+                    <div className="mt-2.5 flex flex-wrap gap-3">
+                        {rules.map((rule) => (
+                            <button
+                                key={rule}
+                                type="button"
+                                onClick={() => setOpen(rule)}
+                                className={cn(
+                                    'text-[12px] font-semibold underline',
+                                    rule === 'unblock'
+                                        ? 'text-[#157357] dark:text-rz-positive'
+                                        : 'text-[#b3352a] dark:text-[#ff6b6f]',
+                                )}
+                            >
+                                {t(`admin.independence.rule.${rule}.open`)}
+                            </button>
+                        ))}
+                    </div>
+                ) : (
+                    <RuleForm
+                        declaration={declaration}
+                        url={declaration.rule.url}
+                        rule={open}
+                        viewer={viewer}
+                        onDone={() => setOpen(null)}
+                    />
+                ))}
         </li>
     );
 }

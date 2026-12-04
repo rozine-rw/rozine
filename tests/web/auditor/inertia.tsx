@@ -11,7 +11,8 @@ import type { AuditorOperationResource } from '@/types/auditor';
 type VisitOptions = {
     onStart?: () => void;
     onFinish?: () => void;
-    onError?: () => void;
+    onSuccess?: () => void;
+    onError?: (errors?: Record<string, string>) => void;
     [key: string]: unknown;
 };
 
