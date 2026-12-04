@@ -68,6 +68,13 @@ final class EloquentOverdueAudits implements OverdueAudits
         return $assignment !== null && $this->due($assignment, CarbonImmutable::instance($at)->utc());
     }
 
+    public function claimFlashOverdueAlert(string $assignmentId, DateTimeInterface $at): bool
+    {
+        return DB::table('flash_audit_overdue_alerts')->insertOrIgnore([
+            'assignment_id' => $assignmentId, 'alerted_at' => CarbonImmutable::instance($at)->utc(),
+        ]) === 1;
+    }
+
     /** @return Builder<AuditAssignment> */
     private function unfinished(): Builder
     {

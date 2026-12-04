@@ -11,7 +11,7 @@ use LogicException;
 
 class EnvironmentIsolation
 {
-    /** The only SMTP settings staging's Resend relay may carry. */
+    /** The only SMTP settings staging's Resend relay, and its Cloudflare fallback, may carry. */
     private const array STAGING_MAILER_KEYS = ['transport', 'scheme', 'url', 'host', 'port', 'username', 'password', 'timeout', 'local_domain', 'verify_peer'];
 
     /** The Cloudflare R2 disks staging may keep, each with the switch that selects it. */
@@ -42,11 +42,24 @@ class EnvironmentIsolation
     /**
      * Staging may opt into real mail, and only through its own Resend SMTP
      * key as a visibly staging sender. Every other non-live profile and every
-     * staging configuration without the opt-in keeps mail in memory.
+     * staging configuration without the opt-in keeps mail in memory. Once set
+     * up, staging's default is the failover mailer, which still sends real mail.
      */
     public function sendsStagingMail(): bool
     {
-        return $this->profile() === 'uat' && $this->config->get('mail.default') === 'smtp';
+        return $this->profile() === 'uat' && in_array($this->config->get('mail.default'), ['smtp', 'failover'], true);
+    }
+
+    /**
+     * Whether staging falls back to Cloudflare Email Service when Resend refuses a message (for
+     * example once its daily quota is spent): only where staging sends real mail and the server
+     * holds a Cloudflare sending token. The fallback carries the same checked message as Resend.
+     */
+    public function hasStagingMailFallback(): bool
+    {
+        $token = $this->config->get('mail.mailers.cloudflare.password');
+
+        return $this->sendsStagingMail() && is_string($token) && $token !== '';
     }
 
     /**
@@ -225,7 +238,7 @@ class EnvironmentIsolation
                 ...$fileDisks,
             ],
             'filesystems.links' => [$this->app->publicPath('storage') => $root.'/public'],
-            'mail.default' => $this->sendsStagingMail() ? 'smtp' : 'array',
+            'mail.default' => $this->sendsStagingMail() ? ($this->hasStagingMailFallback() ? 'failover' : 'smtp') : 'array',
             'mail.mailers' => $this->isolatedMailers(),
             'services' => [],
             'logging.default' => 'isolated',
@@ -242,7 +255,8 @@ class EnvironmentIsolation
 
     /**
      * The mailers an isolated environment keeps: always the in-memory array mailer, plus the SMTP
-     * relay (without any URL form of it) only where staging sends real mail.
+     * relay (without any URL form of it) only where staging sends real mail, and with a Cloudflare
+     * token the Cloudflare relay behind it, tried only when Resend refuses.
      *
      * @return array<string, array<mixed>>
      */
@@ -251,6 +265,10 @@ class EnvironmentIsolation
         $mailers = ['array' => ['transport' => 'array']];
         if ($this->sendsStagingMail()) {
             $mailers['smtp'] = Arr::except($this->config->array('mail.mailers.smtp'), ['url']);
+        }
+        if ($this->hasStagingMailFallback()) {
+            $mailers['cloudflare'] = Arr::except($this->config->array('mail.mailers.cloudflare'), ['url']);
+            $mailers['failover'] = ['transport' => 'failover', 'mailers' => ['smtp', 'cloudflare'], 'retry_after' => 60];
         }
 
         return $mailers;
@@ -367,20 +385,9 @@ class EnvironmentIsolation
             return;
         }
 
-        $mailer = $this->config->array('mail.mailers.smtp');
-        $host = $mailer['host'] ?? null;
-        $password = $mailer['password'] ?? null;
-        $verifyPeer = $mailer['verify_peer'] ?? true;
-
-        // Implicit TLS only, with the peer certificate verified: no plaintext,
-        // no STARTTLS downgrade and no option the boundary has not reviewed.
-        if (array_diff(array_keys($mailer), self::STAGING_MAILER_KEYS) !== []
-            || ($mailer['transport'] ?? null) !== 'smtp' || ($mailer['scheme'] ?? null) !== 'smtps'
-            || ! empty($mailer['url']) || filter_var($verifyPeer, FILTER_VALIDATE_BOOL, FILTER_NULL_ON_FAILURE) !== true
-            || ! is_string($host) || strtolower($host) !== 'smtp.resend.com'
-            || ($mailer['username'] ?? null) !== 'resend'
-            || ! is_string($password) || $password === '') {
-            throw new LogicException('ISOLATION_MAIL_PROVIDER_DENIED');
+        $this->assertStagingRelay($this->config->array('mail.mailers.smtp'), 'smtp.resend.com', 'resend');
+        if ($this->hasStagingMailFallback()) {
+            $this->assertStagingRelay($this->config->array('mail.mailers.cloudflare'), 'smtp.mx.cloudflare.net', 'api_token');
         }
 
         $recipients = $this->config->get('isolation.staging_mail.recipients');
@@ -404,6 +411,28 @@ class EnvironmentIsolation
         if (! is_string($address) || preg_match('/^staging[^@\s]*@[^@\s]+$/i', $address) !== 1
             || ! is_string($name) || stripos($name, 'staging') === false) {
             throw new LogicException('ISOLATION_MAIL_SENDER_NOT_STAGING');
+        }
+    }
+
+    /**
+     * Implicit TLS only, with the peer certificate verified: no plaintext, no STARTTLS downgrade
+     * and no option the boundary has not reviewed, to exactly this relay and account, with a key.
+     *
+     * @param  array<mixed>  $mailer
+     */
+    private function assertStagingRelay(array $mailer, string $relay, string $account): void
+    {
+        $host = $mailer['host'] ?? null;
+        $password = $mailer['password'] ?? null;
+        $verifyPeer = $mailer['verify_peer'] ?? true;
+
+        if (array_diff(array_keys($mailer), self::STAGING_MAILER_KEYS) !== []
+            || ($mailer['transport'] ?? null) !== 'smtp' || ($mailer['scheme'] ?? null) !== 'smtps'
+            || ! empty($mailer['url']) || filter_var($verifyPeer, FILTER_VALIDATE_BOOL, FILTER_NULL_ON_FAILURE) !== true
+            || ! is_string($host) || strtolower($host) !== $relay
+            || ($mailer['username'] ?? null) !== $account
+            || ! is_string($password) || $password === '') {
+            throw new LogicException('ISOLATION_MAIL_PROVIDER_DENIED');
         }
     }
 
@@ -435,7 +464,8 @@ class EnvironmentIsolation
 
     private function assertNoProviderCredentials(): void
     {
-        $stagingMailCredentials = $this->sendsStagingMail() ? ['mailers.smtp.username', 'mailers.smtp.password'] : [];
+        $stagingMailCredentials = [...($this->sendsStagingMail() ? ['mailers.smtp.username', 'mailers.smtp.password'] : []),
+            ...($this->hasStagingMailFallback() ? ['mailers.cloudflare.username', 'mailers.cloudflare.password'] : [])];
         $stagingFileCredentials = array_merge(...array_map(fn (string $disk): array => array_map(
             fn (string $setting): string => "disks.{$disk}.{$setting}", ['key', 'secret', 'bucket', 'endpoint', 'url']), $this->stagingFileDisks()));
 
