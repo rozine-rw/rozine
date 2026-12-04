@@ -960,6 +960,8 @@ export type StaffPermissionKey =
     | 'staff.manage'
     | 'accounts.freeze'
     | 'accounts.recover'
+    | 'activity.view'
+    | 'messaging.broadcast'
     | 'capacity.adjust'
     | 'records.edit'
     | 'ledger.correct'
@@ -1888,7 +1890,8 @@ export type ExceptionKind =
     | 'audit'
     | 'complaint'
     | 'cart_release'
-    | 'disbursement';
+    | 'disbursement'
+    | 'screening';
 
 /** A server-counted filter over the open exceptions; `all` is every open one. */
 export type ExceptionChip = {
@@ -2404,7 +2407,7 @@ export type InvestorVerificationEntry = {
     /** The automated checks the case passed before it could be submitted. */
     checks: KycCheck[];
     /** Set when approval would be refused (QA #794), so the row doesn't say every check passed. */
-    blocked?: 'IDENTITY_VERIFIED_FOR_ANOTHER_PERSON' | null;
+    blocked?: 'IDENTITY_VERIFIED_FOR_ANOTHER_PERSON' | 'SCREENING_MATCH' | null;
     selected: boolean;
     link: RouteLink;
 };
@@ -2471,7 +2474,7 @@ export type InvestorVerificationReview = {
     /** The answers and documents Compliance may ask the person to change, key to label. */
     revisable?: Record<string, string>;
     /** Why approval would be refused, read before anyone tries (QA #765); approve is then not offered. */
-    blocked?: 'IDENTITY_VERIFIED_FOR_ANOTHER_PERSON' | null;
+    blocked?: 'IDENTITY_VERIFIED_FOR_ANOTHER_PERSON' | 'SCREENING_MATCH' | null;
     /** Present only while the case waits for review. */
     actions: { approve?: RouteAction; reject?: RouteAction };
 };
@@ -2578,7 +2581,9 @@ export type MessageAutomation = {
 /** One broadcast from Rozine (#823): who it went to, what it said, who sent it and why, and how far it has gone out. */
 export type MessageBroadcast = {
     id: string;
-    audience: 'everyone' | 'investor' | 'business' | 'auditor';
+    audience: 'everyone' | 'investor' | 'business' | 'auditor' | 'account';
+    /** For a broadcast to one account, that account's name; otherwise null. */
+    recipient: string | null;
     subject: string;
     body: string;
     reason: string;
@@ -2627,6 +2632,11 @@ export type AdminMessagingProps = AdminFrameShellProps & {
     campaigns: MessageBroadcast[];
     /** Send a broadcast; null unless the viewer holds `messaging.broadcast`. */
     broadcast: RouteAction | null;
+    /** How many accounts each audience reaches now, shown before a broadcast is sent. */
+    audience_sizes: Record<
+        'everyone' | 'investor' | 'business' | 'auditor',
+        number
+    >;
     /** The next page of older receipts, or null when this page holds the oldest. */
     older: RouteLink | null;
     /** Back to the newest receipts, sent only on an older page. */

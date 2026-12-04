@@ -35,6 +35,12 @@ describe('Reconciliation', () => {
         expect(
             within(nav()).getByRole('link', { name: 'Risk Center' }),
         ).not.toHaveAttribute('aria-current');
+        // Breaks are assigned, escalated and resolved on Risk Center (#813).
+        expect(
+            screen.getByText(
+                'Each break stays here, aged, until it is explained. Assign, escalate and resolve it on Risk Center, under Variance.',
+            ),
+        ).toBeVisible();
 
         const close = screen.getByRole('region', { name: 'Day close' });
 

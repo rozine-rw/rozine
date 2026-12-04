@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * A message from Rozine to every account or one audience (#823), with who sent it and why. Never
+ * A message from Rozine to every account, one audience or one account (#823), with who sent it and why. Never
  * changed or removed.
  *
  * @property string $id
@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $recipients
  * @property int $actor_user_id
  * @property string $operation_id
+ * @property string|null $recipient_party_id
  * @property CarbonImmutable $created_at
  */
 class Broadcast extends Model

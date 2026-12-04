@@ -95,6 +95,15 @@ describe('Audit operations', () => {
             },
             {
                 ...first,
+                id: 'r',
+                business: 'Reminded Ltd',
+                stage: 'in_progress',
+                owes: 'auditor',
+                reminded_at: '2027-01-23T07:15:00Z',
+                links: { workspace: null, remind: null },
+            },
+            {
+                ...first,
                 id: 'b',
                 business: 'Published Ltd',
                 stage: 'published',
@@ -135,6 +144,14 @@ describe('Audit operations', () => {
                 name: 'Remind',
             }),
         ).toHaveAttribute('data-href', '/admin/reports/a/remind');
+        expect(
+            within(rowOf('Reminded Ltd')).getByRole('status'),
+        ).toHaveTextContent(/^Reminded /);
+        expect(
+            within(rowOf('Reminded Ltd')).queryByRole('button', {
+                name: 'Remind',
+            }),
+        ).not.toBeInTheDocument();
         expect(rowOf('Published Ltd')).toHaveTextContent('Published—');
         expect(rowOf('Undated Ltd')).toHaveTextContent('Waiting to be offered');
         expect(rowOf('Soon Ltd')).toHaveTextContent('30m left');

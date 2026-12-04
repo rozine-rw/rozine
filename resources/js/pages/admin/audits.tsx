@@ -202,6 +202,17 @@ function Row({ row, now }: { row: AuditOperationsRow; now: number }) {
                         {t('admin.audit_reports.remind')}
                     </Link>
                 )}
+                {/* Once sent, the reminder says so in place of the button, as Reports oversight does (QA #897). */}
+                {row.links.remind === null && row.reminded_at !== null && (
+                    <span
+                        role="status"
+                        className="text-[11px] font-medium text-rz-muted"
+                    >
+                        {t('admin.audit_reports.reminded', {
+                            date: formatDateTime(row.reminded_at, locale),
+                        })}
+                    </span>
+                )}
                 {row.links.workspace && (
                     <Link
                         href={row.links.workspace}

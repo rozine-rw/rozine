@@ -34,6 +34,8 @@ Schedule::command('campaigns:expire')->everyMinute()->withoutOverlapping(5);
 
 Schedule::command('applications:close-unreleasable')->hourly()->withoutOverlapping(30);
 
+Schedule::command('screening:run')->hourly()->withoutOverlapping(30);
+
 Schedule::command('primary:expire-reservations')->everyMinute()->withoutOverlapping(5);
 
 Schedule::command('cart:expire-checkouts')->everyMinute()->withoutOverlapping(5);

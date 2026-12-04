@@ -31,7 +31,8 @@ class StaffMessagingController extends Controller
         $staff = $access->handle($actorId);
 
         $resource = new StaffMessagingResource([...$page, 'search' => $search, 'paged' => $before !== null, 'roles' => $staff['roles'],
-            'permissions' => $staff['allowed_actions'], 'tab' => (string) $request->validated('tab', 'history'), 'broadcasts' => $broadcasts->recent(self::LIMIT)]);
+            'permissions' => $staff['allowed_actions'], 'tab' => (string) $request->validated('tab', 'history'), 'broadcasts' => $broadcasts->recent(self::LIMIT),
+            'audience_sizes' => $broadcasts->audienceSizes()]);
 
         return $request->routeIs('api.*') ? $resource : Inertia::render('admin/messaging', $resource->resolve($request));
     }

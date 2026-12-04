@@ -773,6 +773,67 @@ describe('Business account sections', () => {
         ).toBeInTheDocument();
     });
 
+    it('answers pricing and fee questions with the BRS v4.1 model (#894)', async () => {
+        const user = userEvent.setup();
+        const answer = async (question: RegExp, name: string) => {
+            await user.click(screen.getByRole('button', { name: question }));
+            const sheet = screen.getByRole('dialog', { name });
+            const text = sheet.textContent ?? '';
+            await user.click(
+                within(sheet).getByRole('button', { name: 'Close' }),
+            );
+
+            return text;
+        };
+
+        render(<BusinessProfile {...props(supportFixture)} />);
+
+        const rate = await answer(
+            /What return will I pay\?/u,
+            'What return will I pay?',
+        );
+        const size = await answer(
+            /How is the size of my note decided\?/u,
+            'How is the size of my note decided?',
+        );
+        const fees = await answer(
+            /What fees does Rozine charge\?/u,
+            'What fees does Rozine charge?',
+        );
+        const more = await answer(
+            /Can I raise more than I am offered\?/u,
+            'Can I raise more than I am offered?',
+        );
+
+        expect(rate).toContain('13% to 16% of principal');
+        expect(rate).toContain("less Rozine's 2-point spread");
+        expect(size).toContain(
+            'you are offered the amount that keeps it at 1.5 times',
+        );
+        expect(size).not.toContain('1.25');
+        expect(fees).toContain('A 2% platform fee on the principal raised');
+        expect(more).toContain('final month of your current note');
+        const schedule = await answer(
+            /When do I know my repayment schedule\?/u,
+            'When do I know my repayment schedule?',
+        );
+        const rating = await answer(
+            /How is my Rozine rating set\?/u,
+            'How is my Rozine rating set?',
+        );
+        const eligible = await answer(
+            /Which businesses can raise\?/u,
+            'Which businesses can raise?',
+        );
+
+        expect(schedule).toContain('14.5%');
+        expect(schedule).toContain('2,290,000 a month');
+        expect(rating).toContain('Strong, Stable or Distressed');
+        expect(eligible).toContain('Every rating label may raise.');
+        expect(`${rating}${eligible}`).not.toMatch(/Weak|at least 2\.0/u);
+        expect(`${rate}${size}${fees}${more}`).not.toMatch(/10\.0% to 15\.0%/u);
+    });
+
     it('shows the support center answers, with the support chat over the Business complaints', async () => {
         const user = userEvent.setup();
 

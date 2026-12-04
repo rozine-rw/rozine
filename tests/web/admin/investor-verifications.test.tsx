@@ -623,6 +623,45 @@ describe('Compliance review drawer', () => {
         });
     });
 
+    it('holds a possible sanctions match without telling the person why on a send-back (#817)', async () => {
+        const { user } = renderWithUser(
+            <AdminInvestorVerifications
+                {...queue({
+                    review: review({
+                        blocked: 'SCREENING_MATCH',
+                        revisable: {
+                            id_number: 'National ID number',
+                            selfie: 'Selfie',
+                        },
+                        actions: {
+                            reject: {
+                                url: '/admin/investor-verifications/a/reject',
+                                method: 'post',
+                            },
+                        },
+                    }),
+                })}
+            />,
+        );
+
+        expect(screen.getByRole('alert')).toHaveTextContent(
+            'A possible sanctions or PEP list match holds this check',
+        );
+        expect(
+            screen.queryByRole('button', { name: 'Approve' }),
+        ).not.toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Send back' }));
+        const stage = screen.getByRole('form', {
+            name: 'Send this check back for changes',
+        });
+        expect(
+            within(stage).getByLabelText('Reason for the record'),
+        ).toHaveValue('');
+        expect(
+            within(stage).getByLabelText('National ID number'),
+        ).not.toBeChecked();
+    });
+
     it('shows the server refusal and only the actions the server sends', () => {
         inertia.errors = {
             form: 'This case changed since you opened it. Review it again.',
