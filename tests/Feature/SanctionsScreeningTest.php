@@ -295,7 +295,7 @@ it('flags the staging QA test accounts on staging only', function (string $envir
     app()->detectEnvironment(fn (): string => $environment);
     $lists = app(ScreeningLists::class);
 
-    foreach (['QA KYC Tester 3', 'QA KYC Tester 2'] as $tester) {
+    foreach (['QA KYC Tester 3', 'Walk Three Again'] as $tester) {
         expect($lists->matches($tester))->toBe($flagged ? [['list' => 'UN', 'entry' => $tester]] : []);
     }
 })->with([
