@@ -400,6 +400,14 @@ export type AuditorActivity =
           /** Recorded variance, one decimal, or null when none was measured. */
           variance_pct: string | null;
       }
+    | {
+          kind: 'visit_sealed';
+          at: string;
+          business: string;
+          outcome: 'pass' | 'concern' | 'fail' | 'no_access';
+          /** Reopens the sealed job read-only. */
+          link: RouteLink;
+      }
     | { kind: 'report_published'; at: string; business: string; month: string }
     | {
           kind: 'repayment_received';
@@ -1998,4 +2006,6 @@ export type SiteContact = {
     address: string;
     map_url: string;
     phone_url: string | null;
+    /** False when only the district is on file (a business registered before addresses were captured). */
+    complete: boolean;
 };

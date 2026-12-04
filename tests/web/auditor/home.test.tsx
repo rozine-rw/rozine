@@ -626,9 +626,31 @@ describe('Auditor Home', () => {
                 at: '2026-10-01T12:00:00Z',
                 business: 'Delta',
             },
+            {
+                kind: 'visit_sealed',
+                at: '2026-09-30T12:00:00Z',
+                business: 'Epsilon',
+                outcome: 'pass',
+                link: { url: '/auditor/jobs/job_e', method: 'get' },
+            },
+            {
+                kind: 'visit_sealed',
+                at: '2026-09-29T12:00:00Z',
+                business: 'Zeta',
+                outcome: 'fail',
+                link: { url: '/auditor/jobs/job_z', method: 'get' },
+            },
         ];
 
         render(<AuditorHome {...fixture()} activity={activity} />);
+
+        /* A sealed on-site visit links back to its read-only job (#921). */
+        expect(
+            screen.getByRole('link', { name: /Visit sealed · Epsilon/u }),
+        ).toHaveAttribute('href', '/auditor/jobs/job_e');
+        expect(
+            screen.getByRole('link', { name: /Visit sealed · Zeta/u }),
+        ).toHaveTextContent('Fail');
 
         expect(screen.getByText('Filed · Alpha')).toBeInTheDocument();
         expect(screen.getByText('30m ago')).toBeInTheDocument();

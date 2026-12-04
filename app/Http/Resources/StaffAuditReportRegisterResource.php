@@ -66,6 +66,8 @@ class StaffAuditReportRegisterResource extends JsonResource
                 'pdf' => $row['report_id'] !== null && $row['sealed_at'] !== null && in_array($row['status'], self::DOWNLOADABLE, true)
                     ? ['url' => route('staff.reports.pdf', ['report' => $row['report_id']], false), 'method' => 'get'] : null,
                 'remind' => $manage ? self::remind($row['assignment_id'], $row['owes'], $row['reminded_at']) : null,
+                // Every row opens its business's page, where the audit is managed (#924).
+                'business' => $manage ? ['url' => route('staff.businesses.show', ['business' => $row['business_id']], false), 'method' => 'get'] : null,
             ]];
 
         return ['contract_version' => 'staff-audit-report-register-v1', 'server_time' => now()->toIso8601String(),

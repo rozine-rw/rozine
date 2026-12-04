@@ -12,6 +12,8 @@ use App\Domain\Business\BusinessContact;
 use App\Domain\Operations\CommandRejection;
 use App\Domain\Operations\OperationResult;
 use App\Models\BusinessContactVersion;
+use App\Models\BusinessMandate;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -29,6 +31,28 @@ final class EloquentBusinessContacts implements BusinessContacts
         $version = BusinessContactVersion::query()->where('business_id', $businessId)->orderByDesc('version')->first();
 
         return $version?->payload;
+    }
+
+    public function onFile(string $businessId): ?array
+    {
+        $contact = $this->current($businessId);
+        $field = fn (string $key): string => is_string($contact[$key] ?? null) ? $contact[$key] : '';
+        if ($contact !== null) {
+            return ['province' => $field('province'), 'district' => $field('district'), 'sector' => $field('sector'), 'cell' => $field('cell'),
+                'street' => $field('street'), 'phone' => $field('phone'), 'email' => $field('email'), 'complete' => trim($field('street')) !== ''];
+        }
+        $district = DB::table('business_profiles')->where('id', $businessId)->selectRaw("profile->>'district' AS district")->value('district');
+        if ($district === null) {
+            return null;
+        }
+        /** @var array<string, list<string>> $provinces */
+        $provinces = config('rwanda.districts');
+        $province = (string) (array_key_first(array_filter($provinces, fn (array $districts): bool => in_array($district, $districts, true))) ?? '');
+        $signatory = BusinessMandate::query()->where('business_id', $businessId)->orderByDesc('version')->first()?->terms['required_signatories'][0] ?? null;
+        $email = $signatory === null ? null : User::query()->where('party_id', $signatory)->value('email');
+
+        return ['province' => $province, 'district' => (string) $district, 'sector' => '', 'cell' => '', 'street' => '',
+            'phone' => '', 'email' => is_string($email) ? $email : '', 'complete' => false];
     }
 
     public function adopt(string $businessId, string $actorPartyId, array $details): void

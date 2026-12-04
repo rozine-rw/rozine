@@ -44,7 +44,8 @@ class FlashAuditVisitResource extends JsonResource
             'photos' => array_map(fn (array $item): array => [...$item, 'url' => $photo($item['id'])], $visit['photos']),
             'open_items' => (object) $visit['open_items'], 'findings' => $visit['findings'], 'no_access' => $visit['no_access'],
             'timeline' => $visit['timeline'], 'sealed_at' => $visit['sealed_at'], 'seal_sha256' => $visit['seal_sha256'],
-            'actions' => $staff ? null : [
+            // A sealed visit takes no further step.
+            'actions' => $staff || $visit['sealed_at'] !== null ? null : [
                 'step' => ['url' => route('auditor.jobs.visit.step', ['assignment' => $assignmentId], false), 'method' => 'post'],
                 'photo' => ['url' => route('auditor.jobs.visit.photos.store', ['assignment' => $assignmentId], false), 'method' => 'post'],
             ]];

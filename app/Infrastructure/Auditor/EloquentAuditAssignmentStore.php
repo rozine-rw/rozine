@@ -43,6 +43,7 @@ use App\Models\AuditReportPublication;
 use App\Models\AuditReportSeal;
 use App\Models\BusinessContactVersion;
 use App\Models\FlashAuditVisit;
+use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as Query;
@@ -1383,6 +1384,7 @@ final class EloquentAuditAssignmentStore implements AuditAssignmentStore
         $offered = $state['status'] === 'offered' && $state['party_id'] !== null && $state['accept_by'] !== null
             && ($record->status !== 'offered' || $record->party_id !== $state['party_id'] || $record->state['offered_at'] !== $state['offered_at']);
         $stranded = $state['status'] === 'operations' && $record->status !== 'operations';
+        $acceptedFlash = $state['status'] === 'accepted' && $record->status === 'offered' && $state['kind'] === 'flash';
         $this->version($record, $state, $actorId, $command, $reason,
             ['business_revision' => $context['business']['revision'], 'mandate_version' => $context['business']['mandate_version'], 'candidates' => $candidates]);
         if ($offered) {
@@ -1396,6 +1398,22 @@ final class EloquentAuditAssignmentStore implements AuditAssignmentStore
             $businessId = $context['business']['id'];
             $business = (string) $context['business']['profile']['name'];
             DB::afterCommit(fn () => $this->alerts->needsPartner($assignmentId, $businessId, $business, $state['kind'], $state['complete_by']));
+        }
+        if ($acceptedFlash) {
+            // Staff hear when a partner takes a Flash audit, the first step of its visit (#925).
+            $assignmentId = $record->id;
+            $businessId = $context['business']['id'];
+            $business = (string) $context['business']['profile']['name'];
+            $partner = (string) (DB::table('users')->where('id', $actorId)->value('name') ?? 'Audit Partner');
+            $due = is_string($state['complete_by'] ?? null)
+                ? 'Visit due by '.CarbonImmutable::parse($state['complete_by'])->setTimezone('Africa/Kigali')->format('j M Y, H:i').' CAT.' : '';
+            DB::afterCommit(function () use ($assignmentId, $businessId, $business, $partner, $due): void {
+                try {
+                    $this->alerts->flashVisit($assignmentId, $businessId, $business, $partner, 'accepted', null, $due);
+                } catch (Throwable $failure) {
+                    report($failure);
+                }
+            });
         }
     }
 

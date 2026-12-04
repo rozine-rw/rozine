@@ -9,7 +9,7 @@ use Illuminate\Notifications\Messages\MailMessage;
 
 /**
  * A step of a Flash audit's on-site visit, for the staff who manage audits (Erastus, 4 Dec 2026):
- * the partner checked in, finished fieldwork, recorded findings or sealed, or could not get into
+ * the partner accepted the job, checked in, finished fieldwork, recorded findings or sealed, or could not get into
  * the business. A fail or no access reads as a red flag.
  */
 class FlashAuditVisitUpdate extends RozineMail
@@ -31,6 +31,7 @@ class FlashAuditVisitUpdate extends RozineMail
     public function toMail(object $notifiable): MailMessage
     {
         $headline = match ($this->event) {
+            'accepted' => __(':partner accepted the Flash audit of :business', ['partner' => $this->partner, 'business' => $this->businessName]),
             'checked_in' => __(':partner checked in at :business', ['partner' => $this->partner, 'business' => $this->businessName]),
             'fieldwork' => __(':partner finished fieldwork at :business', ['partner' => $this->partner, 'business' => $this->businessName]),
             'findings' => __(':partner recorded findings for :business', ['partner' => $this->partner, 'business' => $this->businessName]),

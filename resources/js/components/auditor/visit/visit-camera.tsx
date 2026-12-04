@@ -8,6 +8,10 @@ import type { FlashVisitPhotoLabel } from '@/types/auditor';
 type CameraProps = {
     label: FlashVisitPhotoLabel;
     busy: boolean;
+    /** While the live location is still being read, the shutter says so rather than "Saving…". */
+    locating?: boolean;
+    /** Why the last photo was refused, shown beside the shutter so it is never hidden behind the sheet. */
+    error?: string | null;
     /** Sends the captured frame; resolves true once the server keeps it. */
     onCapture: (photo: Blob, capturedAt: string) => Promise<boolean>;
     onClose: () => void;
@@ -22,7 +26,14 @@ const cameraSupported = (): boolean =>
  * It shows the live back camera and takes a still from it; there is no file picker, so a stored
  * picture cannot be chosen. The caller adds the live location when it sends the photo.
  */
-export function VisitCamera({ label, busy, onCapture, onClose }: CameraProps) {
+export function VisitCamera({
+    label,
+    busy,
+    locating = false,
+    error = null,
+    onCapture,
+    onClose,
+}: CameraProps) {
     const { t } = useTranslation();
     const dialog = useModalDialog<HTMLDivElement>(onClose);
     const video = useRef<HTMLVideoElement>(null);
@@ -151,6 +162,14 @@ export function VisitCamera({ label, busy, onCapture, onClose }: CameraProps) {
                 <p className="mt-2 text-[11.5px] leading-[1.5] text-rz-secondary">
                     {t('auditor.visit.camera.rule')}
                 </p>
+                {error !== null && (
+                    <p
+                        role="alert"
+                        className="mt-2 rounded-xl border border-[rgba(192,57,43,.35)] px-3 py-2 text-[12px] leading-[1.5] text-rz-danger-text"
+                    >
+                        {error}
+                    </p>
+                )}
                 <button
                     type="button"
                     onClick={capture}
@@ -162,7 +181,11 @@ export function VisitCamera({ label, busy, onCapture, onClose }: CameraProps) {
                     )}
                 >
                     {busy
-                        ? t('auditor.visit.camera.saving')
+                        ? t(
+                              locating
+                                  ? 'auditor.visit.locating'
+                                  : 'auditor.visit.camera.saving',
+                          )
                         : t('auditor.visit.camera.take')}
                 </button>
             </div>

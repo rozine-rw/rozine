@@ -1012,7 +1012,7 @@ describe('Auditor Jobs on the live S-C projection', () => {
     const LIVE_FLASH = '01k6m3x2v8q4r7t9w1y5z0b3c6';
     const LIVE_MONTHLY = '01k6m2h7n4c8d2f5g9j3k6p1q4';
 
-    it('shows a figure the draft lacks as a dash or unavailable, never 0', () => {
+    it('says a job with no raise has no figures yet, never 0', () => {
         render(<AuditorJobs {...props(liveMinimalFixture)} />);
 
         const card = screen.getByRole('article', {
@@ -1022,8 +1022,13 @@ describe('Auditor Jobs on the live S-C projection', () => {
         expect(
             within(card).getByText('Sector unavailable · Nyarugenge · 40m ago'),
         ).toBeInTheDocument();
-        /* Requested, DSCR and term: three dashes, and no zero anywhere. */
-        expect(within(card).getAllByText('—')).toHaveLength(3);
+        /* No raise submitted: the card says so instead of three dashes, and no zero anywhere (#925). */
+        expect(
+            within(card).getByText(
+                "The business hasn't submitted its raise yet. You can still visit and confirm the business, its stock and its records.",
+            ),
+        ).toBeInTheDocument();
+        expect(within(card).queryByText('—')).not.toBeInTheDocument();
         expect(
             within(card).queryByText(/^RWF 0|^0mo$|^0km$/u),
         ).not.toBeInTheDocument();
@@ -1033,6 +1038,27 @@ describe('Auditor Jobs on the live S-C projection', () => {
         expect(
             within(card).getByRole('link', { name: /View full application/ }),
         ).toHaveAttribute('href', `/auditor/jobs/${LIVE_FLASH}`);
+    });
+
+    it('keeps the figure tiles when only some figures are known, dashing the rest', () => {
+        const partial = props(liveMinimalFixture);
+        partial.eligible = partial.eligible.map((job) => ({
+            ...job,
+            requested: null,
+            dscr: '1.40',
+            term_months: null,
+        }));
+        render(<AuditorJobs {...partial} />);
+
+        const card = screen.getByRole('article', {
+            name: 'Kimisagara Hardware',
+        });
+
+        expect(within(card).getByText('1.40×')).toBeInTheDocument();
+        expect(within(card).getAllByText('—')).toHaveLength(2);
+        expect(
+            within(card).queryByText(/^The business hasn't submitted/u),
+        ).not.toBeInTheDocument();
     });
 
     it('marks a monthly offer, whose deadline the calendar owns, and accepts it on its own route', async () => {

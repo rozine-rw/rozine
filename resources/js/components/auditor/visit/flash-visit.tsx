@@ -289,7 +289,11 @@ export function FlashVisitPrimary({
                 )}
             >
                 {primary.busy
-                    ? t('auditor.visit.primary.working')
+                    ? t(
+                          page.locating
+                              ? 'auditor.visit.locating'
+                              : 'auditor.visit.primary.working',
+                      )
                     : t(primary.label)}
             </button>
             {(step === 'accepted' || step === 'checked_in') && (
@@ -324,6 +328,7 @@ function Card({
 }) {
     return (
         <section
+            aria-label={title}
             className={cn(
                 CARD,
                 'mt-3.5 p-[15px]',
@@ -382,6 +387,23 @@ export function SiteCard({ site }: { site: SiteContact }) {
                     </a>
                 )}
             </div>
+            {!site.complete && (
+                <p
+                    role="note"
+                    className={cn(
+                        'mt-2 rounded-xl border border-[#f2d69a] px-3 py-2 text-[12px] leading-[1.5] dark:border-[rgba(240,160,96,.3)]',
+                        AMBER_TEXT,
+                    )}
+                >
+                    {t('auditor.visit.site.partial')}{' '}
+                    <a
+                        href="mailto:info@rozine.rw"
+                        className="font-bold underline"
+                    >
+                        info@rozine.rw
+                    </a>
+                </p>
+            )}
             <p className="mt-2 text-[11px] leading-[1.5] text-rz-secondary">
                 {t('auditor.visit.site.unannounced')}
             </p>
@@ -395,6 +417,20 @@ function Photos({ page }: { page: FlashVisitPage }) {
     const { visit, errors } = controller;
     const [camera, setCamera] = useState<FlashVisitPhotoLabel | null>(null);
     const taken = new Set(visit.photos.map((photo) => photo.label));
+    /* A refused photo is worded inside the camera sheet, where the partner is looking. */
+    const refused =
+        errors.photo ??
+        errors.photos ??
+        errors.label ??
+        errors.location ??
+        errors.captured_at;
+    const photoError =
+        page.locationError !== null
+            ? t(locationKey(page.locationError))
+            : (refused ??
+              (errors._ === undefined
+                  ? null
+                  : t('auditor.visit.error.generic')));
 
     return (
         <Card title={t('auditor.visit.photos.title')}>
@@ -461,13 +497,18 @@ function Photos({ page }: { page: FlashVisitPage }) {
                     ))}
                 </ul>
             )}
-            <FieldError
-                message={errors.photos ?? errors.photo ?? errors.label}
-            />
+            {/* While the camera is open its sheet carries the error instead. */}
+            {camera === null && (
+                <FieldError
+                    message={errors.photos ?? errors.photo ?? errors.label}
+                />
+            )}
             {camera !== null && (
                 <VisitCamera
                     label={camera}
                     busy={controller.busy === 'photo' || page.locating}
+                    locating={page.locating}
+                    error={photoError}
                     onClose={() => setCamera(null)}
                     onCapture={(photo, capturedAt) =>
                         withPosition((position) =>
@@ -827,6 +868,117 @@ function Sealed({ visit }: { visit: FlashVisit }) {
     );
 }
 
+/** What the partner recorded at the premises, read back on the findings, seal and sealed steps. */
+function Recap({ visit }: { visit: FlashVisit }) {
+    const { t } = useTranslation();
+    const { fieldwork } = visit;
+    const gap = visit.difference;
+
+    if (
+        visit.photos.length === 0 &&
+        fieldwork.stock_counted === null &&
+        fieldwork.ledgers === null
+    ) {
+        return null;
+    }
+
+    return (
+        <Card title={t('auditor.visit.recap.title')}>
+            {visit.photos.length > 0 && (
+                <ul className="grid grid-cols-3 gap-2">
+                    {visit.photos.map((photo) => (
+                        <li
+                            key={photo.id}
+                            className="overflow-hidden rounded-xl border border-rz-border"
+                        >
+                            <a
+                                href={photo.url}
+                                target="_blank"
+                                rel="noreferrer"
+                            >
+                                <img
+                                    src={photo.url}
+                                    alt={t('auditor.visit.photos.alt', {
+                                        label: t(
+                                            `auditor.visit.photo.${photo.label}`,
+                                        ),
+                                        time: formatKigaliTime(
+                                            photo.captured_at,
+                                        ),
+                                    })}
+                                    className="aspect-square w-full object-cover"
+                                    loading="lazy"
+                                />
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            )}
+            <dl className="mt-2.5 space-y-2 text-[12.5px] leading-[1.5]">
+                {fieldwork.stock_counted !== null && (
+                    <div>
+                        <dt className="font-bold text-rz-ink">
+                            {t('auditor.visit.stock.title')}
+                        </dt>
+                        <dd className="text-rz-secondary">
+                            {t('auditor.visit.recap.stock', {
+                                counted: grouped(fieldwork.stock_counted),
+                                declared:
+                                    fieldwork.stock_declared === null
+                                        ? '—'
+                                        : grouped(fieldwork.stock_declared),
+                            })}
+                            {' · '}
+                            {gap === null || gap === '0'
+                                ? t('auditor.visit.stock.no_difference')
+                                : t('auditor.visit.stock.difference', {
+                                      amount: grouped(gap),
+                                  })}
+                        </dd>
+                        {fieldwork.stock_note !== '' && (
+                            <dd className="text-rz-secondary">
+                                {fieldwork.stock_note}
+                            </dd>
+                        )}
+                    </div>
+                )}
+                {fieldwork.ledgers !== null && (
+                    <div>
+                        <dt className="font-bold text-rz-ink">
+                            {t('auditor.visit.ledgers.title')}
+                        </dt>
+                        <dd className="text-rz-secondary">
+                            {t(`auditor.visit.ledgers.${fieldwork.ledgers}`)}
+                        </dd>
+                        {fieldwork.ledgers_note !== '' && (
+                            <dd className="text-rz-secondary">
+                                {fieldwork.ledgers_note}
+                            </dd>
+                        )}
+                    </div>
+                )}
+                {visit.step === 'sealed' && visit.findings !== null && (
+                    <div>
+                        <dt className="font-bold text-rz-ink">
+                            {t('auditor.visit.findings.title')}
+                        </dt>
+                        <dd className="whitespace-pre-line text-rz-secondary">
+                            {visit.findings.summary}
+                        </dd>
+                    </div>
+                )}
+            </dl>
+        </Card>
+    );
+}
+
+/** The catalogue key that words a location problem for the partner. */
+function locationKey(
+    error: string,
+): `auditor.visit.location.${'denied' | 'unsupported' | 'unavailable'}` {
+    return `auditor.visit.location.${error === 'denied' || error === 'unsupported' ? error : 'unavailable'}`;
+}
+
 /** The location problem, worded for the partner. */
 function LocationNotice({ page }: { page: FlashVisitPage }) {
     const { t } = useTranslation();
@@ -844,9 +996,7 @@ function LocationNotice({ page }: { page: FlashVisitPage }) {
             className="mt-3 rounded-xl border border-[rgba(192,57,43,.35)] bg-rz-surface px-3 py-2.5 text-[12px] leading-[1.5] text-rz-danger-text"
         >
             {locationError !== null
-                ? t(
-                      `auditor.visit.location.${locationError === 'denied' || locationError === 'unsupported' ? locationError : 'unavailable'}`,
-                  )
+                ? t(locationKey(locationError))
                 : (location ??
                   t(
                       general === 'VERSION_CONFLICT'
@@ -902,13 +1052,17 @@ export function FlashVisitPanel({
             {page.noAccess === null && visit.step === 'checked_in' && (
                 <Fieldwork page={page} />
             )}
+            {visit.step === 'sealed' && <Sealed visit={visit} />}
+            {page.noAccess === null &&
+                (visit.step === 'fieldwork' ||
+                    visit.step === 'findings' ||
+                    visit.step === 'sealed') && <Recap visit={visit} />}
             {page.noAccess === null && visit.step === 'fieldwork' && (
                 <Findings page={page} />
             )}
             {page.noAccess === null && visit.step === 'findings' && (
                 <Seal page={page} />
             )}
-            {visit.step === 'sealed' && <Sealed visit={visit} />}
         </div>
     );
 }

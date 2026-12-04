@@ -8,6 +8,7 @@ use App\Application\Auditor\GetAuditEngagementSummary;
 use App\Application\Auditor\GetAuditorAccreditation;
 use App\Application\Auditor\GetAuditorEarnings;
 use App\Application\Auditor\GetAuditorPulse;
+use App\Application\Auditor\GetFlashAuditVisit;
 use App\Application\Auditor\ListAuditJobs;
 use App\Application\Auditor\ListAuditorFiledReports;
 use App\Application\Identity\AuthorizeActiveRole;
@@ -31,7 +32,7 @@ class AuditorHomeController extends Controller
 
     public function __invoke(Request $request, AuthorizeActiveRole $identity, GetAuditorAccreditation $accreditation,
         GetAuditEngagementSummary $engagements, ListAuditJobs $jobs, ListAuditorFiledReports $reports, ReadPartyNotices $notices,
-        GetAuditorEarnings $earnings, GetAuditorPulse $pulse): Response
+        GetAuditorEarnings $earnings, GetAuditorPulse $pulse, GetFlashAuditVisit $visits): Response
     {
         $userId = (int) $request->user()?->getAuthIdentifier();
         $revision = (int) $identity->context($userId, 'auditor')['context_revision'];
@@ -42,6 +43,7 @@ class AuditorHomeController extends Controller
             'engagement' => $engagements->handle($userId, $revision),
             'jobs' => $jobs->handle($userId, $revision),
             'reports' => $reports->handle($userId, $revision, limit: self::RECENT_FILINGS),
+            'visits' => $visits->sealedBy($userId, self::RECENT_FILINGS),
             'track_record' => $reports->trackRecord($userId, $revision),
             'unread_notifications' => $notices->unread($userId),
             'earnings' => $earnings->handle($userId, $revision),

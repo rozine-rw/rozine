@@ -17,9 +17,104 @@ type Loaded =
     | { state: 'failed' };
 
 /**
+ * Splits CSV text into rows of cells: commas separate cells, double quotes wrap a cell that holds
+ * commas or line breaks, and a doubled quote inside one is a literal quote.
+ */
+export function parseCsv(text: string): string[][] {
+    const rows: string[][] = [];
+    let row: string[] = [];
+    let cell = '';
+    let quoted = false;
+
+    for (let index = 0; index < text.length; index++) {
+        const char = text[index];
+
+        if (quoted) {
+            if (char === '"' && text[index + 1] === '"') {
+                cell += '"';
+                index++;
+            } else if (char === '"') {
+                quoted = false;
+            } else {
+                cell += char;
+            }
+        } else if (char === '"') {
+            quoted = true;
+        } else if (char === ',') {
+            row.push(cell);
+            cell = '';
+        } else if (char === '\n' || char === '\r') {
+            if (char === '\r' && text[index + 1] === '\n') {
+                index++;
+            }
+
+            row.push(cell);
+            rows.push(row);
+            row = [];
+            cell = '';
+        } else {
+            cell += char;
+        }
+    }
+
+    if (cell !== '' || row.length > 0) {
+        row.push(cell);
+        rows.push(row);
+    }
+
+    return rows;
+}
+
+/** A CSV statement as a table, its first row the header, so it can be checked against paper ledgers. */
+function CsvTable({ text }: { text: string }) {
+    const [header = [], ...body] = parseCsv(text);
+
+    return (
+        <div className="h-[78svh] overflow-auto sm:h-full sm:min-h-[70svh]">
+            <table className="w-full border-collapse text-[11.5px] leading-[1.4] text-rz-ink">
+                <thead className="sticky top-0 bg-rz-surface">
+                    <tr>
+                        {header.map((cell, index) => (
+                            <th
+                                key={index}
+                                scope="col"
+                                className="border-b border-rz-border px-2.5 py-2 text-left font-bold whitespace-nowrap"
+                            >
+                                {cell}
+                            </th>
+                        ))}
+                    </tr>
+                </thead>
+                <tbody>
+                    {body.map((row, rowIndex) => (
+                        <tr
+                            key={rowIndex}
+                            className="odd:bg-rz-surface even:bg-rz-page"
+                        >
+                            {row.map((cell, index) => (
+                                <td
+                                    key={index}
+                                    className={
+                                        /^-?[\d,.]+$/.test(cell.trim())
+                                            ? 'px-2.5 py-1.5 text-right whitespace-nowrap tabular-nums'
+                                            : 'px-2.5 py-1.5 whitespace-nowrap'
+                                    }
+                                >
+                                    {cell}
+                                </td>
+                            ))}
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
+    );
+}
+
+/**
  * Opens a statement the business submitted inside the app. The original is read from its own
  * route (private, never cached) and shown from memory: a PDF in the browser's viewer, a CSV as
- * text. A download link stays available for a device that cannot show PDFs inline.
+ * a table. A download link stays available for a device that cannot show PDFs inline.
  */
 export function DocumentViewer({ title, open, format, onClose }: ViewerProps) {
     const { t } = useTranslation();
@@ -120,11 +215,7 @@ export function DocumentViewer({ title, open, format, onClose }: ViewerProps) {
                             className="h-[78svh] w-full border-0 sm:h-full sm:min-h-[70svh]"
                         />
                     )}
-                    {loaded.state === 'text' && (
-                        <pre className="h-[78svh] overflow-auto p-4 text-[11.5px] leading-[1.5] whitespace-pre text-rz-ink sm:h-full sm:min-h-[70svh]">
-                            {loaded.text}
-                        </pre>
-                    )}
+                    {loaded.state === 'text' && <CsvTable text={loaded.text} />}
                 </div>
             </div>
         </div>
