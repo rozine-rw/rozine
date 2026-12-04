@@ -2014,10 +2014,10 @@ const fr: Catalog = {
     'admin.nav.open_menu': 'Ouvrir le menu',
     'admin.nav.close_menu': 'Fermer le menu',
     'admin.nav.all_apps': '← Toutes les applications',
-    'admin.nav.group.accounts': 'Comptes',
-    'admin.nav.group.capital': 'Capital',
-    'admin.nav.group.treasury': 'Trésorerie',
-    'admin.nav.group.console': 'Console',
+    'admin.nav.group.operations': 'Opérations',
+    'admin.nav.group.people': 'Personnes',
+    'admin.nav.group.money': 'Argent et marchés',
+    'admin.nav.group.platform': 'Plateforme',
     'admin.nav.notes': 'Notes',
     'admin.section.notes.title': 'Notes',
     'admin.section.notes.subtitle': 'Toutes les notes émises sur Rozine',
@@ -2661,8 +2661,6 @@ const fr: Catalog = {
     'admin.design.system_health.signals.title': 'Signaux',
     'admin.design.system_health.signals.empty':
         'Aucun signal à afficher pour le moment.',
-    'admin.nav.group.oversight': 'Supervision',
-    'admin.nav.group.engagement': 'Engagement',
     'admin.pending.title': "Rien pour l'instant",
     'admin.pending.body':
         "Cette partie de la console n'est pas encore connectée. Elle affichera les données dès que la plateforme les enregistrera.",
