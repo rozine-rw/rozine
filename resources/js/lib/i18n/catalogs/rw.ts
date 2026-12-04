@@ -2506,6 +2506,8 @@ const rw: Catalog = {
         'Guhindura ijambo ry’ibanga',
     'admin.messaging.template.account.verify_email':
         'Kwemeza aderesi ya imeyili',
+    'admin.messaging.template.account.account_recovered':
+        'Konti yagaruwe n’abakozi',
     'admin.messaging.template.auditor.accreditation_decided':
         'Icyemezo ku kwemererwa',
     'admin.messaging.template.auditor.job_offered': 'Akazi k’igenzura katanzwe',
@@ -3258,7 +3260,7 @@ const rw: Catalog = {
     'admin.ledger.kind.withdrawal': 'Kubikuza',
     'admin.ledger.kind.secondary': 'Igurisha rya kabiri',
     'admin.ledger.kind.secondary_fee': "Amafaranga y'igurisha rya kabiri",
-    'admin.ledger.kind.contra': 'Ikosora rinyuranye',
+    'admin.ledger.kind.contra': 'Ikosora',
     'admin.today.commands': 'Amabwiriza yihuse',
     'admin.today.command.review_queue': 'Umurongo wo gusuzuma',
     'admin.today.command.audit_desk': "Ibiro by'igenzura",
@@ -3801,6 +3803,9 @@ const rw: Catalog = {
     'admin.permission.accounts.freeze': 'Guhagarika konti',
     'admin.permission_detail.accounts.freeze':
         "Guhagarika by'agateganyo uburenganzira bw'umushoramari cyangwa ubucuruzi kuri porogaramu yabo.",
+    'admin.permission.accounts.recover': 'Kugarura konti',
+    'admin.permission_detail.accounts.recover':
+        'Gusubizaho kwinjira mu ntambwe ebyiri k’umuntu utagishobora kwinjira cyangwa guhindura imeyili ye yo kwinjira, hamwe n’impamvu.',
     'admin.permission.capacity.adjust': 'Guhindura ubushobozi',
     'admin.permission_detail.capacity.adjust':
         'Guhindura umubare ubucuruzi bushobora gukusanya.',
@@ -4004,7 +4009,7 @@ const rw: Catalog = {
     'admin.parties.audit.overdue':
         'Amasaha 24 yarangiye ku wa {date} nta raporo ifunze. Igenzura ritunguranye rigomba kurangira mu masaha 24, bityo iri ryarenze ku itegeko. Riri mu bidasanzwe bifunguye kugira ngo Ibikorwa by’igenzura birikurikirane.',
     'admin.parties.audit.reason.AUDIT_NO_ELIGIBLE_PARTNER':
-        'Hari abagenzuzi bemera akarere k’ubu bucuruzi, ariko nta n’umwe ushobora gufata iri genzura ubu (kuboneka, umubare ntarengwa w’icyumweru, ubushobozi cyangwa ubwigenge). Inshuro zo kohereza zakoreshejwe: {attempts} kuri 3. Ryohereze undi nibamara kuboneka.',
+        'Hari abagenzuzi bemera akarere k’ubu bucuruzi, ariko nta n’umwe ushobora gufata iri genzura ubu. Buri mugenzuzi uri hasi agaragaza impamvu. Inshuro zo kohereza zakoreshejwe: {attempts} kuri 3. Ryohereze undi nibamara kuboneka.',
     'admin.parties.audit.reason.AUDIT_DISPATCH_EXHAUSTED':
         'Inshuro zose zo kurioherereza zarakoreshejwe cyangwa igihe cyararenze, ntirishobora koherezwa ukundi.',
     'admin.parties.audit.remedy': 'Fungura Abagenzuzi',
@@ -4053,10 +4058,10 @@ const rw: Catalog = {
     'admin.parties.audit.partners.reviewed': 'Ubwigenge bwasuzumwe',
     'admin.parties.audit.partners.unreviewed': 'Ntirasuzumwa',
     'admin.parties.audit.independence.open':
-        'Andika isuzuma ry’ubwigenge rya {name}',
+        'Andika isuzuma ry’ubwigenge rya {name} (si ngombwa)',
     'admin.parties.audit.independence.form': 'Isuzuma ry’ubwigenge rya {name}',
     'admin.parties.audit.independence.form_body':
-        'Andika ibyo wagenzuye ku mubano w’uyu mugenzuzi n’ubucuruzi. Ahabwa igenzura ry’ubu bucuruzi gusa niba nta na kimwe muri ibi kimureba kandi umwanya yigeze kugira hano warangiye mu mezi arenga 24.',
+        'Andika ibyo wagenzuye ku mubano w’uyu mugenzuzi n’ubucuruzi. Niba kimwe muri ibi kimureba, cyangwa umwanya yigeze kugira hano warangiye mu mezi atarenze 24, ntazongera guhabwa igenzura ry’ubu bucuruzi.',
     'admin.parties.audit.independence.fact.financial_interest':
         'Afite inyungu z’amafaranga mu bucuruzi',
     'admin.parties.audit.independence.fact.current_role_tie':
@@ -4072,6 +4077,54 @@ const rw: Catalog = {
     'admin.parties.audit.independence.placeholder.reference':
         'urugero: Imenyekanisha ry’umugenzuzi ryo ku wa 30 Ukwakira n’urutonde rw’abanyamigabane muri RDB.',
     'admin.parties.audit.independence.cta': 'Andika isuzuma',
+    'admin.parties.audit.next.title': 'Ibikurikiraho',
+    'admin.parties.audit.step.requested': 'Ryasabwe {date}',
+    'admin.parties.audit.step.waiting':
+        'Ritegereje Ibikorwa by’Igenzura: nta mugenzuzi urashobora kurifata. Buri mugenzuzi uri hasi agaragaza impamvu.',
+    'admin.parties.audit.step.offered':
+        'Ryahawe {name}, wohererejwe imeri kandi aribona ku Ahabanza he h’Umugenzuzi. Agomba kuryemera bitarenze {date}, bitabaye ibyo rihabwa undi mugenzuzi.',
+    'admin.parties.audit.step.accept_pending': 'Umugenzuzi araryemera',
+    'admin.parties.audit.step.accepted':
+        'Ryemewe na {name} ku wa {date}. Asura ubucuruzi kandi agafunga raporo.',
+    'admin.parties.audit.step.report_due': 'Raporo ifungwa bitarenze {date}',
+    'admin.parties.audit.step.report': 'Umugenzuzi afunga raporo',
+    'admin.parties.audit.clock.left':
+        'Hasigaye amasaha {hours} n’iminota {minutes} ku isaha y’amasaha 24',
+    'admin.parties.audit.clock.passed': 'Igihe cy’amasaha 24 cyarangiye',
+    'admin.parties.audit.offered_count': {
+        one: 'Rimaze guhabwa umugenzuzi {count}.',
+        other: 'Rimaze guhabwa abagenzuzi {count}.',
+    },
+    'admin.parties.audit.partners.can_take': 'Arashobora kurifata',
+    'admin.parties.audit.partners.cannot_take': 'Ntashobora kurifata ubu',
+    'admin.parties.audit.partners.hint':
+        'Buri mugenzuzi ubwe atangaza amakimbirane y’inyungu iyo ahawe akazi (BRS AUD-R01), bityo nta suzuma rikenewe mbere yo kohereza. Andika isuzuma ry’ubwigenge gusa niba uzi amakimbirane y’inyungu.',
+    'admin.parties.audit.blocker.AUDITOR_ROLE_INACTIVE':
+        'Uruhare rwe rw’umugenzuzi ntirukora cyangwa ntirwemejwe.',
+    'admin.parties.audit.blocker.ACCREDITATION_SUSPENDED':
+        'Uburenganzira bwe bwahagaritswe.',
+    'admin.parties.audit.blocker.ACCREDITATION_REQUIRED':
+        'Ntaremererwa gukora.',
+    'admin.parties.audit.blocker.ACCREDITATION_EXPIRED':
+        'Uruhushya rwe rwa ICPAR rwarangiye.',
+    'admin.parties.audit.blocker.STANDING_CHECK_REQUIRED':
+        'Uruhushya rwe rugomba kongera kugenzurwa.',
+    'admin.parties.audit.blocker.AUDITOR_FACTS_INVALID':
+        'Amakuru ye yo kohereza agomba kugenzurwa.',
+    'admin.parties.audit.blocker.AUDITOR_UNAVAILABLE':
+        'Yahagaritse “Kwakira igenzura”.',
+    'admin.parties.audit.blocker.AUDIT_ENGAGEMENT_ACCEPTANCE_REQUIRED':
+        'Ntaremera amasezerano y’ubu y’abagenzuzi.',
+    'admin.parties.audit.blocker.AUDITOR_CAPACITY_REACHED':
+        'Asanzwe afite igenzura 3 rifunguye.',
+    'admin.parties.audit.blocker.AUDITOR_WEEKLY_LIMIT_REACHED':
+        'Yageze ku mubare ntarengwa w’akazi k’icyumweru.',
+    'admin.parties.audit.blocker.AUDITOR_ROTATION_REQUIRED':
+        'Gusimburana: yafunze raporo 3 ziheruka z’ubu bucuruzi.',
+    'admin.parties.audit.blocker.AUDITOR_CONFLICT':
+        'Hari amakimbirane y’inyungu yanditswe n’ubu bucuruzi.',
+    'admin.parties.audit.blocker.AUDITOR_OUTSIDE_COVERAGE':
+        'Ntiyemera akarere k’ubu bucuruzi.',
     'admin.parties.audit.review.title': 'Isuzuma ry’inyandiko za konti',
     'admin.parties.audit.review.months': {
         one: 'Ukwezi {count} kwanditswe, kuva {first} kugeza {last}.',
@@ -4202,11 +4255,31 @@ const rw: Catalog = {
     'admin.ledger.total': 'Igiteranyo',
     'admin.ledger.balanced': 'Biringaniye',
     'admin.ledger.unbalanced': 'Ntibiringaniye',
-    'admin.ledger.contra_of': 'Iri kosora rinyuranye rikuraho',
-    'admin.ledger.contra_by': "Yakuweho n'ikosora rinyuranye",
+    'admin.ledger.contra_of': 'Iri kosora rirebana na',
+    'admin.ledger.contra_by': "Byakosowe n'icyanditswe",
     'admin.ledger.immutable':
         'Ibyanditswe mu gitabo ntibihindurwa. Ikosora ni icyanditswe cyaryo kinyuranye, gihuzwa hano.',
     'admin.ledger.open_events': "Reba iki cyanditswe mu bubiko bw'ibikorwa →",
+    'admin.ledger.correct.open': 'Kosora iki cyanditswe',
+    'admin.ledger.correct.title': 'Kosora icyanditswe {id}',
+    'admin.ledger.correct.explain':
+        'Ikosora ni icyanditswe gishya gihujwe n’iki. Iki cyanditswe ntigihinduka.',
+    'admin.ledger.correct.direction': 'Amafaranga ajya he?',
+    'admin.ledger.correct.credit':
+        'Kwishyura umukiriya mu mafaranga ya Rozine ubwayo',
+    'admin.ledger.correct.debit': 'Gusubiza amafaranga yashyizweho ku makosa',
+    'admin.ledger.correct.amount': 'Amafaranga (RWF)',
+    'admin.ledger.correct.amount_hint': 'RWF zuzuye, imibare 12 ntarengwa.',
+    'admin.ledger.correct.continue': 'Komeza',
+    'admin.ledger.correct.cancel': 'Hagarika',
+    'admin.ledger.correct.stage_title': 'Shyiraho ikosora',
+    'admin.ledger.correct.stage_body_credit':
+        'Ishyira {amount} ku mafaranga aboneka mu gikapu, avuye mu mafaranga ya Rozine, bihujwe n’icyanditswe {id}.',
+    'admin.ledger.correct.stage_body_debit':
+        'Ikura {amount} ku mafaranga aboneka mu gikapu, bihujwe n’icyanditswe {id}.',
+    'admin.ledger.correct.cta': 'Shyiraho ikosora',
+    'admin.ledger.correct.placeholder':
+        'Kuki iki cyanditswe gikosorwa? urugero: Kubitsa kwanditswe kabiri, itike T-1042.',
     'admin.events.immutable':
         "Inyandiko z'igenzura ntizihinduka. Nta kintu kuri iyi paji gishobora guhindurwa cyangwa gusibwa.",
     'admin.events.title': "Ububiko bw'igenzura",
@@ -9483,6 +9556,30 @@ const rw: Catalog = {
     'admin.users.closed_no_reason': 'Nta mpamvu yatanzwe.',
     'admin.users.empty_deleted': 'Nta konti zasibwe zihuye n’ibi byatoranyijwe',
     'admin.users.action.account.close': 'Yafunze konti ye',
+    'admin.users.action.account.two_factor_reset':
+        'Abakozi basubijeho kwinjira mu ntambwe ebyiri',
+    'admin.users.action.account.email_change':
+        'Abakozi bahinduye imeyili yo kwinjira',
+    'admin.users.recover.title': 'Garura konti',
+    'admin.users.recover.explain':
+        'Ku muntu utagishobora kwinjira muri konti ye. Buri mpinduka imusohora ahantu hose, imwoherereza imeyili, kandi yandikwa n’izina ryawe n’impamvu.',
+    'admin.users.recover.reset_open': 'Subizaho kwinjira mu ntambwe ebyiri',
+    'admin.users.recover.reset_title': 'Subizaho kwinjira mu ntambwe ebyiri',
+    'admin.users.recover.reset_body':
+        '{name} azasohorwa ahantu hose kandi asabwe kongera gushyiraho kwinjira mu ntambwe ebyiri. Banza wemeze uwo ari we.',
+    'admin.users.recover.reset_cta': 'Subizaho',
+    'admin.users.recover.email_open': 'Hindura imeyili yo kwinjira',
+    'admin.users.recover.email_title': 'Hindura imeyili yo kwinjira',
+    'admin.users.recover.email_explain':
+        'Ubu konti yinjira ikoresheje {email}. Andika aderesi umuntu ashobora kubona ubu.',
+    'admin.users.recover.email_label': 'Imeyili nshya',
+    'admin.users.recover.email_body':
+        '{name} azajya yinjira akoresheje {email} kandi agomba kuyemeza akoresheje kode. Aderesi zombi zoherezwa imeyili. Banza wemeze uwo ari we.',
+    'admin.users.recover.email_cta': 'Hindura imeyili',
+    'admin.users.recover.placeholder':
+        'Wemeje ute uwo ari we? Urugero: wahamagaye nimero yanditse ugereranya indangamuntu ye.',
+    'admin.users.recover.cancel': 'Hagarika',
+    'admin.users.recover.continue': 'Komeza',
     'admin.users.chip.all': 'Bose',
     'admin.users.chip.investor': 'Abashoramari',
     'admin.users.chip.business': 'Ubucuruzi',

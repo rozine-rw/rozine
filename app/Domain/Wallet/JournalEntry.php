@@ -132,4 +132,21 @@ final readonly class JournalEntry
 
         return new self($kind, [new JournalLine($from, 'debit', $amount), new JournalLine($to, 'credit', $amount)]);
     }
+
+    /**
+     * A manual correction (#814; BRS ADM-R02, FEE-R03), on an Investor (`investor`) or Business
+     * (`business`) wallet: a `credit` pays the amount into the wallet's available bucket from
+     * Rozine's own funds; a `debit` takes it back from that bucket into them.
+     */
+    public static function correction(string $owner, string $direction, WalletMoney $amount): self
+    {
+        $bucket = match ($owner) {
+            'investor' => 'investor_available', 'business' => 'business_available', default => throw new WalletViolation('WALLET_POSTING_KIND_INVALID'),
+        };
+        [$debit, $credit] = match ($direction) {
+            'credit' => ['error_compensation', $bucket], 'debit' => [$bucket, 'error_compensation'], default => throw new WalletViolation('WALLET_POSTING_KIND_INVALID'),
+        };
+
+        return new self($owner.'_correction', [new JournalLine($debit, 'debit', $amount), new JournalLine($credit, 'credit', $amount)]);
+    }
 }

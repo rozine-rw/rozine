@@ -2522,6 +2522,8 @@ const fr: Catalog = {
         'Réinitialisation du mot de passe',
     'admin.messaging.template.account.verify_email':
         'Vérification de l’adresse e-mail',
+    'admin.messaging.template.account.account_recovered':
+        'Compte récupéré par l’équipe',
     'admin.messaging.template.auditor.accreditation_decided':
         'Décision d’accréditation',
     'admin.messaging.template.auditor.job_offered': 'Mission d’audit proposée',
@@ -3272,7 +3274,7 @@ const fr: Catalog = {
     'admin.ledger.kind.withdrawal': 'Retrait',
     'admin.ledger.kind.secondary': 'Transaction secondaire',
     'admin.ledger.kind.secondary_fee': 'Frais secondaires',
-    'admin.ledger.kind.contra': 'Contre-passation',
+    'admin.ledger.kind.contra': 'Correction',
     'admin.today.commands': 'Commandes rapides',
     'admin.today.command.review_queue': "File d'examen",
     'admin.today.command.audit_desk': "Bureau d'audit",
@@ -3820,6 +3822,9 @@ const fr: Catalog = {
     'admin.permission.accounts.freeze': 'Geler / suspendre',
     'admin.permission_detail.accounts.freeze':
         "Suspendre l'accès d'un investisseur ou d'une entreprise à son application.",
+    'admin.permission.accounts.recover': 'Récupérer des comptes',
+    'admin.permission_detail.accounts.recover':
+        'Réinitialiser la double authentification d’une personne bloquée ou changer son e-mail de connexion, avec un motif.',
     'admin.permission.capacity.adjust': 'Ajuster la capacité',
     'admin.permission_detail.capacity.adjust':
         "Modifier le montant qu'une entreprise peut lever.",
@@ -4027,7 +4032,7 @@ const fr: Catalog = {
     'admin.parties.audit.overdue':
         'Le délai de 24 heures a expiré le {date} sans rapport scellé. Un audit éclair doit être terminé en 24 heures : celui-ci est donc en infraction. Il figure dans les exceptions ouvertes pour suivi par les Opérations d’audit.',
     'admin.parties.audit.reason.AUDIT_NO_ELIGIBLE_PARTNER':
-        'Des partenaires d’audit acceptent le district de cette entreprise, mais aucun ne peut prendre cet audit maintenant (disponibilité, limite hebdomadaire, capacité ou indépendance). Tentatives d’affectation utilisées : {attempts} sur 3. Réaffectez-le dès que l’un d’eux le peut.',
+        'Des partenaires d’audit acceptent le district de cette entreprise, mais aucun ne peut prendre cet audit maintenant. Chaque partenaire ci-dessous indique pourquoi. Tentatives d’affectation utilisées : {attempts} sur 3. Réaffectez-le dès que l’un d’eux le peut.',
     'admin.parties.audit.reason.AUDIT_DISPATCH_EXHAUSTED':
         'Toutes les tentatives d’affectation sont utilisées ou le délai est dépassé : cet audit ne peut plus être réaffecté.',
     'admin.parties.audit.remedy': 'Ouvrir les Partenaires d’audit',
@@ -4076,10 +4081,10 @@ const fr: Catalog = {
     'admin.parties.audit.partners.reviewed': 'Indépendance examinée',
     'admin.parties.audit.partners.unreviewed': 'Non examiné',
     'admin.parties.audit.independence.open':
-        'Enregistrer l’examen d’indépendance de {name}',
+        'Enregistrer un examen d’indépendance de {name} (facultatif)',
     'admin.parties.audit.independence.form': 'Examen d’indépendance de {name}',
     'admin.parties.audit.independence.form_body':
-        'Indiquez ce que vous avez vérifié sur les liens de ce partenaire avec l’entreprise. L’affectation ne lui propose les audits de cette entreprise que si aucun de ces points ne s’applique et que tout rôle passé ici a pris fin il y a plus de 24 mois.',
+        'Indiquez ce que vous avez vérifié sur les liens de ce partenaire avec l’entreprise. Si l’un de ces points s’applique, ou si un rôle passé ici a pris fin il y a moins de 24 mois, l’affectation cesse de lui proposer les audits de cette entreprise.',
     'admin.parties.audit.independence.fact.financial_interest':
         'A un intérêt financier dans l’entreprise',
     'admin.parties.audit.independence.fact.current_role_tie':
@@ -4094,6 +4099,55 @@ const fr: Catalog = {
     'admin.parties.audit.independence.placeholder.reference':
         'ex. Déclaration du partenaire du 30 oct. et registre des actionnaires RDB.',
     'admin.parties.audit.independence.cta': 'Enregistrer l’examen',
+    'admin.parties.audit.next.title': 'Prochaines étapes',
+    'admin.parties.audit.step.requested': 'Demandé le {date}',
+    'admin.parties.audit.step.waiting':
+        'En attente des Opérations d’audit : aucun partenaire d’audit ne peut encore le prendre. Chaque partenaire ci-dessous indique pourquoi.',
+    'admin.parties.audit.step.offered':
+        'Proposé à {name}, qui a reçu un e-mail et le voit sur son accueil Auditeur. Il doit l’accepter avant le {date}, sinon il passe au partenaire suivant.',
+    'admin.parties.audit.step.accept_pending':
+        'Un partenaire d’audit l’accepte',
+    'admin.parties.audit.step.accepted':
+        'Accepté par {name} le {date}. Il se rend dans l’entreprise et scelle le rapport.',
+    'admin.parties.audit.step.report_due': 'Rapport scellé avant le {date}',
+    'admin.parties.audit.step.report': 'Le partenaire scelle le rapport',
+    'admin.parties.audit.clock.left':
+        'Il reste {hours} h {minutes} min sur le délai de 24 heures',
+    'admin.parties.audit.clock.passed': 'Le délai de 24 heures est écoulé',
+    'admin.parties.audit.offered_count': {
+        one: 'Proposé à {count} partenaire jusqu’ici.',
+        other: 'Proposé à {count} partenaires jusqu’ici.',
+    },
+    'admin.parties.audit.partners.can_take': 'Peut le prendre',
+    'admin.parties.audit.partners.cannot_take': 'Ne peut pas le prendre',
+    'admin.parties.audit.partners.hint':
+        'Chaque partenaire déclare lui-même ses conflits lorsqu’une mission lui est proposée (BRS AUD-R01) : aucun examen n’est requis avant l’affectation. N’enregistrez un examen d’indépendance que si vous avez connaissance d’un conflit.',
+    'admin.parties.audit.blocker.AUDITOR_ROLE_INACTIVE':
+        'Son rôle d’auditeur n’est pas actif ou vérifié.',
+    'admin.parties.audit.blocker.ACCREDITATION_SUSPENDED':
+        'Son accréditation est suspendue.',
+    'admin.parties.audit.blocker.ACCREDITATION_REQUIRED':
+        'Il n’est pas encore accrédité.',
+    'admin.parties.audit.blocker.ACCREDITATION_EXPIRED':
+        'Sa licence ICPAR a expiré.',
+    'admin.parties.audit.blocker.STANDING_CHECK_REQUIRED':
+        'Sa licence doit être revérifiée.',
+    'admin.parties.audit.blocker.AUDITOR_FACTS_INVALID':
+        'Son dossier d’affectation doit être vérifié.',
+    'admin.parties.audit.blocker.AUDITOR_UNAVAILABLE':
+        'Il a mis en pause « Accepte des audits ».',
+    'admin.parties.audit.blocker.AUDIT_ENGAGEMENT_ACCEPTANCE_REQUIRED':
+        'Il n’a pas accepté les conditions d’engagement actuelles des partenaires d’audit.',
+    'admin.parties.audit.blocker.AUDITOR_CAPACITY_REACHED':
+        'Il a déjà 3 audits ouverts.',
+    'admin.parties.audit.blocker.AUDITOR_WEEKLY_LIMIT_REACHED':
+        'Il a atteint sa limite hebdomadaire de missions.',
+    'admin.parties.audit.blocker.AUDITOR_ROTATION_REQUIRED':
+        'Rotation : il a scellé les 3 derniers rapports de cette entreprise.',
+    'admin.parties.audit.blocker.AUDITOR_CONFLICT':
+        'Un conflit d’intérêts est enregistré avec cette entreprise.',
+    'admin.parties.audit.blocker.AUDITOR_OUTSIDE_COVERAGE':
+        'Il n’accepte pas le district de cette entreprise.',
     'admin.parties.audit.review.title': 'Examen des relevés',
     'admin.parties.audit.review.months': {
         one: '{count} mois transcrit, de {first} à {last}.',
@@ -4225,11 +4279,31 @@ const fr: Catalog = {
     'admin.ledger.total': 'Total',
     'admin.ledger.balanced': 'Équilibrée',
     'admin.ledger.unbalanced': 'Déséquilibrée',
-    'admin.ledger.contra_of': 'Cette contre-passation annule',
-    'admin.ledger.contra_by': 'Annulée par la contre-passation',
+    'admin.ledger.contra_of': 'Cette correction porte sur',
+    'admin.ledger.contra_by': 'Corrigée par l’écriture',
     'admin.ledger.immutable':
         'Les écritures ne sont jamais modifiées. Une correction est une contre-passation distincte, liée ici.',
     'admin.ledger.open_events': 'Voir cette écriture dans le journal →',
+    'admin.ledger.correct.open': 'Corriger cette écriture',
+    'admin.ledger.correct.title': 'Corriger l’écriture {id}',
+    'admin.ledger.correct.explain':
+        'Une correction est une nouvelle écriture liée à celle-ci. Cette écriture ne change jamais.',
+    'admin.ledger.correct.direction': 'Dans quel sens va l’argent ?',
+    'admin.ledger.correct.credit':
+        'Payer le client sur les fonds propres de Rozine',
+    'admin.ledger.correct.debit': 'Reprendre un montant crédité par erreur',
+    'admin.ledger.correct.amount': 'Montant (RWF)',
+    'admin.ledger.correct.amount_hint': 'RWF entiers, 12 chiffres au plus.',
+    'admin.ledger.correct.continue': 'Continuer',
+    'admin.ledger.correct.cancel': 'Annuler',
+    'admin.ledger.correct.stage_title': 'Passer la correction',
+    'admin.ledger.correct.stage_body_credit':
+        'Verse {amount} sur le solde disponible du portefeuille, sur les fonds propres de Rozine, lié à l’écriture {id}.',
+    'admin.ledger.correct.stage_body_debit':
+        'Reprend {amount} sur le solde disponible du portefeuille, lié à l’écriture {id}.',
+    'admin.ledger.correct.cta': 'Passer la correction',
+    'admin.ledger.correct.placeholder':
+        'Pourquoi corriger cette écriture ? ex. Dépôt crédité deux fois par le prestataire, ticket T-1042.',
     'admin.events.immutable':
         "Les journaux d'audit sont immuables. Rien sur cet écran ne peut être modifié ni supprimé.",
     'admin.events.title': "Piste d'audit",
@@ -9524,6 +9598,32 @@ const fr: Catalog = {
     'admin.users.empty_deleted':
         'Aucun compte supprimé ne correspond à ces filtres',
     'admin.users.action.account.close': 'A fermé son compte',
+    'admin.users.action.account.two_factor_reset':
+        'Double authentification réinitialisée par l’équipe',
+    'admin.users.action.account.email_change':
+        'E-mail de connexion modifié par l’équipe',
+    'admin.users.recover.title': 'Récupérer le compte',
+    'admin.users.recover.explain':
+        'Pour une personne bloquée hors de son compte. Chaque changement la déconnecte partout, lui envoie un e-mail et est enregistré avec votre nom et votre motif.',
+    'admin.users.recover.reset_open':
+        'Réinitialiser la double authentification',
+    'admin.users.recover.reset_title':
+        'Réinitialiser la double authentification',
+    'admin.users.recover.reset_body':
+        '{name} sera déconnecté partout et devra configurer à nouveau la double authentification. Vérifiez son identité avant de le faire.',
+    'admin.users.recover.reset_cta': 'Réinitialiser',
+    'admin.users.recover.email_open': 'Changer l’e-mail de connexion',
+    'admin.users.recover.email_title': 'Changer l’e-mail de connexion',
+    'admin.users.recover.email_explain':
+        'Le compte se connecte aujourd’hui avec {email}. Saisissez l’adresse que la personne peut joindre maintenant.',
+    'admin.users.recover.email_label': 'Nouvelle adresse e-mail',
+    'admin.users.recover.email_body':
+        '{name} se connectera désormais avec {email} et devra la confirmer avec un code. Les deux adresses reçoivent un e-mail. Vérifiez son identité avant de le faire.',
+    'admin.users.recover.email_cta': 'Changer l’e-mail',
+    'admin.users.recover.placeholder':
+        'Comment avez-vous vérifié son identité ? Par exemple : appel au numéro enregistré et pièce d’identité vérifiée.',
+    'admin.users.recover.cancel': 'Annuler',
+    'admin.users.recover.continue': 'Continuer',
     'admin.users.chip.all': 'Tous',
     'admin.users.chip.investor': 'Investisseurs',
     'admin.users.chip.business': 'Entreprises',
