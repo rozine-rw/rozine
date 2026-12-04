@@ -7,6 +7,7 @@ use App\Application\Auditor\GetAuditAssignment;
 use App\Application\Auditor\ListAuditorDeclarations;
 use App\Application\Auditor\RespondToAuditAssignment;
 use App\Application\Auditor\RuleAuditorIndependence;
+use App\Domain\Operations\CommandRejection;
 use App\Models\AuditAssignment;
 use App\Models\AuditorIndependenceReview;
 use App\Models\AuditorIndependenceRuling;
@@ -155,6 +156,15 @@ it('flags a false declaration on the partner record and keeps them out of the Bu
     $row = app(ListAuditorDeclarations::class)->partner($fixture['staff']->id, $partner['party']->id)[0];
     expect($row['flagged'])->toBeTrue()->and($row['blocked'])->toBeTrue()
         ->and(Fixture::request($fixture)->party_id)->not->toBe($partner['party']->id);
+});
+
+it('refuses a ruling of an unknown kind or on a partner who is not a candidate', function (): void {
+    $fixture = Fixture::make(1);
+    $rule = app(RuleAuditorIndependence::class);
+    expect(fn () => $rule->handle($fixture['staff']->id, $fixture['business'], $fixture['partners'][0]['party']->id, 'warn', 'Not a ruling.', (string) Str::uuid()))
+        ->toThrow(CommandRejection::class, 'AUDITOR_RULING_INVALID')
+        ->and($rule->handle($fixture['staff']->id, $fixture['business'], (string) Str::ulid(), 'block', 'Unknown partner.', (string) Str::uuid())['code'])
+        ->toBe('AUDITOR_NOT_FOUND');
 });
 
 it('lets only staff who verify partners rule on or read declarations', function (): void {

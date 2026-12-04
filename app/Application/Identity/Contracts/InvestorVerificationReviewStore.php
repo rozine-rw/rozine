@@ -10,6 +10,7 @@ namespace App\Application\Identity\Contracts;
  * through the verified-person writer, which alone sets Party verification.
  *
  * @phpstan-import-type State from \App\Domain\Identity\InvestorVerificationCase
+ * @phpstan-import-type PartyMatch from ScreeningCases
  *
  * @phpstan-type QueueEntry array{
  *     id: string, revision: int, status: string, submitted_at: string,
@@ -30,7 +31,7 @@ namespace App\Application\Identity\Contracts;
  *     licence: array{number: string, expires_on: string}|null, submitted_at: string|null,
  *     account: array{name: string, email: string}, state: State, documents: list<ReviewDocument>,
  *     history: list<array{revision: int, status: string, command: string, reason: string|null, at: string}>,
- *     revisable: array<string, string>, blocked: 'IDENTITY_VERIFIED_FOR_ANOTHER_PERSON'|'SCREENING_MATCH'|null, allowed_actions: list<'approve'|'reject'>
+ *     revisable: array<string, string>, screening: list<PartyMatch>, blocked: 'IDENTITY_VERIFIED_FOR_ANOTHER_PERSON'|'SCREENING_MATCH'|null, allowed_actions: list<'approve'|'reject'>
  * }
  */
 interface InvestorVerificationReviewStore

@@ -413,6 +413,14 @@ const en = {
         'Possible sanctions or PEP list match',
     'admin.kyc.blocked.SCREENING_MATCH':
         'A possible sanctions or PEP list match holds this check. Compliance clears it on Exceptions before it can be approved; if the match is real, send the check back.',
+    'admin.kyc.screening.title': 'Sanctions and PEP screening',
+    'admin.kyc.screening.match': '{list}: {entry}',
+    'admin.kyc.screening.list.UN': 'UN sanctions list',
+    'admin.kyc.screening.list.OFAC': 'OFAC sanctions list',
+    'admin.kyc.screening.list.EU': 'EU sanctions list',
+    'admin.kyc.screening.list.PEP': 'Politically exposed persons list',
+    'admin.kyc.screening.status.open': 'Open on Exceptions',
+    'admin.kyc.screening.status.confirmed': 'Confirmed match',
     'role.apply.people.share_number':
         'Enter the share as a number, like 25 or 25.5.',
     'suite.app.switch.kyc_fix_summary':
@@ -3535,6 +3543,8 @@ const en = {
     'admin.audit_reports.remind_business':
         'Remind {business} to review the report',
     'admin.audit_reports.reminded': 'Reminded {date}',
+    'admin.audit_reports.act': 'Review and act',
+    'admin.audit_reports.act_named': 'Review and act on {business}',
     'admin.audit_reports.pdf': 'Generate PDF',
     'admin.audit_reports.pdf_named':
         'Download the sealed report for {business} (PDF)',
@@ -3657,6 +3667,7 @@ const en = {
     'admin.parties.col.operator': 'Operator',
     'admin.parties.col.role': 'Role',
     'admin.parties.badge.frozen': 'Frozen',
+    'admin.parties.badge.red_flag': 'Audit red flag',
     'admin.parties.badge.kyc_overdue': 'KYC overdue',
     'admin.parties.badge.restricted': 'Restricted',
     'admin.parties.health.healthy': 'Healthy',
@@ -3940,6 +3951,33 @@ const en = {
     'admin.parties.verify_licence': '✓ Verify licence',
     'admin.parties.reject': 'Reject',
     'admin.parties.licence_title': 'ICPAR licence & verification',
+    'admin.parties.audit.visit.stock':
+        'counted {counted}, declared {declared}, difference {difference}',
+    'admin.parties.audit.escalated.title': 'Flash audit red flag',
+    'admin.parties.audit.escalated.chip': 'Escalated · needs action',
+    'admin.parties.audit.escalated.fail':
+        'The Audit Partner sealed this visit as a fail. No audit is open now, but the findings need a decision.',
+    'admin.parties.audit.escalated.no_access':
+        'The Audit Partner could not get into the business, so nothing was verified. No audit is open now, but this needs a decision.',
+    'admin.parties.audit.escalated.next': 'What happens next',
+    'admin.parties.audit.escalated.step_review':
+        'Review the findings and photos of the visit below.',
+    'admin.parties.audit.escalated.step_contact':
+        'Contact the business representative about what was found.',
+    'admin.parties.audit.escalated.step_restrict':
+        'If the findings warrant it, freeze the account under Account state, so no new raise goes ahead.',
+    'admin.parties.audit.escalated.step_again':
+        'Once the business has answered, request another Flash audit.',
+    'admin.parties.audit.visit.earlier': 'Earlier visits ({count})',
+    'admin.parties.audit.visit.earlier_title': 'Earlier on-site visit',
+    'admin.parties.audit.escalated.no_access_review':
+        'Read the partner’s note on why they could not get in, and its time.',
+    'admin.parties.audit.escalated.no_access_contact':
+        'Contact the business representative to confirm the address and opening hours.',
+    'admin.parties.audit.escalated.no_access_again':
+        'Request another Flash audit for a time the business is open.',
+    'admin.parties.audit.escalated.no_access_restrict':
+        'If the business cannot be reached or refuses entry again, freeze the account under Account state.',
     'admin.parties.audit.visit.title': 'On-site visit',
     'admin.parties.audit.visit.event.checked_in': 'Checked in {date}',
     'admin.parties.audit.visit.event.fieldwork': 'Fieldwork finished {date}',
@@ -4365,6 +4403,7 @@ const en = {
     'auditor.activity.empty': 'Nothing has happened on your files yet.',
     'auditor.activity.filed': 'Filed · {business}',
     'auditor.activity.filed_sub': '{when} · {variance}% variance',
+    'auditor.activity.visit_sealed': 'Visit sealed · {business}',
     'auditor.activity.published': '{month} report approved',
     'auditor.activity.repayment': 'Repayment received',
     'auditor.activity.missed': 'Repayment missed · {business}',
@@ -4533,6 +4572,7 @@ const en = {
     'auditor.visit.primary.findings': 'Record findings',
     'auditor.visit.primary.seal': 'Seal the visit',
     'auditor.visit.primary.no_access': 'Report no access',
+    'auditor.visit.locating': 'Getting your location…',
     'auditor.visit.primary.working': 'Working…',
     'auditor.visit.no_access.open': "Couldn't access the business?",
     'auditor.visit.no_access.cancel': 'Cancel, I got in',
@@ -4546,6 +4586,8 @@ const en = {
     'auditor.visit.site.title': 'Where to go',
     'auditor.visit.site.map': 'Open in Maps',
     'auditor.visit.site.call': 'Call {phone}',
+    'auditor.visit.site.partial':
+        'Only the district is on file for this business. Before you go, ask the business for its exact address, or write to Rozine at',
     'auditor.visit.site.unannounced':
         "Flash audits are unannounced. Call only if you can't find the premises.",
     'auditor.visit.photos.title': 'Photos',
@@ -4605,6 +4647,9 @@ const en = {
         "A fail is a red flag: Rozine's team is alerted and investors in this business get a notice.",
     'auditor.visit.seal.confirm':
         "I visited the premises in person and this record is true and complete. Once sealed it can't be changed.",
+    'auditor.visit.recap.title': 'What you recorded',
+    'auditor.visit.recap.stock':
+        'Counted RWF {counted} · declared RWF {declared}',
     'auditor.visit.sealed.title': 'Visit sealed',
     'auditor.visit.sealed.at': 'Sealed at {time}',
     'auditor.visit.sealed.done':
@@ -9419,6 +9464,18 @@ const en = {
         'A complaint is resolved on Complaints.',
     'admin.exceptions.resolve.elsewhere.cart_release':
         'A cart release is resolved by retrying it.',
+    'admin.exceptions.clear.open': 'Clear as false positive',
+    'admin.exceptions.clear.title': 'Clear {reference} as a false positive',
+    'admin.exceptions.clear.body':
+        'Write why this person is not the listed entry, such as a different date of birth or nationality. The reason is recorded with your name, the match closes for good and the person may be approved.',
+    'admin.exceptions.clear.cta': 'Clear the match',
+    'admin.exceptions.clear.placeholder': 'Why this is not the listed person',
+    'admin.exceptions.confirm.open': 'Confirm match',
+    'admin.exceptions.confirm.title': 'Confirm {reference} as a true match',
+    'admin.exceptions.confirm.body':
+        'Write why this person is the listed entry. The reason is recorded with your name, the account is frozen and the identity approval stays held.',
+    'admin.exceptions.confirm.cta': 'Confirm and freeze',
+    'admin.exceptions.confirm.placeholder': 'Why this is the listed person',
     'admin.exceptions.retry': 'Retry release',
     'admin.exceptions.retry_named': 'Retry the release of {reference}',
     'admin.exceptions.retrying': 'Releasing…',

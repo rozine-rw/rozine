@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Application\Auditor\Contracts\AuditLocationStore;
 use App\Application\Auditor\GetAuditLocation;
 use App\Application\Auditor\MarkAuditLocationMoved;
 use App\Application\Auditor\VerifyAuditLocation;
@@ -204,4 +205,22 @@ it('reverses and reapplies location schema without losing other aggregates', fun
     $migration->up();
     expect(Schema::hasTable('audit_location_versions'))->toBeTrue();
     expect(AuditLocationVersion::factory()->create()->snapshot['revision'])->toBe(1);
+});
+
+it('reviews a location with its dispatch standing, reads an auditor\'s own office, and explains only the rejections asked for', function (): void {
+    $fixture = AuditorFixture::make();
+    $staff = $fixture['staff']->id;
+    $party = $fixture['party']->id;
+    $offices = app(AuditLocationStore::class);
+    expect(app(GetAuditLocation::class)->review($staff, 'office', $party, now()->toDateTimeImmutable())['standing'])
+        ->toBe($offices->ownOffice($fixture['user']->id, 1));
+    verifySyntheticAuditLocation($staff, $party);
+    $review = app(GetAuditLocation::class)->review($staff, 'office', $party, now()->toDateTimeImmutable());
+    expect($review['location']['revision'])->toBe(1)
+        ->and($offices->ownOffice($fixture['user']->id, 1))->toBe($review['standing']);
+
+    $verify = fn (bool $explain): array => app(VerifyAuditLocation::class)->handle($staff, 'unrecognized', $party, 0, '-1.9441000', '30.0619000', 20,
+        now('UTC')->format('Y-m-d\TH:i:s\Z'), 'synthetic:reviewed', 'Reviewed.', (string) Str::uuid(), $explain ? ['AUDIT_LOCATION_KIND_INVALID'] : []);
+    expect($verify(true))->toBe(['status' => 'rejected', 'code' => 'AUDIT_LOCATION_KIND_INVALID'])
+        ->and(fn () => $verify(false))->toThrow(CommandRejection::class, 'AUDIT_LOCATION_KIND_INVALID');
 });

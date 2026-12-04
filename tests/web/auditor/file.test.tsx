@@ -439,6 +439,41 @@ describe('Auditor business file', () => {
             screen.queryByRole('link', { name: 'Continue the audit' }),
         ).not.toBeInTheDocument();
     });
+
+    it('dashes each raise figure the business has not given yet', () => {
+        const base = props();
+        const file = base.file as BusinessFile;
+
+        render(
+            <AuditorFile
+                {...base}
+                file={{
+                    ...file,
+                    raise: {
+                        ...file.raise,
+                        requested: null,
+                        term_months: null,
+                    },
+                }}
+                blocked={null}
+            />,
+        );
+        expect(within(sheetFor()).getAllByText('—')).toHaveLength(2);
+    });
+
+    it('dashes the return when the business has not given it yet', () => {
+        const base = props();
+        const file = base.file as BusinessFile;
+
+        render(
+            <AuditorFile
+                {...base}
+                file={{ ...file, raise: { ...file.raise, return_pct: null } }}
+                blocked={null}
+            />,
+        );
+        expect(within(sheetFor()).getAllByText('—')).toHaveLength(1);
+    });
 });
 
 describe('Auditor business file on the live S-C projection', () => {

@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import { useState } from 'react';
 import { Drawer, DrawerClose } from '@/components/admin/drawer';
 import { avatarColor, initialOf } from '@/components/admin/format';
+import { hasRedFlag } from '@/components/admin/parties/business-audit';
 import {
     PartyControls,
     PartyOverview,
@@ -107,6 +108,11 @@ export function PartyDrawer({
                             {frozen && party.health !== 'frozen' && (
                                 <MicroBadge>
                                     {t('admin.parties.badge.frozen')}
+                                </MicroBadge>
+                            )}
+                            {hasRedFlag(party.audit) && (
+                                <MicroBadge>
+                                    {t('admin.parties.badge.red_flag')}
                                 </MicroBadge>
                             )}
                             {overdue && (

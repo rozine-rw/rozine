@@ -320,6 +320,25 @@ describe('Academy module', () => {
         expect(inertia.posts[0].data.request_id).toMatch(/^[0-9a-f-]{36}$/u);
     });
 
+    it('numbers the choices past the sixth letter', async () => {
+        const user = userEvent.setup();
+        const [first, ...rest] = fixture.props.test;
+        const options = Array.from({ length: 7 }, (_, id) => ({
+            id,
+            text: `Choice ${id}`,
+        }));
+
+        render(
+            <BusinessAcademyModule
+                {...props({ test: [{ ...first, options }, ...rest] })}
+            />,
+        );
+        await user.click(button('Skip to the test'));
+
+        expect(screen.getAllByRole('radio')).toHaveLength(7);
+        expect(screen.getByText('7')).toBeInTheDocument();
+    });
+
     it('holds the send until every question is answered', async () => {
         const user = userEvent.setup();
 

@@ -74,4 +74,33 @@ describe('The live Auditor Home', () => {
         await tick();
         expect(fetch).not.toHaveBeenCalled();
     });
+
+    it('never asks without a fingerprint or a link, and ignores a refused answer', async () => {
+        const fetch = answer('next');
+
+        vi.stubGlobal('fetch', fetch);
+        const { unmount } = renderHook(() =>
+            useAuditorPulse(LIVE, undefined, true),
+        );
+        await tick();
+        expect(fetch).not.toHaveBeenCalled();
+        unmount();
+
+        const view = renderHook(() =>
+            useAuditorPulse(undefined, 'shown', true),
+        );
+        await tick();
+        expect(fetch).not.toHaveBeenCalled();
+        view.unmount();
+
+        const refused = vi.fn(
+            async () => new Response('nope', { status: 503 }),
+        );
+
+        vi.stubGlobal('fetch', refused);
+        renderHook(() => useAuditorPulse(LIVE, 'shown', true));
+        await tick();
+        expect(refused).toHaveBeenCalled();
+        expect(inertia.reloads).toHaveLength(0);
+    });
 });

@@ -50,7 +50,7 @@ final readonly class EloquentFlashAuditVisitStore implements FlashAuditVisitStor
 
     public function find(int $userId, int $contextRevision, string $assignmentId): ?array
     {
-        return $this->assignments->handle($userId, $contextRevision, $assignmentId, function (array $assignment): ?array {
+        return $this->assignments->read($userId, $contextRevision, $assignmentId, function (array $assignment): ?array {
             if (! $this->eligible($assignment)) {
                 return null;
             }
@@ -158,12 +158,39 @@ final readonly class EloquentFlashAuditVisitStore implements FlashAuditVisitStor
         });
     }
 
-    public function latestForBusiness(int $actorId, string $businessId): ?array
+    public function sealedBy(int $userId, int $limit): array
     {
-        return $this->staff->handle($actorId, 'audit.assignments.manage', function () use ($businessId): ?array {
-            $visit = FlashAuditVisit::query()->where('business_id', $businessId)->orderByDesc('created_at')->orderByDesc('id')->first();
+        $sealed = FlashAuditVisit::query()->where('auditor_user_id', $userId)->whereNotNull('sealed_at');
+        /** @var list<FlashAuditVisit> $visits */
+        $visits = (clone $sealed)->orderByDesc('sealed_at')->orderByDesc('id')->limit($limit)->get()->all();
 
-            return $visit === null ? null : ['assignment_id' => $visit->assignment_id, 'visit' => $this->present($visit)];
+        return ['count' => $sealed->count(), 'data' => array_map(fn (FlashAuditVisit $visit): array => ['assignment_id' => $visit->assignment_id,
+            'business' => $this->businessName($visit->business_id), 'outcome' => (string) $visit->outcome,
+            'sealed_at' => $visit->sealed_at?->utc()->format('Y-m-d\TH:i:s\Z') ?? ''], $visits)];
+    }
+
+    public function earlierAtBusiness(int $userId, int $contextRevision, string $assignmentId): array
+    {
+        return $this->assignments->read($userId, $contextRevision, $assignmentId, function (array $assignment): array {
+            /** @var list<FlashAuditVisit> $visits */
+            $visits = FlashAuditVisit::query()->where('business_id', $assignment['business_id'])->where('assignment_id', '!=', $assignment['id'])
+                ->whereNotNull('sealed_at')->orderByDesc('sealed_at')->orderByDesc('id')->limit(10)->get()->all();
+            $partners = DB::table('users')->whereIn('id', array_map(fn (FlashAuditVisit $visit): int => $visit->auditor_user_id, $visits))->pluck('name', 'id')->all();
+
+            return array_map(fn (FlashAuditVisit $visit): array => ['sealed_at' => $visit->sealed_at?->utc()->format('Y-m-d\TH:i:s\Z') ?? '',
+                'outcome' => (string) $visit->outcome, 'partner' => (string) ($partners[$visit->auditor_user_id] ?? 'Audit Partner'),
+                'summary' => (string) ($visit->state['no_access']['note'] ?? $visit->state['findings']['summary'] ?? ''),
+                'no_access_reason' => isset($visit->state['no_access']['reason']) ? (string) $visit->state['no_access']['reason'] : null], $visits);
+        });
+    }
+
+    public function forBusiness(int $actorId, string $businessId, int $limit): array
+    {
+        return $this->staff->handle($actorId, 'audit.assignments.manage', function () use ($businessId, $limit): array {
+            /** @var list<FlashAuditVisit> $visits */
+            $visits = FlashAuditVisit::query()->where('business_id', $businessId)->orderByDesc('created_at')->orderByDesc('id')->limit($limit)->get()->all();
+
+            return array_map(fn (FlashAuditVisit $visit): array => ['assignment_id' => $visit->assignment_id, 'visit' => $this->present($visit)], $visits);
         });
     }
 

@@ -10,6 +10,7 @@ use App\Application\Auditor\GetAuditEngagementSummary;
 use App\Application\Auditor\GetAuditorAccreditation;
 use App\Application\Auditor\GetAuditorEarnings;
 use App\Application\Auditor\GetAuditorProfile;
+use App\Application\Auditor\GetFlashAuditVisit;
 use App\Application\Auditor\ListAuditJobs;
 use App\Application\Auditor\ListAuditorDeclarations;
 use App\Application\Auditor\ListAuditorFiledReports;
@@ -57,7 +58,7 @@ class AuditorProfileController extends Controller
     public function __construct(private AuthorizeActiveRole $identity, private GetAuditorAccreditation $accreditation, private GetAuditEngagementSummary $engagements) {}
 
     public function show(Request $request, GetAuditorProfile $profile, ListAuditJobs $jobs, ListAuditorFiledReports $reports,
-        GetAuditorEarnings $earnings, LegalDocuments $legal, ListAuditorDeclarations $declarations): Response|AuditorProfileResource
+        GetAuditorEarnings $earnings, LegalDocuments $legal, ListAuditorDeclarations $declarations, GetFlashAuditVisit $visits): Response|AuditorProfileResource
     {
         $this->requireToken($request, 'auditor:read');
         $userId = $this->userId($request);
@@ -75,7 +76,8 @@ class AuditorProfileController extends Controller
             'section' => is_string($section) ? $section : '',
             'engagement' => $this->engagements->handle($userId, $revision),
             'jobs' => $jobs->handle($userId, $revision),
-            'filed' => $reports->handle($userId, $revision, limit: 0)['counts']['all'],
+            // Jobs done counts filed reports and sealed on-site Flash visits alike.
+            'filed' => $reports->handle($userId, $revision, limit: 0)['counts']['all'] + $visits->sealedBy($userId, 0)['count'],
             'track_record' => $reports->trackRecord($userId, $revision),
             'earnings' => $earnings->handle($userId, $revision),
             'independence' => $declarations->own($userId, $revision),

@@ -10,13 +10,15 @@ use App\Models\InvestorVerification;
 use App\Models\ScreeningCase;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
  * Screens people against the screening lists and keeps one case per possible match (#817; BRS
- * KYC-R04). A case is open until Compliance resolves its `screening` exception with a reason.
+ * KYC-R04). A case is open until Compliance resolves its `screening` exception with a reason; a
+ * case Compliance confirmed (`screening_confirmations`) keeps holding the person.
  */
 final class EloquentScreeningCases implements ScreeningCases
 {
@@ -57,7 +59,42 @@ final class EloquentScreeningCases implements ScreeningCases
 
     public function holds(string $partyId): bool
     {
-        return $this->unresolved(ScreeningCase::query()->where('party_id', $partyId))->exists();
+        return $this->unresolved(ScreeningCase::query()->where('party_id', $partyId))->exists()
+            || ScreeningCase::query()->where('party_id', $partyId)->whereIn('id', DB::table('screening_confirmations')->select('case_id'))->exists();
+    }
+
+    public function forParty(string $partyId): array
+    {
+        $confirmed = DB::table('screening_confirmations')->select('case_id');
+        $open = $this->unresolved(ScreeningCase::query()->where('party_id', $partyId))->pluck('id')->all();
+        $matches = [];
+        foreach (ScreeningCase::query()->where('party_id', $partyId)->where(fn (Builder $held) => $held->whereIn('id', $open)->orWhereIn('id', $confirmed))
+            ->orderBy('opened_at')->orderBy('id')->get() as $case) {
+            $matches[] = ['reference' => ScreeningCase::reference($case->id), 'list' => $case->list, 'entry' => $case->entry,
+                'status' => in_array($case->id, $open, true) ? 'open' : 'confirmed'];
+        }
+
+        return $matches;
+    }
+
+    public function find(string $caseId): ?array
+    {
+        $case = ScreeningCase::query()->find(strtolower($caseId));
+
+        return $case === null ? null : ['party_id' => $case->party_id, 'reference' => ScreeningCase::reference($case->id), 'list' => $case->list, 'entry' => $case->entry];
+    }
+
+    public function confirm(string $caseId, int $actorId, string $reason, Closure $steps): array
+    {
+        return DB::transaction(function () use ($caseId, $actorId, $reason, $steps): array {
+            $result = $steps();
+            if (($result['status'] ?? null) === 'completed') {
+                DB::table('screening_confirmations')->insertOrIgnore(['id' => strtolower((string) Str::ulid()), 'case_id' => strtolower($caseId),
+                    'reason' => trim($reason), 'actor_user_id' => $actorId, 'created_at' => CarbonImmutable::now('UTC')]);
+            }
+
+            return $result;
+        });
     }
 
     public function open(): array

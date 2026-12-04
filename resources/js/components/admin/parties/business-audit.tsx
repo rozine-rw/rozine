@@ -28,15 +28,29 @@ const VISIT_TONE = {
  * The latest on-site Flash audit visit: the step it is on or its sealed outcome, when the partner
  * checked in, what they found, and the photos they took at the premises.
  */
-function FlashVisitSummary({ visit }: { visit: FlashVisit }) {
+function FlashVisitSummary({
+    visit,
+    earlier = false,
+}: {
+    visit: FlashVisit;
+    earlier?: boolean;
+}) {
     const { t, locale } = useTranslation();
     const at = (value: string) => formatDateTime(value, locale);
 
     return (
-        <div className="mt-4 border-t border-rz-hairline pt-3">
+        <div
+            className={cn(
+                earlier ? 'mt-2' : 'mt-4 border-t border-rz-hairline pt-3',
+            )}
+        >
             <div className="flex items-center justify-between gap-3">
                 <span className="text-[13px] font-semibold text-rz-ink">
-                    {t('admin.parties.audit.visit.title')}
+                    {t(
+                        earlier
+                            ? 'admin.parties.audit.visit.earlier_title'
+                            : 'admin.parties.audit.visit.title',
+                    )}
                 </span>
                 {visit.outcome !== null && visit.step === 'sealed' ? (
                     <Chip tone={VISIT_TONE[visit.outcome]}>
@@ -57,6 +71,7 @@ function FlashVisitSummary({ visit }: { visit: FlashVisit }) {
                     </li>
                 ))}
             </ul>
+            <FieldworkLines visit={visit} />
             {visit.findings !== null && visit.findings.summary !== '' && (
                 <p className="mt-1.5 text-[12.5px] leading-[1.5] whitespace-pre-line text-rz-ink">
                     {visit.findings.summary}
@@ -94,6 +109,168 @@ function FlashVisitSummary({ visit }: { visit: FlashVisit }) {
                     ))}
                 </ul>
             )}
+        </div>
+    );
+}
+
+/** The partner's stock count and ledger check, each on its own line, as recorded at the premises. */
+function FieldworkLines({ visit }: { visit: FlashVisit }) {
+    const { t } = useTranslation();
+    const { fieldwork, difference } = visit;
+    const rwf = (amount: string) =>
+        `RWF ${amount.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`;
+
+    if (fieldwork.stock_counted === null && fieldwork.ledgers === null) {
+        return null;
+    }
+
+    return (
+        <dl className="mt-1.5 space-y-1 text-[12px] leading-[1.5]">
+            {fieldwork.stock_counted !== null && (
+                <div>
+                    <dt className="inline font-semibold text-rz-ink">
+                        {t('auditor.visit.stock.title')}:{' '}
+                    </dt>
+                    <dd className={cn('inline', EXPLAIN)}>
+                        {t('admin.parties.audit.visit.stock', {
+                            counted: rwf(fieldwork.stock_counted),
+                            declared:
+                                fieldwork.stock_declared === null
+                                    ? '—'
+                                    : rwf(fieldwork.stock_declared),
+                            difference:
+                                difference === null ? '—' : rwf(difference),
+                        })}
+                        {fieldwork.stock_note !== '' &&
+                            ` · ${fieldwork.stock_note}`}
+                    </dd>
+                </div>
+            )}
+            {fieldwork.ledgers !== null && (
+                <div>
+                    <dt className="inline font-semibold text-rz-ink">
+                        {t('auditor.visit.ledgers.title')}:{' '}
+                    </dt>
+                    <dd className={cn('inline', EXPLAIN)}>
+                        {t(`auditor.visit.ledgers.${fieldwork.ledgers}`)}
+                        {fieldwork.ledgers_note !== '' &&
+                            ` · ${fieldwork.ledgers_note}`}
+                    </dd>
+                </div>
+            )}
+        </dl>
+    );
+}
+
+/** What staff do after a failed visit: decide on the findings, then audit again. */
+const FAIL_STEPS = [
+    'admin.parties.audit.escalated.step_review',
+    'admin.parties.audit.escalated.step_contact',
+    'admin.parties.audit.escalated.step_restrict',
+    'admin.parties.audit.escalated.step_again',
+] as const;
+
+/** What staff do after a visit that could not get in: find out why, then send a partner again. */
+const NO_ACCESS_STEPS = [
+    'admin.parties.audit.escalated.no_access_review',
+    'admin.parties.audit.escalated.no_access_contact',
+    'admin.parties.audit.escalated.no_access_again',
+    'admin.parties.audit.escalated.no_access_restrict',
+] as const;
+
+/**
+ * A sealed visit that failed, or that could not get in, leaves the business needing action even
+ * though no audit is open: it reads as escalated, with what staff do next (#924).
+ */
+function EscalatedVisit({ visit }: { visit: FlashVisit }) {
+    const { t } = useTranslation();
+
+    return (
+        <div
+            role="alert"
+            className="rounded-[10px] border border-[#f5c2c0] bg-[#fdf3f2] px-3 py-2.5 dark:border-[rgba(255,107,111,.3)] dark:bg-[rgba(255,107,111,.08)]"
+        >
+            <div className="flex items-center justify-between gap-3">
+                <span className="text-[13px] font-bold text-[#b3352a] dark:text-[#ff6b6f]">
+                    {t('admin.parties.audit.escalated.title')}
+                </span>
+                <Chip tone="red">
+                    {t('admin.parties.audit.escalated.chip')}
+                </Chip>
+            </div>
+            <p className={cn('mt-1 text-[12px] leading-[1.5]', EXPLAIN)}>
+                {t(
+                    visit.outcome === 'no_access'
+                        ? 'admin.parties.audit.escalated.no_access'
+                        : 'admin.parties.audit.escalated.fail',
+                )}
+            </p>
+            <p className="mt-2 text-[11.5px] font-bold text-rz-ink uppercase">
+                {t('admin.parties.audit.escalated.next')}
+            </p>
+            <ol
+                className={cn(
+                    'mt-1 list-decimal pl-4 text-[12px] leading-[1.6]',
+                    EXPLAIN,
+                )}
+            >
+                {(visit.outcome === 'no_access'
+                    ? NO_ACCESS_STEPS
+                    : FAIL_STEPS
+                ).map((step) => (
+                    <li key={step}>{t(step)}</li>
+                ))}
+            </ol>
+        </div>
+    );
+}
+
+/** A sealed visit whose outcome needs staff to act. */
+export const isEscalated = (
+    visit: FlashVisit | null | undefined,
+): visit is FlashVisit =>
+    visit !== undefined &&
+    visit !== null &&
+    visit.step === 'sealed' &&
+    (visit.outcome === 'fail' || visit.outcome === 'no_access');
+
+/** Whether any of the Business's on-site visits, the latest or an earlier one, is a red flag. */
+export const hasRedFlag = (audit: BusinessAudit | null | undefined): boolean =>
+    isEscalated(audit?.visit) || (audit?.past_visits ?? []).some(isEscalated);
+
+/** The Business's earlier on-site visits, each opening to its findings and photos (#924). */
+function EarlierVisits({ visits }: { visits: FlashVisit[] }) {
+    const { t, locale } = useTranslation();
+
+    if (visits.length === 0) {
+        return null;
+    }
+
+    return (
+        <div className="mt-4 border-t border-rz-hairline pt-3">
+            <p className="text-[13px] font-semibold text-rz-ink">
+                {t('admin.parties.audit.visit.earlier', {
+                    count: visits.length,
+                })}
+            </p>
+            <ul className="mt-1.5 flex flex-col gap-1.5">
+                {visits.map((visit, index) => (
+                    <li key={visit.id ?? index}>
+                        <details className="rounded-lg border border-rz-hairline px-3 py-2">
+                            <summary className="cursor-pointer text-[12.5px] text-rz-ink">
+                                {visit.outcome === null
+                                    ? t(`auditor.visit.step.${visit.step}`)
+                                    : t(
+                                          `auditor.visit.outcome.${visit.outcome}`,
+                                      )}
+                                {visit.sealed_at !== null &&
+                                    ` · ${formatDateTime(visit.sealed_at, locale)}`}
+                            </summary>
+                            <FlashVisitSummary visit={visit} earlier />
+                        </details>
+                    </li>
+                ))}
+            </ul>
         </div>
     );
 }
@@ -649,18 +826,22 @@ export function BusinessAuditSection({
             <div className={cn(box, 'mt-2.5 px-4 py-[15px]')}>
                 {engagement === null ? (
                     <>
-                        <p
-                            className={cn(
-                                'text-[12.5px] leading-[1.5]',
-                                EXPLAIN,
-                            )}
-                        >
-                            {t(
-                                audit.closed
-                                    ? 'admin.parties.audit.closed_last'
-                                    : 'admin.parties.audit.none',
-                            )}
-                        </p>
+                        {isEscalated(audit.visit) ? (
+                            <EscalatedVisit visit={audit.visit} />
+                        ) : (
+                            <p
+                                className={cn(
+                                    'text-[12.5px] leading-[1.5]',
+                                    EXPLAIN,
+                                )}
+                            >
+                                {t(
+                                    audit.closed
+                                        ? 'admin.parties.audit.closed_last'
+                                        : 'admin.parties.audit.none',
+                                )}
+                            </p>
+                        )}
                         {start('flash', audit.request_flash, null)}
                     </>
                 ) : (
@@ -749,6 +930,7 @@ export function BusinessAuditSection({
                 {audit.visit !== undefined && audit.visit !== null && (
                     <FlashVisitSummary visit={audit.visit} />
                 )}
+                <EarlierVisits visits={audit.past_visits ?? []} />
                 <StatementReviewSummary review={review} />
                 {start('review', review.request, null)}
                 {audit.declaration && (

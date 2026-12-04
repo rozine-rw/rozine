@@ -269,7 +269,9 @@ export function FileReview({
                                     type="button"
                                     onClick={() => setViewing(document)}
                                     aria-label={t('auditor.file.viewer.open', {
-                                        name: document.filename ?? '',
+                                        name: t(
+                                            `auditor.file.document.${document.format}`,
+                                        ),
                                     })}
                                     className="shrink-0 rounded-[10px] border border-rz-border px-2.5 py-1 text-[11px] font-bold text-rz-ink hover:bg-rz-page"
                                 >
@@ -283,10 +285,10 @@ export function FileReview({
 
             {viewing?.open && (
                 <DocumentViewer
-                    title={
-                        viewing.filename ??
-                        t(`auditor.file.document.${viewing.format}`)
-                    }
+                    title={`${t(`auditor.file.document.${viewing.format}`)} · ${t(
+                        'auditor.file.document.received',
+                        { date: formatDate(viewing.received_on, locale) },
+                    )}`}
                     open={viewing.open}
                     format={viewing.format}
                     onClose={() => setViewing(null)}

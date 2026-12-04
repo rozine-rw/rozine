@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Business;
 
+use App\Application\Auditor\Contracts\BusinessAuditActivity;
 use App\Application\Business\Contracts\BusinessDirectoryStore;
 use App\Application\Business\Contracts\ServicingRecord;
 use App\Models\BusinessCampaign;
@@ -23,7 +24,7 @@ use RuntimeException;
  */
 final class EloquentBusinessDirectoryStore implements BusinessDirectoryStore
 {
-    public function __construct(private ServicingRecord $servicing) {}
+    public function __construct(private ServicingRecord $servicing, private BusinessAuditActivity $audits) {}
 
     /**
      * @param  list<string>  $businessIds
@@ -123,7 +124,8 @@ final class EloquentBusinessDirectoryStore implements BusinessDirectoryStore
         $repayments = array_map(fn (object $repayment): array => self::entry((string) $repayment->id, $repayment->created_at, 'Business', 'note.repay',
             ($titles[strtolower((string) $repayment->note_id)] ?? '').' · '.$rwf((string) $repayment->amount), null),
             DB::table('business_repayments')->where('business_id', $businessId)->get(['id', 'note_id', 'amount', 'created_at'])->all());
-        $history = [...array_values($mandates), ...$published->values()->all(), ...$closed->values()->all(), ...$reports, ...$disbursed, ...$repayments];
+        $history = [...array_values($mandates), ...$published->values()->all(), ...$closed->values()->all(), ...$reports, ...$disbursed, ...$repayments,
+            ...$this->audits->forBusiness($businessId)];
         usort($history, fn (array $first, array $second): int => [$second['at'], $second['id']] <=> [$first['at'], $first['id']]);
 
         return ['row' => $this->row($record, $this->ratings([$businessId])),

@@ -242,7 +242,8 @@ it('pauses trading from 23:00 Kigali on a due date until that month\'s payouts p
     $result = ($this->reserve)($listing['listing_id'], '1');
 
     expect($result)->toMatchArray(['code' => 'TRADING_PAUSED', 'http_status' => 409])
-        ->and($result['data'])->toEqual(['paused_since' => '2026-11-10T21:00:00+00:00', 'reopens' => 'when_payouts_post']);
+        ->and($result['data'])->toEqual(['paused_since' => '2026-11-10T21:00:00+00:00', 'reopens' => 'when_payouts_post'])
+        ->and(array_column($this->market->board($this->seller->id, 1)['sellable'], 'tradable'))->each->toBeFalse();
 });
 
 it('expires a listing after seven days at no cost (SEC-R02)', function (): void {

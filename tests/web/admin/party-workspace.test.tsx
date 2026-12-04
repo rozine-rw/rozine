@@ -5,6 +5,7 @@ import AdminPartyWorkspace from '@/pages/admin/party-workspace';
 import type {
     AdminPartiesProps,
     AdminPartyWorkspaceProps,
+    BusinessAudit,
     PartyDetail,
 } from '@/types/admin';
 import auditorsFixture from '../../../resources/fixtures/ui/admin-auditors-licence.json';
@@ -101,6 +102,68 @@ describe('Party workspace', () => {
                 data: { reason: 'Cleared.', request_id: expect.any(String) },
             },
         ]);
+    });
+
+    it('badges a Business whose on-site Flash visit sealed as a red flag (#924)', () => {
+        const props = workspace(frozenFixture, '/admin/businesses');
+        const audit: BusinessAudit = {
+            engagement: null,
+            closed: false,
+            request_flash: null,
+            redispatch: null,
+            withdraw: null,
+            close: null,
+            remedy: null,
+            partners: {
+                total: 0,
+                can_take: 0,
+                cannot_take: 0,
+                reasons: [],
+                items: [],
+                matched: 0,
+                search: '',
+                reason: null,
+            },
+            declaration: null,
+            statement_review: {
+                verified: false,
+                coverage: {
+                    declared_month_count: 0,
+                    first_month: null,
+                    last_month: null,
+                },
+                reasons: ['STATEMENT_ORIGINAL_REQUIRED'],
+                request: null,
+            },
+            visit: {
+                id: 'v1',
+                revision: 7,
+                step: 'sealed',
+                outcome: 'fail',
+                check_in: null,
+                fieldwork: {
+                    stock_counted: null,
+                    stock_declared: null,
+                    stock_note: '',
+                    ledgers: null,
+                    ledgers_note: '',
+                },
+                difference: null,
+                photos: [],
+                open_items: {},
+                findings: { outcome: 'fail', summary: 'Stock is missing.' },
+                no_access: null,
+                timeline: [],
+                sealed_at: '2026-10-30T10:00:00Z',
+                seal_sha256: 'a'.repeat(64),
+                actions: null,
+            },
+        };
+        props.party = { ...props.party, audit };
+
+        render(<AdminPartyWorkspace {...props} />);
+
+        expect(screen.getAllByText('Audit red flag').length).toBeGreaterThan(0);
     });
 
     it('names a party still in onboarding as pending and lights its own directory', () => {

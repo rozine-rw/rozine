@@ -7,6 +7,7 @@ namespace App\Models;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 /**
  * A possible sanctions or PEP list match on one person (#817; BRS KYC-R04), written once. Compliance
@@ -29,6 +30,12 @@ class ScreeningCase extends Model
 
     /** @var list<string> */
     protected $guarded = ['*'];
+
+    /** The reference staff see for a case on Exceptions and on the person's records. */
+    public static function reference(string $caseId): string
+    {
+        return 'SCR-'.Str::upper(Str::substr($caseId, -6));
+    }
 
     /** @return array<string, string> */
     protected function casts(): array

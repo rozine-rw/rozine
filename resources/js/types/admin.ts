@@ -1153,6 +1153,8 @@ export type BusinessAudit = {
     statement_review: StatementReview;
     /** The latest on-site Flash audit visit, its photos opening through the staff route. */
     visit?: FlashVisit | null;
+    /** The Business's earlier on-site visits, newest first, each with its photos (#924). */
+    past_visits?: FlashVisit[];
 };
 
 export type StatementReviewBlocker =
@@ -1939,6 +1941,11 @@ export type ExceptionItem = {
         };
         escalate: RouteAction;
         resolve: RouteAction | null;
+        /**
+         * Confirms a sanctions or PEP match as a true match, which freezes the account (#817 QA);
+         * null for every other kind. Resolve then clears it as a false positive.
+         */
+        confirm: RouteAction | null;
     } | null;
     /** The record it sits on, null when the viewer may not open it. */
     link: RouteLink | null;
@@ -2478,6 +2485,16 @@ export type InvestorVerificationReview = {
     revisable?: Record<string, string>;
     /** Why approval would be refused, read before anyone tries (QA #765); approve is then not offered. */
     blocked?: 'IDENTITY_VERIFIED_FOR_ANOTHER_PERSON' | 'SCREENING_MATCH' | null;
+    /**
+     * The person's sanctions or PEP matches still open on Exceptions or confirmed as true (#817 QA);
+     * a match cleared as a false positive is not listed.
+     */
+    screening?: {
+        reference: string;
+        list: 'UN' | 'OFAC' | 'EU' | 'PEP';
+        entry: string;
+        status: 'open' | 'confirmed';
+    }[];
     /** Present only while the case waits for review. */
     actions: { approve?: RouteAction; reject?: RouteAction };
 };

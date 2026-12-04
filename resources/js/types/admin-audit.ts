@@ -63,7 +63,12 @@ export type AuditRegisterRow = {
     variance_flagged: boolean;
     owes: 'auditor' | 'business' | null;
     reminded_at: string | null;
-    links: { pdf: RouteLink | null; remind: RouteAction | null };
+    links: {
+        pdf: RouteLink | null;
+        remind: RouteAction | null;
+        /** The business's page, where its audit is managed; null without audit management. */
+        business?: RouteLink | null;
+    };
 };
 
 export type AuditRegisterChipKey =

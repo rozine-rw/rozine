@@ -193,6 +193,32 @@ describe('Audit procedure — costs in six categories', () => {
         ).not.toBeInTheDocument();
     });
 
+    it('counts a category the form has not met yet as empty, and a blank declared total as nil', () => {
+        const blankTotal = page<CostsStage>(costs, (stage) => ({
+            ...stage,
+            declared_total: { currency: 'RWF', amount: '' },
+        }));
+        const { rerender } = render(<AuditorAudit {...blankTotal} />);
+
+        expect(
+            within(sheet()).getByText('Difference from the declaration'),
+        ).toBeInTheDocument();
+
+        const extra = page<CostsStage>(costs, (stage) => ({
+            ...stage,
+            categories: [
+                { ...stage.categories[0], key: 'unseen' as never },
+                ...stage.categories,
+            ],
+        }));
+        rerender(<AuditorAudit {...extra} />);
+
+        expect(within(sheet()).getAllByRole('textbox')).toHaveLength(7);
+        expect(
+            within(sheet()).getByText('Difference from the declaration'),
+        ).toBeInTheDocument();
+    });
+
     it('lists the six categories, totals them and posts every amount', () => {
         render(<AuditorAudit {...page(costs)} />);
         const stock = within(sheet()).getByLabelText(/Stock and supplies/u);

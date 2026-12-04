@@ -769,6 +769,137 @@ describe('Notices behind the bell (BRS NTF-R01)', () => {
             'Payout account unlinkedMTN MoMo +250 788 ···· 456 is no longer linked. If this was not you, contact Rozine support now.',
         );
     });
+    it('words payouts, reopened notes, identity and role application notices, repayments and complaints by kind', async () => {
+        const user = userEvent.setup();
+        const inbox = notices();
+        const [first] = inbox.notices;
+        const role = (
+            kind: string,
+            facts: Record<string, unknown> | never[],
+            id: string,
+        ) => ({ ...first, id, kind, facts });
+
+        inbox.notices = [
+            role(
+                'wallet.payout_received',
+                {
+                    currency: 'RWF',
+                    amount: '10200',
+                    gross: '10500',
+                    fee: '300',
+                    title: 'Karongi Freight Ltd',
+                    instalments: '2',
+                },
+                'payout',
+            ),
+            role(
+                'market.resale_reopened',
+                { title: 'Karongi Freight Ltd', reason: 'Review finished.' },
+                'reopened',
+            ),
+            role('verification.submitted', [], 'submitted'),
+            role(
+                'role.application_submitted',
+                { role: 'institution', company: null },
+                'sub-institution',
+            ),
+            role(
+                'role.application_submitted',
+                { role: 'business', company: null },
+                'sub-business',
+            ),
+            role(
+                'role.application_submitted',
+                { role: 'auditor', company: null },
+                'sub-auditor',
+            ),
+            role(
+                'role.application_returned',
+                {
+                    role: 'business',
+                    company: 'Kivu Harvest Ltd',
+                    note: 'Two fixes',
+                    items: [
+                        { label: 'TIN certificate', note: 'Blurred' },
+                        { label: 'Address', note: 'Add the cell' },
+                    ],
+                },
+                'returned',
+            ),
+            role(
+                'role.application_approved',
+                { role: 'institution', company: null },
+                'ok-institution',
+            ),
+            role(
+                'role.application_approved',
+                { role: 'business', company: null },
+                'ok-business',
+            ),
+            role(
+                'role.application_approved',
+                { role: 'auditor', company: null },
+                'ok-auditor',
+            ),
+            role(
+                'role.application_rejected',
+                {
+                    role: 'auditor',
+                    company: null,
+                    note: 'The licence has lapsed.',
+                },
+                'rejected',
+            ),
+            role(
+                'business.repayment_received',
+                {
+                    currency: 'RWF',
+                    amount: '75000',
+                    repayment_id: 'r1',
+                    title: 'Kivu Harvest Ltd',
+                    instalments: '3',
+                },
+                'repaid',
+            ),
+            role(
+                'support.complaint_acknowledged',
+                { reference: 'CMP-0042' },
+                'complaint',
+            ),
+        ] as InvestorNotices['notices'];
+        render(<InvestorDeals {...deals()} />);
+        const panel = await openBell(user);
+
+        inertia.queue.push(answers({ data: inbox }));
+        await user.click(
+            screen.getByRole('button', { name: 'Notifications, 2 unread' }),
+        );
+
+        for (const text of [
+            'RWF 10,200 reached your wallet from Karongi Freight Ltd, instalment 2: RWF 10,500 less the RWF 300 earnings fee.',
+            'Resale of Karongi Freight Ltd has reopened. Reason: Review finished.',
+            'Compliance has your details and usually decides within 1 working day. We will email you.',
+            'Compliance has your Auditor application. It is decided once your identity is approved.',
+            'Change TIN certificate, Address, then send your application again.',
+            'Your account is now a Business account.',
+            'You now invest for it.',
+            'Your ICPAR licence is approved. Your account is now an Auditor account.',
+            'Compliance could not approve it: The licence has lapsed.',
+            'RWF 75,000 was paid from your wallet to Kivu Harvest Ltd, instalment 3.',
+            'We have received complaint CMP-0042 and are looking into it. We aim to resolve it within 48 hours.',
+        ]) {
+            expect(
+                await within(panel).findByText(text, { exact: false }),
+            ).toBeInTheDocument();
+        }
+
+        expect(
+            within(panel).getAllByText(
+                'Compliance has the application for . It is decided once your identity is approved.',
+            ),
+        ).toHaveLength(2);
+    });
+
     it('words a new device sign-in as a security notice', async () => {
         const user = userEvent.setup();
         const inbox = notices();

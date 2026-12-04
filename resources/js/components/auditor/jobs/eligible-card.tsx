@@ -98,30 +98,41 @@ export function EligibleCard({
                 >
                     {t(`auditor.jobs.kind_${job.kind}`)}
                 </StatusPill>
-                <div className="mt-3 flex gap-2">
-                    <StatTile
-                        label={t('auditor.jobs.requested')}
-                        value={
-                            job.requested === null
-                                ? NO_FIGURE
-                                : compactRwf(job.requested)
-                        }
-                    />
-                    <StatTile
-                        label={t('auditor.jobs.dscr')}
-                        value={job.dscr === null ? NO_FIGURE : `${job.dscr}×`}
-                    />
-                    <StatTile
-                        label={t('auditor.jobs.term')}
-                        value={
-                            job.term_months === null
-                                ? NO_FIGURE
-                                : t('auditor.jobs.term_months', {
-                                      months: job.term_months,
-                                  })
-                        }
-                    />
-                </div>
+                {/* With no raise submitted there are no figures to show, so the card says so instead of three dashes. */}
+                {job.requested === null &&
+                job.dscr === null &&
+                job.term_months === null ? (
+                    <p className="mt-3 text-[12px] leading-[1.5] text-rz-secondary">
+                        {t('auditor.file.no_raise')}
+                    </p>
+                ) : (
+                    <div className="mt-3 flex gap-2">
+                        <StatTile
+                            label={t('auditor.jobs.requested')}
+                            value={
+                                job.requested === null
+                                    ? NO_FIGURE
+                                    : compactRwf(job.requested)
+                            }
+                        />
+                        <StatTile
+                            label={t('auditor.jobs.dscr')}
+                            value={
+                                job.dscr === null ? NO_FIGURE : `${job.dscr}×`
+                            }
+                        />
+                        <StatTile
+                            label={t('auditor.jobs.term')}
+                            value={
+                                job.term_months === null
+                                    ? NO_FIGURE
+                                    : t('auditor.jobs.term_months', {
+                                          months: job.term_months,
+                                      })
+                            }
+                        />
+                    </div>
+                )}
                 <span className="mt-2.5 block text-[11.5px] font-bold text-rz-ink">
                     {t('auditor.jobs.view_file')}
                 </span>

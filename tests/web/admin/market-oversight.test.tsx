@@ -200,6 +200,73 @@ describe('Secondary Market resale controls (SEC-R08, SEC-R09)', () => {
         });
     });
 
+    it('lifts the halt on one note, naming it, and puts a stage away on Cancel', () => {
+        render(
+            page(
+                oversight({
+                    halts: [
+                        {
+                            halt_id: '01jx5b3m2k4q6r8t0v2w4y6z8d',
+                            note_id: NOTE,
+                            deal_name: 'Kivu Harvest',
+                            reason: 'Disputed valuation.',
+                            halted_at: '2026-11-26T09:00:00+00:00',
+                            lift: {
+                                url: '/admin/secondary-market/lift',
+                                method: 'post',
+                            },
+                        },
+                    ],
+                }),
+            ),
+        );
+
+        fireEvent.click(
+            screen.getByRole('button', { name: 'Halt whole market' }),
+        );
+        fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+        expect(
+            screen.queryByRole('form', {
+                name: 'Halt the whole resale market',
+            }),
+        ).not.toBeInTheDocument();
+
+        fireEvent.click(
+            screen.getByRole('button', {
+                name: 'Lift the halt on Kivu Harvest',
+            }),
+        );
+        const stage = screen.getByRole('form', {
+            name: 'Lift the halt on Kivu Harvest',
+        });
+        fireEvent.change(within(stage).getByRole('textbox'), {
+            target: { value: 'Valuation confirmed.' },
+        });
+        fireEvent.click(
+            within(stage).getByRole('button', { name: 'Lift halt' }),
+        );
+
+        expect(inertia.posts[0]).toEqual({
+            url: '/admin/secondary-market/lift',
+            data: expect.objectContaining({ note_id: NOTE }),
+        });
+    });
+
+    it('drops the market halt stage once the server no longer offers the halt', () => {
+        const { rerender } = render(page(oversight()));
+        const gone = oversight({ halt: null });
+
+        fireEvent.click(
+            screen.getByRole('button', { name: 'Halt whole market' }),
+        );
+        rerender(page(gone));
+        expect(
+            screen.queryByRole('form', {
+                name: 'Halt the whole resale market',
+            }),
+        ).not.toBeInTheDocument();
+    });
+
     it('halts an issued note that has no open listing, and marks a halted one', () => {
         render(
             page(

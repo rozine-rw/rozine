@@ -404,12 +404,13 @@ final class EloquentWalletStore implements WalletStore
             ->orderByDesc('id')->limit(20)->get();
         $credits = WalletDepositCredit::query()->whereIn('intent_id', $intents->pluck('id'))->get()->keyBy('intent_id');
         $methods = InvestorFundingMethod::query()->whereIn('id', $intents->pluck('method_id'))->get()->keyBy('id');
-        $deposits = $intents->map(function (WalletDepositIntent $intent) use ($credits, $methods): array {
+        $states = $this->currentStates($intents->modelKeys());
+        $deposits = $intents->map(function (WalletDepositIntent $intent) use ($credits, $methods, $states): array {
             $credit = $credits->get($intent->id);
 
             return ['id' => $intent->id, 'request_id' => $intent->request_id, 'amount' => WalletMoney::of($intent->amount)->money(),
                 'method' => $this->method($methods->get($intent->method_id) ?? throw new RuntimeException('WALLET_DEPOSIT_INTEGRITY_FAILED')), 'created_at' => $this->intentPayload($intent)['recorded_at'],
-                'state' => $this->currentState($intent->id), 'intent_receipt' => $this->intentReceipt($intent),
+                'state' => $states[$intent->id] ?? 'pending', 'intent_receipt' => $this->intentReceipt($intent),
                 'credit_receipt' => $credit === null ? null : $this->creditReceipt($credit)];
         });
 
@@ -1176,6 +1177,27 @@ final class EloquentWalletStore implements WalletStore
 
         return (clone $applied)->whereIn('state', ['succeeded', 'failed'])->value('state')
             ?? $applied->orderByDesc('created_at')->orderByDesc('id')->value('state') ?? 'pending';
+    }
+
+    /**
+     * The provider state of each listed intent in one read, decided as {@see currentState()} decides it.
+     *
+     * @param  array<int, array-key>  $intentIds
+     * @return array<string, string>
+     */
+    private function currentStates(array $intentIds): array
+    {
+        $states = [];
+        $applied = WalletProviderEvent::query()->whereIn('intent_id', $intentIds)->where('disposition', 'applied')
+            ->orderByDesc('created_at')->orderByDesc('id')->get(['intent_id', 'state']);
+        foreach ($applied as $event) {
+            $final = in_array($event->state, ['succeeded', 'failed'], true);
+            if (! isset($states[$event->intent_id]) || ($final && ! in_array($states[$event->intent_id], ['succeeded', 'failed'], true))) {
+                $states[$event->intent_id] = $event->state;
+            }
+        }
+
+        return $states;
     }
 
     /**

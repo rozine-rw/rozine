@@ -1,3 +1,4 @@
+import { router } from '@inertiajs/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type {
     FlashVisit,
@@ -176,6 +177,11 @@ export function useFlashVisit(initial: FlashVisit) {
 
                 if (status >= 200 && status < 300) {
                     accept(data);
+
+                    /* A sealed visit ends the job: the page reloads so it leaves In progress at once. */
+                    if (action === 'seal' || action === 'no_access') {
+                        router.reload();
+                    }
 
                     return true;
                 }

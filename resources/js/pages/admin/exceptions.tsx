@@ -146,6 +146,15 @@ function AssignForm({
     );
 }
 
+type Stage = 'escalate' | 'resolve' | 'clear' | 'confirm';
+
+const STAGE_TONE: Record<Stage, 'green' | 'amber' | 'red'> = {
+    escalate: 'amber',
+    resolve: 'green',
+    clear: 'green',
+    confirm: 'red',
+};
+
 /**
  * The row's handling panel: who owns it, Escalate with a reason and, where it is resolved here,
  * Resolve with a written resolution. Both reasons go through the reason stage, logged by name.
@@ -160,13 +169,21 @@ function HandlePanel({
     viewer: StaffViewer;
 }) {
     const { t } = useTranslation();
-    const [stage, setStage] = useState<'escalate' | 'resolve' | null>(null);
+    const [stage, setStage] = useState<Stage | null>(null);
     const [requestId, setRequestId] = useState(() => crypto.randomUUID());
-    const open = (next: 'escalate' | 'resolve') => {
+    const open = (next: Stage) => {
         setRequestId(crypto.randomUUID());
         setStage(next);
     };
-    const action = stage === null ? null : actions[stage];
+    // A sanctions or PEP match is cleared as a false positive by Resolve, or confirmed (#817 QA).
+    const screening = actions.confirm !== null;
+    const resolveStage: Stage = screening ? 'clear' : 'resolve';
+    const action =
+        stage === null
+            ? null
+            : stage === 'clear'
+              ? actions.resolve
+              : actions[stage];
 
     return (
         <div className="border-b border-[#e2e8f4] bg-[#f8fafc] px-5 py-3.5 dark:border-rz-border dark:bg-rz-surface-sunken">
@@ -183,10 +200,19 @@ function HandlePanel({
                     {actions.resolve !== null && (
                         <button
                             type="button"
-                            onClick={() => open('resolve')}
+                            onClick={() => open(resolveStage)}
                             className="rounded-lg bg-[#1d9e75] px-3 py-1.5 text-[11.5px] font-semibold text-white"
                         >
-                            {t('admin.exceptions.resolve.open')}
+                            {t(`admin.exceptions.${resolveStage}.open`)}
+                        </button>
+                    )}
+                    {actions.confirm !== null && (
+                        <button
+                            type="button"
+                            onClick={() => open('confirm')}
+                            className="rounded-lg bg-[#e5484d] px-3 py-1.5 text-[11.5px] font-semibold text-white"
+                        >
+                            {t('admin.exceptions.confirm.open')}
                         </button>
                     )}
                 </div>
@@ -206,7 +232,7 @@ function HandlePanel({
                     body={t(`admin.exceptions.${stage}.body`)}
                     cta={t(`admin.exceptions.${stage}.cta`)}
                     placeholder={t(`admin.exceptions.${stage}.placeholder`)}
-                    tone={stage === 'resolve' ? 'green' : 'amber'}
+                    tone={STAGE_TONE[stage]}
                     action={action}
                     viewer={viewer}
                     onCancel={() => setStage(null)}

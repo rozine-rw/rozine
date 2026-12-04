@@ -305,6 +305,25 @@ describe('Portfolio', () => {
         expect(rows[0]).toHaveTextContent('RWF 55,500');
     });
 
+    it('marks an instalment paid before it fell due as paid early', () => {
+        const props = holding(holdingMinimalFixture);
+        const [first, ...rest] = props.holding.issue.schedule;
+
+        props.holding.schedule = [
+            {
+                ...first,
+                principal: { currency: 'RWF', amount: '500000' },
+                return: { currency: 'RWF', amount: '55500' },
+                paid_on: '2000-01-01',
+                net: { currency: 'RWF', amount: '548840' },
+            },
+            ...rest.map((row) => ({ ...row, paid_on: null, net: null })),
+        ];
+        render(<InvestorHolding {...props} />);
+
+        expect(screen.getAllByText(/^Paid early/u).length).toBeGreaterThan(0);
+    });
+
     it('renders the live empty portfolio with no empty breakdowns and no unlinked tab', () => {
         const props = portfolio(portfolioMinimalFixture);
 

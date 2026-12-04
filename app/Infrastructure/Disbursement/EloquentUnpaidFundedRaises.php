@@ -33,7 +33,7 @@ final readonly class EloquentUnpaidFundedRaises implements UnpaidFundedRaises
             ->join('business_profiles', 'business_profiles.id', '=', 'primary_campaign_fundings.business_id')
             ->whereNotExists(fn ($query) => $query->select(DB::raw('1'))->from('disbursements')
                 ->whereColumn('disbursements.business_campaign_id', 'primary_campaign_fundings.business_campaign_id'))
-            ->where('primary_campaign_fundings.created_at', '<=', CarbonImmutable::instance($at)->subMinutes(self::GRACE_MINUTES))
+            ->where('primary_campaign_fundings.created_at', '<=', CarbonImmutable::instance($at)->utc()->subMinutes(self::GRACE_MINUTES))
             ->orderBy('primary_campaign_fundings.created_at')->orderBy('primary_campaign_fundings.business_campaign_id')
             ->get(['primary_campaign_fundings.business_campaign_id', 'primary_campaign_fundings.business_id', 'primary_campaign_fundings.principal',
                 'primary_campaign_fundings.created_at', 'business_profiles.profile->name AS business_name', 'business_applications.draft->title AS note_title']);
@@ -49,7 +49,7 @@ final readonly class EloquentUnpaidFundedRaises implements UnpaidFundedRaises
 
         $raises = [];
         foreach ($rows as $row) {
-            $raises[] = ['id' => (string) $row->business_campaign_id, 'business_id' => (string) $row->business_id,
+            $raises[] = ['id' => strtolower((string) $row->business_campaign_id), 'business_id' => (string) $row->business_id,
                 'business' => (string) $row->business_name, 'title' => (string) $row->note_title, 'amount' => (string) $row->principal,
                 'funded_at' => CarbonImmutable::parse((string) $row->created_at)->toIso8601String(),
                 'reason' => match (true) {

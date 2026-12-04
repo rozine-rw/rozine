@@ -427,6 +427,15 @@ const fr: Catalog = {
         'Correspondance possible avec une liste de sanctions ou de PPE',
     'admin.kyc.blocked.SCREENING_MATCH':
         'Une correspondance possible avec une liste de sanctions ou de PPE bloque cette vérification. La Conformité la lève dans Exceptions avant toute approbation ; si la correspondance est réelle, renvoyez la vérification.',
+    'admin.kyc.screening.title': 'Filtrage sanctions et PPE',
+    'admin.kyc.screening.match': '{list} : {entry}',
+    'admin.kyc.screening.list.UN': 'Liste de sanctions de l’ONU',
+    'admin.kyc.screening.list.OFAC': 'Liste de sanctions OFAC',
+    'admin.kyc.screening.list.EU': 'Liste de sanctions de l’UE',
+    'admin.kyc.screening.list.PEP':
+        'Liste des personnes politiquement exposées',
+    'admin.kyc.screening.status.open': 'Ouverte dans Exceptions',
+    'admin.kyc.screening.status.confirmed': 'Correspondance confirmée',
     'role.apply.people.share_number':
         'Indiquez la part en chiffres, par exemple 25 ou 25,5.',
     'suite.app.switch.kyc_fix_summary':
@@ -3705,6 +3714,8 @@ const fr: Catalog = {
     'admin.audit_reports.remind_business':
         'Rappeler à {business} d’examiner le rapport',
     'admin.audit_reports.reminded': 'Relancé le {date}',
+    'admin.audit_reports.act': 'Examiner et agir',
+    'admin.audit_reports.act_named': 'Examiner et agir pour {business}',
     'admin.audit_reports.pdf': 'Générer le PDF',
     'admin.audit_reports.pdf_named':
         'Télécharger le rapport scellé de {business} (PDF)',
@@ -3831,6 +3842,7 @@ const fr: Catalog = {
     'admin.parties.col.operator': 'Opérateur',
     'admin.parties.col.role': 'Rôle',
     'admin.parties.badge.frozen': 'Gelé',
+    'admin.parties.badge.red_flag': 'Alerte d’audit',
     'admin.parties.badge.kyc_overdue': 'KYC en retard',
     'admin.parties.badge.restricted': 'Restreint',
     'admin.parties.health.healthy': 'Sain',
@@ -4126,6 +4138,33 @@ const fr: Catalog = {
     'admin.parties.verify_licence': '✓ Valider la licence',
     'admin.parties.reject': 'Refuser',
     'admin.parties.licence_title': 'Licence ICPAR et vérification',
+    'admin.parties.audit.visit.stock':
+        'compté {counted}, déclaré {declared}, écart {difference}',
+    'admin.parties.audit.escalated.title': 'Alerte de l’audit Flash',
+    'admin.parties.audit.escalated.chip': 'Escaladé · action requise',
+    'admin.parties.audit.escalated.fail':
+        'L’Audit Partner a scellé cette visite comme un échec. Aucun audit n’est ouvert, mais les constats demandent une décision.',
+    'admin.parties.audit.escalated.no_access':
+        'L’Audit Partner n’a pas pu accéder à l’entreprise, donc rien n’a été vérifié. Aucun audit n’est ouvert, mais une décision est requise.',
+    'admin.parties.audit.escalated.next': 'Et maintenant',
+    'admin.parties.audit.escalated.step_review':
+        'Examinez les constats et les photos de la visite ci-dessous.',
+    'admin.parties.audit.escalated.step_contact':
+        'Contactez le représentant de l’entreprise au sujet des constats.',
+    'admin.parties.audit.escalated.step_restrict':
+        'Si les constats le justifient, gelez le compte sous État du compte, afin qu’aucune nouvelle levée n’ait lieu.',
+    'admin.parties.audit.escalated.step_again':
+        'Une fois que l’entreprise a répondu, demandez un nouvel audit Flash.',
+    'admin.parties.audit.visit.earlier': 'Visites précédentes ({count})',
+    'admin.parties.audit.visit.earlier_title': 'Visite sur place précédente',
+    'admin.parties.audit.escalated.no_access_review':
+        'Lisez la note du partenaire expliquant pourquoi il n’a pas pu entrer, et son heure.',
+    'admin.parties.audit.escalated.no_access_contact':
+        'Contactez le représentant de l’entreprise pour confirmer l’adresse et les heures d’ouverture.',
+    'admin.parties.audit.escalated.no_access_again':
+        'Demandez un nouvel audit Flash à un moment où l’entreprise est ouverte.',
+    'admin.parties.audit.escalated.no_access_restrict':
+        'Si l’entreprise reste injoignable ou refuse à nouveau l’accès, gelez le compte sous État du compte.',
     'admin.parties.audit.visit.title': 'Visite sur place',
     'admin.parties.audit.visit.event.checked_in': 'Arrivée {date}',
     'admin.parties.audit.visit.event.fieldwork': 'Terrain terminé {date}',
@@ -4561,6 +4600,7 @@ const fr: Catalog = {
     'auditor.activity.empty': "Rien ne s'est encore passé sur vos dossiers.",
     'auditor.activity.filed': 'Déposé · {business}',
     'auditor.activity.filed_sub': '{when} · écart de {variance} %',
+    'auditor.activity.visit_sealed': 'Visite scellée · {business}',
     'auditor.activity.published': 'Rapport de {month} approuvé',
     'auditor.activity.repayment': 'Remboursement reçu',
     'auditor.activity.missed': 'Remboursement manqué · {business}',
@@ -4734,6 +4774,7 @@ const fr: Catalog = {
     'auditor.visit.primary.findings': 'Enregistrer les constats',
     'auditor.visit.primary.seal': 'Sceller la visite',
     'auditor.visit.primary.no_access': "Signaler l'accès impossible",
+    'auditor.visit.locating': 'Recherche de votre position…',
     'auditor.visit.primary.working': 'En cours…',
     'auditor.visit.no_access.open': "Impossible d'accéder à l'entreprise ?",
     'auditor.visit.no_access.cancel': "Annuler, j'ai pu entrer",
@@ -4748,6 +4789,8 @@ const fr: Catalog = {
     'auditor.visit.site.title': 'Où aller',
     'auditor.visit.site.map': 'Ouvrir dans Maps',
     'auditor.visit.site.call': 'Appeler {phone}',
+    'auditor.visit.site.partial':
+        'Seul le district de cette entreprise est enregistré. Avant de partir, demandez-lui son adresse exacte ou écrivez à Rozine à',
     'auditor.visit.site.unannounced':
         "Les audits éclair sont inopinés. N'appelez que si vous ne trouvez pas les locaux.",
     'auditor.visit.photos.title': 'Photos',
@@ -4807,6 +4850,9 @@ const fr: Catalog = {
         "Un échec est un signal d'alerte : l'équipe Rozine est alertée et les investisseurs de l'entreprise reçoivent un avis.",
     'auditor.visit.seal.confirm':
         "J'ai visité les locaux en personne et ce dossier est exact et complet. Une fois scellé, il ne peut plus être modifié.",
+    'auditor.visit.recap.title': 'Ce que vous avez relevé',
+    'auditor.visit.recap.stock':
+        'Compté {counted} RWF · déclaré {declared} RWF',
     'auditor.visit.sealed.title': 'Visite scellée',
     'auditor.visit.sealed.at': 'Scellée à {time}',
     'auditor.visit.sealed.done':
@@ -9763,6 +9809,20 @@ const fr: Catalog = {
         'Une réclamation se résout dans Réclamations.',
     'admin.exceptions.resolve.elsewhere.cart_release':
         'Une libération de panier se résout en la relançant.',
+    'admin.exceptions.clear.open': 'Écarter comme faux positif',
+    'admin.exceptions.clear.title': 'Écarter {reference} comme faux positif',
+    'admin.exceptions.clear.body':
+        'Écrivez pourquoi cette personne n’est pas l’entrée listée, par exemple une date de naissance ou une nationalité différente. Le motif est enregistré avec votre nom, la correspondance est close définitivement et la personne peut être approuvée.',
+    'admin.exceptions.clear.cta': 'Écarter la correspondance',
+    'admin.exceptions.clear.placeholder':
+        'Pourquoi ce n’est pas la personne listée',
+    'admin.exceptions.confirm.open': 'Confirmer la correspondance',
+    'admin.exceptions.confirm.title':
+        'Confirmer {reference} comme vraie correspondance',
+    'admin.exceptions.confirm.body':
+        'Écrivez pourquoi cette personne est l’entrée listée. Le motif est enregistré avec votre nom, le compte est gelé et l’approbation d’identité reste bloquée.',
+    'admin.exceptions.confirm.cta': 'Confirmer et geler',
+    'admin.exceptions.confirm.placeholder': 'Pourquoi c’est la personne listée',
     'admin.exceptions.retry': 'Relancer la libération',
     'admin.exceptions.retry_named': 'Relancer la libération de {reference}',
     'admin.exceptions.retrying': 'Libération…',

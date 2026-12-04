@@ -57,6 +57,46 @@ describe('Audit procedure — owner drawings', () => {
         expect(amount).toHaveValue('120,000');
     });
 
+    it('says when the business declared no drawings to compare', () => {
+        render(
+            <AuditorAudit
+                {...page<DrawingsStage>(drawings, (stage) => ({
+                    ...stage,
+                    declared: null,
+                }))}
+            />,
+        );
+        expect(
+            within(sheet()).getByText(
+                'The business has not sent its figures for this month, so there is nothing to compare.',
+            ),
+        ).toBeInTheDocument();
+        expect(
+            within(sheet()).queryByRole('button', {
+                name: 'Start from the declared figure',
+            }),
+        ).not.toBeInTheDocument();
+    });
+
+    it('starts from nil when the declared figure carries no amount', () => {
+        render(
+            <AuditorAudit
+                {...page<DrawingsStage>(drawings, (stage) => ({
+                    ...stage,
+                    declared: { currency: 'RWF' } as DrawingsStage['declared'],
+                }))}
+            />,
+        );
+        fireEvent.click(
+            within(sheet()).getByRole('button', {
+                name: 'Start from the declared figure',
+            }),
+        );
+        expect(
+            within(sheet()).getByLabelText(/Taken by the owners this month/u),
+        ).toHaveValue('0');
+    });
+
     it('posts the drawings as whole francs', () => {
         render(<AuditorAudit {...page(drawings)} />);
         const amount = within(sheet()).getByLabelText(
