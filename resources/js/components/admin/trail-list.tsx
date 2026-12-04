@@ -61,7 +61,7 @@ export function TrailList({
                             {t('admin.trail.by', { actor: entry.actor })}
                         </div>
                         {entry.reason !== null && (
-                            <p className="mt-1 pl-[15px] text-[12px] leading-[1.45] text-rz-slate">
+                            <p className="mt-1 pl-[15px] text-[12px] leading-[1.45] [overflow-wrap:anywhere] text-rz-slate">
                                 {t('admin.trail.reason', {
                                     reason: entry.reason,
                                 })}
