@@ -210,6 +210,7 @@ export default function AdminMessaging(props: AdminMessagingProps) {
                     {tab === 'campaigns' && props.broadcast !== null && (
                         <BroadcastPanel
                             action={props.broadcast}
+                            sizes={props.audience_sizes}
                             viewer={props.viewer}
                         />
                     )}
@@ -403,7 +404,11 @@ function catalogueRows(
         key: campaign.id,
         cells: [
             campaign.subject,
-            t(`admin.messaging.audience.${campaign.audience}`),
+            campaign.recipient === null
+                ? t(`admin.messaging.audience.${campaign.audience}`)
+                : t('admin.messaging.broadcast.to_account', {
+                      name: campaign.recipient,
+                  }),
             t('admin.messaging.broadcast.sent', {
                 delivered: campaign.delivered,
                 recipients: campaign.recipients,

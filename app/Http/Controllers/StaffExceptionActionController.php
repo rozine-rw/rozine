@@ -8,11 +8,13 @@ use App\Application\Operations\HandleException;
 use App\Http\Requests\Staff\HandleExceptionRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
 
 /**
  * Works an exception from Exceptions (`exceptions.view`, #813; BRS ADM-R04, LED-R05): assign it an
  * owner, escalate it with a reason, or resolve it with a written resolution. A refusal comes back on
- * the field the row's form shows.
+ * the field the row's form shows; success
+ * returns to the page with a toast saying what changed (QA #897).
  */
 class StaffExceptionActionController extends Controller
 {
@@ -25,17 +27,17 @@ class StaffExceptionActionController extends Controller
 
     public function assign(HandleExceptionRequest $request, string $kind, string $subject, HandleException $action): RedirectResponse
     {
-        return $this->answer($action->assign($this->actor($request), (string) $request->validated('request_id'), $kind, $subject, $request->validated('owner')), 'owner');
+        return $this->answer($action->assign($this->actor($request), (string) $request->validated('request_id'), $kind, $subject, $request->validated('owner')), 'owner', 'Owner assigned.');
     }
 
     public function escalate(HandleExceptionRequest $request, string $kind, string $subject, HandleException $action): RedirectResponse
     {
-        return $this->answer($action->escalate($this->actor($request), (string) $request->validated('request_id'), $kind, $subject, $request->validated('reason')), 'reason');
+        return $this->answer($action->escalate($this->actor($request), (string) $request->validated('request_id'), $kind, $subject, $request->validated('reason')), 'reason', 'Exception escalated.');
     }
 
     public function resolve(HandleExceptionRequest $request, string $kind, string $subject, HandleException $action): RedirectResponse
     {
-        return $this->answer($action->resolve($this->actor($request), (string) $request->validated('request_id'), $kind, $subject, $request->validated('reason')), 'reason');
+        return $this->answer($action->resolve($this->actor($request), (string) $request->validated('request_id'), $kind, $subject, $request->validated('reason')), 'reason', 'Exception resolved. Your resolution is on record.');
     }
 
     private function actor(HandleExceptionRequest $request): int
@@ -44,13 +46,14 @@ class StaffExceptionActionController extends Controller
     }
 
     /** @param  array<string, mixed>  $result */
-    private function answer(array $result, string $field): RedirectResponse
+    private function answer(array $result, string $field, string $done): RedirectResponse
     {
         if ($result['status'] !== 'completed') {
             /** @var array<string, list<string>> $fields */
             $fields = $result['field_errors'] ?? [];
             throw ValidationException::withMessages($fields === [] ? [$field => [self::MESSAGES[$result['code']] ?? 'We could not record this. Try again.']] : $fields);
         }
+        Inertia::flash('toast', ['type' => 'success', 'message' => __($done)]);
 
         return back();
     }

@@ -813,6 +813,24 @@ describe('Business account sections', () => {
         expect(size).not.toContain('1.25');
         expect(fees).toContain('A 2% platform fee on the principal raised');
         expect(more).toContain('final month of your current note');
+        const schedule = await answer(
+            /When do I know my repayment schedule\?/u,
+            'When do I know my repayment schedule?',
+        );
+        const rating = await answer(
+            /How is my Rozine rating set\?/u,
+            'How is my Rozine rating set?',
+        );
+        const eligible = await answer(
+            /Which businesses can raise\?/u,
+            'Which businesses can raise?',
+        );
+
+        expect(schedule).toContain('14.5%');
+        expect(schedule).toContain('2,290,000 a month');
+        expect(rating).toContain('Strong, Stable or Distressed');
+        expect(eligible).toContain('Every rating label may raise.');
+        expect(`${rating}${eligible}`).not.toMatch(/Weak|at least 2\.0/u);
         expect(`${rate}${size}${fees}${more}`).not.toMatch(/10\.0% to 15\.0%/u);
     });
 

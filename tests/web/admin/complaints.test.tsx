@@ -304,6 +304,8 @@ describe('Complaints', () => {
         });
 
         expect(within(drawer).getByText(/^Acknowledged /u)).toBeInTheDocument();
+        // Still awaiting an answer, but acknowledged: the chip says so (QA #897).
+        expect(within(drawer).getByText('Acknowledged')).toBeInTheDocument();
         expect(
             within(drawer).getByText(
                 /^Grace Mukamana escalated to Compliance Officer ·/u,

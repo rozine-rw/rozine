@@ -37,6 +37,18 @@ const STATUS_TONE: Record<ComplaintStatusKey, Tone> = {
     resolved: 'green',
 };
 
+/**
+ * The chip's words: a complaint still waiting for an answer reads Acknowledged once staff have
+ * acknowledged it, so the chip agrees with the drawer (QA #897).
+ */
+function statusCode(
+    complaint: Pick<ComplaintRow, 'status' | 'acknowledged_at'>,
+) {
+    return complaint.status === 'awaiting' && complaint.acknowledged_at !== null
+        ? ('admin.complaints.status.acknowledged' as const)
+        : (`admin.complaints.status.${complaint.status}` as const);
+}
+
 /** Each tile keeps its accent whatever the order: past a clock reads in the red accent. */
 const STAT_ACCENT: Record<ComplaintStatKey, number> = {
     unresolved: 0,
@@ -92,9 +104,7 @@ function Row({ row }: { row: ComplaintRow }) {
                 </span>
             </span>
             <span role="cell" className="flex flex-col items-start gap-1">
-                <Chip tone={STATUS_TONE[row.status]}>
-                    {t(`admin.complaints.status.${row.status}`)}
-                </Chip>
+                <Chip tone={STATUS_TONE[row.status]}>{t(statusCode(row))}</Chip>
                 {row.escalated_to !== null && (
                     <span className="text-[11px] font-semibold text-[#b3352a] dark:text-[#ff6b6f]">
                         {t('admin.complaints.escalated_to', {
@@ -358,7 +368,7 @@ function ComplaintDrawer({ complaint }: { complaint: ComplaintDetail }) {
                     </p>
                     <div className="mt-2 flex flex-wrap items-center gap-2">
                         <Chip tone={STATUS_TONE[complaint.status]}>
-                            {t(`admin.complaints.status.${complaint.status}`)}
+                            {t(statusCode(complaint))}
                         </Chip>
                         <span
                             className={cn(

@@ -156,7 +156,7 @@ answer.form = answerForm
 
 /**
 * @see \App\Http\Controllers\StaffComplaintController::acknowledge
-* @see app/Http/Controllers/StaffComplaintController.php:66
+* @see app/Http/Controllers/StaffComplaintController.php:67
 * @route '/admin/complaints/{complaint}/acknowledge'
 */
 export const acknowledge = (args: { complaint: string | number } | [complaint: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -171,7 +171,7 @@ acknowledge.definition = {
 
 /**
 * @see \App\Http\Controllers\StaffComplaintController::acknowledge
-* @see app/Http/Controllers/StaffComplaintController.php:66
+* @see app/Http/Controllers/StaffComplaintController.php:67
 * @route '/admin/complaints/{complaint}/acknowledge'
 */
 acknowledge.url = (args: { complaint: string | number } | [complaint: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -198,7 +198,7 @@ acknowledge.url = (args: { complaint: string | number } | [complaint: string | n
 
 /**
 * @see \App\Http\Controllers\StaffComplaintController::acknowledge
-* @see app/Http/Controllers/StaffComplaintController.php:66
+* @see app/Http/Controllers/StaffComplaintController.php:67
 * @route '/admin/complaints/{complaint}/acknowledge'
 */
 acknowledge.post = (args: { complaint: string | number } | [complaint: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -208,7 +208,7 @@ acknowledge.post = (args: { complaint: string | number } | [complaint: string | 
 
 /**
 * @see \App\Http\Controllers\StaffComplaintController::acknowledge
-* @see app/Http/Controllers/StaffComplaintController.php:66
+* @see app/Http/Controllers/StaffComplaintController.php:67
 * @route '/admin/complaints/{complaint}/acknowledge'
 */
 const acknowledgeForm = (args: { complaint: string | number } | [complaint: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -218,7 +218,7 @@ const acknowledgeForm = (args: { complaint: string | number } | [complaint: stri
 
 /**
 * @see \App\Http\Controllers\StaffComplaintController::acknowledge
-* @see app/Http/Controllers/StaffComplaintController.php:66
+* @see app/Http/Controllers/StaffComplaintController.php:67
 * @route '/admin/complaints/{complaint}/acknowledge'
 */
 acknowledgeForm.post = (args: { complaint: string | number } | [complaint: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -230,7 +230,7 @@ acknowledge.form = acknowledgeForm
 
 /**
 * @see \App\Http\Controllers\StaffComplaintController::escalate
-* @see app/Http/Controllers/StaffComplaintController.php:74
+* @see app/Http/Controllers/StaffComplaintController.php:75
 * @route '/admin/complaints/{complaint}/escalations'
 */
 export const escalate = (args: { complaint: string | number } | [complaint: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -245,7 +245,7 @@ escalate.definition = {
 
 /**
 * @see \App\Http\Controllers\StaffComplaintController::escalate
-* @see app/Http/Controllers/StaffComplaintController.php:74
+* @see app/Http/Controllers/StaffComplaintController.php:75
 * @route '/admin/complaints/{complaint}/escalations'
 */
 escalate.url = (args: { complaint: string | number } | [complaint: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -272,7 +272,7 @@ escalate.url = (args: { complaint: string | number } | [complaint: string | numb
 
 /**
 * @see \App\Http\Controllers\StaffComplaintController::escalate
-* @see app/Http/Controllers/StaffComplaintController.php:74
+* @see app/Http/Controllers/StaffComplaintController.php:75
 * @route '/admin/complaints/{complaint}/escalations'
 */
 escalate.post = (args: { complaint: string | number } | [complaint: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -282,7 +282,7 @@ escalate.post = (args: { complaint: string | number } | [complaint: string | num
 
 /**
 * @see \App\Http\Controllers\StaffComplaintController::escalate
-* @see app/Http/Controllers/StaffComplaintController.php:74
+* @see app/Http/Controllers/StaffComplaintController.php:75
 * @route '/admin/complaints/{complaint}/escalations'
 */
 const escalateForm = (args: { complaint: string | number } | [complaint: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -292,7 +292,7 @@ const escalateForm = (args: { complaint: string | number } | [complaint: string 
 
 /**
 * @see \App\Http\Controllers\StaffComplaintController::escalate
-* @see app/Http/Controllers/StaffComplaintController.php:74
+* @see app/Http/Controllers/StaffComplaintController.php:75
 * @route '/admin/complaints/{complaint}/escalations'
 */
 escalateForm.post = (args: { complaint: string | number } | [complaint: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
