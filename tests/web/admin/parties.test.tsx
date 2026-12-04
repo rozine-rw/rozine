@@ -2061,7 +2061,7 @@ describe('Party 360', () => {
         expect(within(audit).queryByRole('img')).not.toBeInTheDocument();
         view.unmount();
 
-        const refused = renderWithUser(
+        const utils = renderWithUser(
             <AdminParties
                 {...withAudit({
                     ...noAudit,
@@ -2079,7 +2079,7 @@ describe('Party 360', () => {
                 })}
             />,
         );
-        await refused.user.click(screen.getByRole('tab', { name: 'Controls' }));
+        await utils.user.click(screen.getByRole('tab', { name: 'Controls' }));
         expect(screen.getByRole('region', { name: 'Audit' })).toHaveTextContent(
             'I was refused entry: The manager refused entry.',
         );

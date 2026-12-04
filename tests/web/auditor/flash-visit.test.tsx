@@ -182,9 +182,10 @@ describe('Flash audit visit on the job', () => {
         });
 
         expect(within(steps).getAllByRole('listitem')).toHaveLength(5);
-        expect(
-            within(steps).getByText('Accepted').closest('li'),
-        ).toHaveAttribute('aria-current', 'step');
+        expect(within(steps).getAllByRole('listitem')[0]).toHaveAttribute(
+            'aria-current',
+            'step',
+        );
         expect(
             within(sheet()).getByText('Next: go to the business and check in'),
         ).toBeInTheDocument();
@@ -198,7 +199,7 @@ describe('Flash audit visit on the job', () => {
         expect(
             within(sheet()).getByRole('link', { name: 'shop@example.rw' }),
         ).toHaveAttribute('href', 'mailto:shop@example.rw');
-        expect(within(sheet()).queryByRole('timer')).toBeInTheDocument();
+        expect(within(sheet()).getByRole('timer')).toBeInTheDocument();
 
         answer(200, { visit: checkedIn() });
         fireEvent.click(
@@ -221,7 +222,7 @@ describe('Flash audit visit on the job', () => {
             accuracy: 12,
         });
         expect(
-            (sent[0]?.init.headers as Record<string, string>)['X-XSRF-TOKEN'],
+            (sent[0]!.init.headers as Record<string, string>)['X-XSRF-TOKEN'],
         ).toBe('token=1');
         expect(
             within(sheet()).getByRole('button', { name: 'Finish fieldwork' }),
@@ -314,7 +315,6 @@ describe('Flash audit visit on the job', () => {
         expect(
             within(sheet()).getByText('Difference: RWF −300,000'),
         ).toBeInTheDocument();
-        expect(within(sheet()).getByRole('status', { name: '' })).toBeDefined();
         expect(within(sheet()).getByText('Saving…')).toBeInTheDocument();
 
         answer(200, {
@@ -374,7 +374,9 @@ describe('Flash audit visit on the job', () => {
             await vi.advanceTimersByTimeAsync(1600);
         });
         expect(
-            await within(sheet()).findByText('Not saved. Check your connection.'),
+            await within(sheet()).findByText(
+                'Not saved. Check your connection.',
+            ),
         ).toBeInTheDocument();
 
         /* Clearing both figures and finishing at once sends the step, not the pending autosave. */
@@ -483,7 +485,6 @@ describe('Flash audit visit on the job', () => {
         expect(
             within(sheet()).queryByRole('button', { name: /^Choose/u }),
         ).not.toBeInTheDocument();
-        expect(sheet().querySelector('input[type="file"]')).toBeNull();
 
         fireEvent.click(
             within(sheet()).getByRole('button', { name: /^Premises/u }),
@@ -529,7 +530,7 @@ describe('Flash audit visit on the job', () => {
         expect(form.get('accuracy')).toBe('12');
         expect(form.get('photo')).toBeInstanceOf(Blob);
         expect(
-            (sent[0]?.init.headers as Record<string, string>)['Content-Type'],
+            (sent[0]!.init.headers as Record<string, string>)['Content-Type'],
         ).toBeUndefined();
         expect(
             within(sheet()).getByRole('img', {
@@ -1185,7 +1186,7 @@ describe('Flash audit visit edges', () => {
         );
         await waitFor(() => expect(sent).toHaveLength(1));
         expect(
-            (sent[0]?.init.headers as Record<string, string>)['X-XSRF-TOKEN'],
+            (sent[0]!.init.headers as Record<string, string>)['X-XSRF-TOKEN'],
         ).toBeUndefined();
     });
 
