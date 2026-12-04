@@ -314,7 +314,8 @@ const GLYPHS: Record<AdminFrameSection, ReactNode> = {
 };
 
 /**
- * The console's navigation, in the design's groups and order. Sections whose screens are not wired
+ * The console's navigation, grouped by the work it serves (Erastus, 3 Dec 2026): Operations for the
+ * queues and decisions, People for every account, Money & markets, then the Platform itself. Sections whose screens are not wired
  * yet still appear: their link opens the frame with an empty state. Pages the design's sidebar does
  * not name light the entry they sit under (see LIT_BY): Payments for disbursements, repayments and
  * the ledger; Notes for the book; Risk Center for exceptions; Finance for reconciliation; Auditors
@@ -322,19 +323,16 @@ const GLYPHS: Record<AdminFrameSection, ReactNode> = {
  * manage it.
  */
 const GROUPS: {
-    group:
-        | 'accounts'
-        | 'capital'
-        | 'oversight'
-        | 'treasury'
-        | 'engagement'
-        | 'console'
-        | null;
+    group: 'operations' | 'people' | 'money' | 'platform' | null;
     items: AdminFrameSection[];
 }[] = [
     { group: null, items: ['today'] },
     {
-        group: 'accounts',
+        group: 'operations',
+        items: ['applications', 'audits', 'reports', 'risk', 'compliance'],
+    },
+    {
+        group: 'people',
         items: [
             'users',
             'businesses',
@@ -345,21 +343,23 @@ const GROUPS: {
         ],
     },
     {
-        group: 'capital',
-        items: ['applications', 'notes', 'primary_market', 'secondary_market'],
-    },
-    {
-        group: 'oversight',
-        items: ['audits', 'reports', 'risk', 'compliance'],
-    },
-    {
-        group: 'treasury',
-        items: ['payments', 'ratings', 'deferrals', 'plus', 'finance'],
-    },
-    { group: 'engagement', items: ['messaging', 'academies'] },
-    {
-        group: 'console',
+        group: 'money',
         items: [
+            'notes',
+            'primary_market',
+            'secondary_market',
+            'payments',
+            'ratings',
+            'deferrals',
+            'plus',
+            'finance',
+        ],
+    },
+    {
+        group: 'platform',
+        items: [
+            'messaging',
+            'academies',
             'app_control',
             'engines',
             'policies',

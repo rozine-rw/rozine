@@ -259,17 +259,12 @@ describe('The live-minimal queue', () => {
         expect(
             within(nav).getByRole('link', { name: 'Applications' }),
         ).toHaveAttribute('aria-current', 'page');
-        expect(within(nav).getByText('Capital')).toBeInTheDocument();
+        expect(within(nav).getByText('Operations')).toBeInTheDocument();
 
-        // No Accounts section is served, so its group heading is left out; the design sections are linked.
-        expect(within(nav).queryByText('Accounts')).not.toBeInTheDocument();
+        // No People section is served, so its group heading is left out; the design sections are linked.
+        expect(within(nav).queryByText('People')).not.toBeInTheDocument();
 
-        for (const group of [
-            'Oversight',
-            'Treasury',
-            'Engagement',
-            'Console',
-        ]) {
+        for (const group of ['Money & markets', 'Platform']) {
             expect(within(nav).getByText(group)).toBeInTheDocument();
         }
 
@@ -323,7 +318,7 @@ describe('The live-minimal queue', () => {
         expect(
             within(nav).getByRole('link', { name: /^Payments\s*3$/ }),
         ).toHaveAttribute('href', '/admin/disbursements');
-        expect(within(nav).getByText('Treasury')).toBeInTheDocument();
+        expect(within(nav).getByText('Money & markets')).toBeInTheDocument();
     });
 });
 
