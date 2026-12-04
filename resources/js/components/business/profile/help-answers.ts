@@ -2,9 +2,8 @@ import type { HelpGroup } from '@/components/rozine/help-center';
 
 /**
  * The Business support center's answers, in the design's groups (Business `faqData`). Each
- * answer restates a BRS v2.0 rule. Figures the BRS and the build still disagree on (the platform
- * fee, how disbursement is approved) are not quoted: the answer points to the RWF amounts shown
- * before the raise is published.
+ * answer restates a BRS v4.1 rule: 13% to 16% for the whole term, the 2% platform fee, the
+ * 1.5 coverage counter-offer, the 12-hour cooling-off and the repeat-raise timing.
  */
 export const HELP_GROUPS: readonly HelpGroup[] = [
     {
@@ -144,4 +143,4 @@ export const HELP_GROUPS: readonly HelpGroup[] = [
 ];
 
 /** When the answers were last checked against the BRS (v2.0). */
-export const HELP_UPDATED = '2026-10-15T12:00:00+02:00';
+export const HELP_UPDATED = '2026-12-04T12:00:00+02:00';
