@@ -99,6 +99,7 @@
         "resources/js/actions/App/Http/Controllers/Settings/index.ts",
         "resources/js/actions/App/Http/Controllers/SiteController.ts",
         "resources/js/actions/App/Http/Controllers/StaffAccountFreezeController.ts",
+        "resources/js/actions/App/Http/Controllers/StaffAccountRecoveryController.ts",
         "resources/js/actions/App/Http/Controllers/StaffActivityController.ts",
         "resources/js/actions/App/Http/Controllers/StaffApplicationReleaseController.ts",
         "resources/js/actions/App/Http/Controllers/StaffArrearsController.ts",
@@ -119,6 +120,7 @@
         "resources/js/actions/App/Http/Controllers/StaffInvestorDirectoryController.ts",
         "resources/js/actions/App/Http/Controllers/StaffInvestorVerificationController.ts",
         "resources/js/actions/App/Http/Controllers/StaffLedgerController.ts",
+        "resources/js/actions/App/Http/Controllers/StaffLedgerCorrectionController.ts",
         "resources/js/actions/App/Http/Controllers/StaffMessagingController.ts",
         "resources/js/actions/App/Http/Controllers/StaffNotesController.ts",
         "resources/js/actions/App/Http/Controllers/StaffPaymentsController.ts",
@@ -380,6 +382,7 @@
         "resources/js/routes/staff/coverage/index.ts",
         "resources/js/routes/staff/disbursements/index.ts",
         "resources/js/routes/staff/disbursements/operations/index.ts",
+        "resources/js/routes/staff/events/exports/index.ts",
         "resources/js/routes/staff/events/index.ts",
         "resources/js/routes/staff/exceptions/cart-releases/index.ts",
         "resources/js/routes/staff/exceptions/index.ts",
@@ -453,6 +456,7 @@
         "resources/js/components/admin/kind-meta.ts",
         "resources/js/components/admin/kyc-documents.tsx",
         "resources/js/components/admin/kyc-review.tsx",
+        "resources/js/components/admin/ledger/correct-panel.tsx",
         "resources/js/components/admin/ledger/entry-drawer.tsx",
         "resources/js/components/admin/market-oversight.tsx",
         "resources/js/components/admin/parties/action-log.tsx",
@@ -466,6 +470,7 @@
         "resources/js/components/admin/parties/party-sections.tsx",
         "resources/js/components/admin/parties/pending-staff-approvals.tsx",
         "resources/js/components/admin/parties/permission-matrix.tsx",
+        "resources/js/components/admin/parties/recovery-panel.tsx",
         "resources/js/components/admin/parties/review-queue.tsx",
         "resources/js/components/admin/parties/role-application-drawer.tsx",
         "resources/js/components/admin/parties/role-application-queue.tsx",
@@ -913,10 +918,10 @@
         "resources/js/pages/welcome.tsx"
     ],
     "counts": {
-        "totalTrackedSources": 882,
-        "generated": 387,
+        "totalTrackedSources": 887,
+        "generated": 390,
         "declarationOnly": 22,
-        "authoredExecutable": 473
+        "authoredExecutable": 475
     },
-    "coverageSetSha256": "727dd9b36dc293f50532d910aa6637a44a54664ad705743c3a2929eb5c6ba343"
+    "coverageSetSha256": "696dc1299322be0a91192c925edcfef2ced72cd6572723806f52aec6abf98b0a"
 }
