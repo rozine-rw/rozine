@@ -1,4 +1,5 @@
 import {
+    act,
     fireEvent,
     render,
     screen,
@@ -126,16 +127,86 @@ describe('Auditor Profile', () => {
                 name: 'Any other conflict of interest?',
             }),
         );
+        await user.type(
+            within(sheet).getByLabelText('Anything to add (optional)'),
+            '  My cousin joined their board.  ',
+        );
         await user.click(
             within(sheet).getByRole('button', { name: 'Save declaration' }),
         );
-        expect(inertia.posts.at(-1)).toMatchObject({
+        const sent = inertia.posts.at(-1);
+
+        expect(sent).toMatchObject({
             url: '/auditor/independence/biz_1',
             data: {
                 expected_revision: 1,
                 answers: { other: true, financial_interest: false },
+                note: 'My cousin joined their board.',
             },
         });
+        act(() =>
+            sent?.options.onError?.({
+                independence: 'You hold an open job there.',
+            }),
+        );
+        expect(sheet).toHaveTextContent('You hold an open job there.');
+        act(() => sent?.options.onError?.({}));
+        expect(sheet).toHaveTextContent('We could not save that. Try again.');
+        act(() => sent?.options.onSuccess?.());
+        expect(
+            screen.queryByRole('dialog', {
+                name: 'Update your declaration for Kivu Harvest',
+            }),
+        ).not.toBeInTheDocument();
+    });
+
+    it('says where compliance blocked the partner, where they declared a conflict and where owners changed', () => {
+        const page = props();
+        const answers = {
+            financial_interest: false,
+            role_tie: false,
+            family_or_business: false,
+            other: false,
+        };
+
+        page.section = 'independence';
+        page.independence = [
+            {
+                business_id: 'biz_1',
+                business: 'Kivu Harvest',
+                revision: 2,
+                current: true,
+                answers,
+                conflict: true,
+                blocked: true,
+                declared_at: null,
+                update: null,
+            },
+            {
+                business_id: 'biz_2',
+                business: 'Huye Motors',
+                revision: 1,
+                current: false,
+                answers: { ...answers, role_tie: true },
+                conflict: true,
+                blocked: false,
+                declared_at: null,
+                update: null,
+            },
+        ];
+        render(<AuditorProfile {...page} />);
+
+        expect(
+            screen.getAllByText('Compliance has blocked you here')[0],
+        ).toBeInTheDocument();
+        expect(
+            screen.getAllByText(
+                'Conflict declared · Owners changed: declare again',
+            )[0],
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByRole('button', { name: 'Update' }),
+        ).not.toBeInTheDocument();
     });
 
     it('shows the partner, their accreditation standing and the section menu', () => {

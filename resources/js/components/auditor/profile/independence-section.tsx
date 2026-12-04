@@ -18,9 +18,11 @@ import type { AuditorDeclaration, IndependenceAnswers } from '@/types/auditor';
 /** Change one declaration: the four answers and a note, saved as a new version. */
 function UpdateSheet({
     declaration,
+    url,
     onClose,
 }: {
     declaration: AuditorDeclaration;
+    url: string;
     onClose: () => void;
 }) {
     const { t } = useTranslation();
@@ -32,13 +34,9 @@ function UpdateSheet({
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const save = () => {
-        if (declaration.update === null) {
-            return;
-        }
-
         setSaving(true);
         router.post(
-            declaration.update.url,
+            url,
             {
                 expected_revision: declaration.revision,
                 request_id: requestId,
@@ -146,6 +144,7 @@ export function IndependenceSection({
     const open = declarations.find(
         (declaration) => declaration.business_id === editing,
     );
+    const url = open?.update?.url;
 
     return (
         <section>
@@ -195,10 +194,11 @@ export function IndependenceSection({
                     ))}
                 </ul>
             )}
-            {open && (
+            {open && url !== undefined && (
                 <UpdateSheet
                     key={open.business_id}
                     declaration={open}
+                    url={url}
                     onClose={() => setEditing(null)}
                 />
             )}

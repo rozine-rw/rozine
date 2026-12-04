@@ -243,6 +243,47 @@ describe('Auditor Jobs', () => {
         });
     });
 
+    it('lets a partner say something changed, and offers no conflict declaration where the job allows none', async () => {
+        const page = props();
+
+        page.eligible[0].allowed_actions = ['assignment.accept'];
+        page.eligible[0].independence = {
+            step: 'confirm',
+            answers: {
+                financial_interest: false,
+                role_tie: false,
+                family_or_business: false,
+                other: false,
+            },
+            declared_at: '2026-10-01T08:00:00Z',
+        };
+        const { user } = renderWithUser(<AuditorJobs {...page} />);
+
+        await user.click(
+            screen.getByRole('button', { name: 'Accept · due 4 Oct · 16:00' }),
+        );
+        const sheet = screen.getByRole('dialog', {
+            name: /^Independence at /u,
+        });
+
+        await user.click(
+            within(sheet).getByRole('button', { name: 'Something changed' }),
+        );
+        const [first] = within(sheet).getAllByRole('radiogroup');
+
+        await user.click(within(first).getByRole('radio', { name: 'Yes' }));
+        expect(
+            within(sheet).queryByRole('button', {
+                name: 'Declare the conflict',
+            }),
+        ).not.toBeInTheDocument();
+        await user.click(within(sheet).getByRole('button', { name: 'Cancel' }));
+        expect(
+            screen.queryByRole('dialog', { name: /^Independence at /u }),
+        ).not.toBeInTheDocument();
+        expect(inertia.calls).toHaveLength(0);
+    });
+
     it('holds a command whose answer is still coming, allowing only a conflict declaration meanwhile', async () => {
         const { user } = renderWithUser(<AuditorJobs {...props()} />);
         const accept = screen.getByRole('button', {
