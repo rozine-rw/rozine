@@ -158,6 +158,27 @@ describe('Auditor engagement terms', () => {
         expect(screen.queryByRole('note')).not.toBeInTheDocument();
     });
 
+    it('still lists a document whose text and link the page was not given', () => {
+        const base = props();
+
+        render(
+            <AuditorEngagement
+                {...base}
+                document_html={null}
+                links={{ ...base.links, documents: null }}
+            />,
+        );
+
+        expect(
+            screen.getByTestId('terms-master_services'),
+        ).toBeEmptyDOMElement();
+        expect(
+            screen.getByRole('heading', {
+                name: 'Synthetic master services terms',
+            }),
+        ).toBeInTheDocument();
+    });
+
     it('keeps the retained text in its original language under a translated page', () => {
         render(
             <I18nContext value={{ locale: 'fr', catalog: catalogFor('fr') }}>

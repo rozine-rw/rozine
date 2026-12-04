@@ -14,6 +14,7 @@ import {
     it,
     vi,
 } from 'vite-plus/test';
+import { PendingSection } from '@/components/auditor/profile/account-sections';
 import AuditorProfile from '@/pages/auditor/profile';
 import type { Accreditation, AuditorProfileProps } from '@/types/auditor';
 import availabilityFixture from '../../../resources/fixtures/ui/auditor-profile-availability.json';
@@ -880,6 +881,58 @@ describe('Auditor Profile', () => {
         );
     });
 
+    it('lowers the weekly limit and shows the recorded coverage once the save comes back', async () => {
+        inertia.queue.push(
+            answers(operation({ code: 'AVAILABILITY_UPDATED', revision: 6 })),
+        );
+        const { user, rerender } = renderWithUser(
+            <AuditorProfile {...props(availabilityFixture)} />,
+        );
+
+        await user.click(
+            screen.getByRole('button', { name: 'One fewer job per week' }),
+        );
+        await waitFor(() => expect(inertia.calls.length).toBeGreaterThan(0));
+        expect(inertia.calls[0]).toMatchObject({
+            body: { max_jobs_per_week: 3, expected_revision: 5 },
+        });
+
+        const recorded = props(availabilityFixture);
+        recorded.availability = {
+            ...recorded.availability,
+            max_jobs_per_week: 3,
+            revision: 6,
+        };
+        rerender(<AuditorProfile {...recorded} />);
+
+        await waitFor(() =>
+            expect(screen.queryByText(/Saving…/u)).not.toBeInTheDocument(),
+        );
+        expect(
+            inertia.calls.filter(
+                (call) =>
+                    (call.body as { max_jobs_per_week?: number } | undefined)
+                        ?.max_jobs_per_week !== undefined,
+            ),
+        ).toHaveLength(1);
+    });
+
+    it('says the coverage was not saved when the change is withdrawn before it is sent', async () => {
+        const page = props(availabilityFixture);
+        const { user, rerender } = renderWithUser(<AuditorProfile {...page} />);
+
+        await user.click(screen.getByRole('button', { name: 'Gasabo' }));
+        await user.click(screen.getByRole('button', { name: 'Huye' }));
+        rerender(<AuditorProfile {...page} allowed_actions={[]} />);
+
+        expect(
+            await screen.findByText(
+                'Your coverage was not saved. Check your connection and try again.',
+            ),
+        ).toBeInTheDocument();
+        expect(inertia.calls).toHaveLength(0);
+    });
+
     it('warns that no audits can be offered without a district and keeps the limit within 1 to 20', () => {
         const base = props(availabilityFixture);
 
@@ -1003,6 +1056,38 @@ describe('Auditor Profile', () => {
                 expected_revision: 5,
             },
         });
+    });
+
+    it('edits a held address, keeps a district its new province holds, and closes with Cancel', async () => {
+        const page = props(contactFixture);
+
+        page.contact = {
+            ...page.contact,
+            address: {
+                province: 'Kigali City',
+                district: 'Huye',
+                sector: 'Ngoma',
+                cell: 'Butare',
+                street: 'KG 5 Ave',
+            },
+            address_line: 'KG 5 Ave, Butare, Ngoma, Huye',
+        };
+        page.availability = { ...page.availability, districts: [] };
+        const { user } = renderWithUser(<AuditorProfile {...page} />);
+
+        expect(screen.getAllByRole('definition')[3]).toHaveTextContent(
+            'Not provided',
+        );
+        await user.click(
+            screen.getByRole('button', { name: 'Edit registered address' }),
+        );
+        await user.selectOptions(screen.getByLabelText('Province'), 'Southern');
+        expect(screen.getByLabelText('District')).toHaveValue('Huye');
+        await user.selectOptions(screen.getByLabelText('Province'), '');
+        expect(screen.getByLabelText('District')).toHaveValue('');
+
+        await user.click(screen.getByRole('button', { name: 'Cancel' }));
+        expect(screen.queryByLabelText('Province')).not.toBeInTheDocument();
     });
 
     it('suggests a landmark for a street with no name, and clears its error once the street is typed', async () => {
@@ -1213,4 +1298,12 @@ describe('Auditor Profile', () => {
             expect(screen.queryByText(/RWF/u)).not.toBeInTheDocument();
         },
     );
+});
+
+describe('A profile section with nothing to read yet', () => {
+    it('titles the legal section by its own name', () => {
+        render(<PendingSection kind="legal" />);
+
+        expect(screen.getByText('Terms & legal')).toBeInTheDocument();
+    });
 });
