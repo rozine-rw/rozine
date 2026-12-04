@@ -7,6 +7,7 @@ import {
     MarketOversight,
     TradeActivity,
 } from '@/components/admin/market-oversight';
+import { PartnerPay } from '@/components/admin/partner-pay';
 import { PolicyChanges } from '@/components/admin/policy-changes';
 import { SECTION_DESIGNS } from '@/components/admin/section-designs';
 import type {
@@ -39,6 +40,7 @@ import type {
     AppContentRow,
     AppStatus,
     EngineRow,
+    FeeSweepRow,
     FinanceStream,
     PolicyRule,
     RatingBookRow,
@@ -166,25 +168,34 @@ function DesignedSection(props: AdminPendingSectionProps) {
                                 block.tab === undefined ||
                                 block.tab === tab,
                         )
-                        .map((block) => (
-                            <Block
-                                key={block.key}
-                                block={block}
-                                rows={rowsOf(block, tab, props, t)}
-                                chart={
-                                    block.key === 'activity' &&
-                                    (props.market_oversight?.activity.length ??
-                                        0) > 0 ? (
-                                        <TradeActivity
-                                            days={
-                                                props.market_oversight
-                                                    ?.activity ?? []
-                                            }
-                                        />
-                                    ) : undefined
-                                }
-                            />
-                        ))}
+                        .map((block) =>
+                            block.key === 'partner_pay' ? (
+                                <PartnerPay
+                                    key={block.key}
+                                    block={block}
+                                    rows={props.partner_pay ?? []}
+                                    viewer={props.viewer}
+                                />
+                            ) : (
+                                <Block
+                                    key={block.key}
+                                    block={block}
+                                    rows={rowsOf(block, tab, props, t)}
+                                    chart={
+                                        block.key === 'activity' &&
+                                        (props.market_oversight?.activity
+                                            .length ?? 0) > 0 ? (
+                                            <TradeActivity
+                                                days={
+                                                    props.market_oversight
+                                                        ?.activity ?? []
+                                                }
+                                            />
+                                        ) : undefined
+                                    }
+                                />
+                            ),
+                        )}
                 </div>
             </section>
         </AdminFrame>
@@ -459,6 +470,41 @@ function rowsOf(
                     .join(', '),
             ],
         }));
+    }
+
+    if (block.key === 'sweep') {
+        const rows = props.sweep ?? [];
+        const total = (pick: 'earned' | 'swept' | 'awaiting'): string =>
+            formatRwf({
+                currency: 'RWF',
+                amount: rows
+                    .reduce((sum, row) => sum + BigInt(row[pick].amount), 0n)
+                    .toString(),
+            });
+
+        return rows.length === 0
+            ? []
+            : [
+                  ...rows.map((row: FeeSweepRow) => ({
+                      key: row.key,
+                      cells: [
+                          t(`admin.finance.stream.${row.key}`),
+                          formatRwf(row.earned),
+                          formatRwf(row.swept),
+                          formatRwf(row.awaiting),
+                      ],
+                  })),
+                  {
+                      key: 'total',
+                      hint: t('admin.finance.sweep.next'),
+                      cells: [
+                          t('admin.finance.sweep.total'),
+                          total('earned'),
+                          total('swept'),
+                          total('awaiting'),
+                      ],
+                  },
+              ];
     }
 
     if (props.section === 'finance' && block.tab === 'streams') {

@@ -15,8 +15,8 @@
         }
     },
     "nonCriticalApprovals": {},
-    "sourceManifestSha256": "dd5f687519414e53d4adace505aa81f1167a279635ac993766a0adf31632895c",
-    "coverageSetSha256": "cab7a1f6d5da57ac3617cc4f120423c1713264e5590cded5344d2ee06120d4fc",
+    "sourceManifestSha256": "90b29fc4ccdbd08fbd7e0f6d177aad89432d20afecedf509ce63cd2897c1a35b",
+    "coverageSetSha256": "f05da99469a6c728b08b0d9cbe94450f3bcec3ae49b97012741706eafab1c687",
     "thresholds": {
         "critical": {
             "global": {
@@ -84,6 +84,7 @@
         "resources/js/components/admin/parties/role-application-queue.tsx",
         "resources/js/components/admin/parties/user-drawer.tsx",
         "resources/js/components/admin/parties/user-roles.tsx",
+        "resources/js/components/admin/partner-pay.tsx",
         "resources/js/components/admin/policy-changes.tsx",
         "resources/js/components/admin/reason-stage.tsx",
         "resources/js/components/admin/repayments/panels.tsx",
