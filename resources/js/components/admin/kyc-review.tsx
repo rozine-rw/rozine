@@ -59,6 +59,7 @@ export function KycReview({
     } | null>(null);
     const [requestId] = useState(() => crypto.randomUUID());
     const { approve, reject } = review.actions;
+    const screening = review.screening ?? [];
 
     return (
         <>
@@ -204,7 +205,7 @@ export function KycReview({
                     ))}
                 </ol>
             </section>
-            {(review.screening ?? []).length > 0 && (
+            {screening.length > 0 && (
                 <section
                     aria-label={t('admin.kyc.screening.title')}
                     className="mt-4 rounded-[11px] border border-[#e5484d] bg-[rgba(229,72,77,.06)] px-3.5 py-2.5"
@@ -213,7 +214,7 @@ export function KycReview({
                         {t('admin.kyc.screening.title')}
                     </h3>
                     <ul className="mt-1.5 space-y-1">
-                        {(review.screening ?? []).map((match) => (
+                        {screening.map((match) => (
                             <li
                                 key={match.reference}
                                 className="flex flex-wrap items-center gap-2 text-[12px] text-rz-body"
