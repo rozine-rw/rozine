@@ -22,12 +22,16 @@ use App\Notifications\Investor\FlashAuditRedFlag;
 use App\Notifications\Staff\FlashAuditVisitUpdate;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\Support\AuditAssignmentFixture as Fixture;
+
+use function Pest\Laravel\actingAs;
 
 const FLASH_VISIT_JPEG = '/9j/4AAQSkZJRgABAQEAYABgAAD//gA+Q1JFQVRPUjogZ2QtanBlZyB2MS4wICh1c2luZyBJSkcgSlBFRyB2ODApLCBkZWZhdWx0IHF1YWxpdHkK/9sAQwAIBgYHBgUIBwcHCQkICgwUDQwLCwwZEhMPFB0aHx4dGhwcICQuJyAiLCMcHCg3KSwwMTQ0NB8nOT04MjwuMzQy/9sAQwEJCQkMCwwYDQ0YMiEcITIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIy/8AAEQgAAgACAwEiAAIRAQMRAf/EAB8AAAEFAQEBAQEBAAAAAAAAAAABAgMEBQYHCAkKC//EALUQAAIBAwMCBAMFBQQEAAABfQECAwAEEQUSITFBBhNRYQcicRQygZGhCCNCscEVUtHwJDNicoIJChYXGBkaJSYnKCkqNDU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6g4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2drh4uPk5ebn6Onq8fLz9PX29/j5+v/EAB8BAAMBAQEBAQEBAQEAAAAAAAABAgMEBQYHCAkKC//EALURAAIBAgQEAwQHBQQEAAECdwABAgMRBAUhMQYSQVEHYXETIjKBCBRCkaGxwQkjM1LwFWJy0QoWJDThJfEXGBkaJicoKSo1Njc4OTpDREVGR0hJSlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoKDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uLj5OXm5+jp6vLz9PX29/j5+v/aAAwDAQACEQMRAD8A+f6KKKAP/9k=';
 
@@ -60,7 +64,7 @@ function flashVisitJob(): array
 function auditVisitRegister(User $staff): array
 {
     $rows = [];
-    test()->actingAs($staff)->get(route('staff.reports.index'))->assertOk()->assertInertia(function (Assert $page) use (&$rows): Assert {
+    actingAs($staff)->get(route('staff.reports.index'))->assertOk()->assertInertia(function (Assert $page) use (&$rows): Assert {
         $rows = $page->toArray()['props']['rows'];
 
         return $page;
@@ -69,16 +73,22 @@ function auditVisitRegister(User $staff): array
     return $rows;
 }
 
-/** @param array<string, mixed> $fields */
+/**
+ * @param  array<string, mixed>  $fields
+ * @return TestResponse<Response>
+ */
 function flashVisitStep(User $user, AuditAssignment $assignment, int $revision, string $action, array $fields = []): TestResponse
 {
-    return test()->actingAs($user)->postJson('/auditor/jobs/'.$assignment->id.'/visit', ['action' => $action, 'expected_revision' => $revision, ...$fields]);
+    return actingAs($user)->postJson('/auditor/jobs/'.$assignment->id.'/visit', ['action' => $action, 'expected_revision' => $revision, ...$fields]);
 }
 
-/** @param array<string, mixed> $at */
+/**
+ * @param  array<string, mixed>  $at
+ * @return TestResponse<Response>
+ */
 function flashVisitPhoto(User $user, AuditAssignment $assignment, string $label, array $at = FLASH_VISIT_DOOR, ?string $capturedAt = null): TestResponse
 {
-    return test()->actingAs($user)->post('/auditor/jobs/'.$assignment->id.'/visit/photos', [
+    return actingAs($user)->post('/auditor/jobs/'.$assignment->id.'/visit/photos', [
         'photo' => UploadedFile::fake()->createWithContent($label.'.jpg', (string) base64_decode(FLASH_VISIT_JPEG, true)),
         'label' => $label, ...$at, 'captured_at' => $capturedAt ?? now('UTC')->toIso8601String(),
     ], ['Accept' => 'application/json']);
@@ -213,7 +223,7 @@ it('seals a visit the partner could not get into as a red flag and tells staff a
     });
 
     $this->actingAs($fixture['staff'])->get(route('staff.reports.index'))->assertOk()->assertInertia(fn (Assert $page): Assert => $page
-        ->where('rows', fn ($rows): bool => collect($rows)->contains(fn (array $row): bool => $row['id'] === $assignment->id && $row['status'] === 'escalated'
+        ->where('rows', fn (Collection $rows): bool => $rows->contains(fn (array $row): bool => $row['id'] === $assignment->id && $row['status'] === 'escalated'
             && $row['sealed_at'] === now('UTC')->format('Y-m-d\TH:i:s\Z'))));
 });
 
@@ -255,7 +265,9 @@ it('refuses a visit on work that is not an on-site Flash visit and keeps photos 
     app()->instance(AuditDispatchAlerts::class, Mockery::mock(AuditDispatchAlerts::class, fn ($mock) => $mock->shouldReceive('flashVisit')->andThrow(new RuntimeException('Mail is down.'))));
     app()->forgetInstance(FlashAuditVisitStore::class);
     flashVisitStep($user, $assignment, 0, 'check_in', FLASH_VISIT_DOOR)->assertOk();
-    expect(app(AuditAssignmentStore::class)->completeFlashVisit(['id' => $assignment->id], 'none', $user->id))->toBeFalse();
+    $assignments = app(AuditAssignmentStore::class);
+    $context = (int) app(AuthorizeActiveRole::class)->context($user->id, 'auditor')['context_revision'];
+    expect($assignments->withAccepted($user->id, $context, $assignment->id, fn (array $accepted): bool => $assignments->completeFlashVisit($accepted, 'none', $user->id)))->toBeFalse();
     $register = fn (): string => (string) collect(auditVisitRegister($fixture['staff']))->firstWhere('id', $assignment->id)['status'];
     expect($register())->toBe('in_progress');
     $this->travel(25)->hours();
