@@ -1740,7 +1740,7 @@ const en = {
         'Rozine lets verified Rwandan businesses borrow from many investors through a note. You raise RWF 3,000,000 to 100,000,000 for 3 to 6 months and repay it in equal monthly instalments of principal and a fixed return.\n\nYou give up no ownership in your company. Each investor is owed in proportion to the units they hold.',
     'business.help.start.eligible.q': 'Which businesses can raise?',
     'business.help.start.eligible.a':
-        'A Rwandan-registered business with verified annual revenue of at least RWF 30,000,000 and 36 months of bank and mobile money statements. A repeat issuer that repaid its last Rozine note on time needs 12 months.\n\nYour rating must be at least 2.0, and an Audit Partner must visit your premises and seal a baseline report before your raise can list.',
+        'A Rwandan-registered business with verified annual revenue of at least RWF 30,000,000 and 36 months of bank and mobile money statements. A repeat issuer that repaid its last Rozine note on time needs 12 months.\n\nEvery rating label may raise. An Audit Partner must visit your premises and seal a baseline report before your raise can list.',
     'business.help.start.documents.q': 'What do I need to apply?',
     'business.help.start.documents.a':
         'Your registration details and your bank and mobile money statements, uploaded in the app. The app tells you if anything else is needed.\n\nThere is no application fee during the sandbox.',
@@ -1762,7 +1762,7 @@ const en = {
         'If the raise does not reach 100% within 30 days, it expires and every investor is refunded in full. Nothing is paid out and nothing is owed, and no fee is charged.\n\nYou can apply again after 60 days.',
     'business.help.raise.schedule.q': 'When do I know my repayment schedule?',
     'business.help.raise.schedule.a':
-        'Before anyone commits. The instalment is the principal plus the total return, divided by the number of months. The first instalment is due one month after the money is paid out, and each later one on the same day of the following month.\n\nFor example, RWF 12,000,000 at 14% for 6 months means 13,680,000 in total, or 2,280,000 a month.',
+        'Before anyone commits. The instalment is the principal plus the total return, divided by the number of months. The first instalment is due one month after the money is paid out, and each later one on the same day of the following month.\n\nFor example, RWF 12,000,000 for a Strong business over 6 months is priced at 14.5%, so 13,740,000 in total, or 2,290,000 a month.',
     'business.help.repay.how.q': 'How do I make a repayment?',
     'business.help.repay.how.a':
         "Keep the instalment in your Rozine business wallet. At 23:59 on the due date it is collected and shared among the note's holders automatically.\n\nAdd money to the wallet from a bank or mobile money account in your business's name.",
@@ -1778,7 +1778,7 @@ const en = {
         "Every month while your note is outstanding, you provide the month's statements and records, your Audit Partner checks them in person at your premises, and seals a report that is published to your investors before payment day.\n\nYou are told when a sealed report is waiting for you.",
     'business.help.reports.rating.q': 'How is my Rozine rating set?',
     'business.help.reports.rating.a':
-        'Your rating is one score out of 5.0, shown as Strong (4.0 to 5.0), Stable (3.0 to 3.9), Weak (2.0 to 2.9) or Distressed (below 2.0). It is recomputed with every sealed monthly report and published to your holders.\n\nPaying on time and keeping your records ready for each visit help it most.',
+        'Your business carries one of three labels: Strong, Stable or Distressed. It comes from a published formula using verified facts: time trading, profitability, consistency of profit and size. It is recomputed with every sealed monthly report and published to your holders.\n\nEvery label may raise, and your rate follows your label. A new label never changes the terms of a note already issued.',
     'business.help.reports.dispute.q': 'What if I disagree with a report?',
     'business.help.reports.dispute.a':
         'You have 24 hours from delivery to dispute a sealed report, with supporting text or up to five proof files. While a dispute is open, your note pauses on the market.\n\nIf you do not dispute it in time, the report is published.',
@@ -6494,14 +6494,16 @@ const en = {
     'investor.academy.lesson.wallet.topic2.option3':
         'Goes straight into a new note',
     'investor.academy.lesson.rating.title': 'Reading the Rozine rating',
-    'investor.academy.lesson.rating.sub': 'One score, one word',
+    'investor.academy.lesson.rating.sub': 'One plain label',
     'investor.academy.lesson.rating.topic1.title': 'What the rating means',
     'investor.academy.lesson.rating.topic1.body':
-        'Every business gets one score out of 5.0 with a plain word: Strong (4.0 to 5.0), Stable (3.0 to 3.9), Weak (2.0 to 2.9) or Distressed (below 2.0). A business must score at least 2.0 to raise.',
-    'investor.academy.lesson.rating.topic1.q': 'A business rated 4.4 is…',
-    'investor.academy.lesson.rating.topic1.option1': 'Distressed',
-    'investor.academy.lesson.rating.topic1.option2': 'Strong',
-    'investor.academy.lesson.rating.topic1.option3': 'Not allowed to raise',
+        'Every business carries one plain label: Strong, Stable or Distressed, from a published formula using verified facts. Every label may raise, and a riskier label pays a slightly higher rate.',
+    'investor.academy.lesson.rating.topic1.q':
+        'A Distressed business that passes coverage…',
+    'investor.academy.lesson.rating.topic1.option1': 'Cannot raise',
+    'investor.academy.lesson.rating.topic1.option2':
+        'Can raise, at a slightly higher rate',
+    'investor.academy.lesson.rating.topic1.option3': 'Is guaranteed to repay',
     'investor.academy.lesson.rating.topic2.title': 'Using it well',
     'investor.academy.lesson.rating.topic2.body':
         'The score is recomputed with every sealed monthly report. A higher score means lower risk, not no risk, so spread your money across several notes.',
@@ -6653,7 +6655,7 @@ const en = {
         'A business needs verified annual revenue of at least RWF 30,000,000 and 36 months of bank and mobile money statements (12 for a repeat issuer that paid on time). Rozine sizes each note so that the business earns at least 1.5 times its monthly instalment.\n\nNo note lists until an Audit Partner has visited the premises and sealed a baseline report.',
     'investor.help.risk.rating.q': 'What is the Rozine rating?',
     'investor.help.risk.rating.a':
-        'Each business gets one score out of 5.0, to one decimal, shown with a word: Strong (4.0 to 5.0), Stable (3.0 to 3.9), Weak (2.0 to 2.9) or Distressed (below 2.0). A business must score at least 2.0 to raise.\n\nThe score is recomputed with every sealed monthly report. A new score never changes the terms of a note already issued.',
+        'Each business carries one of three labels: Strong, Stable or Distressed. It is a verified disclosure from a published formula using time trading, profitability, consistency of profit and size, not a recommendation. Every label may raise, and the rate follows the label.\n\nThe label is recomputed with every sealed monthly report and shown to holders. A new label never changes the terms of a note already issued.',
     'investor.help.risk.late.q':
         'What happens if a business pays late or defaults?',
     'investor.help.risk.late.a':
