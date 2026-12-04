@@ -2516,7 +2516,9 @@ export type MessageAutomation = {
 /** One broadcast from Rozine (#823): who it went to, what it said, who sent it and why, and how far it has gone out. */
 export type MessageBroadcast = {
     id: string;
-    audience: 'everyone' | 'investor' | 'business' | 'auditor';
+    audience: 'everyone' | 'investor' | 'business' | 'auditor' | 'account';
+    /** For a broadcast to one account, that account's name; otherwise null. */
+    recipient: string | null;
     subject: string;
     body: string;
     reason: string;
@@ -2565,6 +2567,11 @@ export type AdminMessagingProps = AdminFrameShellProps & {
     campaigns: MessageBroadcast[];
     /** Send a broadcast; null unless the viewer holds `messaging.broadcast`. */
     broadcast: RouteAction | null;
+    /** How many accounts each audience reaches now, shown before a broadcast is sent. */
+    audience_sizes: Record<
+        'everyone' | 'investor' | 'business' | 'auditor',
+        number
+    >;
     /** The next page of older receipts, or null when this page holds the oldest. */
     older: RouteLink | null;
     /** Back to the newest receipts, sent only on an older page. */

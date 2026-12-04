@@ -2405,6 +2405,14 @@ const fr: Catalog = {
     'admin.messaging.broadcast.placeholder':
         'Pourquoi envoyez-vous ce message ? Par exemple : marché suspendu selon SEC-R08 pendant le rapprochement.',
     'admin.messaging.broadcast.sent': '{delivered} sur {recipients} · {date}',
+    'admin.messaging.broadcast.recipient': 'E-mail du compte',
+    'admin.messaging.broadcast.preview': 'Ce qui sera envoyé',
+    'admin.messaging.broadcast.reach': {
+        one: 'Envoyé à {count} compte',
+        other: 'Envoyé à {count} comptes',
+    },
+    'admin.messaging.broadcast.reach_account': 'Envoyé à {email} uniquement',
+    'admin.messaging.broadcast.to_account': 'Un compte · {name}',
     'admin.messaging.trigger.platform.announcement':
         'Quand la Conformité ou un super-admin envoie une diffusion',
     'admin.messaging.template.account.platform_announcement':
@@ -2440,6 +2448,7 @@ const fr: Catalog = {
     'admin.messaging.audience.business': 'Entreprises',
     'admin.messaging.audience.auditor': 'Partenaires d’audit',
     'admin.messaging.audience.everyone': 'Tous les titulaires de compte',
+    'admin.messaging.audience.account': 'Un compte (pour tester un message)',
     'admin.messaging.audience.staff': 'Équipe Rozine',
     'admin.messaging.trigger.verification.approved':
         'La conformité approuve une vérification d’identité',

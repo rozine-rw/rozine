@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Notifications\Account\PlatformAnnouncement;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -134,4 +135,33 @@ it('refuses an unknown audience in the service itself, and offers no sending ove
     $this->actingAs($this->staff)->getJson(route('api.v1.staff.messaging.index'))->assertOk()->assertJsonPath('data.broadcast', null);
     expect(Artisan::call('broadcasts:deliver', ['--limit' => 0]))->toBe(2)
         ->and(Artisan::output())->toContain('The limit must be an integer from 1 to 5000.');
+});
+
+it('sends a test to one account by its email, reaching nobody else, and shows each audience size before sending (QA, 4 Dec 2026)', function (): void {
+    $this->investors[0]->forceFill(['email' => 'qa-investor@rozine.rw', 'name' => 'QA Investor'])->save();
+    $this->actingAs($this->staff)->get(route('staff.messaging.index', ['tab' => 'campaigns']))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('audience_sizes', ['everyone' => 5, 'investor' => 2, 'business' => 1, 'auditor' => 1]));
+
+    $post = fn (array $extra) => $this->from('/admin/messaging/history')->actingAs($this->staff)->post(route('staff.messaging.broadcast'), ($this->body)($extra));
+    $post(['audience' => 'account'])->assertSessionHasErrors(['recipient' => 'Write the email of the account to send it to.']);
+    $post(['audience' => 'account', 'recipient' => 'nobody@rozine.rw'])->assertSessionHasErrors(['reason' => 'No open account uses that email. Check the address.']);
+    $post(['audience' => 'account', 'recipient' => 'QA-Investor@rozine.rw'])->assertSessionHasNoErrors();
+    $post(['audience' => 'investor', 'recipient' => 'qa-investor@rozine.rw'])->assertSessionHasNoErrors();
+
+    $test = Broadcast::query()->where('audience', 'account')->sole();
+    expect([$test->recipient_party_id, $test->recipients])->toBe([$this->investors[0]->party_id, 1])
+        ->and(Broadcast::query()->where('audience', 'investor')->sole()->recipient_party_id)->toBeNull();
+    expect(Artisan::call('broadcasts:deliver'))->toBe(0)
+        ->and(PartyNotice::query()->where('kind', 'platform.announcement')->where('party_id', $this->investors[0]->party_id)->count())->toBe(2)
+        ->and(PartyNotice::query()->where('kind', 'platform.announcement')->where('party_id', $this->investors[1]->party_id)->count())->toBe(1);
+    $this->actingAs($this->staff)->get(route('staff.messaging.index', ['tab' => 'campaigns']))
+        ->assertInertia(fn (Assert $page) => $page->where('campaigns.1.audience', 'account')->where('campaigns.1.recipient', 'QA Investor')
+            ->where('campaigns.0.recipient', null));
+
+    $migration = require database_path('migrations/2026_12_04_090000_allow_broadcast_to_one_account.php');
+    expect(fn () => $migration->down())->toThrow(RuntimeException::class, 'Broadcasts to one account are on record; rollback is refused')
+        // Last: the check's error aborts the test's transaction.
+        ->and(fn () => DB::table('broadcasts')->insert([...Broadcast::query()->where('audience', 'investor')->sole()->getAttributes(),
+            'id' => strtolower((string) Str::ulid()), 'operation_id' => strtolower((string) Str::ulid()), 'recipient_party_id' => $this->investors[0]->party_id]))
+        ->toThrow(QueryException::class, 'broadcast_recipient');
 });

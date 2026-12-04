@@ -2294,6 +2294,14 @@ const en = {
     'admin.messaging.broadcast.placeholder':
         'Why are you sending this? For example: market halted under SEC-R08 while we reconcile.',
     'admin.messaging.broadcast.sent': '{delivered} of {recipients} · {date}',
+    'admin.messaging.broadcast.recipient': 'Email of the account',
+    'admin.messaging.broadcast.preview': 'What will be sent',
+    'admin.messaging.broadcast.reach': {
+        one: 'Goes to {count} account',
+        other: 'Goes to {count} accounts',
+    },
+    'admin.messaging.broadcast.reach_account': 'Goes to {email} only',
+    'admin.messaging.broadcast.to_account': 'One account · {name}',
     'admin.messaging.trigger.platform.announcement':
         'When Compliance or a Super-admin sends a broadcast',
     'admin.messaging.template.account.platform_announcement':
@@ -2328,6 +2336,7 @@ const en = {
     'admin.messaging.audience.business': 'Businesses',
     'admin.messaging.audience.auditor': 'Audit Partners',
     'admin.messaging.audience.everyone': 'Everyone with an account',
+    'admin.messaging.audience.account': 'One account (to test a message)',
     'admin.messaging.audience.staff': 'Rozine staff',
     'admin.messaging.trigger.verification.approved':
         'Compliance approves an identity check',

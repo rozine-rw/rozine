@@ -55,6 +55,7 @@ const props = (
         tab: 'history',
         campaigns: [],
         broadcast: null,
+        audience_sizes: { everyone: 40, investor: 30, business: 6, auditor: 1 },
         older: { url: '/admin/messaging/history?before=b', method: 'get' },
         newest: null,
         ...overrides,
@@ -376,6 +377,7 @@ describe('Messaging History', () => {
                         {
                             id: 'br1',
                             audience: 'investor',
+                            recipient: null,
                             subject: 'Resale market paused',
                             body: 'Trading is paused while we reconcile.',
                             reason: 'SEC-R08 halt.',
@@ -383,6 +385,18 @@ describe('Messaging History', () => {
                             sent_at: '2027-01-22T09:00:00+00:00',
                             recipients: 12,
                             delivered: 7,
+                        },
+                        {
+                            id: 'br2',
+                            audience: 'account',
+                            recipient: 'QA Investor',
+                            subject: 'Test of the halt notice',
+                            body: 'Trading is paused while we reconcile.',
+                            reason: 'Checking the wording on staging.',
+                            actor: 'Ada Admin',
+                            sent_at: '2027-01-22T08:00:00+00:00',
+                            recipients: 1,
+                            delivered: 1,
                         },
                     ],
                 })}
@@ -393,6 +407,9 @@ describe('Messaging History', () => {
 
         expect(line).toHaveTextContent('Investors');
         expect(line).toHaveTextContent(/7 of 12/);
+        expect(rowOf('Test of the halt notice')).toHaveTextContent(
+            'One account · QA Investor',
+        );
         expect(
             screen.queryByRole('button', { name: 'New broadcast' }),
         ).not.toBeInTheDocument();
@@ -436,6 +453,14 @@ describe('Messaging History', () => {
         });
 
         expect(stage).toHaveTextContent('“Market halted” goes to Businesses');
+        // Before sending, staff see how many accounts it reaches and the message itself.
+        const preview = screen.getByRole('region', {
+            name: 'What will be sent',
+        });
+        expect(preview).toHaveTextContent('Goes to 6 accounts');
+        expect(preview).toHaveTextContent(
+            'Market haltedRaises are paused until further notice.',
+        );
         await user.type(within(stage).getByRole('textbox'), 'SEC-R08 halt.');
         await user.click(
             within(stage).getByRole('button', { name: 'Send broadcast' }),
@@ -453,6 +478,60 @@ describe('Messaging History', () => {
                 }),
             },
         ]);
+    });
+
+    it('sends a test to one account by its email, reaching nobody else (QA, 4 Dec 2026)', async () => {
+        const { user } = renderWithUser(
+            <AdminMessaging
+                {...props({
+                    tab: 'campaigns',
+                    broadcast: { url: '/b', method: 'post' },
+                })}
+            />,
+        );
+
+        await user.click(screen.getByRole('button', { name: 'New broadcast' }));
+        const form = screen.getByRole('form', { name: 'Send a broadcast' });
+        await user.selectOptions(
+            within(form).getByRole('combobox', { name: 'Who receives it' }),
+            'account',
+        );
+        await user.type(
+            within(form).getByRole('textbox', { name: 'Subject' }),
+            'Test',
+        );
+        await user.type(
+            within(form).getByRole('textbox', { name: 'Message' }),
+            'Hello.',
+        );
+        const next = within(form).getByRole('button', { name: 'Continue' });
+        expect(next).toBeDisabled();
+        await user.type(
+            within(form).getByRole('textbox', {
+                name: 'Email of the account',
+            }),
+            ' qa-investor@rozine.rw ',
+        );
+        await user.click(next);
+
+        expect(
+            screen.getByRole('region', { name: 'What will be sent' }),
+        ).toHaveTextContent('Goes to qa-investor@rozine.rw only');
+        const stage = screen.getByRole('form', {
+            name: 'Send this broadcast',
+        });
+        expect(stage).toHaveTextContent('“Test” goes to qa-investor@rozine.rw');
+        await user.type(within(stage).getByRole('textbox'), 'Wording check.');
+        await user.click(
+            within(stage).getByRole('button', { name: 'Send broadcast' }),
+        );
+
+        expect(inertia.posts[0]?.data).toEqual(
+            expect.objectContaining({
+                audience: 'account',
+                recipient: 'qa-investor@rozine.rw',
+            }),
+        );
     });
 
     it('puts the broadcast away on cancel at either step (#823)', async () => {

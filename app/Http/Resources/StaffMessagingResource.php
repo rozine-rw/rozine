@@ -27,7 +27,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
  *
  * @phpstan-type Page array{
  *     deliveries: list<FiledDelivery>, older: string|null, automations: list<Automation>, templates: list<Template>, search: string,
- *     paged: bool, roles: list<string>, permissions: list<string>, tab: string, broadcasts: list<SentBroadcast>
+ *     paged: bool, roles: list<string>, permissions: list<string>, tab: string, broadcasts: list<SentBroadcast>,
+ *     audience_sizes: array{everyone: int, investor: int, business: int, auditor: int}
  * }
  */
 class StaffMessagingResource extends JsonResource
@@ -52,6 +53,7 @@ class StaffMessagingResource extends JsonResource
             'automations' => $page['automations'], 'templates' => $page['templates'], 'tab' => $page['tab'], 'campaigns' => $page['broadcasts'],
             'broadcast' => $prefix === '' && in_array('messaging.broadcast', $page['permissions'], true)
                 ? ['url' => route('staff.messaging.broadcast', [], false), 'method' => 'post'] : null,
+            'audience_sizes' => $page['audience_sizes'],
             'older' => $page['older'] === null ? null : $link([...$query, 'before' => $page['older']]),
             'newest' => $page['paged'] ? $link($query) : null];
     }

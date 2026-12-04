@@ -2390,6 +2390,14 @@ const rw: Catalog = {
     'admin.messaging.broadcast.placeholder':
         'Kuki wohereza ubu butumwa? Urugero: isoko ryahagaritswe hakurikijwe SEC-R08 mu gihe tugenzura.',
     'admin.messaging.broadcast.sent': '{delivered} kuri {recipients} · {date}',
+    'admin.messaging.broadcast.recipient': 'Imeri ya konti',
+    'admin.messaging.broadcast.preview': 'Ibizoherezwa',
+    'admin.messaging.broadcast.reach': {
+        one: 'Bizagera kuri konti {count}',
+        other: 'Bizagera kuri konti {count}',
+    },
+    'admin.messaging.broadcast.reach_account': 'Bizagera kuri {email} gusa',
+    'admin.messaging.broadcast.to_account': 'Konti imwe · {name}',
     'admin.messaging.trigger.platform.announcement':
         'Iyo Ubugenzuzi cyangwa Super-admin yohereje ubutumwa rusange',
     'admin.messaging.template.account.platform_announcement':
@@ -2425,6 +2433,7 @@ const rw: Catalog = {
     'admin.messaging.audience.business': 'Ibigo',
     'admin.messaging.audience.auditor': 'Abafatanyabikorwa mu igenzura',
     'admin.messaging.audience.everyone': 'Abafite konti bose',
+    'admin.messaging.audience.account': 'Konti imwe (kugerageza ubutumwa)',
     'admin.messaging.audience.staff': 'Abakozi ba Rozine',
     'admin.messaging.trigger.verification.approved':
         'Ishami ry’iyubahirizwa ryemeje igenzura ry’umwirondoro',
