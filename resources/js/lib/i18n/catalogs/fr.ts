@@ -9447,6 +9447,7 @@ const fr: Catalog = {
     'admin.exceptions.kind.audit': 'Audit éclair en retard',
     'admin.exceptions.kind.complaint': 'Réclamation',
     'admin.exceptions.kind.cart_release': 'Libération de panier',
+    'admin.exceptions.kind.disbursement': 'Levée non versée',
     'admin.exceptions.handle': 'Traiter',
     'admin.exceptions.handle_named': 'Traiter {reference}',
     'admin.exceptions.due': 'Échéance {time}',

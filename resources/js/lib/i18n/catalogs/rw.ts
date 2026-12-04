@@ -9405,6 +9405,7 @@ const rw: Catalog = {
     'admin.exceptions.kind.audit': 'Igenzura ryihuse ryatinze',
     'admin.exceptions.kind.complaint': 'Ikirego',
     'admin.exceptions.kind.cart_release': "Irekurwa ry'agakapu",
+    'admin.exceptions.kind.disbursement': 'Amafaranga atarishyurwa',
     'admin.exceptions.handle': 'Kurikirana',
     'admin.exceptions.handle_named': 'Kurikirana {reference}',
     'admin.exceptions.due': 'Kigomba gukemurwa {time}',
