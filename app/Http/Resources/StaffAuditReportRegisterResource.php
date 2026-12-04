@@ -32,6 +32,19 @@ class StaffAuditReportRegisterResource extends JsonResource
     /** The states whose sealed report may be downloaded: not while the Business may still co-sign or dispute it. */
     private const array DOWNLOADABLE = ['sealed', 'published', 'amended'];
 
+    /**
+     * Remind whoever owes the row's next step, at most once a Kigali day; null when nobody owes one
+     * or they were already reminded today. The caller checks `audit.assignments.manage`.
+     *
+     * @return array{url: string, method: string}|null
+     */
+    public static function remind(string $assignmentId, ?string $owes, ?string $remindedAt): ?array
+    {
+        return $owes !== null
+            && ($remindedAt === null || CarbonImmutable::parse($remindedAt)->setTimezone('Africa/Kigali')->format('Y-m-d') !== now('Africa/Kigali')->format('Y-m-d'))
+            ? ['url' => route('staff.reports.remind', ['assignment' => $assignmentId], false), 'method' => 'post'] : null;
+    }
+
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
@@ -39,7 +52,6 @@ class StaffAuditReportRegisterResource extends JsonResource
         $page = $this->resource;
         $rows = $page['rows'];
         $manage = in_array('audit.assignments.manage', $page['permissions'], true);
-        $today = now('Africa/Kigali')->format('Y-m-d');
         $in = fn (?array $states): array => $states === null ? $rows : array_values(array_filter($rows, fn (array $row): bool => in_array($row['status'], $states, true)));
         $timed = array_filter($rows, fn (array $row): bool => $row['sealed_at'] !== null && $row['due_at'] !== null);
         $onTime = count(array_filter($timed, fn (array $row): bool => $row['sealed_at'] <= $row['due_at']));
@@ -53,9 +65,7 @@ class StaffAuditReportRegisterResource extends JsonResource
             'links' => [
                 'pdf' => $row['report_id'] !== null && $row['sealed_at'] !== null && in_array($row['status'], self::DOWNLOADABLE, true)
                     ? ['url' => route('staff.reports.pdf', ['report' => $row['report_id']], false), 'method' => 'get'] : null,
-                'remind' => $manage && $row['owes'] !== null
-                    && ($row['reminded_at'] === null || CarbonImmutable::parse($row['reminded_at'])->setTimezone('Africa/Kigali')->format('Y-m-d') !== $today)
-                    ? ['url' => route('staff.reports.remind', ['assignment' => $row['assignment_id']], false), 'method' => 'post'] : null,
+                'remind' => $manage ? self::remind($row['assignment_id'], $row['owes'], $row['reminded_at']) : null,
             ]];
 
         return ['contract_version' => 'staff-audit-report-register-v1', 'server_time' => now()->toIso8601String(),

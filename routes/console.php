@@ -49,4 +49,6 @@ Schedule::command('staging:record-audit-sources')->everyMinute()->withoutOverlap
 Schedule::command('staging:open-monthly-audit')->everyFiveMinutes()->withoutOverlapping(10)
     ->when(fn (): bool => app(UatMoneySimulation::class)->active());
 
+Schedule::command('broadcasts:deliver')->everyMinute()->withoutOverlapping(5);
+
 Schedule::command('changes:prune')->daily()->withoutOverlapping(60);

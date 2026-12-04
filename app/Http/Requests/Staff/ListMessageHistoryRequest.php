@@ -17,6 +17,7 @@ class ListMessageHistoryRequest extends FormRequest
     /** @return array<string, list<string>> */
     public function rules(): array
     {
-        return ['q' => ['sometimes', 'nullable', 'string', 'max:120'], 'before' => ['sometimes', 'nullable', 'ulid']];
+        return ['q' => ['sometimes', 'nullable', 'string', 'max:120'], 'before' => ['sometimes', 'nullable', 'ulid'],
+            'tab' => ['sometimes', 'nullable', 'in:automations,templates,campaigns,history']];
     }
 }

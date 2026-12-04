@@ -65,8 +65,10 @@ use App\Http\Controllers\StaffAccountRecoveryController;
 use App\Http\Controllers\StaffActivityController;
 use App\Http\Controllers\StaffApplicationReleaseController;
 use App\Http\Controllers\StaffArrearsController;
+use App\Http\Controllers\StaffAuditOperationsController;
 use App\Http\Controllers\StaffAuditorDirectoryController;
 use App\Http\Controllers\StaffAuditReportController;
+use App\Http\Controllers\StaffBroadcastController;
 use App\Http\Controllers\StaffBusinessDirectoryController;
 use App\Http\Controllers\StaffCartReleaseController;
 use App\Http\Controllers\StaffComplaintController;
@@ -394,6 +396,9 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
 Route::get('admin/notes', StaffNotesController::class)
     ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.notes.index');
 
+Route::get('admin/audits', StaffAuditOperationsController::class)
+    ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.audits.index');
+
 Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->prefix('admin/reports')->name('staff.reports.')->group(function (): void {
     Route::get('/', [StaffAuditReportController::class, 'index'])->name('index');
     Route::post('{assignment}/remind', [StaffAuditReportController::class, 'remind'])->whereUlid('assignment')->name('remind');
@@ -468,6 +473,7 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
     Route::get('admin/activity/exports/{export}', [StaffActivityController::class, 'export'])->whereUuid('export')->name('staff.events.exports.download');
     Route::get('admin/reconciliation', StaffReconciliationController::class)->name('staff.reconciliation.index');
     Route::get('admin/messaging/history', StaffMessagingController::class)->name('staff.messaging.index');
+    Route::post('admin/messaging/broadcasts', StaffBroadcastController::class)->name('staff.messaging.broadcast');
     Route::get('admin/ledger', StaffLedgerController::class)->name('staff.ledger.index');
     Route::post('admin/ledger/{entry}/corrections', StaffLedgerCorrectionController::class)->whereUlid('entry')->name('staff.ledger.correct');
     Route::get('admin/exceptions', StaffExceptionsController::class)->name('staff.exceptions.index');

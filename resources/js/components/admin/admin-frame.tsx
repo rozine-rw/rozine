@@ -274,6 +274,12 @@ const GLYPHS: Record<AdminFrameSection, ReactNode> = {
             />
         </>
     ),
+    audits: (
+        <>
+            <circle cx="12" cy="13" r="7.5" />
+            <path d="M12 9.5V13l2.5 1.5M10 3h4" strokeLinecap="round" />
+        </>
+    ),
     reports: (
         <>
             <path d="M6 3h8l4 4v14H6Z" strokeLinejoin="round" />
@@ -342,7 +348,10 @@ const GROUPS: {
         group: 'capital',
         items: ['applications', 'notes', 'primary_market', 'secondary_market'],
     },
-    { group: 'oversight', items: ['reports', 'risk', 'compliance'] },
+    {
+        group: 'oversight',
+        items: ['audits', 'reports', 'risk', 'compliance'],
+    },
     {
         group: 'treasury',
         items: ['payments', 'ratings', 'deferrals', 'plus', 'finance'],

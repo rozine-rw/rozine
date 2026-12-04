@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import AdminMessaging from '@/pages/admin/messaging';
 import type { AdminMessagingProps, MessageHistoryRow } from '@/types/admin';
 import reconciliationFixture from '../../../resources/fixtures/ui/admin-reconciliation.json';
+import { renderWithUser } from '../helpers/render-with-user';
 import { inertia, resetInertia } from './inertia-mock';
 
 vi.mock('@inertiajs/react', () => import('./inertia-mock'));
@@ -51,6 +52,9 @@ const props = (
         ],
         automations: [],
         templates: [],
+        tab: 'history',
+        campaigns: [],
+        broadcast: null,
         older: { url: '/admin/messaging/history?before=b', method: 'get' },
         newest: null,
         ...overrides,
@@ -361,5 +365,116 @@ describe('Messaging History', () => {
         expect(
             screen.queryAllByRole('button', { name: /new campaign/i }),
         ).toHaveLength(0);
+    });
+
+    it('lists broadcasts with their audience and how far each has gone out, opening on Campaigns when asked (#823)', () => {
+        render(
+            <AdminMessaging
+                {...props({
+                    tab: 'campaigns',
+                    campaigns: [
+                        {
+                            id: 'br1',
+                            audience: 'investor',
+                            subject: 'Resale market paused',
+                            body: 'Trading is paused while we reconcile.',
+                            reason: 'SEC-R08 halt.',
+                            actor: 'Ada Admin',
+                            sent_at: '2027-01-22T09:00:00+00:00',
+                            recipients: 12,
+                            delivered: 7,
+                        },
+                    ],
+                })}
+            />,
+        );
+
+        const line = rowOf('Resale market paused');
+
+        expect(line).toHaveTextContent('Investors');
+        expect(line).toHaveTextContent(/7 of 12/);
+        expect(
+            screen.queryByRole('button', { name: 'New broadcast' }),
+        ).not.toBeInTheDocument();
+    });
+
+    it('sends a broadcast once a subject, message and reason are written (#823)', async () => {
+        const { user } = renderWithUser(
+            <AdminMessaging
+                {...props({
+                    tab: 'campaigns',
+                    broadcast: {
+                        url: '/admin/messaging/broadcasts',
+                        method: 'post',
+                    },
+                })}
+            />,
+        );
+
+        await user.click(screen.getByRole('button', { name: 'New broadcast' }));
+        const form = screen.getByRole('form', { name: 'Send a broadcast' });
+        const next = within(form).getByRole('button', { name: 'Continue' });
+
+        expect(next).toBeDisabled();
+        await user.selectOptions(
+            within(form).getByRole('combobox', { name: 'Who receives it' }),
+            'business',
+        );
+        await user.type(
+            within(form).getByRole('textbox', { name: 'Subject' }),
+            ' Market halted ',
+        );
+        expect(next).toBeDisabled();
+        await user.type(
+            within(form).getByRole('textbox', { name: 'Message' }),
+            'Raises are paused until further notice.',
+        );
+        await user.click(next);
+
+        const stage = screen.getByRole('form', {
+            name: 'Send this broadcast',
+        });
+
+        expect(stage).toHaveTextContent('“Market halted” goes to Businesses');
+        await user.type(within(stage).getByRole('textbox'), 'SEC-R08 halt.');
+        await user.click(
+            within(stage).getByRole('button', { name: 'Send broadcast' }),
+        );
+
+        expect(inertia.posts).toEqual([
+            {
+                url: '/admin/messaging/broadcasts',
+                data: expect.objectContaining({
+                    audience: 'business',
+                    subject: 'Market halted',
+                    body: 'Raises are paused until further notice.',
+                    reason: 'SEC-R08 halt.',
+                    request_id: expect.any(String),
+                }),
+            },
+        ]);
+    });
+
+    it('puts the broadcast away on cancel at either step (#823)', async () => {
+        const { user } = renderWithUser(
+            <AdminMessaging
+                {...props({
+                    tab: 'campaigns',
+                    broadcast: { url: '/b', method: 'post' },
+                })}
+            />,
+        );
+
+        await user.click(screen.getByRole('button', { name: 'New broadcast' }));
+        await user.click(screen.getByRole('button', { name: 'Cancel' }));
+        await user.click(screen.getByRole('button', { name: 'New broadcast' }));
+        await user.type(screen.getByRole('textbox', { name: 'Subject' }), 'S');
+        await user.type(screen.getByRole('textbox', { name: 'Message' }), 'M');
+        await user.click(screen.getByRole('button', { name: 'Continue' }));
+        await user.click(screen.getByRole('button', { name: 'Cancel' }));
+        expect(
+            screen.getByRole('button', { name: 'New broadcast' }),
+        ).toBeInTheDocument();
+        expect(inertia.posts).toEqual([]);
     });
 });

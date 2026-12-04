@@ -2356,6 +2356,28 @@ const rw: Catalog = {
     'admin.design.messaging.campaigns.title': 'Ubukangurambaga',
     'admin.design.messaging.campaigns.empty':
         'Nta bukangurambaga bwo kwerekana ubu.',
+    'admin.messaging.broadcast.open': 'Ubutumwa rusange bushya',
+    'admin.messaging.broadcast.title': 'Ohereza ubutumwa rusange',
+    'admin.messaging.broadcast.explain':
+        'Ku ihagarikwa ry’isoko, isozwa ry’ibikorwa cyangwa ikindi buri konti igomba kumenya. Buri muntu abubona muri porogaramu no kuri imeyili.',
+    'admin.messaging.broadcast.audience': 'Ababuhabwa',
+    'admin.messaging.broadcast.subject': 'Umutwe',
+    'admin.messaging.broadcast.body': 'Ubutumwa',
+    'admin.messaging.broadcast.cancel': 'Hagarika',
+    'admin.messaging.broadcast.continue': 'Komeza',
+    'admin.messaging.broadcast.stage_title': 'Ohereza ubu butumwa rusange',
+    'admin.messaging.broadcast.stage_body':
+        '“{subject}” bwoherezwa kuri {audience} muri porogaramu no kuri imeyili. Ntibushobora kugarurwa bumaze koherezwa.',
+    'admin.messaging.broadcast.cta': 'Ohereza ubutumwa',
+    'admin.messaging.broadcast.placeholder':
+        'Kuki wohereza ubu butumwa? Urugero: isoko ryahagaritswe hakurikijwe SEC-R08 mu gihe tugenzura.',
+    'admin.messaging.broadcast.sent': '{delivered} kuri {recipients} · {date}',
+    'admin.messaging.trigger.platform.announcement':
+        'Iyo Ubugenzuzi cyangwa Super-admin yohereje ubutumwa rusange',
+    'admin.messaging.template.account.platform_announcement':
+        'Ubutumwa buvuye kuri Rozine',
+    'investor.notices.platform.announcement.title':
+        'Ubutumwa buvuye kuri Rozine',
     'admin.design.messaging.history.title': 'Amateka',
     'admin.design.messaging.history.empty': 'Nta butumwa bwo kwerekana ubu.',
     'admin.messaging.col.recipient': 'Uwakiriye',
@@ -9949,6 +9971,44 @@ const rw: Catalog = {
     'admin.coverage.status.standing':
         'Uruhushya cyangwa uko ahagaze ntibigezweho',
     'admin.servicing.title': 'Inguzanyo ziri kwishyurwa',
+    'admin.nav.audits': 'Ibikorwa by’igenzura',
+    'admin.section.audits.title': 'Ibikorwa by’igenzura',
+    'admin.section.audits.subtitle':
+        'Igenzura ryose rikiri mu nzira, kuva ryoherejwe kugeza risinywe. Rifungure ukore kuri paji y’ikigo.',
+    'admin.section.audits.search': 'Shakisha…',
+    'admin.audits.caption':
+        'Igenzura ryatinze n’iryo nta mufatanyabikorwa ushobora gufata riza mbere muri Bikeneye igikorwa. Icyemezo cyose gifatirwa kuri paji y’ikigo.',
+    'admin.audits.reports_link': 'Ikurikirana ry’amaraporo',
+    'admin.audits.stats.needs_action': 'Bikeneye igikorwa',
+    'admin.audits.stats.flash': 'Igenzura rya Flash rifunguye',
+    'admin.audits.stats.dispatching': 'Bitegereje umufatanyabikorwa',
+    'admin.audits.stats.cosign': 'Byashyizweho kashe, bitarasohoka',
+    'admin.audits.filter': 'Icyiciro cy’igenzura',
+    'admin.audits.tab.needs_action': 'Bikeneye igikorwa',
+    'admin.audits.tab.flash': 'Flash amasaha 24',
+    'admin.audits.tab.dispatching': 'Kohereza',
+    'admin.audits.tab.fieldwork': 'Ku kibuga',
+    'admin.audits.tab.cosign': 'Gusinya',
+    'admin.audits.tab.sealed': 'Byasohotse',
+    'admin.audits.tab.all': 'Byose',
+    'admin.audits.table': 'Igenzura',
+    'admin.audits.col.business': 'Ikigo',
+    'admin.audits.col.stage': 'Icyiciro',
+    'admin.audits.col.partner': 'Umufatanyabikorwa w’igenzura',
+    'admin.audits.col.clock': 'Igihe',
+    'admin.audits.col.action': 'Igikorwa',
+    'admin.audits.stage.waiting': 'Bitegereje koherezwa',
+    'admin.audits.stage.offered': 'Byatanzwe',
+    'admin.audits.stage.needs_partner':
+        'Nta mufatanyabikorwa ushobora kubifata',
+    'admin.audits.accept_by': 'Kwemera mbere ya {date}',
+    'admin.audits.late': 'Byatinze',
+    'admin.audits.left': 'Hasigaye {time}',
+    'admin.audits.overdue_by': 'Byarenzeho {time}',
+    'admin.audits.open': 'Fungura',
+    'admin.audits.open_named': 'Fungura {business}',
+    'admin.audits.empty_title': 'Nta kintu kirimo',
+    'admin.audits.empty_body': 'Nta genzura riri kuri iki cyiciro ubu.',
     'admin.nav.arrears': 'Ibirarane',
     'admin.section.arrears.title': 'Ibirarane n’ibyananiranye',
     'admin.section.arrears.subtitle':
