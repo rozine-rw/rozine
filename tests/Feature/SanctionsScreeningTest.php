@@ -291,14 +291,17 @@ it('matches the stub list by its words in any order, ignoring case, accents and 
         ->and($lists->matches(' - '))->toBe([]);
 });
 
-it('flags the staging QA test account on staging only', function (string $environment, array $expected): void {
+it('flags the staging QA test accounts on staging only', function (string $environment, bool $flagged): void {
     app()->detectEnvironment(fn (): string => $environment);
+    $lists = app(ScreeningLists::class);
 
-    expect(app(ScreeningLists::class)->matches('QA KYC Tester 3'))->toBe($expected);
+    foreach (['QA KYC Tester 3', 'QA KYC Tester 2'] as $tester) {
+        expect($lists->matches($tester))->toBe($flagged ? [['list' => 'UN', 'entry' => $tester]] : []);
+    }
 })->with([
-    'staging' => ['uat', [['list' => 'UN', 'entry' => 'QA KYC Tester 3']]],
-    'production' => ['production', []],
-    'tests' => ['testing', []],
+    'staging' => ['uat', true],
+    'production' => ['production', false],
+    'tests' => ['testing', false],
 ]);
 
 it('keeps screening cases append-only and on record past a rollback', function (): void {
