@@ -7,6 +7,7 @@ namespace App\Infrastructure\Identity;
 use App\Application\Identity\Contracts\InvestorDirectoryStore;
 use App\Models\InvestorVerification;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -80,7 +81,8 @@ final class EloquentInvestorDirectoryStore implements InvestorDirectoryStore
                 $version = (array) $version;
 
                 return ['id' => (string) $version['id'], 'at' => (string) $version['created_at'], 'actor' => (string) ($version['name'] ?? ''),
-                    'command' => (string) $version['command'], 'reason' => $version['reason'] === null ? null : (string) $version['reason']];
+                    'command' => (string) $version['command'], // The column is encrypted at rest (the model's cast), so this raw read decrypts it (QA #893).
+                    'reason' => $version['reason'] === null ? null : Crypt::decryptString((string) $version['reason'])];
             })->all())];
     }
 
