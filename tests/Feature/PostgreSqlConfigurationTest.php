@@ -175,7 +175,10 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     $servicingPayouts = require database_path('migrations/2026_11_14_120000_create_servicing_payouts.php');
     $disbursementPayouts = require database_path('migrations/2026_11_19_180000_add_disbursement_payout_entries.php');
     $concurrentReservations = require database_path('migrations/2026_11_19_200000_allow_concurrent_secondary_reservations.php');
+    // Ledger corrections rebind the ledger kinds last, so they come off first and go back last.
+    $ledgerCorrections = require database_path('migrations/2026_12_03_190000_add_ledger_corrections.php');
     $secondaryMarket = require database_path('migrations/2026_11_11_060000_create_secondary_market_tables.php');
+    $ledgerCorrections->down();
     $concurrentReservations->down();
     $disbursementPayouts->down();
     $servicingPayouts->down();
@@ -537,6 +540,7 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     $servicingPayouts->up();
     $disbursementPayouts->up();
     $concurrentReservations->up();
+    $ledgerCorrections->up();
     expect(Schema::hasColumn('business_photos', 'url'))->toBeTrue();
     expect(Schema::hasTable('investor_cart_lines'))->toBeTrue()
         ->and(DB::scalar("SELECT count(*) FROM pg_constraint WHERE conname = 'investor_cart_line_units'"))->toBe(1);
