@@ -80,6 +80,7 @@ import RoleAccessRequestController from './RoleAccessRequestController'
 import RoleBookmarkController from './RoleBookmarkController'
 import Settings from './Settings'
 import StaffNotesController from './StaffNotesController'
+import StaffAuditOperationsController from './StaffAuditOperationsController'
 import StaffAuditReportController from './StaffAuditReportController'
 import StaffPolicyChangeController from './StaffPolicyChangeController'
 import StaffSectionController from './StaffSectionController'
@@ -179,6 +180,7 @@ const Controllers = {
     RoleBookmarkController: Object.assign(RoleBookmarkController, RoleBookmarkController),
     Settings: Object.assign(Settings, Settings),
     StaffNotesController: Object.assign(StaffNotesController, StaffNotesController),
+    StaffAuditOperationsController: Object.assign(StaffAuditOperationsController, StaffAuditOperationsController),
     StaffAuditReportController: Object.assign(StaffAuditReportController, StaffAuditReportController),
     StaffPolicyChangeController: Object.assign(StaffPolicyChangeController, StaffPolicyChangeController),
     StaffSectionController: Object.assign(StaffSectionController, StaffSectionController),

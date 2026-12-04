@@ -3,6 +3,7 @@ import audit from './audit'
 import disbursements from './disbursements'
 import applications from './applications'
 import notes from './notes'
+import audits from './audits'
 import reports from './reports'
 import policies from './policies'
 import sections from './sections'
@@ -117,6 +118,7 @@ const staffNamespace = {
     disbursements: Object.assign(disbursements, disbursements),
     applications: Object.assign(applications, applications),
     notes: Object.assign(notes, notes),
+    audits: Object.assign(audits, audits),
     reports: Object.assign(reports, reports),
     policies: Object.assign(policies, policies),
     sections: Object.assign(sections, sections),

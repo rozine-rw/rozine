@@ -65,6 +65,7 @@ export type StaffViewer = {
  * shows one only when its link is sent.
  */
 export type AdminOptionalSection =
+    | 'audits'
     | 'arrears'
     | 'book'
     | 'exceptions'
