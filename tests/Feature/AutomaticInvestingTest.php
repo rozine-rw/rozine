@@ -239,8 +239,10 @@ it('counts a failed purchase and releases any hold it left', function (): void {
     ($this->acknowledge)();
     ($this->settings)()->assertSessionHasNoErrors();
     $real = app(PrimaryCheckout::class);
-    $mode = new stdClass;
-    $mode->now = 'refused';
+    $mode = new class
+    {
+        public string $now = 'refused';
+    };
     app()->instance(PrimaryCheckout::class, Mockery::mock(PrimaryCheckout::class, function ($checkout) use ($mode, $real): void {
         $checkout->shouldReceive('reserve')->andReturnUsing(fn (int $user, int $revision, string $campaign, string $units, string $request, Closure $admit): array => $mode->now === 'refused'
             ? ['code' => 'RESERVATION_REFUSED'] : $real->reserve($user, $revision, $campaign, $units, $request, $admit));
