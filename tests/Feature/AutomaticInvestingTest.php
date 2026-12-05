@@ -70,6 +70,11 @@ function automaticCatalogue(string $band, string $industry, array $extra = []): 
 
         public function card(string $campaignId): ?array
         {
+            // A factory campaign has no published payload to read: it reads as a raise with no card.
+            $payload = BusinessCampaign::query()->whereKey($campaignId)->first()?->payload;
+            if (is_array($payload) && ! array_key_exists('campaign_id', $payload)) {
+                return null;
+            }
             $card = $this->real->card($campaignId);
 
             return $card === null ? null : $this->dress($card);
