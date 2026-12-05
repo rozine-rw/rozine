@@ -107,6 +107,7 @@ import StaffArrearsController from './StaffArrearsController'
 import StaffRoleApplicationController from './StaffRoleApplicationController'
 import StaffStagingMailTesterController from './StaffStagingMailTesterController'
 import BusinessPerkCounterController from './BusinessPerkCounterController'
+import InvestorNearbyAlertController from './InvestorNearbyAlertController'
 import InvestorPerkUseController from './InvestorPerkUseController'
 
 const Controllers = {
@@ -219,6 +220,7 @@ const Controllers = {
     StaffRoleApplicationController: Object.assign(StaffRoleApplicationController, StaffRoleApplicationController),
     StaffStagingMailTesterController: Object.assign(StaffStagingMailTesterController, StaffStagingMailTesterController),
     BusinessPerkCounterController: Object.assign(BusinessPerkCounterController, BusinessPerkCounterController),
+    InvestorNearbyAlertController: Object.assign(InvestorNearbyAlertController, InvestorNearbyAlertController),
     InvestorPerkUseController: Object.assign(InvestorPerkUseController, InvestorPerkUseController),
 }
 

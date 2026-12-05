@@ -7209,6 +7209,32 @@ const rw: Catalog = {
     'investor.profile.member_since': 'Umunyamuryango kuva {date}',
     'investor.profile.item.linked': 'Konti zahujwe',
     'investor.profile.item.statements': "Inyandiko z'imari n'imisoro",
+    'investor.profile.item.alerts': 'Imenyesha',
+    'investor.nearby.settings.switch':
+        'Menyesha iyo ndi hafi y’ubucuruzi nashoyemo imari',
+    'investor.nearby.settings.consent':
+        'Iyo ibi bifunguye, iyi telefoni igereranya aho iri n’aho ubucuruzi ufitemo imigabane bwemejwe buri, ku bucuruzi bwerekana aho buri neza. Rozine imenyeshwa gusa ubucuruzi wari wegereye n’igihe, ntimenya aho uri, kandi ntibika aho uri. Kubifunga bisiba aho hantu kuri iyi telefoni.',
+    'investor.nearby.settings.limits':
+        'Ubona imenyesha rimwe gusa ku munsi, kandi abiri gusa ku bucuruzi bumwe mu minsi 7.',
+    'investor.nearby.settings.open_only':
+        'Kuri porogaramu ya murandasi, imenyesha rigaragara gusa iyo Rozine ifunguye.',
+    'investor.nearby.settings.on_since': 'Bifunguye kuva {date}.',
+    'investor.nearby.settings.off': 'Bifunze.',
+    'investor.nearby.settings.saving': 'Biri kubikwa…',
+    'investor.nearby.settings.denied':
+        'Aho uri harabujijwe kuri Rozine kuri iyi telefoni. Byemere mu igenamiterere rya mushakisha, hanyuma wongere ufungure imenyesha.',
+    'investor.nearby.settings.unsupported':
+        'Iyi mushakisha ntishobora gutanga aho uri, imenyesha ry’aho uri hafi ntirishobora gukora hano.',
+    'investor.nearby.settings.failed':
+        'Ntitwashoboye kubika icyo wahisemo. Ongera ugerageze.',
+    'investor.nearby.alert':
+        'Uri muri metero {distance} uvuye kuri {name}, bumwe mu bucuruzi bwawe.',
+    'investor.nearby.perk': {
+        one: 'Igabanyirizwa ryawe ry’umushoramari rikora hano ({offer}): usigaranye inshuro {count} uku kwezi.',
+        other: 'Igabanyirizwa ryawe ry’umushoramari rikora hano ({offer}): usigaranye inshuro {count} uku kwezi.',
+    },
+    'investor.nearby.open': 'Fungura',
+    'investor.nearby.dismiss': 'Funga',
     'investor.profile.item.automation': 'Gushora mu buryo bwikora',
     'investor.profile.item.verification': "Igenzura ry'umwirondoro",
     'investor.profile.item.terms': "Amabwiriza n'Amategeko",

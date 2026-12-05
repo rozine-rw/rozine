@@ -30,8 +30,10 @@ it('installs Business deposit records behind an in-flight Investor posting witho
     $concurrentReservations = require database_path('migrations/2026_11_19_200000_allow_concurrent_secondary_reservations.php');
     // Ledger corrections rebind the ledger kinds last, so they come off first and go back last.
     $ledgerCorrections = require database_path('migrations/2026_12_03_190000_add_ledger_corrections.php');
+    // The sale proceeds wallet rebinds the ledger kinds after ledger corrections, so it comes off first and goes back last.
+    $saleProceeds = require database_path('migrations/2026_12_05_040000_add_sale_proceeds_wallet.php');
     $secondaryMarket = require database_path('migrations/2026_11_11_060000_create_secondary_market_tables.php');
-    $restore = function () use ($migration, $businessRepayments, $businessWithdrawals, $platformFee, $automaticDisbursement, $secondaryMarket, $servicingPayouts, $disbursementPayouts, $concurrentReservations, $ledgerCorrections): void {
+    $restore = function () use ($migration, $businessRepayments, $businessWithdrawals, $platformFee, $automaticDisbursement, $secondaryMarket, $servicingPayouts, $disbursementPayouts, $concurrentReservations, $ledgerCorrections, $saleProceeds): void {
         if (! Schema::hasTable('business_deposit_intents')) {
             $migration->up();
         }
@@ -44,7 +46,9 @@ it('installs Business deposit records behind an in-flight Investor posting witho
         $disbursementPayouts->up();
         $concurrentReservations->up();
         $ledgerCorrections->up();
+        $saleProceeds->up();
     };
+    $saleProceeds->down();
     $ledgerCorrections->down();
     $concurrentReservations->down();
     $disbursementPayouts->down();

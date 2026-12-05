@@ -1,6 +1,7 @@
 import { Head, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { FloatingHold } from '@/components/investor/floating-hold';
+import { NearbyAlertWatch } from '@/components/investor/nearby-alerts';
 import { RiskGate } from '@/components/investor/risk-gate';
 import { AppFrame } from '@/components/rozine/app-frame';
 import { useChangeBeacon } from '@/hooks/use-change-beacon';
@@ -121,6 +122,7 @@ export function InvestorShell({
             {children}
             <FloatingHold wallet={links.wallet} raised={showTabBar ?? true} />
             <RiskGate />
+            <NearbyAlertWatch />
         </AppFrame>
     );
 }

@@ -264,6 +264,12 @@ it('rolls the unused report schema back and reapplies it without rewriting legac
     $secondaryMarket = require database_path('migrations/2026_11_11_060000_create_secondary_market_tables.php');
     // Ledger corrections rebind the ledger entry sources after the payouts, so they come off first and go back last.
     $ledgerCorrections = require database_path('migrations/2026_12_03_190000_add_ledger_corrections.php');
+    // Scheduled raises reference business application releases.
+    $scheduledRaises = require database_path('migrations/2026_12_05_140000_create_scheduled_raises.php');
+    $scheduledRaises->down();
+    // The standby reserve references automatic investing settings and primary reservations.
+    $automaticStandby = require database_path('migrations/2026_12_05_160000_create_automatic_standby.php');
+    $automaticStandby->down();
     $automaticInvesting = require database_path('migrations/2026_12_05_030000_create_automatic_investing_tables.php');
     $automaticInvesting->down();
     $ledgerCorrections->down();
@@ -399,6 +405,8 @@ it('rolls the unused report schema back and reapplies it without rewriting legac
     $concurrentReservations->up();
     $ledgerCorrections->up();
     $automaticInvesting->up();
+    $automaticStandby->up();
+    $scheduledRaises->up();
     expect($closingAuthorityShape())->toEqual($originalClosingAuthority);
     expect(DB::scalar("SELECT count(*) FROM pg_trigger WHERE tgname IN ('primary_issued_closing_complete', 'primary_funded_closing_complete')"))->toBe(2);
     expect(DB::select($primaryGuardQuery))->toEqual($primaryGuards)

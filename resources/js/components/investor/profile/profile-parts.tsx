@@ -125,6 +125,7 @@ const MENU: { key: MenuKey; icon: IconName }[] = [
     { key: 'personal', icon: 'person' },
     { key: 'plan', icon: 'flash' },
     { key: 'automation', icon: 'repeat' },
+    { key: 'alerts', icon: 'bell' },
     { key: 'security', icon: 'lock' },
     { key: 'linked', icon: 'card' },
     { key: 'statements', icon: 'receipt' },

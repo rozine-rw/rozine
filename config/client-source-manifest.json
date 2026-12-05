@@ -84,6 +84,7 @@
         "resources/js/actions/App/Http/Controllers/InvestorHoldingController.ts",
         "resources/js/actions/App/Http/Controllers/InvestorLotController.ts",
         "resources/js/actions/App/Http/Controllers/InvestorMarketController.ts",
+        "resources/js/actions/App/Http/Controllers/InvestorNearbyAlertController.ts",
         "resources/js/actions/App/Http/Controllers/InvestorNoticesController.ts",
         "resources/js/actions/App/Http/Controllers/InvestorPerkUseController.ts",
         "resources/js/actions/App/Http/Controllers/InvestorPortfolioController.ts",
@@ -359,6 +360,7 @@
         "resources/js/routes/investor/holdings/index.ts",
         "resources/js/routes/investor/index.ts",
         "resources/js/routes/investor/lots/index.ts",
+        "resources/js/routes/investor/nearby/index.ts",
         "resources/js/routes/investor/notices/index.ts",
         "resources/js/routes/investor/perks/index.ts",
         "resources/js/routes/investor/perks/uses/index.ts",
@@ -464,6 +466,7 @@
         "resources/js/types/legal.ts",
         "resources/js/types/money.ts",
         "resources/js/types/navigation.ts",
+        "resources/js/types/nearby.ts",
         "resources/js/types/operation.ts",
         "resources/js/types/perks.ts",
         "resources/js/types/role-application.ts",
@@ -722,6 +725,7 @@
         "resources/js/components/investor/market/filter-pill.tsx",
         "resources/js/components/investor/market/resale.tsx",
         "resources/js/components/investor/monthly-updates.tsx",
+        "resources/js/components/investor/nearby-alerts.tsx",
         "resources/js/components/investor/notices/notices-panel.tsx",
         "resources/js/components/investor/portfolio/earnings-card.tsx",
         "resources/js/components/investor/portfolio/holding-card.tsx",
@@ -859,6 +863,7 @@
         "resources/js/lib/investor/links.ts",
         "resources/js/lib/investor/map-clusters.ts",
         "resources/js/lib/investor/map-engine.ts",
+        "resources/js/lib/investor/nearby-alerts.ts",
         "resources/js/lib/investor/server-clock.ts",
         "resources/js/lib/investor/use-fit-scale.ts",
         "resources/js/lib/investor/use-wide.ts",
@@ -978,10 +983,10 @@
         "resources/js/pages/welcome.tsx"
     ],
     "counts": {
-        "totalTrackedSources": 947,
-        "generated": 422,
-        "declarationOnly": 23,
-        "authoredExecutable": 502
+        "totalTrackedSources": 952,
+        "generated": 424,
+        "declarationOnly": 24,
+        "authoredExecutable": 504
     },
-    "coverageSetSha256": "ff4490f2aa92133f3e4c09019f71d4c952ec1c997c8bc4d457e1320a3e8bab57"
+    "coverageSetSha256": "aec11a50f992fd59643e052d198965e4fa81bbf703695e38fde56a615629b1f2"
 }

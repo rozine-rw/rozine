@@ -50,6 +50,7 @@ use App\Http\Controllers\InvestorDealsController;
 use App\Http\Controllers\InvestorHoldingController;
 use App\Http\Controllers\InvestorLotController;
 use App\Http\Controllers\InvestorMarketController;
+use App\Http\Controllers\InvestorNearbyAlertController;
 use App\Http\Controllers\InvestorNoticesController;
 use App\Http\Controllers\InvestorPerkUseController;
 use App\Http\Controllers\InvestorPortfolioController;
@@ -571,6 +572,14 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
     Route::get('{business}/perks/guide', [BusinessPerkCounterController::class, 'guide'])->whereUlid('business')->name('perks.guide');
     Route::post('{business}/perks/locations/{site}/code', [BusinessPerkCounterController::class, 'replace'])->whereUlid(['business', 'site'])->name('perks.code');
     Route::post('{business}/perks/claims/{claim}/answer', [BusinessPerkCounterController::class, 'answer'])->whereUlid(['business', 'claim'])->name('perks.claims.answer');
+});
+
+// BRS v4.1 MAP-R04: nearby alerts. No request carries the Investor's position.
+Route::middleware(['auth', 'verified', 'throttle:60,1', 'cache.headers:private;no_store'])->prefix('investor/nearby-alerts')->name('investor.nearby.')->group(function (): void {
+    Route::put('settings', [InvestorNearbyAlertController::class, 'choose'])->name('choose');
+    Route::get('locations', [InvestorNearbyAlertController::class, 'locations'])->name('locations');
+    Route::post('/', [InvestorNearbyAlertController::class, 'near'])->middleware('throttle:20,1')->name('near');
+    Route::post('{alert}/opened', [InvestorNearbyAlertController::class, 'opened'])->where('alert', '[0-9a-z]{26}')->name('opened');
 });
 
 Route::get('perk/{token}', [InvestorPerkUseController::class, 'code'])->where('token', '[A-Za-z0-9]{32}')->middleware(['auth', 'throttle:60,1'])->name('perks.code');
