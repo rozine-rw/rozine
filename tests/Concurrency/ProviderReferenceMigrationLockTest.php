@@ -27,7 +27,10 @@ it('installs the provider reference registry behind in-flight deposit writers wi
     $concurrentReservations = require database_path('migrations/2026_11_19_200000_allow_concurrent_secondary_reservations.php');
     // Ledger corrections rebind the ledger kinds last, so they come off first and go back last.
     $ledgerCorrections = require database_path('migrations/2026_12_03_190000_add_ledger_corrections.php');
+    // The sale proceeds wallet rebinds the ledger kinds after ledger corrections, so it comes off first and goes back last.
+    $saleProceeds = require database_path('migrations/2026_12_05_040000_add_sale_proceeds_wallet.php');
     $secondaryMarket = require database_path('migrations/2026_11_11_060000_create_secondary_market_tables.php');
+    $saleProceeds->down();
     $ledgerCorrections->down();
     $concurrentReservations->down();
     $disbursementPayouts->down();
@@ -38,6 +41,7 @@ it('installs the provider reference registry behind in-flight deposit writers wi
     $disbursementPayouts->up();
     $concurrentReservations->up();
     $ledgerCorrections->up();
+    $saleProceeds->up();
     $installed = $shape();
     $businessDeposits = require database_path('migrations/2026_10_03_120000_create_business_deposit_records.php');
     $businessRepayments = require database_path('migrations/2026_10_04_100000_create_business_repayment_records.php');
@@ -45,7 +49,7 @@ it('installs the provider reference registry behind in-flight deposit writers wi
     $platformFee = require database_path('migrations/2026_10_16_161905_add_platform_fee_to_disbursements.php');
     $automaticDisbursement = require database_path('migrations/2026_10_16_180415_disburse_funded_campaigns_automatically.php');
     $restore = function () use ($migration, $businessDeposits, $businessRepayments, $businessWithdrawals, $platformFee, $automaticDisbursement,
-        $secondaryMarket, $servicingPayouts, $disbursementPayouts, $concurrentReservations, $ledgerCorrections): void {
+        $secondaryMarket, $servicingPayouts, $disbursementPayouts, $concurrentReservations, $ledgerCorrections, $saleProceeds): void {
         if (! Schema::hasTable('provider_references')) {
             $migration->up();
         }
@@ -59,7 +63,9 @@ it('installs the provider reference registry behind in-flight deposit writers wi
         $disbursementPayouts->up();
         $concurrentReservations->up();
         $ledgerCorrections->up();
+        $saleProceeds->up();
     };
+    $saleProceeds->down();
     $ledgerCorrections->down();
     $concurrentReservations->down();
     $disbursementPayouts->down();
