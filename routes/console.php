@@ -28,6 +28,8 @@ Schedule::command('business:remind-visit-ready')->hourly()->withoutOverlapping(3
 
 Schedule::command('arrears:alert-par30')->hourly()->withoutOverlapping(30);
 
+Schedule::command('market:balance')->dailyAt('06:00')->timezone('Africa/Kigali')->withoutOverlapping(30);
+
 Schedule::command('complaints:notify-breaches')->everyFiveMinutes()->withoutOverlapping(10);
 
 Artisan::command('inspire', function () {

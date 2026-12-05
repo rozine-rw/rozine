@@ -42,6 +42,8 @@ class StaffNavigationResource extends JsonResource
         'ledger' => ['permission' => 'ledger.view', 'route' => 'staff.ledger.index'],
         'exceptions' => ['permission' => 'exceptions.view', 'route' => 'staff.exceptions.index'],
         'primary_market' => ['permission' => 'primary.view', 'route' => 'staff.primary-market.index'],
+        // BRS v4.1 ADM-R10: whether investor money and business raises are in balance.
+        'market_balance' => ['permission' => 'primary.view', 'route' => 'staff.market-balance.index'],
         'notes' => ['permission' => 'primary.view', 'route' => 'staff.notes.index'],
         'payments' => ['permission' => 'payments.view', 'route' => 'staff.payments.index'],
         'repayments' => ['permission' => 'payments.view', 'route' => 'staff.repayments.index'],
