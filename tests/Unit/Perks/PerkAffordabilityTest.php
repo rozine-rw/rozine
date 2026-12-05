@@ -23,6 +23,17 @@ it('fails a perk worth more than a tenth of the cash left after the instalment, 
         ->toMatchArray(['limit' => '0', 'passes' => false]);
 });
 
+it('keeps the worst case exact for a small raise, so a priced perk with no cash left never passes', function (): void {
+    $terms = PerkTerms::fromInput(['kind' => 'fixed', 'fixed_amount' => '1000', 'uses_per_month' => 1, 'items' => [['name' => 'Coffee', 'price' => '1500']]]);
+
+    expect(PerkAffordability::judge($terms, ['target' => '80000', 'median_commitment' => '20000', 'monthly_cash' => '500000', 'instalment' => '500000']))
+        ->toMatchArray(['expected_holders' => 4, 'worst_case' => '800', 'limit' => '0', 'passes' => false])
+        ->and(PerkAffordability::judge($terms, ['target' => '80000', 'median_commitment' => '20000', 'monthly_cash' => '508000', 'instalment' => '500000']))
+        ->toMatchArray(['worst_case' => '800', 'limit' => '800', 'passes' => true])
+        ->and(PerkAffordability::judge($terms, ['target' => '80000', 'median_commitment' => '20000', 'monthly_cash' => '507999', 'instalment' => '500000']))
+        ->toMatchArray(['limit' => '799', 'passes' => false]);
+});
+
 it('treats a free item as 100% off and caps a percentage at its maximum per use', function (): void {
     $free = PerkTerms::fromInput(['kind' => 'percent', 'percent' => 100, 'max_per_use' => '1000', 'uses_per_month' => 2, 'items' => [['name' => 'Coffee', 'price' => '1500']]]);
 

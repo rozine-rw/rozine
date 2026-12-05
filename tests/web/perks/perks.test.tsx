@@ -152,6 +152,29 @@ describe('perk affordability (PRK-R02)', () => {
             ),
         ).toMatchObject({ expected_holders: 600, limit: '0', passes: false });
     });
+
+    it('keeps a small raise exact, so a priced perk with no cash left never passes', () => {
+        const small = { ...BASIS, target: '80000', median_commitment: '20000' };
+        expect(
+            judgePerk(
+                BAKERY,
+                { ...small, monthly_cash: '500000', instalment: '500000' },
+                '20000',
+            ),
+        ).toMatchObject({
+            expected_holders: 4,
+            worst_case: '1600',
+            limit: '0',
+            passes: false,
+        });
+        expect(
+            judgePerk(
+                BAKERY,
+                { ...small, monthly_cash: '516000', instalment: '500000' },
+                '20000',
+            ).passes,
+        ).toBe(true);
+    });
 });
 
 describe('Listing Builder perk step', () => {

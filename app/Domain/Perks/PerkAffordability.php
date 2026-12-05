@@ -34,11 +34,14 @@ final class PerkAffordability
         $median = $median->isPositive() ? $median : BigInteger::of(self::DEFAULT_MEDIAN);
         $holders = BigInteger::of($basis['target'])->dividedBy($median, RoundingMode::Down);
         $value = PerkTerms::valueOfOneUse($terms);
-        $worst = $holders->multipliedBy(20)->dividedBy(100, RoundingMode::Down)->multipliedBy($terms['uses_per_month'])->multipliedBy($value);
+        // The worst case stays exact (in hundredths) until the final comparison: worst / 100 <= left / 10.
+        $worstHundredths = $holders->multipliedBy(20)->multipliedBy($terms['uses_per_month'])->multipliedBy($value);
         $left = BigInteger::of($basis['monthly_cash'])->minus($basis['instalment']);
-        $limit = $left->isPositive() ? $left->dividedBy(10, RoundingMode::Down) : BigInteger::zero();
+        $cash = $left->isPositive() ? $left : BigInteger::zero();
+        $limit = $cash->dividedBy(10, RoundingMode::Down);
 
-        return ['value_of_one_use' => (string) $value, 'expected_holders' => $holders->toInt(), 'worst_case' => (string) $worst,
-            'cash_after_instalment' => (string) $left, 'limit' => (string) $limit, 'passes' => $worst->isLessThanOrEqualTo($limit)];
+        return ['value_of_one_use' => (string) $value, 'expected_holders' => $holders->toInt(),
+            'worst_case' => (string) $worstHundredths->dividedBy(100, RoundingMode::Up), 'cash_after_instalment' => (string) $left,
+            'limit' => (string) $limit, 'passes' => $worstHundredths->isLessThanOrEqualTo($cash->multipliedBy(10))];
     }
 }

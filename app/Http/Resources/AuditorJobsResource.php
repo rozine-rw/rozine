@@ -117,15 +117,17 @@ class AuditorJobsResource extends JsonResource
     {
         $assignment = $record['work']['assignment'];
         $accepted = $assignment['status'] === 'accepted';
+        // A completed job (a sealed on-site visit) is the partner's work, not an offer: no clock to accept by.
+        $held = $accepted || $assignment['status'] === 'completed';
         $due = $assignment['kind'] === 'flash' ? $assignment['complete_by'] : $assignment['visit_by'];
 
         return ['id' => $assignment['id'], 'revision' => $assignment['revision'], 'kind' => $assignment['kind'] === 'routine' ? 'monthly' : 'flash',
             'business' => $record['work']['business']['name'], 'district' => $record['work']['business']['district'],
-            'state' => $accepted ? 'assigned' : 'offered', 'deadline' => $accepted && $due !== null ? ['due_at' => $due] : null,
-            'accept_by' => $accepted ? null : $assignment['accept_by'], 'complete_by' => $assignment['complete_by'],
+            'state' => $held ? 'assigned' : 'offered', 'deadline' => $accepted && $due !== null ? ['due_at' => $due] : null,
+            'accept_by' => $held ? null : $assignment['accept_by'], 'complete_by' => $assignment['complete_by'],
             'reassigned_from' => null, 'allowed_actions' => $assignment['allowed_actions'],
             // What accepting asks of the partner: their declaration, or one tick that nothing has changed (Erastus, 4 Dec 2026).
-            'independence' => $accepted ? null : ($assignment['independence'] ?? null)];
+            'independence' => $held ? null : ($assignment['independence'] ?? null)];
     }
 
     /**
