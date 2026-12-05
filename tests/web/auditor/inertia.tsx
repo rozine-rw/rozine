@@ -209,6 +209,15 @@ export function useForm<T extends Record<string, unknown>>(
             });
             run(options);
         },
+        /** A PUT is recorded with the POSTs, its URL prefixed with the method. */
+        put: (url: string, options: VisitOptions = {}) => {
+            inertia.posts.push({
+                url: `put ${url}`,
+                data: transform.current(data),
+                options,
+            });
+            run(options);
+        },
     };
 }
 

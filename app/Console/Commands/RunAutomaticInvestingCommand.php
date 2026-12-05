@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Console\Commands;
+
+use App\Application\Primary\RunAutomaticInvesting;
+use Illuminate\Console\Command;
+
+class RunAutomaticInvestingCommand extends Command
+{
+    /** @var string */
+    protected $signature = 'primary:auto-invest';
+
+    /** @var string */
+    protected $description = 'Place waiting main-wallet money into open raises for investors with automatic investing on (BRS v4.1 INV-R04)';
+
+    public function handle(RunAutomaticInvesting $engine): int
+    {
+        if (app()->environment('production') && config('app.automatic_investing_in_production') !== true) {
+            $this->info('Automatic investing is off in production.');
+
+            return self::SUCCESS;
+        }
+        $result = $engine->handle();
+        $this->info("Placed {$result['units']} units in {$result['commitments']} commitments across {$result['raises']} raises; {$result['failures']} failed.");
+
+        return self::SUCCESS;
+    }
+}

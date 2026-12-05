@@ -167,6 +167,55 @@ describe('Notices behind the bell (BRS NTF-R01)', () => {
         );
     });
 
+    it('words an automatic commitment and a budget top-up reminder (INV-R04)', async () => {
+        const user = userEvent.setup();
+        const page = notices();
+
+        page.notices = [
+            {
+                ...page.notices[0],
+                kind: 'primary.automatic_commitment',
+                facts: {
+                    business: 'Umuganda Supply',
+                    label: 'Strong',
+                    term_months: '6',
+                    rate_pct: '14.5',
+                    units: '2',
+                    amount: '10000',
+                    currency: 'RWF',
+                },
+            },
+            {
+                ...page.notices[0],
+                id: 'budget',
+                kind: 'wallet.budget_reminder',
+                facts: {
+                    budget: '100000',
+                    received: '45000',
+                    due: '25000',
+                    gap: '30000',
+                    month: '2026-12',
+                    amount: '30000',
+                    currency: 'RWF',
+                },
+            },
+        ] as InvestorNotices['notices'];
+        render(<InvestorDeals {...deals()} />);
+        inertia.queue.push(answers({ data: page }));
+        const panel = await openBell(user);
+
+        expect(
+            await within(panel).findByRole('button', { name: /Umuganda/u }),
+        ).toHaveTextContent(
+            'Automatic commitmentAutomatic investing committed RWF 10,000 to Umuganda Supply (Strong, 6 months, 14.5%) for 2 notes. You can withdraw it within 12 hours.',
+        );
+        expect(
+            within(panel).getByRole('button', { name: /budget/u }),
+        ).toHaveTextContent(
+            'Top up to your budgetAdd RWF 30,000 to reach your monthly investing budget of RWF 100,000.',
+        );
+    });
+
     it('words a Flash audit red flag for a failed visit and for a business that could not be visited', async () => {
         const user = userEvent.setup();
         const page = notices();
@@ -729,6 +778,53 @@ describe('Notices behind the bell (BRS NTF-R01)', () => {
         ).toHaveTextContent(
             'Qualified accountant was due on 8 Jan 2027. Your next raise waits until it is met.',
         );
+    });
+
+    it('words a scheduled raise opening and its 14-day statement refresh (BRS v4.1 NOTE-R03)', async () => {
+        const user = userEvent.setup();
+        const inbox = notices();
+        const [first] = inbox.notices;
+
+        inbox.notices = [
+            {
+                ...first,
+                id: 'opened',
+                kind: 'business.raise_opened',
+                facts: {
+                    title: 'Cold room',
+                    business_id: 'b',
+                    campaign_id: 'c',
+                },
+            },
+            {
+                ...first,
+                id: 'refresh',
+                kind: 'business.raise_refresh_due',
+                facts: {
+                    title: 'Cold room',
+                    business_id: 'b',
+                    application_id: 'a',
+                },
+            },
+        ] as InvestorNotices['notices'];
+        render(<InvestorDeals {...deals()} />);
+        const panel = await openBell(user);
+
+        inertia.queue.push(answers({ data: inbox }));
+        await user.click(
+            screen.getByRole('button', { name: 'Notifications, 2 unread' }),
+        );
+
+        expect(
+            await within(panel).findByRole('button', {
+                name: /Your raise is open/u,
+            }),
+        ).toHaveTextContent('Cold room is now open to investors for 30 days.');
+        expect(
+            within(panel).getByRole('button', {
+                name: /Upload your latest statements/u,
+            }),
+        ).toHaveTextContent('Cold room has waited 14 days to open.');
     });
 
     it('words a linked and an unlinked payout account as security notices', async () => {

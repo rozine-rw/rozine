@@ -763,7 +763,166 @@ describe('Flash audit visit on the job', () => {
         ).toBeInTheDocument();
     });
 
-    it('reads back what was recorded above the findings, and on the sealed visit (#925)', () => {
+    it('shows only the current step and folds the business file away once on site', () => {
+        const { rerender } = render(
+            <AuditorFile
+                {...page(
+                    checkedIn({
+                        revision: 5,
+                        step: 'fieldwork',
+                        fieldwork: {
+                            stock_counted: '1200000',
+                            stock_declared: '1500000',
+                            stock_note: '',
+                            ledgers: 'reconciled',
+                            ledgers_note: '',
+                        },
+                    }),
+                )}
+            />,
+        );
+
+        expect(
+            within(sheet()).queryByRole('region', { name: 'Where to go' }),
+        ).not.toBeInTheDocument();
+        expect(
+            within(sheet()).queryByRole('region', {
+                name: 'Check everything before you seal',
+            }),
+        ).not.toBeInTheDocument();
+        expect(
+            within(sheet()).getByText('Business file and history'),
+        ).toBeVisible();
+        expect(
+            within(sheet()).getByRole('heading', { name: 'The raise' }),
+        ).not.toBeVisible();
+
+        rerender(
+            <AuditorFile
+                {...page(
+                    checkedIn({
+                        revision: 6,
+                        step: 'findings',
+                        outcome: 'pass',
+                        findings: { outcome: 'pass', summary: '' },
+                    }),
+                )}
+            />,
+        );
+        expect(
+            within(sheet()).getByRole('region', {
+                name: 'Check everything before you seal',
+            }),
+        ).toBeInTheDocument();
+    });
+
+    it('offers pinning only while working on site and reads the pins back before the seal (#954)', () => {
+        const pinned = {
+            id: 'site1',
+            label: 'Gikondo yard',
+            street: 'KK 15 Rd',
+            district: 'Kicukiro',
+            latitude: '-1.9700',
+            longitude: '30.0800',
+            accuracy_m: 9,
+            sells_direct: false,
+            pinned_at: '2026-10-03T17:20:00Z',
+            close: {
+                url: '/auditor/jobs/a/sites/site1/close',
+                method: 'post' as const,
+            },
+        };
+        const withPins = (current: FlashVisit) => {
+            const props = page(current);
+            props.pins = {
+                business_id: 'b',
+                district: 'Kicukiro',
+                districts: ['Kicukiro'],
+                sites: [pinned],
+                pin: { url: '/auditor/jobs/a/sites', method: 'post' },
+            };
+
+            return props;
+        };
+        const pinsCard = () =>
+            within(sheet()).queryByRole('region', {
+                name: 'Business sites on the map',
+            });
+        const { rerender } = render(
+            <AuditorFile {...withPins(checkedIn({ revision: 2 }))} />,
+        );
+        expect(pinsCard()).toBeInTheDocument();
+
+        rerender(
+            <AuditorFile
+                {...withPins(checkedIn({ revision: 3, step: 'fieldwork' }))}
+            />,
+        );
+        expect(pinsCard()).not.toBeInTheDocument();
+
+        rerender(
+            <AuditorFile
+                {...withPins(
+                    checkedIn({
+                        revision: 4,
+                        step: 'findings',
+                        photos: [
+                            {
+                                id: 'p1',
+                                label: 'stock' as const,
+                                captured_at: '2026-10-03T17:10:00Z',
+                                distance_m: 4,
+                                url: `${PHOTO_URL}/p1`,
+                            },
+                        ],
+                        findings: { outcome: 'pass', summary: '' },
+                    }),
+                )}
+            />,
+        );
+        expect(pinsCard()).not.toBeInTheDocument();
+        const review = within(sheet()).getByRole('region', {
+            name: 'Check everything before you seal',
+        });
+        expect(
+            within(review).getByText('Gikondo yard: KK 15 Rd, Kicukiro'),
+        ).toBeInTheDocument();
+        expect(within(review).getByText(/^Stock ·/u)).toBeInTheDocument();
+    });
+
+    it('reads back a visit whose only record so far is a pinned site', () => {
+        const props = page(checkedIn({ revision: 4, step: 'findings' }));
+        props.pins = {
+            business_id: 'b',
+            district: 'Kicukiro',
+            districts: ['Kicukiro'],
+            sites: [
+                {
+                    id: 'site1',
+                    label: 'Gikondo yard',
+                    street: 'KK 15 Rd',
+                    district: 'Kicukiro',
+                    latitude: '-1.9700',
+                    longitude: '30.0800',
+                    accuracy_m: 9,
+                    sells_direct: false,
+                    pinned_at: '2026-10-03T17:20:00Z',
+                    close: {
+                        url: '/auditor/jobs/a/sites/site1/close',
+                        method: 'post',
+                    },
+                },
+            ],
+            pin: { url: '/auditor/jobs/a/sites', method: 'post' },
+        };
+        render(<AuditorFile {...props} />);
+
+        expect(
+            within(sheet()).getByText('Gikondo yard: KK 15 Rd, Kicukiro'),
+        ).toBeInTheDocument();
+    });
+
+    it('shows the full record for review on the seal step, and on the sealed visit (#925)', () => {
         const recorded = {
             fieldwork: {
                 stock_counted: '1200000',
@@ -786,12 +945,25 @@ describe('Flash audit visit on the job', () => {
         const { rerender } = render(
             <AuditorFile
                 {...page(
-                    checkedIn({ revision: 5, step: 'fieldwork', ...recorded }),
+                    checkedIn({
+                        revision: 5,
+                        step: 'findings',
+                        ...recorded,
+                        findings: {
+                            outcome: 'concern',
+                            summary: 'Stock lower than declared.',
+                        },
+                    }),
                 )}
             />,
         );
         const recap = () =>
-            within(sheet()).getByRole('region', { name: 'What you recorded' });
+            within(sheet()).getByRole('region', {
+                name: 'Check everything before you seal',
+            });
+        expect(
+            within(recap()).getByText('Stock lower than declared.'),
+        ).toBeInTheDocument();
 
         expect(
             within(recap()).getByText(
@@ -840,14 +1012,16 @@ describe('Flash audit visit on the job', () => {
                 )}
             />,
         );
-        expect(within(recap()).getByText(/declared RWF —/u)).toHaveTextContent(
-            'No difference',
-        );
+        const sealedRecap = () =>
+            within(sheet()).getByRole('region', { name: 'What you recorded' });
         expect(
-            within(recap()).getByText('They agree with the statements'),
+            within(sealedRecap()).getByText(/declared RWF —/u),
+        ).toHaveTextContent('No difference');
+        expect(
+            within(sealedRecap()).getByText('They agree with the statements'),
         ).toBeInTheDocument();
         expect(
-            within(recap()).getByText('Records lag the till.'),
+            within(sealedRecap()).getByText('Records lag the till.'),
         ).toBeInTheDocument();
     });
 

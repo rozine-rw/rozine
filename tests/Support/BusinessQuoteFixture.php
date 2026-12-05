@@ -15,6 +15,7 @@ use App\Application\Evidence\IngestStatement;
 use App\Application\Evidence\RecordStatementTranscription;
 use App\Models\AuditAssignment;
 use App\Models\BusinessApplication;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
@@ -99,6 +100,8 @@ final class BusinessQuoteFixture
     public static function ready(int $signatories = 1, string $auditKind = 'flash', ?int $requiredSignatories = null, bool $recordConsent = true): array
     {
         $fixture = self::make(kind: $signatories === 1 ? 'person' : 'organization', signatories: $signatories, auditKind: $auditKind, requiredSignatories: $requiredSignatories);
+        // The business has made its map choice (BRS v4.1 MAP-R01), so its first raise can publish.
+        DB::table('business_profiles')->where('id', $fixture['audit']['business'])->update(['map_visibility' => 'district', 'map_visibility_set_at' => now('UTC')]);
         if ($recordConsent) {
             ConsentFixture::record($fixture['audit']['staff']);
         }

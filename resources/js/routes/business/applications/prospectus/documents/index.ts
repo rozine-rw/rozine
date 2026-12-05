@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\BusinessProspectusController::store
-* @see app/Http/Controllers/BusinessProspectusController.php:63
+* @see app/Http/Controllers/BusinessProspectusController.php:69
 * @route '/business/{business}/applications/{application}/prospectus/documents'
 */
 export const store = (args: { business: string | number, application: string | number } | [business: string | number, application: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\BusinessProspectusController::store
-* @see app/Http/Controllers/BusinessProspectusController.php:63
+* @see app/Http/Controllers/BusinessProspectusController.php:69
 * @route '/business/{business}/applications/{application}/prospectus/documents'
 */
 store.url = (args: { business: string | number, application: string | number } | [business: string | number, application: string | number ], options?: RouteQueryOptions) => {
@@ -42,7 +42,7 @@ store.url = (args: { business: string | number, application: string | number } |
 
 /**
 * @see \App\Http\Controllers\BusinessProspectusController::store
-* @see app/Http/Controllers/BusinessProspectusController.php:63
+* @see app/Http/Controllers/BusinessProspectusController.php:69
 * @route '/business/{business}/applications/{application}/prospectus/documents'
 */
 store.post = (args: { business: string | number, application: string | number } | [business: string | number, application: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -52,7 +52,7 @@ store.post = (args: { business: string | number, application: string | number } 
 
 /**
 * @see \App\Http\Controllers\BusinessProspectusController::store
-* @see app/Http/Controllers/BusinessProspectusController.php:63
+* @see app/Http/Controllers/BusinessProspectusController.php:69
 * @route '/business/{business}/applications/{application}/prospectus/documents'
 */
 const storeForm = (args: { business: string | number, application: string | number } | [business: string | number, application: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -62,7 +62,7 @@ const storeForm = (args: { business: string | number, application: string | numb
 
 /**
 * @see \App\Http\Controllers\BusinessProspectusController::store
-* @see app/Http/Controllers/BusinessProspectusController.php:63
+* @see app/Http/Controllers/BusinessProspectusController.php:69
 * @route '/business/{business}/applications/{application}/prospectus/documents'
 */
 storeForm.post = (args: { business: string | number, application: string | number } | [business: string | number, application: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

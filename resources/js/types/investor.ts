@@ -1,6 +1,7 @@
 import type { ProspectusInputs, ReadinessRequirementCode } from './business';
 import type { LegalDocumentText } from './legal';
 import type { Money } from './money';
+import type { DealPerk } from './perks';
 import type { RouteAction, RouteLink } from './routing';
 import type {
     Bps,
@@ -759,6 +760,11 @@ export type InvestorProfileProps = {
      * and where a first message opens a new one.
      */
     support: SupportCenter;
+    /**
+     * Automatic investing (BRS v4.1 INV-R04), Auto-Deploy for an institution: on its own section only,
+     * null elsewhere.
+     */
+    automation: AutomaticInvesting | null;
     /** A destination with no live route yet is null and its row hidden (C3InvestorShellLinks). */
     links: C3InvestorShellLinks & {
         deals: RouteLink;
@@ -772,14 +778,61 @@ export type InvestorProfileProps = {
         terms: RouteLink;
         privacy: RouteLink;
         disclaimers: RouteLink;
-        /** Present only when the server offers the gated Auto-Deploy explainer. */
-        automation?: RouteLink;
+        /** The Automatic investing screen (Auto-Deploy for an institution). */
+        automation: RouteLink;
         verification: RouteLink | null;
         /** The account's security settings, where the password and two-factor sign-in are managed. */
         security_settings: RouteLink;
     };
     /** `link_account` is null until linking has a live command; no form is offered then. */
-    actions: { link_account: RouteAction | null; logout: RouteAction };
+    actions: {
+        link_account: RouteAction | null;
+        logout: RouteAction;
+        save_automation: RouteAction;
+    };
+};
+
+export type InvestingStyle = 'steady' | 'balanced' | 'ambitious';
+
+/** The Automatic investing screen's facts (BRS v4.1 INV-R04); amounts are whole RWF. */
+export type AutomaticInvesting = {
+    /** False for an account with no investor identity yet: nothing can be saved. */
+    available: boolean;
+    /** False until the investor first saves settings; the form then shows the defaults, switched off. */
+    configured: boolean;
+    /** An approved institution's KYB commitment and the least its budget may be while switched on. */
+    institution: { monthly_commitment: number; min_budget: number } | null;
+    settings: {
+        revision: number;
+        enabled: boolean;
+        monthly_budget: number;
+        style: InvestingStyle;
+        reinvest: boolean;
+        excluded_sectors: string[];
+        saved_at: string;
+    };
+    /** Every sector a listed raise is in, with those already excluded. */
+    sectors: string[];
+    /** The day of the month budget reminders start. */
+    reminder_day: number;
+    /** "Get my money back": what returns, and by when, if switched off now. */
+    money_back: {
+        committed: number;
+        notes: number;
+        notes_count: number;
+        last_payout_on: string | null;
+    } | null;
+    recent: {
+        id: string;
+        campaign_id: string;
+        commitment_id: string | null;
+        business: string | null;
+        units: number;
+        amount: number;
+        share: 'automatic' | 'open';
+        state: string;
+        created_at: string;
+    }[];
 };
 
 /* ------------------------------------------------------------------------------------------ */
@@ -1680,6 +1733,8 @@ export type C3InvestorDealProps = InvestorPageContract & {
     quote: PrimaryQuote | null;
     home: C3InvestorDealsProps;
     links: { back: RouteLink; checkout: RouteLink | null };
+    /** The raise's investor perk (BRS v4.1 PRK-R08); null when it has none, absent in older previews. */
+    perk?: DealPerk | null;
 };
 
 /* Reserve, confirm and commitment (v2 §2c) ------------------------------------------------ */
@@ -1841,6 +1896,26 @@ export type InvestorNotice = {
               fee_tier: string;
               fee_rate_bps: string;
               reference: string;
+          };
+      }
+    | {
+          kind: 'primary.automatic_commitment';
+          facts: Money & {
+              business: string;
+              label: string;
+              term_months: string;
+              rate_pct: string;
+              units: string;
+          };
+      }
+    | {
+          kind: 'wallet.budget_reminder';
+          facts: Money & {
+              budget: string;
+              received: string;
+              due: string;
+              gap: string;
+              month: string;
           };
       }
     | {
@@ -2013,6 +2088,14 @@ export type InvestorNotice = {
           facts: { code: ReadinessRequirementCode; due_on: string };
       }
     | {
+          kind: 'business.raise_opened';
+          facts: { title: string; business_id: string; campaign_id: string };
+      }
+    | {
+          kind: 'business.raise_refresh_due';
+          facts: { title: string; business_id: string; application_id: string };
+      }
+    | {
           kind: 'business.raise_funded';
           facts: {
               currency: 'RWF';
@@ -2160,9 +2243,61 @@ export type CommitmentSummary = Pick<
  * Commitments are `confirmed` or `funded` only, and never counted as holdings. A destination with
  * no live route yet is null (C3InvestorShellLinks); Deals always exists.
  */
+/** A point on the Portfolio map, in WGS84 degrees. */
+export type MapPoint = { latitude: number; longitude: number };
+
+/** One verified site of a business shown Exact (MAP-R01), with the phone maps' directions link. */
+export type PortfolioMapSite = MapPoint & {
+    id: string;
+    label: string;
+    directions: string;
+};
+
+/** One business on the Portfolio map (BRS v4.1 MAP-R02, MAP-R03): held, raising, or both. */
+export type PortfolioMapBusiness = {
+    id: string;
+    name: string;
+    industry: string;
+    district: string;
+    rating: InvestorRatingBand;
+    accent: BusinessAccent;
+    /** Exact draws each site as a pin; District draws a soft circle over the district centre. */
+    visibility: 'exact' | 'district';
+    sites: PortfolioMapSite[];
+    district_centre: MapPoint | null;
+    /** What the Investor holds in a note not yet repaid; null when they hold nothing here. */
+    held: {
+        amount: Money;
+        holdings: string[];
+        next_payout: { due_on: string; amount: Money } | null;
+        link: RouteLink | null;
+    } | null;
+    /** The raise open now; null when the business is not raising. */
+    raising: {
+        campaign_id: string;
+        funded_pct: string;
+        rate_pct: string;
+        term_months: number;
+        unit_price: Money;
+        units_available: string;
+        expires_at: string;
+        link: RouteLink;
+        prospectus: RouteLink;
+    } | null;
+    campaign_id: string;
+};
+
+export type PortfolioMap = {
+    /** Where the map opens when the Investor has not allowed location: Kigali. */
+    centre: MapPoint;
+    businesses: PortfolioMapBusiness[];
+};
+
 export type C3InvestorPortfolioProps = Omit<InvestorPortfolioProps, 'links'> &
     InvestorPageContract & {
         commitments: CommitmentSummary[];
+        /** The Portfolio map, loaded only when the Map view asks for it (MAP-R02). */
+        map?: PortfolioMap;
         links: C3InvestorShellLinks & {
             deals: RouteLink;
             /** The change beacon for purchases and the wallet, with its render-time cursor; null in previews. */

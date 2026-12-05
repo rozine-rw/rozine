@@ -213,6 +213,10 @@
             "security_settings": {
                 "url": "/preview/investor-profile-security",
                 "method": "get"
+            },
+            "automation": {
+                "url": "/preview/investor-profile-automation",
+                "method": "get"
             }
         },
         "actions": {
@@ -223,7 +227,12 @@
             "logout": {
                 "url": "/preview/investor-login",
                 "method": "post"
+            },
+            "save_automation": {
+                "url": "/preview/investor-profile-automation",
+                "method": "post"
             }
-        }
+        },
+        "automation": null
     }
 }

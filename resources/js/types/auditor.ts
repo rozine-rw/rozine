@@ -6,6 +6,7 @@ import type {
 import type { LegalDocumentText } from './legal';
 import type { Money } from './money';
 import type { OperationCommand, OperationResource } from './operation';
+import type { AuditorPerk } from './perks';
 import type { RouteAction, RouteLink } from './routing';
 
 /**
@@ -847,6 +848,10 @@ export type AuditorFileProps = AuditorPageContract &
         visit?: FlashVisit | null;
         /** The business's address and contact, once the job is the partner's. */
         site?: SiteContact | null;
+        /** The business's verified locations (BRS v4.1 MAP-R01), while the job is the partner's. */
+        pins?: BusinessPins | null;
+        /** The business's drafted or confirmed investor perks (BRS v4.1 PRK-R02), while the job is the partner's. */
+        perks?: AuditorPerk[] | null;
     } & (
         | { file: BusinessFile; blocked: null }
         /** A blocking conflict: the file is withheld and only the partner's receipt remains. */
@@ -2008,4 +2013,29 @@ export type SiteContact = {
     phone_url: string | null;
     /** False when only the district is on file (a business registered before addresses were captured). */
     complete: boolean;
+};
+
+/** A business site the Audit Partner pinned on site (BRS v4.1 MAP-R01). */
+export type PinnedSite = {
+    id: string;
+    label: string;
+    street: string;
+    district: string;
+    latitude: string;
+    longitude: string;
+    accuracy_m: number;
+    /** Whether the business sells directly to people here (PRK-R01). */
+    sells_direct: boolean;
+    pinned_at: string;
+    close: RouteAction;
+};
+
+/** The business's current verified locations and the route to pin another. */
+export type BusinessPins = {
+    business_id: string;
+    /** The business's district on file, offered first. */
+    district: string;
+    districts: string[];
+    sites: PinnedSite[];
+    pin: RouteAction;
 };

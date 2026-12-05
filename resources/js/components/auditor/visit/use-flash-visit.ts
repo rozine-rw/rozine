@@ -33,7 +33,7 @@ const readCookie = (name: string): string | null => {
 };
 
 /** POSTs to a visit route with the session's CSRF token, answering the server's JSON. */
-async function post(
+export async function post(
     url: string,
     body: FormData | Record<string, unknown>,
 ): Promise<{ status: number; data: Record<string, unknown> }> {
@@ -69,7 +69,7 @@ async function post(
 }
 
 /** The first message of each field the server refused. */
-const fieldErrors = (data: Record<string, unknown>): VisitErrors => {
+export const fieldErrors = (data: Record<string, unknown>): VisitErrors => {
     const errors = (data.errors ?? {}) as Record<string, string[] | string>;
     const result: VisitErrors = {};
 

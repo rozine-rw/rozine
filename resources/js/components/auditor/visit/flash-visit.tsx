@@ -26,6 +26,7 @@ import type {
     FlashVisitFieldwork,
     FlashVisitPhotoLabel,
     FlashVisitStep,
+    PinnedSite,
     SiteContact,
 } from '@/types/auditor';
 
@@ -738,20 +739,8 @@ function Seal({ page }: { page: FlashVisitPage }) {
             title={t('auditor.visit.seal.title')}
             tone={serious ? 'danger' : undefined}
         >
-            {visit.findings !== null && (
-                <>
-                    <p className="text-[13px] font-bold text-rz-ink">
-                        {t(`auditor.visit.outcome.${visit.findings.outcome}`)}
-                    </p>
-                    {visit.findings.summary !== '' && (
-                        <p className="mt-1 text-[12.5px] leading-[1.5] whitespace-pre-line text-rz-slate">
-                            {visit.findings.summary}
-                        </p>
-                    )}
-                </>
-            )}
             {serious && (
-                <p className="mt-2 text-[12px] leading-[1.5] text-rz-danger-text">
+                <p className="text-[12px] leading-[1.5] text-rz-danger-text">
                     {t('auditor.visit.seal.serious')}
                 </p>
             )}
@@ -869,7 +858,7 @@ function Sealed({ visit }: { visit: FlashVisit }) {
 }
 
 /** What the partner recorded at the premises, read back on the findings, seal and sealed steps. */
-function Recap({ visit }: { visit: FlashVisit }) {
+function Recap({ visit, pinned }: { visit: FlashVisit; pinned: PinnedSite[] }) {
     const { t } = useTranslation();
     const { fieldwork } = visit;
     const gap = visit.difference;
@@ -877,13 +866,34 @@ function Recap({ visit }: { visit: FlashVisit }) {
     if (
         visit.photos.length === 0 &&
         fieldwork.stock_counted === null &&
-        fieldwork.ledgers === null
+        fieldwork.ledgers === null &&
+        visit.findings === null &&
+        pinned.length === 0
     ) {
         return null;
     }
 
     return (
-        <Card title={t('auditor.visit.recap.title')}>
+        <Card
+            title={t(
+                visit.step === 'sealed'
+                    ? 'auditor.visit.recap.title'
+                    : 'auditor.visit.recap.review_title',
+            )}
+        >
+            {visit.step !== 'sealed' && (
+                <p className="mb-2.5 text-[12px] leading-[1.5] text-rz-secondary">
+                    {t('auditor.visit.recap.review_lead')}
+                </p>
+            )}
+            {visit.check_in !== null && (
+                <p className="mb-2.5 text-[12.5px] leading-[1.5] text-rz-secondary">
+                    {t('auditor.visit.checked_in', {
+                        time: formatKigaliTime(visit.check_in.at),
+                        accuracy: visit.check_in.accuracy_m,
+                    })}
+                </p>
+            )}
             {visit.photos.length > 0 && (
                 <ul className="grid grid-cols-3 gap-2">
                     {visit.photos.map((photo) => (
@@ -910,6 +920,10 @@ function Recap({ visit }: { visit: FlashVisit }) {
                                     loading="lazy"
                                 />
                             </a>
+                            <span className="block px-1.5 py-1 text-[10px] text-rz-secondary">
+                                {t(`auditor.visit.photo.${photo.label}`)} ·{' '}
+                                {formatKigaliTime(photo.captured_at)}
+                            </span>
                         </li>
                     ))}
                 </ul>
@@ -957,14 +971,37 @@ function Recap({ visit }: { visit: FlashVisit }) {
                         )}
                     </div>
                 )}
-                {visit.step === 'sealed' && visit.findings !== null && (
+                {pinned.length > 0 && (
+                    <div>
+                        <dt className="font-bold text-rz-ink">
+                            {t('auditor.sites.title')}
+                        </dt>
+                        {pinned.map((pin) => (
+                            <dd key={pin.id} className="text-rz-secondary">
+                                {t('auditor.visit.recap.site', {
+                                    label: pin.label,
+                                    street: pin.street,
+                                    district: pin.district,
+                                })}
+                            </dd>
+                        ))}
+                    </div>
+                )}
+                {visit.findings !== null && (
                     <div>
                         <dt className="font-bold text-rz-ink">
                             {t('auditor.visit.findings.title')}
                         </dt>
-                        <dd className="whitespace-pre-line text-rz-secondary">
-                            {visit.findings.summary}
+                        <dd className="font-semibold text-rz-ink">
+                            {t(
+                                `auditor.visit.outcome.${visit.findings.outcome}`,
+                            )}
                         </dd>
+                        {visit.findings.summary !== '' && (
+                            <dd className="whitespace-pre-line text-rz-secondary">
+                                {visit.findings.summary}
+                            </dd>
+                        )}
                     </div>
                 )}
             </dl>
@@ -1011,9 +1048,12 @@ function LocationNotice({ page }: { page: FlashVisitPage }) {
 export function FlashVisitPanel({
     page,
     site,
+    pinned = [],
 }: {
     page: FlashVisitPage;
     site: SiteContact | null;
+    /** The business's pinned sites, read back in the summary before the seal. */
+    pinned?: PinnedSite[];
 }) {
     const { t } = useTranslation();
     const { visit } = page.controller;
@@ -1035,17 +1075,19 @@ export function FlashVisitPanel({
                     </p>
                 </div>
             )}
-            {visit.check_in !== null && visit.step !== 'sealed' && (
-                <p className="flex items-center gap-2 text-[12px] font-bold text-rz-positive">
-                    <Tick className="size-3.5" strokeWidth={3} />
-                    {t('auditor.visit.checked_in', {
-                        time: formatKigaliTime(visit.check_in.at),
-                        accuracy: visit.check_in.accuracy_m,
-                    })}
-                </p>
-            )}
+            {visit.check_in !== null &&
+                (visit.step === 'checked_in' || visit.step === 'fieldwork') && (
+                    <p className="flex items-center gap-2 text-[12px] font-bold text-rz-positive">
+                        <Tick className="size-3.5" strokeWidth={3} />
+                        {t('auditor.visit.checked_in', {
+                            time: formatKigaliTime(visit.check_in.at),
+                            accuracy: visit.check_in.accuracy_m,
+                        })}
+                    </p>
+                )}
             <LocationNotice page={page} />
-            {site !== null && visit.step !== 'sealed' && (
+            {/* Where to go belongs to the step before check-in; each later step shows only its own task. */}
+            {site !== null && visit.step === 'accepted' && (
                 <SiteCard site={site} />
             )}
             <NoAccess page={page} />
@@ -1053,10 +1095,11 @@ export function FlashVisitPanel({
                 <Fieldwork page={page} />
             )}
             {visit.step === 'sealed' && <Sealed visit={visit} />}
+            {/* The full summary comes once, before sealing, and stays with the sealed record. */}
             {page.noAccess === null &&
-                (visit.step === 'fieldwork' ||
-                    visit.step === 'findings' ||
-                    visit.step === 'sealed') && <Recap visit={visit} />}
+                (visit.step === 'findings' || visit.step === 'sealed') && (
+                    <Recap visit={visit} pinned={pinned} />
+                )}
             {page.noAccess === null && visit.step === 'fieldwork' && (
                 <Findings page={page} />
             )}

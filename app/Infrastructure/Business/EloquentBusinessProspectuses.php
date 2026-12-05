@@ -11,6 +11,7 @@ use App\Application\Business\Contracts\BusinessProspectuses;
 use App\Application\Business\WithBusinessAuthority;
 use App\Application\Operations\Contracts\CanonicalJson;
 use App\Application\Operations\Contracts\OperationJournal;
+use App\Application\Perks\Contracts\InvestorPerks;
 use App\Domain\Business\ProspectusDocument;
 use App\Domain\Business\ProspectusDraft;
 use App\Domain\Business\ProspectusGates;
@@ -44,7 +45,7 @@ final class EloquentBusinessProspectuses implements BusinessProspectuses
 
     public function __construct(private WithBusinessAuthority $authority, private OperationJournal $journal, private CanonicalJson $json,
         private AcceptedApplicationStore $accepted, private AuditReportPublicationStore $reports, private PublishedMonthlyReports $monthly,
-        private ProspectusGates $gates, private ProspectusDocument $documentRules) {}
+        private ProspectusGates $gates, private ProspectusDocument $documentRules, private InvestorPerks $perks) {}
 
     public function current(int $userId, int $contextRevision, string $businessId, string $applicationId): array
     {
@@ -172,6 +173,11 @@ final class EloquentBusinessProspectuses implements BusinessProspectuses
                     },
                     function (string $operationId) use ($business, $application, $partyId, $expectedVersion): OperationResult {
                         $version = $this->nextVersion($application, $expectedVersion);
+                        // BRS v4.1 PRK-R02: a drafted perk is printed only once its CPA confirms it; the perk step's lock keeps a draft from slipping in.
+                        DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['investor-perks|'.$application->id]);
+                        if ($this->perks->awaitingConfirmation($application->id)) {
+                            throw new CommandRejection('PERK_NOT_CONFIRMED', 409);
+                        }
                         $draft = $this->latest($application->id) ?? throw new CommandRejection('PROSPECTUS_DRAFT_REQUIRED', 409);
                         $inputs = $draft->payload['inputs'];
                         $facts = $this->facts($business, $application, false);

@@ -68,14 +68,18 @@ import AuditorEngagementController from './AuditorEngagementController'
 import AuditorJobsController from './AuditorJobsController'
 import AuditorPortfolioController from './AuditorPortfolioController'
 import AuditorFlashVisitController from './AuditorFlashVisitController'
+import AuditorBusinessSiteController from './AuditorBusinessSiteController'
+import AuditorInvestorPerkController from './AuditorInvestorPerkController'
 import AuditorStatementVerificationController from './AuditorStatementVerificationController'
 import BusinessContactController from './BusinessContactController'
+import BusinessMapVisibilityController from './BusinessMapVisibilityController'
 import BusinessPayoutAccountController from './BusinessPayoutAccountController'
 import BusinessComplaintController from './BusinessComplaintController'
 import BusinessMonthlyFiguresController from './BusinessMonthlyFiguresController'
 import BusinessAcademyController from './BusinessAcademyController'
 import BusinessApplicationController from './BusinessApplicationController'
 import BusinessProspectusController from './BusinessProspectusController'
+import BusinessInvestorPerkController from './BusinessInvestorPerkController'
 import IdentityManagementController from './IdentityManagementController'
 import RoleAccessRequestController from './RoleAccessRequestController'
 import RoleBookmarkController from './RoleBookmarkController'
@@ -100,6 +104,8 @@ import StaffRepaymentsController from './StaffRepaymentsController'
 import StaffArrearsController from './StaffArrearsController'
 import StaffRoleApplicationController from './StaffRoleApplicationController'
 import StaffStagingMailTesterController from './StaffStagingMailTesterController'
+import BusinessPerkCounterController from './BusinessPerkCounterController'
+import InvestorPerkUseController from './InvestorPerkUseController'
 
 const Controllers = {
     AuditSealVerificationController: Object.assign(AuditSealVerificationController, AuditSealVerificationController),
@@ -172,14 +178,18 @@ const Controllers = {
     AuditorJobsController: Object.assign(AuditorJobsController, AuditorJobsController),
     AuditorPortfolioController: Object.assign(AuditorPortfolioController, AuditorPortfolioController),
     AuditorFlashVisitController: Object.assign(AuditorFlashVisitController, AuditorFlashVisitController),
+    AuditorBusinessSiteController: Object.assign(AuditorBusinessSiteController, AuditorBusinessSiteController),
+    AuditorInvestorPerkController: Object.assign(AuditorInvestorPerkController, AuditorInvestorPerkController),
     AuditorStatementVerificationController: Object.assign(AuditorStatementVerificationController, AuditorStatementVerificationController),
     BusinessContactController: Object.assign(BusinessContactController, BusinessContactController),
+    BusinessMapVisibilityController: Object.assign(BusinessMapVisibilityController, BusinessMapVisibilityController),
     BusinessPayoutAccountController: Object.assign(BusinessPayoutAccountController, BusinessPayoutAccountController),
     BusinessComplaintController: Object.assign(BusinessComplaintController, BusinessComplaintController),
     BusinessMonthlyFiguresController: Object.assign(BusinessMonthlyFiguresController, BusinessMonthlyFiguresController),
     BusinessAcademyController: Object.assign(BusinessAcademyController, BusinessAcademyController),
     BusinessApplicationController: Object.assign(BusinessApplicationController, BusinessApplicationController),
     BusinessProspectusController: Object.assign(BusinessProspectusController, BusinessProspectusController),
+    BusinessInvestorPerkController: Object.assign(BusinessInvestorPerkController, BusinessInvestorPerkController),
     IdentityManagementController: Object.assign(IdentityManagementController, IdentityManagementController),
     RoleAccessRequestController: Object.assign(RoleAccessRequestController, RoleAccessRequestController),
     RoleBookmarkController: Object.assign(RoleBookmarkController, RoleBookmarkController),
@@ -204,6 +214,8 @@ const Controllers = {
     StaffArrearsController: Object.assign(StaffArrearsController, StaffArrearsController),
     StaffRoleApplicationController: Object.assign(StaffRoleApplicationController, StaffRoleApplicationController),
     StaffStagingMailTesterController: Object.assign(StaffStagingMailTesterController, StaffStagingMailTesterController),
+    BusinessPerkCounterController: Object.assign(BusinessPerkCounterController, BusinessPerkCounterController),
+    InvestorPerkUseController: Object.assign(InvestorPerkUseController, InvestorPerkUseController),
 }
 
 export default Controllers

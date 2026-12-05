@@ -1187,6 +1187,11 @@ const en = {
     'business.today.approved.sub_free':
         "Publish it to investors. There's no listing fee.",
     'business.today.approved.cta_free': 'Publish',
+    'business.today.scheduled.kicker': 'Raise scheduled',
+    'business.today.scheduled.sub': 'Expected to open {date}',
+    'business.today.scheduled.sub_unknown':
+        'Waiting for investor money · {pct}% ready',
+    'business.today.scheduled.cta': 'View',
     'business.today.cosign.kicker': 'Audit report ready',
     'business.today.cosign.sub':
         'Your CPA sealed it. Read the findings. There is nothing to sign.',
@@ -2388,6 +2393,10 @@ const en = {
         "A held business's monthly report is sealed",
     'admin.messaging.trigger.primary.raise_funded':
         'A raise the investor committed to is fully funded',
+    'admin.messaging.trigger.primary.automatic_commitment':
+        'Automatic investing commits money for the investor',
+    'admin.messaging.trigger.wallet.budget_reminder':
+        'The investor is short of their monthly investing budget',
     'admin.messaging.trigger.primary.commitment_confirmed':
         'The investor confirms a purchase',
     'admin.messaging.trigger.primary.holding_issued':
@@ -2409,6 +2418,9 @@ const en = {
         'The raise closes without reaching its target',
     'admin.messaging.trigger.business.raise_funded':
         'A raise reaches its target',
+    'admin.messaging.trigger.business.raise_opened': 'A scheduled raise opens',
+    'admin.messaging.trigger.business.raise_refresh_due':
+        'A scheduled raise has waited 14 days',
     'admin.messaging.trigger.business.disbursement_sent':
         'Funds are released to the business wallet',
     'admin.messaging.trigger.business.repayment_received':
@@ -2727,6 +2739,7 @@ const en = {
         'Institution minimum · per month',
     'admin.policy.institution_reminder_day':
         'Top-up reminders start · day of month',
+    'admin.policy.raise_open_percent': 'Raise opens at · automatic money ready',
     'admin.policy.hint.investor_cap_percent':
         'Cap one individual investor can hold of any one raise. Founders approve changes.',
     'admin.policy.hint.institution_cap_percent':
@@ -2735,6 +2748,8 @@ const en = {
         'Least an institution commits to distribute each month through Auto-Deploy.',
     'admin.policy.hint.institution_reminder_day':
         'Day institutions start getting reminders to top up for next month.',
+    'admin.policy.hint.raise_open_percent':
+        'Share of a raise automatic investing must be ready to buy before it opens. 0% opens every raise at once. Founders approve changes.',
     'admin.role.founder': 'Founder',
     'admin.role.access.founder': 'Approves policy changes',
     'admin.role.supervisor': 'CMA supervisor',
@@ -3230,6 +3245,9 @@ const en = {
     'admin.today.attention.notes_late': 'Notes late on payment',
     'admin.today.attention.notes_default_risk': 'Notes at default risk',
     'admin.today.attention.frozen_accounts': 'Frozen accounts',
+    'admin.today.par30_alert':
+        'PAR30 is {percent}%, at or above the {threshold}% internal alert. Every console user is e-mailed once a day until it falls below. The sandbox target is below {target}%.',
+    'admin.today.par30_open': 'Open arrears and defaults',
     'admin.today.attention.complaints_late': 'Complaints past a clock',
     'admin.today.breaks.title': 'Reconciliation breaks',
     'admin.today.breaks.caption':
@@ -4583,6 +4601,65 @@ const en = {
     'auditor.visit.no_access.refused': 'I was refused entry',
     'auditor.visit.no_access.not_found': "The business isn't at this address",
     'auditor.visit.no_access.note': 'What happened (required)',
+    'auditor.sites.title': 'Business sites on the map',
+    'auditor.sites.intro':
+        "Pin each site while you stand there. The pin uses this phone's live GPS and cannot be moved later; investors see only what the business chooses.",
+    'auditor.sites.none': 'No site is pinned yet. Pin the site on this visit.',
+    'auditor.sites.accuracy': 'GPS to {metres} m',
+    'auditor.sites.sells_direct.yes': 'Sells directly to people here',
+    'auditor.sites.sells_direct.no': 'Does not sell directly to people here',
+    'auditor.sites.move': 'The site moved: pin the new place',
+    'auditor.sites.close': 'The site has closed',
+    'auditor.sites.pin_first': 'Pin this site',
+    'auditor.sites.pin_another': 'Pin another site',
+    'auditor.sites.form.new': 'Pin the site where you are standing',
+    'auditor.sites.form.moved':
+        '{site} moved. Pin the new place where you are standing.',
+    'auditor.sites.form.label': 'Site name',
+    'auditor.sites.form.street': 'Street address',
+    'auditor.sites.form.district': 'District',
+    'auditor.sites.form.choose': 'Choose the district',
+    'auditor.sites.form.sells_direct':
+        'Does the business sell directly to people here?',
+    'auditor.sites.form.yes': 'Yes',
+    'auditor.sites.form.no': 'No',
+    'auditor.sites.form.sells_direct_hint':
+        'Yes for shops, restaurants, salons, clinics and pharmacies. No for sales mainly to other businesses or online only. Only a Yes site can offer an investor perk.',
+    'auditor.sites.form.locating': 'Reading your location…',
+    'auditor.sites.form.submit': 'Pin at my location',
+    'auditor.sites.form.cancel': 'Cancel',
+    'auditor.sites.form.privacy':
+        'The pin is used only to draw an Exact pin, to check perk scans at the counter and for nearby alerts.',
+    'auditor.sites.refused':
+        'We could not record the pin. Refresh the page and try again.',
+    'auditor.sites.position.unsupported':
+        "This browser cannot read your location. Open the job in your phone's browser.",
+    'auditor.sites.position.denied':
+        "Location is blocked. Allow location for Rozine in your phone's settings, then try again.",
+    'auditor.sites.position.unavailable':
+        'Your location could not be read. Step outside, wait a moment and try again.',
+    'business.map.title': 'Your business on the investor map',
+    'business.map.intro':
+        'Your Audit Partner pins each of your sites on a visit. You choose how much investors see, and you can change it at any time.',
+    'business.map.no_sites':
+        'No site is pinned yet. Your Audit Partner pins it at the next visit.',
+    'business.map.question': 'What investors see on the map',
+    'business.map.choice.exact': 'Exact pin',
+    'business.map.choice.exact.hint':
+        'A pin at each site. Investors who hold your notes can get directions and nearby alerts.',
+    'business.map.choice.district': 'District only',
+    'business.map.choice.district.hint':
+        'A soft circle over your district with your name. Your sites are never shown.',
+    'business.map.choice.hidden': 'Hidden',
+    'business.map.choice.hidden.hint':
+        'Your business does not appear on the map.',
+    'business.map.save': 'Save map setting',
+    'business.map.saving': 'Saving…',
+    'business.map.saved': 'Map setting saved.',
+    'business.map.privacy':
+        'Whatever you choose, Rozine keeps the verified location for perk checks at the counter. It is never shown unless you choose Exact pin.',
+    'business.publish.map_required':
+        'Choose what investors see on the map above before you publish your first raise.',
     'auditor.visit.site.title': 'Where to go',
     'auditor.visit.site.map': 'Open in Maps',
     'auditor.visit.site.call': 'Call {phone}',
@@ -4647,6 +4724,11 @@ const en = {
         "A fail is a red flag: Rozine's team is alerted and investors in this business get a notice.",
     'auditor.visit.seal.confirm':
         "I visited the premises in person and this record is true and complete. Once sealed it can't be changed.",
+    'auditor.visit.recap.review_title': 'Check everything before you seal',
+    'auditor.visit.recap.review_lead':
+        'This is the full record of your visit. Once sealed it cannot be changed.',
+    'auditor.visit.business_file': 'Business file and history',
+    'auditor.visit.recap.site': '{label}: {street}, {district}',
     'auditor.visit.recap.title': 'What you recorded',
     'auditor.visit.recap.stock':
         'Counted RWF {counted} · declared RWF {declared}',
@@ -6288,6 +6370,24 @@ const en = {
         "I confirm the entity's beneficial owners have been disclosed and that the funds are not the proceeds of crime.",
     'investor.kyc.target':
         "I understand the Rozine Plus return is a target, not a guarantee, that notes are held in the entity's own name, and that Rozine does not hold capital on its balance sheet.",
+    'investor.kyc.check.title': 'Check your details',
+    'investor.kyc.check.subtitle':
+        "This is everything you're sending for verification. Edit anything that's wrong, then submit.",
+    'investor.kyc.check.continue': 'Review my details',
+    'investor.kyc.check.edit': 'Edit',
+    'investor.kyc.check.edit_step': 'Edit {step}',
+    'investor.kyc.check.uploaded': 'Uploaded',
+    'investor.kyc.check.missing': 'Not uploaded yet',
+    'investor.kyc.check.front': 'ID front',
+    'investor.kyc.check.back': 'ID back',
+    'investor.kyc.check.passport': 'Passport photo page',
+    'investor.kyc.check.selfie': 'Selfie',
+    'investor.kyc.check.licence_certificate': 'ICPAR licence certificate',
+    'investor.kyc.check.certificate': 'Certificate of incorporation',
+    'investor.kyc.check.resolution': 'Board resolution',
+    'investor.kyc.check.declarations': 'Declarations',
+    'investor.kyc.check.confirmed': 'Both confirmed',
+    'investor.kyc.check.not_confirmed': 'Not yet confirmed',
     'investor.kyc.submit': 'Submit for verification',
     'investor.kyc.previous': 'Previous step',
     'investor.kyc.submitted_notice':
@@ -6312,7 +6412,156 @@ const en = {
     'investor.health.frozen': 'Frozen',
     'investor.health.defaulted': 'Defaulted',
     'investor.health.matured': 'Matured',
+    'perk.offer.percent': '{percent}% off, up to {max} a use',
+    'perk.offer.fixed': '{amount} off',
+    'perk.uses': '{count} uses a month',
+    'perk.notice':
+        'A perk is a customer discount from the business. It is not part of your return and does not make the investment safer.',
+    'perk.deal.title': 'Investor perk',
+    'perk.deal.none': 'No investor perk',
+    'perk.deal.ended': 'This perk has ended.',
+    'perk.step.title': 'Investor perk (optional)',
+    'perk.step.intro':
+        'Give your investors a customer discount on up to 5 named items. Every holder gets the same perk. Your CPA confirms it on their visit, and then it is fixed for the life of the note.',
+    'perk.step.no_direct_site':
+        'Only a business your CPA confirmed sells directly to people at a verified location can offer a perk.',
+    'perk.step.barred':
+        'A previous perk ended after claims, so this raise cannot offer one.',
+    'perk.step.confirmed':
+        'Confirmed by your CPA. It is printed in the prospectus and cannot change.',
+    'perk.step.awaiting':
+        'Waiting for your CPA to confirm it on their visit. You cannot sign the prospectus until they do, or you remove the perk.',
+    'perk.step.kind': 'Type of discount',
+    'perk.step.kind.percent': 'A percentage off',
+    'perk.step.kind.fixed': 'A fixed amount off',
+    'perk.step.percent': 'Percentage off (1 to 100)',
+    'perk.step.max_per_use': 'Most off per use (RWF)',
+    'perk.step.fixed_amount': 'Amount off (RWF)',
+    'perk.step.items': 'Products or services, with their regular price',
+    'perk.step.item_name': 'Item {number}',
+    'perk.step.item_price': 'Regular price (RWF)',
+    'perk.step.remove_item': 'Remove item {number}',
+    'perk.step.add_item': 'Add an item',
+    'perk.step.uses': 'Uses a month for each holder',
+    'perk.step.affordability': 'Affordability check',
+    'perk.step.passes': 'Affordable: this perk passes.',
+    'perk.step.fails':
+        'Too costly: lower the discount, the maximum or the uses a month.',
+    'perk.step.worst_case':
+        'Worst case {worst} a month (about {holders} holders), against a limit of {limit}.',
+    'perk.step.remove': 'Remove the perk',
+    'perk.step.save': 'Save the perk',
+    'perk.step.saving': 'Saving…',
+    'auditor.perks.title': 'Investor perk',
+    'auditor.perks.intro':
+        'Check the items and regular prices with the owner, then confirm with your authenticator code. A confirmed perk never changes.',
+    'auditor.perks.status.draft': 'Awaiting you',
+    'auditor.perks.status.confirmed': 'Confirmed',
+    'auditor.perks.status.ended': 'Ended',
+    'auditor.perks.item': '{name}: regular price {price}',
+    'auditor.perks.confirm_intro':
+        'Enter the 6-digit code from your authenticator app to confirm.',
+    'auditor.perks.code': 'Authenticator code',
+    'auditor.perks.confirm': 'Confirm perk',
+    'auditor.perks.confirming': 'Confirming…',
+    'auditor.perks.not_eligible':
+        'No verified site sells directly to people, so this perk cannot be confirmed. Pin the site first.',
+    'auditor.perks.not_found': 'This perk was withdrawn. Reload the page.',
+    'auditor.perks.failed': 'The perk could not be confirmed. Try again.',
+    'perk.counter.title': 'Perk counter codes',
+    'perk.counter.back': 'Back to profile',
+    'perk.counter.back_counter': 'Back to counter codes',
+    'perk.counter.intro':
+        'Print the code for each place that sells to the public and stick it by the till. Investors scan it with the Rozine app to use their perk.',
+    'perk.counter.live': 'Perks in use',
+    'perk.counter.none': 'No confirmed perk yet.',
+    'perk.counter.guide': 'Print the cashier guide',
+    'perk.counter.no_locations':
+        'No place selling to the public has been confirmed yet. Your audit partner confirms each place on their visit.',
+    'perk.counter.no_code': 'This place has no counter code yet.',
+    'perk.counter.create': 'Make a counter code',
+    'perk.counter.code_alt': 'Counter code for {label}',
+    'perk.counter.issued': 'Issued {date}',
+    'perk.counter.print': 'Print',
+    'perk.counter.replace': 'Replace code',
+    'perk.counter.replace_confirm': 'Yes, replace it',
+    'perk.counter.replace_warning':
+        'Only replace the code if the old one was lost or copied. The old code stops working at once.',
+    'perk.guide.heading': 'How to serve a Rozine investor',
+    'perk.guide.step1':
+        'The customer scans the counter code by the till with the Rozine app.',
+    'perk.guide.step2':
+        "Their phone turns green and shows the perk, today's date and a moving clock. A screenshot does not move.",
+    'perk.guide.step3': 'Give the discount shown on the screen.',
+    'perk.guide.step4':
+        'Tap "Discount applied" on their phone, or ask them to.',
+    'perk.guide.questions': 'Questions? Call {phone}.',
+    'perk.guide.questions_none': 'Questions? Ask the owner.',
+    'perk.scan.title': 'Use a perk',
+    'perk.scan.back': 'Back',
+    'perk.scan.none': 'You hold no note with a perk right now.',
+    'perk.scan.left': '{left} of {count} uses left this month',
+    'perk.scan.camera': 'Camera view for the counter code',
+    'perk.scan.start': 'Scan the counter code',
+    'perk.scan.check_in': 'Use my perk',
+    'perk.scan.checking': 'Checking…',
+    'perk.scan.choose': 'Which perk do you want to use?',
+    'perk.scan.refused.code':
+        'This counter code is not active. Ask the cashier for the current one.',
+    'perk.scan.refused.far':
+        'You need to be at this place to use the perk. Move closer and try again.',
+    'perk.scan.refused.not_held':
+        "You don't hold a note with a perk at this business.",
+    'perk.scan.refused.no_uses':
+        'You have used every perk use for this month. They come back on the 1st.',
+    'perk.scan.refused.paused': 'This perk is paused for now.',
+    'perk.scan.refused.location':
+        'We could not read your location. Turn on location for this site and try again.',
+    'perk.scan.refused.camera':
+        'We could not open the camera. Allow camera access and try again.',
+    'perk.scan.refused.not_ours': 'That is not a Rozine counter code.',
+    'perk.scan.refused.other': 'Something went wrong. Try again.',
+    'perk.use.title': 'Investor perk',
+    'perk.use.count': 'Use {number} of {count} this month',
+    'perk.use.clock': 'Live clock',
+    'perk.use.cashier': 'Cashier: give this discount, then tap below.',
+    'perk.use.apply': 'Discount applied',
+    'perk.use.applied': 'Discount applied. Thank you!',
+    'perk.use.done': 'Done',
+    'perk.counter.open': 'Perk counter codes',
+    'perk.scan.open': 'Use a perk at the counter',
     'investor.portfolio.title': 'Portfolio',
+    'investor.portfolio.view.label': 'Show as',
+    'investor.portfolio.view.list': 'List',
+    'investor.portfolio.view.map': 'Map',
+    'investor.map.region': 'Map of your businesses in Rwanda',
+    'investor.map.filters': 'Show on the map',
+    'investor.map.filter.all': 'All',
+    'investor.map.filter.mine': 'My businesses',
+    'investor.map.filter.raising': 'Raising',
+    'investor.map.loading': 'Loading the map…',
+    'investor.map.empty.mine':
+        'You hold no notes in a business shown on the map yet.',
+    'investor.map.empty.raising':
+        'No business shown on the map is raising right now.',
+    'investor.map.empty.all': 'No business is on the map yet.',
+    'investor.map.cluster': '{count} businesses here. Zoom in',
+    'investor.map.close': 'Close',
+    'investor.map.held': 'You hold',
+    'investor.map.next_payout': 'Next payout',
+    'investor.map.view_holding': 'View holding',
+    'investor.map.directions': 'Directions',
+    'investor.map.directions_to': 'Directions to {site}',
+    'investor.map.district_only':
+        'This business shows its district only, not its exact location.',
+    'investor.map.rate': 'Return',
+    'investor.map.term': 'Term',
+    'investor.map.months': '{count} mo',
+    'investor.map.filled': 'Filled',
+    'investor.map.time_left': 'Time left',
+    'investor.map.invest': 'Invest',
+    'investor.map.invest_again': 'Invest in the new raise',
+    'investor.map.prospectus': 'Read the prospectus',
     'investor.portfolio.tabs': 'Holdings',
     'investor.portfolio.tab.active': 'Active',
     'investor.portfolio.tab.matured': 'Matured',
@@ -6579,7 +6828,7 @@ const en = {
     'investor.profile.member_since': 'Member since {date}',
     'investor.profile.item.linked': 'Linked accounts',
     'investor.profile.item.statements': 'Statements & tax',
-    'investor.profile.item.automation': 'Auto-Deploy',
+    'investor.profile.item.automation': 'Automatic investing',
     'investor.profile.item.verification': 'Identity verification',
     'investor.profile.item.terms': 'Terms & Conditions',
     'investor.profile.item.privacy': 'Privacy Note',
@@ -6944,14 +7193,63 @@ const en = {
     'investor.profile.linked.submit': 'Link account',
     'investor.profile.linked.footnote':
         'Rozine sends a one-off verification debit. Payouts only ever reach an account in your own name.',
-    'investor.profile.automation.gated_title':
-        "Auto-Deploy isn't available yet",
-    'investor.profile.automation.gated_body':
-        'It needs product, fee and legal approval before Rozine can invest on your behalf.',
-    'investor.profile.automation.intro':
-        'Auto-Deploy would let Rozine reserve notes in new raises for you, within rules you set. Until it is approved, every investment is one you choose and confirm yourself.',
-    'investor.profile.automation.nothing_runs':
-        'Nothing is set up, running or charged for Auto-Deploy on your account.',
+    'investor.profile.automation.unavailable_title':
+        'Verify your identity first',
+    'investor.profile.automation.unavailable_body':
+        'Automatic investing starts once your identity is verified and your wallet is open.',
+    'investor.profile.automation.intro_retail':
+        'Rozine places the money in your main wallet into new raises for you, by published rules that are the same for everyone. You choose a monthly budget, a style and whether to reinvest. You never pick labels, terms or sectors, but you may exclude sectors.',
+    'investor.profile.automation.intro_institution':
+        "Auto-Deploy places your institution's main-wallet money into new raises by published rules that are the same for every investor, up to 25% of any one raise. Rozine never recommends a business: you set the budget, the style and the sectors to exclude.",
+    'investor.profile.automation.switch': 'Automatic investing',
+    'investor.profile.automation.switch_on':
+        'On. Every automatic commitment is notified and can be withdrawn within 12 hours.',
+    'investor.profile.automation.switch_off':
+        'Off. Switching off never cancels a commitment already made.',
+    'investor.profile.automation.budget': 'Monthly budget (RWF)',
+    'investor.profile.automation.budget_help':
+        'The least you plan to put to work each month. It never limits investing: everything in your main wallet is invested. From day {day} we remind you if you are short of it.',
+    'investor.profile.automation.institution_minimum':
+        'An institution distributes at least {amount} a month while Auto-Deploy is on. You committed {committed} at sign-up.',
+    'investor.profile.automation.style': 'Investing style',
+    'investor.profile.automation.style_steady': 'Steady',
+    'investor.profile.automation.style_steady_line':
+        'At most 10% of your money in Distressed notes.',
+    'investor.profile.automation.style_balanced': 'Balanced',
+    'investor.profile.automation.style_balanced_line':
+        'At most 25% of your money in Distressed notes. The default.',
+    'investor.profile.automation.style_ambitious': 'Ambitious',
+    'investor.profile.automation.style_ambitious_line':
+        'At most 40% of your money in Distressed notes.',
+    'investor.profile.automation.style_ten_businesses':
+        'No Distressed note is bought until you hold 10 businesses. Strong and Stable raises are open to every style. No style promises a return.',
+    'investor.profile.automation.reinvest': 'Reinvest balance',
+    'investor.profile.automation.reinvest_help':
+        'Payouts and repaid principal reaching your main wallet are invested by the same rules. Sale proceeds never are.',
+    'investor.profile.automation.exclude': 'Sectors to exclude',
+    'investor.profile.automation.exclude_help':
+        'For faith or ethical reasons. Raises in these sectors are never bought for you.',
+    'investor.profile.automation.exclude_empty':
+        'No raise is listed yet, so there are no sectors to choose from.',
+    'investor.profile.automation.save': 'Save settings',
+    'investor.profile.automation.saving': 'Saving…',
+    'investor.profile.automation.saved':
+        'Saved. Your settings apply to the next commitment.',
+    'investor.profile.automation.money_back': 'Get my money back',
+    'investor.profile.automation.money_back_help':
+        'If you switch off now, this is what comes back to your wallet.',
+    'investor.profile.automation.money_back_committed':
+        'Committed to raises not yet paid out',
+    'investor.profile.automation.money_back_notes': {
+        one: 'Still due on {count} note',
+        other: 'Still due on {count} notes',
+    },
+    'investor.profile.automation.money_back_by':
+        'All of it back by {date}, as the notes mature.',
+    'investor.profile.automation.recent': 'Automatic commitments',
+    'investor.profile.automation.recent_empty':
+        'None yet. They show here as soon as money is placed for you.',
+    'investor.profile.automation.recent_unknown': 'A raise',
     'investor.profile.automation.next': 'Choose a deal yourself',
     'investor.profile.statements.intro':
         'Download portfolio statements and tax summaries. Each is generated from your verified transaction history.',
@@ -8082,6 +8380,19 @@ const en = {
     'business.publish.published.disclosure': 'Fee disclosure',
     'business.publish.published.campaign': 'View campaign',
     'business.publish.published.home': 'Back to Home',
+    'business.publish.scheduled.title': 'Scheduled to open',
+    'business.publish.scheduled.body':
+        '{title} opens to investors as soon as automatic-investing money for {pct}% of its target is ready. Raises open in the order they were approved.',
+    'business.publish.scheduled.refresh':
+        'Your raise has waited 14 days. Upload your latest month of statements so its coverage is checked again. There is no visit and no fee.',
+    'business.publish.scheduled.ready': 'Investor money ready',
+    'business.publish.scheduled.ready_of': '{ready}% of {needed}% needed',
+    'business.publish.scheduled.expected': 'Expected to open',
+    'business.publish.scheduled.expected_unknown': 'Not known yet',
+    'business.publish.scheduled.position': 'Place in line',
+    'business.publish.scheduled.since': 'Scheduled',
+    'business.publish.scheduled.note':
+        'Once it opens, your raise runs for 30 days from that day. We check every few minutes and update the date daily.',
     'business.campaign.investors.title': 'Investors',
     'business.campaign.investors.all': 'View all {count} ›',
     'business.campaign.investors.fewer': 'Show fewer',
@@ -8669,6 +8980,15 @@ const en = {
         one: 'You committed {amount} to {business} for {count} note, at a {rate}% earnings fee. Reference {reference}.',
         other: 'You committed {amount} to {business} for {count} notes, at a {rate}% earnings fee. Reference {reference}.',
     },
+    'investor.notices.primary.automatic_commitment.title':
+        'Automatic commitment',
+    'investor.notices.primary.automatic_commitment.body': {
+        one: 'Automatic investing committed {amount} to {business} ({label}, {term} months, {rate}%) for {count} note. You can withdraw it within 12 hours.',
+        other: 'Automatic investing committed {amount} to {business} ({label}, {term} months, {rate}%) for {count} notes. You can withdraw it within 12 hours.',
+    },
+    'investor.notices.wallet.budget_reminder.title': 'Top up to your budget',
+    'investor.notices.wallet.budget_reminder.body':
+        'Add {gap} to reach your monthly investing budget of {budget}.',
     'investor.notices.primary.holding_issued.title': 'Investment confirmed',
     'investor.notices.primary.holding_issued.body': {
         one: 'Your {count} note in {business} is issued: {amount} invested, {maturity} expected at maturity on {date}.',
@@ -8677,6 +8997,13 @@ const en = {
     'investor.notices.business.raise_funded.title': 'Raise fully funded',
     'investor.notices.business.raise_funded.body':
         '{title} reached its target of {principal}. Rozine now prepares the payout to your account.',
+    'investor.notices.business.raise_opened.title': 'Your raise is open',
+    'investor.notices.business.raise_opened.body':
+        '{title} is now open to investors for 30 days. Automatic investing money was ready for it.',
+    'investor.notices.business.raise_refresh_due.title':
+        'Upload your latest statements',
+    'investor.notices.business.raise_refresh_due.body':
+        '{title} has waited 14 days to open. Upload your latest month of statements so its coverage is checked again. There is no visit and no fee.',
     'investor.notices.business.disbursement_sent.title': 'Funds sent',
     'investor.notices.business.disbursement_sent.body':
         '{amount} for {title} was sent to {account}.',
@@ -9583,6 +9910,40 @@ const en = {
     'admin.primary.lifecycle.closing_pending_settlement': 'Closing',
     'admin.primary.trend.last_14': 'Last 14 days',
     'admin.primary.more': 'More live raises',
+    'admin.adoption.title': 'Automatic investing adoption',
+    'admin.adoption.caption':
+        'How investors set up automatic investing, read live. Aggregates only: any group of fewer than {count} investors is hidden.',
+    'admin.adoption.groups': 'Investor group',
+    'admin.adoption.group.all': 'Everyone',
+    'admin.adoption.group.retail': 'Retail',
+    'admin.adoption.group.institution': 'Institutions',
+    'admin.adoption.hidden':
+        'Fewer than {count} investors in this group, so its figures are hidden.',
+    'admin.adoption.settings_hidden':
+        'Fewer than {count} investors have it on, so their settings are hidden.',
+    'admin.adoption.status_title': '{count} investors · {enabled} with it on',
+    'admin.adoption.status.on': 'On',
+    'admin.adoption.status.switched_off': 'Switched off',
+    'admin.adoption.status.opted_out': 'Never switched on',
+    'admin.adoption.styles_title': 'Investing style',
+    'admin.adoption.style.steady': 'Steady',
+    'admin.adoption.style.balanced': 'Balanced',
+    'admin.adoption.style.ambitious': 'Ambitious',
+    'admin.adoption.budgets_title': 'Monthly budget',
+    'admin.adoption.budget.under_50k': 'Under RWF 50,000',
+    'admin.adoption.budget.50k_200k': 'RWF 50,000 to 200,000',
+    'admin.adoption.budget.200k_1m': 'RWF 200,000 to 1M',
+    'admin.adoption.budget.1m_30m': 'RWF 1M to 30M',
+    'admin.adoption.budget.30m_up': 'RWF 30M and more',
+    'admin.adoption.excluded_title': 'Sectors excluded',
+    'admin.adoption.none': 'None yet.',
+    'admin.adoption.reinvest': '"Reinvest balance" is on for {pct}% of them.',
+    'admin.adoption.reached':
+        '{pct}% of investors with it on reached their monthly budget in {month}.',
+    'admin.adoption.reached_hidden':
+        'Too few investors had it on in {month} to show who reached their budget.',
+    'admin.adoption.weekly': 'Share with it on, by week',
+    'admin.adoption.monthly': 'Share with it on, by month',
     'admin.primary.empty_title': 'No live raises',
     'admin.primary.empty_body':
         'A raise appears here once its publication is rated and live.',
@@ -9693,9 +10054,15 @@ const en = {
     'admin.institutions.approved_by': '{date} by {name}',
     'admin.institutions.auto_deploy': 'Auto-Deploy',
     'admin.institutions.auto_deploy_on': 'Auto-Deploy is on',
+    'admin.institutions.auto_deploy_paused': 'Auto-Deploy is switched off',
     'admin.institutions.auto_deploy_off': 'Auto-Deploy is not set up yet',
     'admin.institutions.auto_deploy_body':
-        'The institution commits {amount} a month. Its own investing rules, its limit per commitment and each automatic commitment will show here.',
+        "The institution committed {amount} a month at KYB. Auto-Deploy places its main-wallet money by Rozine's published rules, the same for every investor.",
+    'admin.institutions.auto_deploy_settings':
+        'Budget {budget} a month · {style} · {reinvest} · Excluded: {excluded}',
+    'admin.institutions.auto_deploy_reinvest_on': 'reinvests payouts',
+    'admin.institutions.auto_deploy_reinvest_off':
+        'keeps payouts in the wallet',
     'admin.institutions.raises': 'Share of each raise',
     'admin.institutions.raises_empty':
         'No commitments or holdings in any raise yet.',
@@ -10063,10 +10430,11 @@ const en = {
     'admin.servicing.stats.par30': 'PAR30',
     'admin.servicing.stats.outstanding': 'Principal outstanding',
     'admin.servicing.stats.at_risk': 'More than 30 days late',
-    'admin.servicing.par30.threshold': 'Threshold {threshold}%',
+    'admin.servicing.par30.threshold':
+        'Alert at {threshold}% · target below {target}%',
     'admin.servicing.par30.none_owed': 'Nothing owed',
     'admin.servicing.par30.exceeded':
-        'PAR30 is above the {threshold}% threshold. Review the late notes below.',
+        'PAR30 has reached the {threshold}% internal alert. Every console user is e-mailed once a day until it falls below. The sandbox target is below {target}%.',
     'admin.servicing.empty_title': 'No notes are repaying',
     'admin.servicing.empty_body':
         'Notes appear here once a raise is disbursed and repayments begin.',

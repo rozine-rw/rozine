@@ -5,6 +5,7 @@ import datetime
 import json
 import os
 import subprocess
+import sys
 import time
 
 from poc_validation import (POC_JOBS, STATIC_JOB, CATALOG_JOB, IDENTITY_JOB, POC_STEPS,
@@ -52,15 +53,29 @@ def measure(jobs):
     return critical, elapsed, sum(seconds.values())
 
 
+def gh_json(*arguments):
+    """Read the GitHub API, moving to the job token once the CI App token's hourly limit is spent."""
+    try:
+        return json.loads(subprocess.check_output(["gh", "api", *arguments], text=True, timeout=30, stderr=subprocess.PIPE))
+    except subprocess.CalledProcessError as error:
+        detail = (error.stderr or "").lower()
+        fallback = os.environ.get("GH_FALLBACK_TOKEN", "")
+        if "rate limit" not in detail or "secondary rate limit" in detail or not fallback or fallback == os.environ.get("GH_TOKEN", ""):
+            sys.stderr.write(error.stderr or "")
+            raise
+        os.environ["GH_TOKEN"] = fallback
+        return json.loads(subprocess.check_output(["gh", "api", *arguments], text=True, timeout=30))
+
+
 def main():
     env = os.environ
     endpoint = f"repos/{env['GITHUB_REPOSITORY']}/actions/runs/{env['GITHUB_RUN_ID']}/attempts/{env['GITHUB_RUN_ATTEMPT']}/jobs?per_page=100"
-    run = json.loads(subprocess.check_output(["gh", "api", f"repos/{env['GITHUB_REPOSITORY']}/actions/runs/{env['GITHUB_RUN_ID']}"], text=True, timeout=30))
+    run = gh_json(f"repos/{env['GITHUB_REPOSITORY']}/actions/runs/{env['GITHUB_RUN_ID']}")
     if str(run.get("id")) != env["GITHUB_RUN_ID"] or str(run.get("run_attempt")) != env["GITHUB_RUN_ATTEMPT"]:
         raise ValueError("budget run or attempt differs")
     deadline = time.monotonic() + PEER_WAIT_SECONDS
     while True:
-        pages = json.loads(subprocess.check_output(["gh", "api", "--paginate", "--slurp", endpoint], text=True, timeout=30))
+        pages = gh_json("--paginate", "--slurp", endpoint)
         jobs = [job for page in pages for job in page["jobs"]]
         reused = any(job["name"] == "Reuse POC validation evidence" and job.get("conclusion") != "skipped" for job in jobs)
         peers = [job for job in jobs if job["name"] in (["Board sync offline tests"] if reused else ["POC web safety and static checks", "Board sync offline tests", CATALOG_JOB])]
@@ -74,7 +89,7 @@ def main():
         if time.monotonic() >= deadline:
             raise ValueError("peer POC checks remain queued/running; no successful proof")
         time.sleep(PEER_POLL_SECONDS)
-    run = json.loads(subprocess.check_output(["gh", "api", f"repos/{env['GITHUB_REPOSITORY']}/actions/runs/{env['GITHUB_RUN_ID']}"], text=True, timeout=30))
+    run = gh_json(f"repos/{env['GITHUB_REPOSITORY']}/actions/runs/{env['GITHUB_RUN_ID']}")
     if str(run.get("id")) != env["GITHUB_RUN_ID"] or str(run.get("run_attempt")) != env["GITHUB_RUN_ATTEMPT"]:
         raise ValueError("budget run or attempt changed during publication")
     if not reused:

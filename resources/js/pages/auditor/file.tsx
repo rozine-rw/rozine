@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { AuditorShell } from '@/components/auditor/auditor-shell';
+import { BusinessSitesCard } from '@/components/auditor/business-sites';
 import {
     AuditorCommandNotice,
     AuditorCommandProvider,
@@ -16,6 +17,7 @@ import { StatementVerification } from '@/components/auditor/file/statement-verif
 import { useJobCommands } from '@/components/auditor/job-commands';
 import { JobsBody, openOffers } from '@/components/auditor/jobs/jobs-body';
 import { OfferAccept } from '@/components/auditor/jobs/offer-accept';
+import { PerkConfirmCard } from '@/components/auditor/perk-confirm';
 import type { ReloadScope } from '@/components/auditor/refresh';
 import { IndependenceSheet } from '@/components/auditor/sheets/independence-sheet';
 import type { IndependencePayload } from '@/components/auditor/sheets/independence-sheet';
@@ -38,6 +40,7 @@ import type {
     ConflictReceipt,
     FileReportState,
     FlashVisit,
+    PinnedSite,
 } from '@/types/auditor';
 
 /**
@@ -72,6 +75,11 @@ type VisitSlots = {
     primary: ReactNode;
     panel: ReactNode;
     sealed: boolean;
+    /** Whether the business file opens in full; past check-in it folds away so the step's task stays in view. */
+    fileOpen: boolean;
+    /** Sites are pinned on site during fieldwork; every other step leaves the card out. */
+    pinsOpen: boolean;
+    onPins: (sites: PinnedSite[]) => void;
 };
 
 /** The file of a Flash audit worked on site: the visit's state lives here, above the sheet. */
@@ -80,6 +88,7 @@ function VisitFileSheet({
     ...props
 }: FileSheetProps & { visit: FlashVisit }) {
     const page = useFlashVisitPage(visit);
+    const [pinned, setPinned] = useState(props.pins?.sites ?? []);
 
     return (
         <FileSheet
@@ -91,9 +100,16 @@ function VisitFileSheet({
                         <FlashVisitPrimary page={page} primary={page.primary} />
                     ),
                 panel: (
-                    <FlashVisitPanel page={page} site={props.site ?? null} />
+                    <FlashVisitPanel
+                        page={page}
+                        site={props.site ?? null}
+                        pinned={pinned}
+                    />
                 ),
                 sealed: page.controller.visit.step === 'sealed',
+                fileOpen: page.controller.visit.step === 'accepted',
+                pinsOpen: page.controller.visit.step === 'checked_in',
+                onPins: setPinned,
             }}
         />
     );
@@ -309,12 +325,37 @@ function FileSheet({
                                   <SiteCard site={props.site} />
                               </div>
                           )}
-                    <FileReview
-                        business={job.business}
-                        file={props.file as BusinessFile}
-                        reassignedFrom={job.reassigned_from}
-                        onSite={slots !== null}
-                    />
+                    {props.pins !== undefined &&
+                        props.pins !== null &&
+                        (slots === null || slots.pinsOpen) && (
+                            <BusinessSitesCard
+                                pins={props.pins}
+                                onChange={slots?.onPins}
+                            />
+                        )}
+                    {props.perks !== undefined && props.perks !== null && (
+                        <PerkConfirmCard perks={props.perks} />
+                    )}
+                    {slots === null || slots.fileOpen ? (
+                        <FileReview
+                            business={job.business}
+                            file={props.file as BusinessFile}
+                            reassignedFrom={job.reassigned_from}
+                            onSite={slots !== null}
+                        />
+                    ) : (
+                        <details className="mt-2 rounded-2xl border border-rz-border bg-rz-surface px-3.5 py-2.5">
+                            <summary className="cursor-pointer text-[12.5px] font-semibold text-rz-ink">
+                                {t('auditor.visit.business_file')}
+                            </summary>
+                            <FileReview
+                                business={job.business}
+                                file={props.file as BusinessFile}
+                                reassignedFrom={job.reassigned_from}
+                                onSite
+                            />
+                        </details>
+                    )}
                     {review !== null && (
                         <StatementVerification
                             /* A changed binding starts the review afresh, so nothing ticked carries over. */

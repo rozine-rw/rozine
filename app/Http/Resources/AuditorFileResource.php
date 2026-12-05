@@ -164,6 +164,24 @@ class AuditorFileResource extends JsonResource
     }
 
     /**
+     * The business's verified locations (BRS v4.1 MAP-R01) while the partner works an accepted
+     * assignment there, with the routes to pin a site, record a move and close one.
+     *
+     * @param  array{business_id: string, district: string, districts: list<string>, sites: list<array<string, mixed>>}|null  $sites
+     * @return array{pins: array<string, mixed>|null}
+     */
+    public static function pins(?array $sites, string $assignmentId): array
+    {
+        if ($sites === null) {
+            return ['pins' => null];
+        }
+
+        return ['pins' => [...$sites, 'sites' => array_map(fn (array $site): array => [...$site,
+            'close' => ['url' => route('auditor.jobs.sites.close', ['assignment' => $assignmentId, 'site' => $site['id']], false), 'method' => 'post']], $sites['sites']),
+            'pin' => ['url' => route('auditor.jobs.sites.store', ['assignment' => $assignmentId], false), 'method' => 'post']]];
+    }
+
+    /**
      * The business's address and contact, with a map search for the address (no coordinates are
      * captured before the first visit, BRS MAP-R01).
      *

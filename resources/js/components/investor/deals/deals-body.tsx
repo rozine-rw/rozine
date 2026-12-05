@@ -32,10 +32,13 @@ import { useFitScale } from '@/lib/investor/use-fit-scale';
 import { useWide } from '@/lib/investor/use-wide';
 import { cn } from '@/lib/utils';
 import type { C3InvestorDealsProps, InvestGate } from '@/types/investor';
+import type { DealPerk } from '@/types/perks';
 
 type DealsBodyProps = C3InvestorDealsProps & {
     /** A sheet drawn over the deck and invest bar (checkout), anchored to that column. */
     overlay?: ReactNode;
+    /** The opened deal's investor perk (PRK-R08), shown in its panel. */
+    perk?: { campaignId: string; perk: DealPerk | null };
 };
 
 /** The design's Deals canvas height (L136); a shorter pane scales the canvas down. */
@@ -121,7 +124,7 @@ function DealPanelLoading() {
  * the fanned deck, the industry tabs and the invest bar. Desktop (L134–528): the same on a scaled
  * canvas, with the focused deal's detail panel beside the deck.
  */
-export function DealsBody({ overlay, ...props }: DealsBodyProps) {
+export function DealsBody({ overlay, perk, ...props }: DealsBodyProps) {
     const { t } = useTranslation();
     const wide = useWide();
     const title = <h1 className="sr-only">{t('investor.deals.head_title')}</h1>;
@@ -377,6 +380,12 @@ export function DealsBody({ overlay, ...props }: DealsBodyProps) {
                                     serverTime={props.server_time}
                                     cart={cart}
                                     units={quoted.units}
+                                    perk={
+                                        perk?.campaignId ===
+                                        props.focus.campaign_id
+                                            ? perk.perk
+                                            : undefined
+                                    }
                                 />
                             ) : (
                                 <DealPanelLoading />

@@ -334,7 +334,8 @@ export type PolicySettingKey =
     | 'investor_cap_percent'
     | 'institution_cap_percent'
     | 'institution_min_commitment'
-    | 'institution_reminder_day';
+    | 'institution_reminder_day'
+    | 'raise_open_percent';
 
 /** A proposed new value for a changeable policy, and where the founders' decision stands. */
 export type PolicyChange = {
@@ -477,6 +478,7 @@ export type PolicyItem = {
         | 'institution_cap_percent'
         | 'institution_min_commitment'
         | 'institution_reminder_day'
+        | 'raise_open_percent'
         | 'raise_days'
         | 'resale_listing_days'
         | 'resale_reservation_minutes'
@@ -630,6 +632,16 @@ export type FunnelStage =
  * panel or figure the platform does not record yet; the console shows those as not tracked.
  */
 export type AdminTodayProps = AdminFrameShellProps & {
+    /**
+     * The internal arrears alert (BRS v4.1 ADM-R08): set while PAR30 is at or above 3%, null below
+     * it or when PAR30 cannot be measured. The link is null for a viewer who may not view payments.
+     */
+    par30_alert: {
+        percent: string;
+        threshold_percent: string;
+        sandbox_target_percent: string;
+        link: RouteLink | null;
+    } | null;
     kpis: TodayKpi[];
     attention: AttentionTile[];
     /** Null for a viewer who may not view reconciliation; empty when no break is open. */
@@ -2099,7 +2111,56 @@ export type AdminPrimaryMarketProps = AdminFrameShellProps &
         };
         raises: PrimaryMarketRaise[];
         pagination: Pagination;
+        adoption: AutomaticAdoption;
     };
+
+/** One share of a group, as a whole percent. */
+export type AdoptionShare<K extends string = string> = { key: K; pct: string };
+
+export type AdoptionStatus = 'on' | 'switched_off' | 'opted_out';
+export type AdoptionStyle = 'steady' | 'balanced' | 'ambitious';
+export type AdoptionBudget =
+    | 'under_50k'
+    | '50k_200k'
+    | '200k_1m'
+    | '1m_30m'
+    | '30m_up';
+
+/**
+ * One group of investors (everyone, retail or institutions). A group of fewer than `min_group`
+ * investors is hidden (`group` null); its settings are hidden the same way while fewer than
+ * `min_group` have automatic investing on, and last month's budget figure while fewer than
+ * `min_group` had it on then.
+ */
+export type AdoptionSegment = {
+    key: 'all' | 'retail' | 'institution';
+    group: {
+        investors: number;
+        enabled: number;
+        status: AdoptionShare<AdoptionStatus>[];
+        settings: {
+            styles: AdoptionShare<AdoptionStyle>[];
+            budgets: AdoptionShare<AdoptionBudget>[];
+            reinvest_pct: string;
+            /** Sector names as investors excluded them, most excluded first. */
+            excluded: AdoptionShare[];
+        } | null;
+        budget_reached_pct: string | null;
+    } | null;
+};
+
+/** The share of investors with automatic investing on at a moment; null while the group was too small. */
+export type AdoptionPoint = { at: string; on_pct: string | null };
+
+/** Automatic investing adoption (BRS v4.1 ADM-R09): aggregates only, never one investor. */
+export type AutomaticAdoption = {
+    as_of: string;
+    min_group: number;
+    budget_month: string;
+    segments: AdoptionSegment[];
+    weekly: AdoptionPoint[];
+    monthly: AdoptionPoint[];
+};
 
 /** The Payment Center offers no release, hold or reverse command; `allowed_actions` is always empty. */
 export type StaffPaymentsPageContract = {
@@ -2953,7 +3014,17 @@ export type InstitutionDetail = Omit<InstitutionRow, 'link' | 'holdings'> & {
         notes: number;
     }[];
     raises: InstitutionRaise[];
-    auto_deploy: { enabled: boolean };
+    /** The institution's automatic investing settings in force (BRS v4.1 INV-R04). */
+    auto_deploy: {
+        enabled: boolean;
+        configured: boolean;
+        monthly_budget: Money | null;
+        style: 'steady' | 'balanced' | 'ambitious' | null;
+        reinvest: boolean | null;
+        excluded_sectors: string[];
+        revision: number;
+        saved_at: string | null;
+    };
     history: {
         revision: number;
         status: string;
@@ -3046,7 +3117,10 @@ export type AdminServicingProps = AdminFrameShellProps & {
         percent: string | null;
         principal_outstanding: Money | null;
         principal_at_risk: Money | null;
+        /** The internal alert (ADM-R08): reached at or above this percent. */
         threshold_percent: string;
+        /** The sandbox target PAR30 stays below. */
+        sandbox_target_percent: string;
         threshold_exceeded: boolean | null;
         basis: string;
     };
