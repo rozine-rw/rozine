@@ -152,7 +152,12 @@ it('tests immutable proposed merges and preserves deployment gates', function ()
     $workflow = Yaml::parseFile($this->root.'/.github/workflows/tests.yml');
     expect($workflow['on']['push']['branches'])->toBe(['dev', 'uat', 'main'])
         ->and($workflow['concurrency']['group'])->toBe('tests-${{ github.event.pull_request.number || github.run_id }}')
-        ->and($workflow['jobs']['plan']['steps'][1]['env']['GH_TOKEN'])->toBe('${{ github.token }}');
+        ->and($workflow['jobs']['plan']['steps'][1]['id'])->toBe('ci-api-token')
+        ->and($workflow['jobs']['plan']['steps'][1]['continue-on-error'])->toBeTrue()
+        ->and($workflow['jobs']['plan']['steps'][1]['with']['permission-actions'])->toBe('read')
+        ->and($workflow['jobs']['plan']['steps'][1]['with']['permission-contents'])->toBe('read')
+        ->and($workflow['jobs']['plan']['steps'][1]['with']['permission-pull-requests'])->toBe('read')
+        ->and($workflow['jobs']['plan']['steps'][2]['env']['GH_TOKEN'])->toBe('${{ steps.ci-api-token.outputs.token || github.token }}');
     foreach ($workflow['jobs'] as $job) {
         foreach ($job['steps'] as $step) {
             if (str_starts_with($step['uses'] ?? '', 'actions/checkout@')) {
@@ -201,7 +206,7 @@ it('keeps full suites executable while naming POC evidence separately', function
     $workflow = Yaml::parseFile($this->root.'/.github/workflows/tests.yml');
     expect($workflow['on']['workflow_dispatch']['inputs']['validation']['options'])->toBe(['auto', 'poc', 'full'])
         ->and($workflow['on']['workflow_dispatch']['inputs']['validation']['default'])->toBe('auto')
-        ->and($workflow['jobs']['plan']['steps'][1]['run'])->toBe('python3 .github/scripts/select-validation-scope.py');
+        ->and($workflow['jobs']['plan']['steps'][2]['run'])->toBe('python3 .github/scripts/select-validation-scope.py');
     foreach (['php-shards', 'web', 'concurrency', 'negative-control-groups', 'admission'] as $name) {
         expect($workflow['jobs'][$name]['if'])->toBe("\${{ needs.plan.outputs.full == 'true' }}");
     }

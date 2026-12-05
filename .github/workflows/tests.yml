@@ -117,10 +117,21 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ github.sha }}
+      - name: Mint CI API token (own rate limit)
+        id: ci-api-token
+        if: ${{ vars.CI_API_CLIENT_ID != '' }}
+        continue-on-error: true
+        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        with:
+          client-id: ${{ vars.CI_API_CLIENT_ID }}
+          private-key: ${{ secrets.CI_API_PRIVATE_KEY }}
+          permission-actions: read
+          permission-contents: read
+          permission-pull-requests: read
       - name: Reuse only original successful evidence for an identical dev/UAT tree
         id: scope
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.ci-api-token.outputs.token || github.token }}
           PR_BASE: ${{ github.event.pull_request.base.ref }}
           PR_HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
           VALIDATION: ${{ inputs.validation }}
