@@ -16,6 +16,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\InvestorWalletFixture;
 use Tests\Support\PrimaryIssuanceFixture;
 use Tests\Support\PrimaryReservationFixture;
+use Tests\TestCase;
 
 /*
  * BRS v4.1 MAP-R02 / MAP-R03: the Portfolio map shows the businesses the Investor holds and the
@@ -50,10 +51,10 @@ function mapVisibility(string $businessId, ?string $visibility): void
 }
 
 /** @return array<string, mixed> */
-function mapProps(User $user): array
+function mapProps(TestCase $test, User $user): array
 {
     $map = null;
-    test()->actingAs($user)->get(route('investor.portfolio'))->assertOk()
+    $test->actingAs($user)->get(route('investor.portfolio'))->assertOk()
         ->assertInertia(function (Assert $page) use (&$map): void {
             $page->component('investor/portfolio')->missing('map')->reloadOnly('map', function (Assert $reload) use (&$map): void {
                 $map = $reload->toArray()['props']['map'];
@@ -69,7 +70,7 @@ it('reads the map only when it is opened, and shows a held business at each exac
     $cafe = mapPin($campaign->business_id, 'Kimihurura café', -1.9536, 30.0911);
     mapPin($campaign->business_id, 'Remera', -1.9590, 30.1120)->forceFill(['ended_at' => now('UTC'), 'end_reason' => 'closed'])->save();
 
-    $map = mapProps($user);
+    $map = mapProps($this, $user);
 
     expect($map['centre'])->toBe(['latitude' => -1.9441, 'longitude' => 30.0619])
         ->and($map['businesses'])->toHaveCount(1);
@@ -89,37 +90,38 @@ it('draws a District only business as its district centre, and leaves Hidden or 
     mapPin($campaign->business_id, 'Kimihurura café', -1.9536, 30.0911);
 
     mapVisibility($campaign->business_id, 'district');
-    $business = mapProps($user)['businesses'][0];
+    $business = mapProps($this, $user)['businesses'][0];
     expect($business['visibility'])->toBe('district')->and($business['sites'])->toBe([])
         ->and($business['district_centre'])->toBe(['latitude' => -1.88, 'longitude' => 30.13])
         ->and(json_encode($business, JSON_THROW_ON_ERROR))->not->toContain('1.9536');
 
     mapVisibility($campaign->business_id, 'hidden');
-    expect(mapProps($user)['businesses'])->toBe([]);
+    expect(mapProps($this, $user)['businesses'])->toBe([]);
     mapVisibility($campaign->business_id, null);
-    expect(mapProps($user)['businesses'])->toBe([]);
+    expect(mapProps($this, $user)['businesses'])->toBe([]);
     // Exact pin with no site pinned yet has nothing to draw.
     BusinessSite::query()->update(['ended_at' => now('UTC'), 'end_reason' => 'closed']);
     mapVisibility($campaign->business_id, 'exact');
-    expect(mapProps($user)['businesses'])->toBe([]);
+    expect(mapProps($this, $user)['businesses'])->toBe([]);
 });
 
 it('drops a business once every instalment of the note is paid', function (): void {
     ['user' => $user, 'campaign' => $campaign, 'holdings' => $holdings] = mapHeld();
     mapVisibility($campaign->business_id, 'district');
-    $paid = Mockery::mock(HoldingPayouts::class);
-    $paid->allows('forHoldings')->andReturn(array_fill_keys(array_map(fn (PrimaryHolding $holding): string => $holding->id, $holdings),
-        [['recorded_at' => '2027-04-10T10:00:00Z', 'instalments' => [1, 2, 3, 4, 5, 6], 'principal' => '0', 'return' => '0', 'net' => '0']]));
-    app()->instance(HoldingPayouts::class, $paid);
+    $payouts = array_fill_keys(array_map(fn (PrimaryHolding $holding): string => $holding->id, $holdings),
+        [['recorded_at' => '2027-04-10T10:00:00Z', 'instalments' => [1, 2, 3, 4, 5, 6], 'principal' => '0', 'return' => '0', 'net' => '0']]);
+    app()->instance(HoldingPayouts::class, Mockery::mock(HoldingPayouts::class, function ($paid) use ($payouts): void {
+        $paid->shouldReceive('forHoldings')->andReturn($payouts);
+    }));
 
-    expect(mapProps($user)['businesses'])->toBe([]);
+    expect(mapProps($this, $user)['businesses'])->toBe([]);
 });
 
 it('shows a business raising now with its deal facts, to an Investor who holds nothing', function (): void {
     $campaign = PrimaryReservationFixture::campaign();
     $investor = InvestorWalletFixture::ready();
 
-    $map = mapProps($investor['user']);
+    $map = mapProps($this, $investor['user']);
     expect($map['businesses'])->toHaveCount(1);
     $business = $map['businesses'][0];
     expect($business)->toMatchArray(['id' => $campaign->business_id, 'visibility' => 'district', 'held' => null, 'campaign_id' => $campaign->id])
