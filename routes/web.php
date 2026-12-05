@@ -95,6 +95,7 @@ use App\Http\Controllers\StaffInvestorVerificationController;
 use App\Http\Controllers\StaffLedgerController;
 use App\Http\Controllers\StaffLedgerCorrectionController;
 use App\Http\Controllers\StaffMapPerksController;
+use App\Http\Controllers\StaffMarketBalanceController;
 use App\Http\Controllers\StaffMessagingController;
 use App\Http\Controllers\StaffNotesController;
 use App\Http\Controllers\StaffPartnerPayController;
@@ -524,6 +525,7 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
     Route::post('admin/secondary-market/listings/{listing}/cancel', [StaffSecondaryMarketController::class, 'cancel'])->where('listing', '[0-9A-Za-z]{26}')
         ->name('staff.secondary.listings.cancel');
     Route::get('admin/primary-market', StaffPrimaryMarketController::class)->name('staff.primary-market.index');
+    Route::get('admin/market-balance', StaffMarketBalanceController::class)->name('staff.market-balance.index');
     Route::get('admin/payments', StaffPaymentsController::class)->name('staff.payments.index');
     Route::get('admin/repayments', StaffRepaymentsController::class)->name('staff.repayments.index');
     Route::get('admin/arrears', StaffArrearsController::class)->name('staff.arrears.index');

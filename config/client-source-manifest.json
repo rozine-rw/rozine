@@ -133,6 +133,7 @@
         "resources/js/actions/App/Http/Controllers/StaffLedgerController.ts",
         "resources/js/actions/App/Http/Controllers/StaffLedgerCorrectionController.ts",
         "resources/js/actions/App/Http/Controllers/StaffMapPerksController.ts",
+        "resources/js/actions/App/Http/Controllers/StaffMarketBalanceController.ts",
         "resources/js/actions/App/Http/Controllers/StaffMessagingController.ts",
         "resources/js/actions/App/Http/Controllers/StaffNotesController.ts",
         "resources/js/actions/App/Http/Controllers/StaffPartnerPayController.ts",
@@ -426,6 +427,7 @@
         "resources/js/routes/staff/investors/index.ts",
         "resources/js/routes/staff/ledger/index.ts",
         "resources/js/routes/staff/map-perks/index.ts",
+        "resources/js/routes/staff/market-balance/index.ts",
         "resources/js/routes/staff/messaging/index.ts",
         "resources/js/routes/staff/notes/index.ts",
         "resources/js/routes/staff/partner-pay/index.ts",
@@ -898,6 +900,7 @@
         "resources/js/pages/admin/investor-verifications.tsx",
         "resources/js/pages/admin/ledger.tsx",
         "resources/js/pages/admin/map-perks.tsx",
+        "resources/js/pages/admin/market-balance.tsx",
         "resources/js/pages/admin/messaging.tsx",
         "resources/js/pages/admin/notes.tsx",
         "resources/js/pages/admin/parties.tsx",
@@ -987,10 +990,10 @@
         "resources/js/pages/welcome.tsx"
     ],
     "counts": {
-        "totalTrackedSources": 956,
-        "generated": 427,
+        "totalTrackedSources": 959,
+        "generated": 429,
         "declarationOnly": 24,
-        "authoredExecutable": 505
+        "authoredExecutable": 506
     },
-    "coverageSetSha256": "b68a73e8c7d91dca237737334d2192b018abfebf4adb5f34f8d04c27c048a341"
+    "coverageSetSha256": "f3e10d591b8194a5dd996c45e32cbff47d1fb57a5cc1912e2c01722b1c00bb51"
 }

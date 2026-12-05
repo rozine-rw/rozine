@@ -164,6 +164,22 @@ final class GetInvestorPortfolio
     }
 
     /**
+     * The payouts still unpaid that fall due from today until the given Kigali date, inclusive, in whole
+     * RWF, on Holdings and units bought on the market (BRS v4.1 ADM-R10 usable investor money).
+     */
+    public function payoutsDueBy(int $userId, string $until): int
+    {
+        $due = 0;
+        foreach (HoldingFigures::upcoming([...$this->positions($userId), ...$this->boughtPositions($this->bought($userId))], now()->toImmutable()) as $instalment) {
+            if ($instalment['due_on'] <= $until) {
+                $due += (int) BigDecimal::of($instalment['amount']['amount'])->toScale(0, RoundingMode::Down)->toInt();
+            }
+        }
+
+        return $due;
+    }
+
+    /**
      * The units bought on the market and still held, newest first, at the price paid for them.
      *
      * @return list<Bought>
