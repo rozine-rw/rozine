@@ -13,6 +13,7 @@ use App\Application\Business\Contracts\BusinessApplicationStore;
 use App\Application\Business\Contracts\BusinessAuthorityStore;
 use App\Application\Business\Contracts\BusinessCreditFactsStore;
 use App\Application\Business\Contracts\BusinessExposureStore;
+use App\Application\Business\Contracts\RepeatRaiseHistory;
 use App\Application\Business\Contracts\ServicingRecord;
 use App\Application\Business\WithBusinessAuthority;
 use App\Application\Evidence\Contracts\StatementStore;
@@ -27,6 +28,7 @@ use App\Application\Operations\Contracts\OperationJournal;
 use App\Domain\Business\ApplicationAcceptance;
 use App\Domain\Business\ApplicationDraft;
 use App\Domain\Business\ApplicationEvidence;
+use App\Domain\Business\RepeatRaiseWait;
 use App\Domain\Identity\ConsentDocuments;
 use App\Domain\Identity\IdentityViolation;
 use App\Domain\Operations\ChangeScope;
@@ -96,6 +98,7 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
         private ChangeFeed $changes,
         private ServicingRecord $servicing,
         private AccountFreezes $freezes,
+        private RepeatRaiseHistory $repeatHistory,
     ) {}
 
     /**
@@ -279,13 +282,14 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
             }
         }
         $pending = $this->pendingApplication($business['id']);
-        $canCreate = $canCreate && $pending === null;
+        $wait = $pending === null ? $this->repeatWait($business['id']) : null;
+        $canCreate = $canCreate && $pending === null && $wait === null;
         $application = $pending ?? BusinessApplication::query()->where('business_id', $business['id'])
             ->whereNotIn('id', BusinessApplicationClosure::query()->select('business_application_id'))->orderByRaw('CASE WHEN status = ? THEN 0 ELSE 1 END', ['draft'])->orderByDesc('id')->first();
 
         return ['business_id' => $business['id'], 'name' => $business['profile']['name'],
             'audit_report' => $this->reports->latestForBusiness($business['id']),
-            'allowed_actions' => $canCreate ? ['application.create'] : [],
+            'allowed_actions' => $canCreate ? ['application.create'] : [], 'repeat_wait' => $wait,
             'application' => $application === null ? null : ['id' => $application->id, 'status' => $application->status,
                 'step' => $application->step, 'revision' => $application->revision]];
     }
@@ -310,6 +314,10 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
                         $existing = BusinessApplication::query()->where('business_id', $business['id'])->where('status', 'draft')->lockForUpdate()->first();
                         if ($existing !== null) {
                             return new OperationResult('APPLICATION_RESUMED', ['application' => $this->snapshot($existing)], $existing->revision);
+                        }
+                        $wait = $this->repeatWait($business['id']);
+                        if ($wait !== null) {
+                            throw new CommandRejection($wait['reason'], 409, 0, data: ['until' => $wait['until']]);
                         }
                         $application = new BusinessApplication;
                         $application->forceFill(['business_id' => $business['id'], 'revision' => 1, 'status' => 'draft', 'step' => 'business',
@@ -1133,6 +1141,18 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
         }
 
         return $query->first();
+    }
+
+    /**
+     * Whether the Business must wait before starting a new raise (BRS v4.1 REP-R03, REP-R06).
+     *
+     * @return array{reason: 'REPEAT_NOTE_OUTSTANDING'|'REPEAT_WAIT_LATE_REPAYMENT'|'REPEAT_WAIT_FAILED_RAISE', until: string|null}|null
+     */
+    private function repeatWait(string $businessId): ?array
+    {
+        $history = $this->repeatHistory->forBusiness($businessId);
+
+        return RepeatRaiseWait::judge($history['notes'], $history['failed_raises'], now('Africa/Kigali')->toDateString());
     }
 
     private function assertNoPendingApplication(string $businessId, ?string $exceptApplicationId, int $revision): void
