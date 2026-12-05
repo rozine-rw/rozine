@@ -18,6 +18,8 @@ use App\Domain\Primary\AutomaticAllocation;
  * @phpstan-type SettingsInput array{enabled: bool, monthly_budget: int, style: string, reinvest: bool, excluded_sectors: list<string>}
  * @phpstan-type Investor array{party_id: string, user_id: int, context_revision: int, account_since: string, institution: bool, settings: Settings}
  * @phpstan-type Exposure array{campaign_id: string, business_id: string, principal: int}
+ * @phpstan-type AdoptionInvestor array{party_id: string, institution: bool, since: string}
+ * @phpstan-type Revision array{party_id: string, enabled: bool, monthly_budget: int, style: string, reinvest: bool, excluded_sectors: list<string>, saved_at: string}
  * @phpstan-type AutomaticCommitment array{id: string, campaign_id: string, reservation_id: string, commitment_id: string|null,
  *     units: int, share: string, state: string, created_at: string}
  */
@@ -83,4 +85,27 @@ interface AutomaticInvestingStore
 
     /** Deposits and payouts that reached the Party's main wallet since the moment given (INV-R04 budget). */
     public function received(string $partyId, string $since): int;
+
+    /**
+     * Every Party with an active investor role, whether it is an approved institution, and since when
+     * it has been an investor (ADM-R09).
+     *
+     * @return list<AdoptionInvestor>
+     */
+    public function investors(): array;
+
+    /**
+     * Every settings revision ever saved, oldest first per Party, so adoption can be read as of any moment.
+     *
+     * @return list<Revision>
+     */
+    public function revisions(): array;
+
+    /**
+     * Deposits and payouts that reached each Party's main wallet in `[from, to)`, by Party; a Party
+     * that received nothing is left out.
+     *
+     * @return array<string, int>
+     */
+    public function receivedBetween(string $from, string $to): array;
 }

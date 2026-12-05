@@ -9970,6 +9970,42 @@ const rw: Catalog = {
     'admin.primary.lifecycle.closing_pending_settlement': 'Birarangira',
     'admin.primary.trend.last_14': 'Iminsi 14 ishize',
     'admin.primary.more': 'Ubundi bukusanyamari buri gukorwa',
+    'admin.adoption.title': 'Uko gushora mu buryo bwikora kwakiriwe',
+    'admin.adoption.caption':
+        'Uko abashoramari bashyiraho gushora mu buryo bwikora, bisomwa ako kanya. Imibare rusange gusa: itsinda rifite abashoramari batageze kuri {count} rirahishwa.',
+    'admin.adoption.groups': "Itsinda ry'abashoramari",
+    'admin.adoption.group.all': 'Bose',
+    'admin.adoption.group.retail': 'Abantu ku giti cyabo',
+    'admin.adoption.group.institution': 'Ibigo',
+    'admin.adoption.hidden':
+        'Iri tsinda rifite abashoramari batageze kuri {count}, imibare yaryo irahishwa.',
+    'admin.adoption.settings_hidden':
+        'Abashoramari babikoresha ntibageze kuri {count}, igenamiterere ryabo rirahishwa.',
+    'admin.adoption.status_title':
+        'Abashoramari {count} · {enabled} barabikoresha',
+    'admin.adoption.status.on': 'Birakora',
+    'admin.adoption.status.switched_off': 'Byahagaritswe',
+    'admin.adoption.status.opted_out': 'Ntibyigeze bifungurwa',
+    'admin.adoption.styles_title': 'Uburyo bwo gushora',
+    'admin.adoption.style.steady': 'Bitekanye',
+    'admin.adoption.style.balanced': 'Biringaniye',
+    'admin.adoption.style.ambitious': 'Bifite intego ndende',
+    'admin.adoption.budgets_title': "Ingengo y'imari ya buri kwezi",
+    'admin.adoption.budget.under_50k': 'Munsi ya RWF 50,000',
+    'admin.adoption.budget.50k_200k': 'RWF 50,000 kugeza 200,000',
+    'admin.adoption.budget.200k_1m': 'RWF 200,000 kugeza 1M',
+    'admin.adoption.budget.1m_30m': 'RWF 1M kugeza 30M',
+    'admin.adoption.budget.30m_up': 'RWF 30M no hejuru',
+    'admin.adoption.excluded_title': 'Inzego zakuweho',
+    'admin.adoption.none': 'Nta na kimwe kugeza ubu.',
+    'admin.adoption.reinvest':
+        '"Ongera ushore amafaranga asigaye" birakora kuri {pct}% muri bo.',
+    'admin.adoption.reached':
+        "{pct}% by'abashoramari babikoresha bageze ku ngengo y'imari yabo ya buri kwezi muri {month}.",
+    'admin.adoption.reached_hidden':
+        "Abashoramari babikoreshaga muri {month} ni bake cyane ku buryo hatagaragazwa abageze ku ngengo y'imari yabo.",
+    'admin.adoption.weekly': 'Igice kibikoresha, buri cyumweru',
+    'admin.adoption.monthly': 'Igice kibikoresha, buri kwezi',
     'admin.primary.empty_title': 'Nta bukusanyamari buri gukorwa',
     'admin.primary.empty_body':
         'Ubukusanyamari bugaragara hano iyo itangazwa ryabwo rimaze guhabwa amanota no gufungurwa.',

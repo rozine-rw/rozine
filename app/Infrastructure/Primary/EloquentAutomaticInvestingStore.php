@@ -159,6 +159,42 @@ final class EloquentAutomaticInvestingStore implements AutomaticInvestingStore
                 AND le.kind IN ('deposit_credit', 'servicing_payout') AND le.created_at >= ?", [$partyId, $since])->amount;
     }
 
+    public function investors(): array
+    {
+        $rows = DB::select("SELECT m.party_id, m.created_at, EXISTS (SELECT 1 FROM institutional_investors i WHERE i.party_id = m.party_id) AS institution
+            FROM role_memberships m WHERE m.role = 'investor' AND m.status = 'active' ORDER BY m.party_id");
+        /** @var list<object{party_id: string, created_at: string, institution: bool}> $rows */
+
+        return array_map(fn (object $row): array => ['party_id' => (string) $row->party_id, 'institution' => (bool) $row->institution,
+            'since' => (string) date(DATE_ATOM, (int) strtotime((string) $row->created_at))], $rows);
+    }
+
+    public function revisions(): array
+    {
+        $rows = DB::select('SELECT * FROM automatic_investing_settings ORDER BY party_id, revision');
+        /** @var list<object{id: string, party_id: string, revision: int|string, enabled: bool, monthly_budget: int|string, style: string, reinvest: bool, excluded_sectors: string, created_at: string}> $rows */
+
+        return array_map(function (object $row): array {
+            $settings = self::settings((array) $row);
+
+            return ['party_id' => (string) $row->party_id, 'enabled' => $settings['enabled'], 'monthly_budget' => $settings['monthly_budget'],
+                'style' => $settings['style'], 'reinvest' => $settings['reinvest'], 'excluded_sectors' => $settings['excluded_sectors'], 'saved_at' => $settings['saved_at']];
+        }, $rows);
+    }
+
+    public function receivedBetween(string $from, string $to): array
+    {
+        $rows = DB::select("SELECT w.party_id, sum(ll.amount)::text AS amount
+            FROM ledger_lines ll JOIN ledger_accounts la ON la.id = ll.account_id JOIN investor_wallets w ON w.id = la.wallet_id
+            JOIN ledger_entries le ON le.id = ll.entry_id
+            WHERE la.kind = 'investor_available' AND ll.direction = 'credit'
+                AND le.kind IN ('deposit_credit', 'servicing_payout') AND le.created_at >= ? AND le.created_at < ?
+            GROUP BY w.party_id", [$from, $to]);
+        /** @var list<object{party_id: string, amount: string}> $rows */
+
+        return array_column(array_map(fn (object $row): array => ['party_id' => (string) $row->party_id, 'amount' => (int) $row->amount], $rows), 'amount', 'party_id');
+    }
+
     /**
      * @param  array<string, mixed>  $row
      * @return Settings
