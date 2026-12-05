@@ -13,6 +13,7 @@ use App\Domain\Operations\CommandRejection;
 use App\Domain\Primary\RiskStatements;
 use App\Infrastructure\Business\RetainedInvestorDeals;
 use App\Models\BusinessCampaign;
+use App\Models\BusinessCampaignClosure;
 use App\Models\CommandOperation;
 use App\Models\PartyNotice;
 use App\Models\PrimaryCommitment;
@@ -58,7 +59,10 @@ function automaticCatalogue(string $band, string $industry, array $extra = []): 
 
         public function deals(): array
         {
-            return array_map($this->dress(...), $this->real->deals());
+            $open = BusinessCampaign::query()->whereNotIn('id', BusinessCampaignClosure::query()->select('business_campaign_id'))
+                ->orderByDesc('live_at')->orderByDesc('id')->pluck('id')->all();
+
+            return array_values(array_filter(array_map($this->card(...), $open)));
         }
 
         public function deal(string $campaignId): ?array
