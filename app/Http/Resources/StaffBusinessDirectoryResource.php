@@ -57,6 +57,7 @@ class StaffBusinessDirectoryResource extends JsonResource
         'campaign.disburse' => ['Note disbursed', 'blue'], 'note.repay' => ['Repayment received', 'green'],
         'report.publish' => ['Evidence re-verified', 'purple'],
         'audit.request' => ['Audit requested', 'blue'], 'audit.accept' => ['Audit accepted', 'blue'],
+        'statement.figures_saved' => ['Figures saved', 'blue'],
         'visit.check_in' => ['Partner checked in', 'blue'], 'visit.fieldwork' => ['Fieldwork finished', 'blue'],
         'visit.findings' => ['Findings recorded', 'blue'], 'visit.seal' => ['Visit sealed', 'green'], 'visit.red_flag' => ['Red flag: visit sealed', 'red'],
     ];
