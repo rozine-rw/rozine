@@ -63,6 +63,7 @@
         "resources/js/actions/App/Http/Controllers/BusinessMonthlyFiguresController.ts",
         "resources/js/actions/App/Http/Controllers/BusinessNoticesController.ts",
         "resources/js/actions/App/Http/Controllers/BusinessPayoutAccountController.ts",
+        "resources/js/actions/App/Http/Controllers/BusinessPerkCounterController.ts",
         "resources/js/actions/App/Http/Controllers/BusinessProspectusController.ts",
         "resources/js/actions/App/Http/Controllers/BusinessPublicationController.ts",
         "resources/js/actions/App/Http/Controllers/BusinessRepaymentController.ts",
@@ -83,6 +84,7 @@
         "resources/js/actions/App/Http/Controllers/InvestorLotController.ts",
         "resources/js/actions/App/Http/Controllers/InvestorMarketController.ts",
         "resources/js/actions/App/Http/Controllers/InvestorNoticesController.ts",
+        "resources/js/actions/App/Http/Controllers/InvestorPerkUseController.ts",
         "resources/js/actions/App/Http/Controllers/InvestorPortfolioController.ts",
         "resources/js/actions/App/Http/Controllers/InvestorPrimaryController.ts",
         "resources/js/actions/App/Http/Controllers/InvestorProfileController.ts",
@@ -324,6 +326,7 @@
         "resources/js/routes/business/index.ts",
         "resources/js/routes/business/monthly-figures/index.ts",
         "resources/js/routes/business/notices/index.ts",
+        "resources/js/routes/business/perks/index.ts",
         "resources/js/routes/business/profile/index.ts",
         "resources/js/routes/business/repayments/index.ts",
         "resources/js/routes/business/repayments/operations/index.ts",
@@ -351,6 +354,8 @@
         "resources/js/routes/investor/index.ts",
         "resources/js/routes/investor/lots/index.ts",
         "resources/js/routes/investor/notices/index.ts",
+        "resources/js/routes/investor/perks/index.ts",
+        "resources/js/routes/investor/perks/uses/index.ts",
         "resources/js/routes/investor/primary/index.ts",
         "resources/js/routes/investor/primary/operations/index.ts",
         "resources/js/routes/investor/profile/index.ts",
@@ -364,6 +369,7 @@
         "resources/js/routes/passkey/index.ts",
         "resources/js/routes/password/confirm/index.ts",
         "resources/js/routes/password/index.ts",
+        "resources/js/routes/perks/index.ts",
         "resources/js/routes/profile/index.ts",
         "resources/js/routes/pulse/business/index.ts",
         "resources/js/routes/pulse/index.ts",
@@ -849,6 +855,7 @@
         "resources/js/lib/investor/use-wide.ts",
         "resources/js/lib/landing.ts",
         "resources/js/lib/pass-card-image.ts",
+        "resources/js/lib/perk-scan.ts",
         "resources/js/lib/perks.ts",
         "resources/js/lib/pulse.ts",
         "resources/js/lib/role-application-answers.ts",
@@ -918,6 +925,8 @@
         "resources/js/pages/business/monthly-figures.tsx",
         "resources/js/pages/business/note.tsx",
         "resources/js/pages/business/onboarding.tsx",
+        "resources/js/pages/business/perk-guide.tsx",
+        "resources/js/pages/business/perks.tsx",
         "resources/js/pages/business/profile.tsx",
         "resources/js/pages/business/prospectus.tsx",
         "resources/js/pages/business/publish.tsx",
@@ -941,6 +950,8 @@
         "resources/js/pages/investor/holding.tsx",
         "resources/js/pages/investor/lot.tsx",
         "resources/js/pages/investor/market.tsx",
+        "resources/js/pages/investor/perk-scan.tsx",
+        "resources/js/pages/investor/perk-use.tsx",
         "resources/js/pages/investor/portfolio.tsx",
         "resources/js/pages/investor/profile.tsx",
         "resources/js/pages/investor/prospectus.tsx",
@@ -957,10 +968,10 @@
         "resources/js/pages/welcome.tsx"
     ],
     "counts": {
-        "totalTrackedSources": 926,
-        "generated": 408,
+        "totalTrackedSources": 937,
+        "generated": 414,
         "declarationOnly": 23,
-        "authoredExecutable": 495
+        "authoredExecutable": 500
     },
-    "coverageSetSha256": "2fc63250d9d4ec2ef10f16f5b3f819a6ca1d697eacd08c6de905d907b26112bf"
+    "coverageSetSha256": "4100a9a8a169f835d58850c2e8b5577998ae07e340cb9d0c76d7017f88995585"
 }

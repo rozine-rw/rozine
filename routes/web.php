@@ -29,6 +29,7 @@ use App\Http\Controllers\BusinessMapVisibilityController;
 use App\Http\Controllers\BusinessMonthlyFiguresController;
 use App\Http\Controllers\BusinessNoticesController;
 use App\Http\Controllers\BusinessPayoutAccountController;
+use App\Http\Controllers\BusinessPerkCounterController;
 use App\Http\Controllers\BusinessProspectusController;
 use App\Http\Controllers\BusinessPublicationController;
 use App\Http\Controllers\BusinessRepaymentController;
@@ -49,6 +50,7 @@ use App\Http\Controllers\InvestorHoldingController;
 use App\Http\Controllers\InvestorLotController;
 use App\Http\Controllers\InvestorMarketController;
 use App\Http\Controllers\InvestorNoticesController;
+use App\Http\Controllers\InvestorPerkUseController;
 use App\Http\Controllers\InvestorPortfolioController;
 use App\Http\Controllers\InvestorPrimaryController;
 use App\Http\Controllers\InvestorProfileController;
@@ -555,4 +557,18 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store', En
 Route::middleware(['auth', 'throttle:changes', 'cache.headers:private;no_store'])->group(function (): void {
     Route::get('changes', [ChangeFeedController::class, 'index'])->name('changes.index');
     Route::get('admin/changes', [ChangeFeedController::class, 'index'])->name('staff.changes.index');
+});
+
+Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->prefix('business')->name('business.')->group(function (): void {
+    Route::get('{business}/perks', [BusinessPerkCounterController::class, 'show'])->whereUlid('business')->name('perks');
+    Route::get('{business}/perks/guide', [BusinessPerkCounterController::class, 'guide'])->whereUlid('business')->name('perks.guide');
+    Route::post('{business}/perks/locations/{site}/code', [BusinessPerkCounterController::class, 'replace'])->whereUlid(['business', 'site'])->name('perks.code');
+});
+
+Route::get('perk/{token}', [InvestorPerkUseController::class, 'code'])->where('token', '[A-Za-z0-9]{32}')->middleware(['auth', 'throttle:60,1'])->name('perks.code');
+Route::middleware(['auth', 'verified', 'throttle:60,1', 'cache.headers:private;no_store'])->prefix('investor/perks')->name('investor.perks.')->group(function (): void {
+    Route::get('scan', [InvestorPerkUseController::class, 'scanner'])->name('scan');
+    Route::post('uses', [InvestorPerkUseController::class, 'store'])->middleware('throttle:20,1')->name('uses.store');
+    Route::get('uses/{use}', [InvestorPerkUseController::class, 'show'])->where('use', '[0-9a-z]{26}')->name('uses.show');
+    Route::post('uses/{use}/applied', [InvestorPerkUseController::class, 'apply'])->where('use', '[0-9a-z]{26}')->name('uses.apply');
 });

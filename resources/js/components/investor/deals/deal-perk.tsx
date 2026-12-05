@@ -1,6 +1,8 @@
+import { Link } from '@inertiajs/react';
 import { usePerkOffer } from '@/components/business/perk-step';
 import { Section } from '@/components/investor/deals/deal-sections';
 import { useTranslation } from '@/hooks/use-translation';
+import { scan } from '@/routes/investor/perks';
 import type { DealPerk } from '@/types/perks';
 
 /**
@@ -42,6 +44,14 @@ export function DealPerkSection({
                         <p className="mt-2 text-[11.5px] leading-[1.5] text-rz-secondary">
                             {t('perk.notice')}
                         </p>
+                        {!perk.ended && (
+                            <Link
+                                href={scan()}
+                                className="mt-2 inline-block text-[13px] font-semibold text-rz-accent-text underline"
+                            >
+                                {t('perk.scan.open')}
+                            </Link>
+                        )}
                     </>
                 )}
             </div>
