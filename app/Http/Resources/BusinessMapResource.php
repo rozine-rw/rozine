@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use Illuminate\Http\Resources\Json\JsonResource;
+
 /**
  * A business's map setting as its own people see it (BRS v4.1 MAP-R01): the verified sites its
  * Audit Partner pinned (no coordinates), the current choice (null until made), and the save route
  * for a holder of `business.profile.update`.
  */
-final class BusinessMapResource
+final class BusinessMapResource extends JsonResource
 {
     /**
      * @param  array{visibility: 'exact'|'district'|'hidden'|null, sites: list<array{id: string, label: string, street: string, district: string, sells_direct: bool, pinned_at: string}>}  $owner

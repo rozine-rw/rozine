@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Map;
+namespace App\Infrastructure\Business\Map;
 
 use App\Application\Auditor\WithAcceptedAuditAssignment;
 use App\Application\Business\Contracts\BusinessContacts;
