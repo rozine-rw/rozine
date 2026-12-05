@@ -2136,6 +2136,74 @@ const rw: Catalog = {
     'admin.map_perks.costs_empty': 'Nta bucuruzi buratanga inyungu ikora.',
     'admin.map_perks.privacy':
         'Nta paji y’ubuyobozi yerekana aho umushoramari ari. Imenyesha ribika gusa ubucuruzi n’igihe.',
+    'admin.nav.sandbox_measures': 'Ibipimo bya sandbox',
+    'admin.section.sandbox_measures.title': 'Ibipimo bya sandbox',
+    'admin.section.sandbox_measures.subtitle':
+        'Buri gipimo cyasezeranyijwe CMA, n’intego yacyo n’uko gihinduka',
+    'admin.section.sandbox_measures.search': 'Shakisha',
+    'admin.sandbox_measures.week':
+        'Iki cyumweru (guhera {week}), bibarwa buri munsi saa 06:00 z’i Kigali. Raporo ya buri kwezi ya CMA ikoresha iyi mibare.',
+    'admin.sandbox_measures.not_yet':
+        'Ntibirapimwa. Ibarura rya mbere ni saa 06:00 z’i Kigali.',
+    'admin.sandbox_measures.table': 'Ibipimo byasezeranyijwe CMA',
+    'admin.sandbox_measures.col.measure': 'Igipimo',
+    'admin.sandbox_measures.col.target': 'Intego',
+    'admin.sandbox_measures.col.value': 'Ubu',
+    'admin.sandbox_measures.col.trend': 'Ibyumweru 12',
+    'admin.sandbox_measures.none': '—',
+    'admin.sandbox_measures.unit.hours': 'amasaha {value}',
+    'admin.sandbox_measures.unit.percent': '{value}%',
+    'admin.sandbox_measures.unit.points': 'amanota {value}',
+    'admin.sandbox_measures.unit.count': '{value}',
+    'admin.sandbox_measures.compare.at_most': '{target} cyangwa munsi',
+    'admin.sandbox_measures.compare.at_least': 'Nibura {target}',
+    'admin.sandbox_measures.compare.below': 'Munsi ya {target}',
+    'admin.sandbox_measures.compare.above': 'Hejuru ya {target}',
+    'admin.sandbox_measures.compare.exactly': '{target}',
+    'admin.sandbox_measures.status.green': 'Intego yagezweho',
+    'admin.sandbox_measures.status.red': 'Intego ntiyagezweho',
+    'admin.sandbox_measures.trend_label': '{measure}, ibyumweru 12 bishize',
+    'admin.sandbox_measures.measure.listing_to_disbursement':
+        'Igihe cyo hagati kuva gushyirwa ahagaragara kugeza amafaranga atanzwe',
+    'admin.sandbox_measures.measure.repeat_after_on_time':
+        'Ubucuruzi bwishyura ku gihe bwongera gukusanya',
+    'admin.sandbox_measures.measure.small_first_investment':
+        'Abashoramari bashoye bwa mbere RWF 50,000 cyangwa munsi',
+    'admin.sandbox_measures.measure.automatic_money_share':
+        'Amafaranga yakusanyijwe n’ishoramari ryikora',
+    'admin.sandbox_measures.measure.automatic_kept_on':
+        'Abashoramari bagifite ishoramari ryikora nyuma y’amezi 3',
+    'admin.sandbox_measures.measure.par30': 'PAR30',
+    'admin.sandbox_measures.measure.return_vs_table':
+        'Inyungu yakiriwe ugereranyije n’igipimo cy’imbonerahamwe',
+    'admin.sandbox_measures.measure.withdrawal_complaints_upheld':
+        'Ibirego byemejwe: icyemezo kitashoboraga gukurwaho ku gihe',
+    'admin.sandbox_measures.measure.resale_fill':
+        'Igihe cyo hagati cyo kugurisha, inyandiko Strong na Stable',
+    'admin.sandbox_measures.measure.prospectus_corrections':
+        'Prospectus zakeneye gukosora imibare y’umwimerere',
+    'admin.sandbox_measures.measure.retail_concentration':
+        'Abashoramari bato bafite nibura 25% mu bucuruzi bumwe nyuma y’amezi 6',
+    'admin.sandbox_measures.measure.label_kept':
+        'Ubucuruzi bugumana cyangwa buzamura ikirango cyabwo',
+    'admin.sandbox_measures.measure.above_capacity':
+        'Inyandiko zatanzwe hejuru y’ubushobozi bwemejwe',
+    'admin.sandbox_measures.measure.cpa_on_time':
+        'Igenzura rya buri kwezi rya CPA ku gihe',
+    'admin.sandbox_measures.measure.reconciliation_variance':
+        'Itandukaniro rikomeye mu guhuza konti buri munsi, iminsi 30 ishize',
+    'admin.sandbox_measures.measure.complaints_48h':
+        'Ibirego byakemuwe mu masaha 48',
+    'admin.sandbox_measures.reason.no_completed_payouts':
+        'Bizapimwa iyishyurwa ry’abashoramari nirimara kwandikwa ku nyandiko zarangiye.',
+    'admin.sandbox_measures.reason.complaints_have_no_topic':
+        'Ibirego ntibirandika ingingo, bityo ntibishobora kubarwa.',
+    'admin.sandbox_measures.reason.no_label_history':
+        'Bizapimwa ubucuruzi nibumara kugira isuzuma rya kabiri ryo kugereranya.',
+    'admin.sandbox_measures.reason.checked_at_signing':
+        'Gusinya byanga inyandiko irenze ubushobozi bwemejwe; ntibirabarwa ukwabyo.',
+    'admin.sandbox_measures.reason.no_monthly_due_dates':
+        'Amatariki y’igenzura rya buri kwezi ntaranditswe.',
     'admin.nav.system_health': 'Ubuzima bwa sisitemu',
     'admin.section.system_health.title': 'Ubuzima bwa sisitemu',
     'admin.section.system_health.subtitle':

@@ -127,6 +127,12 @@ const GLYPHS: Record<AdminFrameSection, ReactNode> = {
             />
         </>
     ),
+    sandbox_measures: (
+        <>
+            <path d="M4 20h16" strokeLinecap="round" />
+            <path d="M7 16v-5M12 16V6M17 16v-8" strokeLinecap="round" />
+        </>
+    ),
     map_perks: (
         <>
             <path
@@ -358,6 +364,7 @@ const GROUPS: {
             'primary_market',
             'secondary_market',
             'map_perks',
+            'sandbox_measures',
             'payments',
             'ratings',
             'deferrals',

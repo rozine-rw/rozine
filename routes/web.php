@@ -104,6 +104,7 @@ use App\Http\Controllers\StaffPrimaryMarketController;
 use App\Http\Controllers\StaffReconciliationController;
 use App\Http\Controllers\StaffRepaymentsController;
 use App\Http\Controllers\StaffRoleApplicationController;
+use App\Http\Controllers\StaffSandboxMeasuresController;
 use App\Http\Controllers\StaffScreeningMatchController;
 use App\Http\Controllers\StaffSecondaryMarketController;
 use App\Http\Controllers\StaffSectionController;
@@ -533,6 +534,7 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
     Route::get('admin/complaints', [StaffComplaintController::class, 'index'])->name('staff.complaints.index');
     Route::get('admin/system-health', StaffSystemHealthController::class)->name('staff.system-health.index');
     Route::get('admin/map-perks', StaffMapPerksController::class)->name('staff.map-perks.index');
+    Route::get('admin/sandbox-measures', StaffSandboxMeasuresController::class)->name('staff.sandbox-measures.index');
     Route::post('admin/complaints/{complaint}/answers', [StaffComplaintController::class, 'answer'])->whereUlid('complaint')->name('staff.complaints.answer');
     Route::post('admin/complaints/{complaint}/acknowledge', [StaffComplaintController::class, 'acknowledge'])->whereUlid('complaint')->name('staff.complaints.acknowledge');
     Route::post('admin/complaints/{complaint}/escalations', [StaffComplaintController::class, 'escalate'])->whereUlid('complaint')->name('staff.complaints.escalate');

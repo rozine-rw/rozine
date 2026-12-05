@@ -142,6 +142,7 @@
         "resources/js/actions/App/Http/Controllers/StaffReconciliationController.ts",
         "resources/js/actions/App/Http/Controllers/StaffRepaymentsController.ts",
         "resources/js/actions/App/Http/Controllers/StaffRoleApplicationController.ts",
+        "resources/js/actions/App/Http/Controllers/StaffSandboxMeasuresController.ts",
         "resources/js/actions/App/Http/Controllers/StaffScreeningMatchController.ts",
         "resources/js/actions/App/Http/Controllers/StaffSecondaryMarketController.ts",
         "resources/js/actions/App/Http/Controllers/StaffSectionController.ts",
@@ -435,6 +436,7 @@
         "resources/js/routes/staff/repayments/index.ts",
         "resources/js/routes/staff/reports/index.ts",
         "resources/js/routes/staff/role-applications/index.ts",
+        "resources/js/routes/staff/sandbox-measures/index.ts",
         "resources/js/routes/staff/secondary/index.ts",
         "resources/js/routes/staff/secondary/listings/index.ts",
         "resources/js/routes/staff/sections/index.ts",
@@ -905,6 +907,7 @@
         "resources/js/pages/admin/reconciliation.tsx",
         "resources/js/pages/admin/repayments.tsx",
         "resources/js/pages/admin/reports.tsx",
+        "resources/js/pages/admin/sandbox-measures.tsx",
         "resources/js/pages/admin/section.tsx",
         "resources/js/pages/admin/servicing.tsx",
         "resources/js/pages/admin/staging-mail-testers.tsx",
@@ -984,10 +987,10 @@
         "resources/js/pages/welcome.tsx"
     ],
     "counts": {
-        "totalTrackedSources": 953,
-        "generated": 425,
+        "totalTrackedSources": 956,
+        "generated": 427,
         "declarationOnly": 24,
-        "authoredExecutable": 504
+        "authoredExecutable": 505
     },
-    "coverageSetSha256": "995f277938042c784748143f958f52f2658db50092a406da71ebfe91a05d8510"
+    "coverageSetSha256": "87f2a4fc3859eda6ca1ba920610a76c717c37750bb5f89498c34babbccca978e"
 }

@@ -2064,6 +2064,74 @@ const en = {
     'admin.map_perks.costs_empty': 'No business has a live perk yet.',
     'admin.map_perks.privacy':
         'No admin view shows an investor’s location. Alerts record only which business and when.',
+    'admin.nav.sandbox_measures': 'Sandbox measures',
+    'admin.section.sandbox_measures.title': 'Sandbox measures',
+    'admin.section.sandbox_measures.subtitle':
+        'Every measure promised to the CMA, with its target and trend',
+    'admin.section.sandbox_measures.search': 'Search',
+    'admin.sandbox_measures.week':
+        'This week (from {week}), worked out every day at 06:00 Kigali. The monthly CMA export uses these figures.',
+    'admin.sandbox_measures.not_yet':
+        'Not measured yet. The first run is at 06:00 Kigali.',
+    'admin.sandbox_measures.table': 'Measures promised to the CMA',
+    'admin.sandbox_measures.col.measure': 'Measure',
+    'admin.sandbox_measures.col.target': 'Target',
+    'admin.sandbox_measures.col.value': 'Now',
+    'admin.sandbox_measures.col.trend': '12 weeks',
+    'admin.sandbox_measures.none': '—',
+    'admin.sandbox_measures.unit.hours': '{value} h',
+    'admin.sandbox_measures.unit.percent': '{value}%',
+    'admin.sandbox_measures.unit.points': '{value} pts',
+    'admin.sandbox_measures.unit.count': '{value}',
+    'admin.sandbox_measures.compare.at_most': '{target} or less',
+    'admin.sandbox_measures.compare.at_least': 'At least {target}',
+    'admin.sandbox_measures.compare.below': 'Below {target}',
+    'admin.sandbox_measures.compare.above': 'Above {target}',
+    'admin.sandbox_measures.compare.exactly': '{target}',
+    'admin.sandbox_measures.status.green': 'On target',
+    'admin.sandbox_measures.status.red': 'Off target',
+    'admin.sandbox_measures.trend_label': '{measure}, last 12 weeks',
+    'admin.sandbox_measures.measure.listing_to_disbursement':
+        'Median time from listing to disbursement',
+    'admin.sandbox_measures.measure.repeat_after_on_time':
+        'Businesses repaying on time that raise again',
+    'admin.sandbox_measures.measure.small_first_investment':
+        'Investors whose first investment was RWF 50,000 or less',
+    'admin.sandbox_measures.measure.automatic_money_share':
+        'Money raised through automatic investing',
+    'admin.sandbox_measures.measure.automatic_kept_on':
+        'Investors with automatic investing still on after 3 months',
+    'admin.sandbox_measures.measure.par30': 'PAR30',
+    'admin.sandbox_measures.measure.return_vs_table':
+        'Return received against the table rate',
+    'admin.sandbox_measures.measure.withdrawal_complaints_upheld':
+        'Upheld complaints: commitment could not be withdrawn in time',
+    'admin.sandbox_measures.measure.resale_fill':
+        'Median resale fill time, Strong and Stable notes',
+    'admin.sandbox_measures.measure.prospectus_corrections':
+        'Prospectuses needing a correction to original figures',
+    'admin.sandbox_measures.measure.retail_concentration':
+        'Retail investors with at most 25% in one business after 6 months',
+    'admin.sandbox_measures.measure.label_kept':
+        'Businesses keeping or improving their label',
+    'admin.sandbox_measures.measure.above_capacity':
+        'Notes issued above verified capacity',
+    'admin.sandbox_measures.measure.cpa_on_time':
+        'Monthly CPA verifications on time',
+    'admin.sandbox_measures.measure.reconciliation_variance':
+        'Daily reconciliation material variances, last 30 days',
+    'admin.sandbox_measures.measure.complaints_48h':
+        'Complaints resolved within 48 hours',
+    'admin.sandbox_measures.reason.no_completed_payouts':
+        'Measured once investor payouts are recorded against completed notes.',
+    'admin.sandbox_measures.reason.complaints_have_no_topic':
+        'Complaints do not record a topic yet, so these cannot be counted.',
+    'admin.sandbox_measures.reason.no_label_history':
+        'Measured once businesses have a second rating to compare.',
+    'admin.sandbox_measures.reason.checked_at_signing':
+        'Signing refuses a note above verified capacity; not counted separately yet.',
+    'admin.sandbox_measures.reason.no_monthly_due_dates':
+        'Monthly verification due dates are not recorded yet.',
     'admin.nav.system_health': 'System Health',
     'admin.section.system_health.title': 'System Health',
     'admin.section.system_health.subtitle':
