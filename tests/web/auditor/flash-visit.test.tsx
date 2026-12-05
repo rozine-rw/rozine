@@ -816,6 +816,112 @@ describe('Flash audit visit on the job', () => {
         ).toBeInTheDocument();
     });
 
+    it('offers pinning only while working on site and reads the pins back before the seal (#954)', () => {
+        const pinned = {
+            id: 'site1',
+            label: 'Gikondo yard',
+            street: 'KK 15 Rd',
+            district: 'Kicukiro',
+            latitude: '-1.9700',
+            longitude: '30.0800',
+            accuracy_m: 9,
+            sells_direct: false,
+            pinned_at: '2026-10-03T17:20:00Z',
+            close: {
+                url: '/auditor/jobs/a/sites/site1/close',
+                method: 'post' as const,
+            },
+        };
+        const withPins = (current: FlashVisit) => {
+            const props = page(current);
+            props.pins = {
+                business_id: 'b',
+                district: 'Kicukiro',
+                districts: ['Kicukiro'],
+                sites: [pinned],
+                pin: { url: '/auditor/jobs/a/sites', method: 'post' },
+            };
+
+            return props;
+        };
+        const pinsCard = () =>
+            within(sheet()).queryByRole('region', {
+                name: 'Business sites on the map',
+            });
+        const { rerender } = render(
+            <AuditorFile {...withPins(checkedIn({ revision: 2 }))} />,
+        );
+        expect(pinsCard()).toBeInTheDocument();
+
+        rerender(
+            <AuditorFile
+                {...withPins(checkedIn({ revision: 3, step: 'fieldwork' }))}
+            />,
+        );
+        expect(pinsCard()).not.toBeInTheDocument();
+
+        rerender(
+            <AuditorFile
+                {...withPins(
+                    checkedIn({
+                        revision: 4,
+                        step: 'findings',
+                        photos: [
+                            {
+                                id: 'p1',
+                                label: 'stock' as const,
+                                captured_at: '2026-10-03T17:10:00Z',
+                                distance_m: 4,
+                                url: `${PHOTO_URL}/p1`,
+                            },
+                        ],
+                        findings: { outcome: 'pass', summary: '' },
+                    }),
+                )}
+            />,
+        );
+        expect(pinsCard()).not.toBeInTheDocument();
+        const review = within(sheet()).getByRole('region', {
+            name: 'Check everything before you seal',
+        });
+        expect(
+            within(review).getByText('Gikondo yard: KK 15 Rd, Kicukiro'),
+        ).toBeInTheDocument();
+        expect(within(review).getByText(/^Stock ·/u)).toBeInTheDocument();
+    });
+
+    it('reads back a visit whose only record so far is a pinned site', () => {
+        const props = page(checkedIn({ revision: 4, step: 'findings' }));
+        props.pins = {
+            business_id: 'b',
+            district: 'Kicukiro',
+            districts: ['Kicukiro'],
+            sites: [
+                {
+                    id: 'site1',
+                    label: 'Gikondo yard',
+                    street: 'KK 15 Rd',
+                    district: 'Kicukiro',
+                    latitude: '-1.9700',
+                    longitude: '30.0800',
+                    accuracy_m: 9,
+                    sells_direct: false,
+                    pinned_at: '2026-10-03T17:20:00Z',
+                    close: {
+                        url: '/auditor/jobs/a/sites/site1/close',
+                        method: 'post',
+                    },
+                },
+            ],
+            pin: { url: '/auditor/jobs/a/sites', method: 'post' },
+        };
+        render(<AuditorFile {...props} />);
+
+        expect(
+            within(sheet()).getByText('Gikondo yard: KK 15 Rd, Kicukiro'),
+        ).toBeInTheDocument();
+    });
+
     it('shows the full record for review on the seal step, and on the sealed visit (#925)', () => {
         const recorded = {
             fieldwork: {
