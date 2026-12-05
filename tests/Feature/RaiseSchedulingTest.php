@@ -294,8 +294,10 @@ it('keeps a raise waiting, with what blocks it, when its release checks no longe
     ($this->publish)();
     $id = ($this->raise)()->id;
     app(ScheduledRaises::class)->check($id, 0, 1, null);
-    $this->mock(AcceptedApplicationStore::class)->shouldReceive('withReleaseInput')
-        ->andReturnUsing(fn () => throw new CommandRejection('REPORT_NOT_CURRENT'), fn () => throw new IdentityViolation('AUTHORITY_CHANGED'));
+    app()->instance(AcceptedApplicationStore::class, Mockery::mock(AcceptedApplicationStore::class, function ($accepted): void {
+        $accepted->shouldReceive('withReleaseInput')->andReturnUsing(fn () => throw new CommandRejection('REPORT_NOT_CURRENT'),
+            fn () => throw new IdentityViolation('AUTHORITY_CHANGED'));
+    }));
 
     expect(app(ScheduledRaises::class)->open($id))->toBeNull()
         ->and(($this->check)()->blocked_by)->toBe('REPORT_NOT_CURRENT')
