@@ -118,6 +118,27 @@ it('lets a commitment be withdrawn in its 12-hour cooling-off even once the rais
     expect(LedgerEntry::query()->where('kind', 'primary_refund')->count())->toBe(1);
 });
 
+it('counts the cooling-off of a commitment that used standby from when the standby was placed (INV-R11)', function (): void {
+    $units = (int) ((int) $this->campaign->principal / 5000);
+    ($this->commit)(PrimaryReservationFixture::investor(), (string) intdiv($units, 2));
+    ($this->commit)(PrimaryReservationFixture::investor(), (string) (intdiv($units, 2) - 3));
+    $party = (string) $this->investor['party']->id;
+    $settings = strtolower((string) Str::ulid());
+    DB::table('automatic_investing_settings')->insert(['id' => $settings, 'party_id' => $party, 'revision' => 1, 'enabled' => true, 'monthly_budget' => 0,
+        'style' => 'balanced', 'reinvest' => true, 'excluded_sectors' => '[]', 'actor_user_id' => $this->investor['user']->id, 'created_at' => now()]);
+    $standby = strtolower((string) Str::ulid());
+    // Placed 12 hours and a second before the purchase it was used for, so its cooling-off has already ended.
+    DB::table('automatic_standby')->insert(['id' => $standby, 'party_id' => $party, 'business_campaign_id' => $this->campaign->id, 'settings_id' => $settings,
+        'units' => 3, 'position' => 1, 'placed_at' => now()->subHours(PrimaryReservations::COOLING_OFF_HOURS)->subSecond()]);
+    DB::table('automatic_standby_events')->insert(['id' => strtolower((string) Str::ulid()), 'standby_id' => $standby, 'kind' => 'used', 'units' => 3,
+        'primary_reservation_id' => $this->root->id, 'created_at' => now()]);
+
+    $this->actingAs($this->investor['user'])->get(route('investor.commitments.show', $this->commitment))->assertOk()
+        ->assertInertia(fn ($page) => $page->where('allowed_actions', [])->where('commitment.actions.cancel', null));
+    ($this->withdraw)()->assertConflict()->assertJsonPath('code', 'COMMITMENT_LOCKED');
+    expect(LedgerEntry::query()->where('kind', 'primary_refund')->exists())->toBeFalse();
+});
+
 it('makes a commitment final once its cooling-off ended and the raise reaches 100%, funded or not', function (): void {
     $units = (int) ((int) $this->campaign->principal / 5000);
     ($this->commit)(PrimaryReservationFixture::investor(), (string) intdiv($units, 2));
