@@ -54,6 +54,8 @@ class StaffNavigationResource extends JsonResource
         'system_health' => ['permission' => 'health.view', 'route' => 'staff.system-health.index'],
         // BRS v4.1 ADM-R13: map, nearby alerts and perks, with the market's other figures.
         'map_perks' => ['permission' => 'primary.view', 'route' => 'staff.map-perks.index'],
+        // BRS v4.1 ADM-R11: how fast raises fill and pay out, and where they slow down.
+        'raise_flow' => ['permission' => 'primary.view', 'route' => 'staff.raise-flow.index'],
     ];
 
     /** @return array<string, array{url: string, method: string}|null> */
