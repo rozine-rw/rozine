@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { AuditorShell } from '@/components/auditor/auditor-shell';
+import { BusinessSitesCard } from '@/components/auditor/business-sites';
 import {
     AuditorCommandNotice,
     AuditorCommandProvider,
@@ -309,6 +310,9 @@ function FileSheet({
                                   <SiteCard site={props.site} />
                               </div>
                           )}
+                    {props.pins !== undefined && props.pins !== null && (
+                        <BusinessSitesCard pins={props.pins} />
+                    )}
                     <FileReview
                         business={job.business}
                         file={props.file as BusinessFile}

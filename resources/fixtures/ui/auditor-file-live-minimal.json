@@ -274,6 +274,7 @@
         "application": null,
         "review": null,
         "visit": null,
-        "site": null
+        "site": null,
+        "pins": null
     }
 }

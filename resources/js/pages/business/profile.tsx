@@ -16,6 +16,7 @@ import {
     HELP_UPDATED,
 } from '@/components/business/profile/help-answers';
 import { LinkedAccounts } from '@/components/business/profile/linked-accounts';
+import { MapVisibilityCard } from '@/components/business/profile/map-visibility';
 import { ProfileMenu } from '@/components/business/profile/profile-menu';
 import { DeleteAccountRow } from '@/components/delete-user';
 import { LegalDocumentBody } from '@/components/legal/legal-document-body';
@@ -48,6 +49,7 @@ export default function BusinessProfile({
     support,
     links,
     actions,
+    map,
 }: BusinessProfileProps) {
     const { t } = useTranslation();
     const [supportRequest, setSupportRequest] = useState(0);
@@ -119,6 +121,9 @@ export default function BusinessProfile({
                                 <CompanyRegistrationRecord
                                     registration={registration}
                                 />
+                            )}
+                            {map !== undefined && (
+                                <MapVisibilityCard map={map} className="mt-5" />
                             )}
                         </>
                     )}

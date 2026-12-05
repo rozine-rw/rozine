@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { BusinessShell } from '@/components/business/business-shell';
 import { BlankBody, HomeBody } from '@/components/business/home/home-body';
+import { MapVisibilityCard } from '@/components/business/profile/map-visibility';
 import { C3Notice } from '@/components/rozine/c3-notice';
 import { ColumnSheet } from '@/components/rozine/column-sheet';
 import { Icon } from '@/components/rozine/icon';
@@ -51,6 +52,7 @@ export default function BusinessPublish({
     fee_disclosure,
     listing,
     allowed_actions,
+    map,
     actions,
     links,
     home,
@@ -76,6 +78,12 @@ export default function BusinessPublish({
         );
     const canPublish =
         !signAgain && allowed_actions.includes('application.publish');
+    /** BRS v4.1 MAP-R01: a first raise waits for the map choice. */
+    const mapMissing =
+        map !== undefined &&
+        map !== null &&
+        map.required &&
+        map.visibility === null;
 
     const publish = () => {
         command.send('application.publish', {
@@ -258,6 +266,14 @@ export default function BusinessPublish({
                         </p>
                     </div>
 
+                    {map !== undefined && map !== null && map.required && (
+                        <MapVisibilityCard
+                            map={map}
+                            withSites={false}
+                            className="mt-3"
+                        />
+                    )}
+
                     <C3Notice command={command} className="mt-4" />
 
                     {signAgain && links.review !== null ? (
@@ -299,7 +315,9 @@ export default function BusinessPublish({
                                 <Icon name="hourglass" />
                             </span>
                             <span className="flex-1 self-center">
-                                {t('business.publish.blocked')}
+                                {mapMissing
+                                    ? t('business.publish.map_required')
+                                    : t('business.publish.blocked')}
                             </span>
                         </p>
                     )}

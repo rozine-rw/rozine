@@ -141,6 +141,11 @@ final class EloquentBusinessCampaignStore implements BusinessCampaignStore
                                 if ($this->json->encode($release->payload['binding']) !== $this->json->encode($this->binding($input))) {
                                     throw new CommandRejection('STAFF_RELEASE_REQUIRED', revision: $application->revision);
                                 }
+                                // BRS v4.1 MAP-R01: the business chooses its map visibility in the Listing Builder before its first raise.
+                                if (! BusinessCampaign::query()->where('business_id', $application->business_id)->exists()
+                                    && BusinessProfile::query()->whereKey($application->business_id)->value('map_visibility') === null) {
+                                    throw new CommandRejection('MAP_VISIBILITY_REQUIRED', revision: $application->revision);
+                                }
                                 $campaign = new BusinessCampaign;
                                 $campaign->id = (string) Str::ulid();
                                 $live = now('UTC')->toImmutable()->startOfSecond();
@@ -177,7 +182,11 @@ final class EloquentBusinessCampaignStore implements BusinessCampaignStore
                 $canPublish = in_array('application.sign', $person['permissions'] ?? [], true)
                     && in_array($identity['party']['id'], $business['mandate']['required_signatories'], true);
 
-                return [...$this->page($this->application($businessId, $applicationId)), 'identity_context_revision' => $contextRevision, 'can_publish' => $canPublish];
+                $firstRaise = ! BusinessCampaign::query()->where('business_id', $businessId)->exists();
+
+                return [...$this->page($this->application($businessId, $applicationId)), 'identity_context_revision' => $contextRevision, 'can_publish' => $canPublish,
+                    'map' => ['required' => $firstRaise, 'visibility' => BusinessProfile::query()->whereKey($businessId)->value('map_visibility'),
+                        'can_choose' => in_array('business.profile.update', $person['permissions'] ?? [], true)]];
             });
     }
 

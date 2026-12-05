@@ -874,3 +874,105 @@ describe('Business account sections', () => {
         });
     });
 });
+
+describe('Your business on the investor map (BRS v4.1 MAP-R01)', () => {
+    const map = (
+        visibility: 'exact' | 'district' | 'hidden' | null,
+        canSave = true,
+    ): NonNullable<BusinessProfileProps['map']> => ({
+        visibility,
+        sites: [
+            {
+                id: 's1',
+                label: 'Kimihurura café',
+                street: 'KG 7 Ave 12',
+                district: 'Gasabo',
+                sells_direct: true,
+                pinned_at: '2026-12-05T08:00:00Z',
+            },
+        ],
+        save: canSave
+            ? { url: '/business/b/profile/map', method: 'put' }
+            : null,
+    });
+
+    it('lists the pinned sites and saves the chosen visibility', async () => {
+        const user = userEvent.setup();
+        render(<BusinessProfile {...props(companyFixture)} map={map(null)} />);
+        const card = screen.getByRole('form', {
+            name: 'Your business on the investor map',
+        });
+
+        expect(within(card).getByText('Kimihurura café')).toBeInTheDocument();
+        const save = within(card).getByRole('button', {
+            name: 'Save map setting',
+        });
+        expect(save).toBeDisabled();
+        await user.click(
+            within(card).getByRole('radio', { name: /^Exact pin/u }),
+        );
+        expect(save).toBeEnabled();
+        await user.click(save);
+
+        expect(inertia.puts).toEqual([
+            {
+                url: '/business/b/profile/map',
+                data: { map_visibility: 'exact' },
+            },
+        ]);
+        expect(
+            await screen.findByText('Map setting saved.'),
+        ).toBeInTheDocument();
+    });
+
+    it('is read-only without permission, and says when no site is pinned', () => {
+        render(
+            <BusinessProfile
+                {...props(companyFixture)}
+                map={{ ...map('district', false), sites: [] }}
+            />,
+        );
+        const card = screen.getByRole('form', {
+            name: 'Your business on the investor map',
+        });
+
+        expect(
+            within(card).getByText(
+                'No site is pinned yet. Your Audit Partner pins it at the next visit.',
+            ),
+        ).toBeInTheDocument();
+        expect(
+            within(card).getByRole('radio', { name: /^District only/u }),
+        ).toBeChecked();
+        expect(
+            within(card).getByRole('radio', { name: /^Hidden/u }),
+        ).toBeDisabled();
+        expect(
+            within(card).queryByRole('button', { name: 'Save map setting' }),
+        ).not.toBeInTheDocument();
+    });
+
+    it('shows saving and a refusal', () => {
+        inertia.processing = true;
+        inertia.errors = {
+            map_visibility:
+                'You do not have permission to change the map setting.',
+        };
+        render(
+            <BusinessProfile {...props(companyFixture)} map={map('hidden')} />,
+        );
+
+        const card = screen.getByRole('form', {
+            name: 'Your business on the investor map',
+        });
+
+        expect(
+            within(card).getByRole('button', { name: 'Saving…' }),
+        ).toBeDisabled();
+        expect(
+            within(card).getByText(
+                'You do not have permission to change the map setting.',
+            ),
+        ).toBeInTheDocument();
+    });
+});

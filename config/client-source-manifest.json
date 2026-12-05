@@ -40,6 +40,7 @@
         "resources/js/actions/App/Http/Controllers/AuditDisputeController.ts",
         "resources/js/actions/App/Http/Controllers/AuditOperationsController.ts",
         "resources/js/actions/App/Http/Controllers/AuditSealVerificationController.ts",
+        "resources/js/actions/App/Http/Controllers/AuditorBusinessSiteController.ts",
         "resources/js/actions/App/Http/Controllers/AuditorEngagementController.ts",
         "resources/js/actions/App/Http/Controllers/AuditorFlashVisitController.ts",
         "resources/js/actions/App/Http/Controllers/AuditorHomeController.ts",
@@ -56,6 +57,7 @@
         "resources/js/actions/App/Http/Controllers/BusinessComplaintController.ts",
         "resources/js/actions/App/Http/Controllers/BusinessContactController.ts",
         "resources/js/actions/App/Http/Controllers/BusinessHomeController.ts",
+        "resources/js/actions/App/Http/Controllers/BusinessMapVisibilityController.ts",
         "resources/js/actions/App/Http/Controllers/BusinessMonthlyFiguresController.ts",
         "resources/js/actions/App/Http/Controllers/BusinessNoticesController.ts",
         "resources/js/actions/App/Http/Controllers/BusinessPayoutAccountController.ts",
@@ -287,6 +289,7 @@
         "resources/js/routes/auditor/index.ts",
         "resources/js/routes/auditor/jobs/index.ts",
         "resources/js/routes/auditor/jobs/operations/index.ts",
+        "resources/js/routes/auditor/jobs/sites/index.ts",
         "resources/js/routes/auditor/jobs/statements/index.ts",
         "resources/js/routes/auditor/jobs/verification/index.ts",
         "resources/js/routes/auditor/jobs/verification/operations/index.ts",
@@ -546,6 +549,7 @@
         "resources/js/components/auditor/audit/use-step-up.ts",
         "resources/js/components/auditor/auditor-shell.tsx",
         "resources/js/components/auditor/availability.tsx",
+        "resources/js/components/auditor/business-sites.tsx",
         "resources/js/components/auditor/clock.tsx",
         "resources/js/components/auditor/commands.tsx",
         "resources/js/components/auditor/conflict-receipt.tsx",
@@ -639,6 +643,7 @@
         "resources/js/components/business/profile/company-records.tsx",
         "resources/js/components/business/profile/help-answers.ts",
         "resources/js/components/business/profile/linked-accounts.tsx",
+        "resources/js/components/business/profile/map-visibility.tsx",
         "resources/js/components/business/profile/profile-menu.tsx",
         "resources/js/components/business/rating/band.ts",
         "resources/js/components/business/rating/capacity-card.tsx",
@@ -938,10 +943,10 @@
         "resources/js/pages/welcome.tsx"
     ],
     "counts": {
-        "totalTrackedSources": 907,
-        "generated": 401,
+        "totalTrackedSources": 912,
+        "generated": 404,
         "declarationOnly": 22,
-        "authoredExecutable": 484
+        "authoredExecutable": 486
     },
-    "coverageSetSha256": "6a704fa12b2483503fa9d709bebdf296ecb435ede895c724ab9521fc151e8a33"
+    "coverageSetSha256": "b8a19364fcccf7e3239483b634118862112533007f39f740ec68882b0a562eec"
 }

@@ -83,6 +83,9 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     $partnerPayHolds = require database_path('migrations/2026_12_04_080000_create_partner_pay_holds.php');
     $broadcasts = require database_path('migrations/2026_12_03_220000_create_broadcasts.php');
     $accountFreezes = require database_path('migrations/2026_12_03_160000_create_account_freezes.php');
+    // Verified business sites reference audit assignments, Business profiles and users, so they come off first and go back last.
+    $businessSites = require database_path('migrations/2026_12_05_050000_create_business_sites.php');
+    $businessSites->down();
     $broadcastToOne->down();
     $partnerPayHolds->down();
     $broadcasts->down();
@@ -581,6 +584,7 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     $broadcasts->up();
     $partnerPayHolds->up();
     $broadcastToOne->up();
+    $businessSites->up();
     expect(Schema::hasColumn('business_photos', 'url'))->toBeTrue();
     expect(Schema::hasTable('investor_cart_lines'))->toBeTrue()
         ->and(DB::scalar("SELECT count(*) FROM pg_constraint WHERE conname = 'investor_cart_line_units'"))->toBe(1);
