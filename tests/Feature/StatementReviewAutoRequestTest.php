@@ -82,7 +82,7 @@ it('requests the statement review as soon as the business saves its figures', fu
         ->toMatchArray(['code' => 'AUDIT_ASSIGNMENT_RESUMED', 'data' => ['assignment_id' => $assignment->id]]);
 
     // Staff see the save and Rozine's own request, with its reason, on the business's activity (#968).
-    test()->actingAs($fixture['staff'])->get(route('staff.businesses.index', ['business' => $fixture['business']]))->assertOk()
+    $this->actingAs($fixture['staff'])->get(route('staff.businesses.index', ['business' => $fixture['business']]))->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page->where('party.history', function (Collection $history): bool {
             $request = $history->firstWhere('action.code', 'audit.request');
 
@@ -91,7 +91,7 @@ it('requests the statement review as soon as the business saves its figures', fu
                 && $request['reason'] === 'Requested automatically: the business saved statement figures.';
         }));
     // Audit operations names it a statement review, with no routine month beside it (#968).
-    test()->actingAs($fixture['staff'])->get(route('staff.audits.index', ['tab' => 'all']))->assertOk()
+    $this->actingAs($fixture['staff'])->get(route('staff.audits.index', ['tab' => 'all']))->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page->where('rows.0.purpose', 'statement_review')->where('rows.0.period', null)
             ->where('rows.0.stage', 'offered'));
 });

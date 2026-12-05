@@ -25,10 +25,10 @@ final class EloquentBusinessAuditActivity implements BusinessAuditActivity
             ->get(['id', 'assignment_id', 'command', 'actor_user_id', 'reason', 'created_at']);
         $actors = $names($versions->pluck('actor_user_id')->all());
         $kind = function (string $assignmentId) use ($assignments): string {
-            $state = $assignments->get($assignmentId)?->state ?? ['kind' => 'flash'];
+            $state = $assignments->get($assignmentId)->state;
 
             return match (true) {
-                ($state['kind'] ?? 'flash') !== 'routine' => 'Flash audit',
+                $state['kind'] !== 'routine' => 'Flash audit',
                 AuditEngagementState::purpose($state) === AuditEngagementState::PURPOSE_STATEMENT_REVIEW => 'Statement review',
                 default => 'Monthly audit',
             };
