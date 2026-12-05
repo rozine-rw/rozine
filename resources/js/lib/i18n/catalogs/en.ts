@@ -2395,6 +2395,8 @@ const en = {
         'A raise the investor committed to is fully funded',
     'admin.messaging.trigger.primary.automatic_commitment':
         'Automatic investing commits money for the investor',
+    'admin.messaging.trigger.primary.automatic_standby':
+        'Automatic investing puts the investor on standby for a full raise',
     'admin.messaging.trigger.wallet.budget_reminder':
         'The investor is short of their monthly investing budget',
     'admin.messaging.trigger.primary.commitment_confirmed':
@@ -6468,7 +6470,100 @@ const en = {
         'No verified site sells directly to people, so this perk cannot be confirmed. Pin the site first.',
     'auditor.perks.not_found': 'This perk was withdrawn. Reload the page.',
     'auditor.perks.failed': 'The perk could not be confirmed. Try again.',
+    'perk.counter.title': 'Perk counter codes',
+    'perk.counter.back': 'Back to profile',
+    'perk.counter.back_counter': 'Back to counter codes',
+    'perk.counter.intro':
+        'Print the code for each place that sells to the public and stick it by the till. Investors scan it with the Rozine app to use their perk.',
+    'perk.counter.live': 'Perks in use',
+    'perk.counter.none': 'No confirmed perk yet.',
+    'perk.counter.guide': 'Print the cashier guide',
+    'perk.counter.no_locations':
+        'No place selling to the public has been confirmed yet. Your audit partner confirms each place on their visit.',
+    'perk.counter.no_code': 'This place has no counter code yet.',
+    'perk.counter.create': 'Make a counter code',
+    'perk.counter.code_alt': 'Counter code for {label}',
+    'perk.counter.issued': 'Issued {date}',
+    'perk.counter.print': 'Print',
+    'perk.counter.replace': 'Replace code',
+    'perk.counter.replace_confirm': 'Yes, replace it',
+    'perk.counter.replace_warning':
+        'Only replace the code if the old one was lost or copied. The old code stops working at once.',
+    'perk.guide.heading': 'How to serve a Rozine investor',
+    'perk.guide.step1':
+        'The customer scans the counter code by the till with the Rozine app.',
+    'perk.guide.step2':
+        "Their phone turns green and shows the perk, today's date and a moving clock. A screenshot does not move.",
+    'perk.guide.step3': 'Give the discount shown on the screen.',
+    'perk.guide.step4':
+        'Tap "Discount applied" on their phone, or ask them to.',
+    'perk.guide.questions': 'Questions? Call {phone}.',
+    'perk.guide.questions_none': 'Questions? Ask the owner.',
+    'perk.scan.title': 'Use a perk',
+    'perk.scan.back': 'Back',
+    'perk.scan.none': 'You hold no note with a perk right now.',
+    'perk.scan.left': '{left} of {count} uses left this month',
+    'perk.scan.camera': 'Camera view for the counter code',
+    'perk.scan.start': 'Scan the counter code',
+    'perk.scan.check_in': 'Use my perk',
+    'perk.scan.checking': 'Checking…',
+    'perk.scan.choose': 'Which perk do you want to use?',
+    'perk.scan.refused.code':
+        'This counter code is not active. Ask the cashier for the current one.',
+    'perk.scan.refused.far':
+        'You need to be at this place to use the perk. Move closer and try again.',
+    'perk.scan.refused.not_held':
+        "You don't hold a note with a perk at this business.",
+    'perk.scan.refused.no_uses':
+        'You have used every perk use for this month. They come back on the 1st.',
+    'perk.scan.refused.paused': 'This perk is paused for now.',
+    'perk.scan.refused.location':
+        'We could not read your location. Turn on location for this site and try again.',
+    'perk.scan.refused.camera':
+        'We could not open the camera. Allow camera access and try again.',
+    'perk.scan.refused.not_ours': 'That is not a Rozine counter code.',
+    'perk.scan.refused.other': 'Something went wrong. Try again.',
+    'perk.use.title': 'Investor perk',
+    'perk.use.count': 'Use {number} of {count} this month',
+    'perk.use.clock': 'Live clock',
+    'perk.use.cashier': 'Cashier: give this discount, then tap below.',
+    'perk.use.apply': 'Discount applied',
+    'perk.use.applied': 'Discount applied. Thank you!',
+    'perk.use.done': 'Done',
+    'perk.counter.open': 'Perk counter codes',
+    'perk.scan.open': 'Use a perk at the counter',
     'investor.portfolio.title': 'Portfolio',
+    'investor.portfolio.view.label': 'Show as',
+    'investor.portfolio.view.list': 'List',
+    'investor.portfolio.view.map': 'Map',
+    'investor.map.region': 'Map of your businesses in Rwanda',
+    'investor.map.filters': 'Show on the map',
+    'investor.map.filter.all': 'All',
+    'investor.map.filter.mine': 'My businesses',
+    'investor.map.filter.raising': 'Raising',
+    'investor.map.loading': 'Loading the map…',
+    'investor.map.empty.mine':
+        'You hold no notes in a business shown on the map yet.',
+    'investor.map.empty.raising':
+        'No business shown on the map is raising right now.',
+    'investor.map.empty.all': 'No business is on the map yet.',
+    'investor.map.cluster': '{count} businesses here. Zoom in',
+    'investor.map.close': 'Close',
+    'investor.map.held': 'You hold',
+    'investor.map.next_payout': 'Next payout',
+    'investor.map.view_holding': 'View holding',
+    'investor.map.directions': 'Directions',
+    'investor.map.directions_to': 'Directions to {site}',
+    'investor.map.district_only':
+        'This business shows its district only, not its exact location.',
+    'investor.map.rate': 'Return',
+    'investor.map.term': 'Term',
+    'investor.map.months': '{count} mo',
+    'investor.map.filled': 'Filled',
+    'investor.map.time_left': 'Time left',
+    'investor.map.invest': 'Invest',
+    'investor.map.invest_again': 'Invest in the new raise',
+    'investor.map.prospectus': 'Read the prospectus',
     'investor.portfolio.tabs': 'Holdings',
     'investor.portfolio.tab.active': 'Active',
     'investor.portfolio.tab.matured': 'Matured',
@@ -7151,6 +7246,12 @@ const en = {
     'investor.profile.automation.recent': 'Automatic commitments',
     'investor.profile.automation.recent_empty':
         'None yet. They show here as soon as money is placed for you.',
+    'investor.profile.automation.standby': 'On standby',
+    'investor.profile.automation.standby_help':
+        'These raises are full. If an investor withdraws, your standby place is used first. Unused standby is released when the raise funds or closes.',
+    'investor.profile.automation.standby_line': '{amount} · placed {date}',
+    'investor.profile.automation.standby_cancel': 'Cancel',
+    'investor.profile.automation.standby_cancelling': 'Cancelling…',
     'investor.profile.automation.recent_unknown': 'A raise',
     'investor.profile.automation.next': 'Choose a deal yourself',
     'investor.profile.statements.intro':
@@ -8887,6 +8988,11 @@ const en = {
     'investor.notices.primary.automatic_commitment.body': {
         one: 'Automatic investing committed {amount} to {business} ({label}, {term} months, {rate}%) for {count} note. You can withdraw it within 12 hours.',
         other: 'Automatic investing committed {amount} to {business} ({label}, {term} months, {rate}%) for {count} notes. You can withdraw it within 12 hours.',
+    },
+    'investor.notices.primary.automatic_standby.title': 'On standby',
+    'investor.notices.primary.automatic_standby.body': {
+        one: '{business} is full. Automatic investing put {amount} on standby for {count} note, used only if another investor withdraws. You can cancel it in Automatic investing.',
+        other: '{business} is full. Automatic investing put {amount} on standby for {count} notes, used only if another investor withdraws. You can cancel it in Automatic investing.',
     },
     'investor.notices.wallet.budget_reminder.title': 'Top up to your budget',
     'investor.notices.wallet.budget_reminder.body':

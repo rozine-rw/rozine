@@ -18,6 +18,16 @@ use JsonException;
  */
 final class EloquentAutomaticInvestingStore implements AutomaticInvestingStore
 {
+    /** Standby `s` with its unused units, not ended by its investor or a release. */
+    private const string STANDBY = "SELECT s.id, s.party_id, s.business_campaign_id, s.settings_id, s.placed_at, s.position,
+            s.units - coalesce((SELECT sum(u.units) FROM automatic_standby_events u WHERE u.standby_id = s.id AND u.kind = 'used'), 0) AS units
+        FROM automatic_standby s
+        WHERE NOT EXISTS (SELECT 1 FROM automatic_standby_events e WHERE e.standby_id = s.id AND e.kind IN ('released', 'cancelled'))";
+
+    /** Whether the raise of standby `s` funded or closed, which returns its money. */
+    private const string STANDBY_DONE = '(EXISTS (SELECT 1 FROM primary_campaign_fundings f WHERE f.business_campaign_id = s.business_campaign_id)
+            OR EXISTS (SELECT 1 FROM business_campaign_closures c WHERE c.business_campaign_id = s.business_campaign_id))';
+
     /** The newest version's state of reservation `r`. */
     private const string STATE = '(SELECT v.state FROM primary_reservation_versions v WHERE v.primary_reservation_id = r.id ORDER BY v.revision DESC LIMIT 1)';
 
@@ -103,8 +113,15 @@ final class EloquentAutomaticInvestingStore implements AutomaticInvestingStore
                 $places[] = ['owner' => $partyId, 'arrived_at' => $slice['arrived_at'], 'account_since' => $since, 'units' => $units];
             }
         }
+        // Standby holds its units out of every other queue, taken from the oldest money as it was placed (INV-R11).
+        $held = array_sum(array_column($this->standby(null, $partyId), 'units'));
+        foreach ($places as $index => $place) {
+            $take = min($held, $place['units']);
+            $places[$index]['units'] -= $take;
+            $held -= $take;
+        }
 
-        return ['wallet' => $wallet, 'places' => $places];
+        return ['wallet' => $wallet, 'places' => array_values(array_filter($places, fn (array $place): bool => $place['units'] > 0))];
     }
 
     public function exposure(string $partyId): array
@@ -193,6 +210,67 @@ final class EloquentAutomaticInvestingStore implements AutomaticInvestingStore
         /** @var list<object{party_id: string, amount: string}> $rows */
 
         return array_column(array_map(fn (object $row): array => ['party_id' => (string) $row->party_id, 'amount' => (int) $row->amount], $rows), 'amount', 'party_id');
+    }
+
+    public function standbyPlaced(string $campaignId): bool
+    {
+        return DB::table('automatic_standby')->where('business_campaign_id', $campaignId)->exists();
+    }
+
+    public function placeStandby(string $campaignId, array $standby): void
+    {
+        $at = now('UTC')->format('Y-m-d H:i:s.u');
+        foreach ($standby as $index => $row) {
+            DB::table('automatic_standby')->insert(['id' => strtolower((string) Str::ulid()), 'party_id' => $row['party_id'], 'business_campaign_id' => $campaignId,
+                'settings_id' => $row['settings_id'], 'units' => $row['units'], 'position' => $index + 1, 'placed_at' => $at]);
+        }
+    }
+
+    public function standby(?string $campaignId = null, ?string $partyId = null): array
+    {
+        $rows = DB::select('SELECT * FROM ('.self::STANDBY.' AND NOT '.self::STANDBY_DONE.') w
+            WHERE w.units > 0 AND (?::text IS NULL OR w.business_campaign_id = ?) AND (?::text IS NULL OR w.party_id = ?)
+            ORDER BY w.placed_at, w.business_campaign_id, w.position', [$campaignId, $campaignId, $partyId, $partyId]);
+
+        return self::standbyRows($rows);
+    }
+
+    public function useStandby(string $standbyId, string $reservationId, int $units): void
+    {
+        DB::table('automatic_standby_events')->insert(['id' => strtolower((string) Str::ulid()), 'standby_id' => $standbyId, 'kind' => 'used',
+            'units' => $units, 'primary_reservation_id' => $reservationId, 'created_at' => now('UTC')->format('Y-m-d H:i:s.u')]);
+    }
+
+    public function endStandby(string $standbyId, string $kind): bool
+    {
+        return DB::transaction(function () use ($standbyId, $kind): bool {
+            DB::table('automatic_standby')->where('id', $standbyId)->lockForUpdate()->first(['id']);
+            $row = DB::selectOne('SELECT w.units FROM ('.self::STANDBY.') w WHERE w.id = ?', [$standbyId]);
+            if ($row === null) {
+                return false;
+            }
+            DB::table('automatic_standby_events')->insert(['id' => strtolower((string) Str::ulid()), 'standby_id' => $standbyId, 'kind' => $kind,
+                'units' => max(0, (int) $row->units), 'primary_reservation_id' => null, 'created_at' => now('UTC')->format('Y-m-d H:i:s.u')]);
+
+            return true;
+        });
+    }
+
+    public function standbyToRelease(): array
+    {
+        return self::standbyRows(DB::select('SELECT * FROM ('.self::STANDBY.' AND '.self::STANDBY_DONE.') w ORDER BY w.placed_at, w.id'));
+    }
+
+    /**
+     * @param  array<int, object>  $rows
+     * @return list<array{id: string, party_id: string, campaign_id: string, settings_id: string, units: int, placed_at: string}>
+     */
+    private static function standbyRows(array $rows): array
+    {
+        /** @var list<object{id: string, party_id: string, business_campaign_id: string, settings_id: string, units: int|string, placed_at: string}> $rows */
+        return array_map(fn (object $row): array => ['id' => (string) $row->id, 'party_id' => (string) $row->party_id,
+            'campaign_id' => (string) $row->business_campaign_id, 'settings_id' => (string) $row->settings_id, 'units' => max(0, (int) $row->units),
+            'placed_at' => (string) date(DATE_ATOM, (int) strtotime((string) $row->placed_at))], $rows);
     }
 
     /**

@@ -1,0 +1,237 @@
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
+/**
+* @see \App\Http\Controllers\InvestorPerkUseController::store
+* @see app/Http/Controllers/InvestorPerkUseController.php:50
+* @route '/investor/perks/uses'
+*/
+export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: store.url(options),
+    method: 'post',
+})
+
+store.definition = {
+    methods: ["post"],
+    url: '/investor/perks/uses',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\InvestorPerkUseController::store
+* @see app/Http/Controllers/InvestorPerkUseController.php:50
+* @route '/investor/perks/uses'
+*/
+store.url = (options?: RouteQueryOptions) => {
+    return store.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\InvestorPerkUseController::store
+* @see app/Http/Controllers/InvestorPerkUseController.php:50
+* @route '/investor/perks/uses'
+*/
+store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: store.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\InvestorPerkUseController::store
+* @see app/Http/Controllers/InvestorPerkUseController.php:50
+* @route '/investor/perks/uses'
+*/
+const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: store.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\InvestorPerkUseController::store
+* @see app/Http/Controllers/InvestorPerkUseController.php:50
+* @route '/investor/perks/uses'
+*/
+storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: store.url(options),
+    method: 'post',
+})
+
+store.form = storeForm
+
+/**
+* @see \App\Http\Controllers\InvestorPerkUseController::show
+* @see app/Http/Controllers/InvestorPerkUseController.php:67
+* @route '/investor/perks/uses/{use}'
+*/
+export const show = (args: { use: string | number } | [use: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: show.url(args, options),
+    method: 'get',
+})
+
+show.definition = {
+    methods: ["get","head"],
+    url: '/investor/perks/uses/{use}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\InvestorPerkUseController::show
+* @see app/Http/Controllers/InvestorPerkUseController.php:67
+* @route '/investor/perks/uses/{use}'
+*/
+show.url = (args: { use: string | number } | [use: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { use: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            use: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        use: args.use,
+    }
+
+    return show.definition.url
+            .replace('{use}', parsedArgs.use.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\InvestorPerkUseController::show
+* @see app/Http/Controllers/InvestorPerkUseController.php:67
+* @route '/investor/perks/uses/{use}'
+*/
+show.get = (args: { use: string | number } | [use: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: show.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\InvestorPerkUseController::show
+* @see app/Http/Controllers/InvestorPerkUseController.php:67
+* @route '/investor/perks/uses/{use}'
+*/
+show.head = (args: { use: string | number } | [use: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: show.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\InvestorPerkUseController::show
+* @see app/Http/Controllers/InvestorPerkUseController.php:67
+* @route '/investor/perks/uses/{use}'
+*/
+const showForm = (args: { use: string | number } | [use: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: show.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\InvestorPerkUseController::show
+* @see app/Http/Controllers/InvestorPerkUseController.php:67
+* @route '/investor/perks/uses/{use}'
+*/
+showForm.get = (args: { use: string | number } | [use: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: show.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\InvestorPerkUseController::show
+* @see app/Http/Controllers/InvestorPerkUseController.php:67
+* @route '/investor/perks/uses/{use}'
+*/
+showForm.head = (args: { use: string | number } | [use: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: show.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+show.form = showForm
+
+/**
+* @see \App\Http\Controllers\InvestorPerkUseController::apply
+* @see app/Http/Controllers/InvestorPerkUseController.php:72
+* @route '/investor/perks/uses/{use}/applied'
+*/
+export const apply = (args: { use: string | number } | [use: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: apply.url(args, options),
+    method: 'post',
+})
+
+apply.definition = {
+    methods: ["post"],
+    url: '/investor/perks/uses/{use}/applied',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\InvestorPerkUseController::apply
+* @see app/Http/Controllers/InvestorPerkUseController.php:72
+* @route '/investor/perks/uses/{use}/applied'
+*/
+apply.url = (args: { use: string | number } | [use: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { use: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            use: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        use: args.use,
+    }
+
+    return apply.definition.url
+            .replace('{use}', parsedArgs.use.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\InvestorPerkUseController::apply
+* @see app/Http/Controllers/InvestorPerkUseController.php:72
+* @route '/investor/perks/uses/{use}/applied'
+*/
+apply.post = (args: { use: string | number } | [use: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: apply.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\InvestorPerkUseController::apply
+* @see app/Http/Controllers/InvestorPerkUseController.php:72
+* @route '/investor/perks/uses/{use}/applied'
+*/
+const applyForm = (args: { use: string | number } | [use: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: apply.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\InvestorPerkUseController::apply
+* @see app/Http/Controllers/InvestorPerkUseController.php:72
+* @route '/investor/perks/uses/{use}/applied'
+*/
+applyForm.post = (args: { use: string | number } | [use: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: apply.url(args, options),
+    method: 'post',
+})
+
+apply.form = applyForm
+
+const uses = {
+    store: Object.assign(store, store),
+    show: Object.assign(show, show),
+    apply: Object.assign(apply, apply),
+}
+
+export default uses

@@ -42,6 +42,7 @@ class InvestorNoticesResource extends JsonResource
         'primary.raise_funded' => ['investor.portfolio', []],
         'primary.commitment_confirmed' => ['investor.commitments.show', ['commitment' => ':commitment_id']],
         'primary.automatic_commitment' => ['investor.commitments.show', ['commitment' => ':commitment_id']],
+        'primary.automatic_standby' => ['investor.profile', ['section' => 'automation']],
         'wallet.budget_reminder' => ['investor.wallet', []],
         'primary.holding_issued' => ['investor.holdings.show', ['holding' => ':holding_id']],
         'security.password_changed' => ['investor.profile', ['section' => 'security']],

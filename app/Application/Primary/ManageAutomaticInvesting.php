@@ -46,7 +46,7 @@ final readonly class ManageAutomaticInvesting
         $partyId = $this->store->partyOf($userId);
         if ($partyId === null) {
             return ['available' => false, 'configured' => false, 'institution' => null, 'settings' => self::defaults(null), 'sectors' => [],
-                'reminder_day' => self::REMINDER_DAY, 'money_back' => null, 'recent' => []];
+                'reminder_day' => self::REMINDER_DAY, 'money_back' => null, 'recent' => [], 'standby' => []];
         }
         $commitment = $this->store->institutionCommitment($partyId);
         $current = $this->store->current($partyId);
@@ -56,7 +56,19 @@ final readonly class ManageAutomaticInvesting
             'institution' => $commitment === null ? null : ['monthly_commitment' => $commitment, 'min_budget' => $this->policies->value('institution_min_commitment')],
             'settings' => $settings, 'sectors' => $this->sectors($settings['excluded_sectors']),
             'reminder_day' => $commitment === null ? self::REMINDER_DAY : $this->policies->value('institution_reminder_day'),
-            'money_back' => $this->moneyBack($userId), 'recent' => $this->recent($partyId)];
+            'money_back' => $this->moneyBack($userId), 'recent' => $this->recent($partyId), 'standby' => $this->standby($partyId)];
+    }
+
+    /**
+     * Cancels the investor's own standby on a raise, at any time and with no penalty (BRS v4.1 INV-R11):
+     * its units go back to every other queue at once. False when it is not theirs or already ended.
+     */
+    public function cancelStandby(int $userId, string $standbyId): bool
+    {
+        $partyId = $this->store->partyOf($userId);
+
+        return $partyId !== null && in_array($standbyId, array_column($this->store->standby(null, $partyId), 'id'), true)
+            && $this->store->endStandby($standbyId, 'cancelled');
     }
 
     /**
@@ -151,6 +163,14 @@ final readonly class ManageAutomaticInvesting
         }
 
         return ['committed' => $committed, 'notes' => $notes, 'notes_count' => $count, 'last_payout_on' => $last];
+    }
+
+    /** @return list<array{id: string, campaign_id: string, business: string|null, units: int, amount: int, placed_at: string}> */
+    private function standby(string $partyId): array
+    {
+        return array_map(fn (array $standby): array => ['id' => $standby['id'], 'campaign_id' => $standby['campaign_id'],
+            'business' => $this->catalogue->card($standby['campaign_id'])['name'] ?? null, 'units' => $standby['units'],
+            'amount' => $standby['units'] * 5000, 'placed_at' => $standby['placed_at']], $this->store->standby(null, $partyId));
     }
 
     /** @return list<array<string, mixed>> */

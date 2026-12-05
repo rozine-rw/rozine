@@ -10,6 +10,7 @@ import notices from './notices'
 import wallet from './wallet'
 import applications from './applications'
 import campaigns from './campaigns'
+import perks420116 from './perks'
 /**
 * @see \App\Http\Controllers\RoleHomeController::__invoke
 * @see app/Http/Controllers/RoleHomeController.php:22
@@ -886,6 +887,105 @@ academyForm.head = (args: { business: string | number } | [business: string | nu
 
 academy.form = academyForm
 
+/**
+* @see \App\Http\Controllers\BusinessPerkCounterController::perks
+* @see app/Http/Controllers/BusinessPerkCounterController.php:33
+* @route '/business/{business}/perks'
+*/
+export const perks = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: perks.url(args, options),
+    method: 'get',
+})
+
+perks.definition = {
+    methods: ["get","head"],
+    url: '/business/{business}/perks',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\BusinessPerkCounterController::perks
+* @see app/Http/Controllers/BusinessPerkCounterController.php:33
+* @route '/business/{business}/perks'
+*/
+perks.url = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { business: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            business: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        business: args.business,
+    }
+
+    return perks.definition.url
+            .replace('{business}', parsedArgs.business.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\BusinessPerkCounterController::perks
+* @see app/Http/Controllers/BusinessPerkCounterController.php:33
+* @route '/business/{business}/perks'
+*/
+perks.get = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: perks.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\BusinessPerkCounterController::perks
+* @see app/Http/Controllers/BusinessPerkCounterController.php:33
+* @route '/business/{business}/perks'
+*/
+perks.head = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: perks.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\BusinessPerkCounterController::perks
+* @see app/Http/Controllers/BusinessPerkCounterController.php:33
+* @route '/business/{business}/perks'
+*/
+const perksForm = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: perks.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\BusinessPerkCounterController::perks
+* @see app/Http/Controllers/BusinessPerkCounterController.php:33
+* @route '/business/{business}/perks'
+*/
+perksForm.get = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: perks.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\BusinessPerkCounterController::perks
+* @see app/Http/Controllers/BusinessPerkCounterController.php:33
+* @route '/business/{business}/perks'
+*/
+perksForm.head = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: perks.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+perks.form = perksForm
+
 const business = {
     auditReports: Object.assign(auditReports, auditReports),
     home: Object.assign(home, home),
@@ -905,6 +1005,7 @@ const business = {
     wallet: Object.assign(wallet, wallet),
     applications: Object.assign(applications, applications),
     campaigns: Object.assign(campaigns, campaigns),
+    perks: Object.assign(perks, perks420116),
 }
 
 export default business

@@ -143,7 +143,7 @@ it('lets a profile editor choose the map visibility, and refuses a viewer', func
 
     $this->actingAs($authority['users'][0])->get(route('business.profile', ['business' => $business]))->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page->where('map.visibility', null)->where('map.sites', [])
-            ->where('map.save', ['url' => '/business/'.$business.'/profile/map', 'method' => 'put']));
+            ->where('map.save', ['url' => '/business/'.$business.'/profile/map', 'method' => 'put'])->where('map.counter', null));
     $this->from('/business/'.$business.'/profile')->put('/business/'.$business.'/profile/map', ['map_visibility' => 'exact'])
         ->assertRedirect('/business/'.$business.'/profile')->assertSessionHasNoErrors();
     $this->put('/business/'.$business.'/profile/map', ['map_visibility' => 'everywhere'])->assertSessionHasErrors('map_visibility');

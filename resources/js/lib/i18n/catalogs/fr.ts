@@ -2509,6 +2509,8 @@ const fr: Catalog = {
         'Une levée où l’investisseur s’est engagé est entièrement financée',
     'admin.messaging.trigger.primary.automatic_commitment':
         "L'investissement automatique engage de l'argent pour l'investisseur",
+    'admin.messaging.trigger.primary.automatic_standby':
+        "L'investissement automatique met l'investisseur en attente sur une levée complète",
     'admin.messaging.trigger.wallet.budget_reminder':
         "L'investisseur n'a pas atteint son budget mensuel",
     'admin.messaging.trigger.primary.commitment_confirmed':
@@ -6711,7 +6713,102 @@ const fr: Catalog = {
         'Aucun site vérifié ne vend directement aux particuliers ; épinglez d’abord le site.',
     'auditor.perks.not_found': 'Cet avantage a été retiré. Rechargez la page.',
     'auditor.perks.failed': 'L’avantage n’a pas pu être confirmé. Réessayez.',
+    'perk.counter.title': 'Codes de caisse des avantages',
+    'perk.counter.back': 'Retour au profil',
+    'perk.counter.back_counter': 'Retour aux codes de caisse',
+    'perk.counter.intro':
+        "Imprimez le code de chaque lieu qui vend au public et collez-le près de la caisse. Les investisseurs le scannent avec l'application Rozine pour utiliser leur avantage.",
+    'perk.counter.live': 'Avantages en cours',
+    'perk.counter.none': "Aucun avantage confirmé pour l'instant.",
+    'perk.counter.guide': 'Imprimer le guide du caissier',
+    'perk.counter.no_locations':
+        "Aucun lieu de vente au public n'est encore confirmé. Votre partenaire d'audit confirme chaque lieu lors de sa visite.",
+    'perk.counter.no_code': "Ce lieu n'a pas encore de code de caisse.",
+    'perk.counter.create': 'Créer un code de caisse',
+    'perk.counter.code_alt': 'Code de caisse pour {label}',
+    'perk.counter.issued': 'Émis le {date}',
+    'perk.counter.print': 'Imprimer',
+    'perk.counter.replace': 'Remplacer le code',
+    'perk.counter.replace_confirm': 'Oui, le remplacer',
+    'perk.counter.replace_warning':
+        "Ne remplacez le code que si l'ancien a été perdu ou copié. L'ancien code cesse aussitôt de fonctionner.",
+    'perk.guide.heading': 'Comment servir un investisseur Rozine',
+    'perk.guide.step1':
+        "Le client scanne le code près de la caisse avec l'application Rozine.",
+    'perk.guide.step2':
+        "Son téléphone devient vert et affiche l'avantage, la date du jour et une horloge qui bouge. Une capture d'écran ne bouge pas.",
+    'perk.guide.step3': "Accordez la remise affichée à l'écran.",
+    'perk.guide.step4':
+        'Touchez « Remise appliquée » sur son téléphone, ou demandez-lui de le faire.',
+    'perk.guide.questions': 'Des questions ? Appelez le {phone}.',
+    'perk.guide.questions_none': 'Des questions ? Demandez au propriétaire.',
+    'perk.scan.title': 'Utiliser un avantage',
+    'perk.scan.back': 'Retour',
+    'perk.scan.none':
+        'Vous ne détenez aucune obligation avec un avantage pour le moment.',
+    'perk.scan.left': '{left} sur {count} utilisations restantes ce mois-ci',
+    'perk.scan.camera': 'Vue de la caméra pour le code de caisse',
+    'perk.scan.start': 'Scanner le code de caisse',
+    'perk.scan.check_in': 'Utiliser mon avantage',
+    'perk.scan.checking': 'Vérification…',
+    'perk.scan.choose': 'Quel avantage voulez-vous utiliser ?',
+    'perk.scan.refused.code':
+        "Ce code de caisse n'est pas actif. Demandez le code actuel au caissier.",
+    'perk.scan.refused.far':
+        "Vous devez être sur place pour utiliser l'avantage. Rapprochez-vous et réessayez.",
+    'perk.scan.refused.not_held':
+        'Vous ne détenez aucune obligation avec un avantage dans cette entreprise.',
+    'perk.scan.refused.no_uses':
+        'Vous avez utilisé toutes vos utilisations ce mois-ci. Elles reviennent le 1er.',
+    'perk.scan.refused.paused': 'Cet avantage est suspendu pour le moment.',
+    'perk.scan.refused.location':
+        'Impossible de lire votre position. Activez la localisation pour ce site et réessayez.',
+    'perk.scan.refused.camera':
+        "Impossible d'ouvrir la caméra. Autorisez l'accès et réessayez.",
+    'perk.scan.refused.not_ours': "Ce n'est pas un code de caisse Rozine.",
+    'perk.scan.refused.other': 'Un problème est survenu. Réessayez.',
+    'perk.use.title': 'Avantage investisseur',
+    'perk.use.count': 'Utilisation {number} sur {count} ce mois-ci',
+    'perk.use.clock': 'Horloge en direct',
+    'perk.use.cashier':
+        'Caissier : accordez cette remise, puis touchez ci-dessous.',
+    'perk.use.apply': 'Remise appliquée',
+    'perk.use.applied': 'Remise appliquée. Merci !',
+    'perk.use.done': 'Terminé',
+    'perk.counter.open': 'Codes de caisse des avantages',
+    'perk.scan.open': 'Utiliser un avantage en caisse',
     'investor.portfolio.title': 'Portefeuille',
+    'investor.portfolio.view.label': 'Afficher en',
+    'investor.portfolio.view.list': 'Liste',
+    'investor.portfolio.view.map': 'Carte',
+    'investor.map.region': 'Carte de vos entreprises au Rwanda',
+    'investor.map.filters': 'Afficher sur la carte',
+    'investor.map.filter.all': 'Toutes',
+    'investor.map.filter.mine': 'Mes entreprises',
+    'investor.map.filter.raising': 'En levée',
+    'investor.map.loading': 'Chargement de la carte…',
+    'investor.map.empty.mine':
+        'Vous ne détenez encore aucune note d’une entreprise visible sur la carte.',
+    'investor.map.empty.raising':
+        'Aucune entreprise visible sur la carte ne lève de fonds en ce moment.',
+    'investor.map.empty.all': 'Aucune entreprise n’est encore sur la carte.',
+    'investor.map.cluster': '{count} entreprises ici. Zoomer',
+    'investor.map.close': 'Fermer',
+    'investor.map.held': 'Vous détenez',
+    'investor.map.next_payout': 'Prochain versement',
+    'investor.map.view_holding': 'Voir la détention',
+    'investor.map.directions': 'Itinéraire',
+    'investor.map.directions_to': 'Itinéraire vers {site}',
+    'investor.map.district_only':
+        'Cette entreprise n’affiche que son district, pas son adresse exacte.',
+    'investor.map.rate': 'Rendement',
+    'investor.map.term': 'Durée',
+    'investor.map.months': '{count} mois',
+    'investor.map.filled': 'Rempli',
+    'investor.map.time_left': 'Temps restant',
+    'investor.map.invest': 'Investir',
+    'investor.map.invest_again': 'Investir dans la nouvelle levée',
+    'investor.map.prospectus': 'Lire le prospectus',
     'investor.portfolio.tabs': 'Avoirs',
     'investor.portfolio.tab.active': 'Actifs',
     'investor.portfolio.tab.matured': 'Échus',
@@ -7421,6 +7518,12 @@ const fr: Catalog = {
     'investor.profile.automation.recent': 'Engagements automatiques',
     'investor.profile.automation.recent_empty':
         "Aucun pour l'instant. Ils s'affichent dès que de l'argent est placé pour vous.",
+    'investor.profile.automation.standby': 'En attente',
+    'investor.profile.automation.standby_help':
+        'Ces levées sont complètes. Si un investisseur se retire, votre place en attente est utilisée en premier. Une place non utilisée est libérée quand la levée est financée ou clôturée.',
+    'investor.profile.automation.standby_line': '{amount} · placée le {date}',
+    'investor.profile.automation.standby_cancel': 'Annuler',
+    'investor.profile.automation.standby_cancelling': 'Annulation…',
     'investor.profile.automation.recent_unknown': 'Une levée',
     'investor.profile.automation.next': 'Choisir une opportunité vous-même',
     'investor.profile.statements.intro':
@@ -9267,6 +9370,11 @@ const fr: Catalog = {
     'investor.notices.primary.automatic_commitment.body': {
         one: "L'investissement automatique a engagé {amount} dans {business} ({label}, {term} mois, {rate} %) pour {count} titre. Vous pouvez le retirer sous 12 heures.",
         other: "L'investissement automatique a engagé {amount} dans {business} ({label}, {term} mois, {rate} %) pour {count} titres. Vous pouvez le retirer sous 12 heures.",
+    },
+    'investor.notices.primary.automatic_standby.title': 'En attente',
+    'investor.notices.primary.automatic_standby.body': {
+        one: "{business} est complète. L'investissement automatique a mis {amount} en attente pour {count} titre, utilisé seulement si un autre investisseur se retire. Vous pouvez l'annuler dans Investissement automatique.",
+        other: "{business} est complète. L'investissement automatique a mis {amount} en attente pour {count} titres, utilisé seulement si un autre investisseur se retire. Vous pouvez l'annuler dans Investissement automatique.",
     },
     'investor.notices.wallet.budget_reminder.title': 'Complétez votre budget',
     'investor.notices.wallet.budget_reminder.body':

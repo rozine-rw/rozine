@@ -106,4 +106,14 @@ class InvestorProfileController extends Controller
 
         return Inertia::render('investor/verified', (new InvestorVerifiedResource($page))->resolve($request));
     }
+
+    /** BRS v4.1 INV-R11: the investor cancels their standby on a raise in one tap, with no penalty. */
+    public function cancelStandby(Request $request, string $standby, ManageAutomaticInvesting $automation): RedirectResponse
+    {
+        if (! $automation->cancelStandby((int) $request->user()?->getAuthIdentifier(), $standby)) {
+            throw ValidationException::withMessages(['standby' => ['This standby has already ended.']]);
+        }
+
+        return redirect()->route('investor.profile', ['section' => 'automation']);
+    }
 }

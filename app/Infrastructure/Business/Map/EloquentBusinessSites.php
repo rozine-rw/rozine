@@ -10,6 +10,7 @@ use App\Application\Business\WithBusinessAuthority;
 use App\Application\Map\Contracts\BusinessSites;
 use App\Domain\Map\SitePin;
 use App\Domain\Operations\CommandRejection;
+use App\Models\BusinessCampaign;
 use App\Models\BusinessProfile;
 use App\Models\BusinessSite;
 use Carbon\CarbonImmutable;
@@ -72,6 +73,19 @@ final readonly class EloquentBusinessSites implements BusinessSites
     {
         return array_map(fn (array $site): array => ['id' => $site['id'], 'label' => $site['label'], 'street' => $site['street'],
             'district' => $site['district'], 'sells_direct' => $site['sells_direct'], 'pinned_at' => $site['pinned_at']], $this->current($businessId));
+    }
+
+    public function located(string $businessId): array
+    {
+        return $this->current($businessId);
+    }
+
+    public function businessesOf(array $campaignIds): array
+    {
+        /** @var array<string, string> $businesses */
+        $businesses = $campaignIds === [] ? [] : BusinessCampaign::query()->whereIn('id', array_values(array_unique($campaignIds)))->pluck('business_id', 'id')->all();
+
+        return $businesses;
     }
 
     public function visibility(string $businessId): ?string

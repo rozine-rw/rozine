@@ -50,7 +50,10 @@ class InvestorProfileResource extends JsonResource
             'support' => ['open' => ['url' => route('investor.complaints.store', [], false), 'method' => 'post'],
                 'complaints' => array_map(fn (array $complaint): array => [...$complaint, 'reply' => $complaint['status'] === 'resolved' ? null
                     : ['url' => route('investor.complaints.reply', ['complaint' => $complaint['id']], false), 'method' => 'post']], $data['complaints'])],
-            'automation' => $data['automation'] ?? null,
+            // BRS v4.1 INV-R11: each standby still waiting can be cancelled in one tap.
+            'automation' => ($data['automation'] ?? null) === null ? null : [...$data['automation'],
+                'standby' => array_map(fn (array $standby): array => [...$standby, 'cancel' => ['url' => route('investor.profile.standby_cancel', ['standby' => $standby['id']], false),
+                    'method' => 'post']], $data['automation']['standby'] ?? [])],
             'statements' => ['annual' => null, 'monthly' => array_map(fn (string $month): array => self::monthly($month), $data['statement_months'])],
             'links' => ['deals' => self::link('investor.deals'), 'portfolio' => self::link('investor.portfolio'), 'market' => self::link('investor.market'), 'cart' => self::link('investor.cart'), 'profile' => $profile(),
                 'wallet' => $verified ? self::link('investor.wallet') : null, 'notifications' => null, 'launcher' => self::link('dashboard'),

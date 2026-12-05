@@ -1,4 +1,4 @@
-import { useForm } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
 import { FieldError } from '@/components/rozine/form';
 import { useToast } from '@/components/rozine/toast';
 import { useTranslation } from '@/hooks/use-translation';
@@ -18,7 +18,7 @@ export function MapVisibilityCard({
     withSites = true,
 }: {
     map: Pick<BusinessMapSetting, 'visibility' | 'save'> &
-        Partial<Pick<BusinessMapSetting, 'sites'>>;
+        Partial<Pick<BusinessMapSetting, 'sites' | 'counter'>>;
     className?: string;
     /** False in the Listing Builder, which asks only for the choice. */
     withSites?: boolean;
@@ -78,6 +78,14 @@ export function MapVisibilityCard({
                         </li>
                     ))}
                 </ul>
+            )}
+            {withSites && map.counter && (
+                <Link
+                    href={map.counter}
+                    className="mt-3 inline-block text-[13px] font-semibold text-rz-accent-text underline"
+                >
+                    {t('perk.counter.open')}
+                </Link>
             )}
             <fieldset className="mt-4" disabled={save === null}>
                 <legend className="mb-2 text-xs font-semibold text-rz-label uppercase">

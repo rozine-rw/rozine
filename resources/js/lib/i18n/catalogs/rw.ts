@@ -2495,6 +2495,8 @@ const rw: Catalog = {
         'Ikusanya umushoramari yiyemeje ryuzuye',
     'admin.messaging.trigger.primary.automatic_commitment':
         "Gushora mu buryo bwikora byashoye amafaranga y'umushoramari",
+    'admin.messaging.trigger.primary.automatic_standby':
+        'Gushora mu buryo bwikora bishyira umushoramari ku mwanya utegereje mu ikusanya ryuzuye',
     'admin.messaging.trigger.wallet.budget_reminder':
         "Umushoramari ntaragera ku ngengo y'imari ye ya buri kwezi",
     'admin.messaging.trigger.primary.commitment_confirmed':
@@ -6692,7 +6694,100 @@ const rw: Catalog = {
     'auditor.perks.not_found':
         'Iyi nyungu yakuweho. Ongera ufungure urupapuro.',
     'auditor.perks.failed': 'Inyungu ntiyashoboye kwemezwa. Ongera ugerageze.',
+    'perk.counter.title': 'Kode zo kuri kontwari',
+    'perk.counter.back': 'Subira ku mwirondoro',
+    'perk.counter.back_counter': 'Subira kuri kode',
+    'perk.counter.intro':
+        "Capa kode ya buri hantu mucururiza abantu muyimanike hafi y'aho bishyurira. Abashoramari bayisikana na porogaramu ya Rozine kugira ngo bakoreshe inyungu yabo.",
+    'perk.counter.live': 'Inyungu zikoreshwa',
+    'perk.counter.none': 'Nta nyungu iremezwa.',
+    'perk.counter.guide': "Capa amabwiriza y'umucungamari",
+    'perk.counter.no_locations':
+        'Nta hantu ho gucururiza abantu haremezwa. Umugenzuzi wanyu yemeza buri hantu igihe asuye.',
+    'perk.counter.no_code': 'Aha hantu nta kode ya kontwari harabona.',
+    'perk.counter.create': 'Kora kode ya kontwari',
+    'perk.counter.code_alt': 'Kode ya kontwari ya {label}',
+    'perk.counter.issued': 'Yatanzwe {date}',
+    'perk.counter.print': 'Capa',
+    'perk.counter.replace': 'Simbuza kode',
+    'perk.counter.replace_confirm': 'Yego, yisimbuze',
+    'perk.counter.replace_warning':
+        'Simbuza kode ari uko iya kera yatakaye cyangwa yiganywe. Iya kera ihita ihagarara.',
+    'perk.guide.heading': 'Uko wakira umushoramari wa Rozine',
+    'perk.guide.step1':
+        "Umukiriya asikana kode iri hafi y'aho bishyurira akoresheje porogaramu ya Rozine.",
+    'perk.guide.step2':
+        "Telefoni ye ihinduka icyatsi ikerekana inyungu, itariki y'uyu munsi n'isaha igenda. Ifoto ya ecran ntigenda.",
+    'perk.guide.step3': "Mugabanyirize nk'uko bigaragara kuri ecran.",
+    'perk.guide.step4':
+        'Kanda « Igabanywa ryakozwe » kuri telefoni ye, cyangwa umusabe abikore.',
+    'perk.guide.questions': 'Ufite ikibazo? Hamagara {phone}.',
+    'perk.guide.questions_none': "Ufite ikibazo? Baza nyir'ubucuruzi.",
+    'perk.scan.title': 'Koresha inyungu',
+    'perk.scan.back': 'Subira inyuma',
+    'perk.scan.none': "Ubu nta mpapuro z'ishoramari ufite zifite inyungu.",
+    'perk.scan.left': 'Hasigaye {left} kuri {count} uku kwezi',
+    'perk.scan.camera': 'Kamera yo gusikana kode',
+    'perk.scan.start': 'Sikana kode ya kontwari',
+    'perk.scan.check_in': 'Koresha inyungu yanjye',
+    'perk.scan.checking': 'Turagenzura…',
+    'perk.scan.choose': 'Ni iyihe nyungu ushaka gukoresha?',
+    'perk.scan.refused.code':
+        'Iyi kode ntigikora. Saba umucungamari kode iriho ubu.',
+    'perk.scan.refused.far':
+        'Ugomba kuba uri aha hantu kugira ngo ukoreshe inyungu. Egera hanyuma wongere ugerageze.',
+    'perk.scan.refused.not_held':
+        "Nta mpapuro z'ishoramari ufite zifite inyungu kuri ubu bucuruzi.",
+    'perk.scan.refused.no_uses':
+        "Wakoresheje inshuro zose z'uku kwezi. Zigaruka ku itariki ya 1.",
+    'perk.scan.refused.paused': "Iyi nyungu yahagaritswe by'agateganyo.",
+    'perk.scan.refused.location':
+        'Ntitwashoboye kubona aho uri. Fungura location kuri uru rubuga wongere ugerageze.',
+    'perk.scan.refused.camera':
+        'Ntitwashoboye gufungura kamera. Emera kamera wongere ugerageze.',
+    'perk.scan.refused.not_ours': 'Iyi si kode ya Rozine.',
+    'perk.scan.refused.other': 'Habaye ikibazo. Ongera ugerageze.',
+    'perk.use.title': "Inyungu y'umushoramari",
+    'perk.use.count': 'Inshuro ya {number} kuri {count} uku kwezi',
+    'perk.use.clock': 'Isaha igenda',
+    'perk.use.cashier': 'Mucungamari: tanga iri gabanywa, hanyuma ukande hasi.',
+    'perk.use.apply': 'Igabanywa ryakozwe',
+    'perk.use.applied': 'Igabanywa ryakozwe. Murakoze!',
+    'perk.use.done': 'Byarangiye',
+    'perk.counter.open': "Kode z'inyungu kuri kontwari",
+    'perk.scan.open': 'Koresha inyungu kuri kontwari',
     'investor.portfolio.title': 'Ishoramari ryanjye',
+    'investor.portfolio.view.label': 'Erekana nka',
+    'investor.portfolio.view.list': 'Urutonde',
+    'investor.portfolio.view.map': 'Ikarita',
+    'investor.map.region': 'Ikarita y’ibigo byawe mu Rwanda',
+    'investor.map.filters': 'Erekana ku ikarita',
+    'investor.map.filter.all': 'Byose',
+    'investor.map.filter.mine': 'Ibigo byanjye',
+    'investor.map.filter.raising': 'Birashaka igishoro',
+    'investor.map.loading': 'Ikarita irimo gufunguka…',
+    'investor.map.empty.mine':
+        'Nta nyandiko z’umwenda ufite mu kigo kigaragara ku ikarita.',
+    'investor.map.empty.raising':
+        'Nta kigo kigaragara ku ikarita kirimo gushaka igishoro ubu.',
+    'investor.map.empty.all': 'Nta kigo kiri ku ikarita kugeza ubu.',
+    'investor.map.cluster': 'Ibigo {count} hano. Egereza',
+    'investor.map.close': 'Funga',
+    'investor.map.held': 'Ufite',
+    'investor.map.next_payout': 'Kwishyurwa gutaha',
+    'investor.map.view_holding': 'Reba ishoramari',
+    'investor.map.directions': 'Inzira',
+    'investor.map.directions_to': 'Inzira ijya {site}',
+    'investor.map.district_only':
+        'Iki kigo cyerekana akarere gusa, si aho giherereye neza.',
+    'investor.map.rate': 'Inyungu',
+    'investor.map.term': 'Igihe',
+    'investor.map.months': 'Amezi {count}',
+    'investor.map.filled': 'Byuzuye',
+    'investor.map.time_left': 'Igihe gisigaye',
+    'investor.map.invest': 'Shora',
+    'investor.map.invest_again': 'Shora mu gushaka igishoro gushya',
+    'investor.map.prospectus': 'Soma prospectus',
     'investor.portfolio.tabs': 'Ibyo ufite',
     'investor.portfolio.tab.active': 'Bikora',
     'investor.portfolio.tab.matured': 'Byarangiye',
@@ -7400,6 +7495,13 @@ const rw: Catalog = {
     'investor.profile.automation.recent': 'Ishoramari ryikora',
     'investor.profile.automation.recent_empty':
         'Nta na rimwe kugeza ubu. Bizagaragara hano amafaranga akimara gushorwa.',
+    'investor.profile.automation.standby': 'Bitegereje',
+    'investor.profile.automation.standby_help':
+        'Aya makusanya yuzuye. Umushoramari nakuramo, umwanya wawe utegereje ukoreshwa mbere. Umwanya udakoreshejwe urekurwa iyo ikusanya ryujujwe cyangwa rifunzwe.',
+    'investor.profile.automation.standby_line':
+        '{amount} · byashyizweho {date}',
+    'investor.profile.automation.standby_cancel': 'Hagarika',
+    'investor.profile.automation.standby_cancelling': 'Birahagarikwa…',
     'investor.profile.automation.recent_unknown': 'Igikorwa',
     'investor.profile.automation.next': 'Hitamo umushinga ubwawe',
     'investor.profile.statements.intro':
@@ -9231,6 +9333,11 @@ const rw: Catalog = {
     'investor.notices.primary.automatic_commitment.body': {
         one: 'Gushora mu buryo bwikora byashoye {amount} muri {business} ({label}, amezi {term}, {rate}%) ku nyandiko {count}. Ushobora kubikuraho mu masaha 12.',
         other: 'Gushora mu buryo bwikora byashoye {amount} muri {business} ({label}, amezi {term}, {rate}%) ku nyandiko {count}. Ushobora kubikuraho mu masaha 12.',
+    },
+    'investor.notices.primary.automatic_standby.title': 'Bitegereje',
+    'investor.notices.primary.automatic_standby.body': {
+        one: '{business} ryuzuye. Gushora mu buryo bwikora byashyize {amount} ku mwanya utegereje ku nyandiko {count}, bikoreshwa gusa undi mushoramari nakuramo. Ushobora kubihagarika muri Gushora mu buryo bwikora.',
+        other: '{business} ryuzuye. Gushora mu buryo bwikora byashyize {amount} ku mwanya utegereje ku nyandiko {count}, bikoreshwa gusa undi mushoramari nakuramo. Ushobora kubihagarika muri Gushora mu buryo bwikora.',
     },
     'investor.notices.wallet.budget_reminder.title':
         "Uzuza ingengo y'imari yawe",
