@@ -85,13 +85,7 @@ final class EloquentAutomaticInvestingStore implements AutomaticInvestingStore
         // Oldest money is spent first, so what is still waiting is the newest credits that add up to the balance.
         $waiting = [];
         $left = max(0, $balance);
-        foreach ($lines as $line) {
-            if ($left === 0) {
-                break;
-            }
-            if ($line->direction !== 'credit') {
-                continue;
-            }
+        foreach (array_filter($lines, fn (object $line): bool => $line->direction === 'credit') as $line) {
             $take = min($left, (int) $line->amount);
             $left -= $take;
             $waiting[] = ['kind' => (string) $line->kind, 'arrived_at' => (string) $line->arrived_at, 'amount' => $take];
@@ -101,10 +95,7 @@ final class EloquentAutomaticInvestingStore implements AutomaticInvestingStore
         $since = (string) date('Y-m-d\TH:i:s.u', (int) strtotime($accountSince));
         $places = [];
         $carried = 0;
-        foreach ($usable as $slice) {
-            if (! $reinvest && $slice['kind'] === 'servicing_payout') {
-                continue;
-            }
+        foreach (array_filter($usable, fn (array $slice): bool => $reinvest || $slice['kind'] !== 'servicing_payout') as $slice) {
             $units = intdiv($carried + $slice['amount'], AutomaticAllocation::UNIT);
             $carried = ($carried + $slice['amount']) % AutomaticAllocation::UNIT;
             if ($units > 0) {

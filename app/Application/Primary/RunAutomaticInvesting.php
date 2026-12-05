@@ -48,9 +48,6 @@ final readonly class RunAutomaticInvesting
         $result = ['raises' => 0, 'commitments' => 0, 'units' => 0, 'failures' => 0];
         $deals = array_values(array_filter($this->catalogue->deals(),
             fn (array $deal): bool => $deal['lifecycle'] === 'live' && (int) $deal['units']['available'] > 0));
-        if ($deals === []) {
-            return $result;
-        }
         usort($deals, fn (array $a, array $b): int => [$a['clock']['starts_at'], $a['campaign_id']] <=> [$b['clock']['starts_at'], $b['campaign_id']]);
         [$investors, $places, $wallets] = $this->queue();
         if ($places === []) {
@@ -64,27 +61,21 @@ final readonly class RunAutomaticInvesting
             $share = $inWindow ? 'automatic' : 'open';
             $room = AutomaticAllocation::automaticRoom((int) $deal['units']['total'], (int) $deal['units']['available'],
                 $inWindow ? $this->store->automaticUnits($campaignId, 'automatic') : 0, $inWindow);
-            if ($room === 0) {
-                continue;
-            }
-            $result['raises']++;
-            $businessId = $this->store->businessOf($campaignId);
-            $limits = [];
-            foreach ($investors as $partyId => $investor) {
-                $limits[$partyId] = $this->limit($investor, $deal, $businessId, $wallets[$partyId], $exposure[$partyId], $bands);
-            }
-            $given = AutomaticAllocation::allocate($room, $places, $limits);
-            foreach ($given as $partyId => $units) {
-                if ($this->buy($investors[$partyId], $deal, $units, $share)) {
-                    $exposure[$partyId][] = ['campaign_id' => $campaignId, 'business_id' => $businessId, 'principal' => $units * AutomaticAllocation::UNIT];
-                    $result['commitments']++;
-                    $result['units'] += $units;
-                } else {
-                    $result['failures']++;
+            if ($room > 0 && $places !== []) {
+                $result['raises']++;
+                $businessId = $this->store->businessOf($campaignId);
+                $limits = [];
+                foreach ($investors as $partyId => $investor) {
+                    $limits[$partyId] = $this->limit($investor, $deal, $businessId, $wallets[$partyId], $exposure[$partyId], $bands);
                 }
-            }
-            if ($places === []) {
-                break;
+                foreach (AutomaticAllocation::allocate($room, $places, $limits) as $partyId => $units) {
+                    $bought = $this->buy($investors[$partyId], $deal, $units, $share);
+                    $exposure[$partyId] = $bought ? [...$exposure[$partyId], ['campaign_id' => $campaignId, 'business_id' => $businessId,
+                        'principal' => $units * AutomaticAllocation::UNIT]] : $exposure[$partyId];
+                    $result['commitments'] += $bought ? 1 : 0;
+                    $result['units'] += $bought ? $units : 0;
+                    $result['failures'] += $bought ? 0 : 1;
+                }
             }
         }
 
@@ -107,9 +98,6 @@ final readonly class RunAutomaticInvesting
                 continue;
             }
             $money = $this->store->places($partyId, $investor['account_since'], $investor['settings']['reinvest']);
-            if ($money['places'] === []) {
-                continue;
-            }
             $investors[$partyId] = $investor;
             $wallets[$partyId] = $money['wallet'];
             array_push($places, ...$money['places']);

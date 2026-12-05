@@ -3,12 +3,23 @@
 declare(strict_types=1);
 
 use App\Application\Business\Contracts\InvestorDealCatalogue;
+use App\Application\Identity\AuthorizeActiveRole;
+use App\Application\Identity\GetInvestorVerification;
+use App\Application\Primary\Contracts\InvestorHoldings;
+use App\Application\Primary\Contracts\PrimaryCheckout;
+use App\Application\Primary\GetInvestorViewer;
+use App\Application\Primary\ManageAutomaticInvesting;
 use App\Application\Primary\RemindAutomaticInvestingBudgets;
 use App\Application\Primary\RunAutomaticInvesting;
+use App\Application\Wallet\Contracts\WalletStore;
+use App\Domain\Operations\CommandRejection;
 use App\Domain\Primary\RiskStatements;
 use App\Infrastructure\Business\RetainedInvestorDeals;
+use App\Models\BusinessCampaign;
+use App\Models\CommandOperation;
 use App\Models\PartyNotice;
 use App\Models\PrimaryCommitment;
+use App\Models\PrimaryReservationRecord;
 use App\Notifications\Account\PlatformAnnouncement;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -39,12 +50,14 @@ function automaticCommand(TestCase $test, string $command): PendingCommand
 }
 
 /** The deal catalogue with the published label and sector set, so the rules under test do not depend on the fixture's rating. */
-function automaticCatalogue(string $band, string $industry): void
+/** @param  array<string, mixed>  $extra */
+function automaticCatalogue(string $band, string $industry, array $extra = []): void
 {
     $real = app(RetainedInvestorDeals::class);
-    app()->instance(InvestorDealCatalogue::class, new readonly class($real, $band, $industry) implements InvestorDealCatalogue
+    app()->instance(InvestorDealCatalogue::class, new readonly class($real, $band, $industry, $extra) implements InvestorDealCatalogue
     {
-        public function __construct(private InvestorDealCatalogue $real, private string $band, private string $industry) {}
+        /** @param  array<string, mixed>  $extra */
+        public function __construct(private InvestorDealCatalogue $real, private string $band, private string $industry, private array $extra) {}
 
         public function deals(): array
         {
@@ -76,7 +89,7 @@ function automaticCatalogue(string $band, string $industry): void
          */
         private function dress(array $deal): array
         {
-            return [...$deal, 'industry' => $this->industry, 'rating' => ['band' => $this->band, 'score' => '4.2']];
+            return [...$deal, 'industry' => $this->industry, 'rating' => ['band' => $this->band, 'score' => '4.2'], ...$this->extra];
         }
     });
 }
@@ -192,7 +205,87 @@ it('leaves out an investor who is off, excludes the sector, has no risk acknowle
     'no settings' => [function ($test): void {
         ($test->acknowledge)();
     }],
+    'no automatic room left in the raise' => [function ($test): void {
+        ($test->acknowledge)();
+        ($test->settings)();
+        automaticCatalogue('Strong', 'Agriculture', ['units' => ['total' => 1, 'available' => 1]]);
+    }],
+    'Distressed with a note elsewhere but under ten businesses' => [function ($test): void {
+        ($test->acknowledge)();
+        ($test->settings)(['style' => 'ambitious']);
+        $campaign = BusinessCampaign::factory()->create();
+        PrimaryReservationRecord::factory()->withInitialVersion()->create(['party_id' => $test->party, 'units' => 10, 'principal' => '50000',
+            'business_campaign_id' => $campaign->id, 'origin_operation_id' => CommandOperation::factory()->create(['actor_key' => 'party:'.$test->party,
+                'actor_user_id' => $test->user->id, 'command' => 'primary.reserve', 'target_type' => 'campaign', 'target_id' => $campaign->id])->id]);
+        automaticCatalogue('Distressed', 'Agriculture');
+    }],
+    'wallet unreadable' => [function ($test): void {
+        ($test->acknowledge)();
+        ($test->settings)();
+        $wallets = Mockery::mock(WalletStore::class);
+        $wallets->shouldReceive('page')->andThrow(new RuntimeException('The wallet store is down.'));
+        app()->instance(GetInvestorViewer::class, new GetInvestorViewer($wallets, app(GetInvestorVerification::class), app(AuthorizeActiveRole::class)));
+    }],
+    'no live raise' => [function ($test): void {
+        ($test->acknowledge)();
+        ($test->settings)();
+        automaticCatalogue('Strong', 'Agriculture', ['lifecycle' => 'closed']);
+    }],
 ]);
+
+it('counts a failed purchase and releases any hold it left', function (): void {
+    ($this->acknowledge)();
+    ($this->settings)()->assertSessionHasNoErrors();
+    $real = app(PrimaryCheckout::class);
+    $mode = 'refused';
+    $checkout = Mockery::mock(PrimaryCheckout::class);
+    $checkout->shouldReceive('reserve')->andReturnUsing(function (int $user, int $revision, string $campaign, string $units, string $request, Closure $admit) use (&$mode, $real): array {
+        return $mode === 'refused' ? ['code' => 'RESERVATION_REFUSED'] : $real->reserve($user, $revision, $campaign, $units, $request, $admit);
+    });
+    $checkout->shouldReceive('reservationFacts')->andReturnUsing(function (int $user, int $revision, string $campaign, string $reservation) use (&$mode, $real): array {
+        return $mode === 'broken' ? throw new RuntimeException('The checkout is down.') : $real->reservationFacts($user, $revision, $campaign, $reservation);
+    });
+    $checkout->shouldReceive('confirm')->andReturn(['code' => 'RESERVATION_STALE']);
+    $checkout->shouldReceive('release')->andReturnUsing(fn (int $user, int $revision, string $campaign, string $reservation, int $expected, string $request): array => $real->release($user, $revision, $campaign, $reservation, $expected, $request));
+    app()->instance(PrimaryCheckout::class, $checkout);
+
+    foreach (['refused', 'unconfirmed', 'broken'] as $next) {
+        $mode = $next;
+        expect(app(RunAutomaticInvesting::class)->handle())->toMatchArray(['commitments' => 0, 'units' => 0, 'failures' => 1]);
+    }
+    expect(PrimaryCommitment::query()->count())->toBe(0)->and(DB::table('automatic_commitments')->count())->toBe(0);
+});
+
+it('refuses settings outside the rules at the application boundary and offers nothing before verification', function (): void {
+    $automation = app(ManageAutomaticInvesting::class);
+    $input = ['enabled' => true, 'monthly_budget' => 0, 'style' => 'balanced', 'reinvest' => true, 'excluded_sectors' => []];
+
+    expect($automation->show(2147483647))->toMatchArray(['available' => false, 'configured' => false, 'money_back' => null, 'recent' => []]);
+    foreach ([['style' => 'reckless'], ['monthly_budget' => -1], ['excluded_sectors' => array_map(fn (int $n): string => "Sector {$n}", range(1, 31))]] as $bad) {
+        expect(fn () => $automation->save($this->user->id, [...$input, ...$bad]))->toThrow(CommandRejection::class, 'VALIDATION_FAILED');
+    }
+});
+
+it('counts the payouts still to come for Get my money back and the budget reminder', function (): void {
+    Notification::fake();
+    ($this->settings)(['monthly_budget' => 5000000])->assertSessionHasNoErrors();
+    $day = CarbonImmutable::now('Africa/Kigali')->addMonthNoOverflow()->setDay(25)->setTime(9, 0);
+    $instalment = fn (CarbonImmutable $on, string $principal, string $return): array => ['index' => 1, 'due_on' => $on->toDateString(),
+        'principal' => ['currency' => 'RWF', 'amount' => $principal], 'return' => ['currency' => 'RWF', 'amount' => $return]];
+    $holdings = Mockery::mock(InvestorHoldings::class);
+    $holdings->shouldReceive('awaitingIssue')->andReturn([]);
+    $holdings->shouldReceive('forInvestor')->andReturn([
+        ['schedule' => [$instalment($day->subMonths(3), '1000', '100')]],
+        ['schedule' => [$instalment($day, '2000', '200'), $instalment($day->addMonthNoOverflow(), '3000', '300')]],
+    ]);
+    app()->instance(InvestorHoldings::class, $holdings);
+
+    expect(app(ManageAutomaticInvesting::class)->show($this->user->id)['money_back'])
+        ->toBe(['committed' => 0, 'notes' => 5500, 'notes_count' => 1, 'last_payout_on' => $day->addMonthNoOverflow()->toDateString()]);
+    expect(app(RemindAutomaticInvestingBudgets::class)->handle($day))->toBe(1)
+        ->and(PartyNotice::query()->where('party_id', $this->party)->where('kind', 'wallet.budget_reminder')->sole()->facts)
+        ->toMatchArray(['received' => '0', 'due' => '2200', 'gap' => '4997800']);
+});
 
 it('reminds an investor short of their monthly budget from day 20, once a month, in-app and by e-mail', function (): void {
     Notification::fake();

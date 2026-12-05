@@ -143,10 +143,7 @@ final readonly class ManageAutomaticInvesting
         $last = null;
         foreach ($this->holdings->forInvestor($userId) as $holding) {
             $coming = array_filter($holding['schedule'], fn (array $instalment): bool => $instalment['due_on'] >= $today);
-            if ($coming === []) {
-                continue;
-            }
-            $count++;
+            $count += $coming === [] ? 0 : 1;
             foreach ($coming as $instalment) {
                 $notes += (int) $instalment['principal']['amount'] + (int) $instalment['return']['amount'];
                 $last = $last === null || $instalment['due_on'] > $last ? $instalment['due_on'] : $last;
