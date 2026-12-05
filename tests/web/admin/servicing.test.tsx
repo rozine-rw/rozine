@@ -53,7 +53,8 @@ const props = (
             percent: '100.000000',
             principal_outstanding: rwf('9000000'),
             principal_at_risk: rwf('9000000'),
-            threshold_percent: '1.5',
+            threshold_percent: '3',
+            sandbox_target_percent: '5',
             threshold_exceeded: true,
             basis: 'outstanding_principal_on_notes_more_than_30_kigali_days_late',
         },
@@ -88,7 +89,7 @@ describe('Repayments board', () => {
         expect(screen.getByText('Simulated on staging')).toBeInTheDocument();
         expect(screen.getByText('100.00%')).toBeInTheDocument();
         expect(screen.getByRole('alert')).toHaveTextContent(
-            'PAR30 is above the 1.5% threshold.',
+            'PAR30 has reached the 3% internal alert.',
         );
         expect(
             screen.getByText(/PD is not calibrated yet/),
@@ -124,7 +125,8 @@ describe('Repayments board', () => {
                         percent: null,
                         principal_outstanding: null,
                         principal_at_risk: null,
-                        threshold_percent: '1.5',
+                        threshold_percent: '3',
+                        sandbox_target_percent: '5',
                         threshold_exceeded: null,
                         basis: 'outstanding_principal_on_notes_more_than_30_kigali_days_late',
                     },
@@ -186,7 +188,8 @@ describe('Repayments board', () => {
                         percent: null,
                         principal_outstanding: rwf('0'),
                         principal_at_risk: rwf('0'),
-                        threshold_percent: '1.5',
+                        threshold_percent: '3',
+                        sandbox_target_percent: '5',
                         threshold_exceeded: null,
                         basis: 'outstanding_principal_on_notes_more_than_30_kigali_days_late',
                     },

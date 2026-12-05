@@ -3395,6 +3395,9 @@ const fr: Catalog = {
     'admin.today.attention.notes_late': 'Titres en retard de paiement',
     'admin.today.attention.notes_default_risk': 'Titres à risque de défaut',
     'admin.today.attention.frozen_accounts': 'Comptes gelés',
+    'admin.today.par30_alert':
+        'Le PAR30 est de {percent} %, au niveau ou au-dessus de l’alerte interne de {threshold} %. Chaque utilisateur de la console reçoit un e-mail par jour jusqu’à ce qu’il repasse en dessous. L’objectif du bac à sable est sous {target} %.',
+    'admin.today.par30_open': 'Ouvrir les retards et défauts',
     'admin.today.attention.complaints_late': 'Réclamations hors délai',
     'admin.today.breaks.title': 'Écarts de rapprochement',
     'admin.today.breaks.caption':
@@ -10428,10 +10431,11 @@ const fr: Catalog = {
     'admin.servicing.stats.par30': 'PAR30',
     'admin.servicing.stats.outstanding': 'Capital restant dû',
     'admin.servicing.stats.at_risk': 'Plus de 30 jours de retard',
-    'admin.servicing.par30.threshold': 'Seuil {threshold} %',
+    'admin.servicing.par30.threshold':
+        'Alerte à {threshold} % · objectif sous {target} %',
     'admin.servicing.par30.none_owed': 'Rien de dû',
     'admin.servicing.par30.exceeded':
-        'Le PAR30 dépasse le seuil de {threshold} %. Examinez les notes en retard ci-dessous.',
+        'Le PAR30 a atteint l’alerte interne de {threshold} %. Chaque utilisateur de la console reçoit un e-mail par jour jusqu’à ce qu’il repasse en dessous. L’objectif du bac à sable est sous {target} %.',
     'admin.servicing.empty_title': 'Aucune note en remboursement',
     'admin.servicing.empty_body':
         'Les notes apparaissent ici dès qu’une levée est décaissée et que les remboursements commencent.',

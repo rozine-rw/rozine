@@ -130,7 +130,7 @@ function Row({ row }: { row: ServicingNoteRow }) {
 /**
  * Repayments (#815, `staff-servicing-read-v1`): every repaying note with its days past due, next
  * instalment, principal still owed and the policy stage now due, under the portfolio's PAR30 and
- * its 1.5% threshold. Every figure is the server's: an incomplete read shows PAR30 as unavailable,
+ * its 3% internal alert and 5% sandbox target (BRS v4.1 ADM-R08). Every figure is the server's: an incomplete read shows PAR30 as unavailable,
  * never zero, and PD stays not calibrated. Read-only: nothing collects, charges or escalates here.
  * The Risk Center's arrears board (`board: 'arrears'`, COL-R01 to R06, FR-409) is the same page
  * holding only late or unreadable notes, led by how many are late and PD as not calibrated.
@@ -197,6 +197,7 @@ export default function AdminServicing(props: AdminServicingProps) {
                     }
                     sub={t('admin.servicing.par30.threshold', {
                         threshold: par30.threshold_percent,
+                        target: par30.sandbox_target_percent,
                     })}
                 />
                 <KpiTile
@@ -225,6 +226,7 @@ export default function AdminServicing(props: AdminServicingProps) {
                 >
                     {t('admin.servicing.par30.exceeded', {
                         threshold: par30.threshold_percent,
+                        target: par30.sandbox_target_percent,
                     })}
                 </p>
             )}
