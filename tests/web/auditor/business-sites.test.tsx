@@ -81,7 +81,8 @@ beforeEach(() => {
 
 describe('Business sites card (BRS v4.1 MAP-R01)', () => {
     it('pins the first site at the live position with its details', async () => {
-        render(<BusinessSitesCard pins={pins()} />);
+        const onChange = vi.fn();
+        render(<BusinessSitesCard pins={pins()} onChange={onChange} />);
 
         expect(
             screen.getByText(
@@ -106,6 +107,7 @@ describe('Business sites card (BRS v4.1 MAP-R01)', () => {
         );
 
         expect(await screen.findByText('Kimihurura café')).toBeInTheDocument();
+        expect(onChange).toHaveBeenCalledWith([SITE]);
         expect(sent[0]?.url).toBe('/auditor/jobs/a/sites');
         expect(body(0)).toMatchObject({
             replaces: null,

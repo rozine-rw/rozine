@@ -36,10 +36,12 @@ export function judgePerk(
     const median = whole(basis.median_commitment) || whole(defaultMedian);
     const holders = Math.floor(whole(basis.target) / median);
     const value = valueOfOneUse(terms);
-    const worst =
-        Math.floor((holders * 20) / 100) * terms.uses_per_month * value;
+    // Exact (in hundredths) until the final comparison, as on the server: worst / 100 <= left / 10.
+    const worstHundredths = holders * 20 * terms.uses_per_month * value;
+    const worst = Math.ceil(worstHundredths / 100);
     const left = Number(basis.monthly_cash) - Number(basis.instalment);
-    const limit = left > 0 ? Math.floor(left / 10) : 0;
+    const cash = left > 0 ? left : 0;
+    const limit = Math.floor(cash / 10);
 
     return {
         value_of_one_use: String(value),
@@ -47,6 +49,6 @@ export function judgePerk(
         worst_case: String(worst),
         cash_after_instalment: String(left),
         limit: String(limit),
-        passes: value > 0 && worst <= limit,
+        passes: value > 0 && worstHundredths <= cash * 10,
     };
 }

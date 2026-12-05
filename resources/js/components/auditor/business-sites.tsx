@@ -31,7 +31,14 @@ const newRequestId = (): string => crypto.randomUUID();
  * people there (PRK-R01). A pin's place never changes; a move is pinned anew at the new site, and
  * a closed site is ended.
  */
-export function BusinessSitesCard({ pins }: { pins: BusinessPins }) {
+export function BusinessSitesCard({
+    pins,
+    onChange,
+}: {
+    pins: BusinessPins;
+    /** Told the sites as they now stand after each pin, move or close. */
+    onChange?: (sites: PinnedSite[]) => void;
+}) {
     const { t } = useTranslation();
     const [sites, setSites] = useState(pins.sites);
     const [mode, setMode] = useState<Mode>(null);
@@ -68,7 +75,9 @@ export function BusinessSitesCard({ pins }: { pins: BusinessPins }) {
 
     const answer = (status: number, data: Record<string, unknown>) => {
         if (status >= 200 && status < 300) {
-            setSites((data.sites as BusinessPins).sites);
+            const next = (data.sites as BusinessPins).sites;
+            setSites(next);
+            onChange?.(next);
             setMode(null);
             setErrors({});
 
@@ -78,11 +87,8 @@ export function BusinessSitesCard({ pins }: { pins: BusinessPins }) {
         setErrors(fieldErrors(data));
     };
 
-    const pin = async () => {
-        if (mode === null) {
-            return;
-        }
-
+    /** Pins at the live position; only the open form calls it, for the site it replaces (or none). */
+    const pin = async (replaces: PinnedSite | null) => {
         setBusy(true);
         setErrors({});
 
@@ -107,7 +113,7 @@ export function BusinessSitesCard({ pins }: { pins: BusinessPins }) {
 
             const { status, data } = await post(pins.pin.url, {
                 request_id: requestId,
-                replaces: mode.replaces?.id ?? null,
+                replaces: replaces?.id ?? null,
                 ...draft,
                 ...position,
             });
@@ -311,7 +317,7 @@ export function BusinessSitesCard({ pins }: { pins: BusinessPins }) {
                         <button
                             type="button"
                             disabled={busy}
-                            onClick={() => void pin()}
+                            onClick={() => void pin(mode.replaces)}
                             className={cn(
                                 PRIMARY,
                                 'flex-1 rounded-xl px-4 py-3 text-[14px]',
