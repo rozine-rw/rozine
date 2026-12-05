@@ -44,6 +44,10 @@ Schedule::command('primary:expire-reservations')->everyMinute()->withoutOverlapp
 
 Schedule::command('cart:expire-checkouts')->everyMinute()->withoutOverlapping(5);
 
+// Automatic investing (BRS v4.1 INV-R04): place waiting money every five minutes, remind budgets daily from 09:00 Kigali.
+Schedule::command('primary:auto-invest')->everyFiveMinutes()->withoutOverlapping(10);
+Schedule::command('primary:remind-budgets')->dailyAt('09:00')->timezone('Africa/Kigali')->withoutOverlapping(30);
+
 Schedule::command('secondary:expire')->everyMinute()->withoutOverlapping(5);
 
 Schedule::command('disbursements:reconcile')->everyMinute()->withoutOverlapping(5);

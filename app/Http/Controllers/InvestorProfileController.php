@@ -8,9 +8,11 @@ use App\Application\Identity\LegalDocuments;
 use App\Application\Identity\ListInvestorComplaints;
 use App\Application\Primary\GetInvestorDeals;
 use App\Application\Primary\GetInvestorProfile;
+use App\Application\Primary\ManageAutomaticInvesting;
 use App\Application\Wallet\LinkPayoutAccount;
 use App\Application\Wallet\UnlinkPayoutAccount;
 use App\Http\Requests\Investor\LinkPayoutAccountRequest;
+use App\Http\Requests\Investor\SaveAutomaticInvestingRequest;
 use App\Http\Requests\Investor\ShowProfileRequest;
 use App\Http\Requests\Investor\UnlinkPayoutAccountRequest;
 use App\Http\Resources\InvestorProfileResource;
@@ -27,7 +29,9 @@ use Inertia\Response;
  * opens once the identity is verified (`investor.verified`), web pages only. The account's own
  * name, email, creation date and whether two-factor sign-in is on come from the authenticated
  * user, as the Auditor profile reads its name. Linked accounts are linked and unlinked from the
- * profile with plain Inertia forms; a refusal comes back as form errors on the same section.
+ * profile with plain Inertia forms; a refusal comes back as form errors on the same section. The
+ * Automatic investing section (Auto-Deploy for an institution, BRS v4.1 INV-R04) reads and saves the
+ * investor's settings the same way.
  */
 class InvestorProfileController extends Controller
 {
@@ -38,7 +42,8 @@ class InvestorProfileController extends Controller
         'PAYOUT_ACCOUNT_NOT_FOUND' => 'That account is no longer linked.',
     ];
 
-    public function show(ShowProfileRequest $request, GetInvestorProfile $profile, ListInvestorComplaints $complaints, LegalDocuments $legal): Response
+    public function show(ShowProfileRequest $request, GetInvestorProfile $profile, ListInvestorComplaints $complaints, LegalDocuments $legal,
+        ManageAutomaticInvesting $automation): Response
     {
         $section = $request->validated('section') ?? 'overview';
         $context = $request->validated('identity_context_revision');
@@ -50,7 +55,20 @@ class InvestorProfileController extends Controller
         return Inertia::render('investor/profile', (new InvestorProfileResource([...$facts, 'section' => $section, 'legal_document' => $legal->pageFor((string) $section),
             'name' => (string) $user?->getAttribute('name'), 'email' => (string) $user?->getAttribute('email'), 'member_since' => $joined->toIso8601String(),
             'two_factor' => $user?->hasEnabledTwoFactorAuthentication() === true, 'login_alerts' => $user?->getAttribute('login_alerts') !== false,
-            'complaints' => $complaints->handle((int) $user?->getAuthIdentifier())]))->resolve($request));
+            'complaints' => $complaints->handle((int) $user?->getAuthIdentifier()),
+            'automation' => $section === 'automation' ? $automation->show((int) $user?->getAuthIdentifier()) : null]))->resolve($request));
+    }
+
+    public function saveAutomation(SaveAutomaticInvestingRequest $request, ManageAutomaticInvesting $automation): RedirectResponse
+    {
+        $result = $automation->submit((int) $request->user()?->getAuthIdentifier(), ['enabled' => $request->boolean('enabled'),
+            'monthly_budget' => $request->integer('monthly_budget'), 'style' => (string) $request->validated('style'), 'reinvest' => $request->boolean('reinvest'),
+            'excluded_sectors' => array_values(array_map(strval(...), (array) $request->validated('excluded_sectors')))]);
+        if ($result['status'] !== 'completed') {
+            throw ValidationException::withMessages($result['field_errors'] === [] ? ['enabled' => ['We could not save your settings. Try again.']] : $result['field_errors']);
+        }
+
+        return redirect()->route('investor.profile', ['section' => 'automation']);
     }
 
     public function link(LinkPayoutAccountRequest $request, LinkPayoutAccount $action): RedirectResponse

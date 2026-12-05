@@ -454,6 +454,8 @@ it('reverses and reapplies only the assignment schema on the isolated test datab
     $secondaryMarket = require database_path('migrations/2026_11_11_060000_create_secondary_market_tables.php');
     // Ledger corrections rebind the ledger entry sources after the payouts, so they come off first and go back last.
     $ledgerCorrections = require database_path('migrations/2026_12_03_190000_add_ledger_corrections.php');
+    $automaticInvesting = require database_path('migrations/2026_12_05_030000_create_automatic_investing_tables.php');
+    $automaticInvesting->down();
     $ledgerCorrections->down();
     // The once-only overdue alert marks reference assignments, so they come off first and go back last.
     $overdueAlerts = require database_path('migrations/2026_12_04_100000_create_flash_audit_overdue_alerts.php');
@@ -576,6 +578,7 @@ it('reverses and reapplies only the assignment schema on the isolated test datab
     $disbursementPayouts->up();
     $concurrentReservations->up();
     $ledgerCorrections->up();
+    $automaticInvesting->up();
     $flashVisits->up();
     $overdueAlerts->up();
     expect(Schema::hasTable('flash_audit_overdue_alerts'))->toBeTrue();
