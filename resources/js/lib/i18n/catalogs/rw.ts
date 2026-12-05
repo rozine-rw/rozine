@@ -2035,9 +2035,10 @@ const rw: Catalog = {
     'admin.nav.market_balance': "Iringaniza ry'isoko",
     'admin.section.market_balance.title': "Iringaniza ry'isoko",
     'admin.section.market_balance.subtitle':
-        "Niba amafaranga y'abashoramari n'ubusabe bw'ubucuruzi biringaniye, n'icyo gukora. Bibarwa buri munsi saa 06:00.",
+        "Niba amafaranga y'abashoramari n'ubusabe bw'ubucuruzi biringaniye, n'icyo gukora. Bibarwa buri munsi saa 06:00 z'i Kigali.",
     'admin.section.market_balance.search': 'Shakisha',
-    'admin.market_balance.empty': 'Iringaniza rya mbere ribarwa saa 06:00.',
+    'admin.market_balance.empty':
+        "Iringaniza rya mbere ribarwa saa 06:00 z'i Kigali.",
     'admin.market_balance.calculated': 'Byabazwe {when}',
     'admin.market_balance.balance': "Iringaniza ry'isoko",
     'admin.market_balance.no_raises': 'Nta busabe buteganyijwe',
@@ -2231,9 +2232,13 @@ const rw: Catalog = {
     'admin.raise_flow.at_once': 'Bwafunguwe ako kanya',
     'admin.raise_flow.at_once_sub':
         'Bwateganyijwe {scheduled} · gutinda hagati {delay}',
+    'admin.raise_flow.at_once_sub_none_scheduled':
+        'Bwateganyijwe {scheduled} · nta busabe bwategereje',
     'admin.raise_flow.automatic': 'Bwuzujwe n’ishoramari ryikora',
     'admin.raise_flow.automatic_sub':
-        'Intoki {manual} · abashoramari b’intoki bafashe {taken} by’umugabane wabo',
+        'Intoki {manual} · abashoramari b’intoki bafashe {taken} by’igice basigiwe',
+    'admin.raise_flow.automatic_sub_manual_only':
+        'Intoki {manual} · nta gushora kwikora kurabaho muri ubu busabe',
     'admin.raise_flow.oldest': 'Amafaranga amaze igihe kirekire ku murongo',
     'admin.raise_flow.oldest_sub': 'Igihe amaze ategereje gushorwa',
     'admin.raise_flow.standby': 'Ubukusanya bwakoresheje ububiko',
@@ -2247,7 +2252,7 @@ const rw: Catalog = {
     'admin.raise_flow.unfilled_sub': 'Intego: nta na bumwe',
     'admin.raise_flow.waitlist': 'Urutonde rw’ubucuruzi rutegereje',
     'admin.raise_flow.waitlist_closed':
-        'Urutonde rutegereje ruzafungurwa hamwe n’umuvuduko wo kwakira (UW-R07).',
+        'Ntirurafungurwa. Ruzafungurwa umuvuduko wo kwakira umaze gushyirwaho.',
     'admin.raise_flow.raises': 'Ubukusanya bwavuyemo imibare',
     'admin.raise_flow.empty':
         'Nta bukusanya bwashyizwe ahagaragara muri iki gihe.',
@@ -2265,6 +2270,7 @@ const rw: Catalog = {
     'admin.raise_flow.scheduled_after':
         'Bwateganyijwe, bufungurwa nyuma ya {delay}',
     'admin.raise_flow.past_day_limit': 'Nyuma y’umunsi wa 30',
+    'admin.raise_flow.not_disbursed': 'Ntarahabwa amafaranga',
     'admin.nav.sandbox_measures': 'Ibipimo bya sandbox',
     'admin.section.sandbox_measures.title': 'Ibipimo bya sandbox',
     'admin.section.sandbox_measures.subtitle':
@@ -2282,7 +2288,10 @@ const rw: Catalog = {
     'admin.sandbox_measures.none': '—',
     'admin.sandbox_measures.unit.hours': 'amasaha {value}',
     'admin.sandbox_measures.unit.percent': '{value}%',
-    'admin.sandbox_measures.unit.points': 'amanota {value}',
+    'admin.sandbox_measures.unit.points': {
+        one: 'inota {value}',
+        other: 'amanota {value}',
+    },
     'admin.sandbox_measures.unit.count': '{value}',
     'admin.sandbox_measures.compare.at_most': '{target} cyangwa munsi',
     'admin.sandbox_measures.compare.at_least': 'Nibura {target}',

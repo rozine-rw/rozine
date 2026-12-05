@@ -83,7 +83,7 @@ export default function AdminSandboxMeasures(props: AdminSandboxMeasuresProps) {
     const { t, locale } = useTranslation();
     const { measured_at, measures } = props;
     const amount = (unit: SandboxMeasure['unit'], value: number) =>
-        t(`admin.sandbox_measures.unit.${unit}`, { value });
+        t(`admin.sandbox_measures.unit.${unit}`, { value, count: value });
 
     return (
         <AdminFrame section="sandbox_measures" searchable={false} {...props}>

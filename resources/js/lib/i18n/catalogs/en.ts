@@ -1974,10 +1974,10 @@ const en = {
     'admin.nav.market_balance': 'Market balance',
     'admin.section.market_balance.title': 'Market balance',
     'admin.section.market_balance.subtitle':
-        'Whether investor money and business raises are in balance, and what to do about it. Calculated every day at 06:00.',
+        'Whether investor money and business raises are in balance, and what to do about it. Calculated every day at 06:00 Kigali.',
     'admin.section.market_balance.search': 'Search',
     'admin.market_balance.empty':
-        'The first market balance is calculated at 06:00.',
+        'The first market balance is calculated at 06:00 Kigali.',
     'admin.market_balance.calculated': 'Calculated {when}',
     'admin.market_balance.balance': 'Market balance',
     'admin.market_balance.no_raises': 'No raises due',
@@ -2159,9 +2159,13 @@ const en = {
     'admin.raise_flow.at_once': 'Opened at once',
     'admin.raise_flow.at_once_sub':
         'Scheduled {scheduled} · average delay {delay}',
+    'admin.raise_flow.at_once_sub_none_scheduled':
+        'Scheduled {scheduled} · no raise had to wait',
     'admin.raise_flow.automatic': 'Filled by automatic investing',
     'admin.raise_flow.automatic_sub':
-        'Manual {manual} · manual investors took {taken} of their share',
+        'Manual {manual} · manual investors took {taken} of the part left to them',
+    'admin.raise_flow.automatic_sub_manual_only':
+        'Manual {manual} · no automatic investing in these raises yet',
     'admin.raise_flow.oldest': 'Oldest money in the queue',
     'admin.raise_flow.oldest_sub': 'How long it has waited to be invested',
     'admin.raise_flow.standby': 'Raises that used standby',
@@ -2175,7 +2179,7 @@ const en = {
     'admin.raise_flow.unfilled_sub': 'Target: none',
     'admin.raise_flow.waitlist': 'Business waitlist',
     'admin.raise_flow.waitlist_closed':
-        'The waitlist opens with onboarding pace (UW-R07).',
+        'Not open yet. It opens once onboarding pace is set.',
     'admin.raise_flow.raises': 'Raises behind the figures',
     'admin.raise_flow.empty': 'No raise was listed in this period.',
     'admin.raise_flow.col.business': 'Business',
@@ -2191,6 +2195,7 @@ const en = {
     'admin.raise_flow.opened_at_once': 'Opened at once',
     'admin.raise_flow.scheduled_after': 'Scheduled, opened after {delay}',
     'admin.raise_flow.past_day_limit': 'Past day 30',
+    'admin.raise_flow.not_disbursed': 'Not disbursed yet',
     'admin.nav.sandbox_measures': 'Sandbox measures',
     'admin.section.sandbox_measures.title': 'Sandbox measures',
     'admin.section.sandbox_measures.subtitle':
@@ -2208,7 +2213,10 @@ const en = {
     'admin.sandbox_measures.none': '—',
     'admin.sandbox_measures.unit.hours': '{value} h',
     'admin.sandbox_measures.unit.percent': '{value}%',
-    'admin.sandbox_measures.unit.points': '{value} pts',
+    'admin.sandbox_measures.unit.points': {
+        one: '{value} pt',
+        other: '{value} pts',
+    },
     'admin.sandbox_measures.unit.count': '{value}',
     'admin.sandbox_measures.compare.at_most': '{target} or less',
     'admin.sandbox_measures.compare.at_least': 'At least {target}',
