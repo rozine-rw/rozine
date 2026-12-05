@@ -127,5 +127,5 @@ it('requests nothing before any figures are saved and never fails the save', fun
         ->and(app(RequestStatementReviewAutomatically::class)->handle(strtolower((string) Str::ulid())))->toBeNull()
         ->and(app(RequestStatementReviewAutomatically::class)->sweep())->toBe(0)
         ->and(AuditAssignment::query()->count())->toBe(0);
-    $log->shouldHaveReceived('warning')->with('STATEMENT_REVIEW_AUTO_REQUEST_SKIPPED', Mockery::on(fn (array $context): bool => $context['code'] === 'BUSINESS_NOT_FOUND'))->once();
+    $log->shouldHaveReceived('warning', ['STATEMENT_REVIEW_AUTO_REQUEST_SKIPPED', Mockery::on(fn (array $context): bool => $context['code'] === 'BUSINESS_NOT_FOUND')])->once();
 });
