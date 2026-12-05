@@ -13,7 +13,6 @@ use App\Application\Primary\Contracts\PrimaryReservations;
 use App\Domain\Operations\CommandRejection;
 use App\Domain\Wallet\WalletViolation;
 use App\Models\BusinessCampaign;
-use App\Models\PrimaryCommitment;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -44,7 +43,7 @@ final readonly class SimulatedCommittedRaiseFunding implements SimulatedRaiseFun
                 && $this->fundings->find($campaign->id) === null)
             ->take($limit);
         foreach ($candidates as $campaign) {
-            $newest = PrimaryCommitment::query()->join('primary_reservations', 'primary_reservations.id', '=', 'primary_commitments.primary_reservation_id')
+            $newest = DB::table('primary_commitments')->join('primary_reservations', 'primary_reservations.id', '=', 'primary_commitments.primary_reservation_id')
                 ->where('primary_reservations.business_campaign_id', $campaign->id)->max('primary_commitments.confirmed_at');
             if (is_string($newest) && CarbonImmutable::parse($newest)->addHours(PrimaryReservations::COOLING_OFF_HOURS)->isFuture()) {
                 $result['waiting']++;
