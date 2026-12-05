@@ -4717,6 +4717,7 @@ const en = {
     'auditor.visit.recap.review_lead':
         'This is the full record of your visit. Once sealed it cannot be changed.',
     'auditor.visit.business_file': 'Business file and history',
+    'auditor.visit.recap.site': '{label}: {street}, {district}',
     'auditor.visit.recap.title': 'What you recorded',
     'auditor.visit.recap.stock':
         'Counted RWF {counted} · declared RWF {declared}',
