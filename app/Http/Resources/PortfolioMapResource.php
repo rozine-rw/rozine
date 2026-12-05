@@ -28,7 +28,8 @@ final class PortfolioMapResource
                 'link' => $business['held']['holdings'] === [] ? null
                     : ['url' => route('investor.holdings.show', ['holding' => $business['held']['holdings'][0]], false), 'method' => 'get']],
             'raising' => $business['raising'] === null ? null : [...$business['raising'],
-                'link' => ['url' => route('investor.deals.show', ['campaign' => $business['raising']['campaign_id']], false), 'method' => 'get']],
+                'link' => ['url' => route('investor.deals.show', ['campaign' => $business['raising']['campaign_id']], false), 'method' => 'get'],
+                'prospectus' => ['url' => route('investor.deals.prospectus', ['campaign' => $business['raising']['campaign_id']], false), 'method' => 'get']],
         ], $map['businesses'])];
     }
 }

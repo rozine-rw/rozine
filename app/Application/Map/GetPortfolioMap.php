@@ -32,6 +32,9 @@ use Carbon\CarbonImmutable;
 final readonly class GetPortfolioMap
 {
     /** Kigali, where the map opens when the Investor has not shared their position. */
+    /** A raise still open against its clock, as the Deals page counts it (fully reserved or briefly unavailable included). */
+    private const array OPEN = ['live', 'fully_reserved', 'inventory_unavailable'];
+
     public const array KIGALI = ['latitude' => -1.9441, 'longitude' => 30.0619];
 
     public function __construct(private GetInvestorViewer $viewer, private InvestorHoldings $holdings, private HoldingPayouts $payouts,
@@ -44,7 +47,7 @@ final readonly class GetPortfolioMap
         $held = $viewer['wallet'] === null ? [] : $this->held($userId);
         $raising = [];
         foreach ($this->catalogue->deals() as $deal) {
-            if (($deal['lifecycle'] ?? null) === 'live') {
+            if (in_array($deal['lifecycle'] ?? null, self::OPEN, true)) {
                 $raising[(string) $deal['campaign_id']] = $deal;
             }
         }
