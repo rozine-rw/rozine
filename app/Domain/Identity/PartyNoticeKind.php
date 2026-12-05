@@ -14,6 +14,8 @@ namespace App\Domain\Identity;
  * and its reason, a reservation a halt released, and the reopening when the halt is lifted (SEC-R08, SEC-R09). Rozine's answer to a complaint and its
  * resolution are in-app only, as are a Business's visit-ready checklist notices (D−14, and D−11 for the
  * items still open). A broadcast from Rozine (#823) is in-app and e-mailed. A Business's notices belong to its entity Party.
+ * Each automatic commitment (BRS v4.1 INV-R04) is an in-app notice beside the purchase confirmation the
+ * checkout already mails, and a monthly budget top-up reminder is in-app and e-mailed.
  */
 enum PartyNoticeKind: string
 {
@@ -38,6 +40,8 @@ enum PartyNoticeKind: string
     case FlashAuditRedFlag = 'primary.flash_audit_red_flag';
     case RaiseFunded = 'primary.raise_funded';
     case CommitmentConfirmed = 'primary.commitment_confirmed';
+    case AutomaticCommitment = 'primary.automatic_commitment';
+    case BudgetReminder = 'wallet.budget_reminder';
     case HoldingIssued = 'primary.holding_issued';
     case PasswordChanged = 'security.password_changed';
     case PayoutAccountLinked = 'security.payout_account_linked';
@@ -77,7 +81,7 @@ enum PartyNoticeKind: string
             self::RoleApplicationReturned, self::RoleApplicationApproved, self::RoleApplicationRejected, self::RaiseRefunded, self::WithdrawalSent,
             self::BusinessApplicationApproved, self::BusinessApplicationClosed, self::BusinessRaiseExpired, self::AuditorAccreditationApproved, self::AuditorAccreditationRejected,
             self::AuditorJobOffered, self::NewDevice, self::ReportPublished, self::FlashAuditRedFlag, self::CommitmentConfirmed, self::HoldingIssued,
-            self::BusinessReportingWindowOpen, self::ListingCancelled, self::ReservationReleased, self::ResaleReopened, self::Announcement], true);
+            self::BudgetReminder, self::BusinessReportingWindowOpen, self::ListingCancelled, self::ReservationReleased, self::ResaleReopened, self::Announcement], true);
     }
 
     /**
@@ -108,10 +112,10 @@ enum PartyNoticeKind: string
         return match ($this) {
             self::VerificationApproved, self::VerificationRejected, self::VerificationSubmitted, self::RoleApplicationSubmitted,
             self::RoleApplicationReturned, self::RoleApplicationApproved, self::RoleApplicationRejected => 'onboarding',
-            self::DepositReceived, self::WithdrawalSent, self::WithdrawalReturned, self::PayoutReceived, self::BusinessDepositReceived, self::BusinessWithdrawalSent,
+            self::DepositReceived, self::WithdrawalSent, self::WithdrawalReturned, self::PayoutReceived, self::BudgetReminder, self::BusinessDepositReceived, self::BusinessWithdrawalSent,
             self::BusinessWithdrawalReturned => 'wallet',
             self::RaiseRefunded, self::RaiseFunded, self::BusinessRaiseExpired, self::BusinessRaiseFunded => 'fundraising',
-            self::CommitmentConfirmed, self::HoldingIssued, self::UnitsBought, self::UnitsSold, self::ListingCancelled, self::ReservationReleased,
+            self::CommitmentConfirmed, self::AutomaticCommitment, self::HoldingIssued, self::UnitsBought, self::UnitsSold, self::ListingCancelled, self::ReservationReleased,
             self::ResaleReopened => 'portfolio',
             self::ReportPublished, self::FlashAuditRedFlag, self::BusinessReportSealed, self::BusinessReportReviewClosing, self::BusinessReportingWindowOpen,
             self::BusinessReadinessStageChanged, self::BusinessReadinessRequirementDue, self::BusinessReadinessRequirementClosing, self::BusinessReadinessRequirementOverdue => 'reporting',

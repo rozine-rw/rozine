@@ -264,6 +264,8 @@ it('rolls the unused report schema back and reapplies it without rewriting legac
     $secondaryMarket = require database_path('migrations/2026_11_11_060000_create_secondary_market_tables.php');
     // Ledger corrections rebind the ledger entry sources after the payouts, so they come off first and go back last.
     $ledgerCorrections = require database_path('migrations/2026_12_03_190000_add_ledger_corrections.php');
+    $automaticInvesting = require database_path('migrations/2026_12_05_030000_create_automatic_investing_tables.php');
+    $automaticInvesting->down();
     $ledgerCorrections->down();
     $concurrentReservations->down();
     $disbursementPayouts->down();
@@ -396,6 +398,7 @@ it('rolls the unused report schema back and reapplies it without rewriting legac
     $disbursementPayouts->up();
     $concurrentReservations->up();
     $ledgerCorrections->up();
+    $automaticInvesting->up();
     expect($closingAuthorityShape())->toEqual($originalClosingAuthority);
     expect(DB::scalar("SELECT count(*) FROM pg_trigger WHERE tgname IN ('primary_issued_closing_complete', 'primary_funded_closing_complete')"))->toBe(2);
     expect(DB::select($primaryGuardQuery))->toEqual($primaryGuards)
