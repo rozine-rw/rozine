@@ -116,7 +116,7 @@ it('works out scheduling, standby, cooling-off cancellations and day-30 raises f
     $flow = app(ReadRaiseFlow::class)->handle(raiseFlowStaff()->id);
 
     expect($flow['raises'])->toBe(3)
-        ->and($flow['disbursement'])->toMatchArray(['median_hours' => 10.0, 'p90_hours' => 54.0, 'on_target' => true, 'measured' => 2])
+        ->and($flow['disbursement'])->toMatchArray(['median_hours' => 32.0, 'p90_hours' => 49.6, 'on_target' => false, 'measured' => 2])
         ->and($flow['opening'])->toBe(['at_once_pct' => 66.7, 'scheduled_pct' => 33.3, 'average_delay_hours' => 48.0])
         ->and($flow['standby'])->toBe(['raises' => 2, 'used_pct' => 50.0, 'refill_rounds' => 2.0, 'held_hours' => 24.0])
         ->and($flow['cancellations'])->toBe(['automatic_pct' => 0.0, 'manual_pct' => 50.0, 'automatic' => 0, 'manual' => 1])

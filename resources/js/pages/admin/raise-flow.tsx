@@ -69,19 +69,31 @@ export default function AdminRaiseFlow(props: AdminRaiseFlowProps) {
                     index={1}
                     label={t('admin.raise_flow.at_once')}
                     value={pct(opening.at_once_pct)}
-                    sub={t('admin.raise_flow.at_once_sub', {
-                        scheduled: pct(opening.scheduled_pct),
-                        delay: hours(opening.average_delay_hours),
-                    })}
+                    sub={
+                        opening.average_delay_hours === null
+                            ? t('admin.raise_flow.at_once_sub_none_scheduled', {
+                                  scheduled: pct(opening.scheduled_pct),
+                              })
+                            : t('admin.raise_flow.at_once_sub', {
+                                  scheduled: pct(opening.scheduled_pct),
+                                  delay: hours(opening.average_delay_hours),
+                              })
+                    }
                 />
                 <KpiTile
                     index={2}
                     label={t('admin.raise_flow.automatic')}
                     value={pct(fill.automatic_pct)}
-                    sub={t('admin.raise_flow.automatic_sub', {
-                        manual: pct(fill.manual_pct),
-                        taken: pct(fill.manual_taken_pct),
-                    })}
+                    sub={
+                        fill.automatic_pct === null || fill.automatic_pct === 0
+                            ? t('admin.raise_flow.automatic_sub_manual_only', {
+                                  manual: pct(fill.manual_pct),
+                              })
+                            : t('admin.raise_flow.automatic_sub', {
+                                  manual: pct(fill.manual_pct),
+                                  taken: pct(fill.manual_taken_pct),
+                              })
+                    }
                 />
                 <KpiTile
                     index={3}
@@ -200,7 +212,9 @@ export default function AdminRaiseFlow(props: AdminRaiseFlowProps) {
                                 : t('admin.raise_flow.opened_at_once')}
                         </span>
                         <span role="cell" className={cn(CELL, 'text-right')}>
-                            {hours(row.hours_to_disbursement)}
+                            {row.hours_to_disbursement === null
+                                ? t('admin.raise_flow.not_disbursed')
+                                : hours(row.hours_to_disbursement)}
                         </span>
                         <span role="cell" className={cn(CELL, 'text-right')}>
                             {pct(row.automatic_pct)}

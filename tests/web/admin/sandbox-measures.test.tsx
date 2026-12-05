@@ -100,6 +100,7 @@ describe('Admin sandbox measures', () => {
         expect(payout).toHaveTextContent(
             'Measured once investor payouts are recorded against completed notes.',
         );
+        expect(payout).toHaveTextContent('1 pt or less');
         expect(payout).toHaveTextContent('—');
         expect(payout).not.toHaveTextContent('On target');
         expect(variance).toHaveTextContent('On target');

@@ -105,7 +105,7 @@ describe('Admin raise flow', () => {
         ).toBeInTheDocument();
         expect(
             screen.getByText(
-                'Manual 5% · manual investors took 50% of their share',
+                'Manual 5% · manual investors took 50% of the part left to them',
             ),
         ).toBeInTheDocument();
         expect(screen.getByText('3.5 days')).toBeInTheDocument();
@@ -122,7 +122,7 @@ describe('Admin raise flow', () => {
         );
         expect(
             screen.getByText(
-                'The waitlist opens with onboarding pace (UW-R07).',
+                'Not open yet. It opens once onboarding pace is set.',
             ),
         ).toBeInTheDocument();
 
@@ -133,10 +133,39 @@ describe('Admin raise flow', () => {
         expect(huye).toHaveTextContent('Huye Dairy');
         expect(huye).toHaveTextContent('Scheduled, opened after 48 h');
         expect(huye).toHaveTextContent('Past day 30');
+        expect(huye).toHaveTextContent('Not disbursed yet');
         expect(kivu).toHaveTextContent('Opened at once');
         expect(kivu).toHaveTextContent('10 h');
         expect(kivu).toHaveTextContent('1 of 3');
         expect(kivu).not.toHaveTextContent('Past day 30');
+    });
+
+    it('explains empty delays and raises with no automatic investing', () => {
+        render(
+            <AdminRaiseFlow
+                {...props({
+                    opening: {
+                        at_once_pct: 100,
+                        scheduled_pct: 0,
+                        average_delay_hours: null,
+                    },
+                    fill: {
+                        automatic_pct: 0,
+                        manual_pct: 74.6,
+                        manual_taken_pct: 74.6,
+                    },
+                })}
+            />,
+        );
+
+        expect(
+            screen.getByText('Scheduled 0% · no raise had to wait'),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText(
+                'Manual 74.6% · no automatic investing in these raises yet',
+            ),
+        ).toBeInTheDocument();
     });
 
     it('says when no raise was listed', () => {

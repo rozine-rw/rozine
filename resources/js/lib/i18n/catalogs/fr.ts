@@ -2044,10 +2044,10 @@ const fr: Catalog = {
     'admin.nav.market_balance': 'Équilibre du marché',
     'admin.section.market_balance.title': 'Équilibre du marché',
     'admin.section.market_balance.subtitle':
-        "L'argent des investisseurs et les levées des entreprises sont-ils en équilibre, et que faire. Calculé chaque jour à 06 h 00.",
+        "L'argent des investisseurs et les levées des entreprises sont-ils en équilibre, et que faire. Calculé chaque jour à 06 h 00, heure de Kigali.",
     'admin.section.market_balance.search': 'Rechercher',
     'admin.market_balance.empty':
-        'Le premier équilibre du marché est calculé à 06 h 00.',
+        'Le premier équilibre du marché est calculé à 06 h 00, heure de Kigali.',
     'admin.market_balance.calculated': 'Calculé {when}',
     'admin.market_balance.balance': 'Équilibre du marché',
     'admin.market_balance.no_raises': 'Aucune levée prévue',
@@ -2242,9 +2242,13 @@ const fr: Catalog = {
     'admin.raise_flow.at_once': 'Ouvertes tout de suite',
     'admin.raise_flow.at_once_sub':
         'Programmées {scheduled} · délai moyen {delay}',
+    'admin.raise_flow.at_once_sub_none_scheduled':
+        'Programmées {scheduled} · aucune levée n’a dû attendre',
     'admin.raise_flow.automatic': 'Remplies par l’investissement automatique',
     'admin.raise_flow.automatic_sub':
-        'Manuel {manual} · les investisseurs manuels ont pris {taken} de leur part',
+        'Manuel {manual} · les investisseurs manuels ont pris {taken} de la part qui leur restait',
+    'admin.raise_flow.automatic_sub_manual_only':
+        'Manuel {manual} · pas encore d’investissement automatique dans ces levées',
     'admin.raise_flow.oldest': 'Argent le plus ancien dans la file',
     'admin.raise_flow.oldest_sub':
         'Depuis combien de temps il attend d’être investi',
@@ -2259,7 +2263,7 @@ const fr: Catalog = {
     'admin.raise_flow.unfilled_sub': 'Objectif : aucune',
     'admin.raise_flow.waitlist': 'Liste d’attente des entreprises',
     'admin.raise_flow.waitlist_closed':
-        'La liste d’attente ouvre avec le rythme d’intégration (UW-R07).',
+        'Pas encore ouverte. Elle ouvre une fois le rythme d’intégration fixé.',
     'admin.raise_flow.raises': 'Levées derrière les chiffres',
     'admin.raise_flow.empty': 'Aucune levée publiée sur cette période.',
     'admin.raise_flow.col.business': 'Entreprise',
@@ -2275,6 +2279,7 @@ const fr: Catalog = {
     'admin.raise_flow.opened_at_once': 'Ouverte tout de suite',
     'admin.raise_flow.scheduled_after': 'Programmée, ouverte après {delay}',
     'admin.raise_flow.past_day_limit': 'Après le jour 30',
+    'admin.raise_flow.not_disbursed': 'Pas encore versée',
     'admin.nav.sandbox_measures': 'Mesures du bac à sable',
     'admin.section.sandbox_measures.title': 'Mesures du bac à sable',
     'admin.section.sandbox_measures.subtitle':
@@ -2292,7 +2297,10 @@ const fr: Catalog = {
     'admin.sandbox_measures.none': '—',
     'admin.sandbox_measures.unit.hours': '{value} h',
     'admin.sandbox_measures.unit.percent': '{value} %',
-    'admin.sandbox_measures.unit.points': '{value} pts',
+    'admin.sandbox_measures.unit.points': {
+        one: '{value} pt',
+        other: '{value} pts',
+    },
     'admin.sandbox_measures.unit.count': '{value}',
     'admin.sandbox_measures.compare.at_most': '{target} ou moins',
     'admin.sandbox_measures.compare.at_least': 'Au moins {target}',
