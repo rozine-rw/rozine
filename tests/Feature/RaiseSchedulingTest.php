@@ -14,10 +14,12 @@ use App\Domain\Primary\RiskStatements;
 use App\Models\BusinessCampaign;
 use App\Models\PartyNotice;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Testing\PendingCommand;
 use Inertia\Testing\AssertableInertia as Assert;
+use PragmaRX\Google2FA\Google2FA;
 use Tests\Support\AuditSealingFixture;
 use Tests\Support\InvestorWalletFixture;
 use Tests\Support\PrimaryReservationFixture;
@@ -172,7 +174,7 @@ it('schedules the raise while the switch is on, shows the Business where it stan
     expect($scheduled['code'])->toBe('LISTING_SCHEDULED')
         ->and(($this->publish)($request))->toBe($scheduled)
         ->and($this->store->findPublication($this->owner->id, 1, $request)['code'])->toBe('LISTING_SCHEDULED')
-        ->and($scheduled['data']['receipt']['amount'])->toBe(['currency' => 'RWF', 'amount' => '0'])
+        ->and($scheduled['data']['receipt']['amount'])->toBe(['amount' => '0', 'currency' => 'RWF'])
         ->and(BusinessCampaign::query()->count())->toBe(0)
         ->and(($this->publish)()['code'])->toBe('LISTING_ALREADY_PUBLISHED');
     $raise = ($this->raise)();
@@ -320,6 +322,8 @@ it('keeps scheduling off in production while automatic investing is off there', 
 });
 
 it('opens a waiting raise only on money no open raise is in line for, so opening and the engine never count the same money', function (): void {
+    // The retained audit fixture uses one synthetic credential across its test users.
+    Cache::forget('fortify.2fa_codes.'.md5((new Google2FA)->getCurrentOtp('JBSWY3DPEHPK3PXP')));
     $older = PrimaryReservationFixture::campaign();
     $closed = new class
     {
