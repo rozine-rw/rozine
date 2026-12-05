@@ -1222,6 +1222,11 @@ const fr: Catalog = {
     'business.today.approved.sub_free':
         'Publiez-la auprès des investisseurs. Aucuns frais de publication.',
     'business.today.approved.cta_free': 'Publier',
+    'business.today.scheduled.kicker': 'Levée programmée',
+    'business.today.scheduled.sub': 'Ouverture prévue le {date}',
+    'business.today.scheduled.sub_unknown':
+        'En attente d’argent des investisseurs · {pct} % prêt',
+    'business.today.scheduled.cta': 'Voir',
     'business.today.cosign.kicker': 'Rapport d’audit prêt',
     'business.today.cosign.sub':
         "Votre expert-comptable l'a scellé. Lisez les constats. Il n'y a rien à signer.",
@@ -2528,6 +2533,10 @@ const fr: Catalog = {
         'La levée se clôt sans atteindre son objectif',
     'admin.messaging.trigger.business.raise_funded':
         'Une levée atteint son objectif',
+    'admin.messaging.trigger.business.raise_opened':
+        'Une levée programmée s’ouvre',
+    'admin.messaging.trigger.business.raise_refresh_due':
+        'Une levée programmée attend depuis 14 jours',
     'admin.messaging.trigger.business.disbursement_sent':
         'Les fonds sont versés sur le portefeuille de l’entreprise',
     'admin.messaging.trigger.business.repayment_received':
@@ -2867,6 +2876,8 @@ const fr: Catalog = {
         'Minimum institutionnel · par mois',
     'admin.policy.institution_reminder_day':
         'Début des rappels de recharge · jour du mois',
+    'admin.policy.raise_open_percent':
+        'Ouverture de la levée · argent automatique prêt',
     'admin.policy.hint.investor_cap_percent':
         "Plafond qu'un investisseur particulier peut détenir d'une levée. Les fondateurs approuvent les changements.",
     'admin.policy.hint.institution_cap_percent':
@@ -2875,6 +2886,8 @@ const fr: Catalog = {
         "Montant minimum qu'une institution s'engage à distribuer chaque mois via Auto-Deploy.",
     'admin.policy.hint.institution_reminder_day':
         'Jour où les institutions commencent à recevoir les rappels de recharge pour le mois suivant.',
+    'admin.policy.hint.raise_open_percent':
+        "Part d'une levée que l'investissement automatique doit pouvoir acheter avant son ouverture. 0 % ouvre chaque levée tout de suite. Les fondateurs approuvent les changements.",
     'admin.role.founder': 'Fondateur',
     'admin.role.access.founder': 'Approuve les changements de politique',
     'admin.role.supervisor': 'Superviseur CMA',
@@ -6641,6 +6654,63 @@ const fr: Catalog = {
     'investor.health.frozen': 'Gelé',
     'investor.health.defaulted': 'En défaut',
     'investor.health.matured': 'Échu',
+    'perk.offer.percent':
+        '{percent}% de réduction, jusqu’à {max} par utilisation',
+    'perk.offer.fixed': '{amount} de réduction',
+    'perk.uses': '{count} utilisations par mois',
+    'perk.notice':
+        'Un avantage est une réduction client offerte par l’entreprise. Il ne fait pas partie de votre rendement et ne rend pas l’investissement plus sûr.',
+    'perk.deal.title': 'Avantage investisseur',
+    'perk.deal.none': 'Aucun avantage investisseur',
+    'perk.deal.ended': 'Cet avantage a pris fin.',
+    'perk.step.title': 'Avantage investisseur (facultatif)',
+    'perk.step.intro':
+        'Offrez à vos investisseurs une réduction client sur 5 articles au plus. Chaque détenteur a le même avantage. Votre CPA le confirme lors de sa visite ; il est ensuite fixé pour toute la durée de la note.',
+    'perk.step.no_direct_site':
+        'Seule une entreprise dont le CPA a confirmé qu’elle vend directement aux particuliers sur un site vérifié peut offrir un avantage.',
+    'perk.step.barred':
+        'Un avantage précédent a pris fin après des réclamations ; cette levée ne peut donc pas en offrir.',
+    'perk.step.confirmed':
+        'Confirmé par votre CPA. Il figure dans le prospectus et ne peut plus changer.',
+    'perk.step.awaiting':
+        'En attente de la confirmation de votre CPA lors de sa visite. Vous ne pouvez pas signer le prospectus avant, sauf si vous retirez l’avantage.',
+    'perk.step.kind': 'Type de réduction',
+    'perk.step.kind.percent': 'Un pourcentage',
+    'perk.step.kind.fixed': 'Un montant fixe',
+    'perk.step.percent': 'Pourcentage (1 à 100)',
+    'perk.step.max_per_use': 'Réduction maximale par utilisation (RWF)',
+    'perk.step.fixed_amount': 'Montant de la réduction (RWF)',
+    'perk.step.items': 'Produits ou services, avec leur prix habituel',
+    'perk.step.item_name': 'Article {number}',
+    'perk.step.item_price': 'Prix habituel (RWF)',
+    'perk.step.remove_item': 'Retirer l’article {number}',
+    'perk.step.add_item': 'Ajouter un article',
+    'perk.step.uses': 'Utilisations par mois pour chaque détenteur',
+    'perk.step.affordability': 'Contrôle d’accessibilité',
+    'perk.step.passes': 'Abordable : cet avantage est accepté.',
+    'perk.step.fails':
+        'Trop coûteux : baissez la réduction, le maximum ou les utilisations par mois.',
+    'perk.step.worst_case':
+        'Pire cas {worst} par mois (environ {holders} détenteurs), pour une limite de {limit}.',
+    'perk.step.remove': 'Retirer l’avantage',
+    'perk.step.save': 'Enregistrer l’avantage',
+    'perk.step.saving': 'Enregistrement…',
+    'auditor.perks.title': 'Avantage investisseur',
+    'auditor.perks.intro':
+        'Vérifiez les articles et les prix habituels avec le propriétaire, puis confirmez avec votre code d’authentification. Un avantage confirmé ne change plus.',
+    'auditor.perks.status.draft': 'En attente',
+    'auditor.perks.status.confirmed': 'Confirmé',
+    'auditor.perks.status.ended': 'Terminé',
+    'auditor.perks.item': '{name} : prix habituel {price}',
+    'auditor.perks.confirm_intro':
+        'Saisissez le code à 6 chiffres de votre application d’authentification pour confirmer.',
+    'auditor.perks.code': 'Code d’authentification',
+    'auditor.perks.confirm': 'Confirmer l’avantage',
+    'auditor.perks.confirming': 'Confirmation…',
+    'auditor.perks.not_eligible':
+        'Aucun site vérifié ne vend directement aux particuliers ; épinglez d’abord le site.',
+    'auditor.perks.not_found': 'Cet avantage a été retiré. Rechargez la page.',
+    'auditor.perks.failed': 'L’avantage n’a pas pu être confirmé. Réessayez.',
     'investor.portfolio.title': 'Portefeuille',
     'investor.portfolio.tabs': 'Avoirs',
     'investor.portfolio.tab.active': 'Actifs',
@@ -8581,6 +8651,19 @@ const fr: Catalog = {
     'business.publish.published.disclosure': 'Information sur les frais',
     'business.publish.published.campaign': 'Voir la campagne',
     'business.publish.published.home': "Retour à l'accueil",
+    'business.publish.scheduled.title': 'Ouverture programmée',
+    'business.publish.scheduled.body':
+        '{title} s’ouvre aux investisseurs dès que l’argent de l’investissement automatique couvre {pct} % de son objectif. Les levées s’ouvrent dans l’ordre de leur approbation.',
+    'business.publish.scheduled.refresh':
+        'Votre levée attend depuis 14 jours. Téléversez votre dernier mois de relevés pour revérifier sa couverture. Aucune visite ni aucuns frais.',
+    'business.publish.scheduled.ready': 'Argent des investisseurs prêt',
+    'business.publish.scheduled.ready_of': '{ready} % sur {needed} % requis',
+    'business.publish.scheduled.expected': 'Ouverture prévue',
+    'business.publish.scheduled.expected_unknown': 'Pas encore connue',
+    'business.publish.scheduled.position': 'Place dans la file',
+    'business.publish.scheduled.since': 'Programmée',
+    'business.publish.scheduled.note':
+        'Une fois ouverte, votre levée dure 30 jours à partir de ce jour. Nous vérifions toutes les quelques minutes et mettons la date à jour chaque jour.',
     'business.campaign.investors.title': 'Investisseurs',
     'business.campaign.investors.all': 'Tout voir ({count}) ›',
     'business.campaign.investors.fewer': 'Voir moins',
@@ -9197,6 +9280,13 @@ const fr: Catalog = {
         'Levée entièrement financée',
     'investor.notices.business.raise_funded.body':
         '{title} a atteint son objectif de {principal}. Rozine prépare maintenant le versement sur votre compte.',
+    'investor.notices.business.raise_opened.title': 'Votre levée est ouverte',
+    'investor.notices.business.raise_opened.body':
+        '{title} est maintenant ouverte aux investisseurs pendant 30 jours. L’argent de l’investissement automatique était prêt.',
+    'investor.notices.business.raise_refresh_due.title':
+        'Téléversez vos derniers relevés',
+    'investor.notices.business.raise_refresh_due.body':
+        '{title} attend depuis 14 jours. Téléversez votre dernier mois de relevés pour revérifier sa couverture. Aucune visite ni aucuns frais.',
     'investor.notices.business.disbursement_sent.title': 'Fonds envoyés',
     'investor.notices.business.disbursement_sent.body':
         '{amount} pour {title} ont été envoyés vers {account}.',

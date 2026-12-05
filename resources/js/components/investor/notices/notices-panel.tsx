@@ -215,6 +215,16 @@ const TONES: Record<InvestorNotice['kind'], Tone> = {
         tile: 'bg-[rgba(179,56,60,.1)] text-[#b3383c] dark:text-rz-danger-text',
         icon: <path d="M12 7v6M12 16.5v.5" {...stroke} />,
     },
+    'business.raise_opened': {
+        bar: 'bg-[#17795a]',
+        tile: 'bg-[rgba(29,158,117,.10)] text-[#157357] dark:text-rz-positive',
+        icon: <path d="M5 12h14M13 6l6 6-6 6" {...stroke} />,
+    },
+    'business.raise_refresh_due': {
+        bar: 'bg-[#b07a12]',
+        tile: 'bg-[rgba(194,102,31,.10)] text-[#a55418] dark:text-rz-warning-text',
+        icon: <path d="M12 4v10M8 10l4 4 4-4M5 19h14" {...stroke} />,
+    },
     'business.raise_funded': {
         bar: 'bg-[#17795a]',
         tile: 'bg-[rgba(29,158,117,.10)] text-[#157357] dark:text-rz-positive',
@@ -921,6 +931,14 @@ function body(
                     `${notice.facts.maturity_date}T00:00:00+02:00`,
                     locale,
                 ),
+            });
+        case 'business.raise_opened':
+            return t('investor.notices.business.raise_opened.body', {
+                title: notice.facts.title,
+            });
+        case 'business.raise_refresh_due':
+            return t('investor.notices.business.raise_refresh_due.body', {
+                title: notice.facts.title,
             });
         case 'business.raise_funded':
             return t('investor.notices.business.raise_funded.body', {

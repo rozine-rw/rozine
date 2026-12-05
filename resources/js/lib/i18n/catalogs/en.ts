@@ -1187,6 +1187,11 @@ const en = {
     'business.today.approved.sub_free':
         "Publish it to investors. There's no listing fee.",
     'business.today.approved.cta_free': 'Publish',
+    'business.today.scheduled.kicker': 'Raise scheduled',
+    'business.today.scheduled.sub': 'Expected to open {date}',
+    'business.today.scheduled.sub_unknown':
+        'Waiting for investor money · {pct}% ready',
+    'business.today.scheduled.cta': 'View',
     'business.today.cosign.kicker': 'Audit report ready',
     'business.today.cosign.sub':
         'Your CPA sealed it. Read the findings. There is nothing to sign.',
@@ -2413,6 +2418,9 @@ const en = {
         'The raise closes without reaching its target',
     'admin.messaging.trigger.business.raise_funded':
         'A raise reaches its target',
+    'admin.messaging.trigger.business.raise_opened': 'A scheduled raise opens',
+    'admin.messaging.trigger.business.raise_refresh_due':
+        'A scheduled raise has waited 14 days',
     'admin.messaging.trigger.business.disbursement_sent':
         'Funds are released to the business wallet',
     'admin.messaging.trigger.business.repayment_received':
@@ -2731,6 +2739,7 @@ const en = {
         'Institution minimum · per month',
     'admin.policy.institution_reminder_day':
         'Top-up reminders start · day of month',
+    'admin.policy.raise_open_percent': 'Raise opens at · automatic money ready',
     'admin.policy.hint.investor_cap_percent':
         'Cap one individual investor can hold of any one raise. Founders approve changes.',
     'admin.policy.hint.institution_cap_percent':
@@ -2739,6 +2748,8 @@ const en = {
         'Least an institution commits to distribute each month through Auto-Deploy.',
     'admin.policy.hint.institution_reminder_day':
         'Day institutions start getting reminders to top up for next month.',
+    'admin.policy.hint.raise_open_percent':
+        'Share of a raise automatic investing must be ready to buy before it opens. 0% opens every raise at once. Founders approve changes.',
     'admin.role.founder': 'Founder',
     'admin.role.access.founder': 'Approves policy changes',
     'admin.role.supervisor': 'CMA supervisor',
@@ -6401,6 +6412,62 @@ const en = {
     'investor.health.frozen': 'Frozen',
     'investor.health.defaulted': 'Defaulted',
     'investor.health.matured': 'Matured',
+    'perk.offer.percent': '{percent}% off, up to {max} a use',
+    'perk.offer.fixed': '{amount} off',
+    'perk.uses': '{count} uses a month',
+    'perk.notice':
+        'A perk is a customer discount from the business. It is not part of your return and does not make the investment safer.',
+    'perk.deal.title': 'Investor perk',
+    'perk.deal.none': 'No investor perk',
+    'perk.deal.ended': 'This perk has ended.',
+    'perk.step.title': 'Investor perk (optional)',
+    'perk.step.intro':
+        'Give your investors a customer discount on up to 5 named items. Every holder gets the same perk. Your CPA confirms it on their visit, and then it is fixed for the life of the note.',
+    'perk.step.no_direct_site':
+        'Only a business your CPA confirmed sells directly to people at a verified location can offer a perk.',
+    'perk.step.barred':
+        'A previous perk ended after claims, so this raise cannot offer one.',
+    'perk.step.confirmed':
+        'Confirmed by your CPA. It is printed in the prospectus and cannot change.',
+    'perk.step.awaiting':
+        'Waiting for your CPA to confirm it on their visit. You cannot sign the prospectus until they do, or you remove the perk.',
+    'perk.step.kind': 'Type of discount',
+    'perk.step.kind.percent': 'A percentage off',
+    'perk.step.kind.fixed': 'A fixed amount off',
+    'perk.step.percent': 'Percentage off (1 to 100)',
+    'perk.step.max_per_use': 'Most off per use (RWF)',
+    'perk.step.fixed_amount': 'Amount off (RWF)',
+    'perk.step.items': 'Products or services, with their regular price',
+    'perk.step.item_name': 'Item {number}',
+    'perk.step.item_price': 'Regular price (RWF)',
+    'perk.step.remove_item': 'Remove item {number}',
+    'perk.step.add_item': 'Add an item',
+    'perk.step.uses': 'Uses a month for each holder',
+    'perk.step.affordability': 'Affordability check',
+    'perk.step.passes': 'Affordable: this perk passes.',
+    'perk.step.fails':
+        'Too costly: lower the discount, the maximum or the uses a month.',
+    'perk.step.worst_case':
+        'Worst case {worst} a month (about {holders} holders), against a limit of {limit}.',
+    'perk.step.remove': 'Remove the perk',
+    'perk.step.save': 'Save the perk',
+    'perk.step.saving': 'Saving…',
+    'auditor.perks.title': 'Investor perk',
+    'auditor.perks.intro':
+        'Check the items and regular prices with the owner, then confirm with your authenticator code. A confirmed perk never changes.',
+    'auditor.perks.status.draft': 'Awaiting you',
+    'auditor.perks.status.confirmed': 'Confirmed',
+    'auditor.perks.status.ended': 'Ended',
+    'auditor.perks.item': '{name}: regular price {price}',
+    'auditor.perks.confirm_intro':
+        'Enter the 6-digit code from your authenticator app to confirm.',
+    'auditor.perks.code': 'Authenticator code',
+    'auditor.perks.confirm': 'Confirm perk',
+    'auditor.perks.confirming': 'Confirming…',
+    'auditor.perks.not_eligible':
+        'No verified site sells directly to people, so this perk cannot be confirmed. Pin the site first.',
+    'auditor.perks.not_found': 'This perk was withdrawn. Reload the page.',
+    'auditor.perks.failed': 'The perk could not be confirmed. Try again.',
     'investor.portfolio.title': 'Portfolio',
     'investor.portfolio.tabs': 'Holdings',
     'investor.portfolio.tab.active': 'Active',
@@ -8215,6 +8282,19 @@ const en = {
     'business.publish.published.disclosure': 'Fee disclosure',
     'business.publish.published.campaign': 'View campaign',
     'business.publish.published.home': 'Back to Home',
+    'business.publish.scheduled.title': 'Scheduled to open',
+    'business.publish.scheduled.body':
+        '{title} opens to investors as soon as automatic-investing money for {pct}% of its target is ready. Raises open in the order they were approved.',
+    'business.publish.scheduled.refresh':
+        'Your raise has waited 14 days. Upload your latest month of statements so its coverage is checked again. There is no visit and no fee.',
+    'business.publish.scheduled.ready': 'Investor money ready',
+    'business.publish.scheduled.ready_of': '{ready}% of {needed}% needed',
+    'business.publish.scheduled.expected': 'Expected to open',
+    'business.publish.scheduled.expected_unknown': 'Not known yet',
+    'business.publish.scheduled.position': 'Place in line',
+    'business.publish.scheduled.since': 'Scheduled',
+    'business.publish.scheduled.note':
+        'Once it opens, your raise runs for 30 days from that day. We check every few minutes and update the date daily.',
     'business.campaign.investors.title': 'Investors',
     'business.campaign.investors.all': 'View all {count} ›',
     'business.campaign.investors.fewer': 'Show fewer',
@@ -8819,6 +8899,13 @@ const en = {
     'investor.notices.business.raise_funded.title': 'Raise fully funded',
     'investor.notices.business.raise_funded.body':
         '{title} reached its target of {principal}. Rozine now prepares the payout to your account.',
+    'investor.notices.business.raise_opened.title': 'Your raise is open',
+    'investor.notices.business.raise_opened.body':
+        '{title} is now open to investors for 30 days. Automatic investing money was ready for it.',
+    'investor.notices.business.raise_refresh_due.title':
+        'Upload your latest statements',
+    'investor.notices.business.raise_refresh_due.body':
+        '{title} has waited 14 days to open. Upload your latest month of statements so its coverage is checked again. There is no visit and no fee.',
     'investor.notices.business.disbursement_sent.title': 'Funds sent',
     'investor.notices.business.disbursement_sent.body':
         '{amount} for {title} was sent to {account}.',
