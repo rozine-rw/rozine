@@ -154,7 +154,7 @@ it('places waiting money into an open raise, at most 10% of the wallet per busin
     ($this->settings)()->assertSessionHasNoErrors();
     $expected = ($this->expected)();
 
-    automaticCommand($this, 'primary:auto-invest')->expectsOutputToContain("Placed {$expected} units in 1 commitments across 1 raises; 0 failed.")->assertSuccessful();
+    automaticCommand($this, 'primary:auto-invest')->expectsOutputToContain("Placed {$expected} units in 1 commitments across 1 raises; 0 failed; 0 units on standby.")->assertSuccessful();
 
     $commitment = PrimaryCommitment::query()->sole();
     $automatic = DB::table('automatic_commitments')->sole();
