@@ -26,6 +26,7 @@ import type {
     FlashVisitFieldwork,
     FlashVisitPhotoLabel,
     FlashVisitStep,
+    PinnedSite,
     SiteContact,
 } from '@/types/auditor';
 
@@ -857,7 +858,7 @@ function Sealed({ visit }: { visit: FlashVisit }) {
 }
 
 /** What the partner recorded at the premises, read back on the findings, seal and sealed steps. */
-function Recap({ visit }: { visit: FlashVisit }) {
+function Recap({ visit, pinned }: { visit: FlashVisit; pinned: PinnedSite[] }) {
     const { t } = useTranslation();
     const { fieldwork } = visit;
     const gap = visit.difference;
@@ -866,7 +867,8 @@ function Recap({ visit }: { visit: FlashVisit }) {
         visit.photos.length === 0 &&
         fieldwork.stock_counted === null &&
         fieldwork.ledgers === null &&
-        visit.findings === null
+        visit.findings === null &&
+        pinned.length === 0
     ) {
         return null;
     }
@@ -918,6 +920,10 @@ function Recap({ visit }: { visit: FlashVisit }) {
                                     loading="lazy"
                                 />
                             </a>
+                            <span className="block px-1.5 py-1 text-[10px] text-rz-secondary">
+                                {t(`auditor.visit.photo.${photo.label}`)} ·{' '}
+                                {formatKigaliTime(photo.captured_at)}
+                            </span>
                         </li>
                     ))}
                 </ul>
@@ -963,6 +969,22 @@ function Recap({ visit }: { visit: FlashVisit }) {
                                 {fieldwork.ledgers_note}
                             </dd>
                         )}
+                    </div>
+                )}
+                {pinned.length > 0 && (
+                    <div>
+                        <dt className="font-bold text-rz-ink">
+                            {t('auditor.sites.title')}
+                        </dt>
+                        {pinned.map((pin) => (
+                            <dd key={pin.id} className="text-rz-secondary">
+                                {t('auditor.visit.recap.site', {
+                                    label: pin.label,
+                                    street: pin.street,
+                                    district: pin.district,
+                                })}
+                            </dd>
+                        ))}
                     </div>
                 )}
                 {visit.findings !== null && (
@@ -1026,9 +1048,12 @@ function LocationNotice({ page }: { page: FlashVisitPage }) {
 export function FlashVisitPanel({
     page,
     site,
+    pinned = [],
 }: {
     page: FlashVisitPage;
     site: SiteContact | null;
+    /** The business's pinned sites, read back in the summary before the seal. */
+    pinned?: PinnedSite[];
 }) {
     const { t } = useTranslation();
     const { visit } = page.controller;
@@ -1073,7 +1098,7 @@ export function FlashVisitPanel({
             {/* The full summary comes once, before sealing, and stays with the sealed record. */}
             {page.noAccess === null &&
                 (visit.step === 'findings' || visit.step === 'sealed') && (
-                    <Recap visit={visit} />
+                    <Recap visit={visit} pinned={pinned} />
                 )}
             {page.noAccess === null && visit.step === 'fieldwork' && (
                 <Findings page={page} />
