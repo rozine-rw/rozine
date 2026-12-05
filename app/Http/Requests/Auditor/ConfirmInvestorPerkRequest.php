@@ -20,7 +20,7 @@ class ConfirmInvestorPerkRequest extends FormRequest
         return ['code' => ['required', 'string', 'regex:/^\d{6}$/D']];
     }
 
-    /** @return array<string, array<int, string>> */
+    /** @return array<string, string> */
     public function messages(): array
     {
         return ['code.required' => 'Enter the 6-digit code from your authenticator app.', 'code.regex' => 'Enter the 6-digit code from your authenticator app.'];
