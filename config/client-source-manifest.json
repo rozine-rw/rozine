@@ -653,6 +653,7 @@
         "resources/js/components/business/profile/linked-accounts.tsx",
         "resources/js/components/business/profile/map-visibility.tsx",
         "resources/js/components/business/profile/profile-menu.tsx",
+        "resources/js/components/business/publish/scheduled-raise.tsx",
         "resources/js/components/business/rating/band.ts",
         "resources/js/components/business/rating/capacity-card.tsx",
         "resources/js/components/business/rating/score-card.tsx",
@@ -713,6 +714,7 @@
         "resources/js/components/investor/portfolio/holding-servicing.tsx",
         "resources/js/components/investor/portfolio/issue-record.tsx",
         "resources/js/components/investor/portfolio/portfolio-insights.tsx",
+        "resources/js/components/investor/portfolio/portfolio-map.tsx",
         "resources/js/components/investor/primary/commitment.tsx",
         "resources/js/components/investor/primary/earnings-fee.tsx",
         "resources/js/components/investor/primary/rights.tsx",
@@ -840,6 +842,8 @@
         "resources/js/lib/i18n/types.ts",
         "resources/js/lib/investor/format.ts",
         "resources/js/lib/investor/links.ts",
+        "resources/js/lib/investor/map-clusters.ts",
+        "resources/js/lib/investor/map-engine.ts",
         "resources/js/lib/investor/server-clock.ts",
         "resources/js/lib/investor/use-fit-scale.ts",
         "resources/js/lib/investor/use-wide.ts",
@@ -953,10 +957,10 @@
         "resources/js/pages/welcome.tsx"
     ],
     "counts": {
-        "totalTrackedSources": 922,
+        "totalTrackedSources": 926,
         "generated": 408,
         "declarationOnly": 23,
-        "authoredExecutable": 491
+        "authoredExecutable": 495
     },
-    "coverageSetSha256": "9327270c6bd58dbe551d37373f818db76252b59ed341ec177a2f515c82bcfc86"
+    "coverageSetSha256": "2fc63250d9d4ec2ef10f16f5b3f819a6ca1d697eacd08c6de905d907b26112bf"
 }
