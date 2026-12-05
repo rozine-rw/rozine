@@ -77,6 +77,7 @@ export type AdminOptionalSection =
     | 'reports'
     | 'mail_testers'
     | 'map_perks'
+    | 'raise_flow'
     | 'sandbox_measures'
     | 'access_requests'
     | 'users'
@@ -3210,6 +3211,61 @@ export type MapPerksCost = {
     over: boolean;
 };
 
+/** One raise behind the raise flow figures (BRS v4.1 ADM-R11). Percentages are of the raise's units. */
+export type RaiseFlowRow = {
+    id: string;
+    business: string;
+    principal: number;
+    listed_at: string;
+    scheduled: boolean;
+    delay_hours: number | null;
+    hours_to_disbursement: number | null;
+    automatic_pct: number | null;
+    manual_pct: number | null;
+    manual_taken_pct: number | null;
+    standby_used: number;
+    cancelled: number;
+    commitments: number;
+    past_day_limit: boolean;
+};
+
+/** Admin › Raise flow (BRS v4.1 ADM-R11): raises listed in the last `weeks` weeks. */
+export type AdminRaiseFlowProps = AdminFrameShellProps & {
+    weeks: number;
+    raises: number;
+    disbursement: {
+        median_hours: number | null;
+        p90_hours: number | null;
+        target_hours: number;
+        on_target: boolean | null;
+        measured: number;
+    };
+    opening: {
+        at_once_pct: number | null;
+        scheduled_pct: number | null;
+        average_delay_hours: number | null;
+    };
+    fill: {
+        automatic_pct: number | null;
+        manual_pct: number | null;
+        manual_taken_pct: number | null;
+    };
+    standby: {
+        raises: number;
+        used_pct: number | null;
+        refill_rounds: number | null;
+        held_hours: number | null;
+    };
+    cancellations: {
+        automatic_pct: number | null;
+        manual_pct: number | null;
+        automatic: number;
+        manual: number;
+    };
+    queue: { oldest_days: number | null };
+    unfilled: { count: number; target: number };
+    waitlist: { open: boolean };
+    rows: RaiseFlowRow[];
 /** One CMA sandbox measure (BRS v4.1 ADM-R12) with its target and 12-week trend. */
 export type SandboxMeasureKey =
     | 'listing_to_disbursement'

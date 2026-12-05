@@ -56,6 +56,8 @@ class StaffNavigationResource extends JsonResource
         'system_health' => ['permission' => 'health.view', 'route' => 'staff.system-health.index'],
         // BRS v4.1 ADM-R13: map, nearby alerts and perks, with the market's other figures.
         'map_perks' => ['permission' => 'primary.view', 'route' => 'staff.map-perks.index'],
+        // BRS v4.1 ADM-R11: how fast raises fill and pay out, and where they slow down.
+        'raise_flow' => ['permission' => 'primary.view', 'route' => 'staff.raise-flow.index'],
         // BRS v4.1 ADM-R12: every measure promised to the CMA, with its target and 12-week trend.
         'sandbox_measures' => ['permission' => 'primary.view', 'route' => 'staff.sandbox-measures.index'],
     ];

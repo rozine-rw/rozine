@@ -105,6 +105,7 @@ import StaffMarketBalanceController from './StaffMarketBalanceController'
 import StaffRepaymentsController from './StaffRepaymentsController'
 import StaffArrearsController from './StaffArrearsController'
 import StaffMapPerksController from './StaffMapPerksController'
+import StaffRaiseFlowController from './StaffRaiseFlowController'
 import StaffSandboxMeasuresController from './StaffSandboxMeasuresController'
 import StaffRoleApplicationController from './StaffRoleApplicationController'
 import StaffStagingMailTesterController from './StaffStagingMailTesterController'
@@ -221,6 +222,7 @@ const Controllers = {
     StaffRepaymentsController: Object.assign(StaffRepaymentsController, StaffRepaymentsController),
     StaffArrearsController: Object.assign(StaffArrearsController, StaffArrearsController),
     StaffMapPerksController: Object.assign(StaffMapPerksController, StaffMapPerksController),
+    StaffRaiseFlowController: Object.assign(StaffRaiseFlowController, StaffRaiseFlowController),
     StaffSandboxMeasuresController: Object.assign(StaffSandboxMeasuresController, StaffSandboxMeasuresController),
     StaffRoleApplicationController: Object.assign(StaffRoleApplicationController, StaffRoleApplicationController),
     StaffStagingMailTesterController: Object.assign(StaffStagingMailTesterController, StaffStagingMailTesterController),

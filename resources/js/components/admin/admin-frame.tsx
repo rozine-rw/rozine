@@ -136,6 +136,12 @@ const GLYPHS: Record<AdminFrameSection, ReactNode> = {
             />
         </>
     ),
+    raise_flow: (
+        <path
+            d="M3 17l5-5 4 4 8-8M15 8h5v5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+        />
     sandbox_measures: (
         <>
             <path d="M4 20h16" strokeLinecap="round" />
@@ -374,6 +380,7 @@ const GROUPS: {
             'market_balance',
             'secondary_market',
             'map_perks',
+            'raise_flow',
             'sandbox_measures',
             'payments',
             'ratings',

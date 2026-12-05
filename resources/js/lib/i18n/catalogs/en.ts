@@ -2143,6 +2143,54 @@ const en = {
     'admin.map_perks.costs_empty': 'No business has a live perk yet.',
     'admin.map_perks.privacy':
         'No admin view shows an investor’s location. Alerts record only which business and when.',
+    'admin.nav.raise_flow': 'Raise flow',
+    'admin.section.raise_flow.title': 'Raise flow',
+    'admin.section.raise_flow.subtitle':
+        'How fast raises fill and pay out, and where they slow down',
+    'admin.section.raise_flow.search': 'Search',
+    'admin.raise_flow.window':
+        'Raises listed in the last {weeks} weeks. Every figure comes from the raises listed below.',
+    'admin.raise_flow.none': '—',
+    'admin.raise_flow.hours': '{hours} h',
+    'admin.raise_flow.days': '{days} days',
+    'admin.raise_flow.to_disbursement': 'Listing to disbursement, median',
+    'admin.raise_flow.to_disbursement_sub':
+        '90th percentile {p90} · target {target} h',
+    'admin.raise_flow.at_once': 'Opened at once',
+    'admin.raise_flow.at_once_sub':
+        'Scheduled {scheduled} · average delay {delay}',
+    'admin.raise_flow.automatic': 'Filled by automatic investing',
+    'admin.raise_flow.automatic_sub':
+        'Manual {manual} · manual investors took {taken} of their share',
+    'admin.raise_flow.oldest': 'Oldest money in the queue',
+    'admin.raise_flow.oldest_sub': 'How long it has waited to be invested',
+    'admin.raise_flow.standby': 'Raises that used standby',
+    'admin.raise_flow.standby_sub':
+        '{raises} raises with standby · {rounds} refill rounds · held {held} on average',
+    'admin.raise_flow.cancelled':
+        'Automatic commitments cancelled in cooling-off',
+    'admin.raise_flow.cancelled_sub':
+        '{automatic} automatic · manual {manual} ({manual_count})',
+    'admin.raise_flow.unfilled': 'Raises past day 30 without filling',
+    'admin.raise_flow.unfilled_sub': 'Target: none',
+    'admin.raise_flow.waitlist': 'Business waitlist',
+    'admin.raise_flow.waitlist_closed':
+        'The waitlist opens with onboarding pace (UW-R07).',
+    'admin.raise_flow.raises': 'Raises behind the figures',
+    'admin.raise_flow.empty': 'No raise was listed in this period.',
+    'admin.raise_flow.col.business': 'Business',
+    'admin.raise_flow.col.listed': 'Listed',
+    'admin.raise_flow.col.opening': 'Opening check',
+    'admin.raise_flow.col.to_disbursement': 'To disbursement',
+    'admin.raise_flow.col.automatic': 'Automatic',
+    'admin.raise_flow.col.manual': 'Manual',
+    'admin.raise_flow.col.taken': 'Manual share taken',
+    'admin.raise_flow.col.standby': 'Standby refills',
+    'admin.raise_flow.col.cancelled': 'Cancelled in cooling-off',
+    'admin.raise_flow.cancelled_of': '{cancelled} of {commitments}',
+    'admin.raise_flow.opened_at_once': 'Opened at once',
+    'admin.raise_flow.scheduled_after': 'Scheduled, opened after {delay}',
+    'admin.raise_flow.past_day_limit': 'Past day 30',
     'admin.nav.sandbox_measures': 'Sandbox measures',
     'admin.section.sandbox_measures.title': 'Sandbox measures',
     'admin.section.sandbox_measures.subtitle':

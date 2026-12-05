@@ -2214,6 +2214,57 @@ const rw: Catalog = {
     'admin.map_perks.costs_empty': 'Nta bucuruzi buratanga inyungu ikora.',
     'admin.map_perks.privacy':
         'Nta paji y’ubuyobozi yerekana aho umushoramari ari. Imenyesha ribika gusa ubucuruzi n’igihe.',
+    'admin.nav.raise_flow': 'Imigendekere y’ubukusanya',
+    'admin.section.raise_flow.title': 'Imigendekere y’ubukusanya',
+    'admin.section.raise_flow.subtitle':
+        'Uko ubukusanya bwuzura vuba n’uko amafaranga atangwa, n’aho bitinda',
+    'admin.section.raise_flow.search': 'Shakisha',
+    'admin.raise_flow.window':
+        'Ubukusanya bwashyizwe ahagaragara mu byumweru {weeks} bishize. Buri mubare ukomoka ku bukusanya buri hepfo.',
+    'admin.raise_flow.none': '—',
+    'admin.raise_flow.hours': 'amasaha {hours}',
+    'admin.raise_flow.days': 'iminsi {days}',
+    'admin.raise_flow.to_disbursement':
+        'Kuva bushyizwe ahagaragara kugeza amafaranga atanzwe, hagati',
+    'admin.raise_flow.to_disbursement_sub':
+        'Ijanisha rya 90: {p90} · intego amasaha {target}',
+    'admin.raise_flow.at_once': 'Bwafunguwe ako kanya',
+    'admin.raise_flow.at_once_sub':
+        'Bwateganyijwe {scheduled} · gutinda hagati {delay}',
+    'admin.raise_flow.automatic': 'Bwuzujwe n’ishoramari ryikora',
+    'admin.raise_flow.automatic_sub':
+        'Intoki {manual} · abashoramari b’intoki bafashe {taken} by’umugabane wabo',
+    'admin.raise_flow.oldest': 'Amafaranga amaze igihe kirekire ku murongo',
+    'admin.raise_flow.oldest_sub': 'Igihe amaze ategereje gushorwa',
+    'admin.raise_flow.standby': 'Ubukusanya bwakoresheje ububiko',
+    'admin.raise_flow.standby_sub':
+        'Ubukusanya {raises} bufite ububiko · inshuro {rounds} zo kuzuza · bwabitswe {held} ugereranyije',
+    'admin.raise_flow.cancelled':
+        'Ibyemezo byikora byahagaritswe mu gihe cyo gutekereza',
+    'admin.raise_flow.cancelled_sub':
+        '{automatic} byikora · intoki {manual} ({manual_count})',
+    'admin.raise_flow.unfilled': 'Ubukusanya butuzuye nyuma y’umunsi wa 30',
+    'admin.raise_flow.unfilled_sub': 'Intego: nta na bumwe',
+    'admin.raise_flow.waitlist': 'Urutonde rw’ubucuruzi rutegereje',
+    'admin.raise_flow.waitlist_closed':
+        'Urutonde rutegereje ruzafungurwa hamwe n’umuvuduko wo kwakira (UW-R07).',
+    'admin.raise_flow.raises': 'Ubukusanya bwavuyemo imibare',
+    'admin.raise_flow.empty':
+        'Nta bukusanya bwashyizwe ahagaragara muri iki gihe.',
+    'admin.raise_flow.col.business': 'Ubucuruzi',
+    'admin.raise_flow.col.listed': 'Bwashyizwe ahagaragara',
+    'admin.raise_flow.col.opening': 'Igenzura ryo gufungura',
+    'admin.raise_flow.col.to_disbursement': 'Kugeza amafaranga atanzwe',
+    'admin.raise_flow.col.automatic': 'Byikora',
+    'admin.raise_flow.col.manual': 'Intoki',
+    'admin.raise_flow.col.taken': 'Umugabane w’intoki wafashwe',
+    'admin.raise_flow.col.standby': 'Kuzuza n’ububiko',
+    'admin.raise_flow.col.cancelled': 'Byahagaritswe mu gutekereza',
+    'admin.raise_flow.cancelled_of': '{cancelled} kuri {commitments}',
+    'admin.raise_flow.opened_at_once': 'Bwafunguwe ako kanya',
+    'admin.raise_flow.scheduled_after':
+        'Bwateganyijwe, bufungurwa nyuma ya {delay}',
+    'admin.raise_flow.past_day_limit': 'Nyuma y’umunsi wa 30',
     'admin.nav.sandbox_measures': 'Ibipimo bya sandbox',
     'admin.section.sandbox_measures.title': 'Ibipimo bya sandbox',
     'admin.section.sandbox_measures.subtitle':
