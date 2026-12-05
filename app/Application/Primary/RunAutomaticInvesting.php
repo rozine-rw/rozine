@@ -16,7 +16,6 @@ use App\Domain\Identity\PartyNoticeKind;
 use App\Domain\Primary\AutomaticAllocation;
 use App\Domain\Primary\InvestingStyle;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -190,14 +189,12 @@ final readonly class RunAutomaticInvesting
 
                 return false;
             }
-            DB::transaction(function () use ($investor, $deal, $campaignId, $reservationId, $units, $share, $confirmed): void {
-                $this->store->record($investor['party_id'], $campaignId, $reservationId, $investor['settings']['id'], $units, $share);
-                $this->notices->record($investor['party_id'], PartyNoticeKind::AutomaticCommitment, ['business' => (string) $deal['name'],
-                    'label' => (string) $deal['rating']['band'], 'term_months' => (string) $deal['term_months'], 'rate_pct' => (string) $deal['rate_pct'],
-                    'amount' => (string) ($units * AutomaticAllocation::UNIT), 'currency' => 'RWF', 'units' => (string) $units,
-                    'commitment_id' => (string) $confirmed['data']['commitment_id'], 'campaign_id' => $campaignId],
-                    'automatic-commitment:'.$reservationId);
-            });
+            $this->store->record($investor['party_id'], $campaignId, $reservationId, $investor['settings']['id'], $units, $share);
+            $this->notices->record($investor['party_id'], PartyNoticeKind::AutomaticCommitment, ['business' => (string) $deal['name'],
+                'label' => (string) $deal['rating']['band'], 'term_months' => (string) $deal['term_months'], 'rate_pct' => (string) $deal['rate_pct'],
+                'amount' => (string) ($units * AutomaticAllocation::UNIT), 'currency' => 'RWF', 'units' => (string) $units,
+                'commitment_id' => (string) $confirmed['data']['commitment_id'], 'campaign_id' => $campaignId],
+                'automatic-commitment:'.$reservationId);
 
             return true;
         } catch (Throwable $failure) {

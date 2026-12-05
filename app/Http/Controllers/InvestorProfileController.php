@@ -11,7 +11,6 @@ use App\Application\Primary\GetInvestorProfile;
 use App\Application\Primary\ManageAutomaticInvesting;
 use App\Application\Wallet\LinkPayoutAccount;
 use App\Application\Wallet\UnlinkPayoutAccount;
-use App\Domain\Operations\CommandRejection;
 use App\Http\Requests\Investor\LinkPayoutAccountRequest;
 use App\Http\Requests\Investor\SaveAutomaticInvestingRequest;
 use App\Http\Requests\Investor\ShowProfileRequest;
@@ -62,12 +61,11 @@ class InvestorProfileController extends Controller
 
     public function saveAutomation(SaveAutomaticInvestingRequest $request, ManageAutomaticInvesting $automation): RedirectResponse
     {
-        try {
-            $automation->save((int) $request->user()?->getAuthIdentifier(), ['enabled' => $request->boolean('enabled'),
-                'monthly_budget' => $request->integer('monthly_budget'), 'style' => (string) $request->validated('style'), 'reinvest' => $request->boolean('reinvest'),
-                'excluded_sectors' => array_values(array_map(strval(...), (array) $request->validated('excluded_sectors')))]);
-        } catch (CommandRejection $rejection) {
-            throw ValidationException::withMessages($rejection->fieldErrors === [] ? ['enabled' => ['We could not save your settings. Try again.']] : $rejection->fieldErrors);
+        $result = $automation->submit((int) $request->user()?->getAuthIdentifier(), ['enabled' => $request->boolean('enabled'),
+            'monthly_budget' => $request->integer('monthly_budget'), 'style' => (string) $request->validated('style'), 'reinvest' => $request->boolean('reinvest'),
+            'excluded_sectors' => array_values(array_map(strval(...), (array) $request->validated('excluded_sectors')))]);
+        if ($result['status'] !== 'completed') {
+            throw ValidationException::withMessages($result['field_errors'] === [] ? ['enabled' => ['We could not save your settings. Try again.']] : $result['field_errors']);
         }
 
         return redirect()->route('investor.profile', ['section' => 'automation']);

@@ -60,6 +60,21 @@ final readonly class ManageAutomaticInvesting
     }
 
     /**
+     * The page's form path: the same save, with a refusal answered as field errors instead of thrown.
+     *
+     * @param  SettingsInput  $input
+     * @return array{status: 'completed', settings: Settings}|array{status: 'rejected', code: string, field_errors: array<string, list<string>>}
+     */
+    public function submit(int $userId, array $input): array
+    {
+        try {
+            return ['status' => 'completed', 'settings' => $this->save($userId, $input)];
+        } catch (CommandRejection $rejection) {
+            return ['status' => 'rejected', 'code' => $rejection->reason, 'field_errors' => $rejection->fieldErrors];
+        }
+    }
+
+    /**
      * Appends the next revision. A change applies to the next commitment only.
      *
      * @param  SettingsInput  $input
