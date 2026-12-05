@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Application\Identity\LegalDocuments;
 use App\Application\Identity\ListInvestorComplaints;
+use App\Application\Map\NearbyAlerts;
 use App\Application\Primary\GetInvestorDeals;
 use App\Application\Primary\GetInvestorProfile;
 use App\Application\Primary\ManageAutomaticInvesting;
@@ -43,7 +44,7 @@ class InvestorProfileController extends Controller
     ];
 
     public function show(ShowProfileRequest $request, GetInvestorProfile $profile, ListInvestorComplaints $complaints, LegalDocuments $legal,
-        ManageAutomaticInvesting $automation): Response
+        ManageAutomaticInvesting $automation, NearbyAlerts $nearby): Response
     {
         $section = $request->validated('section') ?? 'overview';
         $context = $request->validated('identity_context_revision');
@@ -56,7 +57,8 @@ class InvestorProfileController extends Controller
             'name' => (string) $user?->getAttribute('name'), 'email' => (string) $user?->getAttribute('email'), 'member_since' => $joined->toIso8601String(),
             'two_factor' => $user?->hasEnabledTwoFactorAuthentication() === true, 'login_alerts' => $user?->getAttribute('login_alerts') !== false,
             'complaints' => $complaints->handle((int) $user?->getAuthIdentifier()),
-            'automation' => $section === 'automation' ? $automation->show((int) $user?->getAuthIdentifier()) : null]))->resolve($request));
+            'automation' => $section === 'automation' ? $automation->show((int) $user?->getAuthIdentifier()) : null,
+            'nearby' => $section === 'alerts' ? $nearby->settings((int) $user?->getAuthIdentifier()) : null]))->resolve($request));
     }
 
     public function saveAutomation(SaveAutomaticInvestingRequest $request, ManageAutomaticInvesting $automation): RedirectResponse
