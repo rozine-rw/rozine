@@ -17,12 +17,16 @@ Schedule::command('audits:request-monthly')->hourly()->withoutOverlapping(30);
 
 Schedule::command('audits:request-flash')->hourly()->withoutOverlapping(30);
 
+Schedule::command('audits:request-statement-reviews')->everyTenMinutes()->withoutOverlapping(10);
+
 Schedule::command('audits:alert-overdue-flash')->everyFiveMinutes()->withoutOverlapping(10);
 
 Schedule::command('auditors:remind-renewals')->hourly()->withoutOverlapping(30);
 
 Schedule::command('readiness:evaluate')->hourly()->withoutOverlapping(30);
 Schedule::command('business:remind-visit-ready')->hourly()->withoutOverlapping(30);
+
+Schedule::command('arrears:alert-par30')->hourly()->withoutOverlapping(30);
 
 Schedule::command('complaints:notify-breaches')->everyFiveMinutes()->withoutOverlapping(10);
 
