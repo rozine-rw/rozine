@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Application\Auditor\Contracts;
 
 use Closure;
+use DateTimeImmutable;
 
 /**
  * @phpstan-import-type State from \App\Domain\Auditor\AuditEngagementState
@@ -40,6 +41,18 @@ interface AuditAssignmentStore
      * @return array<string, mixed>
      */
     public function requestStatementReview(int $actorId, string $businessId, string $reason, string $requestId, array $binding, Closure $applicable): array;
+
+    /**
+     * Trusted callers only: requests the statement review on the Business's behalf once its representative
+     * has saved statement figures that no Audit Partner has verified (Erastus, 5 Dec 2026), so staff need
+     * not press the button. It returns the new assignment, or null when an engagement is still open, the
+     * last one was closed, $applicable says no review is due (null), or a statement review was already
+     * requested since the figures were saved at the time $applicable returns. $applicable runs under the
+     * Business lock.
+     *
+     * @param  Closure(array{id: string, revision: int, mandate_version: int}): ?DateTimeImmutable  $applicable
+     */
+    public function requestStatementReviewAutomatically(string $businessId, Closure $applicable): ?string;
 
     /**
      * The acting staff member's retained statement review request receipt, bound to the Business it targeted.
