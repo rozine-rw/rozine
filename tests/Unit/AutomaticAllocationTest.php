@@ -58,5 +58,6 @@ it('buys Distressed only from ten businesses on and within the style\'s share (I
         ->and(AutomaticAllocation::styleUnits(InvestingStyle::Ambitious, 600000, 400000, 10))->toBe(0)
         ->and(InvestingStyle::limits('Distressed'))->toBeTrue()->and(InvestingStyle::limits('Weak'))->toBeTrue()
         ->and(InvestingStyle::limits('Strong'))->toBeFalse()->and(InvestingStyle::limits('Stable'))->toBeFalse()
+        ->and(InvestingStyle::limits('strong'))->toBeFalse()->and(InvestingStyle::limits('distressed'))->toBeTrue()
         ->and(array_map(fn (InvestingStyle $style): int => $style->distressedPercent(), InvestingStyle::cases()))->toBe([10, 25, 40]);
 });

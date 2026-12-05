@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import { BusinessShell } from '@/components/business/business-shell';
 import { BlankBody, HomeBody } from '@/components/business/home/home-body';
 import { MapVisibilityCard } from '@/components/business/profile/map-visibility';
+import { ScheduledRaisePanel } from '@/components/business/publish/scheduled-raise';
 import { C3Notice } from '@/components/rozine/c3-notice';
 import { ColumnSheet } from '@/components/rozine/column-sheet';
 import { Icon } from '@/components/rozine/icon';
@@ -51,6 +52,7 @@ export default function BusinessPublish({
     listing_fee,
     fee_disclosure,
     listing,
+    scheduled,
     allowed_actions,
     map,
     actions,
@@ -169,166 +171,182 @@ export default function BusinessPublish({
             close={links.close}
             fraction={0.8}
         >
-            {published || (
-                <div className="rz-scroll min-h-0 flex-1 overflow-y-auto px-5 pt-4 pb-[22px]">
-                    <div className="flex items-center gap-3">
-                        <span className="flex size-[46px] shrink-0 items-center justify-center rounded-xl bg-rz-accent-soft text-2xl">
-                            <Icon name="rocket" tone="green" />
-                        </span>
-                        <h1 className="text-[19px] leading-[1.25] font-semibold text-rz-ink">
-                            {t('business.publish.title')}
-                        </h1>
-                    </div>
-                    <p className="mt-3 text-[12.5px] leading-normal text-rz-secondary">
-                        {t('business.publish.intro', {
-                            title: application.title,
-                        })}
-                    </p>
-
-                    <ReleaseState release={release} />
-
-                    <p className="mt-4 text-[11px] font-bold tracking-[.05em] text-rz-slate uppercase">
-                        {t('business.publish.prerequisites')}
-                    </p>
-                    <ul
-                        aria-label={t('business.publish.prerequisites')}
-                        className="mt-2 rounded-2xl border border-rz-border bg-rz-surface px-[15px] py-1"
-                    >
-                        {prerequisites.map((item) => (
-                            <li
-                                key={item.key}
-                                className="flex items-center gap-2.5 border-b border-rz-divider py-2.5 last:border-b-0"
-                            >
-                                <span
-                                    aria-hidden
-                                    className={cn(
-                                        'flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold',
-                                        item.met
-                                            ? 'bg-rz-accent-fill text-white'
-                                            : 'border-[1.5px] border-rz-border text-transparent',
-                                    )}
-                                >
-                                    ✓
-                                </span>
-                                <span className="flex-1 text-[12.5px] text-rz-ink">
-                                    {t(
-                                        `business.publish.prerequisite.${item.key}`,
-                                    )}
-                                </span>
-                                <span
-                                    className={cn(
-                                        'shrink-0 text-[11px] font-semibold',
-                                        item.met
-                                            ? 'text-rz-accent-app-text'
-                                            : 'text-rz-secondary',
-                                    )}
-                                >
-                                    {item.met
-                                        ? t('business.publish.met')
-                                        : t('business.publish.not_met')}
-                                </span>
-                            </li>
-                        ))}
-                    </ul>
-
-                    <dl className="mt-4 rounded-2xl border border-[#eef2f9] bg-[#f6f9fd] px-[15px] py-1.5 dark:border-rz-divider dark:bg-rz-surface-sunken">
-                        <div className={ROW}>
-                            <dt className="text-[13px] text-rz-secondary">
-                                {t('business.publish.target')}
-                            </dt>
-                            <dd className="text-[13px] font-semibold text-rz-ink">
-                                {formatRwf(application.target)}
-                            </dd>
+            {published ||
+                (scheduled !== undefined && scheduled !== null && (
+                    <ScheduledRaisePanel
+                        title={application.title}
+                        scheduled={scheduled}
+                        blocked={
+                            scheduled.blocked_by === null
+                                ? null
+                                : isReleaseCause(scheduled.blocked_by)
+                                  ? t(
+                                        `business.publish.cause.${scheduled.blocked_by}`,
+                                    )
+                                  : t('business.publish.cause.other')
+                        }
+                        home={links.close}
+                    />
+                )) || (
+                    <div className="rz-scroll min-h-0 flex-1 overflow-y-auto px-5 pt-4 pb-[22px]">
+                        <div className="flex items-center gap-3">
+                            <span className="flex size-[46px] shrink-0 items-center justify-center rounded-xl bg-rz-accent-soft text-2xl">
+                                <Icon name="rocket" tone="green" />
+                            </span>
+                            <h1 className="text-[19px] leading-[1.25] font-semibold text-rz-ink">
+                                {t('business.publish.title')}
+                            </h1>
                         </div>
-                        <div className={ROW}>
-                            <dt className="text-[13px] font-bold text-rz-ink">
-                                {t('business.publish.fee_label')}
-                                <span className="block text-[11px] font-normal text-rz-secondary">
-                                    {t('business.publish.fee_waived')}
-                                </span>
-                            </dt>
-                            <dd className="text-base font-bold text-rz-accent-app-text">
-                                {formatRwf(listing_fee)}
-                            </dd>
-                        </div>
-                    </dl>
-                    <div className="mt-3 rounded-2xl border border-rz-border bg-rz-surface p-[15px]">
-                        <p className="text-[11px] font-bold tracking-[.05em] text-rz-slate uppercase">
-                            {t('business.publish.disclosure_title')}
-                        </p>
-                        <p className="mt-1.5 text-xs leading-[1.55] text-rz-ink">
-                            {fee_disclosure.text}
-                        </p>
-                        <p className="mt-1.5 text-[11px] text-rz-secondary">
-                            {t('business.publish.disclosure_version', {
-                                version: fee_disclosure.version,
+                        <p className="mt-3 text-[12.5px] leading-normal text-rz-secondary">
+                            {t('business.publish.intro', {
+                                title: application.title,
                             })}
                         </p>
-                    </div>
 
-                    {map !== undefined && map !== null && map.required && (
-                        <MapVisibilityCard
-                            map={map}
-                            withSites={false}
-                            className="mt-3"
-                        />
-                    )}
+                        <ReleaseState release={release} />
 
-                    <C3Notice command={command} className="mt-4" />
+                        <p className="mt-4 text-[11px] font-bold tracking-[.05em] text-rz-slate uppercase">
+                            {t('business.publish.prerequisites')}
+                        </p>
+                        <ul
+                            aria-label={t('business.publish.prerequisites')}
+                            className="mt-2 rounded-2xl border border-rz-border bg-rz-surface px-[15px] py-1"
+                        >
+                            {prerequisites.map((item) => (
+                                <li
+                                    key={item.key}
+                                    className="flex items-center gap-2.5 border-b border-rz-divider py-2.5 last:border-b-0"
+                                >
+                                    <span
+                                        aria-hidden
+                                        className={cn(
+                                            'flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold',
+                                            item.met
+                                                ? 'bg-rz-accent-fill text-white'
+                                                : 'border-[1.5px] border-rz-border text-transparent',
+                                        )}
+                                    >
+                                        ✓
+                                    </span>
+                                    <span className="flex-1 text-[12.5px] text-rz-ink">
+                                        {t(
+                                            `business.publish.prerequisite.${item.key}`,
+                                        )}
+                                    </span>
+                                    <span
+                                        className={cn(
+                                            'shrink-0 text-[11px] font-semibold',
+                                            item.met
+                                                ? 'text-rz-accent-app-text'
+                                                : 'text-rz-secondary',
+                                        )}
+                                    >
+                                        {item.met
+                                            ? t('business.publish.met')
+                                            : t('business.publish.not_met')}
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
 
-                    {signAgain && links.review !== null ? (
-                        <>
+                        <dl className="mt-4 rounded-2xl border border-[#eef2f9] bg-[#f6f9fd] px-[15px] py-1.5 dark:border-rz-divider dark:bg-rz-surface-sunken">
+                            <div className={ROW}>
+                                <dt className="text-[13px] text-rz-secondary">
+                                    {t('business.publish.target')}
+                                </dt>
+                                <dd className="text-[13px] font-semibold text-rz-ink">
+                                    {formatRwf(application.target)}
+                                </dd>
+                            </div>
+                            <div className={ROW}>
+                                <dt className="text-[13px] font-bold text-rz-ink">
+                                    {t('business.publish.fee_label')}
+                                    <span className="block text-[11px] font-normal text-rz-secondary">
+                                        {t('business.publish.fee_waived')}
+                                    </span>
+                                </dt>
+                                <dd className="text-base font-bold text-rz-accent-app-text">
+                                    {formatRwf(listing_fee)}
+                                </dd>
+                            </div>
+                        </dl>
+                        <div className="mt-3 rounded-2xl border border-rz-border bg-rz-surface p-[15px]">
+                            <p className="text-[11px] font-bold tracking-[.05em] text-rz-slate uppercase">
+                                {t('business.publish.disclosure_title')}
+                            </p>
+                            <p className="mt-1.5 text-xs leading-[1.55] text-rz-ink">
+                                {fee_disclosure.text}
+                            </p>
+                            <p className="mt-1.5 text-[11px] text-rz-secondary">
+                                {t('business.publish.disclosure_version', {
+                                    version: fee_disclosure.version,
+                                })}
+                            </p>
+                        </div>
+
+                        {map !== undefined && map !== null && map.required && (
+                            <MapVisibilityCard
+                                map={map}
+                                withSites={false}
+                                className="mt-3"
+                            />
+                        )}
+
+                        <C3Notice command={command} className="mt-4" />
+
+                        {signAgain && links.review !== null ? (
+                            <>
+                                <p
+                                    role="status"
+                                    className="mt-4 rounded-2xl border border-[#fbe4cc] bg-[#fff8f1] p-[15px] text-[12.5px] leading-normal text-rz-ink dark:border-transparent dark:bg-[rgba(194,102,31,.12)]"
+                                >
+                                    {t('business.publish.changed')}
+                                </p>
+                                <Link
+                                    href={links.review}
+                                    className="mt-3 flex h-[52px] w-full items-center justify-center rounded-xl bg-rz-accent-fill text-[15px] font-semibold text-white"
+                                >
+                                    {t('business.publish.review_again')}
+                                </Link>
+                            </>
+                        ) : canPublish ? (
+                            <button
+                                type="button"
+                                onClick={publish}
+                                disabled={command.busy || command.unresolved}
+                                aria-busy={command.busy || undefined}
+                                className="mt-4 flex h-[52px] w-full items-center justify-center gap-[9px] rounded-xl bg-rz-accent-fill text-[15px] font-semibold text-white disabled:opacity-60"
+                            >
+                                {command.busy && (
+                                    <span className="size-[17px] animate-spin rounded-full border-[2.5px] border-white/40 border-t-white" />
+                                )}
+                                {command.busy
+                                    ? t('business.publish.publishing')
+                                    : t('business.publish.publish')}
+                            </button>
+                        ) : (
                             <p
                                 role="status"
-                                className="mt-4 rounded-2xl border border-[#fbe4cc] bg-[#fff8f1] p-[15px] text-[12.5px] leading-normal text-rz-ink dark:border-transparent dark:bg-[rgba(194,102,31,.12)]"
+                                className="mt-4 flex items-start gap-3 rounded-2xl border border-[#dbe7ff] bg-rz-surface p-4 text-xs leading-[1.55] text-rz-secondary dark:border-rz-border"
                             >
-                                {t('business.publish.changed')}
+                                <span className="flex size-[34px] shrink-0 items-center justify-center rounded-xl bg-rz-accent-soft text-base">
+                                    <Icon name="hourglass" />
+                                </span>
+                                <span className="flex-1 self-center">
+                                    {mapMissing
+                                        ? t('business.publish.map_required')
+                                        : t('business.publish.blocked')}
+                                </span>
                             </p>
-                            <Link
-                                href={links.review}
-                                className="mt-3 flex h-[52px] w-full items-center justify-center rounded-xl bg-rz-accent-fill text-[15px] font-semibold text-white"
-                            >
-                                {t('business.publish.review_again')}
-                            </Link>
-                        </>
-                    ) : canPublish ? (
-                        <button
-                            type="button"
-                            onClick={publish}
-                            disabled={command.busy || command.unresolved}
-                            aria-busy={command.busy || undefined}
-                            className="mt-4 flex h-[52px] w-full items-center justify-center gap-[9px] rounded-xl bg-rz-accent-fill text-[15px] font-semibold text-white disabled:opacity-60"
+                        )}
+                        <Link
+                            href={links.close}
+                            className="mt-2.5 flex h-[46px] w-full items-center justify-center rounded-xl border border-rz-border text-sm font-semibold text-rz-slate"
                         >
-                            {command.busy && (
-                                <span className="size-[17px] animate-spin rounded-full border-[2.5px] border-white/40 border-t-white" />
-                            )}
-                            {command.busy
-                                ? t('business.publish.publishing')
-                                : t('business.publish.publish')}
-                        </button>
-                    ) : (
-                        <p
-                            role="status"
-                            className="mt-4 flex items-start gap-3 rounded-2xl border border-[#dbe7ff] bg-rz-surface p-4 text-xs leading-[1.55] text-rz-secondary dark:border-rz-border"
-                        >
-                            <span className="flex size-[34px] shrink-0 items-center justify-center rounded-xl bg-rz-accent-soft text-base">
-                                <Icon name="hourglass" />
-                            </span>
-                            <span className="flex-1 self-center">
-                                {mapMissing
-                                    ? t('business.publish.map_required')
-                                    : t('business.publish.blocked')}
-                            </span>
-                        </p>
-                    )}
-                    <Link
-                        href={links.close}
-                        className="mt-2.5 flex h-[46px] w-full items-center justify-center rounded-xl border border-rz-border text-sm font-semibold text-rz-slate"
-                    >
-                        {t('business.publish.not_yet')}
-                    </Link>
-                </div>
-            )}
+                            {t('business.publish.not_yet')}
+                        </Link>
+                    </div>
+                )}
         </ColumnSheet>
     );
 
