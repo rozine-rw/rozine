@@ -218,8 +218,22 @@ def report_api_failure(error):
             "returncode": code if type(code) is int and abs(code) < 2 ** 31 else None,
             "stderr_truncated": truncated,
         }, sort_keys=True))
+        return category
     except (OSError, ValueError, TypeError, AttributeError):
-        pass
+        return None
+
+
+_api_token_override = None
+
+
+def fallback_api_token():
+    """The job token to use once the CI App token's own hourly limit is spent.
+
+    Both tokens are read-only for this workflow, so switching changes only
+    whose rate limit pays for the same reads, never what the reads prove.
+    """
+    fallback = os.environ.get("GH_FALLBACK_TOKEN", "")
+    return fallback if fallback and fallback != os.environ.get("GH_TOKEN", "") else None
 
 
 def command(*args, timeout=45, binary=False):
@@ -232,17 +246,30 @@ def command(*args, timeout=45, binary=False):
         if remaining <= 0:
             raise CoordinationRefusal(deadline_reason)
         timeout = min(timeout, remaining)
-    options = {"env": {**os.environ, "GH_DEBUG": "api"}} if args[:2] == ("gh", "api") else {}
+    global _api_token_override
+    options = {}
     if args[:2] == ("gh", "api"):
+        environment = {**os.environ, "GH_DEBUG": "api"}
+        if _api_token_override is not None:
+            environment["GH_TOKEN"] = _api_token_override
+        options = {"env": environment}
         count_lookup("api_commands")
         if binary:
             count_lookup("archive_commands")
     try:
         result = subprocess.check_output(args, text=not binary, stderr=subprocess.PIPE, timeout=timeout, **options)
     except subprocess.CalledProcessError as error:
-        if args[:2] == ("gh", "api"):
-            report_api_failure(error)
-        raise
+        if args[:2] != ("gh", "api"):
+            raise
+        category = report_api_failure(error)
+        fallback = fallback_api_token() if _api_token_override is None else None
+        if category != "rate_limit" or fallback is None:
+            raise
+        # The App token's hourly limit is spent: repeat this one read, and
+        # every later read in this step, on the job token's separate limit.
+        _api_token_override = fallback
+        diagnostic("ci_app_token_rate_limited_using_job_token")
+        return command(*args, timeout=timeout, binary=binary)
     except subprocess.TimeoutExpired as error:
         if args[:2] == ("gh", "api"):
             report_api_failure(error)
