@@ -1,5 +1,5 @@
 import type * as InertiaCore from '@inertiajs/core';
-import { screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import BusinessPublish from '@/pages/business/publish';
 import type { C3BusinessPublishProps } from '@/types/business';
@@ -469,5 +469,59 @@ describe('Publish without Home', () => {
         expect(
             within(sheet()).getByRole('link', { name: 'Not yet' }),
         ).toHaveAttribute('href', '/business');
+    });
+});
+
+describe('Map choice before the first raise (BRS v4.1 MAP-R01)', () => {
+    it('asks what investors see on the map and offers no Publish until it is saved', async () => {
+        const page = {
+            ...props(releasedFixture),
+            allowed_actions: [],
+            map: {
+                required: true,
+                visibility: null,
+                save: {
+                    url: '/business/b/profile/map',
+                    method: 'put' as const,
+                },
+            },
+        };
+        const { user } = renderWithUser(<BusinessPublish {...page} />);
+
+        expect(
+            within(sheet()).getByText(
+                'Choose what investors see on the map above before you publish your first raise.',
+            ),
+        ).toBeInTheDocument();
+        expect(
+            within(sheet()).queryByRole('button', { name: 'Publish' }),
+        ).not.toBeInTheDocument();
+        expect(
+            within(sheet()).queryByText(/No site is pinned yet/u),
+        ).not.toBeInTheDocument();
+        await user.click(
+            within(sheet()).getByRole('radio', { name: /^District only/u }),
+        );
+        await user.click(
+            within(sheet()).getByRole('button', { name: 'Save map setting' }),
+        );
+
+        expect(inertia.posts.at(-1)).toMatchObject({
+            url: 'put /business/b/profile/map',
+            data: { map_visibility: 'district' },
+        });
+    });
+
+    it('shows nothing about the map for a later raise', () => {
+        render(
+            <BusinessPublish
+                {...props(releasedFixture)}
+                map={{ required: false, visibility: null, save: null }}
+            />,
+        );
+
+        expect(
+            within(sheet()).queryByText('Your business on the investor map'),
+        ).not.toBeInTheDocument();
     });
 });

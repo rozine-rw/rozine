@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Application\Business\GetBusinessProfile;
 use App\Http\Controllers\AuditDisputeController;
 use App\Http\Controllers\AuditOperationsController;
+use App\Http\Controllers\AuditorBusinessSiteController;
 use App\Http\Controllers\AuditorEngagementController;
 use App\Http\Controllers\AuditorFlashVisitController;
 use App\Http\Controllers\AuditorHomeController;
@@ -22,6 +23,7 @@ use App\Http\Controllers\BusinessAuditReportController;
 use App\Http\Controllers\BusinessComplaintController;
 use App\Http\Controllers\BusinessContactController;
 use App\Http\Controllers\BusinessHomeController;
+use App\Http\Controllers\BusinessMapVisibilityController;
 use App\Http\Controllers\BusinessMonthlyFiguresController;
 use App\Http\Controllers\BusinessNoticesController;
 use App\Http\Controllers\BusinessPayoutAccountController;
@@ -266,6 +268,8 @@ Route::middleware(['auth', 'throttle:60,1'])->prefix('auditor')->name('auditor.'
     Route::post('jobs/{assignment}/visit', [AuditorFlashVisitController::class, 'step'])->where('assignment', '[0-9a-z]{26}')->middleware('cache.headers:private;no_store')->name('jobs.visit.step');
     Route::post('jobs/{assignment}/visit/photos', [AuditorFlashVisitController::class, 'photo'])->where('assignment', '[0-9a-z]{26}')->middleware('cache.headers:private;no_store')->name('jobs.visit.photos.store');
     Route::get('jobs/{assignment}/visit/photos/{photo}', [AuditorFlashVisitController::class, 'showPhoto'])->where(['assignment' => '[0-9a-z]{26}', 'photo' => '[0-9a-z]{26}'])->middleware('cache.headers:private;no_store')->name('jobs.visit.photos.show');
+    Route::post('jobs/{assignment}/sites', [AuditorBusinessSiteController::class, 'store'])->where('assignment', '[0-9a-z]{26}')->middleware('cache.headers:private;no_store')->name('jobs.sites.store');
+    Route::post('jobs/{assignment}/sites/{site}/close', [AuditorBusinessSiteController::class, 'close'])->where(['assignment' => '[0-9a-z]{26}', 'site' => '[0-9a-z]{26}'])->middleware('cache.headers:private;no_store')->name('jobs.sites.close');
     Route::get('jobs/{assignment}/statements/{document}', [AuditorStatementVerificationController::class, 'original'])->where(['assignment' => '[0-9a-z]{26}', 'document' => '[0-9a-z]{26}'])->middleware('cache.headers:private;no_store')->name('jobs.statements.show');
     Route::post('jobs/{assignment}/statement-verification', [AuditorStatementVerificationController::class, 'store'])->where('assignment', '[0-9a-z]{26}')->middleware('cache.headers:private;no_store')->name('jobs.verification.store');
     Route::get('statement-operations/{request_id}', [AuditorStatementVerificationController::class, 'operation'])->whereUuid('request_id')->middleware('cache.headers:private;no_store')->name('jobs.verification.operations.show');
@@ -297,6 +301,7 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
     Route::get('{business}/profile/{section?}', [BusinessHomeController::class, 'profile'])->whereUlid('business')
         ->whereIn('section', GetBusinessProfile::SECTIONS)->name('profile');
     Route::put('{business}/profile/company', [BusinessContactController::class, 'update'])->whereUlid('business')->name('profile.company');
+    Route::put('{business}/profile/map', [BusinessMapVisibilityController::class, 'update'])->whereUlid('business')->name('profile.map');
     Route::post('{business}/profile/linked-accounts', [BusinessPayoutAccountController::class, 'link'])->whereUlid('business')->name('profile.link');
     Route::post('{business}/profile/linked-accounts/{method}/unlink', [BusinessPayoutAccountController::class, 'unlink'])->whereUlid(['business', 'method'])
         ->name('profile.unlink');

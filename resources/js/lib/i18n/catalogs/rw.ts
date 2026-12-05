@@ -4762,6 +4762,68 @@ const rw: Catalog = {
     'auditor.visit.no_access.refused': 'Banyangiye kwinjira',
     'auditor.visit.no_access.not_found': 'Ubucuruzi ntibuba kuri iyi aderesi',
     'auditor.visit.no_access.note': 'Ibyabaye (birakenewe)',
+    'auditor.sites.title': 'Aho ubucuruzi buherereye ku ikarita',
+    'auditor.sites.intro':
+        'Shyira ikimenyetso kuri buri hantu uhari. Gikoresha GPS ya telefoni iyi ako kanya kandi nticyimurwa nyuma; abashoramari babona gusa ibyo ubucuruzi buhisemo.',
+    'auditor.sites.none':
+        'Nta hantu harashyirwaho ikimenyetso. Hashyireho muri uru ruzinduko.',
+    'auditor.sites.accuracy': 'GPS kugeza kuri m {metres}',
+    'auditor.sites.sells_direct.yes':
+        'Igurisha abantu hano mu buryo butaziguye',
+    'auditor.sites.sells_direct.no':
+        'Ntigurisha abantu hano mu buryo butaziguye',
+    'auditor.sites.move': 'Aho hantu harimutse: shyira ikimenyetso ahashya',
+    'auditor.sites.close': 'Aho hantu harafunze',
+    'auditor.sites.pin_first': 'Shyira ikimenyetso aha hantu',
+    'auditor.sites.pin_another': 'Shyira ikimenyetso ahandi hantu',
+    'auditor.sites.form.new': 'Shyira ikimenyetso aho uhagaze',
+    'auditor.sites.form.moved':
+        '{site} harimutse. Shyira ikimenyetso ahashya uhagaze.',
+    'auditor.sites.form.label': 'Izina ry’aho hantu',
+    'auditor.sites.form.street': 'Aderesi y’umuhanda',
+    'auditor.sites.form.district': 'Akarere',
+    'auditor.sites.form.choose': 'Hitamo akarere',
+    'auditor.sites.form.sells_direct':
+        'Ubucuruzi bugurisha abantu hano mu buryo butaziguye?',
+    'auditor.sites.form.yes': 'Yego',
+    'auditor.sites.form.no': 'Oya',
+    'auditor.sites.form.sells_direct_hint':
+        'Yego ku maduka, resitora, salo, amavuriro na farumasi. Oya ku bigurisha cyane cyane ibindi bigo cyangwa kuri interineti gusa. Ahavuzwe Yego honyine ni ho hashobora gutanga inyungu y’umushoramari.',
+    'auditor.sites.form.locating': 'Turimo gusoma aho uri…',
+    'auditor.sites.form.submit': 'Shyira ikimenyetso aho ndi',
+    'auditor.sites.form.cancel': 'Hagarika',
+    'auditor.sites.form.privacy':
+        'Ikimenyetso gikoreshwa gusa mu kwerekana aho hantu nyirizina, kugenzura iscan y’inyungu kuri kaisse no ku butumwa bwo hafi.',
+    'auditor.sites.refused':
+        'Ntitwashoboye kubika ikimenyetso. Ongera ufungure urupapuro wongere ugerageze.',
+    'auditor.sites.position.unsupported':
+        'Iyi mushakisha ntishobora gusoma aho uri. Fungura akazi muri mushakisha ya telefoni yawe.',
+    'auditor.sites.position.denied':
+        'Aho uri harabujijwe. Emerera Rozine kubona aho uri mu igenamiterere rya telefoni, wongere ugerageze.',
+    'auditor.sites.position.unavailable':
+        'Aho uri ntihashoboye gusomwa. Sohoka hanze, utegereze gato wongere ugerageze.',
+    'business.map.title': 'Ubucuruzi bwawe ku ikarita y’abashoramari',
+    'business.map.intro':
+        'Umugenzuzi wawe ashyira ikimenyetso kuri buri hantu hawe mu ruzinduko. Uhitamo ibyo abashoramari babona, kandi ushobora kubihindura igihe icyo ari cyo cyose.',
+    'business.map.no_sites':
+        'Nta hantu harashyirwaho ikimenyetso. Umugenzuzi wawe azagishyiraho mu ruzinduko rutaha.',
+    'business.map.question': 'Ibyo abashoramari babona ku ikarita',
+    'business.map.choice.exact': 'Aho hantu nyirizina',
+    'business.map.choice.exact.hint':
+        'Ikimenyetso kuri buri hantu. Abafite inyandiko zawe babona inzira n’ubutumwa iyo bari hafi.',
+    'business.map.choice.district': 'Akarere gusa',
+    'business.map.choice.district.hint':
+        'Uruziga ku karere kawe n’izina ryawe. Aho uri ntihigera herekanwa.',
+    'business.map.choice.hidden': 'Bihishe',
+    'business.map.choice.hidden.hint':
+        'Ubucuruzi bwawe ntibugaragara ku ikarita.',
+    'business.map.save': 'Bika igenamiterere ry’ikarita',
+    'business.map.saving': 'Turimo kubika…',
+    'business.map.saved': 'Igenamiterere ry’ikarita ryabitswe.',
+    'business.map.privacy':
+        'Icyo uhitamo cyose, Rozine ibika aho hantu hemejwe kugira ngo igenzure inyungu kuri kaisse. Ntihigera herekanwa keretse uhisemo Aho hantu nyirizina.',
+    'business.publish.map_required':
+        'Hitamo ibyo abashoramari babona ku ikarita hejuru mbere yo gutangaza ubusabe bwawe bwa mbere.',
     'auditor.visit.site.title': 'Aho ujya',
     'auditor.visit.site.map': 'Fungura ku ikarita',
     'auditor.visit.site.call': 'Hamagara {phone}',

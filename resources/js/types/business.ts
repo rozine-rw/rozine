@@ -1313,7 +1313,27 @@ export type CompanyRegistration = {
     signatories_required: number;
 };
 
+/** How much of the business's verified locations investors see (BRS v4.1 MAP-R01). */
+export type MapVisibility = 'exact' | 'district' | 'hidden';
+
+/** The business's map setting: its pinned sites (no coordinates) and its choice. */
+export type BusinessMapSetting = {
+    visibility: MapVisibility | null;
+    sites: {
+        id: string;
+        label: string;
+        street: string;
+        district: string;
+        sells_direct: boolean;
+        pinned_at: string;
+    }[];
+    /** Null without `business.profile.update`. */
+    save: { url: string; method: 'put' } | null;
+};
+
 export type BusinessProfileProps = {
+    /** Sent with every section; shown under Company information. */
+    map?: BusinessMapSetting;
     business: {
         name: string;
         address_line: string;
@@ -1910,6 +1930,15 @@ export type C3BusinessPublishProps = {
     /** The published listing: its zero-fee receipt and the campaign it opened. */
     listing: { receipt: Receipt; campaign: RouteLink } | null;
     allowed_actions: 'application.publish'[];
+    /**
+     * BRS v4.1 MAP-R01: the map choice, made here before the first raise (`required`); null once
+     * the listing is published.
+     */
+    map?: {
+        required: boolean;
+        visibility: MapVisibility | null;
+        save: { url: string; method: 'put' } | null;
+    } | null;
     actions: { publish: RouteAction };
     links: {
         close: RouteLink;
