@@ -92,8 +92,7 @@ final readonly class GetPortfolioMap
             return null;
         }
         $district = (string) $card['district'];
-        /** @var array<string, array{0: float, 1: float}> $centres */
-        $centres = config('rwanda.district_centres');
+        $centres = DistrictCentres::CENTRES;
         $sites = $visibility === 'exact' ? array_map(fn (array $site): array => ['id' => $site['id'], 'label' => $site['label'],
             'latitude' => (float) $site['latitude'], 'longitude' => (float) $site['longitude']], $this->sites->located($businessId)) : [];
         if ($visibility === 'exact' && $sites === []) {
