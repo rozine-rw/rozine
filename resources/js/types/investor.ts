@@ -1048,7 +1048,8 @@ export type InvestorAllowedAction =
     | 'primary.reserve'
     | 'primary.confirm'
     | 'primary.release'
-    | 'primary.cancel';
+    | 'primary.cancel'
+    | 'wallet.move_sale_proceeds';
 
 /* Wallet (v2 §2a) ------------------------------------------------------------------------- */
 
@@ -1067,6 +1068,11 @@ export type WalletBalances = {
     pending_deposits: Money;
     /** Cash held for withdrawals the provider has not yet paid or returned; outside `total`. */
     pending_withdrawals: Money;
+    /**
+     * The Sale proceeds wallet (BRS v4.1 LED-R07): resale money kept apart from the main wallet,
+     * never reinvested automatically; it moves to the main wallet or is withdrawn. Inside `total`.
+     */
+    sale_proceeds?: Money;
 };
 
 /** Explicitly synthetic and versioned in fixtures; never frozen as live policy (H6). */
@@ -1123,6 +1129,8 @@ export type WithdrawalTerms = {
     minimum: Money;
     maximum: Money;
     charge: Money;
+    /** Which wallet the quote reads: the main wallet, or Sale proceeds (LED-R07). */
+    source?: 'main' | 'sale_proceeds';
     /** The server's reading of an entered amount; null until one is entered. */
     quote: WithdrawalQuote | null;
 };
@@ -1390,10 +1398,19 @@ export type C3InvestorWalletProps = InvestorPageContract & {
         operation: RouteLink;
         /** The withdrawal operation lookup, with the same token. */
         withdraw_operation: RouteLink;
+        /** The withdraw panel reading the Sale proceeds wallet (LED-R07). */
+        withdraw_sale_proceeds?: RouteLink;
+        /** The Sale proceeds move lookup, with the same token. */
+        move_operation?: RouteLink;
         /** The change beacon (S4-E), with its render-time cursor; null in previews. */
         changes?: RouteLink | null;
     };
-    actions: { deposit: RouteAction; withdraw: RouteAction };
+    actions: {
+        deposit: RouteAction;
+        withdraw: RouteAction;
+        /** Moves Sale proceeds to the main wallet (LED-R07). */
+        move_sale_proceeds?: RouteAction;
+    };
     preview_outcome?: C3PreviewOutcome<'wallet.deposit' | 'wallet.withdraw'>;
 };
 

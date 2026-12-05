@@ -8,9 +8,11 @@ use App\Application\Operations\ReadChanges;
 use App\Application\Wallet\FindWalletOperation;
 use App\Application\Wallet\GetInvestorWallet;
 use App\Application\Wallet\GetInvestorWalletStatement;
+use App\Application\Wallet\MoveSaleProceeds;
 use App\Application\Wallet\RecordDepositIntent;
 use App\Application\Wallet\RecordWithdrawal;
 use App\Http\Requests\Investor\DepositRequest;
+use App\Http\Requests\Investor\MoveSaleProceedsRequest;
 use App\Http\Requests\Investor\ShowWalletOperationRequest;
 use App\Http\Requests\Investor\ShowWalletRequest;
 use App\Http\Requests\Investor\ShowWalletStatementRequest;
@@ -33,7 +35,7 @@ class InvestorWalletController extends Controller
         $context = $request->validated('identity_context_revision');
         $cursor = $this->changes->cursor((int) $request->user()?->getAuthIdentifier());
         $resource = new InvestorWalletResource([...$this->commandsFor($request, $this->wallet->handle((int) $request->user()?->getAuthIdentifier(),
-            $context === null ? null : (int) $context, $request->safe()->only(['kind', 'amount', 'movement', 'period', 'before', 'receipt']))), 'changes_cursor' => $cursor]);
+            $context === null ? null : (int) $context, $request->safe()->only(['kind', 'source', 'amount', 'movement', 'period', 'before', 'receipt']))), 'changes_cursor' => $cursor]);
 
         return $request->routeIs('api.*') ? $resource : Inertia::render('investor/wallet', $resource->resolve($request));
     }
@@ -69,9 +71,23 @@ class InvestorWalletController extends Controller
     {
         $result = $action->handle((int) $request->user()?->getAuthIdentifier(), (int) $request->validated('identity_context_revision'),
             (string) $request->validated('request_id'), ['currency' => (string) $request->validated('amount.currency'), 'amount' => (string) $request->validated('amount.amount')],
-            (string) $request->validated('method_id'));
+            (string) $request->validated('method_id'), (string) $request->validated('source', 'main'));
 
         return $this->present($request, $result, 'wallet.withdraw');
+    }
+
+    /** Moves Sale proceeds to the main wallet (LED-R07); the page reloads its own balances. */
+    public function moveSaleProceeds(MoveSaleProceedsRequest $request, MoveSaleProceeds $action): OperationResource
+    {
+        $context = (int) $request->validated('identity_context_revision');
+        $result = $action->handle((int) $request->user()?->getAuthIdentifier(), $context, (string) $request->validated('request_id'),
+            ['currency' => (string) $request->validated('amount.currency'), 'amount' => (string) $request->validated('amount.amount')]);
+        $receipt = $result['data']['receipt'] ?? null;
+        if ($result['status'] === 'completed' && is_array($receipt)) {
+            $receipt = [...$receipt, 'link' => InvestorWalletResource::lookup($request, $context, (string) $receipt['request_id'], 'wallet.move_sale_proceeds')];
+        }
+
+        return new OperationResource([...$result, 'data' => ['receipt' => $receipt, 'current' => null, 'next' => null]]);
     }
 
     public function operation(ShowWalletOperationRequest $request, FindWalletOperation $action): OperationResource

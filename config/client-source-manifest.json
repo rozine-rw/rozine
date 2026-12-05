@@ -248,6 +248,7 @@
         "resources/js/routes/api/v1/investor/verification/index.ts",
         "resources/js/routes/api/v1/investor/wallet/index.ts",
         "resources/js/routes/api/v1/investor/wallet/operations/index.ts",
+        "resources/js/routes/api/v1/investor/wallet/sale_proceeds/index.ts",
         "resources/js/routes/api/v1/staff-access/index.ts",
         "resources/js/routes/api/v1/staff/applications/index.ts",
         "resources/js/routes/api/v1/staff/applications/operations/index.ts",
@@ -367,6 +368,7 @@
         "resources/js/routes/investor/verification/index.ts",
         "resources/js/routes/investor/wallet/index.ts",
         "resources/js/routes/investor/wallet/operations/index.ts",
+        "resources/js/routes/investor/wallet/sale_proceeds/index.ts",
         "resources/js/routes/legal/index.ts",
         "resources/js/routes/login-alerts/index.ts",
         "resources/js/routes/login/index.ts",
@@ -973,8 +975,8 @@
         "resources/js/pages/welcome.tsx"
     ],
     "counts": {
-        "totalTrackedSources": 942,
-        "generated": 418,
+        "totalTrackedSources": 944,
+        "generated": 420,
         "declarationOnly": 23,
         "authoredExecutable": 501
     },

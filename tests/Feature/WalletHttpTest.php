@@ -59,15 +59,17 @@ it('renders the live wallet with real routes, the literal lookup token and nothi
             'withdraw' => ['url' => '/investor/wallet?kind=withdraw', 'method' => 'get'],
             'withdraw_operation' => ['url' => '/investor/wallet-operations/{request_id}?command=wallet.withdraw&identity_context_revision=1', 'method' => 'get']])
         ->and($props['actions'])->toBe(['deposit' => ['url' => '/investor/wallet/deposits', 'method' => 'post'],
-            'withdraw' => ['url' => '/investor/wallet/withdrawals', 'method' => 'post']])
+            'withdraw' => ['url' => '/investor/wallet/withdrawals', 'method' => 'post'],
+            'move_sale_proceeds' => ['url' => '/investor/wallet/sale-proceeds/transfers', 'method' => 'post']])
         ->and($props['wallet'])->toBe(['revision' => 0, 'status' => 'active', 'restriction' => null, 'total' => ['currency' => 'RWF', 'amount' => '0'],
             'breakdown' => ['available' => ['currency' => 'RWF', 'amount' => '0'], 'held' => ['currency' => 'RWF', 'amount' => '0'], 'committed' => ['currency' => 'RWF', 'amount' => '0']],
+            'sale_proceeds' => ['currency' => 'RWF', 'amount' => '0'],
             'pending_deposits' => ['currency' => 'RWF', 'amount' => '0'], 'pending_withdrawals' => ['currency' => 'RWF', 'amount' => '0']])
         ->and($props['funding'])->toBe(['kind' => null, 'policy' => ['version' => $fixture['policy']->version, 'synthetic' => true,
             'fee' => ['currency' => 'RWF', 'amount' => '0'], 'minimum' => ['currency' => 'RWF', 'amount' => '1000'], 'maximum' => ['currency' => 'RWF', 'amount' => '1000000']],
             'methods' => [['id' => $fixture['method']->id, 'kind' => 'mtn', 'label' => 'MTN MoMo', 'masked' => '+250 788 ···· 456']], 'picks' => [], 'quote' => null,
             'withdrawal' => ['version' => 'LED-R04/2026-10', 'minimum' => ['currency' => 'RWF', 'amount' => '1000'], 'maximum' => ['currency' => 'RWF', 'amount' => '2000000'],
-                'charge' => ['currency' => 'RWF', 'amount' => '0'], 'quote' => null]])
+                'charge' => ['currency' => 'RWF', 'amount' => '0'], 'source' => 'main', 'quote' => null]])
         ->and([$props['holds'], $props['deposits'], $props['withdrawals'], $props['receipt'], $props['earnings']])->toBe([[], [], [], null, null])
         ->and($props['exports'])->toBe(['csv' => ['url' => '/investor/wallet/statement.csv', 'method' => 'get'], 'pdf' => ['url' => '/investor/wallet/statement.pdf', 'method' => 'get']])
         ->and(InvestorWallet::query()->where('party_id', $fixture['party']->id)->exists())->toBeFalse();

@@ -128,11 +128,15 @@ it('pays exactly the holders at collection when a resale of the note settles at 
     // Final holder balances: each moved by exactly its payouts plus its side of the resale.
     foreach ($parties as $partyId) {
         $paid = (int) $payouts->where('party_id', $partyId)->sum(fn (object $row): int => (int) $row->net);
+        // The seller's proceeds go to their Sale proceeds wallet (LED-R07), never to the main wallet.
         $resale = match ($partyId) {
-            $seller->party_id => (int) $transfer->seller_receives,
             $buyer['party']->id => (int) $buyerHeld - (int) $transfer->gross,
             default => 0,
         };
         expect(servicingAvailable($partyId))->toBe($before[$partyId] + $paid + $resale);
     }
+    expect((int) DB::table('ledger_lines')->join('ledger_accounts', 'ledger_accounts.id', '=', 'ledger_lines.account_id')
+        ->join('investor_wallets', 'investor_wallets.id', '=', 'ledger_accounts.wallet_id')->where('investor_wallets.party_id', $seller->party_id)
+        ->where('ledger_accounts.kind', 'investor_sale_proceeds')->where('ledger_lines.direction', 'credit')->sum('ledger_lines.amount'))
+        ->toBe((int) $transfer->seller_receives);
 });

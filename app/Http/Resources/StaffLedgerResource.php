@@ -42,6 +42,7 @@ class StaffLedgerResource extends JsonResource
         'primary_issue' => 'disbursement', 'disbursement_payout' => 'disbursement', 'disbursement_platform_fee' => 'platform_fee', 'business_repayment_debit' => 'repayment',
         'servicing_payout' => 'distribution', 'investor_correction' => 'contra', 'business_correction' => 'contra',
         'secondary_hold' => 'secondary', 'secondary_release' => 'secondary', 'secondary_purchase' => 'secondary', 'secondary_sale' => 'secondary',
+        'sale_proceeds_transfer' => 'secondary',
     ];
 
     /** Each platform account's name and code. */
@@ -57,7 +58,7 @@ class StaffLedgerResource extends JsonResource
     /** Each wallet bucket's name and code. */
     private const BUCKETS = [
         'investor_available' => ['available', 'INV-AVL'], 'investor_held' => ['held', 'INV-HLD'], 'investor_committed' => ['committed', 'INV-CMT'],
-        'investor_withdrawing' => ['withdrawing', 'INV-WDR'], 'business_available' => ['available', 'BIZ-AVL'], 'business_withdrawing' => ['withdrawing', 'BIZ-WDR'],
+        'investor_withdrawing' => ['withdrawing', 'INV-WDR'], 'investor_sale_proceeds' => ['sale proceeds', 'INV-SLP'], 'business_available' => ['available', 'BIZ-AVL'], 'business_withdrawing' => ['withdrawing', 'BIZ-WDR'],
     ];
 
     /** @return array<string, mixed> */

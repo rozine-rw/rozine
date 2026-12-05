@@ -28,7 +28,7 @@ final class EloquentAccountClosures implements AccountClosures
     /** The placeholder sign-in email a closed account keeps, so its own address can register again. */
     public const RELEASED_EMAIL = 'closed-account-%d@closed.rozine.invalid';
 
-    private const INVESTOR_BUCKETS = ['investor_available', 'investor_held', 'investor_committed', 'investor_withdrawing'];
+    private const INVESTOR_BUCKETS = ['investor_available', 'investor_held', 'investor_committed', 'investor_withdrawing', 'investor_sale_proceeds'];
 
     public function __construct(private NoteRepayments $notes) {}
 

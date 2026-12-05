@@ -21,6 +21,7 @@ use Illuminate\Support\Carbon;
  * @property string $amount
  * @property string $provider_charge
  * @property string $received
+ * @property string $source_bucket
  * @property string $currency
  * @property string $provider
  * @property string $provider_reference
