@@ -14,16 +14,29 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
+use Illuminate\Testing\PendingCommand;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\AccountFreezeFixture;
 use Tests\Support\InvestorWalletFixture;
 use Tests\Support\PrimaryReservationFixture;
+use Tests\TestCase;
 
 /*
  * Automatic investing (BRS v4.1 INV-R04, INV-R07, INV-R09, INV-R10), Auto-Deploy for an institution:
  * the investor's settings, the engine that places waiting main-wallet money into open raises through
  * the ordinary checkout, the notice of each automatic commitment and the monthly budget reminder.
  */
+
+/** Runs an Artisan command with output assertions available. */
+function automaticCommand(TestCase $test, string $command): PendingCommand
+{
+    $pending = $test->artisan($command);
+    if (! $pending instanceof PendingCommand) {
+        throw new LogicException('Interactive command testing must be enabled.');
+    }
+
+    return $pending;
+}
 
 /** The deal catalogue with the published label and sector set, so the rules under test do not depend on the fixture's rating. */
 function automaticCatalogue(string $band, string $industry): void
@@ -120,7 +133,7 @@ it('places waiting money into an open raise, at most 10% of the wallet per busin
     ($this->settings)()->assertSessionHasNoErrors();
     $expected = ($this->expected)();
 
-    $this->artisan('primary:auto-invest')->expectsOutputToContain("Placed {$expected} units in 1 commitments across 1 raises; 0 failed.")->assertSuccessful();
+    automaticCommand($this, 'primary:auto-invest')->expectsOutputToContain("Placed {$expected} units in 1 commitments across 1 raises; 0 failed.")->assertSuccessful();
 
     $commitment = PrimaryCommitment::query()->sole();
     $automatic = DB::table('automatic_commitments')->sole();
@@ -201,15 +214,15 @@ it('reminds an investor short of their monthly budget from day 20, once a month,
     ($this->settings)(['monthly_budget' => 1000000])->assertSessionHasNoErrors();
     expect($reminders->handle($month->addMonthNoOverflow()->setDay(25)))->toBe(1)
         ->and($reminders->handle($month->setDay(27)))->toBe(0);
-    $this->artisan('primary:remind-budgets')->assertSuccessful();
+    automaticCommand($this, 'primary:remind-budgets')->assertSuccessful();
 });
 
 it('keeps the engine and the reminders off in production until it is switched on', function (): void {
     app()->detectEnvironment(fn (): string => 'production');
 
     try {
-        $this->artisan('primary:auto-invest')->expectsOutputToContain('Automatic investing is off in production.')->assertSuccessful();
-        $this->artisan('primary:remind-budgets')->expectsOutputToContain('Automatic investing is off in production.')->assertSuccessful();
+        automaticCommand($this, 'primary:auto-invest')->expectsOutputToContain('Automatic investing is off in production.')->assertSuccessful();
+        automaticCommand($this, 'primary:remind-budgets')->expectsOutputToContain('Automatic investing is off in production.')->assertSuccessful();
     } finally {
         app()->detectEnvironment(fn (): string => 'testing');
     }

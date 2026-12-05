@@ -49,7 +49,7 @@ final class EloquentAutomaticInvestingStore implements AutomaticInvestingStore
             $revision = (int) DB::table('automatic_investing_settings')->where('party_id', $partyId)->max('revision') + 1;
             $row = ['id' => strtolower((string) Str::ulid()), 'party_id' => $partyId, 'revision' => $revision, 'enabled' => $input['enabled'],
                 'monthly_budget' => $input['monthly_budget'], 'style' => $input['style'], 'reinvest' => $input['reinvest'],
-                'excluded_sectors' => json_encode(array_values($input['excluded_sectors']), JSON_THROW_ON_ERROR),
+                'excluded_sectors' => json_encode($input['excluded_sectors'], JSON_THROW_ON_ERROR),
                 'actor_user_id' => $actorUserId, 'created_at' => now('UTC')->format('Y-m-d H:i:s.u')];
             DB::table('automatic_investing_settings')->insert($row);
 
@@ -64,6 +64,7 @@ final class EloquentAutomaticInvestingStore implements AutomaticInvestingStore
             FROM (SELECT DISTINCT ON (party_id) * FROM automatic_investing_settings ORDER BY party_id, revision DESC) s
             JOIN LATERAL (SELECT id, context_revision, created_at FROM users WHERE users.party_id = s.party_id ORDER BY id LIMIT 1) u ON true
             WHERE s.enabled ORDER BY s.party_id');
+        /** @var list<object{id: string, party_id: string, revision: int|string, enabled: bool, monthly_budget: int|string, style: string, reinvest: bool, excluded_sectors: string, created_at: string, user_id: int|string, context_revision: int|string, account_since: string, institution: bool}> $rows */
 
         return array_map(fn (object $row): array => ['party_id' => (string) $row->party_id, 'user_id' => (int) $row->user_id,
             'context_revision' => (int) $row->context_revision, 'account_since' => (string) $row->account_since, 'institution' => (bool) $row->institution,
@@ -119,6 +120,7 @@ final class EloquentAutomaticInvestingStore implements AutomaticInvestingStore
         $rows = DB::select('SELECT r.business_campaign_id, c.business_id, sum(r.principal)::text AS principal
             FROM primary_reservations r JOIN business_campaigns c ON c.id = r.business_campaign_id
             WHERE r.party_id = ? AND '.self::STATE." IN ('held', 'confirmed') GROUP BY r.business_campaign_id, c.business_id ORDER BY r.business_campaign_id", [$partyId]);
+        /** @var list<object{business_campaign_id: string, business_id: string, principal: string}> $rows */
 
         return array_map(fn (object $row): array => ['campaign_id' => (string) $row->business_campaign_id, 'business_id' => (string) $row->business_id,
             'principal' => (int) $row->principal], $rows);
@@ -148,6 +150,7 @@ final class EloquentAutomaticInvestingStore implements AutomaticInvestingStore
                 a.created_at FROM automatic_commitments a JOIN primary_reservations r ON r.id = a.primary_reservation_id
                 LEFT JOIN primary_commitments c ON c.primary_reservation_id = a.primary_reservation_id
             WHERE a.party_id = ? ORDER BY a.created_at DESC, a.id DESC LIMIT ?', [$partyId, $limit]);
+        /** @var list<object{id: string, business_campaign_id: string, primary_reservation_id: string, commitment_id: string|null, units: int|string, share: string, state: string, created_at: string}> $rows */
 
         return array_map(fn (object $row): array => ['id' => (string) $row->id, 'campaign_id' => (string) $row->business_campaign_id,
             'reservation_id' => (string) $row->primary_reservation_id, 'commitment_id' => $row->commitment_id === null ? null : (string) $row->commitment_id,

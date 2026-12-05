@@ -125,7 +125,7 @@ final readonly class ManageAutomaticInvesting
         $sectors = array_unique([...array_map(fn (array $deal): string => (string) $deal['industry'], $this->catalogue->deals()), ...$excluded]);
         sort($sectors);
 
-        return array_values($sectors);
+        return $sectors;
     }
 
     /**
