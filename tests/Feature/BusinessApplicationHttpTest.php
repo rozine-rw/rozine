@@ -3,12 +3,15 @@
 declare(strict_types=1);
 
 use App\Application\Business\RecordIsolatedBusinessCreditFacts;
+use App\Domain\Underwriting\ApplicationUnderwriting;
+use App\Domain\Underwriting\FlatReturnPricing;
 use App\Models\BusinessApplication;
 use App\Models\BusinessApplicationQuote;
 use App\Models\BusinessApplicationSignature;
 use App\Models\BusinessApplicationSubmission;
 use App\Models\BusinessApplicationVersion;
 use App\Models\BusinessExposureReservation;
+use App\Models\LedgerEntry;
 use App\Models\RoleMembership;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
@@ -76,6 +79,26 @@ it('creates and resumes the same application using the supplied next route acros
     $this->getJson('/api/v1/business/application-operations/'.$body['request_id'].'?command=create&identity_context_revision=1')->assertOk()
         ->assertJsonPath('operation_id', $created['operation_id'])->assertJsonPath('allowed_actions', []);
     expect(BusinessApplication::query()->count())->toBe(1)->and(BusinessApplicationVersion::query()->count())->toBe(1);
+});
+
+it('cannot select the disconnected v4.1 model through client supplied quote policy fields', function (): void {
+    $fixture = QuoteFixture::make();
+    Sanctum::actingAs($fixture['audit']['authority']['users'][0], ['business:read', 'business:command']);
+    $path = '/api/v1/business/'.$fixture['audit']['business'].'/applications/'.$fixture['application']->id;
+    $page = $this->getJson($path)->assertOk()->json('data');
+    $before = LedgerEntry::query()->count();
+    $body = [...applicationHttpEnvelope(2), 'target' => '12000000', 'term_months' => 6, 'evidence_version' => $page['evidence']['version'],
+        'money_model' => 'brs-4.1', 'policy_version' => 'brs-4.1-uw-r05', 'pricing_label' => 'Strong',
+        'business_rate' => '14.5', 'investor_return_rate' => '12.5', 'platform_fee_percent' => '2', 'investor_earnings_fee_percent' => '0'];
+    $first = $this->postJson($path.'/evaluate', $body)->assertOk()->assertJsonPath('code', 'APPLICATION_EVALUATED')
+        ->assertJsonPath('data.quote.rate_pct', '11.1')->assertJsonPath('data.quote.total.amount', '11998800')->json();
+    $quote = BusinessApplicationQuote::query()->sole();
+    expect($quote->payload['result']['policy_version'])->toBe(FlatReturnPricing::POLICY_VERSION)
+        ->and($quote->payload['result']['calculation_version'])->toBe(ApplicationUnderwriting::VERSION)
+        ->and(LedgerEntry::query()->count())->toBe($before);
+    $this->postJson($path.'/evaluate', [...$body, 'money_model' => 'legacy', 'business_rate' => '0'])->assertOk()
+        ->assertJsonPath('operation_id', $first['operation_id'])->assertJsonPath('data', $first['data']);
+    $this->assertDatabaseCount('business_application_quotes', 1);
 });
 
 it('executes save evaluate lower selection review submit and immutable lookup with a real scoped bearer token', function (): void {
