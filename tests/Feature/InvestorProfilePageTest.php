@@ -71,7 +71,9 @@ it('shows the account, its verified state and its verified funding methods, with
             'statements' => $profile('?section=statements'), 'help' => $profile('?section=help'), 'terms' => $profile('?section=terms'),
             'privacy' => $profile('?section=privacy'), 'disclaimers' => $profile('?section=disclaimers'), 'automation' => $profile('?section=automation'),
             'verification' => ['url' => '/investor/verified', 'method' => 'get'], 'security_settings' => ['url' => '/settings/security', 'method' => 'get']])
-        ->and($props['actions'])->toBe(['link_account' => ['url' => '/investor/profile/linked-accounts', 'method' => 'post'], 'logout' => ['url' => '/logout', 'method' => 'post']])
+        ->and($props['actions'])->toBe(['link_account' => ['url' => '/investor/profile/linked-accounts', 'method' => 'post'], 'logout' => ['url' => '/logout', 'method' => 'post'],
+            'save_automation' => ['url' => '/investor/profile/automatic-investing', 'method' => 'post']])
+        ->and($props['automation'])->toBeNull()
         ->and(array_keys($props['links']))->toEqualCanonicalizing(array_keys(profilePageFixture('investor-profile-automation')['links']));
 
     foreach (['personal', 'plan', 'security', 'statements', 'help'] as $section) {

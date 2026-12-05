@@ -224,6 +224,10 @@ final readonly class EloquentPartyNotices implements PartyNotices
                 ($facts['scope'] ?? 'note') === 'market'),
             PartyNoticeKind::ResaleReopened => ResaleUpdate::reopened($facts['title'], $facts['reason'], route('investor.market')),
             PartyNoticeKind::Announcement => new PlatformAnnouncement($facts['subject'], $facts['body'], route('dashboard')),
+            PartyNoticeKind::BudgetReminder => new PlatformAnnouncement(__('Top up for your :month investing budget', ['month' => $facts['month_name']]),
+                __('Your monthly investing budget is RWF :budget. So far this month RWF :received has reached your wallet and RWF :due of payouts are still due, so add RWF :gap to reach it. Automatic investing places everything in your main wallet, whatever the budget.',
+                    ['budget' => number_format((int) $facts['budget']), 'received' => number_format((int) $facts['received']), 'due' => number_format((int) $facts['due']),
+                        'gap' => number_format((int) $facts['gap'])]), route('investor.wallet')),
             PartyNoticeKind::RoleApplicationRejected => OnboardingUpdate::roleRejected(self::role($facts), $facts['company'] ?? null, $facts['note'] ?? '', route('dashboard')),
             default => VerificationDecided::rejected($facts['reason'], route('investor.verification'), $items),
         };
