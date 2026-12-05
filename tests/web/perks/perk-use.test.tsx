@@ -177,7 +177,7 @@ describe('use perk', () => {
         );
         expect(
             screen.queryByRole('link', { name: 'Use a perk at the counter' }),
-        ).toBeNull();
+        ).not.toBeInTheDocument();
     });
 });
 
@@ -227,6 +227,6 @@ describe('green screen', () => {
         );
         expect(
             screen.queryByRole('button', { name: 'Discount applied' }),
-        ).toBeNull();
+        ).not.toBeInTheDocument();
     });
 });
