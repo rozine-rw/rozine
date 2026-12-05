@@ -110,6 +110,8 @@ test('a proposal is refused outside its range, at the value in force, without a 
 
     $this->actingAs($founder)->post('/admin/policies/changes', proposal('institution_reminder_day', '31'))->assertSessionHasErrors('value');
     $this->actingAs($founder)->post('/admin/policies/changes', proposal('investor_cap_percent', '10'))->assertSessionHasErrors('value');
+    $this->actingAs($founder)->post('/admin/policies/changes', proposal('raise_open_percent', '0'))->assertSessionHasErrors('value');
+    $this->actingAs($founder)->post('/admin/policies/changes', proposal('raise_open_percent', '101'))->assertSessionHasErrors('value');
     $this->actingAs($founder)->post('/admin/policies/changes', proposal('unknown_rule', '10'))->assertSessionHasErrors('key');
     $this->actingAs($founder)->post('/admin/policies/changes', proposal('investor_cap_percent', '15', ' '))->assertSessionHasErrors('reason');
     $this->actingAs($founder)->post('/admin/policies/changes', proposal('institution_min_commitment', '25,000,000'))->assertSessionHasNoErrors();

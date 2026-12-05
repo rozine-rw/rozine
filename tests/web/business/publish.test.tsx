@@ -525,3 +525,87 @@ describe('Map choice before the first raise (BRS v4.1 MAP-R01)', () => {
         ).not.toBeInTheDocument();
     });
 });
+
+describe('A raise scheduled to open (BRS v4.1 NOTE-R03)', () => {
+    const scheduled = {
+        scheduled_at: '2026-12-05T08:00:00+00:00',
+        position: 2,
+        matched_pct: 45,
+        open_pct: 80,
+        expected_on: '2027-01-01',
+        blocked_by: null,
+        refresh_requested: false,
+    };
+
+    it('shows the money ready, its place in line and the expected date, with no Publish', () => {
+        renderWithUser(
+            <BusinessPublish
+                {...props(releasedFixture)}
+                allowed_actions={[]}
+                scheduled={scheduled}
+            />,
+        );
+        const view = within(sheet());
+
+        expect(view.getByText('Scheduled to open')).toBeInTheDocument();
+        expect(
+            view.getByText(/as soon as automatic-investing money for 80%/),
+        ).toBeInTheDocument();
+        expect(view.getByRole('progressbar')).toHaveAccessibleName(
+            'Investor money ready',
+        );
+        expect(
+            view.getByRole('progressbar', { value: { now: 45 } }),
+        ).toBeInTheDocument();
+        expect(view.getByText('45% of 80% needed')).toBeInTheDocument();
+        expect(
+            view.getAllByRole('term').map((term) => term.textContent),
+        ).toEqual(['Expected to open', 'Place in line', 'Scheduled']);
+        expect(view.getAllByRole('definition')[0]).toHaveTextContent('2027');
+        expect(view.getAllByRole('definition')[1]).toHaveTextContent('2');
+        expect(view.queryByRole('status')).not.toBeInTheDocument();
+        expect(
+            view.queryByRole('button', { name: 'Publish' }),
+        ).not.toBeInTheDocument();
+        expect(
+            view.getByRole('link', { name: 'Back to Home' }),
+        ).toBeInTheDocument();
+    });
+
+    it('explains what blocks it, asks for fresh statements and shows an unknown date', () => {
+        renderWithUser(
+            <BusinessPublish
+                {...props(releasedFixture)}
+                allowed_actions={[]}
+                scheduled={{
+                    ...scheduled,
+                    position: null,
+                    expected_on: null,
+                    blocked_by: 'REPORT_NOT_CURRENT',
+                    refresh_requested: true,
+                }}
+            />,
+        );
+        const view = within(sheet());
+        const notes = view.getAllByRole('status');
+
+        expect(notes).toHaveLength(2);
+        expect(notes[1]).toHaveTextContent(/waited 14 days/);
+        expect(view.getByText('Not known yet')).toBeInTheDocument();
+        expect(view.queryByText('Place in line')).not.toBeInTheDocument();
+    });
+
+    it('explains an unnamed block generically', () => {
+        renderWithUser(
+            <BusinessPublish
+                {...props(releasedFixture)}
+                allowed_actions={[]}
+                scheduled={{ ...scheduled, blocked_by: 'SOMETHING_NEW' }}
+            />,
+        );
+
+        expect(within(sheet()).getByRole('status')).toHaveTextContent(
+            "A release check didn't pass.",
+        );
+    });
+});

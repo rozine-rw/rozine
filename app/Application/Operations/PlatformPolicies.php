@@ -175,6 +175,7 @@ final class PlatformPolicies
                 ['key' => 'institution_cap_percent', 'value' => $setting('institution_cap_percent').'%'],
                 ['key' => 'institution_min_commitment', 'value' => self::rwf($setting('institution_min_commitment'))],
                 ['key' => 'institution_reminder_day', 'value' => (string) $setting('institution_reminder_day')],
+                ['key' => 'raise_open_percent', 'value' => $setting('raise_open_percent').'%'],
                 ['key' => 'risk_statements', 'value' => (string) count(RiskStatements::STATEMENTS)]]),
             ...self::tab('kyc', null, [self::term('kyc_investor_id', 'required'), self::term('kyc_investor_selfie', 'required'),
                 self::term('kyc_investor_dob', 'required'), self::term('kyc_investor_address', 'not_collected'), self::term('kyc_business_rdb', 'required'),

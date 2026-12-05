@@ -58,6 +58,7 @@ use App\Application\Business\Contracts\NoteServicing;
 use App\Application\Business\Contracts\PrimaryCampaignSource;
 use App\Application\Business\Contracts\PublishedCampaignEvidence;
 use App\Application\Business\Contracts\ReadinessRequirementStore;
+use App\Application\Business\Contracts\ScheduledRaises;
 use App\Application\Business\Contracts\ServicingPayouts;
 use App\Application\Business\Contracts\ServicingRecord;
 use App\Application\Business\Contracts\ServicingStatements;
@@ -432,6 +433,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(BusinessCreditFactsStore::class, EloquentBusinessCreditFactsStore::class);
         $this->app->bind(BusinessApplicationStore::class, EloquentBusinessApplicationStore::class);
         $this->app->bind(BusinessCampaignStore::class, EloquentBusinessCampaignStore::class);
+        $this->app->bind(ScheduledRaises::class, EloquentBusinessCampaignStore::class);
         $this->app->bind(PrimaryCampaignSource::class, EloquentPrimaryCampaignSource::class);
         $this->app->bind(BusinessConnections::class, EloquentBusinessConnections::class);
         $this->app->bind(BusinessContacts::class, EloquentBusinessContacts::class);

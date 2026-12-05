@@ -1219,6 +1219,11 @@ const rw: Catalog = {
     'business.today.approved.sub_free':
         'Yitangaze ku bashoramari. Nta mafaranga yo gutangaza asabwa.',
     'business.today.approved.cta_free': 'Tangaza',
+    'business.today.scheduled.kicker': 'Ikusanya ryateganyijwe',
+    'business.today.scheduled.sub': 'Rizafunguka ku wa {date}',
+    'business.today.scheduled.sub_unknown':
+        'Ritegereje amafaranga y’abashoramari · {pct}% arahari',
+    'business.today.scheduled.cta': 'Reba',
     'business.today.cosign.kicker': 'Raporo y’igenzura yiteguye',
     'business.today.cosign.sub':
         'CPA wawe yarayifunze. Soma ibyabonetse. Nta mukono ukenewe.',
@@ -2513,6 +2518,10 @@ const rw: Catalog = {
         'Ikusanya rirangiye ritageze ku ntego',
     'admin.messaging.trigger.business.raise_funded':
         'Ikusanya rigeze ku ntego yaryo',
+    'admin.messaging.trigger.business.raise_opened':
+        'Ikusanya ryateganyijwe rirafunguka',
+    'admin.messaging.trigger.business.raise_refresh_due':
+        'Ikusanya ryateganyijwe rimaze iminsi 14 ritegereje',
     'admin.messaging.trigger.business.disbursement_sent':
         'Amafaranga yoherejwe mu ikofi y’ikigo',
     'admin.messaging.trigger.business.repayment_received':
@@ -2849,6 +2858,8 @@ const rw: Catalog = {
         'Ibyo ikigo kiyemeza byibuze · buri kwezi',
     'admin.policy.institution_reminder_day':
         "Kwibutsa kongeramo amafaranga bitangira · umunsi w'ukwezi",
+    'admin.policy.raise_open_percent':
+        "Ikusanya rifunguka · amafaranga y'ishoramari ryikora ahari",
     'admin.policy.hint.investor_cap_percent':
         'Igipimo umushoramari ku giti cye ashobora kugira mu bukusanyamari bumwe. Abashinze bemeza impinduka.',
     'admin.policy.hint.institution_cap_percent':
@@ -2857,6 +2868,8 @@ const rw: Catalog = {
         'Amafaranga make ikigo kiyemeza gushora buri kwezi binyuze kuri Auto-Deploy.',
     'admin.policy.hint.institution_reminder_day':
         "Umunsi ibigo bitangira kwibutswa kongeramo amafaranga y'ukwezi gutaha.",
+    'admin.policy.hint.raise_open_percent':
+        "Igice cy'ikusanya ishoramari ryikora rigomba kubasha kugura mbere y'uko rifunguka. 0% rifungura buri kusanya ako kanya. Abashinze bemeza impinduka.",
     'admin.role.founder': 'Uwashinze',
     'admin.role.access.founder': "Yemeza impinduka z'amategeko",
     'admin.role.supervisor': 'Umugenzuzi wa CMA',
@@ -8609,6 +8622,19 @@ const rw: Catalog = {
     'business.publish.published.disclosure': 'Itangazo ku mafaranga',
     'business.publish.published.campaign': 'Reba igikorwa cyo gukusanya',
     'business.publish.published.home': 'Subira ku Ahabanza',
+    'business.publish.scheduled.title': 'Ryateganyirijwe gufunguka',
+    'business.publish.scheduled.body':
+        '{title} rizafungurirwa abashoramari igihe amafaranga y’ishoramari ryikora angana na {pct}% y’intego yaryo azaba ahari. Amakusanya afunguka hakurikijwe uko yemejwe.',
+    'business.publish.scheduled.refresh':
+        'Ikusanya ryawe rimaze iminsi 14 ritegereje. Shyiraho raporo z’ukwezi guheruka kugira ngo ubushobozi bwaryo bwongere gusuzumwa. Nta gusurwa, nta kiguzi.',
+    'business.publish.scheduled.ready': 'Amafaranga y’abashoramari ahari',
+    'business.publish.scheduled.ready_of': '{ready}% kuri {needed}% akenewe',
+    'business.publish.scheduled.expected': 'Igihe rizafunguka',
+    'business.publish.scheduled.expected_unknown': 'Ntikiramenyekana',
+    'business.publish.scheduled.position': 'Umwanya ku murongo',
+    'business.publish.scheduled.since': 'Ryateganyijwe',
+    'business.publish.scheduled.note':
+        'Rimaze gufunguka, ikusanya ryawe rimara iminsi 30 uhereye uwo munsi. Turasuzuma buri minota mike kandi tuvugurura itariki buri munsi.',
     'business.campaign.investors.title': 'Abashoramari',
     'business.campaign.investors.all': 'Reba bose ({count}) ›',
     'business.campaign.investors.fewer': 'Erekana bake',
@@ -9218,6 +9244,13 @@ const rw: Catalog = {
     'investor.notices.business.raise_funded.title': 'Ikusanyamari ryuzuye',
     'investor.notices.business.raise_funded.body':
         '{title} yageze ku ntego yayo ya {principal}. Rozine iri gutegura kohereza amafaranga kuri konti yawe.',
+    'investor.notices.business.raise_opened.title': 'Ikusanya ryawe ryafunguwe',
+    'investor.notices.business.raise_opened.body':
+        '{title} ubu rifunguriwe abashoramari iminsi 30. Amafaranga y’ishoramari ryikora yari ahari.',
+    'investor.notices.business.raise_refresh_due.title':
+        'Shyiraho raporo z’imari ziheruka',
+    'investor.notices.business.raise_refresh_due.body':
+        '{title} rimaze iminsi 14 ritegereje gufunguka. Shyiraho raporo z’ukwezi guheruka kugira ngo ubushobozi bwaryo bwongere gusuzumwa. Nta gusurwa, nta kiguzi.',
     'investor.notices.business.disbursement_sent.title': 'Amafaranga yoherejwe',
     'investor.notices.business.disbursement_sent.body':
         '{amount} ya {title} yoherejwe kuri {account}.',
