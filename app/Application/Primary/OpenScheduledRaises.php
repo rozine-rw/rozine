@@ -18,8 +18,13 @@ use Carbon\CarbonImmutable;
  * and exclusions, from main-wallet money and payouts already due. At the opening share of the target
  * or more the raise opens; below it, it keeps its place and the Business sees the expected date.
  *
- * Money counted for a raise that cannot open yet is kept for it, so a later, smaller raise opens first
- * only with money the first raise does not need: its date never moves. A raise that has waited 14 days
+ * What counts is money no raise is already in line for. First, the money the engine will put into
+ * raises already open is set aside, in the engine's own order and limits (oldest listing first, 80%
+ * of a target in its first 12 hours, everything left after). Then money counted for a raise that
+ * cannot open yet is kept for it, so a later, smaller raise opens first only with money the first
+ * raise does not need: its date never moves. Nothing is held in the ledger: the check is a forecast
+ * made at the moment of opening. Once open, the raise is filled by the engine's next pass like any
+ * other, and it is the newest listing, so it is filled after the raises the money was set aside for. A raise that has waited 14 days
  * asks its Business, once, for the latest month of statements.
  *
  * Expected date (inference, noted on the PR): the BRS gives no forecasting method, so a raise the
@@ -47,12 +52,17 @@ final readonly class OpenScheduledRaises
         }
         $percent = $this->raises->openPercent();
         [$investors, $places, $wallets] = $percent === 0 ? [[], [], []] : $this->ready->queue();
+        $exposure = array_map(fn (array $investor): array => $this->store->exposure($investor['party_id']), $investors);
+        $bands = [];
+        // Raises already open come first: the engine fills them from the same queue, so only money no
+        // open raise is in line for counts toward opening a waiting one.
+        if ($places !== []) {
+            $this->ready->setAsideForOpenRaises($investors, $places, $wallets, $exposure, $bands);
+        }
         $pools = [];
         foreach ($places as $place) {
             $pools[$place['owner']] = ($pools[$place['owner']] ?? 0) + $place['units'];
         }
-        $exposure = array_map(fn (array $investor): array => $this->store->exposure($investor['party_id']), $investors);
-        $bands = [];
         $position = 0;
         foreach ($waiting as $raise) {
             $needed = intdiv($raise['units'] * $percent + 99, 100);

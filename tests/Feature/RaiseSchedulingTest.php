@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 use App\Application\Business\Contracts\AcceptedApplicationStore;
 use App\Application\Business\Contracts\BusinessCampaignStore;
+use App\Application\Business\Contracts\InvestorDealCatalogue;
 use App\Application\Business\Contracts\ScheduledRaises;
 use App\Application\Primary\OpenScheduledRaises;
+use App\Application\Primary\RunAutomaticInvesting;
 use App\Domain\Identity\IdentityViolation;
 use App\Domain\Operations\CommandRejection;
 use App\Domain\Primary\RiskStatements;
@@ -74,6 +76,52 @@ function strongScheduledRaises(): void
         public function open(string $id): ?string
         {
             return $this->real->open($id);
+        }
+    });
+}
+
+/**
+ * Open raises read as rated Strong, and the one named by `$closed->campaign` as closed, so the engine's rules
+ * under test do not depend on the fixture's rating.
+ */
+function strongOpenRaises(object $closed): void
+{
+    $real = app(InvestorDealCatalogue::class);
+    app()->instance(InvestorDealCatalogue::class, new readonly class($real, $closed) implements InvestorDealCatalogue
+    {
+        public function __construct(private InvestorDealCatalogue $real, private object $closed) {}
+
+        public function deals(): array
+        {
+            return array_map($this->dress(...), $this->real->deals());
+        }
+
+        public function deal(string $campaignId): ?array
+        {
+            $deal = $this->real->deal($campaignId);
+
+            return $deal === null ? null : $this->dress($deal);
+        }
+
+        public function card(string $campaignId): ?array
+        {
+            $card = $this->real->card($campaignId);
+
+            return $card === null ? null : $this->dress($card);
+        }
+
+        public function updates(string $campaignId): array
+        {
+            return $this->real->updates($campaignId);
+        }
+
+        /**
+         * @param  array<string, mixed>  $deal
+         * @return array<string, mixed>
+         */
+        private function dress(array $deal): array
+        {
+            return [...$deal, 'rating' => ['band' => 'Strong', 'score' => '4.2'], ...(property_exists($this->closed, 'campaign') && $this->closed->campaign === $deal['campaign_id'] ? ['lifecycle' => 'closed'] : [])];
         }
     });
 }
@@ -267,4 +315,45 @@ it('keeps scheduling off in production while automatic investing is off there', 
     } finally {
         app()->detectEnvironment(fn (): string => 'testing');
     }
+});
+
+it('opens a waiting raise only on money no open raise is in line for, so opening and the engine never count the same money', function (): void {
+    $older = PrimaryReservationFixture::campaign();
+    $closed = new class
+    {
+        public ?string $campaign = null;
+    };
+    strongOpenRaises($closed);
+    setOpenPercent(80);
+    ($this->publish)();
+    strongScheduledRaises();
+    $units = (int) ($this->raise)()->units;
+    // Each investor has RWF 50,000 waiting (10 units) and a RWF 5,000,000 budget, so 10 units is all either can place.
+    $percent = intdiv(10 * 100, $units);
+    expect($percent)->toBeGreaterThan(0);
+    setOpenPercent($percent);
+    $first = ($this->automaticInvestor)('50000', 5000000);
+
+    // The older open raise is in line for the first investor's money: none of it counts here.
+    expect(app(OpenScheduledRaises::class)->handle())->toBe(['waiting' => 1, 'opened' => 0, 'refresh_requested' => 0])
+        ->and((int) ($this->check)()->matched_units)->toBe(0);
+    // The engine then places that money into the open raise, as the scheduler foresaw.
+    expect(app(RunAutomaticInvesting::class)->handle())->toMatchArray(['commitments' => 1, 'units' => 10])
+        ->and(DB::table('automatic_commitments')->sole()->business_campaign_id)->toBe($older->id);
+
+    // New money goes first to the open raise that still has room, so the waiting raise still waits.
+    $second = ($this->automaticInvestor)('50000', 5000000);
+    expect(app(OpenScheduledRaises::class)->handle()['opened'])->toBe(0)
+        ->and((int) ($this->check)()->matched_units)->toBe(0);
+
+    // Once no open raise is in line for it, the same money opens the waiting raise, and the engine fills it.
+    $closed->campaign = $older->id;
+    expect(app(OpenScheduledRaises::class)->handle()['opened'])->toBe(1)
+        ->and((int) ($this->check)()->matched_units)->toBe(10);
+    $campaign = BusinessCampaign::query()->whereKeyNot($older->id)->sole();
+    app(RunAutomaticInvesting::class)->handle();
+    $placed = DB::table('automatic_commitments')->where('business_campaign_id', $campaign->id)->get();
+    expect($placed->pluck('party_id')->all())->toBe([(string) $second['party']->id])
+        ->and($placed->sum('units'))->toBe(10)
+        ->and(DB::table('automatic_commitments')->where('party_id', (string) $first['party']->id)->count())->toBe(1);
 });

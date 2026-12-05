@@ -7,9 +7,11 @@ namespace App\Application\Primary;
 use App\Application\Business\Contracts\InvestorDealCatalogue;
 use App\Application\Identity\Contracts\AccountFreezes;
 use App\Application\Primary\Contracts\AutomaticInvestingStore;
+use App\Application\Primary\Contracts\InvestorCheckoutFacts;
 use App\Application\Primary\Contracts\RiskAcknowledgements;
 use App\Domain\Primary\AutomaticAllocation;
 use App\Domain\Primary\InvestingStyle;
+use Carbon\CarbonImmutable;
 use Throwable;
 
 /**
@@ -24,7 +26,78 @@ use Throwable;
 final readonly class ReadyAutomaticMoney
 {
     public function __construct(private AutomaticInvestingStore $store, private InvestorDealCatalogue $catalogue,
-        private RiskAcknowledgements $acknowledgements, private AccountFreezes $freezes, private GetInvestorViewer $viewer) {}
+        private RiskAcknowledgements $acknowledgements, private AccountFreezes $freezes, private GetInvestorViewer $viewer,
+        private InvestorCheckoutFacts $facts) {}
+
+    /**
+     * The open raises the engine fills, oldest listing first, each with the units automatic investing
+     * may still take there now: 80% of the target in its first 12 hours, everything left after.
+     *
+     * @return list<array{deal: array<string, mixed>, room: int, share: string}>
+     */
+    public function openRaises(): array
+    {
+        $deals = array_values(array_filter($this->catalogue->deals(),
+            fn (array $deal): bool => $deal['lifecycle'] === 'live' && (int) $deal['units']['available'] > 0));
+        usort($deals, fn (array $a, array $b): int => [$a['clock']['starts_at'], $a['campaign_id']] <=> [$b['clock']['starts_at'], $b['campaign_id']]);
+
+        return array_map(function (array $deal): array {
+            $inWindow = CarbonImmutable::parse((string) $deal['clock']['starts_at'])->addHours(AutomaticAllocation::MANUAL_WINDOW_HOURS)->isFuture();
+
+            return ['deal' => $deal, 'share' => $inWindow ? 'automatic' : 'open', 'room' => AutomaticAllocation::automaticRoom((int) $deal['units']['total'],
+                (int) $deal['units']['available'], $inWindow ? $this->store->automaticUnits((string) $deal['campaign_id'], 'automatic') : 0, $inWindow)];
+        }, $deals);
+    }
+
+    /**
+     * The most units this investor may take in an open raise now: what their cap of the raise still
+     * allows, then the shared limits below.
+     *
+     * @param  Investor  $investor
+     * @param  array<string, mixed>  $deal
+     * @param  list<Exposure>  $exposure
+     * @param  array<string, string>  $bands
+     */
+    public function raiseLimit(array $investor, array $deal, string $businessId, int $wallet, array $exposure, array &$bands): int
+    {
+        if (in_array((string) $deal['industry'], $investor['settings']['excluded_sectors'], true)) {
+            return 0;
+        }
+        $facts = $this->facts->forInvestor($investor['user_id'], (string) $deal['campaign_id']);
+        $cap = (int) GetInvestorCheckout::capacity($deal, $facts['campaign_units'], true, $facts['cap_percent'])['max_units'];
+
+        return $this->limit($investor, $cap, (string) $deal['industry'], (string) $deal['rating']['band'], $businessId, $wallet, $exposure, $bands);
+    }
+
+    /**
+     * Takes out of the queue the money the engine will put into raises already open, in the order and
+     * under the limits it uses (BRS v4.1 NOTE-R03). What is left is the money a raise waiting to open
+     * may count on: a waiting raise opens only on money no open raise is in line for.
+     *
+     * @param  array<string, Investor>  $investors
+     * @param  list<Place>  $places
+     * @param  array<string, int>  $wallets
+     * @param  array<string, list<Exposure>>  $exposure
+     * @param  array<string, string>  $bands
+     */
+    public function setAsideForOpenRaises(array $investors, array &$places, array $wallets, array &$exposure, array &$bands): void
+    {
+        foreach ($this->openRaises() as $open) {
+            if ($open['room'] <= 0 || $places === []) {
+                continue;
+            }
+            $campaignId = (string) $open['deal']['campaign_id'];
+            $businessId = $this->store->businessOf($campaignId);
+            $limits = [];
+            foreach ($investors as $partyId => $investor) {
+                $limits[$partyId] = $this->raiseLimit($investor, $open['deal'], $businessId, $wallets[$partyId] ?? 0, $exposure[$partyId] ?? [], $bands);
+            }
+            foreach (AutomaticAllocation::allocate($open['room'], $places, $limits) as $partyId => $units) {
+                $exposure[$partyId] = [...$exposure[$partyId] ?? [], ['campaign_id' => $campaignId, 'business_id' => $businessId,
+                    'principal' => $units * AutomaticAllocation::UNIT]];
+            }
+        }
+    }
 
     /**
      * The investors who may invest now, their queue places and the money in their main wallets. An
