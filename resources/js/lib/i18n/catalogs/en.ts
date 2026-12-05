@@ -3230,6 +3230,9 @@ const en = {
     'admin.today.attention.notes_late': 'Notes late on payment',
     'admin.today.attention.notes_default_risk': 'Notes at default risk',
     'admin.today.attention.frozen_accounts': 'Frozen accounts',
+    'admin.today.par30_alert':
+        'PAR30 is {percent}%, at or above the {threshold}% internal alert. Every console user is e-mailed once a day until it falls below. The sandbox target is below {target}%.',
+    'admin.today.par30_open': 'Open arrears and defaults',
     'admin.today.attention.complaints_late': 'Complaints past a clock',
     'admin.today.breaks.title': 'Reconciliation breaks',
     'admin.today.breaks.caption':
@@ -10076,10 +10079,11 @@ const en = {
     'admin.servicing.stats.par30': 'PAR30',
     'admin.servicing.stats.outstanding': 'Principal outstanding',
     'admin.servicing.stats.at_risk': 'More than 30 days late',
-    'admin.servicing.par30.threshold': 'Threshold {threshold}%',
+    'admin.servicing.par30.threshold':
+        'Alert at {threshold}% · target below {target}%',
     'admin.servicing.par30.none_owed': 'Nothing owed',
     'admin.servicing.par30.exceeded':
-        'PAR30 is above the {threshold}% threshold. Review the late notes below.',
+        'PAR30 has reached the {threshold}% internal alert. Every console user is e-mailed once a day until it falls below. The sandbox target is below {target}%.',
     'admin.servicing.empty_title': 'No notes are repaying',
     'admin.servicing.empty_body':
         'Notes appear here once a raise is disbursed and repayments begin.',

@@ -3380,6 +3380,9 @@ const rw: Catalog = {
     'admin.today.attention.notes_late': 'Inyandiko zatinze kwishyurwa',
     'admin.today.attention.notes_default_risk': 'Inyandiko zishobora kunanirwa',
     'admin.today.attention.frozen_accounts': 'Konti zahagaritswe',
+    'admin.today.par30_alert':
+        'PAR30 ni {percent}%, igeze cyangwa irenze iburira ry’imbere rya {threshold}%. Buri mukoresha wa konsole yohererezwa imeyili rimwe ku munsi kugeza igabanutse. Intego ya sandbox ni munsi ya {target}%.',
+    'admin.today.par30_open': 'Fungura ibirarane n’ibyananiranye',
     'admin.today.attention.complaints_late': 'Ibirego byarengeje igihe',
     'admin.today.breaks.title': 'Ibitandukanye mu guhuza konti',
     'admin.today.breaks.caption':
@@ -10393,10 +10396,11 @@ const rw: Catalog = {
     'admin.servicing.stats.par30': 'PAR30',
     'admin.servicing.stats.outstanding': 'Igishoro gisigaye',
     'admin.servicing.stats.at_risk': 'Byakererewe iminsi irenga 30',
-    'admin.servicing.par30.threshold': 'Igipimo ntarengwa {threshold}%',
+    'admin.servicing.par30.threshold':
+        'Iburira kuri {threshold}% · intego munsi ya {target}%',
     'admin.servicing.par30.none_owed': 'Nta deni',
     'admin.servicing.par30.exceeded':
-        'PAR30 irenze igipimo cya {threshold}%. Reba inguzanyo zakererewe ziri hasi.',
+        'PAR30 yageze ku iburira ry’imbere rya {threshold}%. Buri mukoresha wa konsole yohererezwa imeyili rimwe ku munsi kugeza igabanutse. Intego ya sandbox ni munsi ya {target}%.',
     'admin.servicing.empty_title': 'Nta nguzanyo iri kwishyurwa',
     'admin.servicing.empty_body':
         'Inguzanyo zigaragara hano iyo amafaranga yakusanyijwe atanzwe kandi ubwishyu bugatangira.',
