@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
-use App\Application\Perks\Contracts\PerkClaims;
+use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * The redemption log and claims as the owner and the Audit Partner see them (BRS v4.1 PRK-R06),
  * with the routes each may use.
  *
- * @phpstan-import-type OwnerLog from PerkClaims
- * @phpstan-import-type PerkCheck from PerkClaims
+ * @phpstan-import-type OwnerLog from \App\Application\Perks\Contracts\PerkClaims
+ * @phpstan-import-type PerkCheck from \App\Application\Perks\Contracts\PerkClaims
  */
-final class PerkClaimResource
+final class PerkClaimResource extends JsonResource
 {
     /**
      * @param  OwnerLog  $log
