@@ -920,9 +920,14 @@ describe('Your business on the investor map (BRS v4.1 MAP-R01)', () => {
                 data: { map_visibility: 'exact' },
             },
         ]);
-        expect(
-            await screen.findByText('Map setting saved.'),
-        ).toBeInTheDocument();
+        expect(await within(card).findByRole('status')).toHaveTextContent(
+            'Map setting saved.',
+        );
+        // The confirmation stays until the owner picks another choice.
+        await user.click(
+            within(card).getByRole('radio', { name: /^District only/u }),
+        );
+        expect(within(card).getByRole('status')).toBeEmptyDOMElement();
     });
 
     it('is read-only without permission, and says when no site is pinned', () => {
