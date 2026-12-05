@@ -1,4 +1,4 @@
-import { Form, Link, useForm } from '@inertiajs/react';
+import { Form, Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { InfoNotice } from '@/components/investor/deals/deal-status';
@@ -778,6 +778,10 @@ export function AutomaticInvestingSettings({
                 </section>
             )}
 
+            {automation.standby.length > 0 && (
+                <StandbyList standby={automation.standby} />
+            )}
+
             <section className="rounded-2xl border border-rz-border bg-rz-surface p-4">
                 <h3 className="text-sm font-semibold text-rz-ink">
                     {t('investor.profile.automation.recent')}
@@ -820,6 +824,76 @@ export function AutomaticInvestingSettings({
                 </Link>
             </section>
         </form>
+    );
+}
+
+/**
+ * Standby places held on full raises (BRS v4.1 INV-R11). Each can be cancelled at any time;
+ * the buttons sit inside the settings form, so they post on their own instead of submitting it.
+ */
+function StandbyList({ standby }: { standby: AutomaticInvesting['standby'] }) {
+    const { t, locale } = useTranslation();
+    const [cancelling, setCancelling] = useState<string | null>(null);
+    const [error, setError] = useState<string | null>(null);
+    const cancel = (place: AutomaticInvesting['standby'][number]) => {
+        setCancelling(place.id);
+        setError(null);
+        router.post(
+            place.cancel.url,
+            {},
+            {
+                preserveScroll: true,
+                onError: (errors) => setError(errors.standby ?? null),
+                onFinish: () => setCancelling(null),
+            },
+        );
+    };
+
+    return (
+        <section className="rounded-2xl border border-rz-border bg-rz-surface p-4">
+            <h3 className="text-sm font-semibold text-rz-ink">
+                {t('investor.profile.automation.standby')}
+            </h3>
+            <p className="mt-1 text-xs text-rz-muted">
+                {t('investor.profile.automation.standby_help')}
+            </p>
+            <ul className="mt-2 divide-y divide-rz-divider">
+                {standby.map((place) => (
+                    <li
+                        key={place.id}
+                        className="flex items-center justify-between gap-3 py-2 text-[13px]"
+                    >
+                        <span className="text-rz-ink">
+                            {place.business ??
+                                t('investor.profile.automation.recent_unknown')}
+                            <span className="block text-xs text-rz-muted">
+                                {t('investor.profile.automation.standby_line', {
+                                    amount: rwf(place.amount),
+                                    date: formatDate(place.placed_at, locale),
+                                })}
+                            </span>
+                        </span>
+                        <button
+                            type="button"
+                            disabled={cancelling !== null}
+                            onClick={() => cancel(place)}
+                            className="shrink-0 rounded-lg border border-rz-border px-3 py-1.5 text-xs font-semibold text-rz-danger-text disabled:opacity-60"
+                        >
+                            {t(
+                                cancelling === place.id
+                                    ? 'investor.profile.automation.standby_cancelling'
+                                    : 'investor.profile.automation.standby_cancel',
+                            )}
+                        </button>
+                    </li>
+                ))}
+            </ul>
+            {error !== null && (
+                <p role="alert" className="mt-2 text-xs text-rz-danger-text">
+                    {error}
+                </p>
+            )}
+        </section>
     );
 }
 

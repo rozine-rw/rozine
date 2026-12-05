@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import InvestorProfile from '@/pages/investor/profile';
@@ -385,6 +385,42 @@ describe('Profile', () => {
         expect(screen.getByRole('status')).toHaveTextContent(
             'Your settings apply to the next commitment',
         );
+    });
+
+    it('lists standby places on full raises and cancels one without saving the settings', async () => {
+        const user = userEvent.setup();
+        inertia.holdPosts = true;
+        render(<InvestorProfile {...profile(automationFixture)} />);
+
+        expect(screen.getByText('On standby')).toBeInTheDocument();
+        expect(screen.getByText('Umuganda Supply')).toBeInTheDocument();
+        expect(screen.getByText(/RWF 15,000 · placed/u)).toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: 'Cancel' }));
+
+        expect(inertia.routerPost).toHaveBeenCalledWith(
+            '/investor/profile/automatic-investing/standby/01kbtq8r1x2y3z4a5b6c7d8e9f/cancel',
+            {},
+            expect.objectContaining({ preserveScroll: true }),
+        );
+        expect(inertia.posts).toEqual([]);
+        expect(
+            screen.getByRole('button', { name: 'Cancelling…' }),
+        ).toBeDisabled();
+
+        const options = inertia.routerPost.mock.calls[0][2] as {
+            onError: (errors: Record<string, string>) => void;
+            onFinish: () => void;
+        };
+        act(() => {
+            options.onError({ standby: 'This standby has already ended.' });
+            options.onFinish();
+        });
+
+        expect(screen.getByRole('alert')).toHaveTextContent(
+            'This standby has already ended.',
+        );
+        expect(screen.getByRole('button', { name: 'Cancel' })).toBeEnabled();
     });
 
     it('tells an institution its Auto-Deploy minimum, and an unverified person to verify first', () => {

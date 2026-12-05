@@ -23,7 +23,7 @@ class RunAutomaticInvestingCommand extends Command
             return self::SUCCESS;
         }
         $result = $engine->handle();
-        $this->info("Placed {$result['units']} units in {$result['commitments']} commitments across {$result['raises']} raises; {$result['failures']} failed.");
+        $this->info("Placed {$result['units']} units in {$result['commitments']} commitments across {$result['raises']} raises; {$result['failures']} failed; {$result['standby']} units on standby.");
 
         return self::SUCCESS;
     }

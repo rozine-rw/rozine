@@ -2395,6 +2395,8 @@ const en = {
         'A raise the investor committed to is fully funded',
     'admin.messaging.trigger.primary.automatic_commitment':
         'Automatic investing commits money for the investor',
+    'admin.messaging.trigger.primary.automatic_standby':
+        'Automatic investing puts the investor on standby for a full raise',
     'admin.messaging.trigger.wallet.budget_reminder':
         'The investor is short of their monthly investing budget',
     'admin.messaging.trigger.primary.commitment_confirmed':
@@ -7244,6 +7246,12 @@ const en = {
     'investor.profile.automation.recent': 'Automatic commitments',
     'investor.profile.automation.recent_empty':
         'None yet. They show here as soon as money is placed for you.',
+    'investor.profile.automation.standby': 'On standby',
+    'investor.profile.automation.standby_help':
+        'These raises are full. If an investor withdraws, your standby place is used first. Unused standby is released when the raise funds or closes.',
+    'investor.profile.automation.standby_line': '{amount} · placed {date}',
+    'investor.profile.automation.standby_cancel': 'Cancel',
+    'investor.profile.automation.standby_cancelling': 'Cancelling…',
     'investor.profile.automation.recent_unknown': 'A raise',
     'investor.profile.automation.next': 'Choose a deal yourself',
     'investor.profile.statements.intro':
@@ -8980,6 +8988,11 @@ const en = {
     'investor.notices.primary.automatic_commitment.body': {
         one: 'Automatic investing committed {amount} to {business} ({label}, {term} months, {rate}%) for {count} note. You can withdraw it within 12 hours.',
         other: 'Automatic investing committed {amount} to {business} ({label}, {term} months, {rate}%) for {count} notes. You can withdraw it within 12 hours.',
+    },
+    'investor.notices.primary.automatic_standby.title': 'On standby',
+    'investor.notices.primary.automatic_standby.body': {
+        one: '{business} is full. Automatic investing put {amount} on standby for {count} note, used only if another investor withdraws. You can cancel it in Automatic investing.',
+        other: '{business} is full. Automatic investing put {amount} on standby for {count} notes, used only if another investor withdraws. You can cancel it in Automatic investing.',
     },
     'investor.notices.wallet.budget_reminder.title': 'Top up to your budget',
     'investor.notices.wallet.budget_reminder.body':

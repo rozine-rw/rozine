@@ -2495,6 +2495,8 @@ const rw: Catalog = {
         'Ikusanya umushoramari yiyemeje ryuzuye',
     'admin.messaging.trigger.primary.automatic_commitment':
         "Gushora mu buryo bwikora byashoye amafaranga y'umushoramari",
+    'admin.messaging.trigger.primary.automatic_standby':
+        'Gushora mu buryo bwikora bishyira umushoramari ku mwanya utegereje mu ikusanya ryuzuye',
     'admin.messaging.trigger.wallet.budget_reminder':
         "Umushoramari ntaragera ku ngengo y'imari ye ya buri kwezi",
     'admin.messaging.trigger.primary.commitment_confirmed':
@@ -7493,6 +7495,13 @@ const rw: Catalog = {
     'investor.profile.automation.recent': 'Ishoramari ryikora',
     'investor.profile.automation.recent_empty':
         'Nta na rimwe kugeza ubu. Bizagaragara hano amafaranga akimara gushorwa.',
+    'investor.profile.automation.standby': 'Bitegereje',
+    'investor.profile.automation.standby_help':
+        'Aya makusanya yuzuye. Umushoramari nakuramo, umwanya wawe utegereje ukoreshwa mbere. Umwanya udakoreshejwe urekurwa iyo ikusanya ryujujwe cyangwa rifunzwe.',
+    'investor.profile.automation.standby_line':
+        '{amount} · byashyizweho {date}',
+    'investor.profile.automation.standby_cancel': 'Hagarika',
+    'investor.profile.automation.standby_cancelling': 'Birahagarikwa…',
     'investor.profile.automation.recent_unknown': 'Igikorwa',
     'investor.profile.automation.next': 'Hitamo umushinga ubwawe',
     'investor.profile.statements.intro':
@@ -9324,6 +9333,11 @@ const rw: Catalog = {
     'investor.notices.primary.automatic_commitment.body': {
         one: 'Gushora mu buryo bwikora byashoye {amount} muri {business} ({label}, amezi {term}, {rate}%) ku nyandiko {count}. Ushobora kubikuraho mu masaha 12.',
         other: 'Gushora mu buryo bwikora byashoye {amount} muri {business} ({label}, amezi {term}, {rate}%) ku nyandiko {count}. Ushobora kubikuraho mu masaha 12.',
+    },
+    'investor.notices.primary.automatic_standby.title': 'Bitegereje',
+    'investor.notices.primary.automatic_standby.body': {
+        one: '{business} ryuzuye. Gushora mu buryo bwikora byashyize {amount} ku mwanya utegereje ku nyandiko {count}, bikoreshwa gusa undi mushoramari nakuramo. Ushobora kubihagarika muri Gushora mu buryo bwikora.',
+        other: '{business} ryuzuye. Gushora mu buryo bwikora byashyize {amount} ku mwanya utegereje ku nyandiko {count}, bikoreshwa gusa undi mushoramari nakuramo. Ushobora kubihagarika muri Gushora mu buryo bwikora.',
     },
     'investor.notices.wallet.budget_reminder.title':
         "Uzuza ingengo y'imari yawe",

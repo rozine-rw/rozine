@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Application\Business\Contracts\InvestorDealCatalogue;
+use App\Application\Primary\Contracts\AutomaticInvestingStore;
 use App\Application\Primary\Contracts\InvestorHoldings;
 use App\Application\Primary\Contracts\PrimaryCheckout;
 use App\Application\Primary\ManageAutomaticInvesting;
@@ -10,6 +11,7 @@ use App\Application\Primary\RemindAutomaticInvestingBudgets;
 use App\Application\Primary\RunAutomaticInvesting;
 use App\Application\Wallet\Contracts\WalletStore;
 use App\Domain\Operations\CommandRejection;
+use App\Domain\Primary\AutomaticAllocation;
 use App\Domain\Primary\RiskStatements;
 use App\Infrastructure\Business\RetainedInvestorDeals;
 use App\Models\BusinessCampaign;
@@ -329,4 +331,86 @@ it('keeps the engine and the reminders off in production until it is switched on
     } finally {
         app()->detectEnvironment(fn (): string => 'testing');
     }
+});
+
+it('puts about 5% on standby when a raise reaches 100%, once, notified and shown on the profile (INV-R11)', function (): void {
+    ($this->acknowledge)();
+    ($this->settings)()->assertSessionHasNoErrors();
+    automaticCatalogue('Strong', 'Agriculture', ['lifecycle' => 'sold_out_pending_settlement']);
+    $total = (int) ($this->deal)()['units']['total'];
+    $queued = fn (): int => array_sum(array_column(app(AutomaticInvestingStore::class)->places($this->party, now()->subYear()->toDateTimeString(), true)['places'], 'units'));
+    $before = $queued();
+
+    $result = app(RunAutomaticInvesting::class)->handle();
+
+    $standby = DB::table('automatic_standby')->sole();
+    expect($result)->toMatchArray(['commitments' => 0, 'standby' => (int) $standby->units])
+        ->and((int) $standby->units)->toBeGreaterThan(0)->toBeLessThanOrEqual(AutomaticAllocation::standbyUnits($total))
+        ->and($standby->party_id)->toBe($this->party)->and((int) $standby->position)->toBe(1)
+        ->and(PartyNotice::query()->where('party_id', $this->party)->where('kind', 'primary.automatic_standby')->sole()->facts)
+        ->toMatchArray(['units' => (string) $standby->units, 'amount' => (string) ($standby->units * 5000), 'campaign_id' => $this->campaign->id]);
+
+    // Placed once per raise, and its units are held out of the queue for other raises.
+    expect(app(RunAutomaticInvesting::class)->handle()['standby'])->toBe(0)
+        ->and(DB::table('automatic_standby')->count())->toBe(1)
+        ->and($queued())->toBe($before - (int) $standby->units);
+    automaticCommand($this, 'primary:auto-invest')->expectsOutputToContain('; 0 units on standby.')->assertSuccessful();
+
+    $this->actingAs($this->user)->get(route('investor.profile', ['section' => 'automation']))->assertInertia(fn (Assert $page): Assert => $page
+        ->where('automation.standby.0.id', $standby->id)->where('automation.standby.0.units', (int) $standby->units)
+        ->where('automation.standby.0.amount', $standby->units * 5000)
+        ->where('automation.standby.0.cancel', ['url' => "/investor/profile/automatic-investing/standby/{$standby->id}/cancel", 'method' => 'post']));
+    expect(fn () => DB::table('automatic_standby')->update(['units' => 1]))->toThrow(Exception::class);
+});
+
+it('uses standby first when an investor withdraws, as a standby commitment', function (): void {
+    ($this->acknowledge)();
+    ($this->settings)()->assertSessionHasNoErrors();
+    automaticCatalogue('Strong', 'Agriculture', ['lifecycle' => 'sold_out_pending_settlement']);
+    app(RunAutomaticInvesting::class)->handle();
+    $standby = DB::table('automatic_standby')->sole();
+    $units = ($this->deal)()['units'];
+    automaticCatalogue('Strong', 'Agriculture', ['units' => [...$units, 'available' => 1]]);
+
+    expect(app(RunAutomaticInvesting::class)->handle())->toMatchArray(['commitments' => 1, 'units' => 1]);
+
+    $used = DB::table('automatic_standby_events')->sole();
+    expect($used->kind)->toBe('used')->and((int) $used->units)->toBe(1)
+        ->and(DB::table('automatic_commitments')->sole()->share)->toBe('standby')
+        ->and(PrimaryCommitment::query()->count())->toBe(1);
+    $left = app(AutomaticInvestingStore::class)->standby($this->campaign->id);
+    expect($left === [] ? 0 : $left[0]['units'])->toBe((int) $standby->units - 1);
+});
+
+it('lets the investor cancel their own standby once, and no one else\'s', function (): void {
+    ($this->acknowledge)();
+    ($this->settings)()->assertSessionHasNoErrors();
+    automaticCatalogue('Strong', 'Agriculture', ['lifecycle' => 'sold_out_pending_settlement']);
+    app(RunAutomaticInvesting::class)->handle();
+    $standby = DB::table('automatic_standby')->sole();
+
+    $cancel = fn (string $id) => $this->actingAs($this->user)->from(route('investor.profile', ['section' => 'automation']))
+        ->post(route('investor.profile.standby_cancel', ['standby' => $id]));
+    $other = PrimaryReservationFixture::investor('1000000');
+    $this->actingAs($other['user'])->from(route('investor.profile', ['section' => 'automation']))
+        ->post(route('investor.profile.standby_cancel', ['standby' => $standby->id]))->assertSessionHasErrors('standby');
+    $cancel($standby->id)->assertRedirect(route('investor.profile', ['section' => 'automation']))->assertSessionHasNoErrors();
+    $cancel($standby->id)->assertSessionHasErrors(['standby' => 'This standby has already ended.']);
+    expect(DB::table('automatic_standby_events')->sole()->kind)->toBe('cancelled')
+        ->and(app(AutomaticInvestingStore::class)->standby(null, $this->party))->toBe([]);
+});
+
+it('releases standby once its raise closes, ending it for good', function (): void {
+    ($this->acknowledge)();
+    ($this->settings)()->assertSessionHasNoErrors();
+    automaticCatalogue('Strong', 'Agriculture', ['lifecycle' => 'sold_out_pending_settlement']);
+    app(RunAutomaticInvesting::class)->handle();
+    $standby = DB::table('automatic_standby')->sole();
+    BusinessCampaignClosure::factory()->create(['business_campaign_id' => $this->campaign->id]);
+
+    app(RunAutomaticInvesting::class)->handle();
+
+    expect(DB::table('automatic_standby_events')->where('standby_id', $standby->id)->sole()->kind)->toBe('released')
+        ->and(app(AutomaticInvestingStore::class)->standbyToRelease())->toBe([])
+        ->and(app(AutomaticInvestingStore::class)->endStandby($standby->id, 'cancelled'))->toBeFalse();
 });
