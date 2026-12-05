@@ -96,6 +96,8 @@ export type PerkCounterProps = {
     perks: DealPerk[];
     notice: string;
     locations: PerkLocation[];
+    /** The month's redemption log and claims; only on the counter page. */
+    log?: OwnerPerkLog;
     links: { counter: Link; guide: Link };
 };
 
@@ -104,6 +106,8 @@ export type HeldPerk = {
     business_id: string;
     business_name: string;
     uses_left: number;
+    /** Paused after claims from three investors in a month (PRK-R06): no use can start. */
+    paused: boolean;
     perk: DealPerk & { id: string };
 };
 
@@ -112,21 +116,89 @@ export type PerkScanProps = {
     /** A counter code the phone's own camera opened, ready to check in. */
     code: string | null;
     held: HeldPerk[];
+    /** The Investor's own redemption log, newest first (PRK-R06). */
+    log: PerkUseView[];
     links: { scan: { url: string; method: 'post' }; back: Link };
+};
+
+/** A use's status in the redemption log (PRK-R06); `open` while it can still be closed or claimed. */
+export type PerkUseStatus =
+    | 'open'
+    | 'applied'
+    | 'not_closed'
+    | 'claimed'
+    | 'restored'
+    | 'upheld'
+    | 'not_upheld';
+
+/** One scanned use (PRK-R05, PRK-R06). */
+export type PerkUseView = {
+    id: string;
+    url: string;
+    business_name: string;
+    site_label: string;
+    perk: DealPerk;
+    use_number: number;
+    scanned_at: string;
+    applied_at: string | null;
+    status: PerkUseStatus;
+    claimable: boolean;
+    claim_until: string;
+    /** "Perk not honoured", while the use is unclosed and within 2 hours of the scan. */
+    claim: { url: string; method: 'post' } | null;
 };
 
 /** The green screen (PRK-R05). */
 export type PerkUseProps = {
     server_time: string;
-    use: {
-        id: string;
-        business_name: string;
-        site_label: string;
-        perk: DealPerk;
-        use_number: number;
-        scanned_at: string;
-        applied_at: string | null;
-        status: 'open' | 'applied';
-    };
+    use: PerkUseView;
     links: { apply: { url: string; method: 'post' } | null; done: Link };
+};
+
+/** A claim as the owner sees it: time and place, never the investor (PRK-R06). */
+export type OwnerPerkClaim = {
+    id: string;
+    claimed_at: string;
+    site_label: string;
+    answer: string | null;
+    answered_at: string | null;
+    answer_until: string;
+    can_answer: boolean;
+    decision: 'upheld' | 'not_upheld' | null;
+    answer_link: { url: string; method: 'post' } | null;
+};
+
+/** The owner's monthly redemption log (PRK-R06). */
+export type OwnerPerkLog = {
+    month: string;
+    months: string[];
+    uses: number;
+    applied: number;
+    by_day: { day: string; uses: number }[];
+    by_hour: { hour: number; uses: number }[];
+    claims: OwnerPerkClaim[];
+    paused: boolean;
+};
+
+/** The perk check at a visit (PRK-R06, VIS-R01 step 15). */
+export type AuditorPerkCheck = {
+    claims: {
+        id: string;
+        claimed_at: string;
+        site_label: string;
+        note: string | null;
+        owner_answer: string | null;
+        outcome: 'restored' | 'logged' | 'review';
+        decision: 'upheld' | 'not_upheld' | null;
+        decide: { url: string; method: 'post' };
+    }[];
+    decided: number;
+    pauses: {
+        id: string;
+        perk_id: string;
+        month: string;
+        paused_at: string;
+        ended: boolean;
+        resume: { url: string; method: 'post' } | null;
+    }[];
 };

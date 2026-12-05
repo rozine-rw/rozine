@@ -51,4 +51,16 @@ final readonly class RedeemPerks
     {
         return $this->redemptions->apply($userId, $useId);
     }
+
+    /** @return list<PerkUseView> */
+    public function log(int $userId): array
+    {
+        return $this->redemptions->log($userId);
+    }
+
+    /** @return PerkUseView */
+    public function claim(int $userId, string $useId, ?string $note): array
+    {
+        return $this->redemptions->claim($userId, $useId, $note);
+    }
 }

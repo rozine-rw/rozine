@@ -7,6 +7,10 @@ use App\Application\Perks\ManageInvestorPerks;
 use App\Domain\Operations\CommandRejection;
 use App\Models\BusinessSite;
 use App\Models\InvestorPerk;
+use App\Models\PerkClaim;
+use App\Models\PerkCounterCode;
+use App\Models\PerkPause;
+use App\Models\PerkUse;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Cache;
@@ -163,4 +167,42 @@ it('serves the perk step on the Listing Builder and the confirmation on the part
 
     actingAs($job['owner'])->delete(route('business.applications.perk.destroy', $route))
         ->assertSessionHasErrors(['perk' => 'The perk is confirmed or the prospectus is signed, so it can no longer change.']);
+});
+
+it('lets the partner mark claims and lift a pause at the visit, after confirming staff are briefed and the code is displayed', function (): void {
+    $job = perkJob();
+    $assignment = $job['fixture']['assignment']->id;
+    $draft = app(ManageInvestorPerks::class)->draft($job['owner']->id, 1, $job['business'], $job['application'], bakeryPerk(), (string) Str::uuid());
+    app(ManageInvestorPerks::class)->confirm($job['partner']->id, 1, $assignment, $draft['perk']['id'] ?? '', (new Google2FA)->getCurrentOtp('JBSWY3DPEHPK3PXP'));
+    $site = BusinessSite::query()->sole();
+    $code = (new PerkCounterCode)->forceFill(['business_id' => $job['business'], 'site_id' => $site->id, 'token' => Str::random(32),
+        'issued_by_user_id' => $job['owner']->id, 'issued_at' => now()]);
+    $code->save();
+    $use = (new PerkUse)->forceFill(['perk_id' => $draft['perk']['id'] ?? '', 'user_id' => $job['owner']->id, 'business_id' => $job['business'],
+        'site_id' => $site->id, 'code_id' => $code->id, 'month' => now('Africa/Kigali')->format('Y-m'), 'scanned_at' => now(), 'distance_m' => 4,
+        'accuracy_m' => 9, 'status' => 'open', 'request_id' => (string) Str::uuid()]);
+    $use->save();
+    $claim = (new PerkClaim)->forceFill(['use_id' => $use->id, 'perk_id' => $use->perk_id, 'user_id' => $use->user_id, 'business_id' => $job['business'],
+        'site_id' => $site->id, 'month' => $use->month, 'claimed_at' => now(), 'note' => 'Refused at the till', 'outcome' => 'restored']);
+    $claim->save();
+    $pause = (new PerkPause)->forceFill(['perk_id' => $use->perk_id, 'month' => $use->month, 'paused_at' => now()]);
+    $pause->save();
+
+    actingAs($job['partner'])->get('/auditor/jobs/'.$assignment)->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page->where('perk_check.claims.0.note', 'Refused at the till')->where('perk_check.decided', 0)
+            ->where('perk_check.pauses.0.resume.url', route('auditor.jobs.perk-pauses.resume', ['assignment' => $assignment, 'pause' => $pause->id], false)));
+    actingAs($job['partner'])->postJson(route('auditor.jobs.perk-claims.decide', ['assignment' => $assignment, 'claim' => $claim->id]), ['decision' => 'maybe'])
+        ->assertUnprocessable()->assertJsonValidationErrors(['decision' => 'Choose Upheld or Not upheld.']);
+    actingAs($job['partner'])->postJson(route('auditor.jobs.perk-claims.decide', ['assignment' => $assignment, 'claim' => $claim->id]), ['decision' => 'upheld'])
+        ->assertOk()->assertJsonPath('perk_check.claims', [])->assertJsonPath('perk_check.decided', 1);
+    actingAs($job['partner'])->postJson(route('auditor.jobs.perk-claims.decide', ['assignment' => $assignment, 'claim' => $claim->id]), ['decision' => 'not_upheld'])
+        ->assertConflict();
+    actingAs($job['partner'])->postJson(route('auditor.jobs.perk-pauses.resume', ['assignment' => $assignment, 'pause' => $pause->id]), ['briefed' => true])
+        ->assertUnprocessable()->assertJsonValidationErrors(['displayed' => 'Confirm the counter code is displayed.']);
+    actingAs($job['partner'])->postJson(route('auditor.jobs.perk-pauses.resume', ['assignment' => $assignment, 'pause' => $pause->id]),
+        ['briefed' => true, 'displayed' => true])->assertOk()->assertJsonPath('perk_check.pauses', []);
+
+    expect($claim->refresh()->decision)->toBe('upheld')->and($claim->decided_by_user_id)->toBe($job['partner']->id)
+        ->and($pause->refresh()->resumed_at)->not->toBeNull()
+        ->and(fn () => DB::table('perk_pauses')->where('id', $pause->id)->update(['resumed_at' => null]))->toThrow(QueryException::class);
 });
