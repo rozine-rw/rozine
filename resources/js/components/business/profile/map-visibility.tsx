@@ -1,6 +1,6 @@
 import { Link, useForm } from '@inertiajs/react';
+import { useState } from 'react';
 import { FieldError } from '@/components/rozine/form';
-import { useToast } from '@/components/rozine/toast';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import type { BusinessMapSetting, MapVisibility } from '@/types/business';
@@ -10,7 +10,8 @@ const CHOICES: MapVisibility[] = ['exact', 'district', 'hidden'];
 /**
  * "Your business on the investor map" (BRS v4.1 MAP-R01). The Audit Partner pins each site on a
  * visit; the business chooses how much investors see: Exact pin, District only or Hidden. Nothing
- * is pre-selected, and the choice can change at any time. Read-only without `business.profile.update`.
+ * is pre-selected, and the choice can change at any time. A saved choice says so under the button
+ * until the owner picks another. Read-only without `business.profile.update`.
  */
 export function MapVisibilityCard({
     map,
@@ -24,7 +25,7 @@ export function MapVisibilityCard({
     withSites?: boolean;
 }) {
     const { t } = useTranslation();
-    const { toast, show } = useToast();
+    const [saved, setSaved] = useState(false);
     const form = useForm<{ map_visibility: MapVisibility | '' }>({
         map_visibility: map.visibility ?? '',
     });
@@ -46,7 +47,7 @@ export function MapVisibilityCard({
 
                 form.put(save.url, {
                     preserveScroll: true,
-                    onSuccess: () => show(t('business.map.saved')),
+                    onSuccess: () => setSaved(true),
                 });
             }}
         >
@@ -107,9 +108,10 @@ export function MapVisibilityCard({
                                 name="map_visibility"
                                 value={choice}
                                 checked={form.data.map_visibility === choice}
-                                onChange={() =>
-                                    form.setData('map_visibility', choice)
-                                }
+                                onChange={() => {
+                                    setSaved(false);
+                                    form.setData('map_visibility', choice);
+                                }}
                                 className="mt-0.5"
                             />
                             <span>
@@ -142,10 +144,15 @@ export function MapVisibilityCard({
                         : t('business.map.save')}
                 </button>
             )}
+            <p
+                role="status"
+                className="mt-2 text-[12.5px] font-semibold text-rz-positive empty:hidden"
+            >
+                {saved ? t('business.map.saved') : null}
+            </p>
             <p className="mt-3 text-[11.5px] leading-normal text-rz-secondary">
                 {t('business.map.privacy')}
             </p>
-            {toast}
         </form>
     );
 }

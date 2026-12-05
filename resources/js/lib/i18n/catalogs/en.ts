@@ -6593,6 +6593,19 @@ const en = {
     'auditor.perk_check.resume_hint':
         'Uses start again from the 1st of next month.',
     'auditor.perk_check.failed': 'That did not go through. Try again.',
+    'business.grow.wait.REPEAT_NOTE_OUTSTANDING':
+        "Your next raise opens once your current note is repaid. A business that pays every instalment on time may open it in the note's final month.",
+    'business.grow.wait.REPEAT_WAIT_LATE_REPAYMENT':
+        'An instalment on your last note was paid late, so your next raise waits 30 days after full repayment.',
+    'business.grow.wait.REPEAT_WAIT_FAILED_RAISE':
+        'Your last raise did not fill in time, so your next raise waits 60 days.',
+    'business.grow.wait.from': 'You can apply from {date}.',
+    'business.apply.outcome.refused.REPEAT_NOTE_OUTSTANDING':
+        'Your next raise opens once your current note is repaid, or in its final month if every instalment was paid on time.',
+    'business.apply.outcome.refused.REPEAT_WAIT_LATE_REPAYMENT':
+        'An instalment on your last note was paid late, so your next raise waits 30 days after full repayment.',
+    'business.apply.outcome.refused.REPEAT_WAIT_FAILED_RAISE':
+        'Your last raise did not fill in time, so your next raise waits 60 days.',
     'investor.portfolio.title': 'Portfolio',
     'investor.portfolio.view.label': 'Show as',
     'investor.portfolio.view.list': 'List',

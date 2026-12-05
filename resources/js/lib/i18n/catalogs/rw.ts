@@ -6817,6 +6817,19 @@ const rw: Catalog = {
     'auditor.perk_check.resume_hint':
         "Inshuro zongera gutangira ku itariki ya 1 y'ukwezi gutaha.",
     'auditor.perk_check.failed': 'Ntibyakunze. Ongera ugerageze.',
+    'business.grow.wait.REPEAT_NOTE_OUTSTANDING':
+        "Ubusabe bw'inguzanyo ikurikira bufungurwa nyuma yo kwishyura inoti uriho. Ubucuruzi bwishyura buri gice ku gihe bushobora kubufungura mu kwezi kwa nyuma kw'inoti.",
+    'business.grow.wait.REPEAT_WAIT_LATE_REPAYMENT':
+        "Igice kimwe cy'inoti iheruka cyishyuwe gitinze, bityo ubusabe bukurikira butegereza iminsi 30 nyuma yo kwishyura byose.",
+    'business.grow.wait.REPEAT_WAIT_FAILED_RAISE':
+        'Ubusabe buheruka ntibwuzuye ku gihe, bityo ubukurikira butegereza iminsi 60.',
+    'business.grow.wait.from': 'Ushobora gusaba guhera ku wa {date}.',
+    'business.apply.outcome.refused.REPEAT_NOTE_OUTSTANDING':
+        'Ubusabe bukurikira bufungurwa nyuma yo kwishyura inoti uriho, cyangwa mu kwezi kwayo kwa nyuma niba buri gice cyarishyuwe ku gihe.',
+    'business.apply.outcome.refused.REPEAT_WAIT_LATE_REPAYMENT':
+        "Igice kimwe cy'inoti iheruka cyishyuwe gitinze, bityo ubusabe bukurikira butegereza iminsi 30 nyuma yo kwishyura byose.",
+    'business.apply.outcome.refused.REPEAT_WAIT_FAILED_RAISE':
+        'Ubusabe buheruka ntibwuzuye ku gihe, bityo ubukurikira butegereza iminsi 60.',
     'investor.portfolio.title': 'Ishoramari ryanjye',
     'investor.portfolio.view.label': 'Erekana nka',
     'investor.portfolio.view.list': 'Urutonde',

@@ -11,9 +11,15 @@ import {
 import { PerkCheckCard } from '@/components/auditor/perk-check';
 import { DealPerkSection } from '@/components/investor/deals/deal-perk';
 import { counterToken, sendScan } from '@/lib/perk-scan';
+import BusinessPerkGuide from '@/pages/business/perk-guide';
 import InvestorPerkScan from '@/pages/investor/perk-scan';
 import InvestorPerkUse from '@/pages/investor/perk-use';
-import type { DealPerk, PerkScanProps, PerkUseProps } from '@/types/perks';
+import type {
+    DealPerk,
+    PerkCounterProps,
+    PerkScanProps,
+    PerkUseProps,
+} from '@/types/perks';
 
 const inertia = vi.hoisted(() => ({
     sent: [] as { method: string; url: string }[],
@@ -358,5 +364,56 @@ describe('perk check at the visit', () => {
         expect(
             (fetch.mock.calls[0] as unknown as [string, { body: string }])[0],
         ).toBe('/decide/c1');
+    });
+});
+
+describe('Cashier guide (PRK-R04)', () => {
+    const link = (url: string) => ({ url, method: 'get' as const });
+    const guideProps = (phone: string | null): PerkCounterProps => ({
+        server_time: '2026-12-05T10:00:00+02:00',
+        shell_links: {
+            home: link('/'),
+            launcher: link('/l'),
+            reports: null,
+            readiness: null,
+            market: null,
+            profile: null,
+        },
+        business_name: 'Kivu Harvest',
+        phone,
+        perks: [perk],
+        notice: 'A perk is a customer discount.',
+        locations: [],
+        links: { counter: link('/counter'), guide: link('/guide') },
+    });
+
+    it('prints English and Kinyarwanda together, with the owner phone', async () => {
+        render(<BusinessPerkGuide {...guideProps('+250788000111')} />);
+
+        expect(
+            screen.getByRole('region', {
+                name: 'How to serve a Rozine investor',
+            }),
+        ).toHaveTextContent('Questions? Call +250788000111.');
+        const rw = await screen.findByRole('region', {
+            name: 'Uko wakira umushoramari wa Rozine',
+        });
+        expect(rw).toHaveAttribute('lang', 'rw');
+        expect(rw).toHaveTextContent('Hamagara +250788000111.');
+    });
+
+    it('asks staff to ask the owner when no phone is on file', async () => {
+        render(<BusinessPerkGuide {...guideProps(null)} />);
+
+        expect(
+            screen.getByRole('region', {
+                name: 'How to serve a Rozine investor',
+            }),
+        ).toHaveTextContent('Questions? Ask the owner.');
+        expect(
+            await screen.findByRole('region', {
+                name: 'Uko wakira umushoramari wa Rozine',
+            }),
+        ).toHaveTextContent("Baza nyir'ubucuruzi.");
     });
 });
