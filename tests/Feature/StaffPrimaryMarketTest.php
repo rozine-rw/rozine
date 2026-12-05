@@ -67,6 +67,9 @@ it('lists a live publication with its fill, terms and days left, and offers no m
     $today = now('Africa/Kigali')->startOfDay();
     $closes = CarbonImmutable::parse($campaign->payload['expires_at'])->setTimezone('Africa/Kigali');
 
+    expect($props['adoption']['min_group'])->toBe(10)->and($props['adoption']['segments'])
+        ->toBe([['key' => 'all', 'group' => null], ['key' => 'retail', 'group' => null], ['key' => 'institution', 'group' => null]])
+        ->and(array_column($props['adoption']['weekly'], 'on_pct'))->toBe(array_fill(0, 8, null));
     expect($props['contract_version'])->toBe('staff-primary-market-v1')->and($props['allowed_actions'])->toBe([])
         ->and($props['nav']['primary_market'])->toBe(['url' => '/admin/primary-market', 'method' => 'get'])
         ->and($props['stats'])->toBe([['key' => 'active', 'value' => ['kind' => 'count', 'value' => 1]],

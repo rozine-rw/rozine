@@ -934,11 +934,17 @@ it('refuses to reserve, settle or reprice an existing listing once its Business 
         ->and($simulated->amend(1, 1, $listingId, null, 'withdraw'))->toBe(['code' => 'withdrawn']);
 });
 
-it('records a named Business\'s fully committed raise as funded on UAT, so its disbursement opens on the same run, once', function (): void {
+it('records a named Business\'s fully committed raise as funded on UAT once its cooling-off ends, so its disbursement opens on the same run, once', function (): void {
     ['campaign' => $publication] = PrimaryHoldingFixture::committed(units: ['1080', '1080'], fund: false);
     $businessId = (string) BusinessCampaign::query()->whereKey($publication->id)->value('business_id');
     asUatProfile(strtoupper($businessId));
     expect(app(CampaignFundingEvidence::class)->find($publication->id))->toBeNull();
+
+    // Every commitment is inside its 12-hour cooling-off (INV-R08): nothing reaches the Business yet.
+    expect(Artisan::call('disbursements:reconcile'))->toBe(0)
+        ->and(app(CampaignFundingEvidence::class)->find($publication->id))->toBeNull();
+    $this->travel(12)->hours();
+    $this->travel(1)->seconds();
 
     expect(Artisan::call('disbursements:reconcile'))->toBe(0)
         ->and(Artisan::output())->toContain('recorded 1 fully committed raises as funded');

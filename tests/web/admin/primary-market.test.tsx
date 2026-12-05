@@ -3,6 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import AdminPrimaryMarket from '@/pages/admin/primary-market';
 import type {
     AdminPrimaryMarketProps,
+    AdoptionSegment,
+    AdoptionShare,
+    AutomaticAdoption,
     PrimaryMarketRaise,
 } from '@/types/admin';
 import shellFixture from '../../../resources/fixtures/ui/admin-exceptions-empty.json';
@@ -27,6 +30,70 @@ const raise = (overrides: Partial<PrimaryMarketRaise>): PrimaryMarketRaise => ({
     opened_at: '2026-10-01T10:00:00+02:00',
     closes_at: '2026-10-20T10:00:00+02:00',
     days_left: 5,
+    ...overrides,
+});
+
+const everyone = (
+    excluded: AdoptionShare[] = [{ key: 'Hospitality', pct: '15' }],
+): AdoptionSegment => ({
+    key: 'all',
+    group: {
+        investors: 40,
+        enabled: 20,
+        status: [
+            { key: 'on', pct: '50' },
+            { key: 'switched_off', pct: '25' },
+            { key: 'opted_out', pct: '25' },
+        ],
+        settings: {
+            styles: [
+                { key: 'steady', pct: '20' },
+                { key: 'balanced', pct: '60' },
+                { key: 'ambitious', pct: '20' },
+            ],
+            budgets: [
+                { key: 'under_50k', pct: '10' },
+                { key: '50k_200k', pct: '60' },
+                { key: '200k_1m', pct: '20' },
+                { key: '1m_30m', pct: '0' },
+                { key: '30m_up', pct: '10' },
+            ],
+            reinvest_pct: '70',
+            excluded,
+        },
+        budget_reached_pct: '41',
+    },
+});
+
+const adoption = (
+    overrides: Partial<AutomaticAdoption> = {},
+): AutomaticAdoption => ({
+    as_of: '2026-12-05T08:00:00+02:00',
+    min_group: 10,
+    budget_month: '2026-11',
+    segments: [
+        everyone(),
+        {
+            key: 'retail',
+            group: {
+                investors: 36,
+                enabled: 8,
+                status: [
+                    { key: 'on', pct: '22' },
+                    { key: 'switched_off', pct: '28' },
+                    { key: 'opted_out', pct: '50' },
+                ],
+                settings: null,
+                budget_reached_pct: null,
+            },
+        },
+        { key: 'institution', group: null },
+    ],
+    weekly: [
+        { at: '2026-11-28T08:00:00+02:00', on_pct: null },
+        { at: '2026-12-05T08:00:00+02:00', on_pct: '50' },
+    ],
+    monthly: [{ at: '2026-12-01T00:00:00+02:00', on_pct: '48' }],
     ...overrides,
 });
 
@@ -92,6 +159,7 @@ const props = (
             }),
         ],
         pagination: { next: null },
+        adoption: adoption(),
         ...overrides,
     } as AdminPrimaryMarketProps;
 };
@@ -304,5 +372,72 @@ describe('Primary Market Monitor', () => {
             screen.getByText('No funding to chart yet.'),
         ).toBeInTheDocument();
         expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    });
+});
+
+describe('Automatic investing adoption', () => {
+    it('shows everyone by default, then each group, hiding small groups and their settings', () => {
+        render(<AdminPrimaryMarket {...props()} />);
+        const panel = screen.getByRole('region', {
+            name: 'Automatic investing adoption',
+        });
+
+        expect(
+            within(panel).getByText('40 investors · 20 with it on'),
+        ).toBeInTheDocument();
+        expect(
+            within(panel).getByText('Never switched on'),
+        ).toBeInTheDocument();
+        expect(within(panel).getByText('Balanced')).toBeInTheDocument();
+        expect(within(panel).getByText('RWF 30M and more')).toBeInTheDocument();
+        expect(within(panel).getByText('Hospitality')).toBeInTheDocument();
+        expect(
+            within(panel).getByText(
+                '"Reinvest balance" is on for 70% of them.',
+            ),
+        ).toBeInTheDocument();
+        expect(
+            within(panel).getByText(
+                '41% of investors with it on reached their monthly budget in 2026-11.',
+            ),
+        ).toBeInTheDocument();
+        expect(within(panel).getAllByTestId('adoption-bar')).toHaveLength(3);
+        expect(within(panel).getByText('—')).toBeInTheDocument();
+
+        fireEvent.click(within(panel).getByRole('tab', { name: 'Retail' }));
+        expect(
+            within(panel).getByRole('tab', { name: 'Retail' }),
+        ).toHaveAttribute('aria-selected', 'true');
+        expect(
+            within(panel).getByText(
+                'Fewer than 10 investors have it on, so their settings are hidden.',
+            ),
+        ).toBeInTheDocument();
+        expect(
+            within(panel).getByText(
+                'Too few investors had it on in 2026-11 to show who reached their budget.',
+            ),
+        ).toBeInTheDocument();
+
+        fireEvent.click(
+            within(panel).getByRole('tab', { name: 'Institutions' }),
+        );
+        expect(
+            within(panel).getByText(
+                'Fewer than 10 investors in this group, so its figures are hidden.',
+            ),
+        ).toBeInTheDocument();
+    });
+
+    it('says when no sector is excluded yet', () => {
+        render(
+            <AdminPrimaryMarket
+                {...props({
+                    adoption: adoption({ segments: [everyone([])] }),
+                })}
+            />,
+        );
+
+        expect(screen.getByText('None yet.')).toBeInTheDocument();
     });
 });
