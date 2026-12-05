@@ -142,6 +142,7 @@ const GLYPHS: Record<AdminFrameSection, ReactNode> = {
             strokeLinecap="round"
             strokeLinejoin="round"
         />
+    ),
     sandbox_measures: (
         <>
             <path d="M4 20h16" strokeLinecap="round" />

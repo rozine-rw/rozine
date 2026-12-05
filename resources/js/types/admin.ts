@@ -3266,6 +3266,8 @@ export type AdminRaiseFlowProps = AdminFrameShellProps & {
     unfilled: { count: number; target: number };
     waitlist: { open: boolean };
     rows: RaiseFlowRow[];
+};
+
 /** One CMA sandbox measure (BRS v4.1 ADM-R12) with its target and 12-week trend. */
 export type SandboxMeasureKey =
     | 'listing_to_disbursement'
