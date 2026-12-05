@@ -2110,6 +2110,42 @@ const fr: Catalog = {
         "Toutes les règles qui régissent l'écosystème",
     'admin.section.policies.search':
         'Rechercher une règle par nom ou description…',
+    'admin.nav.map_perks': 'Carte, alertes et avantages',
+    'admin.section.map_perks.title': 'Carte, alertes et avantages',
+    'admin.section.map_perks.subtitle':
+        'Si la carte, les alertes de proximité et les avantages font revenir les investisseurs. Totaux seulement ; aucune position d’investisseur n’est conservée.',
+    'admin.section.map_perks.search': 'Rechercher',
+    'admin.map_perks.weeks': '8 dernières semaines',
+    'admin.map_perks.col.week': 'Semaine du',
+    'admin.map_perks.col.map_users': 'Utilisateurs de la carte',
+    'admin.map_perks.col.raising': 'Filtre En levée',
+    'admin.map_perks.col.map_investments': 'Investissements depuis la carte',
+    'admin.map_perks.col.alerts_sent': 'Alertes envoyées',
+    'admin.map_perks.col.alerts_opened': 'Alertes ouvertes',
+    'admin.map_perks.col.perk_after_alert':
+        'Avantages utilisés dans les 2 h suivant une alerte',
+    'admin.map_perks.alerts_on': 'Investisseurs avec alertes activées',
+    'admin.map_perks.alerts_on_sub':
+        '{on} sur {investors} investisseurs détenant une note',
+    'admin.map_perks.offering': 'Entreprises offrant un avantage',
+    'admin.map_perks.paused': 'Avantages suspendus ce mois-ci',
+    'admin.map_perks.ended': 'Avantages terminés',
+    'admin.map_perks.months': 'Utilisations et réclamations',
+    'admin.map_perks.col.month': 'Mois',
+    'admin.map_perks.col.uses': 'Utilisations',
+    'admin.map_perks.col.claims': 'Réclamations',
+    'admin.map_perks.col.upheld': 'Fondées',
+    'admin.map_perks.upheld_share': '{upheld} sur {decided} tranchées',
+    'admin.map_perks.costs': 'Coût des avantages ce mois-ci face à la limite',
+    'admin.map_perks.col.business': 'Entreprise',
+    'admin.map_perks.col.cost': 'Coût maximal',
+    'admin.map_perks.col.limit': 'Limite d’accessibilité',
+    'admin.map_perks.over': 'Au-dessus de la limite',
+    'admin.map_perks.within': 'Dans la limite',
+    'admin.map_perks.costs_empty':
+        'Aucune entreprise n’a encore d’avantage actif.',
+    'admin.map_perks.privacy':
+        'Aucune vue d’administration ne montre la position d’un investisseur. Les alertes n’enregistrent que l’entreprise et l’heure.',
     'admin.nav.system_health': 'État du système',
     'admin.section.system_health.title': 'État du système',
     'admin.section.system_health.subtitle':
@@ -7156,6 +7192,32 @@ const fr: Catalog = {
     'investor.profile.member_since': 'Membre depuis {date}',
     'investor.profile.item.linked': 'Comptes liés',
     'investor.profile.item.statements': 'Relevés et impôts',
+    'investor.profile.item.alerts': 'Notifications',
+    'investor.nearby.settings.switch':
+        'Me prévenir quand je suis près d’une entreprise où j’ai investi',
+    'investor.nearby.settings.consent':
+        'Activé, ce téléphone compare sa propre position aux adresses vérifiées des entreprises que vous détenez et qui affichent un repère exact. Rozine apprend seulement près de quelle entreprise vous étiez et quand, jamais où vous êtes, et ne garde aucune position. Désactiver supprime ces adresses de ce téléphone.',
+    'investor.nearby.settings.limits':
+        'Vous recevez au plus une alerte par jour, et au plus deux pour la même entreprise sur 7 jours.',
+    'investor.nearby.settings.open_only':
+        'Dans l’application web, les alertes n’apparaissent que lorsque Rozine est ouvert.',
+    'investor.nearby.settings.on_since': 'Activé depuis le {date}.',
+    'investor.nearby.settings.off': 'Désactivé.',
+    'investor.nearby.settings.saving': 'Enregistrement…',
+    'investor.nearby.settings.denied':
+        'La localisation est bloquée pour Rozine sur ce téléphone. Autorisez-la dans les réglages du navigateur, puis réactivez les alertes.',
+    'investor.nearby.settings.unsupported':
+        'Ce navigateur ne peut pas partager sa position : les alertes de proximité ne fonctionnent pas ici.',
+    'investor.nearby.settings.failed':
+        'Nous n’avons pas pu enregistrer votre choix. Réessayez.',
+    'investor.nearby.alert':
+        'Vous êtes à {distance} m de {name}, une de vos entreprises.',
+    'investor.nearby.perk': {
+        one: 'Votre remise d’investisseur est valable ici ({offer}) : {count} utilisation restante ce mois-ci.',
+        other: 'Votre remise d’investisseur est valable ici ({offer}) : {count} utilisations restantes ce mois-ci.',
+    },
+    'investor.nearby.open': 'Ouvrir',
+    'investor.nearby.dismiss': 'Ignorer',
     'investor.profile.item.automation': 'Investissement automatique',
     'investor.profile.item.verification': "Vérification d'identité",
     'investor.profile.item.terms': 'Conditions générales',

@@ -2100,6 +2100,42 @@ const rw: Catalog = {
     'admin.section.policies.subtitle': 'Amategeko yose agenga urusobe',
     'admin.section.policies.search':
         'Shakisha amategeko ukoresheje izina cyangwa ibisobanuro…',
+    'admin.nav.map_perks': 'Ikarita, imenyesha n’inyungu',
+    'admin.section.map_perks.title': 'Ikarita, imenyesha n’inyungu',
+    'admin.section.map_perks.subtitle':
+        'Niba ikarita, imenyesha ry’aho uri hafi n’inyungu bigarura abashoramari. Imibare rusange gusa; nta hantu umushoramari ari habikwa.',
+    'admin.section.map_perks.search': 'Shakisha',
+    'admin.map_perks.weeks': 'Ibyumweru 8 bishize',
+    'admin.map_perks.col.week': 'Icyumweru cyo ku',
+    'admin.map_perks.col.map_users': 'Abakoresheje ikarita',
+    'admin.map_perks.col.raising': 'Bakoresheje “Birakusanya”',
+    'admin.map_perks.col.map_investments': 'Ishoramari ryavuye ku ikarita',
+    'admin.map_perks.col.alerts_sent': 'Imenyesha ryoherejwe',
+    'admin.map_perks.col.alerts_opened': 'Imenyesha ryafunguwe',
+    'admin.map_perks.col.perk_after_alert':
+        'Inyungu zakoreshejwe mu masaha 2 nyuma y’imenyesha',
+    'admin.map_perks.alerts_on': 'Abashoramari bafunguye imenyesha',
+    'admin.map_perks.alerts_on_sub': '{on} muri {investors} bafite inyandiko',
+    'admin.map_perks.offering': 'Ubucuruzi butanga inyungu',
+    'admin.map_perks.paused': 'Inyungu zahagaritswe uku kwezi',
+    'admin.map_perks.ended': 'Inyungu zarangiye',
+    'admin.map_perks.months': 'Ikoreshwa n’ibirego by’inyungu',
+    'admin.map_perks.col.month': 'Ukwezi',
+    'admin.map_perks.col.uses': 'Ikoreshwa',
+    'admin.map_perks.col.claims': 'Ibirego',
+    'admin.map_perks.col.upheld': 'Byemejwe',
+    'admin.map_perks.upheld_share':
+        '{upheld} muri {decided} byafashweho icyemezo',
+    'admin.map_perks.costs':
+        'Igiciro cy’inyungu uku kwezi ugereranyije n’urugero',
+    'admin.map_perks.col.business': 'Ubucuruzi',
+    'admin.map_perks.col.cost': 'Igiciro ntarengwa',
+    'admin.map_perks.col.limit': 'Urugero rushoboka',
+    'admin.map_perks.over': 'Byarenze urugero',
+    'admin.map_perks.within': 'Biri mu rugero',
+    'admin.map_perks.costs_empty': 'Nta bucuruzi buratanga inyungu ikora.',
+    'admin.map_perks.privacy':
+        'Nta paji y’ubuyobozi yerekana aho umushoramari ari. Imenyesha ribika gusa ubucuruzi n’igihe.',
     'admin.nav.system_health': 'Ubuzima bwa sisitemu',
     'admin.section.system_health.title': 'Ubuzima bwa sisitemu',
     'admin.section.system_health.subtitle':
@@ -7131,6 +7167,32 @@ const rw: Catalog = {
     'investor.profile.member_since': 'Umunyamuryango kuva {date}',
     'investor.profile.item.linked': 'Konti zahujwe',
     'investor.profile.item.statements': "Inyandiko z'imari n'imisoro",
+    'investor.profile.item.alerts': 'Imenyesha',
+    'investor.nearby.settings.switch':
+        'Menyesha iyo ndi hafi y’ubucuruzi nashoyemo imari',
+    'investor.nearby.settings.consent':
+        'Iyo ibi bifunguye, iyi telefoni igereranya aho iri n’aho ubucuruzi ufitemo imigabane bwemejwe buri, ku bucuruzi bwerekana aho buri neza. Rozine imenyeshwa gusa ubucuruzi wari wegereye n’igihe, ntimenya aho uri, kandi ntibika aho uri. Kubifunga bisiba aho hantu kuri iyi telefoni.',
+    'investor.nearby.settings.limits':
+        'Ubona imenyesha rimwe gusa ku munsi, kandi abiri gusa ku bucuruzi bumwe mu minsi 7.',
+    'investor.nearby.settings.open_only':
+        'Kuri porogaramu ya murandasi, imenyesha rigaragara gusa iyo Rozine ifunguye.',
+    'investor.nearby.settings.on_since': 'Bifunguye kuva {date}.',
+    'investor.nearby.settings.off': 'Bifunze.',
+    'investor.nearby.settings.saving': 'Biri kubikwa…',
+    'investor.nearby.settings.denied':
+        'Aho uri harabujijwe kuri Rozine kuri iyi telefoni. Byemere mu igenamiterere rya mushakisha, hanyuma wongere ufungure imenyesha.',
+    'investor.nearby.settings.unsupported':
+        'Iyi mushakisha ntishobora gutanga aho uri, imenyesha ry’aho uri hafi ntirishobora gukora hano.',
+    'investor.nearby.settings.failed':
+        'Ntitwashoboye kubika icyo wahisemo. Ongera ugerageze.',
+    'investor.nearby.alert':
+        'Uri muri metero {distance} uvuye kuri {name}, bumwe mu bucuruzi bwawe.',
+    'investor.nearby.perk': {
+        one: 'Igabanyirizwa ryawe ry’umushoramari rikora hano ({offer}): usigaranye inshuro {count} uku kwezi.',
+        other: 'Igabanyirizwa ryawe ry’umushoramari rikora hano ({offer}): usigaranye inshuro {count} uku kwezi.',
+    },
+    'investor.nearby.open': 'Fungura',
+    'investor.nearby.dismiss': 'Funga',
     'investor.profile.item.automation': 'Gushora mu buryo bwikora',
     'investor.profile.item.verification': "Igenzura ry'umwirondoro",
     'investor.profile.item.terms': "Amabwiriza n'Amategeko",

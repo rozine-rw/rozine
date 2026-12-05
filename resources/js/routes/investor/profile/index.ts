@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\InvestorProfileController::link
-* @see app/Http/Controllers/InvestorProfileController.php:74
+* @see app/Http/Controllers/InvestorProfileController.php:76
 * @route '/investor/profile/linked-accounts'
 */
 export const link = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ link.definition = {
 
 /**
 * @see \App\Http\Controllers\InvestorProfileController::link
-* @see app/Http/Controllers/InvestorProfileController.php:74
+* @see app/Http/Controllers/InvestorProfileController.php:76
 * @route '/investor/profile/linked-accounts'
 */
 link.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ link.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\InvestorProfileController::link
-* @see app/Http/Controllers/InvestorProfileController.php:74
+* @see app/Http/Controllers/InvestorProfileController.php:76
 * @route '/investor/profile/linked-accounts'
 */
 link.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ link.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\InvestorProfileController::link
-* @see app/Http/Controllers/InvestorProfileController.php:74
+* @see app/Http/Controllers/InvestorProfileController.php:76
 * @route '/investor/profile/linked-accounts'
 */
 const linkForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const linkForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => (
 
 /**
 * @see \App\Http\Controllers\InvestorProfileController::link
-* @see app/Http/Controllers/InvestorProfileController.php:74
+* @see app/Http/Controllers/InvestorProfileController.php:76
 * @route '/investor/profile/linked-accounts'
 */
 linkForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -57,7 +57,7 @@ link.form = linkForm
 
 /**
 * @see \App\Http\Controllers\InvestorProfileController::unlink
-* @see app/Http/Controllers/InvestorProfileController.php:80
+* @see app/Http/Controllers/InvestorProfileController.php:82
 * @route '/investor/profile/linked-accounts/{method}/unlink'
 */
 export const unlink = (args: { method: string | number } | [method: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -72,7 +72,7 @@ unlink.definition = {
 
 /**
 * @see \App\Http\Controllers\InvestorProfileController::unlink
-* @see app/Http/Controllers/InvestorProfileController.php:80
+* @see app/Http/Controllers/InvestorProfileController.php:82
 * @route '/investor/profile/linked-accounts/{method}/unlink'
 */
 unlink.url = (args: { method: string | number } | [method: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -99,7 +99,7 @@ unlink.url = (args: { method: string | number } | [method: string | number ] | s
 
 /**
 * @see \App\Http\Controllers\InvestorProfileController::unlink
-* @see app/Http/Controllers/InvestorProfileController.php:80
+* @see app/Http/Controllers/InvestorProfileController.php:82
 * @route '/investor/profile/linked-accounts/{method}/unlink'
 */
 unlink.post = (args: { method: string | number } | [method: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -109,7 +109,7 @@ unlink.post = (args: { method: string | number } | [method: string | number ] | 
 
 /**
 * @see \App\Http\Controllers\InvestorProfileController::unlink
-* @see app/Http/Controllers/InvestorProfileController.php:80
+* @see app/Http/Controllers/InvestorProfileController.php:82
 * @route '/investor/profile/linked-accounts/{method}/unlink'
 */
 const unlinkForm = (args: { method: string | number } | [method: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -119,7 +119,7 @@ const unlinkForm = (args: { method: string | number } | [method: string | number
 
 /**
 * @see \App\Http\Controllers\InvestorProfileController::unlink
-* @see app/Http/Controllers/InvestorProfileController.php:80
+* @see app/Http/Controllers/InvestorProfileController.php:82
 * @route '/investor/profile/linked-accounts/{method}/unlink'
 */
 unlinkForm.post = (args: { method: string | number } | [method: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -131,7 +131,7 @@ unlink.form = unlinkForm
 
 /**
 * @see \App\Http\Controllers\InvestorProfileController::automation
-* @see app/Http/Controllers/InvestorProfileController.php:62
+* @see app/Http/Controllers/InvestorProfileController.php:64
 * @route '/investor/profile/automatic-investing'
 */
 export const automation = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -146,7 +146,7 @@ automation.definition = {
 
 /**
 * @see \App\Http\Controllers\InvestorProfileController::automation
-* @see app/Http/Controllers/InvestorProfileController.php:62
+* @see app/Http/Controllers/InvestorProfileController.php:64
 * @route '/investor/profile/automatic-investing'
 */
 automation.url = (options?: RouteQueryOptions) => {
@@ -155,7 +155,7 @@ automation.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\InvestorProfileController::automation
-* @see app/Http/Controllers/InvestorProfileController.php:62
+* @see app/Http/Controllers/InvestorProfileController.php:64
 * @route '/investor/profile/automatic-investing'
 */
 automation.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -165,7 +165,7 @@ automation.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\InvestorProfileController::automation
-* @see app/Http/Controllers/InvestorProfileController.php:62
+* @see app/Http/Controllers/InvestorProfileController.php:64
 * @route '/investor/profile/automatic-investing'
 */
 const automationForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -175,7 +175,7 @@ const automationForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'
 
 /**
 * @see \App\Http\Controllers\InvestorProfileController::automation
-* @see app/Http/Controllers/InvestorProfileController.php:62
+* @see app/Http/Controllers/InvestorProfileController.php:64
 * @route '/investor/profile/automatic-investing'
 */
 automationForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -187,7 +187,7 @@ automation.form = automationForm
 
 /**
 * @see \App\Http\Controllers\InvestorProfileController::standby_cancel
-* @see app/Http/Controllers/InvestorProfileController.php:111
+* @see app/Http/Controllers/InvestorProfileController.php:113
 * @route '/investor/profile/automatic-investing/standby/{standby}/cancel'
 */
 export const standby_cancel = (args: { standby: string | number } | [standby: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -202,7 +202,7 @@ standby_cancel.definition = {
 
 /**
 * @see \App\Http\Controllers\InvestorProfileController::standby_cancel
-* @see app/Http/Controllers/InvestorProfileController.php:111
+* @see app/Http/Controllers/InvestorProfileController.php:113
 * @route '/investor/profile/automatic-investing/standby/{standby}/cancel'
 */
 standby_cancel.url = (args: { standby: string | number } | [standby: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -229,7 +229,7 @@ standby_cancel.url = (args: { standby: string | number } | [standby: string | nu
 
 /**
 * @see \App\Http\Controllers\InvestorProfileController::standby_cancel
-* @see app/Http/Controllers/InvestorProfileController.php:111
+* @see app/Http/Controllers/InvestorProfileController.php:113
 * @route '/investor/profile/automatic-investing/standby/{standby}/cancel'
 */
 standby_cancel.post = (args: { standby: string | number } | [standby: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -239,7 +239,7 @@ standby_cancel.post = (args: { standby: string | number } | [standby: string | n
 
 /**
 * @see \App\Http\Controllers\InvestorProfileController::standby_cancel
-* @see app/Http/Controllers/InvestorProfileController.php:111
+* @see app/Http/Controllers/InvestorProfileController.php:113
 * @route '/investor/profile/automatic-investing/standby/{standby}/cancel'
 */
 const standby_cancelForm = (args: { standby: string | number } | [standby: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -249,7 +249,7 @@ const standby_cancelForm = (args: { standby: string | number } | [standby: strin
 
 /**
 * @see \App\Http\Controllers\InvestorProfileController::standby_cancel
-* @see app/Http/Controllers/InvestorProfileController.php:111
+* @see app/Http/Controllers/InvestorProfileController.php:113
 * @route '/investor/profile/automatic-investing/standby/{standby}/cancel'
 */
 standby_cancelForm.post = (args: { standby: string | number } | [standby: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

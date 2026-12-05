@@ -2030,6 +2030,40 @@ const en = {
     'admin.section.policies.title': 'Policies & Rules',
     'admin.section.policies.subtitle': 'Every rule that governs the ecosystem',
     'admin.section.policies.search': 'Search rules by name or description…',
+    'admin.nav.map_perks': 'Map, alerts & perks',
+    'admin.section.map_perks.title': 'Map, alerts & perks',
+    'admin.section.map_perks.subtitle':
+        'Whether the map, nearby alerts and perks bring investors back. Totals only; no investor location is kept.',
+    'admin.section.map_perks.search': 'Search',
+    'admin.map_perks.weeks': 'Last 8 weeks',
+    'admin.map_perks.col.week': 'Week of',
+    'admin.map_perks.col.map_users': 'Map users',
+    'admin.map_perks.col.raising': 'Used Raising',
+    'admin.map_perks.col.map_investments': 'Investments from the map',
+    'admin.map_perks.col.alerts_sent': 'Alerts sent',
+    'admin.map_perks.col.alerts_opened': 'Alerts opened',
+    'admin.map_perks.col.perk_after_alert': 'Perk uses within 2 h of an alert',
+    'admin.map_perks.alerts_on': 'Investors with alerts on',
+    'admin.map_perks.alerts_on_sub':
+        '{on} of {investors} investors holding a note',
+    'admin.map_perks.offering': 'Businesses offering a perk',
+    'admin.map_perks.paused': 'Perks paused this month',
+    'admin.map_perks.ended': 'Perks ended',
+    'admin.map_perks.months': 'Perk uses and claims',
+    'admin.map_perks.col.month': 'Month',
+    'admin.map_perks.col.uses': 'Uses',
+    'admin.map_perks.col.claims': 'Claims',
+    'admin.map_perks.col.upheld': 'Upheld',
+    'admin.map_perks.upheld_share': '{upheld} of {decided} decided',
+    'admin.map_perks.costs': 'Perk cost this month against the limit',
+    'admin.map_perks.col.business': 'Business',
+    'admin.map_perks.col.cost': 'Cost, at most',
+    'admin.map_perks.col.limit': 'Affordability limit',
+    'admin.map_perks.over': 'Over the limit',
+    'admin.map_perks.within': 'Within the limit',
+    'admin.map_perks.costs_empty': 'No business has a live perk yet.',
+    'admin.map_perks.privacy':
+        'No admin view shows an investor’s location. Alerts record only which business and when.',
     'admin.nav.system_health': 'System Health',
     'admin.section.system_health.title': 'System Health',
     'admin.section.system_health.subtitle':
@@ -6904,6 +6938,32 @@ const en = {
     'investor.profile.member_since': 'Member since {date}',
     'investor.profile.item.linked': 'Linked accounts',
     'investor.profile.item.statements': 'Statements & tax',
+    'investor.profile.item.alerts': 'Notifications',
+    'investor.nearby.settings.switch':
+        'Tell me when I’m near a business I’ve invested in',
+    'investor.nearby.settings.consent':
+        'When this is on, this phone checks its own location against the verified locations of the businesses you hold that show an exact pin. Rozine is told only which business you were near and when, never where you are, and stores no location. Switching it off deletes those locations from this phone.',
+    'investor.nearby.settings.limits':
+        'You get at most one alert a day, and at most two for the same business in any 7 days.',
+    'investor.nearby.settings.open_only':
+        'In the web app, alerts appear only while Rozine is open.',
+    'investor.nearby.settings.on_since': 'On since {date}.',
+    'investor.nearby.settings.off': 'Off.',
+    'investor.nearby.settings.saving': 'Saving…',
+    'investor.nearby.settings.denied':
+        'Location is blocked for Rozine on this phone. Allow it in your browser settings, then switch alerts on again.',
+    'investor.nearby.settings.unsupported':
+        'This browser can’t share its location, so nearby alerts can’t work here.',
+    'investor.nearby.settings.failed':
+        'We could not save your choice. Try again.',
+    'investor.nearby.alert':
+        'You’re {distance} m from {name}, one of your businesses.',
+    'investor.nearby.perk': {
+        one: 'Your investor discount works here ({offer}): {count} use left this month.',
+        other: 'Your investor discount works here ({offer}): {count} uses left this month.',
+    },
+    'investor.nearby.open': 'Open',
+    'investor.nearby.dismiss': 'Dismiss',
     'investor.profile.item.automation': 'Automatic investing',
     'investor.profile.item.verification': 'Identity verification',
     'investor.profile.item.terms': 'Terms & Conditions',

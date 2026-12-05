@@ -461,8 +461,20 @@ it('reverses and reapplies only the assignment schema on the isolated test datab
     $automaticStandby = require database_path('migrations/2026_12_05_160000_create_automatic_standby.php');
     $automaticStandby->down();
     $automaticInvesting = require database_path('migrations/2026_12_05_030000_create_automatic_investing_tables.php');
+    // The sale proceeds wallet rebinds the ledger entry sources last, so it comes off first and goes back after automatic investing.
+    $saleProceeds = require database_path('migrations/2026_12_05_040000_add_sale_proceeds_wallet.php');
+    $saleProceeds->down();
     $automaticInvesting->down();
     $ledgerCorrections->down();
+    // Verified sites and confirmed perks reference assignments, so they and their perk tables come off first and go back last.
+    $businessSites = require database_path('migrations/2026_12_05_050000_create_business_sites.php');
+    $investorPerks = require database_path('migrations/2026_12_05_060000_create_investor_perks.php');
+    $perkUses = require database_path('migrations/2026_12_05_070000_create_perk_counter_codes_and_uses.php');
+    $perkClaims = require database_path('migrations/2026_12_05_080000_create_perk_claims_and_pauses.php');
+    $perkClaims->down();
+    $perkUses->down();
+    $investorPerks->down();
+    $businessSites->down();
     // The once-only overdue alert marks reference assignments, so they come off first and go back last.
     $overdueAlerts = require database_path('migrations/2026_12_04_100000_create_flash_audit_overdue_alerts.php');
     $overdueAlerts->down();
@@ -585,11 +597,17 @@ it('reverses and reapplies only the assignment schema on the isolated test datab
     $concurrentReservations->up();
     $ledgerCorrections->up();
     $automaticInvesting->up();
+    $saleProceeds->up();
     $automaticStandby->up();
     $scheduledRaises->up();
     $flashVisits->up();
     $overdueAlerts->up();
+    $businessSites->up();
+    $investorPerks->up();
+    $perkUses->up();
+    $perkClaims->up();
     expect(Schema::hasTable('flash_audit_overdue_alerts'))->toBeTrue();
+    expect(Schema::hasTable('perk_claims'))->toBeTrue();
     expect(DB::scalar("SELECT count(*) FROM pg_trigger WHERE tgname IN ('primary_issued_closing_complete', 'primary_funded_closing_complete')"))->toBe(2);
     expect(DB::select($primaryGuardQuery))->toEqual($primaryGuards)
         ->and(DB::select($functionQuery))->toEqual($functions)->and(DB::select($constraintQuery))->toEqual($constraints);

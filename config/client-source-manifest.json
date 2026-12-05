@@ -83,7 +83,9 @@
         "resources/js/actions/App/Http/Controllers/InvestorDealsController.ts",
         "resources/js/actions/App/Http/Controllers/InvestorHoldingController.ts",
         "resources/js/actions/App/Http/Controllers/InvestorLotController.ts",
+        "resources/js/actions/App/Http/Controllers/InvestorMapUsageController.ts",
         "resources/js/actions/App/Http/Controllers/InvestorMarketController.ts",
+        "resources/js/actions/App/Http/Controllers/InvestorNearbyAlertController.ts",
         "resources/js/actions/App/Http/Controllers/InvestorNoticesController.ts",
         "resources/js/actions/App/Http/Controllers/InvestorPerkUseController.ts",
         "resources/js/actions/App/Http/Controllers/InvestorPortfolioController.ts",
@@ -130,6 +132,7 @@
         "resources/js/actions/App/Http/Controllers/StaffInvestorVerificationController.ts",
         "resources/js/actions/App/Http/Controllers/StaffLedgerController.ts",
         "resources/js/actions/App/Http/Controllers/StaffLedgerCorrectionController.ts",
+        "resources/js/actions/App/Http/Controllers/StaffMapPerksController.ts",
         "resources/js/actions/App/Http/Controllers/StaffMessagingController.ts",
         "resources/js/actions/App/Http/Controllers/StaffNotesController.ts",
         "resources/js/actions/App/Http/Controllers/StaffPartnerPayController.ts",
@@ -358,6 +361,7 @@
         "resources/js/routes/investor/holdings/index.ts",
         "resources/js/routes/investor/index.ts",
         "resources/js/routes/investor/lots/index.ts",
+        "resources/js/routes/investor/nearby/index.ts",
         "resources/js/routes/investor/notices/index.ts",
         "resources/js/routes/investor/perks/index.ts",
         "resources/js/routes/investor/perks/uses/index.ts",
@@ -420,6 +424,7 @@
         "resources/js/routes/staff/investor-verifications/index.ts",
         "resources/js/routes/staff/investors/index.ts",
         "resources/js/routes/staff/ledger/index.ts",
+        "resources/js/routes/staff/map-perks/index.ts",
         "resources/js/routes/staff/messaging/index.ts",
         "resources/js/routes/staff/notes/index.ts",
         "resources/js/routes/staff/partner-pay/index.ts",
@@ -462,6 +467,7 @@
         "resources/js/types/legal.ts",
         "resources/js/types/money.ts",
         "resources/js/types/navigation.ts",
+        "resources/js/types/nearby.ts",
         "resources/js/types/operation.ts",
         "resources/js/types/perks.ts",
         "resources/js/types/role-application.ts",
@@ -720,6 +726,7 @@
         "resources/js/components/investor/market/filter-pill.tsx",
         "resources/js/components/investor/market/resale.tsx",
         "resources/js/components/investor/monthly-updates.tsx",
+        "resources/js/components/investor/nearby-alerts.tsx",
         "resources/js/components/investor/notices/notices-panel.tsx",
         "resources/js/components/investor/portfolio/earnings-card.tsx",
         "resources/js/components/investor/portfolio/holding-card.tsx",
@@ -857,6 +864,7 @@
         "resources/js/lib/investor/links.ts",
         "resources/js/lib/investor/map-clusters.ts",
         "resources/js/lib/investor/map-engine.ts",
+        "resources/js/lib/investor/nearby-alerts.ts",
         "resources/js/lib/investor/server-clock.ts",
         "resources/js/lib/investor/use-fit-scale.ts",
         "resources/js/lib/investor/use-wide.ts",
@@ -887,6 +895,7 @@
         "resources/js/pages/admin/institutions.tsx",
         "resources/js/pages/admin/investor-verifications.tsx",
         "resources/js/pages/admin/ledger.tsx",
+        "resources/js/pages/admin/map-perks.tsx",
         "resources/js/pages/admin/messaging.tsx",
         "resources/js/pages/admin/notes.tsx",
         "resources/js/pages/admin/parties.tsx",
@@ -975,10 +984,10 @@
         "resources/js/pages/welcome.tsx"
     ],
     "counts": {
-        "totalTrackedSources": 944,
-        "generated": 420,
-        "declarationOnly": 23,
-        "authoredExecutable": 501
+        "totalTrackedSources": 953,
+        "generated": 425,
+        "declarationOnly": 24,
+        "authoredExecutable": 504
     },
-    "coverageSetSha256": "343b7d764b2230617d46a9bb3e1c628e3c8ed9a944ba84f38af9de92e30bc872"
+    "coverageSetSha256": "995f277938042c784748143f958f52f2658db50092a406da71ebfe91a05d8510"
 }

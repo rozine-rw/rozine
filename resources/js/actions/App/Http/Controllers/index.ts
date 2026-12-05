@@ -103,9 +103,12 @@ import StaffExceptionActionController from './StaffExceptionActionController'
 import StaffSecondaryMarketController from './StaffSecondaryMarketController'
 import StaffRepaymentsController from './StaffRepaymentsController'
 import StaffArrearsController from './StaffArrearsController'
+import StaffMapPerksController from './StaffMapPerksController'
 import StaffRoleApplicationController from './StaffRoleApplicationController'
 import StaffStagingMailTesterController from './StaffStagingMailTesterController'
 import BusinessPerkCounterController from './BusinessPerkCounterController'
+import InvestorNearbyAlertController from './InvestorNearbyAlertController'
+import InvestorMapUsageController from './InvestorMapUsageController'
 import InvestorPerkUseController from './InvestorPerkUseController'
 
 const Controllers = {
@@ -214,9 +217,12 @@ const Controllers = {
     StaffSecondaryMarketController: Object.assign(StaffSecondaryMarketController, StaffSecondaryMarketController),
     StaffRepaymentsController: Object.assign(StaffRepaymentsController, StaffRepaymentsController),
     StaffArrearsController: Object.assign(StaffArrearsController, StaffArrearsController),
+    StaffMapPerksController: Object.assign(StaffMapPerksController, StaffMapPerksController),
     StaffRoleApplicationController: Object.assign(StaffRoleApplicationController, StaffRoleApplicationController),
     StaffStagingMailTesterController: Object.assign(StaffStagingMailTesterController, StaffStagingMailTesterController),
     BusinessPerkCounterController: Object.assign(BusinessPerkCounterController, BusinessPerkCounterController),
+    InvestorNearbyAlertController: Object.assign(InvestorNearbyAlertController, InvestorNearbyAlertController),
+    InvestorMapUsageController: Object.assign(InvestorMapUsageController, InvestorMapUsageController),
     InvestorPerkUseController: Object.assign(InvestorPerkUseController, InvestorPerkUseController),
 }
 

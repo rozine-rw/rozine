@@ -334,32 +334,33 @@ it('opens a waiting raise only on money no open raise is in line for, so opening
     ($this->publish)();
     strongScheduledRaises();
     $units = (int) ($this->raise)()->units;
-    // Each investor has RWF 50,000 waiting (10 units) and a RWF 5,000,000 budget, so 10 units is all either can place.
-    $percent = intdiv(10 * 100, $units);
-    expect($percent)->toBeGreaterThan(0);
-    setOpenPercent($percent);
-    $first = ($this->automaticInvestor)('50000', 5000000);
+    // Each investor has exactly 1% of the raise waiting, and a RWF 5,000,000 budget (100 units per business) leaves that whole amount placeable.
+    $place = intdiv($units + 99, 100);
+    expect($place)->toBeLessThanOrEqual(min(100, intdiv($units * 10, 100)));
+    setOpenPercent(1);
+    $cash = (string) ($place * 5000);
+    $first = ($this->automaticInvestor)($cash, 5000000);
 
     // The older open raise is in line for the first investor's money: none of it counts here.
     expect(app(OpenScheduledRaises::class)->handle())->toBe(['waiting' => 1, 'opened' => 0, 'refresh_requested' => 0])
         ->and((int) ($this->check)()->matched_units)->toBe(0);
     // The engine then places that money into the open raise, as the scheduler foresaw.
-    expect(app(RunAutomaticInvesting::class)->handle())->toMatchArray(['commitments' => 1, 'units' => 10])
+    expect(app(RunAutomaticInvesting::class)->handle())->toMatchArray(['commitments' => 1, 'units' => $place])
         ->and(DB::table('automatic_commitments')->sole()->business_campaign_id)->toBe($older->id);
 
     // New money goes first to the open raise that still has room, so the waiting raise still waits.
-    $second = ($this->automaticInvestor)('50000', 5000000);
+    $second = ($this->automaticInvestor)($cash, 5000000);
     expect(app(OpenScheduledRaises::class)->handle()['opened'])->toBe(0)
         ->and((int) ($this->check)()->matched_units)->toBe(0);
 
     // Once no open raise is in line for it, the same money opens the waiting raise, and the engine fills it.
     $closed->campaign = $older->id;
     expect(app(OpenScheduledRaises::class)->handle()['opened'])->toBe(1)
-        ->and((int) ($this->check)()->matched_units)->toBe(10);
+        ->and((int) ($this->check)()->matched_units)->toBe($place);
     $campaign = BusinessCampaign::query()->whereKeyNot($older->id)->sole();
     app(RunAutomaticInvesting::class)->handle();
     $placed = DB::table('automatic_commitments')->where('business_campaign_id', $campaign->id)->get();
     expect($placed->pluck('party_id')->all())->toBe([(string) $second['party']->id])
-        ->and($placed->sum('units'))->toBe(10)
+        ->and($placed->sum('units'))->toBe($place)
         ->and(DB::table('automatic_commitments')->where('party_id', (string) $first['party']->id)->count())->toBe(1);
 });
