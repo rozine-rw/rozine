@@ -11420,7 +11420,19 @@ const fr: Catalog = {
     'business.prospectus.locked':
         'Signé le {date} et verrouillé. Empreinte {fingerprint}…',
     'business.prospectus.unavailable':
-        'Nous ne pouvons pas vérifier votre prospectus par rapport à vos conditions approuvées pour le moment ({code}). Vos brouillons restent enregistrés.',
+        'Nous ne pouvons pas vérifier votre prospectus par rapport à vos conditions approuvées pour le moment. Vos brouillons restent enregistrés.',
+    'business.prospectus.unavailable.not_accepted':
+        'Nous vérifions votre prospectus par rapport à vos conditions approuvées une fois votre offre acceptée. Vos brouillons restent enregistrés.',
+    'business.prospectus.unavailable.quote_stale':
+        'Votre offre doit être actualisée avant que nous puissions vérifier votre prospectus. Vos brouillons restent enregistrés.',
+    'business.prospectus.unavailable.terms_changed':
+        'Vos conditions approuvées ont changé. Revoyez votre offre, puis nous vérifions votre prospectus. Vos brouillons restent enregistrés.',
+    'business.prospectus.unavailable.authority_changed':
+        'Les signataires de votre entreprise ont changé. Une fois le nouveau mandat confirmé, nous vérifions votre prospectus. Vos brouillons restent enregistrés.',
+    'business.prospectus.unavailable.report':
+        'Votre rapport d’audit n’est pas à jour : nous ne pouvons pas encore vérifier votre prospectus. Vos brouillons restent enregistrés.',
+    'business.prospectus.unavailable.restricted':
+        'Les levées sont suspendues pour votre entreprise : nous ne pouvons pas vérifier votre prospectus maintenant. Vos brouillons restent enregistrés.',
     'business.prospectus.facts.title': 'Vos conditions approuvées',
     'business.prospectus.facts.note':
         'Elles proviennent de votre offre acceptée et de vos relevés vérifiés. Vous ne pouvez pas les modifier ici.',

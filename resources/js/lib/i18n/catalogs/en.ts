@@ -11015,7 +11015,19 @@ const en = {
     'business.prospectus.locked':
         'Signed on {date} and locked. Fingerprint {fingerprint}…',
     'business.prospectus.unavailable':
-        'We can’t check your prospectus against your approved terms right now ({code}). Your drafts still save.',
+        'We can’t check your prospectus against your approved terms right now. Your drafts still save.',
+    'business.prospectus.unavailable.not_accepted':
+        'We check your prospectus against your approved terms once you have accepted your offer. Your drafts still save.',
+    'business.prospectus.unavailable.quote_stale':
+        'Your offer needs refreshing before we can check your prospectus against it. Your drafts still save.',
+    'business.prospectus.unavailable.terms_changed':
+        'Your approved terms changed. Review your offer again, then we check your prospectus. Your drafts still save.',
+    'business.prospectus.unavailable.authority_changed':
+        'Your business’s signatories changed. Once the new mandate is confirmed, we check your prospectus. Your drafts still save.',
+    'business.prospectus.unavailable.report':
+        'Your audit report isn’t current, so we can’t check your prospectus yet. Your drafts still save.',
+    'business.prospectus.unavailable.restricted':
+        'Raising is paused for your business, so we can’t check your prospectus now. Your drafts still save.',
     'business.prospectus.facts.title': 'Your approved terms',
     'business.prospectus.facts.note':
         'These come from your accepted offer and verified statements. You can’t edit them here.',
