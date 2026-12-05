@@ -6,6 +6,7 @@ import type {
 import type { LegalDocumentText } from './legal';
 import type { Money } from './money';
 import type { OperationCommand, OperationResource } from './operation';
+import type { AuditorPerk } from './perks';
 import type { RouteAction, RouteLink } from './routing';
 
 /**
@@ -849,6 +850,8 @@ export type AuditorFileProps = AuditorPageContract &
         site?: SiteContact | null;
         /** The business's verified locations (BRS v4.1 MAP-R01), while the job is the partner's. */
         pins?: BusinessPins | null;
+        /** The business's drafted or confirmed investor perks (BRS v4.1 PRK-R02), while the job is the partner's. */
+        perks?: AuditorPerk[] | null;
     } & (
         | { file: BusinessFile; blocked: null }
         /** A blocking conflict: the file is withheld and only the partner's receipt remains. */

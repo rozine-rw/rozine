@@ -93,7 +93,7 @@ home.form = homeForm
 
 /**
 * @see \App\Http\Controllers\InvestorDealsController::deals
-* @see app/Http/Controllers/InvestorDealsController.php:18
+* @see app/Http/Controllers/InvestorDealsController.php:20
 * @route '/investor/deals'
 */
 export const deals = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -108,7 +108,7 @@ deals.definition = {
 
 /**
 * @see \App\Http\Controllers\InvestorDealsController::deals
-* @see app/Http/Controllers/InvestorDealsController.php:18
+* @see app/Http/Controllers/InvestorDealsController.php:20
 * @route '/investor/deals'
 */
 deals.url = (options?: RouteQueryOptions) => {
@@ -117,7 +117,7 @@ deals.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\InvestorDealsController::deals
-* @see app/Http/Controllers/InvestorDealsController.php:18
+* @see app/Http/Controllers/InvestorDealsController.php:20
 * @route '/investor/deals'
 */
 deals.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -127,7 +127,7 @@ deals.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\InvestorDealsController::deals
-* @see app/Http/Controllers/InvestorDealsController.php:18
+* @see app/Http/Controllers/InvestorDealsController.php:20
 * @route '/investor/deals'
 */
 deals.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -137,7 +137,7 @@ deals.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\InvestorDealsController::deals
-* @see app/Http/Controllers/InvestorDealsController.php:18
+* @see app/Http/Controllers/InvestorDealsController.php:20
 * @route '/investor/deals'
 */
 const dealsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -147,7 +147,7 @@ const dealsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\InvestorDealsController::deals
-* @see app/Http/Controllers/InvestorDealsController.php:18
+* @see app/Http/Controllers/InvestorDealsController.php:20
 * @route '/investor/deals'
 */
 dealsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -157,7 +157,7 @@ dealsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\InvestorDealsController::deals
-* @see app/Http/Controllers/InvestorDealsController.php:18
+* @see app/Http/Controllers/InvestorDealsController.php:20
 * @route '/investor/deals'
 */
 dealsForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1618,7 +1618,7 @@ cart_operation.form = cart_operationForm
 
 /**
 * @see \App\Http\Controllers\InvestorDealsController::checkout
-* @see app/Http/Controllers/InvestorDealsController.php:35
+* @see app/Http/Controllers/InvestorDealsController.php:39
 * @route '/investor/deals/{campaign}/checkout'
 */
 export const checkout = (args: { campaign: string | number } | [campaign: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1633,7 +1633,7 @@ checkout.definition = {
 
 /**
 * @see \App\Http\Controllers\InvestorDealsController::checkout
-* @see app/Http/Controllers/InvestorDealsController.php:35
+* @see app/Http/Controllers/InvestorDealsController.php:39
 * @route '/investor/deals/{campaign}/checkout'
 */
 checkout.url = (args: { campaign: string | number } | [campaign: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1660,7 +1660,7 @@ checkout.url = (args: { campaign: string | number } | [campaign: string | number
 
 /**
 * @see \App\Http\Controllers\InvestorDealsController::checkout
-* @see app/Http/Controllers/InvestorDealsController.php:35
+* @see app/Http/Controllers/InvestorDealsController.php:39
 * @route '/investor/deals/{campaign}/checkout'
 */
 checkout.get = (args: { campaign: string | number } | [campaign: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1670,7 +1670,7 @@ checkout.get = (args: { campaign: string | number } | [campaign: string | number
 
 /**
 * @see \App\Http\Controllers\InvestorDealsController::checkout
-* @see app/Http/Controllers/InvestorDealsController.php:35
+* @see app/Http/Controllers/InvestorDealsController.php:39
 * @route '/investor/deals/{campaign}/checkout'
 */
 checkout.head = (args: { campaign: string | number } | [campaign: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -1680,7 +1680,7 @@ checkout.head = (args: { campaign: string | number } | [campaign: string | numbe
 
 /**
 * @see \App\Http\Controllers\InvestorDealsController::checkout
-* @see app/Http/Controllers/InvestorDealsController.php:35
+* @see app/Http/Controllers/InvestorDealsController.php:39
 * @route '/investor/deals/{campaign}/checkout'
 */
 const checkoutForm = (args: { campaign: string | number } | [campaign: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1690,7 +1690,7 @@ const checkoutForm = (args: { campaign: string | number } | [campaign: string | 
 
 /**
 * @see \App\Http\Controllers\InvestorDealsController::checkout
-* @see app/Http/Controllers/InvestorDealsController.php:35
+* @see app/Http/Controllers/InvestorDealsController.php:39
 * @route '/investor/deals/{campaign}/checkout'
 */
 checkoutForm.get = (args: { campaign: string | number } | [campaign: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1700,7 +1700,7 @@ checkoutForm.get = (args: { campaign: string | number } | [campaign: string | nu
 
 /**
 * @see \App\Http\Controllers\InvestorDealsController::checkout
-* @see app/Http/Controllers/InvestorDealsController.php:35
+* @see app/Http/Controllers/InvestorDealsController.php:39
 * @route '/investor/deals/{campaign}/checkout'
 */
 checkoutForm.head = (args: { campaign: string | number } | [campaign: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

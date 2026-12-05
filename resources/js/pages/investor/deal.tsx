@@ -19,7 +19,21 @@ export default function InvestorDeal({ home, ...props }: C3InvestorDealProps) {
             links={home.links}
             showTabBar={false}
         >
-            {wide ? <DealsBody {...home} /> : <DealDetailPage {...props} />}
+            {wide ? (
+                <DealsBody
+                    {...home}
+                    perk={
+                        props.perk === undefined
+                            ? undefined
+                            : {
+                                  campaignId: props.deal.campaign_id,
+                                  perk: props.perk,
+                              }
+                    }
+                />
+            ) : (
+                <DealDetailPage {...props} />
+            )}
         </InvestorShell>
     );
 }

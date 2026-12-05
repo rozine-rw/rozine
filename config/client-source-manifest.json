@@ -45,6 +45,7 @@
         "resources/js/actions/App/Http/Controllers/AuditorFlashVisitController.ts",
         "resources/js/actions/App/Http/Controllers/AuditorHomeController.ts",
         "resources/js/actions/App/Http/Controllers/AuditorHomeVersionController.ts",
+        "resources/js/actions/App/Http/Controllers/AuditorInvestorPerkController.ts",
         "resources/js/actions/App/Http/Controllers/AuditorJobsController.ts",
         "resources/js/actions/App/Http/Controllers/AuditorNoticesController.ts",
         "resources/js/actions/App/Http/Controllers/AuditorPortfolioController.ts",
@@ -57,6 +58,7 @@
         "resources/js/actions/App/Http/Controllers/BusinessComplaintController.ts",
         "resources/js/actions/App/Http/Controllers/BusinessContactController.ts",
         "resources/js/actions/App/Http/Controllers/BusinessHomeController.ts",
+        "resources/js/actions/App/Http/Controllers/BusinessInvestorPerkController.ts",
         "resources/js/actions/App/Http/Controllers/BusinessMapVisibilityController.ts",
         "resources/js/actions/App/Http/Controllers/BusinessMonthlyFiguresController.ts",
         "resources/js/actions/App/Http/Controllers/BusinessNoticesController.ts",
@@ -289,6 +291,7 @@
         "resources/js/routes/auditor/index.ts",
         "resources/js/routes/auditor/jobs/index.ts",
         "resources/js/routes/auditor/jobs/operations/index.ts",
+        "resources/js/routes/auditor/jobs/perks/index.ts",
         "resources/js/routes/auditor/jobs/sites/index.ts",
         "resources/js/routes/auditor/jobs/statements/index.ts",
         "resources/js/routes/auditor/jobs/verification/index.ts",
@@ -308,6 +311,7 @@
         "resources/js/routes/business/academy/index.ts",
         "resources/js/routes/business/applications/index.ts",
         "resources/js/routes/business/applications/operations/index.ts",
+        "resources/js/routes/business/applications/perk/index.ts",
         "resources/js/routes/business/applications/prospectus/documents/index.ts",
         "resources/js/routes/business/applications/prospectus/index.ts",
         "resources/js/routes/business/applications/publish/index.ts",
@@ -447,6 +451,7 @@
         "resources/js/types/money.ts",
         "resources/js/types/navigation.ts",
         "resources/js/types/operation.ts",
+        "resources/js/types/perks.ts",
         "resources/js/types/role-application.ts",
         "resources/js/types/routing.ts",
         "resources/js/types/settlement.ts",
@@ -572,6 +577,7 @@
         "resources/js/components/auditor/jobs/offer-accept.tsx",
         "resources/js/components/auditor/keyframes.tsx",
         "resources/js/components/auditor/money.ts",
+        "resources/js/components/auditor/perk-confirm.tsx",
         "resources/js/components/auditor/portfolio/audit-calendar.tsx",
         "resources/js/components/auditor/portfolio/conflict-register.tsx",
         "resources/js/components/auditor/portfolio/earnings.tsx",
@@ -638,6 +644,7 @@
         "resources/js/components/business/onboarding/step-documents.tsx",
         "resources/js/components/business/onboarding/step-finish.tsx",
         "resources/js/components/business/onboarding/upload-tile.tsx",
+        "resources/js/components/business/perk-step.tsx",
         "resources/js/components/business/profile/account-sections.tsx",
         "resources/js/components/business/profile/company-form.tsx",
         "resources/js/components/business/profile/company-records.tsx",
@@ -679,6 +686,7 @@
         "resources/js/components/investor/deals/deal-facts.tsx",
         "resources/js/components/investor/deals/deal-filters.tsx",
         "resources/js/components/investor/deals/deal-panel.tsx",
+        "resources/js/components/investor/deals/deal-perk.tsx",
         "resources/js/components/investor/deals/deal-sections.tsx",
         "resources/js/components/investor/deals/deal-status.tsx",
         "resources/js/components/investor/deals/deal-top-bar.tsx",
@@ -836,6 +844,7 @@
         "resources/js/lib/investor/use-wide.ts",
         "resources/js/lib/landing.ts",
         "resources/js/lib/pass-card-image.ts",
+        "resources/js/lib/perks.ts",
         "resources/js/lib/pulse.ts",
         "resources/js/lib/role-application-answers.ts",
         "resources/js/lib/rozine/dispute-note.ts",
@@ -943,10 +952,10 @@
         "resources/js/pages/welcome.tsx"
     ],
     "counts": {
-        "totalTrackedSources": 912,
-        "generated": 404,
-        "declarationOnly": 22,
-        "authoredExecutable": 486
+        "totalTrackedSources": 921,
+        "generated": 408,
+        "declarationOnly": 23,
+        "authoredExecutable": 490
     },
-    "coverageSetSha256": "b8a19364fcccf7e3239483b634118862112533007f39f740ec68882b0a562eec"
+    "coverageSetSha256": "f5e36c0f581a6bd5d9cbac90ffe3407862bbdebc10e689390be744ee4230c37c"
 }

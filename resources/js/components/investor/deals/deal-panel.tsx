@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AuditDrawer } from '@/components/investor/audit-drawer';
 import { AboutCard, EbitdaValue } from '@/components/investor/deals/deal-facts';
+import { DealPerkSection } from '@/components/investor/deals/deal-perk';
 import {
     FundingProgress,
     PhotosRow,
@@ -19,6 +20,7 @@ import { useTranslation } from '@/hooks/use-translation';
 import { formatRwfShort } from '@/lib/rozine/format';
 import { cn } from '@/lib/utils';
 import type { C3DealDetail, MonthlyUpdateSummary } from '@/types/investor';
+import type { DealPerk } from '@/types/perks';
 
 const MICRO =
     'text-[10.5px] font-bold tracking-[.04em] whitespace-nowrap text-rz-slate uppercase';
@@ -36,9 +38,12 @@ export function DealPanel({
     serverTime,
     cart = null,
     units = 1,
+    perk,
 }: {
     deal: C3DealDetail;
     serverTime: string;
+    /** The raise's investor perk (PRK-R08); undefined where it was not read. */
+    perk?: DealPerk | null;
     /** Null where the Investor has no cart (before verification, while restricted). */
     cart?: CartToggleState | null;
     /** The notes chosen in the invest bar, which Add to cart puts in the cart. */
@@ -170,6 +175,10 @@ export function DealPanel({
                                 {deal.rationale}
                             </p>
                         </Section>
+                    )}
+
+                    {perk !== undefined && (
+                        <DealPerkSection perk={perk} variant="desk" />
                     )}
 
                     {deal.track_record !== null && (

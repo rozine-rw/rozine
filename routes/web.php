@@ -10,6 +10,7 @@ use App\Http\Controllers\AuditorEngagementController;
 use App\Http\Controllers\AuditorFlashVisitController;
 use App\Http\Controllers\AuditorHomeController;
 use App\Http\Controllers\AuditorHomeVersionController;
+use App\Http\Controllers\AuditorInvestorPerkController;
 use App\Http\Controllers\AuditorJobsController;
 use App\Http\Controllers\AuditorNoticesController;
 use App\Http\Controllers\AuditorPortfolioController;
@@ -23,6 +24,7 @@ use App\Http\Controllers\BusinessAuditReportController;
 use App\Http\Controllers\BusinessComplaintController;
 use App\Http\Controllers\BusinessContactController;
 use App\Http\Controllers\BusinessHomeController;
+use App\Http\Controllers\BusinessInvestorPerkController;
 use App\Http\Controllers\BusinessMapVisibilityController;
 use App\Http\Controllers\BusinessMonthlyFiguresController;
 use App\Http\Controllers\BusinessNoticesController;
@@ -269,6 +271,7 @@ Route::middleware(['auth', 'throttle:60,1'])->prefix('auditor')->name('auditor.'
     Route::get('jobs/{assignment}/visit/photos/{photo}', [AuditorFlashVisitController::class, 'showPhoto'])->where(['assignment' => '[0-9a-z]{26}', 'photo' => '[0-9a-z]{26}'])->middleware('cache.headers:private;no_store')->name('jobs.visit.photos.show');
     Route::post('jobs/{assignment}/sites', [AuditorBusinessSiteController::class, 'store'])->where('assignment', '[0-9a-z]{26}')->middleware('cache.headers:private;no_store')->name('jobs.sites.store');
     Route::post('jobs/{assignment}/sites/{site}/close', [AuditorBusinessSiteController::class, 'close'])->where(['assignment' => '[0-9a-z]{26}', 'site' => '[0-9a-z]{26}'])->middleware('cache.headers:private;no_store')->name('jobs.sites.close');
+    Route::post('jobs/{assignment}/perks/{perk}/confirm', [AuditorInvestorPerkController::class, 'confirm'])->where(['assignment' => '[0-9a-z]{26}', 'perk' => '[0-9a-z]{26}'])->middleware('cache.headers:private;no_store')->name('jobs.perks.confirm');
     Route::get('jobs/{assignment}/statements/{document}', [AuditorStatementVerificationController::class, 'original'])->where(['assignment' => '[0-9a-z]{26}', 'document' => '[0-9a-z]{26}'])->middleware('cache.headers:private;no_store')->name('jobs.statements.show');
     Route::post('jobs/{assignment}/statement-verification', [AuditorStatementVerificationController::class, 'store'])->where('assignment', '[0-9a-z]{26}')->middleware('cache.headers:private;no_store')->name('jobs.verification.store');
     Route::get('statement-operations/{request_id}', [AuditorStatementVerificationController::class, 'operation'])->whereUuid('request_id')->middleware('cache.headers:private;no_store')->name('jobs.verification.operations.show');
@@ -345,6 +348,8 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
     Route::put('{business}/applications/{application}/prospectus', [BusinessProspectusController::class, 'save'])->whereUlid(['business', 'application'])->name('prospectus.save');
     Route::post('{business}/applications/{application}/prospectus/documents', [BusinessProspectusController::class, 'upload'])->whereUlid(['business', 'application'])->name('prospectus.documents.store');
     Route::post('{business}/applications/{application}/prospectus/sign', [BusinessProspectusController::class, 'sign'])->whereUlid(['business', 'application'])->name('prospectus.sign');
+    Route::put('{business}/applications/{application}/perk', [BusinessInvestorPerkController::class, 'update'])->whereUlid(['business', 'application'])->name('perk.update');
+    Route::delete('{business}/applications/{application}/perk', [BusinessInvestorPerkController::class, 'destroy'])->whereUlid(['business', 'application'])->name('perk.destroy');
 });
 
 Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->prefix('admin/audit-assignments')->name('staff.audit.')->group(function (): void {

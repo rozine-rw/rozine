@@ -6611,6 +6611,63 @@ const fr: Catalog = {
     'investor.health.frozen': 'Gelé',
     'investor.health.defaulted': 'En défaut',
     'investor.health.matured': 'Échu',
+    'perk.offer.percent':
+        '{percent}% de réduction, jusqu’à {max} par utilisation',
+    'perk.offer.fixed': '{amount} de réduction',
+    'perk.uses': '{count} utilisations par mois',
+    'perk.notice':
+        'Un avantage est une réduction client offerte par l’entreprise. Il ne fait pas partie de votre rendement et ne rend pas l’investissement plus sûr.',
+    'perk.deal.title': 'Avantage investisseur',
+    'perk.deal.none': 'Aucun avantage investisseur',
+    'perk.deal.ended': 'Cet avantage a pris fin.',
+    'perk.step.title': 'Avantage investisseur (facultatif)',
+    'perk.step.intro':
+        'Offrez à vos investisseurs une réduction client sur 5 articles au plus. Chaque détenteur a le même avantage. Votre CPA le confirme lors de sa visite ; il est ensuite fixé pour toute la durée de la note.',
+    'perk.step.no_direct_site':
+        'Seule une entreprise dont le CPA a confirmé qu’elle vend directement aux particuliers sur un site vérifié peut offrir un avantage.',
+    'perk.step.barred':
+        'Un avantage précédent a pris fin après des réclamations ; cette levée ne peut donc pas en offrir.',
+    'perk.step.confirmed':
+        'Confirmé par votre CPA. Il figure dans le prospectus et ne peut plus changer.',
+    'perk.step.awaiting':
+        'En attente de la confirmation de votre CPA lors de sa visite. Vous ne pouvez pas signer le prospectus avant, sauf si vous retirez l’avantage.',
+    'perk.step.kind': 'Type de réduction',
+    'perk.step.kind.percent': 'Un pourcentage',
+    'perk.step.kind.fixed': 'Un montant fixe',
+    'perk.step.percent': 'Pourcentage (1 à 100)',
+    'perk.step.max_per_use': 'Réduction maximale par utilisation (RWF)',
+    'perk.step.fixed_amount': 'Montant de la réduction (RWF)',
+    'perk.step.items': 'Produits ou services, avec leur prix habituel',
+    'perk.step.item_name': 'Article {number}',
+    'perk.step.item_price': 'Prix habituel (RWF)',
+    'perk.step.remove_item': 'Retirer l’article {number}',
+    'perk.step.add_item': 'Ajouter un article',
+    'perk.step.uses': 'Utilisations par mois pour chaque détenteur',
+    'perk.step.affordability': 'Contrôle d’accessibilité',
+    'perk.step.passes': 'Abordable : cet avantage est accepté.',
+    'perk.step.fails':
+        'Trop coûteux : baissez la réduction, le maximum ou les utilisations par mois.',
+    'perk.step.worst_case':
+        'Pire cas {worst} par mois (environ {holders} détenteurs), pour une limite de {limit}.',
+    'perk.step.remove': 'Retirer l’avantage',
+    'perk.step.save': 'Enregistrer l’avantage',
+    'perk.step.saving': 'Enregistrement…',
+    'auditor.perks.title': 'Avantage investisseur',
+    'auditor.perks.intro':
+        'Vérifiez les articles et les prix habituels avec le propriétaire, puis confirmez avec votre code d’authentification. Un avantage confirmé ne change plus.',
+    'auditor.perks.status.draft': 'En attente',
+    'auditor.perks.status.confirmed': 'Confirmé',
+    'auditor.perks.status.ended': 'Terminé',
+    'auditor.perks.item': '{name} : prix habituel {price}',
+    'auditor.perks.confirm_intro':
+        'Saisissez le code à 6 chiffres de votre application d’authentification pour confirmer.',
+    'auditor.perks.code': 'Code d’authentification',
+    'auditor.perks.confirm': 'Confirmer l’avantage',
+    'auditor.perks.confirming': 'Confirmation…',
+    'auditor.perks.not_eligible':
+        'Aucun site vérifié ne vend directement aux particuliers ; épinglez d’abord le site.',
+    'auditor.perks.not_found': 'Cet avantage a été retiré. Rechargez la page.',
+    'auditor.perks.failed': 'L’avantage n’a pas pu être confirmé. Réessayez.',
     'investor.portfolio.title': 'Portefeuille',
     'investor.portfolio.tabs': 'Avoirs',
     'investor.portfolio.tab.active': 'Actifs',
