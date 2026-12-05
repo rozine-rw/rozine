@@ -24,6 +24,9 @@ it('rolls back cleanly before any resale activity, and refuses once a listing ex
     $disbursementPayouts = require database_path('migrations/2026_11_19_180000_add_disbursement_payout_entries.php');
     $concurrent = require database_path('migrations/2026_11_19_200000_allow_concurrent_secondary_reservations.php');
     $ledgerCorrections = require database_path('migrations/2026_12_03_190000_add_ledger_corrections.php');
+    // The standby reserve references automatic investing settings and primary reservations.
+    $automaticStandby = require database_path('migrations/2026_12_05_160000_create_automatic_standby.php');
+    $automaticStandby->down();
     $automaticInvesting = require database_path('migrations/2026_12_05_030000_create_automatic_investing_tables.php');
     $automaticInvesting->down();
     $ledgerCorrections->down();
@@ -39,6 +42,7 @@ it('rolls back cleanly before any resale activity, and refuses once a listing ex
     $concurrent->up();
     $ledgerCorrections->up();
     $automaticInvesting->up();
+    $automaticStandby->up();
     Carbon::setTestNow(CarbonImmutable::parse('2026-10-10 10:00:00', 'Africa/Kigali'));
     PrimaryIssuanceFixture::close('2026-10-09T22:30:00+00:00');
     $holding = PrimaryHolding::query()->orderBy('id')->firstOrFail();

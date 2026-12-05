@@ -18,6 +18,7 @@
             }
         },
         "unread_notifications": 2,
+        "repeat_wait": null,
         "live_raise": {
             "title": "Cold-Chain Hub",
             "funded_pct": 66,
