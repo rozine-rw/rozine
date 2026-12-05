@@ -105,10 +105,25 @@ it('replays a withdrawal by its request id and refuses a second one as already w
     expect(LedgerEntry::query()->where('kind', 'primary_refund')->count())->toBe(1);
 });
 
-it('makes a commitment final once the raise reaches 100%, funded or not', function (): void {
+it('lets a commitment be withdrawn in its 12-hour cooling-off even once the raise reaches 100% (INV-R08)', function (): void {
     $units = (int) ((int) $this->campaign->principal / 5000);
     ($this->commit)(PrimaryReservationFixture::investor(), (string) intdiv($units, 2));
     ($this->commit)(PrimaryReservationFixture::investor(), (string) (intdiv($units, 2) - 3));
+    $this->travel(PrimaryReservations::COOLING_OFF_HOURS)->hours();
+    $this->travel(-1)->seconds();
+
+    $this->actingAs($this->investor['user'])->get(route('investor.commitments.show', $this->commitment))->assertOk()
+        ->assertInertia(fn ($page) => $page->where('allowed_actions', ['primary.cancel']));
+    ($this->withdraw)()->assertOk();
+    expect(LedgerEntry::query()->where('kind', 'primary_refund')->count())->toBe(1);
+});
+
+it('makes a commitment final once its cooling-off ended and the raise reaches 100%, funded or not', function (): void {
+    $units = (int) ((int) $this->campaign->principal / 5000);
+    ($this->commit)(PrimaryReservationFixture::investor(), (string) intdiv($units, 2));
+    ($this->commit)(PrimaryReservationFixture::investor(), (string) (intdiv($units, 2) - 3));
+    $this->travel(PrimaryReservations::COOLING_OFF_HOURS)->hours();
+    $this->travel(1)->seconds();
 
     $this->actingAs($this->investor['user'])->get(route('investor.commitments.show', $this->commitment))->assertOk()
         ->assertInertia(fn ($page) => $page->where('commitment.state', 'confirmed')->where('allowed_actions', [])->where('commitment.actions.cancel', null));

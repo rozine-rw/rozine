@@ -193,6 +193,7 @@ Route::middleware(['auth', 'verified', 'throttle:60,1', 'cache.headers:private;n
     Route::get('profile', [InvestorProfileController::class, 'show'])->name('profile');
     Route::post('profile/linked-accounts', [InvestorProfileController::class, 'link'])->name('profile.link');
     Route::post('profile/linked-accounts/{method}/unlink', [InvestorProfileController::class, 'unlink'])->whereUlid('method')->name('profile.unlink');
+    Route::post('profile/automatic-investing', [InvestorProfileController::class, 'saveAutomation'])->name('profile.automation');
     Route::post('complaints', [InvestorComplaintController::class, 'store'])->name('complaints.store');
     Route::post('complaints/{complaint}/messages', [InvestorComplaintController::class, 'reply'])->whereUlid('complaint')->name('complaints.reply');
     Route::get('market', [InvestorMarketController::class, 'market'])->name('market');

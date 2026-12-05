@@ -9,10 +9,20 @@ import type { IconName } from '@/components/rozine/icon';
 import { LoginAlerts } from '@/components/rozine/login-alerts';
 import { useTranslation } from '@/hooks/use-translation';
 import type { MessageCode } from '@/lib/i18n/types';
-import { formatMonthYearLong, formatMonthYear } from '@/lib/rozine/format';
+import {
+    formatDate,
+    formatMonthYearLong,
+    formatMonthYear,
+    formatRwf,
+} from '@/lib/rozine/format';
 import { cn } from '@/lib/utils';
-import type { RouteLink } from '@/types';
-import type { InvestorProfileProps, KycState } from '@/types/investor';
+import type { RouteAction, RouteLink } from '@/types';
+import type {
+    AutomaticInvesting,
+    InvestingStyle,
+    InvestorProfileProps,
+    KycState,
+} from '@/types/investor';
 
 const KYC_PILL: Record<KycState, string> = {
     verified: cn(
@@ -109,14 +119,12 @@ export function SupportCard({ help }: { help: RouteLink }) {
     );
 }
 
-type MenuKey = Exclude<
-    InvestorProfileProps['section'],
-    'overview' | 'automation'
->;
+type MenuKey = Exclude<InvestorProfileProps['section'], 'overview'>;
 
 const MENU: { key: MenuKey; icon: IconName }[] = [
     { key: 'personal', icon: 'person' },
     { key: 'plan', icon: 'flash' },
+    { key: 'automation', icon: 'repeat' },
     { key: 'security', icon: 'lock' },
     { key: 'linked', icon: 'card' },
     { key: 'statements', icon: 'receipt' },
@@ -472,29 +480,346 @@ export function PendingContent({
  * Auto-Deploy (MVP-INVESTOR-SCR-09) as an honest gated explainer (D-61, C-29): it names the missing
  * approval and the next step, and offers nothing to switch on, pause or configure.
  */
-export function AutomationExplainer({ deals }: { deals: RouteLink }) {
-    const { t } = useTranslation();
+const STYLES: InvestingStyle[] = ['steady', 'balanced', 'ambitious'];
 
-    return (
-        <>
+const rwf = (amount: number): string =>
+    formatRwf({ currency: 'RWF', amount: String(amount) });
+
+/**
+ * Automatic investing (BRS v4.1 INV-R04), Auto-Deploy for an institution: one screen with the
+ * on/off switch, the monthly budget, the investing style (INV-R09), "Reinvest balance" and the
+ * sectors to exclude, then "Get my money back" and the newest automatic commitments. A change
+ * applies to the next commitment only; switching off never cancels a commitment already made.
+ */
+export function AutomaticInvestingSettings({
+    automation,
+    action,
+    deals,
+}: {
+    automation: AutomaticInvesting;
+    action: RouteAction;
+    deals: RouteLink;
+}) {
+    const { t, locale } = useTranslation();
+    const { settings, institution } = automation;
+    const [saved, setSaved] = useState(false);
+    const form = useForm({
+        enabled: settings.enabled,
+        monthly_budget: String(settings.monthly_budget),
+        style: settings.style,
+        reinvest: settings.reinvest,
+        excluded_sectors: settings.excluded_sectors,
+    });
+    const submit = (event: FormEvent) => {
+        event.preventDefault();
+        form.transform((data) => ({
+            ...data,
+            monthly_budget: Number(data.monthly_budget.replace(/[^0-9]/gu, '')),
+        }));
+        setSaved(false);
+        form.post(action.url, {
+            preserveScroll: true,
+            onSuccess: () => setSaved(true),
+        });
+    };
+    const toggleSector = (sector: string) =>
+        form.setData(
+            'excluded_sectors',
+            form.data.excluded_sectors.includes(sector)
+                ? form.data.excluded_sectors.filter((s) => s !== sector)
+                : [...form.data.excluded_sectors, sector],
+        );
+    const back = automation.money_back;
+
+    if (!automation.available) {
+        return (
             <InfoNotice
-                title={t('investor.profile.automation.gated_title')}
-                body={t('investor.profile.automation.gated_body')}
+                title={t('investor.profile.automation.unavailable_title')}
+                body={t('investor.profile.automation.unavailable_body')}
                 className="mt-4"
             />
+        );
+    }
+
+    return (
+        <form onSubmit={submit} className="mt-4 space-y-4">
             <p className="text-[13px] leading-[1.55] text-rz-secondary">
-                {t('investor.profile.automation.intro')}
+                {t(
+                    institution === null
+                        ? 'investor.profile.automation.intro_retail'
+                        : 'investor.profile.automation.intro_institution',
+                )}
             </p>
-            <p className="mt-3 text-[13px] leading-[1.55] text-rz-secondary">
-                {t('investor.profile.automation.nothing_runs')}
-            </p>
-            <Link
-                href={deals}
-                className="mt-5 flex h-12 w-full items-center justify-center rounded-xl bg-rz-accent-fill text-[14.5px] font-semibold text-white"
+            <label className="flex items-center justify-between gap-3 rounded-2xl border border-rz-border bg-rz-surface p-4">
+                <span>
+                    <span className="block text-sm font-semibold text-rz-ink">
+                        {t('investor.profile.automation.switch')}
+                    </span>
+                    <span className="mt-0.5 block text-xs text-rz-muted">
+                        {t(
+                            form.data.enabled
+                                ? 'investor.profile.automation.switch_on'
+                                : 'investor.profile.automation.switch_off',
+                        )}
+                    </span>
+                </span>
+                <input
+                    type="checkbox"
+                    role="switch"
+                    checked={form.data.enabled}
+                    onChange={(event) =>
+                        form.setData('enabled', event.target.checked)
+                    }
+                    className="size-5 accent-rz-accent-fill"
+                />
+            </label>
+            {form.errors.enabled && (
+                <p role="alert" className="text-xs text-rz-danger-text">
+                    {form.errors.enabled}
+                </p>
+            )}
+
+            <div className="rounded-2xl border border-rz-border bg-rz-surface p-4">
+                <label
+                    htmlFor="automation-budget"
+                    className="block text-sm font-semibold text-rz-ink"
+                >
+                    {t('investor.profile.automation.budget')}
+                </label>
+                <p className="mt-0.5 text-xs text-rz-muted">
+                    {t('investor.profile.automation.budget_help', {
+                        day: automation.reminder_day,
+                    })}
+                </p>
+                <input
+                    id="automation-budget"
+                    inputMode="numeric"
+                    value={form.data.monthly_budget}
+                    onChange={(event) =>
+                        form.setData('monthly_budget', event.target.value)
+                    }
+                    className="mt-2 h-11 w-full rounded-xl border border-rz-border bg-rz-page px-3 text-sm text-rz-ink"
+                />
+                {institution !== null && (
+                    <p className="mt-1.5 text-xs text-rz-muted">
+                        {t('investor.profile.automation.institution_minimum', {
+                            amount: rwf(institution.min_budget),
+                            committed: rwf(institution.monthly_commitment),
+                        })}
+                    </p>
+                )}
+                {form.errors.monthly_budget && (
+                    <p
+                        role="alert"
+                        className="mt-1.5 text-xs text-rz-danger-text"
+                    >
+                        {form.errors.monthly_budget}
+                    </p>
+                )}
+            </div>
+
+            <fieldset className="rounded-2xl border border-rz-border bg-rz-surface p-4">
+                <legend className="px-1 text-sm font-semibold text-rz-ink">
+                    {t('investor.profile.automation.style')}
+                </legend>
+                <div className="mt-1 space-y-2">
+                    {STYLES.map((style) => (
+                        <label
+                            key={style}
+                            className={cn(
+                                'flex cursor-pointer items-start gap-3 rounded-xl border border-rz-border p-3',
+                                form.data.style === style &&
+                                    'border-rz-accent-fill bg-rz-accent-soft',
+                            )}
+                        >
+                            <input
+                                type="radio"
+                                name="style"
+                                value={style}
+                                checked={form.data.style === style}
+                                onChange={() => form.setData('style', style)}
+                                className="mt-1 accent-rz-accent-fill"
+                            />
+                            <span>
+                                <span className="block text-sm font-semibold text-rz-ink">
+                                    {t(
+                                        `investor.profile.automation.style_${style}`,
+                                    )}
+                                </span>
+                                <span className="block text-xs text-rz-muted">
+                                    {t(
+                                        `investor.profile.automation.style_${style}_line`,
+                                    )}
+                                </span>
+                            </span>
+                        </label>
+                    ))}
+                </div>
+                <p className="mt-2 text-xs text-rz-muted">
+                    {t('investor.profile.automation.style_ten_businesses')}
+                </p>
+            </fieldset>
+
+            <label className="flex items-center justify-between gap-3 rounded-2xl border border-rz-border bg-rz-surface p-4">
+                <span>
+                    <span className="block text-sm font-semibold text-rz-ink">
+                        {t('investor.profile.automation.reinvest')}
+                    </span>
+                    <span className="mt-0.5 block text-xs text-rz-muted">
+                        {t('investor.profile.automation.reinvest_help')}
+                    </span>
+                </span>
+                <input
+                    type="checkbox"
+                    checked={form.data.reinvest}
+                    onChange={(event) =>
+                        form.setData('reinvest', event.target.checked)
+                    }
+                    className="size-5 accent-rz-accent-fill"
+                />
+            </label>
+
+            <fieldset className="rounded-2xl border border-rz-border bg-rz-surface p-4">
+                <legend className="px-1 text-sm font-semibold text-rz-ink">
+                    {t('investor.profile.automation.exclude')}
+                </legend>
+                <p className="text-xs text-rz-muted">
+                    {t('investor.profile.automation.exclude_help')}
+                </p>
+                {automation.sectors.length === 0 ? (
+                    <p className="mt-2 text-xs text-rz-muted">
+                        {t('investor.profile.automation.exclude_empty')}
+                    </p>
+                ) : (
+                    <div className="mt-2 flex flex-wrap gap-2">
+                        {automation.sectors.map((sector) => (
+                            <label
+                                key={sector}
+                                className={cn(
+                                    'flex cursor-pointer items-center gap-1.5 rounded-full border border-rz-border px-3 py-1.5 text-xs text-rz-ink',
+                                    form.data.excluded_sectors.includes(
+                                        sector,
+                                    ) &&
+                                        'border-rz-danger-text bg-[rgba(229,72,77,.08)]',
+                                )}
+                            >
+                                <input
+                                    type="checkbox"
+                                    checked={form.data.excluded_sectors.includes(
+                                        sector,
+                                    )}
+                                    onChange={() => toggleSector(sector)}
+                                    className="accent-rz-accent-fill"
+                                />
+                                {sector}
+                            </label>
+                        ))}
+                    </div>
+                )}
+            </fieldset>
+
+            <button
+                type="submit"
+                disabled={form.processing}
+                className="flex h-12 w-full items-center justify-center rounded-xl bg-rz-accent-fill text-[14.5px] font-semibold text-white disabled:opacity-60"
             >
-                {t('investor.profile.automation.next')}
-            </Link>
-        </>
+                {t(
+                    form.processing
+                        ? 'investor.profile.automation.saving'
+                        : 'investor.profile.automation.save',
+                )}
+            </button>
+            {saved && (
+                <p role="status" className="text-center text-xs text-rz-muted">
+                    {t('investor.profile.automation.saved')}
+                </p>
+            )}
+
+            {back !== null && (
+                <section className="rounded-2xl border border-rz-border bg-rz-surface p-4">
+                    <h3 className="text-sm font-semibold text-rz-ink">
+                        {t('investor.profile.automation.money_back')}
+                    </h3>
+                    <p className="mt-1 text-xs text-rz-muted">
+                        {t('investor.profile.automation.money_back_help')}
+                    </p>
+                    <dl className="mt-2 space-y-1.5 text-[13px]">
+                        <div className="flex justify-between gap-3">
+                            <dt className="text-rz-secondary">
+                                {t(
+                                    'investor.profile.automation.money_back_committed',
+                                )}
+                            </dt>
+                            <dd className="font-semibold text-rz-ink">
+                                {rwf(back.committed)}
+                            </dd>
+                        </div>
+                        <div className="flex justify-between gap-3">
+                            <dt className="text-rz-secondary">
+                                {t(
+                                    'investor.profile.automation.money_back_notes',
+                                    {
+                                        count: back.notes_count,
+                                    },
+                                )}
+                            </dt>
+                            <dd className="font-semibold text-rz-ink">
+                                {rwf(back.notes)}
+                            </dd>
+                        </div>
+                    </dl>
+                    {back.last_payout_on !== null && (
+                        <p className="mt-2 text-xs text-rz-muted">
+                            {t('investor.profile.automation.money_back_by', {
+                                date: formatDate(back.last_payout_on, locale),
+                            })}
+                        </p>
+                    )}
+                </section>
+            )}
+
+            <section className="rounded-2xl border border-rz-border bg-rz-surface p-4">
+                <h3 className="text-sm font-semibold text-rz-ink">
+                    {t('investor.profile.automation.recent')}
+                </h3>
+                {automation.recent.length === 0 ? (
+                    <p className="mt-1 text-xs text-rz-muted">
+                        {t('investor.profile.automation.recent_empty')}
+                    </p>
+                ) : (
+                    <ul className="mt-2 divide-y divide-rz-divider">
+                        {automation.recent.map((commitment) => (
+                            <li
+                                key={commitment.id}
+                                className="flex justify-between gap-3 py-2 text-[13px]"
+                            >
+                                <span className="text-rz-ink">
+                                    {commitment.business ??
+                                        t(
+                                            'investor.profile.automation.recent_unknown',
+                                        )}
+                                    <span className="block text-xs text-rz-muted">
+                                        {formatDate(
+                                            commitment.created_at,
+                                            locale,
+                                        )}
+                                    </span>
+                                </span>
+                                <span className="font-semibold text-rz-ink">
+                                    {rwf(commitment.amount)}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+                <Link
+                    href={deals}
+                    className="mt-3 block text-center text-xs font-semibold text-rz-accent-text"
+                >
+                    {t('investor.profile.automation.next')}
+                </Link>
+            </section>
+        </form>
     );
 }
 

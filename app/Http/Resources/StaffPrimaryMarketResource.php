@@ -21,13 +21,14 @@ use Illuminate\Support\Str;
  *
  * @phpstan-import-type Raise from \App\Application\Operations\BrowsePrimaryMarket
  * @phpstan-import-type Bar from \App\Application\Operations\Contracts\OperationsDashboardStore
+ * @phpstan-import-type Adoption from \App\Application\Primary\ReadAutomaticInvestingAdoption
  */
 class StaffPrimaryMarketResource extends JsonResource
 {
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
-        /** @var array{raises: list<Raise>, ended: array{funded: int, failed: int}, trend: array{from: string, to: string|null, grain: 'day'|'month', custom: bool, bars: list<Bar>}, search: string, limit: int, roles: list<string>, permissions: list<string>} $resource */
+        /** @var array{raises: list<Raise>, ended: array{funded: int, failed: int}, trend: array{from: string, to: string|null, grain: 'day'|'month', custom: bool, bars: list<Bar>}, adoption: Adoption, search: string, limit: int, roles: list<string>, permissions: list<string>} $resource */
         $resource = $this->resource;
         $prefix = $request->routeIs('api.*') ? 'api.v1.' : '';
         $route = fn (array $query = []): array => ['url' => route($prefix.'staff.primary-market.index', $query, false), 'method' => 'get'];
@@ -63,7 +64,7 @@ class StaffPrimaryMarketResource extends JsonResource
                 ['key' => 'completion', 'value' => ['kind' => 'percent', 'value' => $share($resource['ended']['funded'], $ended)]]],
             'trend' => ['from' => $resource['trend']['from'], 'to' => $resource['trend']['to'], 'grain' => $resource['trend']['grain'], 'custom' => $resource['trend']['custom'], 'bars' => array_map(fn (array $bar): array => ['label' => $bar['label'],
                 'amount' => ['currency' => 'RWF', 'amount' => $bar['amount']], 'height_pct' => $bar['height_pct']], $resource['trend']['bars'])],
-            'raises' => array_slice($matched, 0, $resource['limit']),
+            'raises' => array_slice($matched, 0, $resource['limit']), 'adoption' => $resource['adoption'],
             'pagination' => ['next' => count($matched) > $resource['limit'] && $resource['limit'] < 500 ? $route([...$query, 'limit' => 500]) : null]];
     }
 }

@@ -167,6 +167,55 @@ describe('Notices behind the bell (BRS NTF-R01)', () => {
         );
     });
 
+    it('words an automatic commitment and a budget top-up reminder (INV-R04)', async () => {
+        const user = userEvent.setup();
+        const page = notices();
+
+        page.notices = [
+            {
+                ...page.notices[0],
+                kind: 'primary.automatic_commitment',
+                facts: {
+                    business: 'Umuganda Supply',
+                    label: 'Strong',
+                    term_months: '6',
+                    rate_pct: '14.5',
+                    units: '2',
+                    amount: '10000',
+                    currency: 'RWF',
+                },
+            },
+            {
+                ...page.notices[0],
+                id: 'budget',
+                kind: 'wallet.budget_reminder',
+                facts: {
+                    budget: '100000',
+                    received: '45000',
+                    due: '25000',
+                    gap: '30000',
+                    month: '2026-12',
+                    amount: '30000',
+                    currency: 'RWF',
+                },
+            },
+        ] as InvestorNotices['notices'];
+        render(<InvestorDeals {...deals()} />);
+        inertia.queue.push(answers({ data: page }));
+        const panel = await openBell(user);
+
+        expect(
+            await within(panel).findByRole('button', { name: /Umuganda/u }),
+        ).toHaveTextContent(
+            'Automatic commitmentAutomatic investing committed RWF 10,000 to Umuganda Supply (Strong, 6 months, 14.5%) for 2 notes. You can withdraw it within 12 hours.',
+        );
+        expect(
+            within(panel).getByRole('button', { name: /budget/u }),
+        ).toHaveTextContent(
+            'Top up to your budgetAdd RWF 30,000 to reach your monthly investing budget of RWF 100,000.',
+        );
+    });
+
     it('words a Flash audit red flag for a failed visit and for a business that could not be visited', async () => {
         const user = userEvent.setup();
         const page = notices();

@@ -26,7 +26,8 @@ import type { AdminTodayProps } from '@/types/admin';
  * server's; the page never totals or ranks anything itself. A figure or panel the platform does
  * not record yet arrives as null and reads as not tracked. The quick commands are the design's that
  * open a page: Review queue, Audit desk (Reports) and Policies, each shown only when the server
- * sends its link. Broadcast and Run cycle have no command yet, so they are left out.
+ * sends its link. While PAR30 is at or above 3% the internal arrears alert (BRS v4.1 ADM-R08)
+ * leads the page for every console user. Broadcast and Run cycle have no command yet, so they are left out.
  */
 export default function AdminToday(props: AdminTodayProps) {
     const { t } = useTranslation();
@@ -59,6 +60,30 @@ export default function AdminToday(props: AdminTodayProps) {
                 )}
             </nav>
 
+            {props.par30_alert && (
+                <div
+                    role="alert"
+                    className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-[#fdd9da] bg-[rgba(229,72,77,.08)] px-4 py-3 text-[12.5px] font-semibold text-[#c4373c] dark:border-rz-border dark:text-[#ff6b6f]"
+                >
+                    <span className="min-w-0 flex-1">
+                        {t('admin.today.par30_alert', {
+                            percent: Number(props.par30_alert.percent).toFixed(
+                                2,
+                            ),
+                            threshold: props.par30_alert.threshold_percent,
+                            target: props.par30_alert.sandbox_target_percent,
+                        })}
+                    </span>
+                    {props.par30_alert.link && (
+                        <Link
+                            href={props.par30_alert.link}
+                            className="font-bold underline underline-offset-2"
+                        >
+                            {t('admin.today.par30_open')}
+                        </Link>
+                    )}
+                </div>
+            )}
             <TodayKpis kpis={props.kpis} />
             <AttentionTiles tiles={props.attention} />
             <BreaksCard

@@ -167,6 +167,29 @@ final class EloquentAuditAssignmentStore implements AuditAssignmentStore
         });
     }
 
+    public function requestStatementReviewAutomatically(string $businessId, Closure $applicable): ?string
+    {
+        return $this->scope(null, null, $businessId, true, function (array $context, array $candidates) use ($businessId, $applicable): ?string {
+            $existing = AuditAssignment::query()->where('business_id', $businessId)->orderByDesc('id')->lockForUpdate()->first();
+            $candidates = $this->finish($existing, null, $candidates, $context);
+            if ($existing?->status === 'closed' || ($existing !== null && ! self::finished($existing))) {
+                return null;
+            }
+            $savedAt = $applicable(['id' => $businessId, 'revision' => $context['business']['revision'], 'mandate_version' => $context['business']['mandate_version']]);
+            // One automatic request per saved set of figures: a review staff withdrew is not sent again by itself.
+            if ($savedAt === null || AuditAssignment::query()->where('business_id', $businessId)->where('created_at', '>=', $savedAt)->get(['id', 'state'])
+                ->contains(fn (AuditAssignment $record): bool => AuditEngagementState::purpose($record->state) === AuditEngagementState::PURPOSE_STATEMENT_REVIEW)) {
+                return null;
+            }
+            $record = new AuditAssignment;
+            $record->forceFill(['business_id' => $businessId, 'revision' => 0]);
+            $state = $this->offer($this->states->start('routine', now()->toDateTimeImmutable(), AuditEngagementState::PURPOSE_STATEMENT_REVIEW), $context, $candidates);
+            $this->persist($record, $state, null, 'audit.statement_review.request', 'Requested automatically: the business saved statement figures.', $candidates, $context);
+
+            return $record->id;
+        });
+    }
+
     /** @return array<string, mixed> */
     public function findStatementReviewOperation(int $actorId, string $businessId, string $requestId): array
     {

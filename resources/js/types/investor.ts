@@ -760,6 +760,11 @@ export type InvestorProfileProps = {
      * and where a first message opens a new one.
      */
     support: SupportCenter;
+    /**
+     * Automatic investing (BRS v4.1 INV-R04), Auto-Deploy for an institution: on its own section only,
+     * null elsewhere.
+     */
+    automation: AutomaticInvesting | null;
     /** A destination with no live route yet is null and its row hidden (C3InvestorShellLinks). */
     links: C3InvestorShellLinks & {
         deals: RouteLink;
@@ -773,14 +778,61 @@ export type InvestorProfileProps = {
         terms: RouteLink;
         privacy: RouteLink;
         disclaimers: RouteLink;
-        /** Present only when the server offers the gated Auto-Deploy explainer. */
-        automation?: RouteLink;
+        /** The Automatic investing screen (Auto-Deploy for an institution). */
+        automation: RouteLink;
         verification: RouteLink | null;
         /** The account's security settings, where the password and two-factor sign-in are managed. */
         security_settings: RouteLink;
     };
     /** `link_account` is null until linking has a live command; no form is offered then. */
-    actions: { link_account: RouteAction | null; logout: RouteAction };
+    actions: {
+        link_account: RouteAction | null;
+        logout: RouteAction;
+        save_automation: RouteAction;
+    };
+};
+
+export type InvestingStyle = 'steady' | 'balanced' | 'ambitious';
+
+/** The Automatic investing screen's facts (BRS v4.1 INV-R04); amounts are whole RWF. */
+export type AutomaticInvesting = {
+    /** False for an account with no investor identity yet: nothing can be saved. */
+    available: boolean;
+    /** False until the investor first saves settings; the form then shows the defaults, switched off. */
+    configured: boolean;
+    /** An approved institution's KYB commitment and the least its budget may be while switched on. */
+    institution: { monthly_commitment: number; min_budget: number } | null;
+    settings: {
+        revision: number;
+        enabled: boolean;
+        monthly_budget: number;
+        style: InvestingStyle;
+        reinvest: boolean;
+        excluded_sectors: string[];
+        saved_at: string;
+    };
+    /** Every sector a listed raise is in, with those already excluded. */
+    sectors: string[];
+    /** The day of the month budget reminders start. */
+    reminder_day: number;
+    /** "Get my money back": what returns, and by when, if switched off now. */
+    money_back: {
+        committed: number;
+        notes: number;
+        notes_count: number;
+        last_payout_on: string | null;
+    } | null;
+    recent: {
+        id: string;
+        campaign_id: string;
+        commitment_id: string | null;
+        business: string | null;
+        units: number;
+        amount: number;
+        share: 'automatic' | 'open';
+        state: string;
+        created_at: string;
+    }[];
 };
 
 /* ------------------------------------------------------------------------------------------ */
@@ -1827,6 +1879,26 @@ export type InvestorNotice = {
               fee_tier: string;
               fee_rate_bps: string;
               reference: string;
+          };
+      }
+    | {
+          kind: 'primary.automatic_commitment';
+          facts: Money & {
+              business: string;
+              label: string;
+              term_months: string;
+              rate_pct: string;
+              units: string;
+          };
+      }
+    | {
+          kind: 'wallet.budget_reminder';
+          facts: Money & {
+              budget: string;
+              received: string;
+              due: string;
+              gap: string;
+              month: string;
           };
       }
     | {
