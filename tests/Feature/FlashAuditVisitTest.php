@@ -418,3 +418,20 @@ it('words each step of the visit for the staff e-mail', function (string $event,
     ['sealed', 'fail', 'sealed the Flash audit', 'Fail'],
     ['no_access', 'no_access', 'could not get into', 'Could not access the business'],
 ]);
+
+it('does not count on-site Flash visits toward rotation, so the same partner can take the next job', function (): void {
+    ['fixture' => $fixture, 'user' => $user, 'assignment' => $assignment] = flashVisitJob();
+    $note = ['reason' => 'refused', 'note' => 'The manager refused entry and would not give a reason.'];
+    flashVisitStep($user, $assignment, 0, 'no_access', [...FLASH_VISIT_DOOR, ...$note])->assertOk();
+    foreach ([1, 2] as $visit) {
+        $assignment = flashVisitRepeat($assignment);
+        expect($assignment->party_id)->toBe($user->party_id);
+        Fixture::respond($user, $assignment);
+        flashVisitStep($user, $assignment->refresh(), 0, 'no_access', [...FLASH_VISIT_DOOR, ...$note])->assertOk();
+    }
+
+    $fourth = flashVisitRepeat($assignment);
+
+    expect($fourth->status)->toBe('offered')->and($fourth->party_id)->toBe($user->party_id)
+        ->and(AuditAssignmentVersion::query()->where('assignment_id', $fourth->id)->sole()->selection_basis['candidates'][0]['consecutive_reports'])->toBe(0);
+});
