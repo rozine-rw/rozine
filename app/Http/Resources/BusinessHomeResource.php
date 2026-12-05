@@ -85,8 +85,13 @@ class BusinessHomeResource extends JsonResource
             'rating' => $raises['rating'], 'wallet' => ['available' => $data['wallet']['available']], 'unread_notifications' => $data['unread_notices'],
             'live_raise' => $live === null ? null : ['title' => $live['title'], 'funded_pct' => $live['funded_pct'], 'investors' => $live['investors'],
                 'raised' => $live['raised'], 'target' => $live['target'], 'link' => $live['link']],
-            'today' => [...$cosign, ...$ready, ...$due, ...$signature, ...$waiting, ...$window, ...array_map(fn (array $released): array => ['kind' => 'application_approved', 'title' => $released['title'], 'fee' => ['currency' => 'RWF', 'amount' => '0'],
-                'link' => self::link($request, 'business.applications.publish.show', ['business' => $business, 'application' => $released['application_id']])], $raises['released'])],
+            'today' => [...$cosign, ...$ready, ...$due, ...$signature, ...$waiting, ...$window, ...array_map(fn (array $released): array => ($released['scheduled'] ?? null) === null
+                ? ['kind' => 'application_approved', 'title' => $released['title'], 'fee' => ['currency' => 'RWF', 'amount' => '0'],
+                    'link' => self::link($request, 'business.applications.publish.show', ['business' => $business, 'application' => $released['application_id']])]
+                // BRS v4.1 NOTE-R03: published, waiting for automatic-investing money to open.
+                : ['kind' => 'raise_scheduled', 'title' => $released['title'], 'expected_on' => $released['scheduled']['expected_on'],
+                    'position' => $released['scheduled']['position'], 'matched_pct' => $released['scheduled']['matched_pct'],
+                    'link' => self::link($request, 'business.applications.publish.show', ['business' => $business, 'application' => $released['application_id']])], $raises['released'])],
             'capital' => [...$raises['capital'], 'repaid' => $data['wallet']['repaid'], 'on_time_pct' => $raises['on_time_pct'] ?? null],
             'notes' => $notes, 'headroom' => $raises['sizing']['headroom'] ?? null,
             'links' => ['home' => self::link($request, 'business.show', ['business' => $business]),

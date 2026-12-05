@@ -101,6 +101,15 @@ export type BusinessTodo =
           link: RouteLink;
       }
     | {
+          /** Published and waiting for automatic-investing money (BRS v4.1 NOTE-R03). */
+          kind: 'raise_scheduled';
+          title: string;
+          expected_on: string | null;
+          position: number | null;
+          matched_pct: number;
+          link: RouteLink;
+      }
+    | {
           /** The latest sealed audit report, waiting for the business's co-signatures. */
           kind: 'audit_cosign';
           report_kind: 'flash' | 'monthly';
@@ -1909,6 +1918,20 @@ export type PublishPrerequisite = {
     met: boolean;
 };
 
+/** A published raise waiting to open (BRS v4.1 NOTE-R03). Percentages are whole numbers of its target. */
+export type ScheduledRaise = {
+    scheduled_at: string;
+    /** Its place among the raises still waiting, null before the first check. */
+    position: number | null;
+    matched_pct: number;
+    open_pct: number;
+    /** YYYY-MM-DD in Kigali, null while the money is not yet in sight. */
+    expected_on: string | null;
+    /** The release check that stops it opening, null while none does. */
+    blocked_by: string | null;
+    refresh_requested: boolean;
+};
+
 export type C3BusinessPublishProps = {
     contract_version: 'business-campaign-v1';
     identity_context_revision: number;
@@ -1930,6 +1953,8 @@ export type C3BusinessPublishProps = {
     fee_disclosure: { version: string; text: string };
     /** The published listing: its zero-fee receipt and the campaign it opened. */
     listing: { receipt: Receipt; campaign: RouteLink } | null;
+    /** BRS v4.1 NOTE-R03: published and waiting for automatic-investing money; absent or null otherwise. */
+    scheduled?: ScheduledRaise | null;
     allowed_actions: 'application.publish'[];
     /**
      * BRS v4.1 MAP-R01: the map choice, made here before the first raise (`required`); null once

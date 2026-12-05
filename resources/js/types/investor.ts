@@ -2071,6 +2071,14 @@ export type InvestorNotice = {
           facts: { code: ReadinessRequirementCode; due_on: string };
       }
     | {
+          kind: 'business.raise_opened';
+          facts: { title: string; business_id: string; campaign_id: string };
+      }
+    | {
+          kind: 'business.raise_refresh_due';
+          facts: { title: string; business_id: string; application_id: string };
+      }
+    | {
           kind: 'business.raise_funded';
           facts: {
               currency: 'RWF';
