@@ -2388,6 +2388,10 @@ const en = {
         "A held business's monthly report is sealed",
     'admin.messaging.trigger.primary.raise_funded':
         'A raise the investor committed to is fully funded',
+    'admin.messaging.trigger.primary.automatic_commitment':
+        'Automatic investing commits money for the investor',
+    'admin.messaging.trigger.wallet.budget_reminder':
+        'The investor is short of their monthly investing budget',
     'admin.messaging.trigger.primary.commitment_confirmed':
         'The investor confirms a purchase',
     'admin.messaging.trigger.primary.holding_issued':
@@ -6658,7 +6662,7 @@ const en = {
     'investor.profile.member_since': 'Member since {date}',
     'investor.profile.item.linked': 'Linked accounts',
     'investor.profile.item.statements': 'Statements & tax',
-    'investor.profile.item.automation': 'Auto-Deploy',
+    'investor.profile.item.automation': 'Automatic investing',
     'investor.profile.item.verification': 'Identity verification',
     'investor.profile.item.terms': 'Terms & Conditions',
     'investor.profile.item.privacy': 'Privacy Note',
@@ -7023,14 +7027,63 @@ const en = {
     'investor.profile.linked.submit': 'Link account',
     'investor.profile.linked.footnote':
         'Rozine sends a one-off verification debit. Payouts only ever reach an account in your own name.',
-    'investor.profile.automation.gated_title':
-        "Auto-Deploy isn't available yet",
-    'investor.profile.automation.gated_body':
-        'It needs product, fee and legal approval before Rozine can invest on your behalf.',
-    'investor.profile.automation.intro':
-        'Auto-Deploy would let Rozine reserve notes in new raises for you, within rules you set. Until it is approved, every investment is one you choose and confirm yourself.',
-    'investor.profile.automation.nothing_runs':
-        'Nothing is set up, running or charged for Auto-Deploy on your account.',
+    'investor.profile.automation.unavailable_title':
+        'Verify your identity first',
+    'investor.profile.automation.unavailable_body':
+        'Automatic investing starts once your identity is verified and your wallet is open.',
+    'investor.profile.automation.intro_retail':
+        'Rozine places the money in your main wallet into new raises for you, by published rules that are the same for everyone. You choose a monthly budget, a style and whether to reinvest. You never pick labels, terms or sectors, but you may exclude sectors.',
+    'investor.profile.automation.intro_institution':
+        "Auto-Deploy places your institution's main-wallet money into new raises by published rules that are the same for every investor, up to 25% of any one raise. Rozine never recommends a business: you set the budget, the style and the sectors to exclude.",
+    'investor.profile.automation.switch': 'Automatic investing',
+    'investor.profile.automation.switch_on':
+        'On. Every automatic commitment is notified and can be withdrawn within 12 hours.',
+    'investor.profile.automation.switch_off':
+        'Off. Switching off never cancels a commitment already made.',
+    'investor.profile.automation.budget': 'Monthly budget (RWF)',
+    'investor.profile.automation.budget_help':
+        'The least you plan to put to work each month. It never limits investing: everything in your main wallet is invested. From day {day} we remind you if you are short of it.',
+    'investor.profile.automation.institution_minimum':
+        'An institution distributes at least {amount} a month while Auto-Deploy is on. You committed {committed} at sign-up.',
+    'investor.profile.automation.style': 'Investing style',
+    'investor.profile.automation.style_steady': 'Steady',
+    'investor.profile.automation.style_steady_line':
+        'At most 10% of your money in Distressed notes.',
+    'investor.profile.automation.style_balanced': 'Balanced',
+    'investor.profile.automation.style_balanced_line':
+        'At most 25% of your money in Distressed notes. The default.',
+    'investor.profile.automation.style_ambitious': 'Ambitious',
+    'investor.profile.automation.style_ambitious_line':
+        'At most 40% of your money in Distressed notes.',
+    'investor.profile.automation.style_ten_businesses':
+        'No Distressed note is bought until you hold 10 businesses. Strong and Stable raises are open to every style. No style promises a return.',
+    'investor.profile.automation.reinvest': 'Reinvest balance',
+    'investor.profile.automation.reinvest_help':
+        'Payouts and repaid principal reaching your main wallet are invested by the same rules. Sale proceeds never are.',
+    'investor.profile.automation.exclude': 'Sectors to exclude',
+    'investor.profile.automation.exclude_help':
+        'For faith or ethical reasons. Raises in these sectors are never bought for you.',
+    'investor.profile.automation.exclude_empty':
+        'No raise is listed yet, so there are no sectors to choose from.',
+    'investor.profile.automation.save': 'Save settings',
+    'investor.profile.automation.saving': 'Saving…',
+    'investor.profile.automation.saved':
+        'Saved. Your settings apply to the next commitment.',
+    'investor.profile.automation.money_back': 'Get my money back',
+    'investor.profile.automation.money_back_help':
+        'If you switch off now, this is what comes back to your wallet.',
+    'investor.profile.automation.money_back_committed':
+        'Committed to raises not yet paid out',
+    'investor.profile.automation.money_back_notes': {
+        one: 'Still due on {count} note',
+        other: 'Still due on {count} notes',
+    },
+    'investor.profile.automation.money_back_by':
+        'All of it back by {date}, as the notes mature.',
+    'investor.profile.automation.recent': 'Automatic commitments',
+    'investor.profile.automation.recent_empty':
+        'None yet. They show here as soon as money is placed for you.',
+    'investor.profile.automation.recent_unknown': 'A raise',
     'investor.profile.automation.next': 'Choose a deal yourself',
     'investor.profile.statements.intro':
         'Download portfolio statements and tax summaries. Each is generated from your verified transaction history.',
@@ -8748,6 +8801,15 @@ const en = {
         one: 'You committed {amount} to {business} for {count} note, at a {rate}% earnings fee. Reference {reference}.',
         other: 'You committed {amount} to {business} for {count} notes, at a {rate}% earnings fee. Reference {reference}.',
     },
+    'investor.notices.primary.automatic_commitment.title':
+        'Automatic commitment',
+    'investor.notices.primary.automatic_commitment.body': {
+        one: 'Automatic investing committed {amount} to {business} ({label}, {term} months, {rate}%) for {count} note. You can withdraw it within 12 hours.',
+        other: 'Automatic investing committed {amount} to {business} ({label}, {term} months, {rate}%) for {count} notes. You can withdraw it within 12 hours.',
+    },
+    'investor.notices.wallet.budget_reminder.title': 'Top up to your budget',
+    'investor.notices.wallet.budget_reminder.body':
+        'Add {gap} to reach your monthly investing budget of {budget}.',
     'investor.notices.primary.holding_issued.title': 'Investment confirmed',
     'investor.notices.primary.holding_issued.body': {
         one: 'Your {count} note in {business} is issued: {amount} invested, {maturity} expected at maturity on {date}.',
@@ -9772,9 +9834,15 @@ const en = {
     'admin.institutions.approved_by': '{date} by {name}',
     'admin.institutions.auto_deploy': 'Auto-Deploy',
     'admin.institutions.auto_deploy_on': 'Auto-Deploy is on',
+    'admin.institutions.auto_deploy_paused': 'Auto-Deploy is switched off',
     'admin.institutions.auto_deploy_off': 'Auto-Deploy is not set up yet',
     'admin.institutions.auto_deploy_body':
-        'The institution commits {amount} a month. Its own investing rules, its limit per commitment and each automatic commitment will show here.',
+        "The institution committed {amount} a month at KYB. Auto-Deploy places its main-wallet money by Rozine's published rules, the same for every investor.",
+    'admin.institutions.auto_deploy_settings':
+        'Budget {budget} a month · {style} · {reinvest} · Excluded: {excluded}',
+    'admin.institutions.auto_deploy_reinvest_on': 'reinvests payouts',
+    'admin.institutions.auto_deploy_reinvest_off':
+        'keeps payouts in the wallet',
     'admin.institutions.raises': 'Share of each raise',
     'admin.institutions.raises_empty':
         'No commitments or holdings in any raise yet.',

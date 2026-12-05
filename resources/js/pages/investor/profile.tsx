@@ -11,7 +11,7 @@ import {
     HELP_UPDATED,
 } from '@/components/investor/profile/help-answers';
 import {
-    AutomationExplainer,
+    AutomaticInvestingSettings,
     IdentityCard,
     LinkedAccounts,
     PendingContent,
@@ -35,8 +35,9 @@ import type { InvestorProfileProps } from '@/types/investor';
  * personal information, Rozine Plus, security center, linked accounts (wallet readiness),
  * statements (MVP-INVESTOR-SCR-10), help center (answers and the support chat), and the Terms, Privacy Notice and Disclaimers, read in place. A phone shows the menu and
  * opens each sub-page full screen; a wide screen keeps the menu beside the open sub-page, with
- * personal information as the resting one, as the design does. Auto-Deploy (MVP-INVESTOR-SCR-09)
- * stays a gated explainer sub-page; the design has no menu row for it outside Rozine Plus. The
+ * personal information as the resting one, as the design does. Automatic investing (BRS v4.1
+ * INV-R04; Auto-Deploy, MVP-INVESTOR-SCR-09) is its own menu row and sub-page, for retail and
+ * institutional investors alike. The
  * Learning card under the menu opens the Investor Academy in place of the sub-page (L2219–2262).
  */
 export default function InvestorProfile(props: InvestorProfileProps) {
@@ -141,8 +142,12 @@ export default function InvestorProfile(props: InvestorProfileProps) {
                 {sub === 'statements' && props.statements !== null && (
                     <Statements statements={props.statements} />
                 )}
-                {sub === 'automation' && (
-                    <AutomationExplainer deals={props.links.deals} />
+                {sub === 'automation' && props.automation !== null && (
+                    <AutomaticInvestingSettings
+                        automation={props.automation}
+                        action={props.actions.save_automation}
+                        deals={props.links.deals}
+                    />
                 )}
             </>
         );

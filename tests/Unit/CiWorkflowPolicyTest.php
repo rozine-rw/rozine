@@ -152,7 +152,12 @@ it('tests immutable proposed merges and preserves deployment gates', function ()
     $workflow = Yaml::parseFile($this->root.'/.github/workflows/tests.yml');
     expect($workflow['on']['push']['branches'])->toBe(['dev', 'uat', 'main'])
         ->and($workflow['concurrency']['group'])->toBe('tests-${{ github.event.pull_request.number || github.run_id }}')
-        ->and($workflow['jobs']['plan']['steps'][1]['env']['GH_TOKEN'])->toBe('${{ github.token }}');
+        ->and($workflow['jobs']['plan']['steps'][1]['id'])->toBe('ci-api-token')
+        ->and($workflow['jobs']['plan']['steps'][1]['continue-on-error'])->toBeTrue()
+        ->and($workflow['jobs']['plan']['steps'][1]['with']['permission-actions'])->toBe('read')
+        ->and($workflow['jobs']['plan']['steps'][1]['with']['permission-contents'])->toBe('read')
+        ->and($workflow['jobs']['plan']['steps'][1]['with']['permission-pull-requests'])->toBe('read')
+        ->and($workflow['jobs']['plan']['steps'][2]['env']['GH_TOKEN'])->toBe('${{ steps.ci-api-token.outputs.token || github.token }}');
     foreach ($workflow['jobs'] as $job) {
         foreach ($job['steps'] as $step) {
             if (str_starts_with($step['uses'] ?? '', 'actions/checkout@')) {
@@ -201,7 +206,7 @@ it('keeps full suites executable while naming POC evidence separately', function
     $workflow = Yaml::parseFile($this->root.'/.github/workflows/tests.yml');
     expect($workflow['on']['workflow_dispatch']['inputs']['validation']['options'])->toBe(['auto', 'poc', 'full'])
         ->and($workflow['on']['workflow_dispatch']['inputs']['validation']['default'])->toBe('auto')
-        ->and($workflow['jobs']['plan']['steps'][1]['run'])->toBe('python3 .github/scripts/select-validation-scope.py');
+        ->and($workflow['jobs']['plan']['steps'][2]['run'])->toBe('python3 .github/scripts/select-validation-scope.py');
     foreach (['php-shards', 'web', 'concurrency', 'negative-control-groups', 'admission'] as $name) {
         expect($workflow['jobs'][$name]['if'])->toBe("\${{ needs.plan.outputs.full == 'true' }}");
     }
@@ -240,12 +245,37 @@ it('isolates complete POC static checks while retaining the safety catalog and e
 it('pins original POC provenance and budgets reuse before staging admission', function (): void {
     $workflow = Yaml::parseFile($this->root.'/.github/workflows/tests.yml');
     $steps = $workflow['jobs']['reuse-poc']['steps'];
-    expect($steps[1]['env']['SOURCE_RUN'])->toBe('${{ needs.plan.outputs.source_run }}')
-        ->and($steps[1]['env']['SOURCE_ATTEMPT'])->toBe('${{ needs.plan.outputs.source_attempt }}')
-        ->and($steps[2]['env']['SOURCE_ATTEMPT'])->toBe('${{ needs.plan.outputs.source_attempt }}')
+    expect($steps[1]['id'])->toBe('ci-api-token')
         ->and($steps[2]['env']['SOURCE_RUN'])->toBe('${{ needs.plan.outputs.source_run }}')
-        ->and($steps[3]['with']['name'])->toBe('poc-reuse-${{ github.run_id }}-${{ github.run_attempt }}')
-        ->and($steps[4]['run'])->toBe('python3 .github/scripts/check-poc-budget.py');
+        ->and($steps[2]['env']['SOURCE_ATTEMPT'])->toBe('${{ needs.plan.outputs.source_attempt }}')
+        ->and($steps[3]['env']['SOURCE_ATTEMPT'])->toBe('${{ needs.plan.outputs.source_attempt }}')
+        ->and($steps[3]['env']['SOURCE_RUN'])->toBe('${{ needs.plan.outputs.source_run }}')
+        ->and($steps[4]['with']['name'])->toBe('poc-reuse-${{ github.run_id }}-${{ github.run_attempt }}')
+        ->and($steps[5]['run'])->toBe('python3 .github/scripts/check-poc-budget.py');
+});
+
+it('reads the GitHub API with the read-only CI App token in every step that calls it, falling back to the job token', function (): void {
+    $workflow = Yaml::parseFile($this->root.'/.github/workflows/tests.yml');
+    $token = '${{ steps.ci-api-token.outputs.token || github.token }}';
+    $callers = 0;
+    foreach ($workflow['jobs'] as $name => $job) {
+        $mints = array_filter($job['steps'] ?? [], fn (array $step): bool => ($step['id'] ?? null) === 'ci-api-token');
+        foreach ($job['steps'] ?? [] as $index => $step) {
+            if (! isset($step['env']['GH_TOKEN'])) {
+                continue;
+            }
+            $callers++;
+            $mint = array_key_first($mints);
+            expect($step['env']['GH_TOKEN'])->toBe($token, "{$name} step {$index}")
+                ->and($mints)->toHaveCount(1)
+                ->and($mint)->toBeLessThan($index)
+                ->and($job['steps'][$mint]['continue-on-error'])->toBeTrue()
+                ->and($job['steps'][$mint]['if'])->toBe("\${{ vars.CI_API_CLIENT_ID != '' }}")
+                ->and(array_intersect_key($job['steps'][$mint]['with'], array_flip(['permission-actions', 'permission-contents', 'permission-pull-requests'])))
+                ->toBe(['permission-actions' => 'read', 'permission-contents' => 'read', 'permission-pull-requests' => 'read']);
+        }
+    }
+    expect($callers)->toBe(6);
 });
 
 it('keeps full runs short with PCOV shards, PCOV negative controls and a sharded PostgreSQL lane behind one admission name', function (): void {

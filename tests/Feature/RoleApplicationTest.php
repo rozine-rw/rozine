@@ -739,6 +739,20 @@ test('the Institutions page lists every institution and opens its 360, the Users
     $this->person->forceFill(['active_membership_id' => $membership->id, 'active_membership_revision' => $membership->revision])->save();
     $this->actingAs($this->person)->get(route('investor.deals'))->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page->where('investing_for', 'Kivu Harvest Ltd'));
+    // Auto-Deploy (BRS v4.1 INV-R04): while on, the institution's budget may not go below the founders' minimum.
+    $automation = fn (array $input): TestResponse => $this->actingAs($this->person)->from(route('investor.profile', ['section' => 'automation']))
+        ->post(route('investor.profile.automation'), [...['enabled' => true, 'monthly_budget' => 45000000, 'style' => 'balanced', 'reinvest' => true,
+            'excluded_sectors' => []], ...$input]);
+    $this->actingAs($this->person)->get(route('investor.profile', ['section' => 'automation']))->assertOk()->assertInertia(fn (Assert $page): Assert => $page
+        ->where('automation.configured', false)->where('automation.settings.enabled', false)->where('automation.settings.monthly_budget', 45000000)
+        ->where('automation.institution', ['monthly_commitment' => 45000000, 'min_budget' => 30000000])->where('automation.reminder_day', 25));
+    $automation(['monthly_budget' => 1000000])->assertSessionHasErrors(['monthly_budget' => 'An institution distributes at least RWF 30,000,000 a month through Auto-Deploy.']);
+    $automation(['enabled' => false, 'monthly_budget' => 1000000])->assertSessionHasNoErrors();
+    $automation(['style' => 'steady', 'reinvest' => false, 'excluded_sectors' => ['Tobacco', ' Tobacco ', '']])->assertSessionHasNoErrors()
+        ->assertRedirect(route('investor.profile', ['section' => 'automation']));
+    $this->get(route('investor.profile', ['section' => 'automation']))->assertInertia(fn (Assert $page): Assert => $page
+        ->where('automation.configured', true)->where('automation.settings.revision', 2)->where('automation.settings.style', 'steady')
+        ->where('automation.settings.excluded_sectors', ['Tobacco'])->where('automation.recent', []));
     $this->actingAs($this->officer);
     // A commitment to a raise counts against the cap of that raise: held at the institution's cap.
     $campaign = BusinessCampaign::factory()->create();
@@ -751,7 +765,10 @@ test('the Institutions page lists every institution and opens its 360, the Users
         ->where('rows.0.status', 'approved')->where('stats.2.value.value.amount', '45000000')
         ->where('institution.approved_by', 'Grace Officer')->where('institution.approved_at', fn (?string $at): bool => $at !== null)
         ->where('institution.cap_percent', 25)->where('institution.raises.0.units', '10')->where('institution.raises.0.amount.amount', '50000')
-        ->where('institution.raises.0.share_bps', intdiv(50000 * 10000, $raise))->where('institution.raises.0.cap_percent', 25));
+        ->where('institution.raises.0.share_bps', intdiv(50000 * 10000, $raise))->where('institution.raises.0.cap_percent', 25)
+        ->where('institution.auto_deploy', fn (Collection $auto): bool => $auto->only(['enabled', 'configured', 'monthly_budget', 'style', 'reinvest', 'excluded_sectors', 'revision'])->all()
+            === ['enabled' => true, 'configured' => true, 'monthly_budget' => ['currency' => 'RWF', 'amount' => '45000000'], 'style' => 'steady', 'reinvest' => false,
+                'excluded_sectors' => ['Tobacco'], 'revision' => 2]));
     $directory(['q' => '108123'])->assertInertia(fn (Assert $page): Assert => $page->where('total', 1));
 
     // Users can be filtered to the accounts that invest for an institution, each naming the institution once approved.

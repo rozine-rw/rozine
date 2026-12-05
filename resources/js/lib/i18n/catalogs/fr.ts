@@ -2502,6 +2502,10 @@ const fr: Catalog = {
         'Le rapport mensuel d’une entreprise détenue est scellé',
     'admin.messaging.trigger.primary.raise_funded':
         'Une levée où l’investisseur s’est engagé est entièrement financée',
+    'admin.messaging.trigger.primary.automatic_commitment':
+        "L'investissement automatique engage de l'argent pour l'investisseur",
+    'admin.messaging.trigger.wallet.budget_reminder':
+        "L'investisseur n'a pas atteint son budget mensuel",
     'admin.messaging.trigger.primary.commitment_confirmed':
         'L’investisseur confirme un achat',
     'admin.messaging.trigger.primary.holding_issued':
@@ -6901,7 +6905,7 @@ const fr: Catalog = {
     'investor.profile.member_since': 'Membre depuis {date}',
     'investor.profile.item.linked': 'Comptes liés',
     'investor.profile.item.statements': 'Relevés et impôts',
-    'investor.profile.item.automation': 'Auto-Deploy',
+    'investor.profile.item.automation': 'Investissement automatique',
     'investor.profile.item.verification': "Vérification d'identité",
     'investor.profile.item.terms': 'Conditions générales',
     'investor.profile.item.privacy': 'Note de confidentialité',
@@ -7290,14 +7294,63 @@ const fr: Catalog = {
     'investor.profile.linked.submit': 'Lier le compte',
     'investor.profile.linked.footnote':
         "Rozine effectue un débit de vérification unique. Les versements n'arrivent que sur un compte à votre nom.",
-    'investor.profile.automation.gated_title':
-        "Auto-Deploy n'est pas encore disponible",
-    'investor.profile.automation.gated_body':
-        'Il doit être approuvé sur le produit, les frais et le plan juridique avant que Rozine puisse investir pour vous.',
-    'investor.profile.automation.intro':
-        'Auto-Deploy permettrait à Rozine de réserver des titres dans de nouvelles levées pour vous, selon des règles que vous fixez. En attendant son approbation, chaque investissement est choisi et confirmé par vous.',
-    'investor.profile.automation.nothing_runs':
-        "Rien n'est configuré, actif ou facturé pour Auto-Deploy sur votre compte.",
+    'investor.profile.automation.unavailable_title':
+        "Vérifiez d'abord votre identité",
+    'investor.profile.automation.unavailable_body':
+        "L'investissement automatique démarre une fois votre identité vérifiée et votre portefeuille ouvert.",
+    'investor.profile.automation.intro_retail':
+        "Rozine place l'argent de votre portefeuille principal dans les nouvelles levées, selon des règles publiées et identiques pour tous. Vous choisissez un budget mensuel, un style et le réinvestissement. Vous ne choisissez ni labels, ni durées, ni secteurs, mais vous pouvez exclure des secteurs.",
+    'investor.profile.automation.intro_institution':
+        "Auto-Deploy place l'argent du portefeuille principal de votre institution dans les nouvelles levées, selon des règles publiées et identiques pour tous, jusqu'à 25 % d'une levée. Rozine ne recommande jamais d'entreprise : vous fixez le budget, le style et les secteurs à exclure.",
+    'investor.profile.automation.switch': 'Investissement automatique',
+    'investor.profile.automation.switch_on':
+        'Activé. Chaque engagement automatique est notifié et peut être retiré sous 12 heures.',
+    'investor.profile.automation.switch_off':
+        "Désactivé. La désactivation n'annule jamais un engagement déjà pris.",
+    'investor.profile.automation.budget': 'Budget mensuel (RWF)',
+    'investor.profile.automation.budget_help':
+        "Le minimum que vous prévoyez d'investir chaque mois. Il ne limite jamais l'investissement : tout votre portefeuille principal est investi. À partir du {day}, nous vous le rappelons s'il manque.",
+    'investor.profile.automation.institution_minimum':
+        "Une institution distribue au moins {amount} par mois tant qu'Auto-Deploy est activé. Vous vous êtes engagé à {committed} à l'inscription.",
+    'investor.profile.automation.style': "Style d'investissement",
+    'investor.profile.automation.style_steady': 'Prudent',
+    'investor.profile.automation.style_steady_line':
+        'Au plus 10 % de votre argent en titres Distressed.',
+    'investor.profile.automation.style_balanced': 'Équilibré',
+    'investor.profile.automation.style_balanced_line':
+        'Au plus 25 % de votre argent en titres Distressed. Par défaut.',
+    'investor.profile.automation.style_ambitious': 'Ambitieux',
+    'investor.profile.automation.style_ambitious_line':
+        'Au plus 40 % de votre argent en titres Distressed.',
+    'investor.profile.automation.style_ten_businesses':
+        "Aucun titre Distressed n'est acheté avant que vous déteniez 10 entreprises. Les levées Strong et Stable sont ouvertes à tous les styles. Aucun style ne promet de rendement.",
+    'investor.profile.automation.reinvest': 'Réinvestir le solde',
+    'investor.profile.automation.reinvest_help':
+        "Les versements et le capital remboursé arrivant dans votre portefeuille principal sont investis selon les mêmes règles. Le produit des ventes ne l'est jamais.",
+    'investor.profile.automation.exclude': 'Secteurs à exclure',
+    'investor.profile.automation.exclude_help':
+        'Pour des raisons religieuses ou éthiques. Les levées de ces secteurs ne sont jamais achetées pour vous.',
+    'investor.profile.automation.exclude_empty':
+        "Aucune levée n'est encore publiée, il n'y a donc aucun secteur à choisir.",
+    'investor.profile.automation.save': 'Enregistrer',
+    'investor.profile.automation.saving': 'Enregistrement…',
+    'investor.profile.automation.saved':
+        "Enregistré. Vos réglages s'appliquent au prochain engagement.",
+    'investor.profile.automation.money_back': 'Récupérer mon argent',
+    'investor.profile.automation.money_back_help':
+        'Si vous désactivez maintenant, voici ce qui revient dans votre portefeuille.',
+    'investor.profile.automation.money_back_committed':
+        'Engagé dans des levées pas encore versées',
+    'investor.profile.automation.money_back_notes': {
+        one: 'Encore dû sur {count} titre',
+        other: 'Encore dû sur {count} titres',
+    },
+    'investor.profile.automation.money_back_by':
+        "Tout revient d'ici le {date}, à l'échéance des titres.",
+    'investor.profile.automation.recent': 'Engagements automatiques',
+    'investor.profile.automation.recent_empty':
+        "Aucun pour l'instant. Ils s'affichent dès que de l'argent est placé pour vous.",
+    'investor.profile.automation.recent_unknown': 'Une levée',
     'investor.profile.automation.next': 'Choisir une opportunité vous-même',
     'investor.profile.statements.intro':
         'Téléchargez vos relevés de portefeuille et récapitulatifs fiscaux. Chacun est généré à partir de votre historique vérifié.',
@@ -9125,6 +9178,15 @@ const fr: Catalog = {
         one: 'Vous avez engagé {amount} dans {business} pour {count} titre, avec des frais sur gains de {rate} %. Référence {reference}.',
         other: 'Vous avez engagé {amount} dans {business} pour {count} titres, avec des frais sur gains de {rate} %. Référence {reference}.',
     },
+    'investor.notices.primary.automatic_commitment.title':
+        'Engagement automatique',
+    'investor.notices.primary.automatic_commitment.body': {
+        one: "L'investissement automatique a engagé {amount} dans {business} ({label}, {term} mois, {rate} %) pour {count} titre. Vous pouvez le retirer sous 12 heures.",
+        other: "L'investissement automatique a engagé {amount} dans {business} ({label}, {term} mois, {rate} %) pour {count} titres. Vous pouvez le retirer sous 12 heures.",
+    },
+    'investor.notices.wallet.budget_reminder.title': 'Complétez votre budget',
+    'investor.notices.wallet.budget_reminder.body':
+        'Ajoutez {gap} pour atteindre votre budget mensuel de {budget}.',
     'investor.notices.primary.holding_issued.title': 'Investissement confirmé',
     'investor.notices.primary.holding_issued.body': {
         one: "Votre {count} titre de {business} est émis : {amount} investis, {maturity} attendus à l'échéance le {date}.",
@@ -10127,10 +10189,16 @@ const fr: Catalog = {
     'admin.institutions.approved_by': '{date} par {name}',
     'admin.institutions.auto_deploy': 'Auto-Deploy',
     'admin.institutions.auto_deploy_on': 'Auto-Deploy est activé',
+    'admin.institutions.auto_deploy_paused': 'Auto-Deploy est désactivé',
     'admin.institutions.auto_deploy_off':
-        'Auto-Deploy n’est pas encore configuré',
+        "Auto-Deploy n'est pas encore configuré",
     'admin.institutions.auto_deploy_body':
-        'L’institution engage {amount} par mois. Ses propres règles d’investissement, sa limite par engagement et chaque engagement automatique apparaîtront ici.',
+        "L'institution s'est engagée à {amount} par mois lors du KYB. Auto-Deploy place l'argent de son portefeuille principal selon les règles publiées de Rozine, identiques pour tous.",
+    'admin.institutions.auto_deploy_settings':
+        'Budget {budget} par mois · {style} · {reinvest} · Exclus : {excluded}',
+    'admin.institutions.auto_deploy_reinvest_on': 'réinvestit les versements',
+    'admin.institutions.auto_deploy_reinvest_off':
+        'garde les versements dans le portefeuille',
     'admin.institutions.raises': 'Part de chaque levée',
     'admin.institutions.raises_empty':
         'Aucun engagement ni position dans une levée pour l’instant.',
