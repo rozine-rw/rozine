@@ -6739,7 +6739,7 @@ const rw: Catalog = {
     'perk.use.apply': 'Igabanywa ryakozwe',
     'perk.use.applied': 'Igabanywa ryakozwe. Murakoze!',
     'perk.use.done': 'Byarangiye',
-    'perk.counter.open': 'Kode z\'inyungu kuri kontwari',
+    'perk.counter.open': "Kode z'inyungu kuri kontwari",
     'perk.scan.open': 'Koresha inyungu kuri kontwari',
     'investor.portfolio.title': 'Ishoramari ryanjye',
     'investor.portfolio.tabs': 'Ibyo ufite',
