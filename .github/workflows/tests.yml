@@ -132,6 +132,7 @@ jobs:
         id: scope
         env:
           GH_TOKEN: ${{ steps.ci-api-token.outputs.token || github.token }}
+          GH_FALLBACK_TOKEN: ${{ github.token }}
           PR_BASE: ${{ github.event.pull_request.base.ref }}
           PR_HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
           VALIDATION: ${{ inputs.validation }}
@@ -1036,6 +1037,7 @@ jobs:
     - name: Require combined POC execution within ten minutes
       env:
         GH_TOKEN: ${{ steps.ci-api-token.outputs.token || github.token }}
+        GH_FALLBACK_TOKEN: ${{ github.token }}
       run: python3 .github/scripts/check-poc-budget.py
     permissions:
       contents: read
@@ -1164,6 +1166,7 @@ jobs:
     - name: Revalidate original full proof for the exact candidate tree
       env:
         GH_TOKEN: ${{ steps.ci-api-token.outputs.token || github.token }}
+        GH_FALLBACK_TOKEN: ${{ github.token }}
       run: python3 .github/scripts/select-validation-scope.py verify-full
 
 
@@ -1199,12 +1202,14 @@ jobs:
       - name: Revalidate original POC proof without repeating passed tests
         env:
           GH_TOKEN: ${{ steps.ci-api-token.outputs.token || github.token }}
+          GH_FALLBACK_TOKEN: ${{ github.token }}
           SOURCE_RUN: ${{ needs.plan.outputs.source_run }}
           SOURCE_ATTEMPT: ${{ needs.plan.outputs.source_attempt }}
         run: python3 .github/scripts/select-validation-scope.py verify-poc
       - name: Record original POC source
         env:
           GH_TOKEN: ${{ steps.ci-api-token.outputs.token || github.token }}
+          GH_FALLBACK_TOKEN: ${{ github.token }}
           SOURCE_RUN: ${{ needs.plan.outputs.source_run }}
           SOURCE_ATTEMPT: ${{ needs.plan.outputs.source_attempt }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -1219,6 +1224,7 @@ jobs:
       - name: Require combined POC execution within ten minutes
         env:
           GH_TOKEN: ${{ steps.ci-api-token.outputs.token || github.token }}
+          GH_FALLBACK_TOKEN: ${{ github.token }}
         run: python3 .github/scripts/check-poc-budget.py
       - name: Distinguish POC staging from full production admission
         run: echo 'Original identical-tree POC proof retained. Staging still needs current-tip and independent-review admission; production needs full exact-candidate validation.' >> "$GITHUB_STEP_SUMMARY"
