@@ -2032,6 +2032,84 @@ const rw: Catalog = {
     'admin.section.notes.subtitle': 'Inoti zose zatanzwe kuri Rozine',
     'admin.section.notes.search':
         'Shakisha inoti ukoresheje ikigo cyangwa nimero yayo…',
+    'admin.nav.market_balance': "Iringaniza ry'isoko",
+    'admin.section.market_balance.title': "Iringaniza ry'isoko",
+    'admin.section.market_balance.subtitle':
+        "Niba amafaranga y'abashoramari n'ubusabe bw'ubucuruzi biringaniye, n'icyo gukora. Bibarwa buri munsi saa 06:00.",
+    'admin.section.market_balance.search': 'Shakisha',
+    'admin.market_balance.empty': 'Iringaniza rya mbere ribarwa saa 06:00.',
+    'admin.market_balance.calculated': 'Byabazwe {when}',
+    'admin.market_balance.balance': "Iringaniza ry'isoko",
+    'admin.market_balance.no_raises': 'Nta busabe buteganyijwe',
+    'admin.market_balance.usable':
+        "{usable} akoreshwa ku {approved} by'ubusabe bwemejwe",
+    'admin.market_balance.means.not_enough':
+        "Amafaranga y'abashoramari ntahagije. Ongera amafaranga abikwa; ubusabe buteganyirizwa igihe; kwakira ubucuruzi bikurikiza igihe cyo gutegereza.",
+    'admin.market_balance.means.tight':
+        'Amafaranga ari make. Gabanya umuvuduko wo kwakira ubucuruzi, ushishikarize abashoramari kubitsa.',
+    'admin.market_balance.means.healthy':
+        'Biri neza: amafaranga aruta gato ubusabe. Imikorere isanzwe, aho tugamije.',
+    'admin.market_balance.means.waiting':
+        'Amafaranga ategereje. Ihutisha kwakira ubucuruzi, ugabanye kwamamaza ku bashoramari.',
+    'admin.market_balance.means.too_much':
+        "Amafaranga menshi ategereje. Nk'umuhondo, wongeyeho isuzuma ry'ubuyobozi mu masaha 48. Amategeko y'inguzanyo ntoroshywa.",
+    'admin.market_balance.means.nothing':
+        "Nta mafaranga y'abashoramari ateguye kandi nta busabe buteganyijwe.",
+    'admin.market_balance.queue_wait': 'Igihe cyo gutegereza',
+    'admin.market_balance.queue_days': 'Iminsi {days}',
+    'admin.market_balance.queue_unknown': 'Ntikiramenyekana',
+    'admin.market_balance.queue.green':
+        'Kwakira bikomeje: ubusabe buheruka kwemezwa bufungurwa mu minsi 2.',
+    'admin.market_balance.queue.amber':
+        "Hagati y'iminsi 2 na 5: kwakira bikomeje, ubucuruzi bwahagaritswe bukomeza guhagarara.",
+    'admin.market_balance.queue.red':
+        "Hejuru y'iminsi 5: kwakira birahagarara, ubucuruzi bushya bujya ku rutonde rwo gutegereza.",
+    'admin.market_balance.queue.none':
+        'Itariki yo gufungura ubusabe buheruka kwemezwa ntiramenyekana.',
+    'admin.market_balance.idle': 'Amafaranga adakora',
+    'admin.market_balance.idle_days':
+        'Iminsi {average} ugereranyije · {p90} kuri 90%',
+    'admin.market_balance.idle_none': 'Nta mafaranga ategereje',
+    'admin.market_balance.idle.green':
+        'Amafaranga ashorwa mu minsi 7 tugamije ugereranyije.',
+    'admin.market_balance.idle.amber':
+        'Amafaranga ategereza kurenza iminsi 7 tugamije.',
+    'admin.market_balance.idle.red':
+        'Amafaranga ategereza inshuro zirenze ebyiri iminsi 7 tugamije.',
+    'admin.market_balance.idle.none':
+        'Nta mafaranga yo gushora mu buryo bwikora ategereje.',
+    'admin.market_balance.distressed': 'Umwanya wa Distressed',
+    'admin.market_balance.distressed_value':
+        '{room} umwanya · {scheduled} biteganyijwe',
+    'admin.market_balance.distressed.green':
+        'Ubusabe bwa Distressed bujya neza mu byo abashoramari bashobora gufata.',
+    'admin.market_balance.distressed.amber':
+        'Ubusabe bwa Distressed bukoresha umwanya munini.',
+    'admin.market_balance.distressed.red':
+        'Ubusabe bwa Distressed burenze ibyo abashoramari bashobora gufata: ntuteganye ubundi.',
+    'admin.market_balance.distressed.none':
+        'Nta mwanya wa Distressed kandi nta na kimwe giteganyijwe.',
+    'admin.market_balance.status.red': 'Umutuku',
+    'admin.market_balance.status.amber': 'Umuhondo',
+    'admin.market_balance.status.green': 'Icyatsi',
+    'admin.market_balance.status.none': 'Nta gipimo',
+    'admin.market_balance.facts':
+        'Abashoramari {investors} bafite ishoramari ryikora · {ready} biteguye · ibyifuzo {released} bitegereje gutangazwa · ubusabe {scheduled} buteganyijwe',
+    'admin.market_balance.breakdown': "Ukurikije ikirango n'igihe",
+    'admin.market_balance.col.group': 'Ubusabe',
+    'admin.market_balance.col.usable': 'Amafaranga akoreshwa',
+    'admin.market_balance.col.approved': 'Ubusabe bwemejwe',
+    'admin.market_balance.col.balance': 'Iringaniza',
+    'admin.market_balance.label.strong': 'Strong',
+    'admin.market_balance.label.stable': 'Stable',
+    'admin.market_balance.label.distressed': 'Distressed',
+    'admin.market_balance.term': 'Amezi {months}',
+    'admin.market_balance.trend': 'Ibyumweru 12 bishize',
+    'admin.market_balance.col.week': 'Icyumweru cya',
+    'admin.market_balance.col.queue_wait': 'Gutegereza (iminsi)',
+    'admin.market_balance.col.idle': 'Amafaranga adakora (iminsi)',
+    'admin.market_balance.col.distressed_room': 'Umwanya wa Distressed',
+    'admin.market_balance.not_measured': '—',
     'admin.nav.primary_market': "Isoko ry'ibanze",
     'admin.section.primary_market.title': "Igenzura ry'isoko ry'ibanze",
     'admin.section.primary_market.subtitle':
@@ -2136,6 +2214,125 @@ const rw: Catalog = {
     'admin.map_perks.costs_empty': 'Nta bucuruzi buratanga inyungu ikora.',
     'admin.map_perks.privacy':
         'Nta paji y’ubuyobozi yerekana aho umushoramari ari. Imenyesha ribika gusa ubucuruzi n’igihe.',
+    'admin.nav.raise_flow': 'Imigendekere y’ubukusanya',
+    'admin.section.raise_flow.title': 'Imigendekere y’ubukusanya',
+    'admin.section.raise_flow.subtitle':
+        'Uko ubukusanya bwuzura vuba n’uko amafaranga atangwa, n’aho bitinda',
+    'admin.section.raise_flow.search': 'Shakisha',
+    'admin.raise_flow.window':
+        'Ubukusanya bwashyizwe ahagaragara mu byumweru {weeks} bishize. Buri mubare ukomoka ku bukusanya buri hepfo.',
+    'admin.raise_flow.none': '—',
+    'admin.raise_flow.hours': 'amasaha {hours}',
+    'admin.raise_flow.days': 'iminsi {days}',
+    'admin.raise_flow.to_disbursement':
+        'Kuva bushyizwe ahagaragara kugeza amafaranga atanzwe, hagati',
+    'admin.raise_flow.to_disbursement_sub':
+        'Ijanisha rya 90: {p90} · intego amasaha {target}',
+    'admin.raise_flow.at_once': 'Bwafunguwe ako kanya',
+    'admin.raise_flow.at_once_sub':
+        'Bwateganyijwe {scheduled} · gutinda hagati {delay}',
+    'admin.raise_flow.automatic': 'Bwuzujwe n’ishoramari ryikora',
+    'admin.raise_flow.automatic_sub':
+        'Intoki {manual} · abashoramari b’intoki bafashe {taken} by’umugabane wabo',
+    'admin.raise_flow.oldest': 'Amafaranga amaze igihe kirekire ku murongo',
+    'admin.raise_flow.oldest_sub': 'Igihe amaze ategereje gushorwa',
+    'admin.raise_flow.standby': 'Ubukusanya bwakoresheje ububiko',
+    'admin.raise_flow.standby_sub':
+        'Ubukusanya {raises} bufite ububiko · inshuro {rounds} zo kuzuza · bwabitswe {held} ugereranyije',
+    'admin.raise_flow.cancelled':
+        'Ibyemezo byikora byahagaritswe mu gihe cyo gutekereza',
+    'admin.raise_flow.cancelled_sub':
+        '{automatic} byikora · intoki {manual} ({manual_count})',
+    'admin.raise_flow.unfilled': 'Ubukusanya butuzuye nyuma y’umunsi wa 30',
+    'admin.raise_flow.unfilled_sub': 'Intego: nta na bumwe',
+    'admin.raise_flow.waitlist': 'Urutonde rw’ubucuruzi rutegereje',
+    'admin.raise_flow.waitlist_closed':
+        'Urutonde rutegereje ruzafungurwa hamwe n’umuvuduko wo kwakira (UW-R07).',
+    'admin.raise_flow.raises': 'Ubukusanya bwavuyemo imibare',
+    'admin.raise_flow.empty':
+        'Nta bukusanya bwashyizwe ahagaragara muri iki gihe.',
+    'admin.raise_flow.col.business': 'Ubucuruzi',
+    'admin.raise_flow.col.listed': 'Bwashyizwe ahagaragara',
+    'admin.raise_flow.col.opening': 'Igenzura ryo gufungura',
+    'admin.raise_flow.col.to_disbursement': 'Kugeza amafaranga atanzwe',
+    'admin.raise_flow.col.automatic': 'Byikora',
+    'admin.raise_flow.col.manual': 'Intoki',
+    'admin.raise_flow.col.taken': 'Umugabane w’intoki wafashwe',
+    'admin.raise_flow.col.standby': 'Kuzuza n’ububiko',
+    'admin.raise_flow.col.cancelled': 'Byahagaritswe mu gutekereza',
+    'admin.raise_flow.cancelled_of': '{cancelled} kuri {commitments}',
+    'admin.raise_flow.opened_at_once': 'Bwafunguwe ako kanya',
+    'admin.raise_flow.scheduled_after':
+        'Bwateganyijwe, bufungurwa nyuma ya {delay}',
+    'admin.raise_flow.past_day_limit': 'Nyuma y’umunsi wa 30',
+    'admin.nav.sandbox_measures': 'Ibipimo bya sandbox',
+    'admin.section.sandbox_measures.title': 'Ibipimo bya sandbox',
+    'admin.section.sandbox_measures.subtitle':
+        'Buri gipimo cyasezeranyijwe CMA, n’intego yacyo n’uko gihinduka',
+    'admin.section.sandbox_measures.search': 'Shakisha',
+    'admin.sandbox_measures.week':
+        'Iki cyumweru (guhera {week}), bibarwa buri munsi saa 06:00 z’i Kigali. Raporo ya buri kwezi ya CMA ikoresha iyi mibare.',
+    'admin.sandbox_measures.not_yet':
+        'Ntibirapimwa. Ibarura rya mbere ni saa 06:00 z’i Kigali.',
+    'admin.sandbox_measures.table': 'Ibipimo byasezeranyijwe CMA',
+    'admin.sandbox_measures.col.measure': 'Igipimo',
+    'admin.sandbox_measures.col.target': 'Intego',
+    'admin.sandbox_measures.col.value': 'Ubu',
+    'admin.sandbox_measures.col.trend': 'Ibyumweru 12',
+    'admin.sandbox_measures.none': '—',
+    'admin.sandbox_measures.unit.hours': 'amasaha {value}',
+    'admin.sandbox_measures.unit.percent': '{value}%',
+    'admin.sandbox_measures.unit.points': 'amanota {value}',
+    'admin.sandbox_measures.unit.count': '{value}',
+    'admin.sandbox_measures.compare.at_most': '{target} cyangwa munsi',
+    'admin.sandbox_measures.compare.at_least': 'Nibura {target}',
+    'admin.sandbox_measures.compare.below': 'Munsi ya {target}',
+    'admin.sandbox_measures.compare.above': 'Hejuru ya {target}',
+    'admin.sandbox_measures.compare.exactly': '{target}',
+    'admin.sandbox_measures.status.green': 'Intego yagezweho',
+    'admin.sandbox_measures.status.red': 'Intego ntiyagezweho',
+    'admin.sandbox_measures.trend_label': '{measure}, ibyumweru 12 bishize',
+    'admin.sandbox_measures.measure.listing_to_disbursement':
+        'Igihe cyo hagati kuva gushyirwa ahagaragara kugeza amafaranga atanzwe',
+    'admin.sandbox_measures.measure.repeat_after_on_time':
+        'Ubucuruzi bwishyura ku gihe bwongera gukusanya',
+    'admin.sandbox_measures.measure.small_first_investment':
+        'Abashoramari bashoye bwa mbere RWF 50,000 cyangwa munsi',
+    'admin.sandbox_measures.measure.automatic_money_share':
+        'Amafaranga yakusanyijwe n’ishoramari ryikora',
+    'admin.sandbox_measures.measure.automatic_kept_on':
+        'Abashoramari bagifite ishoramari ryikora nyuma y’amezi 3',
+    'admin.sandbox_measures.measure.par30': 'PAR30',
+    'admin.sandbox_measures.measure.return_vs_table':
+        'Inyungu yakiriwe ugereranyije n’igipimo cy’imbonerahamwe',
+    'admin.sandbox_measures.measure.withdrawal_complaints_upheld':
+        'Ibirego byemejwe: icyemezo kitashoboraga gukurwaho ku gihe',
+    'admin.sandbox_measures.measure.resale_fill':
+        'Igihe cyo hagati cyo kugurisha, inyandiko Strong na Stable',
+    'admin.sandbox_measures.measure.prospectus_corrections':
+        'Prospectus zakeneye gukosora imibare y’umwimerere',
+    'admin.sandbox_measures.measure.retail_concentration':
+        'Abashoramari bato bafite nibura 25% mu bucuruzi bumwe nyuma y’amezi 6',
+    'admin.sandbox_measures.measure.label_kept':
+        'Ubucuruzi bugumana cyangwa buzamura ikirango cyabwo',
+    'admin.sandbox_measures.measure.above_capacity':
+        'Inyandiko zatanzwe hejuru y’ubushobozi bwemejwe',
+    'admin.sandbox_measures.measure.cpa_on_time':
+        'Igenzura rya buri kwezi rya CPA ku gihe',
+    'admin.sandbox_measures.measure.reconciliation_variance':
+        'Itandukaniro rikomeye mu guhuza konti buri munsi, iminsi 30 ishize',
+    'admin.sandbox_measures.measure.complaints_48h':
+        'Ibirego byakemuwe mu masaha 48',
+    'admin.sandbox_measures.reason.no_completed_payouts':
+        'Bizapimwa iyishyurwa ry’abashoramari nirimara kwandikwa ku nyandiko zarangiye.',
+    'admin.sandbox_measures.reason.complaints_have_no_topic':
+        'Ibirego ntibirandika ingingo, bityo ntibishobora kubarwa.',
+    'admin.sandbox_measures.reason.no_label_history':
+        'Bizapimwa ubucuruzi nibumara kugira isuzuma rya kabiri ryo kugereranya.',
+    'admin.sandbox_measures.reason.checked_at_signing':
+        'Gusinya byanga inyandiko irenze ubushobozi bwemejwe; ntibirabarwa ukwabyo.',
+    'admin.sandbox_measures.reason.no_monthly_due_dates':
+        'Amatariki y’igenzura rya buri kwezi ntaranditswe.',
     'admin.nav.system_health': 'Ubuzima bwa sisitemu',
     'admin.section.system_health.title': 'Ubuzima bwa sisitemu',
     'admin.section.system_health.subtitle':

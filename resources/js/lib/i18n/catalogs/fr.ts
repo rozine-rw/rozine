@@ -2041,6 +2041,85 @@ const fr: Catalog = {
     'admin.section.notes.subtitle': 'Toutes les notes émises sur Rozine',
     'admin.section.notes.search':
         'Rechercher une note par entreprise ou identifiant…',
+    'admin.nav.market_balance': 'Équilibre du marché',
+    'admin.section.market_balance.title': 'Équilibre du marché',
+    'admin.section.market_balance.subtitle':
+        "L'argent des investisseurs et les levées des entreprises sont-ils en équilibre, et que faire. Calculé chaque jour à 06 h 00.",
+    'admin.section.market_balance.search': 'Rechercher',
+    'admin.market_balance.empty':
+        'Le premier équilibre du marché est calculé à 06 h 00.',
+    'admin.market_balance.calculated': 'Calculé {when}',
+    'admin.market_balance.balance': 'Équilibre du marché',
+    'admin.market_balance.no_raises': 'Aucune levée prévue',
+    'admin.market_balance.usable':
+        '{usable} utilisables pour {approved} de levées approuvées',
+    'admin.market_balance.means.not_enough':
+        "Pas assez d'argent investisseur. Développer les dépôts ; les levées sont programmées ; l'intégration suit l'attente de la file.",
+    'admin.market_balance.means.tight':
+        "Argent juste. Ralentir l'intégration et pousser les dépôts des investisseurs.",
+    'admin.market_balance.means.healthy':
+        "Sain : un peu plus d'argent que de levées. Fonctionnement normal, la zone cible.",
+    'admin.market_balance.means.waiting':
+        "Argent en attente. Accélérer l'intégration des entreprises et ralentir le marketing investisseurs.",
+    'admin.market_balance.means.too_much':
+        "Trop d'argent en attente. Comme orange, plus une revue de direction sous 48 heures. Les règles de crédit ne s'assouplissent jamais.",
+    'admin.market_balance.means.nothing':
+        "Aucun argent investisseur n'est prêt et aucune levée n'est prévue.",
+    'admin.market_balance.queue_wait': 'Attente de la file',
+    'admin.market_balance.queue_days': '{days} jours',
+    'admin.market_balance.queue_unknown': 'Pas encore connue',
+    'admin.market_balance.queue.green':
+        "L'intégration continue : la dernière levée approuvée ouvre sous 2 jours.",
+    'admin.market_balance.queue.amber':
+        "Entre 2 et 5 jours : l'intégration continue, les entreprises en pause restent en pause.",
+    'admin.market_balance.queue.red':
+        "Plus de 5 jours : l'intégration est suspendue et les nouvelles entreprises rejoignent la liste d'attente.",
+    'admin.market_balance.queue.none':
+        "Aucune date d'ouverture n'est encore connue pour la dernière levée approuvée.",
+    'admin.market_balance.idle': 'Argent inactif',
+    'admin.market_balance.idle_days':
+        '{average} jours en moyenne · {p90} au 90e centile',
+    'admin.market_balance.idle_none': 'Aucun argent en attente',
+    'admin.market_balance.idle.green':
+        "L'argent est investi dans l'objectif de 7 jours en moyenne.",
+    'admin.market_balance.idle.amber':
+        "L'argent attend plus que l'objectif de 7 jours.",
+    'admin.market_balance.idle.red':
+        "L'argent attend plus du double de l'objectif de 7 jours.",
+    'admin.market_balance.idle.none':
+        "Aucun argent d'investissement automatique n'attend.",
+    'admin.market_balance.distressed': 'Marge Distressed',
+    'admin.market_balance.distressed_value':
+        '{room} de marge · {scheduled} programmées',
+    'admin.market_balance.distressed.green':
+        'Les levées Distressed tiennent largement dans ce que les investisseurs peuvent prendre.',
+    'admin.market_balance.distressed.amber':
+        "Les levées Distressed utilisent l'essentiel de la marge.",
+    'admin.market_balance.distressed.red':
+        "Les levées Distressed dépassent ce que les investisseurs peuvent prendre : n'en programmez plus.",
+    'admin.market_balance.distressed.none':
+        'Aucune marge Distressed et rien de programmé.',
+    'admin.market_balance.status.red': 'Rouge',
+    'admin.market_balance.status.amber': 'Orange',
+    'admin.market_balance.status.green': 'Vert',
+    'admin.market_balance.status.none': 'Aucune mesure',
+    'admin.market_balance.facts':
+        '{investors} investisseurs en investissement automatique · {ready} prêts · {released} offres à publier · {scheduled} levées programmées',
+    'admin.market_balance.breakdown': 'Par label et durée',
+    'admin.market_balance.col.group': 'Levées',
+    'admin.market_balance.col.usable': 'Argent utilisable',
+    'admin.market_balance.col.approved': 'Levées approuvées',
+    'admin.market_balance.col.balance': 'Équilibre',
+    'admin.market_balance.label.strong': 'Strong',
+    'admin.market_balance.label.stable': 'Stable',
+    'admin.market_balance.label.distressed': 'Distressed',
+    'admin.market_balance.term': '{months} mois',
+    'admin.market_balance.trend': '12 dernières semaines',
+    'admin.market_balance.col.week': 'Semaine du',
+    'admin.market_balance.col.queue_wait': 'Attente de la file (jours)',
+    'admin.market_balance.col.idle': 'Argent inactif (jours)',
+    'admin.market_balance.col.distressed_room': 'Marge Distressed',
+    'admin.market_balance.not_measured': '—',
     'admin.nav.primary_market': 'Marché primaire',
     'admin.section.primary_market.title': 'Suivi du marché primaire',
     'admin.section.primary_market.subtitle': 'Supervision des levées en cours',
@@ -2146,6 +2225,124 @@ const fr: Catalog = {
         'Aucune entreprise n’a encore d’avantage actif.',
     'admin.map_perks.privacy':
         'Aucune vue d’administration ne montre la position d’un investisseur. Les alertes n’enregistrent que l’entreprise et l’heure.',
+    'admin.nav.raise_flow': 'Flux des levées',
+    'admin.section.raise_flow.title': 'Flux des levées',
+    'admin.section.raise_flow.subtitle':
+        'La vitesse à laquelle les levées se remplissent et sont versées, et où elles ralentissent',
+    'admin.section.raise_flow.search': 'Rechercher',
+    'admin.raise_flow.window':
+        'Levées publiées au cours des {weeks} dernières semaines. Chaque chiffre vient des levées listées ci-dessous.',
+    'admin.raise_flow.none': '—',
+    'admin.raise_flow.hours': '{hours} h',
+    'admin.raise_flow.days': '{days} jours',
+    'admin.raise_flow.to_disbursement':
+        'De la publication au versement, médiane',
+    'admin.raise_flow.to_disbursement_sub':
+        '90e centile {p90} · objectif {target} h',
+    'admin.raise_flow.at_once': 'Ouvertes tout de suite',
+    'admin.raise_flow.at_once_sub':
+        'Programmées {scheduled} · délai moyen {delay}',
+    'admin.raise_flow.automatic': 'Remplies par l’investissement automatique',
+    'admin.raise_flow.automatic_sub':
+        'Manuel {manual} · les investisseurs manuels ont pris {taken} de leur part',
+    'admin.raise_flow.oldest': 'Argent le plus ancien dans la file',
+    'admin.raise_flow.oldest_sub':
+        'Depuis combien de temps il attend d’être investi',
+    'admin.raise_flow.standby': 'Levées ayant utilisé la réserve',
+    'admin.raise_flow.standby_sub':
+        '{raises} levées avec réserve · {rounds} tours de remplissage · conservée {held} en moyenne',
+    'admin.raise_flow.cancelled':
+        'Engagements automatiques annulés pendant le délai de réflexion',
+    'admin.raise_flow.cancelled_sub':
+        '{automatic} automatiques · manuels {manual} ({manual_count})',
+    'admin.raise_flow.unfilled': 'Levées non remplies après le jour 30',
+    'admin.raise_flow.unfilled_sub': 'Objectif : aucune',
+    'admin.raise_flow.waitlist': 'Liste d’attente des entreprises',
+    'admin.raise_flow.waitlist_closed':
+        'La liste d’attente ouvre avec le rythme d’intégration (UW-R07).',
+    'admin.raise_flow.raises': 'Levées derrière les chiffres',
+    'admin.raise_flow.empty': 'Aucune levée publiée sur cette période.',
+    'admin.raise_flow.col.business': 'Entreprise',
+    'admin.raise_flow.col.listed': 'Publiée',
+    'admin.raise_flow.col.opening': 'Contrôle d’ouverture',
+    'admin.raise_flow.col.to_disbursement': 'Jusqu’au versement',
+    'admin.raise_flow.col.automatic': 'Automatique',
+    'admin.raise_flow.col.manual': 'Manuel',
+    'admin.raise_flow.col.taken': 'Part manuelle prise',
+    'admin.raise_flow.col.standby': 'Remplissages par réserve',
+    'admin.raise_flow.col.cancelled': 'Annulés pendant la réflexion',
+    'admin.raise_flow.cancelled_of': '{cancelled} sur {commitments}',
+    'admin.raise_flow.opened_at_once': 'Ouverte tout de suite',
+    'admin.raise_flow.scheduled_after': 'Programmée, ouverte après {delay}',
+    'admin.raise_flow.past_day_limit': 'Après le jour 30',
+    'admin.nav.sandbox_measures': 'Mesures du bac à sable',
+    'admin.section.sandbox_measures.title': 'Mesures du bac à sable',
+    'admin.section.sandbox_measures.subtitle':
+        'Chaque mesure promise à la CMA, avec son objectif et sa tendance',
+    'admin.section.sandbox_measures.search': 'Rechercher',
+    'admin.sandbox_measures.week':
+        'Cette semaine (depuis le {week}), calculée chaque jour à 06 h 00, heure de Kigali. L’export mensuel pour la CMA reprend ces chiffres.',
+    'admin.sandbox_measures.not_yet':
+        'Pas encore mesuré. Le premier calcul a lieu à 06 h 00, heure de Kigali.',
+    'admin.sandbox_measures.table': 'Mesures promises à la CMA',
+    'admin.sandbox_measures.col.measure': 'Mesure',
+    'admin.sandbox_measures.col.target': 'Objectif',
+    'admin.sandbox_measures.col.value': 'Actuel',
+    'admin.sandbox_measures.col.trend': '12 semaines',
+    'admin.sandbox_measures.none': '—',
+    'admin.sandbox_measures.unit.hours': '{value} h',
+    'admin.sandbox_measures.unit.percent': '{value} %',
+    'admin.sandbox_measures.unit.points': '{value} pts',
+    'admin.sandbox_measures.unit.count': '{value}',
+    'admin.sandbox_measures.compare.at_most': '{target} ou moins',
+    'admin.sandbox_measures.compare.at_least': 'Au moins {target}',
+    'admin.sandbox_measures.compare.below': 'Moins de {target}',
+    'admin.sandbox_measures.compare.above': 'Plus de {target}',
+    'admin.sandbox_measures.compare.exactly': '{target}',
+    'admin.sandbox_measures.status.green': 'Objectif atteint',
+    'admin.sandbox_measures.status.red': 'Objectif manqué',
+    'admin.sandbox_measures.trend_label': '{measure}, 12 dernières semaines',
+    'admin.sandbox_measures.measure.listing_to_disbursement':
+        'Délai médian entre publication et versement',
+    'admin.sandbox_measures.measure.repeat_after_on_time':
+        'Entreprises remboursant à temps qui lèvent à nouveau',
+    'admin.sandbox_measures.measure.small_first_investment':
+        'Investisseurs dont le premier investissement était de 50 000 RWF ou moins',
+    'admin.sandbox_measures.measure.automatic_money_share':
+        'Argent levé par l’investissement automatique',
+    'admin.sandbox_measures.measure.automatic_kept_on':
+        'Investisseurs ayant toujours l’investissement automatique après 3 mois',
+    'admin.sandbox_measures.measure.par30': 'PAR30',
+    'admin.sandbox_measures.measure.return_vs_table':
+        'Rendement reçu par rapport au taux du barème',
+    'admin.sandbox_measures.measure.withdrawal_complaints_upheld':
+        'Plaintes fondées : engagement non retirable à temps',
+    'admin.sandbox_measures.measure.resale_fill':
+        'Délai médian de revente, notes Strong et Stable',
+    'admin.sandbox_measures.measure.prospectus_corrections':
+        'Prospectus nécessitant une correction des chiffres d’origine',
+    'admin.sandbox_measures.measure.retail_concentration':
+        'Investisseurs particuliers avec au plus 25 % dans une entreprise après 6 mois',
+    'admin.sandbox_measures.measure.label_kept':
+        'Entreprises qui gardent ou améliorent leur label',
+    'admin.sandbox_measures.measure.above_capacity':
+        'Notes émises au-delà de la capacité vérifiée',
+    'admin.sandbox_measures.measure.cpa_on_time':
+        'Vérifications mensuelles CPA à temps',
+    'admin.sandbox_measures.measure.reconciliation_variance':
+        'Écarts significatifs de rapprochement quotidien, 30 derniers jours',
+    'admin.sandbox_measures.measure.complaints_48h':
+        'Plaintes résolues sous 48 heures',
+    'admin.sandbox_measures.reason.no_completed_payouts':
+        'Mesuré dès que les versements aux investisseurs sont enregistrés sur des notes terminées.',
+    'admin.sandbox_measures.reason.complaints_have_no_topic':
+        'Les plaintes n’enregistrent pas encore de sujet, elles ne peuvent donc pas être comptées.',
+    'admin.sandbox_measures.reason.no_label_history':
+        'Mesuré dès que les entreprises ont une deuxième notation à comparer.',
+    'admin.sandbox_measures.reason.checked_at_signing':
+        'La signature refuse une note au-delà de la capacité vérifiée ; pas encore comptée à part.',
+    'admin.sandbox_measures.reason.no_monthly_due_dates':
+        'Les échéances des vérifications mensuelles ne sont pas encore enregistrées.',
     'admin.nav.system_health': 'État du système',
     'admin.section.system_health.title': 'État du système',
     'admin.section.system_health.subtitle':

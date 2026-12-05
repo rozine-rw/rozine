@@ -42,6 +42,8 @@ class StaffNavigationResource extends JsonResource
         'ledger' => ['permission' => 'ledger.view', 'route' => 'staff.ledger.index'],
         'exceptions' => ['permission' => 'exceptions.view', 'route' => 'staff.exceptions.index'],
         'primary_market' => ['permission' => 'primary.view', 'route' => 'staff.primary-market.index'],
+        // BRS v4.1 ADM-R10: whether investor money and business raises are in balance.
+        'market_balance' => ['permission' => 'primary.view', 'route' => 'staff.market-balance.index'],
         'notes' => ['permission' => 'primary.view', 'route' => 'staff.notes.index'],
         'payments' => ['permission' => 'payments.view', 'route' => 'staff.payments.index'],
         'repayments' => ['permission' => 'payments.view', 'route' => 'staff.repayments.index'],
@@ -54,6 +56,10 @@ class StaffNavigationResource extends JsonResource
         'system_health' => ['permission' => 'health.view', 'route' => 'staff.system-health.index'],
         // BRS v4.1 ADM-R13: map, nearby alerts and perks, with the market's other figures.
         'map_perks' => ['permission' => 'primary.view', 'route' => 'staff.map-perks.index'],
+        // BRS v4.1 ADM-R11: how fast raises fill and pay out, and where they slow down.
+        'raise_flow' => ['permission' => 'primary.view', 'route' => 'staff.raise-flow.index'],
+        // BRS v4.1 ADM-R12: every measure promised to the CMA, with its target and 12-week trend.
+        'sandbox_measures' => ['permission' => 'primary.view', 'route' => 'staff.sandbox-measures.index'],
     ];
 
     /** @return array<string, array{url: string, method: string}|null> */

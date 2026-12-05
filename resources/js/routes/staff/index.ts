@@ -22,6 +22,7 @@ import ledger from './ledger'
 import exceptions from './exceptions'
 import secondary from './secondary'
 import primaryMarket from './primary-market'
+import marketBalance from './market-balance'
 import payments from './payments'
 import repayments from './repayments'
 import arrears from './arrears'
@@ -30,6 +31,8 @@ import accessRequests from './access-requests'
 import complaints from './complaints'
 import systemHealth from './system-health'
 import mapPerks from './map-perks'
+import raiseFlow from './raise-flow'
+import sandboxMeasures from './sandbox-measures'
 import roleApplications from './role-applications'
 import investorVerifications from './investor-verifications'
 import stagingMailTesters from './staging-mail-testers'
@@ -140,6 +143,7 @@ const staffNamespace = {
     exceptions: Object.assign(exceptions, exceptions),
     secondary: Object.assign(secondary, secondary),
     primaryMarket: Object.assign(primaryMarket, primaryMarket),
+    marketBalance: Object.assign(marketBalance, marketBalance),
     payments: Object.assign(payments, payments),
     repayments: Object.assign(repayments, repayments),
     arrears: Object.assign(arrears, arrears),
@@ -148,6 +152,8 @@ const staffNamespace = {
     complaints: Object.assign(complaints, complaints),
     systemHealth: Object.assign(systemHealth, systemHealth),
     mapPerks: Object.assign(mapPerks, mapPerks),
+    raiseFlow: Object.assign(raiseFlow, raiseFlow),
+    sandboxMeasures: Object.assign(sandboxMeasures, sandboxMeasures),
     roleApplications: Object.assign(roleApplications, roleApplications),
     investorVerifications: Object.assign(investorVerifications, investorVerifications),
     stagingMailTesters: Object.assign(stagingMailTesters, stagingMailTesters),

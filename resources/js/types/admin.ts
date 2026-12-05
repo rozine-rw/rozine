@@ -73,9 +73,12 @@ export type AdminOptionalSection =
     | 'reconciliation'
     | 'coverage'
     | 'complaints'
+    | 'market_balance'
     | 'reports'
     | 'mail_testers'
     | 'map_perks'
+    | 'raise_flow'
+    | 'sandbox_measures'
     | 'access_requests'
     | 'users'
     | 'institutions'
@@ -257,6 +260,54 @@ export type AppContentRow = {
     sector: string;
     rating: Rating | null;
     state: 'active' | 'pending';
+};
+
+/** A market balance figure's colour (BRS v4.1 ADM-R10); `none` when there is nothing to measure. */
+export type BalanceStatus = 'red' | 'amber' | 'green' | 'none';
+
+/** Usable investor money against approved raises, in whole RWF, for all raises or one label or term. */
+export type BalanceFigure = {
+    usable: number;
+    approved: number;
+    balance: string | null;
+    status: BalanceStatus;
+    means:
+        | 'not_enough'
+        | 'tight'
+        | 'healthy'
+        | 'waiting'
+        | 'too_much'
+        | 'nothing';
+};
+
+/** One day's market balance figures, as calculated at 06:00 Kigali. */
+export type MarketBalanceDay = {
+    day: string;
+    calculated_at: string;
+    balance: BalanceFigure;
+    ready: number;
+    investors: number;
+    raises: { released: number; scheduled: number };
+    queue_wait: { days: number | null; status: BalanceStatus };
+    idle: { average: string | null; p90: string | null; status: BalanceStatus };
+    distressed: { room: number; scheduled: number; status: BalanceStatus };
+    by_label: Record<'strong' | 'stable' | 'distressed', BalanceFigure>;
+    by_term: Record<'3' | '4' | '5' | '6', BalanceFigure>;
+};
+
+/** One week of the 12-week trend: the last day calculated in it, or nulls. */
+export type MarketBalanceWeek = {
+    week_start: string;
+    balance: string | null;
+    queue_wait: number | null;
+    idle: string | null;
+    distressed_room: number | null;
+};
+
+/** Admin › Market balance (BRS v4.1 ADM-R10). */
+export type AdminMarketBalanceProps = AdminFrameShellProps & {
+    latest: MarketBalanceDay | null;
+    trend: MarketBalanceWeek[];
 };
 
 export type AppStatus = {
@@ -3158,6 +3209,107 @@ export type MapPerksCost = {
     cost_at_most: string;
     limit: string;
     over: boolean;
+};
+
+/** One raise behind the raise flow figures (BRS v4.1 ADM-R11). Percentages are of the raise's units. */
+export type RaiseFlowRow = {
+    id: string;
+    business: string;
+    principal: number;
+    listed_at: string;
+    scheduled: boolean;
+    delay_hours: number | null;
+    hours_to_disbursement: number | null;
+    automatic_pct: number | null;
+    manual_pct: number | null;
+    manual_taken_pct: number | null;
+    standby_used: number;
+    cancelled: number;
+    commitments: number;
+    past_day_limit: boolean;
+};
+
+/** Admin › Raise flow (BRS v4.1 ADM-R11): raises listed in the last `weeks` weeks. */
+export type AdminRaiseFlowProps = AdminFrameShellProps & {
+    weeks: number;
+    raises: number;
+    disbursement: {
+        median_hours: number | null;
+        p90_hours: number | null;
+        target_hours: number;
+        on_target: boolean | null;
+        measured: number;
+    };
+    opening: {
+        at_once_pct: number | null;
+        scheduled_pct: number | null;
+        average_delay_hours: number | null;
+    };
+    fill: {
+        automatic_pct: number | null;
+        manual_pct: number | null;
+        manual_taken_pct: number | null;
+    };
+    standby: {
+        raises: number;
+        used_pct: number | null;
+        refill_rounds: number | null;
+        held_hours: number | null;
+    };
+    cancellations: {
+        automatic_pct: number | null;
+        manual_pct: number | null;
+        automatic: number;
+        manual: number;
+    };
+    queue: { oldest_days: number | null };
+    unfilled: { count: number; target: number };
+    waitlist: { open: boolean };
+    rows: RaiseFlowRow[];
+};
+
+/** One CMA sandbox measure (BRS v4.1 ADM-R12) with its target and 12-week trend. */
+export type SandboxMeasureKey =
+    | 'listing_to_disbursement'
+    | 'repeat_after_on_time'
+    | 'small_first_investment'
+    | 'automatic_money_share'
+    | 'automatic_kept_on'
+    | 'par30'
+    | 'return_vs_table'
+    | 'withdrawal_complaints_upheld'
+    | 'resale_fill'
+    | 'prospectus_corrections'
+    | 'retail_concentration'
+    | 'label_kept'
+    | 'above_capacity'
+    | 'cpa_on_time'
+    | 'reconciliation_variance'
+    | 'complaints_48h';
+
+/** Why a sandbox measure has no value yet. */
+export type SandboxMeasureGap =
+    | 'no_completed_payouts'
+    | 'complaints_have_no_topic'
+    | 'no_label_history'
+    | 'checked_at_signing'
+    | 'no_monthly_due_dates';
+
+export type SandboxMeasure = {
+    key: SandboxMeasureKey;
+    compare: '<=' | '>=' | '<' | '>' | '=';
+    target: number;
+    unit: 'hours' | 'percent' | 'points' | 'count';
+    value: number | null;
+    status: 'green' | 'red' | 'none';
+    not_measured: SandboxMeasureGap | null;
+    trend: { week_start: string; value: number | null }[];
+};
+
+/** Admin › Sandbox measures (BRS v4.1 ADM-R12); the CMA supervisor seat sees it read-only. */
+export type AdminSandboxMeasuresProps = AdminFrameShellProps & {
+    measured_at: string | null;
+    measures: SandboxMeasure[];
 };
 
 /** Admin › Map, alerts and perks (BRS v4.1 ADM-R13). No investor location appears anywhere. */

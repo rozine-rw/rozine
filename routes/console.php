@@ -28,6 +28,8 @@ Schedule::command('business:remind-visit-ready')->hourly()->withoutOverlapping(3
 
 Schedule::command('arrears:alert-par30')->hourly()->withoutOverlapping(30);
 
+Schedule::command('market:balance')->dailyAt('06:00')->timezone('Africa/Kigali')->withoutOverlapping(30);
+
 Schedule::command('complaints:notify-breaches')->everyFiveMinutes()->withoutOverlapping(10);
 
 Artisan::command('inspire', function () {
@@ -49,6 +51,7 @@ Schedule::command('primary:auto-invest')->everyFiveMinutes()->withoutOverlapping
 // Raise scheduling (BRS v4.1 NOTE-R03): open waiting raises once automatic-investing money is ready, just before each engine pass.
 Schedule::command('raises:open-scheduled')->everyFiveMinutes()->withoutOverlapping(10);
 Schedule::command('primary:remind-budgets')->dailyAt('09:00')->timezone('Africa/Kigali')->withoutOverlapping(30);
+Schedule::command('sandbox:measures')->dailyAt('06:00')->timezone('Africa/Kigali')->withoutOverlapping(30);
 
 Schedule::command('secondary:expire')->everyMinute()->withoutOverlapping(5);
 

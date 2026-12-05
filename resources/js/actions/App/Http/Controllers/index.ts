@@ -101,9 +101,12 @@ import StaffCartReleaseController from './StaffCartReleaseController'
 import StaffScreeningMatchController from './StaffScreeningMatchController'
 import StaffExceptionActionController from './StaffExceptionActionController'
 import StaffSecondaryMarketController from './StaffSecondaryMarketController'
+import StaffMarketBalanceController from './StaffMarketBalanceController'
 import StaffRepaymentsController from './StaffRepaymentsController'
 import StaffArrearsController from './StaffArrearsController'
 import StaffMapPerksController from './StaffMapPerksController'
+import StaffRaiseFlowController from './StaffRaiseFlowController'
+import StaffSandboxMeasuresController from './StaffSandboxMeasuresController'
 import StaffRoleApplicationController from './StaffRoleApplicationController'
 import StaffStagingMailTesterController from './StaffStagingMailTesterController'
 import BusinessPerkCounterController from './BusinessPerkCounterController'
@@ -215,9 +218,12 @@ const Controllers = {
     StaffScreeningMatchController: Object.assign(StaffScreeningMatchController, StaffScreeningMatchController),
     StaffExceptionActionController: Object.assign(StaffExceptionActionController, StaffExceptionActionController),
     StaffSecondaryMarketController: Object.assign(StaffSecondaryMarketController, StaffSecondaryMarketController),
+    StaffMarketBalanceController: Object.assign(StaffMarketBalanceController, StaffMarketBalanceController),
     StaffRepaymentsController: Object.assign(StaffRepaymentsController, StaffRepaymentsController),
     StaffArrearsController: Object.assign(StaffArrearsController, StaffArrearsController),
     StaffMapPerksController: Object.assign(StaffMapPerksController, StaffMapPerksController),
+    StaffRaiseFlowController: Object.assign(StaffRaiseFlowController, StaffRaiseFlowController),
+    StaffSandboxMeasuresController: Object.assign(StaffSandboxMeasuresController, StaffSandboxMeasuresController),
     StaffRoleApplicationController: Object.assign(StaffRoleApplicationController, StaffRoleApplicationController),
     StaffStagingMailTesterController: Object.assign(StaffStagingMailTesterController, StaffStagingMailTesterController),
     BusinessPerkCounterController: Object.assign(BusinessPerkCounterController, BusinessPerkCounterController),

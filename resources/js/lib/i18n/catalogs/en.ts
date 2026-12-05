@@ -1971,6 +1971,85 @@ const en = {
     'admin.section.notes.title': 'Notes',
     'admin.section.notes.subtitle': 'Every note issued on Rozine',
     'admin.section.notes.search': 'Search notes by business or note ID…',
+    'admin.nav.market_balance': 'Market balance',
+    'admin.section.market_balance.title': 'Market balance',
+    'admin.section.market_balance.subtitle':
+        'Whether investor money and business raises are in balance, and what to do about it. Calculated every day at 06:00.',
+    'admin.section.market_balance.search': 'Search',
+    'admin.market_balance.empty':
+        'The first market balance is calculated at 06:00.',
+    'admin.market_balance.calculated': 'Calculated {when}',
+    'admin.market_balance.balance': 'Market balance',
+    'admin.market_balance.no_raises': 'No raises due',
+    'admin.market_balance.usable':
+        '{usable} usable against {approved} of approved raises',
+    'admin.market_balance.means.not_enough':
+        'Not enough investor money. Grow investor deposits; raises are scheduled; onboarding follows the queue wait.',
+    'admin.market_balance.means.tight':
+        'Money tight. Slow onboarding and push investor deposits.',
+    'admin.market_balance.means.healthy':
+        'Healthy: slightly more money than raises. Normal operation, the target zone.',
+    'admin.market_balance.means.waiting':
+        'Money waiting. Speed up business onboarding and slow investor marketing.',
+    'admin.market_balance.means.too_much':
+        'Too much money waiting. As amber, plus a management review within 48 hours. Credit rules never loosen.',
+    'admin.market_balance.means.nothing':
+        'No investor money is ready and no raise is due.',
+    'admin.market_balance.queue_wait': 'Queue wait',
+    'admin.market_balance.queue_days': '{days} days',
+    'admin.market_balance.queue_unknown': 'Not known yet',
+    'admin.market_balance.queue.green':
+        'Onboarding runs: the newest approved raise opens within 2 days.',
+    'admin.market_balance.queue.amber':
+        'Between 2 and 5 days: onboarding carries on, paused businesses stay paused.',
+    'admin.market_balance.queue.red':
+        'Above 5 days: onboarding pauses and new businesses join the waitlist.',
+    'admin.market_balance.queue.none':
+        'No opening date is known yet for the newest approved raise.',
+    'admin.market_balance.idle': 'Idle money',
+    'admin.market_balance.idle_days':
+        '{average} days on average · {p90} at the 90th percentile',
+    'admin.market_balance.idle_none': 'No money waiting',
+    'admin.market_balance.idle.green':
+        'Money is invested within the 7-day target on average.',
+    'admin.market_balance.idle.amber':
+        'Money waits longer than the 7-day target.',
+    'admin.market_balance.idle.red':
+        'Money waits more than twice the 7-day target.',
+    'admin.market_balance.idle.none':
+        'No automatic-investing money is waiting.',
+    'admin.market_balance.distressed': 'Distressed room',
+    'admin.market_balance.distressed_value':
+        '{room} room · {scheduled} scheduled',
+    'admin.market_balance.distressed.green':
+        'Distressed raises fit well inside what investors may take.',
+    'admin.market_balance.distressed.amber':
+        'Distressed raises use most of the room.',
+    'admin.market_balance.distressed.red':
+        'Distressed raises exceed what investors may take: schedule no more.',
+    'admin.market_balance.distressed.none':
+        'No Distressed room and none scheduled.',
+    'admin.market_balance.status.red': 'Red',
+    'admin.market_balance.status.amber': 'Amber',
+    'admin.market_balance.status.green': 'Green',
+    'admin.market_balance.status.none': 'No reading',
+    'admin.market_balance.facts':
+        '{investors} investors with automatic investing on · {ready} ready · {released} offers awaiting publish · {scheduled} raises scheduled',
+    'admin.market_balance.breakdown': 'By label and term',
+    'admin.market_balance.col.group': 'Raises',
+    'admin.market_balance.col.usable': 'Usable money',
+    'admin.market_balance.col.approved': 'Approved raises',
+    'admin.market_balance.col.balance': 'Balance',
+    'admin.market_balance.label.strong': 'Strong',
+    'admin.market_balance.label.stable': 'Stable',
+    'admin.market_balance.label.distressed': 'Distressed',
+    'admin.market_balance.term': '{months} months',
+    'admin.market_balance.trend': 'Last 12 weeks',
+    'admin.market_balance.col.week': 'Week of',
+    'admin.market_balance.col.queue_wait': 'Queue wait (days)',
+    'admin.market_balance.col.idle': 'Idle money (days)',
+    'admin.market_balance.col.distressed_room': 'Distressed room',
+    'admin.market_balance.not_measured': '—',
     'admin.nav.primary_market': 'Primary Market',
     'admin.section.primary_market.title': 'Primary Market Monitor',
     'admin.section.primary_market.subtitle': 'Live fundraising oversight',
@@ -2064,6 +2143,122 @@ const en = {
     'admin.map_perks.costs_empty': 'No business has a live perk yet.',
     'admin.map_perks.privacy':
         'No admin view shows an investor’s location. Alerts record only which business and when.',
+    'admin.nav.raise_flow': 'Raise flow',
+    'admin.section.raise_flow.title': 'Raise flow',
+    'admin.section.raise_flow.subtitle':
+        'How fast raises fill and pay out, and where they slow down',
+    'admin.section.raise_flow.search': 'Search',
+    'admin.raise_flow.window':
+        'Raises listed in the last {weeks} weeks. Every figure comes from the raises listed below.',
+    'admin.raise_flow.none': '—',
+    'admin.raise_flow.hours': '{hours} h',
+    'admin.raise_flow.days': '{days} days',
+    'admin.raise_flow.to_disbursement': 'Listing to disbursement, median',
+    'admin.raise_flow.to_disbursement_sub':
+        '90th percentile {p90} · target {target} h',
+    'admin.raise_flow.at_once': 'Opened at once',
+    'admin.raise_flow.at_once_sub':
+        'Scheduled {scheduled} · average delay {delay}',
+    'admin.raise_flow.automatic': 'Filled by automatic investing',
+    'admin.raise_flow.automatic_sub':
+        'Manual {manual} · manual investors took {taken} of their share',
+    'admin.raise_flow.oldest': 'Oldest money in the queue',
+    'admin.raise_flow.oldest_sub': 'How long it has waited to be invested',
+    'admin.raise_flow.standby': 'Raises that used standby',
+    'admin.raise_flow.standby_sub':
+        '{raises} raises with standby · {rounds} refill rounds · held {held} on average',
+    'admin.raise_flow.cancelled':
+        'Automatic commitments cancelled in cooling-off',
+    'admin.raise_flow.cancelled_sub':
+        '{automatic} automatic · manual {manual} ({manual_count})',
+    'admin.raise_flow.unfilled': 'Raises past day 30 without filling',
+    'admin.raise_flow.unfilled_sub': 'Target: none',
+    'admin.raise_flow.waitlist': 'Business waitlist',
+    'admin.raise_flow.waitlist_closed':
+        'The waitlist opens with onboarding pace (UW-R07).',
+    'admin.raise_flow.raises': 'Raises behind the figures',
+    'admin.raise_flow.empty': 'No raise was listed in this period.',
+    'admin.raise_flow.col.business': 'Business',
+    'admin.raise_flow.col.listed': 'Listed',
+    'admin.raise_flow.col.opening': 'Opening check',
+    'admin.raise_flow.col.to_disbursement': 'To disbursement',
+    'admin.raise_flow.col.automatic': 'Automatic',
+    'admin.raise_flow.col.manual': 'Manual',
+    'admin.raise_flow.col.taken': 'Manual share taken',
+    'admin.raise_flow.col.standby': 'Standby refills',
+    'admin.raise_flow.col.cancelled': 'Cancelled in cooling-off',
+    'admin.raise_flow.cancelled_of': '{cancelled} of {commitments}',
+    'admin.raise_flow.opened_at_once': 'Opened at once',
+    'admin.raise_flow.scheduled_after': 'Scheduled, opened after {delay}',
+    'admin.raise_flow.past_day_limit': 'Past day 30',
+    'admin.nav.sandbox_measures': 'Sandbox measures',
+    'admin.section.sandbox_measures.title': 'Sandbox measures',
+    'admin.section.sandbox_measures.subtitle':
+        'Every measure promised to the CMA, with its target and trend',
+    'admin.section.sandbox_measures.search': 'Search',
+    'admin.sandbox_measures.week':
+        'This week (from {week}), worked out every day at 06:00 Kigali. The monthly CMA export uses these figures.',
+    'admin.sandbox_measures.not_yet':
+        'Not measured yet. The first run is at 06:00 Kigali.',
+    'admin.sandbox_measures.table': 'Measures promised to the CMA',
+    'admin.sandbox_measures.col.measure': 'Measure',
+    'admin.sandbox_measures.col.target': 'Target',
+    'admin.sandbox_measures.col.value': 'Now',
+    'admin.sandbox_measures.col.trend': '12 weeks',
+    'admin.sandbox_measures.none': '—',
+    'admin.sandbox_measures.unit.hours': '{value} h',
+    'admin.sandbox_measures.unit.percent': '{value}%',
+    'admin.sandbox_measures.unit.points': '{value} pts',
+    'admin.sandbox_measures.unit.count': '{value}',
+    'admin.sandbox_measures.compare.at_most': '{target} or less',
+    'admin.sandbox_measures.compare.at_least': 'At least {target}',
+    'admin.sandbox_measures.compare.below': 'Below {target}',
+    'admin.sandbox_measures.compare.above': 'Above {target}',
+    'admin.sandbox_measures.compare.exactly': '{target}',
+    'admin.sandbox_measures.status.green': 'On target',
+    'admin.sandbox_measures.status.red': 'Off target',
+    'admin.sandbox_measures.trend_label': '{measure}, last 12 weeks',
+    'admin.sandbox_measures.measure.listing_to_disbursement':
+        'Median time from listing to disbursement',
+    'admin.sandbox_measures.measure.repeat_after_on_time':
+        'Businesses repaying on time that raise again',
+    'admin.sandbox_measures.measure.small_first_investment':
+        'Investors whose first investment was RWF 50,000 or less',
+    'admin.sandbox_measures.measure.automatic_money_share':
+        'Money raised through automatic investing',
+    'admin.sandbox_measures.measure.automatic_kept_on':
+        'Investors with automatic investing still on after 3 months',
+    'admin.sandbox_measures.measure.par30': 'PAR30',
+    'admin.sandbox_measures.measure.return_vs_table':
+        'Return received against the table rate',
+    'admin.sandbox_measures.measure.withdrawal_complaints_upheld':
+        'Upheld complaints: commitment could not be withdrawn in time',
+    'admin.sandbox_measures.measure.resale_fill':
+        'Median resale fill time, Strong and Stable notes',
+    'admin.sandbox_measures.measure.prospectus_corrections':
+        'Prospectuses needing a correction to original figures',
+    'admin.sandbox_measures.measure.retail_concentration':
+        'Retail investors with at most 25% in one business after 6 months',
+    'admin.sandbox_measures.measure.label_kept':
+        'Businesses keeping or improving their label',
+    'admin.sandbox_measures.measure.above_capacity':
+        'Notes issued above verified capacity',
+    'admin.sandbox_measures.measure.cpa_on_time':
+        'Monthly CPA verifications on time',
+    'admin.sandbox_measures.measure.reconciliation_variance':
+        'Daily reconciliation material variances, last 30 days',
+    'admin.sandbox_measures.measure.complaints_48h':
+        'Complaints resolved within 48 hours',
+    'admin.sandbox_measures.reason.no_completed_payouts':
+        'Measured once investor payouts are recorded against completed notes.',
+    'admin.sandbox_measures.reason.complaints_have_no_topic':
+        'Complaints do not record a topic yet, so these cannot be counted.',
+    'admin.sandbox_measures.reason.no_label_history':
+        'Measured once businesses have a second rating to compare.',
+    'admin.sandbox_measures.reason.checked_at_signing':
+        'Signing refuses a note above verified capacity; not counted separately yet.',
+    'admin.sandbox_measures.reason.no_monthly_due_dates':
+        'Monthly verification due dates are not recorded yet.',
     'admin.nav.system_health': 'System Health',
     'admin.section.system_health.title': 'System Health',
     'admin.section.system_health.subtitle':
