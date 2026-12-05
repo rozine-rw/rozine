@@ -41,6 +41,21 @@ interface BusinessSites
      */
     public function forOwner(string $businessId): array;
 
+    /**
+     * The business's current sites with their coordinates, for an Exact pin only.
+     *
+     * @return list<Site>
+     */
+    public function located(string $businessId): array;
+
+    /**
+     * The business behind each campaign.
+     *
+     * @param  list<string>  $campaignIds
+     * @return array<string, string> Business id keyed by campaign id.
+     */
+    public function businessesOf(array $campaignIds): array;
+
     /** @return 'exact'|'district'|'hidden'|null */
     public function visibility(string $businessId): ?string;
 
