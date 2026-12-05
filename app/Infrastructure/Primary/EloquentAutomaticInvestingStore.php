@@ -78,6 +78,7 @@ final class EloquentAutomaticInvestingStore implements AutomaticInvestingStore
             FROM ledger_lines ll JOIN ledger_accounts la ON la.id = ll.account_id JOIN investor_wallets w ON w.id = la.wallet_id
             JOIN ledger_entries le ON le.id = ll.entry_id
             WHERE w.party_id = ? AND la.kind = 'investor_available' ORDER BY le.created_at DESC, le.id DESC", [$partyId]);
+        /** @var list<object{kind: string, direction: string, amount: string, arrived_at: string}> $lines */
         $balance = 0;
         foreach ($lines as $line) {
             $balance += ($line->direction === 'credit' ? 1 : -1) * (int) $line->amount;
