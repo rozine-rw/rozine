@@ -22,7 +22,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * @phpstan-type Page array{waiting: list<WaitingRow>, register: list<RegisterRow>, tab: string, roles: list<string>, permissions: list<string>}
  * @phpstan-type Row array{id: string, business_id: string, business: string, kind: 'flash'|'monthly', period: string|null, stage: string,
  *     auditor: string|null, due_at: string|null, accept_by: string|null, cosign_by: string|null, late: bool, owes: 'auditor'|'business'|null,
- *     reminded_at: string|null, remind: array{url: string, method: string}|null}
+ *     reminded_at: string|null, remind: array{url: string, method: string}|null, statement_review: bool}
  */
 class StaffAuditOperationsResource extends JsonResource
 {
@@ -69,13 +69,15 @@ class StaffAuditOperationsResource extends JsonResource
             };
             $rows[] = ['id' => $row['assignment_id'], 'business_id' => $row['business_id'], 'business' => $row['business'], 'kind' => $row['kind'],
                 'period' => $row['period'], 'stage' => $stage, 'auditor' => $row['auditor'], 'due_at' => $row['due_at'], 'accept_by' => $row['accept_by'],
-                'cosign_by' => null, 'late' => $late($row['due_at'], $stage), 'owes' => null, 'reminded_at' => null, 'remind' => null];
+                'cosign_by' => null, 'late' => $late($row['due_at'], $stage), 'owes' => null, 'reminded_at' => null, 'remind' => null,
+                'statement_review' => $row['statement_review']];
         }
         foreach ($page['register'] as $row) {
             $rows[] = ['id' => $row['assignment_id'], 'business_id' => $row['business_id'], 'business' => $row['business'], 'kind' => $row['kind'],
                 'period' => $row['period'], 'stage' => $row['status'], 'auditor' => $row['auditor'], 'due_at' => $row['due_at'], 'accept_by' => null,
                 'cosign_by' => $row['cosign_by'], 'late' => $late($row['due_at'], $row['status']), 'owes' => $row['owes'], 'reminded_at' => $row['reminded_at'],
-                'remind' => $manage ? StaffAuditReportRegisterResource::remind($row['assignment_id'], $row['owes'], $row['reminded_at']) : null];
+                'remind' => $manage ? StaffAuditReportRegisterResource::remind($row['assignment_id'], $row['owes'], $row['reminded_at']) : null,
+                'statement_review' => $row['statement_review']];
         }
 
         $in = fn (string $tab): array => array_values(array_filter($rows, fn (array $row): bool => match ($tab) {
@@ -86,7 +88,9 @@ class StaffAuditOperationsResource extends JsonResource
         }));
         $present = fn (array $row): array => [
             'id' => $row['id'], 'business' => $row['business'], 'kind' => $row['kind'],
-            'period' => $row['period'] === null ? null : $row['period'].'-01', 'stage' => $row['stage'], 'auditor' => $row['auditor'],
+            // A statement review checks the figures the Business saved; the routine month it was opened under means nothing to staff (#968).
+            'purpose' => $row['statement_review'] ? 'statement_review' : ($row['kind'] === 'flash' ? 'flash' : 'monthly'),
+            'period' => $row['period'] === null || $row['statement_review'] ? null : $row['period'].'-01', 'stage' => $row['stage'], 'auditor' => $row['auditor'],
             'due_at' => $row['due_at'], 'accept_by' => $row['accept_by'], 'cosign_by' => $row['cosign_by'], 'late' => $row['late'],
             'owes' => $row['owes'], 'reminded_at' => $row['reminded_at'],
             'links' => ['workspace' => $workspace ? ['url' => route('staff.businesses.show', ['business' => $row['business_id']], false), 'method' => 'get'] : null,

@@ -11,9 +11,11 @@ use App\Application\Evidence\RequestStatementReviewAutomatically;
 use App\Domain\Auditor\AuditEngagementState;
 use App\Models\AuditAssignment;
 use App\Models\AuditAssignmentVersion;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Sanctum\Sanctum;
 use Tests\Support\AuditAssignmentFixture as Fixture;
 use Tests\Support\StatementFixture;
@@ -78,6 +80,20 @@ it('requests the statement review as soon as the business saves its figures', fu
         'transcription_sha256' => $readiness['transcription']['sha256'], 'readiness_sha256' => $readiness['readiness_sha256']];
     expect(app(RequestStatementReview::class)->handle($fixture['staff']->id, $fixture['business'], $binding, 'Manual fallback.', (string) Str::uuid()))
         ->toMatchArray(['code' => 'AUDIT_ASSIGNMENT_RESUMED', 'data' => ['assignment_id' => $assignment->id]]);
+
+    // Staff see the save and Rozine's own request, with its reason, on the business's activity (#968).
+    $this->actingAs($fixture['staff'])->get(route('staff.businesses.index', ['business' => $fixture['business']]))->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page->where('party.history', function (Collection $history): bool {
+            $request = $history->firstWhere('action.code', 'audit.request');
+
+            return $history->contains(fn (array $entry): bool => $entry['action']['label'] === 'Figures saved · Statement figures')
+                && $request['action']['label'] === 'Audit requested · Statement review' && $request['actor'] === 'Rozine'
+                && $request['reason'] === 'Requested automatically: the business saved statement figures.';
+        }));
+    // Audit operations names it a statement review, with no routine month beside it (#968).
+    $this->actingAs($fixture['staff'])->get(route('staff.audits.index', ['tab' => 'all']))->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page->where('rows.0.purpose', 'statement_review')->where('rows.0.period', null)
+            ->where('rows.0.stage', 'offered'));
 });
 
 it('sends figures saved earlier or while another audit was open on the scheduled sweep, once', function (): void {

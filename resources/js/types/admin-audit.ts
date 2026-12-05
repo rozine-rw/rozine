@@ -112,7 +112,9 @@ export type AuditOperationsRow = {
     id: string;
     business: string;
     kind: 'flash' | 'monthly';
-    /** The audited month's first day; null for a Flash Audit. */
+    /** What the audit is for: a statement review checks the figures the Business saved (#968). */
+    purpose: 'flash' | 'monthly' | 'statement_review';
+    /** The audited month's first day; null for a Flash Audit or a statement review. */
     period: string | null;
     stage: AuditOperationsStage;
     /** The partner it is offered to or accepted by. */

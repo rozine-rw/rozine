@@ -73,6 +73,7 @@ final class EloquentAuditReportRegisterStore implements AuditReportRegisterStore
                 'auditor' => $offered ? (string) ($partners[$assignment->party_id] ?? '') : null,
                 'accept_by' => $offered ? $time($assignment->accept_by) : null,
                 'due_at' => $time($period === null ? $state['complete_by'] : $this->window->dueAt($period)),
+                'statement_review' => AuditEngagementState::purpose($state) === AuditEngagementState::PURPOSE_STATEMENT_REVIEW,
                 'dispatched_at' => (string) $state['original_dispatch_at']];
         }
         usort($rows, fn (array $a, array $b): int => [$b['dispatched_at'], $b['assignment_id']] <=> [$a['dispatched_at'], $a['assignment_id']]);
@@ -177,6 +178,7 @@ final class EloquentAuditReportRegisterStore implements AuditReportRegisterStore
                 'variance_flagged' => AuditVariance::hasMoneyDifference($payload['report']['findings'] ?? []),
                 'owes' => $owes,
                 'reminded_at' => $reminded === null ? null : CarbonImmutable::parse($reminded)->utc()->format('Y-m-d\TH:i:s\Z'),
+                'statement_review' => AuditEngagementState::purpose($state) === AuditEngagementState::PURPOSE_STATEMENT_REVIEW,
                 'dispatched_at' => (string) $state['original_dispatch_at']];
         }
         usort($rows, fn (array $a, array $b): int => [$b['dispatched_at'], $b['assignment_id']] <=> [$a['dispatched_at'], $a['assignment_id']]);
