@@ -4647,6 +4647,10 @@ const en = {
         "A fail is a red flag: Rozine's team is alerted and investors in this business get a notice.",
     'auditor.visit.seal.confirm':
         "I visited the premises in person and this record is true and complete. Once sealed it can't be changed.",
+    'auditor.visit.recap.review_title': 'Check everything before you seal',
+    'auditor.visit.recap.review_lead':
+        'This is the full record of your visit. Once sealed it cannot be changed.',
+    'auditor.visit.business_file': 'Business file and history',
     'auditor.visit.recap.title': 'What you recorded',
     'auditor.visit.recap.stock':
         'Counted RWF {counted} · declared RWF {declared}',
