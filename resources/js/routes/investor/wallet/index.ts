@@ -1,8 +1,9 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
+import sale_proceeds from './sale_proceeds'
 import operations from './operations'
 /**
 * @see \App\Http\Controllers\InvestorWalletController::statement
-* @see app/Http/Controllers/InvestorWalletController.php:42
+* @see app/Http/Controllers/InvestorWalletController.php:44
 * @route '/investor/wallet/statement.{format}'
 */
 export const statement = (args: { format: string | number } | [format: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -17,7 +18,7 @@ statement.definition = {
 
 /**
 * @see \App\Http\Controllers\InvestorWalletController::statement
-* @see app/Http/Controllers/InvestorWalletController.php:42
+* @see app/Http/Controllers/InvestorWalletController.php:44
 * @route '/investor/wallet/statement.{format}'
 */
 statement.url = (args: { format: string | number } | [format: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -44,7 +45,7 @@ statement.url = (args: { format: string | number } | [format: string | number ] 
 
 /**
 * @see \App\Http\Controllers\InvestorWalletController::statement
-* @see app/Http/Controllers/InvestorWalletController.php:42
+* @see app/Http/Controllers/InvestorWalletController.php:44
 * @route '/investor/wallet/statement.{format}'
 */
 statement.get = (args: { format: string | number } | [format: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -54,7 +55,7 @@ statement.get = (args: { format: string | number } | [format: string | number ] 
 
 /**
 * @see \App\Http\Controllers\InvestorWalletController::statement
-* @see app/Http/Controllers/InvestorWalletController.php:42
+* @see app/Http/Controllers/InvestorWalletController.php:44
 * @route '/investor/wallet/statement.{format}'
 */
 statement.head = (args: { format: string | number } | [format: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -64,7 +65,7 @@ statement.head = (args: { format: string | number } | [format: string | number ]
 
 /**
 * @see \App\Http\Controllers\InvestorWalletController::statement
-* @see app/Http/Controllers/InvestorWalletController.php:42
+* @see app/Http/Controllers/InvestorWalletController.php:44
 * @route '/investor/wallet/statement.{format}'
 */
 const statementForm = (args: { format: string | number } | [format: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -74,7 +75,7 @@ const statementForm = (args: { format: string | number } | [format: string | num
 
 /**
 * @see \App\Http\Controllers\InvestorWalletController::statement
-* @see app/Http/Controllers/InvestorWalletController.php:42
+* @see app/Http/Controllers/InvestorWalletController.php:44
 * @route '/investor/wallet/statement.{format}'
 */
 statementForm.get = (args: { format: string | number } | [format: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -84,7 +85,7 @@ statementForm.get = (args: { format: string | number } | [format: string | numbe
 
 /**
 * @see \App\Http\Controllers\InvestorWalletController::statement
-* @see app/Http/Controllers/InvestorWalletController.php:42
+* @see app/Http/Controllers/InvestorWalletController.php:44
 * @route '/investor/wallet/statement.{format}'
 */
 statementForm.head = (args: { format: string | number } | [format: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -101,7 +102,7 @@ statement.form = statementForm
 
 /**
 * @see \App\Http\Controllers\InvestorWalletController::deposit
-* @see app/Http/Controllers/InvestorWalletController.php:59
+* @see app/Http/Controllers/InvestorWalletController.php:61
 * @route '/investor/wallet/deposits'
 */
 export const deposit = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -116,7 +117,7 @@ deposit.definition = {
 
 /**
 * @see \App\Http\Controllers\InvestorWalletController::deposit
-* @see app/Http/Controllers/InvestorWalletController.php:59
+* @see app/Http/Controllers/InvestorWalletController.php:61
 * @route '/investor/wallet/deposits'
 */
 deposit.url = (options?: RouteQueryOptions) => {
@@ -125,7 +126,7 @@ deposit.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\InvestorWalletController::deposit
-* @see app/Http/Controllers/InvestorWalletController.php:59
+* @see app/Http/Controllers/InvestorWalletController.php:61
 * @route '/investor/wallet/deposits'
 */
 deposit.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -135,7 +136,7 @@ deposit.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\InvestorWalletController::deposit
-* @see app/Http/Controllers/InvestorWalletController.php:59
+* @see app/Http/Controllers/InvestorWalletController.php:61
 * @route '/investor/wallet/deposits'
 */
 const depositForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -145,7 +146,7 @@ const depositForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> =
 
 /**
 * @see \App\Http\Controllers\InvestorWalletController::deposit
-* @see app/Http/Controllers/InvestorWalletController.php:59
+* @see app/Http/Controllers/InvestorWalletController.php:61
 * @route '/investor/wallet/deposits'
 */
 depositForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -157,7 +158,7 @@ deposit.form = depositForm
 
 /**
 * @see \App\Http\Controllers\InvestorWalletController::withdraw
-* @see app/Http/Controllers/InvestorWalletController.php:68
+* @see app/Http/Controllers/InvestorWalletController.php:70
 * @route '/investor/wallet/withdrawals'
 */
 export const withdraw = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -172,7 +173,7 @@ withdraw.definition = {
 
 /**
 * @see \App\Http\Controllers\InvestorWalletController::withdraw
-* @see app/Http/Controllers/InvestorWalletController.php:68
+* @see app/Http/Controllers/InvestorWalletController.php:70
 * @route '/investor/wallet/withdrawals'
 */
 withdraw.url = (options?: RouteQueryOptions) => {
@@ -181,7 +182,7 @@ withdraw.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\InvestorWalletController::withdraw
-* @see app/Http/Controllers/InvestorWalletController.php:68
+* @see app/Http/Controllers/InvestorWalletController.php:70
 * @route '/investor/wallet/withdrawals'
 */
 withdraw.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -191,7 +192,7 @@ withdraw.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\InvestorWalletController::withdraw
-* @see app/Http/Controllers/InvestorWalletController.php:68
+* @see app/Http/Controllers/InvestorWalletController.php:70
 * @route '/investor/wallet/withdrawals'
 */
 const withdrawForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -201,7 +202,7 @@ const withdrawForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> 
 
 /**
 * @see \App\Http\Controllers\InvestorWalletController::withdraw
-* @see app/Http/Controllers/InvestorWalletController.php:68
+* @see app/Http/Controllers/InvestorWalletController.php:70
 * @route '/investor/wallet/withdrawals'
 */
 withdrawForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -215,6 +216,7 @@ const wallet = {
     statement: Object.assign(statement, statement),
     deposit: Object.assign(deposit, deposit),
     withdraw: Object.assign(withdraw, withdraw),
+    sale_proceeds: Object.assign(sale_proceeds, sale_proceeds),
     operations: Object.assign(operations, operations),
 }
 

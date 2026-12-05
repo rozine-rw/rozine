@@ -209,8 +209,10 @@ final readonly class EloquentPerkRedemptions implements PerkRedemptions
         $live = array_values(array_filter(InvestorPerk::query()->where('business_id', $businessId)->whereNotNull('confirmed_at')->whereNull('ended_at')
             ->orderBy('confirmed_at')->get()->all(), fn (InvestorPerk $perk): bool => $this->noteRunning($perk)));
 
+        $phone = trim($this->contacts->onFile($businessId)['phone'] ?? '');
+
         return ['business_id' => $businessId, 'business_name' => self::businessName($businessId),
-            'phone' => $this->contacts->onFile($businessId)['phone'] ?? null,
+            'phone' => $phone === '' ? null : $phone,
             'perks' => array_map(fn (InvestorPerk $perk): array => $this->perk($perk), $live),
             'locations' => array_values($sites->map(function (BusinessSite $site) use ($codes): array {
                 $code = $codes->get($site->id);

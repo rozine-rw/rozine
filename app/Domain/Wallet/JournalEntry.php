@@ -116,14 +116,18 @@ final readonly class JournalEntry
     /**
      * A withdrawal movement (LED-R04), of an Investor or a Business wallet: a hold moves the amount
      * from available to withdrawing; a paid withdrawal moves it out to withdrawal clearing; a failed
-     * one returns it to available.
+     * one returns it to available. An Investor withdrawal may instead leave from, and return to, the
+     * Sale proceeds wallet (`investor_sale_proceeds`, LED-R07).
      */
-    public static function withdrawal(string $kind, WalletMoney $amount): self
+    public static function withdrawal(string $kind, WalletMoney $amount, string $source = 'investor_available'): self
     {
+        if (! in_array($source, ['investor_available', 'investor_sale_proceeds'], true)) {
+            throw new WalletViolation('WALLET_POSTING_KIND_INVALID');
+        }
         [$from, $to] = match ($kind) {
-            'withdrawal_hold' => ['investor_available', 'investor_withdrawing'],
+            'withdrawal_hold' => [$source, 'investor_withdrawing'],
             'withdrawal_payout' => ['investor_withdrawing', 'withdrawal_clearing'],
-            'withdrawal_return' => ['investor_withdrawing', 'investor_available'],
+            'withdrawal_return' => ['investor_withdrawing', $source],
             'business_withdrawal_hold' => ['business_available', 'business_withdrawing'],
             'business_withdrawal_payout' => ['business_withdrawing', 'withdrawal_clearing'],
             'business_withdrawal_return' => ['business_withdrawing', 'business_available'],
@@ -131,6 +135,16 @@ final readonly class JournalEntry
         };
 
         return new self($kind, [new JournalLine($from, 'debit', $amount), new JournalLine($to, 'credit', $amount)]);
+    }
+
+    /**
+     * A Sale proceeds transfer (LED-R07): money moves one way only, from the Sale proceeds wallet to
+     * the main wallet, at the Investor's request.
+     */
+    public static function saleProceedsTransfer(WalletMoney $amount): self
+    {
+        return new self('sale_proceeds_transfer', [new JournalLine('investor_sale_proceeds', 'debit', $amount),
+            new JournalLine('investor_available', 'credit', $amount)]);
     }
 
     /**

@@ -18,6 +18,7 @@ final class FindWalletOperation
         return match ($command) {
             'wallet.deposit' => $this->store->findDeposit($userId, $contextRevision, $requestId),
             'wallet.withdraw' => $this->store->findWithdrawal($userId, $contextRevision, $requestId),
+            'wallet.move_sale_proceeds' => $this->store->findWithdrawal($userId, $contextRevision, $requestId, 'wallet.move_sale_proceeds'),
             default => throw new CommandRejection('OPERATION_NOT_FOUND', 404),
         };
     }

@@ -178,7 +178,7 @@ it('keeps every buyer within half of the raise, counting what they hold and have
         ->and(($this->reserve)($listing['listing_id'], '1', $this->seller)['code'])->toBe('OWN_LISTING');
 });
 
-it('settles in one step: cash and the lowest ordinals swap, and the seller pays the 2% fee (SEC-R06)', function (): void {
+it('settles in one step: cash and the lowest ordinals swap, and the seller pays the 2% fee into Sale proceeds (SEC-R06, LED-R07)', function (): void {
     $listing = ($this->list)('10', '2700')['data']['listing'];
     $reservation = ($this->reserve)($listing['listing_id'], '4')['data']['reservation'];
     $buyerParty = $this->buyer['party']->id;
@@ -194,7 +194,8 @@ it('settles in one step: cash and the lowest ordinals swap, and the seller pays 
         ->and($settled['data']['listing'])->toMatchArray(['remaining_units' => '6', 'state' => 'open', 'reservation' => null])
         ->and(($this->bucket)($buyerParty, 'investor_held'))->toBe('0')
         ->and(($this->bucket)($buyerParty, 'investor_available'))->toBe('989200')
-        ->and(($this->bucket)($this->holding->party_id, 'investor_available'))->toBe((string) ((int) $sellerAvailable + 10584))
+        ->and(($this->bucket)($this->holding->party_id, 'investor_available'))->toBe($sellerAvailable)
+        ->and(($this->bucket)($this->holding->party_id, 'investor_sale_proceeds'))->toBe('10584')
         ->and(($this->platform)('secondary_fee_revenue'))->toBe('216')
         ->and(($this->platform)('secondary_settlement'))->toBe('0');
 

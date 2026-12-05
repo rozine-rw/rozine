@@ -6841,6 +6841,19 @@ const fr: Catalog = {
     'auditor.perk_check.resume_hint':
         'Les utilisations reprennent le 1er du mois prochain.',
     'auditor.perk_check.failed': "Cela n'a pas abouti. Réessayez.",
+    'business.grow.wait.REPEAT_NOTE_OUTSTANDING':
+        "Votre prochaine levée s'ouvre une fois votre note actuelle remboursée. Une entreprise qui paie chaque échéance à temps peut l'ouvrir pendant le dernier mois de la note.",
+    'business.grow.wait.REPEAT_WAIT_LATE_REPAYMENT':
+        'Une échéance de votre dernière note a été payée en retard : votre prochaine levée attend 30 jours après le remboursement complet.',
+    'business.grow.wait.REPEAT_WAIT_FAILED_RAISE':
+        "Votre dernière levée n'a pas été complétée à temps : votre prochaine levée attend 60 jours.",
+    'business.grow.wait.from': 'Vous pourrez postuler à partir du {date}.',
+    'business.apply.outcome.refused.REPEAT_NOTE_OUTSTANDING':
+        "Votre prochaine levée s'ouvre une fois votre note actuelle remboursée, ou pendant son dernier mois si chaque échéance a été payée à temps.",
+    'business.apply.outcome.refused.REPEAT_WAIT_LATE_REPAYMENT':
+        'Une échéance de votre dernière note a été payée en retard : votre prochaine levée attend 30 jours après le remboursement complet.',
+    'business.apply.outcome.refused.REPEAT_WAIT_FAILED_RAISE':
+        "Votre dernière levée n'a pas été complétée à temps : votre prochaine levée attend 60 jours.",
     'investor.portfolio.title': 'Portefeuille',
     'investor.portfolio.view.label': 'Afficher en',
     'investor.portfolio.view.list': 'Liste',
@@ -7013,6 +7026,12 @@ const fr: Catalog = {
     'investor.holding.payments_made': '{made} versements sur {total}',
     'investor.holding.investors': '{count} investisseurs',
     'investor.holding.updates': 'RAPPORTS MENSUELS',
+    'investor.wallet.sale_proceeds.title': 'Produit des ventes',
+    'investor.wallet.sale_proceeds.body':
+        'L’argent de vos ventes de parts sur le marché secondaire reste ici, à part de votre portefeuille principal, pour qu’il ne soit jamais investi sans votre choix. Transférez-le vers votre portefeuille principal ou retirez-le vers votre compte.',
+    'investor.wallet.sale_proceeds.move':
+        'Tout transférer vers le portefeuille principal',
+    'investor.wallet.sale_proceeds.withdraw': 'Retirer vers mon compte',
     'investor.wallet.title': 'Portefeuille',
     'investor.wallet.available': 'SOLDE DISPONIBLE',
     'investor.wallet.status.active': 'Actif',

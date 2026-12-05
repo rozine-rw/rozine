@@ -23,8 +23,8 @@ use Illuminate\Support\Str;
  *   commitment posts; a short available balance refuses `INSUFFICIENT_AVAILABLE_FUNDS` (422).
  * - release: the held price goes back to `investor_available`.
  * - purchase: the held price moves to the platform `secondary_settlement` account.
- * - sale: `secondary_settlement` pays the seller's `investor_available` less the seller fee, which
- *   goes to `secondary_fee_revenue`.
+ * - sale: `secondary_settlement` pays the seller's Sale proceeds wallet (`investor_sale_proceeds`,
+ *   LED-R07) less the seller fee, which goes to `secondary_fee_revenue`.
  */
 final readonly class WalletSecondaryLedger implements SecondaryLedger
 {
@@ -55,7 +55,7 @@ final readonly class WalletSecondaryLedger implements SecondaryLedger
 
     public function sale(LockedWallet $seller, BigInteger $gross, BigInteger $receives, BigInteger $fee, string $reservationId, string $operationId): string
     {
-        $lines = [['secondary_settlement', 'debit', $gross], ['investor_available', 'credit', $receives]];
+        $lines = [['secondary_settlement', 'debit', $gross], ['investor_sale_proceeds', 'credit', $receives]];
         if ($fee->isPositive()) {
             $lines[] = ['secondary_fee_revenue', 'credit', $fee];
         }
