@@ -551,17 +551,18 @@ describe('A raise scheduled to open (BRS v4.1 NOTE-R03)', () => {
         expect(
             view.getByText(/as soon as automatic-investing money for 80%/),
         ).toBeInTheDocument();
-        expect(view.getByRole('progressbar')).toHaveAttribute(
-            'aria-valuenow',
-            '45',
-        );
-        expect(view.getByText('45% of 80% needed')).toBeInTheDocument();
-        expect(view.getByText('Place in line').nextSibling).toHaveTextContent(
-            '2',
+        expect(view.getByRole('progressbar')).toHaveAccessibleName(
+            'Investor money ready',
         );
         expect(
-            view.getByText('Expected to open').nextSibling,
-        ).toHaveTextContent('2027');
+            view.getByRole('progressbar', { value: { now: 45 } }),
+        ).toBeInTheDocument();
+        expect(view.getByText('45% of 80% needed')).toBeInTheDocument();
+        expect(
+            view.getAllByRole('term').map((term) => term.textContent),
+        ).toEqual(['Expected to open', 'Place in line', 'Scheduled']);
+        expect(view.getAllByRole('definition')[0]).toHaveTextContent('2027');
+        expect(view.getAllByRole('definition')[1]).toHaveTextContent('2');
         expect(view.queryByRole('status')).not.toBeInTheDocument();
         expect(
             view.queryByRole('button', { name: 'Publish' }),

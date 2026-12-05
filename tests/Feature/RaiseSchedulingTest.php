@@ -11,6 +11,7 @@ use App\Domain\Operations\CommandRejection;
 use App\Domain\Primary\RiskStatements;
 use App\Models\BusinessCampaign;
 use App\Models\PartyNotice;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Testing\PendingCommand;
@@ -140,7 +141,7 @@ it('schedules the raise while the switch is on, shows the Business where it stan
         ->where('scheduled', ['scheduled_at' => now('UTC')->toIso8601String(), 'position' => 1, 'matched_pct' => 0, 'open_pct' => 80,
             'expected_on' => null, 'blocked_by' => null, 'refresh_requested' => false]));
     $this->actingAs($this->owner)->get(route('business.show', ['business' => $this->business]))->assertOk()
-        ->assertInertia(fn (Assert $page): Assert => $page->where('today', fn ($today): bool => collect($today)->contains(fn (array $item): bool => $item === [
+        ->assertInertia(fn (Assert $page): Assert => $page->where('today', fn (Collection $today): bool => $today->contains([
             'kind' => 'raise_scheduled', 'title' => $this->fixture['application']->refresh()->draft['title'], 'expected_on' => null, 'position' => 1, 'matched_pct' => 0,
             'link' => ['url' => $this->page, 'method' => 'get']]))->etc());
 });
@@ -246,7 +247,7 @@ it('keeps a raise waiting, with what blocks it, when its release checks no longe
     $id = ($this->raise)()->id;
     app(ScheduledRaises::class)->check($id, 0, 1, null);
     $this->mock(AcceptedApplicationStore::class)->shouldReceive('withReleaseInput')
-        ->andThrowExceptions([new CommandRejection('REPORT_NOT_CURRENT'), new IdentityViolation('AUTHORITY_CHANGED')]);
+        ->andReturnUsing(fn () => throw new CommandRejection('REPORT_NOT_CURRENT'), fn () => throw new IdentityViolation('AUTHORITY_CHANGED'));
 
     expect(app(ScheduledRaises::class)->open($id))->toBeNull()
         ->and(($this->check)()->blocked_by)->toBe('REPORT_NOT_CURRENT')

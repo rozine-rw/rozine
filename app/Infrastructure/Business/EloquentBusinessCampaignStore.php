@@ -221,7 +221,7 @@ final class EloquentBusinessCampaignStore implements BusinessCampaignStore, Sche
     /** @return list<array{id: string, business_id: string, application_id: string, units: int, principal: int, industry: string, band: string, approved_at: string, scheduled_at: string, refresh_requested: bool}> */
     public function waiting(): array
     {
-        return DB::table('scheduled_raises')->leftJoin('scheduled_raise_checks', 'scheduled_raise_checks.scheduled_raise_id', '=', 'scheduled_raises.id')
+        return array_values(DB::table('scheduled_raises')->leftJoin('scheduled_raise_checks', 'scheduled_raise_checks.scheduled_raise_id', '=', 'scheduled_raises.id')
             ->whereNotExists(fn (QueryBuilder $query): QueryBuilder => $query->selectRaw('1')->from('scheduled_raise_outcomes')->whereColumn('scheduled_raise_outcomes.scheduled_raise_id', 'scheduled_raises.id'))
             ->orderBy('scheduled_raises.approved_at')->orderBy('scheduled_raises.id')
             ->get(['scheduled_raises.*', 'scheduled_raise_checks.refresh_requested_at'])
@@ -229,7 +229,7 @@ final class EloquentBusinessCampaignStore implements BusinessCampaignStore, Sche
                 'units' => (int) $row->units, 'principal' => (int) $row->principal, 'industry' => (string) $row->industry, 'band' => (string) $row->band,
                 'approved_at' => CarbonImmutable::parse((string) $row->approved_at)->utc()->toIso8601String(),
                 'scheduled_at' => CarbonImmutable::parse((string) $row->created_at)->utc()->toIso8601String(),
-                'refresh_requested' => $row->refresh_requested_at !== null])->values()->all();
+                'refresh_requested' => $row->refresh_requested_at !== null])->all());
     }
 
     public function check(string $id, int $matchedUnits, int $position, ?string $expectedOn): void
@@ -249,7 +249,7 @@ final class EloquentBusinessCampaignStore implements BusinessCampaignStore, Sche
             DB::table('scheduled_raise_checks')->upsert([['scheduled_raise_id' => $id, 'matched_units' => (int) ($check->matched_units ?? 0),
                 'position' => (int) ($check->position ?? 1), 'expected_on' => $check->expected_on ?? null, 'refresh_requested_at' => now(), 'checked_at' => now()]],
                 ['scheduled_raise_id'], ['refresh_requested_at']);
-            $title = (string) (BusinessApplication::query()->findOrFail($raise->business_application_id)->draft['title'] ?? '');
+            $title = (string) (BusinessApplication::query()->whereKey((string) $raise->business_application_id)->firstOrFail()->draft['title'] ?? '');
             $this->notices->record($this->audience->entityParty((string) $raise->business_id), PartyNoticeKind::BusinessRaiseRefreshDue, [
                 'title' => $title, 'business_id' => (string) $raise->business_id, 'application_id' => (string) $raise->business_application_id,
             ], 'business-raise-refresh-due:'.$id, $this->audience->recipients((string) $raise->business_id));
@@ -265,10 +265,10 @@ final class EloquentBusinessCampaignStore implements BusinessCampaignStore, Sche
         if ($done !== null) {
             return (string) $done->business_campaign_id;
         }
-        $application = BusinessApplication::query()->findOrFail($raise->business_application_id);
+        $application = BusinessApplication::query()->whereKey((string) $raise->business_application_id)->firstOrFail();
         try {
-            return DB::transaction(fn (): ?string => $this->accepted->withReleaseInput($application->business_id, $application->id,
-                function (array $input) use ($raise, $application): ?string {
+            return DB::transaction(fn (): string => $this->accepted->withReleaseInput($application->business_id, $application->id,
+                function (array $input) use ($raise, $application): string {
                     $release = $this->releaseRecord($application);
                     if ($release === null || $this->json->encode($release->payload['binding']) !== $this->json->encode($this->binding($input))) {
                         throw new CommandRejection('STAFF_RELEASE_REQUIRED');
