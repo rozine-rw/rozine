@@ -2,7 +2,7 @@ import { Link, router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import { usePerkOffer } from '@/components/business/perk-step';
 import { useTranslation } from '@/hooks/use-translation';
-import { formatDate } from '@/lib/rozine/format';
+import { formatDate, formatDateTime } from '@/lib/rozine/format';
 import type { PerkUseProps } from '@/types/perks';
 
 /** Kigali wall-clock time with seconds, ticking, so a screenshot is easy to tell from the live screen. */
@@ -23,6 +23,97 @@ function useClock(serverTime: string): Date {
 }
 
 /**
+ * "Perk not honoured" (BRS v4.1 PRK-R06): only for a use the cashier never closed, within 2 hours
+ * of the scan, with an optional note.
+ */
+function ClaimForm({
+    claim,
+    until,
+}: {
+    claim: { url: string; method: 'post' };
+    until: string;
+}) {
+    const { t, locale } = useTranslation();
+    const [open, setOpen] = useState(false);
+    const [note, setNote] = useState('');
+    const [sending, setSending] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+
+    if (!open) {
+        return (
+            <button
+                type="button"
+                onClick={() => setOpen(true)}
+                className="mt-6 text-[14px] font-semibold underline opacity-90"
+            >
+                {t('perk.claim.open')}
+            </button>
+        );
+    }
+
+    return (
+        <form
+            className="mt-6 w-full rounded-2xl bg-white/95 p-4 text-left text-rz-ink"
+            onSubmit={(event) => {
+                event.preventDefault();
+                setSending(true);
+                setError(null);
+                router.post(
+                    claim.url,
+                    { note: note.trim() === '' ? null : note.trim() },
+                    {
+                        preserveScroll: true,
+                        onError: (errors) =>
+                            setError(
+                                errors.claim ??
+                                    errors.note ??
+                                    t('perk.claim.failed'),
+                            ),
+                        onFinish: () => setSending(false),
+                    },
+                );
+            }}
+        >
+            <p className="text-[14px] font-semibold">{t('perk.claim.title')}</p>
+            <p className="mt-1 text-[12.5px] text-rz-secondary">
+                {t('perk.claim.intro', {
+                    time: formatDateTime(until, locale),
+                })}
+            </p>
+            <label
+                htmlFor="perk-claim-note"
+                className="mt-3 block text-[12px] font-semibold text-rz-label"
+            >
+                {t('perk.claim.note')}
+            </label>
+            <textarea
+                id="perk-claim-note"
+                value={note}
+                maxLength={500}
+                rows={3}
+                onChange={(event) => setNote(event.target.value)}
+                className="mt-1 w-full rounded-xl border border-rz-border bg-rz-surface px-3 py-2 text-[14px]"
+            />
+            {error !== null && (
+                <p
+                    role="alert"
+                    className="mt-1.5 text-[12px] text-rz-danger-text"
+                >
+                    {error}
+                </p>
+            )}
+            <button
+                type="submit"
+                disabled={sending}
+                className="mt-3 w-full rounded-xl bg-rz-ink py-3 text-[14px] font-semibold text-white disabled:opacity-60"
+            >
+                {t('perk.claim.send')}
+            </button>
+        </form>
+    );
+}
+
+/**
  * The green screen (BRS v4.1 PRK-R05) the Investor shows the cashier: the business, the perk and
  * its items, "Use 1 of 2 this month", today's date, a running clock with seconds and a moving
  * pattern, and a large "Discount applied" button the cashier taps once the discount is given.
@@ -36,7 +127,7 @@ export default function InvestorPerkUse({
     const offer = usePerkOffer();
     const now = useClock(server_time);
     const [sending, setSending] = useState(false);
-    const applied = use.status === 'applied';
+    const live = use.status === 'open';
     const clock = new Intl.DateTimeFormat(locale === 'rw' ? 'en-RW' : locale, {
         hour: '2-digit',
         minute: '2-digit',
@@ -48,12 +139,12 @@ export default function InvestorPerkUse({
     return (
         <main
             className={
-                applied
+                !live
                     ? 'bg-rz-canvas flex min-h-dvh flex-col items-center px-5 pt-[calc(env(safe-area-inset-top)+24px)] pb-8 text-center'
                     : 'rz-perk-live relative flex min-h-dvh flex-col items-center overflow-hidden bg-[#13844b] px-5 pt-[calc(env(safe-area-inset-top)+24px)] pb-8 text-center text-white'
             }
         >
-            {!applied && (
+            {live && (
                 <div
                     aria-hidden
                     className="pointer-events-none absolute inset-0 animate-[rz-perk-drift_6s_linear_infinite] bg-[repeating-linear-gradient(135deg,rgba(255,255,255,.10)_0_18px,transparent_18px_36px)] bg-[length:200%_200%] motion-reduce:animate-none"
@@ -85,13 +176,21 @@ export default function InvestorPerkUse({
                     {clock}
                 </p>
 
-                {applied ? (
+                {!live ? (
                     <>
                         <p
                             role="status"
-                            className="mt-8 rounded-2xl bg-rz-positive-tint px-5 py-4 text-[16px] font-semibold text-rz-positive"
+                            className={
+                                use.status === 'applied' ||
+                                use.status === 'restored' ||
+                                use.status === 'upheld'
+                                    ? 'mt-8 rounded-2xl bg-rz-positive-tint px-5 py-4 text-[16px] font-semibold text-rz-positive'
+                                    : 'mt-8 rounded-2xl bg-rz-warning-tint px-5 py-4 text-[16px] font-semibold text-rz-warning-text'
+                            }
                         >
-                            {t('perk.use.applied')}
+                            {use.status === 'applied'
+                                ? t('perk.use.applied')
+                                : t(`perk.log.explain.${use.status}`)}
                         </p>
                         <Link
                             href={links.done}
@@ -125,6 +224,12 @@ export default function InvestorPerkUse({
                             >
                                 {t('perk.use.apply')}
                             </button>
+                        )}
+                        {use.claim !== null && (
+                            <ClaimForm
+                                claim={use.claim}
+                                until={use.claim_until}
+                            />
                         )}
                     </>
                 )}

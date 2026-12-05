@@ -3,8 +3,13 @@ import { useState } from 'react';
 import { BusinessShell } from '@/components/business/business-shell';
 import { usePerkOffer } from '@/components/business/perk-step';
 import { useTranslation } from '@/hooks/use-translation';
-import { formatDateTime } from '@/lib/rozine/format';
-import type { PerkCounterProps, PerkLocation } from '@/types/perks';
+import { formatDate, formatDateTime } from '@/lib/rozine/format';
+import type {
+    OwnerPerkClaim,
+    OwnerPerkLog,
+    PerkCounterProps,
+    PerkLocation,
+} from '@/types/perks';
 
 const CARD = 'rounded-2xl border border-rz-border bg-rz-surface p-4';
 
@@ -102,6 +107,237 @@ function LocationCard({ location }: { location: PerkLocation }) {
     );
 }
 
+function ClaimAnswer({ claim }: { claim: OwnerPerkClaim }) {
+    const { t } = useTranslation();
+    const [answer, setAnswer] = useState('');
+    const [sending, setSending] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const link = claim.answer_link;
+
+    if (link === null) {
+        return null;
+    }
+
+    return (
+        <form
+            className="mt-2 flex flex-col gap-1.5 print:hidden"
+            onSubmit={(event) => {
+                event.preventDefault();
+                setSending(true);
+                setError(null);
+                router.post(
+                    link.url,
+                    { answer },
+                    {
+                        preserveScroll: true,
+                        onError: (errors) =>
+                            setError(errors.answer ?? t('perk.claim.failed')),
+                        onFinish: () => setSending(false),
+                    },
+                );
+            }}
+        >
+            <label
+                htmlFor={`answer-${claim.id}`}
+                className="text-[12px] font-semibold text-rz-label"
+            >
+                {t('perk.owner.answer_label')}
+            </label>
+            <input
+                id={`answer-${claim.id}`}
+                value={answer}
+                maxLength={300}
+                onChange={(event) => setAnswer(event.target.value)}
+                placeholder={t('perk.owner.answer_hint')}
+                className="rounded-xl border border-rz-border bg-rz-surface px-3 py-2 text-[13.5px] text-rz-ink"
+            />
+            {error !== null && (
+                <p role="alert" className="text-[12px] text-rz-danger-text">
+                    {error}
+                </p>
+            )}
+            <button
+                type="submit"
+                disabled={sending || answer.trim() === ''}
+                className="self-start rounded-xl bg-rz-accent-fill px-4 py-2 text-[13px] font-semibold text-white disabled:opacity-60"
+            >
+                {t('perk.owner.answer')}
+            </button>
+        </form>
+    );
+}
+
+/**
+ * The month's redemption log (BRS v4.1 PRK-R06): uses by day and by hour, and each "Perk not
+ * honoured" claim with its time and place, never the investor's name. The owner may answer a
+ * claim once within 7 days, for example with a receipt number.
+ */
+function RedemptionLog({
+    log,
+    counter,
+}: {
+    log: OwnerPerkLog;
+    counter: string;
+}) {
+    const { t, locale } = useTranslation();
+    const busiest = Math.max(1, ...log.by_hour.map((entry) => entry.uses));
+
+    return (
+        <section aria-labelledby="perk-log" className={CARD}>
+            <div className="flex items-center justify-between gap-3">
+                <h2
+                    id="perk-log"
+                    className="text-[15px] font-semibold text-rz-ink"
+                >
+                    {t('perk.owner.title')}
+                </h2>
+                <label className="sr-only" htmlFor="perk-log-month">
+                    {t('perk.owner.month')}
+                </label>
+                <select
+                    id="perk-log-month"
+                    value={log.month}
+                    onChange={(event) =>
+                        router.get(
+                            counter,
+                            { month: event.target.value },
+                            { preserveScroll: true, only: ['log'] },
+                        )
+                    }
+                    className="rounded-lg border border-rz-border bg-rz-surface px-2 py-1 text-[13px] text-rz-ink print:hidden"
+                >
+                    {log.months.map((month) => (
+                        <option key={month} value={month}>
+                            {formatMonth(month, locale)}
+                        </option>
+                    ))}
+                </select>
+            </div>
+            {log.paused && (
+                <p
+                    role="status"
+                    className="mt-2 rounded-xl bg-rz-warning-tint px-3 py-2 text-[13px] text-rz-warning-text"
+                >
+                    {t('perk.owner.paused')}
+                </p>
+            )}
+            <p className="mt-2 text-[13.5px] text-rz-ink">
+                {t('perk.owner.totals', {
+                    uses: log.uses,
+                    applied: log.applied,
+                })}
+            </p>
+            {log.by_hour.length > 0 && (
+                <div className="mt-3">
+                    <p className="text-[12px] font-semibold text-rz-label uppercase">
+                        {t('perk.owner.by_hour')}
+                    </p>
+                    <ul className="mt-1 flex flex-col gap-1">
+                        {log.by_hour.map((entry) => (
+                            <li
+                                key={entry.hour}
+                                className="flex items-center gap-2 text-[12.5px] text-rz-ink"
+                            >
+                                <span className="w-12 tabular-nums">
+                                    {String(entry.hour).padStart(2, '0')}:00
+                                </span>
+                                <span
+                                    aria-hidden
+                                    className="h-2 rounded-full bg-rz-accent-fill"
+                                    style={{
+                                        width: `${(entry.uses / busiest) * 60}%`,
+                                    }}
+                                />
+                                <span className="tabular-nums">
+                                    {entry.uses}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
+            {log.by_day.length > 0 && (
+                <div className="mt-3">
+                    <p className="text-[12px] font-semibold text-rz-label uppercase">
+                        {t('perk.owner.by_day')}
+                    </p>
+                    <ul className="mt-1 grid grid-cols-2 gap-x-4 gap-y-0.5 text-[12.5px] text-rz-ink">
+                        {log.by_day.map((entry) => (
+                            <li
+                                key={entry.day}
+                                className="flex justify-between tabular-nums"
+                            >
+                                <span>{formatDate(entry.day, locale)}</span>
+                                <span>{entry.uses}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
+            <div className="mt-4">
+                <p className="text-[12px] font-semibold text-rz-label uppercase">
+                    {t('perk.owner.claims')}
+                </p>
+                {log.claims.length === 0 ? (
+                    <p className="mt-1 text-[13px] text-rz-secondary">
+                        {t('perk.owner.no_claims')}
+                    </p>
+                ) : (
+                    <ul className="mt-1 flex flex-col gap-2">
+                        {log.claims.map((claim) => (
+                            <li
+                                key={claim.id}
+                                className="rounded-xl border border-rz-hairline p-3"
+                            >
+                                <p className="text-[13.5px] font-semibold text-rz-ink">
+                                    {t('perk.owner.claim', {
+                                        place: claim.site_label,
+                                        time: formatDateTime(
+                                            claim.claimed_at,
+                                            locale,
+                                        ),
+                                    })}
+                                </p>
+                                {claim.answer !== null && (
+                                    <p className="mt-1 text-[12.5px] text-rz-secondary">
+                                        {t('perk.owner.answered', {
+                                            answer: claim.answer,
+                                        })}
+                                    </p>
+                                )}
+                                {claim.decision !== null && (
+                                    <p className="mt-1 text-[12.5px] font-semibold text-rz-ink">
+                                        {t(`perk.log.status.${claim.decision}`)}
+                                    </p>
+                                )}
+                                {claim.can_answer && (
+                                    <p className="mt-1 text-[12px] text-rz-secondary">
+                                        {t('perk.owner.answer_until', {
+                                            time: formatDateTime(
+                                                claim.answer_until,
+                                                locale,
+                                            ),
+                                        })}
+                                    </p>
+                                )}
+                                <ClaimAnswer claim={claim} />
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </div>
+        </section>
+    );
+}
+
+/** "October 2026" from "2026-10". */
+const formatMonth = (month: string, locale: string): string =>
+    new Intl.DateTimeFormat(locale === 'rw' ? 'en' : locale, {
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC',
+    }).format(new Date(`${month}-01T12:00:00Z`));
+
 /**
  * The owner's perk counter (BRS v4.1 PRK-R04): the live perk, each perk location's counter code to
  * view, print and replace ("Replace code" stops the old one at once), and the counter guide.
@@ -180,6 +416,13 @@ export default function BusinessPerks(props: PerkCounterProps) {
                             location={location}
                         />
                     ))
+                )}
+
+                {props.log !== undefined && (
+                    <RedemptionLog
+                        log={props.log}
+                        counter={props.links.counter.url}
+                    />
                 )}
             </div>
         </BusinessShell>

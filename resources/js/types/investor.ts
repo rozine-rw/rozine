@@ -829,9 +829,19 @@ export type AutomaticInvesting = {
         business: string | null;
         units: number;
         amount: number;
-        share: 'automatic' | 'open';
+        share: 'automatic' | 'open' | 'standby';
         state: string;
         created_at: string;
+    }[];
+    /** BRS v4.1 INV-R11: places held for the investor on full raises, used if someone withdraws. */
+    standby: {
+        id: string;
+        campaign_id: string;
+        business: string | null;
+        units: number;
+        amount: number;
+        placed_at: string;
+        cancel: RouteAction;
     }[];
 };
 
@@ -1906,6 +1916,14 @@ export type InvestorNotice = {
               term_months: string;
               rate_pct: string;
               units: string;
+          };
+      }
+    | {
+          kind: 'primary.automatic_standby';
+          facts: Money & {
+              business: string;
+              units: string;
+              campaign_id: string;
           };
       }
     | {

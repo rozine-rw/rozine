@@ -2495,6 +2495,8 @@ const rw: Catalog = {
         'Ikusanya umushoramari yiyemeje ryuzuye',
     'admin.messaging.trigger.primary.automatic_commitment':
         "Gushora mu buryo bwikora byashoye amafaranga y'umushoramari",
+    'admin.messaging.trigger.primary.automatic_standby':
+        'Gushora mu buryo bwikora bishyira umushoramari ku mwanya utegereje mu ikusanya ryuzuye',
     'admin.messaging.trigger.wallet.budget_reminder':
         "Umushoramari ntaragera ku ngengo y'imari ye ya buri kwezi",
     'admin.messaging.trigger.primary.commitment_confirmed':
@@ -6754,6 +6756,67 @@ const rw: Catalog = {
     'perk.use.done': 'Byarangiye',
     'perk.counter.open': "Kode z'inyungu kuri kontwari",
     'perk.scan.open': 'Koresha inyungu kuri kontwari',
+    'perk.scan.paused': "Yahagaritswe by'agateganyo",
+    'perk.scan.refused.barred':
+        "Ubu ntushobora gukoresha inyungu nyuma y'ibirego bitemewe.",
+    'perk.claim.open': 'Inyungu ntiyubahirijwe?',
+    'perk.claim.title': 'Inyungu ntiyubahirijwe',
+    'perk.claim.intro':
+        'Bimenyekanishe niba umucungamari yanze kugabanya. Ushobora kubimenyekanisha kugeza {time}.',
+    'perk.claim.note': 'Icyitonderwa (si ngombwa)',
+    'perk.claim.send': 'Bimenyekanishe',
+    'perk.claim.failed': 'Ntibyoherejwe. Ongera ugerageze.',
+    'perk.log.title': 'Inshuro wakoresheje',
+    'perk.log.open': 'Fungura',
+    'perk.log.status.open': 'Irafunguye',
+    'perk.log.status.applied': 'Yakozwe',
+    'perk.log.status.not_closed': 'Ntiyafunzwe',
+    'perk.log.status.claimed': 'Yaregewe',
+    'perk.log.status.restored': 'Yagaruwe',
+    'perk.log.status.upheld': 'Byemejwe',
+    'perk.log.status.not_upheld': 'Ntibyemejwe',
+    'perk.log.explain.open': 'Iyi nshuro iracyafunguye.',
+    'perk.log.explain.not_closed':
+        'Umucungamari ntiyakanze « Igabanywa ryakozwe », kandi amasaha 2 yo kubimenyekanisha yarashize.',
+    'perk.log.explain.claimed':
+        'Wamenyekanishije iyi nshuro. Yanditswe kandi umugenzuzi azayigenzura ku isura itaha.',
+    'perk.log.explain.restored':
+        'Wamenyekanishije iyi nshuro, kandi yagusubijwe.',
+    'perk.log.explain.upheld': 'Umugenzuzi yemeje ikirego cyawe.',
+    'perk.log.explain.not_upheld': 'Umugenzuzi ntiyemeje ikirego cyawe.',
+    'perk.owner.title': 'Inshuro inyungu yakoreshejwe',
+    'perk.owner.month': 'Ukwezi',
+    'perk.owner.paused':
+        "Inyungu yanyu yahagaritswe nyuma y'ibirego by'abashoramari batatu uku kwezi. Umugenzuzi wanyu azayisubizaho ku isura itaha, abakozi bamaze gusobanurirwa kandi kode imanitse.",
+    'perk.owner.totals':
+        'Inshuro {uses} · {applied} zanditswe « Igabanywa ryakozwe »',
+    'perk.owner.by_hour': 'Ku isaha',
+    'perk.owner.by_day': 'Ku munsi',
+    'perk.owner.claims': "Ibirego by'inyungu itubahirijwe",
+    'perk.owner.no_claims': 'Nta kirego uku kwezi.',
+    'perk.owner.claim': '{place} · {time}',
+    'perk.owner.answered': 'Igisubizo: {answer}',
+    'perk.owner.answer_until': 'Ushobora gusubiza kugeza {time}.',
+    'perk.owner.answer_label': 'Igisubizo cyawe',
+    'perk.owner.answer_hint': 'Urugero: inyemezabwishyu nimero 4471',
+    'perk.owner.answer': 'Ohereza igisubizo',
+    'auditor.perk_check.title': "Igenzura ry'inyungu",
+    'auditor.perk_check.intro':
+        'Shyira kuri buri kirego « Byemejwe » cyangwa « Ntibyemejwe », kandi urebe ko kode imanitse aho inyungu itangirwa hose.',
+    'auditor.perk_check.note': 'Icyo umushoramari yanditse: {note}',
+    'auditor.perk_check.no_answer': 'Ubucuruzi ntiburasubiza.',
+    'auditor.perk_check.upheld': 'Byemejwe',
+    'auditor.perk_check.not_upheld': 'Ntibyemejwe',
+    'auditor.perk_check.paused':
+        "Inyungu yahagaritswe kuva {time} nyuma y'ibirego by'abashoramari batatu.",
+    'auditor.perk_check.ended':
+        'Inyungu yarangiye nyuma yo guhagarikwa ubwa kabiri.',
+    'auditor.perk_check.briefed': "Abakozi basobanuriwe iby'inyungu",
+    'auditor.perk_check.displayed': 'Kode imanitse aho inyungu itangirwa hose',
+    'auditor.perk_check.resume': 'Kuraho ihagarikwa',
+    'auditor.perk_check.resume_hint':
+        "Inshuro zongera gutangira ku itariki ya 1 y'ukwezi gutaha.",
+    'auditor.perk_check.failed': 'Ntibyakunze. Ongera ugerageze.',
     'investor.portfolio.title': 'Ishoramari ryanjye',
     'investor.portfolio.view.label': 'Erekana nka',
     'investor.portfolio.view.list': 'Urutonde',
@@ -7498,6 +7561,13 @@ const rw: Catalog = {
     'investor.profile.automation.recent': 'Ishoramari ryikora',
     'investor.profile.automation.recent_empty':
         'Nta na rimwe kugeza ubu. Bizagaragara hano amafaranga akimara gushorwa.',
+    'investor.profile.automation.standby': 'Bitegereje',
+    'investor.profile.automation.standby_help':
+        'Aya makusanya yuzuye. Umushoramari nakuramo, umwanya wawe utegereje ukoreshwa mbere. Umwanya udakoreshejwe urekurwa iyo ikusanya ryujujwe cyangwa rifunzwe.',
+    'investor.profile.automation.standby_line':
+        '{amount} · byashyizweho {date}',
+    'investor.profile.automation.standby_cancel': 'Hagarika',
+    'investor.profile.automation.standby_cancelling': 'Birahagarikwa…',
     'investor.profile.automation.recent_unknown': 'Igikorwa',
     'investor.profile.automation.next': 'Hitamo umushinga ubwawe',
     'investor.profile.statements.intro':
@@ -9329,6 +9399,11 @@ const rw: Catalog = {
     'investor.notices.primary.automatic_commitment.body': {
         one: 'Gushora mu buryo bwikora byashoye {amount} muri {business} ({label}, amezi {term}, {rate}%) ku nyandiko {count}. Ushobora kubikuraho mu masaha 12.',
         other: 'Gushora mu buryo bwikora byashoye {amount} muri {business} ({label}, amezi {term}, {rate}%) ku nyandiko {count}. Ushobora kubikuraho mu masaha 12.',
+    },
+    'investor.notices.primary.automatic_standby.title': 'Bitegereje',
+    'investor.notices.primary.automatic_standby.body': {
+        one: '{business} ryuzuye. Gushora mu buryo bwikora byashyize {amount} ku mwanya utegereje ku nyandiko {count}, bikoreshwa gusa undi mushoramari nakuramo. Ushobora kubihagarika muri Gushora mu buryo bwikora.',
+        other: '{business} ryuzuye. Gushora mu buryo bwikora byashyize {amount} ku mwanya utegereje ku nyandiko {count}, bikoreshwa gusa undi mushoramari nakuramo. Ushobora kubihagarika muri Gushora mu buryo bwikora.',
     },
     'investor.notices.wallet.budget_reminder.title':
         "Uzuza ingengo y'imari yawe",

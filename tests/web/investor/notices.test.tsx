@@ -187,6 +187,18 @@ describe('Notices behind the bell (BRS NTF-R01)', () => {
             },
             {
                 ...page.notices[0],
+                id: 'standby',
+                kind: 'primary.automatic_standby',
+                facts: {
+                    business: 'Kivu Harvest',
+                    units: '3',
+                    campaign_id: '01kbtq9r1x2y3z4a5b6c7d8e9f',
+                    amount: '15000',
+                    currency: 'RWF',
+                },
+            },
+            {
+                ...page.notices[0],
                 id: 'budget',
                 kind: 'wallet.budget_reminder',
                 facts: {
@@ -208,6 +220,11 @@ describe('Notices behind the bell (BRS NTF-R01)', () => {
             await within(panel).findByRole('button', { name: /Umuganda/u }),
         ).toHaveTextContent(
             'Automatic commitmentAutomatic investing committed RWF 10,000 to Umuganda Supply (Strong, 6 months, 14.5%) for 2 notes. You can withdraw it within 12 hours.',
+        );
+        expect(
+            within(panel).getByRole('button', { name: /Kivu Harvest/u }),
+        ).toHaveTextContent(
+            'On standbyKivu Harvest is full. Automatic investing put RWF 15,000 on standby for 3 notes, used only if another investor withdraws. You can cancel it in Automatic investing.',
         );
         expect(
             within(panel).getByRole('button', { name: /budget/u }),

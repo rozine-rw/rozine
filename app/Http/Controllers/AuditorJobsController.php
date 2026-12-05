@@ -21,6 +21,7 @@ use App\Application\Evidence\GetAuditStatements;
 use App\Application\Identity\AuthorizeActiveRole;
 use App\Application\Map\ManageBusinessSites;
 use App\Application\Perks\ManageInvestorPerks;
+use App\Application\Perks\ReviewPerkClaims;
 use App\Http\Requests\Auditor\ListAuditJobsRequest;
 use App\Http\Requests\Auditor\RespondToAssignmentRequest;
 use App\Http\Requests\Auditor\ShowAuditorOperationRequest;
@@ -29,6 +30,7 @@ use App\Http\Resources\AuditorFileResource;
 use App\Http\Resources\AuditorJobsResource;
 use App\Http\Resources\InvestorPerkResource;
 use App\Http\Resources\OperationResource;
+use App\Http\Resources\PerkClaimResource;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -49,7 +51,7 @@ class AuditorJobsController extends Controller
         return $request->routeIs('api.*') ? $resource : Inertia::render('auditor/jobs', $resource->resolve($request));
     }
 
-    public function show(Request $request, GetAuditApplication $application, ListAuditJobs $jobs, GetAssignmentAuditReport $reports, GetAuditStatements $statements, GetFlashAuditVisit $visits, GetAuditSiteContact $site, ManageBusinessSites $sites, ManageInvestorPerks $perks): Response|AuditorFileResource
+    public function show(Request $request, GetAuditApplication $application, ListAuditJobs $jobs, GetAssignmentAuditReport $reports, GetAuditStatements $statements, GetFlashAuditVisit $visits, GetAuditSiteContact $site, ManageBusinessSites $sites, ManageInvestorPerks $perks, ReviewPerkClaims $claims): Response|AuditorFileResource
     {
         [$userId, $revision] = $this->reader($request);
         $background = $jobs->handle($userId, $revision);
@@ -80,7 +82,9 @@ class AuditorJobsController extends Controller
             ...AuditorFileResource::onsite($visit, $working ? $site->handle($userId, $revision, $assignmentId) : null, $assignmentId),
             ...AuditorFileResource::pins($working ? $sites->forAuditor($userId, $revision, $assignmentId) : null, $assignmentId),
             // BRS v4.1 PRK-R02: the partner confirms the business's drafted perk on site.
-            'perks' => $working ? InvestorPerkResource::forAuditor($assignmentId, $perks->forAuditor($userId, $revision, $assignmentId)) : null]);
+            'perks' => $working ? InvestorPerkResource::forAuditor($assignmentId, $perks->forAuditor($userId, $revision, $assignmentId)) : null,
+            // PRK-R06 / VIS-R01 step 15: claims to mark Upheld or Not upheld, and pauses to lift.
+            'perk_check' => $working ? PerkClaimResource::forPartner($assignmentId, $claims->check($userId, $revision, $assignmentId)) : null]);
     }
 
     public function conflicts(ListAuditJobsRequest $request, ListOwnAuditConflicts $conflicts): Response|AuditorConflictsResource

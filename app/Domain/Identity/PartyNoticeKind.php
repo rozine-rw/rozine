@@ -41,6 +41,7 @@ enum PartyNoticeKind: string
     case RaiseFunded = 'primary.raise_funded';
     case CommitmentConfirmed = 'primary.commitment_confirmed';
     case AutomaticCommitment = 'primary.automatic_commitment';
+    case AutomaticStandby = 'primary.automatic_standby';
     case BudgetReminder = 'wallet.budget_reminder';
     case HoldingIssued = 'primary.holding_issued';
     case PasswordChanged = 'security.password_changed';
@@ -117,7 +118,7 @@ enum PartyNoticeKind: string
             self::DepositReceived, self::WithdrawalSent, self::WithdrawalReturned, self::PayoutReceived, self::BudgetReminder, self::BusinessDepositReceived, self::BusinessWithdrawalSent,
             self::BusinessWithdrawalReturned => 'wallet',
             self::RaiseRefunded, self::RaiseFunded, self::BusinessRaiseExpired, self::BusinessRaiseFunded, self::BusinessRaiseOpened, self::BusinessRaiseRefreshDue => 'fundraising',
-            self::CommitmentConfirmed, self::AutomaticCommitment, self::HoldingIssued, self::UnitsBought, self::UnitsSold, self::ListingCancelled, self::ReservationReleased,
+            self::CommitmentConfirmed, self::AutomaticCommitment, self::AutomaticStandby, self::HoldingIssued, self::UnitsBought, self::UnitsSold, self::ListingCancelled, self::ReservationReleased,
             self::ResaleReopened => 'portfolio',
             self::ReportPublished, self::FlashAuditRedFlag, self::BusinessReportSealed, self::BusinessReportReviewClosing, self::BusinessReportingWindowOpen,
             self::BusinessReadinessStageChanged, self::BusinessReadinessRequirementDue, self::BusinessReadinessRequirementClosing, self::BusinessReadinessRequirementOverdue => 'reporting',

@@ -29,6 +29,15 @@ final class AutomaticAllocation
     /** The most per business, in percent of the larger of the monthly budget or the main wallet (INV-R04). */
     public const int PER_BUSINESS_PERCENT = 10;
 
+    /** Standby placed when a raise reaches 100%, in percent of the target (INV-R11). */
+    public const int STANDBY_PERCENT = 5;
+
+    /** About 5% of the target, in whole units: never less than one unit. */
+    public static function standbyUnits(int $targetUnits): int
+    {
+        return max(1, intdiv($targetUnits * self::STANDBY_PERCENT + 99, 100));
+    }
+
     /**
      * How many units automatic investing may still take in a raise: inside the first 12 hours, at most
      * 80% of the target in whole units less what it already took there; after them, everything left.

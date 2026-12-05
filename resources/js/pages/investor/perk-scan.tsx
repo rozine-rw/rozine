@@ -5,7 +5,8 @@ import { useTranslation } from '@/hooks/use-translation';
 import type { MessageCode } from '@/lib/i18n/types';
 import { counterToken, readPosition, sendScan } from '@/lib/perk-scan';
 import type { ScanAnswer } from '@/lib/perk-scan';
-import type { HeldPerk, PerkScanProps } from '@/types/perks';
+import { formatDateTime } from '@/lib/rozine/format';
+import type { HeldPerk, PerkScanProps, PerkUseView } from '@/types/perks';
 
 /** Each refusal in the Investor's words (PRK-R05). */
 const REASONS: Record<string, MessageCode> = {
@@ -14,12 +15,62 @@ const REASONS: Record<string, MessageCode> = {
     PERK_NOT_HELD: 'perk.scan.refused.not_held',
     PERK_NO_USES_LEFT: 'perk.scan.refused.no_uses',
     PERK_PAUSED: 'perk.scan.refused.paused',
+    PERK_BARRED: 'perk.scan.refused.barred',
     denied: 'perk.scan.refused.location',
     unavailable: 'perk.scan.refused.location',
     unsupported: 'perk.scan.refused.location',
     camera: 'perk.scan.refused.camera',
     not_ours: 'perk.scan.refused.not_ours',
 };
+
+/** The Investor's own redemption log (BRS v4.1 PRK-R06): each use, its status, and a claim while one can still be made. */
+function UseLog({ log }: { log: PerkUseView[] }) {
+    const { t, locale } = useTranslation();
+
+    if (log.length === 0) {
+        return null;
+    }
+
+    return (
+        <section aria-labelledby="perk-log-title" className="mt-2">
+            <h2
+                id="perk-log-title"
+                className="text-[13px] font-semibold text-rz-label uppercase"
+            >
+                {t('perk.log.title')}
+            </h2>
+            <ul className="mt-2 flex flex-col gap-1.5">
+                {log.map((use) => (
+                    <li
+                        key={use.id}
+                        className="flex items-center justify-between gap-3 rounded-xl border border-rz-border bg-rz-surface px-3.5 py-2.5"
+                    >
+                        <span className="min-w-0">
+                            <span className="block truncate text-[13.5px] font-semibold text-rz-ink">
+                                {use.business_name} · {use.site_label}
+                            </span>
+                            <span className="block text-[12px] text-rz-secondary">
+                                {formatDateTime(use.scanned_at, locale)}
+                            </span>
+                        </span>
+                        {use.claim !== null || use.status === 'open' ? (
+                            <Link
+                                href={{ url: use.url, method: 'get' }}
+                                className="shrink-0 text-[12.5px] font-semibold text-rz-accent-text underline"
+                            >
+                                {t('perk.log.open')}
+                            </Link>
+                        ) : (
+                            <span className="shrink-0 text-[12px] font-semibold text-rz-secondary">
+                                {t(`perk.log.status.${use.status}`)}
+                            </span>
+                        )}
+                    </li>
+                ))}
+            </ul>
+        </section>
+    );
+}
 
 function HeldList({ held }: { held: HeldPerk[] }) {
     const { t } = useTranslation();
@@ -39,10 +90,12 @@ function HeldList({ held }: { held: HeldPerk[] }) {
                         {offer(entry.perk)} · {entry.perk.items.join(' · ')}
                     </p>
                     <p className="mt-0.5 text-[12px] text-rz-secondary">
-                        {t('perk.scan.left', {
-                            left: entry.uses_left,
-                            count: entry.perk.uses_per_month,
-                        })}
+                        {entry.paused
+                            ? t('perk.scan.paused')
+                            : t('perk.scan.left', {
+                                  left: entry.uses_left,
+                                  count: entry.perk.uses_per_month,
+                              })}
                     </p>
                 </li>
             ))}
@@ -59,6 +112,7 @@ export default function InvestorPerkScan({
     notice,
     code,
     held,
+    log,
     links,
 }: PerkScanProps) {
     const { t } = useTranslation();
@@ -247,6 +301,8 @@ export default function InvestorPerkScan({
                     {t(REASONS[refusal] ?? 'perk.scan.refused.other')}
                 </p>
             )}
+
+            <UseLog log={log} />
 
             <p className="text-[12px] leading-snug text-rz-secondary">
                 {notice}

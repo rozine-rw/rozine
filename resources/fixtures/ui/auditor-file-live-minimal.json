@@ -276,6 +276,7 @@
         "visit": null,
         "site": null,
         "pins": null,
-        "perks": null
+        "perks": null,
+        "perk_check": null
     }
 }

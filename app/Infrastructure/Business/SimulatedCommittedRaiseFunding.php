@@ -43,8 +43,12 @@ final readonly class SimulatedCommittedRaiseFunding implements SimulatedRaiseFun
                 && $this->fundings->find($campaign->id) === null)
             ->take($limit);
         foreach ($candidates as $campaign) {
+            // A purchase that used standby counts its cooling-off from when the standby was placed (INV-R11).
             $newest = DB::table('primary_commitments')->join('primary_reservations', 'primary_reservations.id', '=', 'primary_commitments.primary_reservation_id')
-                ->where('primary_reservations.business_campaign_id', $campaign->id)->max('primary_commitments.confirmed_at');
+                ->leftJoin('automatic_standby_events', 'automatic_standby_events.primary_reservation_id', '=', 'primary_reservations.id')
+                ->leftJoin('automatic_standby', 'automatic_standby.id', '=', 'automatic_standby_events.standby_id')
+                ->where('primary_reservations.business_campaign_id', $campaign->id)
+                ->max(DB::raw('coalesce(automatic_standby.placed_at, primary_commitments.confirmed_at)'));
             if (is_string($newest) && CarbonImmutable::parse($newest)->addHours(PrimaryReservations::COOLING_OFF_HOURS)->isFuture()) {
                 $result['waiting']++;
 

@@ -17,6 +17,7 @@ import { StatementVerification } from '@/components/auditor/file/statement-verif
 import { useJobCommands } from '@/components/auditor/job-commands';
 import { JobsBody, openOffers } from '@/components/auditor/jobs/jobs-body';
 import { OfferAccept } from '@/components/auditor/jobs/offer-accept';
+import { PerkCheckCard } from '@/components/auditor/perk-check';
 import { PerkConfirmCard } from '@/components/auditor/perk-confirm';
 import type { ReloadScope } from '@/components/auditor/refresh';
 import { IndependenceSheet } from '@/components/auditor/sheets/independence-sheet';
@@ -336,6 +337,10 @@ function FileSheet({
                     {props.perks !== undefined && props.perks !== null && (
                         <PerkConfirmCard perks={props.perks} />
                     )}
+                    {props.perk_check !== undefined &&
+                        props.perk_check !== null && (
+                            <PerkCheckCard check={props.perk_check} />
+                        )}
                     {slots === null || slots.fileOpen ? (
                         <FileReview
                             business={job.business}
