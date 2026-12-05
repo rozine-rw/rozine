@@ -6451,6 +6451,11 @@ const en = {
     'investor.holding.payments_made': '{made} of {total} payments made',
     'investor.holding.investors': '{count} investors',
     'investor.holding.updates': 'MONTHLY UPDATES',
+    'investor.wallet.sale_proceeds.title': 'Sale proceeds',
+    'investor.wallet.sale_proceeds.body':
+        'Money from selling units on resale stays here, apart from your main wallet, so it is never invested without you choosing to. Move it to your main wallet or withdraw it to your account.',
+    'investor.wallet.sale_proceeds.move': 'Move all to main wallet',
+    'investor.wallet.sale_proceeds.withdraw': 'Withdraw to my account',
     'investor.wallet.title': 'Wallet',
     'investor.wallet.available': 'AVAILABLE BALANCE',
     'investor.wallet.status.active': 'Active',

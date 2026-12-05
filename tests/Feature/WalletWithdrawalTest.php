@@ -241,7 +241,7 @@ it('offers withdrawal on the wallet page and quotes an entered amount against th
     expect($page['allowed_actions'])->toBe(['wallet.deposit', 'wallet.withdraw'])
         ->and($page['funding']['kind'])->toBe('withdraw')->and($page['funding']['quote'])->toBeNull()
         ->and($page['funding']['withdrawal'])->toBe(['version' => 'LED-R04/2026-10', 'minimum' => ['currency' => 'RWF', 'amount' => '1000'],
-            'maximum' => ['currency' => 'RWF', 'amount' => '2000000'], 'charge' => ['currency' => 'RWF', 'amount' => '0'],
+            'maximum' => ['currency' => 'RWF', 'amount' => '2000000'], 'charge' => ['currency' => 'RWF', 'amount' => '0'], 'source' => 'main',
             'quote' => ['amount' => ['currency' => 'RWF', 'amount' => '20000'], 'charge' => ['currency' => 'RWF', 'amount' => '0'],
                 'received' => ['currency' => 'RWF', 'amount' => '20000'], 'refusal' => null]])
         ->and($page['actions']['withdraw'])->toBe(['url' => '/investor/wallet/withdrawals', 'method' => 'post'])

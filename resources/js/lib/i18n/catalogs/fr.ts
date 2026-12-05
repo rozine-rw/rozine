@@ -6691,6 +6691,12 @@ const fr: Catalog = {
     'investor.holding.payments_made': '{made} versements sur {total}',
     'investor.holding.investors': '{count} investisseurs',
     'investor.holding.updates': 'RAPPORTS MENSUELS',
+    'investor.wallet.sale_proceeds.title': 'Produit des ventes',
+    'investor.wallet.sale_proceeds.body':
+        'L’argent de vos ventes de parts sur le marché secondaire reste ici, à part de votre portefeuille principal, pour qu’il ne soit jamais investi sans votre choix. Transférez-le vers votre portefeuille principal ou retirez-le vers votre compte.',
+    'investor.wallet.sale_proceeds.move':
+        'Tout transférer vers le portefeuille principal',
+    'investor.wallet.sale_proceeds.withdraw': 'Retirer vers mon compte',
     'investor.wallet.title': 'Portefeuille',
     'investor.wallet.available': 'SOLDE DISPONIBLE',
     'investor.wallet.status.active': 'Actif',

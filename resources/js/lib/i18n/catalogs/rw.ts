@@ -6669,6 +6669,11 @@ const rw: Catalog = {
     'investor.holding.payments_made': '{made} kuri {total} byishyuwe',
     'investor.holding.investors': 'Abashoramari {count}',
     'investor.holding.updates': 'RAPORO ZA BURI KWEZI',
+    'investor.wallet.sale_proceeds.title': 'Amafaranga y’ibyagurishijwe',
+    'investor.wallet.sale_proceeds.body':
+        'Amafaranga ukura mu kugurisha imigabane ku isoko rya kabiri aguma hano, atandukanye n’ikofi yawe nkuru, ku buryo atazashorwa utabihisemo. Yimurire mu ikofi nkuru cyangwa uyabikuze kuri konti yawe.',
+    'investor.wallet.sale_proceeds.move': 'Yimura yose mu ikofi nkuru',
+    'investor.wallet.sale_proceeds.withdraw': 'Bikuza kuri konti yanjye',
     'investor.wallet.title': 'Ikofi',
     'investor.wallet.available': 'AMAFARANGA AHARI',
     'investor.wallet.status.active': 'Irakora',
