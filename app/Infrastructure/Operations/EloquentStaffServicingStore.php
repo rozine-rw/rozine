@@ -67,7 +67,8 @@ final readonly class EloquentStaffServicingStore implements StaffServicingStore
                     'percent' => $measurable ? (string) BigDecimal::of($atRisk)->multipliedBy(100)->dividedBy($principal, 6, RoundingMode::HalfUp) : null,
                     'principal_outstanding' => $complete ? ['currency' => 'RWF', 'amount' => (string) $principal] : null,
                     'principal_at_risk' => $complete ? ['currency' => 'RWF', 'amount' => (string) $atRisk] : null,
-                    'threshold_percent' => '1.5', 'threshold_exceeded' => $measurable ? $atRisk->multipliedBy(1000)->isGreaterThan($principal->multipliedBy(15)) : null,
+                    'threshold_percent' => '3', 'sandbox_target_percent' => '5',
+                    'threshold_exceeded' => $measurable ? $atRisk->multipliedBy(100)->isGreaterThanOrEqualTo($principal->multipliedBy(3)) : null,
                     'basis' => 'outstanding_principal_on_notes_more_than_30_kigali_days_late'],
                 'pd' => ['state' => 'not_calibrated', 'value' => null],
                 'unavailable_capabilities' => ['late_charges', 'collection_actions', 'automatic_collection', 'supervisor_alert_delivery']];

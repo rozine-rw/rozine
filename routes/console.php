@@ -24,6 +24,8 @@ Schedule::command('auditors:remind-renewals')->hourly()->withoutOverlapping(30);
 Schedule::command('readiness:evaluate')->hourly()->withoutOverlapping(30);
 Schedule::command('business:remind-visit-ready')->hourly()->withoutOverlapping(30);
 
+Schedule::command('arrears:alert-par30')->hourly()->withoutOverlapping(30);
+
 Schedule::command('complaints:notify-breaches')->everyFiveMinutes()->withoutOverlapping(10);
 
 Artisan::command('inspire', function () {

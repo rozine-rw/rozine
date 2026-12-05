@@ -630,6 +630,16 @@ export type FunnelStage =
  * panel or figure the platform does not record yet; the console shows those as not tracked.
  */
 export type AdminTodayProps = AdminFrameShellProps & {
+    /**
+     * The internal arrears alert (BRS v4.1 ADM-R08): set while PAR30 is at or above 3%, null below
+     * it or when PAR30 cannot be measured. The link is null for a viewer who may not view payments.
+     */
+    par30_alert: {
+        percent: string;
+        threshold_percent: string;
+        sandbox_target_percent: string;
+        link: RouteLink | null;
+    } | null;
     kpis: TodayKpi[];
     attention: AttentionTile[];
     /** Null for a viewer who may not view reconciliation; empty when no break is open. */
@@ -3056,7 +3066,10 @@ export type AdminServicingProps = AdminFrameShellProps & {
         percent: string | null;
         principal_outstanding: Money | null;
         principal_at_risk: Money | null;
+        /** The internal alert (ADM-R08): reached at or above this percent. */
         threshold_percent: string;
+        /** The sandbox target PAR30 stays below. */
+        sandbox_target_percent: string;
         threshold_exceeded: boolean | null;
         basis: string;
     };
