@@ -2032,6 +2032,84 @@ const rw: Catalog = {
     'admin.section.notes.subtitle': 'Inoti zose zatanzwe kuri Rozine',
     'admin.section.notes.search':
         'Shakisha inoti ukoresheje ikigo cyangwa nimero yayo…',
+    'admin.nav.market_balance': "Iringaniza ry'isoko",
+    'admin.section.market_balance.title': "Iringaniza ry'isoko",
+    'admin.section.market_balance.subtitle':
+        "Niba amafaranga y'abashoramari n'ubusabe bw'ubucuruzi biringaniye, n'icyo gukora. Bibarwa buri munsi saa 06:00.",
+    'admin.section.market_balance.search': 'Shakisha',
+    'admin.market_balance.empty': 'Iringaniza rya mbere ribarwa saa 06:00.',
+    'admin.market_balance.calculated': 'Byabazwe {when}',
+    'admin.market_balance.balance': "Iringaniza ry'isoko",
+    'admin.market_balance.no_raises': 'Nta busabe buteganyijwe',
+    'admin.market_balance.usable':
+        "{usable} akoreshwa ku {approved} by'ubusabe bwemejwe",
+    'admin.market_balance.means.not_enough':
+        "Amafaranga y'abashoramari ntahagije. Ongera amafaranga abikwa; ubusabe buteganyirizwa igihe; kwakira ubucuruzi bikurikiza igihe cyo gutegereza.",
+    'admin.market_balance.means.tight':
+        'Amafaranga ari make. Gabanya umuvuduko wo kwakira ubucuruzi, ushishikarize abashoramari kubitsa.',
+    'admin.market_balance.means.healthy':
+        'Biri neza: amafaranga aruta gato ubusabe. Imikorere isanzwe, aho tugamije.',
+    'admin.market_balance.means.waiting':
+        'Amafaranga ategereje. Ihutisha kwakira ubucuruzi, ugabanye kwamamaza ku bashoramari.',
+    'admin.market_balance.means.too_much':
+        "Amafaranga menshi ategereje. Nk'umuhondo, wongeyeho isuzuma ry'ubuyobozi mu masaha 48. Amategeko y'inguzanyo ntoroshywa.",
+    'admin.market_balance.means.nothing':
+        "Nta mafaranga y'abashoramari ateguye kandi nta busabe buteganyijwe.",
+    'admin.market_balance.queue_wait': 'Igihe cyo gutegereza',
+    'admin.market_balance.queue_days': 'Iminsi {days}',
+    'admin.market_balance.queue_unknown': 'Ntikiramenyekana',
+    'admin.market_balance.queue.green':
+        'Kwakira bikomeje: ubusabe buheruka kwemezwa bufungurwa mu minsi 2.',
+    'admin.market_balance.queue.amber':
+        "Hagati y'iminsi 2 na 5: kwakira bikomeje, ubucuruzi bwahagaritswe bukomeza guhagarara.",
+    'admin.market_balance.queue.red':
+        "Hejuru y'iminsi 5: kwakira birahagarara, ubucuruzi bushya bujya ku rutonde rwo gutegereza.",
+    'admin.market_balance.queue.none':
+        'Itariki yo gufungura ubusabe buheruka kwemezwa ntiramenyekana.',
+    'admin.market_balance.idle': 'Amafaranga adakora',
+    'admin.market_balance.idle_days':
+        'Iminsi {average} ugereranyije · {p90} kuri 90%',
+    'admin.market_balance.idle_none': 'Nta mafaranga ategereje',
+    'admin.market_balance.idle.green':
+        'Amafaranga ashorwa mu minsi 7 tugamije ugereranyije.',
+    'admin.market_balance.idle.amber':
+        'Amafaranga ategereza kurenza iminsi 7 tugamije.',
+    'admin.market_balance.idle.red':
+        'Amafaranga ategereza inshuro zirenze ebyiri iminsi 7 tugamije.',
+    'admin.market_balance.idle.none':
+        'Nta mafaranga yo gushora mu buryo bwikora ategereje.',
+    'admin.market_balance.distressed': 'Umwanya wa Distressed',
+    'admin.market_balance.distressed_value':
+        '{room} umwanya · {scheduled} biteganyijwe',
+    'admin.market_balance.distressed.green':
+        'Ubusabe bwa Distressed bujya neza mu byo abashoramari bashobora gufata.',
+    'admin.market_balance.distressed.amber':
+        'Ubusabe bwa Distressed bukoresha umwanya munini.',
+    'admin.market_balance.distressed.red':
+        'Ubusabe bwa Distressed burenze ibyo abashoramari bashobora gufata: ntuteganye ubundi.',
+    'admin.market_balance.distressed.none':
+        'Nta mwanya wa Distressed kandi nta na kimwe giteganyijwe.',
+    'admin.market_balance.status.red': 'Umutuku',
+    'admin.market_balance.status.amber': 'Umuhondo',
+    'admin.market_balance.status.green': 'Icyatsi',
+    'admin.market_balance.status.none': 'Nta gipimo',
+    'admin.market_balance.facts':
+        'Abashoramari {investors} bafite ishoramari ryikora · {ready} biteguye · ibyifuzo {released} bitegereje gutangazwa · ubusabe {scheduled} buteganyijwe',
+    'admin.market_balance.breakdown': "Ukurikije ikirango n'igihe",
+    'admin.market_balance.col.group': 'Ubusabe',
+    'admin.market_balance.col.usable': 'Amafaranga akoreshwa',
+    'admin.market_balance.col.approved': 'Ubusabe bwemejwe',
+    'admin.market_balance.col.balance': 'Iringaniza',
+    'admin.market_balance.label.strong': 'Strong',
+    'admin.market_balance.label.stable': 'Stable',
+    'admin.market_balance.label.distressed': 'Distressed',
+    'admin.market_balance.term': 'Amezi {months}',
+    'admin.market_balance.trend': 'Ibyumweru 12 bishize',
+    'admin.market_balance.col.week': 'Icyumweru cya',
+    'admin.market_balance.col.queue_wait': 'Gutegereza (iminsi)',
+    'admin.market_balance.col.idle': 'Amafaranga adakora (iminsi)',
+    'admin.market_balance.col.distressed_room': 'Umwanya wa Distressed',
+    'admin.market_balance.not_measured': '—',
     'admin.nav.primary_market': "Isoko ry'ibanze",
     'admin.section.primary_market.title': "Igenzura ry'isoko ry'ibanze",
     'admin.section.primary_market.subtitle':

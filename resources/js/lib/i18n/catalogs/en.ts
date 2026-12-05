@@ -1971,6 +1971,85 @@ const en = {
     'admin.section.notes.title': 'Notes',
     'admin.section.notes.subtitle': 'Every note issued on Rozine',
     'admin.section.notes.search': 'Search notes by business or note ID…',
+    'admin.nav.market_balance': 'Market balance',
+    'admin.section.market_balance.title': 'Market balance',
+    'admin.section.market_balance.subtitle':
+        'Whether investor money and business raises are in balance, and what to do about it. Calculated every day at 06:00.',
+    'admin.section.market_balance.search': 'Search',
+    'admin.market_balance.empty':
+        'The first market balance is calculated at 06:00.',
+    'admin.market_balance.calculated': 'Calculated {when}',
+    'admin.market_balance.balance': 'Market balance',
+    'admin.market_balance.no_raises': 'No raises due',
+    'admin.market_balance.usable':
+        '{usable} usable against {approved} of approved raises',
+    'admin.market_balance.means.not_enough':
+        'Not enough investor money. Grow investor deposits; raises are scheduled; onboarding follows the queue wait.',
+    'admin.market_balance.means.tight':
+        'Money tight. Slow onboarding and push investor deposits.',
+    'admin.market_balance.means.healthy':
+        'Healthy: slightly more money than raises. Normal operation, the target zone.',
+    'admin.market_balance.means.waiting':
+        'Money waiting. Speed up business onboarding and slow investor marketing.',
+    'admin.market_balance.means.too_much':
+        'Too much money waiting. As amber, plus a management review within 48 hours. Credit rules never loosen.',
+    'admin.market_balance.means.nothing':
+        'No investor money is ready and no raise is due.',
+    'admin.market_balance.queue_wait': 'Queue wait',
+    'admin.market_balance.queue_days': '{days} days',
+    'admin.market_balance.queue_unknown': 'Not known yet',
+    'admin.market_balance.queue.green':
+        'Onboarding runs: the newest approved raise opens within 2 days.',
+    'admin.market_balance.queue.amber':
+        'Between 2 and 5 days: onboarding carries on, paused businesses stay paused.',
+    'admin.market_balance.queue.red':
+        'Above 5 days: onboarding pauses and new businesses join the waitlist.',
+    'admin.market_balance.queue.none':
+        'No opening date is known yet for the newest approved raise.',
+    'admin.market_balance.idle': 'Idle money',
+    'admin.market_balance.idle_days':
+        '{average} days on average · {p90} at the 90th percentile',
+    'admin.market_balance.idle_none': 'No money waiting',
+    'admin.market_balance.idle.green':
+        'Money is invested within the 7-day target on average.',
+    'admin.market_balance.idle.amber':
+        'Money waits longer than the 7-day target.',
+    'admin.market_balance.idle.red':
+        'Money waits more than twice the 7-day target.',
+    'admin.market_balance.idle.none':
+        'No automatic-investing money is waiting.',
+    'admin.market_balance.distressed': 'Distressed room',
+    'admin.market_balance.distressed_value':
+        '{room} room · {scheduled} scheduled',
+    'admin.market_balance.distressed.green':
+        'Distressed raises fit well inside what investors may take.',
+    'admin.market_balance.distressed.amber':
+        'Distressed raises use most of the room.',
+    'admin.market_balance.distressed.red':
+        'Distressed raises exceed what investors may take: schedule no more.',
+    'admin.market_balance.distressed.none':
+        'No Distressed room and none scheduled.',
+    'admin.market_balance.status.red': 'Red',
+    'admin.market_balance.status.amber': 'Amber',
+    'admin.market_balance.status.green': 'Green',
+    'admin.market_balance.status.none': 'No reading',
+    'admin.market_balance.facts':
+        '{investors} investors with automatic investing on · {ready} ready · {released} offers awaiting publish · {scheduled} raises scheduled',
+    'admin.market_balance.breakdown': 'By label and term',
+    'admin.market_balance.col.group': 'Raises',
+    'admin.market_balance.col.usable': 'Usable money',
+    'admin.market_balance.col.approved': 'Approved raises',
+    'admin.market_balance.col.balance': 'Balance',
+    'admin.market_balance.label.strong': 'Strong',
+    'admin.market_balance.label.stable': 'Stable',
+    'admin.market_balance.label.distressed': 'Distressed',
+    'admin.market_balance.term': '{months} months',
+    'admin.market_balance.trend': 'Last 12 weeks',
+    'admin.market_balance.col.week': 'Week of',
+    'admin.market_balance.col.queue_wait': 'Queue wait (days)',
+    'admin.market_balance.col.idle': 'Idle money (days)',
+    'admin.market_balance.col.distressed_room': 'Distressed room',
+    'admin.market_balance.not_measured': '—',
     'admin.nav.primary_market': 'Primary Market',
     'admin.section.primary_market.title': 'Primary Market Monitor',
     'admin.section.primary_market.subtitle': 'Live fundraising oversight',

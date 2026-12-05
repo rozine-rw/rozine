@@ -2041,6 +2041,85 @@ const fr: Catalog = {
     'admin.section.notes.subtitle': 'Toutes les notes émises sur Rozine',
     'admin.section.notes.search':
         'Rechercher une note par entreprise ou identifiant…',
+    'admin.nav.market_balance': 'Équilibre du marché',
+    'admin.section.market_balance.title': 'Équilibre du marché',
+    'admin.section.market_balance.subtitle':
+        "L'argent des investisseurs et les levées des entreprises sont-ils en équilibre, et que faire. Calculé chaque jour à 06 h 00.",
+    'admin.section.market_balance.search': 'Rechercher',
+    'admin.market_balance.empty':
+        'Le premier équilibre du marché est calculé à 06 h 00.',
+    'admin.market_balance.calculated': 'Calculé {when}',
+    'admin.market_balance.balance': 'Équilibre du marché',
+    'admin.market_balance.no_raises': 'Aucune levée prévue',
+    'admin.market_balance.usable':
+        '{usable} utilisables pour {approved} de levées approuvées',
+    'admin.market_balance.means.not_enough':
+        "Pas assez d'argent investisseur. Développer les dépôts ; les levées sont programmées ; l'intégration suit l'attente de la file.",
+    'admin.market_balance.means.tight':
+        "Argent juste. Ralentir l'intégration et pousser les dépôts des investisseurs.",
+    'admin.market_balance.means.healthy':
+        "Sain : un peu plus d'argent que de levées. Fonctionnement normal, la zone cible.",
+    'admin.market_balance.means.waiting':
+        "Argent en attente. Accélérer l'intégration des entreprises et ralentir le marketing investisseurs.",
+    'admin.market_balance.means.too_much':
+        "Trop d'argent en attente. Comme orange, plus une revue de direction sous 48 heures. Les règles de crédit ne s'assouplissent jamais.",
+    'admin.market_balance.means.nothing':
+        "Aucun argent investisseur n'est prêt et aucune levée n'est prévue.",
+    'admin.market_balance.queue_wait': 'Attente de la file',
+    'admin.market_balance.queue_days': '{days} jours',
+    'admin.market_balance.queue_unknown': 'Pas encore connue',
+    'admin.market_balance.queue.green':
+        "L'intégration continue : la dernière levée approuvée ouvre sous 2 jours.",
+    'admin.market_balance.queue.amber':
+        "Entre 2 et 5 jours : l'intégration continue, les entreprises en pause restent en pause.",
+    'admin.market_balance.queue.red':
+        "Plus de 5 jours : l'intégration est suspendue et les nouvelles entreprises rejoignent la liste d'attente.",
+    'admin.market_balance.queue.none':
+        "Aucune date d'ouverture n'est encore connue pour la dernière levée approuvée.",
+    'admin.market_balance.idle': 'Argent inactif',
+    'admin.market_balance.idle_days':
+        '{average} jours en moyenne · {p90} au 90e centile',
+    'admin.market_balance.idle_none': 'Aucun argent en attente',
+    'admin.market_balance.idle.green':
+        "L'argent est investi dans l'objectif de 7 jours en moyenne.",
+    'admin.market_balance.idle.amber':
+        "L'argent attend plus que l'objectif de 7 jours.",
+    'admin.market_balance.idle.red':
+        "L'argent attend plus du double de l'objectif de 7 jours.",
+    'admin.market_balance.idle.none':
+        "Aucun argent d'investissement automatique n'attend.",
+    'admin.market_balance.distressed': 'Marge Distressed',
+    'admin.market_balance.distressed_value':
+        '{room} de marge · {scheduled} programmées',
+    'admin.market_balance.distressed.green':
+        'Les levées Distressed tiennent largement dans ce que les investisseurs peuvent prendre.',
+    'admin.market_balance.distressed.amber':
+        "Les levées Distressed utilisent l'essentiel de la marge.",
+    'admin.market_balance.distressed.red':
+        "Les levées Distressed dépassent ce que les investisseurs peuvent prendre : n'en programmez plus.",
+    'admin.market_balance.distressed.none':
+        'Aucune marge Distressed et rien de programmé.',
+    'admin.market_balance.status.red': 'Rouge',
+    'admin.market_balance.status.amber': 'Orange',
+    'admin.market_balance.status.green': 'Vert',
+    'admin.market_balance.status.none': 'Aucune mesure',
+    'admin.market_balance.facts':
+        '{investors} investisseurs en investissement automatique · {ready} prêts · {released} offres à publier · {scheduled} levées programmées',
+    'admin.market_balance.breakdown': 'Par label et durée',
+    'admin.market_balance.col.group': 'Levées',
+    'admin.market_balance.col.usable': 'Argent utilisable',
+    'admin.market_balance.col.approved': 'Levées approuvées',
+    'admin.market_balance.col.balance': 'Équilibre',
+    'admin.market_balance.label.strong': 'Strong',
+    'admin.market_balance.label.stable': 'Stable',
+    'admin.market_balance.label.distressed': 'Distressed',
+    'admin.market_balance.term': '{months} mois',
+    'admin.market_balance.trend': '12 dernières semaines',
+    'admin.market_balance.col.week': 'Semaine du',
+    'admin.market_balance.col.queue_wait': 'Attente de la file (jours)',
+    'admin.market_balance.col.idle': 'Argent inactif (jours)',
+    'admin.market_balance.col.distressed_room': 'Marge Distressed',
+    'admin.market_balance.not_measured': '—',
     'admin.nav.primary_market': 'Marché primaire',
     'admin.section.primary_market.title': 'Suivi du marché primaire',
     'admin.section.primary_market.subtitle': 'Supervision des levées en cours',

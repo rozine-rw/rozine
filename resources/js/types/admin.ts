@@ -73,6 +73,7 @@ export type AdminOptionalSection =
     | 'reconciliation'
     | 'coverage'
     | 'complaints'
+    | 'market_balance'
     | 'reports'
     | 'mail_testers'
     | 'access_requests'
@@ -256,6 +257,54 @@ export type AppContentRow = {
     sector: string;
     rating: Rating | null;
     state: 'active' | 'pending';
+};
+
+/** A market balance figure's colour (BRS v4.1 ADM-R10); `none` when there is nothing to measure. */
+export type BalanceStatus = 'red' | 'amber' | 'green' | 'none';
+
+/** Usable investor money against approved raises, in whole RWF, for all raises or one label or term. */
+export type BalanceFigure = {
+    usable: number;
+    approved: number;
+    balance: string | null;
+    status: BalanceStatus;
+    means:
+        | 'not_enough'
+        | 'tight'
+        | 'healthy'
+        | 'waiting'
+        | 'too_much'
+        | 'nothing';
+};
+
+/** One day's market balance figures, as calculated at 06:00 Kigali. */
+export type MarketBalanceDay = {
+    day: string;
+    calculated_at: string;
+    balance: BalanceFigure;
+    ready: number;
+    investors: number;
+    raises: { released: number; scheduled: number };
+    queue_wait: { days: number | null; status: BalanceStatus };
+    idle: { average: string | null; p90: string | null; status: BalanceStatus };
+    distressed: { room: number; scheduled: number; status: BalanceStatus };
+    by_label: Record<'strong' | 'stable' | 'distressed', BalanceFigure>;
+    by_term: Record<'3' | '4' | '5' | '6', BalanceFigure>;
+};
+
+/** One week of the 12-week trend: the last day calculated in it, or nulls. */
+export type MarketBalanceWeek = {
+    week_start: string;
+    balance: string | null;
+    queue_wait: number | null;
+    idle: string | null;
+    distressed_room: number | null;
+};
+
+/** Admin › Market balance (BRS v4.1 ADM-R10). */
+export type AdminMarketBalanceProps = AdminFrameShellProps & {
+    latest: MarketBalanceDay | null;
+    trend: MarketBalanceWeek[];
 };
 
 export type AppStatus = {
