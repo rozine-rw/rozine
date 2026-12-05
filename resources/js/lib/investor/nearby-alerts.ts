@@ -143,3 +143,15 @@ export function rememberNearby(on: boolean): void {
         // A private window may refuse storage; alerts then run only on the settings page visit.
     }
 }
+
+/** Counts a use of the Portfolio map for the admin measures (ADM-R13): what was used, never where. */
+export function recordMapUsage(
+    url: string,
+    kind: 'opened' | 'raising' | 'deal',
+    campaignId?: string,
+): void {
+    void send(url, 'POST', {
+        kind,
+        ...(campaignId === undefined ? {} : { campaign_id: campaignId }),
+    }).catch(() => undefined);
+}

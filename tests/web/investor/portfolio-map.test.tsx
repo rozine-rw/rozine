@@ -204,6 +204,48 @@ describe('Portfolio map', () => {
         ).not.toBeInTheDocument();
     });
 
+    it('counts the map being opened, the Raising chip and a raise opened from it, and nothing about where', async () => {
+        const user = userEvent.setup();
+        const fetch = vi
+            .spyOn(globalThis, 'fetch')
+            .mockResolvedValue(new Response(null, { status: 204 }));
+        const sent = () =>
+            fetch.mock.calls.map(([url, init]) => [
+                url,
+                JSON.parse(init?.body as string) as unknown,
+            ]);
+
+        render(
+            <PortfolioMapView
+                map={map([business({}), lake])}
+                serverTime={SERVER_TIME}
+            />,
+        );
+
+        await waitFor(() =>
+            expect(sent()).toEqual([
+                ['/investor/portfolio/map-usage', { kind: 'opened' }],
+            ]),
+        );
+
+        await user.click(screen.getByRole('button', { name: 'Raising' }));
+        await user.click(screen.getByRole('button', { name: 'Raising' }));
+        await user.click(
+            await screen.findByRole('button', { name: 'Lake Bakery' }),
+        );
+        await user.click(screen.getByRole('link', { name: 'Invest' }));
+
+        expect(sent()).toEqual([
+            ['/investor/portfolio/map-usage', { kind: 'opened' }],
+            ['/investor/portfolio/map-usage', { kind: 'raising' }],
+            [
+                '/investor/portfolio/map-usage',
+                { kind: 'deal', campaign_id: 'c2' },
+            ],
+        ]);
+        fetch.mockRestore();
+    });
+
     it('offers the new raise on a held business, and says when nothing matches the chip', async () => {
         const user = userEvent.setup();
 

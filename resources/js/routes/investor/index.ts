@@ -1879,6 +1879,62 @@ noticesForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => 
 
 notices.form = noticesForm
 
+/**
+* @see \App\Http\Controllers\InvestorMapUsageController::__invoke
+* @see app/Http/Controllers/InvestorMapUsageController.php:15
+* @route '/investor/portfolio/map-usage'
+*/
+export const mapUsage = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: mapUsage.url(options),
+    method: 'post',
+})
+
+mapUsage.definition = {
+    methods: ["post"],
+    url: '/investor/portfolio/map-usage',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\InvestorMapUsageController::__invoke
+* @see app/Http/Controllers/InvestorMapUsageController.php:15
+* @route '/investor/portfolio/map-usage'
+*/
+mapUsage.url = (options?: RouteQueryOptions) => {
+    return mapUsage.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\InvestorMapUsageController::__invoke
+* @see app/Http/Controllers/InvestorMapUsageController.php:15
+* @route '/investor/portfolio/map-usage'
+*/
+mapUsage.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: mapUsage.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\InvestorMapUsageController::__invoke
+* @see app/Http/Controllers/InvestorMapUsageController.php:15
+* @route '/investor/portfolio/map-usage'
+*/
+const mapUsageForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: mapUsage.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\InvestorMapUsageController::__invoke
+* @see app/Http/Controllers/InvestorMapUsageController.php:15
+* @route '/investor/portfolio/map-usage'
+*/
+mapUsageForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: mapUsage.url(options),
+    method: 'post',
+})
+
+mapUsage.form = mapUsageForm
+
 const investor = {
     home: Object.assign(home, home),
     deals: Object.assign(deals, dealsC9d3dc),
@@ -1911,6 +1967,7 @@ const investor = {
     primary: Object.assign(primary, primary),
     commitments: Object.assign(commitments, commitments),
     nearby: Object.assign(nearby, nearby),
+    mapUsage: Object.assign(mapUsage, mapUsage),
     perks: Object.assign(perks, perks),
 }
 
