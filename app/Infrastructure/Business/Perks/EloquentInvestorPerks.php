@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Perks;
+namespace App\Infrastructure\Business\Perks;
 
 use App\Application\Auditor\WithAcceptedAuditAssignment;
 use App\Application\Business\Contracts\AcceptedApplicationStore;
@@ -143,7 +143,8 @@ final readonly class EloquentInvestorPerks implements InvestorPerks
 
         return ['application_id' => $application->id, 'eligible' => $direct && ! $barred,
             'reason' => $barred ? 'barred' : ($direct ? null : 'no_direct_site'), 'perk' => $perk === null ? null : self::perk($perk),
-            'basis' => $this->basis($application), 'locked' => $perk?->confirmed_at !== null || $this->sealed($application->id)];
+            'basis' => $this->basis($application), 'locked' => $perk?->confirmed_at !== null || $this->sealed($application->id),
+            'default_median' => PerkAffordability::DEFAULT_MEDIAN];
     }
 
     /** @return list<Perk> */

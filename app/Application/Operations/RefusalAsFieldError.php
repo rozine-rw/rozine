@@ -9,8 +9,8 @@ use Closure;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Runs a command for a browser form and turns the refusals it names into a message on one field,
- * so the form shows it beside the control; any other refusal goes on to the usual handler.
+ * Runs a command for a browser form: a refusal with field errors shows them on their fields, a
+ * refusal it names becomes a message on one field, and any other goes on to the usual handler.
  */
 final class RefusalAsFieldError
 {
@@ -28,6 +28,9 @@ final class RefusalAsFieldError
         try {
             return $command();
         } catch (CommandRejection $rejection) {
+            if ($rejection->fieldErrors !== []) {
+                throw ValidationException::withMessages($rejection->fieldErrors);
+            }
             $message = $messages[$rejection->reason] ?? null;
             if ($message === null) {
                 throw $rejection;

@@ -17,7 +17,7 @@ namespace App\Application\Perks\Contracts;
  *     uses_per_month: int, items: list<array{name: string, price: string}>, affordability: Judgement,
  *     status: 'draft'|'confirmed'|'ended', drafted_at: string, confirmed_at: string|null, ended_at: string|null, end_reason: string|null}
  * @phpstan-type ListingPerk array{application_id: string, eligible: bool, reason: 'no_direct_site'|'barred'|null, perk: Perk|null,
- *     basis: Basis|null, locked: bool}
+ *     basis: Basis|null, locked: bool, default_median: string}
  */
 interface InvestorPerks
 {

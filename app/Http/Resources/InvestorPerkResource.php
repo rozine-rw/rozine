@@ -4,18 +4,17 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
-use App\Application\Perks\Contracts\InvestorPerks;
-use App\Domain\Perks\PerkAffordability;
+use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * Investor perks as each app shows them (BRS v4.1 PRK-R02, PRK-R08): the Listing Builder's perk
  * step with its save and remove routes and the facts the live affordability check runs on, and the
  * Audit Partner's list with each perk's confirm route.
  *
- * @phpstan-import-type Perk from InvestorPerks
- * @phpstan-import-type ListingPerk from InvestorPerks
+ * @phpstan-import-type Perk from \App\Application\Perks\Contracts\InvestorPerks
+ * @phpstan-import-type ListingPerk from \App\Application\Perks\Contracts\InvestorPerks
  */
-final class InvestorPerkResource
+final class InvestorPerkResource extends JsonResource
 {
     /** The line every perk reads with, wherever investors see it (PRK-R08). */
     public const string NOTICE = 'A perk is a customer discount from the business. It is not part of your return and does not make the investment safer.';
@@ -28,7 +27,7 @@ final class InvestorPerkResource
     {
         $route = ['business' => $businessId, 'application' => $listing['application_id']];
 
-        return [...$listing, 'default_median' => PerkAffordability::DEFAULT_MEDIAN,
+        return [...$listing,
             'can_edit' => $listing['eligible'] && ! $listing['locked'],
             'save' => ['url' => route('business.applications.perk.update', $route, false), 'method' => 'put'],
             'remove' => ['url' => route('business.applications.perk.destroy', $route, false), 'method' => 'delete']];

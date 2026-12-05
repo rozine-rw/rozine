@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Application\Identity\AuthorizeActiveRole;
+use App\Application\Operations\RefusalAsFieldError;
 use App\Application\Perks\ManageInvestorPerks;
-use App\Domain\Operations\CommandRejection;
 use App\Http\Requests\Business\DraftInvestorPerkRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
 
 /**
  * The Listing Builder's perk step (BRS v4.1 PRK-R01, PRK-R02): the business drafts its investor
@@ -49,17 +48,7 @@ class BusinessInvestorPerkController extends Controller
     /** @param  \Closure(): array<string, mixed>  $write */
     private function refusing(\Closure $write): void
     {
-        try {
-            $write();
-        } catch (CommandRejection $rejection) {
-            if ($rejection->fieldErrors !== []) {
-                throw ValidationException::withMessages($rejection->fieldErrors);
-            }
-            if (! isset(self::MESSAGES[$rejection->reason])) {
-                throw $rejection;
-            }
-            throw ValidationException::withMessages(['perk' => [self::MESSAGES[$rejection->reason]]]);
-        }
+        RefusalAsFieldError::run($write, 'perk', self::MESSAGES);
     }
 
     private function user(Request $request): int
