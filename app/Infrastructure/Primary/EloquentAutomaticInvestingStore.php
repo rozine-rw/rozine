@@ -268,9 +268,9 @@ final class EloquentAutomaticInvestingStore implements AutomaticInvestingStore
     private static function standbyRows(array $rows): array
     {
         /** @var list<object{id: string, party_id: string, business_campaign_id: string, settings_id: string, units: int|string, placed_at: string}> $rows */
-        return array_map(fn (object $row): array => ['id' => (string) $row->id, 'party_id' => (string) $row->party_id,
+        return array_values(array_map(fn (object $row): array => ['id' => (string) $row->id, 'party_id' => (string) $row->party_id,
             'campaign_id' => (string) $row->business_campaign_id, 'settings_id' => (string) $row->settings_id, 'units' => max(0, (int) $row->units),
-            'placed_at' => (string) date(DATE_ATOM, (int) strtotime((string) $row->placed_at))], $rows);
+            'placed_at' => (string) date(DATE_ATOM, (int) strtotime((string) $row->placed_at))], $rows));
     }
 
     /**
