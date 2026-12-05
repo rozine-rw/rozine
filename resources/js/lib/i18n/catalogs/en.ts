@@ -4552,7 +4552,6 @@ const en = {
         other: 'Received {date} · {count} records',
     },
     'auditor.file.title_flash': 'Visit the business',
-    'auditor.file.reference': 'Business file (for reference)',
     'auditor.file.no_raise':
         "The business hasn't submitted its raise yet. You can still visit and confirm the business, its stock and its records.",
     'auditor.file.viewer.open': 'Open {name}',
@@ -4649,10 +4648,6 @@ const en = {
     'auditor.visit.seal.confirm':
         "I visited the premises in person and this record is true and complete. Once sealed it can't be changed.",
     'auditor.visit.recap.title': 'What you recorded',
-    'auditor.visit.review.title': 'Check your record before sealing',
-    'auditor.visit.review.lead':
-        'This is everything that will be sealed. Read it through once; it cannot be changed after.',
-    'auditor.visit.review.check_in': 'Check-in',
     'auditor.visit.recap.stock':
         'Counted RWF {counted} · declared RWF {declared}',
     'auditor.visit.sealed.title': 'Visit sealed',

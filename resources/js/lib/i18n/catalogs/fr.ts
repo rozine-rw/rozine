@@ -4754,7 +4754,6 @@ const fr: Catalog = {
         other: 'Reçu le {date} · {count} enregistrements',
     },
     'auditor.file.title_flash': "Visiter l'entreprise",
-    'auditor.file.reference': "Dossier de l'entreprise (pour référence)",
     'auditor.file.no_raise':
         "L'entreprise n'a pas encore soumis sa levée. Vous pouvez quand même la visiter et confirmer l'entreprise, son stock et ses registres.",
     'auditor.file.viewer.open': 'Ouvrir {name}',
@@ -4852,10 +4851,6 @@ const fr: Catalog = {
     'auditor.visit.seal.confirm':
         "J'ai visité les locaux en personne et ce dossier est exact et complet. Une fois scellé, il ne peut plus être modifié.",
     'auditor.visit.recap.title': 'Ce que vous avez relevé',
-    'auditor.visit.review.title': 'Vérifiez votre relevé avant de sceller',
-    'auditor.visit.review.lead':
-        'Voici tout ce qui sera scellé. Relisez-le une fois ; il ne pourra plus être modifié.',
-    'auditor.visit.review.check_in': 'Arrivée',
     'auditor.visit.recap.stock':
         'Compté {counted} RWF · déclaré {declared} RWF',
     'auditor.visit.sealed.title': 'Visite scellée',

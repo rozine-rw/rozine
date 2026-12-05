@@ -738,17 +738,24 @@ function Seal({ page }: { page: FlashVisitPage }) {
             title={t('auditor.visit.seal.title')}
             tone={serious ? 'danger' : undefined}
         >
+            {visit.findings !== null && (
+                <>
+                    <p className="text-[13px] font-bold text-rz-ink">
+                        {t(`auditor.visit.outcome.${visit.findings.outcome}`)}
+                    </p>
+                    {visit.findings.summary !== '' && (
+                        <p className="mt-1 text-[12.5px] leading-[1.5] whitespace-pre-line text-rz-slate">
+                            {visit.findings.summary}
+                        </p>
+                    )}
+                </>
+            )}
             {serious && (
-                <p className="text-[12px] leading-[1.5] text-rz-danger-text">
+                <p className="mt-2 text-[12px] leading-[1.5] text-rz-danger-text">
                     {t('auditor.visit.seal.serious')}
                 </p>
             )}
-            <label
-                className={cn(
-                    'flex items-start gap-2.5 text-[12.5px] leading-[1.5] text-rz-ink',
-                    serious && 'mt-3',
-                )}
-            >
+            <label className="mt-3 flex items-start gap-2.5 text-[12.5px] leading-[1.5] text-rz-ink">
                 <input
                     type="checkbox"
                     checked={confirm}
@@ -861,38 +868,22 @@ function Sealed({ visit }: { visit: FlashVisit }) {
     );
 }
 
-/**
- * Everything the partner recorded, read back in full: before sealing, as the one summary to check,
- * and on the sealed visit. The steps before it show only what that step asks for.
- */
+/** What the partner recorded at the premises, read back on the findings, seal and sealed steps. */
 function Recap({ visit }: { visit: FlashVisit }) {
     const { t } = useTranslation();
     const { fieldwork } = visit;
     const gap = visit.difference;
-    const review = visit.step === 'findings';
 
     if (
         visit.photos.length === 0 &&
         fieldwork.stock_counted === null &&
-        fieldwork.ledgers === null &&
-        visit.findings === null
+        fieldwork.ledgers === null
     ) {
         return null;
     }
 
     return (
-        <Card
-            title={t(
-                review
-                    ? 'auditor.visit.review.title'
-                    : 'auditor.visit.recap.title',
-            )}
-        >
-            {review && (
-                <p className="mb-2.5 text-[12px] leading-[1.5] text-rz-secondary">
-                    {t('auditor.visit.review.lead')}
-                </p>
-            )}
+        <Card title={t('auditor.visit.recap.title')}>
             {visit.photos.length > 0 && (
                 <ul className="grid grid-cols-3 gap-2">
                     {visit.photos.map((photo) => (
@@ -924,19 +915,6 @@ function Recap({ visit }: { visit: FlashVisit }) {
                 </ul>
             )}
             <dl className="mt-2.5 space-y-2 text-[12.5px] leading-[1.5]">
-                {visit.check_in !== null && (
-                    <div>
-                        <dt className="font-bold text-rz-ink">
-                            {t('auditor.visit.review.check_in')}
-                        </dt>
-                        <dd className="text-rz-secondary">
-                            {t('auditor.visit.checked_in', {
-                                time: formatKigaliTime(visit.check_in.at),
-                                accuracy: visit.check_in.accuracy_m,
-                            })}
-                        </dd>
-                    </div>
-                )}
                 {fieldwork.stock_counted !== null && (
                     <div>
                         <dt className="font-bold text-rz-ink">
@@ -979,23 +957,14 @@ function Recap({ visit }: { visit: FlashVisit }) {
                         )}
                     </div>
                 )}
-                {visit.findings !== null && (
+                {visit.step === 'sealed' && visit.findings !== null && (
                     <div>
                         <dt className="font-bold text-rz-ink">
                             {t('auditor.visit.findings.title')}
                         </dt>
-                        {review && (
-                            <dd className="font-bold text-rz-ink">
-                                {t(
-                                    `auditor.visit.outcome.${visit.findings.outcome}`,
-                                )}
-                            </dd>
-                        )}
-                        {visit.findings.summary !== '' && (
-                            <dd className="whitespace-pre-line text-rz-secondary">
-                                {visit.findings.summary}
-                            </dd>
-                        )}
+                        <dd className="whitespace-pre-line text-rz-secondary">
+                            {visit.findings.summary}
+                        </dd>
                     </div>
                 )}
             </dl>
@@ -1038,11 +1007,7 @@ function LocationNotice({ page }: { page: FlashVisitPage }) {
     );
 }
 
-/**
- * The body of a Flash audit worked on site. Each step shows only what that step asks for: where to
- * go before check-in, the fieldwork forms, then the findings. Nothing recorded earlier is repeated
- * until the seal step, which reads the whole record back once before it is sealed.
- */
+/** The body of a Flash audit worked on site: where to go, then the step the visit is on. */
 export function FlashVisitPanel({
     page,
     site,
@@ -1052,11 +1017,10 @@ export function FlashVisitPanel({
 }) {
     const { t } = useTranslation();
     const { visit } = page.controller;
-    const working = page.noAccess === null;
 
     return (
         <div className="mb-5">
-            {working && visit.step === 'accepted' && (
+            {visit.step === 'accepted' && (
                 <div className="rounded-2xl border border-[#f2d69a] bg-rz-surface p-3.5 dark:border-[rgba(240,160,96,.3)]">
                     <p className={cn('text-[13px] font-bold', AMBER_TEXT)}>
                         {t('auditor.visit.next.accepted_title')}
@@ -1071,38 +1035,36 @@ export function FlashVisitPanel({
                     </p>
                 </div>
             )}
-            {working &&
-                visit.check_in !== null &&
-                visit.step === 'checked_in' && (
-                    <p className="flex items-center gap-2 text-[12px] font-bold text-rz-positive">
-                        <Tick className="size-3.5" strokeWidth={3} />
-                        {t('auditor.visit.checked_in', {
-                            time: formatKigaliTime(visit.check_in.at),
-                            accuracy: visit.check_in.accuracy_m,
-                        })}
-                    </p>
-                )}
+            {visit.check_in !== null && visit.step !== 'sealed' && (
+                <p className="flex items-center gap-2 text-[12px] font-bold text-rz-positive">
+                    <Tick className="size-3.5" strokeWidth={3} />
+                    {t('auditor.visit.checked_in', {
+                        time: formatKigaliTime(visit.check_in.at),
+                        accuracy: visit.check_in.accuracy_m,
+                    })}
+                </p>
+            )}
             <LocationNotice page={page} />
-            {working && site !== null && visit.step === 'accepted' && (
+            {site !== null && visit.step !== 'sealed' && (
                 <SiteCard site={site} />
             )}
             <NoAccess page={page} />
-            {working && visit.step === 'checked_in' && (
+            {page.noAccess === null && visit.step === 'checked_in' && (
                 <Fieldwork page={page} />
             )}
-            {working && visit.step === 'fieldwork' && <Findings page={page} />}
             {visit.step === 'sealed' && <Sealed visit={visit} />}
-            {(visit.step === 'findings' || visit.step === 'sealed') && (
-                <Recap visit={visit} />
+            {page.noAccess === null &&
+                (visit.step === 'fieldwork' ||
+                    visit.step === 'findings' ||
+                    visit.step === 'sealed') && <Recap visit={visit} />}
+            {page.noAccess === null && visit.step === 'fieldwork' && (
+                <Findings page={page} />
             )}
-            {visit.step === 'findings' && <Seal page={page} />}
+            {page.noAccess === null && visit.step === 'findings' && (
+                <Seal page={page} />
+            )}
         </div>
     );
-}
-
-/** Before check-in the business file is read in full; after it, it folds away for reference. */
-export function showsBusinessFile(visit: FlashVisit): boolean {
-    return visit.step === 'accepted';
 }
 
 export type { FlashVisitController };

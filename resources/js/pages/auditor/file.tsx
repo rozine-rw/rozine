@@ -27,7 +27,6 @@ import {
     FlashVisitPrimary,
     FlashVisitSteps,
     SiteCard,
-    showsBusinessFile,
     useFlashVisitPage,
 } from '@/components/auditor/visit/flash-visit';
 import { useTranslation } from '@/hooks/use-translation';
@@ -73,8 +72,6 @@ type VisitSlots = {
     primary: ReactNode;
     panel: ReactNode;
     sealed: boolean;
-    /** Whether the business file shows in full; past check-in it folds away for reference. */
-    fileOpen: boolean;
 };
 
 /** The file of a Flash audit worked on site: the visit's state lives here, above the sheet. */
@@ -97,7 +94,6 @@ function VisitFileSheet({
                     <FlashVisitPanel page={page} site={props.site ?? null} />
                 ),
                 sealed: page.controller.visit.step === 'sealed',
-                fileOpen: showsBusinessFile(page.controller.visit),
             }}
         />
     );
@@ -313,37 +309,12 @@ function FileSheet({
                                   <SiteCard site={props.site} />
                               </div>
                           )}
-                    {slots === null || slots.fileOpen ? (
-                        <FileReview
-                            business={job.business}
-                            file={props.file as BusinessFile}
-                            reassignedFrom={job.reassigned_from}
-                            onSite={slots !== null}
-                        />
-                    ) : (
-                        <details
-                            aria-label={t('auditor.file.reference')}
-                            className="group rounded-2xl border border-rz-border bg-rz-surface"
-                        >
-                            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-[15px] py-3 text-[12.5px] font-bold text-rz-ink [&::-webkit-details-marker]:hidden">
-                                {t('auditor.file.reference')}
-                                <span
-                                    aria-hidden
-                                    className="text-rz-secondary transition-transform group-open:rotate-180"
-                                >
-                                    ▾
-                                </span>
-                            </summary>
-                            <div className="px-[15px] pb-3">
-                                <FileReview
-                                    business={job.business}
-                                    file={props.file as BusinessFile}
-                                    reassignedFrom={job.reassigned_from}
-                                    onSite
-                                />
-                            </div>
-                        </details>
-                    )}
+                    <FileReview
+                        business={job.business}
+                        file={props.file as BusinessFile}
+                        reassignedFrom={job.reassigned_from}
+                        onSite={slots !== null}
+                    />
                     {review !== null && (
                         <StatementVerification
                             /* A changed binding starts the review afresh, so nothing ticked carries over. */
