@@ -81,7 +81,7 @@ it('lets a representative enter the figures from their statements on the web and
 
     actingAs($user)->get($page)->assertInertia(fn (Assert $inertia) => $inertia->component('business/statement-transcription')
         ->where('draft.current_transcription.id', $saved->id)->where('draft.current_transcription.verified', false)
-        ->hasFlash('toast', ['type' => 'success', 'message' => 'Figures saved. An Audit Partner still has to verify them against your statements.']));
+        ->hasFlash('toast', ['type' => 'success', 'message' => 'Figures saved. We have asked an Audit Partner to verify them against your statements.']));
 });
 
 it('shows a refused save on the form in words, and saves nothing', function (string $fault, string $message): void {

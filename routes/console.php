@@ -17,6 +17,8 @@ Schedule::command('audits:request-monthly')->hourly()->withoutOverlapping(30);
 
 Schedule::command('audits:request-flash')->hourly()->withoutOverlapping(30);
 
+Schedule::command('audits:request-statement-reviews')->everyTenMinutes()->withoutOverlapping(10);
+
 Schedule::command('audits:alert-overdue-flash')->everyFiveMinutes()->withoutOverlapping(10);
 
 Schedule::command('auditors:remind-renewals')->hourly()->withoutOverlapping(30);
