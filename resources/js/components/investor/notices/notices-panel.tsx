@@ -130,6 +130,16 @@ const TONES: Record<InvestorNotice['kind'], Tone> = {
             />
         ),
     },
+    'primary.automatic_standby': {
+        bar: 'bg-[#1e3aff]',
+        tile: 'bg-[rgba(30,58,255,.1)] text-[#1e3aff] dark:text-rz-investor-text',
+        icon: (
+            <>
+                <circle cx="12" cy="12" r="9" {...stroke} />
+                <path d="M12 7v5l3 2" {...stroke} />
+            </>
+        ),
+    },
     'wallet.budget_reminder': {
         bar: 'bg-[#b07a12]',
         tile: 'bg-[rgba(194,102,31,.10)] text-[#a55418] dark:text-rz-warning-text',
@@ -909,6 +919,12 @@ function body(
                 label: notice.facts.label,
                 term: Number(notice.facts.term_months),
                 rate: notice.facts.rate_pct,
+            });
+        case 'primary.automatic_standby':
+            return t('investor.notices.primary.automatic_standby.body', {
+                business: notice.facts.business,
+                count: Number(notice.facts.units),
+                amount: formatRwf(notice.facts),
             });
         case 'wallet.budget_reminder':
             return t('investor.notices.wallet.budget_reminder.body', {

@@ -93,18 +93,28 @@ final readonly class EloquentPrimaryCommitmentView implements PrimaryCommitmentV
             'refund' => $refund === null ? $returned : $this->receipt($refund, $refund['operation_id'], 'RZF-', $refund['recorded_at'],
                 ['currency' => 'RWF', 'amount' => $facts['principal']['amount']], $units, (string) $refund['result']['policy_version'], null),
             'holding' => $holding === null ? null : ['id' => $holding['id']],
-            'allowed_actions' => $state === 'confirmed' && $campaign['closure'] === null && $this->raising($facts['campaign_id'], (string) $confirmation['confirmed_at']) ? ['primary.cancel'] : []]];
+            'allowed_actions' => $state === 'confirmed' && $campaign['closure'] === null && $this->raising($facts['campaign_id'],
+                $this->standbyPlacedAt($facts['reservation_id']) ?? (string) $confirmation['confirmed_at']) ? ['primary.cancel'] : []]];
+    }
+
+    /** When the standby this purchase used was placed: its cooling-off counts from then (BRS v4.1 INV-R08, INV-R11). */
+    private function standbyPlacedAt(string $reservationId): ?string
+    {
+        $placedAt = DB::table('automatic_standby_events')->join('automatic_standby', 'automatic_standby.id', '=', 'automatic_standby_events.standby_id')
+            ->where('automatic_standby_events.primary_reservation_id', $reservationId)->value('automatic_standby.placed_at');
+
+        return is_string($placedAt) ? $placedAt : null;
     }
 
     /**
      * Whether the raise is still below 100% and open, so a commitment in it may be withdrawn
      * (INV-R03). The withdrawal command decides again under its locks; this only offers it.
      */
-    private function raising(string $campaignId, string $confirmedAt): bool
+    private function raising(string $campaignId, string $coolingFrom): bool
     {
         $raise = $this->campaigns->raise($campaignId);
         $committed = $this->summary->read($campaignId, now('UTC')->toDateTimeImmutable())['committed_principal'];
-        $cooling = CarbonImmutable::parse($confirmedAt)->addHours(PrimaryReservations::COOLING_OFF_HOURS)->isFuture();
+        $cooling = CarbonImmutable::parse($coolingFrom)->addHours(PrimaryReservations::COOLING_OFF_HOURS)->isFuture();
 
         return now()->lt($raise['expires_at']) && ($cooling || BigDecimal::of($committed)->isLessThan($raise['principal']));
     }

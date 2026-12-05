@@ -347,6 +347,80 @@ saveAutomationForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'po
 
 saveAutomation.form = saveAutomationForm
 
-const InvestorProfileController = { verified, show, link, unlink, saveAutomation }
+/**
+* @see \App\Http\Controllers\InvestorProfileController::cancelStandby
+* @see app/Http/Controllers/InvestorProfileController.php:111
+* @route '/investor/profile/automatic-investing/standby/{standby}/cancel'
+*/
+export const cancelStandby = (args: { standby: string | number } | [standby: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: cancelStandby.url(args, options),
+    method: 'post',
+})
+
+cancelStandby.definition = {
+    methods: ["post"],
+    url: '/investor/profile/automatic-investing/standby/{standby}/cancel',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\InvestorProfileController::cancelStandby
+* @see app/Http/Controllers/InvestorProfileController.php:111
+* @route '/investor/profile/automatic-investing/standby/{standby}/cancel'
+*/
+cancelStandby.url = (args: { standby: string | number } | [standby: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { standby: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            standby: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        standby: args.standby,
+    }
+
+    return cancelStandby.definition.url
+            .replace('{standby}', parsedArgs.standby.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\InvestorProfileController::cancelStandby
+* @see app/Http/Controllers/InvestorProfileController.php:111
+* @route '/investor/profile/automatic-investing/standby/{standby}/cancel'
+*/
+cancelStandby.post = (args: { standby: string | number } | [standby: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: cancelStandby.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\InvestorProfileController::cancelStandby
+* @see app/Http/Controllers/InvestorProfileController.php:111
+* @route '/investor/profile/automatic-investing/standby/{standby}/cancel'
+*/
+const cancelStandbyForm = (args: { standby: string | number } | [standby: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: cancelStandby.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\InvestorProfileController::cancelStandby
+* @see app/Http/Controllers/InvestorProfileController.php:111
+* @route '/investor/profile/automatic-investing/standby/{standby}/cancel'
+*/
+cancelStandbyForm.post = (args: { standby: string | number } | [standby: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: cancelStandby.url(args, options),
+    method: 'post',
+})
+
+cancelStandby.form = cancelStandbyForm
+
+const InvestorProfileController = { verified, show, link, unlink, saveAutomation, cancelStandby }
 
 export default InvestorProfileController

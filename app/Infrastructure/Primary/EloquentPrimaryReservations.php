@@ -41,6 +41,7 @@ use Brick\Math\BigInteger;
 use Closure;
 use DateTimeImmutable;
 use Illuminate\Database\Query\Builder;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -328,7 +329,11 @@ final readonly class EloquentPrimaryReservations implements PrimaryReservations
             $root = $roots->first(fn (PrimaryReservationRecord $record): bool => $record->id === $reservationId && $record->party_id === $partyId)
                 ?? throw new CommandRejection('RESERVATION_NOT_FOUND', 404);
             $confirmedAt = $commitments->firstWhere('primary_reservation_id', $root->id)?->confirmed_at;
-            $cooling = $confirmedAt !== null && $confirmedAt->addHours(self::COOLING_OFF_HOURS)->isFuture();
+            // A purchase that used standby counts its cooling-off from when the standby was placed (BRS v4.1 INV-R11).
+            $standbyAt = DB::table('automatic_standby_events')->join('automatic_standby', 'automatic_standby.id', '=', 'automatic_standby_events.standby_id')
+                ->where('automatic_standby_events.primary_reservation_id', $root->id)->value('automatic_standby.placed_at');
+            $coolingFrom = is_string($standbyAt) ? CarbonImmutable::parse($standbyAt) : $confirmedAt;
+            $cooling = $coolingFrom !== null && $coolingFrom->addHours(self::COOLING_OFF_HOURS)->isFuture();
             $retired = $this->claims->retired($campaignId, $campaign);
             if (in_array($root->id, $retired, true)) {
                 throw new CommandRejection('COMMITMENT_WITHDRAWN', 409);

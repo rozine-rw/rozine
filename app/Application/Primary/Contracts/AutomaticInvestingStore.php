@@ -22,6 +22,7 @@ use App\Domain\Primary\AutomaticAllocation;
  * @phpstan-type Revision array{party_id: string, enabled: bool, monthly_budget: int, style: string, reinvest: bool, excluded_sectors: list<string>, saved_at: string}
  * @phpstan-type AutomaticCommitment array{id: string, campaign_id: string, reservation_id: string, commitment_id: string|null,
  *     units: int, share: string, state: string, created_at: string}
+ * @phpstan-type Standby array{id: string, party_id: string, campaign_id: string, settings_id: string, units: int, placed_at: string}
  */
 interface AutomaticInvestingStore
 {
@@ -108,4 +109,35 @@ interface AutomaticInvestingStore
      * @return array<string, int>
      */
     public function receivedBetween(string $from, string $to): array;
+
+    /** Whether standby was ever placed on the raise (INV-R11): it is placed once, when the raise first reaches 100%. */
+    public function standbyPlaced(string $campaignId): bool;
+
+    /**
+     * Places standby on a raise, one row per investor in queue order.
+     *
+     * @param  list<array{party_id: string, settings_id: string, units: int}>  $standby
+     */
+    public function placeStandby(string $campaignId, array $standby): void;
+
+    /**
+     * Standby still waiting, with its unused units, in queue order: on one raise, for one Party, or
+     * everywhere. Standby on a raise that funded or closed is no longer waiting: its money is back.
+     *
+     * @return list<Standby>
+     */
+    public function standby(?string $campaignId = null, ?string $partyId = null): array;
+
+    /** Records that standby covered a withdrawal with this purchase. */
+    public function useStandby(string $standbyId, string $reservationId, int $units): void;
+
+    /** Ends standby that is still waiting: `released` when its raise funded or closed, `cancelled` by the investor. */
+    public function endStandby(string $standbyId, string $kind): bool;
+
+    /**
+     * Standby not yet ended whose raise funded or closed, to record as released.
+     *
+     * @return list<Standby>
+     */
+    public function standbyToRelease(): array;
 }

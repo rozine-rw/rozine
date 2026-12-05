@@ -2509,6 +2509,8 @@ const fr: Catalog = {
         'Une levée où l’investisseur s’est engagé est entièrement financée',
     'admin.messaging.trigger.primary.automatic_commitment':
         "L'investissement automatique engage de l'argent pour l'investisseur",
+    'admin.messaging.trigger.primary.automatic_standby':
+        "L'investissement automatique met l'investisseur en attente sur une levée complète",
     'admin.messaging.trigger.wallet.budget_reminder':
         "L'investisseur n'a pas atteint son budget mensuel",
     'admin.messaging.trigger.primary.commitment_confirmed':
@@ -7421,6 +7423,12 @@ const fr: Catalog = {
     'investor.profile.automation.recent': 'Engagements automatiques',
     'investor.profile.automation.recent_empty':
         "Aucun pour l'instant. Ils s'affichent dès que de l'argent est placé pour vous.",
+    'investor.profile.automation.standby': 'En attente',
+    'investor.profile.automation.standby_help':
+        'Ces levées sont complètes. Si un investisseur se retire, votre place en attente est utilisée en premier. Une place non utilisée est libérée quand la levée est financée ou clôturée.',
+    'investor.profile.automation.standby_line': '{amount} · placée le {date}',
+    'investor.profile.automation.standby_cancel': 'Annuler',
+    'investor.profile.automation.standby_cancelling': 'Annulation…',
     'investor.profile.automation.recent_unknown': 'Une levée',
     'investor.profile.automation.next': 'Choisir une opportunité vous-même',
     'investor.profile.statements.intro':
@@ -9267,6 +9275,11 @@ const fr: Catalog = {
     'investor.notices.primary.automatic_commitment.body': {
         one: "L'investissement automatique a engagé {amount} dans {business} ({label}, {term} mois, {rate} %) pour {count} titre. Vous pouvez le retirer sous 12 heures.",
         other: "L'investissement automatique a engagé {amount} dans {business} ({label}, {term} mois, {rate} %) pour {count} titres. Vous pouvez le retirer sous 12 heures.",
+    },
+    'investor.notices.primary.automatic_standby.title': 'En attente',
+    'investor.notices.primary.automatic_standby.body': {
+        one: "{business} est complète. L'investissement automatique a mis {amount} en attente pour {count} titre, utilisé seulement si un autre investisseur se retire. Vous pouvez l'annuler dans Investissement automatique.",
+        other: "{business} est complète. L'investissement automatique a mis {amount} en attente pour {count} titres, utilisé seulement si un autre investisseur se retire. Vous pouvez l'annuler dans Investissement automatique.",
     },
     'investor.notices.wallet.budget_reminder.title': 'Complétez votre budget',
     'investor.notices.wallet.budget_reminder.body':

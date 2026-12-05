@@ -262,6 +262,20 @@
                     "business": "Kivu Harvest",
                     "amount": 10000
                 }
+            ],
+            "standby": [
+                {
+                    "id": "01kbtq8r1x2y3z4a5b6c7d8e9f",
+                    "campaign_id": "01kbtq9r1x2y3z4a5b6c7d8e9f",
+                    "business": "Umuganda Supply",
+                    "units": 3,
+                    "amount": 15000,
+                    "placed_at": "2026-12-05T09:10:00+00:00",
+                    "cancel": {
+                        "url": "/investor/profile/automatic-investing/standby/01kbtq8r1x2y3z4a5b6c7d8e9f/cancel",
+                        "method": "post"
+                    }
+                }
             ]
         }
     }
