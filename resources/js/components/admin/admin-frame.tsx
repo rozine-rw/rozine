@@ -37,6 +37,15 @@ const GLYPHS: Record<AdminFrameSection, ReactNode> = {
     secondary_market: (
         <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />
     ),
+    market_balance: (
+        <>
+            <path d="M12 4v16M5 20h14" strokeLinecap="round" />
+            <path
+                d="M4 8h16M6 8l-3 6a3 3 0 0 0 6 0Zm12 0-3 6a3 3 0 0 0 6 0Z"
+                strokeLinejoin="round"
+            />
+        </>
+    ),
     risk: (
         <>
             <path
@@ -362,6 +371,7 @@ const GROUPS: {
         items: [
             'notes',
             'primary_market',
+            'market_balance',
             'secondary_market',
             'map_perks',
             'sandbox_measures',
