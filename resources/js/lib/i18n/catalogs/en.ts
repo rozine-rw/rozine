@@ -6427,6 +6427,68 @@ const en = {
         'No verified site sells directly to people, so this perk cannot be confirmed. Pin the site first.',
     'auditor.perks.not_found': 'This perk was withdrawn. Reload the page.',
     'auditor.perks.failed': 'The perk could not be confirmed. Try again.',
+    'perk.counter.title': 'Perk counter codes',
+    'perk.counter.back': 'Back to profile',
+    'perk.counter.back_counter': 'Back to counter codes',
+    'perk.counter.intro':
+        'Print the code for each place that sells to the public and stick it by the till. Investors scan it with the Rozine app to use their perk.',
+    'perk.counter.live': 'Perks in use',
+    'perk.counter.none': 'No confirmed perk yet.',
+    'perk.counter.guide': 'Print the cashier guide',
+    'perk.counter.no_locations':
+        'No place selling to the public has been confirmed yet. Your audit partner confirms each place on their visit.',
+    'perk.counter.no_code': 'This place has no counter code yet.',
+    'perk.counter.create': 'Make a counter code',
+    'perk.counter.code_alt': 'Counter code for {label}',
+    'perk.counter.issued': 'Issued {date}',
+    'perk.counter.print': 'Print',
+    'perk.counter.replace': 'Replace code',
+    'perk.counter.replace_confirm': 'Yes, replace it',
+    'perk.counter.replace_warning':
+        'Only replace the code if the old one was lost or copied. The old code stops working at once.',
+    'perk.guide.heading': 'How to serve a Rozine investor',
+    'perk.guide.step1':
+        'The customer scans the counter code by the till with the Rozine app.',
+    'perk.guide.step2':
+        "Their phone turns green and shows the perk, today's date and a moving clock. A screenshot does not move.",
+    'perk.guide.step3': 'Give the discount shown on the screen.',
+    'perk.guide.step4':
+        'Tap "Discount applied" on their phone, or ask them to.',
+    'perk.guide.questions': 'Questions? Call {phone}.',
+    'perk.guide.questions_none': 'Questions? Ask the owner.',
+    'perk.scan.title': 'Use a perk',
+    'perk.scan.back': 'Back',
+    'perk.scan.none': 'You hold no note with a perk right now.',
+    'perk.scan.left': '{left} of {count} uses left this month',
+    'perk.scan.camera': 'Camera view for the counter code',
+    'perk.scan.start': 'Scan the counter code',
+    'perk.scan.check_in': 'Use my perk',
+    'perk.scan.checking': 'Checking…',
+    'perk.scan.choose': 'Which perk do you want to use?',
+    'perk.scan.refused.code':
+        'This counter code is not active. Ask the cashier for the current one.',
+    'perk.scan.refused.far':
+        'You need to be at this place to use the perk. Move closer and try again.',
+    'perk.scan.refused.not_held':
+        "You don't hold a note with a perk at this business.",
+    'perk.scan.refused.no_uses':
+        'You have used every perk use for this month. They come back on the 1st.',
+    'perk.scan.refused.paused': 'This perk is paused for now.',
+    'perk.scan.refused.location':
+        'We could not read your location. Turn on location for this site and try again.',
+    'perk.scan.refused.camera':
+        'We could not open the camera. Allow camera access and try again.',
+    'perk.scan.refused.not_ours': 'That is not a Rozine counter code.',
+    'perk.scan.refused.other': 'Something went wrong. Try again.',
+    'perk.use.title': 'Investor perk',
+    'perk.use.count': 'Use {number} of {count} this month',
+    'perk.use.clock': 'Live clock',
+    'perk.use.cashier': 'Cashier: give this discount, then tap below.',
+    'perk.use.apply': 'Discount applied',
+    'perk.use.applied': 'Discount applied. Thank you!',
+    'perk.use.done': 'Done',
+    'perk.counter.open': 'Perk counter codes',
+    'perk.scan.open': 'Use a perk at the counter',
     'investor.portfolio.title': 'Portfolio',
     'investor.portfolio.tabs': 'Holdings',
     'investor.portfolio.tab.active': 'Active',

@@ -6668,6 +6668,70 @@ const fr: Catalog = {
         'Aucun site vérifié ne vend directement aux particuliers ; épinglez d’abord le site.',
     'auditor.perks.not_found': 'Cet avantage a été retiré. Rechargez la page.',
     'auditor.perks.failed': 'L’avantage n’a pas pu être confirmé. Réessayez.',
+    'perk.counter.title': 'Codes de caisse des avantages',
+    'perk.counter.back': 'Retour au profil',
+    'perk.counter.back_counter': 'Retour aux codes de caisse',
+    'perk.counter.intro':
+        "Imprimez le code de chaque lieu qui vend au public et collez-le près de la caisse. Les investisseurs le scannent avec l'application Rozine pour utiliser leur avantage.",
+    'perk.counter.live': 'Avantages en cours',
+    'perk.counter.none': "Aucun avantage confirmé pour l'instant.",
+    'perk.counter.guide': 'Imprimer le guide du caissier',
+    'perk.counter.no_locations':
+        "Aucun lieu de vente au public n'est encore confirmé. Votre partenaire d'audit confirme chaque lieu lors de sa visite.",
+    'perk.counter.no_code': "Ce lieu n'a pas encore de code de caisse.",
+    'perk.counter.create': 'Créer un code de caisse',
+    'perk.counter.code_alt': 'Code de caisse pour {label}',
+    'perk.counter.issued': 'Émis le {date}',
+    'perk.counter.print': 'Imprimer',
+    'perk.counter.replace': 'Remplacer le code',
+    'perk.counter.replace_confirm': 'Oui, le remplacer',
+    'perk.counter.replace_warning':
+        "Ne remplacez le code que si l'ancien a été perdu ou copié. L'ancien code cesse aussitôt de fonctionner.",
+    'perk.guide.heading': 'Comment servir un investisseur Rozine',
+    'perk.guide.step1':
+        "Le client scanne le code près de la caisse avec l'application Rozine.",
+    'perk.guide.step2':
+        "Son téléphone devient vert et affiche l'avantage, la date du jour et une horloge qui bouge. Une capture d'écran ne bouge pas.",
+    'perk.guide.step3': "Accordez la remise affichée à l'écran.",
+    'perk.guide.step4':
+        'Touchez « Remise appliquée » sur son téléphone, ou demandez-lui de le faire.',
+    'perk.guide.questions': 'Des questions ? Appelez le {phone}.',
+    'perk.guide.questions_none': 'Des questions ? Demandez au propriétaire.',
+    'perk.scan.title': 'Utiliser un avantage',
+    'perk.scan.back': 'Retour',
+    'perk.scan.none':
+        'Vous ne détenez aucune obligation avec un avantage pour le moment.',
+    'perk.scan.left': '{left} sur {count} utilisations restantes ce mois-ci',
+    'perk.scan.camera': 'Vue de la caméra pour le code de caisse',
+    'perk.scan.start': 'Scanner le code de caisse',
+    'perk.scan.check_in': 'Utiliser mon avantage',
+    'perk.scan.checking': 'Vérification…',
+    'perk.scan.choose': 'Quel avantage voulez-vous utiliser ?',
+    'perk.scan.refused.code':
+        "Ce code de caisse n'est pas actif. Demandez le code actuel au caissier.",
+    'perk.scan.refused.far':
+        "Vous devez être sur place pour utiliser l'avantage. Rapprochez-vous et réessayez.",
+    'perk.scan.refused.not_held':
+        'Vous ne détenez aucune obligation avec un avantage dans cette entreprise.',
+    'perk.scan.refused.no_uses':
+        'Vous avez utilisé toutes vos utilisations ce mois-ci. Elles reviennent le 1er.',
+    'perk.scan.refused.paused': 'Cet avantage est suspendu pour le moment.',
+    'perk.scan.refused.location':
+        'Impossible de lire votre position. Activez la localisation pour ce site et réessayez.',
+    'perk.scan.refused.camera':
+        "Impossible d'ouvrir la caméra. Autorisez l'accès et réessayez.",
+    'perk.scan.refused.not_ours': "Ce n'est pas un code de caisse Rozine.",
+    'perk.scan.refused.other': 'Un problème est survenu. Réessayez.',
+    'perk.use.title': 'Avantage investisseur',
+    'perk.use.count': 'Utilisation {number} sur {count} ce mois-ci',
+    'perk.use.clock': 'Horloge en direct',
+    'perk.use.cashier':
+        'Caissier : accordez cette remise, puis touchez ci-dessous.',
+    'perk.use.apply': 'Remise appliquée',
+    'perk.use.applied': 'Remise appliquée. Merci !',
+    'perk.use.done': 'Terminé',
+    'perk.counter.open': 'Codes de caisse des avantages',
+    'perk.scan.open': 'Utiliser un avantage en caisse',
     'investor.portfolio.title': 'Portefeuille',
     'investor.portfolio.tabs': 'Avoirs',
     'investor.portfolio.tab.active': 'Actifs',

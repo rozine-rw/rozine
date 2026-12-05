@@ -10,6 +10,7 @@ import risks from './risks'
 import notices5868c6 from './notices'
 import primary from './primary'
 import commitments from './commitments'
+import perks from './perks'
 /**
 * @see \App\Http\Controllers\RoleHomeController::__invoke
 * @see app/Http/Controllers/RoleHomeController.php:22
@@ -1908,6 +1909,7 @@ const investor = {
     notices: Object.assign(notices, notices5868c6),
     primary: Object.assign(primary, primary),
     commitments: Object.assign(commitments, commitments),
+    perks: Object.assign(perks, perks),
 }
 
 export default investor

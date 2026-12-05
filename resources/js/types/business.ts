@@ -1330,6 +1330,8 @@ export type BusinessMapSetting = {
     }[];
     /** Null without `business.profile.update`. */
     save: { url: string; method: 'put' } | null;
+    /** The perk counter codes (PRK-R04); null while no place sells to the public. */
+    counter?: { url: string; method: 'get' } | null;
 };
 
 export type BusinessProfileProps = {

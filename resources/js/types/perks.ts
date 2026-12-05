@@ -67,3 +67,66 @@ export type DealPerk = {
     items: string[];
     ended: boolean;
 };
+
+type Link = { url: string; method: 'get' };
+
+/** One perk location and its counter code (PRK-R04); the QR is drawn on the server. */
+export type PerkLocation = {
+    site_id: string;
+    label: string;
+    street: string;
+    district: string;
+    code: { issued_at: string; svg: string } | null;
+    replace: { url: string; method: 'post' };
+};
+
+/** The owner's perk counter and the printable counter guide (PRK-R04). */
+export type PerkCounterProps = {
+    server_time: string;
+    shell_links: {
+        home: Link;
+        launcher: Link;
+        reports: Link | null;
+        readiness: Link | null;
+        market: Link | null;
+        profile: Link | null;
+    };
+    business_name: string;
+    phone: string | null;
+    perks: DealPerk[];
+    notice: string;
+    locations: PerkLocation[];
+    links: { counter: Link; guide: Link };
+};
+
+/** A perk the Investor holds now, with the uses left this month (PRK-R05, PRK-R07). */
+export type HeldPerk = {
+    business_id: string;
+    business_name: string;
+    uses_left: number;
+    perk: DealPerk & { id: string };
+};
+
+export type PerkScanProps = {
+    notice: string;
+    /** A counter code the phone's own camera opened, ready to check in. */
+    code: string | null;
+    held: HeldPerk[];
+    links: { scan: { url: string; method: 'post' }; back: Link };
+};
+
+/** The green screen (PRK-R05). */
+export type PerkUseProps = {
+    server_time: string;
+    use: {
+        id: string;
+        business_name: string;
+        site_label: string;
+        perk: DealPerk;
+        use_number: number;
+        scanned_at: string;
+        applied_at: string | null;
+        status: 'open' | 'applied';
+    };
+    links: { apply: { url: string; method: 'post' } | null; done: Link };
+};

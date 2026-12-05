@@ -504,6 +504,17 @@
     }
 }
 
+/* The perk green screen's moving stripes: a screenshot cannot move, so the cashier can tell. */
+@keyframes rz-perk-drift {
+    from {
+        background-position: 0 0;
+    }
+
+    to {
+        background-position: 120px 120px;
+    }
+}
+
 /*
  * WCAG 2.2 SC 2.4.7: whatever has keyboard focus always shows it. Many fields drop the browser's own
  * outline for a softer border; this ring, in the audience's accent, comes back for keyboard focus and
