@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Domain\Operations;
 
 /**
- * Raise flow arithmetic (BRS v4.1 ADM-R11): nearest-rank percentiles and shares, so every figure on
- * the admin page comes from the same rules as the raises listed beneath it.
+ * Raise flow arithmetic (BRS v4.1 ADM-R11): percentiles and shares, so every figure on the admin page
+ * comes from the same rules as the raises listed beneath it. Percentiles interpolate between the two
+ * nearest values, like Postgres percentile_cont, so the median here matches the CMA sandbox measure.
  */
 final class RaiseFlow
 {
@@ -17,7 +18,8 @@ final class RaiseFlow
     public const int DAY_LIMIT = 30;
 
     /**
-     * Nearest-rank percentile, to one decimal; null when there is nothing to measure.
+     * Continuous percentile (the median of two values is their mean), to one decimal; null when there
+     * is nothing to measure.
      *
      * @param  list<float>  $values
      */
@@ -27,9 +29,11 @@ final class RaiseFlow
             return null;
         }
         sort($values);
-        $rank = max(1, (int) ceil($percent / 100 * count($values)));
+        $position = $percent / 100 * (count($values) - 1);
+        $lower = (int) floor($position);
+        $upper = (int) ceil($position);
 
-        return round($values[$rank - 1], 1);
+        return round($values[$lower] + ($values[$upper] - $values[$lower]) * ($position - $lower), 1);
     }
 
     /**

@@ -177,7 +177,7 @@ describe('Admin market balance', () => {
 
         expect(
             screen.getByText(
-                'The first market balance is calculated at 06:00.',
+                'The first market balance is calculated at 06:00 Kigali.',
             ),
         ).toBeInTheDocument();
     });
