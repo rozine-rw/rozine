@@ -85,7 +85,7 @@ company.form = companyForm
 
 /**
 * @see \App\Http\Controllers\BusinessMapVisibilityController::map
-* @see app/Http/Controllers/BusinessMapVisibilityController.php:19
+* @see app/Http/Controllers/BusinessMapVisibilityController.php:18
 * @route '/business/{business}/profile/map'
 */
 export const map = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -100,7 +100,7 @@ map.definition = {
 
 /**
 * @see \App\Http\Controllers\BusinessMapVisibilityController::map
-* @see app/Http/Controllers/BusinessMapVisibilityController.php:19
+* @see app/Http/Controllers/BusinessMapVisibilityController.php:18
 * @route '/business/{business}/profile/map'
 */
 map.url = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -127,7 +127,7 @@ map.url = (args: { business: string | number } | [business: string | number ] | 
 
 /**
 * @see \App\Http\Controllers\BusinessMapVisibilityController::map
-* @see app/Http/Controllers/BusinessMapVisibilityController.php:19
+* @see app/Http/Controllers/BusinessMapVisibilityController.php:18
 * @route '/business/{business}/profile/map'
 */
 map.put = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -137,7 +137,7 @@ map.put = (args: { business: string | number } | [business: string | number ] | 
 
 /**
 * @see \App\Http\Controllers\BusinessMapVisibilityController::map
-* @see app/Http/Controllers/BusinessMapVisibilityController.php:19
+* @see app/Http/Controllers/BusinessMapVisibilityController.php:18
 * @route '/business/{business}/profile/map'
 */
 const mapForm = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -152,7 +152,7 @@ const mapForm = (args: { business: string | number } | [business: string | numbe
 
 /**
 * @see \App\Http\Controllers\BusinessMapVisibilityController::map
-* @see app/Http/Controllers/BusinessMapVisibilityController.php:19
+* @see app/Http/Controllers/BusinessMapVisibilityController.php:18
 * @route '/business/{business}/profile/map'
 */
 mapForm.put = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

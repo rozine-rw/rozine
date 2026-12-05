@@ -20,6 +20,13 @@ use Closure;
 interface PrimaryReservations
 {
     /**
+     * Every commitment, manual or automatic, may be withdrawn for a full refund for this long after it
+     * is confirmed, even once its raise is fully committed; money reaches the Business only after the
+     * last commitment's cooling-off ended (BRS v4.1 INV-R08, NOTE-R04).
+     */
+    public const int COOLING_OFF_HOURS = 12;
+
+    /**
      * Requires the caller's transaction and retained Business/current Investor/Party authority,
      * acquired before this call. Scopes the native target before decryption, then authenticates
      * the complete original root/revision history and confirmation binding under shared root
@@ -143,7 +150,7 @@ interface PrimaryReservations
      * LED-R02). Requires the caller transaction, which authorizes the Investor and journals the
      * command. Under the campaign's open lock, Business → campaign → all roots → commitments →
      * wallet, it refuses `COMMITMENT_LOCKED` once the live confirmed units reach 100% of the raise
-     * (funded or not), and `CAMPAIGN_CLOSED` once the raise closed or its window elapsed. Otherwise
+     * (funded or not) and the commitment's own 12-hour cooling-off (INV-R08) has ended, and `CAMPAIGN_CLOSED` once the raise closed or its window elapsed. Otherwise
      * it refunds the exact principal fee-free, as `refund`, and retires the commitment's claim so
      * other Investors can take the withdrawn units. A replay returns the retained refund.
      */

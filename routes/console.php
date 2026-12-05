@@ -17,12 +17,16 @@ Schedule::command('audits:request-monthly')->hourly()->withoutOverlapping(30);
 
 Schedule::command('audits:request-flash')->hourly()->withoutOverlapping(30);
 
+Schedule::command('audits:request-statement-reviews')->everyTenMinutes()->withoutOverlapping(10);
+
 Schedule::command('audits:alert-overdue-flash')->everyFiveMinutes()->withoutOverlapping(10);
 
 Schedule::command('auditors:remind-renewals')->hourly()->withoutOverlapping(30);
 
 Schedule::command('readiness:evaluate')->hourly()->withoutOverlapping(30);
 Schedule::command('business:remind-visit-ready')->hourly()->withoutOverlapping(30);
+
+Schedule::command('arrears:alert-par30')->hourly()->withoutOverlapping(30);
 
 Schedule::command('complaints:notify-breaches')->everyFiveMinutes()->withoutOverlapping(10);
 
@@ -39,6 +43,10 @@ Schedule::command('screening:run')->hourly()->withoutOverlapping(30);
 Schedule::command('primary:expire-reservations')->everyMinute()->withoutOverlapping(5);
 
 Schedule::command('cart:expire-checkouts')->everyMinute()->withoutOverlapping(5);
+
+// Automatic investing (BRS v4.1 INV-R04): place waiting money every five minutes, remind budgets daily from 09:00 Kigali.
+Schedule::command('primary:auto-invest')->everyFiveMinutes()->withoutOverlapping(10);
+Schedule::command('primary:remind-budgets')->dailyAt('09:00')->timezone('Africa/Kigali')->withoutOverlapping(30);
 
 Schedule::command('secondary:expire')->everyMinute()->withoutOverlapping(5);
 

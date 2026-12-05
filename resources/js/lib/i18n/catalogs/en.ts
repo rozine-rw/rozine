@@ -2388,6 +2388,10 @@ const en = {
         "A held business's monthly report is sealed",
     'admin.messaging.trigger.primary.raise_funded':
         'A raise the investor committed to is fully funded',
+    'admin.messaging.trigger.primary.automatic_commitment':
+        'Automatic investing commits money for the investor',
+    'admin.messaging.trigger.wallet.budget_reminder':
+        'The investor is short of their monthly investing budget',
     'admin.messaging.trigger.primary.commitment_confirmed':
         'The investor confirms a purchase',
     'admin.messaging.trigger.primary.holding_issued':
@@ -3230,6 +3234,9 @@ const en = {
     'admin.today.attention.notes_late': 'Notes late on payment',
     'admin.today.attention.notes_default_risk': 'Notes at default risk',
     'admin.today.attention.frozen_accounts': 'Frozen accounts',
+    'admin.today.par30_alert':
+        'PAR30 is {percent}%, at or above the {threshold}% internal alert. Every console user is e-mailed once a day until it falls below. The sandbox target is below {target}%.',
+    'admin.today.par30_open': 'Open arrears and defaults',
     'admin.today.attention.complaints_late': 'Complaints past a clock',
     'admin.today.breaks.title': 'Reconciliation breaks',
     'admin.today.breaks.caption':
@@ -4706,6 +4713,10 @@ const en = {
         "A fail is a red flag: Rozine's team is alerted and investors in this business get a notice.",
     'auditor.visit.seal.confirm':
         "I visited the premises in person and this record is true and complete. Once sealed it can't be changed.",
+    'auditor.visit.recap.review_title': 'Check everything before you seal',
+    'auditor.visit.recap.review_lead':
+        'This is the full record of your visit. Once sealed it cannot be changed.',
+    'auditor.visit.business_file': 'Business file and history',
     'auditor.visit.recap.title': 'What you recorded',
     'auditor.visit.recap.stock':
         'Counted RWF {counted} · declared RWF {declared}',
@@ -6347,6 +6358,24 @@ const en = {
         "I confirm the entity's beneficial owners have been disclosed and that the funds are not the proceeds of crime.",
     'investor.kyc.target':
         "I understand the Rozine Plus return is a target, not a guarantee, that notes are held in the entity's own name, and that Rozine does not hold capital on its balance sheet.",
+    'investor.kyc.check.title': 'Check your details',
+    'investor.kyc.check.subtitle':
+        "This is everything you're sending for verification. Edit anything that's wrong, then submit.",
+    'investor.kyc.check.continue': 'Review my details',
+    'investor.kyc.check.edit': 'Edit',
+    'investor.kyc.check.edit_step': 'Edit {step}',
+    'investor.kyc.check.uploaded': 'Uploaded',
+    'investor.kyc.check.missing': 'Not uploaded yet',
+    'investor.kyc.check.front': 'ID front',
+    'investor.kyc.check.back': 'ID back',
+    'investor.kyc.check.passport': 'Passport photo page',
+    'investor.kyc.check.selfie': 'Selfie',
+    'investor.kyc.check.licence_certificate': 'ICPAR licence certificate',
+    'investor.kyc.check.certificate': 'Certificate of incorporation',
+    'investor.kyc.check.resolution': 'Board resolution',
+    'investor.kyc.check.declarations': 'Declarations',
+    'investor.kyc.check.confirmed': 'Both confirmed',
+    'investor.kyc.check.not_confirmed': 'Not yet confirmed',
     'investor.kyc.submit': 'Submit for verification',
     'investor.kyc.previous': 'Previous step',
     'investor.kyc.submitted_notice':
@@ -6689,7 +6718,7 @@ const en = {
     'investor.profile.member_since': 'Member since {date}',
     'investor.profile.item.linked': 'Linked accounts',
     'investor.profile.item.statements': 'Statements & tax',
-    'investor.profile.item.automation': 'Auto-Deploy',
+    'investor.profile.item.automation': 'Automatic investing',
     'investor.profile.item.verification': 'Identity verification',
     'investor.profile.item.terms': 'Terms & Conditions',
     'investor.profile.item.privacy': 'Privacy Note',
@@ -7054,14 +7083,63 @@ const en = {
     'investor.profile.linked.submit': 'Link account',
     'investor.profile.linked.footnote':
         'Rozine sends a one-off verification debit. Payouts only ever reach an account in your own name.',
-    'investor.profile.automation.gated_title':
-        "Auto-Deploy isn't available yet",
-    'investor.profile.automation.gated_body':
-        'It needs product, fee and legal approval before Rozine can invest on your behalf.',
-    'investor.profile.automation.intro':
-        'Auto-Deploy would let Rozine reserve notes in new raises for you, within rules you set. Until it is approved, every investment is one you choose and confirm yourself.',
-    'investor.profile.automation.nothing_runs':
-        'Nothing is set up, running or charged for Auto-Deploy on your account.',
+    'investor.profile.automation.unavailable_title':
+        'Verify your identity first',
+    'investor.profile.automation.unavailable_body':
+        'Automatic investing starts once your identity is verified and your wallet is open.',
+    'investor.profile.automation.intro_retail':
+        'Rozine places the money in your main wallet into new raises for you, by published rules that are the same for everyone. You choose a monthly budget, a style and whether to reinvest. You never pick labels, terms or sectors, but you may exclude sectors.',
+    'investor.profile.automation.intro_institution':
+        "Auto-Deploy places your institution's main-wallet money into new raises by published rules that are the same for every investor, up to 25% of any one raise. Rozine never recommends a business: you set the budget, the style and the sectors to exclude.",
+    'investor.profile.automation.switch': 'Automatic investing',
+    'investor.profile.automation.switch_on':
+        'On. Every automatic commitment is notified and can be withdrawn within 12 hours.',
+    'investor.profile.automation.switch_off':
+        'Off. Switching off never cancels a commitment already made.',
+    'investor.profile.automation.budget': 'Monthly budget (RWF)',
+    'investor.profile.automation.budget_help':
+        'The least you plan to put to work each month. It never limits investing: everything in your main wallet is invested. From day {day} we remind you if you are short of it.',
+    'investor.profile.automation.institution_minimum':
+        'An institution distributes at least {amount} a month while Auto-Deploy is on. You committed {committed} at sign-up.',
+    'investor.profile.automation.style': 'Investing style',
+    'investor.profile.automation.style_steady': 'Steady',
+    'investor.profile.automation.style_steady_line':
+        'At most 10% of your money in Distressed notes.',
+    'investor.profile.automation.style_balanced': 'Balanced',
+    'investor.profile.automation.style_balanced_line':
+        'At most 25% of your money in Distressed notes. The default.',
+    'investor.profile.automation.style_ambitious': 'Ambitious',
+    'investor.profile.automation.style_ambitious_line':
+        'At most 40% of your money in Distressed notes.',
+    'investor.profile.automation.style_ten_businesses':
+        'No Distressed note is bought until you hold 10 businesses. Strong and Stable raises are open to every style. No style promises a return.',
+    'investor.profile.automation.reinvest': 'Reinvest balance',
+    'investor.profile.automation.reinvest_help':
+        'Payouts and repaid principal reaching your main wallet are invested by the same rules. Sale proceeds never are.',
+    'investor.profile.automation.exclude': 'Sectors to exclude',
+    'investor.profile.automation.exclude_help':
+        'For faith or ethical reasons. Raises in these sectors are never bought for you.',
+    'investor.profile.automation.exclude_empty':
+        'No raise is listed yet, so there are no sectors to choose from.',
+    'investor.profile.automation.save': 'Save settings',
+    'investor.profile.automation.saving': 'Saving…',
+    'investor.profile.automation.saved':
+        'Saved. Your settings apply to the next commitment.',
+    'investor.profile.automation.money_back': 'Get my money back',
+    'investor.profile.automation.money_back_help':
+        'If you switch off now, this is what comes back to your wallet.',
+    'investor.profile.automation.money_back_committed':
+        'Committed to raises not yet paid out',
+    'investor.profile.automation.money_back_notes': {
+        one: 'Still due on {count} note',
+        other: 'Still due on {count} notes',
+    },
+    'investor.profile.automation.money_back_by':
+        'All of it back by {date}, as the notes mature.',
+    'investor.profile.automation.recent': 'Automatic commitments',
+    'investor.profile.automation.recent_empty':
+        'None yet. They show here as soon as money is placed for you.',
+    'investor.profile.automation.recent_unknown': 'A raise',
     'investor.profile.automation.next': 'Choose a deal yourself',
     'investor.profile.statements.intro':
         'Download portfolio statements and tax summaries. Each is generated from your verified transaction history.',
@@ -8779,6 +8857,15 @@ const en = {
         one: 'You committed {amount} to {business} for {count} note, at a {rate}% earnings fee. Reference {reference}.',
         other: 'You committed {amount} to {business} for {count} notes, at a {rate}% earnings fee. Reference {reference}.',
     },
+    'investor.notices.primary.automatic_commitment.title':
+        'Automatic commitment',
+    'investor.notices.primary.automatic_commitment.body': {
+        one: 'Automatic investing committed {amount} to {business} ({label}, {term} months, {rate}%) for {count} note. You can withdraw it within 12 hours.',
+        other: 'Automatic investing committed {amount} to {business} ({label}, {term} months, {rate}%) for {count} notes. You can withdraw it within 12 hours.',
+    },
+    'investor.notices.wallet.budget_reminder.title': 'Top up to your budget',
+    'investor.notices.wallet.budget_reminder.body':
+        'Add {gap} to reach your monthly investing budget of {budget}.',
     'investor.notices.primary.holding_issued.title': 'Investment confirmed',
     'investor.notices.primary.holding_issued.body': {
         one: 'Your {count} note in {business} is issued: {amount} invested, {maturity} expected at maturity on {date}.',
@@ -9693,6 +9780,40 @@ const en = {
     'admin.primary.lifecycle.closing_pending_settlement': 'Closing',
     'admin.primary.trend.last_14': 'Last 14 days',
     'admin.primary.more': 'More live raises',
+    'admin.adoption.title': 'Automatic investing adoption',
+    'admin.adoption.caption':
+        'How investors set up automatic investing, read live. Aggregates only: any group of fewer than {count} investors is hidden.',
+    'admin.adoption.groups': 'Investor group',
+    'admin.adoption.group.all': 'Everyone',
+    'admin.adoption.group.retail': 'Retail',
+    'admin.adoption.group.institution': 'Institutions',
+    'admin.adoption.hidden':
+        'Fewer than {count} investors in this group, so its figures are hidden.',
+    'admin.adoption.settings_hidden':
+        'Fewer than {count} investors have it on, so their settings are hidden.',
+    'admin.adoption.status_title': '{count} investors · {enabled} with it on',
+    'admin.adoption.status.on': 'On',
+    'admin.adoption.status.switched_off': 'Switched off',
+    'admin.adoption.status.opted_out': 'Never switched on',
+    'admin.adoption.styles_title': 'Investing style',
+    'admin.adoption.style.steady': 'Steady',
+    'admin.adoption.style.balanced': 'Balanced',
+    'admin.adoption.style.ambitious': 'Ambitious',
+    'admin.adoption.budgets_title': 'Monthly budget',
+    'admin.adoption.budget.under_50k': 'Under RWF 50,000',
+    'admin.adoption.budget.50k_200k': 'RWF 50,000 to 200,000',
+    'admin.adoption.budget.200k_1m': 'RWF 200,000 to 1M',
+    'admin.adoption.budget.1m_30m': 'RWF 1M to 30M',
+    'admin.adoption.budget.30m_up': 'RWF 30M and more',
+    'admin.adoption.excluded_title': 'Sectors excluded',
+    'admin.adoption.none': 'None yet.',
+    'admin.adoption.reinvest': '"Reinvest balance" is on for {pct}% of them.',
+    'admin.adoption.reached':
+        '{pct}% of investors with it on reached their monthly budget in {month}.',
+    'admin.adoption.reached_hidden':
+        'Too few investors had it on in {month} to show who reached their budget.',
+    'admin.adoption.weekly': 'Share with it on, by week',
+    'admin.adoption.monthly': 'Share with it on, by month',
     'admin.primary.empty_title': 'No live raises',
     'admin.primary.empty_body':
         'A raise appears here once its publication is rated and live.',
@@ -9803,9 +9924,15 @@ const en = {
     'admin.institutions.approved_by': '{date} by {name}',
     'admin.institutions.auto_deploy': 'Auto-Deploy',
     'admin.institutions.auto_deploy_on': 'Auto-Deploy is on',
+    'admin.institutions.auto_deploy_paused': 'Auto-Deploy is switched off',
     'admin.institutions.auto_deploy_off': 'Auto-Deploy is not set up yet',
     'admin.institutions.auto_deploy_body':
-        'The institution commits {amount} a month. Its own investing rules, its limit per commitment and each automatic commitment will show here.',
+        "The institution committed {amount} a month at KYB. Auto-Deploy places its main-wallet money by Rozine's published rules, the same for every investor.",
+    'admin.institutions.auto_deploy_settings':
+        'Budget {budget} a month · {style} · {reinvest} · Excluded: {excluded}',
+    'admin.institutions.auto_deploy_reinvest_on': 'reinvests payouts',
+    'admin.institutions.auto_deploy_reinvest_off':
+        'keeps payouts in the wallet',
     'admin.institutions.raises': 'Share of each raise',
     'admin.institutions.raises_empty':
         'No commitments or holdings in any raise yet.',
@@ -10173,10 +10300,11 @@ const en = {
     'admin.servicing.stats.par30': 'PAR30',
     'admin.servicing.stats.outstanding': 'Principal outstanding',
     'admin.servicing.stats.at_risk': 'More than 30 days late',
-    'admin.servicing.par30.threshold': 'Threshold {threshold}%',
+    'admin.servicing.par30.threshold':
+        'Alert at {threshold}% · target below {target}%',
     'admin.servicing.par30.none_owed': 'Nothing owed',
     'admin.servicing.par30.exceeded':
-        'PAR30 is above the {threshold}% threshold. Review the late notes below.',
+        'PAR30 has reached the {threshold}% internal alert. Every console user is e-mailed once a day until it falls below. The sandbox target is below {target}%.',
     'admin.servicing.empty_title': 'No notes are repaying',
     'admin.servicing.empty_body':
         'Notes appear here once a raise is disbursed and repayments begin.',

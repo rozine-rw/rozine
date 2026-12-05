@@ -1,4 +1,5 @@
 import { AdminFrame } from '@/components/admin/admin-frame';
+import { AutomaticAdoptionPanel } from '@/components/admin/automatic-adoption';
 import { SearchEmpty } from '@/components/admin/search-empty';
 import { TrendRange } from '@/components/admin/trend-range';
 import {
@@ -210,6 +211,7 @@ export default function AdminPrimaryMarket(props: AdminPrimaryMarketProps) {
                     <Row key={raise.id} raise={raise} />
                 ))}
             </TableCard>
+            <AutomaticAdoptionPanel adoption={props.adoption} />
         </AdminFrame>
     );
 }

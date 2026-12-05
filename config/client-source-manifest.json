@@ -466,6 +466,7 @@
         "resources/js/components/admin/applications/application-status.tsx",
         "resources/js/components/admin/applications/release-panel.tsx",
         "resources/js/components/admin/applications/review-drawer.tsx",
+        "resources/js/components/admin/automatic-adoption.tsx",
         "resources/js/components/admin/broadcast-panel.tsx",
         "resources/js/components/admin/disbursements/command-stage.tsx",
         "resources/js/components/admin/disbursements/disbursement-drawer.tsx",
@@ -952,10 +953,10 @@
         "resources/js/pages/welcome.tsx"
     ],
     "counts": {
-        "totalTrackedSources": 921,
+        "totalTrackedSources": 922,
         "generated": 408,
         "declarationOnly": 23,
-        "authoredExecutable": 490
+        "authoredExecutable": 491
     },
-    "coverageSetSha256": "f5e36c0f581a6bd5d9cbac90ffe3407862bbdebc10e689390be744ee4230c37c"
+    "coverageSetSha256": "9327270c6bd58dbe551d37373f818db76252b59ed341ec177a2f515c82bcfc86"
 }

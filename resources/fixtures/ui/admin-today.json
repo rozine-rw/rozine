@@ -1,6 +1,7 @@
 {
     "component": "admin/today",
     "props": {
+        "par30_alert": null,
         "viewer": {
             "id": "stf_01",
             "name": "A. Diane",

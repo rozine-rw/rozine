@@ -2488,6 +2488,10 @@ const rw: Catalog = {
         'Raporo y’ukwezi y’ikigo ufitemo imigabane ifunzwe',
     'admin.messaging.trigger.primary.raise_funded':
         'Ikusanya umushoramari yiyemeje ryuzuye',
+    'admin.messaging.trigger.primary.automatic_commitment':
+        "Gushora mu buryo bwikora byashoye amafaranga y'umushoramari",
+    'admin.messaging.trigger.wallet.budget_reminder':
+        "Umushoramari ntaragera ku ngengo y'imari ye ya buri kwezi",
     'admin.messaging.trigger.primary.commitment_confirmed':
         'Umushoramari yemeje kugura',
     'admin.messaging.trigger.primary.holding_issued':
@@ -3380,6 +3384,9 @@ const rw: Catalog = {
     'admin.today.attention.notes_late': 'Inyandiko zatinze kwishyurwa',
     'admin.today.attention.notes_default_risk': 'Inyandiko zishobora kunanirwa',
     'admin.today.attention.frozen_accounts': 'Konti zahagaritswe',
+    'admin.today.par30_alert':
+        'PAR30 ni {percent}%, igeze cyangwa irenze iburira ry’imbere rya {threshold}%. Buri mukoresha wa konsole yohererezwa imeyili rimwe ku munsi kugeza igabanutse. Intego ya sandbox ni munsi ya {target}%.',
+    'admin.today.par30_open': 'Fungura ibirarane n’ibyananiranye',
     'admin.today.attention.complaints_late': 'Ibirego byarengeje igihe',
     'admin.today.breaks.title': 'Ibitandukanye mu guhuza konti',
     'admin.today.breaks.caption':
@@ -4881,6 +4888,10 @@ const rw: Catalog = {
         "Gutsindwa ni ikimenyetso cy'akaga: itsinda rya Rozine riramenyeshwa kandi abashoramari b'ubu bucuruzi bahabwa ubutumwa.",
     'auditor.visit.seal.confirm':
         'Nasuye aho bakorera ubwanjye kandi ibi byanditswe ni ukuri kandi byuzuye. Nibimara gufungwa ntibishobora guhinduka.',
+    'auditor.visit.recap.review_title': 'Genzura byose mbere yo gufunga',
+    'auditor.visit.recap.review_lead':
+        'Iyi ni raporo yuzuye y’uruzinduko rwawe. Nimara kuyifunga ntishobora guhinduka.',
+    'auditor.visit.business_file': 'Dosiye n’amateka by’ikigo',
     'auditor.visit.recap.title': 'Ibyo wanditse',
     'auditor.visit.recap.stock':
         'Byabaruwe RWF {counted} · byatangajwe RWF {declared}',
@@ -6567,6 +6578,24 @@ const rw: Catalog = {
         "Nemeza ko ba nyir'ikigo nyakuri bagaragajwe kandi ko amafaranga atavuye mu byaha.",
     'investor.kyc.target':
         "Numva ko inyungu ya Rozine Plus ari intego, atari isezerano, ko impapuro zibikwa mu izina ry'ikigo, kandi ko Rozine idafata igishoro mu mari yayo.",
+    'investor.kyc.check.title': 'Reba amakuru yawe',
+    'investor.kyc.check.subtitle':
+        'Ibi ni byose wohereza kugira ngo bigenzurwe. Kosora ibitari byo, hanyuma wohereze.',
+    'investor.kyc.check.continue': 'Reba amakuru yanjye',
+    'investor.kyc.check.edit': 'Hindura',
+    'investor.kyc.check.edit_step': 'Hindura {step}',
+    'investor.kyc.check.uploaded': 'Byoherejwe',
+    'investor.kyc.check.missing': 'Ntibiroherezwa',
+    'investor.kyc.check.front': "Imbere h'indangamuntu",
+    'investor.kyc.check.back': "Inyuma h'indangamuntu",
+    'investor.kyc.check.passport': "Ipaji y'ifoto ya pasiporo",
+    'investor.kyc.check.selfie': 'Ifoto yawe (selfie)',
+    'investor.kyc.check.licence_certificate': "Icyemezo cy'uruhushya rwa ICPAR",
+    'investor.kyc.check.certificate': "Icyemezo cy'iyandikwa",
+    'investor.kyc.check.resolution': "Icyemezo cy'inama y'ubutegetsi",
+    'investor.kyc.check.declarations': 'Ibyemezo',
+    'investor.kyc.check.confirmed': 'Byombi byemejwe',
+    'investor.kyc.check.not_confirmed': 'Ntibiremezwa',
     'investor.kyc.submit': 'Ohereza kugira ngo bigenzurwe',
     'investor.kyc.previous': 'Intambwe ibanza',
     'investor.kyc.submitted_notice':
@@ -6914,7 +6943,7 @@ const rw: Catalog = {
     'investor.profile.member_since': 'Umunyamuryango kuva {date}',
     'investor.profile.item.linked': 'Konti zahujwe',
     'investor.profile.item.statements': "Inyandiko z'imari n'imisoro",
-    'investor.profile.item.automation': 'Auto-Deploy',
+    'investor.profile.item.automation': 'Gushora mu buryo bwikora',
     'investor.profile.item.verification': "Igenzura ry'umwirondoro",
     'investor.profile.item.terms': "Amabwiriza n'Amategeko",
     'investor.profile.item.privacy': 'Itangazo ku Ibanga',
@@ -7301,13 +7330,63 @@ const rw: Catalog = {
     'investor.profile.linked.submit': 'Huza konti',
     'investor.profile.linked.footnote':
         'Rozine ikora igikorwa kimwe cyo kugenzura. Ubwishyu bugera gusa kuri konti iri mu izina ryawe.',
-    'investor.profile.automation.gated_title': 'Auto-Deploy ntiraboneka',
-    'investor.profile.automation.gated_body':
-        "Ikeneye kwemezwa ku bijyanye n'igicuruzwa, amafaranga n'amategeko mbere y'uko Rozine ishora imari mu izina ryawe.",
-    'investor.profile.automation.intro':
-        'Auto-Deploy yakwemerera Rozine kugufatira impapuro mu bikorwa bishya byo gukusanya imari, ukurikije amategeko ushyizeho. Kugeza yemejwe, buri shoramari urihitamo ukaryemeza ubwawe.',
-    'investor.profile.automation.nothing_runs':
-        'Nta kintu cya Auto-Deploy cyashyizweho, gikora cyangwa cyishyuzwa kuri konti yawe.',
+    'investor.profile.automation.unavailable_title':
+        'Banza wemeze umwirondoro wawe',
+    'investor.profile.automation.unavailable_body':
+        "Gushora mu buryo bwikora bitangira umwirondoro wawe umaze kwemezwa n'ikofi yawe ifunguye.",
+    'investor.profile.automation.intro_retail':
+        "Rozine ishora amafaranga ari mu ikofi yawe nkuru mu bikorwa bishya, hakurikijwe amategeko yatangajwe, amwe kuri bose. Uhitamo ingengo y'imari ya buri kwezi, uburyo, no kongera gushora. Ntuhitamo ibyiciro cyangwa igihe, ariko ushobora gukuramo inzego.",
+    'investor.profile.automation.intro_institution':
+        "Auto-Deploy ishora amafaranga y'ikigo cyawe ari mu ikofi nkuru mu bikorwa bishya, hakurikijwe amategeko amwe kuri bose, kugeza kuri 25% by'igikorwa kimwe. Rozine ntigira inama ku bucuruzi: ni wowe ushyiraho ingengo y'imari, uburyo n'inzego zikurwamo.",
+    'investor.profile.automation.switch': 'Gushora mu buryo bwikora',
+    'investor.profile.automation.switch_on':
+        'Birakora. Buri shoramari ryikora rimenyeshwa kandi rishobora gukurwaho mu masaha 12.',
+    'investor.profile.automation.switch_off':
+        'Ntibikora. Kubihagarika ntibikuraho ishoramari ryamaze gukorwa.',
+    'investor.profile.automation.budget': "Ingengo y'imari ya buri kwezi (RWF)",
+    'investor.profile.automation.budget_help':
+        'Amafaranga make uteganya gushora buri kwezi. Ntabwo bigabanya ishoramari: ibiri mu ikofi nkuru byose birashorwa. Guhera ku itariki {day} turakwibutsa niba atageze.',
+    'investor.profile.automation.institution_minimum':
+        'Ikigo gitanga nibura {amount} buri kwezi igihe Auto-Deploy ikora. Wiyemeje {committed} wiyandikisha.',
+    'investor.profile.automation.style': 'Uburyo bwo gushora',
+    'investor.profile.automation.style_steady': 'Bwitonze',
+    'investor.profile.automation.style_steady_line':
+        "Nibura 10% gusa by'amafaranga yawe muri Distressed.",
+    'investor.profile.automation.style_balanced': 'Buringaniye',
+    'investor.profile.automation.style_balanced_line':
+        "Nibura 25% gusa by'amafaranga yawe muri Distressed. Ni bwo busanzwe.",
+    'investor.profile.automation.style_ambitious': 'Bushize amanga',
+    'investor.profile.automation.style_ambitious_line':
+        "Nibura 40% gusa by'amafaranga yawe muri Distressed.",
+    'investor.profile.automation.style_ten_businesses':
+        'Nta Distressed igurwa utaragira ubucuruzi 10. Strong na Stable zifunguriye uburyo bwose. Nta buryo busezeranya inyungu.',
+    'investor.profile.automation.reinvest': 'Kongera gushora asigaye',
+    'investor.profile.automation.reinvest_help':
+        "Ubwishyu n'igishoro cyishyuwe bigera mu ikofi nkuru birashorwa hakurikijwe amategeko amwe. Amafaranga y'ibyagurishijwe ntashorwa.",
+    'investor.profile.automation.exclude': 'Inzego zikurwamo',
+    'investor.profile.automation.exclude_help':
+        'Kubera imyemerere cyangwa indangagaciro. Ibikorwa byo muri izi nzego ntibizigera bigurwa mu izina ryawe.',
+    'investor.profile.automation.exclude_empty':
+        'Nta gikorwa kiratangazwa, nta nzego zo guhitamo.',
+    'investor.profile.automation.save': 'Bika',
+    'investor.profile.automation.saving': 'Biri kubikwa…',
+    'investor.profile.automation.saved':
+        'Byabitswe. Igenamiterere ryawe rizakurikizwa ku ishoramari rikurikira.',
+    'investor.profile.automation.money_back': 'Subizwa amafaranga yanjye',
+    'investor.profile.automation.money_back_help':
+        'Uhagaritse ubu, ibi ni byo bizagaruka mu ikofi yawe.',
+    'investor.profile.automation.money_back_committed':
+        'Ayashowe mu bikorwa bitarishyurwa',
+    'investor.profile.automation.money_back_notes': {
+        one: 'Ibisigaye ku nyandiko {count}',
+        other: 'Ibisigaye ku nyandiko {count}',
+    },
+    'investor.profile.automation.money_back_by':
+        'Byose bizaba byagarutse bitarenze {date}.',
+    'investor.profile.automation.recent': 'Ishoramari ryikora',
+    'investor.profile.automation.recent_empty':
+        'Nta na rimwe kugeza ubu. Bizagaragara hano amafaranga akimara gushorwa.',
+    'investor.profile.automation.recent_unknown': 'Igikorwa',
     'investor.profile.automation.next': 'Hitamo umushinga ubwawe',
     'investor.profile.statements.intro':
         "Kuramo inyandiko z'ishoramari n'incamake z'imisoro. Buri imwe ikorwa hashingiwe ku mateka yemejwe y'ibikorwa byawe.",
@@ -9121,6 +9200,15 @@ const rw: Catalog = {
         one: 'Wiyemeje {amount} muri {business} ku rupapuro {count}, ku kiguzi cya {rate}% ku nyungu. Nimero {reference}.',
         other: 'Wiyemeje {amount} muri {business} ku mpapuro {count}, ku kiguzi cya {rate}% ku nyungu. Nimero {reference}.',
     },
+    'investor.notices.primary.automatic_commitment.title': 'Ishoramari ryikora',
+    'investor.notices.primary.automatic_commitment.body': {
+        one: 'Gushora mu buryo bwikora byashoye {amount} muri {business} ({label}, amezi {term}, {rate}%) ku nyandiko {count}. Ushobora kubikuraho mu masaha 12.',
+        other: 'Gushora mu buryo bwikora byashoye {amount} muri {business} ({label}, amezi {term}, {rate}%) ku nyandiko {count}. Ushobora kubikuraho mu masaha 12.',
+    },
+    'investor.notices.wallet.budget_reminder.title':
+        "Uzuza ingengo y'imari yawe",
+    'investor.notices.wallet.budget_reminder.body':
+        "Ongeraho {gap} kugira ngo ugere ku ngengo y'imari ya buri kwezi ya {budget}.",
     'investor.notices.primary.holding_issued.title': 'Ishoramari ryemejwe',
     'investor.notices.primary.holding_issued.body': {
         one: 'Urupapuro rwawe {count} muri {business} rwatanzwe: washoye {amount}, witeze {maturity} ku itariki {date}.',
@@ -10002,6 +10090,42 @@ const rw: Catalog = {
     'admin.primary.lifecycle.closing_pending_settlement': 'Birarangira',
     'admin.primary.trend.last_14': 'Iminsi 14 ishize',
     'admin.primary.more': 'Ubundi bukusanyamari buri gukorwa',
+    'admin.adoption.title': 'Uko gushora mu buryo bwikora kwakiriwe',
+    'admin.adoption.caption':
+        'Uko abashoramari bashyiraho gushora mu buryo bwikora, bisomwa ako kanya. Imibare rusange gusa: itsinda rifite abashoramari batageze kuri {count} rirahishwa.',
+    'admin.adoption.groups': "Itsinda ry'abashoramari",
+    'admin.adoption.group.all': 'Bose',
+    'admin.adoption.group.retail': 'Abantu ku giti cyabo',
+    'admin.adoption.group.institution': 'Ibigo',
+    'admin.adoption.hidden':
+        'Iri tsinda rifite abashoramari batageze kuri {count}, imibare yaryo irahishwa.',
+    'admin.adoption.settings_hidden':
+        'Abashoramari babikoresha ntibageze kuri {count}, igenamiterere ryabo rirahishwa.',
+    'admin.adoption.status_title':
+        'Abashoramari {count} · {enabled} barabikoresha',
+    'admin.adoption.status.on': 'Birakora',
+    'admin.adoption.status.switched_off': 'Byahagaritswe',
+    'admin.adoption.status.opted_out': 'Ntibyigeze bifungurwa',
+    'admin.adoption.styles_title': 'Uburyo bwo gushora',
+    'admin.adoption.style.steady': 'Bitekanye',
+    'admin.adoption.style.balanced': 'Biringaniye',
+    'admin.adoption.style.ambitious': 'Bifite intego ndende',
+    'admin.adoption.budgets_title': "Ingengo y'imari ya buri kwezi",
+    'admin.adoption.budget.under_50k': 'Munsi ya RWF 50,000',
+    'admin.adoption.budget.50k_200k': 'RWF 50,000 kugeza 200,000',
+    'admin.adoption.budget.200k_1m': 'RWF 200,000 kugeza 1M',
+    'admin.adoption.budget.1m_30m': 'RWF 1M kugeza 30M',
+    'admin.adoption.budget.30m_up': 'RWF 30M no hejuru',
+    'admin.adoption.excluded_title': 'Inzego zakuweho',
+    'admin.adoption.none': 'Nta na kimwe kugeza ubu.',
+    'admin.adoption.reinvest':
+        '"Ongera ushore amafaranga asigaye" birakora kuri {pct}% muri bo.',
+    'admin.adoption.reached':
+        "{pct}% by'abashoramari babikoresha bageze ku ngengo y'imari yabo ya buri kwezi muri {month}.",
+    'admin.adoption.reached_hidden':
+        "Abashoramari babikoreshaga muri {month} ni bake cyane ku buryo hatagaragazwa abageze ku ngengo y'imari yabo.",
+    'admin.adoption.weekly': 'Igice kibikoresha, buri cyumweru',
+    'admin.adoption.monthly': 'Igice kibikoresha, buri kwezi',
     'admin.primary.empty_title': 'Nta bukusanyamari buri gukorwa',
     'admin.primary.empty_body':
         'Ubukusanyamari bugaragara hano iyo itangazwa ryabwo rimaze guhabwa amanota no gufungurwa.',
@@ -10114,9 +10238,14 @@ const rw: Catalog = {
     'admin.institutions.approved_by': '{date} na {name}',
     'admin.institutions.auto_deploy': 'Auto-Deploy',
     'admin.institutions.auto_deploy_on': 'Auto-Deploy irakora',
-    'admin.institutions.auto_deploy_off': 'Auto-Deploy ntiragenwa',
+    'admin.institutions.auto_deploy_paused': 'Auto-Deploy yahagaritswe',
+    'admin.institutions.auto_deploy_off': 'Auto-Deploy ntiriteguwa',
     'admin.institutions.auto_deploy_body':
-        'Ikigo cyiyemeje {amount} buri kwezi. Amategeko yacyo yo gushora, igipimo cyacyo kuri buri kwiyemeza na buri kwiyemeza kwikora bizagaragara hano.',
+        "Ikigo cyiyemeje {amount} buri kwezi muri KYB. Auto-Deploy ishora amafaranga y'ikofi nkuru hakurikijwe amategeko ya Rozine, amwe kuri bose.",
+    'admin.institutions.auto_deploy_settings':
+        'Ingengo {budget} buri kwezi · {style} · {reinvest} · Byakuweho: {excluded}',
+    'admin.institutions.auto_deploy_reinvest_on': 'yongera gushora ubwishyu',
+    'admin.institutions.auto_deploy_reinvest_off': 'igumana ubwishyu mu ikofi',
     'admin.institutions.raises': 'Umugabane kuri buri gukusanya',
     'admin.institutions.raises_empty':
         'Nta kwiyemeza cyangwa imigabane mu gukusanya kurahari.',
@@ -10495,10 +10624,11 @@ const rw: Catalog = {
     'admin.servicing.stats.par30': 'PAR30',
     'admin.servicing.stats.outstanding': 'Igishoro gisigaye',
     'admin.servicing.stats.at_risk': 'Byakererewe iminsi irenga 30',
-    'admin.servicing.par30.threshold': 'Igipimo ntarengwa {threshold}%',
+    'admin.servicing.par30.threshold':
+        'Iburira kuri {threshold}% · intego munsi ya {target}%',
     'admin.servicing.par30.none_owed': 'Nta deni',
     'admin.servicing.par30.exceeded':
-        'PAR30 irenze igipimo cya {threshold}%. Reba inguzanyo zakererewe ziri hasi.',
+        'PAR30 yageze ku iburira ry’imbere rya {threshold}%. Buri mukoresha wa konsole yohererezwa imeyili rimwe ku munsi kugeza igabanutse. Intego ya sandbox ni munsi ya {target}%.',
     'admin.servicing.empty_title': 'Nta nguzanyo iri kwishyurwa',
     'admin.servicing.empty_body':
         'Inguzanyo zigaragara hano iyo amafaranga yakusanyijwe atanzwe kandi ubwishyu bugatangira.',

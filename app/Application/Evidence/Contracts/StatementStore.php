@@ -75,6 +75,22 @@ interface StatementStore
      */
     public function requestReview(int $actorId, string $businessId, array $binding, string $reason, string $requestId): array;
 
+    /**
+     * Requests the statement review without staff once the Business's saved figures are ready for one
+     * and have not been verified. At most one automatic request is made per saved set of figures, so a
+     * review staff withdrew is not sent again until the figures are saved again. Returns the new
+     * assignment, or null when nothing was requested.
+     */
+    public function requestReviewAutomatically(string $businessId): ?string;
+
+    /**
+     * Businesses whose latest saved figures are current, unverified and may still be owed an automatic
+     * statement review, oldest saves first.
+     *
+     * @return list<string>
+     */
+    public function awaitingReview(int $limit): array;
+
     /** @return array<string, mixed> */
     public function findReviewOperation(int $actorId, string $businessId, string $requestId): array;
 
