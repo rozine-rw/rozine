@@ -10,6 +10,7 @@
             "revision": 0,
             "status": "active",
             "restriction": null,
+            "sale_proceeds": { "currency": "RWF", "amount": "0" },
             "total": {
                 "currency": "RWF",
                 "amount": "0"
@@ -58,6 +59,7 @@
                     "currency": "RWF",
                     "amount": "0"
                 },
+                "source": "main",
                 "quote": null
             }
         },
@@ -179,6 +181,14 @@
                 "url": "/preview/investor/wallet-operations/{request_id}",
                 "method": "get"
             },
+            "move_operation": {
+                "url": "/preview/investor/wallet-operations/{request_id}?command=wallet.move_sale_proceeds",
+                "method": "get"
+            },
+            "withdraw_sale_proceeds": {
+                "url": "/investor/wallet?kind=withdraw&source=sale_proceeds",
+                "method": "get"
+            },
             "withdraw_operation": {
                 "url": "/preview/investor/wallet-operations/{request_id}?command=wallet.withdraw",
                 "method": "get"
@@ -186,6 +196,10 @@
             "changes": null
         },
         "actions": {
+            "move_sale_proceeds": {
+                "url": "/preview/investor/wallet/sale-proceeds/transfers",
+                "method": "post"
+            },
             "deposit": {
                 "url": "/preview/investor/wallet/deposits",
                 "method": "post"
