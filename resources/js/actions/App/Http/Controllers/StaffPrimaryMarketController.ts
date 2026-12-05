@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\StaffPrimaryMarketController::__invoke
-* @see app/Http/Controllers/StaffPrimaryMarketController.php:24
+* @see app/Http/Controllers/StaffPrimaryMarketController.php:26
 * @route '/api/v1/staff/primary-market'
 */
 const StaffPrimaryMarketController9920a41178cb37e3cdf36518642115b3 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ StaffPrimaryMarketController9920a41178cb37e3cdf36518642115b3.definition = {
 
 /**
 * @see \App\Http\Controllers\StaffPrimaryMarketController::__invoke
-* @see app/Http/Controllers/StaffPrimaryMarketController.php:24
+* @see app/Http/Controllers/StaffPrimaryMarketController.php:26
 * @route '/api/v1/staff/primary-market'
 */
 StaffPrimaryMarketController9920a41178cb37e3cdf36518642115b3.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ StaffPrimaryMarketController9920a41178cb37e3cdf36518642115b3.url = (options?: Ro
 
 /**
 * @see \App\Http\Controllers\StaffPrimaryMarketController::__invoke
-* @see app/Http/Controllers/StaffPrimaryMarketController.php:24
+* @see app/Http/Controllers/StaffPrimaryMarketController.php:26
 * @route '/api/v1/staff/primary-market'
 */
 StaffPrimaryMarketController9920a41178cb37e3cdf36518642115b3.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ StaffPrimaryMarketController9920a41178cb37e3cdf36518642115b3.get = (options?: Ro
 
 /**
 * @see \App\Http\Controllers\StaffPrimaryMarketController::__invoke
-* @see app/Http/Controllers/StaffPrimaryMarketController.php:24
+* @see app/Http/Controllers/StaffPrimaryMarketController.php:26
 * @route '/api/v1/staff/primary-market'
 */
 StaffPrimaryMarketController9920a41178cb37e3cdf36518642115b3.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ StaffPrimaryMarketController9920a41178cb37e3cdf36518642115b3.head = (options?: R
 
 /**
 * @see \App\Http\Controllers\StaffPrimaryMarketController::__invoke
-* @see app/Http/Controllers/StaffPrimaryMarketController.php:24
+* @see app/Http/Controllers/StaffPrimaryMarketController.php:26
 * @route '/api/v1/staff/primary-market'
 */
 const StaffPrimaryMarketController9920a41178cb37e3cdf36518642115b3Form = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const StaffPrimaryMarketController9920a41178cb37e3cdf36518642115b3Form = (option
 
 /**
 * @see \App\Http\Controllers\StaffPrimaryMarketController::__invoke
-* @see app/Http/Controllers/StaffPrimaryMarketController.php:24
+* @see app/Http/Controllers/StaffPrimaryMarketController.php:26
 * @route '/api/v1/staff/primary-market'
 */
 StaffPrimaryMarketController9920a41178cb37e3cdf36518642115b3Form.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ StaffPrimaryMarketController9920a41178cb37e3cdf36518642115b3Form.get = (options?
 
 /**
 * @see \App\Http\Controllers\StaffPrimaryMarketController::__invoke
-* @see app/Http/Controllers/StaffPrimaryMarketController.php:24
+* @see app/Http/Controllers/StaffPrimaryMarketController.php:26
 * @route '/api/v1/staff/primary-market'
 */
 StaffPrimaryMarketController9920a41178cb37e3cdf36518642115b3Form.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -81,7 +81,7 @@ StaffPrimaryMarketController9920a41178cb37e3cdf36518642115b3Form.head = (options
 StaffPrimaryMarketController9920a41178cb37e3cdf36518642115b3.form = StaffPrimaryMarketController9920a41178cb37e3cdf36518642115b3Form
 /**
 * @see \App\Http\Controllers\StaffPrimaryMarketController::__invoke
-* @see app/Http/Controllers/StaffPrimaryMarketController.php:24
+* @see app/Http/Controllers/StaffPrimaryMarketController.php:26
 * @route '/admin/primary-market'
 */
 const StaffPrimaryMarketController5822bd88f7f0962a7f851eb3558cfd42 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -96,7 +96,7 @@ StaffPrimaryMarketController5822bd88f7f0962a7f851eb3558cfd42.definition = {
 
 /**
 * @see \App\Http\Controllers\StaffPrimaryMarketController::__invoke
-* @see app/Http/Controllers/StaffPrimaryMarketController.php:24
+* @see app/Http/Controllers/StaffPrimaryMarketController.php:26
 * @route '/admin/primary-market'
 */
 StaffPrimaryMarketController5822bd88f7f0962a7f851eb3558cfd42.url = (options?: RouteQueryOptions) => {
@@ -105,7 +105,7 @@ StaffPrimaryMarketController5822bd88f7f0962a7f851eb3558cfd42.url = (options?: Ro
 
 /**
 * @see \App\Http\Controllers\StaffPrimaryMarketController::__invoke
-* @see app/Http/Controllers/StaffPrimaryMarketController.php:24
+* @see app/Http/Controllers/StaffPrimaryMarketController.php:26
 * @route '/admin/primary-market'
 */
 StaffPrimaryMarketController5822bd88f7f0962a7f851eb3558cfd42.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -115,7 +115,7 @@ StaffPrimaryMarketController5822bd88f7f0962a7f851eb3558cfd42.get = (options?: Ro
 
 /**
 * @see \App\Http\Controllers\StaffPrimaryMarketController::__invoke
-* @see app/Http/Controllers/StaffPrimaryMarketController.php:24
+* @see app/Http/Controllers/StaffPrimaryMarketController.php:26
 * @route '/admin/primary-market'
 */
 StaffPrimaryMarketController5822bd88f7f0962a7f851eb3558cfd42.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -125,7 +125,7 @@ StaffPrimaryMarketController5822bd88f7f0962a7f851eb3558cfd42.head = (options?: R
 
 /**
 * @see \App\Http\Controllers\StaffPrimaryMarketController::__invoke
-* @see app/Http/Controllers/StaffPrimaryMarketController.php:24
+* @see app/Http/Controllers/StaffPrimaryMarketController.php:26
 * @route '/admin/primary-market'
 */
 const StaffPrimaryMarketController5822bd88f7f0962a7f851eb3558cfd42Form = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -135,7 +135,7 @@ const StaffPrimaryMarketController5822bd88f7f0962a7f851eb3558cfd42Form = (option
 
 /**
 * @see \App\Http\Controllers\StaffPrimaryMarketController::__invoke
-* @see app/Http/Controllers/StaffPrimaryMarketController.php:24
+* @see app/Http/Controllers/StaffPrimaryMarketController.php:26
 * @route '/admin/primary-market'
 */
 StaffPrimaryMarketController5822bd88f7f0962a7f851eb3558cfd42Form.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -145,7 +145,7 @@ StaffPrimaryMarketController5822bd88f7f0962a7f851eb3558cfd42Form.get = (options?
 
 /**
 * @see \App\Http\Controllers\StaffPrimaryMarketController::__invoke
-* @see app/Http/Controllers/StaffPrimaryMarketController.php:24
+* @see app/Http/Controllers/StaffPrimaryMarketController.php:26
 * @route '/admin/primary-market'
 */
 StaffPrimaryMarketController5822bd88f7f0962a7f851eb3558cfd42Form.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

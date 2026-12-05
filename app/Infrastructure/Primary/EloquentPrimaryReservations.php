@@ -324,9 +324,11 @@ final readonly class EloquentPrimaryReservations implements PrimaryReservations
         return DB::transaction(function () use ($campaignId, $reservationId, $partyId, $expectedRevision): ReservationRefund {
             $campaign = $this->campaigns->lock($campaignId);
             $roots = PrimaryReservationRecord::query()->where('business_campaign_id', $campaign['id'])->orderBy('id')->lockForUpdate()->get();
-            PrimaryCommitment::query()->whereIn('primary_reservation_id', $roots->modelKeys())->orderBy('id')->lockForUpdate()->get();
+            $commitments = PrimaryCommitment::query()->whereIn('primary_reservation_id', $roots->modelKeys())->orderBy('id')->lockForUpdate()->get();
             $root = $roots->first(fn (PrimaryReservationRecord $record): bool => $record->id === $reservationId && $record->party_id === $partyId)
                 ?? throw new CommandRejection('RESERVATION_NOT_FOUND', 404);
+            $confirmedAt = $commitments->firstWhere('primary_reservation_id', $root->id)?->confirmed_at;
+            $cooling = $confirmedAt !== null && $confirmedAt->addHours(self::COOLING_OFF_HOURS)->isFuture();
             $retired = $this->claims->retired($campaignId, $campaign);
             if (in_array($root->id, $retired, true)) {
                 throw new CommandRejection('COMMITMENT_WITHDRAWN', 409);
@@ -338,7 +340,7 @@ final readonly class EloquentPrimaryReservations implements PrimaryReservations
                     $committed = $committed->plus($reservation->rights->ordinals->count);
                 }
             }
-            if ($committed->isGreaterThanOrEqualTo($campaign['units'])) {
+            if ($committed->isGreaterThanOrEqualTo($campaign['units']) && ! $cooling) {
                 throw new CommandRejection('COMMITMENT_LOCKED', 409);
             }
             $refund = $this->refundCommitment($campaignId, $reservationId, $partyId, $expectedRevision, false);
