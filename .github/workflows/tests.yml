@@ -1022,9 +1022,20 @@ jobs:
         path: ci-evidence/tested-tree.json
         if-no-files-found: error
         retention-days: 30
+    - name: Mint CI API token (own rate limit)
+      id: ci-api-token
+      if: ${{ vars.CI_API_CLIENT_ID != '' }}
+      continue-on-error: true
+      uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+      with:
+        client-id: ${{ vars.CI_API_CLIENT_ID }}
+        private-key: ${{ secrets.CI_API_PRIVATE_KEY }}
+        permission-actions: read
+        permission-contents: read
+        permission-pull-requests: read
     - name: Require combined POC execution within ten minutes
       env:
-        GH_TOKEN: ${{ github.token }}
+        GH_TOKEN: ${{ steps.ci-api-token.outputs.token || github.token }}
       run: python3 .github/scripts/check-poc-budget.py
     permissions:
       contents: read
@@ -1139,9 +1150,20 @@ jobs:
       with:
         persist-credentials: false
         ref: ${{ github.sha }}
+    - name: Mint CI API token (own rate limit)
+      id: ci-api-token
+      if: ${{ vars.CI_API_CLIENT_ID != '' }}
+      continue-on-error: true
+      uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+      with:
+        client-id: ${{ vars.CI_API_CLIENT_ID }}
+        private-key: ${{ secrets.CI_API_PRIVATE_KEY }}
+        permission-actions: read
+        permission-contents: read
+        permission-pull-requests: read
     - name: Revalidate original full proof for the exact candidate tree
       env:
-        GH_TOKEN: ${{ github.token }}
+        GH_TOKEN: ${{ steps.ci-api-token.outputs.token || github.token }}
       run: python3 .github/scripts/select-validation-scope.py verify-full
 
 
@@ -1163,15 +1185,26 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ github.sha }}
+      - name: Mint CI API token (own rate limit)
+        id: ci-api-token
+        if: ${{ vars.CI_API_CLIENT_ID != '' }}
+        continue-on-error: true
+        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        with:
+          client-id: ${{ vars.CI_API_CLIENT_ID }}
+          private-key: ${{ secrets.CI_API_PRIVATE_KEY }}
+          permission-actions: read
+          permission-contents: read
+          permission-pull-requests: read
       - name: Revalidate original POC proof without repeating passed tests
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.ci-api-token.outputs.token || github.token }}
           SOURCE_RUN: ${{ needs.plan.outputs.source_run }}
           SOURCE_ATTEMPT: ${{ needs.plan.outputs.source_attempt }}
         run: python3 .github/scripts/select-validation-scope.py verify-poc
       - name: Record original POC source
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.ci-api-token.outputs.token || github.token }}
           SOURCE_RUN: ${{ needs.plan.outputs.source_run }}
           SOURCE_ATTEMPT: ${{ needs.plan.outputs.source_attempt }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -1185,7 +1218,7 @@ jobs:
           retention-days: 30
       - name: Require combined POC execution within ten minutes
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.ci-api-token.outputs.token || github.token }}
         run: python3 .github/scripts/check-poc-budget.py
       - name: Distinguish POC staging from full production admission
         run: echo 'Original identical-tree POC proof retained. Staging still needs current-tip and independent-review admission; production needs full exact-candidate validation.' >> "$GITHUB_STEP_SUMMARY"
