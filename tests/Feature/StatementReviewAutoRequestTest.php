@@ -18,6 +18,9 @@ use Laravel\Sanctum\Sanctum;
 use Tests\Support\AuditAssignmentFixture as Fixture;
 use Tests\Support\StatementFixture;
 
+use function Pest\Laravel\getJson;
+use function Pest\Laravel\postJson;
+
 /**
  * Saving statement figures asks an Audit Partner to verify them without staff pressing the button
  * (Erastus, 5 Dec 2026). The staff request stays as the fallback.
@@ -38,9 +41,9 @@ function saveFiguresOverApi(array $fixture): array
     $business = $fixture['business'];
     $document = app(IngestStatement::class)->handle($owner->id, 1, $business, 0, 'momo.csv', StatementFixture::csv(), (string) Str::uuid())['data']['document_id'];
     Sanctum::actingAs($owner, ['business:read', 'business:command']);
-    $draft = test()->getJson("/api/v1/business/{$business}/statements/transcription-draft")->assertOk()->json('data');
+    $draft = getJson("/api/v1/business/{$business}/statements/transcription-draft")->assertOk()->json('data');
 
-    return test()->postJson($draft['save']['url'], [...StatementFixture::transcription($document), 'request_id' => (string) Str::uuid(),
+    return postJson($draft['save']['url'], [...StatementFixture::transcription($document), 'request_id' => (string) Str::uuid(),
         'identity_context_revision' => 1, 'business_id' => $draft['business_id'],
         'expected_business_revision' => $draft['business_revision'], 'expected_mandate_version' => $draft['mandate_version'],
         'expected_evidence_revision' => $draft['evidence']['evidence_revision'], 'expected_transcription_id' => null,
@@ -118,11 +121,11 @@ it('does not send a review staff withdrew again until the figures are saved agai
 it('requests nothing before any figures are saved and never fails the save', function (): void {
     $fixture = Fixture::make(1);
     app(IngestStatement::class)->handle($fixture['authority']['users'][0]->id, 1, $fixture['business'], 0, 'momo.csv', StatementFixture::csv(), (string) Str::uuid());
-    Log::spy();
+    $log = Log::spy();
 
     expect(app(RequestStatementReviewAutomatically::class)->handle($fixture['business']))->toBeNull()
         ->and(app(RequestStatementReviewAutomatically::class)->handle(strtolower((string) Str::ulid())))->toBeNull()
         ->and(app(RequestStatementReviewAutomatically::class)->sweep())->toBe(0)
         ->and(AuditAssignment::query()->count())->toBe(0);
-    Log::shouldHaveReceived('warning')->with('STATEMENT_REVIEW_AUTO_REQUEST_SKIPPED', Mockery::on(fn (array $context): bool => $context['code'] === 'BUSINESS_NOT_FOUND'))->once();
+    $log->shouldHaveReceived('warning')->with('STATEMENT_REVIEW_AUTO_REQUEST_SKIPPED', Mockery::on(fn (array $context): bool => $context['code'] === 'BUSINESS_NOT_FOUND'))->once();
 });
