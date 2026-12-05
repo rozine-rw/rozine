@@ -6621,6 +6621,64 @@ const rw: Catalog = {
     'investor.health.frozen': 'Byahagaritswe',
     'investor.health.defaulted': 'Ntibyishyuwe',
     'investor.health.matured': 'Byarangiye',
+    'perk.offer.percent':
+        'Igabanyirizwa rya {percent}%, kugeza kuri {max} buri gihe',
+    'perk.offer.fixed': 'Igabanyirizwa rya {amount}',
+    'perk.uses': 'Inshuro {count} ku kwezi',
+    'perk.notice':
+        'Inyungu y’umukiriya ni igabanyirizwa ritangwa n’ikigo. Ntabwo ari igice cy’inyungu yawe kandi ntigabanya ibyago by’ishoramari.',
+    'perk.deal.title': 'Inyungu y’umushoramari',
+    'perk.deal.none': 'Nta nyungu y’umushoramari',
+    'perk.deal.ended': 'Iyi nyungu yarangiye.',
+    'perk.step.title': 'Inyungu y’umushoramari (si itegeko)',
+    'perk.step.intro':
+        'Ha abashoramari bawe igabanyirizwa ku bicuruzwa bigera kuri 5. Buri wese ufite umugabane abona inyungu imwe. CPA wawe arayemeza mu isura, hanyuma ntihinduka mu gihe cyose cy’inyandiko.',
+    'perk.step.no_direct_site':
+        'Ikigo gusa CPA yemeje ko kigurisha abantu ku giti cyabo ahantu hemejwe ni cyo gishobora gutanga inyungu.',
+    'perk.step.barred':
+        'Inyungu yabanje yarangiye kubera ibirego, bityo uku gushaka igishoro ntigushobora kuyitanga.',
+    'perk.step.confirmed':
+        'Byemejwe na CPA wawe. Biri muri prospectus kandi ntibishobora guhinduka.',
+    'perk.step.awaiting':
+        'Bitegereje ko CPA wawe abyemeza mu isura. Ntushobora gusinya prospectus mbere y’uko abyemeza, keretse ukuyeho inyungu.',
+    'perk.step.kind': 'Ubwoko bw’igabanyirizwa',
+    'perk.step.kind.percent': 'Ijanisha',
+    'perk.step.kind.fixed': 'Amafaranga ahamye',
+    'perk.step.percent': 'Ijanisha (1 kugeza 100)',
+    'perk.step.max_per_use': 'Igabanyirizwa ntarengwa buri gihe (RWF)',
+    'perk.step.fixed_amount': 'Amafaranga agabanywa (RWF)',
+    'perk.step.items': 'Ibicuruzwa cyangwa serivisi, n’igiciro gisanzwe',
+    'perk.step.item_name': 'Igicuruzwa {number}',
+    'perk.step.item_price': 'Igiciro gisanzwe (RWF)',
+    'perk.step.remove_item': 'Kuraho igicuruzwa {number}',
+    'perk.step.add_item': 'Ongeraho igicuruzwa',
+    'perk.step.uses': 'Inshuro ku kwezi kuri buri wese',
+    'perk.step.affordability': 'Isuzuma ry’ubushobozi',
+    'perk.step.passes': 'Birashoboka: iyi nyungu iremewe.',
+    'perk.step.fails':
+        'Birahenze cyane: gabanya igabanyirizwa, ntarengwa cyangwa inshuro ku kwezi.',
+    'perk.step.worst_case':
+        'Ibibi kurusha {worst} ku kwezi (abagera kuri {holders}), ugereranyije na ntarengwa ya {limit}.',
+    'perk.step.remove': 'Kuraho inyungu',
+    'perk.step.save': 'Bika inyungu',
+    'perk.step.saving': 'Birabikwa…',
+    'auditor.perks.title': 'Inyungu y’umushoramari',
+    'auditor.perks.intro':
+        'Genzura ibicuruzwa n’ibiciro bisanzwe hamwe na nyir’ikigo, hanyuma wemeze ukoresheje kode ya authenticator. Inyungu yemejwe ntihinduka.',
+    'auditor.perks.status.draft': 'Bigutegereje',
+    'auditor.perks.status.confirmed': 'Byemejwe',
+    'auditor.perks.status.ended': 'Byarangiye',
+    'auditor.perks.item': '{name}: igiciro gisanzwe {price}',
+    'auditor.perks.confirm_intro':
+        'Andika kode y’imibare 6 ya authenticator kugira ngo wemeze.',
+    'auditor.perks.code': 'Kode ya authenticator',
+    'auditor.perks.confirm': 'Emeza inyungu',
+    'auditor.perks.confirming': 'Biremezwa…',
+    'auditor.perks.not_eligible':
+        'Nta hantu hemejwe hagurisha abantu ku giti cyabo; banza ushyireho aho hantu.',
+    'auditor.perks.not_found':
+        'Iyi nyungu yakuweho. Ongera ufungure urupapuro.',
+    'auditor.perks.failed': 'Inyungu ntiyashoboye kwemezwa. Ongera ugerageze.',
     'investor.portfolio.title': 'Ishoramari ryanjye',
     'investor.portfolio.view.label': 'Erekana nka',
     'investor.portfolio.view.list': 'Urutonde',

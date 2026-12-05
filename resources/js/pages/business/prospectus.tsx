@@ -2,6 +2,7 @@ import { Link, useForm } from '@inertiajs/react';
 import { useRef } from 'react';
 import type { ReactNode } from 'react';
 import { BusinessShell } from '@/components/business/business-shell';
+import { PerkStep } from '@/components/business/perk-step';
 import { FieldError } from '@/components/rozine/form';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDateTime, formatRwf } from '@/lib/rozine/format';
@@ -151,6 +152,7 @@ export default function BusinessProspectus({
     documents,
     actions,
     links,
+    perk,
 }: BusinessProspectusProps) {
     const { t, locale } = useTranslation();
     const editable = actions.save !== null;
@@ -347,6 +349,8 @@ export default function BusinessProspectus({
                         </dl>
                     </section>
                 ) : null}
+
+                {perk !== undefined && <PerkStep perk={perk} />}
 
                 {evaluation !== null ? (
                     <section aria-labelledby="checks-title" className={CARD}>

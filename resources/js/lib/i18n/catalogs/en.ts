@@ -6401,6 +6401,62 @@ const en = {
     'investor.health.frozen': 'Frozen',
     'investor.health.defaulted': 'Defaulted',
     'investor.health.matured': 'Matured',
+    'perk.offer.percent': '{percent}% off, up to {max} a use',
+    'perk.offer.fixed': '{amount} off',
+    'perk.uses': '{count} uses a month',
+    'perk.notice':
+        'A perk is a customer discount from the business. It is not part of your return and does not make the investment safer.',
+    'perk.deal.title': 'Investor perk',
+    'perk.deal.none': 'No investor perk',
+    'perk.deal.ended': 'This perk has ended.',
+    'perk.step.title': 'Investor perk (optional)',
+    'perk.step.intro':
+        'Give your investors a customer discount on up to 5 named items. Every holder gets the same perk. Your CPA confirms it on their visit, and then it is fixed for the life of the note.',
+    'perk.step.no_direct_site':
+        'Only a business your CPA confirmed sells directly to people at a verified location can offer a perk.',
+    'perk.step.barred':
+        'A previous perk ended after claims, so this raise cannot offer one.',
+    'perk.step.confirmed':
+        'Confirmed by your CPA. It is printed in the prospectus and cannot change.',
+    'perk.step.awaiting':
+        'Waiting for your CPA to confirm it on their visit. You cannot sign the prospectus until they do, or you remove the perk.',
+    'perk.step.kind': 'Type of discount',
+    'perk.step.kind.percent': 'A percentage off',
+    'perk.step.kind.fixed': 'A fixed amount off',
+    'perk.step.percent': 'Percentage off (1 to 100)',
+    'perk.step.max_per_use': 'Most off per use (RWF)',
+    'perk.step.fixed_amount': 'Amount off (RWF)',
+    'perk.step.items': 'Products or services, with their regular price',
+    'perk.step.item_name': 'Item {number}',
+    'perk.step.item_price': 'Regular price (RWF)',
+    'perk.step.remove_item': 'Remove item {number}',
+    'perk.step.add_item': 'Add an item',
+    'perk.step.uses': 'Uses a month for each holder',
+    'perk.step.affordability': 'Affordability check',
+    'perk.step.passes': 'Affordable: this perk passes.',
+    'perk.step.fails':
+        'Too costly: lower the discount, the maximum or the uses a month.',
+    'perk.step.worst_case':
+        'Worst case {worst} a month (about {holders} holders), against a limit of {limit}.',
+    'perk.step.remove': 'Remove the perk',
+    'perk.step.save': 'Save the perk',
+    'perk.step.saving': 'Saving…',
+    'auditor.perks.title': 'Investor perk',
+    'auditor.perks.intro':
+        'Check the items and regular prices with the owner, then confirm with your authenticator code. A confirmed perk never changes.',
+    'auditor.perks.status.draft': 'Awaiting you',
+    'auditor.perks.status.confirmed': 'Confirmed',
+    'auditor.perks.status.ended': 'Ended',
+    'auditor.perks.item': '{name}: regular price {price}',
+    'auditor.perks.confirm_intro':
+        'Enter the 6-digit code from your authenticator app to confirm.',
+    'auditor.perks.code': 'Authenticator code',
+    'auditor.perks.confirm': 'Confirm perk',
+    'auditor.perks.confirming': 'Confirming…',
+    'auditor.perks.not_eligible':
+        'No verified site sells directly to people, so this perk cannot be confirmed. Pin the site first.',
+    'auditor.perks.not_found': 'This perk was withdrawn. Reload the page.',
+    'auditor.perks.failed': 'The perk could not be confirmed. Try again.',
     'investor.portfolio.title': 'Portfolio',
     'investor.portfolio.view.label': 'Show as',
     'investor.portfolio.view.list': 'List',
