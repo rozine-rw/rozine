@@ -1,3 +1,4 @@
+import type { NearbyAlertSettings } from '@/types/nearby';
 import type { ProspectusInputs, ReadinessRequirementCode } from './business';
 import type { LegalDocumentText } from './legal';
 import type { Money } from './money';
@@ -701,7 +702,8 @@ export type ProfileSection =
     | 'terms'
     | 'privacy'
     | 'disclaimers'
-    | 'automation';
+    | 'automation'
+    | 'alerts';
 
 export type LinkedAccount = FundingMethod & {
     verified: boolean;
@@ -765,6 +767,8 @@ export type InvestorProfileProps = {
      * null elsewhere.
      */
     automation: AutomaticInvesting | null;
+    /** Nearby alerts (BRS v4.1 MAP-R04), on Profile › Notifications only; null elsewhere. */
+    nearby: NearbyAlertSettings | null;
     /** A destination with no live route yet is null and its row hidden (C3InvestorShellLinks). */
     links: C3InvestorShellLinks & {
         deals: RouteLink;
@@ -780,6 +784,8 @@ export type InvestorProfileProps = {
         disclaimers: RouteLink;
         /** The Automatic investing screen (Auto-Deploy for an institution). */
         automation: RouteLink;
+        /** Profile › Notifications: the nearby alerts switch. */
+        alerts: RouteLink;
         verification: RouteLink | null;
         /** The account's security settings, where the password and two-factor sign-in are managed. */
         security_settings: RouteLink;

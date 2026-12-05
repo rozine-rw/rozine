@@ -7156,6 +7156,32 @@ const fr: Catalog = {
     'investor.profile.member_since': 'Membre depuis {date}',
     'investor.profile.item.linked': 'Comptes liés',
     'investor.profile.item.statements': 'Relevés et impôts',
+    'investor.profile.item.alerts': 'Notifications',
+    'investor.nearby.settings.switch':
+        'Me prévenir quand je suis près d’une entreprise où j’ai investi',
+    'investor.nearby.settings.consent':
+        'Activé, ce téléphone compare sa propre position aux adresses vérifiées des entreprises que vous détenez et qui affichent un repère exact. Rozine apprend seulement près de quelle entreprise vous étiez et quand, jamais où vous êtes, et ne garde aucune position. Désactiver supprime ces adresses de ce téléphone.',
+    'investor.nearby.settings.limits':
+        'Vous recevez au plus une alerte par jour, et au plus deux pour la même entreprise sur 7 jours.',
+    'investor.nearby.settings.open_only':
+        'Dans l’application web, les alertes n’apparaissent que lorsque Rozine est ouvert.',
+    'investor.nearby.settings.on_since': 'Activé depuis le {date}.',
+    'investor.nearby.settings.off': 'Désactivé.',
+    'investor.nearby.settings.saving': 'Enregistrement…',
+    'investor.nearby.settings.denied':
+        'La localisation est bloquée pour Rozine sur ce téléphone. Autorisez-la dans les réglages du navigateur, puis réactivez les alertes.',
+    'investor.nearby.settings.unsupported':
+        'Ce navigateur ne peut pas partager sa position : les alertes de proximité ne fonctionnent pas ici.',
+    'investor.nearby.settings.failed':
+        'Nous n’avons pas pu enregistrer votre choix. Réessayez.',
+    'investor.nearby.alert':
+        'Vous êtes à {distance} m de {name}, une de vos entreprises.',
+    'investor.nearby.perk': {
+        one: 'Votre remise d’investisseur est valable ici ({offer}) : {count} utilisation restante ce mois-ci.',
+        other: 'Votre remise d’investisseur est valable ici ({offer}) : {count} utilisations restantes ce mois-ci.',
+    },
+    'investor.nearby.open': 'Ouvrir',
+    'investor.nearby.dismiss': 'Ignorer',
     'investor.profile.item.automation': 'Investissement automatique',
     'investor.profile.item.verification': "Vérification d'identité",
     'investor.profile.item.terms': 'Conditions générales',

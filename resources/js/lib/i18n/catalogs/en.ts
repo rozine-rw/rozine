@@ -6904,6 +6904,32 @@ const en = {
     'investor.profile.member_since': 'Member since {date}',
     'investor.profile.item.linked': 'Linked accounts',
     'investor.profile.item.statements': 'Statements & tax',
+    'investor.profile.item.alerts': 'Notifications',
+    'investor.nearby.settings.switch':
+        'Tell me when I’m near a business I’ve invested in',
+    'investor.nearby.settings.consent':
+        'When this is on, this phone checks its own location against the verified locations of the businesses you hold that show an exact pin. Rozine is told only which business you were near and when, never where you are, and stores no location. Switching it off deletes those locations from this phone.',
+    'investor.nearby.settings.limits':
+        'You get at most one alert a day, and at most two for the same business in any 7 days.',
+    'investor.nearby.settings.open_only':
+        'In the web app, alerts appear only while Rozine is open.',
+    'investor.nearby.settings.on_since': 'On since {date}.',
+    'investor.nearby.settings.off': 'Off.',
+    'investor.nearby.settings.saving': 'Saving…',
+    'investor.nearby.settings.denied':
+        'Location is blocked for Rozine on this phone. Allow it in your browser settings, then switch alerts on again.',
+    'investor.nearby.settings.unsupported':
+        'This browser can’t share its location, so nearby alerts can’t work here.',
+    'investor.nearby.settings.failed':
+        'We could not save your choice. Try again.',
+    'investor.nearby.alert':
+        'You’re {distance} m from {name}, one of your businesses.',
+    'investor.nearby.perk': {
+        one: 'Your investor discount works here ({offer}): {count} use left this month.',
+        other: 'Your investor discount works here ({offer}): {count} uses left this month.',
+    },
+    'investor.nearby.open': 'Open',
+    'investor.nearby.dismiss': 'Dismiss',
     'investor.profile.item.automation': 'Automatic investing',
     'investor.profile.item.verification': 'Identity verification',
     'investor.profile.item.terms': 'Terms & Conditions',

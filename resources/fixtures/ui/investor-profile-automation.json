@@ -204,6 +204,10 @@
                 "url": "/preview/investor-profile-automation",
                 "method": "get"
             },
+            "alerts": {
+                "url": "/preview/investor-profile-alerts",
+                "method": "get"
+            },
             "verification": {
                 "url": "/preview/investor-verification",
                 "method": "get"
@@ -277,6 +281,7 @@
                     }
                 }
             ]
-        }
+        },
+        "nearby": null
     }
 }

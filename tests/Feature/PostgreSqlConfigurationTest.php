@@ -84,6 +84,9 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     $broadcasts = require database_path('migrations/2026_12_03_220000_create_broadcasts.php');
     $accountFreezes = require database_path('migrations/2026_12_03_160000_create_account_freezes.php');
     // Verified business sites reference audit assignments, Business profiles and users, so they come off first and go back last.
+    // Nearby alerts reference users and Business profiles.
+    $nearbyAlerts = require database_path('migrations/2026_12_05_180000_create_nearby_alerts.php');
+    $nearbyAlerts->down();
     $perkClaims = require database_path('migrations/2026_12_05_080000_create_perk_claims_and_pauses.php');
     $perkClaims->down();
     // Scheduled raises reference business application releases and users.
@@ -610,6 +613,7 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     $perkClaims->up();
     $scheduledRaises->up();
     $automaticStandby->up();
+    $nearbyAlerts->up();
     expect(Schema::hasColumn('business_photos', 'url'))->toBeTrue();
     expect(Schema::hasTable('investor_cart_lines'))->toBeTrue()
         ->and(DB::scalar("SELECT count(*) FROM pg_constraint WHERE conname = 'investor_cart_line_units'"))->toBe(1);
