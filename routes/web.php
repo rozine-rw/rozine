@@ -49,6 +49,7 @@ use App\Http\Controllers\InvestorDealPhotoController;
 use App\Http\Controllers\InvestorDealsController;
 use App\Http\Controllers\InvestorHoldingController;
 use App\Http\Controllers\InvestorLotController;
+use App\Http\Controllers\InvestorMapUsageController;
 use App\Http\Controllers\InvestorMarketController;
 use App\Http\Controllers\InvestorNearbyAlertController;
 use App\Http\Controllers\InvestorNoticesController;
@@ -93,6 +94,7 @@ use App\Http\Controllers\StaffInvestorDirectoryController;
 use App\Http\Controllers\StaffInvestorVerificationController;
 use App\Http\Controllers\StaffLedgerController;
 use App\Http\Controllers\StaffLedgerCorrectionController;
+use App\Http\Controllers\StaffMapPerksController;
 use App\Http\Controllers\StaffMessagingController;
 use App\Http\Controllers\StaffNotesController;
 use App\Http\Controllers\StaffPartnerPayController;
@@ -530,6 +532,7 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
     Route::post('admin/access-requests/{accessRequest}/grant', [RoleAccessRequestController::class, 'grant'])->whereUlid('accessRequest')->name('staff.access-requests.grant');
     Route::get('admin/complaints', [StaffComplaintController::class, 'index'])->name('staff.complaints.index');
     Route::get('admin/system-health', StaffSystemHealthController::class)->name('staff.system-health.index');
+    Route::get('admin/map-perks', StaffMapPerksController::class)->name('staff.map-perks.index');
     Route::post('admin/complaints/{complaint}/answers', [StaffComplaintController::class, 'answer'])->whereUlid('complaint')->name('staff.complaints.answer');
     Route::post('admin/complaints/{complaint}/acknowledge', [StaffComplaintController::class, 'acknowledge'])->whereUlid('complaint')->name('staff.complaints.acknowledge');
     Route::post('admin/complaints/{complaint}/escalations', [StaffComplaintController::class, 'escalate'])->whereUlid('complaint')->name('staff.complaints.escalate');
@@ -579,6 +582,7 @@ Route::middleware(['auth', 'verified', 'throttle:60,1', 'cache.headers:private;n
     Route::post('/', [InvestorNearbyAlertController::class, 'near'])->middleware('throttle:20,1')->name('near');
     Route::post('{alert}/opened', [InvestorNearbyAlertController::class, 'opened'])->where('alert', '[0-9a-z]{26}')->name('opened');
 });
+Route::post('investor/portfolio/map-usage', InvestorMapUsageController::class)->middleware(['auth', 'verified', 'throttle:60,1'])->name('investor.map-usage');
 
 Route::get('perk/{token}', [InvestorPerkUseController::class, 'code'])->where('token', '[A-Za-z0-9]{32}')->middleware(['auth', 'throttle:60,1'])->name('perks.code');
 Route::middleware(['auth', 'verified', 'throttle:60,1', 'cache.headers:private;no_store'])->prefix('investor/perks')->name('investor.perks.')->group(function (): void {

@@ -16,8 +16,10 @@ import type {
     MapPinKind,
 } from '@/lib/investor/map-clusters';
 
+import { recordMapUsage } from '@/lib/investor/nearby-alerts';
 import { formatDate, formatRwf } from '@/lib/rozine/format';
 import { cn } from '@/lib/utils';
+import { mapUsage } from '@/routes/investor';
 import type {
     MapPoint,
     PortfolioMap,
@@ -215,6 +217,13 @@ function RaisingPanel({
                 </Link>
                 <Link
                     href={raising.link}
+                    onClick={() =>
+                        recordMapUsage(
+                            mapUsage.url(),
+                            'deal',
+                            raising.campaign_id,
+                        )
+                    }
                     className="rounded-xl bg-rz-accent-fill px-5 py-2.5 text-[13.5px] font-semibold text-white"
                 >
                     {t(
@@ -410,6 +419,14 @@ export function PortfolioMapView({
 
     useInvestorPosition(handle);
 
+    const opened = handle !== null;
+
+    useEffect(() => {
+        if (opened) {
+            recordMapUsage(mapUsage.url(), 'opened');
+        }
+    }, [opened]);
+
     const shown = visibleBusinesses(map?.businesses ?? [], filter);
     const marks = marksOf(shown);
 
@@ -454,6 +471,10 @@ export function PortfolioMapView({
                         onClick={() => {
                             setFilter(key);
                             setOpen(null);
+
+                            if (key === 'raising' && filter !== 'raising') {
+                                recordMapUsage(mapUsage.url(), 'raising');
+                            }
                         }}
                         className={cn(
                             'rounded-full border px-3 py-1.5 text-xs font-semibold shadow-[0_6px_14px_-10px_rgba(10,20,60,.6)]',

@@ -75,6 +75,7 @@ export type AdminOptionalSection =
     | 'complaints'
     | 'reports'
     | 'mail_testers'
+    | 'map_perks'
     | 'access_requests'
     | 'users'
     | 'institutions'
@@ -3127,4 +3128,47 @@ export type AdminServicingProps = AdminFrameShellProps & {
     pd: { state: 'not_calibrated'; value: null };
     unavailable_capabilities: string[];
     notes: ServicingNoteRow[];
+};
+
+/** One Kigali week of the map and nearby alerts (BRS v4.1 ADM-R13), aggregates only. */
+export type MapPerksWeek = {
+    week_start: string;
+    map_users: number;
+    raising_users: number;
+    map_investments: number;
+    alerts_sent: number;
+    alerts_opened: number;
+    perk_uses_after_alert: number;
+};
+
+/** One month of perk uses and claims. */
+export type MapPerksMonth = {
+    month: string;
+    uses: number;
+    claims: number;
+    decided: number;
+    upheld: number;
+};
+
+/** A live perk's cost this month, at most, against its affordability limit (PRK-R02). */
+export type MapPerksCost = {
+    business_id: string;
+    name: string;
+    uses: number;
+    cost_at_most: string;
+    limit: string;
+    over: boolean;
+};
+
+/** Admin › Map, alerts and perks (BRS v4.1 ADM-R13). No investor location appears anywhere. */
+export type AdminMapPerksProps = AdminFrameShellProps & {
+    weeks: MapPerksWeek[];
+    alerts: { on: number; investors: number };
+    perks: {
+        offering: number;
+        paused: number;
+        ended: number;
+        months: MapPerksMonth[];
+        costs: MapPerksCost[];
+    };
 };

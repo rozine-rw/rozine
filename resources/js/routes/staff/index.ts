@@ -29,6 +29,7 @@ import coverage from './coverage'
 import accessRequests from './access-requests'
 import complaints from './complaints'
 import systemHealth from './system-health'
+import mapPerks from './map-perks'
 import roleApplications from './role-applications'
 import investorVerifications from './investor-verifications'
 import stagingMailTesters from './staging-mail-testers'
@@ -146,6 +147,7 @@ const staffNamespace = {
     accessRequests: Object.assign(accessRequests, accessRequests),
     complaints: Object.assign(complaints, complaints),
     systemHealth: Object.assign(systemHealth, systemHealth),
+    mapPerks: Object.assign(mapPerks, mapPerks),
     roleApplications: Object.assign(roleApplications, roleApplications),
     investorVerifications: Object.assign(investorVerifications, investorVerifications),
     stagingMailTesters: Object.assign(stagingMailTesters, stagingMailTesters),
