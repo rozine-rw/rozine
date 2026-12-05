@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\InvestorPerkUseController::code
-* @see app/Http/Controllers/InvestorPerkUseController.php:31
+* @see app/Http/Controllers/InvestorPerkUseController.php:35
 * @route '/perk/{token}'
 */
 export const code = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ code.definition = {
 
 /**
 * @see \App\Http\Controllers\InvestorPerkUseController::code
-* @see app/Http/Controllers/InvestorPerkUseController.php:31
+* @see app/Http/Controllers/InvestorPerkUseController.php:35
 * @route '/perk/{token}'
 */
 code.url = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ code.url = (args: { token: string | number } | [token: string | number ] | strin
 
 /**
 * @see \App\Http\Controllers\InvestorPerkUseController::code
-* @see app/Http/Controllers/InvestorPerkUseController.php:31
+* @see app/Http/Controllers/InvestorPerkUseController.php:35
 * @route '/perk/{token}'
 */
 code.get = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ code.get = (args: { token: string | number } | [token: string | number ] | strin
 
 /**
 * @see \App\Http\Controllers\InvestorPerkUseController::code
-* @see app/Http/Controllers/InvestorPerkUseController.php:31
+* @see app/Http/Controllers/InvestorPerkUseController.php:35
 * @route '/perk/{token}'
 */
 code.head = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ code.head = (args: { token: string | number } | [token: string | number ] | stri
 
 /**
 * @see \App\Http\Controllers\InvestorPerkUseController::code
-* @see app/Http/Controllers/InvestorPerkUseController.php:31
+* @see app/Http/Controllers/InvestorPerkUseController.php:35
 * @route '/perk/{token}'
 */
 const codeForm = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ const codeForm = (args: { token: string | number } | [token: string | number ] |
 
 /**
 * @see \App\Http\Controllers\InvestorPerkUseController::code
-* @see app/Http/Controllers/InvestorPerkUseController.php:31
+* @see app/Http/Controllers/InvestorPerkUseController.php:35
 * @route '/perk/{token}'
 */
 codeForm.get = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ codeForm.get = (args: { token: string | number } | [token: string | number ] | s
 
 /**
 * @see \App\Http\Controllers\InvestorPerkUseController::code
-* @see app/Http/Controllers/InvestorPerkUseController.php:31
+* @see app/Http/Controllers/InvestorPerkUseController.php:35
 * @route '/perk/{token}'
 */
 codeForm.head = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

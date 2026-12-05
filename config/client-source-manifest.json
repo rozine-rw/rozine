@@ -48,6 +48,7 @@
         "resources/js/actions/App/Http/Controllers/AuditorInvestorPerkController.ts",
         "resources/js/actions/App/Http/Controllers/AuditorJobsController.ts",
         "resources/js/actions/App/Http/Controllers/AuditorNoticesController.ts",
+        "resources/js/actions/App/Http/Controllers/AuditorPerkClaimController.ts",
         "resources/js/actions/App/Http/Controllers/AuditorPortfolioController.ts",
         "resources/js/actions/App/Http/Controllers/AuditorProcedureController.ts",
         "resources/js/actions/App/Http/Controllers/AuditorProfileController.ts",
@@ -293,6 +294,8 @@
         "resources/js/routes/auditor/index.ts",
         "resources/js/routes/auditor/jobs/index.ts",
         "resources/js/routes/auditor/jobs/operations/index.ts",
+        "resources/js/routes/auditor/jobs/perk-claims/index.ts",
+        "resources/js/routes/auditor/jobs/perk-pauses/index.ts",
         "resources/js/routes/auditor/jobs/perks/index.ts",
         "resources/js/routes/auditor/jobs/sites/index.ts",
         "resources/js/routes/auditor/jobs/statements/index.ts",
@@ -326,6 +329,7 @@
         "resources/js/routes/business/index.ts",
         "resources/js/routes/business/monthly-figures/index.ts",
         "resources/js/routes/business/notices/index.ts",
+        "resources/js/routes/business/perks/claims/index.ts",
         "resources/js/routes/business/perks/index.ts",
         "resources/js/routes/business/profile/index.ts",
         "resources/js/routes/business/repayments/index.ts",
@@ -583,6 +587,7 @@
         "resources/js/components/auditor/jobs/offer-accept.tsx",
         "resources/js/components/auditor/keyframes.tsx",
         "resources/js/components/auditor/money.ts",
+        "resources/js/components/auditor/perk-check.tsx",
         "resources/js/components/auditor/perk-confirm.tsx",
         "resources/js/components/auditor/portfolio/audit-calendar.tsx",
         "resources/js/components/auditor/portfolio/conflict-register.tsx",
@@ -963,10 +968,10 @@
         "resources/js/pages/welcome.tsx"
     ],
     "counts": {
-        "totalTrackedSources": 932,
-        "generated": 414,
+        "totalTrackedSources": 937,
+        "generated": 418,
         "declarationOnly": 23,
-        "authoredExecutable": 495
+        "authoredExecutable": 496
     },
-    "coverageSetSha256": "7f5e8f203c69d4ff1bf1b9cc6677660c05d56efa65b7c4783d06013c9c574b5f"
+    "coverageSetSha256": "0979cad9610ae89c120f31b6e6831eedc3dbad8792c1d7d210b8d73b1134e2b2"
 }

@@ -6732,6 +6732,70 @@ const fr: Catalog = {
     'perk.use.done': 'Terminé',
     'perk.counter.open': 'Codes de caisse des avantages',
     'perk.scan.open': 'Utiliser un avantage en caisse',
+    'perk.scan.paused': 'Suspendu pour le moment',
+    'perk.scan.refused.barred':
+        'Les avantages vous sont fermés pour le moment après des signalements non retenus.',
+    'perk.claim.open': 'Avantage refusé ?',
+    'perk.claim.title': 'Avantage non honoré',
+    'perk.claim.intro':
+        "Signalez-le si le caissier a refusé la remise. Vous pouvez le signaler jusqu'au {time}.",
+    'perk.claim.note': 'Note (facultatif)',
+    'perk.claim.send': 'Signaler',
+    'perk.claim.failed': "L'envoi a échoué. Réessayez.",
+    'perk.log.title': 'Vos utilisations',
+    'perk.log.open': 'Ouvrir',
+    'perk.log.status.open': 'Ouverte',
+    'perk.log.status.applied': 'Appliquée',
+    'perk.log.status.not_closed': 'Non clôturée',
+    'perk.log.status.claimed': 'Signalée',
+    'perk.log.status.restored': 'Rendue',
+    'perk.log.status.upheld': 'Retenue',
+    'perk.log.status.not_upheld': 'Non retenue',
+    'perk.log.explain.open': 'Cette utilisation est encore ouverte.',
+    'perk.log.explain.not_closed':
+        "Le caissier n'a jamais touché « Remise appliquée », et le délai de 2 heures pour le signaler est passé.",
+    'perk.log.explain.claimed':
+        "Vous avez signalé cette utilisation. Elle est enregistrée et le partenaire d'audit la vérifie à la prochaine visite.",
+    'perk.log.explain.restored':
+        'Vous avez signalé cette utilisation, et elle vous a été rendue.',
+    'perk.log.explain.upheld':
+        "Le partenaire d'audit a retenu votre signalement.",
+    'perk.log.explain.not_upheld':
+        "Le partenaire d'audit n'a pas retenu votre signalement.",
+    'perk.owner.title': "Utilisations de l'avantage",
+    'perk.owner.month': 'Mois',
+    'perk.owner.paused':
+        "Votre avantage est suspendu après les signalements de trois investisseurs ce mois-ci. Votre partenaire d'audit le rétablit à la prochaine visite, une fois le personnel informé et le code affiché.",
+    'perk.owner.totals':
+        '{uses} utilisations · {applied} marquées « Remise appliquée »',
+    'perk.owner.by_hour': 'Par heure',
+    'perk.owner.by_day': 'Par jour',
+    'perk.owner.claims': "Signalements d'avantage non honoré",
+    'perk.owner.no_claims': 'Aucun signalement ce mois-ci.',
+    'perk.owner.claim': '{place} · {time}',
+    'perk.owner.answered': 'Réponse : {answer}',
+    'perk.owner.answer_until': "Vous pouvez répondre jusqu'au {time}.",
+    'perk.owner.answer_label': 'Votre réponse',
+    'perk.owner.answer_hint': 'Par exemple, reçu n° 4471',
+    'perk.owner.answer': 'Envoyer la réponse',
+    'auditor.perk_check.title': "Contrôle de l'avantage",
+    'auditor.perk_check.intro':
+        'Marquez chaque signalement Retenu ou Non retenu, et vérifiez que le code de caisse est affiché à chaque lieu.',
+    'auditor.perk_check.note': "Note de l'investisseur : {note}",
+    'auditor.perk_check.no_answer': "L'entreprise n'a pas répondu.",
+    'auditor.perk_check.upheld': 'Retenu',
+    'auditor.perk_check.not_upheld': 'Non retenu',
+    'auditor.perk_check.paused':
+        'Avantage suspendu depuis le {time} après les signalements de trois investisseurs.',
+    'auditor.perk_check.ended':
+        'Avantage terminé après une seconde suspension.',
+    'auditor.perk_check.briefed': "Le personnel est informé de l'avantage",
+    'auditor.perk_check.displayed':
+        'Le code de caisse est affiché à chaque lieu',
+    'auditor.perk_check.resume': 'Lever la suspension',
+    'auditor.perk_check.resume_hint':
+        'Les utilisations reprennent le 1er du mois prochain.',
+    'auditor.perk_check.failed': "Cela n'a pas abouti. Réessayez.",
     'investor.portfolio.title': 'Portefeuille',
     'investor.portfolio.tabs': 'Avoirs',
     'investor.portfolio.tab.active': 'Actifs',

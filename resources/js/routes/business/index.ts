@@ -889,7 +889,7 @@ academy.form = academyForm
 
 /**
 * @see \App\Http\Controllers\BusinessPerkCounterController::perks
-* @see app/Http/Controllers/BusinessPerkCounterController.php:34
+* @see app/Http/Controllers/BusinessPerkCounterController.php:38
 * @route '/business/{business}/perks'
 */
 export const perks = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -904,7 +904,7 @@ perks.definition = {
 
 /**
 * @see \App\Http\Controllers\BusinessPerkCounterController::perks
-* @see app/Http/Controllers/BusinessPerkCounterController.php:34
+* @see app/Http/Controllers/BusinessPerkCounterController.php:38
 * @route '/business/{business}/perks'
 */
 perks.url = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -931,7 +931,7 @@ perks.url = (args: { business: string | number } | [business: string | number ] 
 
 /**
 * @see \App\Http\Controllers\BusinessPerkCounterController::perks
-* @see app/Http/Controllers/BusinessPerkCounterController.php:34
+* @see app/Http/Controllers/BusinessPerkCounterController.php:38
 * @route '/business/{business}/perks'
 */
 perks.get = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -941,7 +941,7 @@ perks.get = (args: { business: string | number } | [business: string | number ] 
 
 /**
 * @see \App\Http\Controllers\BusinessPerkCounterController::perks
-* @see app/Http/Controllers/BusinessPerkCounterController.php:34
+* @see app/Http/Controllers/BusinessPerkCounterController.php:38
 * @route '/business/{business}/perks'
 */
 perks.head = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -951,7 +951,7 @@ perks.head = (args: { business: string | number } | [business: string | number ]
 
 /**
 * @see \App\Http\Controllers\BusinessPerkCounterController::perks
-* @see app/Http/Controllers/BusinessPerkCounterController.php:34
+* @see app/Http/Controllers/BusinessPerkCounterController.php:38
 * @route '/business/{business}/perks'
 */
 const perksForm = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -961,7 +961,7 @@ const perksForm = (args: { business: string | number } | [business: string | num
 
 /**
 * @see \App\Http\Controllers\BusinessPerkCounterController::perks
-* @see app/Http/Controllers/BusinessPerkCounterController.php:34
+* @see app/Http/Controllers/BusinessPerkCounterController.php:38
 * @route '/business/{business}/perks'
 */
 perksForm.get = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -971,7 +971,7 @@ perksForm.get = (args: { business: string | number } | [business: string | numbe
 
 /**
 * @see \App\Http\Controllers\BusinessPerkCounterController::perks
-* @see app/Http/Controllers/BusinessPerkCounterController.php:34
+* @see app/Http/Controllers/BusinessPerkCounterController.php:38
 * @route '/business/{business}/perks'
 */
 perksForm.head = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
