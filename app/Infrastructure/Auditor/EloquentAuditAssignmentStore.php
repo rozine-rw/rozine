@@ -1289,10 +1289,14 @@ final class EloquentAuditAssignmentStore implements AuditAssignmentStore
     private function workload(string $businessId, array $partyIds): array
     {
         $activeCounts = AuditAssignment::query()->whereIn('party_id', $partyIds)->where('status', 'accepted')->get(['party_id'])->countBy('party_id')->all();
-        // Rotation counts report engagements only: a statement review is not a report.
+        // Rotation (OD-06) counts report engagements only: a statement review is not a report, and
+        // neither is an on-site Flash visit to a business with no application to audit.
+        $visits = FlashAuditVisit::query()->whereIn('assignment_id', AuditAssignment::query()->where('business_id', $businessId)->select('id'))
+            ->pluck('assignment_id')->flip()->all();
         $reports = array_values(AuditAssignment::query()->where('business_id', $businessId)->where('status', 'completed')
             ->orderByDesc('completed_at')->orderByDesc('id')->get()
-            ->filter(fn (AuditAssignment $report): bool => AuditEngagementState::purpose($report->state) === AuditEngagementState::PURPOSE_MONTHLY)
+            ->filter(fn (AuditAssignment $report): bool => AuditEngagementState::purpose($report->state) === AuditEngagementState::PURPOSE_MONTHLY
+                && ! isset($visits[$report->id]))
             ->take(3)->map(fn (AuditAssignment $report): string => $report->party_id ?? '')->all());
 
         return [$activeCounts, $reports];

@@ -10783,8 +10783,9 @@ const rw: Catalog = {
         'Nta mufatanyabikorwa ushobora kubifata',
     'admin.audits.accept_by': 'Kwemera mbere ya {date}',
     'admin.audits.late': 'Byatinze',
-    'admin.audits.left': 'Hasigaye {time}',
-    'admin.audits.overdue_by': 'Byarenzeho {time}',
+    'admin.audits.left': 'Akazi gasigaje {time}',
+    'admin.audits.overdue_by': 'Akazi karengejeho {time}',
+    'admin.audits.statement_review': 'Isuzuma rya raporo z’imari',
     'admin.audits.open': 'Fungura',
     'admin.audits.open_named': 'Fungura {business}',
     'admin.audits.empty_title': 'Nta kintu kirimo',
@@ -11362,7 +11363,19 @@ const rw: Catalog = {
     'business.prospectus.locked':
         'Byasinywe ku wa {date} birafungwa. Igikumwe {fingerprint}…',
     'business.prospectus.unavailable':
-        'Ntidushobora kugenzura itangazo ryawe ugereranyije n’amasezerano yemejwe ubu ({code}). Imishinga yawe iracyabikwa.',
+        'Ntidushobora kugenzura itangazo ryawe ugereranyije n’amasezerano yemejwe ubu. Imishinga yawe iracyabikwa.',
+    'business.prospectus.unavailable.not_accepted':
+        'Tugenzura itangazo ryawe ugereranyije n’amasezerano yemejwe umaze kwemera icyifuzo cyawe. Imishinga yawe iracyabikwa.',
+    'business.prospectus.unavailable.quote_stale':
+        'Icyifuzo cyawe kigomba kuvugururwa mbere y’uko tugenzura itangazo ryawe. Imishinga yawe iracyabikwa.',
+    'business.prospectus.unavailable.terms_changed':
+        'Amasezerano yawe yemejwe yahindutse. Ongera usuzume icyifuzo cyawe, hanyuma tugenzure itangazo ryawe. Imishinga yawe iracyabikwa.',
+    'business.prospectus.unavailable.authority_changed':
+        'Abasinya b’ubucuruzi bwawe bahindutse. Manda nshya nimara kwemezwa, tuzagenzura itangazo ryawe. Imishinga yawe iracyabikwa.',
+    'business.prospectus.unavailable.report':
+        'Raporo yawe y’igenzura ntiri ku gihe, ntidushobora kugenzura itangazo ryawe ubu. Imishinga yawe iracyabikwa.',
+    'business.prospectus.unavailable.restricted':
+        'Gukusanya imari byahagaritswe ku bucuruzi bwawe, ntidushobora kugenzura itangazo ryawe ubu. Imishinga yawe iracyabikwa.',
     'business.prospectus.facts.title': 'Amasezerano yawe yemejwe',
     'business.prospectus.facts.note':
         'Biva ku cyifuzo wemeye no ku nyandiko z’imari zagenzuwe. Ntushobora kubihindura hano.',
