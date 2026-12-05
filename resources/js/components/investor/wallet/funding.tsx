@@ -721,6 +721,8 @@ type WithdrawPanelProps<Name extends string> = {
     linkedAccounts?: RouteLink | null;
     /** False where Rozine has not opened payout linking yet: the panel says so rather than pointing to Linked accounts (#592). */
     linkingOpen?: boolean;
+    /** What each quote reload carries beyond the amount, such as the Sale proceeds source (LED-R07). */
+    quoteData?: Record<string, string>;
 };
 
 /**
@@ -744,6 +746,7 @@ export function WithdrawPanel<Name extends string = 'wallet.withdraw'>({
     payload = {},
     linkedAccounts = null,
     linkingOpen = true,
+    quoteData = {},
 }: WithdrawPanelProps<Name>) {
     const { t } = useTranslation();
     const terms = funding.withdrawal;
@@ -893,7 +896,7 @@ export function WithdrawPanel<Name extends string = 'wallet.withdraw'>({
 
             router.reload({
                 only: ['funding'],
-                data: { kind: 'withdraw', amount: digits },
+                data: { ...quoteData, kind: 'withdraw', amount: digits },
                 onCancelToken: (token) => {
                     if (!active || generation !== quoteGeneration.current) {
                         token.cancel();
@@ -1135,5 +1138,82 @@ export function WithdrawPanel<Name extends string = 'wallet.withdraw'>({
                 {t('investor.wallet.c3.withdraw_only_on_success')}
             </p>
         </form>
+    );
+}
+
+/**
+ * The Sale proceeds wallet (BRS v4.1 LED-R07): money from selling units on resale, kept apart so it
+ * is never reinvested without the Investor choosing to. It moves one way only, to the main wallet,
+ * or is withdrawn straight to the Investor's own account. Shown while it holds money.
+ */
+export function SaleProceedsCard({
+    amount,
+    action,
+    operation,
+    withdraw,
+    allowed_actions: allowed,
+    identity_context_revision: identityRevision,
+}: {
+    amount: Money;
+    action: RouteAction;
+    operation: RouteLink;
+    withdraw: RouteLink | null;
+    allowed_actions: readonly string[];
+    identity_context_revision: number;
+}) {
+    const { t } = useTranslation();
+    const command = useC3Command<'wallet.move_sale_proceeds'>({
+        actions: { 'wallet.move_sale_proceeds': action },
+        lookup: operation,
+        lookupQuery: { identity_context_revision: identityRevision },
+        allowed,
+        only: ['wallet', 'history', 'allowed_actions'],
+    });
+    const sending = command.busy || command.settling;
+    const movable = allowed.includes('wallet.move_sale_proceeds');
+
+    return (
+        <section
+            aria-label={t('investor.wallet.sale_proceeds.title')}
+            className="mt-3.5 rounded-2xl border border-[#e8c48a] bg-[#fff8ec] p-4 dark:border-rz-border dark:bg-rz-surface-muted"
+        >
+            <div className="flex items-baseline justify-between gap-3">
+                <h2 className="text-[13.5px] font-semibold text-rz-ink">
+                    {t('investor.wallet.sale_proceeds.title')}
+                </h2>
+                <span className="text-[17px] font-bold text-rz-ink tabular-nums">
+                    {formatRwf(amount)}
+                </span>
+            </div>
+            <p className="mt-1.5 text-xs leading-[1.55] text-rz-secondary">
+                {t('investor.wallet.sale_proceeds.body')}
+            </p>
+            <C3Notice command={command} className="mt-2" />
+            <div className="mt-3 flex flex-wrap gap-2">
+                <button
+                    type="button"
+                    disabled={!movable || sending}
+                    onClick={() =>
+                        command.send('wallet.move_sale_proceeds', {
+                            identity_context_revision: identityRevision,
+                            amount,
+                        })
+                    }
+                    className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-rz-accent-fill px-3 py-2.5 text-[12.5px] font-semibold text-white disabled:opacity-50"
+                >
+                    {sending && <Spinner className="size-3.5" />}
+                    {t('investor.wallet.sale_proceeds.move')}
+                </button>
+                {withdraw !== null && (
+                    <Link
+                        href={withdraw}
+                        preserveScroll
+                        className="flex flex-1 items-center justify-center rounded-xl border border-rz-border bg-rz-surface px-3 py-2.5 text-[12.5px] font-semibold text-rz-ink"
+                    >
+                        {t('investor.wallet.sale_proceeds.withdraw')}
+                    </Link>
+                )}
+            </div>
+        </section>
     );
 }
