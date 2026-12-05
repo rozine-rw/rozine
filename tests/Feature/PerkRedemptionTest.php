@@ -151,7 +151,7 @@ it('serves the owner\'s counter page, the guide and the investor\'s scanner and 
         ->assertInertia(fn (Assert $page): Assert => $page->where('map.counter', ['url' => '/business/'.$business.'/perks', 'method' => 'get']));
     actingAs($shop['owner'])->post(route('business.perks.code', ['business' => $business, 'site' => $shop['site']->id]))->assertRedirect();
     actingAs($shop['owner'])->get(route('business.perks.guide', ['business' => $business]))->assertOk()
-        ->assertInertia(fn (Assert $page): Assert => $page->component('business/perk-guide')
+        ->assertInertia(fn (Assert $page): Assert => $page->component('business/perk-guide')->where('phone', null)
             ->where('locations.0.code.svg', fn (string $svg): bool => str_starts_with(ltrim(preg_replace('/^<\?xml[^>]*>/', '', $svg) ?? ''), '<svg')));
     $token = PerkCounterCode::query()->sole()->token;
 
