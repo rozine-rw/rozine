@@ -20,7 +20,7 @@ class SaveAutomaticInvestingRequest extends FormRequest
     {
         return ['enabled' => ['required', 'boolean'], 'monthly_budget' => ['required', 'integer', 'min:0', 'max:'.ManageAutomaticInvesting::MAX_BUDGET],
             'style' => ['required', 'string', 'in:steady,balanced,ambitious'], 'reinvest' => ['required', 'boolean'],
-            'excluded_sectors' => ['present', 'array', 'max:'.ManageAutomaticInvesting::MAX_EXCLUDED_SECTORS], 'excluded_sectors.*' => ['string', 'max:80']];
+            'excluded_sectors' => ['present', 'array', 'max:'.ManageAutomaticInvesting::MAX_EXCLUDED_SECTORS], 'excluded_sectors.*' => ['nullable', 'string', 'max:80']];
     }
 
     /** @return array<string, string> */
