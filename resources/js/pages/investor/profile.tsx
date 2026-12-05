@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { DeleteAccountRow } from '@/components/delete-user';
 import { InvestorShell } from '@/components/investor/investor-shell';
+import { NearbyAlertSettingsCard } from '@/components/investor/nearby-alerts';
 import {
     Academy,
     AcademyCard,
@@ -108,6 +109,9 @@ export default function InvestorProfile(props: InvestorProfileProps) {
                     </>
                 )}
                 {sub === 'plan' && <PendingContent kind={sub} />}
+                {sub === 'alerts' && props.nearby !== null && (
+                    <NearbyAlertSettingsCard nearby={props.nearby} />
+                )}
                 {props.legal_document !== null && (
                     <LegalDocumentBody
                         document={props.legal_document}

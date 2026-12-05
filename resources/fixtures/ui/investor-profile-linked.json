@@ -163,6 +163,10 @@
             "automation": {
                 "url": "/preview/investor-profile-automation",
                 "method": "get"
+            },
+            "alerts": {
+                "url": "/preview/investor-profile-alerts",
+                "method": "get"
             }
         },
         "actions": {
@@ -179,6 +183,7 @@
                 "method": "post"
             }
         },
-        "automation": null
+        "automation": null,
+        "nearby": null
     }
 }
