@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\BusinessPerkCounterController::answer
-* @see app/Http/Controllers/BusinessPerkCounterController.php:52
+* @see app/Http/Controllers/BusinessPerkCounterController.php:51
 * @route '/business/{business}/perks/claims/{claim}/answer'
 */
 export const answer = (args: { business: string | number, claim: string | number } | [business: string | number, claim: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ answer.definition = {
 
 /**
 * @see \App\Http\Controllers\BusinessPerkCounterController::answer
-* @see app/Http/Controllers/BusinessPerkCounterController.php:52
+* @see app/Http/Controllers/BusinessPerkCounterController.php:51
 * @route '/business/{business}/perks/claims/{claim}/answer'
 */
 answer.url = (args: { business: string | number, claim: string | number } | [business: string | number, claim: string | number ], options?: RouteQueryOptions) => {
@@ -42,7 +42,7 @@ answer.url = (args: { business: string | number, claim: string | number } | [bus
 
 /**
 * @see \App\Http\Controllers\BusinessPerkCounterController::answer
-* @see app/Http/Controllers/BusinessPerkCounterController.php:52
+* @see app/Http/Controllers/BusinessPerkCounterController.php:51
 * @route '/business/{business}/perks/claims/{claim}/answer'
 */
 answer.post = (args: { business: string | number, claim: string | number } | [business: string | number, claim: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -52,7 +52,7 @@ answer.post = (args: { business: string | number, claim: string | number } | [bu
 
 /**
 * @see \App\Http\Controllers\BusinessPerkCounterController::answer
-* @see app/Http/Controllers/BusinessPerkCounterController.php:52
+* @see app/Http/Controllers/BusinessPerkCounterController.php:51
 * @route '/business/{business}/perks/claims/{claim}/answer'
 */
 const answerForm = (args: { business: string | number, claim: string | number } | [business: string | number, claim: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -62,7 +62,7 @@ const answerForm = (args: { business: string | number, claim: string | number } 
 
 /**
 * @see \App\Http\Controllers\BusinessPerkCounterController::answer
-* @see app/Http/Controllers/BusinessPerkCounterController.php:52
+* @see app/Http/Controllers/BusinessPerkCounterController.php:51
 * @route '/business/{business}/perks/claims/{claim}/answer'
 */
 answerForm.post = (args: { business: string | number, claim: string | number } | [business: string | number, claim: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

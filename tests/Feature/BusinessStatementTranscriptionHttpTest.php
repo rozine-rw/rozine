@@ -56,7 +56,10 @@ it('lets a representative review, save and follow a transcription over the API',
     $this->getJson("/api/v1/business/{$business}/statements/transcription?transcription={$id}")->assertOk()->assertJsonPath('data.current', true);
     $this->getJson("/api/v1/business/{$business}/statements/transcription?transcription=not-an-id")->assertNotFound();
     $this->getJson("/api/v1/business/{$business}/statements/audit-readiness")->assertOk()
-        ->assertJsonPath('data.transcription.id', $id)->assertJsonPath('data.ready_to_request', true)->assertJsonPath('data.allowed_actions', []);
+        ->assertJsonPath('data.transcription.id', $id)->assertJsonPath('data.allowed_actions', [])
+        // Saving asked for the statement review itself; with no partner in the district it waits on Audit Operations.
+        ->assertJsonPath('data.ready_to_request', false)->assertJsonPath('data.assignment.purpose', 'statement_review')
+        ->assertJsonPath('data.assignment.status', 'operations')->assertJsonPath('data.reasons', [['code' => 'AUDIT_STATEMENT_REVIEW_OPEN', 'field' => 'assignment']]);
 
     $stale = $this->postJson($draft['save']['url'], reviewedTranscriptionBody($draft, $input))->assertStatus(409)->json();
     expect($stale['code'])->toBe('VERSION_CONFLICT');

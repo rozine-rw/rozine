@@ -2,7 +2,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFo
 import claims from './claims'
 /**
 * @see \App\Http\Controllers\BusinessPerkCounterController::guide
-* @see app/Http/Controllers/BusinessPerkCounterController.php:69
+* @see app/Http/Controllers/BusinessPerkCounterController.php:61
 * @route '/business/{business}/perks/guide'
 */
 export const guide = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -17,7 +17,7 @@ guide.definition = {
 
 /**
 * @see \App\Http\Controllers\BusinessPerkCounterController::guide
-* @see app/Http/Controllers/BusinessPerkCounterController.php:69
+* @see app/Http/Controllers/BusinessPerkCounterController.php:61
 * @route '/business/{business}/perks/guide'
 */
 guide.url = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -44,7 +44,7 @@ guide.url = (args: { business: string | number } | [business: string | number ] 
 
 /**
 * @see \App\Http\Controllers\BusinessPerkCounterController::guide
-* @see app/Http/Controllers/BusinessPerkCounterController.php:69
+* @see app/Http/Controllers/BusinessPerkCounterController.php:61
 * @route '/business/{business}/perks/guide'
 */
 guide.get = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -54,7 +54,7 @@ guide.get = (args: { business: string | number } | [business: string | number ] 
 
 /**
 * @see \App\Http\Controllers\BusinessPerkCounterController::guide
-* @see app/Http/Controllers/BusinessPerkCounterController.php:69
+* @see app/Http/Controllers/BusinessPerkCounterController.php:61
 * @route '/business/{business}/perks/guide'
 */
 guide.head = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -64,7 +64,7 @@ guide.head = (args: { business: string | number } | [business: string | number ]
 
 /**
 * @see \App\Http\Controllers\BusinessPerkCounterController::guide
-* @see app/Http/Controllers/BusinessPerkCounterController.php:69
+* @see app/Http/Controllers/BusinessPerkCounterController.php:61
 * @route '/business/{business}/perks/guide'
 */
 const guideForm = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -74,7 +74,7 @@ const guideForm = (args: { business: string | number } | [business: string | num
 
 /**
 * @see \App\Http\Controllers\BusinessPerkCounterController::guide
-* @see app/Http/Controllers/BusinessPerkCounterController.php:69
+* @see app/Http/Controllers/BusinessPerkCounterController.php:61
 * @route '/business/{business}/perks/guide'
 */
 guideForm.get = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -84,7 +84,7 @@ guideForm.get = (args: { business: string | number } | [business: string | numbe
 
 /**
 * @see \App\Http\Controllers\BusinessPerkCounterController::guide
-* @see app/Http/Controllers/BusinessPerkCounterController.php:69
+* @see app/Http/Controllers/BusinessPerkCounterController.php:61
 * @route '/business/{business}/perks/guide'
 */
 guideForm.head = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -101,7 +101,7 @@ guide.form = guideForm
 
 /**
 * @see \App\Http\Controllers\BusinessPerkCounterController::code
-* @see app/Http/Controllers/BusinessPerkCounterController.php:74
+* @see app/Http/Controllers/BusinessPerkCounterController.php:66
 * @route '/business/{business}/perks/locations/{site}/code'
 */
 export const code = (args: { business: string | number, site: string | number } | [business: string | number, site: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -116,7 +116,7 @@ code.definition = {
 
 /**
 * @see \App\Http\Controllers\BusinessPerkCounterController::code
-* @see app/Http/Controllers/BusinessPerkCounterController.php:74
+* @see app/Http/Controllers/BusinessPerkCounterController.php:66
 * @route '/business/{business}/perks/locations/{site}/code'
 */
 code.url = (args: { business: string | number, site: string | number } | [business: string | number, site: string | number ], options?: RouteQueryOptions) => {
@@ -142,7 +142,7 @@ code.url = (args: { business: string | number, site: string | number } | [busine
 
 /**
 * @see \App\Http\Controllers\BusinessPerkCounterController::code
-* @see app/Http/Controllers/BusinessPerkCounterController.php:74
+* @see app/Http/Controllers/BusinessPerkCounterController.php:66
 * @route '/business/{business}/perks/locations/{site}/code'
 */
 code.post = (args: { business: string | number, site: string | number } | [business: string | number, site: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -152,7 +152,7 @@ code.post = (args: { business: string | number, site: string | number } | [busin
 
 /**
 * @see \App\Http\Controllers\BusinessPerkCounterController::code
-* @see app/Http/Controllers/BusinessPerkCounterController.php:74
+* @see app/Http/Controllers/BusinessPerkCounterController.php:66
 * @route '/business/{business}/perks/locations/{site}/code'
 */
 const codeForm = (args: { business: string | number, site: string | number } | [business: string | number, site: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -162,7 +162,7 @@ const codeForm = (args: { business: string | number, site: string | number } | [
 
 /**
 * @see \App\Http\Controllers\BusinessPerkCounterController::code
-* @see app/Http/Controllers/BusinessPerkCounterController.php:74
+* @see app/Http/Controllers/BusinessPerkCounterController.php:66
 * @route '/business/{business}/perks/locations/{site}/code'
 */
 codeForm.post = (args: { business: string | number, site: string | number } | [business: string | number, site: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

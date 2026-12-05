@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\InvestorPerkUseController::store
-* @see app/Http/Controllers/InvestorPerkUseController.php:55
+* @see app/Http/Controllers/InvestorPerkUseController.php:62
 * @route '/investor/perks/uses'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\InvestorPerkUseController::store
-* @see app/Http/Controllers/InvestorPerkUseController.php:55
+* @see app/Http/Controllers/InvestorPerkUseController.php:62
 * @route '/investor/perks/uses'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\InvestorPerkUseController::store
-* @see app/Http/Controllers/InvestorPerkUseController.php:55
+* @see app/Http/Controllers/InvestorPerkUseController.php:62
 * @route '/investor/perks/uses'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\InvestorPerkUseController::store
-* @see app/Http/Controllers/InvestorPerkUseController.php:55
+* @see app/Http/Controllers/InvestorPerkUseController.php:62
 * @route '/investor/perks/uses'
 */
 const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 
 /**
 * @see \App\Http\Controllers\InvestorPerkUseController::store
-* @see app/Http/Controllers/InvestorPerkUseController.php:55
+* @see app/Http/Controllers/InvestorPerkUseController.php:62
 * @route '/investor/perks/uses'
 */
 storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -57,7 +57,7 @@ store.form = storeForm
 
 /**
 * @see \App\Http\Controllers\InvestorPerkUseController::show
-* @see app/Http/Controllers/InvestorPerkUseController.php:72
+* @see app/Http/Controllers/InvestorPerkUseController.php:79
 * @route '/investor/perks/uses/{use}'
 */
 export const show = (args: { use: string | number } | [use: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -72,7 +72,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\InvestorPerkUseController::show
-* @see app/Http/Controllers/InvestorPerkUseController.php:72
+* @see app/Http/Controllers/InvestorPerkUseController.php:79
 * @route '/investor/perks/uses/{use}'
 */
 show.url = (args: { use: string | number } | [use: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -99,7 +99,7 @@ show.url = (args: { use: string | number } | [use: string | number ] | string | 
 
 /**
 * @see \App\Http\Controllers\InvestorPerkUseController::show
-* @see app/Http/Controllers/InvestorPerkUseController.php:72
+* @see app/Http/Controllers/InvestorPerkUseController.php:79
 * @route '/investor/perks/uses/{use}'
 */
 show.get = (args: { use: string | number } | [use: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -109,7 +109,7 @@ show.get = (args: { use: string | number } | [use: string | number ] | string | 
 
 /**
 * @see \App\Http\Controllers\InvestorPerkUseController::show
-* @see app/Http/Controllers/InvestorPerkUseController.php:72
+* @see app/Http/Controllers/InvestorPerkUseController.php:79
 * @route '/investor/perks/uses/{use}'
 */
 show.head = (args: { use: string | number } | [use: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -119,7 +119,7 @@ show.head = (args: { use: string | number } | [use: string | number ] | string |
 
 /**
 * @see \App\Http\Controllers\InvestorPerkUseController::show
-* @see app/Http/Controllers/InvestorPerkUseController.php:72
+* @see app/Http/Controllers/InvestorPerkUseController.php:79
 * @route '/investor/perks/uses/{use}'
 */
 const showForm = (args: { use: string | number } | [use: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -129,7 +129,7 @@ const showForm = (args: { use: string | number } | [use: string | number ] | str
 
 /**
 * @see \App\Http\Controllers\InvestorPerkUseController::show
-* @see app/Http/Controllers/InvestorPerkUseController.php:72
+* @see app/Http/Controllers/InvestorPerkUseController.php:79
 * @route '/investor/perks/uses/{use}'
 */
 showForm.get = (args: { use: string | number } | [use: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -139,7 +139,7 @@ showForm.get = (args: { use: string | number } | [use: string | number ] | strin
 
 /**
 * @see \App\Http\Controllers\InvestorPerkUseController::show
-* @see app/Http/Controllers/InvestorPerkUseController.php:72
+* @see app/Http/Controllers/InvestorPerkUseController.php:79
 * @route '/investor/perks/uses/{use}'
 */
 showForm.head = (args: { use: string | number } | [use: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -156,7 +156,7 @@ show.form = showForm
 
 /**
 * @see \App\Http\Controllers\InvestorPerkUseController::apply
-* @see app/Http/Controllers/InvestorPerkUseController.php:77
+* @see app/Http/Controllers/InvestorPerkUseController.php:84
 * @route '/investor/perks/uses/{use}/applied'
 */
 export const apply = (args: { use: string | number } | [use: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -171,7 +171,7 @@ apply.definition = {
 
 /**
 * @see \App\Http\Controllers\InvestorPerkUseController::apply
-* @see app/Http/Controllers/InvestorPerkUseController.php:77
+* @see app/Http/Controllers/InvestorPerkUseController.php:84
 * @route '/investor/perks/uses/{use}/applied'
 */
 apply.url = (args: { use: string | number } | [use: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -198,7 +198,7 @@ apply.url = (args: { use: string | number } | [use: string | number ] | string |
 
 /**
 * @see \App\Http\Controllers\InvestorPerkUseController::apply
-* @see app/Http/Controllers/InvestorPerkUseController.php:77
+* @see app/Http/Controllers/InvestorPerkUseController.php:84
 * @route '/investor/perks/uses/{use}/applied'
 */
 apply.post = (args: { use: string | number } | [use: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -208,7 +208,7 @@ apply.post = (args: { use: string | number } | [use: string | number ] | string 
 
 /**
 * @see \App\Http\Controllers\InvestorPerkUseController::apply
-* @see app/Http/Controllers/InvestorPerkUseController.php:77
+* @see app/Http/Controllers/InvestorPerkUseController.php:84
 * @route '/investor/perks/uses/{use}/applied'
 */
 const applyForm = (args: { use: string | number } | [use: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -218,7 +218,7 @@ const applyForm = (args: { use: string | number } | [use: string | number ] | st
 
 /**
 * @see \App\Http\Controllers\InvestorPerkUseController::apply
-* @see app/Http/Controllers/InvestorPerkUseController.php:77
+* @see app/Http/Controllers/InvestorPerkUseController.php:84
 * @route '/investor/perks/uses/{use}/applied'
 */
 applyForm.post = (args: { use: string | number } | [use: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -230,7 +230,7 @@ apply.form = applyForm
 
 /**
 * @see \App\Http\Controllers\InvestorPerkUseController::claim
-* @see app/Http/Controllers/InvestorPerkUseController.php:88
+* @see app/Http/Controllers/InvestorPerkUseController.php:92
 * @route '/investor/perks/uses/{use}/claim'
 */
 export const claim = (args: { use: string | number } | [use: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -245,7 +245,7 @@ claim.definition = {
 
 /**
 * @see \App\Http\Controllers\InvestorPerkUseController::claim
-* @see app/Http/Controllers/InvestorPerkUseController.php:88
+* @see app/Http/Controllers/InvestorPerkUseController.php:92
 * @route '/investor/perks/uses/{use}/claim'
 */
 claim.url = (args: { use: string | number } | [use: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -272,7 +272,7 @@ claim.url = (args: { use: string | number } | [use: string | number ] | string |
 
 /**
 * @see \App\Http\Controllers\InvestorPerkUseController::claim
-* @see app/Http/Controllers/InvestorPerkUseController.php:88
+* @see app/Http/Controllers/InvestorPerkUseController.php:92
 * @route '/investor/perks/uses/{use}/claim'
 */
 claim.post = (args: { use: string | number } | [use: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -282,7 +282,7 @@ claim.post = (args: { use: string | number } | [use: string | number ] | string 
 
 /**
 * @see \App\Http\Controllers\InvestorPerkUseController::claim
-* @see app/Http/Controllers/InvestorPerkUseController.php:88
+* @see app/Http/Controllers/InvestorPerkUseController.php:92
 * @route '/investor/perks/uses/{use}/claim'
 */
 const claimForm = (args: { use: string | number } | [use: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -292,7 +292,7 @@ const claimForm = (args: { use: string | number } | [use: string | number ] | st
 
 /**
 * @see \App\Http\Controllers\InvestorPerkUseController::claim
-* @see app/Http/Controllers/InvestorPerkUseController.php:88
+* @see app/Http/Controllers/InvestorPerkUseController.php:92
 * @route '/investor/perks/uses/{use}/claim'
 */
 claimForm.post = (args: { use: string | number } | [use: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

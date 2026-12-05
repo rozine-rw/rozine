@@ -75,6 +75,8 @@ type VisitSlots = {
     primary: ReactNode;
     panel: ReactNode;
     sealed: boolean;
+    /** Whether the business file opens in full; past check-in it folds away so the step's task stays in view. */
+    fileOpen: boolean;
 };
 
 /** The file of a Flash audit worked on site: the visit's state lives here, above the sheet. */
@@ -97,6 +99,7 @@ function VisitFileSheet({
                     <FlashVisitPanel page={page} site={props.site ?? null} />
                 ),
                 sealed: page.controller.visit.step === 'sealed',
+                fileOpen: page.controller.visit.step === 'accepted',
             }}
         />
     );
@@ -322,12 +325,26 @@ function FileSheet({
                         props.perk_check !== null && (
                             <PerkCheckCard check={props.perk_check} />
                         )}
-                    <FileReview
-                        business={job.business}
-                        file={props.file as BusinessFile}
-                        reassignedFrom={job.reassigned_from}
-                        onSite={slots !== null}
-                    />
+                    {slots === null || slots.fileOpen ? (
+                        <FileReview
+                            business={job.business}
+                            file={props.file as BusinessFile}
+                            reassignedFrom={job.reassigned_from}
+                            onSite={slots !== null}
+                        />
+                    ) : (
+                        <details className="mt-2 rounded-2xl border border-rz-border bg-rz-surface px-3.5 py-2.5">
+                            <summary className="cursor-pointer text-[12.5px] font-semibold text-rz-ink">
+                                {t('auditor.visit.business_file')}
+                            </summary>
+                            <FileReview
+                                business={job.business}
+                                file={props.file as BusinessFile}
+                                reassignedFrom={job.reassigned_from}
+                                onSite
+                            />
+                        </details>
+                    )}
                     {review !== null && (
                         <StatementVerification
                             /* A changed binding starts the review afresh, so nothing ticked carries over. */

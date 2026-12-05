@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\BusinessInvestorPerkController::update
-* @see app/Http/Controllers/BusinessInvestorPerkController.php:33
+* @see app/Http/Controllers/BusinessInvestorPerkController.php:32
 * @route '/business/{business}/applications/{application}/perk'
 */
 export const update = (args: { business: string | number, application: string | number } | [business: string | number, application: string | number ], options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -16,7 +16,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\BusinessInvestorPerkController::update
-* @see app/Http/Controllers/BusinessInvestorPerkController.php:33
+* @see app/Http/Controllers/BusinessInvestorPerkController.php:32
 * @route '/business/{business}/applications/{application}/perk'
 */
 update.url = (args: { business: string | number, application: string | number } | [business: string | number, application: string | number ], options?: RouteQueryOptions) => {
@@ -42,7 +42,7 @@ update.url = (args: { business: string | number, application: string | number } 
 
 /**
 * @see \App\Http\Controllers\BusinessInvestorPerkController::update
-* @see app/Http/Controllers/BusinessInvestorPerkController.php:33
+* @see app/Http/Controllers/BusinessInvestorPerkController.php:32
 * @route '/business/{business}/applications/{application}/perk'
 */
 update.put = (args: { business: string | number, application: string | number } | [business: string | number, application: string | number ], options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -52,7 +52,7 @@ update.put = (args: { business: string | number, application: string | number } 
 
 /**
 * @see \App\Http\Controllers\BusinessInvestorPerkController::update
-* @see app/Http/Controllers/BusinessInvestorPerkController.php:33
+* @see app/Http/Controllers/BusinessInvestorPerkController.php:32
 * @route '/business/{business}/applications/{application}/perk'
 */
 const updateForm = (args: { business: string | number, application: string | number } | [business: string | number, application: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -67,7 +67,7 @@ const updateForm = (args: { business: string | number, application: string | num
 
 /**
 * @see \App\Http\Controllers\BusinessInvestorPerkController::update
-* @see app/Http/Controllers/BusinessInvestorPerkController.php:33
+* @see app/Http/Controllers/BusinessInvestorPerkController.php:32
 * @route '/business/{business}/applications/{application}/perk'
 */
 updateForm.put = (args: { business: string | number, application: string | number } | [business: string | number, application: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -84,7 +84,7 @@ update.form = updateForm
 
 /**
 * @see \App\Http\Controllers\BusinessInvestorPerkController::destroy
-* @see app/Http/Controllers/BusinessInvestorPerkController.php:41
+* @see app/Http/Controllers/BusinessInvestorPerkController.php:40
 * @route '/business/{business}/applications/{application}/perk'
 */
 export const destroy = (args: { business: string | number, application: string | number } | [business: string | number, application: string | number ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -99,7 +99,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\BusinessInvestorPerkController::destroy
-* @see app/Http/Controllers/BusinessInvestorPerkController.php:41
+* @see app/Http/Controllers/BusinessInvestorPerkController.php:40
 * @route '/business/{business}/applications/{application}/perk'
 */
 destroy.url = (args: { business: string | number, application: string | number } | [business: string | number, application: string | number ], options?: RouteQueryOptions) => {
@@ -125,7 +125,7 @@ destroy.url = (args: { business: string | number, application: string | number }
 
 /**
 * @see \App\Http\Controllers\BusinessInvestorPerkController::destroy
-* @see app/Http/Controllers/BusinessInvestorPerkController.php:41
+* @see app/Http/Controllers/BusinessInvestorPerkController.php:40
 * @route '/business/{business}/applications/{application}/perk'
 */
 destroy.delete = (args: { business: string | number, application: string | number } | [business: string | number, application: string | number ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -135,7 +135,7 @@ destroy.delete = (args: { business: string | number, application: string | numbe
 
 /**
 * @see \App\Http\Controllers\BusinessInvestorPerkController::destroy
-* @see app/Http/Controllers/BusinessInvestorPerkController.php:41
+* @see app/Http/Controllers/BusinessInvestorPerkController.php:40
 * @route '/business/{business}/applications/{application}/perk'
 */
 const destroyForm = (args: { business: string | number, application: string | number } | [business: string | number, application: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -150,7 +150,7 @@ const destroyForm = (args: { business: string | number, application: string | nu
 
 /**
 * @see \App\Http\Controllers\BusinessInvestorPerkController::destroy
-* @see app/Http/Controllers/BusinessInvestorPerkController.php:41
+* @see app/Http/Controllers/BusinessInvestorPerkController.php:40
 * @route '/business/{business}/applications/{application}/perk'
 */
 destroyForm.delete = (args: { business: string | number, application: string | number } | [business: string | number, application: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -9,9 +9,11 @@ use App\Application\Disbursement\Contracts\SimulatedRaiseFunding;
 use App\Application\Environment\UatMoneySimulation;
 use App\Application\Primary\Contracts\CampaignFundingEvidence;
 use App\Application\Primary\Contracts\PrimaryFunding;
+use App\Application\Primary\Contracts\PrimaryReservations;
 use App\Domain\Operations\CommandRejection;
 use App\Domain\Wallet\WalletViolation;
 use App\Models\BusinessCampaign;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -19,7 +21,9 @@ use Illuminate\Support\Facades\DB;
  * simulation, through the real Primary funding lock, which still checks every commitment and its
  * committed cash. The admission it hands that lock is the simulation's own, never live evidence.
  * A raise not yet fully committed, closed or otherwise refused is left as it is and tried again on
- * the next run. Outside the simulation, and for any Business staging does not name, it does nothing.
+ * the next run, and so is one whose newest commitment is still inside its 12-hour cooling-off: money
+ * reaches the Business only once every commitment's cooling-off ended (BRS v4.1 INV-R08, NOTE-R04).
+ * Outside the simulation, and for any Business staging does not name, it does nothing.
  */
 final readonly class SimulatedCommittedRaiseFunding implements SimulatedRaiseFunding
 {
@@ -39,6 +43,13 @@ final readonly class SimulatedCommittedRaiseFunding implements SimulatedRaiseFun
                 && $this->fundings->find($campaign->id) === null)
             ->take($limit);
         foreach ($candidates as $campaign) {
+            $newest = DB::table('primary_commitments')->join('primary_reservations', 'primary_reservations.id', '=', 'primary_commitments.primary_reservation_id')
+                ->where('primary_reservations.business_campaign_id', $campaign->id)->max('primary_commitments.confirmed_at');
+            if (is_string($newest) && CarbonImmutable::parse($newest)->addHours(PrimaryReservations::COOLING_OFF_HOURS)->isFuture()) {
+                $result['waiting']++;
+
+                continue;
+            }
             try {
                 DB::transaction(fn (): array => $this->funding->lock($campaign->id, fn (string $campaignId): array => $this->admission($campaignId)));
                 $result['funded']++;

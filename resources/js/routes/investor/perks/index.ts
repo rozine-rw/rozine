@@ -2,7 +2,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFo
 import uses from './uses'
 /**
 * @see \App\Http\Controllers\InvestorPerkUseController::scan
-* @see app/Http/Controllers/InvestorPerkUseController.php:40
+* @see app/Http/Controllers/InvestorPerkUseController.php:47
 * @route '/investor/perks/scan'
 */
 export const scan = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -17,7 +17,7 @@ scan.definition = {
 
 /**
 * @see \App\Http\Controllers\InvestorPerkUseController::scan
-* @see app/Http/Controllers/InvestorPerkUseController.php:40
+* @see app/Http/Controllers/InvestorPerkUseController.php:47
 * @route '/investor/perks/scan'
 */
 scan.url = (options?: RouteQueryOptions) => {
@@ -26,7 +26,7 @@ scan.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\InvestorPerkUseController::scan
-* @see app/Http/Controllers/InvestorPerkUseController.php:40
+* @see app/Http/Controllers/InvestorPerkUseController.php:47
 * @route '/investor/perks/scan'
 */
 scan.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -36,7 +36,7 @@ scan.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\InvestorPerkUseController::scan
-* @see app/Http/Controllers/InvestorPerkUseController.php:40
+* @see app/Http/Controllers/InvestorPerkUseController.php:47
 * @route '/investor/perks/scan'
 */
 scan.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -46,7 +46,7 @@ scan.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\InvestorPerkUseController::scan
-* @see app/Http/Controllers/InvestorPerkUseController.php:40
+* @see app/Http/Controllers/InvestorPerkUseController.php:47
 * @route '/investor/perks/scan'
 */
 const scanForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -56,7 +56,7 @@ const scanForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\InvestorPerkUseController::scan
-* @see app/Http/Controllers/InvestorPerkUseController.php:40
+* @see app/Http/Controllers/InvestorPerkUseController.php:47
 * @route '/investor/perks/scan'
 */
 scanForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -66,7 +66,7 @@ scanForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\InvestorPerkUseController::scan
-* @see app/Http/Controllers/InvestorPerkUseController.php:40
+* @see app/Http/Controllers/InvestorPerkUseController.php:47
 * @route '/investor/perks/scan'
 */
 scanForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
