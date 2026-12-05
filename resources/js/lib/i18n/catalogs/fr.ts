@@ -1222,6 +1222,11 @@ const fr: Catalog = {
     'business.today.approved.sub_free':
         'Publiez-la auprès des investisseurs. Aucuns frais de publication.',
     'business.today.approved.cta_free': 'Publier',
+    'business.today.scheduled.kicker': 'Levée programmée',
+    'business.today.scheduled.sub': 'Ouverture prévue le {date}',
+    'business.today.scheduled.sub_unknown':
+        'En attente d’argent des investisseurs · {pct} % prêt',
+    'business.today.scheduled.cta': 'Voir',
     'business.today.cosign.kicker': 'Rapport d’audit prêt',
     'business.today.cosign.sub':
         "Votre expert-comptable l'a scellé. Lisez les constats. Il n'y a rien à signer.",
@@ -2528,6 +2533,10 @@ const fr: Catalog = {
         'La levée se clôt sans atteindre son objectif',
     'admin.messaging.trigger.business.raise_funded':
         'Une levée atteint son objectif',
+    'admin.messaging.trigger.business.raise_opened':
+        'Une levée programmée s’ouvre',
+    'admin.messaging.trigger.business.raise_refresh_due':
+        'Une levée programmée attend depuis 14 jours',
     'admin.messaging.trigger.business.disbursement_sent':
         'Les fonds sont versés sur le portefeuille de l’entreprise',
     'admin.messaging.trigger.business.repayment_received':
@@ -2867,6 +2876,8 @@ const fr: Catalog = {
         'Minimum institutionnel · par mois',
     'admin.policy.institution_reminder_day':
         'Début des rappels de recharge · jour du mois',
+    'admin.policy.raise_open_percent':
+        'Ouverture de la levée · argent automatique prêt',
     'admin.policy.hint.investor_cap_percent':
         "Plafond qu'un investisseur particulier peut détenir d'une levée. Les fondateurs approuvent les changements.",
     'admin.policy.hint.institution_cap_percent':
@@ -2875,6 +2886,8 @@ const fr: Catalog = {
         "Montant minimum qu'une institution s'engage à distribuer chaque mois via Auto-Deploy.",
     'admin.policy.hint.institution_reminder_day':
         'Jour où les institutions commencent à recevoir les rappels de recharge pour le mois suivant.',
+    'admin.policy.hint.raise_open_percent':
+        "Part d'une levée que l'investissement automatique doit pouvoir acheter avant son ouverture. 0 % ouvre chaque levée tout de suite. Les fondateurs approuvent les changements.",
     'admin.role.founder': 'Fondateur',
     'admin.role.access.founder': 'Approuve les changements de politique',
     'admin.role.supervisor': 'Superviseur CMA',
@@ -6827,6 +6840,37 @@ const fr: Catalog = {
         'Les utilisations reprennent le 1er du mois prochain.',
     'auditor.perk_check.failed': "Cela n'a pas abouti. Réessayez.",
     'investor.portfolio.title': 'Portefeuille',
+    'investor.portfolio.view.label': 'Afficher en',
+    'investor.portfolio.view.list': 'Liste',
+    'investor.portfolio.view.map': 'Carte',
+    'investor.map.region': 'Carte de vos entreprises au Rwanda',
+    'investor.map.filters': 'Afficher sur la carte',
+    'investor.map.filter.all': 'Toutes',
+    'investor.map.filter.mine': 'Mes entreprises',
+    'investor.map.filter.raising': 'En levée',
+    'investor.map.loading': 'Chargement de la carte…',
+    'investor.map.empty.mine':
+        'Vous ne détenez encore aucune note d’une entreprise visible sur la carte.',
+    'investor.map.empty.raising':
+        'Aucune entreprise visible sur la carte ne lève de fonds en ce moment.',
+    'investor.map.empty.all': 'Aucune entreprise n’est encore sur la carte.',
+    'investor.map.cluster': '{count} entreprises ici. Zoomer',
+    'investor.map.close': 'Fermer',
+    'investor.map.held': 'Vous détenez',
+    'investor.map.next_payout': 'Prochain versement',
+    'investor.map.view_holding': 'Voir la détention',
+    'investor.map.directions': 'Itinéraire',
+    'investor.map.directions_to': 'Itinéraire vers {site}',
+    'investor.map.district_only':
+        'Cette entreprise n’affiche que son district, pas son adresse exacte.',
+    'investor.map.rate': 'Rendement',
+    'investor.map.term': 'Durée',
+    'investor.map.months': '{count} mois',
+    'investor.map.filled': 'Rempli',
+    'investor.map.time_left': 'Temps restant',
+    'investor.map.invest': 'Investir',
+    'investor.map.invest_again': 'Investir dans la nouvelle levée',
+    'investor.map.prospectus': 'Lire le prospectus',
     'investor.portfolio.tabs': 'Avoirs',
     'investor.portfolio.tab.active': 'Actifs',
     'investor.portfolio.tab.matured': 'Échus',
@@ -8766,6 +8810,19 @@ const fr: Catalog = {
     'business.publish.published.disclosure': 'Information sur les frais',
     'business.publish.published.campaign': 'Voir la campagne',
     'business.publish.published.home': "Retour à l'accueil",
+    'business.publish.scheduled.title': 'Ouverture programmée',
+    'business.publish.scheduled.body':
+        '{title} s’ouvre aux investisseurs dès que l’argent de l’investissement automatique couvre {pct} % de son objectif. Les levées s’ouvrent dans l’ordre de leur approbation.',
+    'business.publish.scheduled.refresh':
+        'Votre levée attend depuis 14 jours. Téléversez votre dernier mois de relevés pour revérifier sa couverture. Aucune visite ni aucuns frais.',
+    'business.publish.scheduled.ready': 'Argent des investisseurs prêt',
+    'business.publish.scheduled.ready_of': '{ready} % sur {needed} % requis',
+    'business.publish.scheduled.expected': 'Ouverture prévue',
+    'business.publish.scheduled.expected_unknown': 'Pas encore connue',
+    'business.publish.scheduled.position': 'Place dans la file',
+    'business.publish.scheduled.since': 'Programmée',
+    'business.publish.scheduled.note':
+        'Une fois ouverte, votre levée dure 30 jours à partir de ce jour. Nous vérifions toutes les quelques minutes et mettons la date à jour chaque jour.',
     'business.campaign.investors.title': 'Investisseurs',
     'business.campaign.investors.all': 'Tout voir ({count}) ›',
     'business.campaign.investors.fewer': 'Voir moins',
@@ -9382,6 +9439,13 @@ const fr: Catalog = {
         'Levée entièrement financée',
     'investor.notices.business.raise_funded.body':
         '{title} a atteint son objectif de {principal}. Rozine prépare maintenant le versement sur votre compte.',
+    'investor.notices.business.raise_opened.title': 'Votre levée est ouverte',
+    'investor.notices.business.raise_opened.body':
+        '{title} est maintenant ouverte aux investisseurs pendant 30 jours. L’argent de l’investissement automatique était prêt.',
+    'investor.notices.business.raise_refresh_due.title':
+        'Téléversez vos derniers relevés',
+    'investor.notices.business.raise_refresh_due.body':
+        '{title} attend depuis 14 jours. Téléversez votre dernier mois de relevés pour revérifier sa couverture. Aucune visite ni aucuns frais.',
     'investor.notices.business.disbursement_sent.title': 'Fonds envoyés',
     'investor.notices.business.disbursement_sent.body':
         '{amount} pour {title} ont été envoyés vers {account}.',

@@ -30,10 +30,11 @@ enum InvestingStyle: string
     /**
      * Whether a published rating band counts towards the Distressed share. BRS v4.1 has three labels
      * (Strong, Stable, Distressed); the engine's fourth band, Weak, sits below Stable, so it is held to
-     * the Distressed limit too rather than bought freely.
+     * the Distressed limit too rather than bought freely. Published evidence keeps the band in lower
+     * case (`strong`), the engine's scorecard capitalised (`Strong`); both read the same.
      */
     public static function limits(string $band): bool
     {
-        return ! in_array($band, ['Strong', 'Stable'], true);
+        return ! in_array(strtolower($band), ['strong', 'stable'], true);
     }
 }

@@ -1187,6 +1187,11 @@ const en = {
     'business.today.approved.sub_free':
         "Publish it to investors. There's no listing fee.",
     'business.today.approved.cta_free': 'Publish',
+    'business.today.scheduled.kicker': 'Raise scheduled',
+    'business.today.scheduled.sub': 'Expected to open {date}',
+    'business.today.scheduled.sub_unknown':
+        'Waiting for investor money · {pct}% ready',
+    'business.today.scheduled.cta': 'View',
     'business.today.cosign.kicker': 'Audit report ready',
     'business.today.cosign.sub':
         'Your CPA sealed it. Read the findings. There is nothing to sign.',
@@ -2413,6 +2418,9 @@ const en = {
         'The raise closes without reaching its target',
     'admin.messaging.trigger.business.raise_funded':
         'A raise reaches its target',
+    'admin.messaging.trigger.business.raise_opened': 'A scheduled raise opens',
+    'admin.messaging.trigger.business.raise_refresh_due':
+        'A scheduled raise has waited 14 days',
     'admin.messaging.trigger.business.disbursement_sent':
         'Funds are released to the business wallet',
     'admin.messaging.trigger.business.repayment_received':
@@ -2731,6 +2739,7 @@ const en = {
         'Institution minimum · per month',
     'admin.policy.institution_reminder_day':
         'Top-up reminders start · day of month',
+    'admin.policy.raise_open_percent': 'Raise opens at · automatic money ready',
     'admin.policy.hint.investor_cap_percent':
         'Cap one individual investor can hold of any one raise. Founders approve changes.',
     'admin.policy.hint.institution_cap_percent':
@@ -2739,6 +2748,8 @@ const en = {
         'Least an institution commits to distribute each month through Auto-Deploy.',
     'admin.policy.hint.institution_reminder_day':
         'Day institutions start getting reminders to top up for next month.',
+    'admin.policy.hint.raise_open_percent':
+        'Share of a raise automatic investing must be ready to buy before it opens. 0% opens every raise at once. Founders approve changes.',
     'admin.role.founder': 'Founder',
     'admin.role.access.founder': 'Approves policy changes',
     'admin.role.supervisor': 'CMA supervisor',
@@ -6581,6 +6592,37 @@ const en = {
         'Uses start again from the 1st of next month.',
     'auditor.perk_check.failed': 'That did not go through. Try again.',
     'investor.portfolio.title': 'Portfolio',
+    'investor.portfolio.view.label': 'Show as',
+    'investor.portfolio.view.list': 'List',
+    'investor.portfolio.view.map': 'Map',
+    'investor.map.region': 'Map of your businesses in Rwanda',
+    'investor.map.filters': 'Show on the map',
+    'investor.map.filter.all': 'All',
+    'investor.map.filter.mine': 'My businesses',
+    'investor.map.filter.raising': 'Raising',
+    'investor.map.loading': 'Loading the map…',
+    'investor.map.empty.mine':
+        'You hold no notes in a business shown on the map yet.',
+    'investor.map.empty.raising':
+        'No business shown on the map is raising right now.',
+    'investor.map.empty.all': 'No business is on the map yet.',
+    'investor.map.cluster': '{count} businesses here. Zoom in',
+    'investor.map.close': 'Close',
+    'investor.map.held': 'You hold',
+    'investor.map.next_payout': 'Next payout',
+    'investor.map.view_holding': 'View holding',
+    'investor.map.directions': 'Directions',
+    'investor.map.directions_to': 'Directions to {site}',
+    'investor.map.district_only':
+        'This business shows its district only, not its exact location.',
+    'investor.map.rate': 'Return',
+    'investor.map.term': 'Term',
+    'investor.map.months': '{count} mo',
+    'investor.map.filled': 'Filled',
+    'investor.map.time_left': 'Time left',
+    'investor.map.invest': 'Invest',
+    'investor.map.invest_again': 'Invest in the new raise',
+    'investor.map.prospectus': 'Read the prospectus',
     'investor.portfolio.tabs': 'Holdings',
     'investor.portfolio.tab.active': 'Active',
     'investor.portfolio.tab.matured': 'Matured',
@@ -8394,6 +8436,19 @@ const en = {
     'business.publish.published.disclosure': 'Fee disclosure',
     'business.publish.published.campaign': 'View campaign',
     'business.publish.published.home': 'Back to Home',
+    'business.publish.scheduled.title': 'Scheduled to open',
+    'business.publish.scheduled.body':
+        '{title} opens to investors as soon as automatic-investing money for {pct}% of its target is ready. Raises open in the order they were approved.',
+    'business.publish.scheduled.refresh':
+        'Your raise has waited 14 days. Upload your latest month of statements so its coverage is checked again. There is no visit and no fee.',
+    'business.publish.scheduled.ready': 'Investor money ready',
+    'business.publish.scheduled.ready_of': '{ready}% of {needed}% needed',
+    'business.publish.scheduled.expected': 'Expected to open',
+    'business.publish.scheduled.expected_unknown': 'Not known yet',
+    'business.publish.scheduled.position': 'Place in line',
+    'business.publish.scheduled.since': 'Scheduled',
+    'business.publish.scheduled.note':
+        'Once it opens, your raise runs for 30 days from that day. We check every few minutes and update the date daily.',
     'business.campaign.investors.title': 'Investors',
     'business.campaign.investors.all': 'View all {count} ›',
     'business.campaign.investors.fewer': 'Show fewer',
@@ -8998,6 +9053,13 @@ const en = {
     'investor.notices.business.raise_funded.title': 'Raise fully funded',
     'investor.notices.business.raise_funded.body':
         '{title} reached its target of {principal}. Rozine now prepares the payout to your account.',
+    'investor.notices.business.raise_opened.title': 'Your raise is open',
+    'investor.notices.business.raise_opened.body':
+        '{title} is now open to investors for 30 days. Automatic investing money was ready for it.',
+    'investor.notices.business.raise_refresh_due.title':
+        'Upload your latest statements',
+    'investor.notices.business.raise_refresh_due.body':
+        '{title} has waited 14 days to open. Upload your latest month of statements so its coverage is checked again. There is no visit and no fee.',
     'investor.notices.business.disbursement_sent.title': 'Funds sent',
     'investor.notices.business.disbursement_sent.body':
         '{amount} for {title} was sent to {account}.',

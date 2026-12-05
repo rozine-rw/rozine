@@ -549,6 +549,37 @@ describe('Business Home', () => {
         ).toHaveAttribute('href', '/p');
     });
 
+    it('shows a scheduled raise with its expected date, or how much money is ready (BRS v4.1 NOTE-R03)', () => {
+        const today: BusinessTodo[] = [
+            {
+                kind: 'raise_scheduled',
+                title: 'Cold Room',
+                expected_on: '2027-01-01',
+                position: 1,
+                matched_pct: 60,
+                link: link('/s1'),
+            },
+            {
+                kind: 'raise_scheduled',
+                title: 'Delivery Van',
+                expected_on: null,
+                position: 2,
+                matched_pct: 20,
+                link: link('/s2'),
+            },
+        ];
+
+        render(<BusinessHome {...fixture} today={today} />);
+
+        expect(screen.getAllByText('Raise scheduled')).toHaveLength(2);
+        expect(
+            screen.getByText(/Expected to open 1 Jan 2027/),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText('Waiting for investor money · 20% ready'),
+        ).toBeInTheDocument();
+    });
+
     it('names a blocked draft and why it cannot go on, instead of saying all is caught up', () => {
         const today: BusinessTodo[] = [
             {

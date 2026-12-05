@@ -2071,6 +2071,14 @@ export type InvestorNotice = {
           facts: { code: ReadinessRequirementCode; due_on: string };
       }
     | {
+          kind: 'business.raise_opened';
+          facts: { title: string; business_id: string; campaign_id: string };
+      }
+    | {
+          kind: 'business.raise_refresh_due';
+          facts: { title: string; business_id: string; application_id: string };
+      }
+    | {
           kind: 'business.raise_funded';
           facts: {
               currency: 'RWF';
@@ -2218,9 +2226,61 @@ export type CommitmentSummary = Pick<
  * Commitments are `confirmed` or `funded` only, and never counted as holdings. A destination with
  * no live route yet is null (C3InvestorShellLinks); Deals always exists.
  */
+/** A point on the Portfolio map, in WGS84 degrees. */
+export type MapPoint = { latitude: number; longitude: number };
+
+/** One verified site of a business shown Exact (MAP-R01), with the phone maps' directions link. */
+export type PortfolioMapSite = MapPoint & {
+    id: string;
+    label: string;
+    directions: string;
+};
+
+/** One business on the Portfolio map (BRS v4.1 MAP-R02, MAP-R03): held, raising, or both. */
+export type PortfolioMapBusiness = {
+    id: string;
+    name: string;
+    industry: string;
+    district: string;
+    rating: InvestorRatingBand;
+    accent: BusinessAccent;
+    /** Exact draws each site as a pin; District draws a soft circle over the district centre. */
+    visibility: 'exact' | 'district';
+    sites: PortfolioMapSite[];
+    district_centre: MapPoint | null;
+    /** What the Investor holds in a note not yet repaid; null when they hold nothing here. */
+    held: {
+        amount: Money;
+        holdings: string[];
+        next_payout: { due_on: string; amount: Money } | null;
+        link: RouteLink | null;
+    } | null;
+    /** The raise open now; null when the business is not raising. */
+    raising: {
+        campaign_id: string;
+        funded_pct: string;
+        rate_pct: string;
+        term_months: number;
+        unit_price: Money;
+        units_available: string;
+        expires_at: string;
+        link: RouteLink;
+        prospectus: RouteLink;
+    } | null;
+    campaign_id: string;
+};
+
+export type PortfolioMap = {
+    /** Where the map opens when the Investor has not allowed location: Kigali. */
+    centre: MapPoint;
+    businesses: PortfolioMapBusiness[];
+};
+
 export type C3InvestorPortfolioProps = Omit<InvestorPortfolioProps, 'links'> &
     InvestorPageContract & {
         commitments: CommitmentSummary[];
+        /** The Portfolio map, loaded only when the Map view asks for it (MAP-R02). */
+        map?: PortfolioMap;
         links: C3InvestorShellLinks & {
             deals: RouteLink;
             /** The change beacon for purchases and the wallet, with its render-time cursor; null in previews. */
