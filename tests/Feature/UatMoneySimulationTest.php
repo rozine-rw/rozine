@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Application\Business\Contracts\BusinessExposureStore;
 use App\Application\Business\Contracts\CampaignTitles;
 use App\Application\Business\Contracts\PrimaryCampaignSource;
+use App\Application\Business\Contracts\RepeatRaiseHistory;
 use App\Application\Business\Contracts\ServicingPayouts;
 use App\Application\Business\Contracts\ServicingRecord;
 use App\Application\Business\Contracts\ServicingStatements;
@@ -681,7 +682,7 @@ it('files a note repaid in full as repaid on Home and the staff screens, scores 
         'instalments_paid' => count($schedule->instalments), 'paid_on_time' => count($schedule->instalments)]);
 
     $this->actingAs($note['payer'])->get(route('business.show', $note['business']))->assertOk()
-        ->assertInertia(fn (Assert $page): Assert => $page->where('notes.0.status', 'completed')->where('capital.active_notes', 0)
+        ->assertInertia(fn (Assert $page): Assert => $page->where('notes.0.status', 'completed')->where('capital.active_notes', 0)->where('repeat_wait', null)
             ->where('capital.on_time_pct', 100)->where('today', fn (Collection $today): bool => ! $today->contains('kind', 'repayment_due'))->etc());
     // Its principal is no longer owed, so it no longer counts against capacity, while the note itself stays readable.
     expect(array_column(app(BusinessExposureStore::class)->current($note['business']), 'id'))->not->toContain($reservation)
@@ -718,15 +719,24 @@ it('files a note repaid in full as repaid on Home and the staff screens, scores 
 it('counts an instalment paid after its due date as late', function (): void {
     $note = simulatedIssuedNote('20000000');
     $schedule = app(RetainedNoteSchedules::class)->find($note['campaign']);
+    $final = substr($schedule->instalments[count($schedule->instalments) - 1]->dueDate, 0, 10);
+    // BRS v4.1 REP-R03: no second raise while the note is repaid, until its final month.
+    $this->actingAs($note['payer'])->get(route('business.show', $note['business']))
+        ->assertInertia(fn (Assert $page): Assert => $page->where('create_application', null)
+            ->where('repeat_wait', ['reason' => 'REPEAT_NOTE_OUTSTANDING', 'until' => CarbonImmutable::parse($final)->subMonthNoOverflow()->toDateString()])->etc());
     $this->travelTo(CarbonImmutable::parse(substr($schedule->instalments[1]->dueDate, 0, 10).' 12:00', 'Africa/Kigali'));
     $this->actingAs($note['payer'])->postJson(route('business.repayments.pay', $note['business']),
         ['request_id' => (string) Str::uuid(), 'identity_context_revision' => 1, 'note_id' => $note['campaign'], 'option' => 'due_now',
             'expected_servicing_revision' => 1, 'quoted_total' => ['currency' => 'RWF', 'amount' => (string) ((int) $schedule->instalments[0]->gross + (int) $schedule->instalments[1]->gross)]])
         ->assertOk();
 
-    expect(app(ServicingRecord::class)->forBusiness($note['business']))->toBe(['repaid' => [], 'instalments_paid' => 2, 'paid_on_time' => 1]);
+    expect(app(ServicingRecord::class)->forBusiness($note['business']))->toBe(['repaid' => [], 'instalments_paid' => 2, 'paid_on_time' => 1])
+        ->and(app(RepeatRaiseHistory::class)->forBusiness($note['business'])['notes'][0])->toMatchArray(['campaign_id' => $note['campaign'],
+            'paid_on' => [1 => substr($schedule->instalments[1]->dueDate, 0, 10), 2 => substr($schedule->instalments[1]->dueDate, 0, 10)]]);
+    // A late instalment keeps the next raise closed until the note is repaid (no final-month raise).
     $this->actingAs($note['payer'])->get(route('business.show', $note['business']))
-        ->assertInertia(fn (Assert $page): Assert => $page->where('notes.0.status', 'repaying')->where('capital.on_time_pct', 50)->etc());
+        ->assertInertia(fn (Assert $page): Assert => $page->where('notes.0.status', 'repaying')->where('capital.on_time_pct', 50)
+            ->where('repeat_wait', ['reason' => 'REPEAT_NOTE_OUTSTANDING', 'until' => null])->etc());
     // Outside the simulation nothing has been repaid or paid.
     app()->forgetInstance(EnvironmentIsolation::class);
     expect(app(ServicingRecord::class)->forBusiness($note['business']))->toBe(['repaid' => [], 'instalments_paid' => 0, 'paid_on_time' => 0]);

@@ -6593,6 +6593,19 @@ const en = {
     'auditor.perk_check.resume_hint':
         'Uses start again from the 1st of next month.',
     'auditor.perk_check.failed': 'That did not go through. Try again.',
+    'business.grow.wait.REPEAT_NOTE_OUTSTANDING':
+        "Your next raise opens once your current note is repaid. A business that pays every instalment on time may open it in the note's final month.",
+    'business.grow.wait.REPEAT_WAIT_LATE_REPAYMENT':
+        'An instalment on your last note was paid late, so your next raise waits 30 days after full repayment.',
+    'business.grow.wait.REPEAT_WAIT_FAILED_RAISE':
+        'Your last raise did not fill in time, so your next raise waits 60 days.',
+    'business.grow.wait.from': 'You can apply from {date}.',
+    'business.apply.outcome.refused.REPEAT_NOTE_OUTSTANDING':
+        'Your next raise opens once your current note is repaid, or in its final month if every instalment was paid on time.',
+    'business.apply.outcome.refused.REPEAT_WAIT_LATE_REPAYMENT':
+        'An instalment on your last note was paid late, so your next raise waits 30 days after full repayment.',
+    'business.apply.outcome.refused.REPEAT_WAIT_FAILED_RAISE':
+        'Your last raise did not fill in time, so your next raise waits 60 days.',
     'investor.portfolio.title': 'Portfolio',
     'investor.portfolio.view.label': 'Show as',
     'investor.portfolio.view.list': 'List',
@@ -10468,8 +10481,9 @@ const en = {
     'admin.audits.stage.needs_partner': 'No partner can take it',
     'admin.audits.accept_by': 'Must accept by {date}',
     'admin.audits.late': 'Late',
-    'admin.audits.left': '{time} left',
-    'admin.audits.overdue_by': '{time} over',
+    'admin.audits.left': 'Work due in {time}',
+    'admin.audits.overdue_by': 'Work {time} overdue',
+    'admin.audits.statement_review': 'Statement review',
     'admin.audits.open': 'Open',
     'admin.audits.open_named': 'Open {business}',
     'admin.audits.empty_title': 'Nothing here',
@@ -11027,7 +11041,19 @@ const en = {
     'business.prospectus.locked':
         'Signed on {date} and locked. Fingerprint {fingerprint}…',
     'business.prospectus.unavailable':
-        'We can’t check your prospectus against your approved terms right now ({code}). Your drafts still save.',
+        'We can’t check your prospectus against your approved terms right now. Your drafts still save.',
+    'business.prospectus.unavailable.not_accepted':
+        'We check your prospectus against your approved terms once you have accepted your offer. Your drafts still save.',
+    'business.prospectus.unavailable.quote_stale':
+        'Your offer needs refreshing before we can check your prospectus against it. Your drafts still save.',
+    'business.prospectus.unavailable.terms_changed':
+        'Your approved terms changed. Review your offer again, then we check your prospectus. Your drafts still save.',
+    'business.prospectus.unavailable.authority_changed':
+        'Your business’s signatories changed. Once the new mandate is confirmed, we check your prospectus. Your drafts still save.',
+    'business.prospectus.unavailable.report':
+        'Your audit report isn’t current, so we can’t check your prospectus yet. Your drafts still save.',
+    'business.prospectus.unavailable.restricted':
+        'Raising is paused for your business, so we can’t check your prospectus now. Your drafts still save.',
     'business.prospectus.facts.title': 'Your approved terms',
     'business.prospectus.facts.note':
         'These come from your accepted offer and verified statements. You can’t edit them here.',

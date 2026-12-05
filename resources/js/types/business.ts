@@ -219,6 +219,19 @@ export type BusinessHomeProps = {
      * (option (a) on #96); null otherwise. One open draft per business is the server's rule.
      */
     create_application: CreateApplicationEntry | null;
+    /**
+     * Why a new raise cannot start yet (BRS v4.1 REP-R03 / REP-R06), with the Kigali day it can
+     * (null while a late note is still being repaid); absent or null when nothing waits.
+     */
+    repeat_wait?: RepeatRaiseWait | null;
+};
+
+export type RepeatRaiseWait = {
+    reason:
+        | 'REPEAT_NOTE_OUTSTANDING'
+        | 'REPEAT_WAIT_LATE_REPAYMENT'
+        | 'REPEAT_WAIT_FAILED_RAISE';
+    until: string | null;
 };
 
 /** The `application.create` command Home posts to start a raise (business-application-v1). */

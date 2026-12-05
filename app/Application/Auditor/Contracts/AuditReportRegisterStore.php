@@ -21,11 +21,11 @@ use DateTimeImmutable;
  *     assignment_id: string, report_id: string|null, business_id: string, business: string, kind: 'flash'|'monthly', period: string|null,
  *     auditor: string|null, auditor_party_id: string|null, licence: string|null, status: RegisterStatus, due_at: string|null,
  *     sealed_at: string|null, cosign_by: string|null, digest: string|null, variance_pct: string|null, variance_flagged: bool, owes: 'auditor'|'business'|null,
- *     reminded_at: string|null
+ *     reminded_at: string|null, statement_review: bool
  * }
  * @phpstan-type WaitingRow array{
  *     assignment_id: string, business_id: string, business: string, kind: 'flash'|'monthly', period: string|null,
- *     status: 'pending'|'offered'|'operations', auditor: string|null, accept_by: string|null, due_at: string|null
+ *     status: 'pending'|'offered'|'operations', auditor: string|null, accept_by: string|null, due_at: string|null, statement_review: bool
  * }
  * @phpstan-type SealedReport array{
  *     report_id: string, kind: string, business: string, district: string, period: string|null, auditor: string, licence: string,

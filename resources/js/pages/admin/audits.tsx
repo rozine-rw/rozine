@@ -155,9 +155,11 @@ function Row({ row, now }: { row: AuditOperationsRow; now: number }) {
                     {row.business}
                 </span>
                 <span className="mt-0.5 block text-[11px] text-rz-muted">
-                    {row.period === null
-                        ? t('admin.audit_reports.flash')
-                        : formatMonthYearLong(row.period, locale)}
+                    {row.purpose === 'statement_review'
+                        ? t('admin.audits.statement_review')
+                        : row.period === null
+                          ? t('admin.audit_reports.flash')
+                          : formatMonthYearLong(row.period, locale)}
                 </span>
             </span>
             <span role="cell" className="flex flex-wrap items-center gap-1.5">

@@ -41,7 +41,7 @@ describe('Audit operations', () => {
 
         const stuck = rowOf('Emojis Technologies Ltd');
         expect(stuck).toHaveTextContent('No partner can take it');
-        expect(stuck).toHaveTextContent('22h 0m left');
+        expect(stuck).toHaveTextContent('Work due in 22h 0m');
         expect(
             within(stuck).getByRole('link', {
                 name: 'Open Emojis Technologies Ltd',
@@ -57,7 +57,7 @@ describe('Audit operations', () => {
         const late = rowOf('Rubavu Fish Market Co.');
         expect(late).toHaveTextContent('Overdue');
         expect(late).toHaveTextContent('Late');
-        expect(late).toHaveTextContent('2h 30m over');
+        expect(late).toHaveTextContent('Work 2h 30m overdue');
         expect(
             within(late).getByRole('button', { name: 'Remind' }),
         ).toHaveAttribute(
@@ -68,13 +68,13 @@ describe('Audit operations', () => {
         const monthly = rowOf('Kigali Fresh Foods Ltd');
         expect(monthly).toHaveTextContent('Returned');
         expect(monthly).toHaveTextContent('December 2026');
-        expect(monthly).toHaveTextContent('15d 10h over');
+        expect(monthly).toHaveTextContent('Work 15d 10h overdue');
 
         const offered = rowOf('Huye Coffee Growers');
         expect(offered).toHaveTextContent('Offered');
         expect(offered).toHaveTextContent('Jean Bosco Habimana');
         expect(offered).toHaveTextContent('Must accept by');
-        expect(offered).toHaveTextContent('18h 0m left');
+        expect(offered).toHaveTextContent('Work due in 18h 0m');
     });
 
     it('reads the clock for a co-sign window, a finished audit and a short Flash wait', () => {
@@ -131,6 +131,16 @@ describe('Audit operations', () => {
                 stage: 'offered',
                 due_at: '2027-01-23T09:00:00Z',
             },
+            {
+                ...first,
+                id: 'f',
+                business: 'Figures Ltd',
+                stage: 'offered',
+                kind: 'monthly',
+                purpose: 'statement_review',
+                period: null,
+                due_at: '2027-01-23T09:00:00Z',
+            },
         ];
 
         render(<AdminAuditOperations {...board} />);
@@ -154,8 +164,11 @@ describe('Audit operations', () => {
         ).not.toBeInTheDocument();
         expect(rowOf('Published Ltd')).toHaveTextContent('Published—');
         expect(rowOf('Undated Ltd')).toHaveTextContent('Waiting to be offered');
-        expect(rowOf('Soon Ltd')).toHaveTextContent('30m left');
-        expect(rowOf('Busy Ltd')).toHaveTextContent('1h 0m left');
+        expect(rowOf('Soon Ltd')).toHaveTextContent('Work due in 30m');
+        expect(rowOf('Busy Ltd')).toHaveTextContent('Work due in 1h 0m');
+        // A statement review names itself, not the routine month it was opened under (#968).
+        expect(rowOf('Figures Ltd')).toHaveTextContent('Statement review');
+        expect(rowOf('Figures Ltd')).not.toHaveTextContent(/Flash|2026/u);
     });
 
     it('says so when no audit is at the chosen stage', () => {

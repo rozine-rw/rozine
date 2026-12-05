@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { usePerkOffer } from '@/components/business/perk-step';
 import { useTranslation } from '@/hooks/use-translation';
 import { catalogFor, loadCatalog, translate } from '@/lib/i18n';
-import type { MessageCode } from '@/lib/i18n/types';
+import type { Catalog, MessageCode } from '@/lib/i18n/types';
 import type { PerkCounterProps } from '@/types/perks';
 
 /** The guide is printed in English and Kinyarwanda together, whatever the owner's language (PRK-R04). */
@@ -17,10 +17,17 @@ const LANGUAGES = ['en', 'rw'] as const;
 export default function BusinessPerkGuide(props: PerkCounterProps) {
     const { t } = useTranslation();
     const offer = usePerkOffer();
-    const [, setLoaded] = useState(false);
+    // The fetched catalog is held in state so the page re-renders with it: the React Compiler
+    // memoises this render on props and state, so a module-level catalog swap alone is not seen.
+    const [catalogs, setCatalogs] = useState<Record<string, Catalog>>(() => ({
+        en: catalogFor('en'),
+        rw: catalogFor('rw'),
+    }));
 
     useEffect(() => {
-        void loadCatalog('rw').then(() => setLoaded(true));
+        void loadCatalog('rw').then(() =>
+            setCatalogs((current) => ({ ...current, rw: catalogFor('rw') })),
+        );
     }, []);
 
     return (
@@ -53,7 +60,7 @@ export default function BusinessPerkGuide(props: PerkCounterProps) {
                 const say = (
                     code: MessageCode,
                     values?: Record<string, string>,
-                ) => translate(catalogFor(language), language, code, values);
+                ) => translate(catalogs[language], language, code, values);
 
                 return (
                     <section
