@@ -84,6 +84,14 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     $broadcasts = require database_path('migrations/2026_12_03_220000_create_broadcasts.php');
     $accountFreezes = require database_path('migrations/2026_12_03_160000_create_account_freezes.php');
     // Verified business sites reference audit assignments, Business profiles and users, so they come off first and go back last.
+    $perkClaims = require database_path('migrations/2026_12_05_080000_create_perk_claims_and_pauses.php');
+    $perkClaims->down();
+    // Scheduled raises reference business application releases and users.
+    $scheduledRaises = require database_path('migrations/2026_12_05_140000_create_scheduled_raises.php');
+    $scheduledRaises->down();
+    // The standby reserve references automatic investing settings.
+    $automaticStandby = require database_path('migrations/2026_12_05_160000_create_automatic_standby.php');
+    $automaticStandby->down();
     $perkUses = require database_path('migrations/2026_12_05_070000_create_perk_counter_codes_and_uses.php');
     $perkUses->down();
     $investorPerks = require database_path('migrations/2026_12_05_060000_create_investor_perks.php');
@@ -128,6 +136,10 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     $constraints = DB::select($constraintQuery);
     expect(array_column($primaryGuards, 'tgname'))->toContain('primary_reservation_wallet_bound', 'primary_reservation_outcome_bound',
         'primary_version_outcome_bound', 'primary_version_cash_bound', 'ledger_primary_terminal_bound', 'primary_expiry_outcome_bound');
+    // The Sale proceeds wallet references investor wallets and rewrites ledger checks, so it comes off before them (once the
+    // ledger guards are recorded with it in place) and goes back last.
+    $saleProceeds = require database_path('migrations/2026_12_05_040000_add_sale_proceeds_wallet.php');
+    $saleProceeds->down();
     $confirmationReceipts = require database_path('migrations/2026_09_28_195022_bind_primary_confirmation_receipts_to_commitments.php');
     $confirmationOperations = require database_path('migrations/2026_09_28_212446_bind_primary_confirmation_operations_to_purchases.php');
     $expiryFailures = require database_path('migrations/2026_09_29_112938_create_primary_expiry_failures_table.php');
@@ -591,9 +603,13 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     $broadcasts->up();
     $partnerPayHolds->up();
     $broadcastToOne->up();
+    $saleProceeds->up();
     $businessSites->up();
     $investorPerks->up();
     $perkUses->up();
+    $perkClaims->up();
+    $scheduledRaises->up();
+    $automaticStandby->up();
     expect(Schema::hasColumn('business_photos', 'url'))->toBeTrue();
     expect(Schema::hasTable('investor_cart_lines'))->toBeTrue()
         ->and(DB::scalar("SELECT count(*) FROM pg_constraint WHERE conname = 'investor_cart_line_units'"))->toBe(1);

@@ -103,6 +103,7 @@ export function HomeBody({
                             headroom={props.headroom}
                             links={props.links}
                             createApplication={props.create_application}
+                            repeatWait={props.repeat_wait ?? null}
                         />
                     </div>
                     {sheet('right')}

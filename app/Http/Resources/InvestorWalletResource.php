@@ -48,11 +48,14 @@ class InvestorWalletResource extends JsonResource
             'links' => ['deals' => self::link($request, 'investor.deals'), 'portfolio' => $page('investor.portfolio'), 'market' => $page('investor.market'), 'cart' => $page('investor.cart'), 'profile' => $page('investor.profile'),
                 'wallet' => $wallet(), 'notifications' => null,
                 'launcher' => self::link($request, $request->routeIs('api.*') ? 'identity.show' : 'dashboard'), 'close' => $wallet(),
-                'deposit' => $wallet(['kind' => 'deposit']), 'withdraw' => $wallet(['kind' => 'withdraw']), 'link_account' => null,
+                'deposit' => $wallet(['kind' => 'deposit']), 'withdraw' => $wallet(['kind' => 'withdraw']),
+                'withdraw_sale_proceeds' => $wallet(['kind' => 'withdraw', 'source' => 'sale_proceeds']), 'link_account' => null,
+                'move_operation' => self::lookup($request, $context, null, 'wallet.move_sale_proceeds'),
                 'operation' => self::lookup($request, $context), 'withdraw_operation' => self::lookup($request, $context, null, 'wallet.withdraw'),
                 'changes' => isset($data['changes_cursor']) ? self::link($request, 'changes.index', ['topics' => 'wallet', 'after' => (string) $data['changes_cursor']]) : null],
             'actions' => ['deposit' => ['url' => route(self::prefix($request).'investor.wallet.deposit', [], false), 'method' => 'post'],
-                'withdraw' => ['url' => route(self::prefix($request).'investor.wallet.withdraw', [], false), 'method' => 'post']]];
+                'withdraw' => ['url' => route(self::prefix($request).'investor.wallet.withdraw', [], false), 'method' => 'post'],
+                'move_sale_proceeds' => ['url' => route(self::prefix($request).'investor.wallet.sale_proceeds.move', [], false), 'method' => 'post']]];
     }
 
     /**

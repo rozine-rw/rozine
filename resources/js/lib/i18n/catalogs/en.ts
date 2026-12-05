@@ -6532,6 +6532,80 @@ const en = {
     'perk.use.done': 'Done',
     'perk.counter.open': 'Perk counter codes',
     'perk.scan.open': 'Use a perk at the counter',
+    'perk.scan.paused': 'Paused for now',
+    'perk.scan.refused.barred':
+        'Perks are closed to you for now after claims that were not upheld.',
+    'perk.claim.open': 'Perk not honoured?',
+    'perk.claim.title': 'Perk not honoured',
+    'perk.claim.intro':
+        'Report it if the cashier refused the discount. You can report until {time}.',
+    'perk.claim.note': 'Note (optional)',
+    'perk.claim.send': 'Report it',
+    'perk.claim.failed': 'We could not send that. Try again.',
+    'perk.log.title': 'Your uses',
+    'perk.log.open': 'Open',
+    'perk.log.status.open': 'Open',
+    'perk.log.status.applied': 'Applied',
+    'perk.log.status.not_closed': 'Not closed',
+    'perk.log.status.claimed': 'Claimed',
+    'perk.log.status.restored': 'Restored',
+    'perk.log.status.upheld': 'Upheld',
+    'perk.log.status.not_upheld': 'Not upheld',
+    'perk.log.explain.open': 'This use is still open.',
+    'perk.log.explain.not_closed':
+        'The cashier never tapped "Discount applied", and the 2 hours to report it have passed.',
+    'perk.log.explain.claimed':
+        'You reported this use. It is logged and the Audit Partner checks it at the next visit.',
+    'perk.log.explain.restored':
+        'You reported this use, and it has been given back to you.',
+    'perk.log.explain.upheld': 'The Audit Partner upheld your report.',
+    'perk.log.explain.not_upheld':
+        'The Audit Partner did not uphold your report.',
+    'perk.owner.title': 'Perk uses',
+    'perk.owner.month': 'Month',
+    'perk.owner.paused':
+        'Your perk is paused after reports from three investors this month. Your Audit Partner lifts it at the next visit once staff are briefed and the code is displayed.',
+    'perk.owner.totals': '{uses} uses · {applied} marked "Discount applied"',
+    'perk.owner.by_hour': 'By time of day',
+    'perk.owner.by_day': 'By day',
+    'perk.owner.claims': 'Reports of a perk not honoured',
+    'perk.owner.no_claims': 'No reports this month.',
+    'perk.owner.claim': '{place} · {time}',
+    'perk.owner.answered': 'Answer: {answer}',
+    'perk.owner.answer_until': 'You can answer until {time}.',
+    'perk.owner.answer_label': 'Your answer',
+    'perk.owner.answer_hint': 'For example, receipt number 4471',
+    'perk.owner.answer': 'Send answer',
+    'auditor.perk_check.title': 'Perk check',
+    'auditor.perk_check.intro':
+        'Mark each report Upheld or Not upheld, and check the counter code is displayed at each perk location.',
+    'auditor.perk_check.note': "Investor's note: {note}",
+    'auditor.perk_check.no_answer': 'The business has not answered.',
+    'auditor.perk_check.upheld': 'Upheld',
+    'auditor.perk_check.not_upheld': 'Not upheld',
+    'auditor.perk_check.paused':
+        'Perk paused since {time} after reports from three investors.',
+    'auditor.perk_check.ended': 'Perk ended after a second pause.',
+    'auditor.perk_check.briefed': 'Staff are briefed on the perk',
+    'auditor.perk_check.displayed':
+        'The counter code is displayed at each perk location',
+    'auditor.perk_check.resume': 'Lift the pause',
+    'auditor.perk_check.resume_hint':
+        'Uses start again from the 1st of next month.',
+    'auditor.perk_check.failed': 'That did not go through. Try again.',
+    'business.grow.wait.REPEAT_NOTE_OUTSTANDING':
+        "Your next raise opens once your current note is repaid. A business that pays every instalment on time may open it in the note's final month.",
+    'business.grow.wait.REPEAT_WAIT_LATE_REPAYMENT':
+        'An instalment on your last note was paid late, so your next raise waits 30 days after full repayment.',
+    'business.grow.wait.REPEAT_WAIT_FAILED_RAISE':
+        'Your last raise did not fill in time, so your next raise waits 60 days.',
+    'business.grow.wait.from': 'You can apply from {date}.',
+    'business.apply.outcome.refused.REPEAT_NOTE_OUTSTANDING':
+        'Your next raise opens once your current note is repaid, or in its final month if every instalment was paid on time.',
+    'business.apply.outcome.refused.REPEAT_WAIT_LATE_REPAYMENT':
+        'An instalment on your last note was paid late, so your next raise waits 30 days after full repayment.',
+    'business.apply.outcome.refused.REPEAT_WAIT_FAILED_RAISE':
+        'Your last raise did not fill in time, so your next raise waits 60 days.',
     'investor.portfolio.title': 'Portfolio',
     'investor.portfolio.view.label': 'Show as',
     'investor.portfolio.view.list': 'List',
@@ -6702,6 +6776,11 @@ const en = {
     'investor.holding.payments_made': '{made} of {total} payments made',
     'investor.holding.investors': '{count} investors',
     'investor.holding.updates': 'MONTHLY UPDATES',
+    'investor.wallet.sale_proceeds.title': 'Sale proceeds',
+    'investor.wallet.sale_proceeds.body':
+        'Money from selling units on resale stays here, apart from your main wallet, so it is never invested without you choosing to. Move it to your main wallet or withdraw it to your account.',
+    'investor.wallet.sale_proceeds.move': 'Move all to main wallet',
+    'investor.wallet.sale_proceeds.withdraw': 'Withdraw to my account',
     'investor.wallet.title': 'Wallet',
     'investor.wallet.available': 'AVAILABLE BALANCE',
     'investor.wallet.status.active': 'Active',

@@ -8,11 +8,18 @@ import {
     it,
     vi,
 } from 'vite-plus/test';
+import { PerkCheckCard } from '@/components/auditor/perk-check';
 import { DealPerkSection } from '@/components/investor/deals/deal-perk';
 import { counterToken, sendScan } from '@/lib/perk-scan';
+import BusinessPerkGuide from '@/pages/business/perk-guide';
 import InvestorPerkScan from '@/pages/investor/perk-scan';
 import InvestorPerkUse from '@/pages/investor/perk-use';
-import type { DealPerk, PerkScanProps, PerkUseProps } from '@/types/perks';
+import type {
+    DealPerk,
+    PerkCounterProps,
+    PerkScanProps,
+    PerkUseProps,
+} from '@/types/perks';
 
 const inertia = vi.hoisted(() => ({
     sent: [] as { method: string; url: string }[],
@@ -54,9 +61,11 @@ const scanProps = (overrides: Partial<PerkScanProps> = {}): PerkScanProps => ({
             business_id: 'b1',
             business_name: 'Kivu Harvest',
             uses_left: 1,
+            paused: false,
             perk: { ...perk, id: 'p1' },
         },
     ],
+    log: [],
     links: {
         scan: { url: '/investor/perks/uses', method: 'post' },
         back: { url: '/investor', method: 'get' },
@@ -182,10 +191,19 @@ describe('use perk', () => {
 });
 
 describe('green screen', () => {
-    const useProps = (status: 'open' | 'applied'): PerkUseProps => ({
+    const useProps = (
+        status: 'open' | 'applied' | 'restored',
+    ): PerkUseProps => ({
         server_time: '2026-12-05T08:00:00Z',
         use: {
             id: 'u1',
+            url: '/investor/perks/uses/u1',
+            claimable: status === 'open',
+            claim_until: '2026-12-05T10:00:00Z',
+            claim:
+                status === 'open'
+                    ? { url: '/investor/perks/uses/u1/claim', method: 'post' }
+                    : null,
             business_name: 'Kivu Harvest',
             site_label: 'Main shop',
             perk,
@@ -228,5 +246,174 @@ describe('green screen', () => {
         expect(
             screen.queryByRole('button', { name: 'Discount applied' }),
         ).not.toBeInTheDocument();
+    });
+
+    it('reports a perk not honoured with an optional note', () => {
+        render(<InvestorPerkUse {...useProps('open')} />);
+
+        fireEvent.click(
+            screen.getByRole('button', { name: 'Perk not honoured?' }),
+        );
+        fireEvent.change(screen.getByLabelText('Note (optional)'), {
+            target: { value: 'Refused at the till' },
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'Report it' }));
+
+        expect(inertia.sent).toEqual([
+            { method: 'post', url: '/investor/perks/uses/u1/claim' },
+        ]);
+    });
+
+    it('says a reported use was given back', () => {
+        render(<InvestorPerkUse {...useProps('restored')} />);
+
+        expect(screen.getByRole('status')).toHaveTextContent(
+            'it has been given back to you',
+        );
+    });
+});
+
+describe('use log', () => {
+    it('lists past uses with their status and opens a use still open', () => {
+        const entry = (
+            id: string,
+            status: PerkUseProps['use']['status'],
+        ): PerkUseProps['use'] => ({
+            id,
+            url: `/investor/perks/uses/${id}`,
+            business_name: 'Kivu Harvest',
+            site_label: 'Main shop',
+            perk,
+            use_number: 1,
+            scanned_at: '2026-12-05T08:00:00Z',
+            applied_at: null,
+            status,
+            claimable: status === 'open',
+            claim_until: '2026-12-05T10:00:00Z',
+            claim: null,
+        });
+        render(
+            <InvestorPerkScan
+                {...scanProps({
+                    log: [entry('u1', 'open'), entry('u2', 'not_upheld')],
+                })}
+            />,
+        );
+
+        expect(screen.getByRole('link', { name: 'Open' })).toHaveAttribute(
+            'href',
+            '/investor/perks/uses/u1',
+        );
+        expect(screen.getByText('Not upheld')).toBeInTheDocument();
+    });
+});
+
+describe('perk check at the visit', () => {
+    it('marks a claim and lifts a pause only after both confirmations', async () => {
+        const fetch = answer(200, {
+            perk_check: { claims: [], decided: 1, pauses: [] },
+        });
+        vi.stubGlobal('fetch', fetch);
+        render(
+            <PerkCheckCard
+                check={{
+                    claims: [
+                        {
+                            id: 'c1',
+                            claimed_at: '2026-12-05T08:20:00Z',
+                            site_label: 'Main shop',
+                            note: 'Refused at the till',
+                            owner_answer: null,
+                            outcome: 'restored',
+                            decision: null,
+                            decide: { url: '/decide/c1', method: 'post' },
+                        },
+                    ],
+                    decided: 0,
+                    pauses: [
+                        {
+                            id: 'p1',
+                            perk_id: 'perk1',
+                            month: '2026-12',
+                            paused_at: '2026-12-05T09:00:00Z',
+                            ended: false,
+                            resume: { url: '/resume/p1', method: 'post' },
+                        },
+                    ],
+                }}
+            />,
+        );
+
+        expect(
+            screen.getByText("Investor's note: Refused at the till"),
+        ).toBeInTheDocument();
+        const lift = screen.getByRole('button', { name: 'Lift the pause' });
+        expect(lift).toBeDisabled();
+        fireEvent.click(screen.getByLabelText('Staff are briefed on the perk'));
+        fireEvent.click(
+            screen.getByLabelText(
+                'The counter code is displayed at each perk location',
+            ),
+        );
+        expect(lift).toBeEnabled();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Upheld' }));
+        await waitFor(() =>
+            expect(screen.queryByText('Perk check')).not.toBeInTheDocument(),
+        );
+        expect(
+            (fetch.mock.calls[0] as unknown as [string, { body: string }])[0],
+        ).toBe('/decide/c1');
+    });
+});
+
+describe('Cashier guide (PRK-R04)', () => {
+    const link = (url: string) => ({ url, method: 'get' as const });
+    const guideProps = (phone: string | null): PerkCounterProps => ({
+        server_time: '2026-12-05T10:00:00+02:00',
+        shell_links: {
+            home: link('/'),
+            launcher: link('/l'),
+            reports: null,
+            readiness: null,
+            market: null,
+            profile: null,
+        },
+        business_name: 'Kivu Harvest',
+        phone,
+        perks: [perk],
+        notice: 'A perk is a customer discount.',
+        locations: [],
+        links: { counter: link('/counter'), guide: link('/guide') },
+    });
+
+    it('prints English and Kinyarwanda together, with the owner phone', async () => {
+        render(<BusinessPerkGuide {...guideProps('+250788000111')} />);
+
+        expect(
+            screen.getByRole('region', {
+                name: 'How to serve a Rozine investor',
+            }),
+        ).toHaveTextContent('Questions? Call +250788000111.');
+        const rw = await screen.findByRole('region', {
+            name: 'Uko wakira umushoramari wa Rozine',
+        });
+        expect(rw).toHaveAttribute('lang', 'rw');
+        expect(rw).toHaveTextContent('Hamagara +250788000111.');
+    });
+
+    it('asks staff to ask the owner when no phone is on file', async () => {
+        render(<BusinessPerkGuide {...guideProps(null)} />);
+
+        expect(
+            screen.getByRole('region', {
+                name: 'How to serve a Rozine investor',
+            }),
+        ).toHaveTextContent('Questions? Ask the owner.');
+        expect(
+            await screen.findByRole('region', {
+                name: 'Uko wakira umushoramari wa Rozine',
+            }),
+        ).toHaveTextContent("Baza nyir'ubucuruzi.");
     });
 });

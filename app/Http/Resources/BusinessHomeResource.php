@@ -99,6 +99,8 @@ class BusinessHomeResource extends JsonResource
                 ...self::tabs($request, $business), 'wallet' => $wallet(), 'deposit' => $wallet(['kind' => 'deposit']), 'withdraw' => null,
                 'notifications' => self::link($request, 'business.notices.index', ['business' => $business]), 'rating' => $request->routeIs('api.*') ? null : self::link($request, 'business.rating', ['business' => $business]),
                 'apply' => $draft === null ? null : self::link($request, 'business.applications.show', ['business' => $business, 'application' => $draft])],
+            // BRS v4.1 REP-R03 / REP-R06: why a new raise cannot start yet, and from when it can.
+            'repeat_wait' => $draft === null ? ($entry['repeat_wait'] ?? null) : null,
             'create_application' => $draft !== null || ! in_array('application.create', $allowed, true) ? null : [
                 'action' => ['url' => route(self::prefix($request).'business.applications.create', ['business' => $business], false), 'method' => 'post'],
                 'operation' => ['url' => str_replace($placeholder, '{request_id}', route(self::prefix($request).'business.applications.operations.show', ['request_id' => $placeholder], false)), 'method' => 'get'],

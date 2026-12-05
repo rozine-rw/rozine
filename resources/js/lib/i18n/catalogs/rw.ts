@@ -6756,6 +6756,80 @@ const rw: Catalog = {
     'perk.use.done': 'Byarangiye',
     'perk.counter.open': "Kode z'inyungu kuri kontwari",
     'perk.scan.open': 'Koresha inyungu kuri kontwari',
+    'perk.scan.paused': "Yahagaritswe by'agateganyo",
+    'perk.scan.refused.barred':
+        "Ubu ntushobora gukoresha inyungu nyuma y'ibirego bitemewe.",
+    'perk.claim.open': 'Inyungu ntiyubahirijwe?',
+    'perk.claim.title': 'Inyungu ntiyubahirijwe',
+    'perk.claim.intro':
+        'Bimenyekanishe niba umucungamari yanze kugabanya. Ushobora kubimenyekanisha kugeza {time}.',
+    'perk.claim.note': 'Icyitonderwa (si ngombwa)',
+    'perk.claim.send': 'Bimenyekanishe',
+    'perk.claim.failed': 'Ntibyoherejwe. Ongera ugerageze.',
+    'perk.log.title': 'Inshuro wakoresheje',
+    'perk.log.open': 'Fungura',
+    'perk.log.status.open': 'Irafunguye',
+    'perk.log.status.applied': 'Yakozwe',
+    'perk.log.status.not_closed': 'Ntiyafunzwe',
+    'perk.log.status.claimed': 'Yaregewe',
+    'perk.log.status.restored': 'Yagaruwe',
+    'perk.log.status.upheld': 'Byemejwe',
+    'perk.log.status.not_upheld': 'Ntibyemejwe',
+    'perk.log.explain.open': 'Iyi nshuro iracyafunguye.',
+    'perk.log.explain.not_closed':
+        'Umucungamari ntiyakanze « Igabanywa ryakozwe », kandi amasaha 2 yo kubimenyekanisha yarashize.',
+    'perk.log.explain.claimed':
+        'Wamenyekanishije iyi nshuro. Yanditswe kandi umugenzuzi azayigenzura ku isura itaha.',
+    'perk.log.explain.restored':
+        'Wamenyekanishije iyi nshuro, kandi yagusubijwe.',
+    'perk.log.explain.upheld': 'Umugenzuzi yemeje ikirego cyawe.',
+    'perk.log.explain.not_upheld': 'Umugenzuzi ntiyemeje ikirego cyawe.',
+    'perk.owner.title': 'Inshuro inyungu yakoreshejwe',
+    'perk.owner.month': 'Ukwezi',
+    'perk.owner.paused':
+        "Inyungu yanyu yahagaritswe nyuma y'ibirego by'abashoramari batatu uku kwezi. Umugenzuzi wanyu azayisubizaho ku isura itaha, abakozi bamaze gusobanurirwa kandi kode imanitse.",
+    'perk.owner.totals':
+        'Inshuro {uses} · {applied} zanditswe « Igabanywa ryakozwe »',
+    'perk.owner.by_hour': 'Ku isaha',
+    'perk.owner.by_day': 'Ku munsi',
+    'perk.owner.claims': "Ibirego by'inyungu itubahirijwe",
+    'perk.owner.no_claims': 'Nta kirego uku kwezi.',
+    'perk.owner.claim': '{place} · {time}',
+    'perk.owner.answered': 'Igisubizo: {answer}',
+    'perk.owner.answer_until': 'Ushobora gusubiza kugeza {time}.',
+    'perk.owner.answer_label': 'Igisubizo cyawe',
+    'perk.owner.answer_hint': 'Urugero: inyemezabwishyu nimero 4471',
+    'perk.owner.answer': 'Ohereza igisubizo',
+    'auditor.perk_check.title': "Igenzura ry'inyungu",
+    'auditor.perk_check.intro':
+        'Shyira kuri buri kirego « Byemejwe » cyangwa « Ntibyemejwe », kandi urebe ko kode imanitse aho inyungu itangirwa hose.',
+    'auditor.perk_check.note': 'Icyo umushoramari yanditse: {note}',
+    'auditor.perk_check.no_answer': 'Ubucuruzi ntiburasubiza.',
+    'auditor.perk_check.upheld': 'Byemejwe',
+    'auditor.perk_check.not_upheld': 'Ntibyemejwe',
+    'auditor.perk_check.paused':
+        "Inyungu yahagaritswe kuva {time} nyuma y'ibirego by'abashoramari batatu.",
+    'auditor.perk_check.ended':
+        'Inyungu yarangiye nyuma yo guhagarikwa ubwa kabiri.',
+    'auditor.perk_check.briefed': "Abakozi basobanuriwe iby'inyungu",
+    'auditor.perk_check.displayed': 'Kode imanitse aho inyungu itangirwa hose',
+    'auditor.perk_check.resume': 'Kuraho ihagarikwa',
+    'auditor.perk_check.resume_hint':
+        "Inshuro zongera gutangira ku itariki ya 1 y'ukwezi gutaha.",
+    'auditor.perk_check.failed': 'Ntibyakunze. Ongera ugerageze.',
+    'business.grow.wait.REPEAT_NOTE_OUTSTANDING':
+        "Ubusabe bw'inguzanyo ikurikira bufungurwa nyuma yo kwishyura inoti uriho. Ubucuruzi bwishyura buri gice ku gihe bushobora kubufungura mu kwezi kwa nyuma kw'inoti.",
+    'business.grow.wait.REPEAT_WAIT_LATE_REPAYMENT':
+        "Igice kimwe cy'inoti iheruka cyishyuwe gitinze, bityo ubusabe bukurikira butegereza iminsi 30 nyuma yo kwishyura byose.",
+    'business.grow.wait.REPEAT_WAIT_FAILED_RAISE':
+        'Ubusabe buheruka ntibwuzuye ku gihe, bityo ubukurikira butegereza iminsi 60.',
+    'business.grow.wait.from': 'Ushobora gusaba guhera ku wa {date}.',
+    'business.apply.outcome.refused.REPEAT_NOTE_OUTSTANDING':
+        'Ubusabe bukurikira bufungurwa nyuma yo kwishyura inoti uriho, cyangwa mu kwezi kwayo kwa nyuma niba buri gice cyarishyuwe ku gihe.',
+    'business.apply.outcome.refused.REPEAT_WAIT_LATE_REPAYMENT':
+        "Igice kimwe cy'inoti iheruka cyishyuwe gitinze, bityo ubusabe bukurikira butegereza iminsi 30 nyuma yo kwishyura byose.",
+    'business.apply.outcome.refused.REPEAT_WAIT_FAILED_RAISE':
+        'Ubusabe buheruka ntibwuzuye ku gihe, bityo ubukurikira butegereza iminsi 60.',
     'investor.portfolio.title': 'Ishoramari ryanjye',
     'investor.portfolio.view.label': 'Erekana nka',
     'investor.portfolio.view.list': 'Urutonde',
@@ -6927,6 +7001,11 @@ const rw: Catalog = {
     'investor.holding.payments_made': '{made} kuri {total} byishyuwe',
     'investor.holding.investors': 'Abashoramari {count}',
     'investor.holding.updates': 'RAPORO ZA BURI KWEZI',
+    'investor.wallet.sale_proceeds.title': 'Amafaranga y’ibyagurishijwe',
+    'investor.wallet.sale_proceeds.body':
+        'Amafaranga ukura mu kugurisha imigabane ku isoko rya kabiri aguma hano, atandukanye n’ikofi yawe nkuru, ku buryo atazashorwa utabihisemo. Yimurire mu ikofi nkuru cyangwa uyabikuze kuri konti yawe.',
+    'investor.wallet.sale_proceeds.move': 'Yimura yose mu ikofi nkuru',
+    'investor.wallet.sale_proceeds.withdraw': 'Bikuza kuri konti yanjye',
     'investor.wallet.title': 'Ikofi',
     'investor.wallet.available': 'AMAFARANGA AHARI',
     'investor.wallet.status.active': 'Irakora',

@@ -16,7 +16,9 @@ use App\Domain\Operations\CommandRejection;
 use App\Models\BusinessCampaign;
 use App\Models\BusinessSite;
 use App\Models\InvestorPerk;
+use App\Models\PerkClaim;
 use App\Models\PerkCounterCode;
+use App\Models\PerkPause;
 use App\Models\PerkUse;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -72,7 +74,8 @@ final readonly class EloquentPerkRedemptions implements PerkRedemptions
     {
         // The holdings reads run in the caller's transaction, as every primary read does.
         return DB::transaction(fn (): array => array_map(fn (InvestorPerk $perk): array => ['perk' => $this->perk($perk), 'business_id' => $perk->business_id,
-            'business_name' => self::businessName($perk->business_id), 'uses_left' => max(0, $perk->uses_per_month - $this->usedThisMonth($userId, $perk->id))],
+            'business_name' => self::businessName($perk->business_id), 'uses_left' => max(0, $perk->uses_per_month - $this->usedThisMonth($userId, $perk->id)),
+            'paused' => PerkClaim::paused($perk->id, CarbonImmutable::now('UTC'))],
             $this->heldPerks($userId)));
     }
 
@@ -96,6 +99,14 @@ final readonly class EloquentPerkRedemptions implements PerkRedemptions
             if ($candidates === []) {
                 throw new CommandRejection('PERK_NOT_HELD', 422);
             }
+            $now = CarbonImmutable::now('UTC');
+            $candidates = array_values(array_filter($candidates, fn (InvestorPerk $perk): bool => ! PerkClaim::paused($perk->id, $now)));
+            if ($candidates === []) {
+                throw new CommandRejection('PERK_PAUSED', 422);
+            }
+            if (PerkClaim::barredUntil($userId, $now) !== null) {
+                throw new CommandRejection('PERK_BARRED', 422);
+            }
             $withUses = array_values(array_filter($candidates, fn (InvestorPerk $perk): bool => $this->usedThisMonth($userId, $perk->id) < $perk->uses_per_month));
             if ($withUses === []) {
                 throw new CommandRejection('PERK_NO_USES_LEFT', 422);
@@ -105,7 +116,6 @@ final readonly class EloquentPerkRedemptions implements PerkRedemptions
             }
             $chosen = $perkId === null ? $withUses[0] : (array_find($withUses, fn (InvestorPerk $perk): bool => $perk->id === $perkId)
                 ?? throw new CommandRejection('PERK_NOT_HELD', 422));
-            $now = CarbonImmutable::now('UTC');
             $use = new PerkUse;
             $use->forceFill(['perk_id' => $chosen->id, 'user_id' => $userId, 'business_id' => $code->business_id, 'site_id' => $site->id,
                 'code_id' => $code->id, 'month' => $now->setTimezone(self::ZONE)->format('Y-m'), 'scanned_at' => $now,
@@ -126,12 +136,69 @@ final readonly class EloquentPerkRedemptions implements PerkRedemptions
         return DB::transaction(function () use ($userId, $useId): array {
             $use = PerkUse::query()->whereKey($useId)->where('user_id', $userId)->lockForUpdate()->first()
                 ?? throw new CommandRejection('PERK_USE_NOT_FOUND', 404);
+            if ($use->status === 'open' && PerkClaim::query()->where('use_id', $use->id)->exists()) {
+                throw new CommandRejection('PERK_USE_CLAIMED', 409);
+            }
             if ($use->status === 'open') {
                 $use->forceFill(['status' => 'applied', 'applied_at' => CarbonImmutable::now('UTC')])->save();
             }
 
             return $this->view($use);
         });
+    }
+
+    public function log(int $userId): array
+    {
+        return array_values(PerkUse::query()->where('user_id', $userId)->where('scanned_at', '>=', CarbonImmutable::now('UTC')->subMonths(6))
+            ->orderByDesc('scanned_at')->limit(50)->get()->map(fn (PerkUse $use): array => $this->view($use))->all());
+    }
+
+    public function claim(int $userId, string $useId, ?string $note): array
+    {
+        return DB::transaction(function () use ($userId, $useId, $note): array {
+            DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['perk-use|'.$userId]);
+            $use = $this->owned($userId, $useId);
+            DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['perk-claims|'.$use->perk_id]);
+            if (PerkClaim::query()->where('use_id', $use->id)->exists()) {
+                throw new CommandRejection('PERK_CLAIM_EXISTS', 409);
+            }
+            if ($use->status === 'applied') {
+                throw new CommandRejection('PERK_CLAIM_CLOSED', 409);
+            }
+            $now = CarbonImmutable::now('UTC');
+            if (! PerkClaim::claimable($use, null, $now)) {
+                throw new CommandRejection('PERK_CLAIM_LATE', 422);
+            }
+            $month = PerkClaim::month($now);
+            $outcome = match (true) {
+                PerkClaim::query()->where('user_id', $userId)->where('claimed_at', '>=', $now->subMonths(3))->count() >= 2 => 'review',
+                PerkClaim::query()->where('user_id', $userId)->where('month', $month)->exists() => 'logged',
+                default => 'restored',
+            };
+            (new PerkClaim)->forceFill(['use_id' => $use->id, 'perk_id' => $use->perk_id, 'user_id' => $userId, 'business_id' => $use->business_id,
+                'site_id' => $use->site_id, 'month' => $month, 'claimed_at' => $now, 'note' => $note, 'outcome' => $outcome])->save();
+            $this->pauseAfterClaims($use->perk_id, $month, $now);
+
+            return $this->view($use);
+        });
+    }
+
+    /**
+     * Claims from 3 different investors in one month pause the perk at once; a perk paused twice
+     * during its note ends, and the business cannot offer a perk on its next raise (PRK-R06).
+     */
+    private function pauseAfterClaims(string $perkId, string $month, CarbonImmutable $now): void
+    {
+        $claimants = PerkClaim::query()->where('perk_id', $perkId)->where('month', $month)->distinct()->count('user_id');
+        if ($claimants < 3 || PerkPause::query()->where('perk_id', $perkId)->where(fn ($query) => $query->whereNull('resumed_at')
+            ->orWhere('month', $month))->exists()) {
+            return;
+        }
+        (new PerkPause)->forceFill(['perk_id' => $perkId, 'month' => $month, 'paused_at' => $now])->save();
+        if (PerkPause::query()->where('perk_id', $perkId)->count() >= 2) {
+            InvestorPerk::query()->whereKey($perkId)->whereNull('ended_at')->first()
+                ?->forceFill(['ended_at' => $now, 'end_reason' => 'claims'])->save();
+        }
     }
 
     /** @return Counter */
@@ -142,8 +209,10 @@ final readonly class EloquentPerkRedemptions implements PerkRedemptions
         $live = array_values(array_filter(InvestorPerk::query()->where('business_id', $businessId)->whereNotNull('confirmed_at')->whereNull('ended_at')
             ->orderBy('confirmed_at')->get()->all(), fn (InvestorPerk $perk): bool => $this->noteRunning($perk)));
 
+        $phone = trim($this->contacts->onFile($businessId)['phone'] ?? '');
+
         return ['business_id' => $businessId, 'business_name' => self::businessName($businessId),
-            'phone' => $this->contacts->onFile($businessId)['phone'] ?? null,
+            'phone' => $phone === '' ? null : $phone,
             'perks' => array_map(fn (InvestorPerk $perk): array => $this->perk($perk), $live),
             'locations' => array_values($sites->map(function (BusinessSite $site) use ($codes): array {
                 $code = $codes->get($site->id);
@@ -199,8 +268,7 @@ final readonly class EloquentPerkRedemptions implements PerkRedemptions
 
     private function usedThisMonth(int $userId, string $perkId): int
     {
-        return PerkUse::query()->where('user_id', $userId)->where('perk_id', $perkId)
-            ->where('month', CarbonImmutable::now(self::ZONE)->format('Y-m'))->count();
+        return PerkClaim::usedThisMonth($userId, $perkId, CarbonImmutable::now('UTC'));
     }
 
     private function owned(int $userId, string $useId): PerkUse
@@ -218,7 +286,21 @@ final readonly class EloquentPerkRedemptions implements PerkRedemptions
         return ['id' => $use->id, 'business_name' => self::businessName($use->business_id),
             'site_label' => (string) BusinessSite::query()->whereKey($use->site_id)->value('label'), 'perk' => $this->perk($perk),
             'use_number' => $number, 'scanned_at' => $use->scanned_at->toIso8601String(), 'applied_at' => $use->applied_at?->toIso8601String(),
-            'status' => $use->status];
+            ...self::state($use)];
+    }
+
+    /**
+     * The use's status in the log and whether it can still be claimed (PRK-R06).
+     *
+     * @return array{status: 'open'|'applied'|'not_closed'|'claimed'|'restored'|'upheld'|'not_upheld', claimable: bool, claim_until: string}
+     */
+    private static function state(PerkUse $use): array
+    {
+        $claim = PerkClaim::query()->where('use_id', $use->id)->first();
+        $now = CarbonImmutable::now('UTC');
+
+        return ['status' => PerkClaim::status($use, $claim, $now), 'claimable' => PerkClaim::claimable($use, $claim, $now),
+            'claim_until' => $use->scanned_at->addHours(PerkClaim::CLAIM_HOURS)->toIso8601String()];
     }
 
     /** @return Perk */

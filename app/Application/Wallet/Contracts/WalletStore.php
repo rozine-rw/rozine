@@ -24,7 +24,7 @@ interface WalletStore
      * the quote for `amount` under the chosen `kind`, recent deposits and withdrawals with their
      * receipts, history and an opened receipt.
      *
-     * @param  array{kind?: string|null, amount?: string|null, movement?: string|null, period?: string|null, before?: string|null, receipt?: string|null}  $query
+     * @param  array{kind?: string|null, amount?: string|null, movement?: string|null, period?: string|null, before?: string|null, receipt?: string|null, source?: string|null}  $query
      * @return array<string, mixed>
      */
     public function page(int $userId, ?int $contextRevision, array $query): array;
@@ -86,19 +86,29 @@ interface WalletStore
 
     /**
      * Records a withdrawal to one of the caller's verified accounts, the hold that moves its amount
-     * out of the available balance, and its dispatch outbox row, or journals the refusal. Never pays out.
+     * out of the available balance (`main`) or the Sale proceeds wallet (`sale_proceeds`, LED-R07),
+     * and its dispatch outbox row, or journals the refusal. Never pays out.
      *
      * @param  array{currency: string, amount: string}  $amount
      * @return array<string, mixed>
      */
-    public function withdraw(int $userId, int $contextRevision, string $requestId, array $amount, string $methodId): array;
+    public function withdraw(int $userId, int $contextRevision, string $requestId, array $amount, string $methodId, string $source = 'main'): array;
 
     /**
-     * The recorded `wallet.withdraw` result for this caller's request, unchanged.
+     * `wallet.move_sale_proceeds` (BRS v4.1 LED-R07): moves an amount one way only, from the caller's
+     * Sale proceeds wallet to the main wallet, or journals the refusal.
+     *
+     * @param  array{currency: string, amount: string}  $amount
+     * @return array<string, mixed>
+     */
+    public function moveSaleProceeds(int $userId, int $contextRevision, string $requestId, array $amount): array;
+
+    /**
+     * The recorded `wallet.withdraw` (or `wallet.move_sale_proceeds`) result for this caller's request, unchanged.
      *
      * @return array<string, mixed>
      */
-    public function findWithdrawal(int $userId, int $contextRevision, string $requestId): array;
+    public function findWithdrawal(int $userId, int $contextRevision, string $requestId, string $command = 'wallet.withdraw'): array;
 
     /**
      * Records a verified withdrawal outcome once and applies its transition under the wallet and

@@ -6777,6 +6777,83 @@ const fr: Catalog = {
     'perk.use.done': 'Terminé',
     'perk.counter.open': 'Codes de caisse des avantages',
     'perk.scan.open': 'Utiliser un avantage en caisse',
+    'perk.scan.paused': 'Suspendu pour le moment',
+    'perk.scan.refused.barred':
+        'Les avantages vous sont fermés pour le moment après des signalements non retenus.',
+    'perk.claim.open': 'Avantage refusé ?',
+    'perk.claim.title': 'Avantage non honoré',
+    'perk.claim.intro':
+        "Signalez-le si le caissier a refusé la remise. Vous pouvez le signaler jusqu'au {time}.",
+    'perk.claim.note': 'Note (facultatif)',
+    'perk.claim.send': 'Signaler',
+    'perk.claim.failed': "L'envoi a échoué. Réessayez.",
+    'perk.log.title': 'Vos utilisations',
+    'perk.log.open': 'Ouvrir',
+    'perk.log.status.open': 'Ouverte',
+    'perk.log.status.applied': 'Appliquée',
+    'perk.log.status.not_closed': 'Non clôturée',
+    'perk.log.status.claimed': 'Signalée',
+    'perk.log.status.restored': 'Rendue',
+    'perk.log.status.upheld': 'Retenue',
+    'perk.log.status.not_upheld': 'Non retenue',
+    'perk.log.explain.open': 'Cette utilisation est encore ouverte.',
+    'perk.log.explain.not_closed':
+        "Le caissier n'a jamais touché « Remise appliquée », et le délai de 2 heures pour le signaler est passé.",
+    'perk.log.explain.claimed':
+        "Vous avez signalé cette utilisation. Elle est enregistrée et le partenaire d'audit la vérifie à la prochaine visite.",
+    'perk.log.explain.restored':
+        'Vous avez signalé cette utilisation, et elle vous a été rendue.',
+    'perk.log.explain.upheld':
+        "Le partenaire d'audit a retenu votre signalement.",
+    'perk.log.explain.not_upheld':
+        "Le partenaire d'audit n'a pas retenu votre signalement.",
+    'perk.owner.title': "Utilisations de l'avantage",
+    'perk.owner.month': 'Mois',
+    'perk.owner.paused':
+        "Votre avantage est suspendu après les signalements de trois investisseurs ce mois-ci. Votre partenaire d'audit le rétablit à la prochaine visite, une fois le personnel informé et le code affiché.",
+    'perk.owner.totals':
+        '{uses} utilisations · {applied} marquées « Remise appliquée »',
+    'perk.owner.by_hour': 'Par heure',
+    'perk.owner.by_day': 'Par jour',
+    'perk.owner.claims': "Signalements d'avantage non honoré",
+    'perk.owner.no_claims': 'Aucun signalement ce mois-ci.',
+    'perk.owner.claim': '{place} · {time}',
+    'perk.owner.answered': 'Réponse : {answer}',
+    'perk.owner.answer_until': "Vous pouvez répondre jusqu'au {time}.",
+    'perk.owner.answer_label': 'Votre réponse',
+    'perk.owner.answer_hint': 'Par exemple, reçu n° 4471',
+    'perk.owner.answer': 'Envoyer la réponse',
+    'auditor.perk_check.title': "Contrôle de l'avantage",
+    'auditor.perk_check.intro':
+        'Marquez chaque signalement Retenu ou Non retenu, et vérifiez que le code de caisse est affiché à chaque lieu.',
+    'auditor.perk_check.note': "Note de l'investisseur : {note}",
+    'auditor.perk_check.no_answer': "L'entreprise n'a pas répondu.",
+    'auditor.perk_check.upheld': 'Retenu',
+    'auditor.perk_check.not_upheld': 'Non retenu',
+    'auditor.perk_check.paused':
+        'Avantage suspendu depuis le {time} après les signalements de trois investisseurs.',
+    'auditor.perk_check.ended':
+        'Avantage terminé après une seconde suspension.',
+    'auditor.perk_check.briefed': "Le personnel est informé de l'avantage",
+    'auditor.perk_check.displayed':
+        'Le code de caisse est affiché à chaque lieu',
+    'auditor.perk_check.resume': 'Lever la suspension',
+    'auditor.perk_check.resume_hint':
+        'Les utilisations reprennent le 1er du mois prochain.',
+    'auditor.perk_check.failed': "Cela n'a pas abouti. Réessayez.",
+    'business.grow.wait.REPEAT_NOTE_OUTSTANDING':
+        "Votre prochaine levée s'ouvre une fois votre note actuelle remboursée. Une entreprise qui paie chaque échéance à temps peut l'ouvrir pendant le dernier mois de la note.",
+    'business.grow.wait.REPEAT_WAIT_LATE_REPAYMENT':
+        'Une échéance de votre dernière note a été payée en retard : votre prochaine levée attend 30 jours après le remboursement complet.',
+    'business.grow.wait.REPEAT_WAIT_FAILED_RAISE':
+        "Votre dernière levée n'a pas été complétée à temps : votre prochaine levée attend 60 jours.",
+    'business.grow.wait.from': 'Vous pourrez postuler à partir du {date}.',
+    'business.apply.outcome.refused.REPEAT_NOTE_OUTSTANDING':
+        "Votre prochaine levée s'ouvre une fois votre note actuelle remboursée, ou pendant son dernier mois si chaque échéance a été payée à temps.",
+    'business.apply.outcome.refused.REPEAT_WAIT_LATE_REPAYMENT':
+        'Une échéance de votre dernière note a été payée en retard : votre prochaine levée attend 30 jours après le remboursement complet.',
+    'business.apply.outcome.refused.REPEAT_WAIT_FAILED_RAISE':
+        "Votre dernière levée n'a pas été complétée à temps : votre prochaine levée attend 60 jours.",
     'investor.portfolio.title': 'Portefeuille',
     'investor.portfolio.view.label': 'Afficher en',
     'investor.portfolio.view.list': 'Liste',
@@ -6949,6 +7026,12 @@ const fr: Catalog = {
     'investor.holding.payments_made': '{made} versements sur {total}',
     'investor.holding.investors': '{count} investisseurs',
     'investor.holding.updates': 'RAPPORTS MENSUELS',
+    'investor.wallet.sale_proceeds.title': 'Produit des ventes',
+    'investor.wallet.sale_proceeds.body':
+        'L’argent de vos ventes de parts sur le marché secondaire reste ici, à part de votre portefeuille principal, pour qu’il ne soit jamais investi sans votre choix. Transférez-le vers votre portefeuille principal ou retirez-le vers votre compte.',
+    'investor.wallet.sale_proceeds.move':
+        'Tout transférer vers le portefeuille principal',
+    'investor.wallet.sale_proceeds.withdraw': 'Retirer vers mon compte',
     'investor.wallet.title': 'Portefeuille',
     'investor.wallet.available': 'SOLDE DISPONIBLE',
     'investor.wallet.status.active': 'Actif',
