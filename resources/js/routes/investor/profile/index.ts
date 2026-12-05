@@ -130,7 +130,7 @@ unlinkForm.post = (args: { method: string | number } | [method: string | number 
 unlink.form = unlinkForm
 
 /**
-* @see \App\Http\Controllers\InvestorProfileController::saveAutomation
+* @see \App\Http\Controllers\InvestorProfileController::automation
 * @see app/Http/Controllers/InvestorProfileController.php:62
 * @route '/investor/profile/automatic-investing'
 */
@@ -145,7 +145,7 @@ automation.definition = {
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \App\Http\Controllers\InvestorProfileController::saveAutomation
+* @see \App\Http\Controllers\InvestorProfileController::automation
 * @see app/Http/Controllers/InvestorProfileController.php:62
 * @route '/investor/profile/automatic-investing'
 */
@@ -154,7 +154,7 @@ automation.url = (options?: RouteQueryOptions) => {
 }
 
 /**
-* @see \App\Http\Controllers\InvestorProfileController::saveAutomation
+* @see \App\Http\Controllers\InvestorProfileController::automation
 * @see app/Http/Controllers/InvestorProfileController.php:62
 * @route '/investor/profile/automatic-investing'
 */
@@ -164,7 +164,7 @@ automation.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 })
 
 /**
-* @see \App\Http\Controllers\InvestorProfileController::saveAutomation
+* @see \App\Http\Controllers\InvestorProfileController::automation
 * @see app/Http/Controllers/InvestorProfileController.php:62
 * @route '/investor/profile/automatic-investing'
 */
@@ -174,7 +174,7 @@ const automationForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'
 })
 
 /**
-* @see \App\Http\Controllers\InvestorProfileController::saveAutomation
+* @see \App\Http\Controllers\InvestorProfileController::automation
 * @see app/Http/Controllers/InvestorProfileController.php:62
 * @route '/investor/profile/automatic-investing'
 */
