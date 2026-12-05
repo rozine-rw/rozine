@@ -254,7 +254,7 @@ it('pins original POC provenance and budgets reuse before staging admission', fu
         ->and($steps[5]['run'])->toBe('python3 .github/scripts/check-poc-budget.py');
 });
 
-it('reads the GitHub API with the read-only CI App token in every step that calls it, falling back to the job token', function (): void {
+it('reads the GitHub API with the read-only CI App token in every step that calls it, with the job token as fallback when it is missing or rate limited', function (): void {
     $workflow = Yaml::parseFile($this->root.'/.github/workflows/tests.yml');
     $token = '${{ steps.ci-api-token.outputs.token || github.token }}';
     $callers = 0;
@@ -267,6 +267,7 @@ it('reads the GitHub API with the read-only CI App token in every step that call
             $callers++;
             $mint = array_key_first($mints);
             expect($step['env']['GH_TOKEN'])->toBe($token, "{$name} step {$index}")
+                ->and($step['env']['GH_FALLBACK_TOKEN'] ?? null)->toBe('${{ github.token }}', "{$name} step {$index} fallback")
                 ->and($mints)->toHaveCount(1)
                 ->and($mint)->toBeLessThan($index)
                 ->and($job['steps'][$mint]['continue-on-error'])->toBeTrue()

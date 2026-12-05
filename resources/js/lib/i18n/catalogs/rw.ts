@@ -4905,6 +4905,7 @@ const rw: Catalog = {
     'auditor.visit.recap.review_lead':
         'Iyi ni raporo yuzuye y’uruzinduko rwawe. Nimara kuyifunga ntishobora guhinduka.',
     'auditor.visit.business_file': 'Dosiye n’amateka by’ikigo',
+    'auditor.visit.recap.site': '{label}: {street}, {district}',
     'auditor.visit.recap.title': 'Ibyo wanditse',
     'auditor.visit.recap.stock':
         'Byabaruwe RWF {counted} · byatangajwe RWF {declared}',

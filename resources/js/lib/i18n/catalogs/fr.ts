@@ -4935,6 +4935,7 @@ const fr: Catalog = {
     'auditor.visit.recap.review_lead':
         'Voici le dossier complet de votre visite. Une fois scellé, il ne peut plus être modifié.',
     'auditor.visit.business_file': 'Dossier et historique de l’entreprise',
+    'auditor.visit.recap.site': '{label} : {street}, {district}',
     'auditor.visit.recap.title': 'Ce que vous avez relevé',
     'auditor.visit.recap.stock':
         'Compté {counted} RWF · déclaré {declared} RWF',
