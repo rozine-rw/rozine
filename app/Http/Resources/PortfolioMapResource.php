@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
-use App\Application\Map\GetPortfolioMap;
+use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * The Portfolio map's businesses (BRS v4.1 MAP-R02, MAP-R03) with the links each pin card offers:
  * the Holding for a business held, the Deal for one raising (whose checkout is the same as from
  * Deals, INV-R03), and "Directions" to each exact site, opening the phone's maps app.
  *
- * @phpstan-import-type MapBusiness from GetPortfolioMap
+ * @phpstan-import-type MapBusiness from \App\Application\Map\GetPortfolioMap
  */
-final class PortfolioMapResource
+final class PortfolioMapResource extends JsonResource
 {
     /**
      * @param  array{centre: array{latitude: float, longitude: float}, businesses: list<MapBusiness>}  $map
