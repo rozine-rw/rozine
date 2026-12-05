@@ -4822,6 +4822,10 @@ const rw: Catalog = {
         "Gutsindwa ni ikimenyetso cy'akaga: itsinda rya Rozine riramenyeshwa kandi abashoramari b'ubu bucuruzi bahabwa ubutumwa.",
     'auditor.visit.seal.confirm':
         'Nasuye aho bakorera ubwanjye kandi ibi byanditswe ni ukuri kandi byuzuye. Nibimara gufungwa ntibishobora guhinduka.',
+    'auditor.visit.recap.review_title': 'Genzura byose mbere yo gufunga',
+    'auditor.visit.recap.review_lead':
+        'Iyi ni raporo yuzuye y’uruzinduko rwawe. Nimara kuyifunga ntishobora guhinduka.',
+    'auditor.visit.business_file': 'Dosiye n’amateka by’ikigo',
     'auditor.visit.recap.title': 'Ibyo wanditse',
     'auditor.visit.recap.stock':
         'Byabaruwe RWF {counted} · byatangajwe RWF {declared}',

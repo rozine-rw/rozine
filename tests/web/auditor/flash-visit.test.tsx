@@ -763,7 +763,60 @@ describe('Flash audit visit on the job', () => {
         ).toBeInTheDocument();
     });
 
-    it('reads back what was recorded above the findings, and on the sealed visit (#925)', () => {
+    it('shows only the current step and folds the business file away once on site', () => {
+        const { rerender } = render(
+            <AuditorFile
+                {...page(
+                    checkedIn({
+                        revision: 5,
+                        step: 'fieldwork',
+                        fieldwork: {
+                            stock_counted: '1200000',
+                            stock_declared: '1500000',
+                            stock_note: '',
+                            ledgers: 'reconciled',
+                            ledgers_note: '',
+                        },
+                    }),
+                )}
+            />,
+        );
+
+        expect(
+            within(sheet()).queryByRole('region', { name: 'Where to go' }),
+        ).not.toBeInTheDocument();
+        expect(
+            within(sheet()).queryByRole('region', {
+                name: 'Check everything before you seal',
+            }),
+        ).not.toBeInTheDocument();
+        expect(
+            within(sheet()).getByText('Business file and history'),
+        ).toBeVisible();
+        expect(
+            within(sheet()).getByRole('heading', { name: 'The raise' }),
+        ).not.toBeVisible();
+
+        rerender(
+            <AuditorFile
+                {...page(
+                    checkedIn({
+                        revision: 6,
+                        step: 'findings',
+                        outcome: 'pass',
+                        findings: { outcome: 'pass', summary: '' },
+                    }),
+                )}
+            />,
+        );
+        expect(
+            within(sheet()).getByRole('region', {
+                name: 'Check everything before you seal',
+            }),
+        ).toBeInTheDocument();
+    });
+
+    it('shows the full record for review on the seal step, and on the sealed visit (#925)', () => {
         const recorded = {
             fieldwork: {
                 stock_counted: '1200000',
@@ -786,12 +839,25 @@ describe('Flash audit visit on the job', () => {
         const { rerender } = render(
             <AuditorFile
                 {...page(
-                    checkedIn({ revision: 5, step: 'fieldwork', ...recorded }),
+                    checkedIn({
+                        revision: 5,
+                        step: 'findings',
+                        ...recorded,
+                        findings: {
+                            outcome: 'concern',
+                            summary: 'Stock lower than declared.',
+                        },
+                    }),
                 )}
             />,
         );
         const recap = () =>
-            within(sheet()).getByRole('region', { name: 'What you recorded' });
+            within(sheet()).getByRole('region', {
+                name: 'Check everything before you seal',
+            });
+        expect(
+            within(recap()).getByText('Stock lower than declared.'),
+        ).toBeInTheDocument();
 
         expect(
             within(recap()).getByText(
@@ -840,14 +906,16 @@ describe('Flash audit visit on the job', () => {
                 )}
             />,
         );
-        expect(within(recap()).getByText(/declared RWF —/u)).toHaveTextContent(
-            'No difference',
-        );
+        const sealedRecap = () =>
+            within(sheet()).getByRole('region', { name: 'What you recorded' });
         expect(
-            within(recap()).getByText('They agree with the statements'),
+            within(sealedRecap()).getByText(/declared RWF —/u),
+        ).toHaveTextContent('No difference');
+        expect(
+            within(sealedRecap()).getByText('They agree with the statements'),
         ).toBeInTheDocument();
         expect(
-            within(recap()).getByText('Records lag the till.'),
+            within(sealedRecap()).getByText('Records lag the till.'),
         ).toBeInTheDocument();
     });
 
