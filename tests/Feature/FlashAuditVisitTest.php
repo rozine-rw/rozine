@@ -205,6 +205,8 @@ it('walks a Flash audit from check-in to a sealed pass, telling staff at each st
     $this->actingAs($user)->get('/auditor/jobs/'.$assignment->id)->assertOk()->assertInertia(fn (Assert $page): Assert => $page
         ->component('auditor/file')->where('visit.step', 'sealed')->where('visit.actions', null)
         ->where('visit.seal_sha256', fn (string $digest): bool => strlen($digest) === 64)->where('site', null)
+        // Sealed work is held, not offered: no offer clock and no "Application preview" eyebrow (#954).
+        ->where('job.state', 'assigned')->where('job.accept_by', null)->where('job.independence', null)
         ->where('jobs.assigned', []));
     $this->actingAs($user)->get('/auditor')->assertOk()->assertInertia(fn (Assert $page): Assert => $page
         ->where('standing.jobs_done', 1)->where('in_progress', [])
