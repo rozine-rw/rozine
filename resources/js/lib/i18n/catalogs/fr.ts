@@ -6841,6 +6841,19 @@ const fr: Catalog = {
     'auditor.perk_check.resume_hint':
         'Les utilisations reprennent le 1er du mois prochain.',
     'auditor.perk_check.failed': "Cela n'a pas abouti. Réessayez.",
+    'business.grow.wait.REPEAT_NOTE_OUTSTANDING':
+        "Votre prochaine levée s'ouvre une fois votre note actuelle remboursée. Une entreprise qui paie chaque échéance à temps peut l'ouvrir pendant le dernier mois de la note.",
+    'business.grow.wait.REPEAT_WAIT_LATE_REPAYMENT':
+        'Une échéance de votre dernière note a été payée en retard : votre prochaine levée attend 30 jours après le remboursement complet.',
+    'business.grow.wait.REPEAT_WAIT_FAILED_RAISE':
+        "Votre dernière levée n'a pas été complétée à temps : votre prochaine levée attend 60 jours.",
+    'business.grow.wait.from': 'Vous pourrez postuler à partir du {date}.',
+    'business.apply.outcome.refused.REPEAT_NOTE_OUTSTANDING':
+        "Votre prochaine levée s'ouvre une fois votre note actuelle remboursée, ou pendant son dernier mois si chaque échéance a été payée à temps.",
+    'business.apply.outcome.refused.REPEAT_WAIT_LATE_REPAYMENT':
+        'Une échéance de votre dernière note a été payée en retard : votre prochaine levée attend 30 jours après le remboursement complet.',
+    'business.apply.outcome.refused.REPEAT_WAIT_FAILED_RAISE':
+        "Votre dernière levée n'a pas été complétée à temps : votre prochaine levée attend 60 jours.",
     'investor.portfolio.title': 'Portefeuille',
     'investor.portfolio.view.label': 'Afficher en',
     'investor.portfolio.view.list': 'Liste',
@@ -10820,8 +10833,9 @@ const fr: Catalog = {
     'admin.audits.stage.needs_partner': 'Aucun partenaire disponible',
     'admin.audits.accept_by': 'À accepter avant {date}',
     'admin.audits.late': 'En retard',
-    'admin.audits.left': 'Reste {time}',
-    'admin.audits.overdue_by': 'Dépassé de {time}',
+    'admin.audits.left': 'Travail dû dans {time}',
+    'admin.audits.overdue_by': 'Travail en retard de {time}',
+    'admin.audits.statement_review': 'Revue des relevés',
     'admin.audits.open': 'Ouvrir',
     'admin.audits.open_named': 'Ouvrir {business}',
     'admin.audits.empty_title': 'Rien ici',

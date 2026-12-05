@@ -30,7 +30,7 @@ namespace App\Application\Business\Contracts;
  * @phpstan-type Note array{id: string, title: string, status: 'active'|'funded'|'repaying'|'completed'|'failed'}
  * @phpstan-type HistoryEntry array{
  *     id: string, at: string, actor: string, subject: string|null, reason: string|null,
- *     command: 'business.authority.configure'|'business.authority.revoke'|'campaign.publish'|'campaign.cancel'|'campaign.expire'|'campaign.failed_closing'|'campaign.disburse'|'note.repay'|'report.publish'|'audit.request'|'audit.accept'|'visit.check_in'|'visit.fieldwork'|'visit.findings'|'visit.seal'|'visit.red_flag'
+ *     command: 'business.authority.configure'|'business.authority.revoke'|'campaign.publish'|'campaign.cancel'|'campaign.expire'|'campaign.failed_closing'|'campaign.disburse'|'note.repay'|'report.publish'|'audit.request'|'audit.accept'|'statement.figures_saved'|'visit.check_in'|'visit.fieldwork'|'visit.findings'|'visit.seal'|'visit.red_flag'
  * }
  * @phpstan-type Detail array{row: DirectoryRow, party_id: string, notes: list<Note>, history: list<HistoryEntry>}
  *

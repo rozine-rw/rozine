@@ -42,7 +42,7 @@ it('puts a Flash audit no partner can take under Needs action, opening its Busin
 
     $board = auditBoard($fixture['staff']);
     expect($board['rows'])->toBe([[
-        'id' => $assignment->id, 'business' => $board['rows'][0]['business'], 'kind' => 'flash', 'period' => null, 'stage' => 'needs_partner',
+        'id' => $assignment->id, 'business' => $board['rows'][0]['business'], 'kind' => 'flash', 'purpose' => 'flash', 'period' => null, 'stage' => 'needs_partner',
         'auditor' => null, 'due_at' => now('UTC')->addDay()->format('Y-m-d\TH:i:s\Z'), 'accept_by' => null, 'cosign_by' => null,
         'late' => false, 'owes' => null, 'reminded_at' => null,
         'links' => ['workspace' => ['url' => '/admin/businesses/'.$fixture['business'], 'method' => 'get'], 'remind' => null],

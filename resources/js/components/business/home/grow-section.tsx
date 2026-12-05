@@ -4,14 +4,16 @@ import { OutcomeBanner } from '@/components/business/apply/outcome-banner';
 import { useCreateApplication } from '@/components/business/use-create-application';
 import { Icon } from '@/components/rozine/icon';
 import { useTranslation } from '@/hooks/use-translation';
-import { formatRwf } from '@/lib/rozine/format';
+import { formatDate, formatRwf } from '@/lib/rozine/format';
 import type { Money, RouteLink } from '@/types';
-import type { CreateApplicationEntry } from '@/types/business';
+import type { CreateApplicationEntry, RepeatRaiseWait } from '@/types/business';
 
 type GrowSectionProps = {
     headroom: Money | null;
     links: { rating: RouteLink | null; apply: RouteLink | null };
     createApplication: CreateApplicationEntry | null;
+    /** Why the next raise cannot start yet (REP-R03 / REP-R06); null when nothing waits. */
+    repeatWait?: RepeatRaiseWait | null;
 };
 
 const CTA =
@@ -62,6 +64,29 @@ function CreateApplication({ entry }: { entry: CreateApplicationEntry }) {
     );
 }
 
+/** Why the next raise must wait, and from when it may start (BRS v4.1 REP-R03 / REP-R06). */
+function RepeatWaitNote({ wait }: { wait: RepeatRaiseWait }) {
+    const { t, locale } = useTranslation();
+
+    return (
+        <p
+            role="status"
+            className="mt-2.5 rounded-2xl border border-rz-border bg-rz-surface p-4 text-[13px] text-rz-secondary"
+        >
+            <span className="block font-semibold text-rz-ink">
+                {t(`business.grow.wait.${wait.reason}`)}
+            </span>
+            {wait.until !== null && (
+                <span className="mt-1 block">
+                    {t('business.grow.wait.from', {
+                        date: formatDate(wait.until, locale),
+                    })}
+                </span>
+            )}
+        </p>
+    );
+}
+
 /**
  * "Grow" — headroom and the way into a new raise (design L331–341). With no headroom read and no
  * way to apply right now (a raise or application already open), there is nothing to show under
@@ -71,11 +96,17 @@ export function GrowSection({
     headroom,
     links,
     createApplication,
+    repeatWait = null,
 }: GrowSectionProps) {
     const { t } = useTranslation();
     const showsHeadroom = headroom !== null && links.rating !== null;
 
-    if (!showsHeadroom && links.apply === null && createApplication === null) {
+    if (
+        !showsHeadroom &&
+        links.apply === null &&
+        createApplication === null &&
+        repeatWait === null
+    ) {
         return null;
     }
 
@@ -130,9 +161,14 @@ export function GrowSection({
                     </ApplyLabel>
                 </Link>
             ) : (
-                createApplication !== null && (
-                    <CreateApplication entry={createApplication} />
-                )
+                <>
+                    {createApplication !== null && (
+                        <CreateApplication entry={createApplication} />
+                    )}
+                    {createApplication === null && repeatWait !== null && (
+                        <RepeatWaitNote wait={repeatWait} />
+                    )}
+                </>
             )}
         </section>
     );
