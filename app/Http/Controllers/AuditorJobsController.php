@@ -20,12 +20,14 @@ use App\Application\Business\GetAuditApplication;
 use App\Application\Evidence\GetAuditStatements;
 use App\Application\Identity\AuthorizeActiveRole;
 use App\Application\Map\ManageBusinessSites;
+use App\Application\Perks\ManageInvestorPerks;
 use App\Http\Requests\Auditor\ListAuditJobsRequest;
 use App\Http\Requests\Auditor\RespondToAssignmentRequest;
 use App\Http\Requests\Auditor\ShowAuditorOperationRequest;
 use App\Http\Resources\AuditorConflictsResource;
 use App\Http\Resources\AuditorFileResource;
 use App\Http\Resources\AuditorJobsResource;
+use App\Http\Resources\InvestorPerkResource;
 use App\Http\Resources\OperationResource;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -47,7 +49,7 @@ class AuditorJobsController extends Controller
         return $request->routeIs('api.*') ? $resource : Inertia::render('auditor/jobs', $resource->resolve($request));
     }
 
-    public function show(Request $request, GetAuditApplication $application, ListAuditJobs $jobs, GetAssignmentAuditReport $reports, GetAuditStatements $statements, GetFlashAuditVisit $visits, GetAuditSiteContact $site, ManageBusinessSites $sites): Response|AuditorFileResource
+    public function show(Request $request, GetAuditApplication $application, ListAuditJobs $jobs, GetAssignmentAuditReport $reports, GetAuditStatements $statements, GetFlashAuditVisit $visits, GetAuditSiteContact $site, ManageBusinessSites $sites, ManageInvestorPerks $perks): Response|AuditorFileResource
     {
         [$userId, $revision] = $this->reader($request);
         $background = $jobs->handle($userId, $revision);
@@ -76,7 +78,9 @@ class AuditorJobsController extends Controller
 
         return Inertia::render('auditor/file', [...$resource->resolve($request),
             ...AuditorFileResource::onsite($visit, $working ? $site->handle($userId, $revision, $assignmentId) : null, $assignmentId),
-            ...AuditorFileResource::pins($working ? $sites->forAuditor($userId, $revision, $assignmentId) : null, $assignmentId)]);
+            ...AuditorFileResource::pins($working ? $sites->forAuditor($userId, $revision, $assignmentId) : null, $assignmentId),
+            // BRS v4.1 PRK-R02: the partner confirms the business's drafted perk on site.
+            'perks' => $working ? InvestorPerkResource::forAuditor($assignmentId, $perks->forAuditor($userId, $revision, $assignmentId)) : null]);
     }
 
     public function conflicts(ListAuditJobsRequest $request, ListOwnAuditConflicts $conflicts): Response|AuditorConflictsResource

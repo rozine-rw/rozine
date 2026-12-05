@@ -12,6 +12,7 @@ import type {
     OperationCommand,
     OperationResource as SharedOperationResource,
 } from './operation';
+import type { ListingPerk } from './perks';
 import type { RouteAction, RouteLink } from './routing';
 import type {
     Bps,
@@ -2220,4 +2221,6 @@ export type BusinessProspectusProps = {
         sign: RouteAction | null;
     };
     links: { close: RouteLink };
+    /** The perk step (BRS v4.1 PRK-R01, PRK-R02); absent in older previews. */
+    perk?: ListingPerk;
 };

@@ -1,6 +1,7 @@
 import type { ProspectusInputs, ReadinessRequirementCode } from './business';
 import type { LegalDocumentText } from './legal';
 import type { Money } from './money';
+import type { DealPerk } from './perks';
 import type { RouteAction, RouteLink } from './routing';
 import type {
     Bps,
@@ -1715,6 +1716,8 @@ export type C3InvestorDealProps = InvestorPageContract & {
     quote: PrimaryQuote | null;
     home: C3InvestorDealsProps;
     links: { back: RouteLink; checkout: RouteLink | null };
+    /** The raise's investor perk (BRS v4.1 PRK-R08); null when it has none, absent in older previews. */
+    perk?: DealPerk | null;
 };
 
 /* Reserve, confirm and commitment (v2 §2c) ------------------------------------------------ */

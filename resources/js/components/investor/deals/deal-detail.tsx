@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import { useState } from 'react';
 import { AuditDrawer } from '@/components/investor/audit-drawer';
 import { AboutCard, EbitdaValue } from '@/components/investor/deals/deal-facts';
+import { DealPerkSection } from '@/components/investor/deals/deal-perk';
 import {
     FundingProgress,
     PhotosRow,
@@ -55,6 +56,7 @@ export function DealDetailPage({
     server_time: serverTime,
     allowed_actions: allowed,
     links,
+    perk,
 }: Omit<C3InvestorDealProps, 'home'>) {
     const { t } = useTranslation();
     const [update, setUpdate] = useState<MonthlyUpdateSummary | null>(null);
@@ -367,6 +369,10 @@ export function DealDetailPage({
                     </div>
                 )}
             </Section>
+
+            {perk !== undefined && (
+                <DealPerkSection perk={perk} variant="phone" />
+            )}
 
             <Section
                 title={t('investor.deal.about')}
