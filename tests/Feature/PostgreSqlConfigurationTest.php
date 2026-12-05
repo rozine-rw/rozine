@@ -121,6 +121,10 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     $constraints = DB::select($constraintQuery);
     expect(array_column($primaryGuards, 'tgname'))->toContain('primary_reservation_wallet_bound', 'primary_reservation_outcome_bound',
         'primary_version_outcome_bound', 'primary_version_cash_bound', 'ledger_primary_terminal_bound', 'primary_expiry_outcome_bound');
+    // The Sale proceeds wallet references investor wallets and rewrites ledger checks, so it comes off before them (once the
+    // ledger guards are recorded with it in place) and goes back last.
+    $saleProceeds = require database_path('migrations/2026_12_05_040000_add_sale_proceeds_wallet.php');
+    $saleProceeds->down();
     $confirmationReceipts = require database_path('migrations/2026_09_28_195022_bind_primary_confirmation_receipts_to_commitments.php');
     $confirmationOperations = require database_path('migrations/2026_09_28_212446_bind_primary_confirmation_operations_to_purchases.php');
     $expiryFailures = require database_path('migrations/2026_09_29_112938_create_primary_expiry_failures_table.php');
@@ -581,6 +585,7 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     $broadcasts->up();
     $partnerPayHolds->up();
     $broadcastToOne->up();
+    $saleProceeds->up();
     expect(Schema::hasColumn('business_photos', 'url'))->toBeTrue();
     expect(Schema::hasTable('investor_cart_lines'))->toBeTrue()
         ->and(DB::scalar("SELECT count(*) FROM pg_constraint WHERE conname = 'investor_cart_line_units'"))->toBe(1);
