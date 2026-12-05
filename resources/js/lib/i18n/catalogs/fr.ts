@@ -2225,6 +2225,56 @@ const fr: Catalog = {
         'Aucune entreprise n’a encore d’avantage actif.',
     'admin.map_perks.privacy':
         'Aucune vue d’administration ne montre la position d’un investisseur. Les alertes n’enregistrent que l’entreprise et l’heure.',
+    'admin.nav.raise_flow': 'Flux des levées',
+    'admin.section.raise_flow.title': 'Flux des levées',
+    'admin.section.raise_flow.subtitle':
+        'La vitesse à laquelle les levées se remplissent et sont versées, et où elles ralentissent',
+    'admin.section.raise_flow.search': 'Rechercher',
+    'admin.raise_flow.window':
+        'Levées publiées au cours des {weeks} dernières semaines. Chaque chiffre vient des levées listées ci-dessous.',
+    'admin.raise_flow.none': '—',
+    'admin.raise_flow.hours': '{hours} h',
+    'admin.raise_flow.days': '{days} jours',
+    'admin.raise_flow.to_disbursement':
+        'De la publication au versement, médiane',
+    'admin.raise_flow.to_disbursement_sub':
+        '90e centile {p90} · objectif {target} h',
+    'admin.raise_flow.at_once': 'Ouvertes tout de suite',
+    'admin.raise_flow.at_once_sub':
+        'Programmées {scheduled} · délai moyen {delay}',
+    'admin.raise_flow.automatic': 'Remplies par l’investissement automatique',
+    'admin.raise_flow.automatic_sub':
+        'Manuel {manual} · les investisseurs manuels ont pris {taken} de leur part',
+    'admin.raise_flow.oldest': 'Argent le plus ancien dans la file',
+    'admin.raise_flow.oldest_sub':
+        'Depuis combien de temps il attend d’être investi',
+    'admin.raise_flow.standby': 'Levées ayant utilisé la réserve',
+    'admin.raise_flow.standby_sub':
+        '{raises} levées avec réserve · {rounds} tours de remplissage · conservée {held} en moyenne',
+    'admin.raise_flow.cancelled':
+        'Engagements automatiques annulés pendant le délai de réflexion',
+    'admin.raise_flow.cancelled_sub':
+        '{automatic} automatiques · manuels {manual} ({manual_count})',
+    'admin.raise_flow.unfilled': 'Levées non remplies après le jour 30',
+    'admin.raise_flow.unfilled_sub': 'Objectif : aucune',
+    'admin.raise_flow.waitlist': 'Liste d’attente des entreprises',
+    'admin.raise_flow.waitlist_closed':
+        'La liste d’attente ouvre avec le rythme d’intégration (UW-R07).',
+    'admin.raise_flow.raises': 'Levées derrière les chiffres',
+    'admin.raise_flow.empty': 'Aucune levée publiée sur cette période.',
+    'admin.raise_flow.col.business': 'Entreprise',
+    'admin.raise_flow.col.listed': 'Publiée',
+    'admin.raise_flow.col.opening': 'Contrôle d’ouverture',
+    'admin.raise_flow.col.to_disbursement': 'Jusqu’au versement',
+    'admin.raise_flow.col.automatic': 'Automatique',
+    'admin.raise_flow.col.manual': 'Manuel',
+    'admin.raise_flow.col.taken': 'Part manuelle prise',
+    'admin.raise_flow.col.standby': 'Remplissages par réserve',
+    'admin.raise_flow.col.cancelled': 'Annulés pendant la réflexion',
+    'admin.raise_flow.cancelled_of': '{cancelled} sur {commitments}',
+    'admin.raise_flow.opened_at_once': 'Ouverte tout de suite',
+    'admin.raise_flow.scheduled_after': 'Programmée, ouverte après {delay}',
+    'admin.raise_flow.past_day_limit': 'Après le jour 30',
     'admin.nav.system_health': 'État du système',
     'admin.section.system_health.title': 'État du système',
     'admin.section.system_health.subtitle':

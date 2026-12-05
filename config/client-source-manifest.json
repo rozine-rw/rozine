@@ -140,6 +140,7 @@
         "resources/js/actions/App/Http/Controllers/StaffPaymentsController.ts",
         "resources/js/actions/App/Http/Controllers/StaffPolicyChangeController.ts",
         "resources/js/actions/App/Http/Controllers/StaffPrimaryMarketController.ts",
+        "resources/js/actions/App/Http/Controllers/StaffRaiseFlowController.ts",
         "resources/js/actions/App/Http/Controllers/StaffReconciliationController.ts",
         "resources/js/actions/App/Http/Controllers/StaffRepaymentsController.ts",
         "resources/js/actions/App/Http/Controllers/StaffRoleApplicationController.ts",
@@ -433,6 +434,7 @@
         "resources/js/routes/staff/payments/index.ts",
         "resources/js/routes/staff/policies/index.ts",
         "resources/js/routes/staff/primary-market/index.ts",
+        "resources/js/routes/staff/raise-flow/index.ts",
         "resources/js/routes/staff/reconciliation/index.ts",
         "resources/js/routes/staff/repayments/index.ts",
         "resources/js/routes/staff/reports/index.ts",
@@ -905,6 +907,7 @@
         "resources/js/pages/admin/party-workspace.tsx",
         "resources/js/pages/admin/payments.tsx",
         "resources/js/pages/admin/primary-market.tsx",
+        "resources/js/pages/admin/raise-flow.tsx",
         "resources/js/pages/admin/reconciliation.tsx",
         "resources/js/pages/admin/repayments.tsx",
         "resources/js/pages/admin/reports.tsx",
@@ -987,10 +990,10 @@
         "resources/js/pages/welcome.tsx"
     ],
     "counts": {
-        "totalTrackedSources": 956,
-        "generated": 427,
+        "totalTrackedSources": 959,
+        "generated": 429,
         "declarationOnly": 24,
-        "authoredExecutable": 505
+        "authoredExecutable": 506
     },
-    "coverageSetSha256": "063e4640a89ee871ede1794ee261956418e35886a5452abcd9b6de965181ce96"
+    "coverageSetSha256": "f3e10d591b8194a5dd996c45e32cbff47d1fb57a5cc1912e2c01722b1c00bb51"
 }
