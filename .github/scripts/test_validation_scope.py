@@ -80,6 +80,54 @@ class ApiFailureDiagnosticTests(unittest.TestCase):
                                      env={"GH_TOKEN": "private-token", "GH_DEBUG": "api"})
         self.assertEqual(output.getvalue(), "")
 
+    def test_app_token_rate_limit_moves_this_and_later_reads_to_the_job_token(self):
+        error = subprocess.CalledProcessError(1, "gh", stderr="API rate limit exceeded (HTTP 403)")
+        output = io.StringIO()
+        policy._api_token_override = None
+        try:
+            with patch.dict(policy.os.environ, {"GH_TOKEN": "app-token", "GH_FALLBACK_TOKEN": "job-token"}, clear=True), patch.object(policy.subprocess, "check_output", side_effect=[error, " first\n", " second\n"]) as call, contextlib.redirect_stderr(output):
+                self.assertEqual(policy.command("gh", "api", "private-endpoint"), "first")
+                self.assertEqual(policy.command("gh", "api", "other-endpoint"), "second")
+            self.assertEqual([item.kwargs["env"]["GH_TOKEN"] for item in call.call_args_list], ["app-token", "job-token", "job-token"])
+            self.assertIn("ci_app_token_rate_limited_using_job_token", output.getvalue())
+            self.assertNotIn("job-token", output.getvalue())
+        finally:
+            policy._api_token_override = None
+
+    def test_job_token_rate_limit_and_other_failures_are_not_retried(self):
+        cases = [({"GH_TOKEN": "app-token", "GH_FALLBACK_TOKEN": "job-token"}, "You have exceeded a secondary rate limit (HTTP 403)"),
+                 ({"GH_TOKEN": "app-token", "GH_FALLBACK_TOKEN": "job-token"}, "Not Found (HTTP 404)"),
+                 ({"GH_TOKEN": "job-token", "GH_FALLBACK_TOKEN": "job-token"}, "API rate limit exceeded (HTTP 403)"),
+                 ({"GH_TOKEN": "app-token"}, "API rate limit exceeded (HTTP 403)")]
+        for environment, message in cases:
+            with self.subTest(message=message, environment=sorted(environment)):
+                policy._api_token_override = None
+                error = subprocess.CalledProcessError(1, "gh", stderr=message)
+                with patch.dict(policy.os.environ, environment, clear=True), patch.object(policy.subprocess, "check_output", side_effect=error) as call, contextlib.redirect_stderr(io.StringIO()), self.assertRaises(subprocess.CalledProcessError) as caught:
+                    policy.command("gh", "api", "private-endpoint")
+                self.assertIs(caught.exception, error)
+                call.assert_called_once()
+                self.assertIsNone(policy._api_token_override)
+        policy._api_token_override = None
+        error = subprocess.CalledProcessError(1, "gh", stderr="API rate limit exceeded (HTTP 403)")
+        try:
+            with patch.dict(policy.os.environ, {"GH_TOKEN": "app-token", "GH_FALLBACK_TOKEN": "job-token"}, clear=True), patch.object(policy.subprocess, "check_output", side_effect=[error, error]) as call, contextlib.redirect_stderr(io.StringIO()), self.assertRaises(subprocess.CalledProcessError):
+                policy.command("gh", "api", "private-endpoint")
+            self.assertEqual(call.call_count, 2)
+        finally:
+            policy._api_token_override = None
+
+    def test_budget_reads_move_to_the_job_token_after_an_app_token_rate_limit(self):
+        error = subprocess.CalledProcessError(1, "gh", stderr="API rate limit exceeded (HTTP 403)")
+        with patch.dict(os.environ, {"GH_TOKEN": "app-token", "GH_FALLBACK_TOKEN": "job-token"}, clear=True), patch.object(budget.subprocess, "check_output", side_effect=[error, '{"id": 1}']) as call:
+            self.assertEqual(budget.gh_json("runs/1"), {"id": 1})
+            self.assertEqual(os.environ["GH_TOKEN"], "job-token")
+        self.assertEqual(call.call_count, 2)
+        for environment in ({"GH_TOKEN": "app-token"}, {"GH_TOKEN": "job-token", "GH_FALLBACK_TOKEN": "job-token"}):
+            with patch.dict(os.environ, environment, clear=True), patch.object(budget.subprocess, "check_output", side_effect=error) as call, contextlib.redirect_stderr(io.StringIO()), self.assertRaises(subprocess.CalledProcessError):
+                budget.gh_json("runs/1")
+            call.assert_called_once()
+
     def test_non_api_child_does_not_receive_debug_environment(self):
         with patch.object(policy.subprocess, "check_output", return_value="  result\n") as call:
             self.assertEqual(policy.command("git", "rev-parse", "HEAD"), "result")
