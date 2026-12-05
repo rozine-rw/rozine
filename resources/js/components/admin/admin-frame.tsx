@@ -136,6 +136,15 @@ const GLYPHS: Record<AdminFrameSection, ReactNode> = {
             />
         </>
     ),
+    map_perks: (
+        <>
+            <path
+                d="M12 21s-6-5.4-6-10a6 6 0 1 1 12 0c0 4.6-6 10-6 10Z"
+                strokeLinejoin="round"
+            />
+            <circle cx="12" cy="11" r="2.2" />
+        </>
+    ),
     system_health: (
         <path
             d="M3 12h4l2-5 4 10 2-5h6"
@@ -358,6 +367,7 @@ const GROUPS: {
             'primary_market',
             'market_balance',
             'secondary_market',
+            'map_perks',
             'payments',
             'ratings',
             'deferrals',

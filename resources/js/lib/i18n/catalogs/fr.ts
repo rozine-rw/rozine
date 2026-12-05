@@ -2189,6 +2189,42 @@ const fr: Catalog = {
         "Toutes les règles qui régissent l'écosystème",
     'admin.section.policies.search':
         'Rechercher une règle par nom ou description…',
+    'admin.nav.map_perks': 'Carte, alertes et avantages',
+    'admin.section.map_perks.title': 'Carte, alertes et avantages',
+    'admin.section.map_perks.subtitle':
+        'Si la carte, les alertes de proximité et les avantages font revenir les investisseurs. Totaux seulement ; aucune position d’investisseur n’est conservée.',
+    'admin.section.map_perks.search': 'Rechercher',
+    'admin.map_perks.weeks': '8 dernières semaines',
+    'admin.map_perks.col.week': 'Semaine du',
+    'admin.map_perks.col.map_users': 'Utilisateurs de la carte',
+    'admin.map_perks.col.raising': 'Filtre En levée',
+    'admin.map_perks.col.map_investments': 'Investissements depuis la carte',
+    'admin.map_perks.col.alerts_sent': 'Alertes envoyées',
+    'admin.map_perks.col.alerts_opened': 'Alertes ouvertes',
+    'admin.map_perks.col.perk_after_alert':
+        'Avantages utilisés dans les 2 h suivant une alerte',
+    'admin.map_perks.alerts_on': 'Investisseurs avec alertes activées',
+    'admin.map_perks.alerts_on_sub':
+        '{on} sur {investors} investisseurs détenant une note',
+    'admin.map_perks.offering': 'Entreprises offrant un avantage',
+    'admin.map_perks.paused': 'Avantages suspendus ce mois-ci',
+    'admin.map_perks.ended': 'Avantages terminés',
+    'admin.map_perks.months': 'Utilisations et réclamations',
+    'admin.map_perks.col.month': 'Mois',
+    'admin.map_perks.col.uses': 'Utilisations',
+    'admin.map_perks.col.claims': 'Réclamations',
+    'admin.map_perks.col.upheld': 'Fondées',
+    'admin.map_perks.upheld_share': '{upheld} sur {decided} tranchées',
+    'admin.map_perks.costs': 'Coût des avantages ce mois-ci face à la limite',
+    'admin.map_perks.col.business': 'Entreprise',
+    'admin.map_perks.col.cost': 'Coût maximal',
+    'admin.map_perks.col.limit': 'Limite d’accessibilité',
+    'admin.map_perks.over': 'Au-dessus de la limite',
+    'admin.map_perks.within': 'Dans la limite',
+    'admin.map_perks.costs_empty':
+        'Aucune entreprise n’a encore d’avantage actif.',
+    'admin.map_perks.privacy':
+        'Aucune vue d’administration ne montre la position d’un investisseur. Les alertes n’enregistrent que l’entreprise et l’heure.',
     'admin.nav.system_health': 'État du système',
     'admin.section.system_health.title': 'État du système',
     'admin.section.system_health.subtitle':

@@ -270,6 +270,9 @@ it('rolls the unused report schema back and reapplies it without rewriting legac
     // The standby reserve references automatic investing settings and primary reservations.
     $automaticStandby = require database_path('migrations/2026_12_05_160000_create_automatic_standby.php');
     $automaticStandby->down();
+    // Ledger corrections rewrite ledger_entry_source, so the Sale proceeds branch comes off first and goes back on after.
+    $saleProceeds = require database_path('migrations/2026_12_05_040000_add_sale_proceeds_wallet.php');
+    $saleProceeds->down();
     $automaticInvesting = require database_path('migrations/2026_12_05_030000_create_automatic_investing_tables.php');
     $automaticInvesting->down();
     $ledgerCorrections->down();
@@ -405,6 +408,7 @@ it('rolls the unused report schema back and reapplies it without rewriting legac
     $concurrentReservations->up();
     $ledgerCorrections->up();
     $automaticInvesting->up();
+    $saleProceeds->up();
     $automaticStandby->up();
     $scheduledRaises->up();
     expect($closingAuthorityShape())->toEqual($originalClosingAuthority);

@@ -83,6 +83,7 @@
         "resources/js/actions/App/Http/Controllers/InvestorDealsController.ts",
         "resources/js/actions/App/Http/Controllers/InvestorHoldingController.ts",
         "resources/js/actions/App/Http/Controllers/InvestorLotController.ts",
+        "resources/js/actions/App/Http/Controllers/InvestorMapUsageController.ts",
         "resources/js/actions/App/Http/Controllers/InvestorMarketController.ts",
         "resources/js/actions/App/Http/Controllers/InvestorNearbyAlertController.ts",
         "resources/js/actions/App/Http/Controllers/InvestorNoticesController.ts",
@@ -131,6 +132,7 @@
         "resources/js/actions/App/Http/Controllers/StaffInvestorVerificationController.ts",
         "resources/js/actions/App/Http/Controllers/StaffLedgerController.ts",
         "resources/js/actions/App/Http/Controllers/StaffLedgerCorrectionController.ts",
+        "resources/js/actions/App/Http/Controllers/StaffMapPerksController.ts",
         "resources/js/actions/App/Http/Controllers/StaffMarketBalanceController.ts",
         "resources/js/actions/App/Http/Controllers/StaffMessagingController.ts",
         "resources/js/actions/App/Http/Controllers/StaffNotesController.ts",
@@ -423,6 +425,7 @@
         "resources/js/routes/staff/investor-verifications/index.ts",
         "resources/js/routes/staff/investors/index.ts",
         "resources/js/routes/staff/ledger/index.ts",
+        "resources/js/routes/staff/map-perks/index.ts",
         "resources/js/routes/staff/market-balance/index.ts",
         "resources/js/routes/staff/messaging/index.ts",
         "resources/js/routes/staff/notes/index.ts",
@@ -894,6 +897,7 @@
         "resources/js/pages/admin/institutions.tsx",
         "resources/js/pages/admin/investor-verifications.tsx",
         "resources/js/pages/admin/ledger.tsx",
+        "resources/js/pages/admin/map-perks.tsx",
         "resources/js/pages/admin/market-balance.tsx",
         "resources/js/pages/admin/messaging.tsx",
         "resources/js/pages/admin/notes.tsx",
@@ -983,10 +987,10 @@
         "resources/js/pages/welcome.tsx"
     ],
     "counts": {
-        "totalTrackedSources": 952,
-        "generated": 424,
+        "totalTrackedSources": 956,
+        "generated": 427,
         "declarationOnly": 24,
-        "authoredExecutable": 504
+        "authoredExecutable": 505
     },
-    "coverageSetSha256": "aec11a50f992fd59643e052d198965e4fa81bbf703695e38fde56a615629b1f2"
+    "coverageSetSha256": "063e4640a89ee871ede1794ee261956418e35886a5452abcd9b6de965181ce96"
 }
