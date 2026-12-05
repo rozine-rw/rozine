@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Application\Primary\Contracts\HoldingPayouts;
+use App\Application\Secondary\Contracts\NoteUnitHolders;
 use App\Models\AuditAssignment;
 use App\Models\BusinessCampaign;
 use App\Models\BusinessSite;
@@ -13,6 +14,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
+use Mockery\MockInterface;
 use Tests\Support\InvestorWalletFixture;
 use Tests\Support\PrimaryIssuanceFixture;
 use Tests\Support\PrimaryReservationFixture;
@@ -112,8 +114,37 @@ it('drops a business once every instalment of the note is paid', function (): vo
         [['recorded_at' => '2027-04-10T10:00:00Z', 'instalments' => [1, 2, 3, 4, 5, 6], 'principal' => '0', 'return' => '0', 'net' => '0']]);
     app()->instance(HoldingPayouts::class, Mockery::mock(HoldingPayouts::class, function ($paid) use ($payouts): void {
         $paid->shouldReceive('forHoldings')->andReturn($payouts);
+        $paid->shouldReceive('forLots')->andReturn([]);
     }));
 
+    expect(mapProps($this, $user)['businesses'])->toBe([]);
+});
+
+it('keeps a business held only through units bought on the market until the note is repaid', function (): void {
+    ['user' => $user, 'campaign' => $campaign, 'holdings' => $holdings] = mapHeld();
+    mapVisibility($campaign->business_id, 'district');
+    $own = array_map(fn (PrimaryHolding $holding): string => $holding->id, $holdings);
+    $units = array_combine($own, array_map(fn (PrimaryHolding $holding): int => $holding->units, $holdings));
+    // Every unit of the Investor's own Holdings is sold, so only the bought lot can keep the business on the map.
+    app()->instance(NoteUnitHolders::class, Mockery::mock(NoteUnitHolders::class, function ($lots) use ($campaign, $units): void {
+        $lots->shouldReceive('soldFrom')->andReturnUsing(fn (string $type, string $id): int => $units[$id] ?? 0);
+        $lots->shouldReceive('boughtBy')->andReturn([['lot_id' => (string) Str::uuid(), 'note_id' => $campaign->id, 'units' => '100',
+            'held_units' => '100', 'price' => '5000', 'settled_at' => '2026-10-09T23:00:00+00:00']]);
+    }));
+    $notePaid = fn (array $instalments): MockInterface => Mockery::mock(HoldingPayouts::class, function ($paid) use ($instalments): void {
+        $paid->shouldReceive('forHoldings')->andReturnUsing(fn (array $ids): array => $instalments === [] ? [] : array_fill_keys($ids,
+            [['recorded_at' => '2027-04-10T10:00:00Z', 'instalments' => $instalments, 'principal' => '0', 'return' => '0', 'net' => '0']]));
+        $paid->shouldReceive('forLots')->andReturn([]);
+    });
+
+    app()->instance(HoldingPayouts::class, $notePaid([]));
+    $business = mapProps($this, $user)['businesses'][0];
+    expect($business['id'])->toBe($campaign->business_id)
+        ->and($business['held']['amount'])->toBe(['currency' => 'RWF', 'amount' => '500000'])
+        ->and($business['held']['holdings'])->toBe([])
+        ->and($business['held']['next_payout']['due_on'])->toStartWith('2026-11-10');
+
+    app()->instance(HoldingPayouts::class, $notePaid([1, 2, 3, 4, 5, 6]));
     expect(mapProps($this, $user)['businesses'])->toBe([]);
 });
 

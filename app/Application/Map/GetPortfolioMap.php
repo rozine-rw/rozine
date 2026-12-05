@@ -8,6 +8,7 @@ use App\Application\Business\Contracts\InvestorDealCatalogue;
 use App\Application\Map\Contracts\BusinessSites;
 use App\Application\Primary\Contracts\HoldingPayouts;
 use App\Application\Primary\Contracts\InvestorHoldings;
+use App\Application\Primary\GetInvestorPortfolio;
 use App\Application\Primary\GetInvestorViewer;
 use App\Application\Primary\HoldingFigures;
 use App\Application\Secondary\Contracts\NoteUnitHolders;
@@ -38,7 +39,8 @@ final readonly class GetPortfolioMap
     public const array KIGALI = ['latitude' => -1.9441, 'longitude' => 30.0619];
 
     public function __construct(private GetInvestorViewer $viewer, private InvestorHoldings $holdings, private HoldingPayouts $payouts,
-        private NoteUnitHolders $lots, private InvestorDealCatalogue $catalogue, private BusinessSites $sites) {}
+        private NoteUnitHolders $lots, private InvestorDealCatalogue $catalogue, private BusinessSites $sites,
+        private GetInvestorPortfolio $portfolio) {}
 
     /** @return array{centre: array{latitude: float, longitude: float}, businesses: list<MapBusiness>} */
     public function handle(int $userId, ?int $contextRevision): array
@@ -111,6 +113,7 @@ final readonly class GetPortfolioMap
     /**
      * What the Investor holds of each note not yet repaid, by campaign: the principal of their own
      * Holdings and of the units they bought on the market, and the next instalment still unpaid.
+     * A Holding or a bought lot whose every instalment is paid drops off.
      *
      * @return array<string, Held>
      */
@@ -120,10 +123,11 @@ final readonly class GetPortfolioMap
         $paid = $this->payouts->forHoldings(array_map(fn (array $holding): string => $holding['id'], $records));
         $held = [];
         foreach ($records as $record) {
-            $holding = HoldingFigures::held($record, $this->lots->soldFrom('primary_holding', $record['id']));
-            if (BigInteger::of($holding['units'])->isZero()) {
+            $resold = $this->lots->soldFrom('primary_holding', $record['id']);
+            if ($resold >= (int) $record['units']) {
                 continue;
             }
+            $holding = HoldingFigures::held($record, $resold);
             $made = [];
             foreach ($paid[$record['id']] ?? [] as $payout) {
                 array_push($made, ...$payout['instalments']);
@@ -135,9 +139,20 @@ final readonly class GetPortfolioMap
             $held[$record['campaign_id']] = self::merge($held[$record['campaign_id']] ?? null, ['amount' => $holding['principal'], 'holdings' => [$record['id']],
                 'next_payout' => ['due_on' => $next['due_on'], 'amount' => HoldingFigures::money(BigInteger::of($next['principal']['amount'])->plus($next['return']['amount']))]]);
         }
-        foreach ($this->lots->boughtBy($userId) as $lot) {
+        $lots = $this->lots->boughtBy($userId);
+        $lotPaid = $this->payouts->forLots('secondary_transfer', array_map(fn (array $lot): string => $lot['lot_id'], $lots));
+        foreach ($lots as $lot) {
+            $position = $this->portfolio->boughtPosition(['note_id' => $lot['note_id'], 'units' => $lot['held_units'], 'name' => '', 'accent' => '']);
+            $made = [];
+            foreach ([...$position['paid'], ...($lotPaid[$lot['lot_id']] ?? [])] as $payout) {
+                array_push($made, ...$payout['instalments']);
+            }
+            $next = array_find($position['holding']['schedule'], fn (array $instalment): bool => ! in_array($instalment['index'], $made, true));
+            if ($next === null) {
+                continue;
+            }
             $held[$lot['note_id']] = self::merge($held[$lot['note_id']] ?? null, ['amount' => HoldingFigures::money(BigInteger::of($lot['price'])->multipliedBy($lot['held_units'])),
-                'holdings' => [], 'next_payout' => null]);
+                'holdings' => [], 'next_payout' => ['due_on' => $next['due_on'], 'amount' => HoldingFigures::money(BigInteger::of($next['principal']['amount'])->plus($next['return']['amount']))]]);
         }
 
         return $held;
