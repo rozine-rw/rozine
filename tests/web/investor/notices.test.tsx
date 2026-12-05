@@ -780,6 +780,53 @@ describe('Notices behind the bell (BRS NTF-R01)', () => {
         );
     });
 
+    it('words a scheduled raise opening and its 14-day statement refresh (BRS v4.1 NOTE-R03)', async () => {
+        const user = userEvent.setup();
+        const inbox = notices();
+        const [first] = inbox.notices;
+
+        inbox.notices = [
+            {
+                ...first,
+                id: 'opened',
+                kind: 'business.raise_opened',
+                facts: {
+                    title: 'Cold room',
+                    business_id: 'b',
+                    campaign_id: 'c',
+                },
+            },
+            {
+                ...first,
+                id: 'refresh',
+                kind: 'business.raise_refresh_due',
+                facts: {
+                    title: 'Cold room',
+                    business_id: 'b',
+                    application_id: 'a',
+                },
+            },
+        ] as InvestorNotices['notices'];
+        render(<InvestorDeals {...deals()} />);
+        const panel = await openBell(user);
+
+        inertia.queue.push(answers({ data: inbox }));
+        await user.click(
+            screen.getByRole('button', { name: 'Notifications, 2 unread' }),
+        );
+
+        expect(
+            await within(panel).findByRole('button', {
+                name: /Your raise is open/u,
+            }),
+        ).toHaveTextContent('Cold room is now open to investors for 30 days.');
+        expect(
+            within(panel).getByRole('button', {
+                name: /Upload your latest statements/u,
+            }),
+        ).toHaveTextContent('Cold room has waited 14 days to open.');
+    });
+
     it('words a linked and an unlinked payout account as security notices', async () => {
         const user = userEvent.setup();
         const inbox = notices();

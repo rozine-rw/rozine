@@ -11,6 +11,7 @@ use App\Application\Business\Contracts\BusinessExposureStore;
 use App\Application\Business\Contracts\BusinessNoticeAudience;
 use App\Application\Business\Contracts\CampaignClosureEvidence;
 use App\Application\Business\Contracts\PublishedCampaignEvidence;
+use App\Application\Business\Contracts\ScheduledRaises;
 use App\Application\Business\Contracts\ServicingRecord;
 use App\Application\Business\WithBusinessAuthority;
 use App\Application\Identity\AuthorizeStaffPermission;
@@ -19,6 +20,7 @@ use App\Application\Identity\Contracts\PartyNotices;
 use App\Application\Operations\Contracts\CanonicalJson;
 use App\Application\Operations\Contracts\ChangeFeed;
 use App\Application\Operations\Contracts\OperationJournal;
+use App\Application\Operations\Contracts\PolicySettings;
 use App\Application\Primary\Contracts\CampaignFundingEvidence;
 use App\Application\Primary\Contracts\PrimaryReservations;
 use App\Application\Secondary\Contracts\NoteUnitHolders;
@@ -41,13 +43,14 @@ use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use RuntimeException;
 use Throwable;
 
-final class EloquentBusinessCampaignStore implements BusinessCampaignStore
+final class EloquentBusinessCampaignStore implements BusinessCampaignStore, ScheduledRaises
 {
     public const FEE_VERSION = 'listing-fee-waiver-1';
 
@@ -56,7 +59,7 @@ final class EloquentBusinessCampaignStore implements BusinessCampaignStore
         private OperationJournal $journal, private CanonicalJson $json, private CampaignClosureEvidence $closures, private BusinessExposureStore $exposures, private PublishedCampaignEvidence $publications, private PrimaryReservations $primary, private CampaignProgress $progress, private CampaignFundingEvidence $fundings,
         private ChangeFeed $changes, private PartyNotices $notices, private BusinessNoticeAudience $audience,
         private RetainedStaffUnderwritingBasis $underwriting, private BusinessScoreView $scores, private ServicingRecord $servicing,
-        private NoteUnitHolders $unitHolders) {}
+        private NoteUnitHolders $unitHolders, private PolicySettings $policies) {}
 
     /** @return array<string, mixed> */
     public function release(int $userId, string $applicationId, int $expectedRevision, string $reason, string $requestId): array
@@ -132,7 +135,8 @@ final class EloquentBusinessCampaignStore implements BusinessCampaignStore
                         if ($release === null) {
                             throw new CommandRejection('STAFF_RELEASE_REQUIRED', revision: $application->revision);
                         }
-                        if (BusinessCampaign::query()->where('business_application_id', $application->id)->exists()) {
+                        if (BusinessCampaign::query()->where('business_application_id', $application->id)->exists()
+                            || DB::table('scheduled_raises')->where('business_application_id', $application->id)->exists()) {
                             throw new CommandRejection('LISTING_ALREADY_PUBLISHED', revision: $application->revision);
                         }
 
@@ -146,25 +150,171 @@ final class EloquentBusinessCampaignStore implements BusinessCampaignStore
                                     && BusinessProfile::query()->whereKey($application->business_id)->value('map_visibility') === null) {
                                     throw new CommandRejection('MAP_VISIBILITY_REQUIRED', revision: $application->revision);
                                 }
-                                $campaign = new BusinessCampaign;
-                                $campaign->id = (string) Str::ulid();
-                                $live = now('UTC')->toImmutable()->startOfSecond();
-                                $payload = ['campaign_id' => $campaign->id, 'business_id' => $application->business_id, 'application_id' => $application->id,
-                                    'release_id' => $release->id, 'exposure_reservation_id' => $input['reservation_id'], 'principal' => $input['principal'],
-                                    'binding' => $this->binding($input), 'actor_user_id' => $userId, 'actor_party_id' => $partyId,
-                                    'operation_id' => $operationId, 'request_id' => $requestId, 'recorded_at' => $live->toIso8601String(), 'expires_at' => $live->addDays(30)->toIso8601String(),
-                                    'listing_fee' => ['currency' => 'RWF', 'amount' => '0'], 'fee_disclosure_version' => self::FEE_VERSION,
-                                    'title' => $application->draft['title'], 'quote' => $input['quote'], 'public_evidence' => $input['public_evidence']];
-                                $campaign->forceFill(['business_id' => $application->business_id, 'business_application_id' => $application->id,
-                                    'business_application_release_id' => $release->id, 'exposure_reservation_id' => $input['reservation_id'], 'actor_user_id' => $userId,
-                                    'principal' => $input['principal'], 'live_at' => $live, 'expires_at' => $live->addDays(30),
-                                    'payload' => $payload, 'sha256' => $this->hash($payload)])->save();
+                                // BRS v4.1 NOTE-R03: while scheduling is on, the raise waits for automatic-investing money and opens in approval order.
+                                if ($this->openPercent() > 0) {
+                                    return $this->schedule($application, $release, $input, $userId, $partyId, $operationId, $requestId);
+                                }
 
-                                return new OperationResult('LISTING_PUBLISHED', ['application_id' => $application->id, 'business_id' => $application->business_id,
-                                    'campaign_id' => $campaign->id, 'receipt' => $this->receipt($campaign->id, $payload, 'LISTING_PUBLISHED')], $application->revision);
+                                return $this->openListing($application, $release, $input, $userId, $partyId, $operationId, $requestId);
                             });
                     });
             });
+    }
+
+    /**
+     * Lists the raise from now for 30 days, as an immediate publish and an opened scheduled raise both do.
+     *
+     * @param  array<string, mixed>  $input
+     */
+    private function openListing(BusinessApplication $application, BusinessApplicationRelease $release, array $input, int $userId, string $partyId, string $operationId, string $requestId): OperationResult
+    {
+        $campaign = new BusinessCampaign;
+        $campaign->id = (string) Str::ulid();
+        $live = now('UTC')->toImmutable()->startOfSecond();
+        $payload = ['campaign_id' => $campaign->id, 'business_id' => $application->business_id, 'application_id' => $application->id,
+            'release_id' => $release->id, 'exposure_reservation_id' => $input['reservation_id'], 'principal' => $input['principal'],
+            'binding' => $this->binding($input), 'actor_user_id' => $userId, 'actor_party_id' => $partyId,
+            'operation_id' => $operationId, 'request_id' => $requestId, 'recorded_at' => $live->toIso8601String(), 'expires_at' => $live->addDays(30)->toIso8601String(),
+            'listing_fee' => ['currency' => 'RWF', 'amount' => '0'], 'fee_disclosure_version' => self::FEE_VERSION,
+            'title' => $application->draft['title'], 'quote' => $input['quote'], 'public_evidence' => $input['public_evidence']];
+        $campaign->forceFill(['business_id' => $application->business_id, 'business_application_id' => $application->id,
+            'business_application_release_id' => $release->id, 'exposure_reservation_id' => $input['reservation_id'], 'actor_user_id' => $userId,
+            'principal' => $input['principal'], 'live_at' => $live, 'expires_at' => $live->addDays(30),
+            'payload' => $payload, 'sha256' => $this->hash($payload)])->save();
+
+        return new OperationResult('LISTING_PUBLISHED', ['application_id' => $application->id, 'business_id' => $application->business_id,
+            'campaign_id' => $campaign->id, 'receipt' => $this->receipt($campaign->id, $payload, 'LISTING_PUBLISHED')], $application->revision);
+    }
+
+    /**
+     * Records the Business's signed publish request to open later (BRS v4.1 NOTE-R03), with the facts
+     * the scheduler matches automatic-investing money against.
+     *
+     * @param  array<string, mixed>  $input
+     */
+    private function schedule(BusinessApplication $application, BusinessApplicationRelease $release, array $input, int $userId, string $partyId, string $operationId, string $requestId): OperationResult
+    {
+        $id = (string) Str::ulid();
+        $at = now('UTC')->toImmutable();
+        DB::table('scheduled_raises')->insert(['id' => $id, 'business_id' => $application->business_id, 'business_application_id' => $application->id,
+            'business_application_release_id' => $release->id, 'actor_user_id' => $userId, 'actor_party_id' => $partyId,
+            'request_id' => $requestId, 'operation_id' => $operationId, 'principal' => $input['principal'], 'units' => (int) $input['quote']['units'],
+            'industry' => (string) ($input['public_evidence']['business']['industry'] ?? ''), 'band' => (string) ($input['public_evidence']['rating']['band'] ?? ''),
+            'approved_at' => $release->created_at, 'created_at' => $at]);
+        $this->changes->record(ChangeScope::staffQueue('applications'), 'staff_queue', 'applications');
+        $payload = ['operation_id' => $operationId, 'request_id' => $requestId, 'recorded_at' => $at->toIso8601String(), 'fee_disclosure_version' => self::FEE_VERSION];
+
+        return new OperationResult('LISTING_SCHEDULED', ['application_id' => $application->id, 'business_id' => $application->business_id,
+            'scheduled_raise_id' => $id, 'receipt' => $this->receipt($id, $payload, 'LISTING_SCHEDULED')], $application->revision);
+    }
+
+    /** Production keeps scheduling off while automatic investing is off there, so no raise waits for money that never comes. */
+    public function openPercent(): int
+    {
+        if (app()->environment('production') && config('app.automatic_investing_in_production') !== true) {
+            return 0;
+        }
+
+        return $this->policies->value('raise_open_percent');
+    }
+
+    /** @return list<array{id: string, business_id: string, application_id: string, units: int, principal: int, industry: string, band: string, approved_at: string, scheduled_at: string, refresh_requested: bool}> */
+    public function waiting(): array
+    {
+        return DB::table('scheduled_raises')->leftJoin('scheduled_raise_checks', 'scheduled_raise_checks.scheduled_raise_id', '=', 'scheduled_raises.id')
+            ->whereNotExists(fn (QueryBuilder $query): QueryBuilder => $query->selectRaw('1')->from('scheduled_raise_outcomes')->whereColumn('scheduled_raise_outcomes.scheduled_raise_id', 'scheduled_raises.id'))
+            ->orderBy('scheduled_raises.approved_at')->orderBy('scheduled_raises.id')
+            ->get(['scheduled_raises.*', 'scheduled_raise_checks.refresh_requested_at'])
+            ->map(fn (object $row): array => ['id' => (string) $row->id, 'business_id' => (string) $row->business_id, 'application_id' => (string) $row->business_application_id,
+                'units' => (int) $row->units, 'principal' => (int) $row->principal, 'industry' => (string) $row->industry, 'band' => (string) $row->band,
+                'approved_at' => CarbonImmutable::parse((string) $row->approved_at)->utc()->toIso8601String(),
+                'scheduled_at' => CarbonImmutable::parse((string) $row->created_at)->utc()->toIso8601String(),
+                'refresh_requested' => $row->refresh_requested_at !== null])->values()->all();
+    }
+
+    public function check(string $id, int $matchedUnits, int $position, ?string $expectedOn): void
+    {
+        DB::table('scheduled_raise_checks')->upsert([['scheduled_raise_id' => $id, 'matched_units' => $matchedUnits, 'position' => $position,
+            'expected_on' => $expectedOn, 'checked_at' => now()]], ['scheduled_raise_id'], ['matched_units', 'position', 'expected_on', 'checked_at']);
+    }
+
+    public function requestRefresh(string $id): bool
+    {
+        return DB::transaction(function () use ($id): bool {
+            $raise = DB::table('scheduled_raises')->where('id', $id)->first() ?? throw new RuntimeException('SCHEDULED_RAISE_NOT_FOUND');
+            $check = DB::table('scheduled_raise_checks')->where('scheduled_raise_id', $id)->lockForUpdate()->first();
+            if ($check?->refresh_requested_at !== null) {
+                return false;
+            }
+            DB::table('scheduled_raise_checks')->upsert([['scheduled_raise_id' => $id, 'matched_units' => (int) ($check->matched_units ?? 0),
+                'position' => (int) ($check->position ?? 1), 'expected_on' => $check->expected_on ?? null, 'refresh_requested_at' => now(), 'checked_at' => now()]],
+                ['scheduled_raise_id'], ['refresh_requested_at']);
+            $title = (string) (BusinessApplication::query()->findOrFail($raise->business_application_id)->draft['title'] ?? '');
+            $this->notices->record($this->audience->entityParty((string) $raise->business_id), PartyNoticeKind::BusinessRaiseRefreshDue, [
+                'title' => $title, 'business_id' => (string) $raise->business_id, 'application_id' => (string) $raise->business_application_id,
+            ], 'business-raise-refresh-due:'.$id, $this->audience->recipients((string) $raise->business_id));
+
+            return true;
+        });
+    }
+
+    public function open(string $id): ?string
+    {
+        $raise = DB::table('scheduled_raises')->where('id', $id)->first() ?? throw new RuntimeException('SCHEDULED_RAISE_NOT_FOUND');
+        $done = DB::table('scheduled_raise_outcomes')->where('scheduled_raise_id', $id)->first();
+        if ($done !== null) {
+            return (string) $done->business_campaign_id;
+        }
+        $application = BusinessApplication::query()->findOrFail($raise->business_application_id);
+        try {
+            return DB::transaction(fn (): ?string => $this->accepted->withReleaseInput($application->business_id, $application->id,
+                function (array $input) use ($raise, $application): ?string {
+                    $release = $this->releaseRecord($application);
+                    if ($release === null || $this->json->encode($release->payload['binding']) !== $this->json->encode($this->binding($input))) {
+                        throw new CommandRejection('STAFF_RELEASE_REQUIRED');
+                    }
+                    $campaignId = (string) $this->openListing($application, $release, $input, (int) $raise->actor_user_id, (string) $raise->actor_party_id,
+                        (string) $raise->operation_id, (string) $raise->request_id)->data['campaign_id'];
+                    DB::table('scheduled_raise_outcomes')->insert(['scheduled_raise_id' => $raise->id, 'outcome' => 'opened',
+                        'business_campaign_id' => $campaignId, 'created_at' => now()]);
+                    DB::table('scheduled_raise_checks')->where('scheduled_raise_id', $raise->id)->update(['blocked_by' => null]);
+                    $this->changes->record(ChangeScope::staffQueue('applications'), 'staff_queue', 'applications');
+                    $this->notices->record($this->audience->entityParty($application->business_id), PartyNoticeKind::BusinessRaiseOpened, [
+                        'title' => (string) $application->draft['title'], 'business_id' => $application->business_id, 'campaign_id' => $campaignId,
+                    ], 'business-raise-opened:'.$raise->id, $this->audience->recipients($application->business_id));
+
+                    return $campaignId;
+                }));
+        } catch (CommandRejection $refusal) {
+            DB::table('scheduled_raise_checks')->where('scheduled_raise_id', $raise->id)->update(['blocked_by' => $refusal->reason]);
+
+            return null;
+        } catch (IdentityViolation) {
+            DB::table('scheduled_raise_checks')->where('scheduled_raise_id', $raise->id)->update(['blocked_by' => 'AUTHORITY_CHANGED']);
+
+            return null;
+        }
+    }
+
+    /**
+     * Where a scheduled raise stands for its Business (NOTE-R03), null when the application has no
+     * schedule or it already ended.
+     *
+     * @return array{scheduled_at: string, position: int|null, matched_pct: int, open_pct: int, expected_on: string|null, blocked_by: string|null, refresh_requested: bool}|null
+     */
+    private function scheduledFor(string $applicationId): ?array
+    {
+        $raise = DB::table('scheduled_raises')->leftJoin('scheduled_raise_checks', 'scheduled_raise_checks.scheduled_raise_id', '=', 'scheduled_raises.id')
+            ->where('scheduled_raises.business_application_id', $applicationId)
+            ->whereNotExists(fn (QueryBuilder $query): QueryBuilder => $query->selectRaw('1')->from('scheduled_raise_outcomes')->whereColumn('scheduled_raise_outcomes.scheduled_raise_id', 'scheduled_raises.id'))
+            ->first(['scheduled_raises.created_at', 'scheduled_raises.units', 'scheduled_raise_checks.matched_units', 'scheduled_raise_checks.position',
+                'scheduled_raise_checks.expected_on', 'scheduled_raise_checks.blocked_by', 'scheduled_raise_checks.refresh_requested_at']);
+
+        return $raise === null ? null : ['scheduled_at' => CarbonImmutable::parse((string) $raise->created_at)->utc()->toIso8601String(),
+            'position' => $raise->position === null ? null : (int) $raise->position,
+            'matched_pct' => min(100, intdiv((int) ($raise->matched_units ?? 0) * 100, (int) $raise->units)), 'open_pct' => $this->openPercent(),
+            'expected_on' => $raise->expected_on === null ? null : substr((string) $raise->expected_on, 0, 10),
+            'blocked_by' => $raise->blocked_by === null ? null : (string) $raise->blocked_by, 'refresh_requested' => $raise->refresh_requested_at !== null];
     }
 
     /** @return array<string, mixed> */
@@ -342,7 +492,8 @@ final class EloquentBusinessCampaignStore implements BusinessCampaignStore
                 'sizing' => $basis === null ? null : $this->scores->sizing($basis['cash_flow'], $basis['pricing'], $basis['raw_capacity'], $basis['term_months'],
                     $basis['accepted_commitments'], $this->exposures->current($businessId),
                     $record['repaid'] === [] ? null : $record['repaid'][array_key_last($record['repaid'])]['principal']),
-                'released' => $released->map(fn (BusinessApplication $application): array => ['application_id' => $application->id, 'title' => $application->draft['title']])->values()->all(),
+                'released' => $released->map(fn (BusinessApplication $application): array => ['application_id' => $application->id, 'title' => $application->draft['title'],
+                    'scheduled' => $this->scheduledFor($application->id)])->values()->all(),
                 'capital' => ['raised' => ['currency' => 'RWF', 'amount' => (string) $raised], 'investors' => count(array_unique($investors)),
                     'active_notes' => count(array_filter($notes, fn (array $note): bool => $note['status'] === 'funded'))],
                 'on_time_pct' => $record['instalments_paid'] === 0 ? null : intdiv($record['paid_on_time'] * 100, $record['instalments_paid'])];
@@ -673,6 +824,7 @@ final class EloquentBusinessCampaignStore implements BusinessCampaignStore
             'cause' => $cause, 'gates' => $gates, 'prerequisites' => $prerequisites,
             'release' => $release === null ? null : $this->receipt($release->id, $release->payload, 'APPLICATION_RELEASED', (string) ($release->payload['binding']['principal'] ?? '0')),
             'listing' => $campaign === null ? null : ['id' => $campaign->id, 'receipt' => $this->receipt($campaign->id, $this->publications->find($campaign->id), 'LISTING_PUBLISHED')],
+            'scheduled' => $campaign === null ? $this->scheduledFor($application->id) : null,
             'trail' => $this->trail($submission, $release, $campaign)];
     }
 

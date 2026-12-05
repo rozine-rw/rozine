@@ -334,7 +334,8 @@ export type PolicySettingKey =
     | 'investor_cap_percent'
     | 'institution_cap_percent'
     | 'institution_min_commitment'
-    | 'institution_reminder_day';
+    | 'institution_reminder_day'
+    | 'raise_open_percent';
 
 /** A proposed new value for a changeable policy, and where the founders' decision stands. */
 export type PolicyChange = {
@@ -477,6 +478,7 @@ export type PolicyItem = {
         | 'institution_cap_percent'
         | 'institution_min_commitment'
         | 'institution_reminder_day'
+        | 'raise_open_percent'
         | 'raise_days'
         | 'resale_listing_days'
         | 'resale_reservation_minutes'

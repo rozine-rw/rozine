@@ -5,16 +5,13 @@ declare(strict_types=1);
 namespace App\Application\Primary;
 
 use App\Application\Business\Contracts\InvestorDealCatalogue;
-use App\Application\Identity\Contracts\AccountFreezes;
 use App\Application\Identity\Contracts\PartyNotices;
 use App\Application\Primary\Contracts\AutomaticInvestingStore;
 use App\Application\Primary\Contracts\InvestorCheckoutFacts;
 use App\Application\Primary\Contracts\PrimaryAdmission;
 use App\Application\Primary\Contracts\PrimaryCheckout;
-use App\Application\Primary\Contracts\RiskAcknowledgements;
 use App\Domain\Identity\PartyNoticeKind;
 use App\Domain\Primary\AutomaticAllocation;
-use App\Domain\Primary\InvestingStyle;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 use Throwable;
@@ -39,8 +36,7 @@ use Throwable;
 final readonly class RunAutomaticInvesting
 {
     public function __construct(private AutomaticInvestingStore $store, private InvestorDealCatalogue $catalogue, private PrimaryCheckout $checkout,
-        private PrimaryAdmission $admission, private InvestorCheckoutFacts $facts, private RiskAcknowledgements $acknowledgements,
-        private AccountFreezes $freezes, private GetInvestorViewer $viewer, private PartyNotices $notices) {}
+        private PrimaryAdmission $admission, private InvestorCheckoutFacts $facts, private ReadyAutomaticMoney $ready, private PartyNotices $notices) {}
 
     /** @return array{raises: int, commitments: int, units: int, failures: int} */
     public function handle(): array
@@ -49,7 +45,7 @@ final readonly class RunAutomaticInvesting
         $deals = array_values(array_filter($this->catalogue->deals(),
             fn (array $deal): bool => $deal['lifecycle'] === 'live' && (int) $deal['units']['available'] > 0));
         usort($deals, fn (array $a, array $b): int => [$a['clock']['starts_at'], $a['campaign_id']] <=> [$b['clock']['starts_at'], $b['campaign_id']]);
-        [$investors, $places, $wallets] = $this->queue();
+        [$investors, $places, $wallets] = $this->ready->queue();
         if ($places === []) {
             return $result;
         }
@@ -83,42 +79,8 @@ final readonly class RunAutomaticInvesting
     }
 
     /**
-     * The investors who may invest now and their queue places.
-     *
-     * @return array{0: array<string, Investor>, 1: list<array{owner: string, arrived_at: string, account_since: string, units: int}>, 2: array<string, int>}
-     */
-    private function queue(): array
-    {
-        $investors = [];
-        $places = [];
-        $wallets = [];
-        foreach ($this->store->enabled() as $investor) {
-            $partyId = $investor['party_id'];
-            if ($this->freezes->isFrozen($partyId) || ! $this->acknowledgements->current($partyId) || ! $this->walletActive($investor['user_id'])) {
-                continue;
-            }
-            $money = $this->store->places($partyId, $investor['account_since'], $investor['settings']['reinvest']);
-            $investors[$partyId] = $investor;
-            $wallets[$partyId] = $money['wallet'];
-            array_push($places, ...$money['places']);
-        }
-
-        return [$investors, $places, $wallets];
-    }
-
-    private function walletActive(int $userId): bool
-    {
-        try {
-            $wallet = $this->viewer->handle($userId, null)['wallet'];
-        } catch (Throwable) {
-            return false;
-        }
-
-        return $wallet !== null && $wallet['wallet']['status'] === 'active';
-    }
-
-    /**
-     * The most units this investor may take in this raise now.
+     * The most units this investor may take in this raise now: what their cap of the raise still
+     * allows, then the shared limits of the money ready.
      *
      * @param  Investor  $investor
      * @param  array<string, mixed>  $deal
@@ -127,27 +89,13 @@ final readonly class RunAutomaticInvesting
      */
     private function limit(array $investor, array $deal, string $businessId, int $wallet, array $exposure, array &$bands): int
     {
-        $settings = $investor['settings'];
-        if (in_array((string) $deal['industry'], $settings['excluded_sectors'], true)) {
+        if (in_array((string) $deal['industry'], $investor['settings']['excluded_sectors'], true)) {
             return 0;
         }
         $facts = $this->facts->forInvestor($investor['user_id'], (string) $deal['campaign_id']);
         $cap = (int) GetInvestorCheckout::capacity($deal, $facts['campaign_units'], true, $facts['cap_percent'])['max_units'];
-        $inBusiness = array_sum(array_map(fn (array $held): int => $held['business_id'] === $businessId ? $held['principal'] : 0, $exposure));
-        $limit = min($cap, AutomaticAllocation::perBusinessUnits($settings['monthly_budget'], $wallet, $inBusiness));
-        if ($limit === 0 || ! InvestingStyle::limits((string) $deal['rating']['band'])) {
-            return $limit;
-        }
-        $outstanding = 0;
-        $distressed = 0;
-        foreach ($exposure as $held) {
-            $outstanding += $held['principal'];
-            $bands[$held['campaign_id']] ??= (string) ($this->catalogue->card($held['campaign_id'])['rating']['band'] ?? 'Unrated');
-            $distressed += InvestingStyle::limits($bands[$held['campaign_id']]) ? $held['principal'] : 0;
-        }
-        $businesses = count(array_unique(array_column($exposure, 'business_id')));
 
-        return min($limit, AutomaticAllocation::styleUnits(InvestingStyle::from($settings['style']), $outstanding, $distressed, $businesses));
+        return $this->ready->limit($investor, $cap, (string) $deal['industry'], (string) $deal['rating']['band'], $businessId, $wallet, $exposure, $bands);
     }
 
     /**

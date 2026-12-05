@@ -1,0 +1,110 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Application\Primary;
+
+use App\Application\Business\Contracts\ScheduledRaises;
+use App\Application\Operations\Contracts\PolicySettings;
+use App\Application\Primary\Contracts\AutomaticInvestingStore;
+use App\Domain\Operations\PolicyChange;
+use App\Domain\Primary\AutomaticAllocation;
+use Carbon\CarbonImmutable;
+
+/**
+ * The raise opening check (BRS v4.1 NOTE-R03). For each raise waiting to open, in approval order, it
+ * counts the automatic-investing money ready now that could buy it: for each investor, what they could
+ * actually invest in this raise after their cap, most per business, investing style, 10-business rule
+ * and exclusions, from main-wallet money and payouts already due. At the opening share of the target
+ * or more the raise opens; below it, it keeps its place and the Business sees the expected date.
+ *
+ * Money counted for a raise that cannot open yet is kept for it, so a later, smaller raise opens first
+ * only with money the first raise does not need: its date never moves. A raise that has waited 14 days
+ * asks its Business, once, for the latest month of statements.
+ *
+ * Expected date (inference, noted on the PR): the BRS gives no forecasting method, so a raise the
+ * money covers now is expected today; one the investors' next monthly budgets would cover is expected
+ * on the 1st of next month; otherwise the date stays unknown until the money is closer.
+ *
+ * @phpstan-import-type Investor from AutomaticInvestingStore
+ * @phpstan-import-type WaitingRaise from ScheduledRaises
+ */
+final readonly class OpenScheduledRaises
+{
+    public const int REFRESH_AFTER_DAYS = 14;
+
+    public function __construct(private ScheduledRaises $raises, private AutomaticInvestingStore $store, private ReadyAutomaticMoney $ready,
+        private PolicySettings $policies) {}
+
+    /** @return array{waiting: int, opened: int, refresh_requested: int} */
+    public function handle(?CarbonImmutable $now = null): array
+    {
+        $now ??= CarbonImmutable::now('Africa/Kigali');
+        $result = ['waiting' => 0, 'opened' => 0, 'refresh_requested' => 0];
+        $waiting = $this->raises->waiting();
+        if ($waiting === []) {
+            return $result;
+        }
+        $percent = $this->raises->openPercent();
+        [$investors, $places, $wallets] = $percent === 0 ? [[], [], []] : $this->ready->queue();
+        $pools = [];
+        foreach ($places as $place) {
+            $pools[$place['owner']] = ($pools[$place['owner']] ?? 0) + $place['units'];
+        }
+        $exposure = array_map(fn (array $investor): array => $this->store->exposure($investor['party_id']), $investors);
+        $bands = [];
+        $position = 0;
+        foreach ($waiting as $raise) {
+            $needed = intdiv($raise['units'] * $percent + 99, 100);
+            [$readyUnits, $soonUnits, $taken] = $this->matching($raise, $investors, $pools, $wallets, $exposure, $bands);
+            $opens = $readyUnits >= $needed;
+            $expected = $opens ? $now->toDateString() : ($soonUnits >= $needed ? $now->addMonthNoOverflow()->startOfMonth()->toDateString() : null);
+            $this->raises->check($raise['id'], $readyUnits, $position + 1, $expected);
+            foreach ($taken as $partyId => $units) {
+                $pools[$partyId] -= $units;
+            }
+            if ($opens && $this->raises->open($raise['id']) !== null) {
+                $result['opened']++;
+
+                continue;
+            }
+            $position++;
+            $result['waiting']++;
+            $since = CarbonImmutable::parse($raise['scheduled_at']);
+            if (! $raise['refresh_requested'] && $since->addDays(self::REFRESH_AFTER_DAYS)->lte($now) && $this->raises->requestRefresh($raise['id'])) {
+                $result['refresh_requested']++;
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * The units the ready money could buy in this raise now, what it could buy once each investor's
+     * next monthly budget arrives, and each investor's share of the first.
+     *
+     * @param  WaitingRaise  $raise
+     * @param  array<string, Investor>  $investors
+     * @param  array<string, int>  $pools  units still uncounted, per investor
+     * @param  array<string, int>  $wallets
+     * @param  array<string, list<array{campaign_id: string, business_id: string, principal: int}>>  $exposure
+     * @param  array<string, string>  $bands
+     * @return array{0: int, 1: int, 2: array<string, int>}
+     */
+    private function matching(array $raise, array $investors, array $pools, array $wallets, array $exposure, array &$bands): array
+    {
+        $now = 0;
+        $soon = 0;
+        $taken = [];
+        foreach ($investors as $partyId => $investor) {
+            $cap = (int) PolicyChange::capUnits((string) $raise['units'], $this->policies->holdingCapPercent($partyId));
+            $limit = $this->ready->limit($investor, $cap, $raise['industry'], $raise['band'], $raise['business_id'], $wallets[$partyId] ?? 0, $exposure[$partyId] ?? [], $bands);
+            $pool = $pools[$partyId] ?? 0;
+            $taken[$partyId] = min($limit, $pool);
+            $now += $taken[$partyId];
+            $soon += min($limit, $pool + intdiv($investor['settings']['monthly_budget'], AutomaticAllocation::UNIT));
+        }
+
+        return [$now, $soon, array_filter($taken)];
+    }
+}
