@@ -763,7 +763,7 @@ describe('Flash audit visit on the job', () => {
         ).toBeInTheDocument();
     });
 
-    it('reads back what was recorded above the findings, and on the sealed visit (#925)', () => {
+    it('shows each step only its own task, then reads the whole record back once before sealing', () => {
         const recorded = {
             fieldwork: {
                 stock_counted: '1200000',
@@ -790,27 +790,86 @@ describe('Flash audit visit on the job', () => {
                 )}
             />,
         );
-        const recap = () =>
-            within(sheet()).getByRole('region', { name: 'What you recorded' });
+
+        /* The findings step asks only for the findings: nothing from fieldwork, no address, the file folded. */
+        expect(
+            within(sheet()).getByRole('region', { name: 'Findings' }),
+        ).toBeInTheDocument();
+        expect(
+            within(sheet()).queryByRole('region', {
+                name: 'What you recorded',
+            }),
+        ).not.toBeInTheDocument();
+        expect(
+            within(sheet()).queryByRole('region', { name: 'Stock count' }),
+        ).not.toBeInTheDocument();
+        expect(
+            within(sheet()).queryByText(site.address),
+        ).not.toBeInTheDocument();
+        expect(
+            within(sheet()).queryByText(/^Checked in at/u),
+        ).not.toBeInTheDocument();
+        expect(
+            within(sheet()).getByRole('group', {
+                name: 'Business file (for reference)',
+            }),
+        ).not.toHaveAttribute('open');
+
+        rerender(
+            <AuditorFile
+                {...page(
+                    checkedIn({
+                        revision: 6,
+                        step: 'findings',
+                        outcome: 'concern',
+                        findings: {
+                            outcome: 'concern',
+                            summary: 'Records lag the till.',
+                        },
+                        ...recorded,
+                    }),
+                )}
+            />,
+        );
+        const review = () =>
+            within(sheet()).getByRole('region', {
+                name: 'Check your record before sealing',
+            });
 
         expect(
-            within(recap()).getByText(
+            within(sheet()).queryByRole('radiogroup', { name: 'Findings' }),
+        ).not.toBeInTheDocument();
+        expect(
+            within(review()).getByText(/^Checked in at .* within 12 m/u),
+        ).toBeInTheDocument();
+        expect(
+            within(review()).getByText(
                 /^Counted RWF 1,200,000 · declared RWF 1,500,000/u,
             ),
         ).toHaveTextContent('Difference: RWF −300,000');
         expect(
-            within(recap()).getByText('Two sacks sold this morning.'),
+            within(review()).getByText('Two sacks sold this morning.'),
         ).toBeInTheDocument();
         expect(
-            within(recap()).getByText('I found exceptions'),
+            within(review()).getByText('I found exceptions'),
         ).toBeInTheDocument();
         expect(
-            within(recap()).getByText('One receipt book missing.'),
+            within(review()).getByText('One receipt book missing.'),
         ).toBeInTheDocument();
-        expect(within(recap()).getByRole('link')).toHaveAttribute(
+        expect(within(review()).getByText('Concern')).toBeInTheDocument();
+        expect(
+            within(review()).getByText('Records lag the till.'),
+        ).toBeInTheDocument();
+        expect(within(review()).getByRole('link')).toHaveAttribute(
             'href',
             `${PHOTO_URL}/p1`,
         );
+        expect(
+            within(sheet()).getByRole('region', { name: 'Seal the visit' }),
+        ).toBeInTheDocument();
+
+        const recap = () =>
+            within(sheet()).getByRole('region', { name: 'What you recorded' });
 
         rerender(
             <AuditorFile

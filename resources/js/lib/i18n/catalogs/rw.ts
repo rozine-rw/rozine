@@ -4724,6 +4724,7 @@ const rw: Catalog = {
         other: 'Yakiriwe {date} · inyandiko {count}',
     },
     'auditor.file.title_flash': 'Sura ubucuruzi',
+    'auditor.file.reference': "Dosiye y'ubucuruzi (yo kwifashisha)",
     'auditor.file.no_raise':
         "Ubucuruzi ntiburatanga ubusabe bw'amafaranga. Ushobora gusura ukemeza ubucuruzi, ububiko bwabwo n'ibitabo byabwo.",
     'auditor.file.viewer.open': 'Fungura {name}',
@@ -4820,6 +4821,10 @@ const rw: Catalog = {
     'auditor.visit.seal.confirm':
         'Nasuye aho bakorera ubwanjye kandi ibi byanditswe ni ukuri kandi byuzuye. Nibimara gufungwa ntibishobora guhinduka.',
     'auditor.visit.recap.title': 'Ibyo wanditse',
+    'auditor.visit.review.title': 'Reba ibyo wanditse mbere yo gufunga',
+    'auditor.visit.review.lead':
+        'Ibi ni byose bizafungwa. Bisome neza; ntibizongera guhinduka.',
+    'auditor.visit.review.check_in': 'Kwinjira',
     'auditor.visit.recap.stock':
         'Byabaruwe RWF {counted} · byatangajwe RWF {declared}',
     'auditor.visit.sealed.title': 'Uruzinduko rwafunzwe',
