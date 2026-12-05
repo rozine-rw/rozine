@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\InvestorProfileController::link
-* @see app/Http/Controllers/InvestorProfileController.php:56
+* @see app/Http/Controllers/InvestorProfileController.php:76
 * @route '/investor/profile/linked-accounts'
 */
 export const link = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ link.definition = {
 
 /**
 * @see \App\Http\Controllers\InvestorProfileController::link
-* @see app/Http/Controllers/InvestorProfileController.php:56
+* @see app/Http/Controllers/InvestorProfileController.php:76
 * @route '/investor/profile/linked-accounts'
 */
 link.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ link.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\InvestorProfileController::link
-* @see app/Http/Controllers/InvestorProfileController.php:56
+* @see app/Http/Controllers/InvestorProfileController.php:76
 * @route '/investor/profile/linked-accounts'
 */
 link.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ link.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\InvestorProfileController::link
-* @see app/Http/Controllers/InvestorProfileController.php:56
+* @see app/Http/Controllers/InvestorProfileController.php:76
 * @route '/investor/profile/linked-accounts'
 */
 const linkForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const linkForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => (
 
 /**
 * @see \App\Http\Controllers\InvestorProfileController::link
-* @see app/Http/Controllers/InvestorProfileController.php:56
+* @see app/Http/Controllers/InvestorProfileController.php:76
 * @route '/investor/profile/linked-accounts'
 */
 linkForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -57,7 +57,7 @@ link.form = linkForm
 
 /**
 * @see \App\Http\Controllers\InvestorProfileController::unlink
-* @see app/Http/Controllers/InvestorProfileController.php:62
+* @see app/Http/Controllers/InvestorProfileController.php:82
 * @route '/investor/profile/linked-accounts/{method}/unlink'
 */
 export const unlink = (args: { method: string | number } | [method: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -72,7 +72,7 @@ unlink.definition = {
 
 /**
 * @see \App\Http\Controllers\InvestorProfileController::unlink
-* @see app/Http/Controllers/InvestorProfileController.php:62
+* @see app/Http/Controllers/InvestorProfileController.php:82
 * @route '/investor/profile/linked-accounts/{method}/unlink'
 */
 unlink.url = (args: { method: string | number } | [method: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -99,7 +99,7 @@ unlink.url = (args: { method: string | number } | [method: string | number ] | s
 
 /**
 * @see \App\Http\Controllers\InvestorProfileController::unlink
-* @see app/Http/Controllers/InvestorProfileController.php:62
+* @see app/Http/Controllers/InvestorProfileController.php:82
 * @route '/investor/profile/linked-accounts/{method}/unlink'
 */
 unlink.post = (args: { method: string | number } | [method: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -109,7 +109,7 @@ unlink.post = (args: { method: string | number } | [method: string | number ] | 
 
 /**
 * @see \App\Http\Controllers\InvestorProfileController::unlink
-* @see app/Http/Controllers/InvestorProfileController.php:62
+* @see app/Http/Controllers/InvestorProfileController.php:82
 * @route '/investor/profile/linked-accounts/{method}/unlink'
 */
 const unlinkForm = (args: { method: string | number } | [method: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -119,7 +119,7 @@ const unlinkForm = (args: { method: string | number } | [method: string | number
 
 /**
 * @see \App\Http\Controllers\InvestorProfileController::unlink
-* @see app/Http/Controllers/InvestorProfileController.php:62
+* @see app/Http/Controllers/InvestorProfileController.php:82
 * @route '/investor/profile/linked-accounts/{method}/unlink'
 */
 unlinkForm.post = (args: { method: string | number } | [method: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -129,9 +129,66 @@ unlinkForm.post = (args: { method: string | number } | [method: string | number 
 
 unlink.form = unlinkForm
 
+/**
+* @see \App\Http\Controllers\InvestorProfileController::saveAutomation
+* @see app/Http/Controllers/InvestorProfileController.php:63
+* @route '/investor/profile/automatic-investing'
+*/
+export const automation = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: automation.url(options),
+    method: 'post',
+})
+
+automation.definition = {
+    methods: ["post"],
+    url: '/investor/profile/automatic-investing',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\InvestorProfileController::saveAutomation
+* @see app/Http/Controllers/InvestorProfileController.php:63
+* @route '/investor/profile/automatic-investing'
+*/
+automation.url = (options?: RouteQueryOptions) => {
+    return automation.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\InvestorProfileController::saveAutomation
+* @see app/Http/Controllers/InvestorProfileController.php:63
+* @route '/investor/profile/automatic-investing'
+*/
+automation.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: automation.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\InvestorProfileController::saveAutomation
+* @see app/Http/Controllers/InvestorProfileController.php:63
+* @route '/investor/profile/automatic-investing'
+*/
+const automationForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: automation.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\InvestorProfileController::saveAutomation
+* @see app/Http/Controllers/InvestorProfileController.php:63
+* @route '/investor/profile/automatic-investing'
+*/
+automationForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: automation.url(options),
+    method: 'post',
+})
+
+automation.form = automationForm
+
 const profile = {
     link: Object.assign(link, link),
     unlink: Object.assign(unlink, unlink),
+    automation: Object.assign(automation, automation),
 }
 
 export default profile
