@@ -2953,7 +2953,17 @@ export type InstitutionDetail = Omit<InstitutionRow, 'link' | 'holdings'> & {
         notes: number;
     }[];
     raises: InstitutionRaise[];
-    auto_deploy: { enabled: boolean };
+    /** The institution's automatic investing settings in force (BRS v4.1 INV-R04). */
+    auto_deploy: {
+        enabled: boolean;
+        configured: boolean;
+        monthly_budget: Money | null;
+        style: 'steady' | 'balanced' | 'ambitious' | null;
+        reinvest: boolean | null;
+        excluded_sectors: string[];
+        revision: number;
+        saved_at: string | null;
+    };
     history: {
         revision: number;
         status: string;

@@ -30,6 +30,7 @@ const profile = (fixture: { props: unknown } = profileFixture) =>
 const MENU_ROWS = [
     'Personal information›',
     'Rozine Plus · how to unlock›',
+    'Automatic investing›',
     'Security center›',
     'Linked accounts›',
     'Statements & tax›',
@@ -73,6 +74,7 @@ describe('Profile', () => {
         ).toEqual([
             '/preview/investor-profile-personal',
             '/preview/investor-profile-plan',
+            '/preview/investor-profile-automation',
             '/preview/investor-profile-security',
             '/preview/investor-profile-linked',
             '/preview/investor-profile-statements',
@@ -336,35 +338,91 @@ describe('Profile', () => {
         expect(screen.queryByText('✓ KYC Verified')).not.toBeInTheDocument();
     });
 
-    it('explains Auto-Deploy as gated, with the missing approval and a next step, and nothing to switch on', () => {
+    it('shows automatic investing settings, money back and recent commitments, and saves them', async () => {
+        const user = userEvent.setup();
         render(<InvestorProfile {...profile(automationFixture)} />);
 
         expect(
-            screen.getByRole('heading', { name: 'Auto-Deploy' }),
+            screen.getByRole('heading', { name: 'Automatic investing' }),
         ).toBeInTheDocument();
-        expect(screen.getByRole('status')).toHaveTextContent(
-            "Auto-Deploy isn't available yet",
+        expect(screen.getByRole('switch')).toBeChecked();
+        expect(screen.getByLabelText('Monthly budget (RWF)')).toHaveValue(
+            '100000',
         );
-        expect(screen.getByRole('status')).toHaveTextContent(
-            'product, fee and legal approval',
-        );
+        expect(screen.getByRole('radio', { name: /Balanced/u })).toBeChecked();
         expect(
-            screen.getByText(/Nothing is set up, running or charged/u),
-        ).toBeInTheDocument();
-        expect(
-            screen.getByRole('link', { name: 'Choose a deal yourself' }),
-        ).toHaveAttribute('href', '/preview/investor-deals');
-        expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute(
-            'href',
-            '/preview/investor-profile',
+            screen.getByRole('checkbox', { name: 'Beverages' }),
+        ).toBeChecked();
+        expect(screen.getByText('Get my money back')).toBeInTheDocument();
+        expect(screen.getByText('Kivu Harvest')).toBeInTheDocument();
+        expect(screen.getByText(/From day 20/u)).toBeInTheDocument();
+
+        await user.click(screen.getByRole('radio', { name: /Steady/u }));
+        await user.click(screen.getByRole('checkbox', { name: 'Beverages' }));
+        await user.click(screen.getByRole('checkbox', { name: 'Retail' }));
+        await user.click(
+            screen.getByRole('checkbox', { name: /Reinvest balance/u }),
         );
-        expect(screen.queryByRole('button')).not.toBeInTheDocument();
-        expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
-        expect(screen.queryByRole('switch')).not.toBeInTheDocument();
-        expect(screen.queryByText(/%/u)).not.toBeInTheDocument();
+        await user.clear(screen.getByLabelText('Monthly budget (RWF)'));
+        await user.type(
+            screen.getByLabelText('Monthly budget (RWF)'),
+            '250,000',
+        );
+        await user.click(screen.getByRole('switch'));
+        inertia.succeed = true;
+        await user.click(screen.getByRole('button', { name: 'Save settings' }));
+
+        expect(inertia.posts.at(-1)).toEqual({
+            url: '/preview/investor-profile-automation',
+            data: {
+                enabled: false,
+                monthly_budget: 250000,
+                style: 'steady',
+                reinvest: false,
+                excluded_sectors: ['Retail'],
+            },
+        });
+        expect(screen.getByRole('status')).toHaveTextContent(
+            'Your settings apply to the next commitment',
+        );
     });
 
-    it('leaves Auto-Deploy out of the menu, as the design does outside Rozine Plus', () => {
+    it('tells an institution its Auto-Deploy minimum, and an unverified person to verify first', () => {
+        const institution = structuredClone(automationFixture);
+        institution.props.automation.institution = {
+            monthly_commitment: 40000000,
+            min_budget: 30000000,
+        } as never;
+        institution.props.automation.money_back = null as never;
+        institution.props.automation.recent = [];
+        institution.props.automation.sectors = [];
+        const { unmount } = render(
+            <InvestorProfile {...profile(institution)} />,
+        );
+
+        expect(
+            screen.getByText(/Auto-Deploy places your institution/u),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText(/at least RWF 30,000,000 a month/u),
+        ).toBeInTheDocument();
+        expect(screen.queryByText('Get my money back')).not.toBeInTheDocument();
+        expect(screen.getByText(/None yet/u)).toBeInTheDocument();
+        expect(
+            screen.getByText(/no sectors to choose from/u),
+        ).toBeInTheDocument();
+        unmount();
+
+        const unavailable = structuredClone(automationFixture);
+        unavailable.props.automation.available = false;
+        render(<InvestorProfile {...profile(unavailable)} />);
+        expect(
+            screen.getByText('Verify your identity first'),
+        ).toBeInTheDocument();
+        expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    });
+
+    it('lists automatic investing in the menu and marks it open', () => {
         setWide(true);
         render(<InvestorProfile {...profile(automationFixture)} />);
         const menu = screen.getByRole('navigation', { name: 'Profile menu' });
@@ -375,14 +433,8 @@ describe('Profile', () => {
                 .map((link) => link.textContent),
         ).toEqual(MENU_ROWS);
         expect(
-            within(menu).queryByRole('link', { name: /Auto-Deploy/u }),
-        ).not.toBeInTheDocument();
-        expect(
-            within(menu).queryByRole('link', { current: 'page' }),
-        ).not.toBeInTheDocument();
-        expect(
-            screen.getByRole('heading', { name: 'Auto-Deploy' }),
-        ).toBeInTheDocument();
+            within(menu).getByRole('link', { name: /Automatic investing/u }),
+        ).toHaveAttribute('aria-current', 'page');
     });
 
     it('keeps the menu beside the open sub-page on a wide screen', () => {

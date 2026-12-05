@@ -1,0 +1,216 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Application\Business\Contracts\InvestorDealCatalogue;
+use App\Application\Primary\RemindAutomaticInvestingBudgets;
+use App\Application\Primary\RunAutomaticInvesting;
+use App\Domain\Primary\RiskStatements;
+use App\Infrastructure\Business\RetainedInvestorDeals;
+use App\Models\PartyNotice;
+use App\Models\PrimaryCommitment;
+use App\Notifications\Account\PlatformAnnouncement;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Support\AccountFreezeFixture;
+use Tests\Support\InvestorWalletFixture;
+use Tests\Support\PrimaryReservationFixture;
+
+/*
+ * Automatic investing (BRS v4.1 INV-R04, INV-R07, INV-R09, INV-R10), Auto-Deploy for an institution:
+ * the investor's settings, the engine that places waiting main-wallet money into open raises through
+ * the ordinary checkout, the notice of each automatic commitment and the monthly budget reminder.
+ */
+
+/** The deal catalogue with the published label and sector set, so the rules under test do not depend on the fixture's rating. */
+function automaticCatalogue(string $band, string $industry): void
+{
+    $real = app(RetainedInvestorDeals::class);
+    app()->instance(InvestorDealCatalogue::class, new readonly class($real, $band, $industry) implements InvestorDealCatalogue
+    {
+        public function __construct(private InvestorDealCatalogue $real, private string $band, private string $industry) {}
+
+        public function deals(): array
+        {
+            return array_map($this->dress(...), $this->real->deals());
+        }
+
+        public function deal(string $campaignId): ?array
+        {
+            $deal = $this->real->deal($campaignId);
+
+            return $deal === null ? null : $this->dress($deal);
+        }
+
+        public function card(string $campaignId): ?array
+        {
+            $card = $this->real->card($campaignId);
+
+            return $card === null ? null : $this->dress($card);
+        }
+
+        public function updates(string $campaignId): array
+        {
+            return $this->real->updates($campaignId);
+        }
+
+        /**
+         * @param  array<string, mixed>  $deal
+         * @return array<string, mixed>
+         */
+        private function dress(array $deal): array
+        {
+            return [...$deal, 'industry' => $this->industry, 'rating' => ['band' => $this->band, 'score' => '4.2']];
+        }
+    });
+}
+
+beforeEach(function (): void {
+    $this->withoutVite();
+    $this->freezeSecond();
+    InvestorWalletFixture::policy(maximum: null);
+    $this->campaign = PrimaryReservationFixture::campaign();
+    $this->investor = PrimaryReservationFixture::investor('1000000');
+    $this->user = $this->investor['user'];
+    $this->party = (string) $this->investor['party']->id;
+    automaticCatalogue('Strong', 'Agriculture');
+    $this->acknowledge = fn () => $this->actingAs($this->user)->postJson(route('investor.risks.acknowledge'), [
+        'request_id' => (string) Str::uuid(), 'identity_context_revision' => 1, 'version' => RiskStatements::VERSION,
+        'statements_sha256' => RiskStatements::sha256(), 'acknowledged' => true])->assertOk();
+    $this->settings = fn (array $input = []) => $this->actingAs($this->user)->from(route('investor.profile', ['section' => 'automation']))
+        ->post(route('investor.profile.automation'), [...['enabled' => true, 'monthly_budget' => 0, 'style' => 'balanced', 'reinvest' => true,
+            'excluded_sectors' => []], ...$input]);
+    $this->deal = fn (): array => app(InvestorDealCatalogue::class)->deal($this->campaign->id) ?? throw new RuntimeException('No deal.');
+    // 10% of the RWF 1,000,000 wallet is the most per business, unless the raise's cap or its 80% share is smaller.
+    $this->expected = function (): int {
+        $total = (int) ($this->deal)()['units']['total'];
+
+        return min(20, intdiv($total * 10, 100), intdiv($total * 80, 100));
+    };
+});
+
+it('shows the settings screen with the defaults, then saves each change as a new revision', function (): void {
+    $this->actingAs($this->user)->get(route('investor.profile', ['section' => 'automation']))->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page->component('investor/profile')
+            ->where('automation.available', true)->where('automation.configured', false)->where('automation.institution', null)
+            ->where('automation.settings.enabled', false)->where('automation.settings.style', 'balanced')->where('automation.settings.reinvest', true)
+            ->where('automation.sectors', ['Agriculture'])->where('automation.reminder_day', 20)->where('automation.recent', [])
+            ->where('automation.money_back', ['committed' => 0, 'notes' => 0, 'notes_count' => 0, 'last_payout_on' => null])
+            ->where('actions.save_automation', ['url' => '/investor/profile/automatic-investing', 'method' => 'post']));
+
+    ($this->settings)(['monthly_budget' => 100000, 'excluded_sectors' => ['Tobacco']])->assertRedirect(route('investor.profile', ['section' => 'automation']));
+    ($this->settings)(['style' => 'ambitious', 'enabled' => false])->assertSessionHasNoErrors();
+    ($this->settings)(['style' => 'reckless'])->assertSessionHasErrors(['style' => 'Choose Steady, Balanced or Ambitious.']);
+    ($this->settings)(['monthly_budget' => -1])->assertSessionHasErrors('monthly_budget');
+    ($this->settings)(['excluded_sectors' => array_map(fn (int $n): string => "Sector {$n}", range(1, 31))])->assertSessionHasErrors('excluded_sectors');
+
+    $this->get(route('investor.profile', ['section' => 'automation']))->assertInertia(fn (Assert $page): Assert => $page
+        ->where('automation.configured', true)->where('automation.settings.revision', 2)->where('automation.settings.enabled', false)
+        ->where('automation.settings.style', 'ambitious')->where('automation.settings.excluded_sectors', [])
+        ->where('automation.sectors', ['Agriculture']));
+    expect(DB::table('automatic_investing_settings')->where('party_id', $this->party)->orderBy('revision')->pluck('style')->all())->toBe(['balanced', 'ambitious'])
+        ->and(fn () => DB::table('automatic_investing_settings')->update(['style' => 'steady']))->toThrow(Exception::class);
+});
+
+it('places waiting money into an open raise, at most 10% of the wallet per business, marked automatic and notified', function (): void {
+    ($this->acknowledge)();
+    ($this->settings)()->assertSessionHasNoErrors();
+    $expected = ($this->expected)();
+
+    $this->artisan('primary:auto-invest')->expectsOutputToContain("Placed {$expected} units in 1 commitments across 1 raises; 0 failed.")->assertSuccessful();
+
+    $commitment = PrimaryCommitment::query()->sole();
+    $automatic = DB::table('automatic_commitments')->sole();
+    $notice = PartyNotice::query()->where('party_id', $this->party)->where('kind', 'primary.automatic_commitment')->sole();
+    expect((int) $automatic->units)->toBe($expected)->and($automatic->share)->toBe('automatic')->and($automatic->business_campaign_id)->toBe($this->campaign->id)
+        ->and($notice->facts)->toMatchArray(['label' => 'Strong', 'units' => (string) $expected, 'amount' => (string) ($expected * 5000),
+            'commitment_id' => $commitment->id, 'campaign_id' => $this->campaign->id])
+        ->and(PartyNotice::query()->where('party_id', $this->party)->where('kind', 'primary.commitment_confirmed')->count())->toBe(1);
+
+    // The most per business is reached: a second pass places nothing more.
+    expect(app(RunAutomaticInvesting::class)->handle())->toMatchArray(['commitments' => 0, 'units' => 0])
+        ->and(PrimaryCommitment::query()->count())->toBe(1);
+    $this->get(route('investor.profile', ['section' => 'automation']))->assertInertia(fn (Assert $page): Assert => $page
+        ->where('automation.recent.0.commitment_id', $commitment->id)->where('automation.recent.0.units', $expected)
+        ->where('automation.recent.0.amount', $expected * 5000)->where('automation.recent.0.state', 'confirmed')
+        ->where('automation.money_back.committed', $expected * 5000));
+});
+
+it('commits after the first 12 hours as the open share', function (): void {
+    ($this->acknowledge)();
+    ($this->settings)()->assertSessionHasNoErrors();
+    $this->travel(13)->hours();
+
+    app(RunAutomaticInvesting::class)->handle();
+
+    expect(DB::table('automatic_commitments')->value('share'))->toBe('open');
+});
+
+it('leaves out an investor who is off, excludes the sector, has no risk acknowledgement, is frozen or has too few businesses for a Distressed raise', function (Closure $arrange): void {
+    $arrange($this);
+
+    expect(app(RunAutomaticInvesting::class)->handle())->toMatchArray(['commitments' => 0, 'units' => 0])
+        ->and(PrimaryCommitment::query()->count())->toBe(0);
+})->with([
+    'switched off' => [function ($test): void {
+        ($test->acknowledge)();
+        ($test->settings)(['enabled' => false]);
+    }],
+    'sector excluded' => [function ($test): void {
+        ($test->acknowledge)();
+        ($test->settings)(['excluded_sectors' => ['Agriculture']]);
+    }],
+    'no risk acknowledgement' => [function ($test): void {
+        ($test->settings)();
+    }],
+    'frozen' => [function ($test): void {
+        ($test->acknowledge)();
+        ($test->settings)();
+        AccountFreezeFixture::freeze($test->party);
+    }],
+    'Distressed under ten businesses' => [function ($test): void {
+        ($test->acknowledge)();
+        ($test->settings)(['style' => 'ambitious']);
+        automaticCatalogue('Distressed', 'Agriculture');
+    }],
+    'no settings' => [function ($test): void {
+        ($test->acknowledge)();
+    }],
+]);
+
+it('reminds an investor short of their monthly budget from day 20, once a month, in-app and by e-mail', function (): void {
+    Notification::fake();
+    ($this->settings)(['monthly_budget' => 5000000])->assertSessionHasNoErrors();
+    $month = CarbonImmutable::now('Africa/Kigali');
+    $reminders = app(RemindAutomaticInvestingBudgets::class);
+
+    expect($reminders->handle($month->setDay(19)->setTime(9, 0)))->toBe(0)
+        ->and($reminders->handle($month->setDay(25)->setTime(9, 0)))->toBe(1)
+        ->and($reminders->handle($month->setDay(26)->setTime(9, 0)))->toBe(1);
+
+    $notice = PartyNotice::query()->where('party_id', $this->party)->where('kind', 'wallet.budget_reminder')->sole();
+    expect($notice->facts)->toMatchArray(['budget' => '5000000', 'received' => '1000000', 'due' => '0', 'gap' => '4000000', 'month' => $month->format('Y-m')]);
+    Notification::assertSentToTimes($this->user, PlatformAnnouncement::class, 1);
+    Notification::assertSentTo($this->user, PlatformAnnouncement::class,
+        fn (PlatformAnnouncement $mail): bool => str_contains($mail->body, 'add RWF 4,000,000'));
+
+    // Once the budget is reached there is no reminder.
+    ($this->settings)(['monthly_budget' => 1000000])->assertSessionHasNoErrors();
+    expect($reminders->handle($month->addMonthNoOverflow()->setDay(25)))->toBe(1)
+        ->and($reminders->handle($month->setDay(27)))->toBe(0);
+    $this->artisan('primary:remind-budgets')->assertSuccessful();
+});
+
+it('keeps the engine and the reminders off in production until it is switched on', function (): void {
+    app()->detectEnvironment(fn (): string => 'production');
+
+    try {
+        $this->artisan('primary:auto-invest')->expectsOutputToContain('Automatic investing is off in production.')->assertSuccessful();
+        $this->artisan('primary:remind-budgets')->expectsOutputToContain('Automatic investing is off in production.')->assertSuccessful();
+    } finally {
+        app()->detectEnvironment(fn (): string => 'testing');
+    }
+});
