@@ -3230,6 +3230,9 @@ const en = {
     'admin.today.attention.notes_late': 'Notes late on payment',
     'admin.today.attention.notes_default_risk': 'Notes at default risk',
     'admin.today.attention.frozen_accounts': 'Frozen accounts',
+    'admin.today.par30_alert':
+        'PAR30 is {percent}%, at or above the {threshold}% internal alert. Every console user is e-mailed once a day until it falls below. The sandbox target is below {target}%.',
+    'admin.today.par30_open': 'Open arrears and defaults',
     'admin.today.attention.complaints_late': 'Complaints past a clock',
     'admin.today.breaks.title': 'Reconciliation breaks',
     'admin.today.breaks.caption':
@@ -4647,6 +4650,10 @@ const en = {
         "A fail is a red flag: Rozine's team is alerted and investors in this business get a notice.",
     'auditor.visit.seal.confirm':
         "I visited the premises in person and this record is true and complete. Once sealed it can't be changed.",
+    'auditor.visit.recap.review_title': 'Check everything before you seal',
+    'auditor.visit.recap.review_lead':
+        'This is the full record of your visit. Once sealed it cannot be changed.',
+    'auditor.visit.business_file': 'Business file and history',
     'auditor.visit.recap.title': 'What you recorded',
     'auditor.visit.recap.stock':
         'Counted RWF {counted} · declared RWF {declared}',
@@ -6288,6 +6295,24 @@ const en = {
         "I confirm the entity's beneficial owners have been disclosed and that the funds are not the proceeds of crime.",
     'investor.kyc.target':
         "I understand the Rozine Plus return is a target, not a guarantee, that notes are held in the entity's own name, and that Rozine does not hold capital on its balance sheet.",
+    'investor.kyc.check.title': 'Check your details',
+    'investor.kyc.check.subtitle':
+        "This is everything you're sending for verification. Edit anything that's wrong, then submit.",
+    'investor.kyc.check.continue': 'Review my details',
+    'investor.kyc.check.edit': 'Edit',
+    'investor.kyc.check.edit_step': 'Edit {step}',
+    'investor.kyc.check.uploaded': 'Uploaded',
+    'investor.kyc.check.missing': 'Not uploaded yet',
+    'investor.kyc.check.front': 'ID front',
+    'investor.kyc.check.back': 'ID back',
+    'investor.kyc.check.passport': 'Passport photo page',
+    'investor.kyc.check.selfie': 'Selfie',
+    'investor.kyc.check.licence_certificate': 'ICPAR licence certificate',
+    'investor.kyc.check.certificate': 'Certificate of incorporation',
+    'investor.kyc.check.resolution': 'Board resolution',
+    'investor.kyc.check.declarations': 'Declarations',
+    'investor.kyc.check.confirmed': 'Both confirmed',
+    'investor.kyc.check.not_confirmed': 'Not yet confirmed',
     'investor.kyc.submit': 'Submit for verification',
     'investor.kyc.previous': 'Previous step',
     'investor.kyc.submitted_notice':
@@ -10058,10 +10083,11 @@ const en = {
     'admin.servicing.stats.par30': 'PAR30',
     'admin.servicing.stats.outstanding': 'Principal outstanding',
     'admin.servicing.stats.at_risk': 'More than 30 days late',
-    'admin.servicing.par30.threshold': 'Threshold {threshold}%',
+    'admin.servicing.par30.threshold':
+        'Alert at {threshold}% · target below {target}%',
     'admin.servicing.par30.none_owed': 'Nothing owed',
     'admin.servicing.par30.exceeded':
-        'PAR30 is above the {threshold}% threshold. Review the late notes below.',
+        'PAR30 has reached the {threshold}% internal alert. Every console user is e-mailed once a day until it falls below. The sandbox target is below {target}%.',
     'admin.servicing.empty_title': 'No notes are repaying',
     'admin.servicing.empty_body':
         'Notes appear here once a raise is disbursed and repayments begin.',
