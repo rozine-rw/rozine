@@ -14,6 +14,7 @@ use App\Models\PrimaryCampaignFunding;
 use App\Models\PrimaryCommitment;
 use App\Models\PrimaryReservationRecord;
 use App\Models\PrimaryReservationVersion;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Support\InvestorWalletFixture;
@@ -156,7 +157,8 @@ it('serializes the actual investor refund command and full funding on the Busine
 
 /**
  * A raise one held reservation short of 100%: the withdrawing Investor's 3 confirmed units, a filler
- * confirmed, and the final buyer's reservation held for the units that would complete it.
+ * confirmed, and, once both commitments' 12-hour cooling-off ended, the final buyer's reservation held
+ * for the units that would complete it.
  *
  * @return array{campaign: BusinessCampaign, withdrawing: array{user: int, root: string}, final: array{user: int, root: string, version: array<string, mixed>}}
  */
@@ -179,6 +181,8 @@ function withdrawalRaceRaise(): array
     $withdrawing = $hold('3');
     expect($confirm($withdrawing)['code'])->toBe('RESERVATION_CONFIRMED')
         ->and($confirm($hold((string) intdiv($units, 2)))['code'])->toBe('RESERVATION_CONFIRMED');
+    // Past the withdrawing commitment's cooling-off (INV-R08), so a completed raise makes it final.
+    Carbon::setTestNow(now()->addHours(PrimaryReservations::COOLING_OFF_HOURS)->addSecond());
 
     return ['campaign' => $campaign, 'withdrawing' => ['user' => $withdrawing['user'], 'root' => $withdrawing['root']],
         'final' => $hold((string) ($units - intdiv($units, 2) - 3))];

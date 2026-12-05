@@ -4793,6 +4793,67 @@ const fr: Catalog = {
     'auditor.visit.no_access.not_found':
         "L'entreprise n'est pas à cette adresse",
     'auditor.visit.no_access.note': "Ce qui s'est passé (obligatoire)",
+    'auditor.sites.title': 'Sites de l’entreprise sur la carte',
+    'auditor.sites.intro':
+        'Épinglez chaque site sur place. L’épingle utilise le GPS en direct de ce téléphone et ne peut plus être déplacée ; les investisseurs ne voient que ce que l’entreprise choisit.',
+    'auditor.sites.none':
+        'Aucun site n’est encore épinglé. Épinglez le site lors de cette visite.',
+    'auditor.sites.accuracy': 'GPS à {metres} m',
+    'auditor.sites.sells_direct.yes': 'Vend directement aux particuliers ici',
+    'auditor.sites.sells_direct.no':
+        'Ne vend pas directement aux particuliers ici',
+    'auditor.sites.move': 'Le site a déménagé : épingler le nouveau lieu',
+    'auditor.sites.close': 'Le site a fermé',
+    'auditor.sites.pin_first': 'Épingler ce site',
+    'auditor.sites.pin_another': 'Épingler un autre site',
+    'auditor.sites.form.new': 'Épinglez le site où vous vous trouvez',
+    'auditor.sites.form.moved':
+        '{site} a déménagé. Épinglez le nouveau lieu où vous vous trouvez.',
+    'auditor.sites.form.label': 'Nom du site',
+    'auditor.sites.form.street': 'Adresse',
+    'auditor.sites.form.district': 'District',
+    'auditor.sites.form.choose': 'Choisissez le district',
+    'auditor.sites.form.sells_direct':
+        'L’entreprise vend-elle directement aux particuliers ici ?',
+    'auditor.sites.form.yes': 'Oui',
+    'auditor.sites.form.no': 'Non',
+    'auditor.sites.form.sells_direct_hint':
+        'Oui pour les boutiques, restaurants, salons, cliniques et pharmacies. Non pour les ventes surtout à d’autres entreprises ou uniquement en ligne. Seul un site « Oui » peut offrir un avantage investisseur.',
+    'auditor.sites.form.locating': 'Lecture de votre position…',
+    'auditor.sites.form.submit': 'Épingler à ma position',
+    'auditor.sites.form.cancel': 'Annuler',
+    'auditor.sites.form.privacy':
+        'L’épingle sert uniquement à afficher un repère exact, à vérifier les scans d’avantages au comptoir et aux alertes de proximité.',
+    'auditor.sites.refused':
+        'Nous n’avons pas pu enregistrer l’épingle. Actualisez la page et réessayez.',
+    'auditor.sites.position.unsupported':
+        'Ce navigateur ne peut pas lire votre position. Ouvrez la mission dans le navigateur de votre téléphone.',
+    'auditor.sites.position.denied':
+        'La localisation est bloquée. Autorisez-la pour Rozine dans les réglages du téléphone, puis réessayez.',
+    'auditor.sites.position.unavailable':
+        'Votre position n’a pas pu être lue. Sortez, patientez un instant et réessayez.',
+    'business.map.title': 'Votre entreprise sur la carte des investisseurs',
+    'business.map.intro':
+        'Votre partenaire d’audit épingle chacun de vos sites lors d’une visite. Vous choisissez ce que voient les investisseurs et pouvez le changer à tout moment.',
+    'business.map.no_sites':
+        'Aucun site n’est encore épinglé. Votre partenaire d’audit l’épinglera à la prochaine visite.',
+    'business.map.question': 'Ce que voient les investisseurs sur la carte',
+    'business.map.choice.exact': 'Repère exact',
+    'business.map.choice.exact.hint':
+        'Un repère sur chaque site. Les investisseurs qui détiennent vos titres peuvent obtenir l’itinéraire et des alertes de proximité.',
+    'business.map.choice.district': 'District seulement',
+    'business.map.choice.district.hint':
+        'Un cercle sur votre district avec votre nom. Vos sites ne sont jamais montrés.',
+    'business.map.choice.hidden': 'Masqué',
+    'business.map.choice.hidden.hint':
+        'Votre entreprise n’apparaît pas sur la carte.',
+    'business.map.save': 'Enregistrer le réglage de carte',
+    'business.map.saving': 'Enregistrement…',
+    'business.map.saved': 'Réglage de carte enregistré.',
+    'business.map.privacy':
+        'Quel que soit votre choix, Rozine conserve l’emplacement vérifié pour contrôler les avantages au comptoir. Il n’est jamais montré sauf si vous choisissez Repère exact.',
+    'business.publish.map_required':
+        'Choisissez ce que voient les investisseurs sur la carte ci-dessus avant de publier votre première levée.',
     'auditor.visit.site.title': 'Où aller',
     'auditor.visit.site.map': 'Ouvrir dans Maps',
     'auditor.visit.site.call': 'Appeler {phone}',
@@ -10012,6 +10073,42 @@ const fr: Catalog = {
     'admin.primary.lifecycle.closing_pending_settlement': 'Clôture en cours',
     'admin.primary.trend.last_14': '14 derniers jours',
     'admin.primary.more': 'Plus de levées en cours',
+    'admin.adoption.title': "Adoption de l'investissement automatique",
+    'admin.adoption.caption':
+        "Comment les investisseurs configurent l'investissement automatique, lu en direct. Agrégats uniquement : tout groupe de moins de {count} investisseurs est masqué.",
+    'admin.adoption.groups': "Groupe d'investisseurs",
+    'admin.adoption.group.all': 'Tous',
+    'admin.adoption.group.retail': 'Particuliers',
+    'admin.adoption.group.institution': 'Institutions',
+    'admin.adoption.hidden':
+        'Moins de {count} investisseurs dans ce groupe : ses chiffres sont masqués.',
+    'admin.adoption.settings_hidden':
+        "Moins de {count} investisseurs l'ont activé : leurs réglages sont masqués.",
+    'admin.adoption.status_title':
+        "{count} investisseurs · {enabled} l'ont activé",
+    'admin.adoption.status.on': 'Activé',
+    'admin.adoption.status.switched_off': 'Désactivé',
+    'admin.adoption.status.opted_out': 'Jamais activé',
+    'admin.adoption.styles_title': "Style d'investissement",
+    'admin.adoption.style.steady': 'Prudent',
+    'admin.adoption.style.balanced': 'Équilibré',
+    'admin.adoption.style.ambitious': 'Ambitieux',
+    'admin.adoption.budgets_title': 'Budget mensuel',
+    'admin.adoption.budget.under_50k': 'Moins de 50 000 RWF',
+    'admin.adoption.budget.50k_200k': '50 000 à 200 000 RWF',
+    'admin.adoption.budget.200k_1m': '200 000 RWF à 1 M',
+    'admin.adoption.budget.1m_30m': '1 M à 30 M RWF',
+    'admin.adoption.budget.30m_up': '30 M RWF et plus',
+    'admin.adoption.excluded_title': 'Secteurs exclus',
+    'admin.adoption.none': 'Aucun pour le moment.',
+    'admin.adoption.reinvest':
+        "« Réinvestir le solde » est activé pour {pct} % d'entre eux.",
+    'admin.adoption.reached':
+        "{pct} % des investisseurs l'ayant activé ont atteint leur budget mensuel en {month}.",
+    'admin.adoption.reached_hidden':
+        "Trop peu d'investisseurs l'avaient activé en {month} pour indiquer qui a atteint son budget.",
+    'admin.adoption.weekly': "Part l'ayant activé, par semaine",
+    'admin.adoption.monthly': "Part l'ayant activé, par mois",
     'admin.primary.empty_title': 'Aucune levée en cours',
     'admin.primary.empty_body':
         'Une levée apparaît ici dès que sa publication est notée et ouverte.',

@@ -4590,6 +4590,65 @@ const en = {
     'auditor.visit.no_access.refused': 'I was refused entry',
     'auditor.visit.no_access.not_found': "The business isn't at this address",
     'auditor.visit.no_access.note': 'What happened (required)',
+    'auditor.sites.title': 'Business sites on the map',
+    'auditor.sites.intro':
+        "Pin each site while you stand there. The pin uses this phone's live GPS and cannot be moved later; investors see only what the business chooses.",
+    'auditor.sites.none': 'No site is pinned yet. Pin the site on this visit.',
+    'auditor.sites.accuracy': 'GPS to {metres} m',
+    'auditor.sites.sells_direct.yes': 'Sells directly to people here',
+    'auditor.sites.sells_direct.no': 'Does not sell directly to people here',
+    'auditor.sites.move': 'The site moved: pin the new place',
+    'auditor.sites.close': 'The site has closed',
+    'auditor.sites.pin_first': 'Pin this site',
+    'auditor.sites.pin_another': 'Pin another site',
+    'auditor.sites.form.new': 'Pin the site where you are standing',
+    'auditor.sites.form.moved':
+        '{site} moved. Pin the new place where you are standing.',
+    'auditor.sites.form.label': 'Site name',
+    'auditor.sites.form.street': 'Street address',
+    'auditor.sites.form.district': 'District',
+    'auditor.sites.form.choose': 'Choose the district',
+    'auditor.sites.form.sells_direct':
+        'Does the business sell directly to people here?',
+    'auditor.sites.form.yes': 'Yes',
+    'auditor.sites.form.no': 'No',
+    'auditor.sites.form.sells_direct_hint':
+        'Yes for shops, restaurants, salons, clinics and pharmacies. No for sales mainly to other businesses or online only. Only a Yes site can offer an investor perk.',
+    'auditor.sites.form.locating': 'Reading your location…',
+    'auditor.sites.form.submit': 'Pin at my location',
+    'auditor.sites.form.cancel': 'Cancel',
+    'auditor.sites.form.privacy':
+        'The pin is used only to draw an Exact pin, to check perk scans at the counter and for nearby alerts.',
+    'auditor.sites.refused':
+        'We could not record the pin. Refresh the page and try again.',
+    'auditor.sites.position.unsupported':
+        "This browser cannot read your location. Open the job in your phone's browser.",
+    'auditor.sites.position.denied':
+        "Location is blocked. Allow location for Rozine in your phone's settings, then try again.",
+    'auditor.sites.position.unavailable':
+        'Your location could not be read. Step outside, wait a moment and try again.',
+    'business.map.title': 'Your business on the investor map',
+    'business.map.intro':
+        'Your Audit Partner pins each of your sites on a visit. You choose how much investors see, and you can change it at any time.',
+    'business.map.no_sites':
+        'No site is pinned yet. Your Audit Partner pins it at the next visit.',
+    'business.map.question': 'What investors see on the map',
+    'business.map.choice.exact': 'Exact pin',
+    'business.map.choice.exact.hint':
+        'A pin at each site. Investors who hold your notes can get directions and nearby alerts.',
+    'business.map.choice.district': 'District only',
+    'business.map.choice.district.hint':
+        'A soft circle over your district with your name. Your sites are never shown.',
+    'business.map.choice.hidden': 'Hidden',
+    'business.map.choice.hidden.hint':
+        'Your business does not appear on the map.',
+    'business.map.save': 'Save map setting',
+    'business.map.saving': 'Saving…',
+    'business.map.saved': 'Map setting saved.',
+    'business.map.privacy':
+        'Whatever you choose, Rozine keeps the verified location for perk checks at the counter. It is never shown unless you choose Exact pin.',
+    'business.publish.map_required':
+        'Choose what investors see on the map above before you publish your first raise.',
     'auditor.visit.site.title': 'Where to go',
     'auditor.visit.site.map': 'Open in Maps',
     'auditor.visit.site.call': 'Call {phone}',
@@ -9665,6 +9724,40 @@ const en = {
     'admin.primary.lifecycle.closing_pending_settlement': 'Closing',
     'admin.primary.trend.last_14': 'Last 14 days',
     'admin.primary.more': 'More live raises',
+    'admin.adoption.title': 'Automatic investing adoption',
+    'admin.adoption.caption':
+        'How investors set up automatic investing, read live. Aggregates only: any group of fewer than {count} investors is hidden.',
+    'admin.adoption.groups': 'Investor group',
+    'admin.adoption.group.all': 'Everyone',
+    'admin.adoption.group.retail': 'Retail',
+    'admin.adoption.group.institution': 'Institutions',
+    'admin.adoption.hidden':
+        'Fewer than {count} investors in this group, so its figures are hidden.',
+    'admin.adoption.settings_hidden':
+        'Fewer than {count} investors have it on, so their settings are hidden.',
+    'admin.adoption.status_title': '{count} investors · {enabled} with it on',
+    'admin.adoption.status.on': 'On',
+    'admin.adoption.status.switched_off': 'Switched off',
+    'admin.adoption.status.opted_out': 'Never switched on',
+    'admin.adoption.styles_title': 'Investing style',
+    'admin.adoption.style.steady': 'Steady',
+    'admin.adoption.style.balanced': 'Balanced',
+    'admin.adoption.style.ambitious': 'Ambitious',
+    'admin.adoption.budgets_title': 'Monthly budget',
+    'admin.adoption.budget.under_50k': 'Under RWF 50,000',
+    'admin.adoption.budget.50k_200k': 'RWF 50,000 to 200,000',
+    'admin.adoption.budget.200k_1m': 'RWF 200,000 to 1M',
+    'admin.adoption.budget.1m_30m': 'RWF 1M to 30M',
+    'admin.adoption.budget.30m_up': 'RWF 30M and more',
+    'admin.adoption.excluded_title': 'Sectors excluded',
+    'admin.adoption.none': 'None yet.',
+    'admin.adoption.reinvest': '"Reinvest balance" is on for {pct}% of them.',
+    'admin.adoption.reached':
+        '{pct}% of investors with it on reached their monthly budget in {month}.',
+    'admin.adoption.reached_hidden':
+        'Too few investors had it on in {month} to show who reached their budget.',
+    'admin.adoption.weekly': 'Share with it on, by week',
+    'admin.adoption.monthly': 'Share with it on, by month',
     'admin.primary.empty_title': 'No live raises',
     'admin.primary.empty_body':
         'A raise appears here once its publication is rated and live.',

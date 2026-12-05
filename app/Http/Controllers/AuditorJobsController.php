@@ -19,6 +19,7 @@ use App\Application\Auditor\RespondToAuditAssignment;
 use App\Application\Business\GetAuditApplication;
 use App\Application\Evidence\GetAuditStatements;
 use App\Application\Identity\AuthorizeActiveRole;
+use App\Application\Map\ManageBusinessSites;
 use App\Http\Requests\Auditor\ListAuditJobsRequest;
 use App\Http\Requests\Auditor\RespondToAssignmentRequest;
 use App\Http\Requests\Auditor\ShowAuditorOperationRequest;
@@ -46,7 +47,7 @@ class AuditorJobsController extends Controller
         return $request->routeIs('api.*') ? $resource : Inertia::render('auditor/jobs', $resource->resolve($request));
     }
 
-    public function show(Request $request, GetAuditApplication $application, ListAuditJobs $jobs, GetAssignmentAuditReport $reports, GetAuditStatements $statements, GetFlashAuditVisit $visits, GetAuditSiteContact $site): Response|AuditorFileResource
+    public function show(Request $request, GetAuditApplication $application, ListAuditJobs $jobs, GetAssignmentAuditReport $reports, GetAuditStatements $statements, GetFlashAuditVisit $visits, GetAuditSiteContact $site, ManageBusinessSites $sites): Response|AuditorFileResource
     {
         [$userId, $revision] = $this->reader($request);
         $background = $jobs->handle($userId, $revision);
@@ -74,7 +75,8 @@ class AuditorJobsController extends Controller
         $assignmentId = $record['work']['assignment']['id'];
 
         return Inertia::render('auditor/file', [...$resource->resolve($request),
-            ...AuditorFileResource::onsite($visit, $working ? $site->handle($userId, $revision, $assignmentId) : null, $assignmentId)]);
+            ...AuditorFileResource::onsite($visit, $working ? $site->handle($userId, $revision, $assignmentId) : null, $assignmentId),
+            ...AuditorFileResource::pins($working ? $sites->forAuditor($userId, $revision, $assignmentId) : null, $assignmentId)]);
     }
 
     public function conflicts(ListAuditJobsRequest $request, ListOwnAuditConflicts $conflicts): Response|AuditorConflictsResource

@@ -13,9 +13,11 @@ use App\Application\Business\GetBusinessReports;
 use App\Application\Identity\AuthorizeActiveRole;
 use App\Application\Identity\LegalDocuments;
 use App\Application\Identity\ListBusinessComplaints;
+use App\Application\Map\ManageBusinessSites;
 use App\Http\Requests\Business\ShowBusinessHomeRequest;
 use App\Http\Resources\BusinessAuditPrepResource;
 use App\Http\Resources\BusinessHomeResource;
+use App\Http\Resources\BusinessMapResource;
 use App\Http\Resources\BusinessMarketResource;
 use App\Http\Resources\BusinessProfileResource;
 use App\Http\Resources\BusinessRatingResource;
@@ -87,18 +89,20 @@ class BusinessHomeController extends Controller
      * The bare Profile URL lands on the menu (a wide screen opens Company information beside it);
      * `profile/{section}` opens that section on a phone too.
      */
-    public function profile(ShowBusinessHomeRequest $request, GetBusinessProfile $profile, ListBusinessComplaints $complaints, LegalDocuments $legal): Response
+    public function profile(ShowBusinessHomeRequest $request, GetBusinessProfile $profile, ListBusinessComplaints $complaints, LegalDocuments $legal, ManageBusinessSites $sites): Response
     {
         $section = $request->route('section');
         $business = (string) $request->route('business');
-        $resource = new BusinessProfileResource([...$profile->handle($this->userId($request), $this->revision($request), $business),
+        $read = $profile->handle($this->userId($request), $this->revision($request), $business);
+        $resource = new BusinessProfileResource([...$read,
             'complaints' => $complaints->handle($this->userId($request), $this->revision($request), $business),
             'section' => is_string($section) ? $section : 'company', 'landing' => $section === null,
             'legal' => is_string($section) ? $legal->pageFor($section) : null,
             'two_factor' => $request->user()?->hasEnabledTwoFactorAuthentication() === true,
             'login_alerts' => $request->user()?->getAttribute('login_alerts') !== false]);
 
-        return Inertia::render('business/profile', $resource->resolve($request));
+        return Inertia::render('business/profile', [...$resource->resolve($request),
+            'map' => BusinessMapResource::present($sites->forOwner($business), $read['can_update_contact'], $business)]);
     }
 
     private function userId(ShowBusinessHomeRequest $request): int

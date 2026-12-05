@@ -4762,6 +4762,68 @@ const rw: Catalog = {
     'auditor.visit.no_access.refused': 'Banyangiye kwinjira',
     'auditor.visit.no_access.not_found': 'Ubucuruzi ntibuba kuri iyi aderesi',
     'auditor.visit.no_access.note': 'Ibyabaye (birakenewe)',
+    'auditor.sites.title': 'Aho ubucuruzi buherereye ku ikarita',
+    'auditor.sites.intro':
+        'Shyira ikimenyetso kuri buri hantu uhari. Gikoresha GPS ya telefoni iyi ako kanya kandi nticyimurwa nyuma; abashoramari babona gusa ibyo ubucuruzi buhisemo.',
+    'auditor.sites.none':
+        'Nta hantu harashyirwaho ikimenyetso. Hashyireho muri uru ruzinduko.',
+    'auditor.sites.accuracy': 'GPS kugeza kuri m {metres}',
+    'auditor.sites.sells_direct.yes':
+        'Igurisha abantu hano mu buryo butaziguye',
+    'auditor.sites.sells_direct.no':
+        'Ntigurisha abantu hano mu buryo butaziguye',
+    'auditor.sites.move': 'Aho hantu harimutse: shyira ikimenyetso ahashya',
+    'auditor.sites.close': 'Aho hantu harafunze',
+    'auditor.sites.pin_first': 'Shyira ikimenyetso aha hantu',
+    'auditor.sites.pin_another': 'Shyira ikimenyetso ahandi hantu',
+    'auditor.sites.form.new': 'Shyira ikimenyetso aho uhagaze',
+    'auditor.sites.form.moved':
+        '{site} harimutse. Shyira ikimenyetso ahashya uhagaze.',
+    'auditor.sites.form.label': 'Izina ry’aho hantu',
+    'auditor.sites.form.street': 'Aderesi y’umuhanda',
+    'auditor.sites.form.district': 'Akarere',
+    'auditor.sites.form.choose': 'Hitamo akarere',
+    'auditor.sites.form.sells_direct':
+        'Ubucuruzi bugurisha abantu hano mu buryo butaziguye?',
+    'auditor.sites.form.yes': 'Yego',
+    'auditor.sites.form.no': 'Oya',
+    'auditor.sites.form.sells_direct_hint':
+        'Yego ku maduka, resitora, salo, amavuriro na farumasi. Oya ku bigurisha cyane cyane ibindi bigo cyangwa kuri interineti gusa. Ahavuzwe Yego honyine ni ho hashobora gutanga inyungu y’umushoramari.',
+    'auditor.sites.form.locating': 'Turimo gusoma aho uri…',
+    'auditor.sites.form.submit': 'Shyira ikimenyetso aho ndi',
+    'auditor.sites.form.cancel': 'Hagarika',
+    'auditor.sites.form.privacy':
+        'Ikimenyetso gikoreshwa gusa mu kwerekana aho hantu nyirizina, kugenzura iscan y’inyungu kuri kaisse no ku butumwa bwo hafi.',
+    'auditor.sites.refused':
+        'Ntitwashoboye kubika ikimenyetso. Ongera ufungure urupapuro wongere ugerageze.',
+    'auditor.sites.position.unsupported':
+        'Iyi mushakisha ntishobora gusoma aho uri. Fungura akazi muri mushakisha ya telefoni yawe.',
+    'auditor.sites.position.denied':
+        'Aho uri harabujijwe. Emerera Rozine kubona aho uri mu igenamiterere rya telefoni, wongere ugerageze.',
+    'auditor.sites.position.unavailable':
+        'Aho uri ntihashoboye gusomwa. Sohoka hanze, utegereze gato wongere ugerageze.',
+    'business.map.title': 'Ubucuruzi bwawe ku ikarita y’abashoramari',
+    'business.map.intro':
+        'Umugenzuzi wawe ashyira ikimenyetso kuri buri hantu hawe mu ruzinduko. Uhitamo ibyo abashoramari babona, kandi ushobora kubihindura igihe icyo ari cyo cyose.',
+    'business.map.no_sites':
+        'Nta hantu harashyirwaho ikimenyetso. Umugenzuzi wawe azagishyiraho mu ruzinduko rutaha.',
+    'business.map.question': 'Ibyo abashoramari babona ku ikarita',
+    'business.map.choice.exact': 'Aho hantu nyirizina',
+    'business.map.choice.exact.hint':
+        'Ikimenyetso kuri buri hantu. Abafite inyandiko zawe babona inzira n’ubutumwa iyo bari hafi.',
+    'business.map.choice.district': 'Akarere gusa',
+    'business.map.choice.district.hint':
+        'Uruziga ku karere kawe n’izina ryawe. Aho uri ntihigera herekanwa.',
+    'business.map.choice.hidden': 'Bihishe',
+    'business.map.choice.hidden.hint':
+        'Ubucuruzi bwawe ntibugaragara ku ikarita.',
+    'business.map.save': 'Bika igenamiterere ry’ikarita',
+    'business.map.saving': 'Turimo kubika…',
+    'business.map.saved': 'Igenamiterere ry’ikarita ryabitswe.',
+    'business.map.privacy':
+        'Icyo uhitamo cyose, Rozine ibika aho hantu hemejwe kugira ngo igenzure inyungu kuri kaisse. Ntihigera herekanwa keretse uhisemo Aho hantu nyirizina.',
+    'business.publish.map_required':
+        'Hitamo ibyo abashoramari babona ku ikarita hejuru mbere yo gutangaza ubusabe bwawe bwa mbere.',
     'auditor.visit.site.title': 'Aho ujya',
     'auditor.visit.site.map': 'Fungura ku ikarita',
     'auditor.visit.site.call': 'Hamagara {phone}',
@@ -9970,6 +10032,42 @@ const rw: Catalog = {
     'admin.primary.lifecycle.closing_pending_settlement': 'Birarangira',
     'admin.primary.trend.last_14': 'Iminsi 14 ishize',
     'admin.primary.more': 'Ubundi bukusanyamari buri gukorwa',
+    'admin.adoption.title': 'Uko gushora mu buryo bwikora kwakiriwe',
+    'admin.adoption.caption':
+        'Uko abashoramari bashyiraho gushora mu buryo bwikora, bisomwa ako kanya. Imibare rusange gusa: itsinda rifite abashoramari batageze kuri {count} rirahishwa.',
+    'admin.adoption.groups': "Itsinda ry'abashoramari",
+    'admin.adoption.group.all': 'Bose',
+    'admin.adoption.group.retail': 'Abantu ku giti cyabo',
+    'admin.adoption.group.institution': 'Ibigo',
+    'admin.adoption.hidden':
+        'Iri tsinda rifite abashoramari batageze kuri {count}, imibare yaryo irahishwa.',
+    'admin.adoption.settings_hidden':
+        'Abashoramari babikoresha ntibageze kuri {count}, igenamiterere ryabo rirahishwa.',
+    'admin.adoption.status_title':
+        'Abashoramari {count} · {enabled} barabikoresha',
+    'admin.adoption.status.on': 'Birakora',
+    'admin.adoption.status.switched_off': 'Byahagaritswe',
+    'admin.adoption.status.opted_out': 'Ntibyigeze bifungurwa',
+    'admin.adoption.styles_title': 'Uburyo bwo gushora',
+    'admin.adoption.style.steady': 'Bitekanye',
+    'admin.adoption.style.balanced': 'Biringaniye',
+    'admin.adoption.style.ambitious': 'Bifite intego ndende',
+    'admin.adoption.budgets_title': "Ingengo y'imari ya buri kwezi",
+    'admin.adoption.budget.under_50k': 'Munsi ya RWF 50,000',
+    'admin.adoption.budget.50k_200k': 'RWF 50,000 kugeza 200,000',
+    'admin.adoption.budget.200k_1m': 'RWF 200,000 kugeza 1M',
+    'admin.adoption.budget.1m_30m': 'RWF 1M kugeza 30M',
+    'admin.adoption.budget.30m_up': 'RWF 30M no hejuru',
+    'admin.adoption.excluded_title': 'Inzego zakuweho',
+    'admin.adoption.none': 'Nta na kimwe kugeza ubu.',
+    'admin.adoption.reinvest':
+        '"Ongera ushore amafaranga asigaye" birakora kuri {pct}% muri bo.',
+    'admin.adoption.reached':
+        "{pct}% by'abashoramari babikoresha bageze ku ngengo y'imari yabo ya buri kwezi muri {month}.",
+    'admin.adoption.reached_hidden':
+        "Abashoramari babikoreshaga muri {month} ni bake cyane ku buryo hatagaragazwa abageze ku ngengo y'imari yabo.",
+    'admin.adoption.weekly': 'Igice kibikoresha, buri cyumweru',
+    'admin.adoption.monthly': 'Igice kibikoresha, buri kwezi',
     'admin.primary.empty_title': 'Nta bukusanyamari buri gukorwa',
     'admin.primary.empty_body':
         'Ubukusanyamari bugaragara hano iyo itangazwa ryabwo rimaze guhabwa amanota no gufungurwa.',
