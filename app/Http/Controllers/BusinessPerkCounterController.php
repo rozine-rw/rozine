@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Application\Identity\AuthorizeActiveRole;
+use App\Application\Operations\RefusalAsFieldError;
 use App\Application\Perks\Contracts\PerkRedemptions;
 use App\Application\Perks\RedeemPerks;
-use App\Domain\Operations\CommandRejection;
 use App\Http\Resources\BusinessHomeResource;
 use App\Http\Resources\InvestorPerkResource;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
@@ -16,7 +16,6 @@ use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -43,14 +42,9 @@ class BusinessPerkCounterController extends Controller
 
     public function replace(Request $request): RedirectResponse
     {
-        try {
-            $this->perks->replaceCode($this->user($request), $this->revision($request), $this->business($request), (string) $request->route('site'));
-        } catch (CommandRejection $rejection) {
-            if (! in_array($rejection->reason, ['ACTION_FORBIDDEN', 'MANDATE_REQUIRED'], true)) {
-                throw $rejection;
-            }
-            throw ValidationException::withMessages(['code' => ['You do not have permission to replace counter codes.']]);
-        }
+        $forbidden = 'You do not have permission to replace counter codes.';
+        RefusalAsFieldError::run(fn (): array => $this->perks->replaceCode($this->user($request), $this->revision($request), $this->business($request),
+            (string) $request->route('site')), 'code', ['ACTION_FORBIDDEN' => $forbidden, 'MANDATE_REQUIRED' => $forbidden]);
 
         return back();
     }
