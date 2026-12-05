@@ -278,36 +278,30 @@ export function InstitutionDrawer({
                                 ),
                             })}
                         </p>
-                        {institution.auto_deploy.configured &&
-                            institution.auto_deploy.monthly_budget !== null && (
-                                <p className="mt-1 text-[12px] text-rz-muted">
-                                    {t(
-                                        'admin.institutions.auto_deploy_settings',
-                                        {
-                                            budget: formatRwf(
-                                                institution.auto_deploy
-                                                    .monthly_budget,
-                                            ),
-                                            style: t(
-                                                `investor.profile.automation.style_${institution.auto_deploy.style ?? 'balanced'}`,
-                                            ),
-                                            reinvest: t(
-                                                institution.auto_deploy.reinvest
-                                                    ? 'admin.institutions.auto_deploy_reinvest_on'
-                                                    : 'admin.institutions.auto_deploy_reinvest_off',
-                                            ),
-                                            excluded:
-                                                institution.auto_deploy
-                                                    .excluded_sectors.length ===
-                                                0
-                                                    ? '—'
-                                                    : institution.auto_deploy.excluded_sectors.join(
-                                                          ', ',
-                                                      ),
-                                        },
-                                    )}
-                                </p>
-                            )}
+                        {institution.auto_deploy.monthly_budget !== null && (
+                            <p className="mt-1 text-[12px] text-rz-muted">
+                                {t('admin.institutions.auto_deploy_settings', {
+                                    budget: formatRwf(
+                                        institution.auto_deploy.monthly_budget,
+                                    ),
+                                    style: t(
+                                        `investor.profile.automation.style_${institution.auto_deploy.style ?? 'balanced'}`,
+                                    ),
+                                    reinvest: t(
+                                        institution.auto_deploy.reinvest
+                                            ? 'admin.institutions.auto_deploy_reinvest_on'
+                                            : 'admin.institutions.auto_deploy_reinvest_off',
+                                    ),
+                                    excluded:
+                                        institution.auto_deploy.excluded_sectors
+                                            .length === 0
+                                            ? '—'
+                                            : institution.auto_deploy.excluded_sectors.join(
+                                                  ', ',
+                                              ),
+                                })}
+                            </p>
+                        )}
                     </div>
                 </Section>
 

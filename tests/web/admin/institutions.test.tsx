@@ -557,6 +557,33 @@ describe('Institutions', () => {
         expect(drawer).toHaveTextContent('withdrawn');
     });
 
+    it('reads Auto-Deploy switched off after it was set up, with payouts reinvested and nothing excluded', () => {
+        render(
+            <AdminInstitutions
+                {...page({
+                    institution: detail({
+                        auto_deploy: {
+                            enabled: false,
+                            configured: true,
+                            monthly_budget: rwf('30000000'),
+                            style: null,
+                            reinvest: true,
+                            excluded_sectors: [],
+                            revision: 2,
+                            saved_at: '2026-12-05T08:00:00+00:00',
+                        },
+                    }),
+                })}
+            />,
+        );
+        const drawer = screen.getByRole('dialog');
+
+        expect(drawer).toHaveTextContent('Auto-Deploy is switched off');
+        expect(drawer).toHaveTextContent(
+            'Budget RWF 30,000,000 a month · Balanced · reinvests payouts · Excluded: —',
+        );
+    });
+
     it('lists no people when none were given, and reads a type it does not know as given', () => {
         render(
             <AdminInstitutions

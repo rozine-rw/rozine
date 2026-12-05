@@ -422,6 +422,29 @@ describe('Profile', () => {
         expect(screen.queryByRole('switch')).not.toBeInTheDocument();
     });
 
+    it('shows automatic investing errors while saving, and names an unknown raise plainly', () => {
+        inertia.errors = {
+            enabled: 'We could not save your settings. Try again.',
+            monthly_budget:
+                'Enter a monthly budget between RWF 0 and RWF 5,000,000,000.',
+        };
+        inertia.processing = true;
+        const unknown = structuredClone(automationFixture);
+        unknown.props.automation.recent[0].business = null as never;
+        render(<InvestorProfile {...profile(unknown)} />);
+
+        expect(
+            screen.getByText('We could not save your settings. Try again.'),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText(
+                'Enter a monthly budget between RWF 0 and RWF 5,000,000,000.',
+            ),
+        ).toBeInTheDocument();
+        expect(screen.getByText('Saving…')).toBeInTheDocument();
+        expect(screen.getByText('A raise')).toBeInTheDocument();
+    });
+
     it('lists automatic investing in the menu and marks it open', () => {
         setWide(true);
         render(<InvestorProfile {...profile(automationFixture)} />);
