@@ -220,7 +220,7 @@ final class EloquentAutomaticInvestingStore implements AutomaticInvestingStore
     public function placeStandby(string $campaignId, array $standby): void
     {
         $at = now('UTC')->format('Y-m-d H:i:s.u');
-        foreach (array_values($standby) as $index => $row) {
+        foreach ($standby as $index => $row) {
             DB::table('automatic_standby')->insert(['id' => strtolower((string) Str::ulid()), 'party_id' => $row['party_id'], 'business_campaign_id' => $campaignId,
                 'settings_id' => $row['settings_id'], 'units' => $row['units'], 'position' => $index + 1, 'placed_at' => $at]);
         }
@@ -268,9 +268,9 @@ final class EloquentAutomaticInvestingStore implements AutomaticInvestingStore
     private static function standbyRows(array $rows): array
     {
         /** @var list<object{id: string, party_id: string, business_campaign_id: string, settings_id: string, units: int|string, placed_at: string}> $rows */
-        return array_values(array_map(fn (object $row): array => ['id' => (string) $row->id, 'party_id' => (string) $row->party_id,
+        return array_map(fn (object $row): array => ['id' => (string) $row->id, 'party_id' => (string) $row->party_id,
             'campaign_id' => (string) $row->business_campaign_id, 'settings_id' => (string) $row->settings_id, 'units' => max(0, (int) $row->units),
-            'placed_at' => (string) date(DATE_ATOM, (int) strtotime((string) $row->placed_at))], $rows));
+            'placed_at' => (string) date(DATE_ATOM, (int) strtotime((string) $row->placed_at))], $rows);
     }
 
     /**
