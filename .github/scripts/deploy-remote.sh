@@ -122,10 +122,14 @@ fi
 # release never keeps one, whether it arrived in the source or was left behind.
 rm -f public/hot
 
+# The new PHP is already live once rsync lands, so migrate before the slow
+# asset build: a release that adds a table otherwise answers 500s for the
+# minute or two the build takes (5 Dec 2026, business_sites).
+"${PHP_BIN}" artisan migrate --force
+
 npm ci --no-audit --no-fund || npm install --no-audit --no-fund
 npm run build
 
-"${PHP_BIN}" artisan migrate --force
 "${PHP_BIN}" artisan config:cache
 "${PHP_BIN}" artisan isolation:check --expect="${EXPECTED_PROFILE}" --no-interaction
 

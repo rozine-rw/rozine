@@ -39,6 +39,7 @@ import type {
     ConflictReceipt,
     FileReportState,
     FlashVisit,
+    PinnedSite,
 } from '@/types/auditor';
 
 /**
@@ -75,6 +76,9 @@ type VisitSlots = {
     sealed: boolean;
     /** Whether the business file opens in full; past check-in it folds away so the step's task stays in view. */
     fileOpen: boolean;
+    /** Sites are pinned on site during fieldwork; every other step leaves the card out. */
+    pinsOpen: boolean;
+    onPins: (sites: PinnedSite[]) => void;
 };
 
 /** The file of a Flash audit worked on site: the visit's state lives here, above the sheet. */
@@ -83,6 +87,7 @@ function VisitFileSheet({
     ...props
 }: FileSheetProps & { visit: FlashVisit }) {
     const page = useFlashVisitPage(visit);
+    const [pinned, setPinned] = useState(props.pins?.sites ?? []);
 
     return (
         <FileSheet
@@ -94,10 +99,16 @@ function VisitFileSheet({
                         <FlashVisitPrimary page={page} primary={page.primary} />
                     ),
                 panel: (
-                    <FlashVisitPanel page={page} site={props.site ?? null} />
+                    <FlashVisitPanel
+                        page={page}
+                        site={props.site ?? null}
+                        pinned={pinned}
+                    />
                 ),
                 sealed: page.controller.visit.step === 'sealed',
                 fileOpen: page.controller.visit.step === 'accepted',
+                pinsOpen: page.controller.visit.step === 'checked_in',
+                onPins: setPinned,
             }}
         />
     );
@@ -313,9 +324,14 @@ function FileSheet({
                                   <SiteCard site={props.site} />
                               </div>
                           )}
-                    {props.pins !== undefined && props.pins !== null && (
-                        <BusinessSitesCard pins={props.pins} />
-                    )}
+                    {props.pins !== undefined &&
+                        props.pins !== null &&
+                        (slots === null || slots.pinsOpen) && (
+                            <BusinessSitesCard
+                                pins={props.pins}
+                                onChange={slots?.onPins}
+                            />
+                        )}
                     {slots === null || slots.fileOpen ? (
                         <FileReview
                             business={job.business}
