@@ -1,0 +1,130 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Application\Primary\Contracts\HoldingPayouts;
+use App\Models\AuditAssignment;
+use App\Models\BusinessCampaign;
+use App\Models\BusinessSite;
+use App\Models\PrimaryHolding;
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Support\InvestorWalletFixture;
+use Tests\Support\PrimaryIssuanceFixture;
+use Tests\Support\PrimaryReservationFixture;
+
+/*
+ * BRS v4.1 MAP-R02 / MAP-R03: the Portfolio map shows the businesses the Investor holds and the
+ * businesses raising now, as each business chose: Exact pins, a District circle, or nothing.
+ */
+
+/** @return array{user: User, campaign: BusinessCampaign, holdings: list<PrimaryHolding>} */
+function mapHeld(): array
+{
+    Carbon::setTestNow(CarbonImmutable::parse('2026-10-10 10:00:00', 'Africa/Kigali'));
+    PrimaryIssuanceFixture::close('2026-10-09T22:30:00+00:00', units: ['1000', '80', '1080'], buyers: ['solo', 'solo', 'other']);
+    $first = PrimaryHolding::query()->where('units', 1000)->sole();
+    $holdings = array_values(PrimaryHolding::query()->where('party_id', $first->party_id)->orderBy('principal', 'desc')->get()->all());
+
+    return ['user' => User::query()->where('party_id', $first->party_id)->sole(), 'campaign' => BusinessCampaign::query()->sole(), 'holdings' => $holdings];
+}
+
+function mapPin(string $businessId, string $label, float $latitude, float $longitude): BusinessSite
+{
+    $assignment = AuditAssignment::query()->where('business_id', $businessId)->firstOrFail();
+    $site = new BusinessSite;
+    $site->forceFill(['business_id' => $businessId, 'label' => $label, 'latitude' => $latitude, 'longitude' => $longitude, 'accuracy_m' => 10,
+        'street' => 'KG 7 Ave', 'district' => 'Gasabo', 'sells_direct' => true, 'assignment_id' => $assignment->id,
+        'pinned_by_user_id' => User::query()->value('id'), 'pinned_at' => now('UTC'), 'request_id' => (string) Str::uuid()])->save();
+
+    return $site;
+}
+
+function mapVisibility(string $businessId, ?string $visibility): void
+{
+    DB::table('business_profiles')->where('id', $businessId)->update(['map_visibility' => $visibility, 'map_visibility_set_at' => $visibility === null ? null : now('UTC')]);
+}
+
+/** @return array<string, mixed> */
+function mapProps(User $user): array
+{
+    $map = null;
+    test()->actingAs($user)->get(route('investor.portfolio'))->assertOk()
+        ->assertInertia(function (Assert $page) use (&$map): void {
+            $page->component('investor/portfolio')->missing('map')->reloadOnly('map', function (Assert $reload) use (&$map): void {
+                $map = $reload->toArray()['props']['map'];
+            });
+        });
+
+    return $map;
+}
+
+it('reads the map only when it is opened, and shows a held business at each exact site', function (): void {
+    ['user' => $user, 'campaign' => $campaign, 'holdings' => [$large, $small]] = mapHeld();
+    mapVisibility($campaign->business_id, 'exact');
+    $cafe = mapPin($campaign->business_id, 'Kimihurura café', -1.9536, 30.0911);
+    mapPin($campaign->business_id, 'Remera', -1.9590, 30.1120)->forceFill(['ended_at' => now('UTC'), 'end_reason' => 'closed'])->save();
+
+    $map = mapProps($user);
+
+    expect($map['centre'])->toBe(['latitude' => -1.9441, 'longitude' => 30.0619])
+        ->and($map['businesses'])->toHaveCount(1);
+    $business = $map['businesses'][0];
+    expect($business)->toMatchArray(['id' => $campaign->business_id, 'visibility' => 'exact', 'district_centre' => null, 'raising' => null])
+        ->and($business['sites'])->toBe([['id' => $cafe->id, 'label' => 'Kimihurura café', 'latitude' => -1.9536, 'longitude' => 30.0911,
+            'directions' => 'https://www.google.com/maps/dir/?api=1&destination=-1.9536,30.0911']])
+        ->and($business['held']['amount'])->toBe(['currency' => 'RWF', 'amount' => '5400000'])
+        ->and($business['held']['holdings'])->toEqualCanonicalizing([$large->id, $small->id])
+        ->and($business['held']['next_payout']['due_on'])->toStartWith('2026-11-10')
+        ->and($business['held']['link']['url'])->toStartWith('/investor/holdings/')
+        ->and(json_encode($map, JSON_THROW_ON_ERROR))->not->toContain('arrears');
+});
+
+it('draws a District only business as its district centre, and leaves Hidden or unchosen businesses off', function (): void {
+    ['user' => $user, 'campaign' => $campaign] = mapHeld();
+    mapPin($campaign->business_id, 'Kimihurura café', -1.9536, 30.0911);
+
+    mapVisibility($campaign->business_id, 'district');
+    $business = mapProps($user)['businesses'][0];
+    expect($business['visibility'])->toBe('district')->and($business['sites'])->toBe([])
+        ->and($business['district_centre'])->toBe(['latitude' => -1.88, 'longitude' => 30.13])
+        ->and(json_encode($business, JSON_THROW_ON_ERROR))->not->toContain('1.9536');
+
+    mapVisibility($campaign->business_id, 'hidden');
+    expect(mapProps($user)['businesses'])->toBe([]);
+    mapVisibility($campaign->business_id, null);
+    expect(mapProps($user)['businesses'])->toBe([]);
+    // Exact pin with no site pinned yet has nothing to draw.
+    BusinessSite::query()->update(['ended_at' => now('UTC'), 'end_reason' => 'closed']);
+    mapVisibility($campaign->business_id, 'exact');
+    expect(mapProps($user)['businesses'])->toBe([]);
+});
+
+it('drops a business once every instalment of the note is paid', function (): void {
+    ['user' => $user, 'campaign' => $campaign, 'holdings' => $holdings] = mapHeld();
+    mapVisibility($campaign->business_id, 'district');
+    $paid = Mockery::mock(HoldingPayouts::class);
+    $paid->allows('forHoldings')->andReturn(array_fill_keys(array_map(fn (PrimaryHolding $holding): string => $holding->id, $holdings),
+        [['recorded_at' => '2027-04-10T10:00:00Z', 'instalments' => [1, 2, 3, 4, 5, 6], 'principal' => '0', 'return' => '0', 'net' => '0']]));
+    app()->instance(HoldingPayouts::class, $paid);
+
+    expect(mapProps($user)['businesses'])->toBe([]);
+});
+
+it('shows a business raising now with its deal facts, to an Investor who holds nothing', function (): void {
+    $campaign = PrimaryReservationFixture::campaign();
+    $investor = InvestorWalletFixture::ready();
+
+    $map = mapProps($investor['user']);
+    expect($map['businesses'])->toHaveCount(1);
+    $business = $map['businesses'][0];
+    expect($business)->toMatchArray(['id' => $campaign->business_id, 'visibility' => 'district', 'held' => null, 'campaign_id' => $campaign->id])
+        ->and($business['raising'])->toMatchArray(['campaign_id' => $campaign->id, 'term_months' => 6,
+            'link' => ['url' => '/investor/deals/'.$campaign->id, 'method' => 'get']])
+        ->and($business['raising']['funded_pct'])->toBeString()
+        ->and($business['raising']['units_available'])->toBeString();
+});
