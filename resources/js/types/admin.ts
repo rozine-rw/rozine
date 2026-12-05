@@ -78,6 +78,7 @@ export type AdminOptionalSection =
     | 'mail_testers'
     | 'map_perks'
     | 'raise_flow'
+    | 'sandbox_measures'
     | 'access_requests'
     | 'users'
     | 'institutions'
@@ -3265,6 +3266,50 @@ export type AdminRaiseFlowProps = AdminFrameShellProps & {
     unfilled: { count: number; target: number };
     waitlist: { open: boolean };
     rows: RaiseFlowRow[];
+};
+
+/** One CMA sandbox measure (BRS v4.1 ADM-R12) with its target and 12-week trend. */
+export type SandboxMeasureKey =
+    | 'listing_to_disbursement'
+    | 'repeat_after_on_time'
+    | 'small_first_investment'
+    | 'automatic_money_share'
+    | 'automatic_kept_on'
+    | 'par30'
+    | 'return_vs_table'
+    | 'withdrawal_complaints_upheld'
+    | 'resale_fill'
+    | 'prospectus_corrections'
+    | 'retail_concentration'
+    | 'label_kept'
+    | 'above_capacity'
+    | 'cpa_on_time'
+    | 'reconciliation_variance'
+    | 'complaints_48h';
+
+/** Why a sandbox measure has no value yet. */
+export type SandboxMeasureGap =
+    | 'no_completed_payouts'
+    | 'complaints_have_no_topic'
+    | 'no_label_history'
+    | 'checked_at_signing'
+    | 'no_monthly_due_dates';
+
+export type SandboxMeasure = {
+    key: SandboxMeasureKey;
+    compare: '<=' | '>=' | '<' | '>' | '=';
+    target: number;
+    unit: 'hours' | 'percent' | 'points' | 'count';
+    value: number | null;
+    status: 'green' | 'red' | 'none';
+    not_measured: SandboxMeasureGap | null;
+    trend: { week_start: string; value: number | null }[];
+};
+
+/** Admin › Sandbox measures (BRS v4.1 ADM-R12); the CMA supervisor seat sees it read-only. */
+export type AdminSandboxMeasuresProps = AdminFrameShellProps & {
+    measured_at: string | null;
+    measures: SandboxMeasure[];
 };
 
 /** Admin › Map, alerts and perks (BRS v4.1 ADM-R13). No investor location appears anywhere. */

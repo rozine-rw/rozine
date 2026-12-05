@@ -32,6 +32,7 @@ import complaints from './complaints'
 import systemHealth from './system-health'
 import mapPerks from './map-perks'
 import raiseFlow from './raise-flow'
+import sandboxMeasures from './sandbox-measures'
 import roleApplications from './role-applications'
 import investorVerifications from './investor-verifications'
 import stagingMailTesters from './staging-mail-testers'
@@ -152,6 +153,7 @@ const staffNamespace = {
     systemHealth: Object.assign(systemHealth, systemHealth),
     mapPerks: Object.assign(mapPerks, mapPerks),
     raiseFlow: Object.assign(raiseFlow, raiseFlow),
+    sandboxMeasures: Object.assign(sandboxMeasures, sandboxMeasures),
     roleApplications: Object.assign(roleApplications, roleApplications),
     investorVerifications: Object.assign(investorVerifications, investorVerifications),
     stagingMailTesters: Object.assign(stagingMailTesters, stagingMailTesters),

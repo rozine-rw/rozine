@@ -2275,6 +2275,74 @@ const fr: Catalog = {
     'admin.raise_flow.opened_at_once': 'Ouverte tout de suite',
     'admin.raise_flow.scheduled_after': 'Programmée, ouverte après {delay}',
     'admin.raise_flow.past_day_limit': 'Après le jour 30',
+    'admin.nav.sandbox_measures': 'Mesures du bac à sable',
+    'admin.section.sandbox_measures.title': 'Mesures du bac à sable',
+    'admin.section.sandbox_measures.subtitle':
+        'Chaque mesure promise à la CMA, avec son objectif et sa tendance',
+    'admin.section.sandbox_measures.search': 'Rechercher',
+    'admin.sandbox_measures.week':
+        'Cette semaine (depuis le {week}), calculée chaque jour à 06 h 00, heure de Kigali. L’export mensuel pour la CMA reprend ces chiffres.',
+    'admin.sandbox_measures.not_yet':
+        'Pas encore mesuré. Le premier calcul a lieu à 06 h 00, heure de Kigali.',
+    'admin.sandbox_measures.table': 'Mesures promises à la CMA',
+    'admin.sandbox_measures.col.measure': 'Mesure',
+    'admin.sandbox_measures.col.target': 'Objectif',
+    'admin.sandbox_measures.col.value': 'Actuel',
+    'admin.sandbox_measures.col.trend': '12 semaines',
+    'admin.sandbox_measures.none': '—',
+    'admin.sandbox_measures.unit.hours': '{value} h',
+    'admin.sandbox_measures.unit.percent': '{value} %',
+    'admin.sandbox_measures.unit.points': '{value} pts',
+    'admin.sandbox_measures.unit.count': '{value}',
+    'admin.sandbox_measures.compare.at_most': '{target} ou moins',
+    'admin.sandbox_measures.compare.at_least': 'Au moins {target}',
+    'admin.sandbox_measures.compare.below': 'Moins de {target}',
+    'admin.sandbox_measures.compare.above': 'Plus de {target}',
+    'admin.sandbox_measures.compare.exactly': '{target}',
+    'admin.sandbox_measures.status.green': 'Objectif atteint',
+    'admin.sandbox_measures.status.red': 'Objectif manqué',
+    'admin.sandbox_measures.trend_label': '{measure}, 12 dernières semaines',
+    'admin.sandbox_measures.measure.listing_to_disbursement':
+        'Délai médian entre publication et versement',
+    'admin.sandbox_measures.measure.repeat_after_on_time':
+        'Entreprises remboursant à temps qui lèvent à nouveau',
+    'admin.sandbox_measures.measure.small_first_investment':
+        'Investisseurs dont le premier investissement était de 50 000 RWF ou moins',
+    'admin.sandbox_measures.measure.automatic_money_share':
+        'Argent levé par l’investissement automatique',
+    'admin.sandbox_measures.measure.automatic_kept_on':
+        'Investisseurs ayant toujours l’investissement automatique après 3 mois',
+    'admin.sandbox_measures.measure.par30': 'PAR30',
+    'admin.sandbox_measures.measure.return_vs_table':
+        'Rendement reçu par rapport au taux du barème',
+    'admin.sandbox_measures.measure.withdrawal_complaints_upheld':
+        'Plaintes fondées : engagement non retirable à temps',
+    'admin.sandbox_measures.measure.resale_fill':
+        'Délai médian de revente, notes Strong et Stable',
+    'admin.sandbox_measures.measure.prospectus_corrections':
+        'Prospectus nécessitant une correction des chiffres d’origine',
+    'admin.sandbox_measures.measure.retail_concentration':
+        'Investisseurs particuliers avec au plus 25 % dans une entreprise après 6 mois',
+    'admin.sandbox_measures.measure.label_kept':
+        'Entreprises qui gardent ou améliorent leur label',
+    'admin.sandbox_measures.measure.above_capacity':
+        'Notes émises au-delà de la capacité vérifiée',
+    'admin.sandbox_measures.measure.cpa_on_time':
+        'Vérifications mensuelles CPA à temps',
+    'admin.sandbox_measures.measure.reconciliation_variance':
+        'Écarts significatifs de rapprochement quotidien, 30 derniers jours',
+    'admin.sandbox_measures.measure.complaints_48h':
+        'Plaintes résolues sous 48 heures',
+    'admin.sandbox_measures.reason.no_completed_payouts':
+        'Mesuré dès que les versements aux investisseurs sont enregistrés sur des notes terminées.',
+    'admin.sandbox_measures.reason.complaints_have_no_topic':
+        'Les plaintes n’enregistrent pas encore de sujet, elles ne peuvent donc pas être comptées.',
+    'admin.sandbox_measures.reason.no_label_history':
+        'Mesuré dès que les entreprises ont une deuxième notation à comparer.',
+    'admin.sandbox_measures.reason.checked_at_signing':
+        'La signature refuse une note au-delà de la capacité vérifiée ; pas encore comptée à part.',
+    'admin.sandbox_measures.reason.no_monthly_due_dates':
+        'Les échéances des vérifications mensuelles ne sont pas encore enregistrées.',
     'admin.nav.system_health': 'État du système',
     'admin.section.system_health.title': 'État du système',
     'admin.section.system_health.subtitle':
