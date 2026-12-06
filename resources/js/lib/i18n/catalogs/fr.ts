@@ -2778,6 +2778,8 @@ const fr: Catalog = {
         'Une levée atteint son objectif',
     'admin.messaging.trigger.business.raise_opened':
         'Une levée programmée s’ouvre',
+    'admin.messaging.trigger.business.raise_cancelled_missed_final':
+        'Une nouvelle levée est annulée après une dernière échéance manquée',
     'admin.messaging.trigger.business.raise_refresh_due':
         'Une levée programmée attend depuis 14 jours',
     'admin.messaging.trigger.business.disbursement_sent':
@@ -9738,6 +9740,10 @@ const fr: Catalog = {
         'Levée entièrement financée',
     'investor.notices.business.raise_funded.body':
         '{title} a atteint son objectif de {principal}. Rozine prépare maintenant le versement sur votre compte.',
+    'investor.notices.business.raise_cancelled_missed_final.title':
+        'Levée annulée et remboursée',
+    'investor.notices.business.raise_cancelled_missed_final.body':
+        '{title} a été annulée car la dernière échéance de votre note en cours n’a pas été payée à sa date. Les investisseurs ont été remboursés de {committed} en totalité.',
     'investor.notices.business.raise_opened.title': 'Votre levée est ouverte',
     'investor.notices.business.raise_opened.body':
         '{title} est maintenant ouverte aux investisseurs pendant 30 jours. L’argent de l’investissement automatique était prêt.',

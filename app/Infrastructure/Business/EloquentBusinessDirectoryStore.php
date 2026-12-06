@@ -93,7 +93,7 @@ final class EloquentBusinessDirectoryStore implements BusinessDirectoryStore
         $closed = $campaigns->filter(fn (BusinessCampaign $campaign): bool => $closures->has($campaign->id))->map(function (BusinessCampaign $campaign) use ($closures, $title): array {
             $closure = (array) $closures->get($campaign->id);
             $command = match ($closure['phase']) {
-                'cancelled' => 'campaign.cancel',
+                'cancelled', 'missed_final' => 'campaign.cancel',
                 'expired' => 'campaign.expire',
                 'failed_closing' => 'campaign.failed_closing',
                 default => throw new RuntimeException('CAMPAIGN_CLOSURE_INTEGRITY_FAILED'),

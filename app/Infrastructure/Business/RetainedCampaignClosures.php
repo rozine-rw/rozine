@@ -30,8 +30,13 @@ final class RetainedCampaignClosures implements CampaignClosureEvidence
         if ($closure !== null) {
             $this->verify($closure, $campaign);
         }
+        $payload = $closure?->payload;
+        // A raise the system cancelled for a missed final instalment reads as cancelled everywhere (REP-R03).
+        if (($payload['phase'] ?? null) === 'missed_final') {
+            $payload = [...$payload, 'phase' => 'cancelled', 'cause' => 'missed_final_instalment'];
+        }
 
-        return $closure?->payload;
+        return $payload;
     }
 
     /** @return array<string, string> */
@@ -59,7 +64,7 @@ final class RetainedCampaignClosures implements CampaignClosureEvidence
             || ($payload['business_id'] ?? null) !== $campaign->business_id || $closure->business_id !== $campaign->business_id
             || ($payload['exposure_reservation_id'] ?? null) !== $campaign->exposure_reservation_id || $closure->exposure_reservation_id !== $campaign->exposure_reservation_id
             || ($payload['principal_released'] ?? null) !== $campaign->principal || $closure->principal !== $campaign->principal
-            || ($payload['phase'] ?? null) !== $closure->phase || ! in_array($closure->phase, ['cancelled', 'expired', 'failed_closing'], true)
+            || ($payload['phase'] ?? null) !== $closure->phase || ! in_array($closure->phase, ['cancelled', 'expired', 'failed_closing', 'missed_final'], true)
             || ($payload['closed_at'] ?? null) !== $closure->closed_at->toIso8601String()
             || ($payload['actor_user_id'] ?? null) !== $closure->actor_user_id
             || ($payload['revision'] ?? null) !== 2) {
