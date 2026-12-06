@@ -6,8 +6,10 @@ namespace App\Application\Operations;
 
 use App\Application\Business\Contracts\RepeatRaiseHistory;
 use App\Application\Identity\AuthorizeStaffPermission;
+use App\Application\Operations\Contracts\ReconciliationStore;
 use App\Application\Operations\Contracts\SandboxMeasureStore;
 use App\Application\Operations\Contracts\StaffServicingStore;
+use App\Domain\Operations\ReconciliationBalances;
 use App\Domain\Operations\SandboxMeasures;
 use Carbon\CarbonImmutable;
 
@@ -26,7 +28,7 @@ use Carbon\CarbonImmutable;
  * @phpstan-import-type Note from \App\Domain\Business\RepeatRaiseWait
  *
  * @phpstan-type Measure array{key: string, compare: string, target: float, unit: string, value: ?float, status: string,
- *     not_measured: ?string, trend: list<array{week_start: string, value: ?float}>}
+ *     not_measured: ?string, window: string, trend: list<array{week_start: string, value: ?float}>}
  * @phpstan-type Measures array{measured_at: ?string, measures: list<Measure>}
  */
 final readonly class MeasureSandbox
@@ -34,7 +36,7 @@ final readonly class MeasureSandbox
     private const int WEEKS = 12;
 
     public function __construct(private SandboxMeasureStore $store, private RepeatRaiseHistory $history, private StaffServicingStore $servicing,
-        private AuthorizeStaffPermission $staff) {}
+        private AuthorizeStaffPermission $staff, private ReconciliationStore $reconciliation) {}
 
     /**
      * Works out every measure now and keeps it as this Kigali week's value.
@@ -48,6 +50,10 @@ final readonly class MeasureSandbox
             'repeat_after_on_time' => $this->repeatAfterOnTime($now), 'par30' => $this->par30()];
         foreach (array_keys(SandboxMeasures::NOT_MEASURED) as $key) {
             $values[$key] = null;
+        }
+        // No variance and no day the accounts could be reconciled is "not reconciled", never a green zero.
+        if ($values['reconciliation_variance'] === 0.0 && ! $this->reconciled($now)) {
+            $values['reconciliation_variance'] = null;
         }
         $this->store->save($this->weekStart($now), $values, $now->toIso8601String());
 
@@ -65,7 +71,7 @@ final readonly class MeasureSandbox
         foreach (SandboxMeasures::CATALOGUE as $key => $target) {
             $value = $latest['values'][$key] ?? null;
             $measures[] = ['key' => $key, 'compare' => $target['compare'], 'target' => $target['target'], 'unit' => $target['unit'],
-                'value' => $value, 'status' => SandboxMeasures::status($key, $value), 'not_measured' => SandboxMeasures::NOT_MEASURED[$key] ?? null,
+                'value' => $value, 'status' => SandboxMeasures::status($key, $value), 'not_measured' => SandboxMeasures::gap($key, $value), 'window' => SandboxMeasures::WINDOWS[$key],
                 'trend' => array_map(fn (array $week): array => ['week_start' => $week['week_start'], 'value' => $week['values'][$key] ?? null], $weeks)];
         }
 
@@ -123,6 +129,12 @@ final readonly class MeasureSandbox
         }
 
         return $onTime;
+    }
+
+    /** Whether yesterday's Kigali cutoff had every covered account reported, so a day could be reconciled. */
+    private function reconciled(CarbonImmutable $now): bool
+    {
+        return ReconciliationBalances::complete($this->reconciliation->accounts($now->setTimezone('Africa/Kigali')->subDay()->endOfDay()));
     }
 
     private function par30(): ?float

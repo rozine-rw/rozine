@@ -56,10 +56,12 @@ final class EloquentSandboxMeasureStore implements SandboxMeasureStore
                 WHERE NOT EXISTS (SELECT 1 FROM institutional_investors institutions WHERE institutions.party_id = investors.party_id)',
                 [$at->subMonthsNoOverflow(6)->toIso8601String()])),
             'reconciliation_variance' => (float) DB::table('reconciliation_variances')->where('business_date', '>=', $at->subDays(30)->toDateString())->count(),
-            'complaints_48h' => $this->number(DB::selectOne("SELECT 100.0 * avg(CASE WHEN EXISTS (SELECT 1 FROM complaint_messages messages
-                    WHERE messages.complaint_id = complaints.id AND messages.resolves AND messages.created_at <= complaints.created_at + interval '48 hours')
-                THEN 1 ELSE 0 END) AS value FROM complaints WHERE complaints.created_at >= ? AND complaints.created_at <= ?",
-                [$since, $at->subHours(48)->toIso8601String()])),
+            // A complaint counts once it was resolved inside 48 hours or its 48 hours have run out (QA #1011).
+            'complaints_48h' => $this->number(DB::selectOne("SELECT 100.0 * avg(CASE WHEN in_time THEN 1 ELSE 0 END) AS value FROM (
+                SELECT complaints.created_at, EXISTS (SELECT 1 FROM complaint_messages messages WHERE messages.complaint_id = complaints.id
+                    AND messages.resolves AND messages.created_at <= complaints.created_at + interval '48 hours') AS in_time
+                FROM complaints WHERE complaints.created_at >= ? AND complaints.created_at <= ?) due
+                WHERE in_time OR due.created_at <= ?", [$since, $at->toIso8601String(), $at->subHours(48)->toIso8601String()])),
         ];
     }
 

@@ -26,7 +26,10 @@ const COMPARE = {
     '=': 'exactly',
 } as const satisfies Record<SandboxMeasure['compare'], string>;
 
-/** A 12-week line of a measure's weekly values; weeks with no value leave a gap. */
+/**
+ * A 12-week line of a measure's weekly values; weeks with no value leave a gap. One week alone has
+ * no line yet, so it says so rather than leaving the column blank (QA #1011).
+ */
 function Trend({
     trend,
     label,
@@ -34,12 +37,19 @@ function Trend({
     trend: SandboxMeasure['trend'];
     label: string;
 }) {
+    const { t } = useTranslation();
     const values = trend
         .map((week) => week.value)
         .filter((value): value is number => value !== null);
 
     if (values.length < 2) {
-        return null;
+        return (
+            <span className="text-[11.5px] text-rz-secondary">
+                {values.length === 1
+                    ? t('admin.sandbox_measures.trend_first')
+                    : t('admin.sandbox_measures.none')}
+            </span>
+        );
     }
 
     const low = Math.min(...values);
@@ -141,6 +151,11 @@ export default function AdminSandboxMeasures(props: AdminSandboxMeasuresProps) {
                             <span role="cell" className="min-w-0">
                                 <span className="block text-[12.5px] font-semibold text-rz-ink">
                                     {name}
+                                </span>
+                                <span className="block text-[11.5px] text-rz-secondary">
+                                    {t(
+                                        `admin.sandbox_measures.window.${measure.window}`,
+                                    )}
                                 </span>
                                 {measure.not_measured !== null ? (
                                     <span className="block text-[11.5px] text-rz-secondary">
