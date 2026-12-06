@@ -30,13 +30,13 @@ final class EloquentMarketBalanceStore implements MarketBalanceStore
             $reservation = BusinessExposureReservation::query()->find($release->exposure_reservation_id);
             $quoteId = $reservation?->payload['quote_id'] ?? null;
             $quote = is_string($quoteId) ? BusinessApplicationQuote::query()->whereKey($quoteId)->first() : null;
-            if ($quote === null) {
-                continue;
+            // A release is always accepted on a quote; one whose quote is gone is left out rather than counted as nothing.
+            if ($quote !== null) {
+                $raises[] = ['business_id' => $release->business_id, 'units' => (int) data_get($quote->payload, 'result.capacity.offer.units', 0),
+                    'band' => strtolower((string) data_get($quote->payload, 'result.scorecard.band', '')),
+                    'term_months' => $this->term($release->business_application_id),
+                    'industry' => (string) (DB::table('business_profiles')->where('id', $release->business_id)->value('profile->industry') ?? ''), 'kind' => 'released'];
             }
-            $raises[] = ['business_id' => $release->business_id, 'units' => (int) data_get($quote->payload, 'result.capacity.offer.units', 0),
-                'band' => strtolower((string) data_get($quote->payload, 'result.scorecard.band', '')),
-                'term_months' => $this->term($release->business_application_id),
-                'industry' => (string) (DB::table('business_profiles')->where('id', $release->business_id)->value('profile->industry') ?? ''), 'kind' => 'released'];
         }
         $waiting = DB::table('scheduled_raises')
             ->whereNotExists(fn (QueryBuilder $query): QueryBuilder => $query->selectRaw('1')->from('scheduled_raise_outcomes')
