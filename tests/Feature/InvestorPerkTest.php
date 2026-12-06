@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Application\Business\SignBusinessProspectus;
 use App\Application\Perks\ManageInvestorPerks;
+use App\Application\Perks\ReviewPerkClaims;
 use App\Domain\Operations\CommandRejection;
 use App\Models\BusinessSite;
 use App\Models\InvestorPerk;
@@ -275,4 +276,16 @@ it('uses the median commitment of the last 90 days once Rozine has 90 days of co
     // Only the three recent commitments count: their median is the 600-unit one, RWF 3,000,000.
     expect(app(ManageInvestorPerks::class)->listing($job['owner']->id, 1, $job['business'], $job['application'])['basis']['median_commitment'])
         ->toBe('3000000');
+});
+
+it('refuses claim answers, decisions and pause lifts for claims and pauses that do not exist', function (): void {
+    $job = perkJob();
+    $assignment = $job['fixture']['assignment']->id;
+    $missing = strtolower((string) Str::ulid());
+
+    expect(refusal(fn () => app(ReviewPerkClaims::class)->answer($job['owner']->id, 1, $job['business'], $missing, 'Receipt 1'))->reason)->toBe('PERK_CLAIM_NOT_FOUND');
+    actingAs($job['partner'])->postJson(route('auditor.jobs.perk-claims.decide', ['assignment' => $assignment, 'claim' => $missing]), ['decision' => 'upheld'])
+        ->assertNotFound();
+    actingAs($job['partner'])->postJson(route('auditor.jobs.perk-pauses.resume', ['assignment' => $assignment, 'pause' => $missing]), ['briefed' => true, 'displayed' => true])
+        ->assertNotFound();
 });
