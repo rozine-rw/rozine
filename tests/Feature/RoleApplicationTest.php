@@ -907,3 +907,74 @@ it('keeps the contact adopted at approval, ignoring a second adoption and detail
     $contacts->adopt((string) Str::ulid(), (string) $this->person->party_id, ['email' => 'not an email', 'phone' => '12']);
     expect(BusinessContactVersion::query()->sole()->payload)->toBe($adopted->payload);
 });
+
+it('refuses role application writes it cannot tie to one person, their current role or the request first sent', function (): void {
+    $store = app(RoleApplicationStore::class);
+    $save = fn (User $user, int $context, int $expected = 0, ?string $request = null, array $answers = []): array => $store->save($user->id, $context, $expected,
+        'business', 'company', companyAnswers($answers), $request ?? (string) Str::uuid());
+
+    $unlinked = User::factory()->create();
+    expect(fn () => $save($unlinked, $unlinked->context_revision))->toThrow(IdentityViolation::class, 'IDENTITY_NOT_LINKED')
+        ->and(fn () => $save($this->person, $this->person->context_revision + 1))->toThrow(IdentityViolation::class, 'ACTIVE_ROLE_REVISION_CONFLICT');
+    $organisation = User::factory()->create(['party_id' => Party::factory()->create(['kind' => 'organization'])->id]);
+    expect(fn () => $save($organisation, $organisation->context_revision))->toThrow(IdentityViolation::class, 'PARTY_AUTHORITY_REQUIRED');
+
+    kycSent($this->person);
+    $context = $this->person->refresh()->context_revision;
+    expect($save($this->person, $context, 5)['code'])->toBe('VERSION_CONFLICT');
+    $request = (string) Str::uuid();
+    expect($save($this->person, $context, 0, $request)['status'])->toBe('completed')
+        ->and($save($this->person, $context, 0, $request, ['legal_name' => 'Another Name Ltd'])['code'])->toBe('IDEMPOTENCY_CONFLICT');
+
+    approveKyc($this, $this->officer, InvestorVerification::query()->where('party_id', $this->person->party_id)->sole());
+    $application = businessSent($this, $this->person);
+    decideApplication($this, $this->officer, $application, 'approve')->assertSessionHasNoErrors();
+    $person = $this->person->refresh();
+    expect($save($person, $person->context_revision, $application->refresh()->revision)['code'])->toBe('ROLE_ALREADY_HELD');
+});
+
+it('refuses to approve an application it cannot pin on one account, one that is incomplete or one whose document is missing, and replays only the same decision', function (): void {
+    $store = app(RoleApplicationStore::class);
+    approveKyc($this, $this->officer, kycSent($this->person));
+    $application = businessSent($this, $this->person);
+    $decide = fn (string $decision = 'approve', ?string $request = null, string $note = '', ?Closure $switch = null): array => $store->decide($this->officer->id,
+        $application->id, $application->refresh()->revision, $decision, $note, $request ?? (string) Str::uuid(), $switch ?? fn (array $approval): ?string => null);
+
+    // A second account on the same person: Compliance cannot tell whose role to switch.
+    $second = User::factory()->create(['party_id' => $this->person->party_id]);
+    expect($decide()['code'])->toBe('IDENTITY_RECONCILIATION_REQUIRED');
+    $second->forceFill(['party_id' => null])->save();
+
+    $state = $application->refresh()->state;
+    $application->forceFill(['state' => [...$state, 'answers' => [...$state['answers'], 'company' => [...$state['answers']['company'], 'district' => 'Nowhere']]]])->save();
+    expect($decide()['code'])->toBe('APPLICATION_INCOMPLETE');
+
+    $documents = $state['documents'];
+    $documents['articles'] = strtolower((string) Str::ulid());
+    $application->forceFill(['state' => [...$state, 'documents' => $documents]])->save();
+    expect($decide()['code'])->toBe('APPLICATION_DOCUMENT_INTEGRITY_FAILED');
+
+    // The role switch itself refuses: the decision is refused with its reason.
+    $application->forceFill(['state' => $state])->save();
+    expect($decide(switch: fn (array $approval): never => throw new IdentityViolation('ROLE_MEMBERSHIP_REQUIRED'))['code'])->toBe('ROLE_MEMBERSHIP_REQUIRED');
+
+    $request = (string) Str::uuid();
+    expect($decide('reject', $request, 'Not a fit.')['code'])->toBe('APPLICATION_REJECTED')
+        ->and($decide('reject', $request, 'Another reason.')['code'])->toBe('IDEMPOTENCY_CONFLICT');
+});
+
+it('refuses to serve a document whose stored bytes no longer match their fingerprint', function (): void {
+    kycSent($this->person);
+    $this->actingAs($this->person)->post(route('role-application.save'), [...roleEnvelope($this->person), 'role' => 'business', 'step' => 'company', 'answers' => companyAnswers()])
+        ->assertSessionHasNoErrors();
+    $application = RoleApplication::query()->where('party_id', $this->person->party_id)->sole();
+    $document = (new RoleApplicationDocument)->forceFill(['role_application_id' => $application->id, 'slot' => 'articles', 'filename' => 'articles.pdf',
+        'media_type' => 'application/pdf', 'size_bytes' => 16, 'content' => "%PDF-1.4\nchanged", 'sha256' => hash('sha256', "%PDF-1.4\noriginal"),
+        'actor_user_id' => $this->person->id, 'created_at' => now()]);
+    $document->save();
+    $id = $document->id;
+    $state = $application->state;
+    $application->forceFill(['state' => [...$state, 'documents' => ['articles' => $id]]])->save();
+
+    expect(fn () => app(RoleApplicationStore::class)->ownDocument($this->person->id, 'articles'))->toThrow(CommandRejection::class, 'APPLICATION_DOCUMENT_INTEGRITY_FAILED');
+});
