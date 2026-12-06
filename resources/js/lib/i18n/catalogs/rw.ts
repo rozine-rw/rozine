@@ -2764,6 +2764,8 @@ const rw: Catalog = {
         'Ikusanya rigeze ku ntego yaryo',
     'admin.messaging.trigger.business.raise_opened':
         'Ikusanya ryateganyijwe rirafunguka',
+    'admin.messaging.trigger.business.raise_cancelled_missed_final':
+        'Ikusanya rishya rihagaritswe nyuma yo kutishyura icyiciro cya nyuma',
     'admin.messaging.trigger.business.raise_refresh_due':
         'Ikusanya ryateganyijwe rimaze iminsi 14 ritegereje',
     'admin.messaging.trigger.business.disbursement_sent':
@@ -9698,6 +9700,10 @@ const rw: Catalog = {
     'investor.notices.business.raise_funded.title': 'Ikusanyamari ryuzuye',
     'investor.notices.business.raise_funded.body':
         '{title} yageze ku ntego yayo ya {principal}. Rozine iri gutegura kohereza amafaranga kuri konti yawe.',
+    'investor.notices.business.raise_cancelled_missed_final.title':
+        'Ikusanya ryahagaritswe, amafaranga asubizwa',
+    'investor.notices.business.raise_cancelled_missed_final.body':
+        '{title} ryahagaritswe kuko icyiciro cya nyuma cy’inguzanyo yawe iriho kitishyuwe ku itariki yacyo. Abashoramari basubijwe {committed} yose.',
     'investor.notices.business.raise_opened.title': 'Ikusanya ryawe ryafunguwe',
     'investor.notices.business.raise_opened.body':
         '{title} ubu rifunguriwe abashoramari iminsi 30. Amafaranga y’ishoramari ryikora yari ahari.',

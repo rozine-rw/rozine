@@ -473,6 +473,11 @@ const TONES: Record<InvestorNotice['kind'], Tone> = {
             </>
         ),
     },
+    'business.raise_cancelled_missed_final': {
+        bar: 'bg-[#b3383c]',
+        tile: 'bg-[rgba(179,56,60,.1)] text-[#b3383c] dark:text-rz-danger-text',
+        icon: <path d="M8 8l8 8M16 8l-8 8" {...stroke} />,
+    },
     'business.raise_expired': {
         bar: 'bg-[#b07a12]',
         tile: 'bg-[rgba(176,122,18,.12)] text-[#b07a12]',
@@ -1221,6 +1226,17 @@ function body(
                       job: t(JOB_OFFERED_TYPE[notice.facts.type]),
                   });
         }
+        case 'business.raise_cancelled_missed_final':
+            return t(
+                'investor.notices.business.raise_cancelled_missed_final.body',
+                {
+                    title: notice.facts.title,
+                    committed: formatRwf({
+                        currency: 'RWF',
+                        amount: notice.facts.committed,
+                    }),
+                },
+            );
         case 'business.raise_expired':
             return t('investor.notices.business.raise_expired.body', {
                 title: notice.facts.title,

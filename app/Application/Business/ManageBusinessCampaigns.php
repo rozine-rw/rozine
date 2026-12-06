@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Application\Business;
 
 use App\Application\Business\Contracts\BusinessCampaignStore;
+use App\Application\Business\Contracts\RepeatRaiseHistory;
+use App\Domain\Business\RepeatRaiseWait;
 
 final class ManageBusinessCampaigns
 {
-    public function __construct(private BusinessCampaignStore $store) {}
+    public function __construct(private BusinessCampaignStore $store, private RepeatRaiseHistory $history) {}
 
     /** @return array<string, mixed> */
     public function release(int $userId, string $applicationId, int $revision, string $reason, string $requestId): array
@@ -55,5 +57,25 @@ final class ManageBusinessCampaigns
     public function expireDue(int $limit): int
     {
         return $this->store->expireDue($limit);
+    }
+
+    /**
+     * Cancels every open repeat raise whose Business missed its current note's final instalment,
+     * refunding each investor in full (BRS v4.1 REP-R03, REP-R06). Returns how many it cancelled.
+     */
+    public function cancelMissedFinal(): int
+    {
+        $today = now('Africa/Kigali')->toDateString();
+        $cancelled = 0;
+        $notes = [];
+        foreach ($this->store->openRepeatCandidates() as $candidate) {
+            $notes[$candidate['business_id']] ??= $this->history->forBusiness($candidate['business_id'])['notes'];
+            if (RepeatRaiseWait::release($notes[$candidate['business_id']], $candidate['campaign_id'], $today) === 'cancel'
+                && $this->store->cancelForMissedFinal($candidate['campaign_id'])) {
+                $cancelled++;
+            }
+        }
+
+        return $cancelled;
     }
 }
