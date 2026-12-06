@@ -28,6 +28,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
@@ -333,6 +334,27 @@ it('seals a failed visit as a red flag for staff', function (): void {
     $row = collect(auditVisitRegister($fixture['staff']))->firstWhere('id', $assignment->id);
     expect($row['status'])->toBe('escalated')
         ->and($row['links']['business'])->toBe(['url' => '/admin/businesses/'.$fixture['business'], 'method' => 'get']);
+
+    // The partner's next visit to the business reads the failed one back, with its findings, as a flag.
+    $again = flashVisitRepeat($assignment);
+    Fixture::respond($user, $again);
+    $this->actingAs($user)->get('/auditor/jobs/'.$again->id)->assertOk()->assertInertia(fn (Assert $page): Assert => $page
+        ->where('file.history.last_audit.summary', 'Fail: The shop holds a fraction of the stock its records show.')
+        ->where('file.history.flags', fn (Collection $flags): bool => $flags->count() === 1 && str_contains((string) $flags->first(), 'Fail: The shop')));
+});
+
+it('keeps a partner on the Flash audit they took when the staff e-mail cannot be sent', function (): void {
+    $fixture = Fixture::make(1);
+    $user = $fixture['partners'][0]['user'];
+    $assignment = Fixture::request($fixture);
+    app()->instance(AuditDispatchAlerts::class, Mockery::mock(AuditDispatchAlerts::class, fn ($mock) => $mock->shouldReceive('flashVisit')->andThrow(new RuntimeException('Mail is down.'))));
+    app()->forgetInstance(AuditAssignmentStore::class);
+    $log = Log::spy();
+
+    Fixture::respond($user, $assignment);
+
+    expect($assignment->refresh()->status)->toBe('accepted');
+    $log->shouldHaveReceived('error', ['Mail is down.', Mockery::any()]);
 });
 
 it('refuses a visit on work that is not an on-site Flash visit and keeps photos to their limits', function (): void {
