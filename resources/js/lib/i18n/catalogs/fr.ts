@@ -1210,6 +1210,11 @@ const fr: Catalog = {
     'business.rating.band.weak': 'Faible',
     'business.rating.band.distressed': 'En difficulté',
     'business.home.raising_now': 'Levée en cours',
+    'business.waitlist.kicker': 'Sur la liste d’attente',
+    'business.waitlist.title': 'Numéro {position} · début prévu le {date}',
+    'business.waitlist.body':
+        'L’argent des investisseurs finance d’abord les levées déjà approuvées, les nouvelles entreprises entrent donc à tour de rôle. La visite de votre partenaire d’audit est réservée quand votre tour vient. Vous ne payez rien pendant l’attente.',
+    'business.waitlist.leave': 'Quitter la liste d’attente',
     'business.home.funded_progress': 'Progression du financement de {title}',
     'business.home.raised_of': '{raised} sur {target}',
     'business.home.investors_link': '{count} investisseurs ›',
@@ -2778,6 +2783,12 @@ const fr: Catalog = {
         'Une levée atteint son objectif',
     'admin.messaging.trigger.business.raise_opened':
         'Une levée programmée s’ouvre',
+    'admin.messaging.trigger.business.waitlist_joined':
+        'Une nouvelle entreprise rejoint la liste d’attente',
+    'admin.messaging.trigger.business.waitlist_rescheduled':
+        'La date de début prévue d’une entreprise en attente change',
+    'admin.messaging.trigger.business.waitlist_released':
+        'Une entreprise en attente est libérée et sa visite réservée',
     'admin.messaging.trigger.business.raise_cancelled_missed_final':
         'Une nouvelle levée est annulée après une dernière échéance manquée',
     'admin.messaging.trigger.business.raise_refresh_due':
@@ -9742,6 +9753,17 @@ const fr: Catalog = {
         '{title} a atteint son objectif de {principal}. Rozine prépare maintenant le versement sur votre compte.',
     'investor.notices.business.raise_cancelled_missed_final.title':
         'Levée annulée et remboursée',
+    'investor.notices.business.waitlist_joined.title':
+        'Vous êtes sur la liste d’attente',
+    'investor.notices.business.waitlist_joined.body':
+        'Les nouvelles entreprises entrent à tour de rôle pendant que les levées approuvées attendent l’argent des investisseurs. Votre début est prévu le {date}. Vous ne payez rien pendant l’attente.',
+    'investor.notices.business.waitlist_rescheduled.title':
+        'Votre date de début a changé',
+    'investor.notices.business.waitlist_rescheduled.body':
+        'Votre début est maintenant prévu le {date}.',
+    'investor.notices.business.waitlist_released.title': 'Votre tour est venu',
+    'investor.notices.business.waitlist_released.body':
+        'Vous avez quitté la liste d’attente le {date}. La revue de vos relevés par votre partenaire d’audit est en cours de réservation.',
     'investor.notices.business.raise_cancelled_missed_final.body':
         '{title} a été annulée car la dernière échéance de votre note en cours n’a pas été payée à sa date. Les investisseurs ont été remboursés de {committed} en totalité.',
     'investor.notices.business.raise_opened.title': 'Votre levée est ouverte',

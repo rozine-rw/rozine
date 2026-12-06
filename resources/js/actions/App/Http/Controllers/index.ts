@@ -72,6 +72,7 @@ import AuditorBusinessSiteController from './AuditorBusinessSiteController'
 import AuditorInvestorPerkController from './AuditorInvestorPerkController'
 import AuditorPerkClaimController from './AuditorPerkClaimController'
 import AuditorStatementVerificationController from './AuditorStatementVerificationController'
+import BusinessWaitlistController from './BusinessWaitlistController'
 import BusinessContactController from './BusinessContactController'
 import BusinessMapVisibilityController from './BusinessMapVisibilityController'
 import BusinessPayoutAccountController from './BusinessPayoutAccountController'
@@ -189,6 +190,7 @@ const Controllers = {
     AuditorInvestorPerkController: Object.assign(AuditorInvestorPerkController, AuditorInvestorPerkController),
     AuditorPerkClaimController: Object.assign(AuditorPerkClaimController, AuditorPerkClaimController),
     AuditorStatementVerificationController: Object.assign(AuditorStatementVerificationController, AuditorStatementVerificationController),
+    BusinessWaitlistController: Object.assign(BusinessWaitlistController, BusinessWaitlistController),
     BusinessContactController: Object.assign(BusinessContactController, BusinessContactController),
     BusinessMapVisibilityController: Object.assign(BusinessMapVisibilityController, BusinessMapVisibilityController),
     BusinessPayoutAccountController: Object.assign(BusinessPayoutAccountController, BusinessPayoutAccountController),

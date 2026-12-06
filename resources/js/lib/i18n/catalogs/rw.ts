@@ -1207,6 +1207,12 @@ const rw: Catalog = {
     'business.rating.band.weak': 'Idakomeye',
     'business.rating.band.distressed': 'Iri mu bibazo',
     'business.home.raising_now': 'Irimo gushakirwa igishoro',
+    'business.waitlist.kicker': 'Ku rutonde rw’abategereje',
+    'business.waitlist.title':
+        'Nimero {position} · biteganyijwe gutangira {date}',
+    'business.waitlist.body':
+        'Amafaranga y’abashoramari arimo gutera inkunga ikusanya ryemejwe mbere, bityo ubucuruzi bushya bwinjira ku murongo. Uruzinduko rw’umugenzuzi wawe ruteganywa igihe cyawe kigeze. Nta kintu wishyura mu gihe utegereje.',
+    'business.waitlist.leave': 'Va ku rutonde rw’abategereje',
     'business.home.funded_progress': 'Aho ishoramari rya {title} rigeze',
     'business.home.raised_of': '{raised} kuri {target}',
     'business.home.investors_link': 'Abashoramari {count} ›',
@@ -2764,6 +2770,12 @@ const rw: Catalog = {
         'Ikusanya rigeze ku ntego yaryo',
     'admin.messaging.trigger.business.raise_opened':
         'Ikusanya ryateganyijwe rirafunguka',
+    'admin.messaging.trigger.business.waitlist_joined':
+        'Ubucuruzi bushya bwinjiye ku rutonde rw’abategereje',
+    'admin.messaging.trigger.business.waitlist_rescheduled':
+        'Itariki yo gutangira y’ubucuruzi butegereje yahindutse',
+    'admin.messaging.trigger.business.waitlist_released':
+        'Ubucuruzi butegereje bwarekuwe kandi uruzinduko rurateganywa',
     'admin.messaging.trigger.business.raise_cancelled_missed_final':
         'Ikusanya rishya rihagaritswe nyuma yo kutishyura icyiciro cya nyuma',
     'admin.messaging.trigger.business.raise_refresh_due':
@@ -9702,6 +9714,17 @@ const rw: Catalog = {
         '{title} yageze ku ntego yayo ya {principal}. Rozine iri gutegura kohereza amafaranga kuri konti yawe.',
     'investor.notices.business.raise_cancelled_missed_final.title':
         'Ikusanya ryahagaritswe, amafaranga asubizwa',
+    'investor.notices.business.waitlist_joined.title':
+        'Winjiye ku rutonde rw’abategereje',
+    'investor.notices.business.waitlist_joined.body':
+        'Ubucuruzi bushya bwinjira ku murongo mu gihe ikusanya ryemejwe ritegereje amafaranga y’abashoramari. Biteganyijwe ko utangira ku wa {date}. Nta kintu wishyura mu gihe utegereje.',
+    'investor.notices.business.waitlist_rescheduled.title':
+        'Itariki yawe yo gutangira yahindutse',
+    'investor.notices.business.waitlist_rescheduled.body':
+        'Ubu biteganyijwe ko utangira ku wa {date}.',
+    'investor.notices.business.waitlist_released.title': 'Igihe cyawe kirageze',
+    'investor.notices.business.waitlist_released.body':
+        'Wavuye ku rutonde rw’abategereje ku wa {date}. Isuzuma ry’inyandiko zawe n’umugenzuzi ririmo gutegurwa.',
     'investor.notices.business.raise_cancelled_missed_final.body':
         '{title} ryahagaritswe kuko icyiciro cya nyuma cy’inguzanyo yawe iriho kitishyuwe ku itariki yacyo. Abashoramari basubijwe {committed} yose.',
     'investor.notices.business.raise_opened.title': 'Ikusanya ryawe ryafunguwe',

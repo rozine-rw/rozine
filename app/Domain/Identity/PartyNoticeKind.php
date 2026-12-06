@@ -54,6 +54,9 @@ enum PartyNoticeKind: string
     case BusinessRaiseExpired = 'business.raise_expired';
     case BusinessRaiseFunded = 'business.raise_funded';
     case BusinessRaiseCancelledMissedFinal = 'business.raise_cancelled_missed_final';
+    case BusinessWaitlistJoined = 'business.waitlist_joined';
+    case BusinessWaitlistRescheduled = 'business.waitlist_rescheduled';
+    case BusinessWaitlistReleased = 'business.waitlist_released';
     case BusinessRaiseOpened = 'business.raise_opened';
     case BusinessRaiseRefreshDue = 'business.raise_refresh_due';
     case BusinessDisbursementSent = 'business.disbursement_sent';
@@ -119,7 +122,7 @@ enum PartyNoticeKind: string
             self::DepositReceived, self::WithdrawalSent, self::WithdrawalReturned, self::PayoutReceived, self::BudgetReminder, self::BusinessDepositReceived, self::BusinessWithdrawalSent,
             self::BusinessWithdrawalReturned => 'wallet',
             self::RaiseRefunded, self::RaiseFunded, self::BusinessRaiseExpired, self::BusinessRaiseFunded, self::BusinessRaiseOpened, self::BusinessRaiseRefreshDue,
-            self::BusinessRaiseCancelledMissedFinal => 'fundraising',
+            self::BusinessRaiseCancelledMissedFinal, self::BusinessWaitlistJoined, self::BusinessWaitlistRescheduled, self::BusinessWaitlistReleased => 'fundraising',
             self::CommitmentConfirmed, self::AutomaticCommitment, self::AutomaticStandby, self::HoldingIssued, self::UnitsBought, self::UnitsSold, self::ListingCancelled, self::ReservationReleased,
             self::ResaleReopened => 'portfolio',
             self::ReportPublished, self::FlashAuditRedFlag, self::BusinessReportSealed, self::BusinessReportReviewClosing, self::BusinessReportingWindowOpen,

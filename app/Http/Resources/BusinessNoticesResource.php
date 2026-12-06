@@ -36,6 +36,7 @@ class BusinessNoticesResource extends JsonResource
                         ['business' => $business, 'application' => (string) $notice['facts']['application_id']], false),
                     'business.raise_expired', 'business.raise_funded', 'business.raise_opened', 'business.raise_cancelled_missed_final', 'business.disbursement_sent' => route($prefix.'business.campaigns.show', ['business' => $business, 'campaign' => (string) $notice['facts']['campaign_id']], false),
                     'business.reporting_window_open' => route('business.audit-prep', ['business' => $business], false),
+                    'business.waitlist_joined', 'business.waitlist_rescheduled', 'business.waitlist_released' => route('business.show', ['business' => $business], false),
                     'business.readiness_stage_changed', 'business.readiness_requirement_due', 'business.readiness_requirement_closing',
                     'business.readiness_requirement_overdue' => route('business.readiness', ['business' => $business], false),
                     'business.visit_ready_open', 'business.visit_ready_reminder' => route('business.repayments.show', ['business' => $business], false),
