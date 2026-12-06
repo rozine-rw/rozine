@@ -321,6 +321,22 @@ it('keeps scheduling off in production while automatic investing is off there', 
     }
 });
 
+it('sets nothing aside for an open raise while no money is waiting, and the waiting raise keeps waiting', function (): void {
+    // The retained audit fixture uses one synthetic credential across its test users.
+    Cache::forget('fortify.2fa_codes.'.md5((new Google2FA)->getCurrentOtp('JBSWY3DPEHPK3PXP')));
+    PrimaryReservationFixture::campaign();
+    strongOpenRaises(new class
+    {
+        public ?string $campaign = null;
+    });
+    setOpenPercent(80);
+    ($this->publish)();
+    strongScheduledRaises();
+
+    expect(app(OpenScheduledRaises::class)->handle())->toBe(['waiting' => 1, 'opened' => 0, 'refresh_requested' => 0])
+        ->and((int) ($this->check)()->matched_units)->toBe(0);
+});
+
 it('opens a waiting raise only on money no open raise is in line for, so opening and the engine never count the same money', function (): void {
     // The retained audit fixture uses one synthetic credential across its test users.
     Cache::forget('fortify.2fa_codes.'.md5((new Google2FA)->getCurrentOtp('JBSWY3DPEHPK3PXP')));
