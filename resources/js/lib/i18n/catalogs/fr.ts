@@ -2267,8 +2267,9 @@ const fr: Catalog = {
     'admin.raise_flow.unfilled': 'Levées non remplies après le jour 30',
     'admin.raise_flow.unfilled_sub': 'Objectif : aucune',
     'admin.raise_flow.waitlist': 'Liste d’attente des entreprises',
-    'admin.raise_flow.waitlist_closed':
-        'Pas encore ouverte. Elle ouvre une fois le rythme d’intégration fixé.',
+    'admin.raise_flow.waitlist_empty': 'Aucune entreprise n’attend',
+    'admin.raise_flow.waitlist_sub':
+        'Attente la plus longue {days} jours · prochaines sorties {dates}',
     'admin.raise_flow.raises': 'Levées derrière les chiffres',
     'admin.raise_flow.empty': 'Aucune levée publiée sur cette période.',
     'admin.raise_flow.col.business': 'Entreprise',

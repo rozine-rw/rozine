@@ -2257,8 +2257,9 @@ const rw: Catalog = {
     'admin.raise_flow.unfilled': 'Ubukusanya butuzuye nyuma y’umunsi wa 30',
     'admin.raise_flow.unfilled_sub': 'Intego: nta na bumwe',
     'admin.raise_flow.waitlist': 'Urutonde rw’ubucuruzi rutegereje',
-    'admin.raise_flow.waitlist_closed':
-        'Ntirurafungurwa. Ruzafungurwa umuvuduko wo kwakira umaze gushyirwaho.',
+    'admin.raise_flow.waitlist_empty': 'Nta bucuruzi butegereje',
+    'admin.raise_flow.waitlist_sub':
+        'Igihe kirekire cyo gutegereza iminsi {days} · abazarekurwa ku wa {dates}',
     'admin.raise_flow.raises': 'Ubukusanya bwavuyemo imibare',
     'admin.raise_flow.empty':
         'Nta bukusanya bwashyizwe ahagaragara muri iki gihe.',

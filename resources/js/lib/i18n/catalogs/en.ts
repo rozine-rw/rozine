@@ -2183,8 +2183,9 @@ const en = {
     'admin.raise_flow.unfilled': 'Raises past day 30 without filling',
     'admin.raise_flow.unfilled_sub': 'Target: none',
     'admin.raise_flow.waitlist': 'Business waitlist',
-    'admin.raise_flow.waitlist_closed':
-        'Not open yet. It opens once onboarding pace is set.',
+    'admin.raise_flow.waitlist_empty': 'No business is waiting',
+    'admin.raise_flow.waitlist_sub':
+        'Longest wait {days} days · next releases {dates}',
     'admin.raise_flow.raises': 'Raises behind the figures',
     'admin.raise_flow.empty': 'No raise was listed in this period.',
     'admin.raise_flow.col.business': 'Business',

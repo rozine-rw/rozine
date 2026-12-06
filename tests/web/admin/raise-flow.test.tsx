@@ -70,7 +70,7 @@ const props = (
         },
         queue: { oldest_days: 3.5 },
         unfilled: { count: 1, target: 0 },
-        waitlist: { open: false },
+        waitlist: { waiting: 2, longest_days: 4.5, releases: ['2027-03-10'] },
         rows: [
             row('r2', {
                 business: 'Huye Dairy',
@@ -122,7 +122,7 @@ describe('Admin raise flow', () => {
         );
         expect(
             screen.getByText(
-                'Not open yet. It opens once onboarding pace is set.',
+                'Longest wait 4.5 days · next releases 10 Mar 2027',
             ),
         ).toBeInTheDocument();
 
@@ -154,10 +154,12 @@ describe('Admin raise flow', () => {
                         manual_pct: 74.6,
                         manual_taken_pct: 74.6,
                     },
+                    waitlist: { waiting: 0, longest_days: null, releases: [] },
                 })}
             />,
         );
 
+        expect(screen.getByText('No business is waiting')).toBeInTheDocument();
         expect(
             screen.getByText('Scheduled 0% · no raise had to wait'),
         ).toBeInTheDocument();

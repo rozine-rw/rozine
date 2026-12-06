@@ -3264,7 +3264,12 @@ export type AdminRaiseFlowProps = AdminFrameShellProps & {
     };
     queue: { oldest_days: number | null };
     unfilled: { count: number; target: number };
-    waitlist: { open: boolean };
+    /** BRS v4.1 UW-R07: businesses waiting now, the longest wait in days and the next expected release dates (YYYY-MM-DD). */
+    waitlist: {
+        waiting: number;
+        longest_days: number | null;
+        releases: string[];
+    };
     rows: RaiseFlowRow[];
 };
 
