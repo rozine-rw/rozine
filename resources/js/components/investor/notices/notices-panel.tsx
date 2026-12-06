@@ -473,6 +473,31 @@ const TONES: Record<InvestorNotice['kind'], Tone> = {
             </>
         ),
     },
+    'business.waitlist_joined': {
+        bar: 'bg-[#b07a12]',
+        tile: 'bg-[rgba(194,102,31,.10)] text-[#a55418] dark:text-rz-warning-text',
+        icon: (
+            <path
+                d="M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"
+                {...stroke}
+            />
+        ),
+    },
+    'business.waitlist_rescheduled': {
+        bar: 'bg-[#b07a12]',
+        tile: 'bg-[rgba(194,102,31,.10)] text-[#a55418] dark:text-rz-warning-text',
+        icon: (
+            <path
+                d="M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"
+                {...stroke}
+            />
+        ),
+    },
+    'business.waitlist_released': {
+        bar: 'bg-[#17795a]',
+        tile: 'bg-[rgba(29,158,117,.10)] text-[#157357] dark:text-rz-positive',
+        icon: <path d="M5 12h14M13 6l6 6-6 6" {...stroke} />,
+    },
     'business.raise_cancelled_missed_final': {
         bar: 'bg-[#b3383c]',
         tile: 'bg-[rgba(179,56,60,.1)] text-[#b3383c] dark:text-rz-danger-text',
@@ -1226,6 +1251,15 @@ function body(
                       job: t(JOB_OFFERED_TYPE[notice.facts.type]),
                   });
         }
+        case 'business.waitlist_joined':
+        case 'business.waitlist_rescheduled':
+        case 'business.waitlist_released':
+            return t(`investor.notices.${notice.kind}.body`, {
+                date: formatDate(
+                    `${notice.facts.expected_start_on}T00:00:00+02:00`,
+                    locale,
+                ),
+            });
         case 'business.raise_cancelled_missed_final':
             return t(
                 'investor.notices.business.raise_cancelled_missed_final.body',

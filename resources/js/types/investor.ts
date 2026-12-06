@@ -2147,6 +2147,13 @@ export type InvestorNotice = {
           };
       }
     | {
+          kind:
+              | 'business.waitlist_joined'
+              | 'business.waitlist_rescheduled'
+              | 'business.waitlist_released';
+          facts: { business_id: string; expected_start_on: string };
+      }
+    | {
           kind: 'business.raise_cancelled_missed_final';
           facts: {
               currency: 'RWF';

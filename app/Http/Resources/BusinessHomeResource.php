@@ -101,6 +101,10 @@ class BusinessHomeResource extends JsonResource
                 'apply' => $draft === null ? null : self::link($request, 'business.applications.show', ['business' => $business, 'application' => $draft])],
             // BRS v4.1 REP-R03 / REP-R06: why a new raise cannot start yet, and from when it can.
             'repeat_wait' => $draft === null ? ($entry['repeat_wait'] ?? null) : null,
+            // BRS v4.1 UW-R07: waiting for onboarding to resume, with its place and expected start date.
+            'waitlist' => ($data['waitlist'] ?? null) === null ? null : ['position' => $data['waitlist']['position'],
+                'expected_start_on' => $data['waitlist']['entry']['expected_start_on'], 'joined_at' => $data['waitlist']['entry']['joined_at'],
+                'leave' => $request->routeIs('api.*') ? null : ['url' => route('business.waitlist.leave', ['business' => $business], false), 'method' => 'post']],
             'create_application' => $draft !== null || ! in_array('application.create', $allowed, true) ? null : [
                 'action' => ['url' => route(self::prefix($request).'business.applications.create', ['business' => $business], false), 'method' => 'post'],
                 'operation' => ['url' => str_replace($placeholder, '{request_id}', route(self::prefix($request).'business.applications.operations.show', ['request_id' => $placeholder], false)), 'method' => 'get'],

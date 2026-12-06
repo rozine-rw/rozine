@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\Operations;
 
+use App\Application\Business\Contracts\BusinessWaitlist;
 use App\Application\Identity\AuthorizeStaffPermission;
 use App\Application\Operations\Contracts\RaiseFlowRecords;
 use App\Application\Primary\Contracts\PrimaryReservations;
@@ -19,8 +20,8 @@ use Carbon\CarbonImmutable;
  * Inferences (noted on the PR): the manual share is what automatic investing left of a raise; a refill
  * round is one standby place used to replace a withdrawal; standby is held from placing until it was
  * released or cancelled (or now, while it waits); cooling-off counts from the standby's placing when a
- * withdrawal was refilled from standby, as the withdraw rule does. The business waitlist (UW-R07) is
- * not open yet, so its figures say so.
+ * withdrawal was refilled from standby, as the withdraw rule does. The business waitlist (UW-R07) shows
+ * how many wait now, the longest wait so far in days, and the next expected release dates.
  *
  * @phpstan-import-type RaiseFacts from RaiseFlowRecords
  * @phpstan-import-type CommitmentFacts from RaiseFlowRecords
@@ -34,14 +35,15 @@ use Carbon\CarbonImmutable;
  *     fill: array{automatic_pct: ?float, manual_pct: ?float, manual_taken_pct: ?float},
  *     standby: array{raises: int, used_pct: ?float, refill_rounds: ?float, held_hours: ?float},
  *     cancellations: array{automatic_pct: ?float, manual_pct: ?float, automatic: int, manual: int},
- *     queue: array{oldest_days: ?float}, unfilled: array{count: int, target: int}, waitlist: array{open: bool},
+ *     queue: array{oldest_days: ?float}, unfilled: array{count: int, target: int}, waitlist: array{waiting: int, longest_days: ?float, releases: list<string>},
  *     rows: list<RaiseRow>}
  */
 final readonly class ReadRaiseFlow
 {
     private const int WEEKS = 12;
 
-    public function __construct(private RaiseFlowRecords $records, private ReadyAutomaticMoney $money, private AuthorizeStaffPermission $staff) {}
+    public function __construct(private RaiseFlowRecords $records, private ReadyAutomaticMoney $money, private AuthorizeStaffPermission $staff,
+        private BusinessWaitlist $waitlist) {}
 
     /** @return Flow */
     public function handle(int $actorId): array
@@ -63,7 +65,17 @@ final readonly class ReadRaiseFlow
             'opening' => $this->opening($rows), 'fill' => $this->fill($rows), 'standby' => $this->standby($standby, $now),
             'cancellations' => $this->cancellations($commitments), 'queue' => ['oldest_days' => $this->oldestQueueMoney($now)],
             'unfilled' => ['count' => count(array_filter($rows, fn (array $row): bool => $row['past_day_limit'])), 'target' => 0],
-            'waitlist' => ['open' => false], 'rows' => array_reverse($rows)];
+            'waitlist' => $this->waitlist($now), 'rows' => array_reverse($rows)];
+    }
+
+    /** @return array{waiting: int, longest_days: ?float, releases: list<string>} */
+    private function waitlist(CarbonImmutable $now): array
+    {
+        $waiting = $this->waitlist->waiting();
+        $releases = array_values(array_unique(array_column($waiting, 'expected_start_on')));
+
+        return ['waiting' => count($waiting), 'longest_days' => $waiting === [] ? null
+            : round(CarbonImmutable::parse($waiting[0]['joined_at'])->diffInSeconds($now) / 86400, 1), 'releases' => array_slice($releases, 0, 3)];
     }
 
     /**

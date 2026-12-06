@@ -143,8 +143,22 @@ export default function AdminRaiseFlow(props: AdminRaiseFlowProps) {
                 <KpiTile
                     index={7}
                     label={t('admin.raise_flow.waitlist')}
-                    value={waitlist.open ? '0' : none}
-                    sub={t('admin.raise_flow.waitlist_closed')}
+                    value={String(waitlist.waiting)}
+                    sub={
+                        waitlist.longest_days === null
+                            ? t('admin.raise_flow.waitlist_empty')
+                            : t('admin.raise_flow.waitlist_sub', {
+                                  days: waitlist.longest_days,
+                                  dates: waitlist.releases
+                                      .map((day) =>
+                                          formatDate(
+                                              `${day}T00:00:00+02:00`,
+                                              locale,
+                                          ),
+                                      )
+                                      .join(', '),
+                              })
+                    }
                 />
             </div>
 
