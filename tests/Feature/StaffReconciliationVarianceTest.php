@@ -255,6 +255,9 @@ it('refuses a date or instant other than the claimed Kigali daily close at the p
     $store = app(ReconciliationVariances::class);
     expect(fn () => $store->record($cutoff->toDateString(), $cutoff->subSecond(), $rows))->toThrow(RuntimeException::class, 'RECONCILIATION_CUTOFF_INVALID');
     expect(fn () => $store->record($cutoff->addDay()->toDateString(), $cutoff, $rows))->toThrow(RuntimeException::class, 'RECONCILIATION_CUTOFF_INVALID');
+    // A difference is recorded only against the statement it was found on.
+    expect(fn () => $store->record($cutoff->toDateString(), $cutoff, [[...$rows[0], 'statement_reference' => '  ']]))
+        ->toThrow(RuntimeException::class, 'RECONCILIATION_STATEMENT_REFERENCE_REQUIRED');
     expect(DB::table('reconciliation_variances')->count())->toBe(0);
     Notification::assertNothingSent();
 });

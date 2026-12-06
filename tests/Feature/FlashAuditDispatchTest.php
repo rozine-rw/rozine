@@ -9,6 +9,7 @@ use App\Notifications\Staff\AuditNeedsPartner;
 use App\Notifications\Staff\FlashAuditOverdue;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -61,6 +62,12 @@ it('tells staff why each partner in the district cannot take the audit', functio
             ->where('party.audit.partners.reasons', [['code' => 'AUDITOR_UNAVAILABLE', 'count' => 1]]));
     $this->get(route('staff.businesses.index', ['business' => $fixture['business'], 'partner_q' => mb_substr($partner['user']->name, 0, 4)]))
         ->assertInertia(fn (Assert $page): Assert => $page->where('party.audit.partners.items.0.blockers', ['AUDITOR_UNAVAILABLE']));
+
+    // A Business recorded without a district has no partner to send to, and staff are told why.
+    DB::table('business_profiles')->where('id', $fixture['business'])->update(['profile' => DB::raw("jsonb_set(profile, '{district}', '\"\"')")]);
+    $this->get(route('staff.businesses.index', ['business' => $fixture['business']]))
+        ->assertInertia(fn (Assert $page): Assert => $page->where('party.audit.engagement.operations_reason', 'AUDIT_DISTRICT_MISSING')
+            ->where('party.audit.partners.reasons', []));
 });
 
 it('e-mails the staff who manage audits the moment dispatch finds no partner, once', function (): void {

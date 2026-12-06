@@ -71,6 +71,8 @@ it('moves Sale proceeds to the main wallet, never more than it holds, and replay
     $requestId = (string) Str::uuid();
 
     expect(($this->move)('20000'))->toMatchArray(['status' => 'rejected', 'code' => 'INSUFFICIENT_AVAILABLE_FUNDS'])
+        ->and(app(MoveSaleProceeds::class)->handle($this->seller->id, 1, (string) Str::uuid(), ['currency' => 'USD', 'amount' => '10']))
+        ->toMatchArray(['status' => 'rejected', 'code' => 'VALIDATION_FAILED'])
         ->and(($this->move)('4000', $requestId))->toMatchArray(['status' => 'completed', 'code' => 'SALE_PROCEEDS_MOVED']);
     PrimaryHoldingFixture::flushDeferredChecks();
     expect(($this->move)('4000', $requestId)['data']['transfer_id'])->toBe(DB::table('sale_proceeds_transfers')->value('id'))
