@@ -201,6 +201,9 @@ it('saves a profile update over the web and shows staff every version with block
         ->assertRedirect(route('staff.auditors.show', ['auditor' => $partner['party']->id]));
     $this->post('/admin/auditors/'.$partner['party']->id.'/independence/'.$fixture['business'], ['kind' => 'remove', 'reason' => 'x', 'request_id' => (string) Str::uuid()])
         ->assertSessionHasErrors('kind');
+    // A ruling on someone who is not a partner there is refused in plain words.
+    $this->post('/admin/auditors/'.strtolower((string) Str::ulid()).'/independence/'.$fixture['business'], ['kind' => 'block', 'reason' => 'Unknown partner.', 'request_id' => (string) Str::uuid()])
+        ->assertSessionHasErrors(['independence' => 'This partner was not found.']);
     expect(AuditorIndependenceRuling::query()->sole()->kind)->toBe('false_declaration');
 });
 
