@@ -78,9 +78,15 @@ it('moves Sale proceeds to the main wallet, never more than it holds, and replay
         ->and(($this->bucket)('investor_sale_proceeds'))->toBe('6584')
         ->and(($this->bucket)('investor_available'))->toBe((string) ((int) $before + 4000));
 
-    $this->actingAs($this->seller)->postJson(route('investor.wallet.sale_proceeds.move'), ['request_id' => (string) Str::uuid(),
+    $moveId = (string) Str::uuid();
+    $this->actingAs($this->seller)->postJson(route('investor.wallet.sale_proceeds.move'), ['request_id' => $moveId,
         'identity_context_revision' => 1, 'amount' => ['currency' => 'RWF', 'amount' => '6584']])->assertOk()
         ->assertJsonPath('code', 'SALE_PROCEEDS_MOVED')->assertJsonPath('data.receipt.amount.amount', '6584');
+    // A lost answer is read back by the same request id, and a move is never found as a withdrawal.
+    $this->getJson(route('investor.wallet.operations.show', ['request_id' => $moveId, 'command' => 'wallet.move_sale_proceeds', 'identity_context_revision' => 1]))
+        ->assertOk()->assertJsonPath('code', 'SALE_PROCEEDS_MOVED');
+    $this->getJson(route('investor.wallet.operations.show', ['request_id' => $moveId, 'command' => 'wallet.withdraw', 'identity_context_revision' => 1]))
+        ->assertNotFound();
     expect(($this->bucket)('investor_sale_proceeds'))->toBe('0');
     $this->get(route('investor.wallet'))->assertInertia(fn (AssertableInertia $page) => $page
         ->where('allowed_actions', fn ($actions): bool => ! in_array('wallet.move_sale_proceeds', $actions->all(), true)));

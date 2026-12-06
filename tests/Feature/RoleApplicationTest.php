@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Application\Business\Contracts\BusinessContacts;
+use App\Application\Identity\Contracts\AccountPulse;
 use App\Application\Identity\Contracts\IdentityAccessStore;
 use App\Application\Identity\Contracts\InstitutionalInvestors;
 use App\Application\Identity\Contracts\RoleApplicationStore;
@@ -64,7 +65,7 @@ beforeEach(function (): void {
 });
 
 /** The person's own Investor KYC, sent to Compliance and waiting. */
-function kycSent(User $user): InvestorVerification
+function kycSent(User $user, string $idNumber = 'PC 445566'): InvestorVerification
 {
     $context = $user->context_revision;
     $png = "\x89PNG\r\n\x1a\nsynthetic identity image";
@@ -75,7 +76,7 @@ function kycSent(User $user): InvestorVerification
     };
     $step(app(SaveInvestorVerification::class)->handle($user->id, $context, $revision, 'personal', ['date_of_birth' => '1/5/1990'], (string) Str::uuid()));
     $step(app(UploadInvestorVerificationDocument::class)->handle($user->id, $context, $revision, 'id_front', 'front.png', $png, (string) Str::uuid()));
-    $step(app(SaveInvestorVerification::class)->handle($user->id, $context, $revision, 'document', ['id_type' => 'passport', 'id_number' => 'PC 445566'], (string) Str::uuid()));
+    $step(app(SaveInvestorVerification::class)->handle($user->id, $context, $revision, 'document', ['id_type' => 'passport', 'id_number' => $idNumber], (string) Str::uuid()));
     $step(app(UploadInvestorVerificationDocument::class)->handle($user->id, $context, $revision, 'selfie', 'selfie.png', $png, (string) Str::uuid()));
     $step(app(SubmitInvestorVerification::class)->handle($user->id, $context, $revision, (string) Str::uuid()));
 
@@ -468,6 +469,8 @@ test('the pulse needs a signed-in, verified account and says nothing about an ac
     $staff = User::factory()->create(['party_id' => null]);
     $this->actingAs($staff)->getJson(route('dashboard.version'))->assertOk()->assertJsonStructure(['version']);
     $this->get(route('dashboard'))->assertOk()->assertInertia(fn (Assert $page): Assert => $page->where('hub', null));
+    // An account that is gone has one fixed version, the same for every missing id.
+    expect(app(AccountPulse::class)->version(0))->toBe(hash('sha256', 'none'));
 });
 
 test('phone numbers must be Rwandan numbers, so an 11-digit local number is refused (QA 24 Nov 2026)', function (): void {
@@ -946,7 +949,7 @@ it('refuses to approve an application it cannot pin on one account, one that is 
     $second->forceFill(['party_id' => null])->save();
 
     $state = $application->refresh()->state;
-    $application->forceFill(['state' => [...$state, 'answers' => [...$state['answers'], 'company' => [...$state['answers']['company'], 'district' => 'Nowhere']]]])->save();
+    $application->forceFill(['state' => [...$state, 'answers' => [...$state['answers'], 'company' => companyAnswers(['district' => 'Nowhere'])]]])->save();
     expect($decide()['code'])->toBe('APPLICATION_INCOMPLETE');
 
     $documents = $state['documents'];
@@ -977,4 +980,19 @@ it('refuses to serve a document whose stored bytes no longer match their fingerp
     $application->forceFill(['state' => [...$state, 'documents' => ['articles' => $id]]])->save();
 
     expect(fn () => app(RoleApplicationStore::class)->ownDocument($this->person->id, 'articles'))->toThrow(CommandRejection::class, 'APPLICATION_DOCUMENT_INTEGRITY_FAILED');
+});
+
+test('a second applicant for a company already onboarded is refused with the onboarding refusal, and nothing changes for them', function (): void {
+    approveKyc($this, $this->officer, kycSent($this->person));
+    decideApplication($this, $this->officer, businessSent($this, $this->person), 'approve')->assertSessionHasNoErrors();
+
+    $other = User::factory()->withTwoFactor()->create(['name' => 'Eric Habimana', 'party_id' => Party::factory()]);
+    approveKyc($this, $this->officer, kycSent($other, 'PC 778899'));
+    $second = businessSent($this, $other);
+    // The company's mandate already moved past its first version, so onboarding refuses and the refusal is passed on.
+    expect(app(ReviewRoleApplications::class)->decide($this->officer->id, $second->id, $second->revision, 'approve', '', (string) Str::uuid()))
+        ->toMatchArray(['status' => 'rejected', 'code' => 'VERSION_CONFLICT', 'http_status' => 409]);
+
+    expect($second->refresh()->status)->toBe('submitted')
+        ->and(RoleMembership::query()->where('party_id', $other->party_id)->pluck('status', 'role')->all())->toBe(['investor' => 'active']);
 });
