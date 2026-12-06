@@ -2146,6 +2146,16 @@ export type InvestorNotice = {
               committed: string;
           };
       }
+    | {
+          kind: 'business.raise_cancelled_missed_final';
+          facts: {
+              currency: 'RWF';
+              title: string;
+              committed: string;
+              business_id: string;
+              campaign_id: string;
+          };
+      }
 );
 
 /** The account's newest notices behind the bell, with the unread count. */

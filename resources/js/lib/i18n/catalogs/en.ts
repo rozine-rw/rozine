@@ -2658,6 +2658,8 @@ const en = {
     'admin.messaging.trigger.business.raise_funded':
         'A raise reaches its target',
     'admin.messaging.trigger.business.raise_opened': 'A scheduled raise opens',
+    'admin.messaging.trigger.business.raise_cancelled_missed_final':
+        'A repeat raise is cancelled after a missed final instalment',
     'admin.messaging.trigger.business.raise_refresh_due':
         'A scheduled raise has waited 14 days',
     'admin.messaging.trigger.business.disbursement_sent':
@@ -9347,6 +9349,10 @@ const en = {
     'investor.notices.business.raise_funded.title': 'Raise fully funded',
     'investor.notices.business.raise_funded.body':
         '{title} reached its target of {principal}. Rozine now prepares the payout to your account.',
+    'investor.notices.business.raise_cancelled_missed_final.title':
+        'Raise cancelled and refunded',
+    'investor.notices.business.raise_cancelled_missed_final.body':
+        '{title} was cancelled because your current note’s final instalment was not paid on its due date. Investors were refunded {committed} in full.',
     'investor.notices.business.raise_opened.title': 'Your raise is open',
     'investor.notices.business.raise_opened.body':
         '{title} is now open to investors for 30 days. Automatic investing money was ready for it.',

@@ -136,6 +136,17 @@ interface PrimaryReservations
     public function settleExpiredCampaign(string $campaignId, string $closureId): array;
 
     /**
+     * Requires the caller transaction. Refunds every confirmed commitment of an unfunded raise in
+     * full, whatever its fill, because the Business missed its current note's final instalment
+     * (BRS v4.1 REP-R03, REP-R06). Each Investor is told why. A live hold defers the cancellation
+     * (CAMPAIGN_SETTLEMENT_REQUIRED) until it expires; retained funding refuses. The caller records
+     * the guarded `missed_final` closure in the same transaction and flushes the returned subjects.
+     *
+     * @return list<array{party_id: string, reservation_id: string}>
+     */
+    public function settleMissedFinalCampaign(string $campaignId): array;
+
+    /**
      * Requires the caller transaction. The caller authorizes and retains its actor journal
      * command or bound system expiry cause; this primitive does not authenticate that cause.
      * Before retained full funding, returns exact confirmed principal fee-free under Business → campaign →
