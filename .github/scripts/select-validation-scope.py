@@ -224,6 +224,16 @@ def report_api_failure(error):
 
 
 _api_token_override = None
+ARCHIVE_RETRY_SECONDS = 3
+
+
+def server_error(error):
+    """Whether a failed gh read ended on a GitHub 5xx response."""
+    detail = error.stderr.decode(errors="replace") if isinstance(error.stderr, bytes) else error.stderr or ""
+    explicit = re.findall(r"\(HTTP (5[0-9]{2})\)", detail)
+    statuses = re.findall(r"^< HTTP/\S+ ([1-5][0-9]{2})", detail, re.MULTILINE)
+    last = explicit[-1] if explicit else statuses[-1] if statuses else ""
+    return last.startswith("5")
 
 
 def fallback_api_token():
@@ -236,7 +246,7 @@ def fallback_api_token():
     return fallback if fallback and fallback != os.environ.get("GH_TOKEN", "") else None
 
 
-def command(*args, timeout=45, binary=False):
+def command(*args, timeout=45, binary=False, _archive_retried=False):
     deadlines = [(value, reason) for value, reason in
                  ((_follower_read_deadline.get(), "follower_decision_publication_timeout"),
                   (_recovery_read_deadline.get(), "recovery_evidence_lookup_timeout")) if value is not None]
@@ -262,6 +272,12 @@ def command(*args, timeout=45, binary=False):
         if args[:2] != ("gh", "api"):
             raise
         category = report_api_failure(error)
+        if binary and not _archive_retried and category == "http_error" and server_error(error):
+            # An evidence archive is an immutable object read by its inventoried
+            # ID, so one repeat of a GitHub 5xx proves exactly the same bytes.
+            diagnostic("retrying_evidence_archive_after_server_error")
+            time.sleep(ARCHIVE_RETRY_SECONDS)
+            return command(*args, timeout=timeout, binary=binary, _archive_retried=True)
         fallback = fallback_api_token() if _api_token_override is None else None
         if category != "rate_limit" or fallback is None:
             raise
@@ -269,7 +285,7 @@ def command(*args, timeout=45, binary=False):
         # every later read in this step, on the job token's separate limit.
         _api_token_override = fallback
         diagnostic("ci_app_token_rate_limited_using_job_token")
-        return command(*args, timeout=timeout, binary=binary)
+        return command(*args, timeout=timeout, binary=binary, _archive_retried=_archive_retried)
     except subprocess.TimeoutExpired as error:
         if args[:2] == ("gh", "api"):
             report_api_failure(error)
