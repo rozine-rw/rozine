@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Application\Operations\Contracts\RaiseFlowRecords;
 use App\Application\Operations\ReadRaiseFlow;
+use App\Domain\Primary\RiskStatements;
 use App\Models\BusinessCampaign;
 use App\Models\PrimaryHolding;
 use App\Models\User;
@@ -13,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\PrimaryIssuanceFixture;
+use Tests\Support\PrimaryReservationFixture;
 use Tests\Support\StaffFixture;
 
 use function Pest\Laravel\actingAs;
@@ -44,6 +46,22 @@ it('traces a paid-out raise to its listing, disbursement and automatic share', f
     DB::table('automatic_commitments')->insert(['id' => strtolower((string) Str::ulid()), 'party_id' => $holding->party_id, 'business_campaign_id' => $campaign->id,
         'primary_reservation_id' => $reservation, 'settings_id' => $settings, 'units' => 1000, 'share' => 'automatic', 'created_at' => now('UTC')]);
 
+    // Standby placed for the raise and used once to refill it.
+    $standby = strtolower((string) Str::ulid());
+    DB::table('automatic_standby')->insert(['id' => $standby, 'party_id' => $holding->party_id, 'business_campaign_id' => $campaign->id, 'settings_id' => $settings,
+        'units' => 50, 'position' => 1, 'placed_at' => now('UTC')->subHours(2)]);
+    DB::table('automatic_standby_events')->insert(['id' => strtolower((string) Str::ulid()), 'standby_id' => $standby, 'kind' => 'used', 'units' => 50,
+        'primary_reservation_id' => DB::table('primary_reservations')->where('business_campaign_id', $campaign->id)->where('units', 80)->value('id'),
+        'created_at' => now('UTC')->subHour()]);
+    // Money waiting in the automatic queue since a day and a half ago.
+    $waiting = PrimaryReservationFixture::investor('50000');
+    actingAs($waiting['user'])->postJson(route('investor.risks.acknowledge'), [
+        'request_id' => (string) Str::uuid(), 'identity_context_revision' => 1, 'version' => RiskStatements::VERSION,
+        'statements_sha256' => RiskStatements::sha256(), 'acknowledged' => true])->assertOk();
+    actingAs($waiting['user'])->from(route('investor.profile', ['section' => 'automation']))->post(route('investor.profile.automation'), [
+        'enabled' => true, 'monthly_budget' => 0, 'style' => 'balanced', 'reinvest' => true, 'excluded_sectors' => []])->assertSessionHasNoErrors();
+    Carbon::setTestNow(now()->addHours(36));
+
     $units = intdiv((int) $campaign->principal, 5000);
     $paidAt = DB::table('disbursement_events')->join('disbursements', 'disbursements.id', '=', 'disbursement_events.disbursement_id')
         ->where('disbursements.business_campaign_id', $campaign->id)->where('disbursement_events.kind', 'succeeded')->min('disbursement_events.created_at');
@@ -71,6 +89,11 @@ it('traces a paid-out raise to its listing, disbursement and automatic share', f
         ->and($props['fill']['automatic_pct'])->toEqual(round(1000 / $units * 100, 1))
         ->and($props['cancellations'])->toEqual(['automatic_pct' => 0, 'manual_pct' => 0, 'automatic' => 0, 'manual' => 0])
         ->and($props['waitlist']['open'])->toBeFalse()
+        ->and($props['standby']['raises'])->toBe(1)
+        ->and($props['rows'][0]['standby_used'])->toBe(1)
+        ->and($props['queue']['oldest_days'])->toBeGreaterThanOrEqual(1.5)
+        ->and(app(RaiseFlowRecords::class)->commitments([]))->toBe([])
+        ->and(app(RaiseFlowRecords::class)->standby([]))->toBe([])
         ->and(json_encode($props['nav']))->toContain('raise_flow');
 });
 
