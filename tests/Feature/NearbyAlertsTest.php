@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Application\Map\Contracts\NearbyAlertRecords;
 use App\Application\Map\NearbyAlerts;
 use App\Models\AuditAssignment;
 use App\Models\BusinessCampaign;
 use App\Models\BusinessSite;
+use App\Models\InvestorPerk;
 use App\Models\PrimaryHolding;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -145,4 +147,29 @@ it('keeps consent and alert rows to their one change', function (): void {
     expect(fn () => DB::table('nearby_alerts')->update(['business_id' => $campaign->business_id, 'sent_at' => now('UTC')->addDay()]))
         ->toThrow(QueryException::class);
     expect(fn () => DB::table('nearby_alert_consents')->delete())->toThrow(QueryException::class);
+});
+
+it('carries the perk and its uses left with a held business, and renews consent when the wording changes', function (): void {
+    ['user' => $user, 'campaign' => $campaign] = nearbyHeld();
+    nearbyShown($campaign->business_id, 'exact');
+    nearbyPin($campaign->business_id, -1.9536, 30.0911);
+    $assignment = AuditAssignment::query()->where('business_id', $campaign->business_id)->value('id');
+    $partner = User::query()->value('id');
+    (new InvestorPerk)->forceFill(['business_id' => $campaign->business_id, 'business_application_id' => $campaign->business_application_id, 'kind' => 'percent',
+        'percent' => 10, 'max_per_use' => '500', 'uses_per_month' => 2, 'items' => [['name' => 'Bread', 'price' => '1500']],
+        'affordability' => ['value_of_one_use' => '150', 'expected_holders' => 540, 'worst_case' => '32400', 'cash_after_instalment' => '1000000',
+            'limit' => '100000', 'passes' => true], 'drafted_by_user_id' => $campaign->actor_user_id, 'drafted_at' => now('UTC'),
+        'request_id' => (string) Str::uuid(), 'confirmed_by_user_id' => $partner, 'confirmed_assignment_id' => $assignment, 'confirmed_at' => now('UTC')])->save();
+    $records = app(NearbyAlertRecords::class);
+    $records->give($user->id, 'nearby-alerts-earlier', CarbonImmutable::now('UTC')->subDay());
+    actingAs($user)->put(route('investor.nearby.choose'), ['enabled' => true])->assertRedirect();
+
+    expect(DB::table('nearby_alert_consents')->where('user_id', $user->id)->orderBy('given_at')->pluck('wording_version')->all())
+        ->toBe(['nearby-alerts-earlier', NearbyAlerts::WORDING_VERSION])
+        ->and(DB::table('nearby_alert_consents')->where('user_id', $user->id)->whereNull('withdrawn_at')->pluck('wording_version')->all())
+        ->toBe([NearbyAlerts::WORDING_VERSION]);
+
+    $business = actingAs($user)->getJson(route('investor.nearby.locations'))->assertOk()->json('businesses.0');
+    expect($business['perk']['uses_left'])->toBe(2)
+        ->and($records->opened($user->id, strtolower((string) Str::ulid()), CarbonImmutable::now('UTC')))->toBeFalse();
 });
