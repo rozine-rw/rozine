@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Application\Auditor\Contracts\AuditorPulse;
 use App\Application\Auditor\ListAuditJobs;
 use App\Application\Identity\SelectActiveRole;
 use App\Http\Resources\AuditorJobsResource;
@@ -224,4 +225,8 @@ it('changes the Home fingerprint when an audit in the partner\'s districts is of
 
     auth()->logout();
     $this->getJson(route('auditor.home.version'))->assertUnauthorized();
+});
+
+it('gives an account with no party the same empty pulse', function (): void {
+    expect(app(AuditorPulse::class)->version(PHP_INT_MAX))->toBe(hash('sha256', 'none'));
 });

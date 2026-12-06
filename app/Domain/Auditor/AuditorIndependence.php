@@ -20,36 +20,27 @@ use DateTimeZone;
  */
 final class AuditorIndependence
 {
+    /** A Business no partner has declared anything about: every answer clear. */
+    private const array CLEAR = ['financial_interest' => false, 'current_role_tie' => false, 'role_tie_ended_at' => null, 'family_or_business_conflict' => false, 'unresolved_conflict' => false];
+
     /**
      * @param  State|null  $previous
-     * @param  array<string, mixed>  $input
+     * @param  Facts  $facts
      * @return State
      */
-    private function review(?array $previous, array $input, int $mandateVersion, bool $currentBusinessTie, string $checkedAt, string $reference, string $reason, DateTimeImmutable $now): array
+    private function review(?array $previous, array $facts, int $mandateVersion, bool $currentBusinessTie, string $checkedAt, string $reference, string $reason, DateTimeImmutable $now): array
     {
-        $keys = ['financial_interest', 'current_role_tie', 'role_tie_ended_at', 'family_or_business_conflict', 'unresolved_conflict'];
-        if (count($input) !== count($keys) || array_diff(array_keys($input), $keys) !== []) {
-            throw new CommandRejection('AUDITOR_INDEPENDENCE_FACTS_INVALID', 422);
-        }
         $checked = $this->timestamp($checkedAt);
         if ($mandateVersion < 1 || $checked === null || $checked > $now || ($previous !== null && $checkedAt < $previous['checked_at'])) {
             throw new CommandRejection('AUDITOR_INDEPENDENCE_TIME_INVALID', 422);
-        }
-        $ended = $input['role_tie_ended_at'];
-        if ($ended !== null && (! is_string($ended) || ($date = $this->timestamp($ended)) === null || $date > $now)) {
-            throw new CommandRejection('AUDITOR_INDEPENDENCE_FACTS_INVALID', 422);
         }
         foreach ([[$reference, 255], [$reason, 2000]] as [$text, $limit]) {
             if (! mb_check_encoding($text, 'UTF-8') || trim($text) === '' || mb_strlen($text) > $limit || preg_match('/[\p{Cc}\p{Cf}]/u', $text)) {
                 throw new CommandRejection('AUDITOR_INDEPENDENCE_EVIDENCE_REQUIRED', 422);
             }
         }
-        $currentRole = $this->flag($input, 'current_role_tie');
 
-        return ['facts' => ['financial_interest' => $this->flag($input, 'financial_interest'),
-            'current_role_tie' => $currentRole || $currentBusinessTie, 'role_tie_ended_at' => $ended,
-            'family_or_business_conflict' => $this->flag($input, 'family_or_business_conflict'),
-            'unresolved_conflict' => $this->flag($input, 'unresolved_conflict')],
+        return ['facts' => [...$facts, 'current_role_tie' => $facts['current_role_tie'] || $currentBusinessTie],
             'mandate_version' => $mandateVersion, 'checked_at' => $checkedAt, 'evidence_reference' => $reference];
     }
 
@@ -83,8 +74,8 @@ final class AuditorIndependence
         }
         $note = trim((string) preg_replace('/\s+/u', ' ', $note));
 
-        return $this->review($previous, ['financial_interest' => $answers['financial_interest'], 'current_role_tie' => $answers['role_tie'],
-            'role_tie_ended_at' => null, 'family_or_business_conflict' => $answers['family_or_business'], 'unresolved_conflict' => $answers['other']],
+        return $this->review($previous, ['financial_interest' => $answers['financial_interest'] === true, 'current_role_tie' => $answers['role_tie'] === true,
+            'role_tie_ended_at' => null, 'family_or_business_conflict' => $answers['family_or_business'] === true, 'unresolved_conflict' => $answers['other'] === true],
             $mandateVersion, $currentBusinessTie, $this->stamp($now), self::DECLARED, $note === '' ? 'Declared by the Audit Partner.' : $note, $now);
     }
 
@@ -119,8 +110,7 @@ final class AuditorIndependence
      */
     public function declared(?array $state): array
     {
-        return $state['facts'] ?? ['financial_interest' => false, 'current_role_tie' => false, 'role_tie_ended_at' => null,
-            'family_or_business_conflict' => false, 'unresolved_conflict' => false];
+        return $state['facts'] ?? self::CLEAR;
     }
 
     /**
@@ -142,17 +132,6 @@ final class AuditorIndependence
     private function stamp(DateTimeImmutable $now): string
     {
         return $now->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z');
-    }
-
-    /** @param array<string, mixed> $input */
-    private function flag(array $input, string $key): bool
-    {
-        $value = $input[$key];
-        if (! is_bool($value)) {
-            throw new CommandRejection('AUDITOR_INDEPENDENCE_FACTS_INVALID', 422);
-        }
-
-        return $value;
     }
 
     private function timestamp(string $value): ?DateTimeImmutable
