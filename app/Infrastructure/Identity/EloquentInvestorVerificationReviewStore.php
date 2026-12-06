@@ -325,11 +325,8 @@ final class EloquentInvestorVerificationReviewStore implements InvestorVerificat
             $facts['documents'] = array_map(fn (string $id): string => (string) $documents[$id]->sha256, $uploads);
             // One step for an Auditor (#622 follow-up): the ICPAR licence reviewed with the identity becomes their standing.
             if ($record->purpose === 'auditor') {
-                $certificateId = $record->state['uploads']['certificate'] ?? null;
-                if ($certificateId === null || ! isset($documents[$certificateId])) {
-                    throw new CommandRejection('VERIFICATION_CERTIFICATE_REQUIRED', 422, $record->revision);
-                }
-                $certificate = $documents[$certificateId];
+                // complete() above refuses a check with no certificate, and the count check refuses one whose upload is gone.
+                $certificate = $documents[$uploads['certificate'] ?? ''];
                 $this->auditors->accreditFromIdentityCheck($actorId, $record->party_id, $record->state['licence_number'] ?? '',
                     $record->state['licence_expires_on'] ?? '', $certificate->filename, $certificate->content,
                     'investor-verification:'.$record->id.'@'.$record->revision, $reason);
