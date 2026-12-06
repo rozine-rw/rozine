@@ -54,3 +54,16 @@ it('waits 60 days after the last failed raise, and ignores a note with no schedu
         ->and(RepeatRaiseWait::judge([$unscheduled], ['2027-03-01'], '2027-04-30'))->toBeNull()
         ->and(RepeatRaiseWait::judge([], [], '2027-04-30'))->toBeNull();
 });
+
+it('releases a filled raise\'s money only once every other note is repaid, and cancels it when a final instalment is missed', function (): void {
+    $running = repeatNote([1 => '2027-01-10', 2 => '2027-02-10']);
+    $repaid = repeatNote([1 => '2027-01-10', 2 => '2027-02-10', 3 => '2027-03-10']);
+    $new = ['campaign_id' => 'new', 'due_dates' => ['2027-04-10'], 'paid_on' => []];
+
+    expect(RepeatRaiseWait::release([$running, $new], 'new', '2027-02-20'))->toBe('hold')
+        ->and(RepeatRaiseWait::release([$running, $new], 'new', '2027-03-10'))->toBe('hold')
+        ->and(RepeatRaiseWait::release([$running, $new], 'new', '2027-03-11'))->toBe('cancel')
+        ->and(RepeatRaiseWait::release([$repaid, $new], 'new', '2027-03-11'))->toBe('release')
+        ->and(RepeatRaiseWait::release([$new], 'new', '2027-03-11'))->toBe('release')
+        ->and(RepeatRaiseWait::release([['campaign_id' => 'unscheduled', 'due_dates' => [], 'paid_on' => []]], 'new', '2027-03-11'))->toBe('release');
+});

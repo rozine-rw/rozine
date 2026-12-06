@@ -974,6 +974,30 @@ it('records a named Business\'s fully committed raise as funded on UAT once its 
         ->and(Disbursement::query()->where('business_campaign_id', $publication->id)->count())->toBe(1);
 });
 
+it('holds a repeat raise\'s money while the Business\'s current note is still being repaid (REP-R03)', function (): void {
+    ['campaign' => $publication] = PrimaryHoldingFixture::committed(units: ['1080', '1080'], fund: false);
+    $businessId = (string) BusinessCampaign::query()->whereKey($publication->id)->value('business_id');
+    asUatProfile($businessId);
+    $this->travel(12)->hours();
+    $this->travel(1)->seconds();
+    $final = now('Africa/Kigali')->addDays(10)->toDateString();
+    $notes = [['campaign_id' => 'current-note', 'due_dates' => [now('Africa/Kigali')->subMonth()->toDateString(), $final], 'paid_on' => [1 => now('Africa/Kigali')->subMonth()->toDateString()]],
+        ['campaign_id' => $publication->id, 'due_dates' => [], 'paid_on' => []]];
+    app()->instance(RepeatRaiseHistory::class, Mockery::mock(RepeatRaiseHistory::class, function ($history) use (&$notes): void {
+        $history->shouldReceive('forBusiness')->andReturnUsing(function () use (&$notes): array {
+            return ['notes' => $notes, 'failed_raises' => []];
+        });
+    }));
+
+    // The raise is full and past its cooling-off, but the current note's final instalment is still to come.
+    expect(app(SimulatedRaiseFunding::class)->fundCommitted(25))->toBe(['funded' => 0, 'waiting' => 1])
+        ->and(app(CampaignFundingEvidence::class)->find($publication->id))->toBeNull();
+    // Once that final instalment is paid, the money is released.
+    $notes[0]['paid_on'][2] = now('Africa/Kigali')->toDateString();
+    expect(app(SimulatedRaiseFunding::class)->fundCommitted(25))->toBe(['funded' => 1, 'waiting' => 0])
+        ->and(app(CampaignFundingEvidence::class)->find($publication->id))->not->toBeNull();
+});
+
 it('leaves a raise that is not fully committed, or belongs to an unnamed Business, unfunded', function (): void {
     ['campaign' => $partial] = PrimaryHoldingFixture::committed(units: ['1080'], fund: false);
     $businessId = (string) BusinessCampaign::query()->whereKey($partial->id)->value('business_id');

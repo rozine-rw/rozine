@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Infrastructure\Business;
 
 use App\Application\Business\Contracts\PrimaryCampaignSource;
+use App\Application\Business\Contracts\RepeatRaiseHistory;
 use App\Application\Disbursement\Contracts\SimulatedRaiseFunding;
 use App\Application\Environment\UatMoneySimulation;
 use App\Application\Primary\Contracts\CampaignFundingEvidence;
 use App\Application\Primary\Contracts\PrimaryFunding;
 use App\Application\Primary\Contracts\PrimaryReservations;
+use App\Domain\Business\RepeatRaiseWait;
 use App\Domain\Operations\CommandRejection;
 use App\Domain\Wallet\WalletViolation;
 use App\Models\BusinessCampaign;
@@ -22,7 +24,8 @@ use Illuminate\Support\Facades\DB;
  * committed cash. The admission it hands that lock is the simulation's own, never live evidence.
  * A raise not yet fully committed, closed or otherwise refused is left as it is and tried again on
  * the next run, and so is one whose newest commitment is still inside its 12-hour cooling-off: money
- * reaches the Business only once every commitment's cooling-off ended (BRS v4.1 INV-R08, NOTE-R04).
+ * reaches the Business only once every commitment's cooling-off ended (BRS v4.1 INV-R08, NOTE-R04),
+ * and a repeat raise's money only once the Business's other notes are repaid in full (REP-R03).
  * Outside the simulation, and for any Business staging does not name, it does nothing.
  */
 final readonly class SimulatedCommittedRaiseFunding implements SimulatedRaiseFunding
@@ -30,7 +33,7 @@ final readonly class SimulatedCommittedRaiseFunding implements SimulatedRaiseFun
     public const string POLICY_VERSION = 'uat-simulation-v1';
 
     public function __construct(private UatMoneySimulation $simulation, private PrimaryFunding $funding,
-        private CampaignFundingEvidence $fundings, private PrimaryCampaignSource $campaigns) {}
+        private CampaignFundingEvidence $fundings, private PrimaryCampaignSource $campaigns, private RepeatRaiseHistory $history) {}
 
     public function fundCommitted(int $limit): array
     {
@@ -49,7 +52,9 @@ final readonly class SimulatedCommittedRaiseFunding implements SimulatedRaiseFun
                 ->leftJoin('automatic_standby', 'automatic_standby.id', '=', 'automatic_standby_events.standby_id')
                 ->where('primary_reservations.business_campaign_id', $campaign->id)
                 ->max(DB::raw('coalesce(automatic_standby.placed_at, primary_commitments.confirmed_at)'));
-            if (is_string($newest) && CarbonImmutable::parse($newest)->addHours(PrimaryReservations::COOLING_OFF_HOURS)->isFuture()) {
+            $today = now('Africa/Kigali')->toDateString();
+            if ((is_string($newest) && CarbonImmutable::parse($newest)->addHours(PrimaryReservations::COOLING_OFF_HOURS)->isFuture())
+                || RepeatRaiseWait::release($this->history->forBusiness($campaign->business_id)['notes'], $campaign->id, $today) !== 'release') {
                 $result['waiting']++;
 
                 continue;
