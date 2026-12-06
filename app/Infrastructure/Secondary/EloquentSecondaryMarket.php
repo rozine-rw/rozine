@@ -142,10 +142,9 @@ final readonly class EloquentSecondaryMarket implements SecondaryBoard, Secondar
         $listings = [];
         foreach ($rows as $row) {
             $live = $this->liveReservations($row, $now);
+            // The query keeps only open listings that have not expired, so the listing is still open now;
+            // at() only drops the reservations that have lapsed.
             $current = $this->restore($row, $live)->at($now);
-            if ($current->state !== 'open') {
-                continue;
-            }
             $own = $live->first(fn (SecondaryReservationRecord $reservation): bool => $reservation->buyer_party_id === $partyId);
             $othersHold = (int) $live->filter(fn (SecondaryReservationRecord $reservation): bool => $reservation->buyer_party_id !== $partyId)->sum('units');
             $listings[] = ['listing_id' => $row->id, 'note_id' => $row->business_campaign_id, 'deal_name' => $name($row->business_campaign_id),

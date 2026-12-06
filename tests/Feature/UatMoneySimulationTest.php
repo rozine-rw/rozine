@@ -43,6 +43,7 @@ use App\Infrastructure\Secondary\SimulatedSecondaryMarket;
 use App\Infrastructure\Secondary\UnavailableSecondaryMarket;
 use App\Infrastructure\Wallet\SimulatedNoteServicing;
 use App\Infrastructure\Wallet\SimulatedServicingPayouts;
+use App\Infrastructure\Wallet\SimulatedServicingRecord;
 use App\Models\BusinessCampaign;
 use App\Models\BusinessDepositIntent;
 use App\Models\BusinessFundingMethod;
@@ -839,7 +840,9 @@ it('collects a repayment under the same note lock resale settles under, so neith
 it('acts only on the synthetic test Businesses staging names', function (): void {
     asUatProfile(' 01ABC ', '01def');
     $simulation = app(UatMoneySimulation::class);
-    expect($simulation->covers('01abc'))->toBeTrue()->and($simulation->covers('01DEF'))->toBeTrue()->and($simulation->covers('01xyz'))->toBeFalse();
+    expect($simulation->covers('01abc'))->toBeTrue()->and($simulation->covers('01DEF'))->toBeTrue()->and($simulation->covers('01xyz'))->toBeFalse()
+        // A Business staging does not name has repaid nothing, even while the simulation runs.
+        ->and(app(SimulatedServicingRecord::class)->forBusiness('01xyz'))->toBe(['repaid' => [], 'instalments_paid' => 0, 'paid_on_time' => 0]);
     config(['app.uat_money_simulation_businesses' => null]);
     expect($simulation->covers('01abc'))->toBeFalse();
     config(['app.uat_money_simulation' => false, 'app.uat_money_simulation_businesses' => ['01abc']]);

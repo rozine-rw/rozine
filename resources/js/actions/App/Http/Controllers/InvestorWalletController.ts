@@ -742,7 +742,7 @@ export const moveSaleProceeds = {
 
 /**
 * @see \App\Http\Controllers\InvestorWalletController::operation
-* @see app/Http/Controllers/InvestorWalletController.php:93
+* @see app/Http/Controllers/InvestorWalletController.php:88
 * @route '/api/v1/investor/wallet-operations/{request_id}'
 */
 const operationb23efe0fdae3213a4d89cbf03d1b2cc1 = (args: { request_id: string | number } | [request_id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -757,7 +757,7 @@ operationb23efe0fdae3213a4d89cbf03d1b2cc1.definition = {
 
 /**
 * @see \App\Http\Controllers\InvestorWalletController::operation
-* @see app/Http/Controllers/InvestorWalletController.php:93
+* @see app/Http/Controllers/InvestorWalletController.php:88
 * @route '/api/v1/investor/wallet-operations/{request_id}'
 */
 operationb23efe0fdae3213a4d89cbf03d1b2cc1.url = (args: { request_id: string | number } | [request_id: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -784,7 +784,7 @@ operationb23efe0fdae3213a4d89cbf03d1b2cc1.url = (args: { request_id: string | nu
 
 /**
 * @see \App\Http\Controllers\InvestorWalletController::operation
-* @see app/Http/Controllers/InvestorWalletController.php:93
+* @see app/Http/Controllers/InvestorWalletController.php:88
 * @route '/api/v1/investor/wallet-operations/{request_id}'
 */
 operationb23efe0fdae3213a4d89cbf03d1b2cc1.get = (args: { request_id: string | number } | [request_id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -794,7 +794,7 @@ operationb23efe0fdae3213a4d89cbf03d1b2cc1.get = (args: { request_id: string | nu
 
 /**
 * @see \App\Http\Controllers\InvestorWalletController::operation
-* @see app/Http/Controllers/InvestorWalletController.php:93
+* @see app/Http/Controllers/InvestorWalletController.php:88
 * @route '/api/v1/investor/wallet-operations/{request_id}'
 */
 operationb23efe0fdae3213a4d89cbf03d1b2cc1.head = (args: { request_id: string | number } | [request_id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -804,7 +804,7 @@ operationb23efe0fdae3213a4d89cbf03d1b2cc1.head = (args: { request_id: string | n
 
 /**
 * @see \App\Http\Controllers\InvestorWalletController::operation
-* @see app/Http/Controllers/InvestorWalletController.php:93
+* @see app/Http/Controllers/InvestorWalletController.php:88
 * @route '/api/v1/investor/wallet-operations/{request_id}'
 */
 const operationb23efe0fdae3213a4d89cbf03d1b2cc1Form = (args: { request_id: string | number } | [request_id: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -814,7 +814,7 @@ const operationb23efe0fdae3213a4d89cbf03d1b2cc1Form = (args: { request_id: strin
 
 /**
 * @see \App\Http\Controllers\InvestorWalletController::operation
-* @see app/Http/Controllers/InvestorWalletController.php:93
+* @see app/Http/Controllers/InvestorWalletController.php:88
 * @route '/api/v1/investor/wallet-operations/{request_id}'
 */
 operationb23efe0fdae3213a4d89cbf03d1b2cc1Form.get = (args: { request_id: string | number } | [request_id: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -824,7 +824,7 @@ operationb23efe0fdae3213a4d89cbf03d1b2cc1Form.get = (args: { request_id: string 
 
 /**
 * @see \App\Http\Controllers\InvestorWalletController::operation
-* @see app/Http/Controllers/InvestorWalletController.php:93
+* @see app/Http/Controllers/InvestorWalletController.php:88
 * @route '/api/v1/investor/wallet-operations/{request_id}'
 */
 operationb23efe0fdae3213a4d89cbf03d1b2cc1Form.head = (args: { request_id: string | number } | [request_id: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -840,7 +840,7 @@ operationb23efe0fdae3213a4d89cbf03d1b2cc1Form.head = (args: { request_id: string
 operationb23efe0fdae3213a4d89cbf03d1b2cc1.form = operationb23efe0fdae3213a4d89cbf03d1b2cc1Form
 /**
 * @see \App\Http\Controllers\InvestorWalletController::operation
-* @see app/Http/Controllers/InvestorWalletController.php:93
+* @see app/Http/Controllers/InvestorWalletController.php:88
 * @route '/investor/wallet-operations/{request_id}'
 */
 const operationb844d10b7ae7ce79217f9292aff548a8 = (args: { request_id: string | number } | [request_id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -855,7 +855,7 @@ operationb844d10b7ae7ce79217f9292aff548a8.definition = {
 
 /**
 * @see \App\Http\Controllers\InvestorWalletController::operation
-* @see app/Http/Controllers/InvestorWalletController.php:93
+* @see app/Http/Controllers/InvestorWalletController.php:88
 * @route '/investor/wallet-operations/{request_id}'
 */
 operationb844d10b7ae7ce79217f9292aff548a8.url = (args: { request_id: string | number } | [request_id: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -882,7 +882,7 @@ operationb844d10b7ae7ce79217f9292aff548a8.url = (args: { request_id: string | nu
 
 /**
 * @see \App\Http\Controllers\InvestorWalletController::operation
-* @see app/Http/Controllers/InvestorWalletController.php:93
+* @see app/Http/Controllers/InvestorWalletController.php:88
 * @route '/investor/wallet-operations/{request_id}'
 */
 operationb844d10b7ae7ce79217f9292aff548a8.get = (args: { request_id: string | number } | [request_id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -892,7 +892,7 @@ operationb844d10b7ae7ce79217f9292aff548a8.get = (args: { request_id: string | nu
 
 /**
 * @see \App\Http\Controllers\InvestorWalletController::operation
-* @see app/Http/Controllers/InvestorWalletController.php:93
+* @see app/Http/Controllers/InvestorWalletController.php:88
 * @route '/investor/wallet-operations/{request_id}'
 */
 operationb844d10b7ae7ce79217f9292aff548a8.head = (args: { request_id: string | number } | [request_id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -902,7 +902,7 @@ operationb844d10b7ae7ce79217f9292aff548a8.head = (args: { request_id: string | n
 
 /**
 * @see \App\Http\Controllers\InvestorWalletController::operation
-* @see app/Http/Controllers/InvestorWalletController.php:93
+* @see app/Http/Controllers/InvestorWalletController.php:88
 * @route '/investor/wallet-operations/{request_id}'
 */
 const operationb844d10b7ae7ce79217f9292aff548a8Form = (args: { request_id: string | number } | [request_id: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -912,7 +912,7 @@ const operationb844d10b7ae7ce79217f9292aff548a8Form = (args: { request_id: strin
 
 /**
 * @see \App\Http\Controllers\InvestorWalletController::operation
-* @see app/Http/Controllers/InvestorWalletController.php:93
+* @see app/Http/Controllers/InvestorWalletController.php:88
 * @route '/investor/wallet-operations/{request_id}'
 */
 operationb844d10b7ae7ce79217f9292aff548a8Form.get = (args: { request_id: string | number } | [request_id: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -922,7 +922,7 @@ operationb844d10b7ae7ce79217f9292aff548a8Form.get = (args: { request_id: string 
 
 /**
 * @see \App\Http\Controllers\InvestorWalletController::operation
-* @see app/Http/Controllers/InvestorWalletController.php:93
+* @see app/Http/Controllers/InvestorWalletController.php:88
 * @route '/investor/wallet-operations/{request_id}'
 */
 operationb844d10b7ae7ce79217f9292aff548a8Form.head = (args: { request_id: string | number } | [request_id: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

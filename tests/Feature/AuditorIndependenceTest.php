@@ -47,6 +47,9 @@ it('asks a partner new to the Business to declare before accepting and keeps the
     expect($view['independence'] ?? null)->toBe(['step' => 'declare', 'answers' => null, 'declared_at' => null, 'changed' => false])
         ->and(acceptWith($assignment, $partner['user']->id, null)['code'])->toBe('AUDITOR_INDEPENDENCE_DECLARATION_REQUIRED')
         ->and(acceptWith($assignment, $partner['user']->id, ['confirmed' => true])['code'])->toBe('AUDITOR_INDEPENDENCE_DECLARATION_REQUIRED')
+        // A declaration that names a tie to the Business cannot accept the job it was made on.
+        ->and(acceptWith($assignment, $partner['user']->id, ['answers' => [...Independence::answers(), 'role_tie' => true], 'note' => 'I sit on their board.'])['code'])->toBe('AUDITOR_CONFLICT')
+        ->and($assignment->refresh()->status)->toBe('offered')
         ->and(AuditorIndependenceReview::query()->count())->toBe(0);
 
     $result = acceptWith($assignment, $partner['user']->id, ['answers' => Independence::answers(), 'note' => 'No ties at all.']);
@@ -201,6 +204,9 @@ it('saves a profile update over the web and shows staff every version with block
         ->assertRedirect(route('staff.auditors.show', ['auditor' => $partner['party']->id]));
     $this->post('/admin/auditors/'.$partner['party']->id.'/independence/'.$fixture['business'], ['kind' => 'remove', 'reason' => 'x', 'request_id' => (string) Str::uuid()])
         ->assertSessionHasErrors('kind');
+    // A ruling on someone who is not a partner there is refused in plain words.
+    $this->post('/admin/auditors/'.strtolower((string) Str::ulid()).'/independence/'.$fixture['business'], ['kind' => 'block', 'reason' => 'Unknown partner.', 'request_id' => (string) Str::uuid()])
+        ->assertSessionHasErrors(['independence' => 'This partner was not found.']);
     expect(AuditorIndependenceRuling::query()->sole()->kind)->toBe('false_declaration');
 });
 

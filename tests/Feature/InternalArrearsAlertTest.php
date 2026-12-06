@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Application\Environment\EnvironmentIsolation;
+use App\Application\Operations\Contracts\Par30Alerts;
 use App\Application\Operations\Contracts\StaffServicingStore;
 use App\Application\Operations\RaiseInternalArrearsAlert;
 use App\Models\User;
@@ -10,6 +11,7 @@ use App\Notifications\Staff\Par30AlertRaised;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\PrimaryIssuanceFixture;
@@ -116,4 +118,13 @@ it('flags the Risk Center PAR30 from 3% with the 5% sandbox target', function ()
         ->assertJsonPath('data.par30.threshold_exceeded', true);
     runInternalArrearsAlert();
     Notification::assertSentTo($this->superadmin, Par30AlertRaised::class, fn (Par30AlertRaised $mail): bool => $mail->percent === '100.000000');
+});
+
+it('keeps e-mailing the other console users when one alert cannot be sent', function (): void {
+    Exceptions::fake();
+    $recipients = DB::table('staff_accounts')->where('enabled', true)->count();
+    Notification::shouldReceive('sendNow')->times($recipients)->andThrow(new RuntimeException('Mail server down.'));
+    app(Par30Alerts::class)->send('3.000000', '3', '5');
+    Exceptions::assertReported(RuntimeException::class);
+    expect($recipients)->toBe(2);
 });

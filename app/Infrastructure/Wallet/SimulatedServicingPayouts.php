@@ -63,16 +63,15 @@ final readonly class SimulatedServicingPayouts implements ServicingPayouts
             // rows for the instalments paid, shared over its lots by units (QA #645). A Holding never
             // sold keeps exactly its schedule; the note's instalment is the sum of its Holdings' rows.
             $groups = [];
+            $issuedIn = [];
             foreach ($lots as $position => $lot) {
-                $groups[$this->holding($schedule->holdings, (int) $lot['ordinals'][0]['first'])][] = $position;
+                $issuedIn[$position] = $this->holding($schedule->holdings, (int) $lot['ordinals'][0]['first']);
+                $groups[$issuedIn[$position]][] = $position;
             }
             $principals = [];
             $returns = [];
-            foreach ($schedule->holdings as $offset => $holding) {
-                $positions = $groups[$offset] ?? [];
-                if ($positions === []) {
-                    continue;
-                }
+            foreach ($groups as $offset => $positions) {
+                $holding = $schedule->holdings[$offset];
                 $principal = BigInteger::zero();
                 $return = BigInteger::zero();
                 foreach ($holding->instalments as $instalment) {
@@ -99,7 +98,7 @@ final readonly class SimulatedServicingPayouts implements ServicingPayouts
             $paid = 0;
             $received = [];
             foreach ($lots as $position => $lot) {
-                $rate = $this->rate($schedule->holdings, (int) $lot['ordinals'][0]['first']);
+                $rate = self::rate($schedule->holdings[$issuedIn[$position]]);
                 $fee = $returns[$position]->multipliedBy($rate)->dividedBy(10000, RoundingMode::HalfUp);
                 // A lot whose share comes to nothing is refused by `servicing_payout_net`, so the sweep retries it loudly.
                 $net = $principals[$position]->plus($returns[$position])->minus($fee);
@@ -169,25 +168,13 @@ final readonly class SimulatedServicingPayouts implements ServicingPayouts
         throw new RuntimeException('SERVICING_LOT_HOLDING_UNKNOWN');
     }
 
-    /**
-     * The earnings fee rate the Holding these units were issued in locked at checkout.
-     *
-     * @param  list<RetainedHoldingSchedule>  $holdings
-     */
-    private function rate(array $holdings, int $ordinal): int
+    /** The earnings fee rate the Holding these units were issued in locked at checkout. */
+    private static function rate(RetainedHoldingSchedule $holding): int
     {
-        foreach ($holdings as $holding) {
-            foreach ($holding->ordinals as $range) {
-                if ($ordinal >= $range['first'] && $ordinal <= $range['last']) {
-                    /** @var array{earnings_fee?: array{rate_bps?: int}} $terms */
-                    $terms = $holding->terms;
+        /** @var array{earnings_fee?: array{rate_bps?: int}} $terms */
+        $terms = $holding->terms;
 
-                    return (int) ($terms['earnings_fee']['rate_bps'] ?? 0);
-                }
-            }
-        }
-
-        throw new RuntimeException('SERVICING_LOT_NOT_ISSUED');
+        return (int) ($terms['earnings_fee']['rate_bps'] ?? 0);
     }
 
     /**

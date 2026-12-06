@@ -271,6 +271,8 @@ it('uses the median commitment of the last 90 days once Rozine has 90 days of co
     PrimaryHoldingFixture::committed(units: ['1000'], fund: false);
     Carbon::setTestNow(CarbonImmutable::parse('2026-10-10 10:00:00', 'Africa/Kigali'));
     PrimaryHoldingFixture::committed(units: ['1000', '80', '600'], fund: false);
+    // Each raise's audit spent the fixture's one synthetic authenticator code; forget it before the perk's own audit seals.
+    Cache::flush();
     $job = perkJob();
 
     // Only the three recent commitments count: their median is the 600-unit one, RWF 3,000,000.

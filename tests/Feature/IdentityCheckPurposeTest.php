@@ -3,9 +3,11 @@
 declare(strict_types=1);
 
 use App\Application\Auditor\BrowseAuditorDirectory;
+use App\Application\Auditor\Contracts\AuditorProfileStore;
 use App\Application\Identity\SaveInvestorVerification;
 use App\Application\Identity\SubmitInvestorVerification;
 use App\Application\Identity\UploadInvestorVerificationDocument;
+use App\Domain\Operations\CommandRejection;
 use App\Models\AuditorCertificate;
 use App\Models\AuditorProfile;
 use App\Models\IdentityAuditEvent;
@@ -211,4 +213,23 @@ test('approving a check made for Business access words the confirmation and e-ma
             && str_contains((string) $mail->toMail($this->person)->render(), 'Request Business access'));
     $this->actingAs($this->officer)->get(route('staff.investor-verifications.index', ['tab' => 'decided', 'verification' => $case->id]))
         ->assertInertia(fn (Assert $page) => $page->hasFlash('toast', ['type' => 'success', 'message' => 'Identity approved. Aminu Hussain can now ask for Business access.']));
+});
+
+test('an Auditor check whose licence certificate has gone is not approved, and a partner is never accredited twice', function (): void {
+    $case = purposeSubmitted($this->person, 'auditor');
+    $state = $case->state;
+    // Without an ID number the case has nothing to compare, so the queue shows no block; approval still checks every document.
+    $case->forceFill(['state' => [...$state, 'id_number' => '']])->save();
+    $this->actingAs($this->officer)->get(route('staff.investor-verifications.index', ['verification' => $case->id]))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('review.id', $case->id)->where('review.blocked', null));
+    $case->forceFill(['state' => [...$state, 'uploads' => [...$state['uploads'], 'certificate' => null]]])->save();
+    $this->post(route('staff.investor-verifications.approve', $case), ['request_id' => (string) Str::uuid(),
+        'expected_revision' => $case->revision, 'reason' => 'Passport and selfie match.'])->assertSessionHasErrors();
+    expect($case->refresh()->status)->toBe('submitted')->and(AuditorProfile::query()->count())->toBe(0);
+
+    $case->forceFill(['state' => $state])->save();
+    $this->post(route('staff.investor-verifications.approve', $case), ['request_id' => (string) Str::uuid(),
+        'expected_revision' => $case->revision, 'reason' => 'Passport, selfie and ICPAR register match.'])->assertSessionHasNoErrors();
+    expect(fn () => app(AuditorProfileStore::class)->accreditFromIdentityCheck($this->officer->id, $this->person->party_id, 'ICPAR-2024-0042', '2027-12-31',
+        'icpar.pdf', "%PDF-1.4\nsynthetic licence", 'IDV-1', 'Accredited again.'))->toThrow(CommandRejection::class, 'ACCREDITATION_ACTION_NOT_ALLOWED');
 });
