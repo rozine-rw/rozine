@@ -20,7 +20,9 @@ it('refuses a withdrawal that would not cover the provider charge, within the RW
 });
 
 it('refuses a withdrawal posting of an unknown kind', function (): void {
-    expect(fn () => JournalEntry::withdrawal('withdrawal_bonus', WalletMoney::of('1000')))->toThrow(WalletViolation::class, 'WALLET_POSTING_KIND_INVALID');
+    expect(fn () => JournalEntry::withdrawal('withdrawal_bonus', WalletMoney::of('1000')))->toThrow(WalletViolation::class, 'WALLET_POSTING_KIND_INVALID')
+        // Only the main wallet and Sale proceeds (LED-R07) can fund a withdrawal.
+        ->and(fn () => JournalEntry::withdrawal('withdrawal_hold', WalletMoney::of('1000'), 'investor_withdrawing'))->toThrow(WalletViolation::class, 'WALLET_POSTING_KIND_INVALID');
 });
 
 it('pays out, charges, verifies and signs nothing where no withdrawal provider is available', function (): void {
