@@ -103,14 +103,13 @@ final class EloquentBusinessDirectoryStore implements BusinessDirectoryStore
                 $command, $title($campaign), null);
         });
         // Each published audit report re-verified the Business's newest months (REP-R04), dated when it was sealed.
-        $reports = array_map(fn (object $report): array => self::entry((string) $report->id, $report->sealed_at !== null ? CarbonImmutable::parse((string) $report->sealed_at)->toIso8601String()
-            : self::occurred((string) $report->published_at, (string) $report->updated_at), 'Audit Partner', 'report.publish',
+        // A publication needs its sealed report (audit_publication_lineage), so every published report has its seal.
+        $reports = array_map(fn (object $report): array => self::entry((string) $report->id, CarbonImmutable::parse((string) $report->sealed_at)->toIso8601String(), 'Audit Partner', 'report.publish',
             str_replace('_', ' ', (string) $report->kind).' audit sealed', 'Report RPT-'.strtoupper(substr((string) $report->id, -8)).' verified the newest months against the business\'s records.'),
             DB::table('audit_reports')->join('audit_report_publications', 'audit_report_publications.audit_report_id', '=', 'audit_reports.id')
-                ->leftJoin('audit_report_seals', 'audit_report_seals.audit_report_id', '=', 'audit_reports.id')
+                ->join('audit_report_seals', 'audit_report_seals.audit_report_id', '=', 'audit_reports.id')
                 ->where('audit_reports.business_id', $businessId)->where('audit_report_publications.status', 'published')
-                ->get(['audit_reports.id', 'audit_reports.kind', 'audit_report_publications.published_at', 'audit_report_publications.updated_at',
-                    'audit_report_seals.created_at as sealed_at'])->all());
+                ->get(['audit_reports.id', 'audit_reports.kind', 'audit_report_seals.created_at as sealed_at'])->all());
         // Each note's payout to the Business, and each repayment it made, dated when they were recorded (QA #642).
         $titles = $campaigns->mapWithKeys(fn (BusinessCampaign $campaign): array => [strtolower($campaign->id) => $title($campaign)]);
         $rwf = fn (string $amount): string => 'RWF '.number_format((int) $amount);
@@ -226,19 +225,6 @@ final class EloquentBusinessDirectoryStore implements BusinessDirectoryStore
 
         return self::entry((string) $mandate['id'], $mandate['created_at'], (string) ($mandate['name'] ?? ''),
             ($terms['status'] ?? null) === 'revoked' ? 'business.authority.revoke' : 'business.authority.configure', null, (string) $mandate['reason']);
-    }
-
-    /**
-     * When a report's publication happened. On UAT the simulated review closes at once but records its
-     * window's end, a later instant the database requires, so the publication row's own update time
-     * (when it was published) is used whenever it is earlier, and never a time still to come.
-     */
-    private static function occurred(string $publishedAt, string $updatedAt): string
-    {
-        $at = CarbonImmutable::parse($publishedAt);
-        $at = CarbonImmutable::parse($updatedAt)->min($at);
-
-        return $at->isFuture() ? now('UTC')->toIso8601String() : $at->toIso8601String();
     }
 
     /**
