@@ -79,4 +79,29 @@ final class RepeatRaiseWait
 
         return null;
     }
+
+    /**
+     * Whether a filled raise's money may reach the Business (BRS v4.1 REP-R03): only once every other
+     * note it has is repaid in full. While another note still runs the money is held; once that note's
+     * final instalment is past its due date unpaid, the raise is to be cancelled and refunded (REP-R06).
+     *
+     * @param  list<Note>  $notes  every issued note of the Business
+     * @return 'release'|'hold'|'cancel'
+     */
+    public static function release(array $notes, string $campaignId, string $today): string
+    {
+        $decision = 'release';
+        foreach ($notes as $note) {
+            $dueDates = $note['due_dates'];
+            if ($note['campaign_id'] === $campaignId || $dueDates === [] || count($note['paid_on']) >= count($dueDates)) {
+                continue;
+            }
+            if ($dueDates[count($dueDates) - 1] < $today) {
+                return 'cancel';
+            }
+            $decision = 'hold';
+        }
+
+        return $decision;
+    }
 }
