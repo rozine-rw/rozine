@@ -7,12 +7,17 @@ use App\Application\Operations\Contracts\SandboxMeasureStore;
 use App\Application\Operations\Contracts\StaffServicingStore;
 use App\Application\Operations\MeasureSandbox;
 use App\Domain\Operations\SandboxMeasures;
+use App\Infrastructure\Secondary\EloquentSecondaryMarket;
+use App\Models\PrimaryHolding;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Support\InvestorWalletFixture;
+use Tests\Support\PrimaryHoldingFixture;
 use Tests\Support\PrimaryIssuanceFixture;
 use Tests\Support\StaffFixture;
 
@@ -89,6 +94,7 @@ it('counts businesses repaying on time that raise again, and reads PAR30 from se
                 'on-time-final-month' => ['n3' => '2026-07-01T08:00:00+00:00'],
                 'late' => ['n4' => '2026-01-01T08:00:00+00:00', 'n5' => '2026-10-01T08:00:00+00:00'],
                 'still-repaying' => ['n6' => '2026-10-01T08:00:00+00:00'],
+                'no-schedule-yet' => ['n7' => '2026-11-30T08:00:00+00:00'],
             ];
         }
 
@@ -113,6 +119,8 @@ it('counts businesses repaying on time that raise again, and reads PAR30 from se
                 'on-time-final-month' => [['campaign_id' => 'n3', 'due_dates' => ['2026-11-20', '2026-12-20'], 'paid_on' => [1 => '2026-11-19']]],
                 'late' => [['campaign_id' => 'n4', 'due_dates' => ['2026-03-01'], 'paid_on' => [1 => '2026-03-04']]],
                 'still-repaying' => [['campaign_id' => 'n6', 'due_dates' => ['2026-11-01', '2027-03-01'], 'paid_on' => [1 => '2026-11-01']]],
+                // Funded but no repayment schedule yet: it cannot have been repaid on time.
+                'no-schedule-yet' => [['campaign_id' => 'n7', 'due_dates' => [], 'paid_on' => []]],
             ];
 
             return ['notes' => $notes[$businessId], 'failed_raises' => []];
@@ -138,4 +146,26 @@ it('counts businesses repaying on time that raise again, and reads PAR30 from se
 
 it('keeps the sandbox measures to staff who may view the market', function (): void {
     actingAs(User::factory()->withTwoFactor()->create())->get(route('staff.sandbox-measures.index'))->assertForbidden();
+});
+
+it('measures how long Strong and Stable resale listings took to sell within the window', function (): void {
+    Carbon::setTestNow(CarbonImmutable::parse('2026-10-10 10:00:00', 'Africa/Kigali'));
+    PrimaryIssuanceFixture::close('2026-10-09T22:30:00+00:00');
+    $holding = PrimaryHolding::query()->orderBy('id')->firstOrFail();
+    $seller = User::query()->where('party_id', $holding->party_id)->sole();
+    $buyer = InvestorWalletFixture::funded('1000000');
+    $market = app(EloquentSecondaryMarket::class);
+    $listing = $market->list($seller->id, 1, $holding->id, '4', '2700', (string) Str::uuid())['data']['listing'];
+    PrimaryHoldingFixture::flushDeferredChecks();
+    Carbon::setTestNow(now()->addHours(3));
+    $reservation = $market->reserve($buyer['user']->id, 1, $listing['listing_id'], '4', (string) Str::uuid())['data']['reservation'];
+    PrimaryHoldingFixture::flushDeferredChecks();
+    $market->settle($buyer['user']->id, 1, $listing['listing_id'], $reservation['reservation_id'], (string) Str::uuid());
+    PrimaryHoldingFixture::flushDeferredChecks();
+    $store = app(SandboxMeasureStore::class);
+
+    // The fixture's note is priced Strong; the listing sold three hours after it was listed.
+    expect(DB::table('secondary_listings')->where('state', 'sold')->count())->toBe(1)
+        ->and($store->figures(now('UTC')->toIso8601String())['resale_fill'])->toBe(3.0)
+        ->and($store->figures(now('UTC')->addDays(90)->toIso8601String())['resale_fill'])->toBeNull();
 });

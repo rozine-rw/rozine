@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Application\Business\SignBusinessProspectus;
 use App\Application\Perks\ManageInvestorPerks;
+use App\Application\Perks\ReviewPerkClaims;
 use App\Domain\Operations\CommandRejection;
 use App\Models\BusinessSite;
 use App\Models\InvestorPerk;
@@ -12,13 +13,16 @@ use App\Models\PerkCounterCode;
 use App\Models\PerkPause;
 use App\Models\PerkUse;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use PragmaRX\Google2FA\Google2FA;
 use Tests\Support\AuditSealingFixture;
+use Tests\Support\PrimaryHoldingFixture;
 
 use function Pest\Laravel\actingAs;
 
@@ -205,4 +209,83 @@ it('lets the partner mark claims and lift a pause at the visit, after confirming
     expect($claim->refresh()->decision)->toBe('upheld')->and($claim->decided_by_user_id)->toBe($job['partner']->id)
         ->and($pause->refresh()->resumed_at)->not->toBeNull()
         ->and(fn () => DB::table('perk_pauses')->where('id', $pause->id)->update(['resumed_at' => null]))->toThrow(QueryException::class);
+});
+
+it('replays a repeated draft, confirms a perk once, and refuses one that is unknown or was withdrawn', function (): void {
+    $job = perkJob();
+    $perks = app(ManageInvestorPerks::class);
+    $request = (string) Str::uuid();
+    $draft = $perks->draft($job['owner']->id, 1, $job['business'], $job['application'], bakeryPerk(), $request)['perk'];
+    $assignment = $job['fixture']['assignment']->id;
+
+    expect($perks->draft($job['owner']->id, 1, $job['business'], $job['application'], bakeryPerk(['percent' => 5]), $request)['perk'])->toMatchArray(['id' => $draft['id'], 'percent' => 10])
+        ->and(InvestorPerk::query()->count())->toBe(1)
+        ->and(refusal(fn () => $perks->confirm($job['partner']->id, 1, $assignment, strtolower((string) Str::ulid()), '000000'))->reason)->toBe('PERK_NOT_FOUND');
+
+    $perks->withdraw($job['owner']->id, 1, $job['business'], $job['application']);
+    expect(refusal(fn () => $perks->confirm($job['partner']->id, 1, $assignment, $draft['id'], '000000'))->reason)->toBe('PERK_NOT_FOUND');
+
+    $redrafted = draftPerk($job, bakeryPerk())['perk'];
+    $confirmed = $perks->confirm($job['partner']->id, 1, $assignment, $redrafted['id'], (new Google2FA)->getCurrentOtp('JBSWY3DPEHPK3PXP'));
+    // Confirming again changes nothing and asks for no code.
+    expect($perks->confirm($job['partner']->id, 1, $assignment, $redrafted['id'], '000000'))->toBe($confirmed)
+        ->and(InvestorPerk::query()->whereKey($redrafted['id'])->value('confirmed_by_user_id'))->toBe($job['partner']->id);
+});
+
+it('refuses to confirm a perk once the business no longer sells at a verified site', function (): void {
+    $job = perkJob();
+    $draft = draftPerk($job, bakeryPerk())['perk'];
+    BusinessSite::query()->sole()->forceFill(['ended_at' => now(), 'end_reason' => 'closed'])->save();
+
+    expect(refusal(fn () => app(ManageInvestorPerks::class)->confirm($job['partner']->id, 1, $job['fixture']['assignment']->id, $draft['id'], '000000'))->reason)
+        ->toBe('PERK_NOT_ELIGIBLE');
+});
+
+it('withdraws a draft over the web', function (): void {
+    $job = perkJob();
+    draftPerk($job, bakeryPerk());
+
+    actingAs($job['owner'])->delete(route('business.applications.perk.destroy', ['business' => $job['business'], 'application' => $job['application']]))
+        ->assertRedirect()->assertSessionHasNoErrors();
+    expect(InvestorPerk::query()->whereNull('withdrawn_at')->count())->toBe(0);
+});
+
+it('names each missing term when a perk is drafted', function (): void {
+    $job = perkJob();
+    $route = ['business' => $job['business'], 'application' => $job['application']];
+
+    actingAs($job['owner'])->put(route('business.applications.perk.update', $route), ['request_id' => (string) Str::uuid(),
+        ...bakeryPerk(['kind' => 'fixed', 'percent' => null, 'max_per_use' => null, 'fixed_amount' => '0', 'items' => [['name' => '  ', 'price' => '1500']]])])
+        ->assertSessionHasErrors(['fixed_amount' => 'Enter the amount off, in RWF.', 'items.0.name' => 'Name the product or service.']);
+});
+
+it('has no affordability basis for a raise that is not accepted yet', function (): void {
+    $fresh = AuditSealingFixture::ready();
+
+    expect(app(ManageInvestorPerks::class)->listing($fresh['audit']['authority']['users'][0]->id, 1, $fresh['audit']['business'], $fresh['application']->id)['basis'])
+        ->toBeNull();
+});
+
+it('uses the median commitment of the last 90 days once Rozine has 90 days of commitments', function (): void {
+    Carbon::setTestNow(CarbonImmutable::parse('2026-06-01 10:00:00', 'Africa/Kigali'));
+    PrimaryHoldingFixture::committed(units: ['1000'], fund: false);
+    Carbon::setTestNow(CarbonImmutable::parse('2026-10-10 10:00:00', 'Africa/Kigali'));
+    PrimaryHoldingFixture::committed(units: ['1000', '80', '600'], fund: false);
+    $job = perkJob();
+
+    // Only the three recent commitments count: their median is the 600-unit one, RWF 3,000,000.
+    expect(app(ManageInvestorPerks::class)->listing($job['owner']->id, 1, $job['business'], $job['application'])['basis']['median_commitment'])
+        ->toBe('3000000');
+});
+
+it('refuses claim answers, decisions and pause lifts for claims and pauses that do not exist', function (): void {
+    $job = perkJob();
+    $assignment = $job['fixture']['assignment']->id;
+    $missing = strtolower((string) Str::ulid());
+
+    expect(refusal(fn () => app(ReviewPerkClaims::class)->answer($job['owner']->id, 1, $job['business'], $missing, 'Receipt 1'))->reason)->toBe('PERK_CLAIM_NOT_FOUND');
+    actingAs($job['partner'])->postJson(route('auditor.jobs.perk-claims.decide', ['assignment' => $assignment, 'claim' => $missing]), ['decision' => 'upheld'])
+        ->assertNotFound();
+    actingAs($job['partner'])->postJson(route('auditor.jobs.perk-pauses.resume', ['assignment' => $assignment, 'pause' => $missing]), ['briefed' => true, 'displayed' => true])
+        ->assertNotFound();
 });
