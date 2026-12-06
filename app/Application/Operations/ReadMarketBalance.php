@@ -40,7 +40,26 @@ final readonly class ReadMarketBalance
                 'distressed_room' => self::whole(data_get($figures, 'distressed.room'))];
         }
 
-        return ['latest' => $days === [] ? null : end($days)['figures'], 'trend' => $trend];
+        return ['latest' => $days === [] ? null : self::withTermList(end($days)['figures']), 'trend' => $trend];
+    }
+
+    /**
+     * The by-term breakdown as a list of `{months, ...figure}`. Stored keyed by month count (3–6), a
+     * map with whole-number keys reaches the page as a JSON list once anything renumbers it, so the
+     * screen read `by_term['4']` as undefined and went blank after the first snapshot (QA #1011).
+     *
+     * @param  array<string, mixed>  $figures
+     * @return array<string, mixed>
+     */
+    private static function withTermList(array $figures): array
+    {
+        $terms = [];
+        foreach ((array) ($figures['by_term'] ?? []) as $months => $figure) {
+            $terms[] = ['months' => (int) $months, ...(array) $figure];
+        }
+        $figures['by_term'] = $terms;
+
+        return $figures;
     }
 
     private static function text(mixed $value): ?string

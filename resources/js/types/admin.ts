@@ -292,7 +292,7 @@ export type MarketBalanceDay = {
     idle: { average: string | null; p90: string | null; status: BalanceStatus };
     distressed: { room: number; scheduled: number; status: BalanceStatus };
     by_label: Record<'strong' | 'stable' | 'distressed', BalanceFigure>;
-    by_term: Record<'3' | '4' | '5' | '6', BalanceFigure>;
+    by_term: (BalanceFigure & { months: number })[];
 };
 
 /** One week of the 12-week trend: the last day calculated in it, or nulls. */
@@ -3298,7 +3298,18 @@ export type SandboxMeasureGap =
     | 'complaints_have_no_topic'
     | 'no_label_history'
     | 'checked_at_signing'
-    | 'no_monthly_due_dates';
+    | 'no_monthly_due_dates'
+    | 'no_disbursement'
+    | 'no_on_time_note'
+    | 'no_investment'
+    | 'no_commitment'
+    | 'no_investor_3_months'
+    | 'no_loan_book'
+    | 'no_resale'
+    | 'no_signed_prospectus'
+    | 'no_investor_6_months'
+    | 'no_reconciled_day'
+    | 'no_complaint_due';
 
 export type SandboxMeasure = {
     key: SandboxMeasureKey;
@@ -3308,6 +3319,8 @@ export type SandboxMeasure = {
     value: number | null;
     status: 'green' | 'red' | 'none';
     not_measured: SandboxMeasureGap | null;
+    /** The span the value covers, shown under the measure's name. */
+    window: 'weeks_12' | 'all_time' | 'now' | 'days_30';
     trend: { week_start: string; value: number | null }[];
 };
 
