@@ -467,3 +467,19 @@ it('holds a Distressed raise to the style\'s share of outstanding principal once
         // RWF 300,000 of RWF 1,200,000 is already 25%: no more Distressed.
         ->and($limit(300000))->toBe(0);
 });
+
+it('sets no waiting money aside for an open raise with no automatic room left', function (): void {
+    ($this->acknowledge)();
+    ($this->settings)()->assertSessionHasNoErrors();
+    automaticCatalogue('Strong', 'Agriculture', ['units' => ['total' => 1, 'available' => 1]]);
+    $ready = app(ReadyAutomaticMoney::class);
+    [$investors, $places, $wallets] = $ready->queue();
+    $before = $places;
+    $exposure = [];
+    $bands = [];
+
+    expect($places)->not->toBe([])
+        ->and($ready->openRaises()[0]['room'])->toBe(0);
+    $ready->setAsideForOpenRaises($investors, $places, $wallets, $exposure, $bands);
+    expect($places)->toBe($before)->and($exposure)->toBe([]);
+});
