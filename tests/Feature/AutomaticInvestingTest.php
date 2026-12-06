@@ -7,11 +7,13 @@ use App\Application\Primary\Contracts\AutomaticInvestingStore;
 use App\Application\Primary\Contracts\InvestorHoldings;
 use App\Application\Primary\Contracts\PrimaryCheckout;
 use App\Application\Primary\ManageAutomaticInvesting;
+use App\Application\Primary\ReadyAutomaticMoney;
 use App\Application\Primary\RemindAutomaticInvestingBudgets;
 use App\Application\Primary\RunAutomaticInvesting;
 use App\Application\Wallet\Contracts\WalletStore;
 use App\Domain\Operations\CommandRejection;
 use App\Domain\Primary\AutomaticAllocation;
+use App\Domain\Primary\InvestingStyle;
 use App\Domain\Primary\RiskStatements;
 use App\Infrastructure\Business\RetainedInvestorDeals;
 use App\Models\BusinessCampaign;
@@ -413,4 +415,71 @@ it('releases standby once its raise closes, ending it for good', function (): vo
     expect(DB::table('automatic_standby_events')->where('standby_id', $standby->id)->sole()->kind)->toBe('released')
         ->and(app(AutomaticInvestingStore::class)->standbyToRelease())->toBe([])
         ->and(app(AutomaticInvestingStore::class)->endStandby($standby->id, 'cancelled'))->toBeFalse();
+});
+
+it('places no standby when no one waiting could still buy any of the raise', function (): void {
+    ($this->acknowledge)();
+    ($this->settings)(['excluded_sectors' => ['Agriculture']])->assertSessionHasNoErrors();
+    automaticCatalogue('Strong', 'Agriculture', ['lifecycle' => 'sold_out_pending_settlement']);
+
+    expect(app(RunAutomaticInvesting::class)->handle())->toMatchArray(['commitments' => 0, 'standby' => 0])
+        ->and(DB::table('automatic_standby')->count())->toBe(0)
+        ->and(PartyNotice::query()->where('kind', 'primary.automatic_standby')->count())->toBe(0);
+});
+
+it('skips the standby of an investor who has since switched automatic investing off when a place frees up', function (): void {
+    ($this->acknowledge)();
+    ($this->settings)()->assertSessionHasNoErrors();
+    automaticCatalogue('Strong', 'Agriculture', ['lifecycle' => 'sold_out_pending_settlement']);
+    app(RunAutomaticInvesting::class)->handle();
+    DB::table('automatic_standby')->sole();
+    ($this->settings)(['enabled' => false])->assertSessionHasNoErrors();
+    $units = ($this->deal)()['units'];
+    automaticCatalogue('Strong', 'Agriculture', ['units' => [...$units, 'available' => 1]]);
+
+    expect(app(RunAutomaticInvesting::class)->handle())->toMatchArray(['commitments' => 0, 'units' => 0])
+        ->and(DB::table('automatic_standby_events')->count())->toBe(0)
+        ->and(PrimaryCommitment::query()->count())->toBe(0);
+});
+
+it('holds a Distressed raise to the style\'s share of outstanding principal once ten businesses are held, reading each held raise\'s label once', function (): void {
+    automaticCatalogue('Distressed', 'Agriculture');
+    $investor = ['party_id' => (string) $this->party, 'user_id' => (int) $this->user->id, 'context_revision' => 1, 'account_since' => now()->toDateTimeString(),
+        'institution' => false, 'settings' => ['id' => 'settings', 'revision' => 1, 'enabled' => true, 'monthly_budget' => 0, 'style' => 'balanced',
+            'reinvest' => true, 'excluded_sectors' => [], 'saved_at' => now()->toDateTimeString()]];
+    // Nine Strong notes of RWF 100,000 in other businesses, plus this Distressed raise.
+    $bands = [];
+    $exposure = [];
+    foreach (range(1, 9) as $business) {
+        $bands["strong-{$business}"] = 'Strong';
+        $exposure[] = ['campaign_id' => "strong-{$business}", 'business_id' => "business-{$business}", 'principal' => 100000];
+    }
+    $campaignId = (string) $this->campaign->id;
+    $limit = function (int $distressed) use ($investor, $exposure, $campaignId, &$bands): int {
+        return app(ReadyAutomaticMoney::class)->limit($investor, 100, 'Agriculture', 'Distressed', 'another-business', 1000000,
+            [...$exposure, ['campaign_id' => $campaignId, 'business_id' => 'business-10', 'principal' => $distressed]], $bands);
+    };
+
+    // Balanced allows 25% Distressed: RWF 100,000 of RWF 1,000,000 leaves room, capped by 10% of the wallet per business.
+    expect($limit(100000))->toBe(min(AutomaticAllocation::perBusinessUnits(0, 1000000, 0), AutomaticAllocation::styleUnits(InvestingStyle::Balanced, 1000000, 100000, 10)))
+        ->toBeGreaterThan(0)
+        ->and($bands[$campaignId])->toBe('Distressed')
+        // RWF 300,000 of RWF 1,200,000 is already 25%: no more Distressed.
+        ->and($limit(300000))->toBe(0);
+});
+
+it('sets no waiting money aside for an open raise with no automatic room left', function (): void {
+    ($this->acknowledge)();
+    ($this->settings)()->assertSessionHasNoErrors();
+    automaticCatalogue('Strong', 'Agriculture', ['units' => ['total' => 1, 'available' => 1]]);
+    $ready = app(ReadyAutomaticMoney::class);
+    [$investors, $places, $wallets] = $ready->queue();
+    $before = $places;
+    $exposure = [];
+    $bands = [];
+
+    expect($places)->not->toBe([])
+        ->and($ready->openRaises()[0]['room'])->toBe(0);
+    $ready->setAsideForOpenRaises($investors, $places, $wallets, $exposure, $bands);
+    expect($places)->toBe($before)->and($exposure)->toBe([]);
 });

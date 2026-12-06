@@ -29,6 +29,9 @@ class StaffAuditOperationsResource extends JsonResource
     /** The stages before a partner accepts. */
     private const array DISPATCHING = ['waiting', 'offered', 'needs_partner'];
 
+    /** The stage of each audit no partner has accepted yet, by its assignment status. */
+    private const array WAITING = ['pending' => 'waiting', 'offered' => 'offered', 'operations' => 'needs_partner'];
+
     /** The report states while the partner owes the next step. */
     private const array FIELDWORK = ['not_started', 'in_progress', 'overdue', 'returned'];
 
@@ -62,11 +65,7 @@ class StaffAuditOperationsResource extends JsonResource
         /** @var list<Row> $rows */
         $rows = [];
         foreach ($page['waiting'] as $row) {
-            $stage = match ($row['status']) {
-                'operations' => 'needs_partner',
-                'offered' => 'offered',
-                default => 'waiting',
-            };
+            $stage = self::WAITING[$row['status']];
             $rows[] = ['id' => $row['assignment_id'], 'business_id' => $row['business_id'], 'business' => $row['business'], 'kind' => $row['kind'],
                 'period' => $row['period'], 'stage' => $stage, 'auditor' => $row['auditor'], 'due_at' => $row['due_at'], 'accept_by' => $row['accept_by'],
                 'cosign_by' => null, 'late' => $late($row['due_at'], $stage), 'owes' => null, 'reminded_at' => null, 'remind' => null,

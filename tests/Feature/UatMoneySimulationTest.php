@@ -20,6 +20,7 @@ use App\Application\Environment\EnvironmentIsolation;
 use App\Application\Environment\UatMoneySimulation;
 use App\Application\Primary\Contracts\CampaignFundingEvidence;
 use App\Application\Primary\Contracts\HeldNoteCapital;
+use App\Application\Primary\Contracts\PrimaryFunding;
 use App\Application\Primary\Contracts\RetainedNoteSchedules;
 use App\Application\Secondary\Contracts\NoteUnitHolders;
 use App\Application\Secondary\Contracts\SecondaryMarket;
@@ -30,6 +31,7 @@ use App\Application\Wallet\Contracts\WalletStore;
 use App\Application\Wallet\RecordBusinessDeposit;
 use App\Domain\Operations\CommandRejection;
 use App\Domain\Wallet\WalletMoney;
+use App\Domain\Wallet\WalletViolation;
 use App\Infrastructure\Business\SimulatedCommittedRaiseFunding;
 use App\Infrastructure\Disbursement\SimulatedFundedCampaigns;
 use App\Infrastructure\Disbursement\SyntheticDisbursementSources;
@@ -41,6 +43,7 @@ use App\Infrastructure\Secondary\SimulatedSecondaryMarket;
 use App\Infrastructure\Secondary\UnavailableSecondaryMarket;
 use App\Infrastructure\Wallet\SimulatedNoteServicing;
 use App\Infrastructure\Wallet\SimulatedServicingPayouts;
+use App\Infrastructure\Wallet\SimulatedServicingRecord;
 use App\Models\BusinessCampaign;
 use App\Models\BusinessDepositIntent;
 use App\Models\BusinessFundingMethod;
@@ -837,7 +840,9 @@ it('collects a repayment under the same note lock resale settles under, so neith
 it('acts only on the synthetic test Businesses staging names', function (): void {
     asUatProfile(' 01ABC ', '01def');
     $simulation = app(UatMoneySimulation::class);
-    expect($simulation->covers('01abc'))->toBeTrue()->and($simulation->covers('01DEF'))->toBeTrue()->and($simulation->covers('01xyz'))->toBeFalse();
+    expect($simulation->covers('01abc'))->toBeTrue()->and($simulation->covers('01DEF'))->toBeTrue()->and($simulation->covers('01xyz'))->toBeFalse()
+        // A Business staging does not name has repaid nothing, even while the simulation runs.
+        ->and(app(SimulatedServicingRecord::class)->forBusiness('01xyz'))->toBe(['repaid' => [], 'instalments_paid' => 0, 'paid_on_time' => 0]);
     config(['app.uat_money_simulation_businesses' => null]);
     expect($simulation->covers('01abc'))->toBeFalse();
     config(['app.uat_money_simulation' => false, 'app.uat_money_simulation_businesses' => ['01abc']]);
@@ -991,3 +996,16 @@ it('records no funding outside the simulation or with no room to', function (): 
     expect(app(SimulatedRaiseFunding::class)->fundCommitted(0))->toBe(['funded' => 0, 'waiting' => 0])
         ->and(app(CampaignFundingEvidence::class)->find($publication->id))->toBeNull();
 });
+
+it('leaves a committed raise waiting when the funding lock refuses it after its cooling-off', function (string $refusal): void {
+    ['campaign' => $publication] = PrimaryHoldingFixture::committed(units: ['1080', '1080'], fund: false);
+    asUatProfile((string) BusinessCampaign::query()->whereKey($publication->id)->value('business_id'));
+    $this->travel(12)->hours();
+    $this->travel(1)->seconds();
+    app()->instance(PrimaryFunding::class, Mockery::mock(PrimaryFunding::class, function ($funding) use ($refusal): void {
+        $funding->shouldReceive('lock')->once()->andThrow($refusal === 'command' ? new CommandRejection('CAMPAIGN_NOT_FULLY_COMMITTED') : new WalletViolation('LEDGER_BALANCE_MISMATCH'));
+    }));
+
+    expect(app(SimulatedRaiseFunding::class)->fundCommitted(25))->toBe(['funded' => 0, 'waiting' => 1])
+        ->and(app(CampaignFundingEvidence::class)->find($publication->id))->toBeNull();
+})->with(['command', 'wallet']);

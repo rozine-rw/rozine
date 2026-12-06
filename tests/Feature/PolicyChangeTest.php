@@ -140,7 +140,7 @@ test('checkout offers an individual 10% and an institution 25% of a raise, less 
         ->and(GetInvestorCheckout::capacity($deal, '600', true, 25)['max_units'])->toBe('0');
 });
 
-test('a decision must approve or reject, give a reason, and name a change that exists', function (): void {
+test('a decision must approve or reject, give a reason, name a change that exists, and never reuse a request', function (): void {
     $founder = policyStaff(['founder'], 'First Founder');
     $other = policyStaff(['founder'], 'Second Founder');
     $this->actingAs($founder)->post('/admin/policies/changes', proposal('investor_cap_percent', '12'))->assertSessionHasNoErrors();
@@ -149,6 +149,10 @@ test('a decision must approve or reject, give a reason, and name a change that e
 
     expect($policies->decide($other->id, $change, 'maybe', 'Agreed.', (string) Str::uuid()))->toMatchArray(['status' => 'rejected', 'code' => 'POLICY_DECISION_INVALID'])
         ->and($policies->decide($other->id, $change, 'approve', '   ', (string) Str::uuid()))->toMatchArray(['status' => 'rejected', 'code' => 'CHANGE_REASON_REQUIRED'])
-        ->and($policies->decide($other->id, (string) Str::ulid(), 'approve', 'Agreed.', (string) Str::uuid()))->toMatchArray(['status' => 'rejected', 'code' => 'POLICY_CHANGE_NOT_FOUND'])
-        ->and(DB::table('policy_changes')->where('id', $change)->value('status'))->toBe('pending');
+        ->and($policies->decide($other->id, (string) Str::ulid(), 'approve', 'Agreed.', (string) Str::uuid()))->toMatchArray(['status' => 'rejected', 'code' => 'POLICY_CHANGE_NOT_FOUND']);
+    // A request id already used is never reused for a different decision.
+    $requestId = (string) Str::uuid();
+    expect($policies->decide($other->id, $change, 'reject', 'Too high.', $requestId))->toMatchArray(['status' => 'completed'])
+        ->and($policies->decide($other->id, $change, 'reject', 'Far too high.', $requestId))->toMatchArray(['status' => 'rejected', 'code' => 'IDEMPOTENCY_CONFLICT', 'http_status' => 409])
+        ->and(DB::table('policy_changes')->where('id', $change)->value('status'))->toBe('rejected');
 });

@@ -2,11 +2,20 @@
 
 declare(strict_types=1);
 
+use App\Application\Perks\Contracts\PerkRedemptions;
+use App\Application\Perks\PerkChoiceRequired;
 use App\Application\Perks\RedeemPerks;
 use App\Application\Perks\ReviewPerkClaims;
+use App\Application\Primary\Contracts\InvestorHoldings;
+use App\Application\Secondary\Contracts\SecondaryNotes;
 use App\Domain\Operations\CommandRejection;
 use App\Models\AuditAssignment;
+use App\Models\BusinessApplication;
+use App\Models\BusinessApplicationQuote;
+use App\Models\BusinessApplicationRelease;
+use App\Models\BusinessApplicationSubmission;
 use App\Models\BusinessCampaign;
+use App\Models\BusinessExposureReservation;
 use App\Models\BusinessSite;
 use App\Models\InvestorPerk;
 use App\Models\PerkClaim;
@@ -289,4 +298,80 @@ it('serves claims to the investor and the owner over the web, without the invest
     actingAs($shop['owner'])->post(route('business.perks.claims.answer', ['business' => $business, 'claim' => $claim->id]), ['answer' => 'Again'])
         ->assertSessionHasErrors(['answer' => 'A claim can be answered once, within 7 days.']);
     expect($claim->refresh()->owner_answer)->toBe('Receipt 4471');
+});
+
+it('replays a repeated scan only for its own investor, and refuses a closed site, a perk not held there or a use that does not exist', function (): void {
+    $shop = perkShop();
+    $token = codeFor($shop);
+    $perks = app(RedeemPerks::class);
+    $request = (string) Str::uuid();
+    $use = $perks->scan($shop['holder']->id, $token, SHOP['latitude'], SHOP['longitude'], 12.0, null, $request);
+
+    expect($perks->scan($shop['holder']->id, $token, SHOP['latitude'], SHOP['longitude'], 12.0, null, $request))->toBe($use)
+        ->and(refusedWith(fn () => $perks->scan($shop['other']->id, $token, SHOP['latitude'], SHOP['longitude'], 12.0, null, $request)))->toBe('PERK_USE_NOT_FOUND')
+        ->and(refusedWith(fn () => scanAt($shop['other'], $token, perkId: strtolower((string) Str::ulid()))))->toBe('PERK_NOT_HELD')
+        ->and(refusedWith(fn () => $perks->apply($shop['holder']->id, strtolower((string) Str::ulid()))))->toBe('PERK_USE_NOT_FOUND');
+
+    $shop['site']->forceFill(['ended_at' => now(), 'end_reason' => 'closed'])->save();
+    expect(refusedWith(fn () => scanAt($shop['other'], $token)))->toBe('PERK_CODE_UNKNOWN');
+});
+
+it('offers no perk while its note cannot be read as running', function (): void {
+    $shop = perkShop();
+    app()->instance(SecondaryNotes::class, new class implements SecondaryNotes
+    {
+        public function find(string $noteId): ?array
+        {
+            return null;
+        }
+    });
+
+    expect(app(RedeemPerks::class)->held($shop['holder']->id))->toBe([]);
+});
+
+it('asks the investor to choose when two notes of the business carry perks', function (): void {
+    $shop = perkShop();
+    $token = codeFor($shop);
+    $held = app(RedeemPerks::class)->held($shop['holder']->id)[0]['perk'];
+    app()->instance(PerkRedemptions::class, Mockery::mock(PerkRedemptions::class, function ($mock) use ($held): void {
+        $mock->shouldReceive('scan')->once()->andThrow(new PerkChoiceRequired([$held, [...$held, 'id' => 'second-perk']]));
+    }));
+
+    actingAs($shop['holder'])->postJson(route('investor.perks.uses.store'), ['request_id' => (string) Str::uuid(), 'code' => $token, ...SHOP, 'accuracy' => 10])
+        ->assertConflict()->assertJsonPath('code', 'PERK_CHOOSE')->assertJsonPath('perks.0.id', $held['id'])->assertJsonPath('perks.1.id', 'second-perk')
+        ->assertJsonPath('perks.0.items', ['Bread']);
+});
+
+it('asks a holder of two notes with perks at the business which perk a scan is for, then counts the one they choose', function (): void {
+    $shop = perkShop();
+    $token = codeFor($shop);
+    // A second note at the same business, with its own confirmed perk, that the holder also holds.
+    $application = BusinessApplication::factory()->create(['business_id' => $shop['campaign']->business_id]);
+    $quote = BusinessApplicationQuote::factory()->create(['business_application_id' => $application->id]);
+    $submission = BusinessApplicationSubmission::factory()->create(['business_application_quote_id' => $quote->id]);
+    $reservation = BusinessExposureReservation::factory()->create(['business_application_submission_id' => $submission->id]);
+    $release = BusinessApplicationRelease::factory()->create(['exposure_reservation_id' => $reservation->id]);
+    $second = BusinessCampaign::factory()->create(['business_application_release_id' => $release->id]);
+    $perk = $shop['perk']->replicate(['id', 'business_application_id', 'request_id']);
+    $perk->forceFill(['business_application_id' => $application->id, 'request_id' => (string) Str::uuid(), 'uses_per_month' => 1])->save();
+    $holdings = app(InvestorHoldings::class);
+    $notes = app(SecondaryNotes::class);
+    app()->instance(InvestorHoldings::class, Mockery::mock(InvestorHoldings::class, function ($mock) use ($holdings, $second): void {
+        $mock->shouldReceive('forInvestor')->andReturnUsing(fn (int $userId): array => [...$holdings->forInvestor($userId), ['campaign_id' => $second->id]]);
+    }));
+    app()->instance(SecondaryNotes::class, Mockery::mock(SecondaryNotes::class, function ($mock) use ($notes, $shop): void {
+        $mock->shouldReceive('find')->andReturnUsing(fn (string $noteId): ?array => $notes->find($shop['campaign']->id));
+    }));
+
+    $choice = null;
+    try {
+        scanAt($shop['holder'], $token);
+    } catch (PerkChoiceRequired $required) {
+        $choice = $required;
+    }
+    expect($choice)->not->toBeNull()
+        ->and(array_column($choice->perks, 'id'))->toEqualCanonicalizing([$shop['perk']->id, $perk->id])
+        ->and(PerkUse::query()->count())->toBe(0);
+    scanAt($shop['holder'], $token, perkId: $perk->id);
+    expect(PerkUse::query()->sole()->perk_id)->toBe($perk->id);
 });

@@ -308,6 +308,22 @@ it('keeps a raise waiting, with what blocks it, when its release checks no longe
         ->and(DB::table('scheduled_raise_outcomes')->count())->toBe(0);
 });
 
+it('keeps a raise waiting for a new staff release once the terms staff released no longer match', function (): void {
+    setOpenPercent(80);
+    ($this->publish)();
+    $id = ($this->raise)()->id;
+    app(ScheduledRaises::class)->check($id, 0, 1, null);
+    $real = app(AcceptedApplicationStore::class);
+    app()->instance(AcceptedApplicationStore::class, Mockery::mock(AcceptedApplicationStore::class, function ($accepted) use ($real): void {
+        $accepted->shouldReceive('withReleaseInput')->andReturnUsing(fn (string $business, string $application, Closure $operation): mixed => $real->withReleaseInput($business, $application,
+            fn (array $input): mixed => $operation([...$input, 'principal' => ['currency' => 'RWF', 'amount' => '1']])));
+    }));
+
+    expect(app(ScheduledRaises::class)->open($id))->toBeNull()
+        ->and(($this->check)()->blocked_by)->toBe('STAFF_RELEASE_REQUIRED')
+        ->and(DB::table('scheduled_raise_outcomes')->count())->toBe(0);
+});
+
 it('keeps scheduling off in production while automatic investing is off there', function (): void {
     setOpenPercent(80);
     app()->detectEnvironment(fn (): string => 'production');
@@ -319,6 +335,22 @@ it('keeps scheduling off in production while automatic investing is off there', 
     } finally {
         app()->detectEnvironment(fn (): string => 'testing');
     }
+});
+
+it('sets nothing aside for an open raise while no money is waiting, and the waiting raise keeps waiting', function (): void {
+    // The retained audit fixture uses one synthetic credential across its test users.
+    Cache::forget('fortify.2fa_codes.'.md5((new Google2FA)->getCurrentOtp('JBSWY3DPEHPK3PXP')));
+    PrimaryReservationFixture::campaign();
+    strongOpenRaises(new class
+    {
+        public ?string $campaign = null;
+    });
+    setOpenPercent(80);
+    ($this->publish)();
+    strongScheduledRaises();
+
+    expect(app(OpenScheduledRaises::class)->handle())->toBe(['waiting' => 1, 'opened' => 0, 'refresh_requested' => 0])
+        ->and((int) ($this->check)()->matched_units)->toBe(0);
 });
 
 it('opens a waiting raise only on money no open raise is in line for, so opening and the engine never count the same money', function (): void {

@@ -79,23 +79,35 @@ class InvestorWalletController extends Controller
     /** Moves Sale proceeds to the main wallet (LED-R07); the page reloads its own balances. */
     public function moveSaleProceeds(MoveSaleProceedsRequest $request, MoveSaleProceeds $action): OperationResource
     {
-        $context = (int) $request->validated('identity_context_revision');
-        $result = $action->handle((int) $request->user()?->getAuthIdentifier(), $context, (string) $request->validated('request_id'),
+        $result = $action->handle((int) $request->user()?->getAuthIdentifier(), (int) $request->validated('identity_context_revision'), (string) $request->validated('request_id'),
             ['currency' => (string) $request->validated('amount.currency'), 'amount' => (string) $request->validated('amount.amount')]);
-        $receipt = $result['data']['receipt'] ?? null;
-        if ($result['status'] === 'completed' && is_array($receipt)) {
-            $receipt = [...$receipt, 'link' => InvestorWalletResource::lookup($request, $context, (string) $receipt['request_id'], 'wallet.move_sale_proceeds')];
-        }
 
-        return new OperationResource([...$result, 'data' => ['receipt' => $receipt, 'current' => null, 'next' => null]]);
+        return $this->presentMove($request, $result);
     }
 
     public function operation(ShowWalletOperationRequest $request, FindWalletOperation $action): OperationResource
     {
         $command = (string) $request->validated('command');
+        $result = $action->handle((int) $request->user()?->getAuthIdentifier(), (int) $request->validated('identity_context_revision'),
+            $command, (string) $request->route('request_id'));
 
-        return $this->present($request, $action->handle((int) $request->user()?->getAuthIdentifier(), (int) $request->validated('identity_context_revision'),
-            $command, (string) $request->route('request_id')), $command);
+        // A move between the investor's own wallets has no deposit or withdrawal to project.
+        return $command === 'wallet.move_sale_proceeds' ? $this->presentMove($request, $result) : $this->present($request, $result, $command);
+    }
+
+    /**
+     * A recorded Sale proceeds move (LED-R07) with its lookup link; the page reloads its own balances.
+     *
+     * @param  array<string, mixed>  $result
+     */
+    private function presentMove(Request $request, array $result): OperationResource
+    {
+        $receipt = $result['data']['receipt'] ?? null;
+        if ($result['status'] === 'completed' && is_array($receipt)) {
+            $receipt = [...$receipt, 'link' => InvestorWalletResource::lookup($request, $request->integer('identity_context_revision'), (string) $receipt['request_id'], 'wallet.move_sale_proceeds')];
+        }
+
+        return new OperationResource([...$result, 'data' => ['receipt' => $receipt, 'current' => null, 'next' => null]]);
     }
 
     /**

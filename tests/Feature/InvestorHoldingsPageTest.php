@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Application\Auditor\Contracts\PublishedMonthlyReports;
 use App\Application\Business\Contracts\PrimaryCampaignSource;
+use App\Application\Primary\GetInvestorPortfolio;
 use App\Models\BusinessCampaign;
 use App\Models\DisbursementIntent;
 use App\Models\PrimaryHolding;
@@ -61,6 +62,12 @@ it('lists each issued Holding on Portfolio with the server totals and the instal
         ->and($props['risk'])->toHaveCount(1)->and($props['risk'][0]['share_pct'])->toBe(100)
         ->and($props['concentration'])->toMatchArray(['status' => 'concentrated', 'share_pct' => 100])
         ->and($props['commitments'])->toBe([]);
+
+    // The payouts still due by a date (BRS v4.1 ADM-R10 usable money): December's are, none fall before it.
+    $portfolio = app(GetInvestorPortfolio::class);
+    expect($portfolio->payoutsDueBy($user->id, '2026-11-30'))->toBe(0)
+        ->and($portfolio->payoutsDueBy($user->id, '2026-12-31'))->toBeGreaterThan(0)
+        ->and(abs($portfolio->payoutsDueBy($user->id, '2026-12-31') - (int) $props['payouts'][0]['amount']['amount']))->toBeLessThanOrEqual(2);
 
     $march = (int) $props['payouts'][0]['amount']['amount'];
     $instalment = $large->schedule[1];
