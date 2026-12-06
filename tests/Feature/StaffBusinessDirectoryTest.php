@@ -194,6 +194,10 @@ test("a Business's 360 carries its notes, rating, KYC and history, and an unknow
     $publisher = User::query()->whereKey($cancelled->actor_user_id)->sole();
     $expired = BusinessCampaign::factory()->create(['payload' => ['title' => 'Old raise'], 'live_at' => now()->subDays(40)->startOfSecond()]);
     BusinessCampaignClosure::factory()->create(['business_campaign_id' => $expired->id, 'phase' => 'expired', 'actor_user_id' => null, 'closed_at' => $expired->expires_at]);
+    // A repeat raise the system cancelled after a missed final instalment reads as a cancellation (BRS v4.1 REP-R03).
+    $missed = BusinessCampaign::factory()->create(['payload' => ['title' => 'Repeat raise'], 'live_at' => now()->subDays(3)->startOfSecond()]);
+    BusinessCampaignClosure::factory()->create(['business_campaign_id' => $missed->id, 'phase' => 'missed_final', 'actor_user_id' => null,
+        'closed_at' => now()->subHour()->startOfSecond()]);
     $bakery = BusinessProfile::factory()->create(['entity_party_id' => Party::factory(),
         'profile' => ['name' => 'Amahoro Bakery', 'company_code' => 'RDB-77', 'industry' => 'Food', 'district' => 'Huye', 'established_year' => 2019]]);
     $mandate = BusinessMandate::factory()->create(['business_id' => $bakery->id, 'actor_user_id' => $this->analyst->id, 'reason' => 'Reviewed the RDB extract.',
@@ -220,6 +224,9 @@ test("a Business's 360 carries its notes, rating, KYC and history, and an unknow
             ->where('party.history.0.action.label', 'Note closed unfunded at its deadline · Old raise')
             ->where('party.history.0.action.tone', 'amber')->where('party.history.0.actor', 'System')
             ->where('party.list.rows.0.detail.value', 'failed'));
+    $this->actingAs($this->analyst)->get(route('staff.businesses.index', ['business' => $missed->business_id]))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('party.history.0.action', ['code' => 'campaign.cancel', 'label' => 'Note cancelled · Repeat raise', 'tone' => 'red'])
+            ->where('party.history.0.actor', 'System'));
 
     $this->actingAs($this->analyst)->get(route('staff.businesses.index', ['business' => $bakery->id]))->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('party.subtitle', 'Food · RDB-77 · Huye')->where('party.kyc.state', 'pending')->where('party.health', 'kyb_pending')

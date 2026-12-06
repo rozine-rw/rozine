@@ -659,6 +659,40 @@ final class EloquentBusinessCampaignStore implements BusinessCampaignStore, Sche
         return $expired;
     }
 
+    public function openRepeatCandidates(): array
+    {
+        return array_values(BusinessCampaign::query()->where('live_at', '<=', now())->where('expires_at', '>', now())
+            ->whereNotIn('id', BusinessCampaignClosure::query()->select('business_campaign_id'))
+            ->whereNotIn('id', DB::table('primary_campaign_fundings')->select('business_campaign_id'))
+            ->orderBy('live_at')->orderBy('id')->get(['id', 'business_id'])
+            ->map(fn (BusinessCampaign $campaign): array => ['campaign_id' => $campaign->id, 'business_id' => $campaign->business_id])->all());
+    }
+
+    public function cancelForMissedFinal(string $campaignId): bool
+    {
+        try {
+            return DB::transaction(function () use ($campaignId): bool {
+                $candidate = BusinessCampaign::query()->whereKey($campaignId)->firstOrFail(['id', 'business_id']);
+                BusinessProfile::query()->whereKey($candidate->business_id)->lockForUpdate()->firstOrFail();
+                $campaign = BusinessCampaign::query()->whereKey($candidate->id)->lockForUpdate()->firstOrFail();
+                $this->publications->find($campaign->id);
+                if ($this->closures->find($campaign->id) !== null || $this->fundings->find($campaign->id) !== null || now()->gte($campaign->expires_at)) {
+                    return false;
+                }
+                $this->close($campaign, 'missed_final', null, null, null, null, null);
+
+                return true;
+            }, 3);
+        } catch (CommandRejection $exception) {
+            if ($exception->reason !== 'CAMPAIGN_SETTLEMENT_REQUIRED') {
+                throw $exception;
+            }
+            Log::notice('Missed-final cancellation deferred until live holds settle.', ['campaign_id' => $campaignId]);
+
+            return false;
+        }
+    }
+
     private function expiryFailureReason(Throwable $exception): string
     {
         $reason = $exception instanceof CommandRejection || $exception instanceof WalletViolation
@@ -689,13 +723,15 @@ final class EloquentBusinessCampaignStore implements BusinessCampaignStore, Sche
         $closure = new BusinessCampaignClosure;
         $closure->id = (string) Str::ulid();
         $recordedAt = now('UTC')->toImmutable()->startOfSecond();
-        if ($phase === 'cancelled' && $recordedAt->gte($campaign->expires_at)) {
+        if (in_array($phase, ['cancelled', 'missed_final'], true) && $recordedAt->gte($campaign->expires_at)) {
             throw new CommandRejection('CAMPAIGN_CLOSED', revision: 1, data: ['campaign_id' => $campaign->id, 'business_id' => $campaign->business_id]);
         }
         $settled = [];
         try {
             if ($phase === 'expired') {
                 $settled = $this->primary->settleExpiredCampaign($campaign->id, $closure->id);
+            } elseif ($phase === 'missed_final') {
+                $settled = $this->primary->settleMissedFinalCampaign($campaign->id);
             }
             $returned = $this->primary->lockReturnedCampaign($campaign->id);
         } catch (CommandRejection|WalletViolation $exception) {
@@ -733,6 +769,14 @@ final class EloquentBusinessCampaignStore implements BusinessCampaignStore, Sche
                 'target' => (string) $campaign->principal, 'committed' => (string) $returned->refundedPrincipal, 'currency' => 'RWF',
                 'business_id' => $campaign->business_id, 'campaign_id' => $campaign->id,
             ], 'business-raise-expired:'.$campaign->id, $this->audience->recipients($campaign->business_id));
+        }
+        if ($phase === 'missed_final') {
+            $publication = $this->publications->find($campaign->id);
+            $this->notices->record($this->audience->entityParty($campaign->business_id), PartyNoticeKind::BusinessRaiseCancelledMissedFinal, [
+                'business' => (string) ($publication['public_evidence']['business']['name'] ?? ''), 'title' => (string) ($publication['title'] ?? ''),
+                'committed' => (string) $returned->refundedPrincipal, 'currency' => 'RWF',
+                'business_id' => $campaign->business_id, 'campaign_id' => $campaign->id,
+            ], 'business-raise-missed-final:'.$campaign->id, $this->audience->recipients($campaign->business_id));
         }
         if ($bindings !== []) {
             DB::table('primary_campaign_closure_returns')->insert(array_map(fn (array $binding): array => [
