@@ -14,15 +14,29 @@ use App\Models\BusinessCampaignClosure;
 use App\Models\LedgerEntry;
 use App\Models\PartyNotice;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Testing\PendingCommand;
 use Tests\Support\PrimaryHoldingFixture;
 use Tests\Support\PrimaryReservationFixture;
+use Tests\TestCase;
+
+function cancelMissedFinal(TestCase $test): PendingCommand
+{
+    $pending = $test->artisan('raises:cancel-missed-final');
+    if (! $pending instanceof PendingCommand) {
+        throw new LogicException('Interactive command testing must be enabled.');
+    }
+
+    return $pending;
+}
 
 /**
  * BRS v4.1 REP-R03 / REP-R06: a repeat raise opened in the current note's final month is cancelled at
  * once, and every investor refunded in full, when that note's final instalment is not paid on its due date.
  */
+/** @param list<array{campaign_id: string, due_dates: list<string>, paid_on: array<int, string>}> $notes */
 function repeatHistory(array &$notes): void
 {
     app()->instance(RepeatRaiseHistory::class, Mockery::mock(RepeatRaiseHistory::class, function ($history) use (&$notes): void {
@@ -41,12 +55,12 @@ it('cancels a full repeat raise and refunds every investor once the current note
     repeatHistory($notes);
 
     // Before the final due date passes, the raise only waits.
-    $this->artisan('raises:cancel-missed-final')->expectsOutputToContain('Cancelled 0 repeat raises')->assertSuccessful();
+    cancelMissedFinal($this)->expectsOutputToContain('Cancelled 0 repeat raises')->assertSuccessful();
     expect(BusinessCampaignClosure::query()->count())->toBe(0);
 
     // The final instalment is not paid on its due date: cancelled at once, everyone refunded in full.
     $this->travelTo(now('Africa/Kigali')->addDays(3));
-    $this->artisan('raises:cancel-missed-final')->expectsOutputToContain('Cancelled 1 repeat raises')->assertSuccessful();
+    cancelMissedFinal($this)->expectsOutputToContain('Cancelled 1 repeat raises')->assertSuccessful();
 
     $closure = BusinessCampaignClosure::query()->sole();
     expect($closure->phase)->toBe('missed_final')->and($closure->actor_user_id)->toBeNull()
@@ -61,7 +75,7 @@ it('cancels a full repeat raise and refunds every investor once the current note
     expect(app(PrimaryCampaignSource::class)->presentation($campaign->id)['closure'])->toBe('cancelled');
 
     // A second run finds nothing left to cancel.
-    $this->artisan('raises:cancel-missed-final')->expectsOutputToContain('Cancelled 0 repeat raises')->assertSuccessful();
+    cancelMissedFinal($this)->expectsOutputToContain('Cancelled 0 repeat raises')->assertSuccessful();
 });
 
 it('leaves a raise alone when its Business paid on time or has no other note', function (): void {
@@ -71,9 +85,9 @@ it('leaves a raise alone when its Business paid on time or has no other note', f
         ['campaign_id' => $publication->id, 'due_dates' => [], 'paid_on' => []]];
     repeatHistory($notes);
 
-    $this->artisan('raises:cancel-missed-final')->expectsOutputToContain('Cancelled 0 repeat raises')->assertSuccessful();
+    cancelMissedFinal($this)->expectsOutputToContain('Cancelled 0 repeat raises')->assertSuccessful();
     $notes = [];
-    $this->artisan('raises:cancel-missed-final')->expectsOutputToContain('Cancelled 0 repeat raises')->assertSuccessful();
+    cancelMissedFinal($this)->expectsOutputToContain('Cancelled 0 repeat raises')->assertSuccessful();
     expect(BusinessCampaignClosure::query()->count())->toBe(0);
 });
 
@@ -84,14 +98,14 @@ it('waits for a live hold to settle before cancelling, and never cancels a close
     $notes = [['campaign_id' => 'current-note', 'due_dates' => [now('Africa/Kigali')->subDay()->toDateString()], 'paid_on' => []]];
     repeatHistory($notes);
 
-    $this->artisan('raises:cancel-missed-final')->expectsOutputToContain('Cancelled 0 repeat raises')->assertSuccessful();
+    cancelMissedFinal($this)->expectsOutputToContain('Cancelled 0 repeat raises')->assertSuccessful();
     expect(BusinessCampaignClosure::query()->count())->toBe(0);
 
     // Once the hold has lapsed, the cancellation goes ahead.
     $this->travel(1)->days();
-    $this->artisan('primary:expire-reservations')->assertSuccessful();
+    expect(Artisan::call('primary:expire-reservations'))->toBe(0);
     $this->travelTo(now()->subDay()->addMinutes(30));
-    $this->artisan('raises:cancel-missed-final')->expectsOutputToContain('Cancelled 1 repeat raises')->assertSuccessful();
+    cancelMissedFinal($this)->expectsOutputToContain('Cancelled 1 repeat raises')->assertSuccessful();
     expect(app(BusinessCampaignStore::class)->cancelForMissedFinal($publication->id))->toBeFalse();
 });
 
