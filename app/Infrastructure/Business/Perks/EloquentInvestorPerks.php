@@ -100,13 +100,12 @@ final readonly class EloquentInvestorPerks implements InvestorPerks
     public function confirm(int $userId, int $contextRevision, string $assignmentId, string $perkId, string $code): array
     {
         return $this->assignments->handle($userId, $contextRevision, $assignmentId, function (array $assignment) use ($userId, $perkId, $code): array {
-            $perk = InvestorPerk::query()->whereKey($perkId)->where('business_id', $assignment['business_id'])->whereNull('withdrawn_at')->first()
+            $applicationId = InvestorPerk::query()->whereKey($perkId)->where('business_id', $assignment['business_id'])->value('business_application_id')
                 ?? throw new CommandRejection('PERK_NOT_FOUND', 404);
-            $this->lock($perk->business_application_id);
-            $perk->refresh();
-            if ($perk->withdrawn_at !== null) {
-                throw new CommandRejection('PERK_NOT_FOUND', 404);
-            }
+            // Read the perk again under the application's lock, so a draft withdrawn meanwhile is never confirmed.
+            $this->lock((string) $applicationId);
+            $perk = InvestorPerk::query()->whereKey($perkId)->whereNull('withdrawn_at')->first()
+                ?? throw new CommandRejection('PERK_NOT_FOUND', 404);
             if ($perk->confirmed_at !== null) {
                 return $this->ofBusiness($assignment['business_id']);
             }
