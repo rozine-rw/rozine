@@ -1,6 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults, validateParameters } from './../../wayfinder'
 import auditReports from './audit-reports'
 import repayments from './repayments'
+import waitlist from './waitlist'
 import profile937a89 from './profile'
 import complaints from './complaints'
 import monthlyFigures from './monthly-figures'
@@ -990,6 +991,7 @@ const business = {
     auditReports: Object.assign(auditReports, auditReports),
     home: Object.assign(home, home),
     repayments: Object.assign(repayments, repayments),
+    waitlist: Object.assign(waitlist, waitlist),
     show: Object.assign(show, show),
     reports: Object.assign(reports, reports),
     readiness: Object.assign(readiness, readiness),

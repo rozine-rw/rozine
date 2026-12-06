@@ -224,6 +224,19 @@ export type BusinessHomeProps = {
      * (null while a late note is still being repaid); absent or null when nothing waits.
      */
     repeat_wait?: RepeatRaiseWait | null;
+    /** BRS v4.1 UW-R07: its place on the waitlist while onboarding is paused; absent or null otherwise. */
+    waitlist?: BusinessWaitlistPlace | null;
+};
+
+/** A business waiting for onboarding to resume (BRS v4.1 UW-R07). */
+export type BusinessWaitlistPlace = {
+    /** 1 = released next. */
+    position: number;
+    /** YYYY-MM-DD in Kigali, refreshed daily. */
+    expected_start_on: string;
+    joined_at: string;
+    /** Leaves the waitlist (POST); null where the surface cannot post. */
+    leave: { url: string; method: 'post' } | null;
 };
 
 export type RepeatRaiseWait = {

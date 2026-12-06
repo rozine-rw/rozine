@@ -1175,6 +1175,11 @@ const en = {
     'business.rating.band.weak': 'Weak',
     'business.rating.band.distressed': 'Distressed',
     'business.home.raising_now': 'Raising now',
+    'business.waitlist.kicker': 'On the waitlist',
+    'business.waitlist.title': 'Number {position} · expected to start {date}',
+    'business.waitlist.body':
+        'Investor money is funding the raises already approved, so new businesses are joining in turn. Your Audit Partner visit is booked when your turn comes. You pay nothing while you wait.',
+    'business.waitlist.leave': 'Leave the waitlist',
     'business.home.funded_progress': '{title} funding progress',
     'business.home.raised_of': '{raised} of {target}',
     'business.home.investors_link': '{count} investors ›',
@@ -2178,8 +2183,9 @@ const en = {
     'admin.raise_flow.unfilled': 'Raises past day 30 without filling',
     'admin.raise_flow.unfilled_sub': 'Target: none',
     'admin.raise_flow.waitlist': 'Business waitlist',
-    'admin.raise_flow.waitlist_closed':
-        'Not open yet. It opens once onboarding pace is set.',
+    'admin.raise_flow.waitlist_empty': 'No business is waiting',
+    'admin.raise_flow.waitlist_sub':
+        'Longest wait {days} days · next releases {dates}',
     'admin.raise_flow.raises': 'Raises behind the figures',
     'admin.raise_flow.empty': 'No raise was listed in this period.',
     'admin.raise_flow.col.business': 'Business',
@@ -2658,6 +2664,12 @@ const en = {
     'admin.messaging.trigger.business.raise_funded':
         'A raise reaches its target',
     'admin.messaging.trigger.business.raise_opened': 'A scheduled raise opens',
+    'admin.messaging.trigger.business.waitlist_joined':
+        'A new business joins the waitlist',
+    'admin.messaging.trigger.business.waitlist_rescheduled':
+        'A waiting business’s expected start date changes',
+    'admin.messaging.trigger.business.waitlist_released':
+        'A waiting business is released and its visit booked',
     'admin.messaging.trigger.business.raise_cancelled_missed_final':
         'A repeat raise is cancelled after a missed final instalment',
     'admin.messaging.trigger.business.raise_refresh_due':
@@ -9351,6 +9363,17 @@ const en = {
         '{title} reached its target of {principal}. Rozine now prepares the payout to your account.',
     'investor.notices.business.raise_cancelled_missed_final.title':
         'Raise cancelled and refunded',
+    'investor.notices.business.waitlist_joined.title':
+        'You joined the waitlist',
+    'investor.notices.business.waitlist_joined.body':
+        'New businesses are joining in turn while approved raises wait for investor money. Your expected start date is {date}. You pay nothing while you wait.',
+    'investor.notices.business.waitlist_rescheduled.title':
+        'Your start date changed',
+    'investor.notices.business.waitlist_rescheduled.body':
+        'Your expected start date is now {date}.',
+    'investor.notices.business.waitlist_released.title': 'Your turn has come',
+    'investor.notices.business.waitlist_released.body':
+        'You left the waitlist on {date}. Your Audit Partner statement review is being booked.',
     'investor.notices.business.raise_cancelled_missed_final.body':
         '{title} was cancelled because your current note’s final instalment was not paid on its due date. Investors were refunded {committed} in full.',
     'investor.notices.business.raise_opened.title': 'Your raise is open',

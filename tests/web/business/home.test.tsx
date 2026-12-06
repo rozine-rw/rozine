@@ -580,6 +580,49 @@ describe('Business Home', () => {
         ).toBeInTheDocument();
     });
 
+    it('shows its place on the waitlist with the expected start date, and a way to leave (BRS v4.1 UW-R07)', () => {
+        const { rerender } = render(
+            <BusinessHome
+                {...fixture}
+                waitlist={{
+                    position: 3,
+                    expected_start_on: '2027-03-10',
+                    joined_at: '2027-03-03T05:00:00Z',
+                    leave: {
+                        url: '/business/b1/waitlist/leave',
+                        method: 'post',
+                    },
+                }}
+            />,
+        );
+
+        const card = screen.getByRole('region', { name: 'On the waitlist' });
+        expect(
+            within(card).getByText(/Number 3 · expected to start 10 Mar 2027/),
+        ).toBeInTheDocument();
+        expect(
+            within(card).getByText(/You pay nothing while you wait./),
+        ).toBeInTheDocument();
+        expect(
+            within(card).getByText('Leave the waitlist'),
+        ).toBeInTheDocument();
+
+        rerender(
+            <BusinessHome
+                {...fixture}
+                waitlist={{
+                    position: 1,
+                    expected_start_on: '2027-03-10',
+                    joined_at: '2027-03-03T05:00:00Z',
+                    leave: null,
+                }}
+            />,
+        );
+        expect(
+            screen.queryByText('Leave the waitlist'),
+        ).not.toBeInTheDocument();
+    });
+
     it('names a blocked draft and why it cannot go on, instead of saying all is caught up', () => {
         const today: BusinessTodo[] = [
             {

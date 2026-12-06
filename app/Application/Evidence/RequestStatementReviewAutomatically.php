@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\Evidence;
 
+use App\Application\Business\OnboardingWaitlist;
 use App\Application\Evidence\Contracts\StatementStore;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -17,12 +18,17 @@ use Throwable;
  */
 final class RequestStatementReviewAutomatically
 {
-    public function __construct(private StatementStore $store) {}
+    public function __construct(private StatementStore $store, private OnboardingWaitlist $waitlist) {}
 
     /** Requests the review for one Business and returns the new assignment, or null when none was sent. */
     public function handle(string $businessId): ?string
     {
         try {
+            // While onboarding is paused a new Business waits on the waitlist: no CPA visit is booked (BRS v4.1 UW-R07).
+            if ($this->waitlist->holds($businessId)) {
+                return null;
+            }
+
             return $this->store->requestReviewAutomatically($businessId);
         } catch (Throwable $exception) {
             Log::warning('STATEMENT_REVIEW_AUTO_REQUEST_SKIPPED', ['business_id' => $businessId, 'exception_type' => $exception::class,

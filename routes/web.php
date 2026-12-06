@@ -36,6 +36,7 @@ use App\Http\Controllers\BusinessPublicationController;
 use App\Http\Controllers\BusinessRepaymentController;
 use App\Http\Controllers\BusinessStatementController;
 use App\Http\Controllers\BusinessStatementTranscriptionController;
+use App\Http\Controllers\BusinessWaitlistController;
 use App\Http\Controllers\BusinessWalletController;
 use App\Http\Controllers\ChangeFeedController;
 use App\Http\Controllers\DashboardController;
@@ -307,6 +308,8 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
     Route::get('{business}/repayment-operations/{request_id}', [BusinessRepaymentController::class, 'operation'])->whereUlid('business')->whereUuid('request_id')->name('operations.show');
 });
 
+Route::post('business/{business}/waitlist/leave', [BusinessWaitlistController::class, 'leave'])->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])
+    ->whereUlid('business')->name('business.waitlist.leave');
 Route::get('business/{business}', [BusinessHomeController::class, 'show'])->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])
     ->whereUlid('business')->name('business.show');
 

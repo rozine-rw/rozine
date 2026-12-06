@@ -429,6 +429,9 @@ final class EloquentStatementStore implements StatementStore
                     ->orWhere(fn ($asked) => $asked->whereColumn('aa.created_at', '>=', 'st.created_at')
                         ->whereExists(fn ($versions) => $versions->selectRaw('1')->from('audit_assignment_versions as av')
                             ->whereColumn('av.assignment_id', 'aa.id')->where('av.command', 'audit.statement_review.request')))))
+            // A Business on the waitlist (BRS v4.1 UW-R07) is booked when it is released, not by this sweep.
+            ->whereNotExists(fn ($query) => $query->selectRaw('1')->from('business_waitlist as bw')->whereColumn('bw.business_id', 'se.business_id')
+                ->whereNull('bw.released_at')->whereNull('bw.left_at'))
             ->orderBy('st.created_at')->orderBy('se.business_id')->limit($limit)->pluck('se.business_id')->all();
 
         return $businesses;

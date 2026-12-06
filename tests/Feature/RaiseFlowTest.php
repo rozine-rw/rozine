@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Application\Business\Contracts\BusinessWaitlist;
 use App\Application\Operations\Contracts\RaiseFlowRecords;
 use App\Application\Operations\ReadRaiseFlow;
 use App\Domain\Primary\RiskStatements;
 use App\Models\BusinessCampaign;
+use App\Models\BusinessProfile;
 use App\Models\PrimaryHolding;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -88,7 +90,7 @@ it('traces a paid-out raise to its listing, disbursement and automatic share', f
         ->and($props['opening']['at_once_pct'])->toEqual(100)
         ->and($props['fill']['automatic_pct'])->toEqual(round(1000 / $units * 100, 1))
         ->and($props['cancellations'])->toEqual(['automatic_pct' => 0, 'manual_pct' => 0, 'automatic' => 0, 'manual' => 0])
-        ->and($props['waitlist']['open'])->toBeFalse()
+        ->and($props['waitlist'])->toBe(['waiting' => 0, 'longest_days' => null, 'releases' => []])
         ->and($props['standby']['raises'])->toBe(1)
         ->and($props['rows'][0]['standby_used'])->toBe(1)
         ->and($props['queue']['oldest_days'])->toBeGreaterThanOrEqual(1.5)
@@ -136,6 +138,13 @@ it('works out scheduling, standby, cooling-off cancellations and day-30 raises f
             ];
         }
     });
+    // Two Businesses wait on the waitlist (BRS v4.1 UW-R07), the first since 4 December at noon.
+    $waitlist = app(BusinessWaitlist::class);
+    foreach (['2026-12-04 12:00:00', '2026-12-05 06:00:00'] as $joined) {
+        Carbon::setTestNow(CarbonImmutable::parse($joined, 'UTC'));
+        $waitlist->join(BusinessProfile::factory()->create()->id, '2026-12-08');
+    }
+    Carbon::setTestNow(CarbonImmutable::parse('2026-12-05 12:00:00', 'UTC'));
     $flow = app(ReadRaiseFlow::class)->handle(raiseFlowStaff()->id);
 
     expect($flow['raises'])->toBe(3)
@@ -143,7 +152,8 @@ it('works out scheduling, standby, cooling-off cancellations and day-30 raises f
         ->and($flow['opening'])->toBe(['at_once_pct' => 66.7, 'scheduled_pct' => 33.3, 'average_delay_hours' => 48.0])
         ->and($flow['standby'])->toBe(['raises' => 2, 'used_pct' => 50.0, 'refill_rounds' => 2.0, 'held_hours' => 24.0])
         ->and($flow['cancellations'])->toBe(['automatic_pct' => 0.0, 'manual_pct' => 50.0, 'automatic' => 0, 'manual' => 1])
-        ->and($flow['unfilled'])->toBe(['count' => 1, 'target' => 0]);
+        ->and($flow['unfilled'])->toBe(['count' => 1, 'target' => 0])
+        ->and($flow['waitlist'])->toBe(['waiting' => 2, 'longest_days' => 1.0, 'releases' => ['2026-12-08']]);
 
     $rows = collect($flow['rows'])->keyBy('id');
     expect($rows['r1'])->toMatchArray(['automatic_pct' => 80.0, 'manual_pct' => 10.0, 'manual_taken_pct' => 50.0, 'cancelled' => 1, 'commitments' => 3,

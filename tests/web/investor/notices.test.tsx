@@ -797,6 +797,50 @@ describe('Notices behind the bell (BRS NTF-R01)', () => {
         );
     });
 
+    it('words joining, redating and leaving the business waitlist (BRS v4.1 UW-R07)', async () => {
+        const user = userEvent.setup();
+        const inbox = notices();
+        const [first] = inbox.notices;
+        const facts = { business_id: 'b', expected_start_on: '2027-03-10' };
+
+        inbox.notices = [
+            { ...first, id: 'joined', kind: 'business.waitlist_joined', facts },
+            {
+                ...first,
+                id: 'rescheduled',
+                kind: 'business.waitlist_rescheduled',
+                facts,
+            },
+            {
+                ...first,
+                id: 'released',
+                kind: 'business.waitlist_released',
+                facts,
+            },
+        ] as InvestorNotices['notices'];
+        render(<InvestorDeals {...deals()} />);
+        const panel = await openBell(user);
+
+        inertia.queue.push(answers({ data: inbox }));
+        await user.click(
+            screen.getByRole('button', { name: 'Notifications, 2 unread' }),
+        );
+
+        expect(
+            await within(panel).findByRole('button', {
+                name: /You joined the waitlist/u,
+            }),
+        ).toHaveTextContent('Your expected start date is 10 Mar 2027.');
+        expect(
+            within(panel).getByRole('button', {
+                name: /Your start date changed/u,
+            }),
+        ).toHaveTextContent('Your expected start date is now 10 Mar 2027.');
+        expect(
+            within(panel).getByRole('button', { name: /Your turn has come/u }),
+        ).toHaveTextContent('You left the waitlist on 10 Mar 2027.');
+    });
+
     it('words a scheduled raise opening and its 14-day statement refresh (BRS v4.1 NOTE-R03)', async () => {
         const user = userEvent.setup();
         const inbox = notices();
