@@ -190,18 +190,17 @@ it('leaves off a business it cannot place: no business for the note, no card, or
     $map = fn (): array => app(GetPortfolioMap::class)->handle($user->id, null)['businesses'];
     expect($map())->toHaveCount(1);
 
-    $this->mock(InvestorDealCatalogue::class, function (MockInterface $mock) use ($real): void {
+    app()->instance(InvestorDealCatalogue::class, Mockery::mock(InvestorDealCatalogue::class, function ($mock) use ($real): void {
         $mock->shouldReceive('deals')->andReturn([]);
         $mock->shouldReceive('card')->andReturnUsing(fn (string $id): array => [...(array) $real->card($id), 'district' => 'Nowhere'], fn (): ?array => null);
-    });
+    }));
     expect($map())->toBe([])->and($map())->toBe([]);
 
     $sites = app(BusinessSites::class);
-    app()->forgetInstance(InvestorDealCatalogue::class);
     app()->instance(InvestorDealCatalogue::class, $real);
-    $this->mock(BusinessSites::class, function (MockInterface $mock) use ($sites): void {
+    app()->instance(BusinessSites::class, Mockery::mock(BusinessSites::class, function ($mock) use ($sites): void {
         $mock->shouldReceive('businessesOf')->andReturn([]);
         $mock->shouldReceive('visibility')->andReturnUsing(fn (string $id): ?string => $sites->visibility($id));
-    });
+    }));
     expect($map())->toBe([]);
 });

@@ -327,7 +327,9 @@ it('asks the investor to choose when two notes of the business carry perks', fun
     $shop = perkShop();
     $token = codeFor($shop);
     $held = app(RedeemPerks::class)->held($shop['holder']->id)[0]['perk'];
-    $this->mock(PerkRedemptions::class)->shouldReceive('scan')->once()->andThrow(new PerkChoiceRequired([$held, [...$held, 'id' => 'second-perk']]));
+    app()->instance(PerkRedemptions::class, Mockery::mock(PerkRedemptions::class, function ($mock) use ($held): void {
+        $mock->shouldReceive('scan')->once()->andThrow(new PerkChoiceRequired([$held, [...$held, 'id' => 'second-perk']]));
+    }));
 
     actingAs($shop['holder'])->postJson(route('investor.perks.uses.store'), ['request_id' => (string) Str::uuid(), 'code' => $token, ...SHOP, 'accuracy' => 10])
         ->assertConflict()->assertJsonPath('code', 'PERK_CHOOSE')->assertJsonPath('perks.0.id', $held['id'])->assertJsonPath('perks.1.id', 'second-perk')
