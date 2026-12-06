@@ -117,6 +117,23 @@ class ApiFailureDiagnosticTests(unittest.TestCase):
         finally:
             policy._api_token_override = None
 
+    def test_evidence_archive_read_is_repeated_once_after_a_github_server_error(self):
+        error = subprocess.CalledProcessError(1, "gh", stderr=b"gh: Bad Gateway (HTTP 502)")
+        output = io.StringIO()
+        with patch.object(policy, "ARCHIVE_RETRY_SECONDS", 0), patch.object(policy.subprocess, "check_output", side_effect=[error, b"zip"]) as call, contextlib.redirect_stderr(output):
+            self.assertEqual(policy.command("gh", "api", "repos/o/r/actions/artifacts/1/zip", binary=True), b"zip")
+        self.assertEqual(call.call_count, 2)
+        self.assertIn("retrying_evidence_archive_after_server_error", output.getvalue())
+        with patch.object(policy, "ARCHIVE_RETRY_SECONDS", 0), patch.object(policy.subprocess, "check_output", side_effect=[error, error]) as call, contextlib.redirect_stderr(io.StringIO()), self.assertRaises(subprocess.CalledProcessError):
+            policy.command("gh", "api", "repos/o/r/actions/artifacts/1/zip", binary=True)
+        self.assertEqual(call.call_count, 2)
+        for stderr, binary in ((b"gh: Not Found (HTTP 404)", True), ("gh: Bad Gateway (HTTP 502)", False)):
+            with self.subTest(stderr=stderr, binary=binary):
+                failure = subprocess.CalledProcessError(1, "gh", stderr=stderr)
+                with patch.object(policy, "ARCHIVE_RETRY_SECONDS", 0), patch.object(policy.subprocess, "check_output", side_effect=failure) as call, contextlib.redirect_stderr(io.StringIO()), self.assertRaises(subprocess.CalledProcessError):
+                    policy.command("gh", "api", "endpoint", binary=binary)
+                call.assert_called_once()
+
     def test_budget_reads_move_to_the_job_token_after_an_app_token_rate_limit(self):
         error = subprocess.CalledProcessError(1, "gh", stderr="API rate limit exceeded (HTTP 403)")
         with patch.dict(os.environ, {"GH_TOKEN": "app-token", "GH_FALLBACK_TOKEN": "job-token"}, clear=True), patch.object(budget.subprocess, "check_output", side_effect=[error, '{"id": 1}']) as call:
