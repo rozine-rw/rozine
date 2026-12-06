@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Application\Business\Contracts\InvestorDealCatalogue;
+use App\Application\Map\Contracts\BusinessSites;
+use App\Application\Map\GetPortfolioMap;
 use App\Application\Primary\Contracts\HoldingPayouts;
 use App\Application\Secondary\Contracts\NoteUnitHolders;
 use App\Models\AuditAssignment;
@@ -161,4 +164,44 @@ it('shows a business raising now with its deal facts, to an Investor who holds n
             'prospectus' => ['url' => '/investor/deals/'.$campaign->id.'/prospectus', 'method' => 'get']])
         ->and($business['raising']['funded_pct'])->toBeString()
         ->and($business['raising']['units_available'])->toBeString();
+});
+
+it('shows the earliest payout still due across holdings in one business', function (): void {
+    ['user' => $user, 'campaign' => $campaign, 'holdings' => [$large, $small]] = mapHeld();
+    mapVisibility($campaign->business_id, 'exact');
+    mapPin($campaign->business_id, 'Kimihurura café', -1.9536, 30.0911);
+    $firstPaidFor = fn (PrimaryHolding $holding): MockInterface => Mockery::mock(HoldingPayouts::class, function ($paid) use ($holding): void {
+        $paid->shouldReceive('forHoldings')->andReturn([$holding->id => [['recorded_at' => '2026-11-10T10:00:00Z', 'instalments' => [1], 'principal' => '0',
+            'return' => '0', 'net' => '0']]]);
+        $paid->shouldReceive('forLots')->andReturn([]);
+    });
+
+    // Whichever holding is read first, the other's November instalment is still the next payout.
+    foreach ([$large, $small] as $holding) {
+        app()->instance(HoldingPayouts::class, $firstPaidFor($holding));
+        expect(mapProps($this, $user)['businesses'][0]['held']['next_payout']['due_on'])->toStartWith('2026-11-10');
+    }
+});
+
+it('leaves off a business it cannot place: no business for the note, no card, or a district with no known centre', function (): void {
+    ['user' => $user, 'campaign' => $campaign] = mapHeld();
+    mapVisibility($campaign->business_id, 'district');
+    $real = app(InvestorDealCatalogue::class);
+    $map = fn (): array => app(GetPortfolioMap::class)->handle($user->id, null)['businesses'];
+    expect($map())->toHaveCount(1);
+
+    $this->mock(InvestorDealCatalogue::class, function (MockInterface $mock) use ($real): void {
+        $mock->shouldReceive('deals')->andReturn([]);
+        $mock->shouldReceive('card')->andReturnUsing(fn (string $id): array => [...(array) $real->card($id), 'district' => 'Nowhere'], fn (): ?array => null);
+    });
+    expect($map())->toBe([])->and($map())->toBe([]);
+
+    $sites = app(BusinessSites::class);
+    app()->forgetInstance(InvestorDealCatalogue::class);
+    app()->instance(InvestorDealCatalogue::class, $real);
+    $this->mock(BusinessSites::class, function (MockInterface $mock) use ($sites): void {
+        $mock->shouldReceive('businessesOf')->andReturn([]);
+        $mock->shouldReceive('visibility')->andReturnUsing(fn (string $id): ?string => $sites->visibility($id));
+    });
+    expect($map())->toBe([]);
 });
