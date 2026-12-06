@@ -2284,7 +2284,7 @@ const rw: Catalog = {
         'Buri gipimo cyasezeranyijwe CMA, n’intego yacyo n’uko gihinduka',
     'admin.section.sandbox_measures.search': 'Shakisha',
     'admin.sandbox_measures.week':
-        'Iki cyumweru (guhera {week}), bibarwa buri munsi saa 06:00 z’i Kigali. Raporo ya buri kwezi ya CMA ikoresha iyi mibare.',
+        'Icyumweru cyo ku wa {week}, bibarwa buri munsi saa 06:00 z’i Kigali. Buri gipimo kigaragaza igihe kireba. Raporo ya buri kwezi ya CMA ikoresha iyi mibare.',
     'admin.sandbox_measures.not_yet':
         'Ntibirapimwa. Ibarura rya mbere ni saa 06:00 z’i Kigali.',
     'admin.sandbox_measures.table': 'Ibipimo byasezeranyijwe CMA',
@@ -2349,6 +2349,33 @@ const rw: Catalog = {
         'Gusinya byanga inyandiko irenze ubushobozi bwemejwe; ntibirabarwa ukwabyo.',
     'admin.sandbox_measures.reason.no_monthly_due_dates':
         'Amatariki y’igenzura rya buri kwezi ntaranditswe.',
+    'admin.sandbox_measures.trend_first': 'Icyumweru cya mbere',
+    'admin.sandbox_measures.window.weeks_12': 'Ibyumweru 12 bishize',
+    'admin.sandbox_measures.window.all_time': 'Kuva mu ntangiriro',
+    'admin.sandbox_measures.window.now': 'Kugeza uyu munsi',
+    'admin.sandbox_measures.window.days_30': 'Iminsi 30 ishize',
+    'admin.sandbox_measures.reason.no_disbursement':
+        'Nta bushorabikorwa bwatanzwe mu byumweru 12 bishize.',
+    'admin.sandbox_measures.reason.no_on_time_note':
+        'Nta bucuruzi buraishyura inguzanyo ku gihe.',
+    'admin.sandbox_measures.reason.no_investment':
+        'Nta mushoramari urashora bwa mbere.',
+    'admin.sandbox_measures.reason.no_commitment':
+        'Nta busezerano bwemejwe mu byumweru 12 bishize.',
+    'admin.sandbox_measures.reason.no_investor_3_months':
+        'Nta mushoramari umaze amezi 3 akoresha ishoramari ryikora.',
+    'admin.sandbox_measures.reason.no_loan_book':
+        'Nta nguzanyo iratangira kwishyurwa.',
+    'admin.sandbox_measures.reason.no_resale':
+        'Nta guhererekanya kwa Strong cyangwa Stable kwagurishijwe mu byumweru 12 bishize.',
+    'admin.sandbox_measures.reason.no_signed_prospectus':
+        'Nta prospectus irashyirwaho umukono.',
+    'admin.sandbox_measures.reason.no_investor_6_months':
+        'Nta mushoramari usanzwe umaze amezi 6 afite inguzanyo.',
+    'admin.sandbox_measures.reason.no_reconciled_day':
+        'Nta munsi urahuzwa: konti ntiziratangazwa.',
+    'admin.sandbox_measures.reason.no_complaint_due':
+        'Nta kirego cyo mu byumweru 12 bishize kiragera ku masaha 48 cyangwa ngo gikemurwe.',
     'admin.nav.system_health': 'Ubuzima bwa sisitemu',
     'admin.section.system_health.title': 'Ubuzima bwa sisitemu',
     'admin.section.system_health.subtitle':

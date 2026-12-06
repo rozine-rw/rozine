@@ -99,10 +99,10 @@ export default function AdminMarketBalance(props: AdminMarketBalanceProps) {
                 latest.by_label[label],
             ],
         ),
-        ...(['3', '4', '5', '6'] as const).map(
-            (term): [string, BalanceFigure] => [
-                t('admin.market_balance.term', { months: term }),
-                latest.by_term[term],
+        ...latest.by_term.map(
+            ({ months, ...figure }): [string, BalanceFigure] => [
+                t('admin.market_balance.term', { months }),
+                figure,
             ],
         ),
     ];

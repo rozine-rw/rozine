@@ -18,6 +18,7 @@ const measure = (
     value: null,
     status: 'none',
     not_measured: null,
+    window: 'weeks_12',
     trend: [],
     ...overrides,
 });
@@ -53,7 +54,12 @@ const props = (
                     { week_start: '2026-11-30', value: 30.5 },
                 ],
             }),
-            measure('small_first_investment', { value: 62.5, status: 'green' }),
+            measure('small_first_investment', {
+                value: 62.5,
+                status: 'green',
+                window: 'all_time',
+                trend: [{ week_start: '2026-11-30', value: 62.5 }],
+            }),
             measure('return_vs_table', {
                 compare: '<=',
                 target: 1,
@@ -66,6 +72,11 @@ const props = (
                 unit: 'count',
                 value: 0,
                 status: 'green',
+                window: 'days_30',
+            }),
+            measure('automatic_kept_on', {
+                target: 70,
+                not_measured: 'no_investor_3_months',
             }),
         ],
         ...overrides,
@@ -81,7 +92,7 @@ describe('Admin sandbox measures', () => {
         const table = screen.getByRole('table', {
             name: 'Measures promised to the CMA',
         });
-        const [, listing, small, payout, variance] =
+        const [, listing, small, payout, variance, keptOn] =
             within(table).getAllByRole('row');
         expect(listing).toHaveTextContent(
             'Median time from listing to disbursement',
@@ -104,6 +115,15 @@ describe('Admin sandbox measures', () => {
         expect(payout).toHaveTextContent('—');
         expect(payout).not.toHaveTextContent('On target');
         expect(variance).toHaveTextContent('On target');
+
+        // QA #1011: each measure names its span, a lone first week says so, and an empty value says why.
+        expect(listing).toHaveTextContent('Last 12 weeks');
+        expect(small).toHaveTextContent('All time');
+        expect(small).toHaveTextContent('First week');
+        expect(variance).toHaveTextContent('Last 30 days');
+        expect(keptOn).toHaveTextContent(
+            'No investor has had automatic investing for 3 months yet.',
+        );
     });
 
     it('says when nothing has been measured yet', () => {

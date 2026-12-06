@@ -2292,7 +2292,7 @@ const fr: Catalog = {
         'Chaque mesure promise à la CMA, avec son objectif et sa tendance',
     'admin.section.sandbox_measures.search': 'Rechercher',
     'admin.sandbox_measures.week':
-        'Cette semaine (depuis le {week}), calculée chaque jour à 06 h 00, heure de Kigali. L’export mensuel pour la CMA reprend ces chiffres.',
+        'Semaine du {week}, calculée chaque jour à 06 h 00, heure de Kigali. Chaque mesure indique la période couverte. L’export mensuel pour la CMA reprend ces chiffres.',
     'admin.sandbox_measures.not_yet':
         'Pas encore mesuré. Le premier calcul a lieu à 06 h 00, heure de Kigali.',
     'admin.sandbox_measures.table': 'Mesures promises à la CMA',
@@ -2357,6 +2357,33 @@ const fr: Catalog = {
         'La signature refuse une note au-delà de la capacité vérifiée ; pas encore comptée à part.',
     'admin.sandbox_measures.reason.no_monthly_due_dates':
         'Les échéances des vérifications mensuelles ne sont pas encore enregistrées.',
+    'admin.sandbox_measures.trend_first': 'Première semaine',
+    'admin.sandbox_measures.window.weeks_12': '12 dernières semaines',
+    'admin.sandbox_measures.window.all_time': 'Depuis le début',
+    'admin.sandbox_measures.window.now': 'À ce jour',
+    'admin.sandbox_measures.window.days_30': '30 derniers jours',
+    'admin.sandbox_measures.reason.no_disbursement':
+        'Aucune levée versée ces 12 dernières semaines.',
+    'admin.sandbox_measures.reason.no_on_time_note':
+        'Aucune entreprise n’a encore remboursé un titre à temps.',
+    'admin.sandbox_measures.reason.no_investment':
+        'Aucun investisseur n’a encore fait de premier investissement.',
+    'admin.sandbox_measures.reason.no_commitment':
+        'Aucun engagement confirmé ces 12 dernières semaines.',
+    'admin.sandbox_measures.reason.no_investor_3_months':
+        'Aucun investisseur n’a encore l’investissement automatique depuis 3 mois.',
+    'admin.sandbox_measures.reason.no_loan_book':
+        'Aucun titre n’est encore en remboursement.',
+    'admin.sandbox_measures.reason.no_resale':
+        'Aucune annonce de revente Strong ou Stable vendue ces 12 dernières semaines.',
+    'admin.sandbox_measures.reason.no_signed_prospectus':
+        'Aucun prospectus n’a encore été signé.',
+    'admin.sandbox_measures.reason.no_investor_6_months':
+        'Aucun investisseur particulier ne détient encore de titres depuis 6 mois.',
+    'admin.sandbox_measures.reason.no_reconciled_day':
+        'Aucune journée rapprochée : les comptes ne sont pas encore déclarés.',
+    'admin.sandbox_measures.reason.no_complaint_due':
+        'Aucune réclamation des 12 dernières semaines n’a atteint 48 heures ni été résolue.',
     'admin.nav.system_health': 'État du système',
     'admin.section.system_health.title': 'État du système',
     'admin.section.system_health.subtitle':

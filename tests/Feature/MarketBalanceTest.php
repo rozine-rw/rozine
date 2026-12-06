@@ -158,6 +158,13 @@ it('reads money ready with no raise due as too much money waiting', function ():
         ->and($figures['ready'])->toBe(500000)
         ->and($figures['by_term']['6'])->toMatchArray(['balance' => null, 'status' => 'none']);
     Notification::assertSentTo($this->staff, MarketBalanceTurnedRed::class);
+
+    // QA #1011: the screen gets the terms as a list naming their months, never a map keyed 3–6 that
+    // arrives renumbered from 0 and leaves terms 4–6 undefined.
+    $latest = ($this->page)()['latest'];
+    expect(array_column($latest['by_term'], 'months'))->toBe([3, 4, 5, 6])
+        ->and($latest['by_term'][3])->toMatchArray(['months' => 6, 'balance' => null, 'status' => 'none'])
+        ->and($latest['balance']['usable'])->toBe(0);
 });
 
 it('places each investor\'s money across raises in turn, skipping what their style refuses and stopping once it is spent', function (): void {

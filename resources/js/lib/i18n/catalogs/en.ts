@@ -2208,7 +2208,7 @@ const en = {
         'Every measure promised to the CMA, with its target and trend',
     'admin.section.sandbox_measures.search': 'Search',
     'admin.sandbox_measures.week':
-        'This week (from {week}), worked out every day at 06:00 Kigali. The monthly CMA export uses these figures.',
+        'Week of {week}, worked out every day at 06:00 Kigali. Each measure says the span it covers. The monthly CMA export uses these figures.',
     'admin.sandbox_measures.not_yet':
         'Not measured yet. The first run is at 06:00 Kigali.',
     'admin.sandbox_measures.table': 'Measures promised to the CMA',
@@ -2273,6 +2273,33 @@ const en = {
         'Signing refuses a note above verified capacity; not counted separately yet.',
     'admin.sandbox_measures.reason.no_monthly_due_dates':
         'Monthly verification due dates are not recorded yet.',
+    'admin.sandbox_measures.trend_first': 'First week',
+    'admin.sandbox_measures.window.weeks_12': 'Last 12 weeks',
+    'admin.sandbox_measures.window.all_time': 'All time',
+    'admin.sandbox_measures.window.now': 'As of today',
+    'admin.sandbox_measures.window.days_30': 'Last 30 days',
+    'admin.sandbox_measures.reason.no_disbursement':
+        'No raise was disbursed in the last 12 weeks.',
+    'admin.sandbox_measures.reason.no_on_time_note':
+        'No business has repaid a note on time yet.',
+    'admin.sandbox_measures.reason.no_investment':
+        'No investor has made a first investment yet.',
+    'admin.sandbox_measures.reason.no_commitment':
+        'No commitment was confirmed in the last 12 weeks.',
+    'admin.sandbox_measures.reason.no_investor_3_months':
+        'No investor has had automatic investing for 3 months yet.',
+    'admin.sandbox_measures.reason.no_loan_book':
+        'No note is being repaid yet.',
+    'admin.sandbox_measures.reason.no_resale':
+        'No Strong or Stable resale listing sold in the last 12 weeks.',
+    'admin.sandbox_measures.reason.no_signed_prospectus':
+        'No prospectus has been signed yet.',
+    'admin.sandbox_measures.reason.no_investor_6_months':
+        'No retail investor has held notes for 6 months yet.',
+    'admin.sandbox_measures.reason.no_reconciled_day':
+        'No day has been reconciled yet: the accounts are not reported.',
+    'admin.sandbox_measures.reason.no_complaint_due':
+        'No complaint in the last 12 weeks has reached 48 hours or been resolved.',
     'admin.nav.system_health': 'System Health',
     'admin.section.system_health.title': 'System Health',
     'admin.section.system_health.subtitle':

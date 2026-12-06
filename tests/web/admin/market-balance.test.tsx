@@ -54,7 +54,7 @@ const day: MarketBalanceDay = {
             means: 'not_enough',
         }),
     },
-    by_term: { '3': figure(), '4': figure(), '5': figure(), '6': figure() },
+    by_term: [3, 4, 5, 6].map((months) => ({ months, ...figure() })),
 };
 
 const props = (
