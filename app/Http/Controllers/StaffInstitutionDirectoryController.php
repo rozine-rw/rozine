@@ -9,6 +9,7 @@ use App\Application\Identity\Contracts\InstitutionDirectoryStore;
 use App\Application\Identity\Contracts\RoleApplicationStore;
 use App\Application\Identity\GetStaffAccess;
 use App\Application\Identity\ReviewRoleApplications;
+use App\Application\Primary\Contracts\AutomaticInvestingStore;
 use App\Http\Requests\Staff\ListInstitutionDirectoryRequest;
 use App\Http\Resources\StaffNavigationResource;
 use App\Http\Resources\StaffViewerResource;
@@ -19,7 +20,8 @@ use Inertia\Response;
  * Institutions (Admin console, Accounts; Erastus, 27 Nov 2026): every pension fund, VC or other institution
  * that applied to invest through Rozine, with its review status, monthly commitment, representative and money.
  * A row opens the institution's 360: its KYB (company, people, documents), the representative's account, the
- * money it holds and has invested, its share of each raise against its cap, Auto-Deploy, and its history. The
+ * money it holds and has invested, its share of each raise against its cap, its Auto-Deploy settings (automatic investing,
+ * BRS v4.1 INV-R04), and its history. The
  * application itself is decided in the same review drawer as on Businesses, opened from the 360.
  *
  * @phpstan-import-type DirectoryRow from InstitutionDirectoryStore
@@ -33,7 +35,7 @@ class StaffInstitutionDirectoryController extends Controller
 
     private const CHIPS = ['all', 'approved', 'submitted', 'changes_requested', 'draft', 'rejected'];
 
-    public function __construct(private BrowseInstitutionDirectory $directory, private ReviewRoleApplications $reviews) {}
+    public function __construct(private BrowseInstitutionDirectory $directory, private ReviewRoleApplications $reviews, private AutomaticInvestingStore $automation) {}
 
     public function index(ListInstitutionDirectoryRequest $request, GetStaffAccess $access): Response
     {
@@ -66,7 +68,8 @@ class StaffInstitutionDirectoryController extends Controller
             'shown' => count($page['rows']), 'total' => $page['matching'],
             'rows' => array_map(fn (array $row): array => [...self::row($row), 'link' => $link([...$filters, 'institution' => $row['application_id']])], $page['rows']),
             'institution' => $institution === null || $review === null ? null
-                : self::detail($institution, $review, $link($filters), $link([...$filters, 'institution' => $selected, 'application' => $selected]), $nav),
+                : [...self::detail($institution, $review, $link($filters), $link([...$filters, 'institution' => $selected, 'application' => $selected]), $nav),
+                    'auto_deploy' => $this->autoDeploy($institution['row']['party_id'])],
             // The review drawer, opened from the 360, closes back to it.
             'application' => $review !== null && $reviewing === $selected ? $review : null,
             'applications_close' => $link([...$filters, 'institution' => $selected])['url']]);
@@ -117,12 +120,28 @@ class StaffInstitutionDirectoryController extends Controller
                 array_filter($review['documents'], fn (array $document): bool => $document['current']))),
             'holdings' => array_map(fn (array $holding): array => [...$holding, 'principal' => $money($holding['principal'])], $institution['holdings']),
             'raises' => array_map(fn (array $raise): array => [...$raise, 'amount' => $money($raise['amount']), 'raise_amount' => $money($raise['raise_amount'])], $institution['raises']),
-            // Auto-Deploy is not built yet: the fund's rules, its cap per commitment and the automatic commitments come next.
-            'auto_deploy' => ['enabled' => false],
             // Newest first, as the console's other histories read.
             'history' => array_reverse($review['history']),
             'links' => ['close' => $close, 'review' => $open,
                 'user' => $row['user_id'] !== null && $nav['users'] !== null ? ['url' => route('staff.users.index', ['user' => $row['user_id']], false), 'method' => 'get'] : null,
                 'investor' => $nav['investors'] !== null ? ['url' => route('staff.investors.index', ['investor' => $row['party_id']], false), 'method' => 'get'] : null]];
+    }
+
+    /**
+     * The institution's Auto-Deploy, its automatic investing settings in force (BRS v4.1 INV-R04): off
+     * and not configured until the institution saves them.
+     *
+     * @return array{enabled: bool, configured: bool, monthly_budget: array{currency: string, amount: string}|null, style: string|null,
+     *     reinvest: bool|null, excluded_sectors: list<string>, revision: int, saved_at: string|null}
+     */
+    private function autoDeploy(?string $partyId): array
+    {
+        $settings = $partyId === null ? null : $this->automation->current($partyId);
+
+        return $settings === null
+            ? ['enabled' => false, 'configured' => false, 'monthly_budget' => null, 'style' => null, 'reinvest' => null, 'excluded_sectors' => [], 'revision' => 0, 'saved_at' => null]
+            : ['enabled' => $settings['enabled'], 'configured' => true, 'monthly_budget' => ['currency' => 'RWF', 'amount' => (string) $settings['monthly_budget']],
+                'style' => $settings['style'], 'reinvest' => $settings['reinvest'], 'excluded_sectors' => $settings['excluded_sectors'],
+                'revision' => $settings['revision'], 'saved_at' => $settings['saved_at']];
     }
 }

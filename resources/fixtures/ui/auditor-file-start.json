@@ -20,7 +20,8 @@
             "reassigned_from": null,
             "report_state": null,
             "kind": "flash",
-            "allowed_actions": ["audit.start", "conflict.declare"]
+            "allowed_actions": ["audit.start", "conflict.declare"],
+            "independence": null
         },
         "file": {
             "raise": {
@@ -172,7 +173,8 @@
                         "conflict.declare"
                     ],
                     "deadline": null,
-                    "reassigned_from": null
+                    "reassigned_from": null,
+                    "independence": null
                 }
             ],
             "assigned": [],

@@ -7,6 +7,7 @@ namespace App\Infrastructure\Secondary;
 use App\Application\Business\Contracts\CampaignTitles;
 use App\Application\Identity\AuthorizeActiveRole;
 use App\Application\Identity\AuthorizeStaffPermission;
+use App\Application\Identity\Contracts\AccountFreezes;
 use App\Application\Identity\Contracts\PartyNotices;
 use App\Application\Operations\Contracts\OperationJournal;
 use App\Application\Operations\Contracts\PolicySettings;
@@ -71,7 +72,7 @@ final readonly class EloquentSecondaryMarket implements SecondaryBoard, Secondar
 
     public function __construct(private AuthorizeActiveRole $authority, private AuthorizeStaffPermission $staff, private OperationJournal $journal,
         private SecondaryNotes $notes, private NoteUnitHolders $holders, private InvestorHoldings $holdings, private WalletPostings $wallets, private SecondaryLedger $postings,
-        private CampaignTitles $titles, private PartyNotices $notices, private PolicySettings $policies) {}
+        private CampaignTitles $titles, private PartyNotices $notices, private PolicySettings $policies, private AccountFreezes $freezes) {}
 
     public function list(int $userId, int $contextRevision, string $holdingId, string $units, string $price, string $requestId): array
     {
@@ -141,10 +142,9 @@ final readonly class EloquentSecondaryMarket implements SecondaryBoard, Secondar
         $listings = [];
         foreach ($rows as $row) {
             $live = $this->liveReservations($row, $now);
+            // The query keeps only open listings that have not expired, so the listing is still open now;
+            // at() only drops the reservations that have lapsed.
             $current = $this->restore($row, $live)->at($now);
-            if ($current->state !== 'open') {
-                continue;
-            }
             $own = $live->first(fn (SecondaryReservationRecord $reservation): bool => $reservation->buyer_party_id === $partyId);
             $othersHold = (int) $live->filter(fn (SecondaryReservationRecord $reservation): bool => $reservation->buyer_party_id !== $partyId)->sum('units');
             $listings[] = ['listing_id' => $row->id, 'note_id' => $row->business_campaign_id, 'deal_name' => $name($row->business_campaign_id),
@@ -449,6 +449,8 @@ final readonly class EloquentSecondaryMarket implements SecondaryBoard, Secondar
         $listings = SecondaryListingRecord::query()->where('state', 'open')->when($noteId !== null, fn ($query) => $query->where('business_campaign_id', $noteId))
             ->orderBy('id')->pluck('id');
         $titles = [];
+        // A whole-market halt says so in each notice, so no one reads it as a halt on their note alone.
+        $scope = $noteId === null ? 'market' : 'note';
         foreach ($listings as $listingId) {
             $row = $this->lockListing($listingId);
             $title = $titles[$row->business_campaign_id] ??= $this->titles->title($row->business_campaign_id);
@@ -459,14 +461,14 @@ final readonly class EloquentSecondaryMarket implements SecondaryBoard, Secondar
                 $released++;
                 if ($why === 'halted') {
                     $this->notices->record($open->buyer_party_id, PartyNoticeKind::ReservationReleased, ['title' => $title, 'units' => (string) $open->units,
-                        'reason' => $reason], 'secondary-halt-release:'.$halt->id.':'.$open->id);
+                        'reason' => $reason, 'scope' => $scope], 'secondary-halt-release:'.$halt->id.':'.$open->id);
                 }
             }
             if ($current->state === 'open') {
                 $current = $current->halt($reason, $now);
                 $cancelled++;
                 $this->notices->record($row->seller_party_id, PartyNoticeKind::ListingCancelled, ['title' => $title,
-                    'units' => (string) $current->remainingUnits, 'reason' => $reason, 'by' => 'halt'], 'secondary-halt-cancel:'.$halt->id.':'.$row->id);
+                    'units' => (string) $current->remainingUnits, 'reason' => $reason, 'by' => 'halt', 'scope' => $scope], 'secondary-halt-cancel:'.$halt->id.':'.$row->id);
             }
             $this->persist($row, $current, $now);
         }
@@ -488,7 +490,7 @@ final readonly class EloquentSecondaryMarket implements SecondaryBoard, Secondar
         $this->noticeReopened($halt, $reason);
 
         return new OperationResult('SECONDARY_HALT_LIFTED', ['halt_id' => $halt->id, 'note_id' => $noteId, 'reason' => $reason,
-            'lifted_at' => $now->format(DateTimeInterface::ATOM)], 1);
+            'lifted_at' => $now->format(DateTimeInterface::ATOM), 'market_still_halted' => $this->activeHalt(null) !== null], 1);
     }
 
     /**
@@ -549,7 +551,9 @@ final readonly class EloquentSecondaryMarket implements SecondaryBoard, Secondar
 
                 return self::result($this->journal->execute('party:'.$partyId, $userId, $command, $requestId, $targetType, $targetId,
                     ['identity_context_revision' => $contextRevision, ...$input], function (): void {},
-                    fn (string $operationId): OperationResult => $operation($partyId, $operationId)), $requestId);
+                    // A frozen account cannot trade (#812): no new listing, reservation, purchase or price change.
+                    fn (string $operationId): OperationResult => $this->freezes->isFrozen($partyId)
+                        ? throw new CommandRejection('RESTRICTION_ACTIVE', 409) : $operation($partyId, $operationId)), $requestId);
             }), 3);
     }
 

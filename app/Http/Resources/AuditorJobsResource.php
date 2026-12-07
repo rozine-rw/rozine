@@ -37,7 +37,7 @@ class AuditorJobsResource extends JsonResource
                     'link' => self::link('auditor.jobs.show', ['assignment' => $job['id']]), 'actions' => self::actions($request, $job['id'])];
             } else {
                 $report = $record['work']['report'] ?? null;
-                $assigned[] = [...$job, 'step' => null, 'steps' => null,
+                $assigned[] = [...array_diff_key($job, ['independence' => true]), 'step' => null, 'steps' => null,
                     'status' => ($report['status'] ?? null) === 'sealed' ? 'awaiting_cosign'
                         : ($job['deadline'] !== null && $job['deadline']['due_at'] <= now('UTC')->format('Y-m-d\TH:i:s\Z') ? 'overdue' : 'in_progress'),
                     'link' => self::link('auditor.jobs.show', ['assignment' => $job['id']])];
@@ -111,19 +111,23 @@ class AuditorJobsResource extends JsonResource
 
     /**
      * @param  AuditApplication  $record
-     * @return array{id: string, revision: int, kind: string, business: string, district: string, state: string, deadline: array{due_at: string}|null, accept_by: string|null, complete_by: string|null, reassigned_from: null, allowed_actions: list<string>}
+     * @return array{id: string, revision: int, kind: string, business: string, district: string, state: string, deadline: array{due_at: string}|null, accept_by: string|null, complete_by: string|null, reassigned_from: null, allowed_actions: list<string>, independence: array<string, mixed>|null}
      */
     public static function job(array $record): array
     {
         $assignment = $record['work']['assignment'];
         $accepted = $assignment['status'] === 'accepted';
+        // A completed job (a sealed on-site visit) is the partner's work, not an offer: no clock to accept by.
+        $held = $accepted || $assignment['status'] === 'completed';
         $due = $assignment['kind'] === 'flash' ? $assignment['complete_by'] : $assignment['visit_by'];
 
         return ['id' => $assignment['id'], 'revision' => $assignment['revision'], 'kind' => $assignment['kind'] === 'routine' ? 'monthly' : 'flash',
             'business' => $record['work']['business']['name'], 'district' => $record['work']['business']['district'],
-            'state' => $accepted ? 'assigned' : 'offered', 'deadline' => $accepted && $due !== null ? ['due_at' => $due] : null,
-            'accept_by' => $accepted ? null : $assignment['accept_by'], 'complete_by' => $assignment['complete_by'],
-            'reassigned_from' => null, 'allowed_actions' => $assignment['allowed_actions']];
+            'state' => $held ? 'assigned' : 'offered', 'deadline' => $accepted && $due !== null ? ['due_at' => $due] : null,
+            'accept_by' => $held ? null : $assignment['accept_by'], 'complete_by' => $assignment['complete_by'],
+            'reassigned_from' => null, 'allowed_actions' => $assignment['allowed_actions'],
+            // What accepting asks of the partner: their declaration, or one tick that nothing has changed (Erastus, 4 Dec 2026).
+            'independence' => $held ? null : ($assignment['independence'] ?? null)];
     }
 
     /**

@@ -38,6 +38,7 @@ use App\Models\PrimaryCommitment;
 use App\Models\PrimaryReservationRecord;
 use App\Models\PrimaryReservationVersion;
 use Brick\Math\BigInteger;
+use Carbon\CarbonImmutable;
 use Closure;
 use DateTimeImmutable;
 use Illuminate\Database\Query\Builder;
@@ -324,9 +325,15 @@ final readonly class EloquentPrimaryReservations implements PrimaryReservations
         return DB::transaction(function () use ($campaignId, $reservationId, $partyId, $expectedRevision): ReservationRefund {
             $campaign = $this->campaigns->lock($campaignId);
             $roots = PrimaryReservationRecord::query()->where('business_campaign_id', $campaign['id'])->orderBy('id')->lockForUpdate()->get();
-            PrimaryCommitment::query()->whereIn('primary_reservation_id', $roots->modelKeys())->orderBy('id')->lockForUpdate()->get();
+            $commitments = PrimaryCommitment::query()->whereIn('primary_reservation_id', $roots->modelKeys())->orderBy('id')->lockForUpdate()->get();
             $root = $roots->first(fn (PrimaryReservationRecord $record): bool => $record->id === $reservationId && $record->party_id === $partyId)
                 ?? throw new CommandRejection('RESERVATION_NOT_FOUND', 404);
+            $confirmedAt = $commitments->firstWhere('primary_reservation_id', $root->id)?->confirmed_at;
+            // A purchase that used standby counts its cooling-off from when the standby was placed (BRS v4.1 INV-R11).
+            $standbyAt = DB::table('automatic_standby_events')->join('automatic_standby', 'automatic_standby.id', '=', 'automatic_standby_events.standby_id')
+                ->where('automatic_standby_events.primary_reservation_id', $root->id)->value('automatic_standby.placed_at');
+            $coolingFrom = is_string($standbyAt) ? CarbonImmutable::parse($standbyAt) : $confirmedAt;
+            $cooling = $coolingFrom !== null && $coolingFrom->addHours(self::COOLING_OFF_HOURS)->isFuture();
             $retired = $this->claims->retired($campaignId, $campaign);
             if (in_array($root->id, $retired, true)) {
                 throw new CommandRejection('COMMITMENT_WITHDRAWN', 409);
@@ -338,7 +345,7 @@ final readonly class EloquentPrimaryReservations implements PrimaryReservations
                     $committed = $committed->plus($reservation->rights->ordinals->count);
                 }
             }
-            if ($committed->isGreaterThanOrEqualTo($campaign['units'])) {
+            if ($committed->isGreaterThanOrEqualTo($campaign['units']) && ! $cooling) {
                 throw new CommandRejection('COMMITMENT_LOCKED', 409);
             }
             $refund = $this->refundCommitment($campaignId, $reservationId, $partyId, $expectedRevision, false);
@@ -516,6 +523,44 @@ final readonly class EloquentPrimaryReservations implements PrimaryReservations
                     if ($this->expire($campaignId, $root->id) !== null) {
                         $changed[] = ['party_id' => $root->party_id, 'reservation_id' => $root->id];
                     }
+                }
+            }
+
+            return $changed;
+        });
+    }
+
+    public function settleMissedFinalCampaign(string $campaignId): array
+    {
+        if (DB::transactionLevel() === 0) {
+            throw new CommandRejection('PRIMARY_TRANSACTION_REQUIRED');
+        }
+        if (DB::scalar("SELECT current_setting('transaction_isolation')") !== 'read committed') {
+            throw new WalletViolation('PRIMARY_CASH_ISOLATION_REQUIRED');
+        }
+
+        return DB::transaction(function () use ($campaignId): array {
+            $campaign = $this->campaigns->lockRetained($campaignId);
+            if ($this->fundings->find($campaignId) !== null) {
+                throw new CommandRejection('CAMPAIGN_FUNDED');
+            }
+            $roots = PrimaryReservationRecord::query()->where('business_campaign_id', $campaignId)->orderBy('id')->lockForUpdate()->get();
+            PrimaryCommitment::query()->whereIn('primary_reservation_id', $roots->modelKeys())->orderBy('id')->lockForUpdate()->get();
+            $retained = [];
+            foreach ($roots as $root) {
+                $retained[$root->id] = $this->retainedReservation($root, $campaign);
+                if ($retained[$root->id][0]->state === 'held') {
+                    throw new CommandRejection('CAMPAIGN_SETTLEMENT_REQUIRED');
+                }
+            }
+            foreach ($roots->map(fn (PrimaryReservationRecord $root): string => $root->party_id)->unique()->sort()->values() as $partyId) {
+                $this->wallets->lockForParty($partyId);
+            }
+            $changed = [];
+            foreach ($roots as $root) {
+                [$reservation, $version] = $retained[$root->id];
+                if ($reservation->state === 'confirmed' && ! $this->refund($campaignId, $root->id, $root->party_id, $version->revision)->replayed) {
+                    $changed[] = ['party_id' => $root->party_id, 'reservation_id' => $root->id];
                 }
             }
 

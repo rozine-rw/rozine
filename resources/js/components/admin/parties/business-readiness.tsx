@@ -28,7 +28,7 @@ export function BusinessReadiness({
     return (
         <section
             aria-label={t('admin.parties.readiness.title')}
-            className="border-t border-[#e3e9f3] pt-[18px] dark:border-rz-border"
+            className="mb-5 border-t border-[#e3e9f3] pt-[18px] dark:border-rz-border"
         >
             <h3 className={cn(section, 'mb-2.5')}>
                 {t('admin.parties.readiness.title')}

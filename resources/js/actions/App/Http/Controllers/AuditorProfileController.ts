@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\AuditorProfileController::show
-* @see app/Http/Controllers/AuditorProfileController.php:45
+* @see app/Http/Controllers/AuditorProfileController.php:60
 * @route '/auditor/profile'
 */
 export const show = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::show
-* @see app/Http/Controllers/AuditorProfileController.php:45
+* @see app/Http/Controllers/AuditorProfileController.php:60
 * @route '/auditor/profile'
 */
 show.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ show.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::show
-* @see app/Http/Controllers/AuditorProfileController.php:45
+* @see app/Http/Controllers/AuditorProfileController.php:60
 * @route '/auditor/profile'
 */
 show.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ show.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::show
-* @see app/Http/Controllers/AuditorProfileController.php:45
+* @see app/Http/Controllers/AuditorProfileController.php:60
 * @route '/auditor/profile'
 */
 show.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ show.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::show
-* @see app/Http/Controllers/AuditorProfileController.php:45
+* @see app/Http/Controllers/AuditorProfileController.php:60
 * @route '/auditor/profile'
 */
 const showForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const showForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::show
-* @see app/Http/Controllers/AuditorProfileController.php:45
+* @see app/Http/Controllers/AuditorProfileController.php:60
 * @route '/auditor/profile'
 */
 showForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ showForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::show
-* @see app/Http/Controllers/AuditorProfileController.php:45
+* @see app/Http/Controllers/AuditorProfileController.php:60
 * @route '/auditor/profile'
 */
 showForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ show.form = showForm
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::submit
-* @see app/Http/Controllers/AuditorProfileController.php:73
+* @see app/Http/Controllers/AuditorProfileController.php:90
 * @route '/auditor/accreditation'
 */
 export const submit = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -97,7 +97,7 @@ submit.definition = {
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::submit
-* @see app/Http/Controllers/AuditorProfileController.php:73
+* @see app/Http/Controllers/AuditorProfileController.php:90
 * @route '/auditor/accreditation'
 */
 submit.url = (options?: RouteQueryOptions) => {
@@ -106,7 +106,7 @@ submit.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::submit
-* @see app/Http/Controllers/AuditorProfileController.php:73
+* @see app/Http/Controllers/AuditorProfileController.php:90
 * @route '/auditor/accreditation'
 */
 submit.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -116,7 +116,7 @@ submit.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::submit
-* @see app/Http/Controllers/AuditorProfileController.php:73
+* @see app/Http/Controllers/AuditorProfileController.php:90
 * @route '/auditor/accreditation'
 */
 const submitForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -126,7 +126,7 @@ const submitForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> =>
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::submit
-* @see app/Http/Controllers/AuditorProfileController.php:73
+* @see app/Http/Controllers/AuditorProfileController.php:90
 * @route '/auditor/accreditation'
 */
 submitForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -138,7 +138,7 @@ submit.form = submitForm
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::renew
-* @see app/Http/Controllers/AuditorProfileController.php:78
+* @see app/Http/Controllers/AuditorProfileController.php:95
 * @route '/auditor/accreditation/renewal'
 */
 export const renew = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -153,7 +153,7 @@ renew.definition = {
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::renew
-* @see app/Http/Controllers/AuditorProfileController.php:78
+* @see app/Http/Controllers/AuditorProfileController.php:95
 * @route '/auditor/accreditation/renewal'
 */
 renew.url = (options?: RouteQueryOptions) => {
@@ -162,7 +162,7 @@ renew.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::renew
-* @see app/Http/Controllers/AuditorProfileController.php:78
+* @see app/Http/Controllers/AuditorProfileController.php:95
 * @route '/auditor/accreditation/renewal'
 */
 renew.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -172,7 +172,7 @@ renew.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::renew
-* @see app/Http/Controllers/AuditorProfileController.php:78
+* @see app/Http/Controllers/AuditorProfileController.php:95
 * @route '/auditor/accreditation/renewal'
 */
 const renewForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -182,7 +182,7 @@ const renewForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::renew
-* @see app/Http/Controllers/AuditorProfileController.php:78
+* @see app/Http/Controllers/AuditorProfileController.php:95
 * @route '/auditor/accreditation/renewal'
 */
 renewForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -194,7 +194,7 @@ renew.form = renewForm
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::withdraw
-* @see app/Http/Controllers/AuditorProfileController.php:83
+* @see app/Http/Controllers/AuditorProfileController.php:100
 * @route '/auditor/accreditation/withdrawal'
 */
 export const withdraw = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -209,7 +209,7 @@ withdraw.definition = {
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::withdraw
-* @see app/Http/Controllers/AuditorProfileController.php:83
+* @see app/Http/Controllers/AuditorProfileController.php:100
 * @route '/auditor/accreditation/withdrawal'
 */
 withdraw.url = (options?: RouteQueryOptions) => {
@@ -218,7 +218,7 @@ withdraw.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::withdraw
-* @see app/Http/Controllers/AuditorProfileController.php:83
+* @see app/Http/Controllers/AuditorProfileController.php:100
 * @route '/auditor/accreditation/withdrawal'
 */
 withdraw.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -228,7 +228,7 @@ withdraw.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::withdraw
-* @see app/Http/Controllers/AuditorProfileController.php:83
+* @see app/Http/Controllers/AuditorProfileController.php:100
 * @route '/auditor/accreditation/withdrawal'
 */
 const withdrawForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -238,7 +238,7 @@ const withdrawForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> 
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::withdraw
-* @see app/Http/Controllers/AuditorProfileController.php:83
+* @see app/Http/Controllers/AuditorProfileController.php:100
 * @route '/auditor/accreditation/withdrawal'
 */
 withdrawForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -250,7 +250,7 @@ withdraw.form = withdrawForm
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::certificate
-* @see app/Http/Controllers/AuditorProfileController.php:129
+* @see app/Http/Controllers/AuditorProfileController.php:164
 * @route '/auditor/accreditation/certificates/{certificate}'
 */
 export const certificate = (args: { certificate: string | number } | [certificate: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -265,7 +265,7 @@ certificate.definition = {
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::certificate
-* @see app/Http/Controllers/AuditorProfileController.php:129
+* @see app/Http/Controllers/AuditorProfileController.php:164
 * @route '/auditor/accreditation/certificates/{certificate}'
 */
 certificate.url = (args: { certificate: string | number } | [certificate: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -292,7 +292,7 @@ certificate.url = (args: { certificate: string | number } | [certificate: string
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::certificate
-* @see app/Http/Controllers/AuditorProfileController.php:129
+* @see app/Http/Controllers/AuditorProfileController.php:164
 * @route '/auditor/accreditation/certificates/{certificate}'
 */
 certificate.get = (args: { certificate: string | number } | [certificate: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -302,7 +302,7 @@ certificate.get = (args: { certificate: string | number } | [certificate: string
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::certificate
-* @see app/Http/Controllers/AuditorProfileController.php:129
+* @see app/Http/Controllers/AuditorProfileController.php:164
 * @route '/auditor/accreditation/certificates/{certificate}'
 */
 certificate.head = (args: { certificate: string | number } | [certificate: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -312,7 +312,7 @@ certificate.head = (args: { certificate: string | number } | [certificate: strin
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::certificate
-* @see app/Http/Controllers/AuditorProfileController.php:129
+* @see app/Http/Controllers/AuditorProfileController.php:164
 * @route '/auditor/accreditation/certificates/{certificate}'
 */
 const certificateForm = (args: { certificate: string | number } | [certificate: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -322,7 +322,7 @@ const certificateForm = (args: { certificate: string | number } | [certificate: 
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::certificate
-* @see app/Http/Controllers/AuditorProfileController.php:129
+* @see app/Http/Controllers/AuditorProfileController.php:164
 * @route '/auditor/accreditation/certificates/{certificate}'
 */
 certificateForm.get = (args: { certificate: string | number } | [certificate: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -332,7 +332,7 @@ certificateForm.get = (args: { certificate: string | number } | [certificate: st
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::certificate
-* @see app/Http/Controllers/AuditorProfileController.php:129
+* @see app/Http/Controllers/AuditorProfileController.php:164
 * @route '/auditor/accreditation/certificates/{certificate}'
 */
 certificateForm.head = (args: { certificate: string | number } | [certificate: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -349,7 +349,7 @@ certificate.form = certificateForm
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::availability
-* @see app/Http/Controllers/AuditorProfileController.php:91
+* @see app/Http/Controllers/AuditorProfileController.php:108
 * @route '/auditor/availability'
 */
 export const availability = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -364,7 +364,7 @@ availability.definition = {
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::availability
-* @see app/Http/Controllers/AuditorProfileController.php:91
+* @see app/Http/Controllers/AuditorProfileController.php:108
 * @route '/auditor/availability'
 */
 availability.url = (options?: RouteQueryOptions) => {
@@ -373,7 +373,7 @@ availability.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::availability
-* @see app/Http/Controllers/AuditorProfileController.php:91
+* @see app/Http/Controllers/AuditorProfileController.php:108
 * @route '/auditor/availability'
 */
 availability.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -383,7 +383,7 @@ availability.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::availability
-* @see app/Http/Controllers/AuditorProfileController.php:91
+* @see app/Http/Controllers/AuditorProfileController.php:108
 * @route '/auditor/availability'
 */
 const availabilityForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -393,7 +393,7 @@ const availabilityForm = (options?: RouteQueryOptions): RouteFormDefinition<'pos
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::availability
-* @see app/Http/Controllers/AuditorProfileController.php:91
+* @see app/Http/Controllers/AuditorProfileController.php:108
 * @route '/auditor/availability'
 */
 availabilityForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -405,7 +405,7 @@ availability.form = availabilityForm
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::address
-* @see app/Http/Controllers/AuditorProfileController.php:103
+* @see app/Http/Controllers/AuditorProfileController.php:120
 * @route '/auditor/address'
 */
 export const address = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -420,7 +420,7 @@ address.definition = {
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::address
-* @see app/Http/Controllers/AuditorProfileController.php:103
+* @see app/Http/Controllers/AuditorProfileController.php:120
 * @route '/auditor/address'
 */
 address.url = (options?: RouteQueryOptions) => {
@@ -429,7 +429,7 @@ address.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::address
-* @see app/Http/Controllers/AuditorProfileController.php:103
+* @see app/Http/Controllers/AuditorProfileController.php:120
 * @route '/auditor/address'
 */
 address.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -439,7 +439,7 @@ address.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::address
-* @see app/Http/Controllers/AuditorProfileController.php:103
+* @see app/Http/Controllers/AuditorProfileController.php:120
 * @route '/auditor/address'
 */
 const addressForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -449,7 +449,7 @@ const addressForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> =
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::address
-* @see app/Http/Controllers/AuditorProfileController.php:103
+* @see app/Http/Controllers/AuditorProfileController.php:120
 * @route '/auditor/address'
 */
 addressForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -460,8 +460,82 @@ addressForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> =>
 address.form = addressForm
 
 /**
+* @see \App\Http\Controllers\AuditorProfileController::independence
+* @see app/Http/Controllers/AuditorProfileController.php:134
+* @route '/auditor/independence/{business}'
+*/
+export const independence = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: independence.url(args, options),
+    method: 'post',
+})
+
+independence.definition = {
+    methods: ["post"],
+    url: '/auditor/independence/{business}',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\AuditorProfileController::independence
+* @see app/Http/Controllers/AuditorProfileController.php:134
+* @route '/auditor/independence/{business}'
+*/
+independence.url = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { business: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            business: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        business: args.business,
+    }
+
+    return independence.definition.url
+            .replace('{business}', parsedArgs.business.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\AuditorProfileController::independence
+* @see app/Http/Controllers/AuditorProfileController.php:134
+* @route '/auditor/independence/{business}'
+*/
+independence.post = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: independence.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\AuditorProfileController::independence
+* @see app/Http/Controllers/AuditorProfileController.php:134
+* @route '/auditor/independence/{business}'
+*/
+const independenceForm = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: independence.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\AuditorProfileController::independence
+* @see app/Http/Controllers/AuditorProfileController.php:134
+* @route '/auditor/independence/{business}'
+*/
+independenceForm.post = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: independence.url(args, options),
+    method: 'post',
+})
+
+independence.form = independenceForm
+
+/**
 * @see \App\Http\Controllers\AuditorProfileController::operation
-* @see app/Http/Controllers/AuditorProfileController.php:114
+* @see app/Http/Controllers/AuditorProfileController.php:149
 * @route '/auditor/operations/{request_id}'
 */
 export const operation = (args: { request_id: string | number } | [request_id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -476,7 +550,7 @@ operation.definition = {
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::operation
-* @see app/Http/Controllers/AuditorProfileController.php:114
+* @see app/Http/Controllers/AuditorProfileController.php:149
 * @route '/auditor/operations/{request_id}'
 */
 operation.url = (args: { request_id: string | number } | [request_id: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -503,7 +577,7 @@ operation.url = (args: { request_id: string | number } | [request_id: string | n
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::operation
-* @see app/Http/Controllers/AuditorProfileController.php:114
+* @see app/Http/Controllers/AuditorProfileController.php:149
 * @route '/auditor/operations/{request_id}'
 */
 operation.get = (args: { request_id: string | number } | [request_id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -513,7 +587,7 @@ operation.get = (args: { request_id: string | number } | [request_id: string | n
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::operation
-* @see app/Http/Controllers/AuditorProfileController.php:114
+* @see app/Http/Controllers/AuditorProfileController.php:149
 * @route '/auditor/operations/{request_id}'
 */
 operation.head = (args: { request_id: string | number } | [request_id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -523,7 +597,7 @@ operation.head = (args: { request_id: string | number } | [request_id: string | 
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::operation
-* @see app/Http/Controllers/AuditorProfileController.php:114
+* @see app/Http/Controllers/AuditorProfileController.php:149
 * @route '/auditor/operations/{request_id}'
 */
 const operationForm = (args: { request_id: string | number } | [request_id: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -533,7 +607,7 @@ const operationForm = (args: { request_id: string | number } | [request_id: stri
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::operation
-* @see app/Http/Controllers/AuditorProfileController.php:114
+* @see app/Http/Controllers/AuditorProfileController.php:149
 * @route '/auditor/operations/{request_id}'
 */
 operationForm.get = (args: { request_id: string | number } | [request_id: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -543,7 +617,7 @@ operationForm.get = (args: { request_id: string | number } | [request_id: string
 
 /**
 * @see \App\Http\Controllers\AuditorProfileController::operation
-* @see app/Http/Controllers/AuditorProfileController.php:114
+* @see app/Http/Controllers/AuditorProfileController.php:149
 * @route '/auditor/operations/{request_id}'
 */
 operationForm.head = (args: { request_id: string | number } | [request_id: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -558,6 +632,6 @@ operationForm.head = (args: { request_id: string | number } | [request_id: strin
 
 operation.form = operationForm
 
-const AuditorProfileController = { show, submit, renew, withdraw, certificate, availability, address, operation }
+const AuditorProfileController = { show, submit, renew, withdraw, certificate, availability, address, independence, operation }
 
 export default AuditorProfileController

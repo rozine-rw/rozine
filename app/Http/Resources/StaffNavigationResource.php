@@ -29,7 +29,7 @@ class StaffNavigationResource extends JsonResource
     private const SECTIONS = [
         'today' => ['permission' => 'admin.open', 'route' => 'staff.dashboard'],
         'staff' => ['permission' => 'admin.open', 'route' => 'staff.staff.index'],
-        'events' => ['permission' => 'investors.verify', 'route' => 'staff.events.index'],
+        'events' => ['permission' => 'activity.view', 'route' => 'staff.events.index'],
         'investors' => ['permission' => 'investors.verify', 'route' => 'staff.investors.index'],
         'users' => ['permission' => 'investors.verify', 'route' => 'staff.users.index'],
         // Institutions are reviewed with business KYB, so whoever verifies Businesses sees them (27 Nov 2026).
@@ -42,12 +42,24 @@ class StaffNavigationResource extends JsonResource
         'ledger' => ['permission' => 'ledger.view', 'route' => 'staff.ledger.index'],
         'exceptions' => ['permission' => 'exceptions.view', 'route' => 'staff.exceptions.index'],
         'primary_market' => ['permission' => 'primary.view', 'route' => 'staff.primary-market.index'],
+        // BRS v4.1 ADM-R10: whether investor money and business raises are in balance.
+        'market_balance' => ['permission' => 'primary.view', 'route' => 'staff.market-balance.index'],
         'notes' => ['permission' => 'primary.view', 'route' => 'staff.notes.index'],
         'payments' => ['permission' => 'payments.view', 'route' => 'staff.payments.index'],
+        'repayments' => ['permission' => 'payments.view', 'route' => 'staff.repayments.index'],
+        // Arrears and defaults sit in the Risk Center, from the same servicing read (#815).
+        'arrears' => ['permission' => 'payments.view', 'route' => 'staff.arrears.index'],
         'coverage' => ['permission' => 'audit.partners.verify', 'route' => 'staff.coverage.index'],
+        'audits' => ['permission' => 'audit.reports.view', 'route' => 'staff.audits.index'],
         'reports' => ['permission' => 'audit.reports.view', 'route' => 'staff.reports.index'],
         'complaints' => ['permission' => 'complaints.answer', 'route' => 'staff.complaints.index'],
         'system_health' => ['permission' => 'health.view', 'route' => 'staff.system-health.index'],
+        // BRS v4.1 ADM-R13: map, nearby alerts and perks, with the market's other figures.
+        'map_perks' => ['permission' => 'primary.view', 'route' => 'staff.map-perks.index'],
+        // BRS v4.1 ADM-R11: how fast raises fill and pay out, and where they slow down.
+        'raise_flow' => ['permission' => 'primary.view', 'route' => 'staff.raise-flow.index'],
+        // BRS v4.1 ADM-R12: every measure promised to the CMA, with its target and 12-week trend.
+        'sandbox_measures' => ['permission' => 'primary.view', 'route' => 'staff.sandbox-measures.index'],
     ];
 
     /** @return array<string, array{url: string, method: string}|null> */
@@ -87,7 +99,7 @@ class StaffNavigationResource extends JsonResource
             'risk' => $links['exceptions'] ?? $pendingPage('risk'), 'compliance' => $compliance,
             'messaging' => in_array('messaging.view', $permissions, true)
                 ? ['url' => route($prefix.'staff.messaging.index', [], false), 'method' => 'get'] : $pendingPage('messaging'),
-            'repayments' => null, 'mail_testers' => $mailTesters,
+            'mail_testers' => $mailTesters,
             // The old Business and Auditor access requests page (#616) is retired from the console:
             // business KYB is decided on Businesses and auditor licences on Auditors (Erastus, 23 Nov 2026).
             'access_requests' => null];

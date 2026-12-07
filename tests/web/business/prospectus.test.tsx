@@ -518,6 +518,9 @@ describe('Listing Builder', () => {
         );
 
         expect(screen.getByRole('status')).toHaveTextContent(
+            'Your audit report isn’t current, so we can’t check your prospectus yet.',
+        );
+        expect(screen.getByRole('status')).not.toHaveTextContent(
             'REPORT_NOT_CURRENT',
         );
         expect(
@@ -624,5 +627,36 @@ describe('Listing Builder', () => {
         expect(screen.queryByLabelText('File')).not.toBeInTheDocument();
         fireEvent.submit(screen.getByRole('form', { name: 'Listing Builder' }));
         expect(inertia.sent).toEqual([]);
+    });
+
+    it('words every refusal for the business, never as a code', () => {
+        const { rerender } = render(
+            <BusinessProspectus
+                {...page({
+                    facts: null,
+                    evaluation: null,
+                    unavailable: 'PROSPECTUS_NOT_AVAILABLE',
+                })}
+            />,
+        );
+        expect(screen.getByRole('status')).toHaveTextContent(
+            'We check your prospectus against your approved terms once you have accepted your offer.',
+        );
+
+        rerender(
+            <BusinessProspectus
+                {...page({
+                    facts: null,
+                    evaluation: null,
+                    unavailable: 'SOMETHING_NEW',
+                })}
+            />,
+        );
+        expect(screen.getByRole('status')).toHaveTextContent(
+            'We can’t check your prospectus against your approved terms right now. Your drafts still save.',
+        );
+        expect(screen.getByRole('status')).not.toHaveTextContent(
+            'SOMETHING_NEW',
+        );
     });
 });

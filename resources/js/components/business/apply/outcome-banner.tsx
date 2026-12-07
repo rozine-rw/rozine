@@ -11,6 +11,9 @@ const REFUSALS = [
     'MANDATE_STALE',
     /* Another application of this business is still under review (one at a time in C2). */
     'APPLICATION_PENDING_REVIEW',
+    'REPEAT_NOTE_OUTSTANDING',
+    'REPEAT_WAIT_LATE_REPAYMENT',
+    'REPEAT_WAIT_FAILED_RAISE',
     /* A submit that reached the server outside Review: a fresh read shows where it stands. */
     'APPLICATION_STEP_INVALID',
     'ACTION_FORBIDDEN',

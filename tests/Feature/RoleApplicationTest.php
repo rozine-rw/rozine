@@ -2,11 +2,19 @@
 
 declare(strict_types=1);
 
+use App\Application\Business\Contracts\BusinessContacts;
+use App\Application\Identity\Contracts\AccountPulse;
+use App\Application\Identity\Contracts\IdentityAccessStore;
 use App\Application\Identity\Contracts\InstitutionalInvestors;
+use App\Application\Identity\Contracts\RoleApplicationStore;
+use App\Application\Identity\GetInvestorVerification;
+use App\Application\Identity\GetOnboardingHub;
+use App\Application\Identity\ReviewRoleApplications;
 use App\Application\Identity\SaveInvestorVerification;
 use App\Application\Identity\SubmitInvestorVerification;
 use App\Application\Identity\UploadInvestorVerificationDocument;
 use App\Application\Operations\Contracts\PolicySettings;
+use App\Domain\Identity\IdentityViolation;
 use App\Domain\Identity\InstitutionalInvestorTerms;
 use App\Domain\Operations\CommandRejection;
 use App\Models\AuditorProfile;
@@ -57,7 +65,7 @@ beforeEach(function (): void {
 });
 
 /** The person's own Investor KYC, sent to Compliance and waiting. */
-function kycSent(User $user): InvestorVerification
+function kycSent(User $user, string $idNumber = 'PC 445566'): InvestorVerification
 {
     $context = $user->context_revision;
     $png = "\x89PNG\r\n\x1a\nsynthetic identity image";
@@ -68,7 +76,7 @@ function kycSent(User $user): InvestorVerification
     };
     $step(app(SaveInvestorVerification::class)->handle($user->id, $context, $revision, 'personal', ['date_of_birth' => '1/5/1990'], (string) Str::uuid()));
     $step(app(UploadInvestorVerificationDocument::class)->handle($user->id, $context, $revision, 'id_front', 'front.png', $png, (string) Str::uuid()));
-    $step(app(SaveInvestorVerification::class)->handle($user->id, $context, $revision, 'document', ['id_type' => 'passport', 'id_number' => 'PC 445566'], (string) Str::uuid()));
+    $step(app(SaveInvestorVerification::class)->handle($user->id, $context, $revision, 'document', ['id_type' => 'passport', 'id_number' => $idNumber], (string) Str::uuid()));
     $step(app(UploadInvestorVerificationDocument::class)->handle($user->id, $context, $revision, 'selfie', 'selfie.png', $png, (string) Str::uuid()));
     $step(app(SubmitInvestorVerification::class)->handle($user->id, $context, $revision, (string) Str::uuid()));
 
@@ -461,6 +469,8 @@ test('the pulse needs a signed-in, verified account and says nothing about an ac
     $staff = User::factory()->create(['party_id' => null]);
     $this->actingAs($staff)->getJson(route('dashboard.version'))->assertOk()->assertJsonStructure(['version']);
     $this->get(route('dashboard'))->assertOk()->assertInertia(fn (Assert $page): Assert => $page->where('hub', null));
+    // An account that is gone has one fixed version, the same for every missing id.
+    expect(app(AccountPulse::class)->version(0))->toBe(hash('sha256', 'none'));
 });
 
 test('phone numbers must be Rwandan numbers, so an 11-digit local number is refused (QA 24 Nov 2026)', function (): void {
@@ -732,6 +742,20 @@ test('the Institutions page lists every institution and opens its 360, the Users
     $this->person->forceFill(['active_membership_id' => $membership->id, 'active_membership_revision' => $membership->revision])->save();
     $this->actingAs($this->person)->get(route('investor.deals'))->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page->where('investing_for', 'Kivu Harvest Ltd'));
+    // Auto-Deploy (BRS v4.1 INV-R04): while on, the institution's budget may not go below the founders' minimum.
+    $automation = fn (array $input): TestResponse => $this->actingAs($this->person)->from(route('investor.profile', ['section' => 'automation']))
+        ->post(route('investor.profile.automation'), [...['enabled' => true, 'monthly_budget' => 45000000, 'style' => 'balanced', 'reinvest' => true,
+            'excluded_sectors' => []], ...$input]);
+    $this->actingAs($this->person)->get(route('investor.profile', ['section' => 'automation']))->assertOk()->assertInertia(fn (Assert $page): Assert => $page
+        ->where('automation.configured', false)->where('automation.settings.enabled', false)->where('automation.settings.monthly_budget', 45000000)
+        ->where('automation.institution', ['monthly_commitment' => 45000000, 'min_budget' => 30000000])->where('automation.reminder_day', 25));
+    $automation(['monthly_budget' => 1000000])->assertSessionHasErrors(['monthly_budget' => 'An institution distributes at least RWF 30,000,000 a month through Auto-Deploy.']);
+    $automation(['enabled' => false, 'monthly_budget' => 1000000])->assertSessionHasNoErrors();
+    $automation(['style' => 'steady', 'reinvest' => false, 'excluded_sectors' => ['Tobacco', ' Tobacco ', '']])->assertSessionHasNoErrors()
+        ->assertRedirect(route('investor.profile', ['section' => 'automation']));
+    $this->get(route('investor.profile', ['section' => 'automation']))->assertInertia(fn (Assert $page): Assert => $page
+        ->where('automation.configured', true)->where('automation.settings.revision', 2)->where('automation.settings.style', 'steady')
+        ->where('automation.settings.excluded_sectors', ['Tobacco'])->where('automation.recent', []));
     $this->actingAs($this->officer);
     // A commitment to a raise counts against the cap of that raise: held at the institution's cap.
     $campaign = BusinessCampaign::factory()->create();
@@ -744,7 +768,10 @@ test('the Institutions page lists every institution and opens its 360, the Users
         ->where('rows.0.status', 'approved')->where('stats.2.value.value.amount', '45000000')
         ->where('institution.approved_by', 'Grace Officer')->where('institution.approved_at', fn (?string $at): bool => $at !== null)
         ->where('institution.cap_percent', 25)->where('institution.raises.0.units', '10')->where('institution.raises.0.amount.amount', '50000')
-        ->where('institution.raises.0.share_bps', intdiv(50000 * 10000, $raise))->where('institution.raises.0.cap_percent', 25));
+        ->where('institution.raises.0.share_bps', intdiv(50000 * 10000, $raise))->where('institution.raises.0.cap_percent', 25)
+        ->where('institution.auto_deploy', fn (Collection $auto): bool => $auto->only(['enabled', 'configured', 'monthly_budget', 'style', 'reinvest', 'excluded_sectors', 'revision'])->all()
+            === ['enabled' => true, 'configured' => true, 'monthly_budget' => ['currency' => 'RWF', 'amount' => '45000000'], 'style' => 'steady', 'reinvest' => false,
+                'excluded_sectors' => ['Tobacco'], 'revision' => 2]));
     $directory(['q' => '108123'])->assertInertia(fn (Assert $page): Assert => $page->where('total', 1));
 
     // Users can be filtered to the accounts that invest for an institution, each naming the institution once approved.
@@ -789,4 +816,183 @@ test('an institution is not approved while its applicant still holds money in th
     decideApplication($this, $this->officer, $application, 'approve')
         ->assertSessionHasErrors(['form' => 'The applicant still holds investments, open orders or money in their Investor wallet. They must clear these before switching role.']);
     expect($application->refresh()->status)->toBe('submitted')->and(InstitutionalInvestor::query()->count())->toBe(0);
+});
+
+test('staff find sent applications by company, name or email, and each party\'s sent application is listed', function (): void {
+    kycSent($this->person);
+    $application = businessSent($this, $this->person);
+    $review = app(ReviewRoleApplications::class);
+    $found = fn (string $search): array => array_column($review->queue($this->officer->id, 'business', 'submitted', $search)['entries'], 'id');
+
+    expect($found('kivu harvest'))->toBe([$application->id])
+        ->and($found('ALINE'))->toBe([$application->id])
+        ->and($found(Str::before($this->person->email, '@')))->toBe([$application->id])
+        ->and($found('100%_match'))->toBe([])
+        ->and($review->forParties([$this->person->party_id, (string) Str::ulid()]))
+        ->toBe([$this->person->party_id => ['id' => $application->id, 'role' => 'business', 'status' => 'submitted']]);
+});
+
+test('the review page leaves the drawer closed for an application it cannot open', function (): void {
+    expect(app(ReviewRoleApplications::class)->page($this->officer->id, 'business', true, 'submitted', 'no-such-application'))
+        ->toMatchArray(['application' => null]);
+});
+
+test('compliance cannot decide an unknown decision, a rejection without a reason, a missing or stale application, or one not sent', function (): void {
+    kycSent($this->person);
+    $review = app(ReviewRoleApplications::class);
+    $decide = fn (string $id, int $revision, string $decision, string $note = ''): string => $review->decide($this->officer->id, $id, $revision, $decision, $note, (string) Str::uuid())['code'];
+    $this->actingAs($this->person)->post(route('role-application.save'), [...roleEnvelope($this->person), 'role' => 'business', 'step' => 'company', 'answers' => companyAnswers()])
+        ->assertSessionHasNoErrors();
+    $draft = RoleApplication::query()->where('party_id', $this->person->party_id)->sole();
+
+    expect($decide($draft->id, $draft->revision, 'maybe'))->toBe('DECISION_INVALID')
+        ->and($decide($draft->id, $draft->revision, 'reject', '  '))->toBe('DECISION_NOTE_REQUIRED')
+        ->and($decide($draft->id, $draft->revision, 'approve', str_repeat('n', 1001)))->toBe('DECISION_NOTE_REQUIRED')
+        ->and($decide((string) Str::ulid(), 1, 'approve'))->toBe('APPLICATION_NOT_FOUND')
+        ->and($decide($draft->id, $draft->revision + 5, 'approve'))->toBe('VERSION_CONFLICT')
+        ->and($decide($draft->id, $draft->revision, 'approve'))->toBe('APPLICATION_NOT_SUBMITTED');
+});
+
+test('a staff member cannot open a document of a missing application, or a document the application does not hold', function (): void {
+    kycSent($this->person);
+    $application = businessSent($this, $this->person);
+    $review = app(ReviewRoleApplications::class);
+
+    expect(fn () => $review->document($this->officer->id, (string) Str::ulid(), (string) Str::ulid()))->toThrow(CommandRejection::class, 'APPLICATION_NOT_FOUND')
+        ->and(fn () => $review->document($this->officer->id, $application->id, (string) Str::ulid()))->toThrow(CommandRejection::class, 'APPLICATION_DOCUMENT_NOT_FOUND');
+});
+
+test('an application cannot be sent before it is started', function (): void {
+    kycSent($this->person);
+    $result = app(RoleApplicationStore::class)->submit($this->person->id, $this->person->refresh()->context_revision, 0, true, (string) Str::uuid());
+
+    expect($result)->toMatchArray(['status' => 'rejected', 'code' => 'APPLICATION_STEP_OUT_OF_ORDER'])
+        ->and(RoleApplication::query()->where('party_id', $this->person->party_id)->exists())->toBeFalse();
+});
+
+test('an account without a Party has no onboarding hub and no identity check standing', function (): void {
+    $user = User::factory()->withTwoFactor()->create(['party_id' => null]);
+
+    expect(app(GetOnboardingHub::class)->handle($user->id))->toBeNull()
+        ->and(app(GetInvestorVerification::class)->standing($user->id))->toBeNull();
+});
+
+it('switches role only for a verified person who holds the role, replays a repeat, and refuses an unknown access request', function (): void {
+    $access = app(IdentityAccessStore::class);
+    $switch = fn (bool $business, ?string $request = null): array => $access->switchRole($this->officer->id, 'audit.partners.verify', (string) $this->person->party_id,
+        $business ? 'business' : 'auditor', 'Role application approved.', $request ?? (string) Str::uuid());
+    expect(fn () => $switch(false))->toThrow(IdentityViolation::class, 'IDENTITY_VERIFICATION_REQUIRED');
+
+    approveKyc($this, $this->officer, kycSent($this->person));
+    expect(fn () => $switch(true))->toThrow(IdentityViolation::class, 'ROLE_MEMBERSHIP_REQUIRED');
+    $request = (string) Str::uuid();
+    $switched = $switch(false, $request);
+    expect($switched['membership']['role'])->toBe('auditor')->and($switch(false, $request))->toBe($switched)
+        ->and(fn () => $access->grantRequestedAuditorAccess($this->officer->id, (string) Str::ulid(), 'Granted.', (string) Str::uuid()))
+        ->toThrow(IdentityViolation::class, 'IDENTITY_RECORD_NOT_FOUND');
+});
+
+it('gives each onboarding email its own subject, naming the institution an investor joins', function (): void {
+    $subject = fn (OnboardingUpdate $mail): string => (string) $mail->toMail($this->person)->subject;
+    expect($subject(OnboardingUpdate::roleReceived('institution', 'Kigali Pension Fund', '/dashboard')))->toBe('We have your institutional investor application')
+        ->and($subject(OnboardingUpdate::roleApproved('institution', 'Kigali Pension Fund', '/dashboard')))->toBe('You now invest for Kigali Pension Fund on Rozine')
+        ->and($subject(OnboardingUpdate::roleReturned('business', 'Kivu Harvest Ltd', 'Upload the RDB certificate.', [['label' => 'RDB certificate', 'note' => 'Upload a clear copy.']], '/dashboard')))
+        ->toBe('Compliance needs changes to your application')
+        ->and($subject(OnboardingUpdate::roleRejected('auditor', null, 'The licence has expired.', '/dashboard')))->toBe('Your application was not approved');
+});
+
+it('keeps the contact adopted at approval, ignoring a second adoption and details that are not a valid contact', function (): void {
+    approveKyc($this, $this->officer, kycSent($this->person));
+    decideApplication($this, $this->officer, businessSent($this, $this->person), 'approve')->assertSessionHasNoErrors();
+    $adopted = BusinessContactVersion::query()->sole();
+    $contacts = app(BusinessContacts::class);
+    $contacts->adopt($adopted->business_id, (string) $this->person->party_id, [...$adopted->payload, 'email' => 'other@example.test']);
+    $contacts->adopt((string) Str::ulid(), (string) $this->person->party_id, ['email' => 'not an email', 'phone' => '12']);
+    expect(BusinessContactVersion::query()->sole()->payload)->toBe($adopted->payload);
+});
+
+it('refuses role application writes it cannot tie to one person, their current role or the request first sent', function (): void {
+    $store = app(RoleApplicationStore::class);
+    $save = fn (User $user, int $context, int $expected = 0, ?string $request = null, array $answers = []): array => $store->save($user->id, $context, $expected,
+        'business', 'company', companyAnswers($answers), $request ?? (string) Str::uuid());
+
+    $unlinked = User::factory()->create();
+    expect(fn () => $save($unlinked, $unlinked->context_revision))->toThrow(IdentityViolation::class, 'IDENTITY_NOT_LINKED')
+        ->and(fn () => $save($this->person, $this->person->context_revision + 1))->toThrow(IdentityViolation::class, 'ACTIVE_ROLE_REVISION_CONFLICT');
+    $organisation = User::factory()->create(['party_id' => Party::factory()->create(['kind' => 'organization'])->id]);
+    expect(fn () => $save($organisation, $organisation->context_revision))->toThrow(IdentityViolation::class, 'PARTY_AUTHORITY_REQUIRED');
+
+    kycSent($this->person);
+    $context = $this->person->refresh()->context_revision;
+    expect($save($this->person, $context, 5)['code'])->toBe('VERSION_CONFLICT');
+    $request = (string) Str::uuid();
+    expect($save($this->person, $context, 0, $request)['status'])->toBe('completed')
+        ->and($save($this->person, $context, 0, $request, ['legal_name' => 'Another Name Ltd'])['code'])->toBe('IDEMPOTENCY_CONFLICT');
+
+    approveKyc($this, $this->officer, InvestorVerification::query()->where('party_id', $this->person->party_id)->sole());
+    $application = businessSent($this, $this->person);
+    decideApplication($this, $this->officer, $application, 'approve')->assertSessionHasNoErrors();
+    $person = $this->person->refresh();
+    expect($save($person, $person->context_revision, $application->refresh()->revision)['code'])->toBe('ROLE_ALREADY_HELD');
+});
+
+it('refuses to approve an application it cannot pin on one account, one that is incomplete or one whose document is missing, and replays only the same decision', function (): void {
+    $store = app(RoleApplicationStore::class);
+    approveKyc($this, $this->officer, kycSent($this->person));
+    $application = businessSent($this, $this->person);
+    $decide = fn (string $decision = 'approve', ?string $request = null, string $note = '', ?Closure $switch = null): array => $store->decide($this->officer->id,
+        $application->id, $application->refresh()->revision, $decision, $note, $request ?? (string) Str::uuid(), $switch ?? fn (array $approval): ?string => null);
+
+    // A second account on the same person: Compliance cannot tell whose role to switch.
+    $second = User::factory()->create(['party_id' => $this->person->party_id]);
+    expect($decide()['code'])->toBe('IDENTITY_RECONCILIATION_REQUIRED');
+    $second->forceFill(['party_id' => null])->save();
+
+    $state = $application->refresh()->state;
+    $application->forceFill(['state' => [...$state, 'answers' => [...$state['answers'], 'company' => companyAnswers(['district' => 'Nowhere'])]]])->save();
+    expect($decide()['code'])->toBe('APPLICATION_INCOMPLETE');
+
+    $documents = $state['documents'];
+    $documents['articles'] = strtolower((string) Str::ulid());
+    $application->forceFill(['state' => [...$state, 'documents' => $documents]])->save();
+    expect($decide()['code'])->toBe('APPLICATION_DOCUMENT_INTEGRITY_FAILED');
+
+    // The role switch itself refuses: the decision is refused with its reason.
+    $application->forceFill(['state' => $state])->save();
+    expect($decide(switch: fn (array $approval): never => throw new IdentityViolation('ROLE_MEMBERSHIP_REQUIRED'))['code'])->toBe('ROLE_MEMBERSHIP_REQUIRED');
+
+    $request = (string) Str::uuid();
+    expect($decide('reject', $request, 'Not a fit.')['code'])->toBe('APPLICATION_REJECTED')
+        ->and($decide('reject', $request, 'Another reason.')['code'])->toBe('IDEMPOTENCY_CONFLICT');
+});
+
+it('refuses to serve a document whose stored bytes no longer match their fingerprint', function (): void {
+    kycSent($this->person);
+    $this->actingAs($this->person)->post(route('role-application.save'), [...roleEnvelope($this->person), 'role' => 'business', 'step' => 'company', 'answers' => companyAnswers()])
+        ->assertSessionHasNoErrors();
+    $application = RoleApplication::query()->where('party_id', $this->person->party_id)->sole();
+    $document = (new RoleApplicationDocument)->forceFill(['role_application_id' => $application->id, 'slot' => 'articles', 'filename' => 'articles.pdf',
+        'media_type' => 'application/pdf', 'size_bytes' => 16, 'content' => "%PDF-1.4\nchanged", 'sha256' => hash('sha256', "%PDF-1.4\noriginal"),
+        'actor_user_id' => $this->person->id, 'created_at' => now()]);
+    $document->save();
+    $id = $document->id;
+    $state = $application->state;
+    $application->forceFill(['state' => [...$state, 'documents' => ['articles' => $id]]])->save();
+
+    expect(fn () => app(RoleApplicationStore::class)->ownDocument($this->person->id, 'articles'))->toThrow(CommandRejection::class, 'APPLICATION_DOCUMENT_INTEGRITY_FAILED');
+});
+
+test('a second applicant for a company already onboarded is refused with the onboarding refusal, and nothing changes for them', function (): void {
+    approveKyc($this, $this->officer, kycSent($this->person));
+    decideApplication($this, $this->officer, businessSent($this, $this->person), 'approve')->assertSessionHasNoErrors();
+
+    $other = User::factory()->withTwoFactor()->create(['name' => 'Eric Habimana', 'party_id' => Party::factory()]);
+    approveKyc($this, $this->officer, kycSent($other, 'PC 778899'));
+    $second = businessSent($this, $other);
+    // The company's mandate already moved past its first version, so onboarding refuses and the refusal is passed on.
+    expect(app(ReviewRoleApplications::class)->decide($this->officer->id, $second->id, $second->revision, 'approve', '', (string) Str::uuid()))
+        ->toMatchArray(['status' => 'rejected', 'code' => 'VERSION_CONFLICT', 'http_status' => 409]);
+
+    expect($second->refresh()->status)->toBe('submitted')
+        ->and(RoleMembership::query()->where('party_id', $other->party_id)->pluck('status', 'role')->all())->toBe(['investor' => 'active']);
 });

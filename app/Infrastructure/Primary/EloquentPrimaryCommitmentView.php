@@ -14,6 +14,7 @@ use App\Application\Primary\Contracts\InvestorHoldings;
 use App\Application\Primary\Contracts\PrimaryCheckout;
 use App\Application\Primary\Contracts\PrimaryCommitmentView;
 use App\Application\Primary\Contracts\PrimaryPurchaseIndex;
+use App\Application\Primary\Contracts\PrimaryReservations;
 use App\Domain\Operations\CommandRejection;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
@@ -28,7 +29,8 @@ use RuntimeException;
  * or failed its closing, the closure's refund makes it `expired` or `failed_closing`, with the
  * wallet's receipt for that refund (`cancelled` by the Business if a cancellation ever returned
  * one). A closure that returned nothing to this purchase leaves it refused. While the raise is open
- * and below 100%, a `confirmed` commitment lists `primary.cancel`: its Investor may withdraw it (INV-R03).
+ * and below 100%, or within its own 12-hour cooling-off (BRS v4.1 INV-R08) at any fill, a `confirmed`
+ * commitment lists `primary.cancel`: its Investor may withdraw it (INV-R03).
  *
  * @phpstan-import-type OperationRecord from OperationRecords
  */
@@ -91,19 +93,30 @@ final readonly class EloquentPrimaryCommitmentView implements PrimaryCommitmentV
             'refund' => $refund === null ? $returned : $this->receipt($refund, $refund['operation_id'], 'RZF-', $refund['recorded_at'],
                 ['currency' => 'RWF', 'amount' => $facts['principal']['amount']], $units, (string) $refund['result']['policy_version'], null),
             'holding' => $holding === null ? null : ['id' => $holding['id']],
-            'allowed_actions' => $state === 'confirmed' && $campaign['closure'] === null && $this->raising($facts['campaign_id']) ? ['primary.cancel'] : []]];
+            'allowed_actions' => $state === 'confirmed' && $campaign['closure'] === null && $this->raising($facts['campaign_id'],
+                $this->standbyPlacedAt($facts['reservation_id']) ?? (string) $confirmation['confirmed_at']) ? ['primary.cancel'] : []]];
+    }
+
+    /** When the standby this purchase used was placed: its cooling-off counts from then (BRS v4.1 INV-R08, INV-R11). */
+    private function standbyPlacedAt(string $reservationId): ?string
+    {
+        $placedAt = DB::table('automatic_standby_events')->join('automatic_standby', 'automatic_standby.id', '=', 'automatic_standby_events.standby_id')
+            ->where('automatic_standby_events.primary_reservation_id', $reservationId)->value('automatic_standby.placed_at');
+
+        return is_string($placedAt) ? $placedAt : null;
     }
 
     /**
      * Whether the raise is still below 100% and open, so a commitment in it may be withdrawn
      * (INV-R03). The withdrawal command decides again under its locks; this only offers it.
      */
-    private function raising(string $campaignId): bool
+    private function raising(string $campaignId, string $coolingFrom): bool
     {
         $raise = $this->campaigns->raise($campaignId);
         $committed = $this->summary->read($campaignId, now('UTC')->toDateTimeImmutable())['committed_principal'];
+        $cooling = CarbonImmutable::parse($coolingFrom)->addHours(PrimaryReservations::COOLING_OFF_HOURS)->isFuture();
 
-        return now()->lt($raise['expires_at']) && BigDecimal::of($committed)->isLessThan($raise['principal']);
+        return now()->lt($raise['expires_at']) && ($cooling || BigDecimal::of($committed)->isLessThan($raise['principal']));
     }
 
     /**

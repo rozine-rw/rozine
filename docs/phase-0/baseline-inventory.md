@@ -31,6 +31,20 @@ facts that would differ between machines, so they are excluded deliberately.
 
 **Indexes:** `account_devices_pkey` on (id) — unique; `account_devices_token_hash_unique` on (token_hash) — unique; `account_devices_user_id_index` on (user_id)
 
+### `account_freezes`
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| `id` | `bpchar` | no | — |
+| `party_id` | `bpchar` | no | — |
+| `action` | `varchar` | no | — |
+| `reason` | `text` | no | — |
+| `actor_user_id` | `int8` | no | — |
+| `operation_id` | `bpchar` | no | — |
+| `created_at` | `timestamptz` | no | — |
+
+**Indexes:** `account_freezes_operation_id_unique` on (operation_id) — unique; `account_freezes_party_id_created_at_index` on (party_id, created_at); `account_freezes_pkey` on (id) — unique
+
 ### `audit_assignment_versions`
 
 | Column | Type | Nullable | Default |
@@ -430,6 +444,20 @@ facts that would differ between machines, so they are excluded deliberately.
 
 **Indexes:** `auditor_independence_reviews_business_id_party_id_unique` on (business_id, party_id) — unique; `auditor_independence_reviews_pkey` on (id) — unique
 
+### `auditor_independence_rulings`
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| `id` | `bpchar` | no | — |
+| `business_id` | `bpchar` | no | — |
+| `party_id` | `bpchar` | no | — |
+| `kind` | `varchar` | no | — |
+| `reason` | `text` | no | — |
+| `actor_user_id` | `int8` | no | — |
+| `created_at` | `timestamptz` | no | — |
+
+**Indexes:** `auditor_independence_rulings_business_id_party_id_index` on (business_id, party_id); `auditor_independence_rulings_party_id_index` on (party_id); `auditor_independence_rulings_pkey` on (id) — unique
+
 ### `auditor_independence_versions`
 
 | Column | Type | Nullable | Default |
@@ -474,6 +502,82 @@ facts that would differ between machines, so they are excluded deliberately.
 
 **Indexes:** `auditor_profiles_party_id_unique` on (party_id) — unique; `auditor_profiles_pkey` on (id) — unique
 
+### `automatic_commitments`
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| `id` | `bpchar` | no | — |
+| `party_id` | `bpchar` | no | — |
+| `business_campaign_id` | `bpchar` | no | — |
+| `primary_reservation_id` | `bpchar` | no | — |
+| `settings_id` | `bpchar` | no | — |
+| `units` | `int4` | no | — |
+| `share` | `varchar` | no | — |
+| `created_at` | `timestamptz` | no | — |
+
+**Indexes:** `automatic_commitments_business_campaign_id_share_index` on (business_campaign_id, share); `automatic_commitments_party_id_created_at_index` on (party_id, created_at); `automatic_commitments_pkey` on (id) — unique; `automatic_commitments_primary_reservation_id_unique` on (primary_reservation_id) — unique
+
+### `automatic_investing_settings`
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| `id` | `bpchar` | no | — |
+| `party_id` | `bpchar` | no | — |
+| `revision` | `int4` | no | — |
+| `enabled` | `bool` | no | — |
+| `monthly_budget` | `numeric` | no | — |
+| `style` | `varchar` | no | — |
+| `reinvest` | `bool` | no | — |
+| `excluded_sectors` | `jsonb` | no | — |
+| `actor_user_id` | `int8` | no | — |
+| `created_at` | `timestamptz` | no | — |
+
+**Indexes:** `automatic_investing_settings_party_id_revision_unique` on (party_id, revision) — unique; `automatic_investing_settings_pkey` on (id) — unique
+
+### `automatic_standby`
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| `id` | `bpchar` | no | — |
+| `party_id` | `bpchar` | no | — |
+| `business_campaign_id` | `bpchar` | no | — |
+| `settings_id` | `bpchar` | no | — |
+| `units` | `int4` | no | — |
+| `position` | `int4` | no | — |
+| `placed_at` | `timestamptz` | no | — |
+
+**Indexes:** `automatic_standby_business_campaign_id_party_id_unique` on (business_campaign_id, party_id) — unique; `automatic_standby_party_id_placed_at_index` on (party_id, placed_at); `automatic_standby_pkey` on (id) — unique
+
+### `automatic_standby_events`
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| `id` | `bpchar` | no | — |
+| `standby_id` | `bpchar` | no | — |
+| `kind` | `varchar` | no | — |
+| `units` | `int4` | no | — |
+| `primary_reservation_id` | `bpchar` | yes | — |
+| `created_at` | `timestamptz` | no | — |
+
+**Indexes:** `automatic_standby_events_pkey` on (id) — unique; `automatic_standby_events_primary_reservation_id_unique` on (primary_reservation_id) — unique; `automatic_standby_events_standby_id_kind_index` on (standby_id, kind); `automatic_standby_one_end` on (standby_id) — unique
+
+### `broadcasts`
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| `id` | `bpchar` | no | — |
+| `audience` | `varchar` | no | — |
+| `subject` | `varchar` | no | — |
+| `body` | `text` | no | — |
+| `reason` | `text` | no | — |
+| `recipients` | `int4` | no | — |
+| `actor_user_id` | `int8` | no | — |
+| `operation_id` | `bpchar` | no | — |
+| `created_at` | `timestamptz` | no | — |
+| `recipient_party_id` | `bpchar` | yes | — |
+
+**Indexes:** `broadcasts_created` on (created_at, id); `broadcasts_operation_unique` on (operation_id) — unique; `broadcasts_pkey` on (id) — unique
+
 ### `business_academy_attempts`
 
 | Column | Type | Nullable | Default |
@@ -492,6 +596,18 @@ facts that would differ between machines, so they are excluded deliberately.
 | `submitted_at` | `timestamptz` | no | — |
 
 **Indexes:** `business_academy_attempts_business_id_module_attempt_unique` on (business_id, module, attempt) — unique; `business_academy_attempts_operation_id_unique` on (operation_id) — unique; `business_academy_attempts_pkey` on (id) — unique
+
+### `business_application_closures`
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| `id` | `bpchar` | no | — |
+| `business_application_id` | `varchar` | no | — |
+| `business_id` | `varchar` | no | — |
+| `reason_code` | `varchar` | no | — |
+| `closed_at` | `timestamptz` | no | — |
+
+**Indexes:** `business_application_closures_business_application_id_unique` on (business_application_id) — unique; `business_application_closures_business_id_closed_at_index` on (business_id, closed_at); `business_application_closures_pkey` on (id) — unique
 
 ### `business_application_pending_slots`
 
@@ -833,6 +949,8 @@ facts that would differ between machines, so they are excluded deliberately.
 | `mandate_version` | `int4` | no | — |
 | `created_at` | `timestamp` | yes | — |
 | `updated_at` | `timestamp` | yes | — |
+| `map_visibility` | `varchar` | yes | — |
+| `map_visibility_set_at` | `timestamptz` | yes | — |
 
 **Indexes:** `business_profiles_entity_party_id_unique` on (entity_party_id) — unique; `business_profiles_pkey` on (id) — unique
 
@@ -932,6 +1050,29 @@ facts that would differ between machines, so they are excluded deliberately.
 
 **Indexes:** `business_repayments_note` on (note_id, id); `business_repayments_operation` on (operation_id) — unique; `business_repayments_pkey` on (id) — unique; `business_repayments_request` on (wallet_id, request_id) — unique; `business_repayments_wallet_order` on (wallet_id, id)
 
+### `business_sites`
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| `id` | `bpchar` | no | — |
+| `business_id` | `bpchar` | no | — |
+| `label` | `varchar` | no | — |
+| `latitude` | `numeric` | no | — |
+| `longitude` | `numeric` | no | — |
+| `accuracy_m` | `int2` | no | — |
+| `street` | `varchar` | no | — |
+| `district` | `varchar` | no | — |
+| `sells_direct` | `bool` | no | — |
+| `assignment_id` | `bpchar` | no | — |
+| `pinned_by_user_id` | `int8` | no | — |
+| `pinned_at` | `timestamptz` | no | — |
+| `replaces_id` | `bpchar` | yes | — |
+| `request_id` | `uuid` | no | — |
+| `ended_at` | `timestamptz` | yes | — |
+| `end_reason` | `varchar` | yes | — |
+
+**Indexes:** `business_sites_assignment_id_request_id_unique` on (assignment_id, request_id) — unique; `business_sites_business_id_ended_at_index` on (business_id, ended_at); `business_sites_pkey` on (id) — unique; `business_sites_replaces_id_unique` on (replaces_id) — unique
+
 ### `business_visit_ready_ticks`
 
 | Column | Type | Nullable | Default |
@@ -946,6 +1087,19 @@ facts that would differ between machines, so they are excluded deliberately.
 | `created_at` | `timestamptz` | no | — |
 
 **Indexes:** `business_visit_ready_ticks_business_id_due_on_item_created_at_i` on (business_id, due_on, item, created_at); `business_visit_ready_ticks_operation_id_unique` on (operation_id) — unique; `business_visit_ready_ticks_pkey` on (id) — unique
+
+### `business_waitlist`
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| `id` | `bpchar` | no | — |
+| `business_id` | `bpchar` | no | — |
+| `joined_at` | `timestamptz` | no | — |
+| `expected_start_on` | `date` | no | — |
+| `released_at` | `timestamptz` | yes | — |
+| `left_at` | `timestamptz` | yes | — |
+
+**Indexes:** `business_waitlist_joined_at_id_index` on (joined_at, id); `business_waitlist_one_waiting` on (business_id) — unique; `business_waitlist_pkey` on (id) — unique
 
 ### `business_wallets`
 
@@ -1068,6 +1222,22 @@ facts that would differ between machines, so they are excluded deliberately.
 | `created_at` | `timestamptz` | no | — |
 
 **Indexes:** `command_operations_actor_key_command_request_id_unique` on (actor_key, command, request_id) — unique; `command_operations_pkey` on (id) — unique; `command_operations_target_type_target_id_index` on (target_type, target_id)
+
+### `complaint_events`
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| `id` | `bpchar` | no | — |
+| `complaint_id` | `bpchar` | no | — |
+| `kind` | `varchar` | no | — |
+| `level` | `varchar` | yes | — |
+| `stage` | `varchar` | yes | — |
+| `reason` | `text` | yes | — |
+| `actor_user_id` | `int8` | yes | — |
+| `operation_id` | `bpchar` | yes | — |
+| `created_at` | `timestamptz` | no | — |
+
+**Indexes:** `complaint_events_complaint_id_created_at_index` on (complaint_id, created_at); `complaint_events_one_acknowledgement` on (complaint_id) — unique; `complaint_events_one_breach_per_clock` on (complaint_id, stage) — unique; `complaint_events_one_escalation_per_level` on (complaint_id, level) — unique; `complaint_events_operation_id_unique` on (operation_id) — unique; `complaint_events_pkey` on (id) — unique
 
 ### `complaint_messages`
 
@@ -1344,6 +1514,22 @@ facts that would differ between machines, so they are excluded deliberately.
 
 **Indexes:** `disbursements_business_campaign_id_unique` on (business_campaign_id) — unique; `disbursements_business_id_index` on (business_id); `disbursements_exposure_reservation_id_unique` on (exposure_reservation_id) — unique; `disbursements_pkey` on (id) — unique
 
+### `exception_actions`
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| `id` | `bpchar` | no | — |
+| `kind` | `varchar` | no | — |
+| `subject_id` | `varchar` | no | — |
+| `action` | `varchar` | no | — |
+| `owner_user_id` | `int8` | yes | — |
+| `note` | `text` | yes | — |
+| `actor_user_id` | `int8` | no | — |
+| `operation_id` | `bpchar` | no | — |
+| `created_at` | `timestamptz` | no | — |
+
+**Indexes:** `exception_actions_kind_subject_id_created_at_index` on (kind, subject_id, created_at); `exception_actions_one_resolution` on (kind, subject_id) — unique; `exception_actions_operation_id_unique` on (operation_id) — unique; `exception_actions_pkey` on (id) — unique
+
 ### `failed_jobs`
 
 | Column | Type | Nullable | Default |
@@ -1357,6 +1543,55 @@ facts that would differ between machines, so they are excluded deliberately.
 | `failed_at` | `timestamp` | no | `CURRENT_TIMESTAMP` |
 
 **Indexes:** `failed_jobs_connection_queue_failed_at_index` on (connection, queue, failed_at); `failed_jobs_pkey` on (id) — unique; `failed_jobs_uuid_unique` on (uuid) — unique
+
+### `flash_audit_overdue_alerts`
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| `assignment_id` | `bpchar` | no | — |
+| `alerted_at` | `timestamptz` | no | — |
+
+**Indexes:** `flash_audit_overdue_alerts_pkey` on (assignment_id) — unique
+
+### `flash_audit_photos`
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| `id` | `bpchar` | no | — |
+| `visit_id` | `bpchar` | no | — |
+| `label` | `varchar` | no | — |
+| `media_type` | `varchar` | no | — |
+| `size_bytes` | `int4` | no | — |
+| `sha256` | `bpchar` | no | — |
+| `content` | `text` | no | — |
+| `location` | `text` | no | — |
+| `captured_at` | `timestamptz` | no | — |
+| `created_at` | `timestamptz` | no | — |
+
+**Indexes:** `flash_audit_photos_pkey` on (id) — unique; `flash_audit_photos_visit_id_label_index` on (visit_id, label)
+
+### `flash_audit_visits`
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| `id` | `bpchar` | no | — |
+| `assignment_id` | `bpchar` | no | — |
+| `business_id` | `bpchar` | no | — |
+| `party_id` | `bpchar` | no | — |
+| `auditor_user_id` | `int8` | no | — |
+| `revision` | `int4` | no | — |
+| `stage` | `varchar` | no | — |
+| `outcome` | `varchar` | yes | — |
+| `state` | `text` | no | — |
+| `checked_in_at` | `timestamptz` | yes | — |
+| `fieldwork_completed_at` | `timestamptz` | yes | — |
+| `findings_recorded_at` | `timestamptz` | yes | — |
+| `sealed_at` | `timestamptz` | yes | — |
+| `seal_sha256` | `bpchar` | yes | — |
+| `created_at` | `timestamptz` | yes | — |
+| `updated_at` | `timestamptz` | yes | — |
+
+**Indexes:** `flash_audit_visits_assignment_id_unique` on (assignment_id) — unique; `flash_audit_visits_business_id_stage_index` on (business_id, stage); `flash_audit_visits_pkey` on (id) — unique
 
 ### `identity_audit_events`
 
@@ -1550,6 +1785,32 @@ facts that would differ between machines, so they are excluded deliberately.
 
 **Indexes:** `investor_funding_methods_id_party_id_unique` on (id, party_id) — unique; `investor_funding_methods_party_id_id_index` on (party_id, id); `investor_funding_methods_pkey` on (id) — unique
 
+### `investor_perks`
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| `id` | `bpchar` | no | — |
+| `business_id` | `bpchar` | no | — |
+| `business_application_id` | `bpchar` | no | — |
+| `kind` | `varchar` | no | — |
+| `percent` | `int2` | yes | — |
+| `max_per_use` | `numeric` | yes | — |
+| `fixed_amount` | `numeric` | yes | — |
+| `uses_per_month` | `int2` | no | — |
+| `items` | `jsonb` | no | — |
+| `affordability` | `jsonb` | no | — |
+| `drafted_by_user_id` | `int8` | no | — |
+| `drafted_at` | `timestamptz` | no | — |
+| `request_id` | `uuid` | no | — |
+| `withdrawn_at` | `timestamptz` | yes | — |
+| `confirmed_by_user_id` | `int8` | yes | — |
+| `confirmed_assignment_id` | `bpchar` | yes | — |
+| `confirmed_at` | `timestamptz` | yes | — |
+| `ended_at` | `timestamptz` | yes | — |
+| `end_reason` | `varchar` | yes | — |
+
+**Indexes:** `investor_perks_business_id_confirmed_at_index` on (business_id, confirmed_at); `investor_perks_one_live` on (business_application_id) — unique; `investor_perks_pkey` on (id) — unique; `investor_perks_request_id_unique` on (request_id) — unique
+
 ### `investor_risk_acknowledgements`
 
 | Column | Type | Nullable | Default |
@@ -1670,6 +1931,22 @@ facts that would differ between machines, so they are excluded deliberately.
 
 **Indexes:** `ledger_accounts_pkey` on (id) — unique; `ledger_accounts_system_kind` on (kind) — unique; `ledger_accounts_wallet_kind` on (wallet_id, kind) — unique
 
+### `ledger_corrections`
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| `id` | `bpchar` | no | — |
+| `entry_id` | `bpchar` | no | — |
+| `corrects_entry_id` | `bpchar` | no | — |
+| `direction` | `varchar` | no | — |
+| `amount` | `numeric` | no | — |
+| `reason` | `text` | no | — |
+| `actor_user_id` | `int8` | no | — |
+| `operation_id` | `bpchar` | no | — |
+| `created_at` | `timestamptz` | no | — |
+
+**Indexes:** `ledger_corrections_corrects` on (corrects_entry_id); `ledger_corrections_entry_unique` on (entry_id) — unique; `ledger_corrections_operation_unique` on (operation_id) — unique; `ledger_corrections_pkey` on (id) — unique
+
 ### `ledger_entries`
 
 | Column | Type | Nullable | Default |
@@ -1719,6 +1996,29 @@ facts that would differ between machines, so they are excluded deliberately.
 
 **Indexes:** `legal_consent_once` on (party_id, document, version, document_sha256) — unique; `legal_consents_pkey` on (id) — unique
 
+### `map_usage`
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| `id` | `bpchar` | no | — |
+| `user_id` | `int8` | no | — |
+| `day` | `date` | no | — |
+| `kind` | `varchar` | no | — |
+| `campaign_id` | `bpchar` | yes | — |
+| `created_at` | `timestamptz` | no | — |
+
+**Indexes:** `map_usage_day_kind_index` on (day, kind); `map_usage_once_a_day` on (user_id, day, kind) — unique; `map_usage_pkey` on (id) — unique
+
+### `market_balance_days`
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| `day` | `date` | no | — |
+| `figures` | `jsonb` | no | — |
+| `calculated_at` | `timestamptz` | no | — |
+
+**Indexes:** `market_balance_days_pkey` on (day) — unique
+
 ### `migrations`
 
 | Column | Type | Nullable | Default |
@@ -1749,6 +2049,53 @@ facts that would differ between machines, so they are excluded deliberately.
 
 **Indexes:** `model_has_roles_model_id_model_type_index` on (model_id, model_type); `model_has_roles_pkey` on (role_id, model_id, model_type) — unique
 
+### `nearby_alert_consents`
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| `id` | `bpchar` | no | — |
+| `user_id` | `int8` | no | — |
+| `wording_version` | `varchar` | no | — |
+| `given_at` | `timestamptz` | no | — |
+| `withdrawn_at` | `timestamptz` | yes | — |
+
+**Indexes:** `nearby_alert_consents_one_current` on (user_id) — unique; `nearby_alert_consents_pkey` on (id) — unique
+
+### `nearby_alerts`
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| `id` | `bpchar` | no | — |
+| `user_id` | `int8` | no | — |
+| `business_id` | `bpchar` | no | — |
+| `sent_at` | `timestamptz` | no | — |
+| `opened_at` | `timestamptz` | yes | — |
+| `request_id` | `uuid` | no | — |
+
+**Indexes:** `nearby_alerts_pkey` on (id) — unique; `nearby_alerts_user_id_request_id_unique` on (user_id, request_id) — unique; `nearby_alerts_user_id_sent_at_index` on (user_id, sent_at)
+
+### `onboarding_pace_days`
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| `day` | `date` | no | — |
+| `queue_wait_days` | `int4` | yes | — |
+| `paused` | `bool` | no | — |
+| `released` | `int4` | no | — |
+| `calculated_at` | `timestamptz` | no | — |
+
+**Indexes:** `onboarding_pace_days_pkey` on (day) — unique
+
+### `par30_alert_days`
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| `kigali_date` | `date` | no | — |
+| `percent` | `numeric` | no | — |
+| `alerted_at` | `timestamptz` | no | — |
+
+**Indexes:** `par30_alert_days_pkey` on (kigali_date) — unique
+
 ### `parties`
 
 | Column | Type | Nullable | Default |
@@ -1760,6 +2107,20 @@ facts that would differ between machines, so they are excluded deliberately.
 | `updated_at` | `timestamp` | yes | — |
 
 **Indexes:** `parties_pkey` on (id) — unique
+
+### `partner_pay_holds`
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| `id` | `bpchar` | no | — |
+| `party_id` | `bpchar` | no | — |
+| `action` | `varchar` | no | — |
+| `reason` | `text` | no | — |
+| `actor_user_id` | `int8` | no | — |
+| `operation_id` | `bpchar` | no | — |
+| `created_at` | `timestamptz` | no | — |
+
+**Indexes:** `partner_pay_holds_operation_id_unique` on (operation_id) — unique; `partner_pay_holds_party_id_created_at_index` on (party_id, created_at); `partner_pay_holds_pkey` on (id) — unique
 
 ### `party_notice_deliveries`
 
@@ -1813,6 +2174,78 @@ facts that would differ between machines, so they are excluded deliberately.
 | `created_at` | `timestamp` | yes | — |
 
 **Indexes:** `password_reset_tokens_pkey` on (email) — unique
+
+### `perk_claims`
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| `id` | `bpchar` | no | — |
+| `use_id` | `bpchar` | no | — |
+| `perk_id` | `bpchar` | no | — |
+| `user_id` | `int8` | no | — |
+| `business_id` | `bpchar` | no | — |
+| `site_id` | `bpchar` | no | — |
+| `month` | `bpchar` | no | — |
+| `claimed_at` | `timestamptz` | no | — |
+| `note` | `text` | yes | — |
+| `outcome` | `varchar` | no | — |
+| `owner_answer` | `text` | yes | — |
+| `answered_by_user_id` | `int8` | yes | — |
+| `answered_at` | `timestamptz` | yes | — |
+| `decision` | `varchar` | yes | — |
+| `decided_by_user_id` | `int8` | yes | — |
+| `decided_assignment_id` | `bpchar` | yes | — |
+| `decided_at` | `timestamptz` | yes | — |
+
+**Indexes:** `perk_claims_business_id_claimed_at_index` on (business_id, claimed_at); `perk_claims_perk_id_month_index` on (perk_id, month); `perk_claims_pkey` on (id) — unique; `perk_claims_use_id_unique` on (use_id) — unique; `perk_claims_user_id_claimed_at_index` on (user_id, claimed_at)
+
+### `perk_counter_codes`
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| `id` | `bpchar` | no | — |
+| `business_id` | `bpchar` | no | — |
+| `site_id` | `bpchar` | no | — |
+| `token` | `bpchar` | no | — |
+| `issued_by_user_id` | `int8` | no | — |
+| `issued_at` | `timestamptz` | no | — |
+| `replaced_at` | `timestamptz` | yes | — |
+
+**Indexes:** `perk_counter_codes_one_current` on (site_id) — unique; `perk_counter_codes_pkey` on (id) — unique; `perk_counter_codes_token_unique` on (token) — unique
+
+### `perk_pauses`
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| `id` | `bpchar` | no | — |
+| `perk_id` | `bpchar` | no | — |
+| `month` | `bpchar` | no | — |
+| `paused_at` | `timestamptz` | no | — |
+| `resumed_at` | `timestamptz` | yes | — |
+| `resumed_by_user_id` | `int8` | yes | — |
+| `resumed_assignment_id` | `bpchar` | yes | — |
+
+**Indexes:** `perk_pauses_one_open` on (perk_id) — unique; `perk_pauses_perk_id_month_unique` on (perk_id, month) — unique; `perk_pauses_pkey` on (id) — unique
+
+### `perk_uses`
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| `id` | `bpchar` | no | — |
+| `perk_id` | `bpchar` | no | — |
+| `user_id` | `int8` | no | — |
+| `business_id` | `bpchar` | no | — |
+| `site_id` | `bpchar` | no | — |
+| `code_id` | `bpchar` | no | — |
+| `month` | `bpchar` | no | — |
+| `scanned_at` | `timestamptz` | no | — |
+| `distance_m` | `int4` | no | — |
+| `accuracy_m` | `int2` | no | — |
+| `applied_at` | `timestamptz` | yes | — |
+| `status` | `varchar` | no | — |
+| `request_id` | `uuid` | no | — |
+
+**Indexes:** `perk_uses_business_id_scanned_at_index` on (business_id, scanned_at); `perk_uses_pkey` on (id) — unique; `perk_uses_request_id_unique` on (request_id) — unique; `perk_uses_user_id_perk_id_month_index` on (user_id, perk_id, month)
 
 ### `permissions`
 
@@ -2306,6 +2739,32 @@ facts that would differ between machines, so they are excluded deliberately.
 
 **Indexes:** `roles_name_guard_name_unique` on (name, guard_name) — unique; `roles_pkey` on (id) — unique
 
+### `sale_proceeds_transfers`
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| `id` | `bpchar` | no | — |
+| `wallet_id` | `bpchar` | no | — |
+| `party_id` | `bpchar` | no | — |
+| `amount` | `numeric` | no | — |
+| `operation_id` | `bpchar` | no | — |
+| `request_id` | `varchar` | no | — |
+| `actor_user_id` | `int8` | no | — |
+| `created_at` | `timestamptz` | no | — |
+
+**Indexes:** `sale_proceeds_transfers_operation` on (operation_id) — unique; `sale_proceeds_transfers_pkey` on (id) — unique; `sale_proceeds_transfers_request` on (wallet_id, request_id) — unique; `sale_proceeds_transfers_wallet_order` on (wallet_id, id)
+
+### `sandbox_measure_weeks`
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| `week_start` | `date` | no | — |
+| `measure` | `varchar` | no | — |
+| `value` | `numeric` | yes | — |
+| `measured_at` | `timestamptz` | no | — |
+
+**Indexes:** `sandbox_measure_weeks_pkey` on (week_start, measure) — unique
+
 ### `sandbox_notice_acknowledgements`
 
 | Column | Type | Nullable | Default |
@@ -2318,6 +2777,79 @@ facts that would differ between machines, so they are excluded deliberately.
 | `acknowledged_at` | `timestamptz` | no | — |
 
 **Indexes:** `sandbox_notice_acknowledgement_once` on (party_id, version, notice_sha256) — unique; `sandbox_notice_acknowledgements_pkey` on (id) — unique
+
+### `scheduled_raise_checks`
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| `scheduled_raise_id` | `bpchar` | no | — |
+| `matched_units` | `int4` | no | — |
+| `position` | `int4` | no | — |
+| `expected_on` | `date` | yes | — |
+| `blocked_by` | `varchar` | yes | — |
+| `refresh_requested_at` | `timestamptz` | yes | — |
+| `checked_at` | `timestamptz` | no | — |
+
+**Indexes:** `scheduled_raise_checks_pkey` on (scheduled_raise_id) — unique
+
+### `scheduled_raise_outcomes`
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| `scheduled_raise_id` | `bpchar` | no | — |
+| `outcome` | `varchar` | no | — |
+| `business_campaign_id` | `bpchar` | no | — |
+| `created_at` | `timestamptz` | no | — |
+
+**Indexes:** `scheduled_raise_outcomes_business_campaign_id_unique` on (business_campaign_id) — unique; `scheduled_raise_outcomes_pkey` on (scheduled_raise_id) — unique
+
+### `scheduled_raises`
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| `id` | `bpchar` | no | — |
+| `business_id` | `bpchar` | no | — |
+| `business_application_id` | `bpchar` | no | — |
+| `business_application_release_id` | `bpchar` | no | — |
+| `actor_user_id` | `int8` | no | — |
+| `actor_party_id` | `bpchar` | no | — |
+| `request_id` | `varchar` | no | — |
+| `operation_id` | `varchar` | no | — |
+| `principal` | `numeric` | no | — |
+| `units` | `int4` | no | — |
+| `industry` | `varchar` | no | — |
+| `band` | `varchar` | no | — |
+| `approved_at` | `timestamptz` | no | — |
+| `created_at` | `timestamptz` | no | — |
+
+**Indexes:** `scheduled_raises_approved_at_id_index` on (approved_at, id); `scheduled_raises_business_application_id_unique` on (business_application_id) — unique; `scheduled_raises_business_application_release_id_unique` on (business_application_release_id) — unique; `scheduled_raises_pkey` on (id) — unique
+
+### `screening_cases`
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| `id` | `bpchar` | no | — |
+| `party_id` | `bpchar` | no | — |
+| `source` | `varchar` | no | — |
+| `business_id` | `bpchar` | yes | — |
+| `name` | `text` | no | — |
+| `list` | `varchar` | no | — |
+| `entry` | `varchar` | no | — |
+| `opened_at` | `timestamptz` | no | — |
+
+**Indexes:** `screening_cases_opened_at_index` on (opened_at); `screening_cases_party_id_list_entry_unique` on (party_id, list, entry) — unique; `screening_cases_pkey` on (id) — unique
+
+### `screening_confirmations`
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| `id` | `bpchar` | no | — |
+| `case_id` | `bpchar` | no | — |
+| `reason` | `text` | no | — |
+| `actor_user_id` | `int8` | no | — |
+| `created_at` | `timestamptz` | no | — |
+
+**Indexes:** `screening_confirmations_case_id_unique` on (case_id) — unique; `screening_confirmations_pkey` on (id) — unique
 
 ### `secondary_halt_lifts`
 
@@ -2771,6 +3303,7 @@ facts that would differ between machines, so they are excluded deliberately.
 | `payload` | `text` | no | — |
 | `sha256` | `bpchar` | no | — |
 | `created_at` | `timestamptz` | no | — |
+| `source_bucket` | `varchar` | no | `'investor_available'::character varying` |
 
 **Indexes:** `wallet_withdrawals_operation` on (operation_id) — unique; `wallet_withdrawals_pkey` on (id) — unique; `wallet_withdrawals_reference` on (provider_reference_sha256) — unique; `wallet_withdrawals_request` on (wallet_id, request_id) — unique; `wallet_withdrawals_wallet_order` on (wallet_id, id)
 
@@ -2949,6 +3482,38 @@ Files present in `database/migrations`. Which of these have run is per-environme
 | 2026_11_26_060000_add_institutional_investors.php |
 | 2026_11_26_090000_create_policy_changes.php |
 | 2026_11_27_190732_create_reconciliation_variances_table.php |
+| 2026_12_03_160000_create_account_freezes.php |
+| 2026_12_03_170000_create_complaint_events.php |
+| 2026_12_03_180000_create_exception_actions.php |
+| 2026_12_03_190000_add_ledger_corrections.php |
+| 2026_12_03_200000_add_account_recovery_permission.php |
+| 2026_12_03_210000_add_supervisor_staff_role.php |
+| 2026_12_03_211000_add_activity_view_permission.php |
+| 2026_12_03_220000_create_broadcasts.php |
+| 2026_12_04_040000_create_business_application_closures.php |
+| 2026_12_04_050000_allow_unpaid_raise_exceptions.php |
+| 2026_12_04_060000_create_screening_cases.php |
+| 2026_12_04_080000_create_partner_pay_holds.php |
+| 2026_12_04_090000_allow_broadcast_to_one_account.php |
+| 2026_12_04_090000_create_flash_audit_visits.php |
+| 2026_12_04_093000_create_auditor_independence_rulings.php |
+| 2026_12_04_100000_create_flash_audit_overdue_alerts.php |
+| 2026_12_04_110000_create_screening_confirmations.php |
+| 2026_12_05_030000_create_automatic_investing_tables.php |
+| 2026_12_05_030000_create_par30_alert_days.php |
+| 2026_12_05_040000_add_sale_proceeds_wallet.php |
+| 2026_12_05_050000_create_business_sites.php |
+| 2026_12_05_060000_create_investor_perks.php |
+| 2026_12_05_070000_create_perk_counter_codes_and_uses.php |
+| 2026_12_05_080000_create_perk_claims_and_pauses.php |
+| 2026_12_05_140000_create_scheduled_raises.php |
+| 2026_12_05_160000_create_automatic_standby.php |
+| 2026_12_05_180000_create_nearby_alerts.php |
+| 2026_12_05_190000_create_map_usage.php |
+| 2026_12_05_200000_create_market_balance_days.php |
+| 2026_12_05_200000_create_sandbox_measure_weeks.php |
+| 2026_12_06_080000_allow_missed_final_raise_closures.php |
+| 2026_12_06_090000_create_business_waitlist.php |
 
 ## Routes
 
@@ -2961,11 +3526,16 @@ Vendor routes excluded, matching `route:list --except-vendor`.
 | GET | `/admin` | `admin.home` | `StaffHomeController@__invoke` | web, auth, verified |
 | GET | `/admin/access-requests` | `staff.access-requests.index` | `RoleAccessRequestController@index` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | POST | `/admin/access-requests/{accessRequest}/grant` | `staff.access-requests.grant` | `RoleAccessRequestController@grant` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| POST | `/admin/accounts/{party}/freeze` | `staff.accounts.freeze` | `StaffAccountFreezeController@freeze` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| POST | `/admin/accounts/{party}/release` | `staff.accounts.release` | `StaffAccountFreezeController@release` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/admin/activity` | `staff.events.index` | `StaffActivityController@index` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| POST | `/admin/activity/exports` | `staff.events.exports.request` | `StaffActivityController@requestExport` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| GET | `/admin/activity/exports/{export}` | `staff.events.exports.download` | `StaffActivityController@export` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/admin/application-operations/{request_id}` | `staff.applications.operations.show` | `StaffApplicationReleaseController@operation` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/admin/applications` | `staff.applications.index` | `StaffApplicationReleaseController@index` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/admin/applications/{application}` | `staff.applications.show` | `StaffApplicationReleaseController@show` | web, auth, throttle:60,1, cache.headers:private;no_store, App\Http\Middleware\RedirectBrowserVisit:staff.applications.index,application |
 | POST | `/admin/applications/{application}/release` | `staff.applications.release` | `StaffApplicationReleaseController@release` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| GET | `/admin/arrears` | `staff.arrears.index` | `StaffArrearsController@__invoke` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/admin/audit-assignments/dispute-operations/{request_id}` | `staff.audit.disputes.operations.show` | `AuditDisputeController@operation` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/admin/audit-assignments/operations/{request_id}` | `staff.audit.operations.show` | `AuditOperationsController@operation` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/admin/audit-assignments/{assignment}` | `staff.audit.show` | `AuditOperationsController@show` | web, auth, throttle:60,1, cache.headers:private;no_store, App\Http\Middleware\RedirectBrowserVisit:staff.dashboard |
@@ -2975,12 +3545,16 @@ Vendor routes excluded, matching `route:list --except-vendor`.
 | POST | `/admin/audit-assignments/{assignment}/reports/{report}/dispute/escalate` | `staff.audit.disputes.escalate` | `AuditDisputeController@resolve` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/admin/audit-assignments/{assignment}/reports/{report}/dispute/proofs/{proof}` | `staff.audit.disputes.proofs.show` | `AuditDisputeController@proof` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | POST | `/admin/audit-assignments/{assignment}/reports/{report}/dispute/resolve` | `staff.audit.disputes.resolve` | `AuditDisputeController@resolve` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| GET | `/admin/audit-assignments/{assignment}/visit/photos/{photo}` | `staff.audit.visit.photo` | `AuditorFlashVisitController@staffPhoto` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/admin/auditors` | `staff.auditors.index` | `StaffAuditorDirectoryController@index` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| GET | `/admin/auditors/{auditor}` | `staff.auditors.show` | `StaffAuditorDirectoryController@show` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| POST | `/admin/auditors/{auditor}/independence/{business}` | `staff.auditors.independence.rule` | `StaffAuditorDirectoryController@rule` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | POST | `/admin/auditors/{party}/licence/approve` | `staff.auditors.licence.approve` | `StaffAuditorDirectoryController@decide` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | POST | `/admin/auditors/{party}/licence/reject` | `staff.auditors.licence.reject` | `StaffAuditorDirectoryController@decide` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| GET | `/admin/audits` | `staff.audits.index` | `StaffAuditOperationsController@__invoke` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/admin/businesses` | `staff.businesses.index` | `StaffBusinessDirectoryController@index` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | POST | `/admin/businesses/onboard` | `staff.businesses.onboard` | `StaffBusinessDirectoryController@onboard` | web, auth, throttle:60,1, cache.headers:private;no_store |
-| POST | `/admin/businesses/{business}/auditors/{party}/independence` | `staff.businesses.audit.independence` | `StaffBusinessDirectoryController@auditorIndependence` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| GET | `/admin/businesses/{business}` | `staff.businesses.show` | `StaffBusinessDirectoryController@show` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | POST | `/admin/businesses/{business}/audits/{assignment}/close` | `staff.businesses.audit.close` | `StaffBusinessDirectoryController@closeAudit` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | POST | `/admin/businesses/{business}/audits/{assignment}/redispatch` | `staff.businesses.audit.redispatch` | `StaffBusinessDirectoryController@redispatchAudit` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | POST | `/admin/businesses/{business}/audits/{assignment}/withdraw` | `staff.businesses.audit.withdraw` | `StaffBusinessDirectoryController@withdrawAudit` | web, auth, throttle:60,1, cache.headers:private;no_store |
@@ -2988,7 +3562,9 @@ Vendor routes excluded, matching `route:list --except-vendor`.
 | POST | `/admin/businesses/{business}/statement-review` | `staff.businesses.audit.statement-review` | `StaffBusinessDirectoryController@statementReview` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/admin/changes` | `staff.changes.index` | `ChangeFeedController@index` | web, auth, throttle:changes, cache.headers:private;no_store |
 | GET | `/admin/complaints` | `staff.complaints.index` | `StaffComplaintController@index` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| POST | `/admin/complaints/{complaint}/acknowledge` | `staff.complaints.acknowledge` | `StaffComplaintController@acknowledge` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | POST | `/admin/complaints/{complaint}/answers` | `staff.complaints.answer` | `StaffComplaintController@answer` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| POST | `/admin/complaints/{complaint}/escalations` | `staff.complaints.escalate` | `StaffComplaintController@escalate` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/admin/coverage` | `staff.coverage.index` | `StaffCoverageController@__invoke` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/admin/dashboard` | `staff.dashboard` | `StaffDashboardController@__invoke` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/admin/disbursements` | `staff.disbursements.index` | `StaffDisbursementController@index` | web, auth, throttle:60,1, cache.headers:private;no_store |
@@ -2999,13 +3575,24 @@ Vendor routes excluded, matching `route:list --except-vendor`.
 | POST | `/admin/disbursements/{disbursement}/requery` | `staff.disbursements.requery` | `StaffDisbursementController@command` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/admin/exceptions` | `staff.exceptions.index` | `StaffExceptionsController@__invoke` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | POST | `/admin/exceptions/cart-releases/{checkout}/retry` | `staff.exceptions.cart-releases.retry` | `StaffCartReleaseController@__invoke` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| POST | `/admin/exceptions/screening/{match}/confirm` | `staff.exceptions.screening.confirm` | `StaffScreeningMatchController@__invoke` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| POST | `/admin/exceptions/{kind}/{subject}/assign` | `staff.exceptions.assign` | `StaffExceptionActionController@assign` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| POST | `/admin/exceptions/{kind}/{subject}/escalate` | `staff.exceptions.escalate` | `StaffExceptionActionController@escalate` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| POST | `/admin/exceptions/{kind}/{subject}/resolve` | `staff.exceptions.resolve` | `StaffExceptionActionController@resolve` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| POST | `/admin/finance/partner-pay/{party}/hold` | `staff.partner-pay.hold` | `StaffPartnerPayController@hold` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| POST | `/admin/finance/partner-pay/{party}/release` | `staff.partner-pay.release` | `StaffPartnerPayController@release` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/admin/institutions` | `staff.institutions.index` | `StaffInstitutionDirectoryController@index` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/admin/investor-verifications` | `staff.investor-verifications.index` | `StaffInvestorVerificationController@index` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | POST | `/admin/investor-verifications/{verification}/approve` | `staff.investor-verifications.approve` | `StaffInvestorVerificationController@approve` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/admin/investor-verifications/{verification}/documents/{document}` | `staff.investor-verifications.document` | `StaffInvestorVerificationController@document` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | POST | `/admin/investor-verifications/{verification}/reject` | `staff.investor-verifications.reject` | `StaffInvestorVerificationController@reject` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/admin/investors` | `staff.investors.index` | `StaffInvestorDirectoryController@index` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| GET | `/admin/investors/{investor}` | `staff.investors.show` | `StaffInvestorDirectoryController@show` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/admin/ledger` | `staff.ledger.index` | `StaffLedgerController@__invoke` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| POST | `/admin/ledger/{entry}/corrections` | `staff.ledger.correct` | `StaffLedgerCorrectionController@__invoke` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| GET | `/admin/map-perks` | `staff.map-perks.index` | `StaffMapPerksController@__invoke` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| GET | `/admin/market-balance` | `staff.market-balance.index` | `StaffMarketBalanceController@__invoke` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| POST | `/admin/messaging/broadcasts` | `staff.messaging.broadcast` | `StaffBroadcastController@__invoke` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/admin/messaging/history` | `staff.messaging.index` | `StaffMessagingController@__invoke` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/admin/notes` | `staff.notes.index` | `StaffNotesController@__invoke` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/admin/payments` | `staff.payments.index` | `StaffPaymentsController@__invoke` | web, auth, throttle:60,1, cache.headers:private;no_store |
@@ -3013,13 +3600,16 @@ Vendor routes excluded, matching `route:list --except-vendor`.
 | POST | `/admin/policies/changes/{change}/approve` | `staff.policies.approve` | `StaffPolicyChangeController@approve` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | POST | `/admin/policies/changes/{change}/reject` | `staff.policies.reject` | `StaffPolicyChangeController@reject` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/admin/primary-market` | `staff.primary-market.index` | `StaffPrimaryMarketController@__invoke` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| GET | `/admin/raise-flow` | `staff.raise-flow.index` | `StaffRaiseFlowController@__invoke` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/admin/reconciliation` | `staff.reconciliation.index` | `StaffReconciliationController@__invoke` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| GET | `/admin/repayments` | `staff.repayments.index` | `StaffRepaymentsController@__invoke` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/admin/repayments/data` | `staff.repayments.data` | `StaffServicingController@__invoke` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/admin/reports` | `staff.reports.index` | `StaffAuditReportController@index` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | POST | `/admin/reports/{assignment}/remind` | `staff.reports.remind` | `StaffAuditReportController@remind` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/admin/reports/{report}/pdf` | `staff.reports.pdf` | `StaffAuditReportController@pdf` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | POST | `/admin/role-applications/{application}/decide` | `staff.role-applications.decide` | `StaffRoleApplicationController@decide` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/admin/role-applications/{application}/documents/{document}` | `staff.role-applications.document` | `StaffRoleApplicationController@document` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| GET | `/admin/sandbox-measures` | `staff.sandbox-measures.index` | `StaffSandboxMeasuresController@__invoke` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | POST | `/admin/secondary-market/halt` | `staff.secondary.halt` | `StaffSecondaryMarketController@halt` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | POST | `/admin/secondary-market/lift` | `staff.secondary.lift` | `StaffSecondaryMarketController@lift` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | POST | `/admin/secondary-market/listings/{listing}/cancel` | `staff.secondary.listings.cancel` | `StaffSecondaryMarketController@cancel` | web, auth, throttle:60,1, cache.headers:private;no_store |
@@ -3033,6 +3623,8 @@ Vendor routes excluded, matching `route:list --except-vendor`.
 | POST | `/admin/staging-mail-testers/{tester}/remove` | `staff.staging-mail-testers.remove` | `StaffStagingMailTesterController@remove` | web, auth, throttle:60,1, cache.headers:private;no_store, App\Http\Middleware\EnsureStagingMailTesterAccess |
 | GET | `/admin/system-health` | `staff.system-health.index` | `StaffSystemHealthController@__invoke` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/admin/users` | `staff.users.index` | `StaffUserDirectoryController@index` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| POST | `/admin/users/{user}/email` | `staff.users.email` | `StaffAccountRecoveryController@changeEmail` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| POST | `/admin/users/{user}/two-factor-reset` | `staff.users.two-factor-reset` | `StaffAccountRecoveryController@resetTwoFactor` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/admin/{section}` | `staff.sections.show` | `StaffSectionController@show` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/api/user` | — | `Closure` | api, auth:sanctum |
 | GET | `/api/v1/audit-seals/{report}` | `api.v1.audit.seals.verify` | `AuditSealVerificationController@__invoke` | api, throttle:60,1, cache.headers:no_store |
@@ -3149,6 +3741,7 @@ Vendor routes excluded, matching `route:list --except-vendor`.
 | GET | `/api/v1/investor/wallet` | `api.v1.investor.wallet` | `InvestorWalletController@show` | api, auth:sanctum, throttle:60,1, cache.headers:private;no_store |
 | GET | `/api/v1/investor/wallet-operations/{request_id}` | `api.v1.investor.wallet.operations.show` | `InvestorWalletController@operation` | api, auth:sanctum, throttle:60,1, cache.headers:private;no_store |
 | POST | `/api/v1/investor/wallet/deposits` | `api.v1.investor.wallet.deposit` | `InvestorWalletController@deposit` | api, auth:sanctum, throttle:60,1, cache.headers:private;no_store |
+| POST | `/api/v1/investor/wallet/sale-proceeds/transfers` | `api.v1.investor.wallet.sale_proceeds.move` | `InvestorWalletController@moveSaleProceeds` | api, auth:sanctum, throttle:60,1, cache.headers:private;no_store |
 | GET | `/api/v1/investor/wallet/statement.{format}` | `api.v1.investor.wallet.statement` | `InvestorWalletController@statement` | api, auth:sanctum, throttle:60,1, cache.headers:private;no_store |
 | POST | `/api/v1/investor/wallet/withdrawals` | `api.v1.investor.wallet.withdraw` | `InvestorWalletController@withdraw` | api, auth:sanctum, throttle:60,1, cache.headers:private;no_store |
 | GET | `/api/v1/staff-access` | `api.v1.staff-access.show` | `Api\V1\StaffAccessController@__invoke` | api, auth:sanctum, throttle:60,1 |
@@ -3208,16 +3801,26 @@ Vendor routes excluded, matching `route:list --except-vendor`.
 | GET | `/auditor/conflicts` | `auditor.conflicts.index` | `AuditorJobsController@conflicts` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/auditor/engagement` | `auditor.engagement.show` | `AuditorEngagementController@show` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | POST | `/auditor/engagement/accept` | `auditor.engagement.accept` | `AuditorEngagementController@accept` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| GET | `/auditor/engagement/documents/{kind}` | `auditor.engagement.documents.show` | `AuditorEngagementController@document` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/auditor/engagement/operations/{request_id}` | `auditor.engagement.operations.show` | `AuditorEngagementController@operation` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| POST | `/auditor/independence/{business}` | `auditor.independence.declare` | `AuditorProfileController@independence` | web, auth, throttle:60,1 |
 | GET | `/auditor/jobs` | `auditor.jobs.index` | `AuditorJobsController@index` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/auditor/jobs/{assignment}` | `auditor.jobs.show` | `AuditorJobsController@show` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | POST | `/auditor/jobs/{assignment}/accept` | `auditor.jobs.accept` | `AuditorJobsController@respond` | web, auth, throttle:60,1 |
 | GET | `/auditor/jobs/{assignment}/conflict` | `auditor.conflicts.show` | `AuditorJobsController@conflict` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | POST | `/auditor/jobs/{assignment}/conflict` | `auditor.jobs.conflict` | `AuditorJobsController@respond` | web, auth, throttle:60,1 |
 | POST | `/auditor/jobs/{assignment}/decline` | `auditor.jobs.decline` | `AuditorJobsController@respond` | web, auth, throttle:60,1 |
+| POST | `/auditor/jobs/{assignment}/perk-claims/{claim}/decide` | `auditor.jobs.perk-claims.decide` | `AuditorPerkClaimController@decide` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| POST | `/auditor/jobs/{assignment}/perk-pauses/{pause}/resume` | `auditor.jobs.perk-pauses.resume` | `AuditorPerkClaimController@resume` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| POST | `/auditor/jobs/{assignment}/perks/{perk}/confirm` | `auditor.jobs.perks.confirm` | `AuditorInvestorPerkController@confirm` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | POST | `/auditor/jobs/{assignment}/report` | `auditor.reports.start` | `AuditorProcedureController@start` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| POST | `/auditor/jobs/{assignment}/sites` | `auditor.jobs.sites.store` | `AuditorBusinessSiteController@store` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| POST | `/auditor/jobs/{assignment}/sites/{site}/close` | `auditor.jobs.sites.close` | `AuditorBusinessSiteController@close` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | POST | `/auditor/jobs/{assignment}/statement-verification` | `auditor.jobs.verification.store` | `AuditorStatementVerificationController@store` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/auditor/jobs/{assignment}/statements/{document}` | `auditor.jobs.statements.show` | `AuditorStatementVerificationController@original` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| POST | `/auditor/jobs/{assignment}/visit` | `auditor.jobs.visit.step` | `AuditorFlashVisitController@step` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| POST | `/auditor/jobs/{assignment}/visit/photos` | `auditor.jobs.visit.photos.store` | `AuditorFlashVisitController@photo` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| GET | `/auditor/jobs/{assignment}/visit/photos/{photo}` | `auditor.jobs.visit.photos.show` | `AuditorFlashVisitController@showPhoto` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/auditor/notices` | `auditor.notices` | `AuditorNoticesController@index` | web, auth, throttle:60,1, cache.headers:private;no_store, App\Http\Middleware\RedirectBrowserVisit:auditor.home |
 | POST | `/auditor/notices/read-all` | `auditor.notices.read_all` | `AuditorNoticesController@readAll` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | POST | `/auditor/notices/{notice}/read` | `auditor.notices.read` | `AuditorNoticesController@read` | web, auth, throttle:60,1, cache.headers:private;no_store |
@@ -3249,6 +3852,8 @@ Vendor routes excluded, matching `route:list --except-vendor`.
 | POST | `/business/{business}/applications` | `business.applications.create` | `BusinessApplicationController@create` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/business/{business}/applications/{application}` | `business.applications.show` | `BusinessApplicationController@show` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | POST | `/business/{business}/applications/{application}/evaluate` | `business.applications.evaluate` | `BusinessApplicationController@evaluate` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| DELETE | `/business/{business}/applications/{application}/perk` | `business.applications.perk.destroy` | `BusinessInvestorPerkController@destroy` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| PUT | `/business/{business}/applications/{application}/perk` | `business.applications.perk.update` | `BusinessInvestorPerkController@update` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/business/{business}/applications/{application}/prospectus` | `business.applications.prospectus.show` | `BusinessProspectusController@show` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | PUT | `/business/{business}/applications/{application}/prospectus` | `business.applications.prospectus.save` | `BusinessProspectusController@save` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | POST | `/business/{business}/applications/{application}/prospectus/documents` | `business.applications.prospectus.documents.store` | `BusinessProspectusController@upload` | web, auth, throttle:60,1, cache.headers:private;no_store |
@@ -3272,9 +3877,14 @@ Vendor routes excluded, matching `route:list --except-vendor`.
 | GET | `/business/{business}/notices` | `business.notices.index` | `BusinessNoticesController@index` | web, auth, throttle:60,1, cache.headers:private;no_store, App\Http\Middleware\RedirectBrowserVisit:business.show |
 | POST | `/business/{business}/notices/read-all` | `business.notices.read_all` | `BusinessNoticesController@readAll` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | POST | `/business/{business}/notices/{notice}/read` | `business.notices.read` | `BusinessNoticesController@read` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| GET | `/business/{business}/perks` | `business.perks` | `BusinessPerkCounterController@show` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| POST | `/business/{business}/perks/claims/{claim}/answer` | `business.perks.claims.answer` | `BusinessPerkCounterController@answer` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| GET | `/business/{business}/perks/guide` | `business.perks.guide` | `BusinessPerkCounterController@guide` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| POST | `/business/{business}/perks/locations/{site}/code` | `business.perks.code` | `BusinessPerkCounterController@replace` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | PUT | `/business/{business}/profile/company` | `business.profile.company` | `BusinessContactController@update` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | POST | `/business/{business}/profile/linked-accounts` | `business.profile.link` | `BusinessPayoutAccountController@link` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | POST | `/business/{business}/profile/linked-accounts/{method}/unlink` | `business.profile.unlink` | `BusinessPayoutAccountController@unlink` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| PUT | `/business/{business}/profile/map` | `business.profile.map` | `BusinessMapVisibilityController@update` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/business/{business}/profile/{section?}` | `business.profile` | `BusinessHomeController@profile` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/business/{business}/rating` | `business.rating` | `BusinessHomeController@rating` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/business/{business}/readiness` | `business.readiness` | `BusinessHomeController@readiness` | web, auth, throttle:60,1, cache.headers:private;no_store |
@@ -3287,6 +3897,7 @@ Vendor routes excluded, matching `route:list --except-vendor`.
 | GET | `/business/{business}/statements/transcription` | `business.statements.transcription.show` | `BusinessStatementTranscriptionController@page` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | POST | `/business/{business}/statements/transcription` | `business.statements.transcription.save` | `BusinessStatementTranscriptionController@save` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/business/{business}/statements/{document}` | `business.statements.show` | `BusinessStatementController@show` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| POST | `/business/{business}/waitlist/leave` | `business.waitlist.leave` | `BusinessWaitlistController@leave` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/business/{business}/wallet` | `business.wallet.show` | `BusinessWalletController@show` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | GET | `/business/{business}/wallet-operations/{request_id}` | `business.wallet.operations.show` | `BusinessWalletController@operation` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | POST | `/business/{business}/wallet/deposits` | `business.wallet.deposit` | `BusinessWalletController@deposit` | web, auth, throttle:60,1, cache.headers:private;no_store |
@@ -3339,11 +3950,23 @@ Vendor routes excluded, matching `route:list --except-vendor`.
 | POST | `/investor/market/listings/{listing}/reserve` | `investor.market_reserve` | `InvestorSecondaryController@reserve` | web, auth, verified, throttle:60,1, cache.headers:private;no_store |
 | POST | `/investor/market/listings/{listing}/settle` | `investor.market_settle` | `InvestorSecondaryController@settle` | web, auth, verified, throttle:60,1, cache.headers:private;no_store |
 | POST | `/investor/market/listings/{listing}/withdraw` | `investor.market_withdraw` | `InvestorSecondaryController@withdraw` | web, auth, verified, throttle:60,1, cache.headers:private;no_store |
+| POST | `/investor/nearby-alerts` | `investor.nearby.near` | `InvestorNearbyAlertController@near` | web, auth, verified, throttle:60,1, cache.headers:private;no_store, throttle:20,1 |
+| GET | `/investor/nearby-alerts/locations` | `investor.nearby.locations` | `InvestorNearbyAlertController@locations` | web, auth, verified, throttle:60,1, cache.headers:private;no_store |
+| PUT | `/investor/nearby-alerts/settings` | `investor.nearby.choose` | `InvestorNearbyAlertController@choose` | web, auth, verified, throttle:60,1, cache.headers:private;no_store |
+| POST | `/investor/nearby-alerts/{alert}/opened` | `investor.nearby.opened` | `InvestorNearbyAlertController@opened` | web, auth, verified, throttle:60,1, cache.headers:private;no_store |
 | GET | `/investor/notices` | `investor.notices` | `InvestorNoticesController@index` | web, auth, verified, throttle:60,1, cache.headers:private;no_store, App\Http\Middleware\RedirectBrowserVisit:investor.home |
 | POST | `/investor/notices/read-all` | `investor.notices.read_all` | `InvestorNoticesController@readAll` | web, auth, verified, throttle:60,1, cache.headers:private;no_store |
 | POST | `/investor/notices/{notice}/read` | `investor.notices.read` | `InvestorNoticesController@read` | web, auth, verified, throttle:60,1, cache.headers:private;no_store |
+| GET | `/investor/perks/scan` | `investor.perks.scan` | `InvestorPerkUseController@scanner` | web, auth, verified, throttle:60,1, cache.headers:private;no_store |
+| POST | `/investor/perks/uses` | `investor.perks.uses.store` | `InvestorPerkUseController@store` | web, auth, verified, throttle:60,1, cache.headers:private;no_store, throttle:20,1 |
+| GET | `/investor/perks/uses/{use}` | `investor.perks.uses.show` | `InvestorPerkUseController@show` | web, auth, verified, throttle:60,1, cache.headers:private;no_store |
+| POST | `/investor/perks/uses/{use}/applied` | `investor.perks.uses.apply` | `InvestorPerkUseController@apply` | web, auth, verified, throttle:60,1, cache.headers:private;no_store |
+| POST | `/investor/perks/uses/{use}/claim` | `investor.perks.uses.claim` | `InvestorPerkUseController@claim` | web, auth, verified, throttle:60,1, cache.headers:private;no_store, throttle:10,1 |
 | GET | `/investor/portfolio` | `investor.portfolio` | `InvestorPortfolioController@show` | web, auth, verified, throttle:60,1, cache.headers:private;no_store |
+| POST | `/investor/portfolio/map-usage` | `investor.map-usage` | `InvestorMapUsageController@__invoke` | web, auth, verified, throttle:60,1 |
 | GET | `/investor/profile` | `investor.profile` | `InvestorProfileController@show` | web, auth, verified, throttle:60,1, cache.headers:private;no_store |
+| POST | `/investor/profile/automatic-investing` | `investor.profile.automation` | `InvestorProfileController@saveAutomation` | web, auth, verified, throttle:60,1, cache.headers:private;no_store |
+| POST | `/investor/profile/automatic-investing/standby/{standby}/cancel` | `investor.profile.standby_cancel` | `InvestorProfileController@cancelStandby` | web, auth, verified, throttle:60,1, cache.headers:private;no_store |
 | POST | `/investor/profile/linked-accounts` | `investor.profile.link` | `InvestorProfileController@link` | web, auth, verified, throttle:60,1, cache.headers:private;no_store |
 | POST | `/investor/profile/linked-accounts/{method}/unlink` | `investor.profile.unlink` | `InvestorProfileController@unlink` | web, auth, verified, throttle:60,1, cache.headers:private;no_store |
 | POST | `/investor/reservations/{reservation}/confirm` | `investor.primary.confirm` | `InvestorPrimaryController@confirm` | web, auth, verified, throttle:60,1, cache.headers:private;no_store |
@@ -3359,11 +3982,13 @@ Vendor routes excluded, matching `route:list --except-vendor`.
 | GET | `/investor/wallet` | `investor.wallet` | `InvestorWalletController@show` | web, auth, verified, throttle:60,1, cache.headers:private;no_store |
 | GET | `/investor/wallet-operations/{request_id}` | `investor.wallet.operations.show` | `InvestorWalletController@operation` | web, auth, verified, throttle:60,1, cache.headers:private;no_store |
 | POST | `/investor/wallet/deposits` | `investor.wallet.deposit` | `InvestorWalletController@deposit` | web, auth, verified, throttle:60,1, cache.headers:private;no_store |
+| POST | `/investor/wallet/sale-proceeds/transfers` | `investor.wallet.sale_proceeds.move` | `InvestorWalletController@moveSaleProceeds` | web, auth, verified, throttle:60,1, cache.headers:private;no_store |
 | GET | `/investor/wallet/statement.{format}` | `investor.wallet.statement` | `InvestorWalletController@statement` | web, auth, verified, throttle:60,1, cache.headers:private;no_store |
 | POST | `/investor/wallet/withdrawals` | `investor.wallet.withdraw` | `InvestorWalletController@withdraw` | web, auth, verified, throttle:60,1, cache.headers:private;no_store |
 | GET | `/join` | `site.join` | `SiteController@join` | web |
 | GET | `/legal/review` | `legal.review` | `LegalDocumentController@review` | web, auth, throttle:60,1, cache.headers:private;no_store |
 | POST | `/legal/review` | `legal.accept` | `LegalDocumentController@accept` | web, auth, throttle:60,1, cache.headers:private;no_store |
+| GET | `/perk/{token}` | `perks.code` | `InvestorPerkUseController@code` | web, auth, throttle:60,1 |
 | GET | `/preview/auditor-notices` | — | `Closure` | web |
 | POST | `/preview/auditor-notices/read` | — | `Closure` | web |
 | GET | `/preview/business-notices` | — | `Closure` | web |
@@ -3409,15 +4034,15 @@ The ADR-0001 layering as it stands. `tests/Architecture` enforces the dependency
 
 | Layer | Path | Classes | Contents |
 |---|---|---|---|
-| Domain | `app/Domain` | 122 | `Auditor\AccreditationCertificate`, `Auditor\AccreditationProfile`, `Auditor\AccreditationView`, `Auditor\AuditAssignmentClock`, `Auditor\AuditEngagementDocuments`, `Auditor\AuditEngagementState`, `Auditor\AuditMonthlyFacts`, `Auditor\AuditProcedure`, `Auditor\AuditReadPolicy`, `Auditor\AuditReportDecision`, `Auditor\AuditReportWindow`, `Auditor\AuditSourceFacts`, `Auditor\AuditVariance`, `Auditor\AuditorDispatch`, `Auditor\AuditorIndependence`, `Auditor\AuditorStanding`, `Auditor\MonthlyReportReview`, `Auditor\VerifiedAuditLocation`, `Auditor\VisitReadyChecklist`, `Auditor\Wgs84Distance`, `Business\ApplicationAcceptance`, `Business\ApplicationDraft`, `Business\ApplicationEvidence`, `Business\BusinessContact`, `Business\MandateAuthority`, `Business\MonthlySubmission`, `Business\PhotoBytes`, `Business\ProspectusDocument`, `Business\ProspectusDraft`, `Business\ProspectusGates`, `Business\ReadinessAcademy`, `Business\ReadinessMilestones`, `Business\ReadinessRequirements`, `Business\ReadinessSignals`, `Business\ReadinessStage`, `Disbursement\DisbursementReason`, `Disbursement\DisbursementState`, `Disbursement\DisbursementViolation`, `Disbursement\IntentDigest`, `Disbursement\IssueSchedule`, `Disbursement\PayoutOutcome`, `Disbursement\PlatformFee`, `Disbursement\Reconciliation`, `Disbursement\V41PlatformFee`, `Evidence\StatementAuditReview`, `Evidence\StatementReconciliation`, `Evidence\StatementSource`, `Identity\ActiveRolePolicy`, `Identity\BookmarkDestination`, `Identity\Complaint`, `Identity\ConsentDocuments`, `Identity\DeviceLabel`, `Identity\IdentityViolation`, `Identity\InstitutionalInvestorTerms`, `Identity\InvestorAccessTerms`, `Identity\InvestorVerificationCase`, `Identity\LegalDocument`, `Identity\MembershipTransitions`, `Identity\OnboardingHub`, `Identity\PartyNoticeKind`, `Identity\RevisionItems`, `Identity\RoleAccess`, `Identity\RoleApplicationCase`, `Identity\RwandaAddress`, `Identity\SandboxNotice`, `Identity\StaffPermission`, `Identity\VerificationDocument`, `Operations\ChangeCursor`, `Operations\ChangeScope`, `Operations\CommandRejection`, `Operations\OperationResult`, `Operations\PolicyChange`, `Operations\ReconciliationBalances`, `Operations\StatementBalance`, `Primary\EarningsFeeBand`, `Primary\FundingAdmission`, `Primary\PrimaryDisclosure`, `Primary\PrimaryReservation`, `Primary\PrimaryTerms`, `Primary\PrimaryViolation`, `Primary\RepaymentComponentAllocation`, `Primary\ReservationWindow`, `Primary\RiskStatements`, `Primary\UnitOrdinals`, `Primary\UnitRights`, `Primary\V41RepaymentAllocation`, `Pulse\PulseSector`, `Pulse\PulseUnderwriting`, `Secondary\HoldingLot`, `Secondary\PriceCap`, `Secondary\Quantity`, `Secondary\SecondaryListing`, `Secondary\SecondaryTerms`, `Secondary\SecondaryViolation`, `Secondary\SettlementQuote`, `Secondary\TradingWindow`, `Underwriting\AcceptedExposure`, `Underwriting\ApplicationUnderwriting`, `Underwriting\BorrowerCreditFacts`, `Underwriting\BusinessScoreView`, `Underwriting\CashFlowEvidence`, `Underwriting\EngineScorecard`, `Underwriting\ExactFinancialValue`, `Underwriting\FlatReturnPricing`, `Underwriting\LoanCapacity`, `Underwriting\LoanSchedule`, `Underwriting\UnderwritingObservationWindow`, `Underwriting\UnderwritingViolation`, `Underwriting\V41LoanCapacity`, `Underwriting\V41NoteSchedule`, `Underwriting\V41RateTable`, `Wallet\AccountRestriction`, `Wallet\DepositOutcome`, `Wallet\DepositPolicyTerms`, `Wallet\JournalEntry`, `Wallet\JournalLine`, `Wallet\PayoutAccount`, `Wallet\PrimaryPosting`, `Wallet\WalletBalance`, `Wallet\WalletMoney`, `Wallet\WalletViolation`, `Wallet\WithdrawalTerms` |
-| Application | `app/Application` | 471 | `Auditor\AcceptAuditEngagementTerms`, `Auditor\AdvanceAuditAssignment`, `Auditor\AdvanceExpiredAuditOffers`, `Auditor\AmendAuditReport`, `Auditor\BrowseAuditCoverage`, `Auditor\BrowseAuditReportRegister`, `Auditor\BrowseAuditorDirectory`, `Auditor\BuildAuditReportPreview`, `Auditor\ConfirmAuditStepUp`, `Auditor\Contracts\AuditAssignmentStore`, `Auditor\Contracts\AuditCoverage`, `Auditor\Contracts\AuditEngagementStore`, `Auditor\Contracts\AuditLedgerEvidence`, `Auditor\Contracts\AuditLedgerExtractionQueue`, `Auditor\Contracts\AuditLocationStore`, `Auditor\Contracts\AuditReportCryptography`, `Auditor\Contracts\AuditReportLifecycle`, `Auditor\Contracts\AuditReportPublicationStore`, `Auditor\Contracts\AuditReportRegisterStore`, `Auditor\Contracts\AuditReportStore`, `Auditor\Contracts\AuditSourceFactsStore`, `Auditor\Contracts\AuditStepUp`, `Auditor\Contracts\AuditorDirectoryStore`, `Auditor\Contracts\AuditorEarningsStore`, `Auditor\Contracts\AuditorFiledReportStore`, `Auditor\Contracts\AuditorIndependenceStore`, `Auditor\Contracts\AuditorProfileStore`, `Auditor\Contracts\AuditorPulse`, `Auditor\Contracts\MonthlyAuditBusinesses`, `Auditor\Contracts\NoteAuditPartner`, `Auditor\Contracts\PublishedApplicationReport`, `Auditor\Contracts\PublishedMonthlyReports`, `Auditor\CosignAuditReport`, `Auditor\DecideAuditReport`, `Auditor\DescribeAuditJobOffers`, `Auditor\FindAuditAssignmentOperation`, `Auditor\FindAuditCosignOperation`, `Auditor\FindAuditEngagementOperation`, `Auditor\FindAuditReportOperation`, `Auditor\FindAuditResolutionOperation`, `Auditor\FindAuditorOperation`, `Auditor\GetAssignmentAuditReport`, `Auditor\GetAuditAssignment`, `Auditor\GetAuditEngagementSummary`, `Auditor\GetAuditEngagementTerms`, `Auditor\GetAuditLocation`, `Auditor\GetAuditOperationsCase`, `Auditor\GetAuditProcedure`, `Auditor\GetAuditProcedureSources`, `Auditor\GetAuditReport`, `Auditor\GetAuditSourceFacts`, `Auditor\GetAuditStatementReview`, `Auditor\GetAuditorAccreditation`, `Auditor\GetAuditorCoverage`, `Auditor\GetAuditorEarnings`, `Auditor\GetAuditorIndependence`, `Auditor\GetAuditorProfile`, `Auditor\GetAuditorPulse`, `Auditor\GetBusinessAuditEngagement`, `Auditor\GetBusinessAuditReport`, `Auditor\GetOwnAuditConflict`, `Auditor\IngestAuditLedger`, `Auditor\ListAuditJobs`, `Auditor\ListAuditorFiledReports`, `Auditor\ListOwnAuditConflicts`, `Auditor\ManageBusinessAudit`, `Auditor\MarkAuditLocationMoved`, `Auditor\ProjectAuditAssignmentOperation`, `Auditor\ReadAuditLedger`, `Auditor\ReadAuditorCertificate`, `Auditor\RecordAuditEngagementTerms`, `Auditor\RecordAuditorIndependence`, `Auditor\RecordAuditorStanding`, `Auditor\RecordIsolatedAuditSourceFacts`, `Auditor\RemindAccreditationRenewals`, `Auditor\RemindAuditReport`, `Auditor\RequestArrearsVisit`, `Auditor\RequestAuditAssignment`, `Auditor\RequestFlashAudits`, `Auditor\RequestMonthlyAudits`, `Auditor\ResolveAuditAssignment`, `Auditor\RespondToAuditAssignment`, `Auditor\ReviewAuditPublication`, `Auditor\SaveAuditReportStep`, `Auditor\SealAuditReport`, `Auditor\SealedAuditReportDocument`, `Auditor\SetAuditorAddress`, `Auditor\SetAuditorAvailability`, `Auditor\StartAuditReport`, `Auditor\SubmitAuditorAccreditation`, `Auditor\VerifyAuditLocation`, `Auditor\VerifyAuditReportSeal`, `Auditor\WithAcceptedAuditAssignment`, `Auditor\WithCurrentAuditAssignment`, `Auditor\WithdrawAuditorAccreditation`, `Business\BrowseBusinessDirectory`, `Business\BusinessAcademySyllabus`, `Business\ConfigureBusinessAuthority`, `Business\Contracts\AcademyAttemptStore`, `Business\Contracts\AcademyContent`, `Business\Contracts\AcceptedApplicationStore`, `Business\Contracts\AuditedRaises`, `Business\Contracts\BusinessApplicationStore`, `Business\Contracts\BusinessAuditWindows`, `Business\Contracts\BusinessAuthorityStore`, `Business\Contracts\BusinessCampaignStore`, `Business\Contracts\BusinessConnections`, `Business\Contracts\BusinessContacts`, `Business\Contracts\BusinessCreditFactsStore`, `Business\Contracts\BusinessDirectoryStore`, `Business\Contracts\BusinessExposureStore`, `Business\Contracts\BusinessMandatesInForce`, `Business\Contracts\BusinessNoticeAudience`, `Business\Contracts\BusinessPhotos`, `Business\Contracts\BusinessProspectuses`, `Business\Contracts\CampaignClosureEvidence`, `Business\Contracts\CampaignTitles`, `Business\Contracts\EnteredBusinesses`, `Business\Contracts\HeldVisitDocuments`, `Business\Contracts\InvestorDealCatalogue`, `Business\Contracts\MonthlySubmissionStore`, `Business\Contracts\NoteServicing`, `Business\Contracts\PrimaryCampaignSource`, `Business\Contracts\PublishedCampaignEvidence`, `Business\Contracts\ReadinessRequirementStore`, `Business\Contracts\ServicingPayouts`, `Business\Contracts\ServicingRecord`, `Business\Contracts\ServicingStatements`, `Business\Contracts\StaffApplicationQueue`, `Business\Contracts\UpcomingInstalments`, `Business\Contracts\VisitReadyTicks`, `Business\CreateBusinessApplication`, `Business\EvaluateBusinessApplication`, `Business\EvaluateBusinessReadiness`, `Business\FindBusinessOperation`, `Business\GetAuditApplication`, `Business\GetBusinessAcademy`, `Business\GetBusinessApplication`, `Business\GetBusinessApplicationPage`, `Business\GetBusinessApplicationQuote`, `Business\GetBusinessApplicationReview`, `Business\GetBusinessHome`, `Business\GetBusinessMarket`, `Business\GetBusinessPhoto`, `Business\GetBusinessProfile`, `Business\GetBusinessProspectus`, `Business\GetBusinessReadiness`, `Business\GetBusinessRepayments`, `Business\GetBusinessReports`, `Business\GetCurrentBusinessApplication`, `Business\GetInvestorProspectus`, `Business\GetMonthlyFigures`, `Business\GetStaffBusinessReadiness`, `Business\ListBusinessApplications`, `Business\ListStaffApplications`, `Business\ManageBusinessCampaigns`, `Business\OnboardBusiness`, `Business\ProjectBusinessApplicationOperation`, `Business\ReadBusinessNotices`, `Business\RecordIsolatedBusinessCreditFacts`, `Business\RecordReadinessConfirmation`, `Business\RemindVisitReady`, `Business\SaveBusinessApplication`, `Business\SaveBusinessContact`, `Business\SaveBusinessProspectus`, `Business\ServicingQuote`, `Business\SignBusinessProspectus`, `Business\SubmitAcademyTest`, `Business\SubmitBusinessApplication`, `Business\SubmitMonthlyFigures`, `Business\TickVisitReadyItem`, `Business\UploadProspectusDocument`, `Business\WithAuditApplicationBinding`, `Business\WithBusinessAuthority`, `Business\WithBusinessReview`, `Disbursement\ClosingEvidence`, `Disbursement\Contracts\DisbursedCampaigns`, `Disbursement\Contracts\DisbursementClosingEvidence`, `Disbursement\Contracts\DisbursementFeeFacts`, `Disbursement\Contracts\DisbursementPayoutLedger`, `Disbursement\Contracts\DisbursementStore`, `Disbursement\Contracts\FundedCampaigns`, `Disbursement\Contracts\PayoutDestinations`, `Disbursement\Contracts\PayoutProvider`, `Disbursement\Contracts\PlatformFeeLedger`, `Disbursement\Contracts\SimulatedRaiseFunding`, `Disbursement\Contracts\SyntheticDisbursementFixtures`, `Disbursement\Contracts\SyntheticPayoutScripts`, `Disbursement\DispatchDisbursements`, `Disbursement\FailedClosing`, `Disbursement\FundedCampaign`, `Disbursement\FundedCampaignRef`, `Disbursement\FundedCommitment`, `Disbursement\IssueInstruction`, `Disbursement\ManageDisbursements`, `Disbursement\OpenFundedDisbursements`, `Disbursement\PayoutInstruction`, `Disbursement\RecheckResult`, `Disbursement\ReconcileDisbursements`, `Disbursement\RecordPayoutEvent`, `Disbursement\SyntheticDisbursementGuard`, `Disbursement\VerifiedDestination`, `Disbursement\VerifiedPayoutEvent`, `Environment\Contracts\DemoFixtureStore`, `Environment\Contracts\StagingMailTesterStore`, `Environment\EnvironmentIsolation`, `Environment\ManageStagingMailTesters`, `Environment\ResetDemoFixtures`, `Environment\StagingMailAllowance`, `Environment\StagingMailGuard`, `Environment\UatMoneySimulation`, `Evidence\Contracts\StatementExtractionQueue`, `Evidence\Contracts\StatementReviews`, `Evidence\Contracts\StatementStore`, `Evidence\Contracts\StatementTextExtractor`, `Evidence\FindStatementOperation`, `Evidence\FindStatementReviewOperation`, `Evidence\FindStatementVerificationOperation`, `Evidence\GetAuditStatementVerification`, `Evidence\GetAuditStatements`, `Evidence\GetAuditTranscription`, `Evidence\GetStaffStatementAuditReadiness`, `Evidence\GetStatementAuditReadiness`, `Evidence\GetStatementEvidence`, `Evidence\GetStatementTranscription`, `Evidence\GetStatementTranscriptionDraft`, `Evidence\GetStatementVerification`, `Evidence\IngestStatement`, `Evidence\ReadAuditStatement`, `Evidence\ReadStatementOriginal`, `Evidence\RecordStatementTranscription`, `Evidence\RecordStatementVerification`, `Evidence\RequestStatementReview`, `Evidence\WithBusinessStatementVerification`, `Identity\AcceptLegalDocuments`, `Identity\AddInvestorAccess`, `Identity\AnswerComplaint`, `Identity\ApplyForRole`, `Identity\ApproveStaffAccess`, `Identity\ApproveStaffRecovery`, `Identity\AuthorizeActiveRole`, `Identity\AuthorizeEntityRole`, `Identity\AuthorizeStaffPermission`, `Identity\BrowseComplaints`, `Identity\BrowseInstitutionDirectory`, `Identity\BrowseInvestorDirectory`, `Identity\BrowseMessageHistory`, `Identity\BrowseRoleAccessRequests`, `Identity\BrowseStaffDirectory`, `Identity\BrowseUserDirectory`, `Identity\ChangeMembership`, `Identity\CloseAccount`, `Identity\ConfigureIdentityOperator`, `Identity\ConfigureStaffAccess`, `Identity\Contracts\AccountClosures`, `Identity\Contracts\AccountDevices`, `Identity\Contracts\AccountPulse`, `Identity\Contracts\Authenticator`, `Identity\Contracts\Complaints`, `Identity\Contracts\ConsentCatalog`, `Identity\Contracts\IdentityAccessStore`, `Identity\Contracts\IdentityRepository`, `Identity\Contracts\InstitutionDirectoryStore`, `Identity\Contracts\InstitutionalInvestors`, `Identity\Contracts\InvestorDirectoryStore`, `Identity\Contracts\InvestorVerificationReviewStore`, `Identity\Contracts\InvestorVerificationStore`, `Identity\Contracts\LegalConsents`, `Identity\Contracts\LegalDocumentLibrary`, `Identity\Contracts\OnboardingFacts`, `Identity\Contracts\PartyNotices`, `Identity\Contracts\RoleAccessRequests`, `Identity\Contracts\RoleApplicationStore`, `Identity\Contracts\StaffDirectoryStore`, `Identity\Contracts\UserDirectoryStore`, `Identity\EmailVerificationCode`, `Identity\EnterSoleApp`, `Identity\GetAccountPulse`, `Identity\GetIdentityContext`, `Identity\GetInvestorVerification`, `Identity\GetOnboardingHub`, `Identity\GetRoleBookmark`, `Identity\GetStaffAccess`, `Identity\GrantRequestedAuditorAccess`, `Identity\GrantStaffAccess`, `Identity\LegalDocuments`, `Identity\ListBusinessComplaints`, `Identity\ListInvestorComplaints`, `Identity\NoticePasswordChange`, `Identity\OpenComplaint`, `Identity\ReadPartyNotices`, `Identity\RecognizeSignInDevice`, `Identity\RecordConsentRelease`, `Identity\RecordStaffPerson`, `Identity\RegisterIdentity`, `Identity\ReplyToComplaint`, `Identity\RequestRoleAccess`, `Identity\RequestStaffRecovery`, `Identity\ResolveVerifiedOrganization`, `Identity\ResolveVerifiedPerson`, `Identity\ReviewInvestorVerifications`, `Identity\ReviewRoleApplications`, `Identity\SaveInvestorVerification`, `Identity\SaveRoleBookmark`, `Identity\SelectActiveRole`, `Identity\SetStaffAccess`, `Identity\StaffAccessRefused`, `Identity\SubmitInvestorVerification`, `Identity\UploadInvestorVerificationDocument`, `Identity\VerifyAuthenticator`, `Identity\VerifyInvestorIdentity`, `Identity\WithCurrentConsent`, `Identity\WithVerifiedParties`, `Operations\BrowseActivityTrail`, `Operations\BrowseExceptions`, `Operations\BrowseLedger`, `Operations\BrowseNotes`, `Operations\BrowseOperationsDashboard`, `Operations\BrowsePayments`, `Operations\BrowsePrimaryMarket`, `Operations\BrowseReconciliation`, `Operations\BrowseStaffServicing`, `Operations\ChangePlatformPolicies`, `Operations\CheckSystemHealth`, `Operations\Contracts\AccountHolds`, `Operations\Contracts\ActivityTrailStore`, `Operations\Contracts\AuthoritativeClearingStatements`, `Operations\Contracts\CanonicalJson`, `Operations\Contracts\ChangeFeed`, `Operations\Contracts\LedgerJournal`, `Operations\Contracts\OperationJournal`, `Operations\Contracts\OperationRecords`, `Operations\Contracts\OperationsDashboardStore`, `Operations\Contracts\OverdueAudits`, `Operations\Contracts\PolicyChangeStore`, `Operations\Contracts\PolicySettings`, `Operations\Contracts\ReconciliationStore`, `Operations\Contracts\ReconciliationVarianceAlerts`, `Operations\Contracts\ReconciliationVariances`, `Operations\Contracts\StaffServicingStore`, `Operations\EngineSettings`, `Operations\PlatformPolicies`, `Operations\ReadChanges`, `Operations\ReadSandboxUsage`, `Operations\RecordReconciliationDay`, `Primary\AcknowledgeInvestorRisks`, `Primary\CartQuoteDisclosure`, `Primary\Contracts\BusinessHolders`, `Primary\Contracts\CampaignCommitments`, `Primary\Contracts\CampaignDisbursementProgress`, `Primary\Contracts\CampaignFundingEvidence`, `Primary\Contracts\CampaignReservationSummary`, `Primary\Contracts\CartCheckouts`, `Primary\Contracts\CartSettlementAlerts`, `Primary\Contracts\FundedPurchaseChanges`, `Primary\Contracts\HeldNoteCapital`, `Primary\Contracts\HoldingPayouts`, `Primary\Contracts\HoldingSource`, `Primary\Contracts\InvestorCart`, `Primary\Contracts\InvestorCartQuotes`, `Primary\Contracts\InvestorCheckoutFacts`, `Primary\Contracts\InvestorHoldings`, `Primary\Contracts\IssuedHoldingEvidence`, `Primary\Contracts\PrimaryAdmission`, `Primary\Contracts\PrimaryCheckout`, `Primary\Contracts\PrimaryCommitmentView`, `Primary\Contracts\PrimaryFunding`, `Primary\Contracts\PrimaryPurchaseIndex`, `Primary\Contracts\PrimaryReservations`, `Primary\Contracts\RetainedNoteSchedules`, `Primary\Contracts\RiskAcknowledgements`, `Primary\ExpireReservations`, `Primary\GetInvestorCart`, `Primary\GetInvestorCheckout`, `Primary\GetInvestorCommitment`, `Primary\GetInvestorDeals`, `Primary\GetInvestorHolding`, `Primary\GetInvestorLot`, `Primary\GetInvestorPortfolio`, `Primary\GetInvestorProfile`, `Primary\GetInvestorViewer`, `Primary\GetRetainedNoteSchedule`, `Primary\HoldingFigures`, `Primary\ManageInvestorCart`, `Primary\ManagePrimaryCheckout`, `Primary\PrimaryCampaignReturns`, `Primary\PrimaryFundingCandidate`, `Primary\QuoteInvestorCart`, `Primary\ReservationConfirmation`, `Primary\ReservationRefund`, `Primary\ReservationRelease`, `Primary\ReserveInvestorCart`, `Primary\ReservedCheckout`, `Primary\ResolveStuckCartRelease`, `Primary\RetainedHoldingSchedule`, `Primary\RetainedNoteInstalment`, `Primary\RetainedNoteSchedule`, `Pulse\Contracts\PulseSignupRepository`, `Pulse\GetPulsePage`, `Pulse\PreviewPulseBusiness`, `Pulse\PreviewPulseInvestor`, `Pulse\RegisterPulseBusiness`, `Pulse\RegisterPulseInvestor`, `Pulse\RegisterSiteBusiness`, `Pulse\RegisterSiteInvestor`, `Pulse\RegisterSiteWaitlist`, `Secondary\Contracts\NoteUnitHolders`, `Secondary\Contracts\SecondaryBoard`, `Secondary\Contracts\SecondaryLedger`, `Secondary\Contracts\SecondaryMarket`, `Secondary\Contracts\SecondaryMarketSweep`, `Secondary\Contracts\SecondaryNotes`, `Secondary\Contracts\SecondaryOversight`, `Secondary\GetInvestorMarket`, `Secondary\OverseeSecondaryMarket`, `Secondary\TradeOnSecondaryMarket`, `Wallet\ApplyBusinessProviderOutcome`, `Wallet\ApplyBusinessWithdrawalOutcome`, `Wallet\ApplyProviderOutcome`, `Wallet\ApplyWithdrawalOutcome`, `Wallet\CommittedCash`, `Wallet\Contracts\BusinessPayoutAccounts`, `Wallet\Contracts\BusinessWalletStore`, `Wallet\Contracts\BusinessWithdrawals`, `Wallet\Contracts\DepositProvider`, `Wallet\Contracts\NoteRepayments`, `Wallet\Contracts\PayoutAccountVerifier`, `Wallet\Contracts\PayoutAccounts`, `Wallet\Contracts\PrimaryCashReceipts`, `Wallet\Contracts\PrimaryCommittedCash`, `Wallet\Contracts\PrimaryReturnedCash`, `Wallet\Contracts\SyntheticEventSigner`, `Wallet\Contracts\SyntheticSettlement`, `Wallet\Contracts\SyntheticWalletFixtures`, `Wallet\Contracts\SyntheticWalletTesters`, `Wallet\Contracts\SyntheticWithdrawalSigner`, `Wallet\Contracts\WalletPostings`, `Wallet\Contracts\WalletStore`, `Wallet\Contracts\WithdrawalProvider`, `Wallet\DepositInstruction`, `Wallet\DispatchBusinessDeposits`, `Wallet\DispatchBusinessWithdrawals`, `Wallet\DispatchDepositIntents`, `Wallet\DispatchWithdrawals`, `Wallet\FindBusinessRepaymentOperation`, `Wallet\FindBusinessWalletOperation`, `Wallet\FindWalletOperation`, `Wallet\GetBusinessWallet`, `Wallet\GetBusinessWalletStatement`, `Wallet\GetInvestorWallet`, `Wallet\GetInvestorWalletStatement`, `Wallet\LinkBusinessPayoutAccount`, `Wallet\LinkPayoutAccount`, `Wallet\LockedWallet`, `Wallet\PayBusinessRepayment`, `Wallet\PostingCause`, `Wallet\PostingReceipt`, `Wallet\PostingSource`, `Wallet\RecordBusinessDeposit`, `Wallet\RecordBusinessWithdrawal`, `Wallet\RecordDepositIntent`, `Wallet\RecordWithdrawal`, `Wallet\ReturnedCash`, `Wallet\SyntheticDepositAdmission`, `Wallet\SyntheticWalletGuard`, `Wallet\UnlinkBusinessPayoutAccount`, `Wallet\UnlinkPayoutAccount`, `Wallet\VerifiedDepositEvent`, `Wallet\VerifiedWithdrawalEvent`, `Wallet\WalletStatementDocument`, `Wallet\WithdrawalInstruction` |
-| Infrastructure | `app/Infrastructure` | 176 | `Auditor\EloquentAuditAssignmentStore`, `Auditor\EloquentAuditCoverage`, `Auditor\EloquentAuditEngagementStore`, `Auditor\EloquentAuditLedgerEvidence`, `Auditor\EloquentAuditLedgerExtractionQueue`, `Auditor\EloquentAuditLocationStore`, `Auditor\EloquentAuditReportLifecycle`, `Auditor\EloquentAuditReportPublicationStore`, `Auditor\EloquentAuditReportRegisterStore`, `Auditor\EloquentAuditReportStore`, `Auditor\EloquentAuditSourceFactsStore`, `Auditor\EloquentAuditStepUp`, `Auditor\EloquentAuditorDirectoryStore`, `Auditor\EloquentAuditorEarningsStore`, `Auditor\EloquentAuditorFiledReportStore`, `Auditor\EloquentAuditorIndependenceStore`, `Auditor\EloquentAuditorProfileStore`, `Auditor\EloquentAuditorPulse`, `Auditor\EloquentBusinessAuditWindows`, `Auditor\EloquentEnteredBusinesses`, `Auditor\EloquentMonthlyAuditBusinesses`, `Auditor\EloquentNoteAuditPartner`, `Auditor\EloquentOverdueAudits`, `Auditor\JoseAuditReportCryptography`, `Auditor\SealedAuditCertificates`, `Business\CampaignProgress`, `Business\EloquentAcademyAttemptStore`, `Business\EloquentBusinessApplicationStore`, `Business\EloquentBusinessAuthorityStore`, `Business\EloquentBusinessCampaignStore`, `Business\EloquentBusinessConnections`, `Business\EloquentBusinessContacts`, `Business\EloquentBusinessCreditFactsStore`, `Business\EloquentBusinessDirectoryStore`, `Business\EloquentBusinessExposureReservations`, `Business\EloquentBusinessMandatesInForce`, `Business\EloquentBusinessNoticeAudience`, `Business\EloquentBusinessPhotos`, `Business\EloquentBusinessProspectuses`, `Business\EloquentMonthlySubmissionStore`, `Business\EloquentPrimaryCampaignSource`, `Business\EloquentReadinessRequirementStore`, `Business\EloquentStaffApplicationQueue`, `Business\EloquentVisitReadyTicks`, `Business\FileAcademyContent`, `Business\IssuedNoteInstalments`, `Business\PublishedCampaignTitles`, `Business\RetainedAuditedRaises`, `Business\RetainedCampaignClosures`, `Business\RetainedCampaignPublication`, `Business\RetainedFundedCampaignFacts`, `Business\RetainedInvestorDeals`, `Business\RetainedStaffUnderwritingBasis`, `Business\SimulatedCommittedRaiseFunding`, `Business\UnavailableNoteServicing`, `Business\UnavailableServicingRecord`, `Disbursement\EloquentCampaignDisbursementProgress`, `Disbursement\EloquentDisbursedCampaigns`, `Disbursement\EloquentDisbursementClosingEvidence`, `Disbursement\EloquentDisbursementFeeFacts`, `Disbursement\EloquentDisbursementStore`, `Disbursement\SimulatedFundedCampaigns`, `Disbursement\SyntheticDisbursementSources`, `Disbursement\SyntheticPayoutProvider`, `Disbursement\UnavailableFundedCampaigns`, `Disbursement\UnavailablePayoutDestinations`, `Disbursement\UnavailablePayoutProvider`, `Environment\EloquentDemoFixtureStore`, `Environment\EloquentStagingMailTesterStore`, `Evidence\EloquentStatementExtractionQueue`, `Evidence\EloquentStatementReviews`, `Evidence\EloquentStatementStore`, `Evidence\IsolatedStatementTextExtractor`, `Evidence\PdfAndCsvTextExtractor`, `Identity\EloquentAccountClosures`, `Identity\EloquentAccountDevices`, `Identity\EloquentAccountPulse`, `Identity\EloquentComplaints`, `Identity\EloquentConsentCatalog`, `Identity\EloquentIdentityAccessStore`, `Identity\EloquentIdentityRepository`, `Identity\EloquentInstitutionDirectoryStore`, `Identity\EloquentInstitutionalInvestors`, `Identity\EloquentInvestorDirectoryStore`, `Identity\EloquentInvestorVerificationReviewStore`, `Identity\EloquentInvestorVerificationStore`, `Identity\EloquentLegalConsents`, `Identity\EloquentOnboardingFacts`, `Identity\EloquentPartyNotices`, `Identity\EloquentRoleAccessRequests`, `Identity\EloquentRoleApplicationStore`, `Identity\EloquentStaffDirectoryStore`, `Identity\EloquentUserDirectoryStore`, `Identity\FileLegalDocumentLibrary`, `Identity\FortifyAuthenticator`, `Identity\MailCartSettlementAlerts`, `Identity\MailReconciliationVarianceAlerts`, `Identity\OpenAccountUserProvider`, `Operations\EloquentAccountHolds`, `Operations\EloquentActivityTrailStore`, `Operations\EloquentLedgerJournal`, `Operations\EloquentOperationJournal`, `Operations\EloquentOperationRecords`, `Operations\EloquentOperationsDashboardStore`, `Operations\EloquentPolicyChangeStore`, `Operations\EloquentPolicySettings`, `Operations\EloquentReconciliationStore`, `Operations\EloquentReconciliationVariances`, `Operations\EloquentStaffServicingStore`, `Operations\JcsCanonicalJson`, `Operations\PostgresChangeFeed`, `Operations\UnavailableClearingStatements`, `Primary\CurrentPrimaryAdmission`, `Primary\EloquentCampaignCommitments`, `Primary\EloquentCampaignReservationSummary`, `Primary\EloquentCartCheckouts`, `Primary\EloquentFundedCampaigns`, `Primary\EloquentInvestorCart`, `Primary\EloquentInvestorCartQuotes`, `Primary\EloquentInvestorHoldings`, `Primary\EloquentPrimaryCheckout`, `Primary\EloquentPrimaryCommitmentView`, `Primary\EloquentPrimaryFunding`, `Primary\EloquentPrimaryPurchaseIndex`, `Primary\EloquentPrimaryReservations`, `Primary\EloquentRiskAcknowledgements`, `Primary\PrimaryIssuancePayload`, `Primary\RetainedBusinessHolders`, `Primary\RetainedFundedClosing`, `Primary\RetainedFundedPurchaseChanges`, `Primary\RetainedHeldClaimRelease`, `Primary\RetainedHeldNoteCapital`, `Primary\RetainedHoldingSource`, `Primary\RetainedInvestorCheckoutFacts`, `Primary\RetainedIssuedHoldings`, `Primary\RetainedPrimaryFunding`, `Primary\RetainedPrimaryIssuance`, `Primary\RetainedPrimaryReservation`, `Primary\ServicingHoldingPayouts`, `Primary\TransactionalRetainedNoteSchedules`, `Pulse\EloquentPulseSignupRepository`, `Secondary\EloquentNoteUnitHolders`, `Secondary\EloquentSecondaryMarket`, `Secondary\EloquentSecondaryOversight`, `Secondary\RetainedSecondaryNotes`, `Secondary\SimulatedSecondaryBoard`, `Secondary\SimulatedSecondaryMarket`, `Secondary\UnavailableSecondaryMarket`, `Wallet\EloquentBusinessPayoutAccounts`, `Wallet\EloquentBusinessPayoutDestinations`, `Wallet\EloquentBusinessWalletStore`, `Wallet\EloquentBusinessWithdrawals`, `Wallet\EloquentDisbursementPayoutLedger`, `Wallet\EloquentNoteRepayments`, `Wallet\EloquentPayoutAccounts`, `Wallet\EloquentPlatformFeeLedger`, `Wallet\EloquentPrimaryCashReceipts`, `Wallet\EloquentPrimaryCommittedCash`, `Wallet\EloquentPrimaryReturnedCash`, `Wallet\EloquentSyntheticWalletFixtures`, `Wallet\EloquentSyntheticWalletTesters`, `Wallet\EloquentWalletPostings`, `Wallet\EloquentWalletStore`, `Wallet\RetainedPrimaryIssueCash`, `Wallet\SimulatedNoteServicing`, `Wallet\SimulatedServicingPayouts`, `Wallet\SimulatedServicingRecord`, `Wallet\SyntheticDepositProvider`, `Wallet\SyntheticDepositSettlement`, `Wallet\SyntheticPayoutAccountVerifier`, `Wallet\SyntheticWithdrawalProvider`, `Wallet\UnavailableDepositProvider`, `Wallet\UnavailablePayoutAccountVerifier`, `Wallet\UnavailableServicingPayouts`, `Wallet\UnavailableWithdrawalProvider`, `Wallet\WalletSecondaryLedger` |
-| HTTP — controllers | `app/Http/Controllers` | 103 | `Api\V1\AuditorEngagementController`, `Api\V1\AuditorJobsController`, `Api\V1\AuditorProcedureController`, `Api\V1\AuditorProfileController`, `Api\V1\BusinessApplicationController`, `Api\V1\BusinessAuditReportController`, `Api\V1\IdentityController`, `Api\V1\IdentityManagementController`, `Api\V1\RoleBookmarkController`, `Api\V1\StaffAccessController`, `AuditDisputeController`, `AuditOperationsController`, `AuditSealVerificationController`, `AuditorEngagementController`, `AuditorHomeController`, `AuditorHomeVersionController`, `AuditorJobsController`, `AuditorNoticesController`, `AuditorPortfolioController`, `AuditorProcedureController`, `AuditorProfileController`, `AuditorStatementVerificationController`, `BusinessAcademyController`, `BusinessApplicationController`, `BusinessAuditReportController`, `BusinessComplaintController`, `BusinessContactController`, `BusinessHomeController`, `BusinessMonthlyFiguresController`, `BusinessNoticesController`, `BusinessPayoutAccountController`, `BusinessProspectusController`, `BusinessPublicationController`, `BusinessRepaymentController`, `BusinessStatementController`, `BusinessStatementTranscriptionController`, `BusinessWalletController`, `ChangeFeedController`, `Controller`, `DashboardController`, `DashboardVersionController`, `EmailVerificationCodeController`, `EnterAppController`, `IdentityManagementController`, `InvestorCartCheckoutController`, `InvestorComplaintController`, `InvestorDealPhotoController`, `InvestorDealsController`, `InvestorHoldingController`, `InvestorLotController`, `InvestorMarketController`, `InvestorNoticesController`, `InvestorPortfolioController`, `InvestorPrimaryController`, `InvestorProfileController`, `InvestorProspectusController`, `InvestorProspectusPdfController`, `InvestorRiskAcknowledgementController`, `InvestorSecondaryController`, `InvestorVerificationController`, `InvestorWalletController`, `LegalDocumentController`, `PulseController`, `RoleAccessRequestController`, `RoleApplicationController`, `RoleBookmarkController`, `RoleHomeController`, `Settings\AccountClosureController`, `Settings\ProfileController`, `Settings\SecurityController`, `SiteController`, `StaffActivityController`, `StaffApplicationReleaseController`, `StaffAuditReportController`, `StaffAuditorDirectoryController`, `StaffBusinessDirectoryController`, `StaffCartReleaseController`, `StaffComplaintController`, `StaffCoverageController`, `StaffDashboardController`, `StaffDirectoryController`, `StaffDisbursementController`, `StaffExceptionsController`, `StaffHomeController`, `StaffInstitutionDirectoryController`, `StaffInvestorDirectoryController`, `StaffInvestorVerificationController`, `StaffLedgerController`, `StaffMessagingController`, `StaffNotesController`, `StaffPaymentsController`, `StaffPolicyChangeController`, `StaffPrimaryMarketController`, `StaffReconciliationController`, `StaffRoleApplicationController`, `StaffSecondaryMarketController`, `StaffSectionController`, `StaffServicingController`, `StaffStagingMailTesterController`, `StaffStatementAuditReadinessController`, `StaffStatementReviewController`, `StaffSystemHealthController`, `StaffUserDirectoryController` |
-| HTTP — requests | `app/Http/Requests` | 149 | `Auditor\AcceptEngagementTermsRequest`, `Auditor\AmendAuditReportRequest`, `Auditor\AuditorCommandRequest`, `Auditor\AuditorNoticesRequest`, `Auditor\ConfirmAuditStepUpRequest`, `Auditor\DecideAuditReportRequest`, `Auditor\ListAuditJobsRequest`, `Auditor\ResolveAuditAssignmentRequest`, `Auditor\ResolveAuditDisputeRequest`, `Auditor\RespondToAssignmentRequest`, `Auditor\SaveAuditReportStepRequest`, `Auditor\SealAuditReportRequest`, `Auditor\ShowAuditReportOperationRequest`, `Auditor\ShowAuditReportRequest`, `Auditor\ShowAuditResolutionOperationRequest`, `Auditor\ShowAuditorOperationRequest`, `Auditor\StartAuditReportRequest`, `Auditor\SubmitAccreditationRequest`, `Auditor\UpdateAuditorAddressRequest`, `Auditor\UpdateAvailabilityRequest`, `Auditor\UpholdAuditDisputeRequest`, `Auditor\VerifyStatementsRequest`, `Auditor\WithdrawAccreditationRequest`, `Business\BusinessCommandRequest`, `Business\BusinessComplaintMessageRequest`, `Business\BusinessDepositRequest`, `Business\BusinessNoticesRequest`, `Business\BusinessWithdrawRequest`, `Business\CancelCampaignRequest`, `Business\CosignAuditReportRequest`, `Business\CreateApplicationRequest`, `Business\DisputeAuditReportRequest`, `Business\EvaluateApplicationRequest`, `Business\IngestStatementRequest`, `Business\LinkBusinessPayoutAccountRequest`, `Business\ListApplicationsRequest`, `Business\ListStaffApplicationsRequest`, `Business\PayRepaymentRequest`, `Business\PublishApplicationRequest`, `Business\ReleaseApplicationRequest`, `Business\SaveApplicationRequest`, `Business\SaveBusinessContactRequest`, `Business\SaveBusinessProspectusRequest`, `Business\SaveStatementTranscriptionRequest`, `Business\ShowApplicationOperationRequest`, `Business\ShowApplicationRequest`, `Business\ShowAuditCosignOperationRequest`, `Business\ShowAuditReportRequest`, `Business\ShowBusinessHomeRequest`, `Business\ShowBusinessWalletOperationRequest`, `Business\ShowBusinessWalletRequest`, `Business\ShowBusinessWalletStatementRequest`, `Business\SignBusinessProspectusRequest`, `Business\SubmitAcademyTestRequest`, `Business\SubmitApplicationRequest`, `Business\SubmitMonthlyFiguresRequest`, `Business\TickVisitReadyItemRequest`, `Business\UnlinkBusinessPayoutAccountRequest`, `Business\UploadProspectusDocumentRequest`, `Disbursement\DisbursementCommandRequest`, `Disbursement\ListDisbursementsRequest`, `Disbursement\ShowDisbursementOperationRequest`, `Identity\AcceptLegalDocumentsRequest`, `Identity\AddInvestorAccessRequest`, `Identity\ChangeMembershipRequest`, `Identity\RecordStaffPersonRequest`, `Identity\RequestRoleAccessRequest`, `Identity\ResolvePersonRequest`, `Identity\SaveRoleApplicationRequest`, `Identity\SaveRoleBookmarkRequest`, `Identity\SelectActiveRoleRequest`, `Identity\SubmitRoleApplicationRequest`, `Identity\UploadRoleApplicationDocumentRequest`, `Identity\VerifyEmailCodeRequest`, `Investor\CartCheckoutRequest`, `Investor\CartCommandRequest`, `Investor\ComplaintMessageRequest`, `Investor\DepositRequest`, `Investor\LinkPayoutAccountRequest`, `Investor\NoticesRequest`, `Investor\PrimaryCommandRequest`, `Investor\RiskAcknowledgementRequest`, `Investor\SaveVerificationRequest`, `Investor\SecondaryCommandRequest`, `Investor\ShowCartCheckoutRequest`, `Investor\ShowCommitmentRequest`, `Investor\ShowDealsRequest`, `Investor\ShowHoldingRequest`, `Investor\ShowInvestorPageRequest`, `Investor\ShowPortfolioRequest`, `Investor\ShowPrimaryOperationRequest`, `Investor\ShowProfileRequest`, `Investor\ShowWalletOperationRequest`, `Investor\ShowWalletRequest`, `Investor\ShowWalletStatementRequest`, `Investor\SubmitVerificationRequest`, `Investor\UnlinkPayoutAccountRequest`, `Investor\UploadVerificationDocumentRequest`, `Investor\WithdrawRequest`, `Operations\ListChangesRequest`, `Pulse\PreviewBusinessRequest`, `Pulse\PreviewInvestorRequest`, `Pulse\StoreBusinessSignupRequest`, `Pulse\StoreInvestorPledgeRequest`, `Settings\CloseAccountRequest`, `Settings\LoginAlertsUpdateRequest`, `Settings\PasswordUpdateRequest`, `Settings\ProfileUpdateRequest`, `Settings\TwoFactorAuthenticationRequest`, `Site\StoreSiteBusinessRequest`, `Site\StoreSiteInvestorRequest`, `Site\StoreSiteWaitlistRequest`, `Staff\AddStagingMailTesterRequest`, `Staff\AnswerComplaintRequest`, `Staff\CheckSystemHealthRequest`, `Staff\DecideAuditorLicenceRequest`, `Staff\DecideInvestorVerificationRequest`, `Staff\DecidePolicyChangeRequest`, `Staff\DecideRoleApplicationRequest`, `Staff\GrantStaffAccessRequest`, `Staff\ListActivityTrailRequest`, `Staff\ListAuditReportRegisterRequest`, `Staff\ListAuditorDirectoryRequest`, `Staff\ListBusinessDirectoryRequest`, `Staff\ListComplaintsRequest`, `Staff\ListCoverageRequest`, `Staff\ListExceptionsRequest`, `Staff\ListInstitutionDirectoryRequest`, `Staff\ListInvestorDirectoryRequest`, `Staff\ListInvestorVerificationsRequest`, `Staff\ListLedgerRequest`, `Staff\ListMessageHistoryRequest`, `Staff\ListNotesRequest`, `Staff\ListPaymentsRequest`, `Staff\ListPrimaryMarketRequest`, `Staff\ListServicingRequest`, `Staff\ListStaffDirectoryRequest`, `Staff\ListUserDirectoryRequest`, `Staff\OnboardBusinessRequest`, `Staff\OverseeSecondaryMarketRequest`, `Staff\ProposePolicyChangeRequest`, `Staff\RecordAuditorIndependenceRequest`, `Staff\RemoveStagingMailTesterRequest`, `Staff\RequestFlashAuditRequest`, `Staff\RequestStatementReviewRequest`, `Staff\RetryCartReleaseRequest`, `Staff\SetStaffAccessRequest`, `Staff\ShowReconciliationRequest`, `Staff\ShowStaffDashboardRequest` |
-| HTTP — resources | `app/Http/Resources` | 87 | `AccountClosureResource`, `AuditDisputeResource`, `AuditOperationsResource`, `AuditorAccreditationResource`, `AuditorConflictsResource`, `AuditorEngagementResource`, `AuditorEngagementSummaryResource`, `AuditorFileResource`, `AuditorHomeResource`, `AuditorJobsResource`, `AuditorNoticesResource`, `AuditorPortfolioResource`, `AuditorProcedureResource`, `AuditorProfileResource`, `BusinessAcademyModuleResource`, `BusinessAcademyResource`, `BusinessApplicationResource`, `BusinessApplicationsResource`, `BusinessAuditPrepResource`, `BusinessAuditReportResource`, `BusinessCampaignResource`, `BusinessHomeResource`, `BusinessMarketResource`, `BusinessMonthlyFiguresResource`, `BusinessNoticesResource`, `BusinessProfileResource`, `BusinessProspectusResource`, `BusinessPublicationResource`, `BusinessRatingResource`, `BusinessReadinessResource`, `BusinessRepaymentsResource`, `BusinessReportsResource`, `BusinessStatementsResource`, `BusinessWalletResource`, `ChangeFeedResource`, `IdentityContextResource`, `IdentityMutationResource`, `InvestorCartResource`, `InvestorCheckoutResource`, `InvestorCommitmentResource`, `InvestorDealsResource`, `InvestorHoldingResource`, `InvestorLotResource`, `InvestorMarketResource`, `InvestorNoticesResource`, `InvestorPortfolioResource`, `InvestorProfileResource`, `InvestorProspectusResource`, `InvestorShellPageResource`, `InvestorVerificationResource`, `InvestorVerifiedResource`, `InvestorWalletResource`, `OperationResource`, `PulseBusinessPreviewResource`, `PulseBusinessSignupReceiptResource`, `PulseInvestorPreviewResource`, `PulseInvestorSignupReceiptResource`, `PulseListingResource`, `PulsePageResource`, `PulsePolicyResource`, `RoleBookmarkResource`, `StaffAccessResource`, `StaffActivityResource`, `StaffApplicationReleaseResource`, `StaffApplicationsResource`, `StaffAuditReportRegisterResource`, `StaffAuditorDirectoryResource`, `StaffBusinessDirectoryResource`, `StaffComplaintsResource`, `StaffCoverageResource`, `StaffDashboardResource`, `StaffDirectoryResource`, `StaffDisbursementsResource`, `StaffExceptionsResource`, `StaffInvestorDirectoryResource`, `StaffInvestorVerificationsResource`, `StaffLedgerResource`, `StaffMessagingResource`, `StaffNavigationResource`, `StaffNotesResource`, `StaffPaymentsResource`, `StaffPrimaryMarketResource`, `StaffReconciliationResource`, `StaffStagingMailTestersResource`, `StaffSystemHealthResource`, `StaffViewerResource`, `StatementTranscriptionDraftResource` |
+| Domain | `app/Domain` | 134 | `Auditor\AccreditationCertificate`, `Auditor\AccreditationProfile`, `Auditor\AccreditationView`, `Auditor\AuditAssignmentClock`, `Auditor\AuditEngagementDocuments`, `Auditor\AuditEngagementState`, `Auditor\AuditMonthlyFacts`, `Auditor\AuditProcedure`, `Auditor\AuditReadPolicy`, `Auditor\AuditReportDecision`, `Auditor\AuditReportWindow`, `Auditor\AuditSourceFacts`, `Auditor\AuditVariance`, `Auditor\AuditorDispatch`, `Auditor\AuditorIndependence`, `Auditor\AuditorStanding`, `Auditor\FlashFieldVisit`, `Auditor\MonthlyReportReview`, `Auditor\VerifiedAuditLocation`, `Auditor\VisitReadyChecklist`, `Auditor\Wgs84Distance`, `Business\ApplicationAcceptance`, `Business\ApplicationDraft`, `Business\ApplicationEvidence`, `Business\BusinessContact`, `Business\MandateAuthority`, `Business\MonthlySubmission`, `Business\OnboardingPace`, `Business\PhotoBytes`, `Business\ProspectusDocument`, `Business\ProspectusDraft`, `Business\ProspectusGates`, `Business\ReadinessAcademy`, `Business\ReadinessMilestones`, `Business\ReadinessRequirements`, `Business\ReadinessSignals`, `Business\ReadinessStage`, `Business\RepeatRaiseWait`, `Disbursement\DisbursementReason`, `Disbursement\DisbursementState`, `Disbursement\DisbursementViolation`, `Disbursement\IntentDigest`, `Disbursement\IssueSchedule`, `Disbursement\PayoutOutcome`, `Disbursement\PlatformFee`, `Disbursement\Reconciliation`, `Disbursement\V41PlatformFee`, `Evidence\StatementAuditReview`, `Evidence\StatementReconciliation`, `Evidence\StatementSource`, `Identity\ActiveRolePolicy`, `Identity\BookmarkDestination`, `Identity\Complaint`, `Identity\ConsentDocuments`, `Identity\DeviceLabel`, `Identity\IdentityViolation`, `Identity\InstitutionalInvestorTerms`, `Identity\InvestorAccessTerms`, `Identity\InvestorVerificationCase`, `Identity\LegalDocument`, `Identity\MembershipTransitions`, `Identity\OnboardingHub`, `Identity\PartyNoticeKind`, `Identity\RevisionItems`, `Identity\RoleAccess`, `Identity\RoleApplicationCase`, `Identity\RwandaAddress`, `Identity\SandboxNotice`, `Identity\StaffPermission`, `Identity\VerificationDocument`, `Map\NearbyAlertLimits`, `Map\SitePin`, `Operations\ChangeCursor`, `Operations\ChangeScope`, `Operations\CommandRejection`, `Operations\MarketBalance`, `Operations\OperationResult`, `Operations\PolicyChange`, `Operations\RaiseFlow`, `Operations\ReconciliationBalances`, `Operations\SandboxMeasures`, `Operations\StatementBalance`, `Perks\PerkAffordability`, `Perks\PerkTerms`, `Primary\AutomaticAllocation`, `Primary\EarningsFeeBand`, `Primary\FundingAdmission`, `Primary\InvestingStyle`, `Primary\PrimaryDisclosure`, `Primary\PrimaryReservation`, `Primary\PrimaryTerms`, `Primary\PrimaryViolation`, `Primary\RepaymentComponentAllocation`, `Primary\ReservationWindow`, `Primary\RiskStatements`, `Primary\UnitOrdinals`, `Primary\UnitRights`, `Primary\V41RepaymentAllocation`, `Pulse\PulseSector`, `Pulse\PulseUnderwriting`, `Secondary\HoldingLot`, `Secondary\PriceCap`, `Secondary\Quantity`, `Secondary\SecondaryListing`, `Secondary\SecondaryTerms`, `Secondary\SecondaryViolation`, `Secondary\SettlementQuote`, `Secondary\TradingWindow`, `Underwriting\AcceptedExposure`, `Underwriting\ApplicationUnderwriting`, `Underwriting\BorrowerCreditFacts`, `Underwriting\BusinessScoreView`, `Underwriting\CashFlowEvidence`, `Underwriting\EngineScorecard`, `Underwriting\ExactFinancialValue`, `Underwriting\FlatReturnPricing`, `Underwriting\LoanCapacity`, `Underwriting\LoanSchedule`, `Underwriting\UnderwritingObservationWindow`, `Underwriting\UnderwritingViolation`, `Underwriting\V41LoanCapacity`, `Underwriting\V41NoteSchedule`, `Underwriting\V41RateTable`, `Wallet\AccountRestriction`, `Wallet\DepositOutcome`, `Wallet\DepositPolicyTerms`, `Wallet\JournalEntry`, `Wallet\JournalLine`, `Wallet\PayoutAccount`, `Wallet\PrimaryPosting`, `Wallet\WalletBalance`, `Wallet\WalletMoney`, `Wallet\WalletViolation`, `Wallet\WithdrawalTerms` |
+| Application | `app/Application` | 545 | `Auditor\AcceptAuditEngagementTerms`, `Auditor\AdvanceAuditAssignment`, `Auditor\AdvanceExpiredAuditOffers`, `Auditor\AmendAuditReport`, `Auditor\BrowseAuditCoverage`, `Auditor\BrowseAuditOperations`, `Auditor\BrowseAuditReportRegister`, `Auditor\BrowseAuditorDirectory`, `Auditor\BuildAuditReportPreview`, `Auditor\ConfirmAuditStepUp`, `Auditor\Contracts\AuditAssignmentStore`, `Auditor\Contracts\AuditCoverage`, `Auditor\Contracts\AuditDispatchAlerts`, `Auditor\Contracts\AuditEngagementStore`, `Auditor\Contracts\AuditLedgerEvidence`, `Auditor\Contracts\AuditLedgerExtractionQueue`, `Auditor\Contracts\AuditLocationStore`, `Auditor\Contracts\AuditReportCryptography`, `Auditor\Contracts\AuditReportLifecycle`, `Auditor\Contracts\AuditReportPublicationStore`, `Auditor\Contracts\AuditReportRegisterStore`, `Auditor\Contracts\AuditReportStore`, `Auditor\Contracts\AuditSourceFactsStore`, `Auditor\Contracts\AuditStepUp`, `Auditor\Contracts\AuditorDirectoryStore`, `Auditor\Contracts\AuditorEarningsStore`, `Auditor\Contracts\AuditorFiledReportStore`, `Auditor\Contracts\AuditorProfileStore`, `Auditor\Contracts\AuditorPulse`, `Auditor\Contracts\BusinessAuditActivity`, `Auditor\Contracts\FlashAuditVisitStore`, `Auditor\Contracts\MonthlyAuditBusinesses`, `Auditor\Contracts\NoteAuditPartner`, `Auditor\Contracts\PartnerPay`, `Auditor\Contracts\PublishedApplicationReport`, `Auditor\Contracts\PublishedMonthlyReports`, `Auditor\CosignAuditReport`, `Auditor\DecideAuditReport`, `Auditor\DeclareAuditorIndependence`, `Auditor\DescribeAuditJobOffers`, `Auditor\FindAuditAssignmentOperation`, `Auditor\FindAuditCosignOperation`, `Auditor\FindAuditEngagementOperation`, `Auditor\FindAuditReportOperation`, `Auditor\FindAuditResolutionOperation`, `Auditor\FindAuditorOperation`, `Auditor\GetAssignmentAuditReport`, `Auditor\GetAuditAssignment`, `Auditor\GetAuditEngagementSummary`, `Auditor\GetAuditEngagementTerms`, `Auditor\GetAuditLocation`, `Auditor\GetAuditOperationsCase`, `Auditor\GetAuditProcedure`, `Auditor\GetAuditProcedureSources`, `Auditor\GetAuditReport`, `Auditor\GetAuditSiteContact`, `Auditor\GetAuditSourceFacts`, `Auditor\GetAuditStatementReview`, `Auditor\GetAuditorAccreditation`, `Auditor\GetAuditorCoverage`, `Auditor\GetAuditorEarnings`, `Auditor\GetAuditorProfile`, `Auditor\GetAuditorPulse`, `Auditor\GetBusinessAuditEngagement`, `Auditor\GetBusinessAuditReport`, `Auditor\GetFlashAuditVisit`, `Auditor\GetOwnAuditConflict`, `Auditor\IngestAuditLedger`, `Auditor\ListAuditJobs`, `Auditor\ListAuditorDeclarations`, `Auditor\ListAuditorFiledReports`, `Auditor\ListOwnAuditConflicts`, `Auditor\ManageBusinessAudit`, `Auditor\MarkAuditLocationMoved`, `Auditor\ProjectAuditAssignmentOperation`, `Auditor\PublishedAuditEngagementTerms`, `Auditor\ReadAuditLedger`, `Auditor\ReadAuditorCertificate`, `Auditor\ReadFlashAuditPhoto`, `Auditor\RecordAuditEngagementTerms`, `Auditor\RecordAuditorStanding`, `Auditor\RecordFlashAuditVisitStep`, `Auditor\RecordIsolatedAuditSourceFacts`, `Auditor\RemindAccreditationRenewals`, `Auditor\RemindAuditReport`, `Auditor\RequestArrearsVisit`, `Auditor\RequestAuditAssignment`, `Auditor\RequestFlashAudits`, `Auditor\RequestMonthlyAudits`, `Auditor\ResolveAuditAssignment`, `Auditor\RespondToAuditAssignment`, `Auditor\ReviewAuditPublication`, `Auditor\RuleAuditorIndependence`, `Auditor\SaveAuditReportStep`, `Auditor\SealAuditReport`, `Auditor\SealedAuditReportDocument`, `Auditor\SetAuditorAddress`, `Auditor\SetAuditorAvailability`, `Auditor\StartAuditReport`, `Auditor\SubmitAuditorAccreditation`, `Auditor\TakeFlashAuditPhoto`, `Auditor\VerifyAuditLocation`, `Auditor\VerifyAuditReportSeal`, `Auditor\WithAcceptedAuditAssignment`, `Auditor\WithCurrentAuditAssignment`, `Auditor\WithdrawAuditorAccreditation`, `Business\BrowseBusinessDirectory`, `Business\BusinessAcademySyllabus`, `Business\CloseUnreleasableApplications`, `Business\ConfigureBusinessAuthority`, `Business\Contracts\AcademyAttemptStore`, `Business\Contracts\AcademyContent`, `Business\Contracts\AcceptedApplicationStore`, `Business\Contracts\ApplicationClosures`, `Business\Contracts\AuditedRaises`, `Business\Contracts\BusinessApplicationStore`, `Business\Contracts\BusinessAuditWindows`, `Business\Contracts\BusinessAuthorityStore`, `Business\Contracts\BusinessCampaignStore`, `Business\Contracts\BusinessConnections`, `Business\Contracts\BusinessContacts`, `Business\Contracts\BusinessCreditFactsStore`, `Business\Contracts\BusinessDirectoryStore`, `Business\Contracts\BusinessExposureStore`, `Business\Contracts\BusinessMandatesInForce`, `Business\Contracts\BusinessNoticeAudience`, `Business\Contracts\BusinessPhotos`, `Business\Contracts\BusinessProspectuses`, `Business\Contracts\BusinessWaitlist`, `Business\Contracts\CampaignClosureEvidence`, `Business\Contracts\CampaignTitles`, `Business\Contracts\EnteredBusinesses`, `Business\Contracts\HeldVisitDocuments`, `Business\Contracts\InvestorDealCatalogue`, `Business\Contracts\MonthlySubmissionStore`, `Business\Contracts\NoteInstalmentPayments`, `Business\Contracts\NoteServicing`, `Business\Contracts\PrimaryCampaignSource`, `Business\Contracts\PublishedCampaignEvidence`, `Business\Contracts\ReadinessRequirementStore`, `Business\Contracts\RepeatRaiseHistory`, `Business\Contracts\ScheduledRaises`, `Business\Contracts\ServicingPayouts`, `Business\Contracts\ServicingRecord`, `Business\Contracts\ServicingStatements`, `Business\Contracts\StaffApplicationQueue`, `Business\Contracts\UpcomingInstalments`, `Business\Contracts\VisitReadyTicks`, `Business\CreateBusinessApplication`, `Business\EvaluateBusinessApplication`, `Business\EvaluateBusinessReadiness`, `Business\FindBusinessOperation`, `Business\GetAuditApplication`, `Business\GetBusinessAcademy`, `Business\GetBusinessApplication`, `Business\GetBusinessApplicationPage`, `Business\GetBusinessApplicationQuote`, `Business\GetBusinessApplicationReview`, `Business\GetBusinessHome`, `Business\GetBusinessMarket`, `Business\GetBusinessPhoto`, `Business\GetBusinessProfile`, `Business\GetBusinessProspectus`, `Business\GetBusinessReadiness`, `Business\GetBusinessRepayments`, `Business\GetBusinessReports`, `Business\GetCurrentBusinessApplication`, `Business\GetInvestorProspectus`, `Business\GetMonthlyFigures`, `Business\GetStaffBusinessReadiness`, `Business\LeaveBusinessWaitlist`, `Business\ListBusinessApplications`, `Business\ListStaffApplications`, `Business\ManageBusinessCampaigns`, `Business\OnboardBusiness`, `Business\OnboardingWaitlist`, `Business\PaceBusinessOnboarding`, `Business\ProjectBusinessApplicationOperation`, `Business\ReadBusinessNotices`, `Business\RecordIsolatedBusinessCreditFacts`, `Business\RecordReadinessConfirmation`, `Business\RemindVisitReady`, `Business\SaveBusinessApplication`, `Business\SaveBusinessContact`, `Business\SaveBusinessProspectus`, `Business\ServicingQuote`, `Business\SignBusinessProspectus`, `Business\SubmitAcademyTest`, `Business\SubmitBusinessApplication`, `Business\SubmitMonthlyFigures`, `Business\TickVisitReadyItem`, `Business\UploadProspectusDocument`, `Business\WithAuditApplicationBinding`, `Business\WithBusinessAuthority`, `Business\WithBusinessReview`, `Disbursement\ClosingEvidence`, `Disbursement\Contracts\DisbursedCampaigns`, `Disbursement\Contracts\DisbursementClosingEvidence`, `Disbursement\Contracts\DisbursementFeeFacts`, `Disbursement\Contracts\DisbursementPayoutLedger`, `Disbursement\Contracts\DisbursementStore`, `Disbursement\Contracts\FundedCampaigns`, `Disbursement\Contracts\PayoutDestinations`, `Disbursement\Contracts\PayoutProvider`, `Disbursement\Contracts\PlatformFeeLedger`, `Disbursement\Contracts\SimulatedRaiseFunding`, `Disbursement\Contracts\SyntheticDisbursementFixtures`, `Disbursement\Contracts\SyntheticPayoutScripts`, `Disbursement\DispatchDisbursements`, `Disbursement\FailedClosing`, `Disbursement\FundedCampaign`, `Disbursement\FundedCampaignRef`, `Disbursement\FundedCommitment`, `Disbursement\IssueInstruction`, `Disbursement\ManageDisbursements`, `Disbursement\OpenFundedDisbursements`, `Disbursement\PayoutInstruction`, `Disbursement\RecheckResult`, `Disbursement\ReconcileDisbursements`, `Disbursement\RecordPayoutEvent`, `Disbursement\SyntheticDisbursementGuard`, `Disbursement\VerifiedDestination`, `Disbursement\VerifiedPayoutEvent`, `Environment\Contracts\DemoFixtureStore`, `Environment\Contracts\StagingMailTesterStore`, `Environment\EnvironmentIsolation`, `Environment\ManageStagingMailTesters`, `Environment\ResetDemoFixtures`, `Environment\StagingMailAllowance`, `Environment\StagingMailGuard`, `Environment\UatMoneySimulation`, `Evidence\Contracts\StatementExtractionQueue`, `Evidence\Contracts\StatementReviews`, `Evidence\Contracts\StatementStore`, `Evidence\Contracts\StatementTextExtractor`, `Evidence\FindStatementOperation`, `Evidence\FindStatementReviewOperation`, `Evidence\FindStatementVerificationOperation`, `Evidence\GetAuditStatementVerification`, `Evidence\GetAuditStatements`, `Evidence\GetAuditTranscription`, `Evidence\GetStaffStatementAuditReadiness`, `Evidence\GetStatementAuditReadiness`, `Evidence\GetStatementEvidence`, `Evidence\GetStatementTranscription`, `Evidence\GetStatementTranscriptionDraft`, `Evidence\GetStatementVerification`, `Evidence\IngestStatement`, `Evidence\ReadAuditStatement`, `Evidence\ReadStatementOriginal`, `Evidence\RecordStatementTranscription`, `Evidence\RecordStatementVerification`, `Evidence\RequestStatementReview`, `Evidence\RequestStatementReviewAutomatically`, `Evidence\WithBusinessStatementVerification`, `Identity\AcceptLegalDocuments`, `Identity\AcknowledgeComplaint`, `Identity\AddInvestorAccess`, `Identity\AnswerComplaint`, `Identity\ApplyForRole`, `Identity\ApproveStaffAccess`, `Identity\ApproveStaffRecovery`, `Identity\AuthorizeActiveRole`, `Identity\AuthorizeEntityRole`, `Identity\AuthorizeStaffPermission`, `Identity\BrowseComplaints`, `Identity\BrowseInstitutionDirectory`, `Identity\BrowseInvestorDirectory`, `Identity\BrowseMessageHistory`, `Identity\BrowseRoleAccessRequests`, `Identity\BrowseStaffDirectory`, `Identity\BrowseUserDirectory`, `Identity\ChangeMembership`, `Identity\CloseAccount`, `Identity\ConfigureIdentityOperator`, `Identity\ConfigureStaffAccess`, `Identity\Contracts\AccountClosures`, `Identity\Contracts\AccountDevices`, `Identity\Contracts\AccountFreezes`, `Identity\Contracts\AccountPulse`, `Identity\Contracts\AccountRecoveries`, `Identity\Contracts\Authenticator`, `Identity\Contracts\ComplaintAlerts`, `Identity\Contracts\Complaints`, `Identity\Contracts\ConsentCatalog`, `Identity\Contracts\IdentityAccessStore`, `Identity\Contracts\IdentityRepository`, `Identity\Contracts\InstitutionDirectoryStore`, `Identity\Contracts\InstitutionalInvestors`, `Identity\Contracts\InvestorDirectoryStore`, `Identity\Contracts\InvestorVerificationReviewStore`, `Identity\Contracts\InvestorVerificationStore`, `Identity\Contracts\LegalConsents`, `Identity\Contracts\LegalDocumentLibrary`, `Identity\Contracts\OnboardingFacts`, `Identity\Contracts\PartyNotices`, `Identity\Contracts\RoleAccessRequests`, `Identity\Contracts\RoleApplicationStore`, `Identity\Contracts\ScreeningCases`, `Identity\Contracts\ScreeningLists`, `Identity\Contracts\StaffDirectoryStore`, `Identity\Contracts\UserDirectoryStore`, `Identity\EmailVerificationCode`, `Identity\EnterSoleApp`, `Identity\EscalateComplaint`, `Identity\FreezeAccount`, `Identity\GetAccountPulse`, `Identity\GetIdentityContext`, `Identity\GetInvestorVerification`, `Identity\GetOnboardingHub`, `Identity\GetRoleBookmark`, `Identity\GetStaffAccess`, `Identity\GrantRequestedAuditorAccess`, `Identity\GrantStaffAccess`, `Identity\LegalDocuments`, `Identity\ListBusinessComplaints`, `Identity\ListInvestorComplaints`, `Identity\NoticePasswordChange`, `Identity\NotifyComplaintBreaches`, `Identity\OpenComplaint`, `Identity\ReadPartyNotices`, `Identity\RecognizeSignInDevice`, `Identity\RecordConsentRelease`, `Identity\RecordStaffPerson`, `Identity\RecoverAccount`, `Identity\RegisterIdentity`, `Identity\ReplyToComplaint`, `Identity\RequestRoleAccess`, `Identity\RequestStaffRecovery`, `Identity\ResolveVerifiedOrganization`, `Identity\ResolveVerifiedPerson`, `Identity\ReviewInvestorVerifications`, `Identity\ReviewRoleApplications`, `Identity\SaveInvestorVerification`, `Identity\SaveRoleBookmark`, `Identity\SelectActiveRole`, `Identity\SetStaffAccess`, `Identity\StaffAccessRefused`, `Identity\SubmitInvestorVerification`, `Identity\UploadInvestorVerificationDocument`, `Identity\VerifyAuthenticator`, `Identity\VerifyInvestorIdentity`, `Identity\WithCurrentConsent`, `Identity\WithVerifiedParties`, `Map\Contracts\BusinessSites`, `Map\Contracts\MapUsage`, `Map\Contracts\NearbyAlertRecords`, `Map\DistrictCentres`, `Map\GetPortfolioMap`, `Map\ManageBusinessSites`, `Map\MapPerkMeasures`, `Map\NearbyAlerts`, `Operations\BrowseActivityTrail`, `Operations\BrowseExceptions`, `Operations\BrowseLedger`, `Operations\BrowseNotes`, `Operations\BrowseOperationsDashboard`, `Operations\BrowsePayments`, `Operations\BrowsePrimaryMarket`, `Operations\BrowseReconciliation`, `Operations\BrowseStaffServicing`, `Operations\ChangePlatformPolicies`, `Operations\CheckSystemHealth`, `Operations\ConfirmScreeningMatch`, `Operations\Contracts\AccountHolds`, `Operations\Contracts\ActivityTrailStore`, `Operations\Contracts\AuthoritativeClearingStatements`, `Operations\Contracts\Broadcasts`, `Operations\Contracts\CanonicalJson`, `Operations\Contracts\ChangeFeed`, `Operations\Contracts\ExceptionActions`, `Operations\Contracts\LedgerCorrections`, `Operations\Contracts\LedgerJournal`, `Operations\Contracts\MarketBalanceAlerts`, `Operations\Contracts\MarketBalanceStore`, `Operations\Contracts\OperationJournal`, `Operations\Contracts\OperationRecords`, `Operations\Contracts\OperationsDashboardStore`, `Operations\Contracts\OverdueAudits`, `Operations\Contracts\Par30Alerts`, `Operations\Contracts\PolicyChangeStore`, `Operations\Contracts\PolicySettings`, `Operations\Contracts\RaiseFlowRecords`, `Operations\Contracts\ReconciliationStore`, `Operations\Contracts\ReconciliationVarianceAlerts`, `Operations\Contracts\ReconciliationVariances`, `Operations\Contracts\SandboxMeasureStore`, `Operations\Contracts\StaffServicingStore`, `Operations\Contracts\UnpaidFundedRaises`, `Operations\CorrectLedgerEntry`, `Operations\DeliverBroadcasts`, `Operations\EngineSettings`, `Operations\HandleException`, `Operations\MeasureMarketBalance`, `Operations\MeasureSandbox`, `Operations\PlatformPolicies`, `Operations\RaiseInternalArrearsAlert`, `Operations\ReadChanges`, `Operations\ReadMarketBalance`, `Operations\ReadRaiseFlow`, `Operations\ReadSandboxUsage`, `Operations\RecordReconciliationDay`, `Operations\RefusalAsFieldError`, `Operations\SendBroadcast`, `Perks\Contracts\InvestorPerks`, `Perks\Contracts\PerkClaims`, `Perks\Contracts\PerkRedemptions`, `Perks\ManageInvestorPerks`, `Perks\PerkChoiceRequired`, `Perks\RedeemPerks`, `Perks\ReviewPerkClaims`, `Primary\AcknowledgeInvestorRisks`, `Primary\CartQuoteDisclosure`, `Primary\Contracts\AutomaticInvestingStore`, `Primary\Contracts\BusinessHolders`, `Primary\Contracts\CampaignCommitments`, `Primary\Contracts\CampaignDisbursementProgress`, `Primary\Contracts\CampaignFundingEvidence`, `Primary\Contracts\CampaignReservationSummary`, `Primary\Contracts\CartCheckouts`, `Primary\Contracts\CartSettlementAlerts`, `Primary\Contracts\FundedPurchaseChanges`, `Primary\Contracts\HeldNoteCapital`, `Primary\Contracts\HoldingPayouts`, `Primary\Contracts\HoldingSource`, `Primary\Contracts\InvestorCart`, `Primary\Contracts\InvestorCartQuotes`, `Primary\Contracts\InvestorCheckoutFacts`, `Primary\Contracts\InvestorHoldings`, `Primary\Contracts\IssuedHoldingEvidence`, `Primary\Contracts\PrimaryAdmission`, `Primary\Contracts\PrimaryCheckout`, `Primary\Contracts\PrimaryCommitmentView`, `Primary\Contracts\PrimaryFunding`, `Primary\Contracts\PrimaryPurchaseIndex`, `Primary\Contracts\PrimaryReservations`, `Primary\Contracts\RetainedNoteSchedules`, `Primary\Contracts\RiskAcknowledgements`, `Primary\ExpireReservations`, `Primary\GetInvestorCart`, `Primary\GetInvestorCheckout`, `Primary\GetInvestorCommitment`, `Primary\GetInvestorDeals`, `Primary\GetInvestorHolding`, `Primary\GetInvestorLot`, `Primary\GetInvestorPortfolio`, `Primary\GetInvestorProfile`, `Primary\GetInvestorViewer`, `Primary\GetRetainedNoteSchedule`, `Primary\HoldingFigures`, `Primary\ManageAutomaticInvesting`, `Primary\ManageInvestorCart`, `Primary\ManagePrimaryCheckout`, `Primary\OpenScheduledRaises`, `Primary\PrimaryCampaignReturns`, `Primary\PrimaryFundingCandidate`, `Primary\QuoteInvestorCart`, `Primary\ReadAutomaticInvestingAdoption`, `Primary\ReadyAutomaticMoney`, `Primary\RemindAutomaticInvestingBudgets`, `Primary\ReservationConfirmation`, `Primary\ReservationRefund`, `Primary\ReservationRelease`, `Primary\ReserveInvestorCart`, `Primary\ReservedCheckout`, `Primary\ResolveStuckCartRelease`, `Primary\RetainedHoldingSchedule`, `Primary\RetainedNoteInstalment`, `Primary\RetainedNoteSchedule`, `Primary\RunAutomaticInvesting`, `Pulse\Contracts\PulseSignupRepository`, `Pulse\GetPulsePage`, `Pulse\PreviewPulseBusiness`, `Pulse\PreviewPulseInvestor`, `Pulse\RegisterPulseBusiness`, `Pulse\RegisterPulseInvestor`, `Pulse\RegisterSiteBusiness`, `Pulse\RegisterSiteInvestor`, `Pulse\RegisterSiteWaitlist`, `Secondary\Contracts\NoteUnitHolders`, `Secondary\Contracts\SecondaryBoard`, `Secondary\Contracts\SecondaryLedger`, `Secondary\Contracts\SecondaryMarket`, `Secondary\Contracts\SecondaryMarketSweep`, `Secondary\Contracts\SecondaryNotes`, `Secondary\Contracts\SecondaryOversight`, `Secondary\GetInvestorMarket`, `Secondary\OverseeSecondaryMarket`, `Secondary\TradeOnSecondaryMarket`, `Wallet\ApplyBusinessProviderOutcome`, `Wallet\ApplyBusinessWithdrawalOutcome`, `Wallet\ApplyProviderOutcome`, `Wallet\ApplyWithdrawalOutcome`, `Wallet\CommittedCash`, `Wallet\Contracts\BusinessPayoutAccounts`, `Wallet\Contracts\BusinessWalletStore`, `Wallet\Contracts\BusinessWithdrawals`, `Wallet\Contracts\DepositProvider`, `Wallet\Contracts\NoteRepayments`, `Wallet\Contracts\PayoutAccountVerifier`, `Wallet\Contracts\PayoutAccounts`, `Wallet\Contracts\PrimaryCashReceipts`, `Wallet\Contracts\PrimaryCommittedCash`, `Wallet\Contracts\PrimaryReturnedCash`, `Wallet\Contracts\SyntheticEventSigner`, `Wallet\Contracts\SyntheticSettlement`, `Wallet\Contracts\SyntheticWalletFixtures`, `Wallet\Contracts\SyntheticWalletTesters`, `Wallet\Contracts\SyntheticWithdrawalSigner`, `Wallet\Contracts\WalletPostings`, `Wallet\Contracts\WalletStore`, `Wallet\Contracts\WithdrawalProvider`, `Wallet\DepositInstruction`, `Wallet\DispatchBusinessDeposits`, `Wallet\DispatchBusinessWithdrawals`, `Wallet\DispatchDepositIntents`, `Wallet\DispatchWithdrawals`, `Wallet\FindBusinessRepaymentOperation`, `Wallet\FindBusinessWalletOperation`, `Wallet\FindWalletOperation`, `Wallet\GetBusinessWallet`, `Wallet\GetBusinessWalletStatement`, `Wallet\GetInvestorWallet`, `Wallet\GetInvestorWalletStatement`, `Wallet\LinkBusinessPayoutAccount`, `Wallet\LinkPayoutAccount`, `Wallet\LockedWallet`, `Wallet\MoveSaleProceeds`, `Wallet\PayBusinessRepayment`, `Wallet\PostingCause`, `Wallet\PostingReceipt`, `Wallet\PostingSource`, `Wallet\RecordBusinessDeposit`, `Wallet\RecordBusinessWithdrawal`, `Wallet\RecordDepositIntent`, `Wallet\RecordWithdrawal`, `Wallet\ReturnedCash`, `Wallet\SyntheticDepositAdmission`, `Wallet\SyntheticWalletGuard`, `Wallet\UnlinkBusinessPayoutAccount`, `Wallet\UnlinkPayoutAccount`, `Wallet\VerifiedDepositEvent`, `Wallet\VerifiedWithdrawalEvent`, `Wallet\WalletStatementDocument`, `Wallet\WithdrawalInstruction` |
+| Infrastructure | `app/Infrastructure` | 204 | `Auditor\EloquentAuditAssignmentStore`, `Auditor\EloquentAuditCoverage`, `Auditor\EloquentAuditEngagementStore`, `Auditor\EloquentAuditLedgerEvidence`, `Auditor\EloquentAuditLedgerExtractionQueue`, `Auditor\EloquentAuditLocationStore`, `Auditor\EloquentAuditReportLifecycle`, `Auditor\EloquentAuditReportPublicationStore`, `Auditor\EloquentAuditReportRegisterStore`, `Auditor\EloquentAuditReportStore`, `Auditor\EloquentAuditSourceFactsStore`, `Auditor\EloquentAuditStepUp`, `Auditor\EloquentAuditorDirectoryStore`, `Auditor\EloquentAuditorEarningsStore`, `Auditor\EloquentAuditorFiledReportStore`, `Auditor\EloquentAuditorProfileStore`, `Auditor\EloquentAuditorPulse`, `Auditor\EloquentBusinessAuditActivity`, `Auditor\EloquentBusinessAuditWindows`, `Auditor\EloquentEnteredBusinesses`, `Auditor\EloquentFlashAuditVisitStore`, `Auditor\EloquentMonthlyAuditBusinesses`, `Auditor\EloquentNoteAuditPartner`, `Auditor\EloquentOverdueAudits`, `Auditor\EloquentPartnerPay`, `Auditor\JoseAuditReportCryptography`, `Auditor\SealedAuditCertificates`, `Business\CampaignProgress`, `Business\EloquentAcademyAttemptStore`, `Business\EloquentApplicationClosures`, `Business\EloquentBusinessApplicationStore`, `Business\EloquentBusinessAuthorityStore`, `Business\EloquentBusinessCampaignStore`, `Business\EloquentBusinessConnections`, `Business\EloquentBusinessContacts`, `Business\EloquentBusinessCreditFactsStore`, `Business\EloquentBusinessDirectoryStore`, `Business\EloquentBusinessExposureReservations`, `Business\EloquentBusinessMandatesInForce`, `Business\EloquentBusinessNoticeAudience`, `Business\EloquentBusinessPhotos`, `Business\EloquentBusinessProspectuses`, `Business\EloquentBusinessWaitlist`, `Business\EloquentMonthlySubmissionStore`, `Business\EloquentPrimaryCampaignSource`, `Business\EloquentReadinessRequirementStore`, `Business\EloquentRepeatRaiseHistory`, `Business\EloquentStaffApplicationQueue`, `Business\EloquentVisitReadyTicks`, `Business\FileAcademyContent`, `Business\IssuedNoteInstalments`, `Business\Map\EloquentBusinessSites`, `Business\Map\EloquentMapUsage`, `Business\Map\EloquentNearbyAlertRecords`, `Business\Operations\EloquentMarketBalanceStore`, `Business\Operations\EloquentRaiseFlowRecords`, `Business\Operations\EloquentSandboxMeasureStore`, `Business\Perks\EloquentInvestorPerks`, `Business\Perks\EloquentPerkClaims`, `Business\Perks\EloquentPerkRedemptions`, `Business\PublishedCampaignTitles`, `Business\RetainedAuditedRaises`, `Business\RetainedCampaignClosures`, `Business\RetainedCampaignPublication`, `Business\RetainedFundedCampaignFacts`, `Business\RetainedInvestorDeals`, `Business\RetainedStaffUnderwritingBasis`, `Business\SimulatedCommittedRaiseFunding`, `Business\UnavailableNoteServicing`, `Business\UnavailableServicingRecord`, `Disbursement\EloquentCampaignDisbursementProgress`, `Disbursement\EloquentDisbursedCampaigns`, `Disbursement\EloquentDisbursementClosingEvidence`, `Disbursement\EloquentDisbursementFeeFacts`, `Disbursement\EloquentDisbursementStore`, `Disbursement\EloquentUnpaidFundedRaises`, `Disbursement\SimulatedFundedCampaigns`, `Disbursement\SyntheticDisbursementSources`, `Disbursement\SyntheticPayoutProvider`, `Disbursement\UnavailableFundedCampaigns`, `Disbursement\UnavailablePayoutDestinations`, `Disbursement\UnavailablePayoutProvider`, `Environment\EloquentDemoFixtureStore`, `Environment\EloquentStagingMailTesterStore`, `Evidence\EloquentStatementExtractionQueue`, `Evidence\EloquentStatementReviews`, `Evidence\EloquentStatementStore`, `Evidence\IsolatedStatementTextExtractor`, `Evidence\PdfAndCsvTextExtractor`, `Identity\ConfiguredScreeningLists`, `Identity\EloquentAccountClosures`, `Identity\EloquentAccountDevices`, `Identity\EloquentAccountFreezes`, `Identity\EloquentAccountPulse`, `Identity\EloquentAccountRecoveries`, `Identity\EloquentComplaints`, `Identity\EloquentConsentCatalog`, `Identity\EloquentIdentityAccessStore`, `Identity\EloquentIdentityRepository`, `Identity\EloquentInstitutionDirectoryStore`, `Identity\EloquentInstitutionalInvestors`, `Identity\EloquentInvestorDirectoryStore`, `Identity\EloquentInvestorVerificationReviewStore`, `Identity\EloquentInvestorVerificationStore`, `Identity\EloquentLegalConsents`, `Identity\EloquentOnboardingFacts`, `Identity\EloquentPartyNotices`, `Identity\EloquentRoleAccessRequests`, `Identity\EloquentRoleApplicationStore`, `Identity\EloquentScreeningCases`, `Identity\EloquentStaffDirectoryStore`, `Identity\EloquentUserDirectoryStore`, `Identity\FileLegalDocumentLibrary`, `Identity\FortifyAuthenticator`, `Identity\MailAuditDispatchAlerts`, `Identity\MailCartSettlementAlerts`, `Identity\MailComplaintAlerts`, `Identity\MailReconciliationVarianceAlerts`, `Identity\OpenAccountUserProvider`, `Operations\EloquentAccountHolds`, `Operations\EloquentActivityTrailStore`, `Operations\EloquentBroadcasts`, `Operations\EloquentExceptionActions`, `Operations\EloquentLedgerJournal`, `Operations\EloquentOperationJournal`, `Operations\EloquentOperationRecords`, `Operations\EloquentOperationsDashboardStore`, `Operations\EloquentPolicyChangeStore`, `Operations\EloquentPolicySettings`, `Operations\EloquentReconciliationStore`, `Operations\EloquentReconciliationVariances`, `Operations\EloquentStaffServicingStore`, `Operations\JcsCanonicalJson`, `Operations\MailMarketBalanceAlerts`, `Operations\MailPar30Alerts`, `Operations\PostgresChangeFeed`, `Operations\UnavailableClearingStatements`, `Primary\CurrentPrimaryAdmission`, `Primary\EloquentAutomaticInvestingStore`, `Primary\EloquentCampaignCommitments`, `Primary\EloquentCampaignReservationSummary`, `Primary\EloquentCartCheckouts`, `Primary\EloquentFundedCampaigns`, `Primary\EloquentInvestorCart`, `Primary\EloquentInvestorCartQuotes`, `Primary\EloquentInvestorHoldings`, `Primary\EloquentPrimaryCheckout`, `Primary\EloquentPrimaryCommitmentView`, `Primary\EloquentPrimaryFunding`, `Primary\EloquentPrimaryPurchaseIndex`, `Primary\EloquentPrimaryReservations`, `Primary\EloquentRiskAcknowledgements`, `Primary\PrimaryIssuancePayload`, `Primary\RetainedBusinessHolders`, `Primary\RetainedFundedClosing`, `Primary\RetainedFundedPurchaseChanges`, `Primary\RetainedHeldClaimRelease`, `Primary\RetainedHeldNoteCapital`, `Primary\RetainedHoldingSource`, `Primary\RetainedInvestorCheckoutFacts`, `Primary\RetainedIssuedHoldings`, `Primary\RetainedPrimaryFunding`, `Primary\RetainedPrimaryIssuance`, `Primary\RetainedPrimaryReservation`, `Primary\ServicingHoldingPayouts`, `Primary\TransactionalRetainedNoteSchedules`, `Pulse\EloquentPulseSignupRepository`, `Secondary\EloquentNoteUnitHolders`, `Secondary\EloquentSecondaryMarket`, `Secondary\EloquentSecondaryOversight`, `Secondary\RetainedSecondaryNotes`, `Secondary\SimulatedSecondaryBoard`, `Secondary\SimulatedSecondaryMarket`, `Secondary\UnavailableSecondaryMarket`, `Wallet\EloquentBusinessPayoutAccounts`, `Wallet\EloquentBusinessPayoutDestinations`, `Wallet\EloquentBusinessWalletStore`, `Wallet\EloquentBusinessWithdrawals`, `Wallet\EloquentDisbursementPayoutLedger`, `Wallet\EloquentLedgerCorrections`, `Wallet\EloquentNoteInstalmentPayments`, `Wallet\EloquentNoteRepayments`, `Wallet\EloquentPayoutAccounts`, `Wallet\EloquentPlatformFeeLedger`, `Wallet\EloquentPrimaryCashReceipts`, `Wallet\EloquentPrimaryCommittedCash`, `Wallet\EloquentPrimaryReturnedCash`, `Wallet\EloquentSyntheticWalletFixtures`, `Wallet\EloquentSyntheticWalletTesters`, `Wallet\EloquentWalletPostings`, `Wallet\EloquentWalletStore`, `Wallet\RetainedPrimaryIssueCash`, `Wallet\SimulatedNoteServicing`, `Wallet\SimulatedServicingPayouts`, `Wallet\SimulatedServicingRecord`, `Wallet\SyntheticDepositProvider`, `Wallet\SyntheticDepositSettlement`, `Wallet\SyntheticPayoutAccountVerifier`, `Wallet\SyntheticWithdrawalProvider`, `Wallet\UnavailableDepositProvider`, `Wallet\UnavailablePayoutAccountVerifier`, `Wallet\UnavailableServicingPayouts`, `Wallet\UnavailableWithdrawalProvider`, `Wallet\WalletSecondaryLedger` |
+| HTTP — controllers | `app/Http/Controllers` | 128 | `Api\V1\AuditorEngagementController`, `Api\V1\AuditorJobsController`, `Api\V1\AuditorProcedureController`, `Api\V1\AuditorProfileController`, `Api\V1\BusinessApplicationController`, `Api\V1\BusinessAuditReportController`, `Api\V1\IdentityController`, `Api\V1\IdentityManagementController`, `Api\V1\RoleBookmarkController`, `Api\V1\StaffAccessController`, `AuditDisputeController`, `AuditOperationsController`, `AuditSealVerificationController`, `AuditorBusinessSiteController`, `AuditorEngagementController`, `AuditorFlashVisitController`, `AuditorHomeController`, `AuditorHomeVersionController`, `AuditorInvestorPerkController`, `AuditorJobsController`, `AuditorNoticesController`, `AuditorPerkClaimController`, `AuditorPortfolioController`, `AuditorProcedureController`, `AuditorProfileController`, `AuditorStatementVerificationController`, `BusinessAcademyController`, `BusinessApplicationController`, `BusinessAuditReportController`, `BusinessComplaintController`, `BusinessContactController`, `BusinessHomeController`, `BusinessInvestorPerkController`, `BusinessMapVisibilityController`, `BusinessMonthlyFiguresController`, `BusinessNoticesController`, `BusinessPayoutAccountController`, `BusinessPerkCounterController`, `BusinessProspectusController`, `BusinessPublicationController`, `BusinessRepaymentController`, `BusinessStatementController`, `BusinessStatementTranscriptionController`, `BusinessWaitlistController`, `BusinessWalletController`, `ChangeFeedController`, `Controller`, `DashboardController`, `DashboardVersionController`, `EmailVerificationCodeController`, `EnterAppController`, `IdentityManagementController`, `InvestorCartCheckoutController`, `InvestorComplaintController`, `InvestorDealPhotoController`, `InvestorDealsController`, `InvestorHoldingController`, `InvestorLotController`, `InvestorMapUsageController`, `InvestorMarketController`, `InvestorNearbyAlertController`, `InvestorNoticesController`, `InvestorPerkUseController`, `InvestorPortfolioController`, `InvestorPrimaryController`, `InvestorProfileController`, `InvestorProspectusController`, `InvestorProspectusPdfController`, `InvestorRiskAcknowledgementController`, `InvestorSecondaryController`, `InvestorVerificationController`, `InvestorWalletController`, `LegalDocumentController`, `PulseController`, `RoleAccessRequestController`, `RoleApplicationController`, `RoleBookmarkController`, `RoleHomeController`, `Settings\AccountClosureController`, `Settings\ProfileController`, `Settings\SecurityController`, `SiteController`, `StaffAccountFreezeController`, `StaffAccountRecoveryController`, `StaffActivityController`, `StaffApplicationReleaseController`, `StaffArrearsController`, `StaffAuditOperationsController`, `StaffAuditReportController`, `StaffAuditorDirectoryController`, `StaffBroadcastController`, `StaffBusinessDirectoryController`, `StaffCartReleaseController`, `StaffComplaintController`, `StaffCoverageController`, `StaffDashboardController`, `StaffDirectoryController`, `StaffDisbursementController`, `StaffExceptionActionController`, `StaffExceptionsController`, `StaffHomeController`, `StaffInstitutionDirectoryController`, `StaffInvestorDirectoryController`, `StaffInvestorVerificationController`, `StaffLedgerController`, `StaffLedgerCorrectionController`, `StaffMapPerksController`, `StaffMarketBalanceController`, `StaffMessagingController`, `StaffNotesController`, `StaffPartnerPayController`, `StaffPaymentsController`, `StaffPolicyChangeController`, `StaffPrimaryMarketController`, `StaffRaiseFlowController`, `StaffReconciliationController`, `StaffRepaymentsController`, `StaffRoleApplicationController`, `StaffSandboxMeasuresController`, `StaffScreeningMatchController`, `StaffSecondaryMarketController`, `StaffSectionController`, `StaffServicingController`, `StaffStagingMailTesterController`, `StaffStatementAuditReadinessController`, `StaffStatementReviewController`, `StaffSystemHealthController`, `StaffUserDirectoryController` |
+| HTTP — requests | `app/Http/Requests` | 177 | `Auditor\AcceptEngagementTermsRequest`, `Auditor\AmendAuditReportRequest`, `Auditor\AuditorCommandRequest`, `Auditor\AuditorNoticesRequest`, `Auditor\ConfirmAuditStepUpRequest`, `Auditor\ConfirmInvestorPerkRequest`, `Auditor\DecideAuditReportRequest`, `Auditor\DecidePerkClaimRequest`, `Auditor\DeclareIndependenceRequest`, `Auditor\FlashVisitPhotoRequest`, `Auditor\FlashVisitStepRequest`, `Auditor\ListAuditJobsRequest`, `Auditor\PinBusinessSiteRequest`, `Auditor\ResolveAuditAssignmentRequest`, `Auditor\ResolveAuditDisputeRequest`, `Auditor\RespondToAssignmentRequest`, `Auditor\ResumePerkRequest`, `Auditor\SaveAuditReportStepRequest`, `Auditor\SealAuditReportRequest`, `Auditor\ShowAuditReportOperationRequest`, `Auditor\ShowAuditReportRequest`, `Auditor\ShowAuditResolutionOperationRequest`, `Auditor\ShowAuditorOperationRequest`, `Auditor\StartAuditReportRequest`, `Auditor\SubmitAccreditationRequest`, `Auditor\UpdateAuditorAddressRequest`, `Auditor\UpdateAvailabilityRequest`, `Auditor\UpholdAuditDisputeRequest`, `Auditor\VerifyStatementsRequest`, `Auditor\WithdrawAccreditationRequest`, `Business\AnswerPerkClaimRequest`, `Business\BusinessCommandRequest`, `Business\BusinessComplaintMessageRequest`, `Business\BusinessDepositRequest`, `Business\BusinessNoticesRequest`, `Business\BusinessWithdrawRequest`, `Business\CancelCampaignRequest`, `Business\ChooseMapVisibilityRequest`, `Business\CosignAuditReportRequest`, `Business\CreateApplicationRequest`, `Business\DisputeAuditReportRequest`, `Business\DraftInvestorPerkRequest`, `Business\EvaluateApplicationRequest`, `Business\IngestStatementRequest`, `Business\LinkBusinessPayoutAccountRequest`, `Business\ListApplicationsRequest`, `Business\ListStaffApplicationsRequest`, `Business\PayRepaymentRequest`, `Business\PublishApplicationRequest`, `Business\ReleaseApplicationRequest`, `Business\SaveApplicationRequest`, `Business\SaveBusinessContactRequest`, `Business\SaveBusinessProspectusRequest`, `Business\SaveStatementTranscriptionRequest`, `Business\ShowApplicationOperationRequest`, `Business\ShowApplicationRequest`, `Business\ShowAuditCosignOperationRequest`, `Business\ShowAuditReportRequest`, `Business\ShowBusinessHomeRequest`, `Business\ShowBusinessWalletOperationRequest`, `Business\ShowBusinessWalletRequest`, `Business\ShowBusinessWalletStatementRequest`, `Business\SignBusinessProspectusRequest`, `Business\SubmitAcademyTestRequest`, `Business\SubmitApplicationRequest`, `Business\SubmitMonthlyFiguresRequest`, `Business\TickVisitReadyItemRequest`, `Business\UnlinkBusinessPayoutAccountRequest`, `Business\UploadProspectusDocumentRequest`, `Disbursement\DisbursementCommandRequest`, `Disbursement\ListDisbursementsRequest`, `Disbursement\ShowDisbursementOperationRequest`, `Identity\AcceptLegalDocumentsRequest`, `Identity\AddInvestorAccessRequest`, `Identity\ChangeMembershipRequest`, `Identity\RecordStaffPersonRequest`, `Identity\RequestRoleAccessRequest`, `Identity\ResolvePersonRequest`, `Identity\SaveRoleApplicationRequest`, `Identity\SaveRoleBookmarkRequest`, `Identity\SelectActiveRoleRequest`, `Identity\SubmitRoleApplicationRequest`, `Identity\UploadRoleApplicationDocumentRequest`, `Identity\VerifyEmailCodeRequest`, `Investor\CartCheckoutRequest`, `Investor\CartCommandRequest`, `Investor\ChooseNearbyAlertsRequest`, `Investor\ClaimPerkUseRequest`, `Investor\ComplaintMessageRequest`, `Investor\DepositRequest`, `Investor\LinkPayoutAccountRequest`, `Investor\MoveSaleProceedsRequest`, `Investor\NoticesRequest`, `Investor\PrimaryCommandRequest`, `Investor\RecordMapUsageRequest`, `Investor\ReportNearbyRequest`, `Investor\RiskAcknowledgementRequest`, `Investor\SaveAutomaticInvestingRequest`, `Investor\SaveVerificationRequest`, `Investor\ScanPerkCodeRequest`, `Investor\SecondaryCommandRequest`, `Investor\ShowCartCheckoutRequest`, `Investor\ShowCommitmentRequest`, `Investor\ShowDealsRequest`, `Investor\ShowHoldingRequest`, `Investor\ShowInvestorPageRequest`, `Investor\ShowPortfolioRequest`, `Investor\ShowPrimaryOperationRequest`, `Investor\ShowProfileRequest`, `Investor\ShowWalletOperationRequest`, `Investor\ShowWalletRequest`, `Investor\ShowWalletStatementRequest`, `Investor\SubmitVerificationRequest`, `Investor\UnlinkPayoutAccountRequest`, `Investor\UploadVerificationDocumentRequest`, `Investor\WithdrawRequest`, `Operations\ListChangesRequest`, `Pulse\PreviewBusinessRequest`, `Pulse\PreviewInvestorRequest`, `Pulse\StoreBusinessSignupRequest`, `Pulse\StoreInvestorPledgeRequest`, `Settings\CloseAccountRequest`, `Settings\LoginAlertsUpdateRequest`, `Settings\PasswordUpdateRequest`, `Settings\ProfileUpdateRequest`, `Settings\TwoFactorAuthenticationRequest`, `Site\StoreSiteBusinessRequest`, `Site\StoreSiteInvestorRequest`, `Site\StoreSiteWaitlistRequest`, `Staff\AcknowledgeComplaintRequest`, `Staff\AddStagingMailTesterRequest`, `Staff\AnswerComplaintRequest`, `Staff\ChangeAccountEmailRequest`, `Staff\CheckSystemHealthRequest`, `Staff\CorrectLedgerEntryRequest`, `Staff\DecideAuditorLicenceRequest`, `Staff\DecideInvestorVerificationRequest`, `Staff\DecidePolicyChangeRequest`, `Staff\DecideRoleApplicationRequest`, `Staff\EscalateComplaintRequest`, `Staff\FreezeAccountRequest`, `Staff\GrantStaffAccessRequest`, `Staff\HandleExceptionRequest`, `Staff\ListActivityTrailRequest`, `Staff\ListAuditOperationsRequest`, `Staff\ListAuditReportRegisterRequest`, `Staff\ListAuditorDirectoryRequest`, `Staff\ListBusinessDirectoryRequest`, `Staff\ListComplaintsRequest`, `Staff\ListCoverageRequest`, `Staff\ListExceptionsRequest`, `Staff\ListInstitutionDirectoryRequest`, `Staff\ListInvestorDirectoryRequest`, `Staff\ListInvestorVerificationsRequest`, `Staff\ListLedgerRequest`, `Staff\ListMessageHistoryRequest`, `Staff\ListNotesRequest`, `Staff\ListPaymentsRequest`, `Staff\ListPrimaryMarketRequest`, `Staff\ListRepaymentsRequest`, `Staff\ListServicingRequest`, `Staff\ListStaffDirectoryRequest`, `Staff\ListUserDirectoryRequest`, `Staff\OnboardBusinessRequest`, `Staff\OverseeSecondaryMarketRequest`, `Staff\ProposePolicyChangeRequest`, `Staff\RemoveStagingMailTesterRequest`, `Staff\RequestActivityExportRequest`, `Staff\RequestFlashAuditRequest`, `Staff\RequestStatementReviewRequest`, `Staff\ResetAccountTwoFactorRequest`, `Staff\RetryCartReleaseRequest`, `Staff\RuleAuditorIndependenceRequest`, `Staff\SendBroadcastRequest`, `Staff\SetStaffAccessRequest`, `Staff\ShowReconciliationRequest`, `Staff\ShowStaffDashboardRequest` |
+| HTTP — resources | `app/Http/Resources` | 99 | `AccountClosureResource`, `AuditDisputeResource`, `AuditOperationsResource`, `AuditorAccreditationResource`, `AuditorConflictsResource`, `AuditorEngagementResource`, `AuditorEngagementSummaryResource`, `AuditorFileResource`, `AuditorHomeResource`, `AuditorJobsResource`, `AuditorNoticesResource`, `AuditorPortfolioResource`, `AuditorProcedureResource`, `AuditorProfileResource`, `BusinessAcademyModuleResource`, `BusinessAcademyResource`, `BusinessApplicationResource`, `BusinessApplicationsResource`, `BusinessAuditPrepResource`, `BusinessAuditReportResource`, `BusinessCampaignResource`, `BusinessHomeResource`, `BusinessMapResource`, `BusinessMarketResource`, `BusinessMonthlyFiguresResource`, `BusinessNoticesResource`, `BusinessProfileResource`, `BusinessProspectusResource`, `BusinessPublicationResource`, `BusinessRatingResource`, `BusinessReadinessResource`, `BusinessRepaymentsResource`, `BusinessReportsResource`, `BusinessStatementsResource`, `BusinessWalletResource`, `ChangeFeedResource`, `FlashAuditVisitResource`, `IdentityContextResource`, `IdentityMutationResource`, `InvestorCartResource`, `InvestorCheckoutResource`, `InvestorCommitmentResource`, `InvestorDealsResource`, `InvestorHoldingResource`, `InvestorLotResource`, `InvestorMarketResource`, `InvestorNoticesResource`, `InvestorPerkResource`, `InvestorPortfolioResource`, `InvestorProfileResource`, `InvestorProspectusResource`, `InvestorShellPageResource`, `InvestorVerificationResource`, `InvestorVerifiedResource`, `InvestorWalletResource`, `OperationResource`, `PerkClaimResource`, `PortfolioMapResource`, `PulseBusinessPreviewResource`, `PulseBusinessSignupReceiptResource`, `PulseInvestorPreviewResource`, `PulseInvestorSignupReceiptResource`, `PulseListingResource`, `PulsePageResource`, `PulsePolicyResource`, `RoleBookmarkResource`, `StaffAccessResource`, `StaffAccountFreezeResource`, `StaffActivityResource`, `StaffApplicationReleaseResource`, `StaffApplicationsResource`, `StaffAuditOperationsResource`, `StaffAuditReportRegisterResource`, `StaffAuditorDirectoryResource`, `StaffBusinessDirectoryResource`, `StaffComplaintsResource`, `StaffCoverageResource`, `StaffDashboardResource`, `StaffDirectoryResource`, `StaffDisbursementsResource`, `StaffExceptionsResource`, `StaffInvestorDirectoryResource`, `StaffInvestorVerificationsResource`, `StaffLedgerResource`, `StaffMapPerksResource`, `StaffMarketBalanceResource`, `StaffMessagingResource`, `StaffNavigationResource`, `StaffNotesResource`, `StaffPaymentsResource`, `StaffPrimaryMarketResource`, `StaffRaiseFlowResource`, `StaffReconciliationResource`, `StaffRepaymentsBoardResource`, `StaffSandboxMeasuresResource`, `StaffStagingMailTestersResource`, `StaffSystemHealthResource`, `StaffViewerResource`, `StatementTranscriptionDraftResource` |
 | HTTP — middleware | `app/Http/Middleware` | 6 | `EnsureLegalConsent`, `EnsureStagingMailTesterAccess`, `HandleAppearance`, `HandleInertiaRequests`, `RedirectBrowserVisit`, `SetLocale` |
-| Models | `app/Models` | 132 | `AccountDevice`, `AuditAssignment`, `AuditAssignmentVersion`, `AuditConflictDeclaration`, `AuditDisputeProof`, `AuditEngagementAcceptance`, `AuditEngagementRelease`, `AuditLedgerExtraction`, `AuditLedgerOriginal`, `AuditLocation`, `AuditLocationVersion`, `AuditPartnerCredit`, `AuditPublicationEvent`, `AuditReport`, `AuditReportPublication`, `AuditReportSeal`, `AuditReportSignature`, `AuditReportVersion`, `AuditSigningKey`, `AuditSigningKeyRevocation`, `AuditSourceSnapshot`, `AuditStepUpProof`, `AuditorCertificate`, `AuditorIndependenceReview`, `AuditorIndependenceVersion`, `AuditorProfile`, `AuditorProfileVersion`, `BusinessAcademyAttempt`, `BusinessApplication`, `BusinessApplicationQuote`, `BusinessApplicationRelease`, `BusinessApplicationSignature`, `BusinessApplicationSubmission`, `BusinessApplicationVersion`, `BusinessCampaign`, `BusinessCampaignClosure`, `BusinessContactVersion`, `BusinessCreditSnapshot`, `BusinessDepositCredit`, `BusinessDepositDispatch`, `BusinessDepositIntent`, `BusinessExposureReservation`, `BusinessFundingMethod`, `BusinessMandate`, `BusinessMonthlySubmission`, `BusinessPhoto`, `BusinessProfile`, `BusinessProspectusDocument`, `BusinessProspectusVersion`, `BusinessProviderEvent`, `BusinessReadinessRequirement`, `BusinessRepayment`, `BusinessVisitReadyTick`, `BusinessWallet`, `BusinessWithdrawal`, `BusinessWithdrawalDispatch`, `BusinessWithdrawalEvent`, `CommandOperation`, `Complaint`, `ComplaintMessage`, `ConsentRelease`, `DepositPolicy`, `Disbursement`, `DisbursementClosing`, `DisbursementDispatch`, `DisbursementEvent`, `DisbursementIntent`, `DisbursementProviderCall`, `DisbursementProviderEvent`, `DisbursementReconciliation`, `DisbursementStepUpProof`, `IdentityAuditEvent`, `IdentityOperator`, `InstitutionalInvestor`, `InvestorAccountRestriction`, `InvestorCartCheckout`, `InvestorCartCheckoutLine`, `InvestorCartCheckoutVersion`, `InvestorCartLine`, `InvestorCartQuote`, `InvestorCartRoot`, `InvestorFundingMethod`, `InvestorRiskAcknowledgement`, `InvestorVerification`, `InvestorVerificationDocument`, `InvestorVerificationVersion`, `InvestorWallet`, `LedgerAccount`, `LedgerEntry`, `LedgerLine`, `LegalConsent`, `Party`, `PartyNotice`, `PartyNoticeDelivery`, `PrimaryCampaignFunding`, `PrimaryCampaignIssuance`, `PrimaryCommitment`, `PrimaryHolding`, `PrimaryReservationRecord`, `PrimaryReservationVersion`, `PulseSignup`, `RoleAccessRequest`, `RoleApplication`, `RoleApplicationDocument`, `RoleApplicationVersion`, `RoleBookmark`, `RoleMembership`, `SandboxNoticeAcknowledgement`, `SecondaryHalt`, `SecondaryHaltLift`, `SecondaryListingRecord`, `SecondaryReservationRecord`, `SecondaryTransfer`, `StaffAccount`, `StaffPersonIdentity`, `StagingMailTester`, `StatementEvidence`, `StatementExtraction`, `StatementOriginal`, `StatementTranscription`, `StatementVerification`, `SyntheticWalletTesterChange`, `User`, `VerifiedOrganizationIdentity`, `VerifiedPersonIdentity`, `WalletDepositCredit`, `WalletDepositDispatch`, `WalletDepositIntent`, `WalletProviderEvent`, `WalletWithdrawal`, `WalletWithdrawalDispatch`, `WalletWithdrawalEvent` |
-| Console commands | `app/Console/Commands` | 32 | `AdvanceAuditOffers`, `AdvanceMonthlyReviews`, `CaptureBaselineInventory`, `CheckEnvironmentIsolation`, `ConfigureIdentityOperatorCommand`, `ConfigureStaffAccessCommand`, `DispatchDisbursementPayouts`, `DispatchWalletDeposits`, `EvaluateReadiness`, `ExpireBusinessCampaigns`, `ExpireCartCheckouts`, `ExpirePrimaryReservations`, `ExpireSecondaryMarket`, `ExtractPendingStatements`, `MoveFilesToDisks`, `OpenStagingMonthlyAudit`, `PrepareCheckpointThree`, `PrepareCheckpointTwo`, `PrepareStagingWallet`, `PrepareSyntheticDisbursement`, `PrepareSyntheticWallet`, `PruneChangeFeed`, `ReconcileDisbursementPayouts`, `RecordAuditEngagementTermsCommand`, `RecordReconciliationDay`, `RecordStagingAuditSources`, `RemindAuditorRenewals`, `RemindBusinessVisitReady`, `RequestFlashAudits`, `RequestMonthlyAudits`, `ResetDemo`, `StaffRecoveryCommand` |
+| Models | `app/Models` | 148 | `AccountDevice`, `AccountFreeze`, `AuditAssignment`, `AuditAssignmentVersion`, `AuditConflictDeclaration`, `AuditDisputeProof`, `AuditEngagementAcceptance`, `AuditEngagementRelease`, `AuditLedgerExtraction`, `AuditLedgerOriginal`, `AuditLocation`, `AuditLocationVersion`, `AuditPartnerCredit`, `AuditPublicationEvent`, `AuditReport`, `AuditReportPublication`, `AuditReportSeal`, `AuditReportSignature`, `AuditReportVersion`, `AuditSigningKey`, `AuditSigningKeyRevocation`, `AuditSourceSnapshot`, `AuditStepUpProof`, `AuditorCertificate`, `AuditorIndependenceReview`, `AuditorIndependenceRuling`, `AuditorIndependenceVersion`, `AuditorProfile`, `AuditorProfileVersion`, `Broadcast`, `BusinessAcademyAttempt`, `BusinessApplication`, `BusinessApplicationClosure`, `BusinessApplicationQuote`, `BusinessApplicationRelease`, `BusinessApplicationSignature`, `BusinessApplicationSubmission`, `BusinessApplicationVersion`, `BusinessCampaign`, `BusinessCampaignClosure`, `BusinessContactVersion`, `BusinessCreditSnapshot`, `BusinessDepositCredit`, `BusinessDepositDispatch`, `BusinessDepositIntent`, `BusinessExposureReservation`, `BusinessFundingMethod`, `BusinessMandate`, `BusinessMonthlySubmission`, `BusinessPhoto`, `BusinessProfile`, `BusinessProspectusDocument`, `BusinessProspectusVersion`, `BusinessProviderEvent`, `BusinessReadinessRequirement`, `BusinessRepayment`, `BusinessSite`, `BusinessVisitReadyTick`, `BusinessWallet`, `BusinessWithdrawal`, `BusinessWithdrawalDispatch`, `BusinessWithdrawalEvent`, `CommandOperation`, `Complaint`, `ComplaintEvent`, `ComplaintMessage`, `ConsentRelease`, `DepositPolicy`, `Disbursement`, `DisbursementClosing`, `DisbursementDispatch`, `DisbursementEvent`, `DisbursementIntent`, `DisbursementProviderCall`, `DisbursementProviderEvent`, `DisbursementReconciliation`, `DisbursementStepUpProof`, `ExceptionAction`, `FlashAuditPhoto`, `FlashAuditVisit`, `IdentityAuditEvent`, `IdentityOperator`, `InstitutionalInvestor`, `InvestorAccountRestriction`, `InvestorCartCheckout`, `InvestorCartCheckoutLine`, `InvestorCartCheckoutVersion`, `InvestorCartLine`, `InvestorCartQuote`, `InvestorCartRoot`, `InvestorFundingMethod`, `InvestorPerk`, `InvestorRiskAcknowledgement`, `InvestorVerification`, `InvestorVerificationDocument`, `InvestorVerificationVersion`, `InvestorWallet`, `LedgerAccount`, `LedgerCorrection`, `LedgerEntry`, `LedgerLine`, `LegalConsent`, `Party`, `PartyNotice`, `PartyNoticeDelivery`, `PerkClaim`, `PerkCounterCode`, `PerkPause`, `PerkUse`, `PrimaryCampaignFunding`, `PrimaryCampaignIssuance`, `PrimaryCommitment`, `PrimaryHolding`, `PrimaryReservationRecord`, `PrimaryReservationVersion`, `PulseSignup`, `RoleAccessRequest`, `RoleApplication`, `RoleApplicationDocument`, `RoleApplicationVersion`, `RoleBookmark`, `RoleMembership`, `SandboxNoticeAcknowledgement`, `ScreeningCase`, `SecondaryHalt`, `SecondaryHaltLift`, `SecondaryListingRecord`, `SecondaryReservationRecord`, `SecondaryTransfer`, `StaffAccount`, `StaffPersonIdentity`, `StagingMailTester`, `StatementEvidence`, `StatementExtraction`, `StatementOriginal`, `StatementTranscription`, `StatementVerification`, `SyntheticWalletTesterChange`, `User`, `VerifiedOrganizationIdentity`, `VerifiedPersonIdentity`, `WalletDepositCredit`, `WalletDepositDispatch`, `WalletDepositIntent`, `WalletProviderEvent`, `WalletWithdrawal`, `WalletWithdrawalDispatch`, `WalletWithdrawalEvent` |
+| Console commands | `app/Console/Commands` | 47 | `AdvanceAuditOffers`, `AdvanceMonthlyReviews`, `AlertInternalArrears`, `AlertOverdueFlashAudits`, `CancelMissedFinalRaisesCommand`, `CaptureBaselineInventory`, `CheckEnvironmentIsolation`, `CloseUnreleasableApplications`, `ConfigureIdentityOperatorCommand`, `ConfigureStaffAccessCommand`, `DeliverBroadcastsCommand`, `DispatchDisbursementPayouts`, `DispatchWalletDeposits`, `EvaluateReadiness`, `ExpireBusinessCampaigns`, `ExpireCartCheckouts`, `ExpirePrimaryReservations`, `ExpireSecondaryMarket`, `ExtractPendingStatements`, `MeasureMarketBalanceCommand`, `MeasureSandboxCommand`, `MoveFilesToDisks`, `NotifyComplaintBreachesCommand`, `OpenScheduledRaisesCommand`, `OpenStagingMonthlyAudit`, `PaceBusinessOnboardingCommand`, `PrepareCheckpointThree`, `PrepareCheckpointTwo`, `PrepareStagingWallet`, `PrepareSyntheticDisbursement`, `PrepareSyntheticWallet`, `PruneChangeFeed`, `PublishAuditEngagementTermsCommand`, `ReconcileDisbursementPayouts`, `RecordAuditEngagementTermsCommand`, `RecordReconciliationDay`, `RecordStagingAuditSources`, `RemindAuditorRenewals`, `RemindAutomaticInvestingBudgetsCommand`, `RemindBusinessVisitReady`, `RequestFlashAudits`, `RequestMonthlyAudits`, `RequestStatementReviews`, `ResetDemo`, `RunAutomaticInvestingCommand`, `ScreenParties`, `StaffRecoveryCommand` |
 
 ## CI gates
 

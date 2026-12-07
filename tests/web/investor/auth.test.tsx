@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import InvestorAccess from '@/pages/investor/auth/access';
@@ -667,7 +667,7 @@ describe('Verification', () => {
             'Verifying your identity…',
         );
         expect(
-            screen.getByRole('button', { name: 'Submit for verification' }),
+            screen.getByRole('button', { name: 'Review my details' }),
         ).toBeDisabled();
     });
 
@@ -754,6 +754,208 @@ describe('Verification', () => {
         );
     });
 
+    it('shows one full review of every step before submitting, and opens a step to edit', async () => {
+        const user = userEvent.setup();
+
+        render(
+            <InvestorVerification
+                {...clone<InvestorVerificationProps>(livenessFixture)}
+            />,
+        );
+        await user.click(
+            screen.getByRole('button', { name: 'Review my details' }),
+        );
+
+        /* Nothing is sent yet: the review shows every step's answers, and only them. */
+        expect(inertia.posts).toHaveLength(0);
+        expect(
+            screen.getByRole('heading', { name: 'Check your details' }),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByLabelText('Tap to capture selfie'),
+        ).not.toBeInTheDocument();
+
+        for (const step of [
+            'Personal details',
+            'Verify your ID',
+            'Liveness check',
+        ]) {
+            expect(
+                screen.getByRole('region', { name: step }),
+            ).toBeInTheDocument();
+        }
+
+        expect(
+            within(
+                screen.getByRole('region', { name: 'Liveness check' }),
+            ).getByText(/^(Uploaded|Not uploaded yet)$/u),
+        ).toBeInTheDocument();
+
+        /* Back leaves the review for the last step; Edit opens the step it names. */
+        await user.click(screen.getByRole('button', { name: 'Previous step' }));
+        expect(
+            screen.getByLabelText('Tap to capture selfie'),
+        ).toBeInTheDocument();
+        await user.click(
+            screen.getByRole('button', { name: 'Review my details' }),
+        );
+        await user.click(
+            screen.getByRole('button', { name: 'Edit Verify your ID' }),
+        );
+        expect(
+            screen.getByRole('heading', { name: 'Verify your ID' }),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByRole('heading', { name: 'Check your details' }),
+        ).not.toBeInTheDocument();
+    });
+
+    it('reviews an institution’s entity, representative and declarations before submitting', async () => {
+        const user = userEvent.setup();
+
+        render(
+            <InvestorVerification
+                {...clone<InvestorVerificationProps>(declarationsFixture)}
+            />,
+        );
+        await user.click(
+            screen.getByRole('button', { name: 'Review my details' }),
+        );
+        const declarations = screen.getByRole('region', {
+            name: 'Source of funds & declarations',
+        });
+
+        expect(
+            within(declarations).getByText('Not yet confirmed'),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByRole('region', { name: 'Entity verification' }),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByRole('region', { name: 'Authorised representative' }),
+        ).toBeInTheDocument();
+        expect(inertia.posts).toHaveLength(0);
+
+        await user.click(
+            screen.getByRole('button', {
+                name: 'Edit Source of funds & declarations',
+            }),
+        );
+        await user.click(
+            screen.getByRole('radio', { name: 'Member deposits' }),
+        );
+        await user.click(
+            screen.getByRole('checkbox', { name: /beneficial owners/u }),
+        );
+        await user.click(
+            screen.getByRole('checkbox', { name: /target, not a guarantee/u }),
+        );
+        await user.click(
+            screen.getByRole('button', { name: 'Review my details' }),
+        );
+        expect(
+            within(
+                screen.getByRole('region', {
+                    name: 'Source of funds & declarations',
+                }),
+            ).getByText('Both confirmed'),
+        ).toBeInTheDocument();
+        expect(screen.getByText('Member deposits')).toBeInTheDocument();
+        await user.click(
+            screen.getByRole('button', { name: 'Submit for verification' }),
+        );
+        expect(inertia.posts[0].data).toMatchObject({
+            step: 'declarations',
+            funds_source: 'member_savings',
+            aml: true,
+            target: true,
+        });
+    });
+
+    it('reads an institution’s filled answers back and opens each step to edit', async () => {
+        const user = userEvent.setup();
+        const props = clone<InvestorVerificationProps>(declarationsFixture);
+
+        if (props.investor_type === 'institution') {
+            props.entity_type = 'sacco';
+            props.company_code = '103847291';
+            props.incorporated = '03 / 2019';
+            props.representative = {
+                name: 'Aline Uwase',
+                role: 'Head of Treasury',
+                id_number: '1199080012345678',
+            };
+            props.annual_commitment = '500,000,000';
+            props.uploads.certificate = { status: 'uploaded' };
+        }
+
+        render(<InvestorVerification {...props} />);
+        const review = () =>
+            user.click(
+                screen.getByRole('button', { name: 'Review my details' }),
+            );
+
+        await review();
+        const entity = within(
+            screen.getByRole('region', { name: 'Entity verification' }),
+        );
+
+        expect(entity.getByText('SACCO')).toBeInTheDocument();
+        expect(entity.getByText('103847291')).toBeInTheDocument();
+        expect(entity.getByText('03 / 2019')).toBeInTheDocument();
+        expect(entity.getByText('Uploaded')).toBeInTheDocument();
+        expect(
+            within(
+                screen.getByRole('region', {
+                    name: 'Authorised representative',
+                }),
+            ).getByText('Aline Uwase'),
+        ).toBeInTheDocument();
+        expect(screen.getByText('500,000,000')).toBeInTheDocument();
+
+        await user.click(
+            screen.getByRole('button', { name: 'Edit Entity verification' }),
+        );
+        expect(screen.getByLabelText('RDB COMPANY CODE')).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Continue' }));
+        expect(inertia.posts[0].data).toMatchObject({ step: 'entity' });
+    });
+
+    it('opens the representative and liveness steps from the review', async () => {
+        const user = userEvent.setup();
+        const { unmount } = render(
+            <InvestorVerification
+                {...clone<InvestorVerificationProps>(declarationsFixture)}
+            />,
+        );
+
+        await user.click(
+            screen.getByRole('button', { name: 'Review my details' }),
+        );
+        await user.click(
+            screen.getByRole('button', {
+                name: 'Edit Authorised representative',
+            }),
+        );
+        expect(screen.getByLabelText('FULL NAME')).toBeInTheDocument();
+        unmount();
+
+        render(
+            <InvestorVerification
+                {...clone<InvestorVerificationProps>(livenessFixture)}
+            />,
+        );
+        await user.click(
+            screen.getByRole('button', { name: 'Review my details' }),
+        );
+        await user.click(
+            screen.getByRole('button', { name: 'Edit Liveness check' }),
+        );
+        expect(
+            screen.getByLabelText('Tap to capture selfie'),
+        ).toBeInTheDocument();
+    });
+
     it('submits the last step for verification', async () => {
         const user = userEvent.setup();
 
@@ -761,6 +963,9 @@ describe('Verification', () => {
             <InvestorVerification
                 {...clone<InvestorVerificationProps>(livenessFixture)}
             />,
+        );
+        await user.click(
+            screen.getByRole('button', { name: 'Review my details' }),
         );
         await user.click(
             screen.getByRole('button', { name: 'Submit for verification' }),
@@ -802,7 +1007,13 @@ describe('Verification', () => {
 describe('Verification submission', () => {
     const live = (
         fixture: { props: unknown },
-        submission: Partial<KycSubmission>,
+        submission: Partial<KycSubmission> &
+            Partial<
+                Extract<
+                    InvestorVerificationProps,
+                    { investor_type: 'individual' }
+                >
+            >,
     ): InvestorVerificationProps => {
         const props = clone<InvestorVerificationProps>(fixture);
 
@@ -819,6 +1030,71 @@ describe('Verification submission', () => {
             ...submission,
         };
     };
+
+    it('reviews an Audit Partner’s licence with their ID, and edits personal details from the review', async () => {
+        const user = userEvent.setup();
+
+        render(
+            <InvestorVerification
+                {...live(livenessFixture, {
+                    purpose: 'auditor',
+                    date_of_birth: '02 / 05 / 1990',
+                    id_type: 'passport',
+                    id_number: 'pc1234567',
+                    licence_number: 'ICPAR-2024-0042',
+                    licence_expires_on: '2027-06-30',
+                    uploads: {
+                        front: { status: 'uploaded' },
+                        back: { status: 'missing' },
+                        selfie: { status: 'verified' },
+                        certificate: { status: 'uploaded' },
+                    },
+                })}
+            />,
+        );
+        await user.click(
+            screen.getByRole('button', { name: 'Review my details' }),
+        );
+        const id = within(
+            screen.getByRole('region', { name: 'Verify your ID' }),
+        );
+
+        expect(id.getByText('PC1234567')).toBeInTheDocument();
+        expect(id.getByText('Passport photo page')).toBeInTheDocument();
+        expect(id.queryByText('ID back')).not.toBeInTheDocument();
+        expect(id.getByText('ICPAR-2024-0042')).toBeInTheDocument();
+        expect(id.getByText('2027-06-30')).toBeInTheDocument();
+        expect(id.getByText('ICPAR licence certificate')).toBeInTheDocument();
+        expect(
+            within(
+                screen.getByRole('region', { name: 'Personal details' }),
+            ).getByText('02 / 05 / 1990'),
+        ).toBeInTheDocument();
+
+        await user.click(
+            screen.getByRole('button', { name: 'Edit Personal details' }),
+        );
+        expect(screen.getByLabelText('DATE OF BIRTH')).toBeInTheDocument();
+    });
+
+    it('reviews an Audit Partner with nothing on file yet as dashes', async () => {
+        const user = userEvent.setup();
+
+        render(
+            <InvestorVerification
+                {...live(livenessFixture, { purpose: 'auditor' })}
+            />,
+        );
+        await user.click(
+            screen.getByRole('button', { name: 'Review my details' }),
+        );
+
+        expect(
+            within(
+                screen.getByRole('region', { name: 'Verify your ID' }),
+            ).getAllByText('—'),
+        ).toHaveLength(3);
+    });
 
     it('sends each step and upload with a fresh request and its revision', async () => {
         const user = userEvent.setup();
@@ -891,7 +1167,7 @@ describe('Verification submission', () => {
         ).toBeInTheDocument();
         expect(screen.queryByRole('note')).not.toBeInTheDocument();
         expect(
-            screen.getByRole('button', { name: 'Submit for verification' }),
+            screen.getByRole('button', { name: 'Review my details' }),
         ).toBeEnabled();
     });
 
@@ -921,7 +1197,7 @@ describe('Verification submission', () => {
         await user.click(screen.getByRole('button', { name: 'Continue' }));
         expect(inertia.posts[0].data).toMatchObject({ step: 'document' });
         expect(
-            screen.getByRole('button', { name: 'Submit for verification' }),
+            screen.getByRole('button', { name: 'Review my details' }),
         ).toBeInTheDocument();
     });
 
@@ -1438,6 +1714,97 @@ describe('Verification submission', () => {
             />,
         );
         expect(screen.queryByText(missing)).not.toBeInTheDocument();
+    });
+
+    it('opens a finished step from the side rail, and starts the licence blank when the check turns into an Auditor check', async () => {
+        const user = userEvent.setup();
+        const props = live(documentFixture, {});
+        const { rerender } = render(<InvestorVerification {...props} />);
+
+        rerender(
+            <InvestorVerification
+                {...({
+                    ...props,
+                    purpose: 'auditor',
+                } as InvestorVerificationProps)}
+            />,
+        );
+        expect(screen.getByLabelText('Licence number')).toHaveValue('');
+        expect(screen.getByLabelText('Licence expiry date')).toHaveValue('');
+
+        await user.click(
+            within(screen.getByRole('navigation', { name: 'Steps' })).getByRole(
+                'button',
+                { name: /Personal details/u },
+            ),
+        );
+        expect(screen.getByLabelText('DATE OF BIRTH')).toBeInTheDocument();
+    });
+
+    it('takes an Auditor’s ICPAR licence with the ID, and stops showing the missing-certificate error once it is uploaded (AUD-R01)', async () => {
+        const user = userEvent.setup();
+        const missing = 'Upload your ICPAR certificate.';
+        inertia.errors = { icpar_certificate: missing };
+        const props = {
+            ...live(documentFixture, {}),
+            purpose: 'auditor',
+        } as InvestorVerificationProps;
+        const { rerender } = render(<InvestorVerification {...props} />);
+        const licence = screen.getByRole('region', {
+            name: 'Your ICPAR licence',
+        });
+
+        expect(screen.getByText(missing)).toBeInTheDocument();
+        expect(
+            within(licence).getByText('Upload your ICPAR certificate'),
+        ).toBeInTheDocument();
+        await user.type(
+            within(licence).getByLabelText('Licence number'),
+            'ICPAR-2024-0042',
+        );
+        fireEvent.change(
+            within(licence).getByLabelText('Licence expiry date'),
+            {
+                target: { value: '2027-06-30' },
+            },
+        );
+        expect(within(licence).getByLabelText('Licence number')).toHaveValue(
+            'ICPAR-2024-0042',
+        );
+        expect(
+            within(licence).getByLabelText('Licence expiry date'),
+        ).toHaveValue('2027-06-30');
+
+        const uploaded = {
+            ...props,
+            licence_number: 'ICPAR-2024-0042',
+            licence_expires_on: '2027-06-30',
+            uploads: {
+                ...(props as { uploads: object }).uploads,
+                certificate: { status: 'uploaded' },
+            },
+        } as InvestorVerificationProps;
+
+        rerender(<InvestorVerification {...uploaded} />);
+        expect(screen.queryByText(missing)).not.toBeInTheDocument();
+        expect(
+            within(licence).getByText('Certificate uploaded'),
+        ).toBeInTheDocument();
+        expect(within(licence).getByText('Tap to replace')).toBeInTheDocument();
+
+        rerender(
+            <InvestorVerification
+                {...({
+                    ...uploaded,
+                    status: 'submitted',
+                } as InvestorVerificationProps)}
+            />,
+        );
+        expect(
+            within(
+                screen.getByRole('region', { name: 'Your ICPAR licence' }),
+            ).queryByText('Tap to replace'),
+        ).not.toBeInTheDocument();
     });
 });
 

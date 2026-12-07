@@ -6,7 +6,6 @@ use App\Application\Auditor\AdvanceAuditAssignment;
 use App\Application\Auditor\AdvanceExpiredAuditOffers;
 use App\Application\Auditor\FindAuditAssignmentOperation;
 use App\Application\Auditor\GetAuditAssignment;
-use App\Application\Auditor\RecordAuditorIndependence;
 use App\Application\Auditor\RequestAuditAssignment;
 use App\Application\Auditor\RespondToAuditAssignment;
 use App\Application\Auditor\SetAuditorAvailability;
@@ -19,7 +18,7 @@ use App\Domain\Operations\OperationResult;
 use App\Models\AuditAssignment;
 use App\Models\AuditAssignmentVersion;
 use App\Models\AuditConflictDeclaration;
-use App\Models\AuditorIndependenceReview;
+use App\Models\AuditorIndependenceRuling;
 use App\Models\AuditorProfile;
 use App\Models\CommandOperation;
 use App\Models\RoleMembership;
@@ -270,13 +269,12 @@ it('keeps expired offers private until the persisted redispatch takes place', fu
     expect(fn () => app(GetAuditAssignment::class)->handle($fixture['partners'][0]['user']->id, 1, $record->id))->toThrow(CommandRejection::class, 'ASSIGNMENT_ACCEPTANCE_EXPIRED');
 });
 
-it('rechecks standing availability district coverage and reviewed independence on acceptance', function (string $change, string $code): void {
+it('rechecks standing availability district coverage and a compliance block on acceptance', function (string $change, string $code): void {
     $fixture = Fixture::make(1);
     $record = Fixture::request($fixture);
     $partner = $fixture['partners'][0];
-    if ($change === 'review') {
-        $review = AuditorIndependenceReview::query()->firstOrFail();
-        $review->forceFill(['state' => [...$review->state, 'mandate_version' => 99]])->save();
+    if ($change === 'block') {
+        AuditorIndependenceRuling::factory()->create(['business_id' => $fixture['business'], 'party_id' => $partner['party']->id]);
     } elseif ($change === 'coverage') {
         app(SetAuditorAvailability::class)->handle($partner['user']->id, 1, 3, true, (string) Str::uuid(), ['Rubavu'], 4);
     } else {
@@ -290,10 +288,10 @@ it('rechecks standing availability district coverage and reviewed independence o
         $profile->forceFill(['state' => $state])->save();
     }
     expect(Fixture::respond($partner['user'], $record)['code'])->toBe($code)->and($record->refresh()->status)->toBe('offered');
-    if (! in_array($change, ['standing', 'review'], true)) {
+    if (! in_array($change, ['standing', 'block'], true)) {
         expect(app(GetAuditAssignment::class)->handle($partner['user']->id, 1, $record->id)['allowed_actions'])->not->toContain('assignment.accept');
     }
-})->with([['review', 'AUDITOR_INDEPENDENCE_REVIEW_REQUIRED'], ['coverage', 'AUDITOR_OUTSIDE_COVERAGE'], ['pause', 'AUDITOR_UNAVAILABLE'], ['standing', 'ACCREDITATION_SUSPENDED']]);
+})->with([['block', 'AUDITOR_BLOCKED'], ['coverage', 'AUDITOR_OUTSIDE_COVERAGE'], ['pause', 'AUDITOR_UNAVAILABLE'], ['standing', 'ACCREDITATION_SUSPENDED']]);
 
 it('records conflicts after acceptance and when the Business identity or mandate has lapsed', function (string $change): void {
     $fixture = Fixture::make();
@@ -454,6 +452,35 @@ it('reverses and reapplies only the assignment schema on the isolated test datab
     $disbursementPayouts = require database_path('migrations/2026_11_19_180000_add_disbursement_payout_entries.php');
     $concurrentReservations = require database_path('migrations/2026_11_19_200000_allow_concurrent_secondary_reservations.php');
     $secondaryMarket = require database_path('migrations/2026_11_11_060000_create_secondary_market_tables.php');
+    // Ledger corrections rebind the ledger entry sources after the payouts, so they come off first and go back last.
+    $ledgerCorrections = require database_path('migrations/2026_12_03_190000_add_ledger_corrections.php');
+    // Scheduled raises reference business application releases.
+    $scheduledRaises = require database_path('migrations/2026_12_05_140000_create_scheduled_raises.php');
+    $scheduledRaises->down();
+    // The standby reserve references automatic investing settings and primary reservations.
+    $automaticStandby = require database_path('migrations/2026_12_05_160000_create_automatic_standby.php');
+    $automaticStandby->down();
+    $automaticInvesting = require database_path('migrations/2026_12_05_030000_create_automatic_investing_tables.php');
+    // The sale proceeds wallet rebinds the ledger entry sources last, so it comes off first and goes back after automatic investing.
+    $saleProceeds = require database_path('migrations/2026_12_05_040000_add_sale_proceeds_wallet.php');
+    $saleProceeds->down();
+    $automaticInvesting->down();
+    $ledgerCorrections->down();
+    // Verified sites and confirmed perks reference assignments, so they and their perk tables come off first and go back last.
+    $businessSites = require database_path('migrations/2026_12_05_050000_create_business_sites.php');
+    $investorPerks = require database_path('migrations/2026_12_05_060000_create_investor_perks.php');
+    $perkUses = require database_path('migrations/2026_12_05_070000_create_perk_counter_codes_and_uses.php');
+    $perkClaims = require database_path('migrations/2026_12_05_080000_create_perk_claims_and_pauses.php');
+    $perkClaims->down();
+    $perkUses->down();
+    $investorPerks->down();
+    $businessSites->down();
+    // The once-only overdue alert marks reference assignments, so they come off first and go back last.
+    $overdueAlerts = require database_path('migrations/2026_12_04_100000_create_flash_audit_overdue_alerts.php');
+    $overdueAlerts->down();
+    // Flash audit visits reference assignments, so they come off after the alerts and go back before them.
+    $flashVisits = require database_path('migrations/2026_12_04_090000_create_flash_audit_visits.php');
+    $flashVisits->down();
     $concurrentReservations->down();
     $disbursementPayouts->down();
     $servicingPayouts->down();
@@ -463,6 +490,9 @@ it('reverses and reapplies only the assignment schema on the isolated test datab
     $withdrawnClaims->down();
     $cartCheckouts->down();
     $heldReleasePrecision->down();
+    // Application closures reference application_business_key too, so they come off with repeat applications and go back after them.
+    $applicationClosures = require database_path('migrations/2026_12_04_040000_create_business_application_closures.php');
+    $applicationClosures->down();
     $repeatApplications->down();
     $cartLines->down();
     $automaticDisbursement->down();
@@ -557,6 +587,7 @@ it('reverses and reapplies only the assignment schema on the isolated test datab
     $automaticDisbursement->up();
     $cartLines->up();
     $repeatApplications->up();
+    $applicationClosures->up();
     $heldReleasePrecision->up();
     $cartCheckouts->up();
     $withdrawnClaims->up();
@@ -564,6 +595,19 @@ it('reverses and reapplies only the assignment schema on the isolated test datab
     $servicingPayouts->up();
     $disbursementPayouts->up();
     $concurrentReservations->up();
+    $ledgerCorrections->up();
+    $automaticInvesting->up();
+    $saleProceeds->up();
+    $automaticStandby->up();
+    $scheduledRaises->up();
+    $flashVisits->up();
+    $overdueAlerts->up();
+    $businessSites->up();
+    $investorPerks->up();
+    $perkUses->up();
+    $perkClaims->up();
+    expect(Schema::hasTable('flash_audit_overdue_alerts'))->toBeTrue();
+    expect(Schema::hasTable('perk_claims'))->toBeTrue();
     expect(DB::scalar("SELECT count(*) FROM pg_trigger WHERE tgname IN ('primary_issued_closing_complete', 'primary_funded_closing_complete')"))->toBe(2);
     expect(DB::select($primaryGuardQuery))->toEqual($primaryGuards)
         ->and(DB::select($functionQuery))->toEqual($functions)->and(DB::select($constraintQuery))->toEqual($constraints);
@@ -636,16 +680,18 @@ it('retains mandate relationship history after removing a person and obtaining a
     expect(Fixture::request($fixture)->status)->toBe('operations');
 });
 
-it('withdraws private access when a later current independence review finds a conflict', function (): void {
+it('withdraws private access once the partner is blocked at the Business or their declaration shows a conflict', function (string $change): void {
     $fixture = Fixture::make(1);
     $record = Fixture::request($fixture);
     $partner = $fixture['partners'][0];
     Fixture::respond($partner['user'], $record);
-    $facts = [...AuditorIndependenceFixture::facts(), 'financial_interest' => true];
-    app(RecordAuditorIndependence::class)->handle($fixture['staff']->id, $fixture['business'], $partner['party']->id, 1,
-        $facts, now('UTC')->format('Y-m-d\TH:i:s\Z'), 'new:interest-evidence', 'Current interest found.', (string) Str::uuid());
+    if ($change === 'block') {
+        AuditorIndependenceRuling::factory()->create(['business_id' => $fixture['business'], 'party_id' => $partner['party']->id]);
+    } else {
+        AuditorIndependenceFixture::declare($fixture['business'], $partner['party']->id, ['financial_interest' => true]);
+    }
     expect(fn () => app(GetAuditAssignment::class)->handle($partner['user']->id, 1, $record->id))->toThrow(CommandRejection::class, 'AUDITOR_INDEPENDENCE_REVIEW_REQUIRED');
-});
+})->with(['block', 'declaration']);
 
 it('enforces the one-open-engagement and completion invariants in PostgreSQL', function (): void {
     $fixture = Fixture::make(1);

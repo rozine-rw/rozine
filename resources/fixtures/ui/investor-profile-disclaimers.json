@@ -165,6 +165,14 @@
             "security_settings": {
                 "url": "/preview/investor-profile-security",
                 "method": "get"
+            },
+            "automation": {
+                "url": "/preview/investor-profile-automation",
+                "method": "get"
+            },
+            "alerts": {
+                "url": "/preview/investor-profile-alerts",
+                "method": "get"
             }
         },
         "actions": {
@@ -175,7 +183,13 @@
             "logout": {
                 "url": "/preview/investor-login",
                 "method": "post"
+            },
+            "save_automation": {
+                "url": "/preview/investor-profile-automation",
+                "method": "post"
             }
-        }
+        },
+        "automation": null,
+        "nearby": null
     }
 }

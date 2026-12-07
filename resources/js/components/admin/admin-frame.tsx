@@ -37,6 +37,15 @@ const GLYPHS: Record<AdminFrameSection, ReactNode> = {
     secondary_market: (
         <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />
     ),
+    market_balance: (
+        <>
+            <path d="M12 4v16M5 20h14" strokeLinecap="round" />
+            <path
+                d="M4 8h16M6 8l-3 6a3 3 0 0 0 6 0Zm12 0-3 6a3 3 0 0 0 6 0Z"
+                strokeLinejoin="round"
+            />
+        </>
+    ),
     risk: (
         <>
             <path
@@ -127,6 +136,28 @@ const GLYPHS: Record<AdminFrameSection, ReactNode> = {
             />
         </>
     ),
+    raise_flow: (
+        <path
+            d="M3 17l5-5 4 4 8-8M15 8h5v5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+        />
+    ),
+    sandbox_measures: (
+        <>
+            <path d="M4 20h16" strokeLinecap="round" />
+            <path d="M7 16v-5M12 16V6M17 16v-8" strokeLinecap="round" />
+        </>
+    ),
+    map_perks: (
+        <>
+            <path
+                d="M12 21s-6-5.4-6-10a6 6 0 1 1 12 0c0 4.6-6 10-6 10Z"
+                strokeLinejoin="round"
+            />
+            <circle cx="12" cy="11" r="2.2" />
+        </>
+    ),
     system_health: (
         <path
             d="M3 12h4l2-5 4 10 2-5h6"
@@ -185,6 +216,16 @@ const GLYPHS: Record<AdminFrameSection, ReactNode> = {
             <rect x="3" y="6" width="18" height="12" rx="2.5" />
             <path
                 d="M8 12h8M13 9l3 3-3 3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+            />
+        </>
+    ),
+    arrears: (
+        <>
+            <circle cx="12" cy="12" r="8" />
+            <path
+                d="M12 8v4.5l3 2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
             />
@@ -264,6 +305,12 @@ const GLYPHS: Record<AdminFrameSection, ReactNode> = {
             />
         </>
     ),
+    audits: (
+        <>
+            <circle cx="12" cy="13" r="7.5" />
+            <path d="M12 9.5V13l2.5 1.5M10 3h4" strokeLinecap="round" />
+        </>
+    ),
     reports: (
         <>
             <path d="M6 3h8l4 4v14H6Z" strokeLinejoin="round" />
@@ -298,7 +345,8 @@ const GLYPHS: Record<AdminFrameSection, ReactNode> = {
 };
 
 /**
- * The console's navigation, in the design's groups and order. Sections whose screens are not wired
+ * The console's navigation, grouped by the work it serves (Erastus, 3 Dec 2026): Operations for the
+ * queues and decisions, People for every account, Money & markets, then the Platform itself. Sections whose screens are not wired
  * yet still appear: their link opens the frame with an empty state. Pages the design's sidebar does
  * not name light the entry they sit under (see LIT_BY): Payments for disbursements, repayments and
  * the ledger; Notes for the book; Risk Center for exceptions; Finance for reconciliation; Auditors
@@ -306,19 +354,16 @@ const GLYPHS: Record<AdminFrameSection, ReactNode> = {
  * manage it.
  */
 const GROUPS: {
-    group:
-        | 'accounts'
-        | 'capital'
-        | 'oversight'
-        | 'treasury'
-        | 'engagement'
-        | 'console'
-        | null;
+    group: 'operations' | 'people' | 'money' | 'platform' | null;
     items: AdminFrameSection[];
 }[] = [
     { group: null, items: ['today'] },
     {
-        group: 'accounts',
+        group: 'operations',
+        items: ['applications', 'audits', 'reports', 'risk', 'compliance'],
+    },
+    {
+        group: 'people',
         items: [
             'users',
             'businesses',
@@ -329,18 +374,27 @@ const GROUPS: {
         ],
     },
     {
-        group: 'capital',
-        items: ['applications', 'notes', 'primary_market', 'secondary_market'],
-    },
-    { group: 'oversight', items: ['reports', 'risk', 'compliance'] },
-    {
-        group: 'treasury',
-        items: ['payments', 'ratings', 'deferrals', 'plus', 'finance'],
-    },
-    { group: 'engagement', items: ['messaging', 'academies'] },
-    {
-        group: 'console',
+        group: 'money',
         items: [
+            'notes',
+            'primary_market',
+            'market_balance',
+            'secondary_market',
+            'map_perks',
+            'raise_flow',
+            'sandbox_measures',
+            'payments',
+            'ratings',
+            'deferrals',
+            'plus',
+            'finance',
+        ],
+    },
+    {
+        group: 'platform',
+        items: [
+            'messaging',
+            'academies',
             'app_control',
             'engines',
             'policies',
@@ -359,6 +413,7 @@ const LIT_BY: Partial<Record<AdminFrameSection, AdminFrameSection>> = {
     ledger: 'payments',
     book: 'notes',
     exceptions: 'risk',
+    arrears: 'risk',
     reconciliation: 'finance',
     coverage: 'auditors',
     complaints: 'compliance',
@@ -367,11 +422,12 @@ const LIT_BY: Partial<Record<AdminFrameSection, AdminFrameSection>> = {
 /**
  * Pages a sidebar entry holds beyond its own, offered as a row of links at the top of each of them,
  * so a queue the design's sidebar does not name is still one click away (staging audit, 27 Nov
- * 2026): the disbursement queue and the ledger under Payments, reconciliation under Finance and
+ * 2026): the disbursement queue, repayments and the ledger under Payments, reconciliation under Finance and
  * complaints under Users. Only the links the server sends appear.
  */
 const SUB_PAGES: Partial<Record<AdminFrameSection, AdminFrameSection[]>> = {
-    payments: ['disbursements', 'ledger'],
+    payments: ['disbursements', 'repayments', 'ledger'],
+    risk: ['arrears'],
     finance: ['reconciliation'],
     users: ['complaints'],
 };

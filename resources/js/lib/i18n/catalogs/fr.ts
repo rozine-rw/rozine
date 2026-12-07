@@ -423,6 +423,19 @@ const fr: Catalog = {
         'Ce numéro de pièce est déjà vérifié pour une autre personne, il ne peut donc pas être approuvé. Renvoyez la vérification pour que la personne contrôle la pièce indiquée.',
     'admin.kyc.blocked.IDENTITY_VERIFIED_FOR_ANOTHER_PERSON_reason':
         'Le numéro de pièce indiqué est déjà vérifié sur un autre compte. Vérifiez-le et renvoyez votre demande.',
+    'admin.kyc.checks.blocked.SCREENING_MATCH':
+        'Correspondance possible avec une liste de sanctions ou de PPE',
+    'admin.kyc.blocked.SCREENING_MATCH':
+        'Une correspondance possible avec une liste de sanctions ou de PPE bloque cette vérification. La Conformité la lève dans Exceptions avant toute approbation ; si la correspondance est réelle, renvoyez la vérification.',
+    'admin.kyc.screening.title': 'Filtrage sanctions et PPE',
+    'admin.kyc.screening.match': '{list} : {entry}',
+    'admin.kyc.screening.list.UN': 'Liste de sanctions de l’ONU',
+    'admin.kyc.screening.list.OFAC': 'Liste de sanctions OFAC',
+    'admin.kyc.screening.list.EU': 'Liste de sanctions de l’UE',
+    'admin.kyc.screening.list.PEP':
+        'Liste des personnes politiquement exposées',
+    'admin.kyc.screening.status.open': 'Ouverte dans Exceptions',
+    'admin.kyc.screening.status.confirmed': 'Correspondance confirmée',
     'role.apply.people.share_number':
         'Indiquez la part en chiffres, par exemple 25 ou 25,5.',
     'suite.app.switch.kyc_fix_summary':
@@ -1197,6 +1210,11 @@ const fr: Catalog = {
     'business.rating.band.weak': 'Faible',
     'business.rating.band.distressed': 'En difficulté',
     'business.home.raising_now': 'Levée en cours',
+    'business.waitlist.kicker': 'Sur la liste d’attente',
+    'business.waitlist.title': 'Numéro {position} · début prévu le {date}',
+    'business.waitlist.body':
+        'L’argent des investisseurs finance d’abord les levées déjà approuvées, les nouvelles entreprises entrent donc à tour de rôle. La visite de votre partenaire d’audit est réservée quand votre tour vient. Vous ne payez rien pendant l’attente.',
+    'business.waitlist.leave': 'Quitter la liste d’attente',
     'business.home.funded_progress': 'Progression du financement de {title}',
     'business.home.raised_of': '{raised} sur {target}',
     'business.home.investors_link': '{count} investisseurs ›',
@@ -1209,6 +1227,11 @@ const fr: Catalog = {
     'business.today.approved.sub_free':
         'Publiez-la auprès des investisseurs. Aucuns frais de publication.',
     'business.today.approved.cta_free': 'Publier',
+    'business.today.scheduled.kicker': 'Levée programmée',
+    'business.today.scheduled.sub': 'Ouverture prévue le {date}',
+    'business.today.scheduled.sub_unknown':
+        'En attente d’argent des investisseurs · {pct} % prêt',
+    'business.today.scheduled.cta': 'Voir',
     'business.today.cosign.kicker': 'Rapport d’audit prêt',
     'business.today.cosign.sub':
         "Votre expert-comptable l'a scellé. Lisez les constats. Il n'y a rien à signer.",
@@ -1793,33 +1816,33 @@ const fr: Catalog = {
     'business.help.start.eligible.q':
         'Quelles entreprises peuvent lever des fonds ?',
     'business.help.start.eligible.a':
-        'Une entreprise immatriculée au Rwanda avec un chiffre d’affaires annuel vérifié d’au moins 30 000 000 RWF et 36 mois de relevés bancaires et mobile money. Un émetteur récurrent ayant remboursé sa dernière note Rozine à temps a besoin de 12 mois.\n\nVotre note doit être d’au moins 2,0, et un Partenaire d’audit doit visiter vos locaux et sceller un rapport initial avant la publication de votre levée.',
+        'Une entreprise immatriculée au Rwanda avec un chiffre d’affaires annuel vérifié d’au moins 30 000 000 RWF et 36 mois de relevés bancaires et mobile money. Un émetteur récurrent ayant remboursé sa dernière note Rozine à temps a besoin de 12 mois.\n\nToutes les catégories de notation peuvent lever des fonds. Un Partenaire d’audit doit visiter vos locaux et sceller un rapport initial avant la publication de votre levée.',
     'business.help.start.documents.q': 'De quoi ai-je besoin pour postuler ?',
     'business.help.start.documents.a':
         'Vos informations d’immatriculation et vos relevés bancaires et mobile money, téléversés dans l’application. L’application vous indique si autre chose est nécessaire.\n\nIl n’y a pas de frais de dossier pendant le bac à sable.',
     'business.help.capacity.how.q':
         'Comment le montant de ma note est-il fixé ?',
     'business.help.capacity.how.a':
-        'Rozine calcule la trésorerie qui reste chaque mois à votre entreprise après les charges d’exploitation, les prélèvements du propriétaire et les autres remboursements de dettes, et dimensionne la note pour que cette trésorerie couvre 1,5 fois la mensualité. Une entreprise qui la couvrirait moins de 1,25 fois ne se voit pas proposer de note.\n\nUne note ne dépasse jamais 35 % de votre chiffre d’affaires annuel vérifié et se situe entre 3 000 000 et 100 000 000 RWF.',
+        'Rozine calcule la trésorerie qui reste chaque mois à votre entreprise après les charges d’exploitation, les prélèvements du propriétaire et les autres remboursements de dettes, et dimensionne la note pour que cette trésorerie couvre au moins 1,5 fois la mensualité. Si le montant demandé serait couvert moins que cela, on vous propose le montant qui maintient la couverture à 1,5 fois, et vous choisissez de l’accepter ou non.\n\nUne note ne dépasse jamais 35 % de votre chiffre d’affaires annuel vérifié et se situe entre 3 000 000 et 100 000 000 RWF.',
     'business.help.capacity.rate.q': 'Quel rendement vais-je payer ?',
     'business.help.capacity.rate.a':
-        'Un rendement total de 10,0 % à 15,0 % du principal pour toute la durée, fixé selon votre note, avec une petite prime pour les durées plus longues. Il est figé à l’ouverture de la levée.\n\nUn changement ultérieur de votre note ne modifie jamais les conditions d’une note déjà émise.',
+        'Un rendement total de 13 % à 16 % du principal pour toute la durée, fixé selon votre note et votre durée dans une grille publiée. Il est figé à l’ouverture de la levée.\n\nLes investisseurs reçoivent ce taux moins l’écart de 2 points de Rozine. Un changement ultérieur de votre note ne modifie jamais les conditions d’une note déjà émise.',
     'business.help.capacity.more.q':
         'Puis-je lever plus que ce qui m’est proposé ?',
     'business.help.capacity.more.a':
-        'Non. Une levée ne peut pas dépasser le montant que Rozine calcule à partir de vos chiffres vérifiés.\n\nRembourser à temps et tenir votre vérification mensuelle à jour améliorent votre prochaine offre.',
+        'Non. Une levée ne peut pas dépasser le montant que Rozine calcule à partir de vos chiffres vérifiés, et une nouvelle levée est au plus de 1,5 fois votre note en cours.\n\nSi vous avez payé chaque mensualité à son échéance, votre prochaine levée peut s’ouvrir pendant le dernier mois de votre note en cours. Si une mensualité a été en retard, elle peut s’ouvrir 30 jours après le remboursement complet.',
     'business.help.raise.time.q':
         'Combien de temps une levée reste-t-elle ouverte ?',
     'business.help.raise.time.a':
-        'Une levée est ouverte aux investisseurs pendant 30 jours, ou jusqu’à son financement complet. Les investisseurs achètent des parts de 5 000 RWF, et aucun ne peut détenir plus d’une part fixée de votre levée ; plusieurs investisseurs la remplissent donc.\n\nVous pouvez suivre à tout moment le montant engagé dans l’application.',
+        'Une levée est ouverte aux investisseurs pendant 30 jours, ou jusqu’à son financement complet. Les investisseurs achètent des parts de 5 000 RWF, et aucun ne peut détenir plus d’une part fixée de votre levée ; plusieurs investisseurs la remplissent donc.\n\nChaque investisseur dispose de 12 heures pour retirer un engagement. Vous pouvez suivre à tout moment le montant engagé dans l’application.',
     'business.help.raise.unfunded.q':
         'Que se passe-t-il si ma levée n’est pas entièrement financée ?',
     'business.help.raise.unfunded.a':
-        'Si la levée n’atteint pas 100 % en 30 jours, elle expire et chaque investisseur est intégralement remboursé. Rien n’est versé et rien n’est dû.\n\nVous pourrez postuler de nouveau plus tard.',
+        'Si la levée n’atteint pas 100 % en 30 jours, elle expire et chaque investisseur est intégralement remboursé. Rien n’est versé, rien n’est dû et aucun frais n’est prélevé.\n\nVous pourrez postuler de nouveau après 60 jours.',
     'business.help.raise.schedule.q':
         'Quand est-ce que je connais mon échéancier ?',
     'business.help.raise.schedule.a':
-        'Avant tout engagement. La mensualité correspond au principal plus le rendement total, divisé par le nombre de mois. La première mensualité est due un mois après le versement des fonds, puis chaque mensualité le même jour du mois suivant.\n\nPar exemple, 12 000 000 RWF à 11,1 % sur 6 mois donnent 13 332 000 au total, soit 2 222 000 par mois.',
+        'Avant tout engagement. La mensualité correspond au principal plus le rendement total, divisé par le nombre de mois. La première mensualité est due un mois après le versement des fonds, puis chaque mensualité le même jour du mois suivant.\n\nPar exemple, 12 000 000 RWF pour une entreprise Solide sur 6 mois sont au taux de 14,5 %, soit 13 740 000 au total, ou 2 290 000 par mois.',
     'business.help.repay.how.q': 'Comment effectuer un remboursement ?',
     'business.help.repay.how.a':
         'Gardez le montant de la mensualité dans votre portefeuille Rozine d’entreprise. À 23 h 59 le jour de l’échéance, il est prélevé et réparti automatiquement entre les détenteurs de la note.\n\nAlimentez le portefeuille depuis un compte bancaire ou mobile money au nom de votre entreprise.',
@@ -1835,24 +1858,24 @@ const fr: Catalog = {
         'Chaque mois tant que votre note court, vous fournissez les relevés et registres du mois, votre Partenaire d’audit les contrôle en personne dans vos locaux et scelle un rapport publié à vos investisseurs avant le jour de paiement.\n\nVous êtes averti lorsqu’un rapport scellé vous attend.',
     'business.help.reports.rating.q': 'Comment ma note Rozine est-elle fixée ?',
     'business.help.reports.rating.a':
-        'Votre note est un score sur 5,0, affiché comme Solide (4,0 à 5,0), Stable (3,0 à 3,9), Faible (2,0 à 2,9) ou En difficulté (moins de 2,0). Elle est recalculée à chaque rapport mensuel scellé et publiée à vos détenteurs.\n\nPayer à temps et tenir vos registres prêts pour chaque visite l’aident le plus.',
+        'Votre entreprise porte l’une de trois catégories : Solide, Stable ou En difficulté. Elle découle d’une formule publiée appliquée à des faits vérifiés : ancienneté d’activité, rentabilité, régularité du bénéfice et taille. Elle est recalculée à chaque rapport mensuel scellé et publiée à vos détenteurs.\n\nToutes les catégories peuvent lever des fonds, et votre taux suit votre catégorie. Une nouvelle catégorie ne modifie jamais les conditions d’une note déjà émise.',
     'business.help.reports.dispute.q': 'Et si je conteste un rapport ?',
     'business.help.reports.dispute.a':
         'Vous disposez de 24 heures après la remise pour contester un rapport scellé, avec un texte justificatif ou jusqu’à cinq pièces. Tant qu’une contestation est ouverte, votre note est suspendue sur le marché.\n\nSi vous ne contestez pas à temps, le rapport est publié.',
     'business.help.fees.fees.q': 'Quels frais Rozine facture-t-il ?',
     'business.help.fees.fees.a':
-        'Chaque frais est affiché en RWF avant votre confirmation, avec le montant que vous recevrez et celui que vous rembourserez.\n\nLe rendement que vous payez est calculé sur le principal complet. Les retraits ne comportent aucun frais Rozine ; les frais du prestataire sont affichés d’abord.',
+        'Des frais de plateforme de 2 % du principal levé, déduits des fonds qui vous sont versés. L’écart de 2 points de Rozine est déjà inclus dans votre taux ; rien d’autre n’est ajouté à vos mensualités. Si une levée n’est pas complète, vous ne payez rien.\n\nChaque montant est affiché en RWF avant votre confirmation. Les retraits ne comportent aucun frais Rozine ; les frais du prestataire sont affichés d’abord.',
     'business.help.fees.funds.q':
         'Quand est-ce que je reçois les fonds levés ?',
     'business.help.fees.funds.a':
-        'Dès que votre levée atteint 100 %, les fonds sont versés à votre entreprise et votre échéancier commence.\n\nVous êtes averti lorsque les fonds sont envoyés et pouvez les retirer vers un compte vérifié au nom de votre entreprise.',
+        'Dès que votre levée atteint 100 % et que le délai de réflexion de 12 heures de chaque investisseur est écoulé, les fonds, moins les frais de plateforme de 2 %, sont versés à votre entreprise et votre échéancier commence.\n\nVous êtes averti lorsque les fonds sont envoyés et pouvez les retirer vers un compte vérifié au nom de votre entreprise.',
     'business.help.investors.who.q': 'Qui finance ma levée ?',
     'business.help.investors.who.a':
         'Des investisseurs vérifiés sur Rozine, chacun détenant des parts de 5 000 RWF de votre note.\n\nVous ne traitez pas avec eux un par un : Rozine répartit chaque paiement entre eux et leur publie vos rapports scellés.',
     'business.help.investors.secondary.q':
         'Le marché secondaire me concerne-t-il ?',
     'business.help.investors.secondary.a':
-        'À l’ouverture du marché secondaire, les investisseurs pourront se revendre des parts de votre note. Cela ne change jamais ce que vous devez ni quand.\n\nTant que votre note est en retard, en défaut ou contestée, ses parts ne peuvent pas être échangées.',
+        'Les investisseurs peuvent se revendre des parts de votre note. Cela ne change jamais ce que vous devez ni quand.\n\nTant que votre note est en retard, en défaut ou contestée, ses parts ne peuvent pas être échangées.',
     'business.help.account.team.q': 'Qui peut agir pour mon entreprise ?',
     'business.help.account.team.a':
         'Profil > Autorisations et rôles indique chaque personne de votre compte et ce qu’elle peut faire.\n\nAjoutez une application d’authentification dans le Centre de sécurité pour qu’un code soit demandé à chaque connexion.',
@@ -1967,6 +1990,23 @@ const fr: Catalog = {
         "Suspendre la revente d'un titre, qu'il ait ou non une annonce ouverte.",
     'admin.market.notes.empty': "Aucun titre n'a encore été émis.",
     'admin.market.notes.halted': 'Suspendu',
+    'admin.market.activity.label': 'Activité des échanges par jour',
+    'admin.market.activity.day': {
+        one: '{day} : {count} échange pour {value}',
+        other: '{day} : {count} échanges pour {value}',
+    },
+    'admin.market.trades.title': 'Échanges récents',
+    'admin.market.trades.table': 'Échanges récents',
+    'admin.market.trades.summary': {
+        one: '{count} échange à ce jour. Son vendeur a payé {fees} de frais de revente, le montant affiché par la Finance.',
+        other: '{count} échanges à ce jour. Les vendeurs ont payé {fees} de frais de revente, le montant affiché par la Finance.',
+    },
+    'admin.market.trades.empty':
+        'Aucun échange de revente n’a encore été réglé.',
+    'admin.market.col.units_traded': 'Unités',
+    'admin.market.col.gross': 'Valeur',
+    'admin.market.col.seller_fee': 'Frais vendeur',
+    'admin.market.col.settled_at': 'Réglé',
     'admin.market.col.scope': 'Couvre',
     'admin.market.col.reason': 'Motif',
     'admin.market.col.halted_at': 'Suspendu',
@@ -1997,15 +2037,125 @@ const fr: Catalog = {
     'admin.nav.open_menu': 'Ouvrir le menu',
     'admin.nav.close_menu': 'Fermer le menu',
     'admin.nav.all_apps': '← Toutes les applications',
-    'admin.nav.group.accounts': 'Comptes',
-    'admin.nav.group.capital': 'Capital',
-    'admin.nav.group.treasury': 'Trésorerie',
-    'admin.nav.group.console': 'Console',
+    'admin.nav.group.operations': 'Opérations',
+    'admin.nav.group.people': 'Personnes',
+    'admin.nav.group.money': 'Argent et marchés',
+    'admin.nav.group.platform': 'Plateforme',
     'admin.nav.notes': 'Notes',
     'admin.section.notes.title': 'Notes',
     'admin.section.notes.subtitle': 'Toutes les notes émises sur Rozine',
     'admin.section.notes.search':
         'Rechercher une note par entreprise ou identifiant…',
+    'admin.nav.market_balance': 'Équilibre du marché',
+    'admin.section.market_balance.title': 'Équilibre du marché',
+    'admin.section.market_balance.subtitle':
+        "L'argent des investisseurs et les levées des entreprises sont-ils en équilibre, et que faire. Calculé chaque jour à 06 h 00, heure de Kigali.",
+    'admin.section.market_balance.search': 'Rechercher',
+    'admin.market_balance.empty':
+        'Le premier équilibre du marché est calculé à 06 h 00, heure de Kigali.',
+    'admin.market_balance.calculated': 'Calculé {when}',
+    'admin.market_balance.balance': 'Équilibre du marché',
+    'admin.market_balance.no_raises': 'Aucune levée prévue',
+    'admin.market_balance.usable':
+        '{usable} utilisables pour {approved} de levées approuvées pas encore ouvertes (offres à publier et levées programmées, dans les 30 prochains jours)',
+    'admin.market_balance.means.not_enough':
+        "Pas assez d'argent investisseur. Développer les dépôts ; les levées sont programmées ; l'intégration suit l'attente de la file.",
+    'admin.market_balance.means.tight':
+        "Argent juste. Ralentir l'intégration et pousser les dépôts des investisseurs.",
+    'admin.market_balance.means.healthy':
+        "Sain : un peu plus d'argent que de levées. Fonctionnement normal, la zone cible.",
+    'admin.market_balance.means.waiting':
+        "Argent en attente. Accélérer l'intégration des entreprises et ralentir le marketing investisseurs.",
+    'admin.market_balance.means.too_much':
+        "Trop d'argent en attente. Comme orange, plus une revue de direction sous 48 heures. Les règles de crédit ne s'assouplissent jamais.",
+    'admin.market_balance.means.nothing':
+        "Aucun argent investisseur n'est prêt et aucune levée n'est prévue.",
+    'admin.market_balance.queue_wait': 'Attente de la file',
+    'admin.market_balance.queue_days': {
+        one: '{count} jour',
+        other: '{count} jours',
+    },
+    'admin.market_balance.queue_unknown': 'Pas encore connue',
+    'admin.market_balance.queue.green':
+        "L'intégration continue : la dernière levée approuvée ouvre sous 2 jours.",
+    'admin.market_balance.queue.amber':
+        "Entre 2 et 5 jours : l'intégration continue, les entreprises en pause restent en pause.",
+    'admin.market_balance.queue.red':
+        "Plus de 5 jours : l'intégration est suspendue et les nouvelles entreprises rejoignent la liste d'attente.",
+    'admin.market_balance.queue.none':
+        "Aucune date d'ouverture n'est encore connue pour la dernière levée approuvée.",
+    'admin.market_balance.idle': 'Argent inactif',
+    'admin.market_balance.idle_days':
+        '{average} jours en moyenne · {p90} au 90e centile',
+    'admin.market_balance.idle_none': 'Aucun argent en attente',
+    'admin.market_balance.idle.green':
+        "L'argent est investi dans l'objectif de 7 jours en moyenne.",
+    'admin.market_balance.idle.amber':
+        "L'argent attend plus que l'objectif de 7 jours.",
+    'admin.market_balance.idle.red':
+        "L'argent attend plus du double de l'objectif de 7 jours.",
+    'admin.market_balance.idle.none':
+        "Aucun argent d'investissement automatique n'attend.",
+    'admin.market_balance.distressed': 'Marge Distressed',
+    'admin.market_balance.distressed_value':
+        '{room} de marge · {scheduled} programmées',
+    'admin.market_balance.distressed.green':
+        'Les levées Distressed tiennent largement dans ce que les investisseurs peuvent prendre.',
+    'admin.market_balance.distressed.amber':
+        "Les levées Distressed utilisent l'essentiel de la marge.",
+    'admin.market_balance.distressed.red':
+        "Les levées Distressed dépassent ce que les investisseurs peuvent prendre : n'en programmez plus.",
+    'admin.market_balance.distressed.none':
+        'Aucune marge Distressed et rien de programmé.',
+    'admin.market_balance.status.red': 'Rouge',
+    'admin.market_balance.status.amber': 'Orange',
+    'admin.market_balance.status.green': 'Vert',
+    'admin.market_balance.status.none': 'Aucune mesure',
+    'admin.market_balance.fact.counted': {
+        one: '{count} investisseur dont l’argent automatique compte',
+        other: '{count} investisseurs dont l’argent automatique compte',
+    },
+    'admin.market_balance.fact.switched_on': {
+        one: '{count} en investissement automatique',
+        other: '{count} en investissement automatique',
+    },
+    'admin.market_balance.fact.ready': '{ready} prêts',
+    'admin.market_balance.fact.released': {
+        one: '{count} offre à publier',
+        other: '{count} offres à publier',
+    },
+    'admin.market_balance.fact.scheduled': {
+        one: '{count} levée programmée',
+        other: '{count} levées programmées',
+    },
+    'admin.market_balance.left_out': 'Écartés : {reasons}',
+    'admin.market_balance.left_out.frozen': {
+        one: '{count} gelé',
+        other: '{count} gelés',
+    },
+    'admin.market_balance.left_out.unacknowledged': {
+        one: '{count} sans reconnaissance des risques à jour',
+        other: '{count} sans reconnaissance des risques à jour',
+    },
+    'admin.market_balance.left_out.wallet_inactive': {
+        one: '{count} dont le portefeuille n’est pas actif',
+        other: '{count} dont le portefeuille n’est pas actif',
+    },
+    'admin.market_balance.breakdown': 'Par label et durée',
+    'admin.market_balance.col.group': 'Levées',
+    'admin.market_balance.col.usable': 'Argent utilisable',
+    'admin.market_balance.col.approved': 'Levées approuvées',
+    'admin.market_balance.col.balance': 'Équilibre',
+    'admin.market_balance.label.strong': 'Strong',
+    'admin.market_balance.label.stable': 'Stable',
+    'admin.market_balance.label.distressed': 'Distressed',
+    'admin.market_balance.term': '{months} mois',
+    'admin.market_balance.trend': '12 dernières semaines',
+    'admin.market_balance.col.week': 'Semaine du',
+    'admin.market_balance.col.queue_wait': 'Attente de la file (jours)',
+    'admin.market_balance.col.idle': 'Argent inactif (jours)',
+    'admin.market_balance.col.distressed_room': 'Marge Distressed',
+    'admin.market_balance.not_measured': '—',
     'admin.nav.primary_market': 'Marché primaire',
     'admin.section.primary_market.title': 'Suivi du marché primaire',
     'admin.section.primary_market.subtitle': 'Supervision des levées en cours',
@@ -2075,6 +2225,196 @@ const fr: Catalog = {
         "Toutes les règles qui régissent l'écosystème",
     'admin.section.policies.search':
         'Rechercher une règle par nom ou description…',
+    'admin.nav.map_perks': 'Carte, alertes et avantages',
+    'admin.section.map_perks.title': 'Carte, alertes et avantages',
+    'admin.section.map_perks.subtitle':
+        'Si la carte, les alertes de proximité et les avantages font revenir les investisseurs. Totaux seulement ; aucune position d’investisseur n’est conservée.',
+    'admin.section.map_perks.search': 'Rechercher',
+    'admin.map_perks.weeks': '8 dernières semaines',
+    'admin.map_perks.col.week': 'Semaine du',
+    'admin.map_perks.col.map_users': 'Utilisateurs de la carte',
+    'admin.map_perks.col.raising': 'Filtre En levée',
+    'admin.map_perks.col.map_investments': 'Investissements depuis la carte',
+    'admin.map_perks.col.alerts_sent': 'Alertes envoyées',
+    'admin.map_perks.col.alerts_opened': 'Alertes ouvertes',
+    'admin.map_perks.col.perk_after_alert':
+        'Avantages utilisés dans les 2 h suivant une alerte',
+    'admin.map_perks.alerts_on': 'Investisseurs avec alertes activées',
+    'admin.map_perks.alerts_on_sub':
+        '{on} sur {investors} investisseurs détenant une note',
+    'admin.map_perks.offering': 'Entreprises offrant un avantage',
+    'admin.map_perks.paused': 'Avantages suspendus ce mois-ci',
+    'admin.map_perks.ended': 'Avantages terminés',
+    'admin.map_perks.months': 'Utilisations et réclamations',
+    'admin.map_perks.col.month': 'Mois',
+    'admin.map_perks.col.uses': 'Utilisations',
+    'admin.map_perks.col.claims': 'Réclamations',
+    'admin.map_perks.col.upheld': 'Fondées',
+    'admin.map_perks.upheld_share': '{upheld} sur {decided} tranchées',
+    'admin.map_perks.costs': 'Coût des avantages ce mois-ci face à la limite',
+    'admin.map_perks.col.business': 'Entreprise',
+    'admin.map_perks.col.cost': 'Coût maximal',
+    'admin.map_perks.col.limit': 'Limite d’accessibilité',
+    'admin.map_perks.over': 'Au-dessus de la limite',
+    'admin.map_perks.within': 'Dans la limite',
+    'admin.map_perks.costs_empty':
+        'Aucune entreprise n’a encore d’avantage actif.',
+    'admin.map_perks.privacy':
+        'Aucune vue d’administration ne montre la position d’un investisseur. Les alertes n’enregistrent que l’entreprise et l’heure.',
+    'admin.nav.raise_flow': 'Flux des levées',
+    'admin.section.raise_flow.title': 'Flux des levées',
+    'admin.section.raise_flow.subtitle':
+        'La vitesse à laquelle les levées se remplissent et sont versées, et où elles ralentissent',
+    'admin.section.raise_flow.search': 'Rechercher',
+    'admin.raise_flow.window':
+        'Levées publiées au cours des {weeks} dernières semaines. Chaque chiffre vient des levées listées ci-dessous.',
+    'admin.raise_flow.none': '—',
+    'admin.raise_flow.hours': '{hours} h',
+    'admin.raise_flow.days': '{days} jours',
+    'admin.raise_flow.to_disbursement':
+        'De la publication au versement, médiane',
+    'admin.raise_flow.to_disbursement_sub':
+        '90e centile {p90} · objectif {target} h',
+    'admin.raise_flow.at_once': 'Ouvertes tout de suite',
+    'admin.raise_flow.at_once_sub':
+        'Programmées {scheduled} · délai moyen {delay}',
+    'admin.raise_flow.at_once_sub_none_scheduled':
+        'Programmées {scheduled} · aucune levée n’a dû attendre',
+    'admin.raise_flow.automatic': 'Remplies par l’investissement automatique',
+    'admin.raise_flow.automatic_sub':
+        'Manuel {manual} · les investisseurs manuels ont pris {taken} de la part qui leur restait',
+    'admin.raise_flow.automatic_sub_manual_only':
+        'Manuel {manual} · pas encore d’investissement automatique dans ces levées',
+    'admin.raise_flow.oldest': 'Argent le plus ancien dans la file',
+    'admin.raise_flow.oldest_sub':
+        'Depuis combien de temps il attend d’être investi',
+    'admin.raise_flow.standby': 'Levées ayant utilisé la réserve',
+    'admin.raise_flow.standby_sub':
+        '{raises} levées avec réserve · {rounds} tours de remplissage · conservée {held} en moyenne',
+    'admin.raise_flow.cancelled':
+        'Engagements automatiques annulés pendant le délai de réflexion',
+    'admin.raise_flow.cancelled_sub':
+        '{automatic} automatiques · manuels {manual} ({manual_count})',
+    'admin.raise_flow.unfilled': 'Levées non remplies après le jour 30',
+    'admin.raise_flow.unfilled_sub': 'Objectif : aucune',
+    'admin.raise_flow.waitlist': 'Liste d’attente des entreprises',
+    'admin.raise_flow.waitlist_empty': 'Aucune entreprise n’attend',
+    'admin.raise_flow.waitlist_sub':
+        'Attente la plus longue {days} jours · prochaines sorties {dates}',
+    'admin.raise_flow.raises': 'Levées derrière les chiffres',
+    'admin.raise_flow.empty': 'Aucune levée publiée sur cette période.',
+    'admin.raise_flow.col.business': 'Entreprise',
+    'admin.raise_flow.col.listed': 'Publiée',
+    'admin.raise_flow.col.opening': 'Contrôle d’ouverture',
+    'admin.raise_flow.col.to_disbursement': 'Jusqu’au versement',
+    'admin.raise_flow.col.automatic': 'Automatique',
+    'admin.raise_flow.col.manual': 'Manuel',
+    'admin.raise_flow.col.taken': 'Part manuelle prise',
+    'admin.raise_flow.col.standby': 'Remplissages par réserve',
+    'admin.raise_flow.col.cancelled': 'Annulés pendant la réflexion',
+    'admin.raise_flow.cancelled_of': '{cancelled} sur {commitments}',
+    'admin.raise_flow.opened_at_once': 'Ouverte tout de suite',
+    'admin.raise_flow.scheduled_after': 'Programmée, ouverte après {delay}',
+    'admin.raise_flow.past_day_limit': 'Après le jour 30',
+    'admin.raise_flow.not_disbursed': 'Pas encore versée',
+    'admin.nav.sandbox_measures': 'Mesures du bac à sable',
+    'admin.section.sandbox_measures.title': 'Mesures du bac à sable',
+    'admin.section.sandbox_measures.subtitle':
+        'Chaque mesure promise à la CMA, avec son objectif et sa tendance',
+    'admin.section.sandbox_measures.search': 'Rechercher',
+    'admin.sandbox_measures.week':
+        'Semaine du {week}, calculée chaque jour à 06 h 00, heure de Kigali. Chaque mesure indique la période couverte. L’export mensuel pour la CMA reprend ces chiffres.',
+    'admin.sandbox_measures.not_yet':
+        'Pas encore mesuré. Le premier calcul a lieu à 06 h 00, heure de Kigali.',
+    'admin.sandbox_measures.table': 'Mesures promises à la CMA',
+    'admin.sandbox_measures.col.measure': 'Mesure',
+    'admin.sandbox_measures.col.target': 'Objectif',
+    'admin.sandbox_measures.col.value': 'Actuel',
+    'admin.sandbox_measures.col.trend': '12 semaines',
+    'admin.sandbox_measures.none': '—',
+    'admin.sandbox_measures.unit.hours': '{value} h',
+    'admin.sandbox_measures.unit.percent': '{value} %',
+    'admin.sandbox_measures.unit.points': {
+        one: '{value} pt',
+        other: '{value} pts',
+    },
+    'admin.sandbox_measures.unit.count': '{value}',
+    'admin.sandbox_measures.compare.at_most': '{target} ou moins',
+    'admin.sandbox_measures.compare.at_least': 'Au moins {target}',
+    'admin.sandbox_measures.compare.below': 'Moins de {target}',
+    'admin.sandbox_measures.compare.above': 'Plus de {target}',
+    'admin.sandbox_measures.compare.exactly': '{target}',
+    'admin.sandbox_measures.status.green': 'Objectif atteint',
+    'admin.sandbox_measures.status.red': 'Objectif manqué',
+    'admin.sandbox_measures.trend_label': '{measure}, 12 dernières semaines',
+    'admin.sandbox_measures.measure.listing_to_disbursement':
+        'Délai médian entre publication et versement',
+    'admin.sandbox_measures.measure.repeat_after_on_time':
+        'Entreprises remboursant à temps qui lèvent à nouveau',
+    'admin.sandbox_measures.measure.small_first_investment':
+        'Investisseurs dont le premier investissement était de 50 000 RWF ou moins',
+    'admin.sandbox_measures.measure.automatic_money_share':
+        'Argent levé par l’investissement automatique',
+    'admin.sandbox_measures.measure.automatic_kept_on':
+        'Investisseurs ayant toujours l’investissement automatique après 3 mois',
+    'admin.sandbox_measures.measure.par30': 'PAR30',
+    'admin.sandbox_measures.measure.return_vs_table':
+        'Rendement reçu par rapport au taux du barème',
+    'admin.sandbox_measures.measure.withdrawal_complaints_upheld':
+        'Plaintes fondées : engagement non retirable à temps',
+    'admin.sandbox_measures.measure.resale_fill':
+        'Délai médian de revente, notes Strong et Stable',
+    'admin.sandbox_measures.measure.prospectus_corrections':
+        'Prospectus nécessitant une correction des chiffres d’origine',
+    'admin.sandbox_measures.measure.retail_concentration':
+        'Investisseurs particuliers avec au plus 25 % dans une entreprise après 6 mois',
+    'admin.sandbox_measures.measure.label_kept':
+        'Entreprises qui gardent ou améliorent leur label',
+    'admin.sandbox_measures.measure.above_capacity':
+        'Notes émises au-delà de la capacité vérifiée',
+    'admin.sandbox_measures.measure.cpa_on_time':
+        'Vérifications mensuelles CPA à temps',
+    'admin.sandbox_measures.measure.reconciliation_variance':
+        'Écarts significatifs de rapprochement quotidien, 30 derniers jours',
+    'admin.sandbox_measures.measure.complaints_48h':
+        'Plaintes résolues sous 48 heures',
+    'admin.sandbox_measures.reason.no_completed_payouts':
+        'Mesuré dès que les versements aux investisseurs sont enregistrés sur des notes terminées.',
+    'admin.sandbox_measures.reason.complaints_have_no_topic':
+        'Les plaintes n’enregistrent pas encore de sujet, elles ne peuvent donc pas être comptées.',
+    'admin.sandbox_measures.reason.no_label_history':
+        'Mesuré dès que les entreprises ont une deuxième notation à comparer.',
+    'admin.sandbox_measures.reason.checked_at_signing':
+        'La signature refuse une note au-delà de la capacité vérifiée ; pas encore comptée à part.',
+    'admin.sandbox_measures.reason.no_monthly_due_dates':
+        'Les échéances des vérifications mensuelles ne sont pas encore enregistrées.',
+    'admin.sandbox_measures.trend_first': 'Première semaine',
+    'admin.sandbox_measures.window.weeks_12': '12 dernières semaines',
+    'admin.sandbox_measures.window.all_time': 'Depuis le début',
+    'admin.sandbox_measures.window.now': 'À ce jour',
+    'admin.sandbox_measures.window.days_30': '30 derniers jours',
+    'admin.sandbox_measures.reason.no_disbursement':
+        'Aucune levée versée ces 12 dernières semaines.',
+    'admin.sandbox_measures.reason.no_on_time_note':
+        'Aucune entreprise n’a encore remboursé un titre à temps.',
+    'admin.sandbox_measures.reason.no_investment':
+        'Aucun investisseur n’a encore fait de premier investissement.',
+    'admin.sandbox_measures.reason.no_commitment':
+        'Aucun engagement confirmé ces 12 dernières semaines.',
+    'admin.sandbox_measures.reason.no_investor_3_months':
+        'Aucun investisseur n’a encore l’investissement automatique depuis 3 mois.',
+    'admin.sandbox_measures.reason.no_loan_book':
+        'Aucun titre n’est encore en remboursement.',
+    'admin.sandbox_measures.reason.no_resale':
+        'Aucune annonce de revente Strong ou Stable vendue ces 12 dernières semaines.',
+    'admin.sandbox_measures.reason.no_signed_prospectus':
+        'Aucun prospectus n’a encore été signé.',
+    'admin.sandbox_measures.reason.no_investor_6_months':
+        'Aucun investisseur particulier ne détient encore de titres depuis 6 mois.',
+    'admin.sandbox_measures.reason.no_reconciled_day':
+        'Aucune journée rapprochée : les comptes ne sont pas encore déclarés.',
+    'admin.sandbox_measures.reason.no_complaint_due':
+        'Aucune réclamation des 12 dernières semaines n’a atteint 48 heures ni été résolue.',
     'admin.nav.system_health': 'État du système',
     'admin.section.system_health.title': 'État du système',
     'admin.section.system_health.subtitle':
@@ -2141,6 +2481,13 @@ const fr: Catalog = {
     'admin.design.col.rate': 'Taux',
     'admin.design.col.paid_by': 'Payé par',
     'admin.design.col.collected': 'Perçu',
+    'admin.design.col.earned': 'Gagné',
+    'admin.design.col.swept': 'Transféré',
+    'admin.design.col.awaiting': 'En attente de transfert',
+    'admin.design.col.partner': 'Partenaire d’audit',
+    'admin.design.col.credits': 'Crédits',
+    'admin.design.col.owed': 'Dû',
+    'admin.design.col.paid_out': 'Payé',
     'admin.design.col.position': 'Position',
     'admin.design.col.updated': 'Mis à jour',
     'admin.design.col.entry': 'Écriture',
@@ -2205,9 +2552,9 @@ const fr: Catalog = {
     'admin.design.secondary_market.kpi.orders.sub': 'Dans le carnet',
     'admin.design.secondary_market.kpi.trades': 'Total des transactions',
     'admin.design.secondary_market.kpi.trades.sub': 'Depuis le début',
-    'admin.design.secondary_market.kpi.tradable': 'Notes négociables',
+    'admin.design.secondary_market.kpi.tradable': 'Notes émises',
     'admin.design.secondary_market.kpi.tradable.sub':
-        'En remboursement · financées',
+        'Émises aux investisseurs, tout état',
     'admin.design.secondary_market.activity.title': 'Activité de négociation',
     'admin.design.secondary_market.activity.empty':
         'Aucune transaction à représenter pour le moment.',
@@ -2339,6 +2686,19 @@ const fr: Catalog = {
     'admin.design.finance.ledger.title': 'Grand livre et versements',
     'admin.design.finance.ledger.empty':
         'Aucune écriture à afficher pour le moment.',
+    'admin.design.finance.tab.sweep': 'Transfert des frais',
+    'admin.design.finance.tab.partner_pay':
+        'Rémunération des partenaires d’audit',
+    'admin.design.finance.sweep.title': 'Transfert des frais',
+    'admin.design.finance.sweep.sub':
+        'Les frais gagnés par Rozine passent sur son compte d’exploitation uniquement par instruction du système, rapprochés des écritures de frais. Aucun compte d’exploitation n’est encore relié, donc rien n’a été transféré. Depuis le début.',
+    'admin.design.finance.sweep.empty': 'Aucun frais gagné pour l’instant.',
+    'admin.design.finance.partner_pay.title':
+        'Rémunération des partenaires d’audit',
+    'admin.design.finance.partner_pay.sub':
+        'Chaque partenaire gagne 40 % des frais de plateforme sur les notes qu’il vérifie. Les paiements ne fonctionnent pas encore, donc tout ce qui est crédité reste dû. Une suspension retient la rémunération d’un partenaire jusqu’à ce que la Trésorerie la lève.',
+    'admin.design.finance.partner_pay.empty':
+        'Aucun partenaire d’audit n’a encore été crédité.',
     'admin.design.messaging.tab.automations': 'Automatisations',
     'admin.design.messaging.tab.templates': 'Modèles',
     'admin.design.messaging.tab.campaigns': 'Campagnes',
@@ -2352,6 +2712,35 @@ const fr: Catalog = {
     'admin.design.messaging.campaigns.title': 'Campagnes',
     'admin.design.messaging.campaigns.empty':
         'Aucune campagne à afficher pour le moment.',
+    'admin.messaging.broadcast.open': 'Nouvelle diffusion',
+    'admin.messaging.broadcast.title': 'Envoyer une diffusion',
+    'admin.messaging.broadcast.explain':
+        'Pour un arrêt du marché, une liquidation ou toute information que chaque compte doit connaître. Chaque personne la reçoit dans l’application et par e-mail.',
+    'admin.messaging.broadcast.audience': 'Destinataires',
+    'admin.messaging.broadcast.subject': 'Objet',
+    'admin.messaging.broadcast.body': 'Message',
+    'admin.messaging.broadcast.cancel': 'Annuler',
+    'admin.messaging.broadcast.continue': 'Continuer',
+    'admin.messaging.broadcast.stage_title': 'Envoyer cette diffusion',
+    'admin.messaging.broadcast.stage_body':
+        '« {subject} » sera envoyé à {audience} dans l’application et par e-mail. Il ne peut pas être rappelé.',
+    'admin.messaging.broadcast.cta': 'Envoyer la diffusion',
+    'admin.messaging.broadcast.placeholder':
+        'Pourquoi envoyez-vous ce message ? Par exemple : marché suspendu selon SEC-R08 pendant le rapprochement.',
+    'admin.messaging.broadcast.sent': '{delivered} sur {recipients} · {date}',
+    'admin.messaging.broadcast.recipient': 'E-mail du compte',
+    'admin.messaging.broadcast.preview': 'Ce qui sera envoyé',
+    'admin.messaging.broadcast.reach': {
+        one: 'Envoyé à {count} compte',
+        other: 'Envoyé à {count} comptes',
+    },
+    'admin.messaging.broadcast.reach_account': 'Envoyé à {email} uniquement',
+    'admin.messaging.broadcast.to_account': 'Un compte · {name}',
+    'admin.messaging.trigger.platform.announcement':
+        'Quand la Conformité ou un super-admin envoie une diffusion',
+    'admin.messaging.template.account.platform_announcement':
+        'Message de Rozine',
+    'investor.notices.platform.announcement.title': 'Message de Rozine',
     'admin.design.messaging.history.title': 'Historique',
     'admin.design.messaging.history.empty':
         'Aucun message à afficher pour le moment.',
@@ -2382,6 +2771,7 @@ const fr: Catalog = {
     'admin.messaging.audience.business': 'Entreprises',
     'admin.messaging.audience.auditor': 'Partenaires d’audit',
     'admin.messaging.audience.everyone': 'Tous les titulaires de compte',
+    'admin.messaging.audience.account': 'Un compte (pour tester un message)',
     'admin.messaging.audience.staff': 'Équipe Rozine',
     'admin.messaging.trigger.verification.approved':
         'La conformité approuve une vérification d’identité',
@@ -2416,10 +2806,18 @@ const fr: Catalog = {
         'Un retrait revient dans le portefeuille',
     'admin.messaging.trigger.primary.refunded':
         'Une levée se clôt sans atteindre son objectif',
+    'admin.messaging.trigger.primary.flash_audit_red_flag':
+        "Un audit éclair échoue ou l'auditeur ne peut pas entrer",
     'admin.messaging.trigger.primary.report_published':
         'Le rapport mensuel d’une entreprise détenue est scellé',
     'admin.messaging.trigger.primary.raise_funded':
         'Une levée où l’investisseur s’est engagé est entièrement financée',
+    'admin.messaging.trigger.primary.automatic_commitment':
+        "L'investissement automatique engage de l'argent pour l'investisseur",
+    'admin.messaging.trigger.primary.automatic_standby':
+        "L'investissement automatique met l'investisseur en attente sur une levée complète",
+    'admin.messaging.trigger.wallet.budget_reminder':
+        "L'investisseur n'a pas atteint son budget mensuel",
     'admin.messaging.trigger.primary.commitment_confirmed':
         'L’investisseur confirme un achat',
     'admin.messaging.trigger.primary.holding_issued':
@@ -2436,10 +2834,24 @@ const fr: Catalog = {
         'Le prestataire confirme un dépôt de l’entreprise',
     'admin.messaging.trigger.business.application_approved':
         'Une demande de note est approuvée',
+    'admin.messaging.trigger.business.application_closed':
+        'Une demande soumise ne peut plus être approuvée et se clôture',
     'admin.messaging.trigger.business.raise_expired':
         'La levée se clôt sans atteindre son objectif',
     'admin.messaging.trigger.business.raise_funded':
         'Une levée atteint son objectif',
+    'admin.messaging.trigger.business.raise_opened':
+        'Une levée programmée s’ouvre',
+    'admin.messaging.trigger.business.waitlist_joined':
+        'Une nouvelle entreprise rejoint la liste d’attente',
+    'admin.messaging.trigger.business.waitlist_rescheduled':
+        'La date de début prévue d’une entreprise en attente change',
+    'admin.messaging.trigger.business.waitlist_released':
+        'Une entreprise en attente est libérée et sa visite réservée',
+    'admin.messaging.trigger.business.raise_cancelled_missed_final':
+        'Une nouvelle levée est annulée après une dernière échéance manquée',
+    'admin.messaging.trigger.business.raise_refresh_due':
+        'Une levée programmée attend depuis 14 jours',
     'admin.messaging.trigger.business.disbursement_sent':
         'Les fonds sont versés sur le portefeuille de l’entreprise',
     'admin.messaging.trigger.business.repayment_received':
@@ -2476,6 +2888,8 @@ const fr: Catalog = {
         'L’équipe rappelle un rapport au partenaire d’audit',
     'admin.messaging.trigger.auditor.accreditation_renewal_due':
         'Le renouvellement de la licence arrive à échéance',
+    'admin.messaging.trigger.support.complaint_acknowledged':
+        'Le support accuse réception d’une réclamation',
     'admin.messaging.trigger.support.complaint_answered':
         'Le support répond à une réclamation',
     'admin.messaging.trigger.support.complaint_resolved':
@@ -2503,6 +2917,8 @@ const fr: Catalog = {
         'Réinitialisation du mot de passe',
     'admin.messaging.template.account.verify_email':
         'Vérification de l’adresse e-mail',
+    'admin.messaging.template.account.account_recovered':
+        'Compte récupéré par l’équipe',
     'admin.messaging.template.auditor.accreditation_decided':
         'Décision d’accréditation',
     'admin.messaging.template.auditor.job_offered': 'Mission d’audit proposée',
@@ -2640,8 +3056,6 @@ const fr: Catalog = {
     'admin.design.system_health.signals.title': 'Signaux',
     'admin.design.system_health.signals.empty':
         'Aucun signal à afficher pour le moment.',
-    'admin.nav.group.oversight': 'Supervision',
-    'admin.nav.group.engagement': 'Engagement',
     'admin.pending.title': "Rien pour l'instant",
     'admin.pending.body':
         "Cette partie de la console n'est pas encore connectée. Elle affichera les données dès que la plateforme les enregistrera.",
@@ -2695,6 +3109,7 @@ const fr: Catalog = {
     'admin.section.events.search': 'Rechercher dans le journal…',
     'admin.search.label': 'Rechercher dans cette section',
     'admin.search.empty_title': 'Aucun résultat',
+    'admin.search.clear': 'Effacer la recherche',
     'admin.search.empty_body':
         'Rien dans {section} ne correspond à « {term} ». Essayez un terme plus court ou différent.',
     'admin.account.open': 'Compte, {name}',
@@ -2776,6 +3191,8 @@ const fr: Catalog = {
         'Minimum institutionnel · par mois',
     'admin.policy.institution_reminder_day':
         'Début des rappels de recharge · jour du mois',
+    'admin.policy.raise_open_percent':
+        'Ouverture de la levée · argent automatique prêt',
     'admin.policy.hint.investor_cap_percent':
         "Plafond qu'un investisseur particulier peut détenir d'une levée. Les fondateurs approuvent les changements.",
     'admin.policy.hint.institution_cap_percent':
@@ -2784,8 +3201,12 @@ const fr: Catalog = {
         "Montant minimum qu'une institution s'engage à distribuer chaque mois via Auto-Deploy.",
     'admin.policy.hint.institution_reminder_day':
         'Jour où les institutions commencent à recevoir les rappels de recharge pour le mois suivant.',
+    'admin.policy.hint.raise_open_percent':
+        "Part d'une levée que l'investissement automatique doit pouvoir acheter avant son ouverture. 0 % ouvre chaque levée tout de suite. Les fondateurs approuvent les changements.",
     'admin.role.founder': 'Fondateur',
     'admin.role.access.founder': 'Approuve les changements de politique',
+    'admin.role.supervisor': 'Superviseur CMA',
+    'admin.role.access.supervisor': 'Consulte tout, ne modifie rien',
     'admin.policy_changes.title': 'Politiques approuvées par les fondateurs',
     'admin.policy_changes.intro': {
         one: "Un changement ne prend effet qu'après l'approbation de {count} fondateur.",
@@ -2844,7 +3265,7 @@ const fr: Catalog = {
     'admin.kyc.submitted_ago': 'Envoyé {ago}',
     'admin.kyc.checks.passed': 'Tous les contrôles KYC automatiques réussis',
     'admin.kyc.checks.screening':
-        "Âge, numéro d'identité, documents, selfie · pas encore de filtrage",
+        "Âge, numéro d'identité, documents, selfie · sanctions et PPE filtrées chaque heure et avant l'approbation",
     'admin.kyc.check.age': '18 ans ou plus',
     'admin.kyc.check.id_number': "Format du numéro d'identité",
     'admin.kyc.check.documents': 'Photos du document envoyées',
@@ -2852,7 +3273,10 @@ const fr: Catalog = {
     'admin.kyc.stats.aml': 'Alertes LBC',
     'admin.kyc.stats.sanctions': 'Correspondances sanctions',
     'admin.kyc.stats.not_connected': 'Non connecté',
-    'admin.kyc.stats.screening_sub': 'Filtrage (KYC-R04) pas encore disponible',
+    'admin.kyc.stats.aml_sub':
+        "La surveillance des transactions n'est pas encore connectée",
+    'admin.kyc.stats.sanctions_sub':
+        'Correspondances sanctions ou PPE ouvertes, levées dans Exceptions',
     'admin.kyc.col.status': 'Statut',
     'admin.kyc.col.decision': 'Décision',
     'admin.kyc.review': 'Examiner',
@@ -3233,6 +3657,31 @@ const fr: Catalog = {
     'admin.finance.stream.resale_fee': 'Frais de revente',
     'admin.finance.stream.withdrawal_fee': 'Frais de retrait',
     'admin.finance.stream.loss_reserve': 'Réserve pour pertes',
+    'admin.finance.sweep.total': 'Total',
+    'admin.finance.sweep.next':
+        'Transféré chaque jour après rapprochement, une fois le compte d’exploitation relié',
+    'admin.finance.partner_pay.actions': 'Actions',
+    'admin.finance.partner_pay.owed': 'Dû',
+    'admin.finance.partner_pay.held': 'Suspendu',
+    'admin.finance.partner_pay.held_by': 'Suspendu par {actor} le {at}',
+    'admin.finance.partner_pay.hold': 'Suspendre',
+    'admin.finance.partner_pay.release': 'Lever la suspension',
+    'admin.finance.partner_pay.hold_label':
+        'Suspendre la rémunération de {name}',
+    'admin.finance.partner_pay.release_label':
+        'Lever la suspension de la rémunération de {name}',
+    'admin.finance.partner_pay.stage.hold.title':
+        'Suspendre la rémunération de {name}',
+    'admin.finance.partner_pay.stage.hold.body':
+        'Sa rémunération reste chez Rozine jusqu’à ce que la Trésorerie la libère. Le partenaire continue d’accumuler des crédits. Votre motif est enregistré avec votre nom.',
+    'admin.finance.partner_pay.stage.hold.cta': 'Suspendre',
+    'admin.finance.partner_pay.stage.release.title':
+        'Lever la suspension de la rémunération de {name}',
+    'admin.finance.partner_pay.stage.release.body':
+        'Sa rémunération part avec le prochain paiement. Votre motif est enregistré avec votre nom.',
+    'admin.finance.partner_pay.stage.release.cta': 'Lever la suspension',
+    'admin.finance.partner_pay.stage.placeholder':
+        'Pourquoi ? Par exemple : licence en cours d’examen, ou compte de paiement en vérification.',
     'admin.policy.dual_control_threshold': 'Deux approbateurs à partir de',
     'admin.time.now': "à l'instant",
     'admin.time.minutes': 'il y a {count} min',
@@ -3250,7 +3699,7 @@ const fr: Catalog = {
     'admin.ledger.kind.withdrawal': 'Retrait',
     'admin.ledger.kind.secondary': 'Transaction secondaire',
     'admin.ledger.kind.secondary_fee': 'Frais secondaires',
-    'admin.ledger.kind.contra': 'Contre-passation',
+    'admin.ledger.kind.contra': 'Correction',
     'admin.today.commands': 'Commandes rapides',
     'admin.today.command.review_queue': "File d'examen",
     'admin.today.command.audit_desk': "Bureau d'audit",
@@ -3278,6 +3727,10 @@ const fr: Catalog = {
     'admin.today.attention.notes_late': 'Titres en retard de paiement',
     'admin.today.attention.notes_default_risk': 'Titres à risque de défaut',
     'admin.today.attention.frozen_accounts': 'Comptes gelés',
+    'admin.today.par30_alert':
+        'Le PAR30 est de {percent} %, au niveau ou au-dessus de l’alerte interne de {threshold} %. Chaque utilisateur de la console reçoit un e-mail par jour jusqu’à ce qu’il repasse en dessous. L’objectif du bac à sable est sous {target} %.',
+    'admin.today.par30_open': 'Ouvrir les retards et défauts',
+    'admin.today.attention.complaints_late': 'Réclamations hors délai',
     'admin.today.breaks.title': 'Écarts de rapprochement',
     'admin.today.breaks.caption':
         "Chaque écart reste ici, daté, jusqu'à son explication. Attribuez-le ou escaladez-le.",
@@ -3380,6 +3833,7 @@ const fr: Catalog = {
     'admin.applications.tab.escalated': 'Escaladées',
     'admin.applications.tab.approved': 'Approuvées',
     'admin.applications.tab.rejected': 'Refusées',
+    'admin.applications.tab.closed': 'Clôturées',
     'admin.applications.table': 'Demandes',
     'admin.applications.col.business': 'Entreprise · Titre',
     'admin.applications.col.sector': 'Secteur',
@@ -3398,6 +3852,16 @@ const fr: Catalog = {
         "Couverture inférieure à 1,25 : les flux de trésorerie ne couvrent pas l'échéance.",
     'admin.decision.reason_code.RESTRICTION_ACTIVE':
         'Une restriction de crédit active bloque tout nouvel emprunt.',
+    'admin.decision.reason_code.QUOTE_STALE':
+        "Clôturée d'office : les chiffres de l'offre ont changé, l'offre n'est donc plus à jour.",
+    'admin.decision.reason_code.AUTHORITY_CHANGED':
+        "Clôturée d'office : les signataires de l'entreprise ont changé après la signature.",
+    'admin.decision.reason_code.TERMS_CHANGED':
+        "Clôturée d'office : les conditions de Rozine ont changé après la signature.",
+    'admin.decision.reason_code.ENGINE_GATE_FAILED':
+        "Clôturée d'office : l'offre ne passe plus les contrôles publiés.",
+    'admin.decision.reason_code.SIGNATURES_REQUIRED':
+        "Clôturée d'office : ses signatures ne couvrent plus l'offre.",
     'admin.applications.term_only': '{term} mois',
     'admin.applications.decision.approve': 'Approbation auto',
     'admin.applications.decision.reject': 'Signal : refus',
@@ -3414,6 +3878,7 @@ const fr: Catalog = {
     'admin.applications.state.escalated': 'Escaladée',
     'admin.applications.state.approved': 'Approuvée',
     'admin.applications.state.rejected': 'Refusée',
+    'admin.applications.state.closed': 'Clôturée',
     'admin.review.label': 'Examen de souscription, {business}',
     'admin.review.eyebrow': 'Examen de souscription',
     'admin.review.recommend.approve': 'Recommandation : approuver',
@@ -3584,6 +4049,8 @@ const fr: Catalog = {
     'admin.audit_reports.remind_business':
         'Rappeler à {business} d’examiner le rapport',
     'admin.audit_reports.reminded': 'Relancé le {date}',
+    'admin.audit_reports.act': 'Examiner et agir',
+    'admin.audit_reports.act_named': 'Examiner et agir pour {business}',
     'admin.audit_reports.pdf': 'Générer le PDF',
     'admin.audit_reports.pdf_named':
         'Télécharger le rapport scellé de {business} (PDF)',
@@ -3710,6 +4177,7 @@ const fr: Catalog = {
     'admin.parties.col.operator': 'Opérateur',
     'admin.parties.col.role': 'Rôle',
     'admin.parties.badge.frozen': 'Gelé',
+    'admin.parties.badge.red_flag': 'Alerte d’audit',
     'admin.parties.badge.kyc_overdue': 'KYC en retard',
     'admin.parties.badge.restricted': 'Restreint',
     'admin.parties.health.healthy': 'Sain',
@@ -3797,6 +4265,19 @@ const fr: Catalog = {
     'admin.permission.accounts.freeze': 'Geler / suspendre',
     'admin.permission_detail.accounts.freeze':
         "Suspendre l'accès d'un investisseur ou d'une entreprise à son application.",
+    'admin.permission.partners.pay.hold':
+        'Suspendre la rémunération des partenaires d’audit',
+    'admin.permission_detail.partners.pay.hold':
+        'Suspendre la rémunération d’un partenaire d’audit avec un motif, et la libérer.',
+    'admin.permission.accounts.recover': 'Récupérer des comptes',
+    'admin.permission_detail.accounts.recover':
+        'Réinitialiser la double authentification d’une personne bloquée ou changer son e-mail de connexion, avec un motif.',
+    'admin.permission.activity.view': 'Consulter le journal d’activité',
+    'admin.permission_detail.activity.view':
+        'Voir et exporter chaque action du personnel et du système dans Activité et audit.',
+    'admin.permission.messaging.broadcast': 'Envoyer des annonces',
+    'admin.permission_detail.messaging.broadcast':
+        'Envoyer un message dans l’application et par e-mail à un public choisi, avec un motif.',
     'admin.permission.capacity.adjust': 'Ajuster la capacité',
     'admin.permission_detail.capacity.adjust':
         "Modifier le montant qu'une entreprise peut lever.",
@@ -3930,6 +4411,9 @@ const fr: Catalog = {
         'Annuler des annonces de revente',
     'admin.permission_detail.secondary.listings.cancel':
         'Annuler une annonce de revente, avec un motif montré au vendeur.',
+    'admin.permission.screening.clear': 'Lever les correspondances de filtrage',
+    'admin.permission_detail.screening.clear':
+        'Lever une correspondance possible avec une liste de sanctions ou de PPE, avec un motif enregistré.',
     'admin.parties.you': 'Vous',
     'admin.parties.drawer_label': '{name}, fiche de la partie',
     'admin.parties.type.business': 'Entreprise',
@@ -3989,6 +4473,39 @@ const fr: Catalog = {
     'admin.parties.verify_licence': '✓ Valider la licence',
     'admin.parties.reject': 'Refuser',
     'admin.parties.licence_title': 'Licence ICPAR et vérification',
+    'admin.parties.audit.visit.stock':
+        'compté {counted}, déclaré {declared}, écart {difference}',
+    'admin.parties.audit.escalated.title': 'Alerte de l’audit Flash',
+    'admin.parties.audit.escalated.chip': 'Escaladé · action requise',
+    'admin.parties.audit.escalated.fail':
+        'L’Audit Partner a scellé cette visite comme un échec. Aucun audit n’est ouvert, mais les constats demandent une décision.',
+    'admin.parties.audit.escalated.no_access':
+        'L’Audit Partner n’a pas pu accéder à l’entreprise, donc rien n’a été vérifié. Aucun audit n’est ouvert, mais une décision est requise.',
+    'admin.parties.audit.escalated.next': 'Et maintenant',
+    'admin.parties.audit.escalated.step_review':
+        'Examinez les constats et les photos de la visite ci-dessous.',
+    'admin.parties.audit.escalated.step_contact':
+        'Contactez le représentant de l’entreprise au sujet des constats.',
+    'admin.parties.audit.escalated.step_restrict':
+        'Si les constats le justifient, gelez le compte sous État du compte, afin qu’aucune nouvelle levée n’ait lieu.',
+    'admin.parties.audit.escalated.step_again':
+        'Une fois que l’entreprise a répondu, demandez un nouvel audit Flash.',
+    'admin.parties.audit.visit.earlier': 'Visites précédentes ({count})',
+    'admin.parties.audit.visit.earlier_title': 'Visite sur place précédente',
+    'admin.parties.audit.escalated.no_access_review':
+        'Lisez la note du partenaire expliquant pourquoi il n’a pas pu entrer, et son heure.',
+    'admin.parties.audit.escalated.no_access_contact':
+        'Contactez le représentant de l’entreprise pour confirmer l’adresse et les heures d’ouverture.',
+    'admin.parties.audit.escalated.no_access_again':
+        'Demandez un nouvel audit Flash à un moment où l’entreprise est ouverte.',
+    'admin.parties.audit.escalated.no_access_restrict':
+        'Si l’entreprise reste injoignable ou refuse à nouveau l’accès, gelez le compte sous État du compte.',
+    'admin.parties.audit.visit.title': 'Visite sur place',
+    'admin.parties.audit.visit.event.checked_in': 'Arrivée {date}',
+    'admin.parties.audit.visit.event.fieldwork': 'Terrain terminé {date}',
+    'admin.parties.audit.visit.event.findings': 'Constats enregistrés {date}',
+    'admin.parties.audit.visit.event.no_access': 'Accès impossible {date}',
+    'admin.parties.audit.visit.event.sealed': 'Scellée {date}',
     'admin.parties.audit.title': 'Audit',
     'admin.parties.audit.none':
         'Aucun audit n’est en cours pour cette entreprise.',
@@ -4004,7 +4521,7 @@ const fr: Catalog = {
     'admin.parties.audit.overdue':
         'Le délai de 24 heures a expiré le {date} sans rapport scellé. Un audit éclair doit être terminé en 24 heures : celui-ci est donc en infraction. Il figure dans les exceptions ouvertes pour suivi par les Opérations d’audit.',
     'admin.parties.audit.reason.AUDIT_NO_ELIGIBLE_PARTNER':
-        'Des partenaires d’audit acceptent le district de cette entreprise, mais aucun ne peut prendre cet audit maintenant (disponibilité, limite hebdomadaire, capacité ou indépendance). Tentatives d’affectation utilisées : {attempts} sur 3. Réaffectez-le dès que l’un d’eux le peut.',
+        'Des partenaires d’audit acceptent le district de cette entreprise, mais aucun ne peut prendre cet audit maintenant. Chaque partenaire ci-dessous indique pourquoi. Tentatives d’affectation utilisées : {attempts} sur 3. Réaffectez-le dès que l’un d’eux le peut.',
     'admin.parties.audit.reason.AUDIT_DISPATCH_EXHAUSTED':
         'Toutes les tentatives d’affectation sont utilisées ou le délai est dépassé : cet audit ne peut plus être réaffecté.',
     'admin.parties.audit.remedy': 'Ouvrir les Partenaires d’audit',
@@ -4050,27 +4567,74 @@ const fr: Catalog = {
     'admin.parties.audit.reason.AUDIT_INDEPENDENCE_REVIEW_REQUIRED':
         'Des partenaires d’audit acceptent le district de cette entreprise, mais aucun n’a été examiné comme indépendant de celle-ci pour son mandat actuel : l’affectation ne peut pas le leur proposer. Enregistrez un examen d’indépendance pour un partenaire ci-dessous. Tentatives d’affectation utilisées : {attempts} sur 3.',
     'admin.parties.audit.partners.title': 'Partenaires d’audit de ce district',
-    'admin.parties.audit.partners.reviewed': 'Indépendance examinée',
-    'admin.parties.audit.partners.unreviewed': 'Non examiné',
-    'admin.parties.audit.independence.open':
-        'Enregistrer l’examen d’indépendance de {name}',
-    'admin.parties.audit.independence.form': 'Examen d’indépendance de {name}',
-    'admin.parties.audit.independence.form_body':
-        'Indiquez ce que vous avez vérifié sur les liens de ce partenaire avec l’entreprise. L’affectation ne lui propose les audits de cette entreprise que si aucun de ces points ne s’applique et que tout rôle passé ici a pris fin il y a plus de 24 mois.',
-    'admin.parties.audit.independence.fact.financial_interest':
-        'A un intérêt financier dans l’entreprise',
-    'admin.parties.audit.independence.fact.current_role_tie':
-        'Occupe actuellement un rôle dans l’entreprise',
-    'admin.parties.audit.independence.fact.family_or_business_conflict':
-        'A un lien familial ou d’affaires avec ses propriétaires',
-    'admin.parties.audit.independence.fact.unresolved_conflict':
-        'A un autre conflit non résolu',
-    'admin.parties.audit.independence.field.ended':
-        'S’il a occupé un rôle ici, la date de fin (facultatif)',
-    'admin.parties.audit.independence.field.reference': 'Preuves vérifiées',
-    'admin.parties.audit.independence.placeholder.reference':
-        'ex. Déclaration du partenaire du 30 oct. et registre des actionnaires RDB.',
-    'admin.parties.audit.independence.cta': 'Enregistrer l’examen',
+    'admin.parties.audit.partners.counts':
+        '{can} peuvent le prendre · {cannot} ne peuvent pas',
+    'admin.parties.audit.partners.reasons':
+        'Pourquoi des partenaires ne peuvent pas le prendre',
+    'admin.parties.audit.partners.search': 'Rechercher un partenaire par nom',
+    'admin.parties.audit.partners.find': 'Rechercher',
+    'admin.parties.audit.partners.clear': 'Effacer',
+    'admin.parties.audit.partners.matched':
+        '{shown} partenaires affichés sur {count} correspondants.',
+    'admin.parties.audit.partners.showing_can':
+        '{shown} affichés sur les {count} partenaires qui peuvent le prendre. Choisissez une raison ci-dessus ou recherchez pour voir les autres.',
+    'admin.parties.audit.partners.pick_reason':
+        'Aucun partenaire ne peut le prendre pour l’instant. Choisissez une raison ci-dessus, ou recherchez par nom, pour voir qui est retenu.',
+    'admin.parties.audit.partners.declared':
+        'A déjà déclaré son indépendance ici',
+    'admin.parties.audit.partners.first_time':
+        'Déclare son indépendance en acceptant',
+    'admin.parties.audit.next.title': 'Prochaines étapes',
+    'admin.parties.audit.step.requested': 'Demandé le {date}',
+    'admin.parties.audit.step.waiting':
+        'En attente des Opérations d’audit : aucun partenaire d’audit ne peut encore le prendre. Chaque partenaire ci-dessous indique pourquoi.',
+    'admin.parties.audit.step.offered':
+        'Proposé à {name}, qui a reçu un e-mail et le voit sur son accueil Auditeur. Il doit l’accepter avant le {date}, sinon il passe au partenaire suivant.',
+    'admin.parties.audit.step.accept_pending':
+        'Un partenaire d’audit l’accepte',
+    'admin.parties.audit.step.accepted':
+        'Accepté par {name} le {date}. Il se rend dans l’entreprise et scelle le rapport.',
+    'admin.parties.audit.step.report_due': 'Rapport scellé avant le {date}',
+    'admin.parties.audit.step.report': 'Le partenaire scelle le rapport',
+    'admin.parties.audit.clock.left':
+        'Il reste {hours} h {minutes} min sur le délai de 24 heures',
+    'admin.parties.audit.clock.passed': 'Le délai de 24 heures est écoulé',
+    'admin.parties.audit.offered_count': {
+        one: 'Proposé à {count} partenaire jusqu’ici.',
+        other: 'Proposé à {count} partenaires jusqu’ici.',
+    },
+    'admin.parties.audit.partners.can_take': 'Peut le prendre',
+    'admin.parties.audit.partners.cannot_take': 'Ne peut pas le prendre',
+    'admin.parties.audit.blocker.AUDITOR_ROLE_INACTIVE':
+        'Son rôle d’auditeur n’est pas actif ou vérifié.',
+    'admin.parties.audit.blocker.ACCREDITATION_SUSPENDED':
+        'Son accréditation est suspendue.',
+    'admin.parties.audit.blocker.ACCREDITATION_REQUIRED':
+        'Il n’est pas encore accrédité.',
+    'admin.parties.audit.blocker.ACCREDITATION_EXPIRED':
+        'Sa licence ICPAR a expiré.',
+    'admin.parties.audit.blocker.STANDING_CHECK_REQUIRED':
+        'Sa licence doit être revérifiée.',
+    'admin.parties.audit.blocker.AUDITOR_FACTS_INVALID':
+        'Son dossier d’affectation doit être vérifié.',
+    'admin.parties.audit.blocker.AUDITOR_UNAVAILABLE':
+        'Il a mis en pause « Accepte des audits ».',
+    'admin.parties.audit.blocker.AUDIT_ENGAGEMENT_ACCEPTANCE_REQUIRED':
+        'Il n’a pas accepté les conditions d’engagement actuelles des partenaires d’audit.',
+    'admin.parties.audit.blocker.AUDITOR_CAPACITY_REACHED':
+        'Il a déjà 3 audits ouverts.',
+    'admin.parties.audit.blocker.AUDITOR_WEEKLY_LIMIT_REACHED':
+        'Il a atteint sa limite hebdomadaire de missions.',
+    'admin.parties.audit.blocker.AUDITOR_ROTATION_REQUIRED':
+        'Rotation : il a scellé les 3 derniers rapports de cette entreprise.',
+    'admin.parties.audit.blocker.AUDITOR_CONFLICT':
+        'Un conflit d’intérêts est enregistré avec cette entreprise.',
+    'admin.parties.audit.blocker.AUDITOR_BLOCKED':
+        'La conformité l’a exclu de cette entreprise.',
+    'admin.parties.audit.blocker.AUDITOR_ALREADY_OFFERED':
+        'Cet audit lui a déjà été proposé.',
+    'admin.parties.audit.blocker.AUDITOR_OUTSIDE_COVERAGE':
+        'Il n’accepte pas le district de cette entreprise.',
     'admin.parties.audit.review.title': 'Examen des relevés',
     'admin.parties.audit.review.months': {
         one: '{count} mois transcrit, de {first} à {last}.',
@@ -4128,18 +4692,18 @@ const fr: Catalog = {
     'admin.table.scroll_hint':
         'Faites défiler sur le côté pour voir toutes les colonnes.',
     'admin.parties.freeze_caption':
-        "Le gel retire immédiatement l'accès du compte à l'application {app}. Réversible à tout moment ; le gel et la levée portent un motif et un nom.",
+        "Le gel arrête aussitôt les dépôts, investissements, échanges, retraits et nouvelles levées dans l'application {app}. Les remboursements et versements sur les titres émis continuent. Réversible à tout moment ; le gel et la levée portent un motif et un nom.",
     'admin.parties.restrictions': 'Historique des gels',
     'admin.parties.restrictions_empty': "Ce compte n'a jamais été gelé.",
     'admin.parties.stage.freeze.title': 'Geler {name}',
     'admin.parties.stage.freeze.body':
-        "L'accès à l'application {app} s'arrête aussitôt. Dites pourquoi, pour que la levée puisse être jugée.",
+        "Les dépôts, investissements, échanges, retraits et nouvelles levées dans l'application {app} s'arrêtent aussitôt. Dites pourquoi, pour que la levée puisse être jugée.",
     'admin.parties.stage.freeze.cta': 'Geler le compte',
     'admin.parties.stage.freeze.placeholder':
         'ex. Alerte fraude FA-2291 du prestataire sur la destination de versement.',
     'admin.parties.stage.release.title': 'Réactiver {name}',
     'admin.parties.stage.release.body':
-        "L'accès à l'application {app} revient aussitôt. Dites ce qui a levé le motif du gel.",
+        "Tout ce que le gel avait arrêté dans l'application {app} fonctionne de nouveau. Dites ce qui a levé le motif du gel.",
     'admin.parties.stage.release.cta': 'Réactiver le compte',
     'admin.parties.stage.release.placeholder':
         'ex. Le prestataire a clos FA-2291 comme faux positif ; destination revérifiée.',
@@ -4202,11 +4766,31 @@ const fr: Catalog = {
     'admin.ledger.total': 'Total',
     'admin.ledger.balanced': 'Équilibrée',
     'admin.ledger.unbalanced': 'Déséquilibrée',
-    'admin.ledger.contra_of': 'Cette contre-passation annule',
-    'admin.ledger.contra_by': 'Annulée par la contre-passation',
+    'admin.ledger.contra_of': 'Cette correction porte sur',
+    'admin.ledger.contra_by': 'Corrigée par l’écriture',
     'admin.ledger.immutable':
         'Les écritures ne sont jamais modifiées. Une correction est une contre-passation distincte, liée ici.',
     'admin.ledger.open_events': 'Voir cette écriture dans le journal →',
+    'admin.ledger.correct.open': 'Corriger cette écriture',
+    'admin.ledger.correct.title': 'Corriger l’écriture {id}',
+    'admin.ledger.correct.explain':
+        'Une correction est une nouvelle écriture liée à celle-ci. Cette écriture ne change jamais.',
+    'admin.ledger.correct.direction': 'Dans quel sens va l’argent ?',
+    'admin.ledger.correct.credit':
+        'Payer le client sur les fonds propres de Rozine',
+    'admin.ledger.correct.debit': 'Reprendre un montant crédité par erreur',
+    'admin.ledger.correct.amount': 'Montant (RWF)',
+    'admin.ledger.correct.amount_hint': 'RWF entiers, 12 chiffres au plus.',
+    'admin.ledger.correct.continue': 'Continuer',
+    'admin.ledger.correct.cancel': 'Annuler',
+    'admin.ledger.correct.stage_title': 'Passer la correction',
+    'admin.ledger.correct.stage_body_credit':
+        'Verse {amount} sur le solde disponible du portefeuille, sur les fonds propres de Rozine, lié à l’écriture {id}.',
+    'admin.ledger.correct.stage_body_debit':
+        'Reprend {amount} sur le solde disponible du portefeuille, lié à l’écriture {id}.',
+    'admin.ledger.correct.cta': 'Passer la correction',
+    'admin.ledger.correct.placeholder':
+        'Pourquoi corriger cette écriture ? ex. Dépôt crédité deux fois par le prestataire, ticket T-1042.',
     'admin.events.immutable':
         "Les journaux d'audit sont immuables. Rien sur cet écran ne peut être modifié ni supprimé.",
     'admin.events.title': "Piste d'audit",
@@ -4351,6 +4935,7 @@ const fr: Catalog = {
     'auditor.activity.empty': "Rien ne s'est encore passé sur vos dossiers.",
     'auditor.activity.filed': 'Déposé · {business}',
     'auditor.activity.filed_sub': '{when} · écart de {variance} %',
+    'auditor.activity.visit_sealed': 'Visite scellée · {business}',
     'auditor.activity.published': 'Rapport de {month} approuvé',
     'auditor.activity.repayment': 'Remboursement reçu',
     'auditor.activity.missed': 'Remboursement manqué · {business}',
@@ -4503,8 +5088,197 @@ const fr: Catalog = {
         one: 'Reçu le {date} · {count} enregistrement',
         other: 'Reçu le {date} · {count} enregistrements',
     },
+    'auditor.file.title_flash': "Visiter l'entreprise",
+    'auditor.file.no_raise':
+        "L'entreprise n'a pas encore soumis sa levée. Vous pouvez quand même la visiter et confirmer l'entreprise, son stock et ses registres.",
+    'auditor.file.viewer.open': 'Ouvrir {name}',
+    'auditor.file.viewer.view': 'Voir',
+    'auditor.file.viewer.download': 'Télécharger',
+    'auditor.file.viewer.close': 'Fermer',
+    'auditor.file.viewer.loading': 'Ouverture du document…',
+    'auditor.file.viewer.failed':
+        "Ce document n'a pas pu s'ouvrir. Essayez Télécharger.",
+    'auditor.visit.steps': 'Avancement de la visite',
+    'auditor.visit.step.accepted': 'Acceptée',
+    'auditor.visit.step.checked_in': 'Arrivée',
+    'auditor.visit.step.fieldwork': 'Terrain',
+    'auditor.visit.step.findings': 'Constats',
+    'auditor.visit.step.sealed': 'Scellée',
+    'auditor.visit.primary.check_in': 'Enregistrer mon arrivée',
+    'auditor.visit.primary.fieldwork': 'Terminer le terrain',
+    'auditor.visit.primary.findings': 'Enregistrer les constats',
+    'auditor.visit.primary.seal': 'Sceller la visite',
+    'auditor.visit.primary.no_access': "Signaler l'accès impossible",
+    'auditor.visit.locating': 'Recherche de votre position…',
+    'auditor.visit.primary.working': 'En cours…',
+    'auditor.visit.no_access.open': "Impossible d'accéder à l'entreprise ?",
+    'auditor.visit.no_access.cancel': "Annuler, j'ai pu entrer",
+    'auditor.visit.no_access.title': "Accès impossible à l'entreprise",
+    'auditor.visit.no_access.lead':
+        "Dites ce qui s'est passé. Votre position en direct est consignée. La visite est scellée comme signal d'alerte : l'équipe Rozine et les investisseurs de l'entreprise sont prévenus.",
+    'auditor.visit.no_access.closed': 'Les locaux étaient fermés',
+    'auditor.visit.no_access.refused': "On m'a refusé l'entrée",
+    'auditor.visit.no_access.not_found':
+        "L'entreprise n'est pas à cette adresse",
+    'auditor.visit.no_access.note': "Ce qui s'est passé (obligatoire)",
+    'auditor.sites.title': 'Sites de l’entreprise sur la carte',
+    'auditor.sites.intro':
+        'Épinglez chaque site sur place. L’épingle utilise le GPS en direct de ce téléphone et ne peut plus être déplacée ; les investisseurs ne voient que ce que l’entreprise choisit.',
+    'auditor.sites.none':
+        'Aucun site n’est encore épinglé. Épinglez le site lors de cette visite.',
+    'auditor.sites.accuracy': 'GPS à {metres} m',
+    'auditor.sites.sells_direct.yes': 'Vend directement aux particuliers ici',
+    'auditor.sites.sells_direct.no':
+        'Ne vend pas directement aux particuliers ici',
+    'auditor.sites.move': 'Le site a déménagé : épingler le nouveau lieu',
+    'auditor.sites.close': 'Le site a fermé',
+    'auditor.sites.pin_first': 'Épingler ce site',
+    'auditor.sites.pin_another': 'Épingler un autre site',
+    'auditor.sites.form.new': 'Épinglez le site où vous vous trouvez',
+    'auditor.sites.form.moved':
+        '{site} a déménagé. Épinglez le nouveau lieu où vous vous trouvez.',
+    'auditor.sites.form.label': 'Nom du site',
+    'auditor.sites.form.street': 'Adresse',
+    'auditor.sites.form.district': 'District',
+    'auditor.sites.form.choose': 'Choisissez le district',
+    'auditor.sites.form.sells_direct':
+        'L’entreprise vend-elle directement aux particuliers ici ?',
+    'auditor.sites.form.yes': 'Oui',
+    'auditor.sites.form.no': 'Non',
+    'auditor.sites.form.sells_direct_hint':
+        'Oui pour les boutiques, restaurants, salons, cliniques et pharmacies. Non pour les ventes surtout à d’autres entreprises ou uniquement en ligne. Seul un site « Oui » peut offrir un avantage investisseur.',
+    'auditor.sites.form.locating': 'Lecture de votre position…',
+    'auditor.sites.form.submit': 'Épingler à ma position',
+    'auditor.sites.form.cancel': 'Annuler',
+    'auditor.sites.form.privacy':
+        'L’épingle sert uniquement à afficher un repère exact, à vérifier les scans d’avantages au comptoir et aux alertes de proximité.',
+    'auditor.sites.refused':
+        'Nous n’avons pas pu enregistrer l’épingle. Actualisez la page et réessayez.',
+    'auditor.sites.position.unsupported':
+        'Ce navigateur ne peut pas lire votre position. Ouvrez la mission dans le navigateur de votre téléphone.',
+    'auditor.sites.position.denied':
+        'La localisation est bloquée. Autorisez-la pour Rozine dans les réglages du téléphone, puis réessayez.',
+    'auditor.sites.position.unavailable':
+        'Votre position n’a pas pu être lue. Sortez, patientez un instant et réessayez.',
+    'business.map.title': 'Votre entreprise sur la carte des investisseurs',
+    'business.map.intro':
+        'Votre partenaire d’audit épingle chacun de vos sites lors d’une visite. Vous choisissez ce que voient les investisseurs et pouvez le changer à tout moment.',
+    'business.map.no_sites':
+        'Aucun site n’est encore épinglé. Votre partenaire d’audit l’épinglera à la prochaine visite.',
+    'business.map.question': 'Ce que voient les investisseurs sur la carte',
+    'business.map.choice.exact': 'Repère exact',
+    'business.map.choice.exact.hint':
+        'Un repère sur chaque site. Les investisseurs qui détiennent vos titres peuvent obtenir l’itinéraire et des alertes de proximité.',
+    'business.map.choice.district': 'District seulement',
+    'business.map.choice.district.hint':
+        'Un cercle sur votre district avec votre nom. Vos sites ne sont jamais montrés.',
+    'business.map.choice.hidden': 'Masqué',
+    'business.map.choice.hidden.hint':
+        'Votre entreprise n’apparaît pas sur la carte.',
+    'business.map.save': 'Enregistrer le réglage de carte',
+    'business.map.saving': 'Enregistrement…',
+    'business.map.saved': 'Réglage de carte enregistré.',
+    'business.map.privacy':
+        'Quel que soit votre choix, Rozine conserve l’emplacement vérifié pour contrôler les avantages au comptoir. Il n’est jamais montré sauf si vous choisissez Repère exact.',
+    'business.publish.map_required':
+        'Choisissez ce que voient les investisseurs sur la carte ci-dessus avant de publier votre première levée.',
+    'auditor.visit.site.title': 'Où aller',
+    'auditor.visit.site.map': 'Ouvrir dans Maps',
+    'auditor.visit.site.call': 'Appeler {phone}',
+    'auditor.visit.site.partial':
+        'Seul le district de cette entreprise est enregistré. Avant de partir, demandez-lui son adresse exacte ou écrivez à Rozine à',
+    'auditor.visit.site.unannounced':
+        "Les audits éclair sont inopinés. N'appelez que si vous ne trouvez pas les locaux.",
+    'auditor.visit.photos.title': 'Photos',
+    'auditor.visit.photos.lead':
+        "Prenez-les avec l'appareil photo de l'app sur place. Chaque photo est consignée avec votre position en direct. L'import depuis la galerie est bloqué.",
+    'auditor.visit.photos.required': '(obligatoire)',
+    'auditor.visit.photos.alt': 'Photo {label} prise à {time}',
+    'auditor.visit.photo.premises': 'Locaux',
+    'auditor.visit.photo.stock': 'Stock',
+    'auditor.visit.photo.records': 'Registres',
+    'auditor.visit.photo.other': 'Autre',
+    'auditor.visit.camera.title': 'Photo : {label}',
+    'auditor.visit.camera.close': 'Fermer',
+    'auditor.visit.camera.rule':
+        'Seules les photos prises en direct avec cet appareil sont acceptées.',
+    'auditor.visit.camera.take': 'Prendre la photo',
+    'auditor.visit.camera.saving': 'Enregistrement…',
+    'auditor.visit.camera.starting': "Démarrage de l'appareil photo…",
+    'auditor.visit.camera.denied':
+        "L'accès à l'appareil photo est bloqué. Autorisez-le pour Rozine dans les réglages du navigateur, puis réessayez.",
+    'auditor.visit.camera.unsupported':
+        "Cet appareil ou navigateur ne peut pas ouvrir l'appareil photo. Utilisez un téléphone avec un navigateur récent.",
+    'auditor.visit.stock.title': 'Inventaire du stock',
+    'auditor.visit.stock.lead':
+        "Comptez le stock sur place et évaluez-le en RWF. Saisissez la valeur déclarée par l'entreprise.",
+    'auditor.visit.stock.counted': 'Valeur comptée (RWF)',
+    'auditor.visit.stock.declared': 'Valeur déclarée (RWF)',
+    'auditor.visit.stock.no_difference': 'Aucun écart',
+    'auditor.visit.stock.difference': 'Écart : {amount} RWF',
+    'auditor.visit.stock.explain': "Expliquez l'écart (obligatoire)",
+    'auditor.visit.ledgers.title': 'Registres et relevés',
+    'auditor.visit.ledgers.lead':
+        'Rapprochez les registres papier et reçus des relevés soumis (procédures convenues ISRS 4400).',
+    'auditor.visit.ledgers.reconciled': 'Ils concordent avec les relevés',
+    'auditor.visit.ledgers.exceptions': "J'ai relevé des écarts",
+    'auditor.visit.ledgers.describe': 'Décrivez les écarts (obligatoire)',
+    'auditor.visit.saved.saving': 'Enregistrement…',
+    'auditor.visit.saved.saved': 'Enregistré',
+    'auditor.visit.saved.failed': 'Non enregistré. Vérifiez votre connexion.',
+    'auditor.visit.findings.title': 'Constats',
+    'auditor.visit.findings.lead':
+        'Choisissez le résultat de votre visite et résumez ce que vous avez constaté.',
+    'auditor.visit.findings.pass_hint':
+        "L'entreprise, son stock et ses registres sont conformes aux déclarations.",
+    'auditor.visit.findings.concern_hint':
+        'Réelle, avec des écarts que les investisseurs doivent connaître.',
+    'auditor.visit.findings.fail_hint':
+        "Non conforme aux déclarations. L'équipe Rozine et les investisseurs sont alertés.",
+    'auditor.visit.findings.summary':
+        'Résumé (obligatoire pour une réserve ou un échec)',
+    'auditor.visit.outcome.pass': 'Conforme',
+    'auditor.visit.outcome.concern': 'Réserve',
+    'auditor.visit.outcome.fail': 'Échec',
+    'auditor.visit.outcome.no_access': 'Accès impossible',
+    'auditor.visit.seal.title': 'Sceller la visite',
+    'auditor.visit.seal.serious':
+        "Un échec est un signal d'alerte : l'équipe Rozine est alertée et les investisseurs de l'entreprise reçoivent un avis.",
+    'auditor.visit.seal.confirm':
+        "J'ai visité les locaux en personne et ce dossier est exact et complet. Une fois scellé, il ne peut plus être modifié.",
+    'auditor.visit.recap.review_title': 'Vérifiez tout avant de sceller',
+    'auditor.visit.recap.review_lead':
+        'Voici le dossier complet de votre visite. Une fois scellé, il ne peut plus être modifié.',
+    'auditor.visit.business_file': 'Dossier et historique de l’entreprise',
+    'auditor.visit.recap.site': '{label} : {street}, {district}',
+    'auditor.visit.recap.title': 'Ce que vous avez relevé',
+    'auditor.visit.recap.stock':
+        'Compté {counted} RWF · déclaré {declared} RWF',
+    'auditor.visit.sealed.title': 'Visite scellée',
+    'auditor.visit.sealed.at': 'Scellée à {time}',
+    'auditor.visit.sealed.done':
+        "L'équipe Rozine a votre dossier. Rien d'autre n'est requis de votre part pour cette mission.",
+    'auditor.visit.sealed.red_flag':
+        "Enregistré comme signal d'alerte. L'équipe Rozine a été alertée et pourra vous contacter.",
+    'auditor.visit.sealed.digest': 'Sceau {digest}',
+    'auditor.visit.checked_in':
+        'Arrivée à {time} (position à {accuracy} m près)',
+    'auditor.visit.location.denied':
+        "L'accès à la position est bloqué. Autorisez-le pour Rozine dans les réglages du navigateur, puis réessayez.",
+    'auditor.visit.location.unsupported':
+        'Cet appareil ne peut pas partager sa position. Utilisez un téléphone avec la localisation activée.',
+    'auditor.visit.location.unavailable':
+        "Votre position est introuvable. Approchez-vous d'une fenêtre ou sortez, puis réessayez.",
+    'auditor.visit.error.conflict':
+        'Cette visite a changé sur un autre appareil. Rechargez la page pour voir la dernière version.',
+    'auditor.visit.error.generic':
+        "Cela n'a pas abouti. Vérifiez votre connexion et réessayez.",
+    'auditor.visit.next.accepted_title':
+        'Prochaine étape : rendez-vous sur place et enregistrez votre arrivée',
+    'auditor.visit.next.accepted_body':
+        "Visitez sans prévenir dans les 24 heures suivant l'acceptation. Enregistrez votre arrivée sur place ; votre position doit être proche de l'adresse de l'entreprise.",
     'auditor.file.brief.flash.reason':
-        "Aucune note ne peut être listée avant qu'un Audit Partner ait visité l'entreprise et scellé un rapport de référence. Rozine a vérifié à distance les relevés soumis ; votre visite confirme sur place que l'entreprise, son stock et ses registres sont réels avant tout versement du principal.",
+        "Avant que cette entreprise puisse lever des fonds, un Audit Partner la visite sans prévenir et confirme sur place qu'elle est réelle : les locaux, le stock et les registres. Rozine a déjà vérifié les relevés à distance. Suivez les étapes ci-dessous ; chacune s'enregistre au fur et à mesure.",
     'auditor.file.brief.flash.step_1':
         "Enregistrez votre arrivée dans les locaux de l'entreprise ; votre position en direct est consignée avec l'audit.",
     'auditor.file.brief.flash.step_2':
@@ -4851,6 +5625,52 @@ const fr: Catalog = {
     'auditor.profile.section.security': 'Sécurité et appareils',
     'auditor.profile.section.learn': 'Académie des auditeurs',
     'auditor.profile.section.legal': 'Conditions et mentions légales',
+    'auditor.profile.section.independence': 'Indépendance',
+    'auditor.independence.section': 'Indépendance',
+    'auditor.independence.section_sub':
+        'Votre déclaration d’indépendance pour chaque entreprise auditée. Mettez-la à jour à tout moment ; chaque version est conservée.',
+    'auditor.independence.empty':
+        'Vous déclarez votre indépendance en acceptant votre première mission dans une entreprise. Vos déclarations s’affichent ici.',
+    'auditor.independence.title': 'Indépendance vis-à-vis de {business}',
+    'auditor.independence.lead':
+        'Avant votre première mission dans une entreprise, indiquez vos éventuels liens avec elle. Cela prend une minute et tient dans le délai Flash.',
+    'auditor.independence.confirm_title_lead':
+        'Vous avez déjà déclaré votre indépendance ici.',
+    'auditor.independence.confirm_lead':
+        'Votre déclaration du {date} indique que vous n’avez aucun lien avec cette entreprise.',
+    'auditor.independence.unchanged': 'Rien n’a changé depuis',
+    'auditor.independence.something_changed': 'Quelque chose a changé',
+    'auditor.independence.accept': 'Accepter la mission',
+    'auditor.independence.changed':
+        'Cette entreprise a changé de dirigeants ou de propriétaires depuis votre dernière déclaration : déclarez de nouveau.',
+    'auditor.independence.conflict_note':
+        'Un « oui » signifie que vous ne pouvez pas auditer cette entreprise. Déclarez le conflit et la mission passe au partenaire suivant. Votre déclaration est conservée à votre dossier.',
+    'auditor.independence.note': 'Un ajout (facultatif)',
+    'auditor.independence.note_placeholder':
+        'ex. J’ai audité l’un de ses fournisseurs en 2025.',
+    'auditor.independence.cancel': 'Annuler',
+    'auditor.independence.declare_conflict': 'Déclarer le conflit',
+    'auditor.independence.question.financial_interest':
+        'Vous ou votre famille détenez-vous un intérêt financier dans cette entreprise ?',
+    'auditor.independence.question.role_tie':
+        'Avez-vous exercé une fonction dans cette entreprise au cours des 24 derniers mois ?',
+    'auditor.independence.question.family_or_business':
+        'Avez-vous des liens familiaux ou d’affaires avec ses propriétaires ou dirigeants ?',
+    'auditor.independence.question.other': 'Un autre conflit d’intérêts ?',
+    'auditor.independence.yes': 'Oui',
+    'auditor.independence.no': 'Non',
+    'auditor.independence.update_title':
+        'Mettre à jour votre déclaration pour {business}',
+    'auditor.independence.update_lead':
+        'Vos réponses sont enregistrées comme une nouvelle version. En cas de conflit, les audits de cette entreprise ne vous seront plus proposés.',
+    'auditor.independence.save_failed': 'Enregistrement impossible. Réessayez.',
+    'auditor.independence.save': 'Enregistrer la déclaration',
+    'auditor.independence.blocked': 'La conformité vous a exclu ici',
+    'auditor.independence.conflict': 'Conflit déclaré',
+    'auditor.independence.clear': 'Aucun conflit',
+    'auditor.independence.stale':
+        'Propriétaires modifiés : déclarez de nouveau',
+    'auditor.independence.update': 'Mettre à jour',
     'auditor.profile.contact.title': 'Informations personnelles',
     'auditor.profile.contact.phone': 'Téléphone',
     'auditor.profile.contact.email': 'E-mail',
@@ -6107,6 +6927,24 @@ const fr: Catalog = {
         "Je confirme que les bénéficiaires effectifs de l'entité ont été déclarés et que les fonds ne proviennent pas d'un crime.",
     'investor.kyc.target':
         "Je comprends que le rendement Rozine Plus est un objectif, pas une garantie, que les titres sont détenus au nom de l'entité et que Rozine ne détient pas de capital à son bilan.",
+    'investor.kyc.check.title': 'Vérifiez vos informations',
+    'investor.kyc.check.subtitle':
+        'Voici tout ce que vous envoyez pour vérification. Corrigez ce qui ne va pas, puis soumettez.',
+    'investor.kyc.check.continue': 'Relire mes informations',
+    'investor.kyc.check.edit': 'Modifier',
+    'investor.kyc.check.edit_step': 'Modifier : {step}',
+    'investor.kyc.check.uploaded': 'Envoyé',
+    'investor.kyc.check.missing': 'Pas encore envoyé',
+    'investor.kyc.check.front': "Recto de la pièce d'identité",
+    'investor.kyc.check.back': "Verso de la pièce d'identité",
+    'investor.kyc.check.passport': 'Page photo du passeport',
+    'investor.kyc.check.selfie': 'Selfie',
+    'investor.kyc.check.licence_certificate': 'Certificat de licence ICPAR',
+    'investor.kyc.check.certificate': "Certificat d'immatriculation",
+    'investor.kyc.check.resolution': "Résolution du conseil d'administration",
+    'investor.kyc.check.declarations': 'Déclarations',
+    'investor.kyc.check.confirmed': 'Les deux confirmées',
+    'investor.kyc.check.not_confirmed': 'Pas encore confirmées',
     'investor.kyc.submit': 'Soumettre pour vérification',
     'investor.kyc.previous': 'Étape précédente',
     'investor.kyc.submitted_notice':
@@ -6131,7 +6969,236 @@ const fr: Catalog = {
     'investor.health.frozen': 'Gelé',
     'investor.health.defaulted': 'En défaut',
     'investor.health.matured': 'Échu',
+    'perk.offer.percent':
+        '{percent}% de réduction, jusqu’à {max} par utilisation',
+    'perk.offer.fixed': '{amount} de réduction',
+    'perk.uses': '{count} utilisations par mois',
+    'perk.notice':
+        'Un avantage est une réduction client offerte par l’entreprise. Il ne fait pas partie de votre rendement et ne rend pas l’investissement plus sûr.',
+    'perk.deal.title': 'Avantage investisseur',
+    'perk.deal.none': 'Aucun avantage investisseur',
+    'perk.deal.ended': 'Cet avantage a pris fin.',
+    'perk.step.title': 'Avantage investisseur (facultatif)',
+    'perk.step.intro':
+        'Offrez à vos investisseurs une réduction client sur 5 articles au plus. Chaque détenteur a le même avantage. Votre CPA le confirme lors de sa visite ; il est ensuite fixé pour toute la durée de la note.',
+    'perk.step.no_direct_site':
+        'Seule une entreprise dont le CPA a confirmé qu’elle vend directement aux particuliers sur un site vérifié peut offrir un avantage.',
+    'perk.step.barred':
+        'Un avantage précédent a pris fin après des réclamations ; cette levée ne peut donc pas en offrir.',
+    'perk.step.confirmed':
+        'Confirmé par votre CPA. Il figure dans le prospectus et ne peut plus changer.',
+    'perk.step.awaiting':
+        'En attente de la confirmation de votre CPA lors de sa visite. Vous ne pouvez pas signer le prospectus avant, sauf si vous retirez l’avantage.',
+    'perk.step.kind': 'Type de réduction',
+    'perk.step.kind.percent': 'Un pourcentage',
+    'perk.step.kind.fixed': 'Un montant fixe',
+    'perk.step.percent': 'Pourcentage (1 à 100)',
+    'perk.step.max_per_use': 'Réduction maximale par utilisation (RWF)',
+    'perk.step.fixed_amount': 'Montant de la réduction (RWF)',
+    'perk.step.items': 'Produits ou services, avec leur prix habituel',
+    'perk.step.item_name': 'Article {number}',
+    'perk.step.item_price': 'Prix habituel (RWF)',
+    'perk.step.remove_item': 'Retirer l’article {number}',
+    'perk.step.add_item': 'Ajouter un article',
+    'perk.step.uses': 'Utilisations par mois pour chaque détenteur',
+    'perk.step.affordability': 'Contrôle d’accessibilité',
+    'perk.step.passes': 'Abordable : cet avantage est accepté.',
+    'perk.step.fails':
+        'Trop coûteux : baissez la réduction, le maximum ou les utilisations par mois.',
+    'perk.step.worst_case':
+        'Pire cas {worst} par mois (environ {holders} détenteurs), pour une limite de {limit}.',
+    'perk.step.remove': 'Retirer l’avantage',
+    'perk.step.save': 'Enregistrer l’avantage',
+    'perk.step.saving': 'Enregistrement…',
+    'auditor.perks.title': 'Avantage investisseur',
+    'auditor.perks.intro':
+        'Vérifiez les articles et les prix habituels avec le propriétaire, puis confirmez avec votre code d’authentification. Un avantage confirmé ne change plus.',
+    'auditor.perks.status.draft': 'En attente',
+    'auditor.perks.status.confirmed': 'Confirmé',
+    'auditor.perks.status.ended': 'Terminé',
+    'auditor.perks.item': '{name} : prix habituel {price}',
+    'auditor.perks.confirm_intro':
+        'Saisissez le code à 6 chiffres de votre application d’authentification pour confirmer.',
+    'auditor.perks.code': 'Code d’authentification',
+    'auditor.perks.confirm': 'Confirmer l’avantage',
+    'auditor.perks.confirming': 'Confirmation…',
+    'auditor.perks.not_eligible':
+        'Aucun site vérifié ne vend directement aux particuliers ; épinglez d’abord le site.',
+    'auditor.perks.not_found': 'Cet avantage a été retiré. Rechargez la page.',
+    'auditor.perks.failed': 'L’avantage n’a pas pu être confirmé. Réessayez.',
+    'perk.counter.title': 'Codes de caisse des avantages',
+    'perk.counter.back': 'Retour au profil',
+    'perk.counter.back_counter': 'Retour aux codes de caisse',
+    'perk.counter.intro':
+        "Imprimez le code de chaque lieu qui vend au public et collez-le près de la caisse. Les investisseurs le scannent avec l'application Rozine pour utiliser leur avantage.",
+    'perk.counter.live': 'Avantages en cours',
+    'perk.counter.none': "Aucun avantage confirmé pour l'instant.",
+    'perk.counter.guide': 'Imprimer le guide du caissier',
+    'perk.counter.no_locations':
+        "Aucun lieu de vente au public n'est encore confirmé. Votre partenaire d'audit confirme chaque lieu lors de sa visite.",
+    'perk.counter.no_code': "Ce lieu n'a pas encore de code de caisse.",
+    'perk.counter.create': 'Créer un code de caisse',
+    'perk.counter.code_alt': 'Code de caisse pour {label}',
+    'perk.counter.issued': 'Émis le {date}',
+    'perk.counter.print': 'Imprimer',
+    'perk.counter.replace': 'Remplacer le code',
+    'perk.counter.replace_confirm': 'Oui, le remplacer',
+    'perk.counter.replace_warning':
+        "Ne remplacez le code que si l'ancien a été perdu ou copié. L'ancien code cesse aussitôt de fonctionner.",
+    'perk.guide.heading': 'Comment servir un investisseur Rozine',
+    'perk.guide.step1':
+        "Le client scanne le code près de la caisse avec l'application Rozine.",
+    'perk.guide.step2':
+        "Son téléphone devient vert et affiche l'avantage, la date du jour et une horloge qui bouge. Une capture d'écran ne bouge pas.",
+    'perk.guide.step3': "Accordez la remise affichée à l'écran.",
+    'perk.guide.step4':
+        'Touchez « Remise appliquée » sur son téléphone, ou demandez-lui de le faire.',
+    'perk.guide.questions': 'Des questions ? Appelez le {phone}.',
+    'perk.guide.questions_none': 'Des questions ? Demandez au propriétaire.',
+    'perk.scan.title': 'Utiliser un avantage',
+    'perk.scan.back': 'Retour',
+    'perk.scan.none':
+        'Vous ne détenez aucune obligation avec un avantage pour le moment.',
+    'perk.scan.left': '{left} sur {count} utilisations restantes ce mois-ci',
+    'perk.scan.camera': 'Vue de la caméra pour le code de caisse',
+    'perk.scan.start': 'Scanner le code de caisse',
+    'perk.scan.check_in': 'Utiliser mon avantage',
+    'perk.scan.checking': 'Vérification…',
+    'perk.scan.choose': 'Quel avantage voulez-vous utiliser ?',
+    'perk.scan.refused.code':
+        "Ce code de caisse n'est pas actif. Demandez le code actuel au caissier.",
+    'perk.scan.refused.far':
+        "Vous devez être sur place pour utiliser l'avantage. Rapprochez-vous et réessayez.",
+    'perk.scan.refused.not_held':
+        'Vous ne détenez aucune obligation avec un avantage dans cette entreprise.',
+    'perk.scan.refused.no_uses':
+        'Vous avez utilisé toutes vos utilisations ce mois-ci. Elles reviennent le 1er.',
+    'perk.scan.refused.paused': 'Cet avantage est suspendu pour le moment.',
+    'perk.scan.refused.location':
+        'Impossible de lire votre position. Activez la localisation pour ce site et réessayez.',
+    'perk.scan.refused.camera':
+        "Impossible d'ouvrir la caméra. Autorisez l'accès et réessayez.",
+    'perk.scan.refused.not_ours': "Ce n'est pas un code de caisse Rozine.",
+    'perk.scan.refused.other': 'Un problème est survenu. Réessayez.',
+    'perk.use.title': 'Avantage investisseur',
+    'perk.use.count': 'Utilisation {number} sur {count} ce mois-ci',
+    'perk.use.clock': 'Horloge en direct',
+    'perk.use.cashier':
+        'Caissier : accordez cette remise, puis touchez ci-dessous.',
+    'perk.use.apply': 'Remise appliquée',
+    'perk.use.applied': 'Remise appliquée. Merci !',
+    'perk.use.done': 'Terminé',
+    'perk.counter.open': 'Codes de caisse des avantages',
+    'perk.scan.open': 'Utiliser un avantage en caisse',
+    'perk.scan.paused': 'Suspendu pour le moment',
+    'perk.scan.refused.barred':
+        'Les avantages vous sont fermés pour le moment après des signalements non retenus.',
+    'perk.claim.open': 'Avantage refusé ?',
+    'perk.claim.title': 'Avantage non honoré',
+    'perk.claim.intro':
+        "Signalez-le si le caissier a refusé la remise. Vous pouvez le signaler jusqu'au {time}.",
+    'perk.claim.note': 'Note (facultatif)',
+    'perk.claim.send': 'Signaler',
+    'perk.claim.failed': "L'envoi a échoué. Réessayez.",
+    'perk.log.title': 'Vos utilisations',
+    'perk.log.open': 'Ouvrir',
+    'perk.log.status.open': 'Ouverte',
+    'perk.log.status.applied': 'Appliquée',
+    'perk.log.status.not_closed': 'Non clôturée',
+    'perk.log.status.claimed': 'Signalée',
+    'perk.log.status.restored': 'Rendue',
+    'perk.log.status.upheld': 'Retenue',
+    'perk.log.status.not_upheld': 'Non retenue',
+    'perk.log.explain.open': 'Cette utilisation est encore ouverte.',
+    'perk.log.explain.not_closed':
+        "Le caissier n'a jamais touché « Remise appliquée », et le délai de 2 heures pour le signaler est passé.",
+    'perk.log.explain.claimed':
+        "Vous avez signalé cette utilisation. Elle est enregistrée et le partenaire d'audit la vérifie à la prochaine visite.",
+    'perk.log.explain.restored':
+        'Vous avez signalé cette utilisation, et elle vous a été rendue.',
+    'perk.log.explain.upheld':
+        "Le partenaire d'audit a retenu votre signalement.",
+    'perk.log.explain.not_upheld':
+        "Le partenaire d'audit n'a pas retenu votre signalement.",
+    'perk.owner.title': "Utilisations de l'avantage",
+    'perk.owner.month': 'Mois',
+    'perk.owner.paused':
+        "Votre avantage est suspendu après les signalements de trois investisseurs ce mois-ci. Votre partenaire d'audit le rétablit à la prochaine visite, une fois le personnel informé et le code affiché.",
+    'perk.owner.totals':
+        '{uses} utilisations · {applied} marquées « Remise appliquée »',
+    'perk.owner.by_hour': 'Par heure',
+    'perk.owner.by_day': 'Par jour',
+    'perk.owner.claims': "Signalements d'avantage non honoré",
+    'perk.owner.no_claims': 'Aucun signalement ce mois-ci.',
+    'perk.owner.claim': '{place} · {time}',
+    'perk.owner.answered': 'Réponse : {answer}',
+    'perk.owner.answer_until': "Vous pouvez répondre jusqu'au {time}.",
+    'perk.owner.answer_label': 'Votre réponse',
+    'perk.owner.answer_hint': 'Par exemple, reçu n° 4471',
+    'perk.owner.answer': 'Envoyer la réponse',
+    'auditor.perk_check.title': "Contrôle de l'avantage",
+    'auditor.perk_check.intro':
+        'Marquez chaque signalement Retenu ou Non retenu, et vérifiez que le code de caisse est affiché à chaque lieu.',
+    'auditor.perk_check.note': "Note de l'investisseur : {note}",
+    'auditor.perk_check.no_answer': "L'entreprise n'a pas répondu.",
+    'auditor.perk_check.upheld': 'Retenu',
+    'auditor.perk_check.not_upheld': 'Non retenu',
+    'auditor.perk_check.paused':
+        'Avantage suspendu depuis le {time} après les signalements de trois investisseurs.',
+    'auditor.perk_check.ended':
+        'Avantage terminé après une seconde suspension.',
+    'auditor.perk_check.briefed': "Le personnel est informé de l'avantage",
+    'auditor.perk_check.displayed':
+        'Le code de caisse est affiché à chaque lieu',
+    'auditor.perk_check.resume': 'Lever la suspension',
+    'auditor.perk_check.resume_hint':
+        'Les utilisations reprennent le 1er du mois prochain.',
+    'auditor.perk_check.failed': "Cela n'a pas abouti. Réessayez.",
+    'business.grow.wait.REPEAT_NOTE_OUTSTANDING':
+        "Votre prochaine levée s'ouvre une fois votre note actuelle remboursée. Une entreprise qui paie chaque échéance à temps peut l'ouvrir pendant le dernier mois de la note.",
+    'business.grow.wait.REPEAT_WAIT_LATE_REPAYMENT':
+        'Une échéance de votre dernière note a été payée en retard : votre prochaine levée attend 30 jours après le remboursement complet.',
+    'business.grow.wait.REPEAT_WAIT_FAILED_RAISE':
+        "Votre dernière levée n'a pas été complétée à temps : votre prochaine levée attend 60 jours.",
+    'business.grow.wait.from': 'Vous pourrez postuler à partir du {date}.',
+    'business.apply.outcome.refused.REPEAT_NOTE_OUTSTANDING':
+        "Votre prochaine levée s'ouvre une fois votre note actuelle remboursée, ou pendant son dernier mois si chaque échéance a été payée à temps.",
+    'business.apply.outcome.refused.REPEAT_WAIT_LATE_REPAYMENT':
+        'Une échéance de votre dernière note a été payée en retard : votre prochaine levée attend 30 jours après le remboursement complet.',
+    'business.apply.outcome.refused.REPEAT_WAIT_FAILED_RAISE':
+        "Votre dernière levée n'a pas été complétée à temps : votre prochaine levée attend 60 jours.",
     'investor.portfolio.title': 'Portefeuille',
+    'investor.portfolio.view.label': 'Afficher en',
+    'investor.portfolio.view.list': 'Liste',
+    'investor.portfolio.view.map': 'Carte',
+    'investor.map.region': 'Carte de vos entreprises au Rwanda',
+    'investor.map.filters': 'Afficher sur la carte',
+    'investor.map.filter.all': 'Toutes',
+    'investor.map.filter.mine': 'Mes entreprises',
+    'investor.map.filter.raising': 'En levée',
+    'investor.map.loading': 'Chargement de la carte…',
+    'investor.map.empty.mine':
+        'Vous ne détenez encore aucune note d’une entreprise visible sur la carte.',
+    'investor.map.empty.raising':
+        'Aucune entreprise visible sur la carte ne lève de fonds en ce moment.',
+    'investor.map.empty.all': 'Aucune entreprise n’est encore sur la carte.',
+    'investor.map.cluster': '{count} entreprises ici. Zoomer',
+    'investor.map.close': 'Fermer',
+    'investor.map.held': 'Vous détenez',
+    'investor.map.next_payout': 'Prochain versement',
+    'investor.map.view_holding': 'Voir la détention',
+    'investor.map.directions': 'Itinéraire',
+    'investor.map.directions_to': 'Itinéraire vers {site}',
+    'investor.map.district_only':
+        'Cette entreprise n’affiche que son district, pas son adresse exacte.',
+    'investor.map.rate': 'Rendement',
+    'investor.map.term': 'Durée',
+    'investor.map.months': '{count} mois',
+    'investor.map.filled': 'Rempli',
+    'investor.map.time_left': 'Temps restant',
+    'investor.map.invest': 'Investir',
+    'investor.map.invest_again': 'Investir dans la nouvelle levée',
+    'investor.map.prospectus': 'Lire le prospectus',
     'investor.portfolio.tabs': 'Avoirs',
     'investor.portfolio.tab.active': 'Actifs',
     'investor.portfolio.tab.matured': 'Échus',
@@ -6272,6 +7339,12 @@ const fr: Catalog = {
     'investor.holding.payments_made': '{made} versements sur {total}',
     'investor.holding.investors': '{count} investisseurs',
     'investor.holding.updates': 'RAPPORTS MENSUELS',
+    'investor.wallet.sale_proceeds.title': 'Produit des ventes',
+    'investor.wallet.sale_proceeds.body':
+        'L’argent de vos ventes de parts sur le marché secondaire reste ici, à part de votre portefeuille principal, pour qu’il ne soit jamais investi sans votre choix. Transférez-le vers votre portefeuille principal ou retirez-le vers votre compte.',
+    'investor.wallet.sale_proceeds.move':
+        'Tout transférer vers le portefeuille principal',
+    'investor.wallet.sale_proceeds.withdraw': 'Retirer vers mon compte',
     'investor.wallet.title': 'Portefeuille',
     'investor.wallet.available': 'SOLDE DISPONIBLE',
     'investor.wallet.status.active': 'Actif',
@@ -6396,7 +7469,33 @@ const fr: Catalog = {
     'investor.profile.member_since': 'Membre depuis {date}',
     'investor.profile.item.linked': 'Comptes liés',
     'investor.profile.item.statements': 'Relevés et impôts',
-    'investor.profile.item.automation': 'Auto-Deploy',
+    'investor.profile.item.alerts': 'Notifications',
+    'investor.nearby.settings.switch':
+        'Me prévenir quand je suis près d’une entreprise où j’ai investi',
+    'investor.nearby.settings.consent':
+        'Activé, ce téléphone compare sa propre position aux adresses vérifiées des entreprises que vous détenez et qui affichent un repère exact. Rozine apprend seulement près de quelle entreprise vous étiez et quand, jamais où vous êtes, et ne garde aucune position. Désactiver supprime ces adresses de ce téléphone.',
+    'investor.nearby.settings.limits':
+        'Vous recevez au plus une alerte par jour, et au plus deux pour la même entreprise sur 7 jours.',
+    'investor.nearby.settings.open_only':
+        'Dans l’application web, les alertes n’apparaissent que lorsque Rozine est ouvert.',
+    'investor.nearby.settings.on_since': 'Activé depuis le {date}.',
+    'investor.nearby.settings.off': 'Désactivé.',
+    'investor.nearby.settings.saving': 'Enregistrement…',
+    'investor.nearby.settings.denied':
+        'La localisation est bloquée pour Rozine sur ce téléphone. Autorisez-la dans les réglages du navigateur, puis réactivez les alertes.',
+    'investor.nearby.settings.unsupported':
+        'Ce navigateur ne peut pas partager sa position : les alertes de proximité ne fonctionnent pas ici.',
+    'investor.nearby.settings.failed':
+        'Nous n’avons pas pu enregistrer votre choix. Réessayez.',
+    'investor.nearby.alert':
+        'Vous êtes à {distance} m de {name}, une de vos entreprises.',
+    'investor.nearby.perk': {
+        one: 'Votre remise d’investisseur est valable ici ({offer}) : {count} utilisation restante ce mois-ci.',
+        other: 'Votre remise d’investisseur est valable ici ({offer}) : {count} utilisations restantes ce mois-ci.',
+    },
+    'investor.nearby.open': 'Ouvrir',
+    'investor.nearby.dismiss': 'Ignorer',
+    'investor.profile.item.automation': 'Investissement automatique',
     'investor.profile.item.verification': "Vérification d'identité",
     'investor.profile.item.terms': 'Conditions générales',
     'investor.profile.item.privacy': 'Note de confidentialité',
@@ -6536,16 +7635,18 @@ const fr: Catalog = {
     'investor.academy.lesson.wallet.topic2.option3':
         'Va directement dans une nouvelle note',
     'investor.academy.lesson.rating.title': 'Lire la notation Rozine',
-    'investor.academy.lesson.rating.sub': 'Une note, un mot',
+    'investor.academy.lesson.rating.sub': 'Une catégorie simple',
     'investor.academy.lesson.rating.topic1.title':
         'Ce que signifie la notation',
     'investor.academy.lesson.rating.topic1.body':
-        'Chaque entreprise reçoit une note sur 5,0 accompagnée d’un mot : Solide (4,0 à 5,0), Stable (3,0 à 3,9), Faible (2,0 à 2,9) ou En difficulté (moins de 2,0). Une entreprise doit obtenir au moins 2,0 pour lever des fonds.',
-    'investor.academy.lesson.rating.topic1.q': 'Une entreprise notée 4,4 est…',
-    'investor.academy.lesson.rating.topic1.option1': 'En difficulté',
-    'investor.academy.lesson.rating.topic1.option2': 'Solide',
-    'investor.academy.lesson.rating.topic1.option3':
-        'Interdite de lever des fonds',
+        'Chaque entreprise porte une catégorie simple : Solide, Stable ou En difficulté, issue d’une formule publiée appliquée à des faits vérifiés. Toutes les catégories peuvent lever des fonds, et une catégorie plus risquée paie un taux légèrement plus élevé.',
+    'investor.academy.lesson.rating.topic1.q':
+        'Une entreprise En difficulté qui passe le test de couverture…',
+    'investor.academy.lesson.rating.topic1.option1':
+        'Ne peut pas lever de fonds',
+    'investor.academy.lesson.rating.topic1.option2':
+        'Peut lever des fonds, à un taux légèrement plus élevé',
+    'investor.academy.lesson.rating.topic1.option3': 'Est sûre de rembourser',
     'investor.academy.lesson.rating.topic2.title': 'Bien s’en servir',
     'investor.academy.lesson.rating.topic2.body':
         'La note est recalculée à chaque rapport mensuel scellé. Une note plus élevée signifie un risque plus faible, pas l’absence de risque : répartissez donc votre argent sur plusieurs notes.',
@@ -6659,7 +7760,7 @@ const fr: Catalog = {
         'Quand l’entreprise le décide',
     'investor.academy.lesson.repayments.topic2.title': 'Réinvestir ou retirer',
     'investor.academy.lesson.repayments.topic2.body':
-        'Chaque versement vous appartient : placez-le dans une autre levée ouverte ou retirez-le. Rien n’est réinvesti automatiquement.',
+        'Chaque versement vous appartient : placez-le dans une autre levée ouverte ou retirez-le. Avec l’investissement automatique, Réinvestir le solde est activé par défaut et investit vos versements pour vous ; vous pouvez le désactiver à tout moment.',
     'investor.academy.lesson.repayments.topic2.q':
         'Quand vous recevez un versement, vous pouvez…',
     'investor.academy.lesson.repayments.topic2.option1':
@@ -6683,30 +7784,30 @@ const fr: Catalog = {
         'Rozine vous permet de prêter à des entreprises rwandaises vérifiées au moyen de notes. Vous achetez des parts dans la levée d’une entreprise ; une fois la levée entièrement financée, l’entreprise rembourse par mensualités égales, et votre part du principal et du rendement est créditée sur votre portefeuille Rozine.\n\nRozine opère dans le bac à sable réglementaire de l’Autorité des marchés de capitaux ; certaines limites s’appliquent donc pendant sa durée.',
     'investor.help.start.first.q': 'Comment faire mon premier investissement ?',
     'investor.help.start.first.a':
-        'Vérifiez votre identité, puis alimentez votre portefeuille depuis un compte mobile money ou bancaire à votre nom. Ouvrez une offre dans Marché pour voir sa note, son rendement, sa durée, son échéancier et les chiffres vérifiés de l’entreprise, choisissez le nombre de parts et confirmez.\n\nAvant de confirmer, vous voyez le montant, chaque frais en RWF et exactement ce que vous recevrez.',
+        'Vérifiez votre identité, puis alimentez votre portefeuille depuis un compte mobile money ou bancaire à votre nom. Ouvrez une offre dans Marché pour voir sa note, son rendement, sa durée, son échéancier et les chiffres vérifiés de l’entreprise, choisissez le nombre de parts et confirmez.\n\nAvant de confirmer, vous voyez le montant et exactement ce que vous recevrez. Vous pouvez retirer un engagement contre un remboursement intégral dans les 12 heures, et à tout moment avant que la levée atteigne 100 %.',
     'investor.help.start.minimum.q': 'Y a-t-il un investissement minimum ?',
     'investor.help.start.minimum.a':
-        'Les notes sont vendues par parts de 5 000 RWF ; vous pouvez donc commencer avec une seule part.\n\nVous ne pouvez détenir qu’une part fixée d’une levée, et un investissement ne peut jamais dépasser ce qui reste à financer.',
+        'Les notes sont vendues par parts de 5 000 RWF ; vous pouvez donc commencer avec une seule part.\n\nDans une même levée, vous pouvez engager au plus 10 % de l’objectif, ou 25 % pour un investisseur institutionnel, et un investissement ne peut jamais dépasser ce qui reste à financer. Les parts achetées en revente ne comptent pas dans ces limites.',
     'investor.help.returns.when.q':
         'Comment et quand mes rendements sont-ils versés ?',
     'investor.help.returns.when.a':
         'La première mensualité est due un mois après le décaissement, puis chaque mensualité le même jour du mois suivant. À chaque échéance, le paiement de l’entreprise est réparti entre les détenteurs au prorata de leurs parts et crédité sur leurs portefeuilles.\n\nL’échéancier complet est affiché avant votre engagement et ne change jamais après l’émission de la note.',
     'investor.help.returns.yield.q': 'Quel rendement puis-je attendre ?',
     'investor.help.returns.yield.a':
-        'Chaque note a un rendement total fixe de 10 % à 15 % du principal pour toute sa durée de 3 à 6 mois, fixé à l’ouverture de la levée.\n\nLes frais sur gains de Rozine sont prélevés sur la part de rendement de chaque versement, jamais sur votre principal. Leur taux dépend de votre capital actif et est figé pour chaque investissement.',
+        'Chaque note verse aux investisseurs un rendement total fixe de 11 % à 14 % du principal pour toute sa durée de 3 à 6 mois, fixé selon la note et la durée de l’entreprise à l’ouverture de la levée. Ce n’est pas un taux annuel.\n\nVous ne payez aucun frais sur vos gains. Rozine est rémunérée par un écart de 2 points inclus dans la mensualité de l’entreprise, prélevé seulement après que les investisseurs ont été payés en totalité.',
     'investor.help.returns.guaranteed.q': 'Mes rendements sont-ils garantis ?',
     'investor.help.returns.guaranteed.a':
         'Non. Le rendement affiché est ce que l’entreprise s’est engagée à payer, pas une garantie. Vous pouvez perdre tout ou partie de votre investissement si une entreprise ne rembourse pas.\n\nDiversifier sur plusieurs notes limite l’effet d’une seule entreprise.',
     'investor.help.risk.protected.q': 'Mon capital est-il protégé ?',
     'investor.help.risk.protected.a':
-        'Non. Votre capital est exposé au risque. Chaque entreprise est contrôlée à partir de ses relevés et visitée par un expert-comptable agréé indépendant avant de pouvoir lever des fonds, puis chaque mois tant que sa note court. Cela réduit le risque sans le supprimer.\n\nLes notes ne peuvent pas être encaissées avant leur terme ; n’investissez que l’argent dont vous n’aurez pas besoin pendant la durée.',
+        'Non. Votre capital est exposé au risque. Chaque entreprise est contrôlée à partir de ses relevés et visitée par un expert-comptable agréé indépendant avant de pouvoir lever des fonds, puis chaque mois tant que sa note court. Cela réduit le risque sans le supprimer.\n\nVous ne pouvez vendre des parts avant le terme qu’en revente, si un autre investisseur achète à votre prix ; n’investissez donc que l’argent dont vous n’aurez pas besoin pendant la durée.',
     'investor.help.risk.vetting.q':
         'Comment les entreprises sont-elles vérifiées avant une levée ?',
     'investor.help.risk.vetting.a':
         'Une entreprise doit justifier d’un chiffre d’affaires annuel vérifié d’au moins 30 000 000 RWF et de 36 mois de relevés bancaires et mobile money (12 pour un émetteur récurrent ayant payé à temps). Rozine dimensionne chaque note pour que l’entreprise gagne au moins 1,5 fois sa mensualité.\n\nAucune note n’est publiée avant qu’un Partenaire d’audit n’ait visité les locaux et scellé un rapport initial.',
     'investor.help.risk.rating.q': 'Qu’est-ce que la note Rozine ?',
     'investor.help.risk.rating.a':
-        'Chaque entreprise reçoit une note sur 5,0, à une décimale, accompagnée d’un mot : Solide (4,0 à 5,0), Stable (3,0 à 3,9), Faible (2,0 à 2,9) ou En difficulté (moins de 2,0). Une entreprise doit obtenir au moins 2,0 pour lever des fonds.\n\nLa note est recalculée à chaque rapport mensuel scellé. Une nouvelle note ne modifie jamais les conditions d’une note déjà émise.',
+        'Chaque entreprise porte l’une de trois catégories : Solide, Stable ou En difficulté. C’est une information vérifiée issue d’une formule publiée appliquée à l’ancienneté d’activité, la rentabilité, la régularité du bénéfice et la taille, et non une recommandation. Toutes les catégories peuvent lever des fonds, et le taux suit la catégorie.\n\nLa catégorie est recalculée à chaque rapport mensuel scellé et montrée aux détenteurs. Une nouvelle catégorie ne modifie jamais les conditions d’une note déjà émise.',
     'investor.help.risk.late.q':
         'Que se passe-t-il si une entreprise paie en retard ou fait défaut ?',
     'investor.help.risk.late.a':
@@ -6719,15 +7820,15 @@ const fr: Catalog = {
         'Portefeuille affiche chaque détention avec son principal, ce qui a été payé et ce qui reste dû. Le rapport mensuel scellé de chaque entreprise apparaît sur la détention.\n\nChaque versement figure dans l’historique de votre portefeuille, et Profil > Relevés et impôts contient vos relevés.',
     'investor.help.portfolio.reinvest.q': 'Puis-je réinvestir mes versements ?',
     'investor.help.portfolio.reinvest.a':
-        'Oui. Les versements arrivent sur votre portefeuille et vous pouvez placer ce solde dans une autre levée ouverte quand vous le souhaitez.\n\nRien n’est réinvesti automatiquement.',
+        'Oui. Avec l’investissement automatique, Réinvestir le solde est activé par défaut : les versements et le principal remboursé de votre portefeuille principal sont investis dans de nouvelles levées selon le style choisi. Vous pouvez le désactiver à tout moment.\n\nVous pouvez aussi placer vous-même votre solde dans une levée ouverte. L’argent de votre portefeuille Produits de vente n’est jamais investi automatiquement.',
     'investor.help.secondary.exit.q':
         'Puis-je sortir d’un investissement plus tôt ?',
     'investor.help.secondary.exit.a':
-        'Le marché secondaire n’est pas encore ouvert ; pour l’instant, vous conservez chaque note jusqu’à sa dernière mensualité.\n\nÀ son ouverture, vous pourrez mettre en vente des parts d’une note à jour pour qu’un autre investisseur les achète. Les notes en retard, en défaut ou contestées ne peuvent pas être échangées.',
+        'Oui, par la revente, lorsqu’elle est ouverte. Vous pouvez mettre en vente des parts d’une note à jour pour qu’un autre investisseur les achète ; l’argent, moins les frais vendeur de 2 %, arrive sur votre portefeuille Produits de vente.\n\nLes notes en retard, en défaut ou contestées ne peuvent pas être échangées, et les échanges d’une note sont suspendus autour de chaque échéance jusqu’à la publication des versements du mois.',
     'investor.help.secondary.price.q':
         'Comment le prix de revente sera-t-il fixé ?',
     'investor.help.secondary.price.a':
-        'Vous choisirez le nombre de parts et un prix par part en francs entiers. Le prix ne peut jamais dépasser les versements restant dus sur ces parts, mais il peut être inférieur pour vendre plus vite.\n\nUne annonce dure 7 jours et peut être republiée sans frais. Le vendeur paie des frais de 2 % du prix de vente ; l’acheteur ne paie rien.',
+        'Vous choisissez le nombre de parts et un prix par part en francs entiers. Le prix ne peut jamais dépasser les versements restant dus sur ces parts, mais il peut être inférieur pour vendre plus vite.\n\nUne annonce dure 7 jours et peut être republiée sans frais. Le vendeur paie des frais de 2 % du prix de vente ; l’acheteur ne paie rien.',
     'investor.help.secondary.guaranteed.q': 'Une vente sera-t-elle garantie ?',
     'investor.help.secondary.guaranteed.a':
         'Non. Une vente nécessite qu’un autre investisseur achète à votre prix ; une annonce peut donc ne se vendre qu’en partie, ou pas du tout.\n\nLes parts invendues restent à vous et continuent de recevoir les versements.',
@@ -6737,7 +7838,7 @@ const fr: Catalog = {
     'investor.help.wallet.fees.q':
         'Quels frais Rozine facture-t-il aux investisseurs ?',
     'investor.help.wallet.fees.a':
-        'Les frais sur gains de Rozine sont prélevés sur la part de rendement de chaque versement : 15 % sous 1 M RWF de capital actif, 12 % de 1 M à 5 M, 10 % de 5 M à 25 M, 9 % de 25 M à 100 M et 8 % au-delà. Ils ne s’appliquent jamais au principal.\n\nLes retraits ne comportent aucun frais Rozine ; les frais propres du prestataire sont affichés avant confirmation.',
+        'Aucun pour investir et aucun sur vos gains. Rozine est rémunérée par un écart de 2 points inclus dans la mensualité de l’entreprise, prélevé seulement après que les investisseurs ont été payés en totalité.\n\nSi vous vendez des parts en revente, vous payez 2 % du prix de vente. Les retraits ne comportent aucun frais Rozine ; les frais propres du prestataire sont affichés avant confirmation.',
     'investor.help.wallet.speed.q':
         'En combien de temps les retraits sont-ils traités ?',
     'investor.help.wallet.speed.a':
@@ -6783,14 +7884,69 @@ const fr: Catalog = {
     'investor.profile.linked.submit': 'Lier le compte',
     'investor.profile.linked.footnote':
         "Rozine effectue un débit de vérification unique. Les versements n'arrivent que sur un compte à votre nom.",
-    'investor.profile.automation.gated_title':
-        "Auto-Deploy n'est pas encore disponible",
-    'investor.profile.automation.gated_body':
-        'Il doit être approuvé sur le produit, les frais et le plan juridique avant que Rozine puisse investir pour vous.',
-    'investor.profile.automation.intro':
-        'Auto-Deploy permettrait à Rozine de réserver des titres dans de nouvelles levées pour vous, selon des règles que vous fixez. En attendant son approbation, chaque investissement est choisi et confirmé par vous.',
-    'investor.profile.automation.nothing_runs':
-        "Rien n'est configuré, actif ou facturé pour Auto-Deploy sur votre compte.",
+    'investor.profile.automation.unavailable_title':
+        "Vérifiez d'abord votre identité",
+    'investor.profile.automation.unavailable_body':
+        "L'investissement automatique démarre une fois votre identité vérifiée et votre portefeuille ouvert.",
+    'investor.profile.automation.intro_retail':
+        "Rozine place l'argent de votre portefeuille principal dans les nouvelles levées, selon des règles publiées et identiques pour tous. Vous choisissez un budget mensuel, un style et le réinvestissement. Vous ne choisissez ni labels, ni durées, ni secteurs, mais vous pouvez exclure des secteurs.",
+    'investor.profile.automation.intro_institution':
+        "Auto-Deploy place l'argent du portefeuille principal de votre institution dans les nouvelles levées, selon des règles publiées et identiques pour tous, jusqu'à 25 % d'une levée. Rozine ne recommande jamais d'entreprise : vous fixez le budget, le style et les secteurs à exclure.",
+    'investor.profile.automation.switch': 'Investissement automatique',
+    'investor.profile.automation.switch_on':
+        'Activé. Chaque engagement automatique est notifié et peut être retiré sous 12 heures.',
+    'investor.profile.automation.switch_off':
+        "Désactivé. La désactivation n'annule jamais un engagement déjà pris.",
+    'investor.profile.automation.budget': 'Budget mensuel (RWF)',
+    'investor.profile.automation.budget_help':
+        "Le minimum que vous prévoyez d'investir chaque mois. Il ne limite jamais l'investissement : tout votre portefeuille principal est investi. À partir du {day}, nous vous le rappelons s'il manque.",
+    'investor.profile.automation.institution_minimum':
+        "Une institution distribue au moins {amount} par mois tant qu'Auto-Deploy est activé. Vous vous êtes engagé à {committed} à l'inscription.",
+    'investor.profile.automation.style': "Style d'investissement",
+    'investor.profile.automation.style_steady': 'Prudent',
+    'investor.profile.automation.style_steady_line':
+        'Au plus 10 % de votre argent en titres Distressed.',
+    'investor.profile.automation.style_balanced': 'Équilibré',
+    'investor.profile.automation.style_balanced_line':
+        'Au plus 25 % de votre argent en titres Distressed. Par défaut.',
+    'investor.profile.automation.style_ambitious': 'Ambitieux',
+    'investor.profile.automation.style_ambitious_line':
+        'Au plus 40 % de votre argent en titres Distressed.',
+    'investor.profile.automation.style_ten_businesses':
+        "Aucun titre Distressed n'est acheté avant que vous déteniez 10 entreprises. Les levées Strong et Stable sont ouvertes à tous les styles. Aucun style ne promet de rendement.",
+    'investor.profile.automation.reinvest': 'Réinvestir le solde',
+    'investor.profile.automation.reinvest_help':
+        "Les versements et le capital remboursé arrivant dans votre portefeuille principal sont investis selon les mêmes règles. Le produit des ventes ne l'est jamais.",
+    'investor.profile.automation.exclude': 'Secteurs à exclure',
+    'investor.profile.automation.exclude_help':
+        'Pour des raisons religieuses ou éthiques. Les levées de ces secteurs ne sont jamais achetées pour vous.',
+    'investor.profile.automation.exclude_empty':
+        "Aucune levée n'est encore publiée, il n'y a donc aucun secteur à choisir.",
+    'investor.profile.automation.save': 'Enregistrer',
+    'investor.profile.automation.saving': 'Enregistrement…',
+    'investor.profile.automation.saved':
+        "Enregistré. Vos réglages s'appliquent au prochain engagement.",
+    'investor.profile.automation.money_back': 'Récupérer mon argent',
+    'investor.profile.automation.money_back_help':
+        'Si vous désactivez maintenant, voici ce qui revient dans votre portefeuille.',
+    'investor.profile.automation.money_back_committed':
+        'Engagé dans des levées pas encore versées',
+    'investor.profile.automation.money_back_notes': {
+        one: 'Encore dû sur {count} titre',
+        other: 'Encore dû sur {count} titres',
+    },
+    'investor.profile.automation.money_back_by':
+        "Tout revient d'ici le {date}, à l'échéance des titres.",
+    'investor.profile.automation.recent': 'Engagements automatiques',
+    'investor.profile.automation.recent_empty':
+        "Aucun pour l'instant. Ils s'affichent dès que de l'argent est placé pour vous.",
+    'investor.profile.automation.standby': 'En attente',
+    'investor.profile.automation.standby_help':
+        'Ces levées sont complètes. Si un investisseur se retire, votre place en attente est utilisée en premier. Une place non utilisée est libérée quand la levée est financée ou clôturée.',
+    'investor.profile.automation.standby_line': '{amount} · placée le {date}',
+    'investor.profile.automation.standby_cancel': 'Annuler',
+    'investor.profile.automation.standby_cancelling': 'Annulation…',
+    'investor.profile.automation.recent_unknown': 'Une levée',
     'investor.profile.automation.next': 'Choisir une opportunité vous-même',
     'investor.profile.statements.intro':
         'Téléchargez vos relevés de portefeuille et récapitulatifs fiscaux. Chacun est généré à partir de votre historique vérifié.',
@@ -7592,6 +8748,15 @@ const fr: Catalog = {
     'auditor.engagement.document.master_services': 'Contrat-cadre de services',
     'auditor.engagement.document.agreed_procedures': 'Procédures convenues',
     'auditor.engagement.document_meta': 'Version {version} · SHA-256 {hash}…',
+    'auditor.engagement.open_document': 'Ouvrir le document complet : {title}',
+    'auditor.engagement.platform_terms':
+        'Ces conditions complètent les documents de Rozine que vous avez déjà acceptés :',
+    'auditor.engagement.platform.terms': 'Conditions générales',
+    'auditor.engagement.platform.privacy': 'Avis de confidentialité',
+    'auditor.engagement.platform.disclaimers': 'Avertissements',
+    'auditor.engagement.print': 'Imprimer ou enregistrer en PDF',
+    'auditor.engagement.back': 'Retour aux conditions de mission',
+    'auditor.engagement.back_to_accept': 'Retour pour accepter les conditions',
     'auditor.engagement.acceptance_title': 'Votre acceptation',
     'auditor.engagement.release_meta':
         'Version {version} · procédure {procedure}',
@@ -8011,6 +9176,19 @@ const fr: Catalog = {
     'business.publish.published.disclosure': 'Information sur les frais',
     'business.publish.published.campaign': 'Voir la campagne',
     'business.publish.published.home': "Retour à l'accueil",
+    'business.publish.scheduled.title': 'Ouverture programmée',
+    'business.publish.scheduled.body':
+        '{title} s’ouvre aux investisseurs dès que l’argent de l’investissement automatique couvre {pct} % de son objectif. Les levées s’ouvrent dans l’ordre de leur approbation.',
+    'business.publish.scheduled.refresh':
+        'Votre levée attend depuis 14 jours. Téléversez votre dernier mois de relevés pour revérifier sa couverture. Aucune visite ni aucuns frais.',
+    'business.publish.scheduled.ready': 'Argent des investisseurs prêt',
+    'business.publish.scheduled.ready_of': '{ready} % sur {needed} % requis',
+    'business.publish.scheduled.expected': 'Ouverture prévue',
+    'business.publish.scheduled.expected_unknown': 'Pas encore connue',
+    'business.publish.scheduled.position': 'Place dans la file',
+    'business.publish.scheduled.since': 'Programmée',
+    'business.publish.scheduled.note':
+        'Une fois ouverte, votre levée dure 30 jours à partir de ce jour. Nous vérifions toutes les quelques minutes et mettons la date à jour chaque jour.',
     'business.campaign.investors.title': 'Investisseurs',
     'business.campaign.investors.all': 'Tout voir ({count}) ›',
     'business.campaign.investors.fewer': 'Voir moins',
@@ -8425,6 +9603,9 @@ const fr: Catalog = {
     'investor.notices.business.application_approved.title': 'Demande approuvée',
     'investor.notices.business.application_approved.body':
         '{title} est approuvée pour {amount} sur {months} mois. Relisez et signez pour publier la levée.',
+    'investor.notices.business.application_closed.title': 'Demande clôturée',
+    'investor.notices.business.application_closed.body':
+        '{title} pour {amount} est clôturée car son offre ne peut plus être approuvée. Lancez une nouvelle demande pour obtenir une offre à jour.',
     'investor.notices.business.repayment_received.title': 'Remboursement reçu',
     'investor.notices.business.repayment_received.body':
         '{amount} a été payé depuis votre portefeuille pour {title}, échéance {instalments}.',
@@ -8452,6 +9633,10 @@ const fr: Catalog = {
         "Rozine vous rappelle que l'audit de {month} pour {business} est attendu au plus tard le {date}.",
     'investor.notices.auditor.report_reminder.body_flash':
         "Rozine vous rappelle que l'audit flash pour {business} est attendu au plus tard le {date}.",
+    'investor.notices.support.complaint_acknowledged.title':
+        'Rozine a bien reçu votre réclamation',
+    'investor.notices.support.complaint_acknowledged.body':
+        'Nous avons bien reçu la réclamation {reference} et l’examinons. Nous visons à la résoudre sous 48 heures.',
     'investor.notices.support.complaint_answered.title':
         'Rozine a répondu à votre réclamation',
     'investor.notices.support.complaint_answered.body':
@@ -8559,10 +9744,18 @@ const fr: Catalog = {
         one: 'La revente de {title} est suspendue, votre annonce de {count} part a donc été annulée. Motif : {reason}',
         other: 'La revente de {title} est suspendue, votre annonce de {count} parts a donc été annulée. Motif : {reason}',
     },
+    'investor.notices.market.listing_cancelled.body_halt_market': {
+        one: 'Le marché de revente est suspendu, votre annonce de {count} part de {title} a donc été annulée. Motif : {reason}',
+        other: 'Le marché de revente est suspendu, votre annonce de {count} parts de {title} a donc été annulée. Motif : {reason}',
+    },
     'investor.notices.market.reservation_released.title': 'Réservation libérée',
     'investor.notices.market.reservation_released.body': {
         one: 'La revente de {title} est suspendue, votre réservation de {count} part a donc pris fin. Les fonds sont de retour dans votre portefeuille. Motif : {reason}',
         other: 'La revente de {title} est suspendue, votre réservation de {count} parts a donc pris fin. Les fonds sont de retour dans votre portefeuille. Motif : {reason}',
+    },
+    'investor.notices.market.reservation_released.body_market': {
+        one: 'Le marché de revente est suspendu, votre réservation de {count} part de {title} a donc pris fin. Les fonds sont de retour dans votre portefeuille. Motif : {reason}',
+        other: 'Le marché de revente est suspendu, votre réservation de {count} parts de {title} a donc pris fin. Les fonds sont de retour dans votre portefeuille. Motif : {reason}',
     },
     'investor.notices.market.resale_reopened.title': 'Revente rouverte',
     'investor.notices.market.resale_reopened.body':
@@ -8594,6 +9787,20 @@ const fr: Catalog = {
         one: 'Vous avez engagé {amount} dans {business} pour {count} titre, avec des frais sur gains de {rate} %. Référence {reference}.',
         other: 'Vous avez engagé {amount} dans {business} pour {count} titres, avec des frais sur gains de {rate} %. Référence {reference}.',
     },
+    'investor.notices.primary.automatic_commitment.title':
+        'Engagement automatique',
+    'investor.notices.primary.automatic_commitment.body': {
+        one: "L'investissement automatique a engagé {amount} dans {business} ({label}, {term} mois, {rate} %) pour {count} titre. Vous pouvez le retirer sous 12 heures.",
+        other: "L'investissement automatique a engagé {amount} dans {business} ({label}, {term} mois, {rate} %) pour {count} titres. Vous pouvez le retirer sous 12 heures.",
+    },
+    'investor.notices.primary.automatic_standby.title': 'En attente',
+    'investor.notices.primary.automatic_standby.body': {
+        one: "{business} est complète. L'investissement automatique a mis {amount} en attente pour {count} titre, utilisé seulement si un autre investisseur se retire. Vous pouvez l'annuler dans Investissement automatique.",
+        other: "{business} est complète. L'investissement automatique a mis {amount} en attente pour {count} titres, utilisé seulement si un autre investisseur se retire. Vous pouvez l'annuler dans Investissement automatique.",
+    },
+    'investor.notices.wallet.budget_reminder.title': 'Complétez votre budget',
+    'investor.notices.wallet.budget_reminder.body':
+        'Ajoutez {gap} pour atteindre votre budget mensuel de {budget}.',
     'investor.notices.primary.holding_issued.title': 'Investissement confirmé',
     'investor.notices.primary.holding_issued.body': {
         one: "Votre {count} titre de {business} est émis : {amount} investis, {maturity} attendus à l'échéance le {date}.",
@@ -8603,11 +9810,38 @@ const fr: Catalog = {
         'Levée entièrement financée',
     'investor.notices.business.raise_funded.body':
         '{title} a atteint son objectif de {principal}. Rozine prépare maintenant le versement sur votre compte.',
+    'investor.notices.business.raise_cancelled_missed_final.title':
+        'Levée annulée et remboursée',
+    'investor.notices.business.waitlist_joined.title':
+        'Vous êtes sur la liste d’attente',
+    'investor.notices.business.waitlist_joined.body':
+        'Les nouvelles entreprises entrent à tour de rôle pendant que les levées approuvées attendent l’argent des investisseurs. Votre début est prévu le {date}. Vous ne payez rien pendant l’attente.',
+    'investor.notices.business.waitlist_rescheduled.title':
+        'Votre date de début a changé',
+    'investor.notices.business.waitlist_rescheduled.body':
+        'Votre début est maintenant prévu le {date}.',
+    'investor.notices.business.waitlist_released.title': 'Votre tour est venu',
+    'investor.notices.business.waitlist_released.body':
+        'Vous avez quitté la liste d’attente le {date}. La revue de vos relevés par votre partenaire d’audit est en cours de réservation.',
+    'investor.notices.business.raise_cancelled_missed_final.body':
+        '{title} a été annulée car la dernière échéance de votre note en cours n’a pas été payée à sa date. Les investisseurs ont été remboursés de {committed} en totalité.',
+    'investor.notices.business.raise_opened.title': 'Votre levée est ouverte',
+    'investor.notices.business.raise_opened.body':
+        '{title} est maintenant ouverte aux investisseurs pendant 30 jours. L’argent de l’investissement automatique était prêt.',
+    'investor.notices.business.raise_refresh_due.title':
+        'Téléversez vos derniers relevés',
+    'investor.notices.business.raise_refresh_due.body':
+        '{title} attend depuis 14 jours. Téléversez votre dernier mois de relevés pour revérifier sa couverture. Aucune visite ni aucuns frais.',
     'investor.notices.business.disbursement_sent.title': 'Fonds envoyés',
     'investor.notices.business.disbursement_sent.body':
         '{amount} pour {title} ont été envoyés vers {account}.',
     'investor.notices.business.disbursement_sent.body_fee':
         '{amount} pour {title} ont été envoyés vers {account} : les {principal} levés moins les frais de plateforme de 3 % ({fee}).',
+    'investor.notices.primary.flash_audit_red_flag.title': "Alerte d'audit",
+    'investor.notices.primary.flash_audit_red_flag.body':
+        "La visite sur place d'un Audit Partner chez {business} a révélé une situation non conforme. L'équipe Rozine examine le dossier.",
+    'investor.notices.primary.flash_audit_red_flag.body_no_access':
+        "Un Audit Partner n'a pas pu accéder à {business} pour son contrôle sur place. L'équipe Rozine fait le suivi.",
     'investor.notices.primary.report_published.title': 'Rapport mensuel publié',
     'investor.notices.primary.report_published.body':
         '{business} a publié son rapport de {month}, vérifié par {partner}.',
@@ -9169,8 +10403,7 @@ const fr: Catalog = {
     'admin.section.repayments.title': 'Remboursements',
     'admin.section.repayments.subtitle':
         'Encaissements sur les titres, rapprochés selon la tolérance de la politique et répartis par le système central. Les exceptions restent bloquées.',
-    'admin.section.repayments.search':
-        'Rechercher par entreprise, titre ou référence…',
+    'admin.section.repayments.search': 'Rechercher entreprise ou note',
     'admin.repayments.title': 'Remboursements',
     'admin.repayments.table': 'Remboursements',
     'admin.repayments.older': 'Remboursements plus anciens',
@@ -9312,8 +10545,12 @@ const fr: Catalog = {
         'Choisissez Tous pour voir tout le portefeuille.',
     'admin.exceptions.title': 'Exceptions ouvertes',
     'admin.exceptions.caption':
-        "Chaque exception reste ici, datée, jusqu'à sa résolution. L'attribution, l'escalade et les remèdes ne sont pas encore disponibles.",
+        'Chaque exception reste ici, datée, jusqu’à sa résolution. Attribuez un responsable, escaladez avec un motif et résolvez avec une résolution écrite.',
     'admin.exceptions.table': 'Exceptions ouvertes',
+    'admin.exceptions.owner_filter': 'Filtrer par responsable',
+    'admin.exceptions.owner.all': 'Tout le monde',
+    'admin.exceptions.owner.mine': 'Les miennes',
+    'admin.exceptions.owner.unassigned': 'Non attribuées',
     'admin.exceptions.filter': 'Filtrer par type',
     'admin.exceptions.count.open': {
         one: '{count} ouverte',
@@ -9330,6 +10567,46 @@ const fr: Catalog = {
     'admin.exceptions.kind.audit': 'Audit éclair en retard',
     'admin.exceptions.kind.complaint': 'Réclamation',
     'admin.exceptions.kind.cart_release': 'Libération de panier',
+    'admin.exceptions.kind.disbursement': 'Levée non versée',
+    'admin.exceptions.kind.screening': 'Correspondance de filtrage',
+    'admin.exceptions.handle': 'Traiter',
+    'admin.exceptions.handle_named': 'Traiter {reference}',
+    'admin.exceptions.due': 'Échéance {time}',
+    'admin.exceptions.overdue_since': 'En retard depuis {time}',
+    'admin.exceptions.escalated': 'Escaladée par {name}',
+    'admin.exceptions.assign.label': 'Responsable',
+    'admin.exceptions.assign.choose': 'Choisir un responsable',
+    'admin.exceptions.assign.send': 'Attribuer',
+    'admin.exceptions.escalate.open': 'Escalader',
+    'admin.exceptions.escalate.title': 'Escalader {reference}',
+    'admin.exceptions.escalate.body':
+        'Dites pourquoi elle demande une attention plus élevée. Le motif est enregistré avec votre nom et affiché sur la ligne.',
+    'admin.exceptions.escalate.cta': 'Escalader',
+    'admin.exceptions.escalate.placeholder': 'Pourquoi elle est escaladée',
+    'admin.exceptions.resolve.open': 'Résoudre',
+    'admin.exceptions.resolve.title': 'Résoudre {reference}',
+    'admin.exceptions.resolve.body':
+        'Écrivez ce qui a été constaté et fait. La résolution est enregistrée avec votre nom et l’exception est close définitivement.',
+    'admin.exceptions.resolve.cta': 'Résoudre et clore',
+    'admin.exceptions.resolve.placeholder': 'Ce qui a été constaté et fait',
+    'admin.exceptions.resolve.elsewhere.complaint':
+        'Une réclamation se résout dans Réclamations.',
+    'admin.exceptions.resolve.elsewhere.cart_release':
+        'Une libération de panier se résout en la relançant.',
+    'admin.exceptions.clear.open': 'Écarter comme faux positif',
+    'admin.exceptions.clear.title': 'Écarter {reference} comme faux positif',
+    'admin.exceptions.clear.body':
+        'Écrivez pourquoi cette personne n’est pas l’entrée listée, par exemple une date de naissance ou une nationalité différente. Le motif est enregistré avec votre nom, la correspondance est close définitivement et la personne peut être approuvée.',
+    'admin.exceptions.clear.cta': 'Écarter la correspondance',
+    'admin.exceptions.clear.placeholder':
+        'Pourquoi ce n’est pas la personne listée',
+    'admin.exceptions.confirm.open': 'Confirmer la correspondance',
+    'admin.exceptions.confirm.title':
+        'Confirmer {reference} comme vraie correspondance',
+    'admin.exceptions.confirm.body':
+        'Écrivez pourquoi cette personne est l’entrée listée. Le motif est enregistré avec votre nom, le compte est gelé et l’approbation d’identité reste bloquée.',
+    'admin.exceptions.confirm.cta': 'Confirmer et geler',
+    'admin.exceptions.confirm.placeholder': 'Pourquoi c’est la personne listée',
     'admin.exceptions.retry': 'Relancer la libération',
     'admin.exceptions.retry_named': 'Relancer la libération de {reference}',
     'admin.exceptions.retrying': 'Libération…',
@@ -9432,6 +10709,42 @@ const fr: Catalog = {
     'admin.primary.lifecycle.closing_pending_settlement': 'Clôture en cours',
     'admin.primary.trend.last_14': '14 derniers jours',
     'admin.primary.more': 'Plus de levées en cours',
+    'admin.adoption.title': "Adoption de l'investissement automatique",
+    'admin.adoption.caption':
+        "Comment les investisseurs configurent l'investissement automatique, lu en direct. Agrégats uniquement : tout groupe de moins de {count} investisseurs est masqué.",
+    'admin.adoption.groups': "Groupe d'investisseurs",
+    'admin.adoption.group.all': 'Tous',
+    'admin.adoption.group.retail': 'Particuliers',
+    'admin.adoption.group.institution': 'Institutions',
+    'admin.adoption.hidden':
+        'Moins de {count} investisseurs dans ce groupe : ses chiffres sont masqués.',
+    'admin.adoption.settings_hidden':
+        "Moins de {count} investisseurs l'ont activé : leurs réglages sont masqués.",
+    'admin.adoption.status_title':
+        "{count} investisseurs · {enabled} l'ont activé",
+    'admin.adoption.status.on': 'Activé',
+    'admin.adoption.status.switched_off': 'Désactivé',
+    'admin.adoption.status.opted_out': 'Jamais activé',
+    'admin.adoption.styles_title': "Style d'investissement",
+    'admin.adoption.style.steady': 'Prudent',
+    'admin.adoption.style.balanced': 'Équilibré',
+    'admin.adoption.style.ambitious': 'Ambitieux',
+    'admin.adoption.budgets_title': 'Budget mensuel',
+    'admin.adoption.budget.under_50k': 'Moins de 50 000 RWF',
+    'admin.adoption.budget.50k_200k': '50 000 à 200 000 RWF',
+    'admin.adoption.budget.200k_1m': '200 000 RWF à 1 M',
+    'admin.adoption.budget.1m_30m': '1 M à 30 M RWF',
+    'admin.adoption.budget.30m_up': '30 M RWF et plus',
+    'admin.adoption.excluded_title': 'Secteurs exclus',
+    'admin.adoption.none': 'Aucun pour le moment.',
+    'admin.adoption.reinvest':
+        "« Réinvestir le solde » est activé pour {pct} % d'entre eux.",
+    'admin.adoption.reached':
+        "{pct} % des investisseurs l'ayant activé ont atteint leur budget mensuel en {month}.",
+    'admin.adoption.reached_hidden':
+        "Trop peu d'investisseurs l'avaient activé en {month} pour indiquer qui a atteint son budget.",
+    'admin.adoption.weekly': "Part l'ayant activé, par semaine",
+    'admin.adoption.monthly': "Part l'ayant activé, par mois",
     'admin.primary.empty_title': 'Aucune levée en cours',
     'admin.primary.empty_body':
         'Une levée apparaît ici dès que sa publication est notée et ouverte.',
@@ -9457,6 +10770,32 @@ const fr: Catalog = {
     'admin.users.empty_deleted':
         'Aucun compte supprimé ne correspond à ces filtres',
     'admin.users.action.account.close': 'A fermé son compte',
+    'admin.users.action.account.two_factor_reset':
+        'Double authentification réinitialisée par l’équipe',
+    'admin.users.action.account.email_change':
+        'E-mail de connexion modifié par l’équipe',
+    'admin.users.recover.title': 'Récupérer le compte',
+    'admin.users.recover.explain':
+        'Pour une personne bloquée hors de son compte. Chaque changement la déconnecte partout, lui envoie un e-mail et est enregistré avec votre nom et votre motif.',
+    'admin.users.recover.reset_open':
+        'Réinitialiser la double authentification',
+    'admin.users.recover.reset_title':
+        'Réinitialiser la double authentification',
+    'admin.users.recover.reset_body':
+        '{name} sera déconnecté partout et devra configurer à nouveau la double authentification. Vérifiez son identité avant de le faire.',
+    'admin.users.recover.reset_cta': 'Réinitialiser',
+    'admin.users.recover.email_open': 'Changer l’e-mail de connexion',
+    'admin.users.recover.email_title': 'Changer l’e-mail de connexion',
+    'admin.users.recover.email_explain':
+        'Le compte se connecte aujourd’hui avec {email}. Saisissez l’adresse que la personne peut joindre maintenant.',
+    'admin.users.recover.email_label': 'Nouvelle adresse e-mail',
+    'admin.users.recover.email_body':
+        '{name} se connectera désormais avec {email} et devra la confirmer avec un code. Les deux adresses reçoivent un e-mail. Vérifiez son identité avant de le faire.',
+    'admin.users.recover.email_cta': 'Changer l’e-mail',
+    'admin.users.recover.placeholder':
+        'Comment avez-vous vérifié son identité ? Par exemple : appel au numéro enregistré et pièce d’identité vérifiée.',
+    'admin.users.recover.cancel': 'Annuler',
+    'admin.users.recover.continue': 'Continuer',
     'admin.users.chip.all': 'Tous',
     'admin.users.chip.investor': 'Investisseurs',
     'admin.users.chip.business': 'Entreprises',
@@ -9522,10 +10861,16 @@ const fr: Catalog = {
     'admin.institutions.approved_by': '{date} par {name}',
     'admin.institutions.auto_deploy': 'Auto-Deploy',
     'admin.institutions.auto_deploy_on': 'Auto-Deploy est activé',
+    'admin.institutions.auto_deploy_paused': 'Auto-Deploy est désactivé',
     'admin.institutions.auto_deploy_off':
-        'Auto-Deploy n’est pas encore configuré',
+        "Auto-Deploy n'est pas encore configuré",
     'admin.institutions.auto_deploy_body':
-        'L’institution engage {amount} par mois. Ses propres règles d’investissement, sa limite par engagement et chaque engagement automatique apparaîtront ici.',
+        "L'institution s'est engagée à {amount} par mois lors du KYB. Auto-Deploy place l'argent de son portefeuille principal selon les règles publiées de Rozine, identiques pour tous.",
+    'admin.institutions.auto_deploy_settings':
+        'Budget {budget} par mois · {style} · {reinvest} · Exclus : {excluded}',
+    'admin.institutions.auto_deploy_reinvest_on': 'réinvestit les versements',
+    'admin.institutions.auto_deploy_reinvest_off':
+        'garde les versements dans le portefeuille',
     'admin.institutions.raises': 'Part de chaque levée',
     'admin.institutions.raises_empty':
         'Aucun engagement ni position dans une levée pour l’instant.',
@@ -9744,7 +11089,7 @@ const fr: Catalog = {
     'admin.reconciliation.feed.since': 'Depuis le {time}',
     'admin.reconciliation.breaks.title': 'Écarts ouverts',
     'admin.reconciliation.breaks.caption':
-        'Chaque écart reste ici, daté, jusqu’à son explication. L’attribution et l’escalade ne sont pas encore disponibles.',
+        'Chaque écart reste ici, daté, jusqu’à son explication. Attribuez-le, escaladez-le et résolvez-le dans le Centre des risques, sous Écart.',
     'admin.reconciliation.breaks.table': 'Écarts ouverts',
     'admin.reconciliation.breaks.empty_title': 'Aucun écart ouvert',
     'admin.reconciliation.breaks.empty_body':
@@ -9778,13 +11123,13 @@ const fr: Catalog = {
         'Un dossier apparaît ici dès que sa période commence.',
     'admin.coverage.title': 'Districts',
     'admin.coverage.caption':
-        'Partenaires d’audit actifs et audits ouverts dans chaque district, avec l’avis de couverture du système central.',
+        'Un district est couvert quand au moins un partenaire d’audit qui l’accepte peut prendre un audit maintenant : licence à jour, disponible, conditions d’engagement acceptées, moins de 3 audits en cours et sous sa limite hebdomadaire.',
     'admin.coverage.table': 'Couverture par district',
     'admin.coverage.stats.districts': 'Districts',
     'admin.coverage.stats.uncovered': 'Non couverts',
     'admin.coverage.stats.audits_open': 'Audits ouverts',
     'admin.coverage.col.district': 'District',
-    'admin.coverage.col.partners': 'Partenaires d’audit actifs',
+    'admin.coverage.col.partners': 'Partenaires disponibles',
     'admin.coverage.col.audits': 'Audits ouverts',
     'admin.coverage.col.capacity': 'Couverture',
     'admin.coverage.col.open': 'Partenaires',
@@ -9792,6 +11137,134 @@ const fr: Catalog = {
     'admin.coverage.capacity.uncovered': 'Non couvert',
     'admin.coverage.open': 'Voir',
     'admin.coverage.open_named': 'Partenaires d’audit à {district}',
+    'admin.coverage.accepting': 'Accepté par {count}',
+    'admin.coverage.detail.title':
+        'Partenaires d’audit qui acceptent {district}',
+    'admin.coverage.detail.caption':
+        'Toutes les personnes qui indiquent ce district, et si un audit peut leur être confié maintenant.',
+    'admin.coverage.detail.close': 'Fermer',
+    'admin.coverage.detail.empty':
+        'Aucun partenaire d’audit n’indique encore ce district.',
+    'admin.coverage.detail.unnamed': 'Partenaire sans nom',
+    'admin.coverage.detail.open': 'Ouvrir',
+    'admin.coverage.detail.open_named': 'Ouvrir {name}',
+    'admin.coverage.status.ready': 'Peut prendre un audit maintenant',
+    'admin.coverage.status.paused': 'N’accepte pas de travail',
+    'admin.coverage.status.terms':
+        'N’a pas accepté les conditions d’engagement',
+    'admin.coverage.status.full': 'A 3 audits en cours',
+    'admin.coverage.status.weekly': 'A atteint sa limite hebdomadaire',
+    'admin.coverage.status.standing': 'Licence ou statut non à jour',
+    'admin.servicing.title': 'Notes en remboursement',
+    'admin.nav.audits': 'Opérations d’audit',
+    'admin.section.audits.title': 'Opérations d’audit',
+    'admin.section.audits.subtitle':
+        'Tous les audits en cours, de l’envoi à la contre-signature. Ouvrez-en un pour agir depuis la page de l’entreprise.',
+    'admin.section.audits.search': 'Rechercher…',
+    'admin.audits.caption':
+        'Les audits en retard et ceux qu’aucun partenaire ne peut prendre passent en premier sous À traiter. Chaque décision se prend sur la page de l’entreprise.',
+    'admin.audits.reports_link': 'Suivi des rapports',
+    'admin.audits.stats.needs_action': 'À traiter',
+    'admin.audits.stats.flash': 'Audits Flash ouverts',
+    'admin.audits.stats.dispatching': 'En attente d’un partenaire',
+    'admin.audits.stats.cosign': 'Scellés, pas encore publiés',
+    'admin.audits.filter': 'Étape de l’audit',
+    'admin.audits.tab.needs_action': 'À traiter',
+    'admin.audits.tab.flash': 'Flash 24 h',
+    'admin.audits.tab.dispatching': 'Attribution',
+    'admin.audits.tab.fieldwork': 'Terrain',
+    'admin.audits.tab.cosign': 'Contre-signature',
+    'admin.audits.tab.sealed': 'Publiés',
+    'admin.audits.tab.all': 'Tous',
+    'admin.audits.table': 'Audits',
+    'admin.audits.col.business': 'Entreprise',
+    'admin.audits.col.stage': 'Étape',
+    'admin.audits.col.partner': 'Partenaire d’audit',
+    'admin.audits.col.clock': 'Délai',
+    'admin.audits.col.action': 'Action',
+    'admin.audits.stage.waiting': 'En attente d’offre',
+    'admin.audits.stage.offered': 'Proposé',
+    'admin.audits.stage.needs_partner': 'Aucun partenaire disponible',
+    'admin.audits.accept_by': 'À accepter avant {date}',
+    'admin.audits.late': 'En retard',
+    'admin.audits.left': 'Travail dû dans {time}',
+    'admin.audits.overdue_by': 'Travail en retard de {time}',
+    'admin.audits.statement_review': 'Revue des relevés',
+    'admin.audits.open': 'Ouvrir',
+    'admin.audits.open_named': 'Ouvrir {business}',
+    'admin.audits.empty_title': 'Rien ici',
+    'admin.audits.empty_body':
+        'Aucun audit n’est à cette étape pour le moment.',
+    'admin.nav.arrears': 'Impayés',
+    'admin.section.arrears.title': 'Impayés et défauts',
+    'admin.section.arrears.subtitle':
+        'Les notes en retard avec l’étape de recouvrement due, le PAR30 face à son seuil de 1,5 % et la PD.',
+    'admin.section.arrears.search': 'Rechercher entreprise ou note',
+    'admin.servicing.arrears.title': 'Notes en retard',
+    'admin.servicing.arrears.table': 'Notes en retard',
+    'admin.servicing.arrears.caption':
+        'Les plus en retard d’abord. En retard dès l’échéance, escalade au jour 7, mise en demeure au jour 30, défaut au jour 31 sauf régularisation. Rien ici ne facture, n’escalade ni ne met une note en défaut.',
+    'admin.servicing.arrears.empty_title': 'Aucune note en retard',
+    'admin.servicing.arrears.empty_body':
+        'Une note apparaît ici dès le premier jour de retard d’une échéance.',
+    'admin.servicing.arrears.stats.late': 'Notes en retard',
+    'admin.servicing.arrears.stats.pd': 'PD : non calibrée',
+    'admin.servicing.arrears.stats.partial': 'Au moins {count}',
+    'admin.servicing.arrears.stats.unread': {
+        one: '{count} note illisible : décompte partiel',
+        other: '{count} notes illisibles : décompte partiel',
+    },
+    'admin.servicing.table': 'Notes en remboursement',
+    'admin.servicing.caption':
+        'Les plus en retard d’abord. Les chiffres viennent du suivi des remboursements ; rien ici ne prélève, ne facture ni n’escalade.',
+    'admin.servicing.caption_incomplete':
+        'Certaines notes n’ont pas pu être lues : les chiffres du portefeuille sont donc indisponibles plutôt qu’à zéro.',
+    'admin.servicing.mode.simulation': 'Simulé en préproduction',
+    'admin.servicing.mode.unavailable': 'Suivi non connecté',
+    'admin.servicing.unavailable': 'Indisponible',
+    'admin.servicing.untitled': 'Note {id}',
+    'admin.servicing.reason.outside_simulation_coverage':
+        'Hors de la simulation de préproduction',
+    'admin.servicing.reason.servicing_unavailable':
+        'Le suivi n’a pas pu être lu',
+    'admin.servicing.state.current': 'À jour',
+    'admin.servicing.state.due_today': 'Échéance aujourd’hui',
+    'admin.servicing.state.overdue': 'En retard',
+    'admin.servicing.state.repaid': 'Remboursée',
+    'admin.servicing.state.unavailable': 'Indisponible',
+    'admin.servicing.stage.late': 'En retard',
+    'admin.servicing.stage.escalation': 'Escalade due',
+    'admin.servicing.stage.legal_demand': 'Mise en demeure due',
+    'admin.servicing.stage.default': 'Défaut',
+    'admin.servicing.paid_of': '{made} sur {total} payées',
+    'admin.servicing.open': 'Entreprise',
+    'admin.servicing.open_named': 'Ouvrir l’entreprise de {title}',
+    'admin.servicing.col.note': 'Note',
+    'admin.servicing.col.state': 'État',
+    'admin.servicing.col.dpd': 'JDR',
+    'admin.servicing.col.next': 'Prochaine échéance',
+    'admin.servicing.col.outstanding': 'Capital dû',
+    'admin.servicing.col.payments': 'Paiements',
+    'admin.servicing.col.stage': 'Étape de la politique',
+    'admin.servicing.col.open': 'Ouvrir',
+    'admin.servicing.stats.notes': 'Notes émises',
+    'admin.servicing.stats.par30': 'PAR30',
+    'admin.servicing.stats.outstanding': 'Capital restant dû',
+    'admin.servicing.stats.at_risk': 'Plus de 30 jours de retard',
+    'admin.servicing.par30.threshold':
+        'Alerte à {threshold} % · objectif sous {target} %',
+    'admin.servicing.par30.none_owed': 'Rien de dû',
+    'admin.servicing.par30.exceeded':
+        'Le PAR30 a atteint l’alerte interne de {threshold} %. Chaque utilisateur de la console reçoit un e-mail par jour jusqu’à ce qu’il repasse en dessous. L’objectif du bac à sable est sous {target} %.',
+    'admin.servicing.empty_title': 'Aucune note en remboursement',
+    'admin.servicing.empty_body':
+        'Les notes apparaissent ici dès qu’une levée est décaissée et que les remboursements commencent.',
+    'admin.servicing.footnote':
+        'La PD n’est pas encore calibrée. Pénalités de retard, actions de recouvrement et prélèvement automatique ne sont pas disponibles.',
+    'admin.servicing.stats.readable': {
+        one: '{count} lisible',
+        other: '{count} lisibles',
+    },
     'admin.coverage.empty_title': 'Aucun district signalé',
     'admin.coverage.empty_body':
         'Les districts apparaissent ici dès que le système central suit la couverture des partenaires d’audit.',
@@ -9885,7 +11358,7 @@ const fr: Catalog = {
     'admin.health.frozen.action': 'Ouvrir Personnel et rôles',
     'admin.complaints.title': 'Réclamations',
     'admin.complaints.caption':
-        'Accuser réception sous 4 heures et résoudre sous 48, ou dire au client pourquoi et quand (BRS CMP-R03).',
+        'Accuser réception sous 4 heures et résoudre sous 48, ou expliquer au client pourquoi et quand. Escalader au responsable de la conformité, puis au conseil (BRS CMP-R03).',
     'admin.complaints.table': 'Réclamations',
     'admin.complaints.stats.unresolved': 'Non résolues',
     'admin.complaints.stats.awaiting': "En attente d'accusé",
@@ -9895,6 +11368,7 @@ const fr: Catalog = {
     'admin.complaints.col.clock': 'Prochain délai',
     'admin.complaints.col.open': 'Conversation',
     'admin.complaints.status.awaiting': 'En attente',
+    'admin.complaints.status.acknowledged': 'Accusé de réception',
     'admin.complaints.status.answered': 'Répondue',
     'admin.complaints.status.resolved': 'Résolue',
     'admin.complaints.late.acknowledge':
@@ -9920,6 +11394,23 @@ const fr: Catalog = {
     'admin.complaints.answer.send': 'Envoyer la réponse',
     'admin.complaints.answer.hint':
         "Le client la lit dans l'application et reçoit une notification. Une résolution clôt la réclamation.",
+    'admin.complaints.level.compliance_officer': 'Responsable de la conformité',
+    'admin.complaints.level.board': 'Conseil',
+    'admin.complaints.escalated_to': 'Escaladée : {level}',
+    'admin.complaints.acknowledge.send': 'Accuser réception',
+    'admin.complaints.acknowledge.hint':
+        'Informe le client que sa réclamation est reçue et arrête le délai de 4 heures.',
+    'admin.complaints.acknowledged_at': 'Réception accusée {time}',
+    'admin.complaints.escalate.title': 'Escalader',
+    'admin.complaints.escalate.level': 'Escalader à',
+    'admin.complaints.escalate.reason': 'Motif',
+    'admin.complaints.escalate.placeholder':
+        'Ce qui demande leur décision, et pourquoi maintenant',
+    'admin.complaints.escalate.send': 'Envoyer l’escalade',
+    'admin.complaints.escalate.hint':
+        'Enregistré avec votre nom. Les responsables des réclamations reçoivent un e-mail.',
+    'admin.complaints.escalations': 'Escalades',
+    'admin.complaints.escalation': '{actor} a escaladé : {level} · {time}',
     'admin.complaints.closed':
         'Cette réclamation est résolue. Rien ne peut plus y être ajouté.',
     'auditor.academy.title': 'Académie de l’auditeur',
@@ -10283,7 +11774,19 @@ const fr: Catalog = {
     'business.prospectus.locked':
         'Signé le {date} et verrouillé. Empreinte {fingerprint}…',
     'business.prospectus.unavailable':
-        'Nous ne pouvons pas vérifier votre prospectus par rapport à vos conditions approuvées pour le moment ({code}). Vos brouillons restent enregistrés.',
+        'Nous ne pouvons pas vérifier votre prospectus par rapport à vos conditions approuvées pour le moment. Vos brouillons restent enregistrés.',
+    'business.prospectus.unavailable.not_accepted':
+        'Nous vérifions votre prospectus par rapport à vos conditions approuvées une fois votre offre acceptée. Vos brouillons restent enregistrés.',
+    'business.prospectus.unavailable.quote_stale':
+        'Votre offre doit être actualisée avant que nous puissions vérifier votre prospectus. Vos brouillons restent enregistrés.',
+    'business.prospectus.unavailable.terms_changed':
+        'Vos conditions approuvées ont changé. Revoyez votre offre, puis nous vérifions votre prospectus. Vos brouillons restent enregistrés.',
+    'business.prospectus.unavailable.authority_changed':
+        'Les signataires de votre entreprise ont changé. Une fois le nouveau mandat confirmé, nous vérifions votre prospectus. Vos brouillons restent enregistrés.',
+    'business.prospectus.unavailable.report':
+        'Votre rapport d’audit n’est pas à jour : nous ne pouvons pas encore vérifier votre prospectus. Vos brouillons restent enregistrés.',
+    'business.prospectus.unavailable.restricted':
+        'Les levées sont suspendues pour votre entreprise : nous ne pouvons pas vérifier votre prospectus maintenant. Vos brouillons restent enregistrés.',
     'business.prospectus.facts.title': 'Vos conditions approuvées',
     'business.prospectus.facts.note':
         'Elles proviennent de votre offre acceptée et de vos relevés vérifiés. Vous ne pouvez pas les modifier ici.',
@@ -10399,6 +11902,64 @@ const fr: Catalog = {
     'admin.parties.audit.reason.AUDIT_NO_PARTNER_IN_DISTRICT':
         'Aucun partenaire d’audit n’accepte d’audits dans le district de cette entreprise. Approuvez un partenaire qui le couvre, ou demandez à un partenaire de l’ajouter à ses districts. Tentatives d’affectation utilisées : {attempts} sur 3.',
     'admin.parties.coverage.title': 'Couverture d’affectation',
+    'admin.independence.title': 'Déclarations d’indépendance',
+    'admin.independence.hint':
+        'Ce que ce partenaire a déclaré pour chaque entreprise qu’il audite, chaque version, et les décisions de la conformité. Excluez-le d’une entreprise, levez une exclusion ou signalez une déclaration comme fausse.',
+    'admin.independence.empty':
+        'Ce partenaire n’a encore rien déclaré. Il déclare avant sa première mission dans chaque entreprise.',
+    'admin.independence.question.financial_interest':
+        'Intérêt financier dans l’entreprise',
+    'admin.independence.question.role_tie':
+        'Une fonction dans l’entreprise, actuelle ou dans les 24 derniers mois',
+    'admin.independence.question.family_or_business':
+        'Liens familiaux ou d’affaires avec ses propriétaires ou dirigeants',
+    'admin.independence.question.other': 'Tout autre conflit',
+    'admin.independence.short.financial_interest': 'intérêt financier',
+    'admin.independence.short.role_tie': 'fonction',
+    'admin.independence.short.family_or_business':
+        'lien familial ou d’affaires',
+    'admin.independence.short.other': 'autre conflit',
+    'admin.independence.yes': 'Oui',
+    'admin.independence.no': 'Non',
+    'admin.independence.conflict': 'Conflit déclaré',
+    'admin.independence.clear': 'Aucun conflit',
+    'admin.independence.stale': 'Propriétaires ou dirigeants modifiés depuis',
+    'admin.independence.blocked': 'Exclu ici',
+    'admin.independence.flagged': 'Signalée fausse',
+    'admin.independence.history': {
+        one: '{count} version',
+        other: '{count} versions',
+    },
+    'admin.independence.version': 'Version {revision}',
+    'admin.independence.none': 'Aucun lien déclaré',
+    'admin.independence.kind.declared': 'Déclarée',
+    'admin.independence.kind.confirmed': 'Rien n’a changé, confirmé',
+    'admin.independence.kind.conflict': 'Conflit déclaré sur une offre',
+    'admin.independence.kind.reviewed': 'Revue du personnel',
+    'admin.independence.ruling.block': 'Exclu',
+    'admin.independence.ruling.unblock': 'Exclusion levée',
+    'admin.independence.ruling.false_declaration': 'Signalée comme fausse',
+    'admin.independence.audit_title': 'Déclaration d’indépendance de {name}',
+    'admin.independence.reason': 'Motif',
+    'admin.independence.unnamed_business': 'Entreprise',
+    'admin.independence.not_declared':
+        'Pas encore de déclaration ; seulement des décisions de la conformité.',
+    'admin.independence.rule.block.form': 'Exclure de {business}',
+    'admin.independence.rule.block.body':
+        'Les audits de cette entreprise ne lui seront plus proposés. Un audit qu’il détient ici passe au partenaire suivant.',
+    'admin.independence.rule.block.cta': 'Exclure',
+    'admin.independence.rule.block.open': 'Exclure de cette entreprise',
+    'admin.independence.rule.unblock.form': 'Lever l’exclusion pour {business}',
+    'admin.independence.rule.unblock.body':
+        'Les audits de cette entreprise pourront de nouveau lui être proposés.',
+    'admin.independence.rule.unblock.cta': 'Lever l’exclusion',
+    'admin.independence.rule.unblock.open': 'Lever l’exclusion',
+    'admin.independence.rule.false_declaration.form':
+        'Signaler la déclaration pour {business} comme fausse',
+    'admin.independence.rule.false_declaration.body':
+        'Cela figure à son dossier et l’exclut ici. Un audit qu’il détient ici passe au partenaire suivant.',
+    'admin.independence.rule.false_declaration.cta': 'Signaler comme fausse',
+    'admin.independence.rule.false_declaration.open': 'Signaler comme fausse',
     'admin.parties.coverage.status': 'Statut',
     'admin.parties.coverage.accepting': 'Accepte des audits',
     'admin.parties.coverage.paused': 'En pause',
@@ -10407,6 +11968,10 @@ const fr: Catalog = {
     'admin.parties.coverage.weekly': 'Missions max par semaine',
     'admin.parties.coverage.address': 'Adresse enregistrée',
     'admin.parties.coverage.no_address': 'Pas encore fournie',
+    'admin.workspace.breadcrumb': "Fil d'Ariane",
+    'admin.workspace.quick_look':
+        'Ceci est un aperçu. Les vérifications, décisions et contrôles du compte sont sur la page complète.',
+    'admin.workspace.open': 'Ouvrir la page complète',
 };
 
 export default fr;

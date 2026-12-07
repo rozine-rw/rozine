@@ -18,7 +18,7 @@ use DateTimeZone;
  * @phpstan-import-type Facts from AuditorIndependence
  * @phpstan-import-type Acceptance from AuditEngagementDocuments
  *
- * @phpstan-type Candidate array{id: string, standing: Standing, engagement: Acceptance|null, accepting: bool, active_count: int, consecutive_reports: int, last_assigned_at: string|null, districts: list<string>, business_district: string, accepted_this_week: int, max_jobs_per_week: int, financial_interest: bool, current_role_tie: bool, role_tie_ended_at: string|null, family_or_business_conflict: bool, unresolved_conflict: bool}
+ * @phpstan-type Candidate array{id: string, standing: Standing, engagement: Acceptance|null, accepting: bool, active_count: int, consecutive_reports: int, last_assigned_at: string|null, districts: list<string>, business_district: string, accepted_this_week: int, max_jobs_per_week: int, financial_interest: bool, current_role_tie: bool, role_tie_ended_at: string|null, family_or_business_conflict: bool, unresolved_conflict: bool, blocked?: bool}
  */
 final class AuditorDispatch
 {
@@ -66,6 +66,10 @@ final class AuditorDispatch
         }
         if ($this->hasConflict($candidate, $now)) {
             $reasons[] = 'AUDITOR_CONFLICT';
+        }
+        // Compliance's veto over the partner's own declaration (Erastus, 4 Dec 2026).
+        if ($candidate['blocked'] ?? false) {
+            $reasons[] = 'AUDITOR_BLOCKED';
         }
         if (! self::covers($candidate['districts'], $candidate['business_district'])) {
             $reasons[] = 'AUDITOR_OUTSIDE_COVERAGE';

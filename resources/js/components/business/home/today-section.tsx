@@ -165,6 +165,31 @@ export function TodaySection({ items }: { items: BusinessTodo[] }) {
                         ctaTone={GREEN_TEXT}
                     />
                 );
+            case 'raise_scheduled':
+                return (
+                    <TodoCard
+                        href={item.link}
+                        icon={lineIcon('hourglass', 'amber')}
+                        iconTile={AMBER_TILE}
+                        dot="bg-[#c2661f]"
+                        kicker={t('business.today.scheduled.kicker')}
+                        title={item.title}
+                        sub={
+                            item.expected_on === null
+                                ? t('business.today.scheduled.sub_unknown', {
+                                      pct: item.matched_pct,
+                                  })
+                                : t('business.today.scheduled.sub', {
+                                      date: formatDate(
+                                          `${item.expected_on}T00:00:00+02:00`,
+                                          locale,
+                                      ),
+                                  })
+                        }
+                        cta={t('business.today.scheduled.cta')}
+                        ctaTone="text-rz-ink"
+                    />
+                );
             case 'audit_cosign':
                 return (
                     <TodoCard

@@ -1,4 +1,5 @@
 import {
+    act,
     fireEvent,
     render,
     screen,
@@ -13,6 +14,7 @@ import {
     it,
     vi,
 } from 'vite-plus/test';
+import { PendingSection } from '@/components/auditor/profile/account-sections';
 import AuditorProfile from '@/pages/auditor/profile';
 import type { Accreditation, AuditorProfileProps } from '@/types/auditor';
 import availabilityFixture from '../../../resources/fixtures/ui/auditor-profile-availability.json';
@@ -88,6 +90,126 @@ describe('Auditor Profile on a phone', () => {
 });
 
 describe('Auditor Profile', () => {
+    it('lists the partner’s independence declarations and saves an update as a new version', async () => {
+        const page = props();
+
+        page.section = 'independence';
+        page.independence = [
+            {
+                business_id: 'biz_1',
+                business: 'Kivu Harvest',
+                revision: 1,
+                current: true,
+                answers: {
+                    financial_interest: false,
+                    role_tie: false,
+                    family_or_business: false,
+                    other: false,
+                },
+                conflict: false,
+                blocked: false,
+                declared_at: '2026-12-01T08:00:00Z',
+                update: {
+                    url: '/auditor/independence/biz_1',
+                    method: 'post',
+                },
+            },
+        ];
+        const { user } = renderWithUser(<AuditorProfile {...page} />);
+
+        expect(screen.getAllByText('Kivu Harvest')[0]).toBeInTheDocument();
+        await user.click(screen.getAllByRole('button', { name: 'Update' })[0]);
+        const sheet = screen.getByRole('dialog', {
+            name: 'Update your declaration for Kivu Harvest',
+        });
+
+        await user.click(
+            within(sheet).getByRole('switch', {
+                name: 'Any other conflict of interest?',
+            }),
+        );
+        await user.type(
+            within(sheet).getByLabelText('Anything to add (optional)'),
+            '  My cousin joined their board.  ',
+        );
+        await user.click(
+            within(sheet).getByRole('button', { name: 'Save declaration' }),
+        );
+        const sent = inertia.posts.at(-1);
+
+        expect(sent).toMatchObject({
+            url: '/auditor/independence/biz_1',
+            data: {
+                expected_revision: 1,
+                answers: { other: true, financial_interest: false },
+                note: 'My cousin joined their board.',
+            },
+        });
+        act(() =>
+            sent?.options.onError?.({
+                independence: 'You hold an open job there.',
+            }),
+        );
+        expect(sheet).toHaveTextContent('You hold an open job there.');
+        act(() => sent?.options.onError?.({}));
+        expect(sheet).toHaveTextContent('We could not save that. Try again.');
+        act(() => sent?.options.onSuccess?.());
+        expect(
+            screen.queryByRole('dialog', {
+                name: 'Update your declaration for Kivu Harvest',
+            }),
+        ).not.toBeInTheDocument();
+    });
+
+    it('says where compliance blocked the partner, where they declared a conflict and where owners changed', () => {
+        const page = props();
+        const answers = {
+            financial_interest: false,
+            role_tie: false,
+            family_or_business: false,
+            other: false,
+        };
+
+        page.section = 'independence';
+        page.independence = [
+            {
+                business_id: 'biz_1',
+                business: 'Kivu Harvest',
+                revision: 2,
+                current: true,
+                answers,
+                conflict: true,
+                blocked: true,
+                declared_at: null,
+                update: null,
+            },
+            {
+                business_id: 'biz_2',
+                business: 'Huye Motors',
+                revision: 1,
+                current: false,
+                answers: { ...answers, role_tie: true },
+                conflict: true,
+                blocked: false,
+                declared_at: null,
+                update: null,
+            },
+        ];
+        render(<AuditorProfile {...page} />);
+
+        expect(
+            screen.getAllByText('Compliance has blocked you here')[0],
+        ).toBeInTheDocument();
+        expect(
+            screen.getAllByText(
+                'Conflict declared · Owners changed: declare again',
+            )[0],
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByRole('button', { name: 'Update' }),
+        ).not.toBeInTheDocument();
+    });
+
     it('shows the partner, their accreditation standing and the section menu', () => {
         render(<AuditorProfile {...props()} />);
 
@@ -114,6 +236,7 @@ describe('Auditor Profile', () => {
             'Accreditation',
             'Payout bank account',
             'Availability & coverage',
+            'Independence',
             'Audit-the-Auditor telemetry',
             'Security & devices',
             'Auditor Academy',
@@ -758,6 +881,58 @@ describe('Auditor Profile', () => {
         );
     });
 
+    it('lowers the weekly limit and shows the recorded coverage once the save comes back', async () => {
+        inertia.queue.push(
+            answers(operation({ code: 'AVAILABILITY_UPDATED', revision: 6 })),
+        );
+        const { user, rerender } = renderWithUser(
+            <AuditorProfile {...props(availabilityFixture)} />,
+        );
+
+        await user.click(
+            screen.getByRole('button', { name: 'One fewer job per week' }),
+        );
+        await waitFor(() => expect(inertia.calls.length).toBeGreaterThan(0));
+        expect(inertia.calls[0]).toMatchObject({
+            body: { max_jobs_per_week: 3, expected_revision: 5 },
+        });
+
+        const recorded = props(availabilityFixture);
+        recorded.availability = {
+            ...recorded.availability,
+            max_jobs_per_week: 3,
+            revision: 6,
+        };
+        rerender(<AuditorProfile {...recorded} />);
+
+        await waitFor(() =>
+            expect(screen.queryByText(/Saving…/u)).not.toBeInTheDocument(),
+        );
+        expect(
+            inertia.calls.filter(
+                (call) =>
+                    (call.body as { max_jobs_per_week?: number } | undefined)
+                        ?.max_jobs_per_week !== undefined,
+            ),
+        ).toHaveLength(1);
+    });
+
+    it('says the coverage was not saved when the change is withdrawn before it is sent', async () => {
+        const page = props(availabilityFixture);
+        const { user, rerender } = renderWithUser(<AuditorProfile {...page} />);
+
+        await user.click(screen.getByRole('button', { name: 'Gasabo' }));
+        await user.click(screen.getByRole('button', { name: 'Huye' }));
+        rerender(<AuditorProfile {...page} allowed_actions={[]} />);
+
+        expect(
+            await screen.findByText(
+                'Your coverage was not saved. Check your connection and try again.',
+            ),
+        ).toBeInTheDocument();
+        expect(inertia.calls).toHaveLength(0);
+    });
+
     it('warns that no audits can be offered without a district and keeps the limit within 1 to 20', () => {
         const base = props(availabilityFixture);
 
@@ -881,6 +1056,38 @@ describe('Auditor Profile', () => {
                 expected_revision: 5,
             },
         });
+    });
+
+    it('edits a held address, keeps a district its new province holds, and closes with Cancel', async () => {
+        const page = props(contactFixture);
+
+        page.contact = {
+            ...page.contact,
+            address: {
+                province: 'Kigali City',
+                district: 'Huye',
+                sector: 'Ngoma',
+                cell: 'Butare',
+                street: 'KG 5 Ave',
+            },
+            address_line: 'KG 5 Ave, Butare, Ngoma, Huye',
+        };
+        page.availability = { ...page.availability, districts: [] };
+        const { user } = renderWithUser(<AuditorProfile {...page} />);
+
+        expect(screen.getAllByRole('definition')[3]).toHaveTextContent(
+            'Not provided',
+        );
+        await user.click(
+            screen.getByRole('button', { name: 'Edit registered address' }),
+        );
+        await user.selectOptions(screen.getByLabelText('Province'), 'Southern');
+        expect(screen.getByLabelText('District')).toHaveValue('Huye');
+        await user.selectOptions(screen.getByLabelText('Province'), '');
+        expect(screen.getByLabelText('District')).toHaveValue('');
+
+        await user.click(screen.getByRole('button', { name: 'Cancel' }));
+        expect(screen.queryByLabelText('Province')).not.toBeInTheDocument();
     });
 
     it('suggests a landmark for a street with no name, and clears its error once the street is typed', async () => {
@@ -1091,4 +1298,12 @@ describe('Auditor Profile', () => {
             expect(screen.queryByText(/RWF/u)).not.toBeInTheDocument();
         },
     );
+});
+
+describe('A profile section with nothing to read yet', () => {
+    it('titles the legal section by its own name', () => {
+        render(<PendingSection kind="legal" />);
+
+        expect(screen.getByText('Terms & legal')).toBeInTheDocument();
+    });
 });

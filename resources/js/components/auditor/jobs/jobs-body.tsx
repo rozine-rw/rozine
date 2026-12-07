@@ -107,11 +107,16 @@ export function JobsBody({
             overlay={overlay}
             left={
                 <ColumnPad side="left" tab>
+                    {/* Under an open sheet only the title shows in the gap above it; the lead would be cut off. */}
                     <ScreenTitle
                         title={t('auditor.jobs.title')}
-                        lead={t('auditor.jobs.lead', {
-                            hours: props.flash_hours,
-                        })}
+                        lead={
+                            backdrop
+                                ? undefined
+                                : t('auditor.jobs.lead', {
+                                      hours: props.flash_hours,
+                                  })
+                        }
                     />
                     <EngagementBanner
                         engagement={props.engagement}

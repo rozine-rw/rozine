@@ -8,18 +8,18 @@ final class StaffPermission
 {
     /**
      * The design's capabilities no role holds, and why: `not_built` until the console has the
-     * command (a participant freeze, capacity override, record edit and ledger correction as a linked
-     * entry under ADM-R02), and `by_rule` where BRS v2.0 bars every role, Superadmin included
-     * (ledger and audit entries are never deleted).
+     * command (a capacity override and record edit), and `by_rule` where BRS v2.0 bars every role,
+     * Superadmin included (ledger and audit entries are never deleted). Freezing an account (#812)
+     * and a ledger correction as a linked entry (ADM-R02, #814) are built, so they are held, not withheld.
      */
-    private const WITHHELD = ['accounts.freeze' => 'not_built', 'capacity.adjust' => 'not_built', 'records.edit' => 'not_built',
-        'ledger.correct' => 'not_built', 'records.delete' => 'by_rule'];
+    private const WITHHELD = ['capacity.adjust' => 'not_built', 'records.edit' => 'not_built', 'records.delete' => 'by_rule'];
 
     /**
      * The console's roles from most to least privileged, as the matrix lists them. A founder approves
-     * policy changes (26 Nov 2026), and usually holds another role beside it.
+     * policy changes (26 Nov 2026), and usually holds another role beside it. The CMA supervisor
+     * (ADM-R06, #818) only reads, and holds no other role, so their account can change nothing.
      */
-    private const ORDER = ['superadmin', 'founder', 'compliance', 'approver', 'treasury', 'analyst'];
+    private const ORDER = ['superadmin', 'founder', 'compliance', 'approver', 'treasury', 'analyst', 'supervisor'];
 
     /** @return list<string> */
     public static function roles(): array
@@ -46,6 +46,9 @@ final class StaffPermission
             }
         }
         $roles = array_values(array_unique($roles));
+        if (in_array('supervisor', $roles, true) && count($roles) > 1) {
+            throw new IdentityViolation('STAFF_ROLE_EXCLUSIVE', 422);
+        }
         sort($roles);
 
         return $roles;

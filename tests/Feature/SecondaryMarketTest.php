@@ -21,6 +21,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Tests\Support\AccountFreezeFixture;
 use Tests\Support\InvestorWalletFixture;
 use Tests\Support\PrimaryHoldingFixture;
 use Tests\Support\PrimaryIssuanceFixture;
@@ -92,6 +93,17 @@ it('lists whole units at a whole-franc price within the cap for exactly seven da
         ->and($listed['data']['listing'])->toMatchArray(['note_id' => $this->noteId, 'lot_id' => $this->holding->id, 'listed_units' => '10',
             'remaining_units' => '10', 'price' => ['currency' => 'RWF', 'amount' => (string) $cap], 'state' => 'open', 'reservation' => null,
             'listed_at' => '2026-10-10T08:00:00+00:00', 'expires_at' => '2026-10-17T08:00:00+00:00']);
+});
+
+it('lets no frozen account list, reserve or buy, and trades again once reactivated (#812)', function (): void {
+    $listed = ($this->list)('10');
+    $officer = AccountFreezeFixture::freeze($this->seller->party_id);
+    expect(($this->list)('10'))->toMatchArray(['status' => 'rejected', 'code' => 'RESTRICTION_ACTIVE', 'http_status' => 409]);
+    AccountFreezeFixture::freeze($this->buyer['party']->id, $officer);
+    expect(($this->reserve)($listed['data']['listing']['listing_id']))->toMatchArray(['status' => 'rejected', 'code' => 'RESTRICTION_ACTIVE']);
+
+    AccountFreezeFixture::release($this->buyer['party']->id, $officer);
+    expect(($this->reserve)($listed['data']['listing']['listing_id'])['status'])->toBe('completed');
 });
 
 it('lists only units the seller holds that no other listing already offers', function (): void {
@@ -166,7 +178,7 @@ it('keeps every buyer within half of the raise, counting what they hold and have
         ->and(($this->reserve)($listing['listing_id'], '1', $this->seller)['code'])->toBe('OWN_LISTING');
 });
 
-it('settles in one step: cash and the lowest ordinals swap, and the seller pays the 2% fee (SEC-R06)', function (): void {
+it('settles in one step: cash and the lowest ordinals swap, and the seller pays the 2% fee into Sale proceeds (SEC-R06, LED-R07)', function (): void {
     $listing = ($this->list)('10', '2700')['data']['listing'];
     $reservation = ($this->reserve)($listing['listing_id'], '4')['data']['reservation'];
     $buyerParty = $this->buyer['party']->id;
@@ -182,7 +194,8 @@ it('settles in one step: cash and the lowest ordinals swap, and the seller pays 
         ->and($settled['data']['listing'])->toMatchArray(['remaining_units' => '6', 'state' => 'open', 'reservation' => null])
         ->and(($this->bucket)($buyerParty, 'investor_held'))->toBe('0')
         ->and(($this->bucket)($buyerParty, 'investor_available'))->toBe('989200')
-        ->and(($this->bucket)($this->holding->party_id, 'investor_available'))->toBe((string) ((int) $sellerAvailable + 10584))
+        ->and(($this->bucket)($this->holding->party_id, 'investor_available'))->toBe($sellerAvailable)
+        ->and(($this->bucket)($this->holding->party_id, 'investor_sale_proceeds'))->toBe('10584')
         ->and(($this->platform)('secondary_fee_revenue'))->toBe('216')
         ->and(($this->platform)('secondary_settlement'))->toBe('0');
 
@@ -230,7 +243,8 @@ it('pauses trading from 23:00 Kigali on a due date until that month\'s payouts p
     $result = ($this->reserve)($listing['listing_id'], '1');
 
     expect($result)->toMatchArray(['code' => 'TRADING_PAUSED', 'http_status' => 409])
-        ->and($result['data'])->toEqual(['paused_since' => '2026-11-10T21:00:00+00:00', 'reopens' => 'when_payouts_post']);
+        ->and($result['data'])->toEqual(['paused_since' => '2026-11-10T21:00:00+00:00', 'reopens' => 'when_payouts_post'])
+        ->and(array_column($this->market->board($this->seller->id, 1)['sellable'], 'tradable'))->each->toBeFalse();
 });
 
 it('expires a listing after seven days at no cost (SEC-R02)', function (): void {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Application\Auditor\GetBusinessAuditEngagement;
+use App\Application\Auditor\GetFlashAuditVisit;
 use App\Application\Auditor\ManageBusinessAudit;
 use App\Application\Business\BrowseBusinessDirectory;
 use App\Application\Business\GetStaffBusinessReadiness;
@@ -12,13 +13,13 @@ use App\Application\Business\OnboardBusiness;
 use App\Application\Evidence\GetStaffStatementAuditReadiness;
 use App\Application\Evidence\RequestStatementReview;
 use App\Application\Identity\BrowseRoleAccessRequests;
+use App\Application\Identity\Contracts\AccountFreezes;
 use App\Application\Identity\GetStaffAccess;
 use App\Application\Identity\ReviewRoleApplications;
 use App\Application\Operations\PlatformPolicies;
 use App\Http\Requests\Auditor\ResolveAuditAssignmentRequest;
 use App\Http\Requests\Staff\ListBusinessDirectoryRequest;
 use App\Http\Requests\Staff\OnboardBusinessRequest;
-use App\Http\Requests\Staff\RecordAuditorIndependenceRequest;
 use App\Http\Requests\Staff\RequestFlashAuditRequest;
 use App\Http\Requests\Staff\RequestStatementReviewRequest;
 use App\Http\Resources\StaffBusinessDirectoryResource;
@@ -33,7 +34,7 @@ use Inertia\Response;
  * onboard a business for its owner (#375); audit dispatch matches the Business's registered district,
  * so no premises location is verified here (Erastus, 24 Nov 2026). A viewer who manages audit assignments sees the audit open
  * on the Business, may request a Flash audit when none is (BR-48), may redispatch or close one that
- * waits on Audit Operations, and may record the independence reviews dispatch needs (#446). The same
+ * waits on Audit Operations (#446). The same
  * viewer sees whether the Business's uploaded statements are ready for a factual review, and may request
  * one against the readiness shown (#396).
  */
@@ -69,15 +70,6 @@ class StaffBusinessDirectoryController extends Controller
         'IDEMPOTENCY_CONFLICT' => 'That request was already used for different details. Try again.',
     ];
 
-    /** Independence review refusals in the words the form shows. */
-    private const INDEPENDENCE_MESSAGES = [
-        'VERSION_CONFLICT' => "This partner's independence review changed since you opened it. Review it again.",
-        'AUDITOR_INDEPENDENCE_EVIDENCE_REQUIRED' => 'Say what you checked and why, in plain text.',
-        'AUDITOR_INDEPENDENCE_FACTS_INVALID' => "The date the role ended can't be in the future.",
-        'AUDITOR_INDEPENDENCE_TIME_INVALID' => 'A newer review of this partner was recorded since you opened it. Reload and review again.',
-        'IDEMPOTENCY_CONFLICT' => 'That request was already used for different details. Try again.',
-    ];
-
     /** Onboarding refusals: the field the form shows each under and the words it uses. */
     private const ONBOARD_MESSAGES = [
         'REGISTRY_REFERENCE_INVALID' => ['rdb_code', 'The RDB company code is 9 digits.'],
@@ -93,11 +85,34 @@ class StaffBusinessDirectoryController extends Controller
         'IDEMPOTENCY_KEY_REUSED' => ['reason', 'That request was already used for different details. Try again.'],
     ];
 
-    public function __construct(private BrowseBusinessDirectory $directory) {}
+    public function __construct(private BrowseBusinessDirectory $directory, private AccountFreezes $freezes, private GetFlashAuditVisit $visits) {}
 
     public function index(ListBusinessDirectoryRequest $request, GetStaffAccess $access, GetBusinessAuditEngagement $audits,
         GetStaffStatementAuditReadiness $statements, BrowseRoleAccessRequests $requests, ReviewRoleApplications $applications,
         GetStaffBusinessReadiness $readiness): Response|StaffBusinessDirectoryResource
+    {
+        $selected = $request->validated('business');
+
+        return $this->page($request, $access, $audits, $statements, $requests, $applications, $readiness, $selected === null ? null : (string) $selected, false);
+    }
+
+    /**
+     * One Business's full-page workspace (Erastus, 3 Dec 2026): the same 360 and controls as the
+     * directory's drawer, laid out on their own page. A Business the viewer can't see is not found.
+     */
+    public function show(ListBusinessDirectoryRequest $request, GetStaffAccess $access, GetBusinessAuditEngagement $audits,
+        GetStaffStatementAuditReadiness $statements, BrowseRoleAccessRequests $requests, ReviewRoleApplications $applications,
+        GetStaffBusinessReadiness $readiness, string $business): Response
+    {
+        /** @var Response $page */
+        $page = $this->page($request, $access, $audits, $statements, $requests, $applications, $readiness, $business, true);
+
+        return $page;
+    }
+
+    private function page(ListBusinessDirectoryRequest $request, GetStaffAccess $access, GetBusinessAuditEngagement $audits,
+        GetStaffStatementAuditReadiness $statements, BrowseRoleAccessRequests $requests, ReviewRoleApplications $applications,
+        GetStaffBusinessReadiness $readiness, ?string $selected, bool $workspace): Response|StaffBusinessDirectoryResource
     {
         $actorId = (int) $request->user()?->getAuthIdentifier();
         /** @var 'all' $chip */
@@ -107,9 +122,9 @@ class StaffBusinessDirectoryController extends Controller
         $sector = trim((string) $request->validated('sector', ''));
         $sector = $sector === 'all' ? '' : $sector;
         $search = trim((string) $request->validated('q', ''));
-        $selected = $request->validated('business');
         $staff = $access->handle($actorId);
-        $business = $selected === null ? null : $this->directory->business($actorId, (string) $selected);
+        $business = $selected === null ? null : $this->directory->business($actorId, $selected);
+        abort_if($workspace && $business === null, 404);
 
         $onboard = $request->validated('onboard_request');
         $prefill = $onboard === null ? null : $requests->onboardingPrefill($actorId, (string) $onboard);
@@ -118,15 +133,25 @@ class StaffBusinessDirectoryController extends Controller
             'business' => $business,
             'readiness' => $business === null ? null : $readiness->handle($actorId, $business['row']['business_id']),
             'audit' => $business !== null && in_array('audit.assignments.manage', $staff['allowed_actions'], true)
-                ? ['engagement' => $audits->handle($actorId, $business['row']['business_id']), 'closed' => $audits->closed($business['row']['business_id']),
-                    'partners' => $audits->partners($actorId, $business['row']['business_id']),
-                    'statements' => $statements->handle($actorId, $business['row']['business_id'])] : null,
+                ? ['engagement' => $engagement = $audits->handle($actorId, $business['row']['business_id']), 'closed' => $audits->closed($business['row']['business_id']),
+                    'declaration' => $audits->declaration($engagement, $business['row']['business_id']),
+                    'partners' => $audits->partners($actorId, $business['row']['business_id'], (string) $request->validated('partner_q', ''),
+                        $request->validated('partner_reason') === null ? null : (string) $request->validated('partner_reason')),
+                    'statements' => $statements->handle($actorId, $business['row']['business_id']),
+                    'visit' => ($visits = $this->visits->forBusiness($actorId, $business['row']['business_id'], 10))[0] ?? null,
+                    'past_visits' => array_slice($visits, 1),
+                    'red_flag' => $this->visits->redFlagged($actorId, $business['row']['business_id'])] : null,
+            'freeze' => $business === null ? null : ['freeze' => $this->freezes->current($business['party_id']), 'trail' => $this->freezes->trail($business['party_id'])],
             'roles' => $staff['roles'], 'permissions' => $staff['allowed_actions'], 'onboarded' => session('business_onboarded'),
             'onboarding_sectors' => OnboardBusiness::sectors(),
             'onboarding_prefill' => $prefill, 'onboarding_request_closed' => $onboard !== null && $prefill === null]);
 
         if ($request->routeIs('api.*')) {
             return $resource;
+        }
+        if ($workspace) {
+            return Inertia::render('admin/party-workspace', [...$resource->resolve($request),
+                'links' => ['directory' => ['url' => route('staff.businesses.index', [], false), 'method' => 'get']]]);
         }
         $tab = (string) $request->query('kyb', 'submitted');
         $selectedApplication = $request->query('application');
@@ -146,7 +171,7 @@ class StaffBusinessDirectoryController extends Controller
         $this->audit($audits->requestFlash((int) $request->user()?->getAuthIdentifier(), $businessId,
             (string) $request->validated('reason', ''), (string) $request->validated('request_id')));
 
-        return redirect()->route('staff.businesses.index', ['business' => $businessId]);
+        return redirect()->route('staff.businesses.show', ['business' => $businessId]);
     }
 
     /**
@@ -178,24 +203,6 @@ class StaffBusinessDirectoryController extends Controller
     }
 
     /**
-     * Record an independence review of an Audit Partner within 30 km against the Business, so dispatch
-     * may offer the partner the Business's audits when it finds no conflict. It is checked as of the
-     * server time the drawer issued with the form, so a delayed exact retry replays the same review.
-     */
-    public function auditorIndependence(RecordAuditorIndependenceRequest $request, ManageBusinessAudit $audits): RedirectResponse
-    {
-        $businessId = (string) $request->route('business');
-        $ended = $request->validated('role_tie_ended_on');
-        $this->audit($audits->recordIndependence((int) $request->user()?->getAuthIdentifier(), $businessId, (string) $request->route('party'),
-            (int) $request->validated('expected_revision'), (string) $request->validated('checked_at'), ['financial_interest' => $request->boolean('financial_interest'),
-                'current_role_tie' => $request->boolean('current_role_tie'), 'role_tie_ended_at' => $ended === null ? null : $ended.'T00:00:00Z',
-                'family_or_business_conflict' => $request->boolean('family_or_business_conflict'), 'unresolved_conflict' => $request->boolean('unresolved_conflict')],
-            (string) $request->validated('reference', ''), (string) $request->validated('reason', ''), (string) $request->validated('request_id')), self::INDEPENDENCE_MESSAGES);
-
-        return redirect()->route('staff.businesses.index', ['business' => $businessId]);
-    }
-
-    /**
      * Request a factual review of the Business's uploaded statements against the readiness the drawer
      * showed (#396). It is dispatched to an Audit Partner like any audit; a refusal returns to the form
      * with what to change.
@@ -208,7 +215,7 @@ class StaffBusinessDirectoryController extends Controller
         abort_if($result['code'] === 'STAFF_PERMISSION_REQUIRED', 403);
         $this->audit($result, self::REVIEW_MESSAGES);
 
-        return redirect()->route('staff.businesses.index', ['business' => $businessId]);
+        return redirect()->route('staff.businesses.show', ['business' => $businessId]);
     }
 
     private function resolveAudit(ResolveAuditAssignmentRequest $request, ManageBusinessAudit $audits, string $decision): RedirectResponse
@@ -216,7 +223,7 @@ class StaffBusinessDirectoryController extends Controller
         $this->audit($audits->resolve((int) $request->user()?->getAuthIdentifier(), (string) $request->route('assignment'),
             (int) $request->validated('expected_revision'), $decision, (string) $request->validated('reason', ''), (string) $request->validated('request_id')));
 
-        return redirect()->route('staff.businesses.index', ['business' => (string) $request->route('business')]);
+        return redirect()->route('staff.businesses.show', ['business' => (string) $request->route('business')]);
     }
 
     /**

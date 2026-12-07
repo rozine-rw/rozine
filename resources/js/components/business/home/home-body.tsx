@@ -6,6 +6,7 @@ import { LiveRaiseCard } from '@/components/business/home/live-raise-card';
 import { NotesSection } from '@/components/business/home/notes-section';
 import { TodaySection } from '@/components/business/home/today-section';
 import { TopRow } from '@/components/business/home/top-row';
+import { WaitlistCard } from '@/components/business/home/waitlist-card';
 import { cn } from '@/lib/utils';
 import type { BusinessHomeProps } from '@/types/business';
 
@@ -75,6 +76,9 @@ export function HomeBody({
                             {props.live_raise && (
                                 <LiveRaiseCard raise={props.live_raise} />
                             )}
+                            {props.waitlist && (
+                                <WaitlistCard place={props.waitlist} />
+                            )}
                             <TodaySection items={props.today} />
                         </div>
                     </div>
@@ -103,6 +107,7 @@ export function HomeBody({
                             headroom={props.headroom}
                             links={props.links}
                             createApplication={props.create_application}
+                            repeatWait={props.repeat_wait ?? null}
                         />
                     </div>
                     {sheet('right')}

@@ -9,15 +9,19 @@ use App\Application\Operations\Contracts\ReconciliationVariances;
 use App\Application\Operations\RecordReconciliationDay;
 use App\Domain\Operations\StatementBalance;
 use App\Events\ReconciliationVarianceOpened;
+use App\Infrastructure\Identity\MailReconciliationVarianceAlerts;
 use App\Infrastructure\Operations\EloquentReconciliationStore;
 use App\Models\User;
 use App\Notifications\Staff\ReconciliationVarianceDetected;
+use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Database\QueryException;
+use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
+use Illuminate\Support\Testing\Fakes\NotificationFake;
 use Laravel\Sanctum\Sanctum;
 use Tests\Support\InvestorWalletFixture;
 use Tests\Support\StaffFixture;
@@ -251,6 +255,49 @@ it('refuses a date or instant other than the claimed Kigali daily close at the p
     $store = app(ReconciliationVariances::class);
     expect(fn () => $store->record($cutoff->toDateString(), $cutoff->subSecond(), $rows))->toThrow(RuntimeException::class, 'RECONCILIATION_CUTOFF_INVALID');
     expect(fn () => $store->record($cutoff->addDay()->toDateString(), $cutoff, $rows))->toThrow(RuntimeException::class, 'RECONCILIATION_CUTOFF_INVALID');
+    // A difference is recorded only against the statement it was found on.
+    expect(fn () => $store->record($cutoff->toDateString(), $cutoff, [[...$rows[0], 'statement_reference' => '  ']]))
+        ->toThrow(RuntimeException::class, 'RECONCILIATION_STATEMENT_REFERENCE_REQUIRED');
     expect(DB::table('reconciliation_variances')->count())->toBe(0);
     Notification::assertNothingSent();
+});
+
+it('mails each reconciliation viewer the variance, and one failed mail does not stop the others', function (): void {
+    $variance = ['id' => (string) Str::ulid(), 'account_id' => 'deposits', 'business_date' => '2026-12-03', 'cutoff_at' => '2026-12-03T21:59:59Z',
+        'ledger' => '1000', 'statement' => '999', 'difference' => '1', 'created_at' => '2026-12-04T08:00:00Z'];
+    $mail = (new ReconciliationVarianceDetected($variance, 'https://rozine.test/admin/reconciliation'))->toMail($this->treasury);
+
+    expect($mail->subject)->toBe('A reconciliation variance needs a recorded resolution')
+        ->and($mail->introLines)->toBe(['Business date: 2026-12-03', 'Account: deposits', 'Ledger minus statement: 1 RWF'])
+        ->and($mail->actionUrl)->toBe('https://rozine.test/admin/reconciliation');
+
+    $compliance = User::factory()->withTwoFactor()->create();
+    StaffFixture::provision($compliance, ['compliance'], 'Synthetic reconciliation duty.');
+    /** @var ArrayObject<int, string> $reported */
+    $reported = new ArrayObject;
+    $this->swap(ExceptionHandler::class, new class($reported) extends Handler
+    {
+        /** @param ArrayObject<int, string> $reported */
+        public function __construct(private ArrayObject $reported)
+        {
+            parent::__construct(app());
+        }
+
+        public function report(Throwable $e): void
+        {
+            $this->reported->append($e->getMessage());
+        }
+    });
+    Notification::swap(new class extends NotificationFake
+    {
+        /** @param list<string>|null $channels */
+        public function sendNow($notifiables, $notification, ?array $channels = null): void
+        {
+            throw new RuntimeException('The mail server refused the message.');
+        }
+    });
+
+    app(MailReconciliationVarianceAlerts::class)->opened($variance);
+
+    expect($reported->getArrayCopy())->toBe(['The mail server refused the message.', 'The mail server refused the message.']);
 });

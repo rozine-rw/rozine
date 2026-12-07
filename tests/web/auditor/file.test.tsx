@@ -83,7 +83,7 @@ describe('Auditor business file', () => {
         expect(within(sheet).getByText('✓ Present')).toBeInTheDocument();
         expect(
             within(sheet).getByText(
-                /^No note can list until an Audit Partner/u,
+                /^Before this business can raise, an Audit Partner visits unannounced/u,
             ),
         ).toBeInTheDocument();
         expect(
@@ -128,6 +128,120 @@ describe('Auditor business file', () => {
         expect(
             within(sheet).getByRole('button', { name: 'Decline' }),
         ).toBeDisabled();
+    });
+
+    it('asks for the independence declaration before accepting the file, sends it, and closes once accepted', async () => {
+        inertia.queue.push(answers(operation({ code: 'ASSIGNMENT_ACCEPTED' })));
+        const page = props();
+
+        page.job.independence = {
+            step: 'declare',
+            answers: null,
+            declared_at: null,
+            changed: false,
+        };
+        const { user } = renderWithUser(<AuditorFile {...page} />);
+
+        await user.click(
+            within(sheetFor()).getByRole('button', {
+                name: 'Accept · due 4 Oct · 16:00',
+            }),
+        );
+        const declaration = screen.getByRole('dialog', {
+            name: /^Independence at /u,
+        });
+
+        expect(inertia.calls).toHaveLength(0);
+
+        for (const group of within(declaration).getAllByRole('radiogroup')) {
+            await user.click(within(group).getByRole('radio', { name: 'No' }));
+        }
+
+        await user.click(
+            within(declaration).getByRole('button', { name: 'Accept the job' }),
+        );
+        expect(inertia.calls[0]?.body).toMatchObject({
+            assignment_id: 'fa_huye',
+            independence: { note: '' },
+        });
+        await waitFor(() =>
+            expect(
+                screen.queryByRole('dialog', { name: /^Independence at /u }),
+            ).not.toBeInTheDocument(),
+        );
+    });
+
+    it('turns a “yes” on the file into the conflict declaration', async () => {
+        const page = props();
+
+        page.job.independence = {
+            step: 'declare',
+            answers: null,
+            declared_at: null,
+            changed: false,
+        };
+        const { user } = renderWithUser(<AuditorFile {...page} />);
+
+        await user.click(
+            within(sheetFor()).getByRole('button', {
+                name: 'Accept · due 4 Oct · 16:00',
+            }),
+        );
+        const declaration = screen.getByRole('dialog', {
+            name: /^Independence at /u,
+        });
+        const [first] = within(declaration).getAllByRole('radiogroup');
+
+        await user.click(within(first).getByRole('radio', { name: 'Yes' }));
+        await user.click(
+            within(declaration).getByRole('button', {
+                name: 'Declare the conflict',
+            }),
+        );
+        expect(
+            screen.getByRole('dialog', {
+                name: 'Declare an interest in Huye Motors',
+            }),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByRole('dialog', { name: /^Independence at /u }),
+        ).not.toBeInTheDocument();
+    });
+
+    it('offers no conflict declaration on the file where the job allows none, and cancels the declaration', async () => {
+        const page = props();
+
+        page.allowed_actions = ['assignment.accept'];
+        page.job.independence = {
+            step: 'declare',
+            answers: null,
+            declared_at: null,
+            changed: false,
+        };
+        const { user } = renderWithUser(<AuditorFile {...page} />);
+
+        await user.click(
+            within(sheetFor()).getByRole('button', {
+                name: 'Accept · due 4 Oct · 16:00',
+            }),
+        );
+        const declaration = screen.getByRole('dialog', {
+            name: /^Independence at /u,
+        });
+        const [first] = within(declaration).getAllByRole('radiogroup');
+
+        await user.click(within(first).getByRole('radio', { name: 'Yes' }));
+        expect(
+            within(declaration).queryByRole('button', {
+                name: 'Declare the conflict',
+            }),
+        ).not.toBeInTheDocument();
+        await user.click(
+            within(declaration).getByRole('button', { name: 'Cancel' }),
+        );
+        expect(
+            screen.queryByRole('dialog', { name: /^Independence at /u }),
+        ).not.toBeInTheDocument();
     });
 
     it('hides accept when the server does not allow it', () => {
@@ -325,6 +439,41 @@ describe('Auditor business file', () => {
             screen.queryByRole('link', { name: 'Continue the audit' }),
         ).not.toBeInTheDocument();
     });
+
+    it('dashes each raise figure the business has not given yet', () => {
+        const base = props();
+        const file = base.file as BusinessFile;
+
+        render(
+            <AuditorFile
+                {...base}
+                file={{
+                    ...file,
+                    raise: {
+                        ...file.raise,
+                        requested: null,
+                        term_months: null,
+                    },
+                }}
+                blocked={null}
+            />,
+        );
+        expect(within(sheetFor()).getAllByText('—')).toHaveLength(2);
+    });
+
+    it('dashes the return when the business has not given it yet', () => {
+        const base = props();
+        const file = base.file as BusinessFile;
+
+        render(
+            <AuditorFile
+                {...base}
+                file={{ ...file, raise: { ...file.raise, return_pct: null } }}
+                blocked={null}
+            />,
+        );
+        expect(within(sheetFor()).getAllByText('—')).toHaveLength(1);
+    });
 });
 
 describe('Auditor business file on the live S-C projection', () => {
@@ -409,8 +558,13 @@ describe('Auditor business file on the live S-C projection', () => {
         const sheet = liveSheet();
 
         expect(within(sheet).getByText('Business file')).toBeInTheDocument();
-        /* Requested, term and total return. */
-        expect(within(sheet).getAllByText('—')).toHaveLength(3);
+        /* No requested amount, term or total return: the raise says it isn't submitted yet, not three dashes. */
+        expect(within(sheet).queryAllByText('—')).toHaveLength(0);
+        expect(
+            within(sheet).getByText(
+                "The business hasn't submitted its raise yet. You can still visit and confirm the business, its stock and its records.",
+            ),
+        ).toBeInTheDocument();
         expect(
             within(sheet).getByText(/· Sector unavailable$/u),
         ).toBeInTheDocument();

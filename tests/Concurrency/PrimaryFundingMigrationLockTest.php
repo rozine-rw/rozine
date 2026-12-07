@@ -22,7 +22,17 @@ it('installs funding behind in-flight command table locks without blocking their
     $heldReleasePrecision = require database_path('migrations/2026_10_30_190000_compare_held_release_cash_at_ledger_precision.php');
     // Recycling withdrawn commitment claims rewrites it again, so it comes off before the precision check.
     $withdrawnClaims = require database_path('migrations/2026_11_10_170000_recycle_withdrawn_commitment_claims.php');
-    $dependants = [$withdrawnClaims, $heldReleasePrecision, $automaticDisbursement, $platformFee, $issuances, $terminalFailures, $heldGenerations, $completeness, $holdingIssue, $holdingBinding, $closures];
+    // The later migrations that rebind the ledger kinds come off first, so the platform fee's re-install cannot leave an older ledger behind.
+    $ledgerRebinds = [
+        // The sale proceeds wallet rebinds the ledger accounts and sources last, so it comes off first and goes back last.
+        require database_path('migrations/2026_12_05_040000_add_sale_proceeds_wallet.php'),
+        require database_path('migrations/2026_12_03_190000_add_ledger_corrections.php'),
+        require database_path('migrations/2026_11_19_200000_allow_concurrent_secondary_reservations.php'),
+        require database_path('migrations/2026_11_19_180000_add_disbursement_payout_entries.php'),
+        require database_path('migrations/2026_11_14_120000_create_servicing_payouts.php'),
+        require database_path('migrations/2026_11_11_060000_create_secondary_market_tables.php'),
+    ];
+    $dependants = [...$ledgerRebinds, $withdrawnClaims, $heldReleasePrecision, $automaticDisbursement, $platformFee, $issuances, $terminalFailures, $heldGenerations, $completeness, $holdingIssue, $holdingBinding, $closures];
     $shape = fn (): array => [
         DB::select("SELECT tgname, pg_get_triggerdef(oid) AS definition FROM pg_trigger WHERE NOT tgisinternal
             AND tgrelid IN ('primary_campaign_fundings'::regclass, 'primary_holdings'::regclass,

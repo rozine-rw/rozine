@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { ConnectivityNotice } from '@/components/rozine/connectivity-notice';
 
@@ -35,5 +35,39 @@ describe('The connectivity notice', () => {
         expect(screen.getByRole('status')).toHaveTextContent(
             /the capture app keeps your evidence encrypted/u,
         );
+    });
+
+    it('stays quiet when the browser says offline but Rozine still answers', async () => {
+        const probe = vi
+            .spyOn(globalThis, 'fetch')
+            .mockResolvedValue(new Response(null, { status: 200 }));
+        render(<ConnectivityNotice />);
+
+        goOffline(true);
+        await waitFor(() =>
+            expect(screen.queryByRole('status')).not.toBeInTheDocument(),
+        );
+        expect(probe).toHaveBeenCalledWith('/up', {
+            method: 'HEAD',
+            cache: 'no-store',
+        });
+
+        goOffline(false);
+        expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    });
+
+    it('speaks up when the browser says offline and Rozine does not answer', async () => {
+        vi.spyOn(globalThis, 'fetch').mockRejectedValue(
+            new TypeError('offline'),
+        );
+        render(<ConnectivityNotice />);
+
+        goOffline(true);
+        await act(async () => {
+            await Promise.resolve();
+        });
+        expect(screen.getByRole('status')).toBeInTheDocument();
+
+        goOffline(false);
     });
 });

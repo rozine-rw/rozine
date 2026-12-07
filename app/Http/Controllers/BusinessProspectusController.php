@@ -9,11 +9,13 @@ use App\Application\Business\SaveBusinessProspectus;
 use App\Application\Business\SignBusinessProspectus;
 use App\Application\Business\UploadProspectusDocument;
 use App\Application\Identity\AuthorizeActiveRole;
+use App\Application\Perks\ManageInvestorPerks;
 use App\Http\Requests\Business\SaveBusinessProspectusRequest;
 use App\Http\Requests\Business\ShowApplicationRequest;
 use App\Http\Requests\Business\SignBusinessProspectusRequest;
 use App\Http\Requests\Business\UploadProspectusDocumentRequest;
 use App\Http\Resources\BusinessProspectusResource;
+use App\Http\Resources\InvestorPerkResource;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -38,17 +40,21 @@ class BusinessProspectusController extends Controller
         'PROSPECTUS_DRAFT_REQUIRED' => 'Save the prospectus before signing it.',
         'PROSPECTUS_GATES_FAILED' => 'Fix every check before signing.',
         'REPORT_NOT_CURRENT' => 'Your CPA report is not current, so the prospectus cannot be signed yet.',
+        'PERK_NOT_CONFIRMED' => 'Your CPA has not confirmed the investor perk yet. Ask them to confirm it, or remove the perk, before signing.',
     ];
 
     public function __construct(private AuthorizeActiveRole $identity) {}
 
-    public function show(ShowApplicationRequest $request, GetBusinessProspectus $prospectus): Response
+    public function show(ShowApplicationRequest $request, GetBusinessProspectus $prospectus, ManageInvestorPerks $perks): Response
     {
         $userId = (int) $request->user()?->getAuthIdentifier();
         $revision = (int) ($request->validated('identity_context_revision') ?? $this->identity->context($userId, 'business')['context_revision']);
-        $resource = new BusinessProspectusResource($prospectus->handle($userId, $revision, (string) $request->route('business'), (string) $request->route('application')));
+        $businessId = (string) $request->route('business');
+        $applicationId = (string) $request->route('application');
+        $resource = new BusinessProspectusResource($prospectus->handle($userId, $revision, $businessId, $applicationId));
 
-        return Inertia::render('business/prospectus', $resource->resolve($request));
+        return Inertia::render('business/prospectus', [...$resource->resolve($request),
+            'perk' => InvestorPerkResource::listing($businessId, $perks->listing($userId, $revision, $businessId, $applicationId))]);
     }
 
     public function save(SaveBusinessProspectusRequest $request, SaveBusinessProspectus $action): RedirectResponse

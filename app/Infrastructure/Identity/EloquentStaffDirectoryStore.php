@@ -8,6 +8,7 @@ use App\Application\Identity\Contracts\StaffDirectoryStore;
 use App\Domain\Identity\StaffPermission;
 use App\Models\StaffAccount;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Role;
@@ -128,5 +129,17 @@ final class EloquentStaffDirectoryStore implements StaffDirectoryStore
         $decoded = json_decode((string) $value, true);
 
         return is_array($decoded) ? $decoded : [];
+    }
+
+    public function holders(string $permission): array
+    {
+        return array_values(DB::table('staff_accounts as staff')
+            ->join('users', 'users.id', 'staff.user_id')
+            ->join('model_has_roles as grants', fn (JoinClause $join) => $join->on('grants.model_id', 'staff.user_id')->where('grants.model_type', StaffAccount::class))
+            ->join('role_has_permissions as granted', 'granted.role_id', 'grants.role_id')
+            ->join('permissions as permission', 'permission.id', 'granted.permission_id')
+            ->where('permission.name', $permission)->where('permission.guard_name', 'staff')->where('staff.enabled', true)
+            ->distinct()->orderBy('users.name')->orderBy('users.id')->get(['users.id', 'users.name'])
+            ->map(fn (object $row): array => ['id' => (int) $row->id, 'name' => (string) $row->name])->all());
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Application\Business\Contracts\BusinessExposureStore;
 use App\Application\Business\Contracts\CampaignTitles;
 use App\Application\Business\Contracts\PrimaryCampaignSource;
+use App\Application\Business\Contracts\RepeatRaiseHistory;
 use App\Application\Business\Contracts\ServicingPayouts;
 use App\Application\Business\Contracts\ServicingRecord;
 use App\Application\Business\Contracts\ServicingStatements;
@@ -19,6 +20,7 @@ use App\Application\Environment\EnvironmentIsolation;
 use App\Application\Environment\UatMoneySimulation;
 use App\Application\Primary\Contracts\CampaignFundingEvidence;
 use App\Application\Primary\Contracts\HeldNoteCapital;
+use App\Application\Primary\Contracts\PrimaryFunding;
 use App\Application\Primary\Contracts\RetainedNoteSchedules;
 use App\Application\Secondary\Contracts\NoteUnitHolders;
 use App\Application\Secondary\Contracts\SecondaryMarket;
@@ -29,6 +31,7 @@ use App\Application\Wallet\Contracts\WalletStore;
 use App\Application\Wallet\RecordBusinessDeposit;
 use App\Domain\Operations\CommandRejection;
 use App\Domain\Wallet\WalletMoney;
+use App\Domain\Wallet\WalletViolation;
 use App\Infrastructure\Business\SimulatedCommittedRaiseFunding;
 use App\Infrastructure\Disbursement\SimulatedFundedCampaigns;
 use App\Infrastructure\Disbursement\SyntheticDisbursementSources;
@@ -40,6 +43,7 @@ use App\Infrastructure\Secondary\SimulatedSecondaryMarket;
 use App\Infrastructure\Secondary\UnavailableSecondaryMarket;
 use App\Infrastructure\Wallet\SimulatedNoteServicing;
 use App\Infrastructure\Wallet\SimulatedServicingPayouts;
+use App\Infrastructure\Wallet\SimulatedServicingRecord;
 use App\Models\BusinessCampaign;
 use App\Models\BusinessDepositIntent;
 use App\Models\BusinessFundingMethod;
@@ -681,7 +685,7 @@ it('files a note repaid in full as repaid on Home and the staff screens, scores 
         'instalments_paid' => count($schedule->instalments), 'paid_on_time' => count($schedule->instalments)]);
 
     $this->actingAs($note['payer'])->get(route('business.show', $note['business']))->assertOk()
-        ->assertInertia(fn (Assert $page): Assert => $page->where('notes.0.status', 'completed')->where('capital.active_notes', 0)
+        ->assertInertia(fn (Assert $page): Assert => $page->where('notes.0.status', 'completed')->where('capital.active_notes', 0)->where('repeat_wait', null)
             ->where('capital.on_time_pct', 100)->where('today', fn (Collection $today): bool => ! $today->contains('kind', 'repayment_due'))->etc());
     // Its principal is no longer owed, so it no longer counts against capacity, while the note itself stays readable.
     expect(array_column(app(BusinessExposureStore::class)->current($note['business']), 'id'))->not->toContain($reservation)
@@ -718,15 +722,24 @@ it('files a note repaid in full as repaid on Home and the staff screens, scores 
 it('counts an instalment paid after its due date as late', function (): void {
     $note = simulatedIssuedNote('20000000');
     $schedule = app(RetainedNoteSchedules::class)->find($note['campaign']);
+    $final = substr($schedule->instalments[count($schedule->instalments) - 1]->dueDate, 0, 10);
+    // BRS v4.1 REP-R03: no second raise while the note is repaid, until its final month.
+    $this->actingAs($note['payer'])->get(route('business.show', $note['business']))
+        ->assertInertia(fn (Assert $page): Assert => $page->where('create_application', null)
+            ->where('repeat_wait', ['reason' => 'REPEAT_NOTE_OUTSTANDING', 'until' => CarbonImmutable::parse($final)->subMonthNoOverflow()->toDateString()])->etc());
     $this->travelTo(CarbonImmutable::parse(substr($schedule->instalments[1]->dueDate, 0, 10).' 12:00', 'Africa/Kigali'));
     $this->actingAs($note['payer'])->postJson(route('business.repayments.pay', $note['business']),
         ['request_id' => (string) Str::uuid(), 'identity_context_revision' => 1, 'note_id' => $note['campaign'], 'option' => 'due_now',
             'expected_servicing_revision' => 1, 'quoted_total' => ['currency' => 'RWF', 'amount' => (string) ((int) $schedule->instalments[0]->gross + (int) $schedule->instalments[1]->gross)]])
         ->assertOk();
 
-    expect(app(ServicingRecord::class)->forBusiness($note['business']))->toBe(['repaid' => [], 'instalments_paid' => 2, 'paid_on_time' => 1]);
+    expect(app(ServicingRecord::class)->forBusiness($note['business']))->toBe(['repaid' => [], 'instalments_paid' => 2, 'paid_on_time' => 1])
+        ->and(app(RepeatRaiseHistory::class)->forBusiness($note['business'])['notes'][0])->toMatchArray(['campaign_id' => $note['campaign'],
+            'paid_on' => [1 => substr($schedule->instalments[1]->dueDate, 0, 10), 2 => substr($schedule->instalments[1]->dueDate, 0, 10)]]);
+    // A late instalment keeps the next raise closed until the note is repaid (no final-month raise).
     $this->actingAs($note['payer'])->get(route('business.show', $note['business']))
-        ->assertInertia(fn (Assert $page): Assert => $page->where('notes.0.status', 'repaying')->where('capital.on_time_pct', 50)->etc());
+        ->assertInertia(fn (Assert $page): Assert => $page->where('notes.0.status', 'repaying')->where('capital.on_time_pct', 50)
+            ->where('repeat_wait', ['reason' => 'REPEAT_NOTE_OUTSTANDING', 'until' => null])->etc());
     // Outside the simulation nothing has been repaid or paid.
     app()->forgetInstance(EnvironmentIsolation::class);
     expect(app(ServicingRecord::class)->forBusiness($note['business']))->toBe(['repaid' => [], 'instalments_paid' => 0, 'paid_on_time' => 0]);
@@ -827,7 +840,9 @@ it('collects a repayment under the same note lock resale settles under, so neith
 it('acts only on the synthetic test Businesses staging names', function (): void {
     asUatProfile(' 01ABC ', '01def');
     $simulation = app(UatMoneySimulation::class);
-    expect($simulation->covers('01abc'))->toBeTrue()->and($simulation->covers('01DEF'))->toBeTrue()->and($simulation->covers('01xyz'))->toBeFalse();
+    expect($simulation->covers('01abc'))->toBeTrue()->and($simulation->covers('01DEF'))->toBeTrue()->and($simulation->covers('01xyz'))->toBeFalse()
+        // A Business staging does not name has repaid nothing, even while the simulation runs.
+        ->and(app(SimulatedServicingRecord::class)->forBusiness('01xyz'))->toBe(['repaid' => [], 'instalments_paid' => 0, 'paid_on_time' => 0]);
     config(['app.uat_money_simulation_businesses' => null]);
     expect($simulation->covers('01abc'))->toBeFalse();
     config(['app.uat_money_simulation' => false, 'app.uat_money_simulation_businesses' => ['01abc']]);
@@ -934,11 +949,17 @@ it('refuses to reserve, settle or reprice an existing listing once its Business 
         ->and($simulated->amend(1, 1, $listingId, null, 'withdraw'))->toBe(['code' => 'withdrawn']);
 });
 
-it('records a named Business\'s fully committed raise as funded on UAT, so its disbursement opens on the same run, once', function (): void {
+it('records a named Business\'s fully committed raise as funded on UAT once its cooling-off ends, so its disbursement opens on the same run, once', function (): void {
     ['campaign' => $publication] = PrimaryHoldingFixture::committed(units: ['1080', '1080'], fund: false);
     $businessId = (string) BusinessCampaign::query()->whereKey($publication->id)->value('business_id');
     asUatProfile(strtoupper($businessId));
     expect(app(CampaignFundingEvidence::class)->find($publication->id))->toBeNull();
+
+    // Every commitment is inside its 12-hour cooling-off (INV-R08): nothing reaches the Business yet.
+    expect(Artisan::call('disbursements:reconcile'))->toBe(0)
+        ->and(app(CampaignFundingEvidence::class)->find($publication->id))->toBeNull();
+    $this->travel(12)->hours();
+    $this->travel(1)->seconds();
 
     expect(Artisan::call('disbursements:reconcile'))->toBe(0)
         ->and(Artisan::output())->toContain('recorded 1 fully committed raises as funded');
@@ -951,6 +972,30 @@ it('records a named Business\'s fully committed raise as funded on UAT, so its d
     expect(Artisan::call('disbursements:reconcile'))->toBe(0)
         ->and(DB::table('primary_campaign_fundings')->where('business_campaign_id', $publication->id)->count())->toBe(1)
         ->and(Disbursement::query()->where('business_campaign_id', $publication->id)->count())->toBe(1);
+});
+
+it('holds a repeat raise\'s money while the Business\'s current note is still being repaid (REP-R03)', function (): void {
+    ['campaign' => $publication] = PrimaryHoldingFixture::committed(units: ['1080', '1080'], fund: false);
+    $businessId = (string) BusinessCampaign::query()->whereKey($publication->id)->value('business_id');
+    asUatProfile($businessId);
+    $this->travel(12)->hours();
+    $this->travel(1)->seconds();
+    $final = now('Africa/Kigali')->addDays(10)->toDateString();
+    $notes = [['campaign_id' => 'current-note', 'due_dates' => [now('Africa/Kigali')->subMonth()->toDateString(), $final], 'paid_on' => [1 => now('Africa/Kigali')->subMonth()->toDateString()]],
+        ['campaign_id' => $publication->id, 'due_dates' => [], 'paid_on' => []]];
+    app()->instance(RepeatRaiseHistory::class, Mockery::mock(RepeatRaiseHistory::class, function ($history) use (&$notes): void {
+        $history->shouldReceive('forBusiness')->andReturnUsing(function () use (&$notes): array {
+            return ['notes' => $notes, 'failed_raises' => []];
+        });
+    }));
+
+    // The raise is full and past its cooling-off, but the current note's final instalment is still to come.
+    expect(app(SimulatedRaiseFunding::class)->fundCommitted(25))->toBe(['funded' => 0, 'waiting' => 1])
+        ->and(app(CampaignFundingEvidence::class)->find($publication->id))->toBeNull();
+    // Once that final instalment is paid, the money is released.
+    $notes[0]['paid_on'][2] = now('Africa/Kigali')->toDateString();
+    expect(app(SimulatedRaiseFunding::class)->fundCommitted(25))->toBe(['funded' => 1, 'waiting' => 0])
+        ->and(app(CampaignFundingEvidence::class)->find($publication->id))->not->toBeNull();
 });
 
 it('leaves a raise that is not fully committed, or belongs to an unnamed Business, unfunded', function (): void {
@@ -975,3 +1020,16 @@ it('records no funding outside the simulation or with no room to', function (): 
     expect(app(SimulatedRaiseFunding::class)->fundCommitted(0))->toBe(['funded' => 0, 'waiting' => 0])
         ->and(app(CampaignFundingEvidence::class)->find($publication->id))->toBeNull();
 });
+
+it('leaves a committed raise waiting when the funding lock refuses it after its cooling-off', function (string $refusal): void {
+    ['campaign' => $publication] = PrimaryHoldingFixture::committed(units: ['1080', '1080'], fund: false);
+    asUatProfile((string) BusinessCampaign::query()->whereKey($publication->id)->value('business_id'));
+    $this->travel(12)->hours();
+    $this->travel(1)->seconds();
+    app()->instance(PrimaryFunding::class, Mockery::mock(PrimaryFunding::class, function ($funding) use ($refusal): void {
+        $funding->shouldReceive('lock')->once()->andThrow($refusal === 'command' ? new CommandRejection('CAMPAIGN_NOT_FULLY_COMMITTED') : new WalletViolation('LEDGER_BALANCE_MISMATCH'));
+    }));
+
+    expect(app(SimulatedRaiseFunding::class)->fundCommitted(25))->toBe(['funded' => 0, 'waiting' => 1])
+        ->and(app(CampaignFundingEvidence::class)->find($publication->id))->toBeNull();
+})->with(['command', 'wallet']);

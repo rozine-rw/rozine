@@ -52,10 +52,7 @@ class InvestorVerificationResource extends JsonResource
         return ['investor_type' => 'individual', 'verified' => $data['verified'], 'identity_context_revision' => $data['identity_context_revision'], 'revision' => $data['revision'],
             'status' => $data['status'], 'purpose' => $data['purpose'], 'decision_reason' => $data['status'] === 'rejected' ? $state['decision']['reason'] ?? null : null,
             // What Compliance asked to change when it sent the check back, kept while the person edits it (24 Nov 2026).
-            'requested_changes' => in_array($data['status'], ['draft', 'rejected'], true) && isset($state['revision'])
-                ? ['reason' => $state['revision']['reason'], 'requested_at' => $state['revision']['requested_at'],
-                    'items' => array_map(fn (array $item): array => ['key' => $item['key'], 'label' => $item['label'], 'note' => $item['note']], $state['revision']['items'])]
-                : null,
+            'requested_changes' => in_array($data['status'], ['draft', 'rejected'], true) ? $this->requestedChanges($state['revision'] ?? null) : null,
             'step' => $state['step'], 'country' => 'Rwanda', 'date_of_birth' => $state['date_of_birth'],
             'id_type' => $state['id_type'], 'id_number' => $state['id_number'],
             'uploads' => ['front' => $upload('front'), 'back' => $upload('back'), 'selfie' => $upload('selfie'), 'certificate' => $upload('certificate')],
@@ -63,5 +60,19 @@ class InvestorVerificationResource extends JsonResource
             'links' => ['back' => $api ? null : ['url' => route('dashboard', [], false), 'method' => 'get']],
             'actions' => ['save' => $action('investor.verification.save'), 'upload' => $action('investor.verification.upload'),
                 'submit' => $action('investor.verification.submit')]];
+    }
+
+    /**
+     * @param  array{reason: string, items: list<array{key: string, label: string, note: string}>, requested_at: string}|null  $revision
+     * @return array{reason: string, requested_at: string, items: list<array{key: string, label: string, note: string}>}|null
+     */
+    private function requestedChanges(?array $revision): ?array
+    {
+        if ($revision === null) {
+            return null;
+        }
+
+        return ['reason' => $revision['reason'], 'requested_at' => $revision['requested_at'],
+            'items' => array_map(fn (array $item): array => ['key' => $item['key'], 'label' => $item['label'], 'note' => $item['note']], $revision['items'])];
     }
 }

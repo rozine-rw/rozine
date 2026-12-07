@@ -9,6 +9,7 @@ use App\Models\PartyNotice;
 use App\Models\PrimaryHolding;
 use App\Models\SecondaryHalt;
 use App\Models\SecondaryListingRecord;
+use App\Models\SecondaryTransfer;
 use App\Models\User;
 use App\Notifications\Investor\ResaleUpdate;
 use Carbon\CarbonImmutable;
@@ -118,7 +119,7 @@ it('halts one note, tells its seller why, shows the halt in force without a seco
 
     expect(SecondaryHalt::query()->sole()->lift)->not->toBeNull()
         ->and(resaleNotices($this->sellerParty))->toBe([
-            ['market.listing_cancelled', ['by' => 'halt', 'title' => $title, 'units' => '10', 'reason' => 'Business under review.']],
+            ['market.listing_cancelled', ['by' => 'halt', 'scope' => 'note', 'title' => $title, 'units' => '10', 'reason' => 'Business under review.']],
             ['market.resale_reopened', ['title' => $title, 'reason' => 'Review closed.']],
         ]);
     Notification::assertSentToTimes($this->seller, ResaleUpdate::class, 2);
@@ -144,11 +145,19 @@ it('halts and lifts a note that has no open listing, telling nobody when nobody 
 });
 
 it('halts the whole market, offers no second market halt, and refuses lifting a halt that is not there', function (): void {
+    Notification::fake();
     ($this->command)('staff.secondary.lift', ['reason' => 'Nothing to lift.'])
         ->assertSessionHasErrors(['reason' => 'The whole market is not halted. Refresh the page.']);
     $this->travelTo(now()->addSecond()->setMicrosecond(654321));
     ($this->command)('staff.secondary.halt', ['note_id' => '', 'reason' => 'Suspected wash trading.'])->assertSessionHasNoErrors();
     PrimaryHoldingFixture::flushDeferredChecks();
+
+    // QA #865: the seller is told the whole market is halted, not only their note.
+    $title = app(CampaignTitles::class)->title(strtoupper($this->noteId));
+    expect(resaleNotices($this->sellerParty)[0] ?? null)->toBe(['market.listing_cancelled',
+        ['by' => 'halt', 'scope' => 'market', 'title' => $title, 'units' => '10', 'reason' => 'Suspected wash trading.']]);
+    Notification::assertSentTo($this->seller, fn (ResaleUpdate $mail): bool => $mail->event === 'listing_halted' && $mail->marketWide
+        && $mail->toMail($this->seller)->subject === 'The resale market is halted: your listing was cancelled');
 
     $this->actingAs($this->compliance)->get('/admin/secondary-market')->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('market_oversight.market_halted', true)->where('market_oversight.halt', null)
@@ -205,6 +214,52 @@ it('keeps a note shut after the market halt lifts while its own halt holds, then
     ($this->command)('staff.secondary.lift', ['note_id' => $this->noteId, 'reason' => 'Review closed.'])->assertSessionHasNoErrors();
     PrimaryHoldingFixture::flushDeferredChecks();
     expect(reopenNotices($this->sellerParty))->toBe([['title' => app(CampaignTitles::class)->title(strtoupper($this->noteId)), 'reason' => 'Review closed.']]);
+});
+
+it('says resale stays shut when a note halt lifts while the whole market is still halted (QA #816)', function (): void {
+    ($this->command)('staff.secondary.halt', ['note_id' => $this->noteId, 'reason' => 'Business under review.'])->assertSessionHasNoErrors();
+    ($this->command)('staff.secondary.halt', ['note_id' => '', 'reason' => 'Suspected wash trading.'])->assertSessionHasNoErrors();
+    ($this->command)('staff.secondary.lift', ['note_id' => $this->noteId, 'reason' => 'Review closed.'])->assertSessionHasNoErrors();
+    PrimaryHoldingFixture::flushDeferredChecks();
+
+    $this->actingAs($this->compliance)->get('/admin/secondary-market')->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->hasFlash('toast', ['type' => 'success',
+            'message' => 'Halt lifted. Resale stays shut while the whole market is halted, so no one has been told it reopened yet.']));
+    expect(reopenNotices($this->sellerParty))->toBe([]);
+});
+
+it('lists settled trades with the sellers\' fees that Finance counts, so the two pages agree (#824)', function (): void {
+    $this->actingAs($this->compliance)->get('/admin/secondary-market')->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('market_oversight.trades', [])->where('market_oversight.trade_count', 0)
+            ->where('market_oversight.fees_collected', ['currency' => 'RWF', 'amount' => '0'])->where('market_oversight.activity', [])
+            ->where('counts', ['orders' => 1, 'trades' => 0, 'tradable' => 1])->where('figures', ['volume' => ['currency' => 'RWF', 'amount' => '0']]));
+
+    $buyer = InvestorWalletFixture::funded('1000000');
+    $market = app(EloquentSecondaryMarket::class);
+    $reservation = $market->reserve($buyer['user']->id, 1, $this->listing['listing_id'], '4', (string) Str::uuid())['data']['reservation'];
+    $market->settle($buyer['user']->id, 1, $this->listing['listing_id'], $reservation['reservation_id'], (string) Str::uuid());
+    PrimaryHoldingFixture::flushDeferredChecks();
+    $trade = SecondaryTransfer::query()->sole();
+
+    $this->actingAs($this->compliance)->get('/admin/secondary-market')->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('market_oversight.trade_count', 1)
+            ->where('market_oversight.fees_collected', ['currency' => 'RWF', 'amount' => $trade->seller_fee])
+            ->where('market_oversight.trades', [['transfer_id' => $trade->id, 'note_id' => $this->noteId,
+                'deal_name' => app(CampaignTitles::class)->title(strtoupper($this->noteId)), 'units' => '4',
+                'price' => ['currency' => 'RWF', 'amount' => '2700'], 'gross' => ['currency' => 'RWF', 'amount' => $trade->gross],
+                'seller_fee' => ['currency' => 'RWF', 'amount' => $trade->seller_fee], 'settled_at' => $trade->settled_at->utc()->format(DateTimeInterface::ATOM)]]));
+    expect($trade->gross)->toBe('10800')->and((int) $trade->seller_fee)->toBeGreaterThan(0);
+
+    // QA #867: the tiles and the chart read the same trades as the table.
+    $this->actingAs($this->compliance)->get('/admin/secondary-market')->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('counts', ['orders' => 1, 'trades' => 1, 'tradable' => 1])
+            ->where('figures', ['volume' => ['currency' => 'RWF', 'amount' => '10800']])
+            ->where('market_oversight.activity', [['day' => $trade->settled_at->setTimezone('Africa/Kigali')->format('Y-m-d'), 'trades' => 1,
+                'gross' => ['currency' => 'RWF', 'amount' => '10800']]]));
+    $this->travelTo(now()->addDays(30));
+    $this->actingAs($this->compliance)->get('/admin/secondary-market')->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('market_oversight.activity', [])->where('counts.trades', 1)
+            ->where('figures', ['volume' => ['currency' => 'RWF', 'amount' => '0']]));
 });
 
 it('cancels one listing with the reason shown to the seller, and refuses one that has ended (SEC-R09)', function (): void {

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Application\Operations\BrowseActivityTrail;
 use App\Models\BusinessCampaign;
 use App\Models\BusinessProfile;
 use App\Models\CommandOperation;
@@ -39,7 +40,7 @@ test('Compliance and superadmin read the designed trail; other staff, participan
 
     $this->actingAs($officer)->get(route('staff.events.index'))->assertOk()
         ->assertInertia(fn (Assert $page) => $page->component('admin/events')->where('contract_version', 'staff-activity-v1')
-            ->where('nav.events.url', '/admin/activity')->where('export', ['state' => 'idle'])->where('actions', [])
+            ->where('nav.events.url', '/admin/activity')->where('export', ['state' => 'idle'])->where('actions', ['export' => ['url' => '/admin/activity/exports', 'method' => 'post']])
             ->where('filters', ['q' => '', 'preset' => null, 'from' => null, 'to' => null])->where('total', 1)->where('more', null)
             ->where('events.0.action', ['code' => 'staff.configure', 'label' => 'Changed staff access', 'tone' => 'purple'])
             ->where('events.0.actor', 'Server console')->where('events.0.source', 'Server console')->where('events.0.target', $officer->name)
@@ -226,4 +227,46 @@ test('cursor paging keeps existing rows across concurrent inserts and refreshes 
     expect($emptyPage['events'])->toBe([])->and($emptyPage['total'])->toBe(112)->and($emptyPage['more'])->toBeNull();
     $emptySearch = $this->actingAs($officer)->get(route('staff.events.index', ['q' => 'no-such-activity']))->assertOk()->inertiaPage()['props'];
     expect($emptySearch['events'])->toBe([])->and($emptySearch['total'])->toBe(0);
+});
+
+test('an export is asked for with a reason, recorded, and downloads every entry it covers as CSV (#818)', function (): void {
+    $officer = trailStaff(['compliance'], ['name' => 'Cora Compliance']);
+    IdentityAuditEvent::factory()->create(['target_id' => (string) $officer->id, 'action' => 'staff.configure', 'reason' => '=HYPERLINK("x")',
+        'created_at' => now()->subHour()]);
+    $request = (string) Str::uuid();
+
+    $this->actingAs($officer)->post(route('staff.events.exports.request'), ['reason' => 'RCMA request 2026-114.', 'request_id' => $request, 'preset' => '7d'])
+        ->assertRedirect('/admin/activity?preset=7d&export='.$request)->assertSessionHasNoErrors();
+    $this->actingAs($officer)->get('/admin/activity?preset=7d&export='.$request)->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('export.state', 'ready')->where('export.requested.actor', 'Cora Compliance')
+            ->where('export.download', ['url' => '/admin/activity/exports/'.$request, 'method' => 'get']));
+
+    $csv = $this->actingAs($officer)->get(route('staff.events.exports.download', ['export' => $request]))->assertOk()
+        ->assertHeader('Content-Type', 'text/csv; charset=UTF-8')->streamedContent();
+    $lines = array_values(array_filter(explode("\n", $csv)));
+    expect($lines[0])->toBe('id,at,journal,actor,actor_kind,action,target_type,target_id,target_name,reason,before,after,outcome_status,outcome_code')
+        ->and($csv)->toContain("'=HYPERLINK")->and($csv)->toContain('activity.export')->and(count($lines))->toBeGreaterThan(2);
+
+    $this->actingAs(trailStaff(['superadmin']))->get(route('staff.events.exports.download', ['export' => $request]))->assertNotFound();
+    $this->actingAs($officer)->get(route('staff.events.exports.download', ['export' => (string) Str::uuid()]))->assertNotFound();
+    $this->actingAs($officer)->post(route('staff.events.exports.request'), ['reason' => '  x  ', 'request_id' => $request, 'preset' => 'today'])
+        ->assertSessionHasErrors(['reason' => 'This export was already asked for with different details. Start again.']);
+    $blank = (string) Str::uuid();
+    $this->actingAs($officer)->post(route('staff.events.exports.request'), ['reason' => '   ', 'request_id' => $blank])
+        ->assertSessionHasErrors('reason');
+    $refused = (string) Str::uuid();
+    expect(app(BrowseActivityTrail::class)->requestExport($officer->id, ['q' => '', 'preset' => null, 'from' => null, 'to' => null],
+        ' ', $refused)['code'])->toBe('REASON_REQUIRED');
+    $this->actingAs($officer)->get(route('staff.events.exports.download', ['export' => $refused]))->assertNotFound();
+    $this->actingAs(trailStaff(['treasury']))->post(route('staff.events.exports.request'), ['reason' => 'Mine.', 'request_id' => (string) Str::uuid()])
+        ->assertForbidden();
+});
+
+test('the CMA supervisor reads the trail and exports it, and changes nothing (#818)', function (): void {
+    $seat = trailStaff(['supervisor']);
+
+    $this->actingAs($seat)->get(route('staff.events.index'))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('nav.events.url', '/admin/activity')->where('viewer.role', 'supervisor'));
+    $this->actingAs($seat)->post(route('staff.events.exports.request'), ['reason' => 'Quarterly CMA export.', 'request_id' => (string) Str::uuid()])
+        ->assertSessionHasNoErrors();
 });

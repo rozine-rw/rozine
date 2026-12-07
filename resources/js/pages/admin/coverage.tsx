@@ -17,8 +17,11 @@ import { formatCount } from '@/lib/rozine/format';
 import { cn } from '@/lib/utils';
 import type {
     AdminCoverageProps,
+    CoverageDetail,
     CoverageDistrict,
+    CoveragePartnerStatus,
     CoverageStatKey,
+    Tone,
 } from '@/types/admin';
 
 const GRID =
@@ -29,6 +32,15 @@ const STAT_ACCENT: Record<CoverageStatKey, number> = {
     districts: 0,
     uncovered: 7,
     audits_open: 2,
+};
+
+const STATUS_TONE: Record<CoveragePartnerStatus, Tone> = {
+    ready: 'green',
+    paused: 'grey',
+    terms: 'amber',
+    full: 'blue',
+    weekly: 'blue',
+    standing: 'red',
 };
 
 function Row({ row }: { row: CoverageDistrict }) {
@@ -53,6 +65,13 @@ function Row({ row }: { row: CoverageDistrict }) {
             </span>
             <span role="cell" className="text-[12.5px] font-bold text-rz-ink">
                 {formatCount(row.active_partners)}
+                {row.accepting_partners > 0 && (
+                    <span className="mt-0.5 block text-[11px] font-medium text-rz-muted">
+                        {t('admin.coverage.accepting', {
+                            count: formatCount(row.accepting_partners),
+                        })}
+                    </span>
+                )}
             </span>
             <span role="cell" className="text-[12.5px] font-bold text-rz-ink">
                 {formatCount(row.audits_open)}
@@ -77,10 +96,91 @@ function Row({ row }: { row: CoverageDistrict }) {
 }
 
 /**
+ * One district's partners: everyone who lists it, and whether dispatch can send them an audit now
+ * or the reason it would pass them over. Each opens the partner's 360 in the Audit Partner directory.
+ */
+function Detail({ detail }: { detail: CoverageDetail }) {
+    const { t } = useTranslation();
+
+    return (
+        <section
+            aria-label={t('admin.coverage.detail.title', {
+                district: detail.district,
+            })}
+            className="mb-4 rounded-2xl border border-rz-hairline bg-rz-surface p-5"
+        >
+            <div className="flex items-start justify-between gap-3">
+                <div>
+                    <CardTitle>
+                        {t('admin.coverage.detail.title', {
+                            district: detail.district,
+                        })}
+                    </CardTitle>
+                    <p className="mt-[3px] text-[12px] text-rz-muted">
+                        {detail.province}
+                        {' · '}
+                        {t('admin.coverage.detail.caption')}
+                    </p>
+                </div>
+                <Link
+                    href={detail.close}
+                    className="shrink-0 rounded-lg border border-rz-hairline px-3 py-1.5 text-[11.5px] font-semibold text-rz-slate"
+                >
+                    {t('admin.coverage.detail.close')}
+                </Link>
+            </div>
+            {detail.partners.length === 0 ? (
+                <p className="mt-4 text-[12.5px] text-rz-muted">
+                    {t('admin.coverage.detail.empty')}
+                </p>
+            ) : (
+                <ul className="mt-4 divide-y divide-rz-hairline">
+                    {detail.partners.map((partner) => {
+                        const name =
+                            partner.name === ''
+                                ? t('admin.coverage.detail.unnamed')
+                                : partner.name;
+
+                        return (
+                            <li
+                                key={partner.id}
+                                className="flex flex-wrap items-center justify-between gap-3 py-3"
+                            >
+                                <span className="text-[12.5px] font-semibold text-rz-ink">
+                                    {name}
+                                </span>
+                                <span className="flex items-center gap-3">
+                                    <Chip tone={STATUS_TONE[partner.status]}>
+                                        {t(
+                                            `admin.coverage.status.${partner.status}`,
+                                        )}
+                                    </Chip>
+                                    <Link
+                                        href={partner.link}
+                                        aria-label={t(
+                                            'admin.coverage.detail.open_named',
+                                            { name },
+                                        )}
+                                        className="rounded-lg border border-rz-hairline px-3 py-1.5 text-[11.5px] font-semibold text-rz-slate"
+                                    >
+                                        {t('admin.coverage.detail.open')}
+                                    </Link>
+                                </span>
+                            </li>
+                        );
+                    })}
+                </ul>
+            )}
+        </section>
+    );
+}
+
+/**
  * Partner coverage (MVP-ADMIN-SCR-07, Phase 2 proposal `staff-coverage-v1`): every district with
- * the server's count of active Audit Partners and open audits, and the server's verdict on whether
- * it is covered. The page applies no radius, capacity or eligibility rule of its own. Read-only:
- * dispatching, reassigning and suspending are not offered.
+ * the server's count of Audit Partners ready to take an audit, of those who list it, and of open
+ * audits, and the server's verdict on whether it is covered. A row opens that district's partners
+ * with why each can or cannot take work now. The page applies no eligibility rule of its own.
+ * Read-only: dispatching, reassigning and suspending are not offered.
  */
 export default function AdminCoverage(props: AdminCoverageProps) {
     const { t } = useTranslation();
@@ -100,6 +200,7 @@ export default function AdminCoverage(props: AdminCoverageProps) {
                     ))}
                 </div>
             )}
+            {props.detail && <Detail detail={props.detail} />}
             <div className="mb-3.5">
                 <CardTitle>{t('admin.coverage.title')}</CardTitle>
                 <p className="mt-[3px] text-[12px] text-rz-muted">

@@ -10,7 +10,7 @@ use InvalidArgumentException;
 
 /**
  * Underwriting's decision on a Business application: approved for listing, returned for changes, or
- * declined. A return or decline always carries the reason the Business app shows (FR-205, FR-213).
+ * declined, or closed because it can never be released (#820). A return, decline or closure always carries the reason the Business app shows (FR-205, FR-213).
  */
 class ApplicationDecided extends RozineMail
 {
@@ -34,6 +34,7 @@ class ApplicationDecided extends RozineMail
                 ApplicationOutcome::Approved => __('Your application is approved'),
                 ApplicationOutcome::Returned => __('Your application needs changes'),
                 ApplicationOutcome::Declined => __('Your application was not approved'),
+                ApplicationOutcome::Closed => __('Your application has closed'),
             })
             ->markdown('mail.business.application-decided', [
                 'outcome' => $this->outcome->value,

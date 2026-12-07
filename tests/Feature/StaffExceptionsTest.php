@@ -7,6 +7,7 @@ use App\Http\Resources\StaffNavigationResource;
 use App\Models\BusinessProfile;
 use App\Models\InvestorAccountRestriction;
 use App\Models\Party;
+use App\Models\StaffAccount;
 use App\Models\User;
 use App\Models\WalletProviderEvent;
 use Carbon\CarbonImmutable;
@@ -58,11 +59,19 @@ beforeEach(function (): void {
 
         return ['investor' => $investor, 'hold' => $hold, 'order' => $order];
     };
+    $this->actions = function (string $kind, string $id, array $owners, bool $resolvable = true): array {
+        $url = fn (string $step): array => ['url' => '/admin/exceptions/'.$kind.'/'.$id.'/'.$step, 'method' => 'post'];
+
+        return ['assign' => [...$url('assign'), 'owners' => array_map(fn (User $owner): array => ['id' => $owner->id, 'name' => $owner->name], $owners), 'current' => null],
+            'escalate' => $url('escalate'), 'resolve' => $resolvable ? $url('resolve') : null,
+            'confirm' => $kind === 'screening' ? ['url' => '/admin/exceptions/screening/'.$id.'/confirm', 'method' => 'post'] : null];
+    };
 });
 
 it('lists every halt in force and every open variance, oldest first, with what it holds and where it opens', function (): void {
     ['investor' => $investor, 'hold' => $hold, 'order' => $order] = ($this->open)();
-    $props = ($this->page)(exceptionsStaff(['compliance']));
+    $compliance = exceptionsStaff(['compliance']);
+    $props = ($this->page)($compliance);
     $kigali = fn (InvestorAccountRestriction $case): string => $case->effective_at->setTimezone('Africa/Kigali')->toIso8601String();
     $common = ['note_title' => null, 'amount' => null, 'dpd' => null, 'owner' => null];
 
@@ -74,16 +83,17 @@ it('lists every halt in force and every open variance, oldest first, with what i
             ['all', 3, '/admin/exceptions', true], ['arrears', 0, '/admin/exceptions?kind=arrears', false],
             ['halt', 2, '/admin/exceptions?kind=halt', false], ['variance', 1, '/admin/exceptions?kind=variance', false],
             ['audit', 0, '/admin/exceptions?kind=audit', false], ['complaint', 0, '/admin/exceptions?kind=complaint', false],
-            ['cart_release', 0, '/admin/exceptions?kind=cart_release', false],
+            ['cart_release', 0, '/admin/exceptions?kind=cart_release', false], ['disbursement', 0, '/admin/exceptions?kind=disbursement', false],
+            ['screening', 0, '/admin/exceptions?kind=screening', false],
         ])
         ->and($props['exceptions'][0])->toEqual(['id' => $hold->id, 'kind' => 'halt', 'reference' => 'HLD-'.Str::upper(Str::substr($hold->id, -6)),
             'subject' => ['kind' => 'investor', 'label' => 'Aline Uwase'], ...$common,
             'description' => 'Account on high-risk hold: withdrawals, new purchases, secondary trading paused',
-            'opened_at' => $kigali($hold), 'age_days' => 3, 'link' => ['url' => '/admin/investors?investor='.$investor['party']->id, 'method' => 'get'],
-            'retry' => null])
+            'opened_at' => $kigali($hold), 'age_days' => 3, 'link' => ['url' => '/admin/investors/'.$investor['party']->id, 'method' => 'get'],
+            'retry' => null, 'deadline' => null, 'escalation' => null, 'actions' => ($this->actions)('halt', $hold->id, [$compliance])])
         ->and($props['exceptions'][1])->toMatchArray(['id' => $order->id, 'kind' => 'halt', 'subject' => ['kind' => 'investor', 'label' => 'Investor without an account'],
             'description' => 'Account restricted by an external order: deposits paused until '.now('Africa/Kigali')->addDays(10)->format('j M Y'),
-            'opened_at' => $kigali($order), 'age_days' => 1])
+            'opened_at' => $kigali($order), 'age_days' => 1, 'deadline' => now('Africa/Kigali')->addDays(10)->toIso8601String()])
         ->and($props['exceptions'][2])->toMatchArray(['id' => WalletProviderEvent::query()->where('provider_event_id', 'evt-mismatch')->value('id'),
             'kind' => 'variance', 'reference' => 'evt-mismatch', 'subject' => ['kind' => 'account', 'label' => 'Deposit collections (provider clearing)'],
             'description' => 'Investor deposit reported successful for another amount, currency or environment, so the ledger never posted it',
@@ -101,7 +111,7 @@ it('filters by kind, searches, and opens the rest on request', function (): void
 
     $halts = ($this->page)($staff, ['kind' => 'halt']);
     expect(array_column($halts['exceptions'], 'kind'))->toBe(['halt', 'halt'])
-        ->and(array_column($halts['chips'], 'active'))->toBe([false, false, true, false, false, false, false])
+        ->and(array_column($halts['chips'], 'active'))->toBe([false, false, true, false, false, false, false, false, false])
         ->and($halts['counts']['open'])->toBe(3);
 
     $search = ($this->page)($staff, ['q' => 'aline', 'kind' => 'variance']);
@@ -110,6 +120,7 @@ it('filters by kind, searches, and opens the rest on request', function (): void
             [1, '/admin/exceptions?q=aline'], [0, '/admin/exceptions?q=aline&kind=arrears'],
             [1, '/admin/exceptions?q=aline&kind=halt'], [0, '/admin/exceptions?q=aline&kind=variance'], [0, '/admin/exceptions?q=aline&kind=audit'],
             [0, '/admin/exceptions?q=aline&kind=complaint'], [0, '/admin/exceptions?q=aline&kind=cart_release'],
+            [0, '/admin/exceptions?q=aline&kind=disbursement'], [0, '/admin/exceptions?q=aline&kind=screening'],
         ]);
 
     $first = ($this->page)($staff, ['limit' => 1]);
@@ -129,12 +140,18 @@ it('raises a Flash Audit still unfinished after its 24-hour clock until its repo
     expect(($this->page)($staff)['exceptions'])->toBe([]);
 
     $this->travelTo($dueAt->addMinute());
+    // The fixture's own operators hold exceptions.view too, so every one of them may own it.
+    $owners = User::query()->whereKey(StaffAccount::query()->where('enabled', true)->get()
+        ->filter(fn (StaffAccount $account): bool => $account->hasPermissionTo('exceptions.view', 'staff'))->pluck('user_id')->all())
+        ->orderBy('name')->orderBy('id')->get()->all();
     $props = ($this->page)($staff, ['kind' => 'audit']);
     expect($props['exceptions'])->toBe([['id' => $offered->id, 'kind' => 'audit', 'reference' => 'AUD-'.Str::upper(Str::substr($offered->id, -6)),
         'subject' => ['kind' => 'business', 'label' => $business], 'note_title' => null,
         'description' => 'Flash audit unfinished after 24 hours: offered to a partner, not yet accepted', 'amount' => null, 'dpd' => null,
         'opened_at' => $dueAt->setTimezone('Africa/Kigali')->toIso8601String(), 'age_days' => (int) $dueAt->setTimezone('Africa/Kigali')->startOfDay()->diffInDays(now('Africa/Kigali')->startOfDay()),
-        'owner' => null, 'link' => ['url' => '/admin/businesses?business='.$fixture['business'], 'method' => 'get'], 'retry' => null]])
+        'deadline' => $dueAt->setTimezone('Africa/Kigali')->toIso8601String(), 'owner' => null, 'escalation' => null,
+        'actions' => ($this->actions)('audit', $offered->id, $owners),
+        'link' => ['url' => '/admin/businesses/'.$fixture['business'], 'method' => 'get'], 'retry' => null]])
         ->and(array_column($props['chips'], 'count', 'key'))->toMatchArray(['all' => 1, 'audit' => 1]);
 
     $offered->forceFill(['status' => 'operations', 'party_id' => null, 'state' => [...$offered->state, 'status' => 'operations']])->save();
@@ -160,9 +177,9 @@ it('names the partner of an accepted Flash Audit left unsealed, and drops it onc
 });
 
 it('names a case it does not know plainly, and shows an empty list before anything is open', function (): void {
-    $props = (new StaffExceptionsResource(['variances' => [], 'audits' => [], 'complaints' => [], 'cart_releases' => [], 'halts' => [['id' => '01k0000000000000000000abcd', 'party_id' => '01k0000000000000000000abce',
+    $props = (new StaffExceptionsResource(['variances' => [], 'audits' => [], 'complaints' => [], 'cart_releases' => [], 'disbursements' => [], 'screenings' => [], 'halts' => [['id' => '01k0000000000000000000abcd', 'party_id' => '01k0000000000000000000abce',
         'name' => 'Aline Uwase', 'cause' => 'court_freeze', 'scope' => ['future_scope'], 'effective_at' => '2027-01-22T08:00:00+02:00', 'expires_at' => null,
-        'age_days' => 1]], 'search' => '', 'kind' => null, 'limit' => 50, 'roles' => ['treasury'], 'permissions' => ['exceptions.view']]))->resolve(request());
+        'age_days' => 1, 'deadline' => null, 'handling' => ['owner' => null, 'escalation' => null, 'resolution' => null]]], 'owners' => [], 'search' => '', 'kind' => null, 'limit' => 50, 'roles' => ['treasury'], 'permissions' => ['exceptions.view']]))->resolve(request());
 
     expect($props['exceptions'][0]['description'])->toBe('Account case Court Freeze: Future Scope paused')
         ->and(($this->page)(exceptionsStaff(['treasury']))['exceptions'])->toBe([])

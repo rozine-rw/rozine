@@ -68,6 +68,19 @@ it('keeps independent publication facts after a released or published applicatio
         'terms' => 'TERMS_CHANGED', 'report' => 'REPORT_NOT_CURRENT', 'restriction' => 'RESTRICTION_ACTIVE', default => 'QUOTE_STALE',
     };
     $parameters = ['business' => $this->fixture['audit']['business'], 'application' => $this->fixture['application']->id];
+    if ($published) {
+        // Once listed, the raise stands on the checks its release passed: a later change no longer gates it.
+        $this->actingAs($this->fixture['audit']['authority']['users'][0])->get(route('business.applications.publish.show', $parameters))
+            ->assertOk()->assertInertia(fn (Assert $page): Assert => $page->component('business/publish')
+            ->where('release.state', 'released')->where('release.causes', [])->where('allowed_actions', [])
+            ->where('prerequisites.1.met', true)->where('prerequisites.2.met', true)->where('prerequisites.3.met', true));
+        $this->actingAs($this->fixture['audit']['staff'])->getJson(route('staff.applications.show', $parameters))
+            ->assertOk()->assertJsonPath('data.release.state', 'released')->assertJsonPath('data.release.allowed_actions', [])
+            ->assertJsonPath('data.release.gates.0.state', 'passed')->assertJsonPath('data.release.gates.1.state', 'passed')
+            ->assertJsonPath('data.release.gates.2.state', 'passed');
+
+        return;
+    }
     $this->actingAs($this->fixture['audit']['authority']['users'][0])->get(route('business.applications.publish.show', $parameters))
         ->assertOk()->assertInertia(fn (Assert $page): Assert => $page->component('business/publish')
         ->where('release.state', 'released')->where('release.causes', [$cause])->where('allowed_actions', [])

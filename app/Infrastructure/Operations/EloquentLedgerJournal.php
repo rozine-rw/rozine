@@ -100,6 +100,7 @@ final readonly class EloquentLedgerJournal implements LedgerJournal
         'investor payout' => ['servicing_payout'],
         'secondary trade' => ['secondary_hold', 'secondary_release', 'secondary_purchase', 'secondary_sale'],
         'resale' => ['secondary_hold', 'secondary_release', 'secondary_purchase', 'secondary_sale'],
+        'sale proceeds' => ['secondary_sale', 'sale_proceeds_transfer'],
     ];
 
     public function entries(?string $search, int $limit, ?string $before = null): array

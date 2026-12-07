@@ -21,6 +21,7 @@ import {
 import { useTranslation } from '@/hooks/use-translation';
 import { refusalRefreshes } from '@/lib/rozine/operation';
 import { cn } from '@/lib/utils';
+import legal from '@/routes/legal';
 import type { RouteAction } from '@/types';
 import type {
     AuditorEngagementProps,
@@ -28,6 +29,13 @@ import type {
     EngagementOperationResource,
     EngagementRelease,
 } from '@/types/auditor';
+
+/** Rozine's own Terms, Privacy Notice and Disclaimers, which the engagement terms add to. */
+const PLATFORM_DOCUMENTS = [
+    { key: 'terms', href: legal.terms().url },
+    { key: 'privacy', href: legal.privacy().url },
+    { key: 'disclaimers', href: legal.disclaimers().url },
+] as const;
 
 /** Refusals fresh facts cannot change: a denial or a scoped not-found. */
 const FINAL_REFUSALS: ReadonlySet<string> = new Set([
@@ -210,18 +218,44 @@ export default function AuditorEngagement(props: AuditorEngagementProps) {
                                         )}
                                     </p>
                                 )}
-                                <TermsDocument
-                                    kind="master_services"
-                                    document={release.documents.master_services}
-                                    version={release.version}
-                                />
-                                <TermsDocument
-                                    kind="agreed_procedures"
-                                    document={
-                                        release.documents.agreed_procedures
-                                    }
-                                    version={release.version}
-                                />
+                                {(
+                                    [
+                                        'master_services',
+                                        'agreed_procedures',
+                                    ] as const
+                                ).map((kind) => (
+                                    <TermsDocument
+                                        key={kind}
+                                        kind={kind}
+                                        document={release.documents[kind]}
+                                        html={props.document_html?.[kind] ?? ''}
+                                        version={release.version}
+                                        open={
+                                            props.links.documents?.[kind] ??
+                                            null
+                                        }
+                                    />
+                                ))}
+                                <p className="mt-3.5 text-[12.5px] leading-[1.55] text-rz-secondary">
+                                    {t('auditor.engagement.platform_terms')}{' '}
+                                    {PLATFORM_DOCUMENTS.map(
+                                        ({ key, href }, index) => (
+                                            <span key={key}>
+                                                {index > 0 && ' · '}
+                                                <a
+                                                    href={href}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    className="font-semibold text-rz-accent-app-text underline underline-offset-4"
+                                                >
+                                                    {t(
+                                                        `auditor.engagement.platform.${key}`,
+                                                    )}
+                                                </a>
+                                            </span>
+                                        ),
+                                    )}
+                                </p>
                             </>
                         )}
                     </ColumnPad>

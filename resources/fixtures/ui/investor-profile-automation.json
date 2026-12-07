@@ -204,6 +204,10 @@
                 "url": "/preview/investor-profile-automation",
                 "method": "get"
             },
+            "alerts": {
+                "url": "/preview/investor-profile-alerts",
+                "method": "get"
+            },
             "verification": {
                 "url": "/preview/investor-verification",
                 "method": "get"
@@ -221,7 +225,63 @@
             "logout": {
                 "url": "/preview/investor-login",
                 "method": "post"
+            },
+            "save_automation": {
+                "url": "/preview/investor-profile-automation",
+                "method": "post"
             }
-        }
+        },
+        "automation": {
+            "available": true,
+            "configured": true,
+            "institution": null,
+            "settings": {
+                "id": "01kbtq3r1x2y3z4a5b6c7d8e9f",
+                "revision": 2,
+                "enabled": true,
+                "monthly_budget": 100000,
+                "style": "balanced",
+                "reinvest": true,
+                "excluded_sectors": ["Beverages"],
+                "saved_at": "2026-12-05T08:00:00+00:00"
+            },
+            "sectors": ["Agriculture", "Beverages", "Retail"],
+            "reminder_day": 20,
+            "money_back": {
+                "committed": 15000,
+                "notes": 56250,
+                "notes_count": 1,
+                "last_payout_on": "2027-05-31"
+            },
+            "recent": [
+                {
+                    "id": "01kbtq4r1x2y3z4a5b6c7d8e9f",
+                    "campaign_id": "01kbtq5r1x2y3z4a5b6c7d8e9f",
+                    "reservation_id": "01kbtq6r1x2y3z4a5b6c7d8e9f",
+                    "commitment_id": "01kbtq7r1x2y3z4a5b6c7d8e9f",
+                    "units": 2,
+                    "share": "automatic",
+                    "state": "confirmed",
+                    "created_at": "2026-12-05T08:05:00+00:00",
+                    "business": "Kivu Harvest",
+                    "amount": 10000
+                }
+            ],
+            "standby": [
+                {
+                    "id": "01kbtq8r1x2y3z4a5b6c7d8e9f",
+                    "campaign_id": "01kbtq9r1x2y3z4a5b6c7d8e9f",
+                    "business": "Umuganda Supply",
+                    "units": 3,
+                    "amount": 15000,
+                    "placed_at": "2026-12-05T09:10:00+00:00",
+                    "cancel": {
+                        "url": "/investor/profile/automatic-investing/standby/01kbtq8r1x2y3z4a5b6c7d8e9f/cancel",
+                        "method": "post"
+                    }
+                }
+            ]
+        },
+        "nearby": null
     }
 }

@@ -2,11 +2,12 @@ import { Link } from '@inertiajs/react';
 import { Drawer, DrawerClose } from '@/components/admin/drawer';
 import { formatTimestamp } from '@/components/admin/format';
 import { KIND_META } from '@/components/admin/kind-meta';
+import { CorrectPanel } from '@/components/admin/ledger/correct-panel';
 import { CAPTION, EXPLAIN, LABEL } from '@/components/admin/ui';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatRwf } from '@/lib/rozine/format';
 import { cn } from '@/lib/utils';
-import type { LedgerEntryDetail } from '@/types/admin';
+import type { LedgerEntryDetail, StaffViewer } from '@/types/admin';
 
 const GRID =
     'grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] gap-3 px-4';
@@ -14,10 +15,16 @@ const GRID =
 /**
  * The ledger drill-down: one money movement opened to its postings (MVP-ADMIN ledger view). The
  * design's ledger rows open nothing; this drawer is composed from its drawer shell and ledger
- * table style. Read-only — an entry is never edited; a correction is its own contra entry,
- * linked both ways (AC-02).
+ * table style. An entry is never edited; a correction is its own contra entry, linked both ways
+ * (AC-02), which staff holding `ledger.correct` post from here (#814).
  */
-export function EntryDrawer({ entry }: { entry: LedgerEntryDetail }) {
+export function EntryDrawer({
+    entry,
+    viewer,
+}: {
+    entry: LedgerEntryDetail;
+    viewer: StaffViewer;
+}) {
     const { t } = useTranslation();
     const meta = KIND_META[entry.kind];
     const facts = [
@@ -247,6 +254,13 @@ export function EntryDrawer({ entry }: { entry: LedgerEntryDetail }) {
                             {entry.contra_by.id}
                         </Link>
                     </p>
+                )}
+                {entry.actions.correct !== null && (
+                    <CorrectPanel
+                        entryId={entry.id}
+                        action={entry.actions.correct}
+                        viewer={viewer}
+                    />
                 )}
                 <p className="mt-3.5 flex items-center gap-2 rounded-xl border border-[#dde6f3] bg-[rgba(30,58,255,.07)] px-3.5 py-2.5 text-[12.5px] text-[#4f5fb8] dark:border-rz-border dark:text-[#99a3ff]">
                     {t('admin.ledger.immutable')}

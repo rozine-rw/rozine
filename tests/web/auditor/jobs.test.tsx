@@ -124,6 +124,166 @@ describe('Auditor Jobs', () => {
         );
     });
 
+    it('asks for an independence declaration before accepting at a new business, and sends the answers', async () => {
+        inertia.queue.push(answers(operation({ code: 'ASSIGNMENT_ACCEPTED' })));
+        const page = props();
+
+        page.eligible[0].independence = {
+            step: 'declare',
+            answers: null,
+            declared_at: null,
+            changed: false,
+        };
+        const { user } = renderWithUser(<AuditorJobs {...page} />);
+
+        await user.click(
+            screen.getByRole('button', { name: 'Accept · due 4 Oct · 16:00' }),
+        );
+        const sheet = screen.getByRole('dialog', {
+            name: /^Independence at /u,
+        });
+
+        expect(inertia.calls).toHaveLength(0);
+        const accept = within(sheet).getByRole('button', {
+            name: 'Accept the job',
+        });
+
+        expect(accept).toBeDisabled();
+
+        for (const group of within(sheet).getAllByRole('radiogroup')) {
+            await user.click(within(group).getByRole('radio', { name: 'No' }));
+        }
+
+        await user.type(
+            within(sheet).getByLabelText('Anything to add (optional)'),
+            'No ties.',
+        );
+        await user.click(accept);
+        expect(inertia.calls[0]?.body).toMatchObject({
+            assignment_id: 'fa_huye',
+            independence: {
+                answers: {
+                    financial_interest: false,
+                    role_tie: false,
+                    family_or_business: false,
+                    other: false,
+                },
+                note: 'No ties.',
+            },
+        });
+    });
+
+    it('turns a “yes” into a conflict declaration instead of an acceptance', async () => {
+        const page = props();
+
+        page.eligible[0].independence = {
+            step: 'declare',
+            answers: null,
+            declared_at: null,
+            changed: true,
+        };
+        const { user } = renderWithUser(<AuditorJobs {...page} />);
+
+        await user.click(
+            screen.getByRole('button', { name: 'Accept · due 4 Oct · 16:00' }),
+        );
+        const sheet = screen.getByRole('dialog', {
+            name: /^Independence at /u,
+        });
+
+        expect(sheet).toHaveTextContent(
+            'This business changed its directors or owners',
+        );
+        const [first] = within(sheet).getAllByRole('radiogroup');
+
+        await user.click(within(first).getByRole('radio', { name: 'Yes' }));
+        expect(
+            within(sheet).queryByRole('button', { name: 'Accept the job' }),
+        ).not.toBeInTheDocument();
+        await user.click(
+            within(sheet).getByRole('button', { name: 'Declare the conflict' }),
+        );
+        expect(
+            screen.queryByRole('dialog', { name: /^Independence at /u }),
+        ).not.toBeInTheDocument();
+        expect(inertia.calls).toHaveLength(0);
+    });
+
+    it('lets a partner who already declared confirm nothing has changed in one tick', async () => {
+        inertia.queue.push(answers(operation({ code: 'ASSIGNMENT_ACCEPTED' })));
+        const page = props();
+
+        page.eligible[0].independence = {
+            step: 'confirm',
+            answers: {
+                financial_interest: false,
+                role_tie: false,
+                family_or_business: false,
+                other: false,
+            },
+            declared_at: '2026-10-01T08:00:00Z',
+        };
+        const { user } = renderWithUser(<AuditorJobs {...page} />);
+
+        await user.click(
+            screen.getByRole('button', { name: 'Accept · due 4 Oct · 16:00' }),
+        );
+        const sheet = screen.getByRole('dialog', {
+            name: /^Independence at /u,
+        });
+
+        await user.click(
+            within(sheet).getByLabelText('Nothing has changed since then'),
+        );
+        await user.click(
+            within(sheet).getByRole('button', { name: 'Accept the job' }),
+        );
+        expect(inertia.calls[0]?.body).toMatchObject({
+            independence: { confirmed: true },
+        });
+    });
+
+    it('lets a partner say something changed, and offers no conflict declaration where the job allows none', async () => {
+        const page = props();
+
+        page.eligible[0].allowed_actions = ['assignment.accept'];
+        page.eligible[0].independence = {
+            step: 'confirm',
+            answers: {
+                financial_interest: false,
+                role_tie: false,
+                family_or_business: false,
+                other: false,
+            },
+            declared_at: '2026-10-01T08:00:00Z',
+        };
+        const { user } = renderWithUser(<AuditorJobs {...page} />);
+
+        await user.click(
+            screen.getByRole('button', { name: 'Accept · due 4 Oct · 16:00' }),
+        );
+        const sheet = screen.getByRole('dialog', {
+            name: /^Independence at /u,
+        });
+
+        await user.click(
+            within(sheet).getByRole('button', { name: 'Something changed' }),
+        );
+        const [first] = within(sheet).getAllByRole('radiogroup');
+
+        await user.click(within(first).getByRole('radio', { name: 'Yes' }));
+        expect(
+            within(sheet).queryByRole('button', {
+                name: 'Declare the conflict',
+            }),
+        ).not.toBeInTheDocument();
+        await user.click(within(sheet).getByRole('button', { name: 'Cancel' }));
+        expect(
+            screen.queryByRole('dialog', { name: /^Independence at /u }),
+        ).not.toBeInTheDocument();
+        expect(inertia.calls).toHaveLength(0);
+    });
+
     it('holds a command whose answer is still coming, allowing only a conflict declaration meanwhile', async () => {
         const { user } = renderWithUser(<AuditorJobs {...props()} />);
         const accept = screen.getByRole('button', {
@@ -852,7 +1012,7 @@ describe('Auditor Jobs on the live S-C projection', () => {
     const LIVE_FLASH = '01k6m3x2v8q4r7t9w1y5z0b3c6';
     const LIVE_MONTHLY = '01k6m2h7n4c8d2f5g9j3k6p1q4';
 
-    it('shows a figure the draft lacks as a dash or unavailable, never 0', () => {
+    it('says a job with no raise has no figures yet, never 0', () => {
         render(<AuditorJobs {...props(liveMinimalFixture)} />);
 
         const card = screen.getByRole('article', {
@@ -862,8 +1022,13 @@ describe('Auditor Jobs on the live S-C projection', () => {
         expect(
             within(card).getByText('Sector unavailable · Nyarugenge · 40m ago'),
         ).toBeInTheDocument();
-        /* Requested, DSCR and term: three dashes, and no zero anywhere. */
-        expect(within(card).getAllByText('—')).toHaveLength(3);
+        /* No raise submitted: the card says so instead of three dashes, and no zero anywhere (#925). */
+        expect(
+            within(card).getByText(
+                "The business hasn't submitted its raise yet. You can still visit and confirm the business, its stock and its records.",
+            ),
+        ).toBeInTheDocument();
+        expect(within(card).queryByText('—')).not.toBeInTheDocument();
         expect(
             within(card).queryByText(/^RWF 0|^0mo$|^0km$/u),
         ).not.toBeInTheDocument();
@@ -873,6 +1038,27 @@ describe('Auditor Jobs on the live S-C projection', () => {
         expect(
             within(card).getByRole('link', { name: /View full application/ }),
         ).toHaveAttribute('href', `/auditor/jobs/${LIVE_FLASH}`);
+    });
+
+    it('keeps the figure tiles when only some figures are known, dashing the rest', () => {
+        const partial = props(liveMinimalFixture);
+        partial.eligible = partial.eligible.map((job) => ({
+            ...job,
+            requested: null,
+            dscr: '1.40',
+            term_months: null,
+        }));
+        render(<AuditorJobs {...partial} />);
+
+        const card = screen.getByRole('article', {
+            name: 'Kimisagara Hardware',
+        });
+
+        expect(within(card).getByText('1.40×')).toBeInTheDocument();
+        expect(within(card).getAllByText('—')).toHaveLength(2);
+        expect(
+            within(card).queryByText(/^The business hasn't submitted/u),
+        ).not.toBeInTheDocument();
     });
 
     it('marks a monthly offer, whose deadline the calendar owns, and accepts it on its own route', async () => {

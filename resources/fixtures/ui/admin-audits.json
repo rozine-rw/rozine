@@ -1,0 +1,353 @@
+{
+    "component": "admin/audits",
+    "synthetic": true,
+    "props": {
+        "viewer": {
+            "id": "stf_01",
+            "name": "A. Diane",
+            "email": "ops@rozine.rw",
+            "initials": "AD",
+            "role": "approver"
+        },
+        "badges": {
+            "applications": 6,
+            "disbursements": 2
+        },
+        "search": "",
+        "server_time": "2027-01-23T10:00:00+02:00",
+        "staff_access_version": "staff-access-v1",
+        "allowed_actions": [],
+        "nav": {
+            "today": {
+                "url": "/preview/admin-today",
+                "method": "get"
+            },
+            "applications": {
+                "url": "/preview/admin-applications",
+                "method": "get"
+            },
+            "disbursements": {
+                "url": "/preview/admin-disbursements",
+                "method": "get"
+            },
+            "repayments": {
+                "url": "/preview/admin-repayments",
+                "method": "get"
+            },
+            "businesses": {
+                "url": "/preview/admin-businesses",
+                "method": "get"
+            },
+            "investors": {
+                "url": "/preview/admin-investors",
+                "method": "get"
+            },
+            "auditors": {
+                "url": "/preview/admin-auditors",
+                "method": "get"
+            },
+            "staff": {
+                "url": "/preview/admin-staff",
+                "method": "get"
+            },
+            "ledger": {
+                "url": "/preview/admin-ledger",
+                "method": "get"
+            },
+            "events": {
+                "url": "/preview/admin-events",
+                "method": "get"
+            },
+            "book": {
+                "url": "/preview/admin-book",
+                "method": "get"
+            },
+            "exceptions": {
+                "url": "/preview/admin-exceptions",
+                "method": "get"
+            },
+            "reconciliation": {
+                "url": "/preview/admin-reconciliation",
+                "method": "get"
+            },
+            "coverage": {
+                "url": "/preview/admin-coverage",
+                "method": "get"
+            },
+            "reports": {
+                "url": "/preview/admin-reports",
+                "method": "get"
+            },
+            "launcher": {
+                "url": "/preview/launcher-ready",
+                "method": "get"
+            },
+            "notes": {
+                "url": "/preview/admin-section",
+                "method": "get"
+            },
+            "primary_market": {
+                "url": "/preview/admin-section",
+                "method": "get"
+            },
+            "secondary_market": {
+                "url": "/preview/admin-section",
+                "method": "get"
+            },
+            "risk": {
+                "url": "/preview/admin-section",
+                "method": "get"
+            },
+            "compliance": {
+                "url": "/preview/admin-section",
+                "method": "get"
+            },
+            "ratings": {
+                "url": "/preview/admin-section",
+                "method": "get"
+            },
+            "deferrals": {
+                "url": "/preview/admin-section",
+                "method": "get"
+            },
+            "plus": {
+                "url": "/preview/admin-section",
+                "method": "get"
+            },
+            "finance": {
+                "url": "/preview/admin-section",
+                "method": "get"
+            },
+            "messaging": {
+                "url": "/preview/admin-section",
+                "method": "get"
+            },
+            "academies": {
+                "url": "/preview/admin-section",
+                "method": "get"
+            },
+            "app_control": {
+                "url": "/preview/admin-section",
+                "method": "get"
+            },
+            "engines": {
+                "url": "/preview/admin-section",
+                "method": "get"
+            },
+            "policies": {
+                "url": "/preview/admin-section",
+                "method": "get"
+            },
+            "system_health": {
+                "url": "/preview/admin-section",
+                "method": "get"
+            },
+            "payments": {
+                "url": "/preview/admin-disbursements",
+                "method": "get"
+            },
+            "audits": {
+                "url": "/admin/audits",
+                "method": "get"
+            }
+        },
+        "contract_version": "staff-audit-operations-v1",
+        "stats": [
+            {
+                "key": "needs_action",
+                "value": {
+                    "kind": "count",
+                    "value": 3
+                }
+            },
+            {
+                "key": "flash",
+                "value": {
+                    "kind": "count",
+                    "value": 3
+                }
+            },
+            {
+                "key": "dispatching",
+                "value": {
+                    "kind": "count",
+                    "value": 2
+                }
+            },
+            {
+                "key": "cosign",
+                "value": {
+                    "kind": "count",
+                    "value": 1
+                }
+            }
+        ],
+        "tabs": [
+            {
+                "key": "needs_action",
+                "count": 3,
+                "link": {
+                    "url": "/admin/audits",
+                    "method": "get"
+                },
+                "active": false
+            },
+            {
+                "key": "flash",
+                "count": 3,
+                "link": {
+                    "url": "/admin/audits?tab=flash",
+                    "method": "get"
+                },
+                "active": false
+            },
+            {
+                "key": "dispatching",
+                "count": 2,
+                "link": {
+                    "url": "/admin/audits?tab=dispatching",
+                    "method": "get"
+                },
+                "active": false
+            },
+            {
+                "key": "fieldwork",
+                "count": 2,
+                "link": {
+                    "url": "/admin/audits?tab=fieldwork",
+                    "method": "get"
+                },
+                "active": false
+            },
+            {
+                "key": "cosign",
+                "count": 1,
+                "link": {
+                    "url": "/admin/audits?tab=cosign",
+                    "method": "get"
+                },
+                "active": false
+            },
+            {
+                "key": "sealed",
+                "count": 4,
+                "link": {
+                    "url": "/admin/audits?tab=sealed",
+                    "method": "get"
+                },
+                "active": false
+            },
+            {
+                "key": "all",
+                "count": 7,
+                "link": {
+                    "url": "/admin/audits?tab=all",
+                    "method": "get"
+                },
+                "active": true
+            }
+        ],
+        "rows": [
+            {
+                "id": "01kaud00000000000000000001",
+                "business": "Emojis Technologies Ltd",
+                "kind": "flash",
+                "purpose": "flash",
+                "period": null,
+                "stage": "needs_partner",
+                "auditor": null,
+                "due_at": "2027-01-24T06:00:00Z",
+                "accept_by": null,
+                "cosign_by": null,
+                "late": false,
+                "owes": null,
+                "reminded_at": null,
+                "links": {
+                    "workspace": {
+                        "url": "/admin/businesses/01kbiz00000000000000000001",
+                        "method": "get"
+                    },
+                    "remind": null
+                }
+            },
+            {
+                "id": "01kaud00000000000000000002",
+                "business": "Rubavu Fish Market Co.",
+                "kind": "flash",
+                "purpose": "flash",
+                "period": null,
+                "stage": "overdue",
+                "auditor": "Eric Kamanzi",
+                "due_at": "2027-01-23T05:30:00Z",
+                "accept_by": null,
+                "cosign_by": null,
+                "late": true,
+                "owes": "auditor",
+                "reminded_at": null,
+                "links": {
+                    "workspace": {
+                        "url": "/admin/businesses/01kbiz00000000000000000002",
+                        "method": "get"
+                    },
+                    "remind": {
+                        "url": "/admin/reports/01kaud00000000000000000002/remind",
+                        "method": "post"
+                    }
+                }
+            },
+            {
+                "id": "01kaud00000000000000000003",
+                "business": "Kigali Fresh Foods Ltd",
+                "kind": "monthly",
+                "purpose": "monthly",
+                "period": "2026-12-01",
+                "stage": "returned",
+                "auditor": "Aline Uwase",
+                "due_at": "2027-01-07T22:00:00Z",
+                "accept_by": null,
+                "cosign_by": null,
+                "late": true,
+                "owes": "auditor",
+                "reminded_at": "2027-01-22T08:00:00Z",
+                "links": {
+                    "workspace": {
+                        "url": "/admin/businesses/01kbiz00000000000000000003",
+                        "method": "get"
+                    },
+                    "remind": {
+                        "url": "/admin/reports/01kaud00000000000000000003/remind",
+                        "method": "post"
+                    }
+                }
+            },
+            {
+                "id": "01kaud00000000000000000004",
+                "business": "Huye Coffee Growers",
+                "kind": "flash",
+                "purpose": "flash",
+                "period": null,
+                "stage": "offered",
+                "auditor": "Jean Bosco Habimana",
+                "due_at": "2027-01-24T02:00:00Z",
+                "accept_by": "2027-01-23T10:00:00Z",
+                "cosign_by": null,
+                "late": false,
+                "owes": null,
+                "reminded_at": null,
+                "links": {
+                    "workspace": {
+                        "url": "/admin/businesses/01kbiz00000000000000000004",
+                        "method": "get"
+                    },
+                    "remind": null
+                }
+            }
+        ],
+        "links": {
+            "reports": {
+                "url": "/admin/reports",
+                "method": "get"
+            }
+        }
+    }
+}

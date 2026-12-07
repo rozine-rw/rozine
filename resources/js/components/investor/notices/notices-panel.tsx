@@ -90,6 +90,11 @@ const TONES: Record<InvestorNotice['kind'], Tone> = {
             />
         ),
     },
+    'primary.flash_audit_red_flag': {
+        bar: 'bg-rz-danger-text',
+        tile: 'bg-[rgba(192,57,43,.10)] text-rz-danger-text',
+        icon: <path d="M12 3l9 16H3zM12 10v4M12 17v.01" {...stroke} />,
+    },
     'primary.report_published': {
         bar: 'bg-[#17795a]',
         tile: 'bg-[rgba(29,158,117,.10)] text-[#157357] dark:text-rz-positive',
@@ -113,6 +118,36 @@ const TONES: Record<InvestorNotice['kind'], Tone> = {
                 <rect x="4" y="6" width="16" height="12" rx="2" {...stroke} />
                 <path d="M8 10h8M8 14h5" {...stroke} />
             </>
+        ),
+    },
+    'primary.automatic_commitment': {
+        bar: 'bg-[#1e3aff]',
+        tile: 'bg-[rgba(30,58,255,.1)] text-[#1e3aff] dark:text-rz-investor-text',
+        icon: (
+            <path
+                d="M17 2l4 4-4 4M3 11V9a4 4 0 014-4h14M7 22l-4-4 4-4M21 13v2a4 4 0 01-4 4H3"
+                {...stroke}
+            />
+        ),
+    },
+    'primary.automatic_standby': {
+        bar: 'bg-[#1e3aff]',
+        tile: 'bg-[rgba(30,58,255,.1)] text-[#1e3aff] dark:text-rz-investor-text',
+        icon: (
+            <>
+                <circle cx="12" cy="12" r="9" {...stroke} />
+                <path d="M12 7v5l3 2" {...stroke} />
+            </>
+        ),
+    },
+    'wallet.budget_reminder': {
+        bar: 'bg-[#b07a12]',
+        tile: 'bg-[rgba(194,102,31,.10)] text-[#a55418] dark:text-rz-warning-text',
+        icon: (
+            <path
+                d="M12 8v4l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                {...stroke}
+            />
         ),
     },
     'primary.holding_issued': {
@@ -190,6 +225,16 @@ const TONES: Record<InvestorNotice['kind'], Tone> = {
         tile: 'bg-[rgba(179,56,60,.1)] text-[#b3383c] dark:text-rz-danger-text',
         icon: <path d="M12 7v6M12 16.5v.5" {...stroke} />,
     },
+    'business.raise_opened': {
+        bar: 'bg-[#17795a]',
+        tile: 'bg-[rgba(29,158,117,.10)] text-[#157357] dark:text-rz-positive',
+        icon: <path d="M5 12h14M13 6l6 6-6 6" {...stroke} />,
+    },
+    'business.raise_refresh_due': {
+        bar: 'bg-[#b07a12]',
+        tile: 'bg-[rgba(194,102,31,.10)] text-[#a55418] dark:text-rz-warning-text',
+        icon: <path d="M12 4v10M8 10l4 4 4-4M5 19h14" {...stroke} />,
+    },
     'business.raise_funded': {
         bar: 'bg-[#17795a]',
         tile: 'bg-[rgba(29,158,117,.10)] text-[#157357] dark:text-rz-positive',
@@ -209,6 +254,11 @@ const TONES: Record<InvestorNotice['kind'], Tone> = {
         bar: 'bg-[#17795a]',
         tile: 'bg-[rgba(29,158,117,.10)] text-[#157357] dark:text-rz-positive',
         icon: <path d="M5 12.5l4.5 4.5L19 7.5" {...stroke} />,
+    },
+    'business.application_closed': {
+        bar: 'bg-[#0c1830] dark:bg-rz-slate',
+        tile: 'bg-[rgba(12,24,48,.08)] text-[#0c1830] dark:text-rz-ink',
+        icon: <path d="M6 6l12 12M18 6L6 18" {...stroke} />,
     },
     'business.withdrawal_sent': {
         bar: 'bg-[#0c1830] dark:bg-rz-slate',
@@ -360,12 +410,27 @@ const TONES: Record<InvestorNotice['kind'], Tone> = {
         tile: 'bg-[rgba(179,56,60,.1)] text-[#b3383c] dark:text-rz-danger-text',
         icon: <path d="M12 7v6M12 16.5v.5" {...stroke} />,
     },
+    'support.complaint_acknowledged': {
+        bar: 'bg-[#1e3aff]',
+        tile: 'bg-[rgba(30,58,255,.1)] text-[#1e3aff] dark:text-rz-investor-text',
+        icon: <path d="m5 12.5 4.5 4.5L19 7.5" {...stroke} />,
+    },
     'support.complaint_answered': {
         bar: 'bg-[#1e3aff]',
         tile: 'bg-[rgba(30,58,255,.1)] text-[#1e3aff] dark:text-rz-investor-text',
         icon: (
             <path
                 d="M21 11.5a8.5 8.5 0 0 1-12.4 7.55L3.5 20.5l1.45-5.05A8.5 8.5 0 1 1 21 11.5Z"
+                {...stroke}
+            />
+        ),
+    },
+    'platform.announcement': {
+        bar: 'bg-[#0c1830] dark:bg-rz-slate',
+        tile: 'bg-[rgba(30,58,255,.1)] text-[#1e3aff] dark:text-rz-investor-text',
+        icon: (
+            <path
+                d="M4 10v4h3l6 4V6L7 10H4ZM16.5 9a4 4 0 0 1 0 6"
                 {...stroke}
             />
         ),
@@ -407,6 +472,36 @@ const TONES: Record<InvestorNotice['kind'], Tone> = {
                 <circle cx="12" cy="11" r="2.2" {...stroke} />
             </>
         ),
+    },
+    'business.waitlist_joined': {
+        bar: 'bg-[#b07a12]',
+        tile: 'bg-[rgba(194,102,31,.10)] text-[#a55418] dark:text-rz-warning-text',
+        icon: (
+            <path
+                d="M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"
+                {...stroke}
+            />
+        ),
+    },
+    'business.waitlist_rescheduled': {
+        bar: 'bg-[#b07a12]',
+        tile: 'bg-[rgba(194,102,31,.10)] text-[#a55418] dark:text-rz-warning-text',
+        icon: (
+            <path
+                d="M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"
+                {...stroke}
+            />
+        ),
+    },
+    'business.waitlist_released': {
+        bar: 'bg-[#17795a]',
+        tile: 'bg-[rgba(29,158,117,.10)] text-[#157357] dark:text-rz-positive',
+        icon: <path d="M5 12h14M13 6l6 6-6 6" {...stroke} />,
+    },
+    'business.raise_cancelled_missed_final': {
+        bar: 'bg-[#b3383c]',
+        tile: 'bg-[rgba(179,56,60,.1)] text-[#b3383c] dark:text-rz-danger-text',
+        icon: <path d="M8 8l8 8M16 8l-8 8" {...stroke} />,
     },
     'business.raise_expired': {
         bar: 'bg-[#b07a12]',
@@ -679,9 +774,12 @@ export function NoticesPanel({
                                             )}
                                         </span>
                                         <span className="mt-px block text-[13px] leading-[1.35] font-semibold text-rz-ink">
-                                            {t(
-                                                `investor.notices.${notice.kind}.title`,
-                                            )}
+                                            {notice.kind ===
+                                            'platform.announcement'
+                                                ? notice.facts.subject
+                                                : t(
+                                                      `investor.notices.${notice.kind}.title`,
+                                                  )}
                                         </span>
                                         <span className="mt-[3px] block text-xs leading-normal text-rz-secondary">
                                             {body(notice, t, locale, audience)}
@@ -780,9 +878,11 @@ function body(
             });
         case 'market.listing_cancelled':
             return t(
-                notice.facts.by === 'halt'
-                    ? 'investor.notices.market.listing_cancelled.body_halt'
-                    : 'investor.notices.market.listing_cancelled.body',
+                notice.facts.by !== 'halt'
+                    ? 'investor.notices.market.listing_cancelled.body'
+                    : notice.facts.scope === 'market'
+                      ? 'investor.notices.market.listing_cancelled.body_halt_market'
+                      : 'investor.notices.market.listing_cancelled.body_halt',
                 {
                     count: Number(notice.facts.units),
                     title: notice.facts.title,
@@ -790,11 +890,16 @@ function body(
                 },
             );
         case 'market.reservation_released':
-            return t('investor.notices.market.reservation_released.body', {
-                count: Number(notice.facts.units),
-                title: notice.facts.title,
-                reason: notice.facts.reason,
-            });
+            return t(
+                notice.facts.scope === 'market'
+                    ? 'investor.notices.market.reservation_released.body_market'
+                    : 'investor.notices.market.reservation_released.body',
+                {
+                    count: Number(notice.facts.units),
+                    title: notice.facts.title,
+                    reason: notice.facts.reason,
+                },
+            );
         case 'market.resale_reopened':
             return notice.facts.title === ''
                 ? t('investor.notices.market.resale_reopened.body_market', {
@@ -836,6 +941,29 @@ function body(
                 rate: (Number(notice.facts.fee_rate_bps) / 100).toFixed(1),
                 reference: notice.facts.reference,
             });
+        case 'primary.automatic_commitment':
+            return t('investor.notices.primary.automatic_commitment.body', {
+                business: notice.facts.business,
+                count: Number(notice.facts.units),
+                amount: formatRwf(notice.facts),
+                label: notice.facts.label,
+                term: Number(notice.facts.term_months),
+                rate: notice.facts.rate_pct,
+            });
+        case 'primary.automatic_standby':
+            return t('investor.notices.primary.automatic_standby.body', {
+                business: notice.facts.business,
+                count: Number(notice.facts.units),
+                amount: formatRwf(notice.facts),
+            });
+        case 'wallet.budget_reminder':
+            return t('investor.notices.wallet.budget_reminder.body', {
+                gap: formatRwf({ currency: 'RWF', amount: notice.facts.gap }),
+                budget: formatRwf({
+                    currency: 'RWF',
+                    amount: notice.facts.budget,
+                }),
+            });
         case 'primary.holding_issued':
             return t('investor.notices.primary.holding_issued.body', {
                 business: notice.facts.business,
@@ -849,6 +977,14 @@ function body(
                     `${notice.facts.maturity_date}T00:00:00+02:00`,
                     locale,
                 ),
+            });
+        case 'business.raise_opened':
+            return t('investor.notices.business.raise_opened.body', {
+                title: notice.facts.title,
+            });
+        case 'business.raise_refresh_due':
+            return t('investor.notices.business.raise_refresh_due.body', {
+                title: notice.facts.title,
             });
         case 'business.raise_funded':
             return t('investor.notices.business.raise_funded.body', {
@@ -888,6 +1024,13 @@ function body(
                 title: notice.facts.title,
                 account: notice.facts.account,
             });
+        case 'primary.flash_audit_red_flag':
+            return t(
+                notice.facts.outcome === 'no_access'
+                    ? 'investor.notices.primary.flash_audit_red_flag.body_no_access'
+                    : 'investor.notices.primary.flash_audit_red_flag.body',
+                { business: notice.facts.business },
+            );
         case 'primary.report_published':
             return t('investor.notices.primary.report_published.body', {
                 business: notice.facts.business,
@@ -968,6 +1111,11 @@ function body(
                 title: notice.facts.title,
                 amount: formatRwf(notice.facts),
                 months: notice.facts.term_months,
+            });
+        case 'business.application_closed':
+            return t('investor.notices.business.application_closed.body', {
+                title: notice.facts.title,
+                amount: formatRwf(notice.facts),
             });
         case 'business.repayment_received':
             return t('investor.notices.business.repayment_received.body', {
@@ -1054,6 +1202,9 @@ function body(
             return t('investor.notices.auditor.accreditation_rejected.body', {
                 reason: notice.facts.reason,
             });
+        case 'platform.announcement':
+            return notice.facts.body;
+        case 'support.complaint_acknowledged':
         case 'support.complaint_answered':
         case 'support.complaint_resolved':
             return t(`investor.notices.${notice.kind}.body`, {
@@ -1100,6 +1251,26 @@ function body(
                       job: t(JOB_OFFERED_TYPE[notice.facts.type]),
                   });
         }
+        case 'business.waitlist_joined':
+        case 'business.waitlist_rescheduled':
+        case 'business.waitlist_released':
+            return t(`investor.notices.${notice.kind}.body`, {
+                date: formatDate(
+                    `${notice.facts.expected_start_on}T00:00:00+02:00`,
+                    locale,
+                ),
+            });
+        case 'business.raise_cancelled_missed_final':
+            return t(
+                'investor.notices.business.raise_cancelled_missed_final.body',
+                {
+                    title: notice.facts.title,
+                    committed: formatRwf({
+                        currency: 'RWF',
+                        amount: notice.facts.committed,
+                    }),
+                },
+            );
         case 'business.raise_expired':
             return t('investor.notices.business.raise_expired.body', {
                 title: notice.facts.title,

@@ -12,6 +12,7 @@ use App\Models\PrimaryHolding;
 use App\Models\RoleMembership;
 use App\Models\User;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -146,6 +147,21 @@ test('rows carry real KYC states, ledger money and issued holdings, and the chip
     expect($case->status)->toBe('submitted');
 });
 
+test('someone whose Investor role ended when they switched to another role is not counted as an Investor (#824)', function (): void {
+    $switched = User::factory()->create(['name' => 'Diane Mukamana', 'party_id' => Party::factory()]);
+    directorySubmitted($switched);
+    RoleMembership::factory()->create(['party_id' => $switched->party_id, 'role' => 'investor', 'status' => 'revoked']);
+    RoleMembership::factory()->active()->create(['party_id' => $switched->party_id, 'role' => 'auditor']);
+    $investor = User::factory()->create(['name' => 'Eric Nshuti', 'party_id' => Party::factory()]);
+    RoleMembership::factory()->active()->create(['party_id' => $investor->party_id, 'role' => 'investor']);
+
+    $this->actingAs($this->officer)->get(route('staff.investors.index'))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('stats.0.value.value', 1)
+            ->where('chips', fn (Collection $chips): bool => $chips->pluck('count', 'key')->all()
+                === ['all' => 1, 'verified' => 0, 'pending' => 1, 'kyc_overdue' => 0, 'frozen' => 0, 'restricted' => 0])
+            ->where('directory.rows', fn (Collection $rows): bool => $rows->pluck('name')->all() === ['Eric Nshuti']));
+});
+
 test("a person's committed cash shows beside their holdings until the notes issue", function (): void {
     ['commitments' => $commitments] = PrimaryHoldingFixture::committed(['540'], fund: false);
     $partyId = DB::table('primary_reservations')->where('id', $commitments[0]->primary_reservation_id)->value('party_id');
@@ -178,6 +194,21 @@ test("a person's 360 carries their identity submission, its documents and histor
     $this->actingAs($this->officer)->get(route('staff.investors.index', ['investor' => strtolower((string) Str::ulid())]))->assertNotFound();
     $this->actingAs($this->officer)->get(route('staff.investors.index', ['verification' => strtolower((string) Str::ulid())]))->assertNotFound();
     $this->actingAs($this->officer)->get(route('staff.investors.index', ['chip' => 'everyone']))->assertSessionHasErrors('chip');
+});
+
+test("a person's history reads a send-back reason as staff wrote it, never as stored ciphertext (QA #893)", function (): void {
+    $person = User::factory()->create(['name' => 'Aline Uwase', 'party_id' => Party::factory()]);
+    $case = directorySubmitted($person);
+    $revision = (int) DB::table('investor_verification_versions')->where('investor_verification_id', $case->id)->max('revision');
+    $version = fn (int $offset, string $reason): array => ['id' => strtolower((string) Str::ulid()), 'investor_verification_id' => $case->id,
+        'revision' => $revision + $offset, 'status' => 'rejected', 'snapshot' => Crypt::encrypt([]), 'actor_user_id' => $this->officer->id,
+        'command' => 'verification.reject', 'reason' => $reason, 'policy_version' => 'test', 'created_at' => now()->addMinutes($offset)];
+    DB::table('investor_verification_versions')->insert($version(1, Crypt::encryptString('Selfie does not match the ID.')));
+
+    $this->actingAs($this->officer)->get('/admin/investors/'.$person->party_id)->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('party.history.0.reason', 'Selfie does not match the ID.')
+            ->where('party.history.0.action', ['code' => 'verification.reject', 'label' => 'Sent back by Compliance', 'tone' => 'red'])
+            ->where('party.history.1.reason', null));
 });
 
 test('a national ID whose birth year differs from the date of birth is flagged for Compliance, not shown as passed (#744)', function (): void {

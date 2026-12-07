@@ -259,17 +259,12 @@ describe('The live-minimal queue', () => {
         expect(
             within(nav).getByRole('link', { name: 'Applications' }),
         ).toHaveAttribute('aria-current', 'page');
-        expect(within(nav).getByText('Capital')).toBeInTheDocument();
+        expect(within(nav).getByText('Operations')).toBeInTheDocument();
 
-        // No Accounts section is served, so its group heading is left out; the design sections are linked.
-        expect(within(nav).queryByText('Accounts')).not.toBeInTheDocument();
+        // No People section is served, so its group heading is left out; the design sections are linked.
+        expect(within(nav).queryByText('People')).not.toBeInTheDocument();
 
-        for (const group of [
-            'Oversight',
-            'Treasury',
-            'Engagement',
-            'Console',
-        ]) {
+        for (const group of ['Money & markets', 'Platform']) {
             expect(within(nav).getByText(group)).toBeInTheDocument();
         }
 
@@ -323,7 +318,7 @@ describe('The live-minimal queue', () => {
         expect(
             within(nav).getByRole('link', { name: /^Payments\s*3$/ }),
         ).toHaveAttribute('href', '/admin/disbursements');
-        expect(within(nav).getByText('Treasury')).toBeInTheDocument();
+        expect(within(nav).getByText('Money & markets')).toBeInTheDocument();
     });
 });
 
@@ -342,6 +337,8 @@ describe('Underwriting review', () => {
         const drawer = screen.getByRole('dialog', {
             name: 'Underwriting review, Kigali Motors',
         });
+        // Reviews open as a full page over the list (Erastus, 3 Dec 2026).
+        expect(drawer).toHaveAttribute('data-variant', 'page');
 
         expect(
             within(drawer).getByText('0 active notes · RWF 0 out'),
@@ -868,6 +865,33 @@ describe('The live staff applications index (#147)', () => {
                 'Current release review required: a retained quote is not a current approval. Check the release gates below.',
             ),
         ).toHaveTextContent('Needs review');
+    });
+
+    it('shows a closed application with its reason and no review link (#820)', () => {
+        const fixture = props(liveFixture);
+        fixture.applications[0] = {
+            ...fixture.applications[0],
+            state: 'closed',
+            link: null,
+            decision: {
+                code: 'reject',
+                reason: '',
+                reason_code: 'QUOTE_STALE',
+            },
+        };
+        render(<AdminApplications {...fixture} />);
+
+        const [, closed] = screen.getAllByRole('row');
+
+        expect(within(closed).getByText('Closed')).toBeInTheDocument();
+        expect(
+            within(closed).getByText(
+                'Closed on its own: the figures its offer was based on changed, so the offer is no longer current.',
+            ),
+        ).toBeInTheDocument();
+        expect(
+            within(closed).queryByRole('link', { name: /Review/ }),
+        ).not.toBeInTheDocument();
     });
 
     it('marks a row without a capacity figure while another row has one', () => {

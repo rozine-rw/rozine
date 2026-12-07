@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\InvestorDealsController::show
-* @see app/Http/Controllers/InvestorDealsController.php:27
+* @see app/Http/Controllers/InvestorDealsController.php:29
 * @route '/api/v1/investor/deals/{campaign}'
 */
 export const show = (args: { campaign: string | number } | [campaign: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\InvestorDealsController::show
-* @see app/Http/Controllers/InvestorDealsController.php:27
+* @see app/Http/Controllers/InvestorDealsController.php:29
 * @route '/api/v1/investor/deals/{campaign}'
 */
 show.url = (args: { campaign: string | number } | [campaign: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ show.url = (args: { campaign: string | number } | [campaign: string | number ] |
 
 /**
 * @see \App\Http\Controllers\InvestorDealsController::show
-* @see app/Http/Controllers/InvestorDealsController.php:27
+* @see app/Http/Controllers/InvestorDealsController.php:29
 * @route '/api/v1/investor/deals/{campaign}'
 */
 show.get = (args: { campaign: string | number } | [campaign: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ show.get = (args: { campaign: string | number } | [campaign: string | number ] |
 
 /**
 * @see \App\Http\Controllers\InvestorDealsController::show
-* @see app/Http/Controllers/InvestorDealsController.php:27
+* @see app/Http/Controllers/InvestorDealsController.php:29
 * @route '/api/v1/investor/deals/{campaign}'
 */
 show.head = (args: { campaign: string | number } | [campaign: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ show.head = (args: { campaign: string | number } | [campaign: string | number ] 
 
 /**
 * @see \App\Http\Controllers\InvestorDealsController::show
-* @see app/Http/Controllers/InvestorDealsController.php:27
+* @see app/Http/Controllers/InvestorDealsController.php:29
 * @route '/api/v1/investor/deals/{campaign}'
 */
 const showForm = (args: { campaign: string | number } | [campaign: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ const showForm = (args: { campaign: string | number } | [campaign: string | numb
 
 /**
 * @see \App\Http\Controllers\InvestorDealsController::show
-* @see app/Http/Controllers/InvestorDealsController.php:27
+* @see app/Http/Controllers/InvestorDealsController.php:29
 * @route '/api/v1/investor/deals/{campaign}'
 */
 showForm.get = (args: { campaign: string | number } | [campaign: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ showForm.get = (args: { campaign: string | number } | [campaign: string | number
 
 /**
 * @see \App\Http\Controllers\InvestorDealsController::show
-* @see app/Http/Controllers/InvestorDealsController.php:27
+* @see app/Http/Controllers/InvestorDealsController.php:29
 * @route '/api/v1/investor/deals/{campaign}'
 */
 showForm.head = (args: { campaign: string | number } | [campaign: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -100,7 +100,7 @@ show.form = showForm
 
 /**
 * @see \App\Http\Controllers\InvestorProspectusController::__invoke
-* @see app/Http/Controllers/InvestorProspectusController.php:16
+* @see app/Http/Controllers/InvestorProspectusController.php:18
 * @route '/api/v1/investor/deals/{campaign}/prospectus'
 */
 export const prospectus = (args: { campaign: string | number } | [campaign: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -115,7 +115,7 @@ prospectus.definition = {
 
 /**
 * @see \App\Http\Controllers\InvestorProspectusController::__invoke
-* @see app/Http/Controllers/InvestorProspectusController.php:16
+* @see app/Http/Controllers/InvestorProspectusController.php:18
 * @route '/api/v1/investor/deals/{campaign}/prospectus'
 */
 prospectus.url = (args: { campaign: string | number } | [campaign: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -142,7 +142,7 @@ prospectus.url = (args: { campaign: string | number } | [campaign: string | numb
 
 /**
 * @see \App\Http\Controllers\InvestorProspectusController::__invoke
-* @see app/Http/Controllers/InvestorProspectusController.php:16
+* @see app/Http/Controllers/InvestorProspectusController.php:18
 * @route '/api/v1/investor/deals/{campaign}/prospectus'
 */
 prospectus.get = (args: { campaign: string | number } | [campaign: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -152,7 +152,7 @@ prospectus.get = (args: { campaign: string | number } | [campaign: string | numb
 
 /**
 * @see \App\Http\Controllers\InvestorProspectusController::__invoke
-* @see app/Http/Controllers/InvestorProspectusController.php:16
+* @see app/Http/Controllers/InvestorProspectusController.php:18
 * @route '/api/v1/investor/deals/{campaign}/prospectus'
 */
 prospectus.head = (args: { campaign: string | number } | [campaign: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -162,7 +162,7 @@ prospectus.head = (args: { campaign: string | number } | [campaign: string | num
 
 /**
 * @see \App\Http\Controllers\InvestorProspectusController::__invoke
-* @see app/Http/Controllers/InvestorProspectusController.php:16
+* @see app/Http/Controllers/InvestorProspectusController.php:18
 * @route '/api/v1/investor/deals/{campaign}/prospectus'
 */
 const prospectusForm = (args: { campaign: string | number } | [campaign: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -172,7 +172,7 @@ const prospectusForm = (args: { campaign: string | number } | [campaign: string 
 
 /**
 * @see \App\Http\Controllers\InvestorProspectusController::__invoke
-* @see app/Http/Controllers/InvestorProspectusController.php:16
+* @see app/Http/Controllers/InvestorProspectusController.php:18
 * @route '/api/v1/investor/deals/{campaign}/prospectus'
 */
 prospectusForm.get = (args: { campaign: string | number } | [campaign: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -182,7 +182,7 @@ prospectusForm.get = (args: { campaign: string | number } | [campaign: string | 
 
 /**
 * @see \App\Http\Controllers\InvestorProspectusController::__invoke
-* @see app/Http/Controllers/InvestorProspectusController.php:16
+* @see app/Http/Controllers/InvestorProspectusController.php:18
 * @route '/api/v1/investor/deals/{campaign}/prospectus'
 */
 prospectusForm.head = (args: { campaign: string | number } | [campaign: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

@@ -24,7 +24,12 @@ class BusinessPublicationResource extends JsonResource
             $listing = ['receipt' => [...$listing['receipt'], 'link' => self::lookup($request, $page['identity_context_revision'], $listing['receipt']['request_id'])],
                 'campaign' => ['url' => route($prefix.'business.campaigns.show', ['business' => $application['business_id'], 'campaign' => $listing['id']], false), 'method' => 'get']];
         }
-        $allowed = $cause === null && $page['release'] !== null && $listing === null && $page['can_publish']
+        /** @var array{required: bool, visibility: string|null, can_choose: bool}|null $map */
+        $map = $page['map'] ?? null;
+        $mapMissing = $map !== null && $map['required'] && $map['visibility'] === null;
+        /** @var array{scheduled_at: string, position: int|null, matched_pct: int, open_pct: int, expected_on: string|null, blocked_by: string|null, refresh_requested: bool}|null $scheduled */
+        $scheduled = $page['scheduled'] ?? null;
+        $allowed = $cause === null && $page['release'] !== null && $listing === null && $scheduled === null && $page['can_publish'] && ! $mapMissing
             && (! $request->routeIs('api.*') || $request->user()?->tokenCan('business:command'));
 
         return ['contract_version' => 'business-campaign-v1', 'identity_context_revision' => $page['identity_context_revision'], 'server_time' => now()->toIso8601String(),
@@ -34,7 +39,12 @@ class BusinessPublicationResource extends JsonResource
             'prerequisites' => [['key' => 'staff_release', 'met' => $page['release'] !== null],
                 ['key' => 'signatures_retained', 'met' => $page['prerequisites']['signatures_retained']], ['key' => 'quote_current', 'met' => $page['prerequisites']['quote_current']], ['key' => 'terms_current', 'met' => $page['prerequisites']['terms_current']]],
             'listing_fee' => ['currency' => 'RWF', 'amount' => '0'], 'fee_disclosure' => $page['fee_disclosure'], 'listing' => $listing,
+            // BRS v4.1 NOTE-R03: a raise waiting for automatic-investing money, with its place in the queue and expected date.
+            'scheduled' => $scheduled,
             'allowed_actions' => $allowed ? ['application.publish'] : [],
+            // BRS v4.1 MAP-R01: the map choice is made here before the first raise; nothing is pre-selected.
+            'map' => $map === null || $listing !== null || $scheduled !== null ? null : ['required' => $map['required'], 'visibility' => $map['visibility'],
+                'save' => $map['can_choose'] && ! $request->routeIs('api.*') ? ['url' => route('business.profile.map', ['business' => $application['business_id']], false), 'method' => 'put'] : null],
             'actions' => ['publish' => ['url' => route($prefix.'business.applications.publish', $parameters, false), 'method' => 'post']],
             'links' => ['close' => $home, 'operation' => self::lookup($request, $page['identity_context_revision']),
                 'review' => $page['prerequisites']['quote_current'] && $page['prerequisites']['terms_current']

@@ -988,6 +988,10 @@ describe('Policies the founders approve', () => {
         const field = screen.getByLabelText('From Day 1 to Day 28');
         fireEvent.change(field, { target: { value: '31' } });
         expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+        fireEvent.submit(field);
+        expect(
+            screen.queryByRole('form', { name: /^Change Top-up reminders/u }),
+        ).not.toBeInTheDocument();
         fireEvent.change(field, { target: { value: '20' } });
         fireEvent.click(screen.getByRole('button', { name: 'Next' }));
 
@@ -1011,6 +1015,24 @@ describe('Policies the founders approve', () => {
                 }),
             },
         ]);
+    });
+
+    it('puts a value being edited away on Cancel', () => {
+        render(
+            <AdminPendingSection
+                {...props({ section: 'policies', policy_changes: board() })}
+            />,
+        );
+        fireEvent.click(
+            screen.getAllByRole('button', { name: 'Propose change' })[2],
+        );
+        expect(
+            screen.getByLabelText('From Day 1 to Day 28'),
+        ).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+        expect(
+            screen.queryByLabelText('From Day 1 to Day 28'),
+        ).not.toBeInTheDocument();
     });
 
     it('lets a founder approve or refuse the waiting change, and cancel', () => {
@@ -1086,5 +1108,196 @@ describe('Policies the founders approve', () => {
         expect(
             screen.queryByRole('button', { name: 'Approve' }),
         ).not.toBeInTheDocument();
+    });
+});
+
+describe('Fee sweep and Audit Partner pay', () => {
+    const money = (amount: string) => ({ currency: 'RWF' as const, amount });
+    const finance = (overrides: Partial<AdminPendingSectionProps> = {}) =>
+        props({ section: 'finance', ...overrides });
+    const openTab = (name: string) =>
+        fireEvent.click(screen.getByRole('tab', { name }));
+
+    it('shows each stream earned, swept and awaiting the sweep, with the total', () => {
+        render(
+            <AdminPendingSection
+                {...finance({
+                    sweep: [
+                        {
+                            key: 'platform_fee',
+                            earned: money('194400'),
+                            swept: money('0'),
+                            awaiting: money('194400'),
+                        },
+                        {
+                            key: 'resale_fee',
+                            earned: money('5600'),
+                            swept: money('0'),
+                            awaiting: money('5600'),
+                        },
+                    ],
+                })}
+            />,
+        );
+        openTab('Fee sweep');
+
+        const table = screen.getByRole('table', { name: 'Fee sweep' });
+        const rows = within(table).getAllByRole('row');
+        expect(rows).toHaveLength(4);
+        expect(rows[0]).toHaveTextContent('StreamEarnedSweptAwaiting sweep');
+        expect(rows[1]).toHaveTextContent(
+            'Platform fee · Rozine shareRWF 194,400RWF 0RWF 194,400',
+        );
+        expect(rows[3]).toHaveTextContent(
+            'TotalSwept daily after reconciliation once the operating account is connectedRWF 200,000RWF 0RWF 200,000',
+        );
+        expect(
+            screen.getByText(/No operating account is connected yet/u),
+        ).toBeVisible();
+    });
+
+    it('says nothing is earned yet when the ledger holds no fees', () => {
+        render(<AdminPendingSection {...finance({ sweep: [] })} />);
+        openTab('Fee sweep');
+
+        expect(screen.getByText('No fees earned yet.')).toBeVisible();
+    });
+
+    it('lists what each partner is owed and holds one with a written reason', () => {
+        render(
+            <AdminPendingSection
+                {...finance({
+                    partner_pay: [
+                        {
+                            party_id: '01partner',
+                            name: 'Aline Uwase',
+                            credits: 2,
+                            owed: money('129600'),
+                            paid: money('0'),
+                            hold: null,
+                            actions: {
+                                hold: {
+                                    url: '/admin/finance/partner-pay/01partner/hold',
+                                    method: 'post',
+                                },
+                            },
+                        },
+                    ],
+                })}
+            />,
+        );
+        openTab('Audit Partner pay');
+
+        const table = screen.getByRole('table', { name: 'Audit Partner pay' });
+        expect(within(table).getAllByRole('row')[1]).toHaveTextContent(
+            'Aline Uwase2RWF 129,600RWF 0OwedHold pay',
+        );
+
+        fireEvent.click(
+            screen.getByRole('button', { name: 'Hold Aline Uwase’s pay' }),
+        );
+        let stage = screen.getByRole('form', {
+            name: 'Hold Aline Uwase’s pay',
+        });
+        fireEvent.click(within(stage).getByRole('button', { name: 'Cancel' }));
+        expect(screen.queryByRole('form')).not.toBeInTheDocument();
+
+        fireEvent.click(
+            screen.getByRole('button', { name: 'Hold Aline Uwase’s pay' }),
+        );
+        stage = screen.getByRole('form', { name: 'Hold Aline Uwase’s pay' });
+        fireEvent.change(within(stage).getByRole('textbox'), {
+            target: { value: 'Licence renewal under review.' },
+        });
+        fireEvent.click(
+            within(stage).getByRole('button', { name: 'Hold pay' }),
+        );
+
+        expect(inertia.posts).toEqual([
+            {
+                url: '/admin/finance/partner-pay/01partner/hold',
+                data: expect.objectContaining({
+                    reason: 'Licence renewal under review.',
+                    request_id: expect.any(String),
+                }),
+            },
+        ]);
+    });
+
+    it('shows who held a partner’s pay and why, and releases it', () => {
+        render(
+            <AdminPendingSection
+                {...finance({
+                    partner_pay: [
+                        {
+                            party_id: '01partner',
+                            name: 'Aline Uwase',
+                            credits: 1,
+                            owed: money('129600'),
+                            paid: money('0'),
+                            hold: {
+                                actor: 'T. Mugisha',
+                                at: '2026-12-04T08:00:00+00:00',
+                                reason: 'Licence renewal under review.',
+                            },
+                            actions: {
+                                release: {
+                                    url: '/admin/finance/partner-pay/01partner/release',
+                                    method: 'post',
+                                },
+                            },
+                        },
+                        {
+                            party_id: '01other',
+                            name: 'Eric Kamanzi',
+                            credits: 1,
+                            owed: money('50000'),
+                            paid: money('0'),
+                            hold: null,
+                            actions: {},
+                        },
+                    ],
+                })}
+            />,
+        );
+        openTab('Audit Partner pay');
+
+        const rows = within(
+            screen.getByRole('table', { name: 'Audit Partner pay' }),
+        ).getAllByRole('row');
+        expect(rows[1]).toHaveTextContent('On hold');
+        expect(rows[1]).toHaveTextContent(/Held by T\. Mugisha on/u);
+        expect(rows[1]).toHaveTextContent('Licence renewal under review.');
+        expect(within(rows[2]).queryByRole('button')).not.toBeInTheDocument();
+
+        fireEvent.click(
+            screen.getByRole('button', {
+                name: 'Release the hold on Aline Uwase’s pay',
+            }),
+        );
+        const stage = screen.getByRole('form', {
+            name: 'Release the hold on Aline Uwase’s pay',
+        });
+        fireEvent.change(within(stage).getByRole('textbox'), {
+            target: { value: 'Licence renewed.' },
+        });
+        fireEvent.click(
+            within(stage).getByRole('button', { name: 'Release hold' }),
+        );
+
+        expect(inertia.posts[0]?.url).toBe(
+            '/admin/finance/partner-pay/01partner/release',
+        );
+    });
+
+    it('says no fee is earned and no partner credited when the viewer may not read the ledger', () => {
+        render(<AdminPendingSection {...finance()} />);
+        openTab('Fee sweep');
+        expect(screen.getByText('No fees earned yet.')).toBeVisible();
+
+        openTab('Audit Partner pay');
+        expect(
+            screen.getByText('No Audit Partner has been credited yet.'),
+        ).toBeVisible();
     });
 });

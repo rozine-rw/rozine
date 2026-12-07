@@ -151,12 +151,10 @@ describe('Admin frame', () => {
         ).toHaveAttribute('href', '/preview/admin-disbursements');
 
         for (const group of [
-            'Accounts',
-            'Capital',
-            'Oversight',
-            'Treasury',
-            'Engagement',
-            'Console',
+            'Operations',
+            'People',
+            'Money & markets',
+            'Platform',
         ]) {
             expect(within(nav).getByText(group)).toBeInTheDocument();
         }
@@ -835,6 +833,51 @@ describe('Admin Today, live', () => {
         expect(screen.getByText('Akabanga Foods')).toBeInTheDocument();
         expect(
             screen.queryByRole('link', { name: 'Review Akabanga Foods' }),
+        ).not.toBeInTheDocument();
+    });
+});
+
+describe('internal arrears alert (ADM-R08)', () => {
+    it('shows nothing while PAR30 is below the alert', () => {
+        render(<AdminToday {...props(todayFixture)} />);
+        expect(screen.queryByText(/internal alert/)).not.toBeInTheDocument();
+    });
+
+    it('leads the page with PAR30 and links to arrears for a payments viewer', () => {
+        const fixture = props(todayFixture);
+        fixture.par30_alert = {
+            percent: '3.000000',
+            threshold_percent: '3',
+            sandbox_target_percent: '5',
+            link: { url: '/admin/arrears', method: 'get' },
+        };
+        render(<AdminToday {...fixture} />);
+        const alert = screen
+            .getAllByRole('alert')
+            .find((node) => node.textContent?.includes('PAR30'));
+        expect(alert).toHaveTextContent(
+            'PAR30 is 3.00%, at or above the 3% internal alert.',
+        );
+        expect(alert).toHaveTextContent('The sandbox target is below 5%.');
+        expect(
+            within(alert as HTMLElement).getByRole('link', {
+                name: 'Open arrears and defaults',
+            }),
+        ).toHaveAttribute('href', '/admin/arrears');
+    });
+
+    it('shows the alert without a link to a viewer who may not view payments', () => {
+        const fixture = props(todayFixture);
+        fixture.par30_alert = {
+            percent: '4.25',
+            threshold_percent: '3',
+            sandbox_target_percent: '5',
+            link: null,
+        };
+        render(<AdminToday {...fixture} />);
+        expect(screen.getByText(/PAR30 is 4.25%/)).toBeInTheDocument();
+        expect(
+            screen.queryByRole('link', { name: 'Open arrears and defaults' }),
         ).not.toBeInTheDocument();
     });
 });

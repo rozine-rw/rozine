@@ -5,11 +5,15 @@ declare(strict_types=1);
 use App\Application\Business\GetBusinessProfile;
 use App\Http\Controllers\AuditDisputeController;
 use App\Http\Controllers\AuditOperationsController;
+use App\Http\Controllers\AuditorBusinessSiteController;
 use App\Http\Controllers\AuditorEngagementController;
+use App\Http\Controllers\AuditorFlashVisitController;
 use App\Http\Controllers\AuditorHomeController;
 use App\Http\Controllers\AuditorHomeVersionController;
+use App\Http\Controllers\AuditorInvestorPerkController;
 use App\Http\Controllers\AuditorJobsController;
 use App\Http\Controllers\AuditorNoticesController;
+use App\Http\Controllers\AuditorPerkClaimController;
 use App\Http\Controllers\AuditorPortfolioController;
 use App\Http\Controllers\AuditorProcedureController;
 use App\Http\Controllers\AuditorProfileController;
@@ -21,14 +25,18 @@ use App\Http\Controllers\BusinessAuditReportController;
 use App\Http\Controllers\BusinessComplaintController;
 use App\Http\Controllers\BusinessContactController;
 use App\Http\Controllers\BusinessHomeController;
+use App\Http\Controllers\BusinessInvestorPerkController;
+use App\Http\Controllers\BusinessMapVisibilityController;
 use App\Http\Controllers\BusinessMonthlyFiguresController;
 use App\Http\Controllers\BusinessNoticesController;
 use App\Http\Controllers\BusinessPayoutAccountController;
+use App\Http\Controllers\BusinessPerkCounterController;
 use App\Http\Controllers\BusinessProspectusController;
 use App\Http\Controllers\BusinessPublicationController;
 use App\Http\Controllers\BusinessRepaymentController;
 use App\Http\Controllers\BusinessStatementController;
 use App\Http\Controllers\BusinessStatementTranscriptionController;
+use App\Http\Controllers\BusinessWaitlistController;
 use App\Http\Controllers\BusinessWalletController;
 use App\Http\Controllers\ChangeFeedController;
 use App\Http\Controllers\DashboardController;
@@ -42,8 +50,11 @@ use App\Http\Controllers\InvestorDealPhotoController;
 use App\Http\Controllers\InvestorDealsController;
 use App\Http\Controllers\InvestorHoldingController;
 use App\Http\Controllers\InvestorLotController;
+use App\Http\Controllers\InvestorMapUsageController;
 use App\Http\Controllers\InvestorMarketController;
+use App\Http\Controllers\InvestorNearbyAlertController;
 use App\Http\Controllers\InvestorNoticesController;
+use App\Http\Controllers\InvestorPerkUseController;
 use App\Http\Controllers\InvestorPortfolioController;
 use App\Http\Controllers\InvestorPrimaryController;
 use App\Http\Controllers\InvestorProfileController;
@@ -60,10 +71,15 @@ use App\Http\Controllers\RoleApplicationController;
 use App\Http\Controllers\RoleBookmarkController;
 use App\Http\Controllers\RoleHomeController;
 use App\Http\Controllers\SiteController;
+use App\Http\Controllers\StaffAccountFreezeController;
+use App\Http\Controllers\StaffAccountRecoveryController;
 use App\Http\Controllers\StaffActivityController;
 use App\Http\Controllers\StaffApplicationReleaseController;
+use App\Http\Controllers\StaffArrearsController;
+use App\Http\Controllers\StaffAuditOperationsController;
 use App\Http\Controllers\StaffAuditorDirectoryController;
 use App\Http\Controllers\StaffAuditReportController;
+use App\Http\Controllers\StaffBroadcastController;
 use App\Http\Controllers\StaffBusinessDirectoryController;
 use App\Http\Controllers\StaffCartReleaseController;
 use App\Http\Controllers\StaffComplaintController;
@@ -71,19 +87,28 @@ use App\Http\Controllers\StaffCoverageController;
 use App\Http\Controllers\StaffDashboardController;
 use App\Http\Controllers\StaffDirectoryController;
 use App\Http\Controllers\StaffDisbursementController;
+use App\Http\Controllers\StaffExceptionActionController;
 use App\Http\Controllers\StaffExceptionsController;
 use App\Http\Controllers\StaffHomeController;
 use App\Http\Controllers\StaffInstitutionDirectoryController;
 use App\Http\Controllers\StaffInvestorDirectoryController;
 use App\Http\Controllers\StaffInvestorVerificationController;
 use App\Http\Controllers\StaffLedgerController;
+use App\Http\Controllers\StaffLedgerCorrectionController;
+use App\Http\Controllers\StaffMapPerksController;
+use App\Http\Controllers\StaffMarketBalanceController;
 use App\Http\Controllers\StaffMessagingController;
 use App\Http\Controllers\StaffNotesController;
+use App\Http\Controllers\StaffPartnerPayController;
 use App\Http\Controllers\StaffPaymentsController;
 use App\Http\Controllers\StaffPolicyChangeController;
 use App\Http\Controllers\StaffPrimaryMarketController;
+use App\Http\Controllers\StaffRaiseFlowController;
 use App\Http\Controllers\StaffReconciliationController;
+use App\Http\Controllers\StaffRepaymentsController;
 use App\Http\Controllers\StaffRoleApplicationController;
+use App\Http\Controllers\StaffSandboxMeasuresController;
+use App\Http\Controllers\StaffScreeningMatchController;
 use App\Http\Controllers\StaffSecondaryMarketController;
 use App\Http\Controllers\StaffSectionController;
 use App\Http\Controllers\StaffServicingController;
@@ -176,6 +201,8 @@ Route::middleware(['auth', 'verified', 'throttle:60,1', 'cache.headers:private;n
     Route::get('profile', [InvestorProfileController::class, 'show'])->name('profile');
     Route::post('profile/linked-accounts', [InvestorProfileController::class, 'link'])->name('profile.link');
     Route::post('profile/linked-accounts/{method}/unlink', [InvestorProfileController::class, 'unlink'])->whereUlid('method')->name('profile.unlink');
+    Route::post('profile/automatic-investing', [InvestorProfileController::class, 'saveAutomation'])->name('profile.automation');
+    Route::post('profile/automatic-investing/standby/{standby}/cancel', [InvestorProfileController::class, 'cancelStandby'])->whereUlid('standby')->name('profile.standby_cancel');
     Route::post('complaints', [InvestorComplaintController::class, 'store'])->name('complaints.store');
     Route::post('complaints/{complaint}/messages', [InvestorComplaintController::class, 'reply'])->whereUlid('complaint')->name('complaints.reply');
     Route::get('market', [InvestorMarketController::class, 'market'])->name('market');
@@ -201,6 +228,7 @@ Route::middleware(['auth', 'verified', 'throttle:60,1', 'cache.headers:private;n
     Route::get('wallet/statement.{format}', [InvestorWalletController::class, 'statement'])->whereIn('format', ['csv', 'pdf'])->name('wallet.statement');
     Route::post('wallet/deposits', [InvestorWalletController::class, 'deposit'])->name('wallet.deposit');
     Route::post('wallet/withdrawals', [InvestorWalletController::class, 'withdraw'])->name('wallet.withdraw');
+    Route::post('wallet/sale-proceeds/transfers', [InvestorWalletController::class, 'moveSaleProceeds'])->name('wallet.sale_proceeds.move');
     Route::get('wallet-operations/{request_id}', [InvestorWalletController::class, 'operation'])->whereUuid('request_id')->name('wallet.operations.show');
     Route::get('risk-statements', [InvestorRiskAcknowledgementController::class, 'show'])->name('risks.show');
     Route::post('risk-statements/acknowledgements', [InvestorRiskAcknowledgementController::class, 'store'])->name('risks.acknowledge');
@@ -241,6 +269,7 @@ Route::middleware(['auth', 'throttle:60,1'])->prefix('auditor')->name('auditor.'
     Route::get('engagement', [AuditorEngagementController::class, 'show'])->middleware('cache.headers:private;no_store')->name('engagement.show');
     Route::post('engagement/accept', [AuditorEngagementController::class, 'accept'])->middleware('cache.headers:private;no_store')->name('engagement.accept');
     Route::get('engagement/operations/{request_id}', [AuditorEngagementController::class, 'operation'])->whereUuid('request_id')->middleware('cache.headers:private;no_store')->name('engagement.operations.show');
+    Route::get('engagement/documents/{kind}', [AuditorEngagementController::class, 'document'])->whereIn('kind', ['master_services', 'agreed_procedures'])->middleware('cache.headers:private;no_store')->name('engagement.documents.show');
     Route::get('jobs', [AuditorJobsController::class, 'index'])->middleware('cache.headers:private;no_store')->name('jobs.index');
     Route::get('jobs/{assignment}', [AuditorJobsController::class, 'show'])->where('assignment', '[0-9a-z]{26}')->middleware('cache.headers:private;no_store')->name('jobs.show');
     Route::get('conflicts', [AuditorJobsController::class, 'conflicts'])->middleware('cache.headers:private;no_store')->name('conflicts.index');
@@ -250,6 +279,14 @@ Route::middleware(['auth', 'throttle:60,1'])->prefix('auditor')->name('auditor.'
         Route::post('jobs/{assignment}/'.$decision, [AuditorJobsController::class, 'respond'])->where('assignment', '[0-9a-z]{26}')->defaults('decision', $decision)->name('jobs.'.$decision);
     }
     Route::get('assignment-operations/{request_id}', [AuditorJobsController::class, 'operation'])->whereUuid('request_id')->middleware('cache.headers:private;no_store')->name('jobs.operations.show');
+    Route::post('jobs/{assignment}/visit', [AuditorFlashVisitController::class, 'step'])->where('assignment', '[0-9a-z]{26}')->middleware('cache.headers:private;no_store')->name('jobs.visit.step');
+    Route::post('jobs/{assignment}/visit/photos', [AuditorFlashVisitController::class, 'photo'])->where('assignment', '[0-9a-z]{26}')->middleware('cache.headers:private;no_store')->name('jobs.visit.photos.store');
+    Route::get('jobs/{assignment}/visit/photos/{photo}', [AuditorFlashVisitController::class, 'showPhoto'])->where(['assignment' => '[0-9a-z]{26}', 'photo' => '[0-9a-z]{26}'])->middleware('cache.headers:private;no_store')->name('jobs.visit.photos.show');
+    Route::post('jobs/{assignment}/sites', [AuditorBusinessSiteController::class, 'store'])->where('assignment', '[0-9a-z]{26}')->middleware('cache.headers:private;no_store')->name('jobs.sites.store');
+    Route::post('jobs/{assignment}/sites/{site}/close', [AuditorBusinessSiteController::class, 'close'])->where(['assignment' => '[0-9a-z]{26}', 'site' => '[0-9a-z]{26}'])->middleware('cache.headers:private;no_store')->name('jobs.sites.close');
+    Route::post('jobs/{assignment}/perks/{perk}/confirm', [AuditorInvestorPerkController::class, 'confirm'])->where(['assignment' => '[0-9a-z]{26}', 'perk' => '[0-9a-z]{26}'])->middleware('cache.headers:private;no_store')->name('jobs.perks.confirm');
+    Route::post('jobs/{assignment}/perk-claims/{claim}/decide', [AuditorPerkClaimController::class, 'decide'])->where(['assignment' => '[0-9a-z]{26}', 'claim' => '[0-9a-z]{26}'])->middleware('cache.headers:private;no_store')->name('jobs.perk-claims.decide');
+    Route::post('jobs/{assignment}/perk-pauses/{pause}/resume', [AuditorPerkClaimController::class, 'resume'])->where(['assignment' => '[0-9a-z]{26}', 'pause' => '[0-9a-z]{26}'])->middleware('cache.headers:private;no_store')->name('jobs.perk-pauses.resume');
     Route::get('jobs/{assignment}/statements/{document}', [AuditorStatementVerificationController::class, 'original'])->where(['assignment' => '[0-9a-z]{26}', 'document' => '[0-9a-z]{26}'])->middleware('cache.headers:private;no_store')->name('jobs.statements.show');
     Route::post('jobs/{assignment}/statement-verification', [AuditorStatementVerificationController::class, 'store'])->where('assignment', '[0-9a-z]{26}')->middleware('cache.headers:private;no_store')->name('jobs.verification.store');
     Route::get('statement-operations/{request_id}', [AuditorStatementVerificationController::class, 'operation'])->whereUuid('request_id')->middleware('cache.headers:private;no_store')->name('jobs.verification.operations.show');
@@ -260,6 +297,7 @@ Route::middleware(['auth', 'throttle:60,1'])->prefix('auditor')->name('auditor.'
         ->where('certificate', '[0-9a-z]{26}')->name('accreditation.certificates.show');
     Route::post('availability', [AuditorProfileController::class, 'availability'])->name('availability.update');
     Route::post('address', [AuditorProfileController::class, 'address'])->name('address.update');
+    Route::post('independence/{business}', [AuditorProfileController::class, 'independence'])->whereUlid('business')->name('independence.declare');
     Route::get('operations/{request_id}', [AuditorProfileController::class, 'operation'])->whereUuid('request_id')->name('operations.show');
 });
 
@@ -270,6 +308,8 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
     Route::get('{business}/repayment-operations/{request_id}', [BusinessRepaymentController::class, 'operation'])->whereUlid('business')->whereUuid('request_id')->name('operations.show');
 });
 
+Route::post('business/{business}/waitlist/leave', [BusinessWaitlistController::class, 'leave'])->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])
+    ->whereUlid('business')->name('business.waitlist.leave');
 Route::get('business/{business}', [BusinessHomeController::class, 'show'])->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])
     ->whereUlid('business')->name('business.show');
 
@@ -280,6 +320,7 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
     Route::get('{business}/profile/{section?}', [BusinessHomeController::class, 'profile'])->whereUlid('business')
         ->whereIn('section', GetBusinessProfile::SECTIONS)->name('profile');
     Route::put('{business}/profile/company', [BusinessContactController::class, 'update'])->whereUlid('business')->name('profile.company');
+    Route::put('{business}/profile/map', [BusinessMapVisibilityController::class, 'update'])->whereUlid('business')->name('profile.map');
     Route::post('{business}/profile/linked-accounts', [BusinessPayoutAccountController::class, 'link'])->whereUlid('business')->name('profile.link');
     Route::post('{business}/profile/linked-accounts/{method}/unlink', [BusinessPayoutAccountController::class, 'unlink'])->whereUlid(['business', 'method'])
         ->name('profile.unlink');
@@ -324,6 +365,8 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
     Route::put('{business}/applications/{application}/prospectus', [BusinessProspectusController::class, 'save'])->whereUlid(['business', 'application'])->name('prospectus.save');
     Route::post('{business}/applications/{application}/prospectus/documents', [BusinessProspectusController::class, 'upload'])->whereUlid(['business', 'application'])->name('prospectus.documents.store');
     Route::post('{business}/applications/{application}/prospectus/sign', [BusinessProspectusController::class, 'sign'])->whereUlid(['business', 'application'])->name('prospectus.sign');
+    Route::put('{business}/applications/{application}/perk', [BusinessInvestorPerkController::class, 'update'])->whereUlid(['business', 'application'])->name('perk.update');
+    Route::delete('{business}/applications/{application}/perk', [BusinessInvestorPerkController::class, 'destroy'])->whereUlid(['business', 'application'])->name('perk.destroy');
 });
 
 Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->prefix('admin/audit-assignments')->name('staff.audit.')->group(function (): void {
@@ -334,6 +377,7 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
     foreach (['escalate', 'resolve'] as $decision) {
         Route::post('{assignment}/reports/{report}/dispute/'.$decision, [AuditDisputeController::class, 'resolve'])->whereUlid(['assignment', 'report'])->defaults('decision_kind', $decision)->name('disputes.'.$decision);
     }
+    Route::get('{assignment}/visit/photos/{photo}', [AuditorFlashVisitController::class, 'staffPhoto'])->where(['assignment' => '[0-9a-z]{26}', 'photo' => '[0-9a-z]{26}'])->name('visit.photo');
     Route::get('{assignment}', [AuditOperationsController::class, 'show'])->where('assignment', '[0-9a-z]{26}')->middleware(RedirectBrowserVisit::class.':staff.dashboard')->name('show');
     foreach (['redispatch', 'close'] as $decision) {
         Route::post('{assignment}/'.$decision, [AuditOperationsController::class, 'resolve'])->where('assignment', '[0-9a-z]{26}')->defaults('decision', $decision)->name($decision);
@@ -387,6 +431,9 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
 Route::get('admin/notes', StaffNotesController::class)
     ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.notes.index');
 
+Route::get('admin/audits', StaffAuditOperationsController::class)
+    ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.audits.index');
+
 Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->prefix('admin/reports')->name('staff.reports.')->group(function (): void {
     Route::get('/', [StaffAuditReportController::class, 'index'])->name('index');
     Route::post('{assignment}/remind', [StaffAuditReportController::class, 'remind'])->whereUlid('assignment')->name('remind');
@@ -402,17 +449,35 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
 Route::get('admin/{section}', [StaffSectionController::class, 'show'])->whereIn('section', array_keys(StaffSectionController::SECTIONS))
     ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.sections.show');
 
+Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->prefix('admin/accounts')->name('staff.accounts.')->group(function (): void {
+    Route::post('{party}/freeze', [StaffAccountFreezeController::class, 'freeze'])->whereUlid('party')->name('freeze');
+    Route::post('{party}/release', [StaffAccountFreezeController::class, 'release'])->whereUlid('party')->name('release');
+});
+
+Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->prefix('admin/finance/partner-pay')->name('staff.partner-pay.')->group(function (): void {
+    Route::post('{party}/hold', [StaffPartnerPayController::class, 'hold'])->whereUlid('party')->name('hold');
+    Route::post('{party}/release', [StaffPartnerPayController::class, 'release'])->whereUlid('party')->name('release');
+});
+
 Route::get('admin/investors', [StaffInvestorDirectoryController::class, 'index'])
     ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.investors.index');
+Route::get('admin/investors/{investor}', [StaffInvestorDirectoryController::class, 'show'])->whereUlid('investor')
+    ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.investors.show');
 
 Route::get('admin/users', [StaffUserDirectoryController::class, 'index'])
     ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.users.index');
+Route::post('admin/users/{user}/two-factor-reset', [StaffAccountRecoveryController::class, 'resetTwoFactor'])->whereNumber('user')
+    ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.users.two-factor-reset');
+Route::post('admin/users/{user}/email', [StaffAccountRecoveryController::class, 'changeEmail'])->whereNumber('user')
+    ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.users.email');
 
 Route::get('admin/institutions', [StaffInstitutionDirectoryController::class, 'index'])
     ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.institutions.index');
 
 Route::get('admin/businesses', [StaffBusinessDirectoryController::class, 'index'])
     ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.businesses.index');
+Route::get('admin/businesses/{business}', [StaffBusinessDirectoryController::class, 'show'])->whereUlid('business')
+    ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.businesses.show');
 Route::post('admin/businesses/{business}/flash-audit', [StaffBusinessDirectoryController::class, 'flashAudit'])->whereUlid('business')
     ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.businesses.audit.flash');
 Route::post('admin/businesses/{business}/audits/{assignment}/redispatch', [StaffBusinessDirectoryController::class, 'redispatchAudit'])->whereUlid('business')
@@ -423,16 +488,16 @@ Route::post('admin/businesses/{business}/audits/{assignment}/withdraw', [StaffBu
     ->where('assignment', '[0-9a-z]{26}')->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.businesses.audit.withdraw');
 Route::post('admin/businesses/{business}/statement-review', [StaffBusinessDirectoryController::class, 'statementReview'])->whereUlid('business')
     ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.businesses.audit.statement-review');
-Route::post('admin/businesses/{business}/auditors/{party}/independence', [StaffBusinessDirectoryController::class, 'auditorIndependence'])->whereUlid(['business', 'party'])
-    ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.businesses.audit.independence');
 Route::post('admin/businesses/onboard', [StaffBusinessDirectoryController::class, 'onboard'])
     ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.businesses.onboard');
 
 Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->prefix('admin/auditors')->name('staff.auditors.')->group(function (): void {
     Route::get('/', [StaffAuditorDirectoryController::class, 'index'])->name('index');
+    Route::get('{auditor}', [StaffAuditorDirectoryController::class, 'show'])->whereUlid('auditor')->name('show');
     foreach (['approve', 'reject'] as $decision) {
         Route::post('{party}/licence/'.$decision, [StaffAuditorDirectoryController::class, 'decide'])->whereUlid('party')->defaults('decision', $decision)->name('licence.'.$decision);
     }
+    Route::post('{auditor}/independence/{business}', [StaffAuditorDirectoryController::class, 'rule'])->whereUlid(['auditor', 'business'])->name('independence.rule');
 });
 
 Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->group(function (): void {
@@ -443,24 +508,43 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
     Route::post('admin/staff/{operator}/suspend', [StaffDirectoryController::class, 'access'])->whereNumber('operator')->defaults('enabled', false)->name('staff.staff.suspend');
     Route::post('admin/staff/{operator}/reactivate', [StaffDirectoryController::class, 'access'])->whereNumber('operator')->defaults('enabled', true)->name('staff.staff.reactivate');
     Route::get('admin/activity', [StaffActivityController::class, 'index'])->name('staff.events.index');
+    Route::post('admin/activity/exports', [StaffActivityController::class, 'requestExport'])->name('staff.events.exports.request');
+    Route::get('admin/activity/exports/{export}', [StaffActivityController::class, 'export'])->whereUuid('export')->name('staff.events.exports.download');
     Route::get('admin/reconciliation', StaffReconciliationController::class)->name('staff.reconciliation.index');
     Route::get('admin/messaging/history', StaffMessagingController::class)->name('staff.messaging.index');
+    Route::post('admin/messaging/broadcasts', StaffBroadcastController::class)->name('staff.messaging.broadcast');
     Route::get('admin/ledger', StaffLedgerController::class)->name('staff.ledger.index');
+    Route::post('admin/ledger/{entry}/corrections', StaffLedgerCorrectionController::class)->whereUlid('entry')->name('staff.ledger.correct');
     Route::get('admin/exceptions', StaffExceptionsController::class)->name('staff.exceptions.index');
     Route::post('admin/exceptions/cart-releases/{checkout}/retry', StaffCartReleaseController::class)->whereUlid('checkout')->name('staff.exceptions.cart-releases.retry');
+    Route::post('admin/exceptions/screening/{match}/confirm', StaffScreeningMatchController::class)->whereUlid('match')->name('staff.exceptions.screening.confirm');
+    Route::post('admin/exceptions/{kind}/{subject}/assign', [StaffExceptionActionController::class, 'assign'])
+        ->where(['kind' => '[a-z_]{1,16}', 'subject' => '[0-9a-z]{1,64}'])->name('staff.exceptions.assign');
+    Route::post('admin/exceptions/{kind}/{subject}/escalate', [StaffExceptionActionController::class, 'escalate'])
+        ->where(['kind' => '[a-z_]{1,16}', 'subject' => '[0-9a-z]{1,64}'])->name('staff.exceptions.escalate');
+    Route::post('admin/exceptions/{kind}/{subject}/resolve', [StaffExceptionActionController::class, 'resolve'])
+        ->where(['kind' => '[a-z_]{1,16}', 'subject' => '[0-9a-z]{1,64}'])->name('staff.exceptions.resolve');
     Route::post('admin/secondary-market/halt', [StaffSecondaryMarketController::class, 'halt'])->name('staff.secondary.halt');
     Route::post('admin/secondary-market/lift', [StaffSecondaryMarketController::class, 'lift'])->name('staff.secondary.lift');
     Route::post('admin/secondary-market/listings/{listing}/cancel', [StaffSecondaryMarketController::class, 'cancel'])->where('listing', '[0-9A-Za-z]{26}')
         ->name('staff.secondary.listings.cancel');
     Route::get('admin/primary-market', StaffPrimaryMarketController::class)->name('staff.primary-market.index');
+    Route::get('admin/market-balance', StaffMarketBalanceController::class)->name('staff.market-balance.index');
     Route::get('admin/payments', StaffPaymentsController::class)->name('staff.payments.index');
+    Route::get('admin/repayments', StaffRepaymentsController::class)->name('staff.repayments.index');
+    Route::get('admin/arrears', StaffArrearsController::class)->name('staff.arrears.index');
     Route::get('admin/repayments/data', StaffServicingController::class)->name('staff.repayments.data');
     Route::get('admin/coverage', StaffCoverageController::class)->name('staff.coverage.index');
     Route::get('admin/access-requests', [RoleAccessRequestController::class, 'index'])->name('staff.access-requests.index');
     Route::post('admin/access-requests/{accessRequest}/grant', [RoleAccessRequestController::class, 'grant'])->whereUlid('accessRequest')->name('staff.access-requests.grant');
     Route::get('admin/complaints', [StaffComplaintController::class, 'index'])->name('staff.complaints.index');
     Route::get('admin/system-health', StaffSystemHealthController::class)->name('staff.system-health.index');
+    Route::get('admin/map-perks', StaffMapPerksController::class)->name('staff.map-perks.index');
+    Route::get('admin/raise-flow', StaffRaiseFlowController::class)->name('staff.raise-flow.index');
+    Route::get('admin/sandbox-measures', StaffSandboxMeasuresController::class)->name('staff.sandbox-measures.index');
     Route::post('admin/complaints/{complaint}/answers', [StaffComplaintController::class, 'answer'])->whereUlid('complaint')->name('staff.complaints.answer');
+    Route::post('admin/complaints/{complaint}/acknowledge', [StaffComplaintController::class, 'acknowledge'])->whereUlid('complaint')->name('staff.complaints.acknowledge');
+    Route::post('admin/complaints/{complaint}/escalations', [StaffComplaintController::class, 'escalate'])->whereUlid('complaint')->name('staff.complaints.escalate');
 });
 
 Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->prefix('admin/role-applications')->name('staff.role-applications.')->group(function (): void {
@@ -491,4 +575,29 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store', En
 Route::middleware(['auth', 'throttle:changes', 'cache.headers:private;no_store'])->group(function (): void {
     Route::get('changes', [ChangeFeedController::class, 'index'])->name('changes.index');
     Route::get('admin/changes', [ChangeFeedController::class, 'index'])->name('staff.changes.index');
+});
+
+Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->prefix('business')->name('business.')->group(function (): void {
+    Route::get('{business}/perks', [BusinessPerkCounterController::class, 'show'])->whereUlid('business')->name('perks');
+    Route::get('{business}/perks/guide', [BusinessPerkCounterController::class, 'guide'])->whereUlid('business')->name('perks.guide');
+    Route::post('{business}/perks/locations/{site}/code', [BusinessPerkCounterController::class, 'replace'])->whereUlid(['business', 'site'])->name('perks.code');
+    Route::post('{business}/perks/claims/{claim}/answer', [BusinessPerkCounterController::class, 'answer'])->whereUlid(['business', 'claim'])->name('perks.claims.answer');
+});
+
+// BRS v4.1 MAP-R04: nearby alerts. No request carries the Investor's position.
+Route::middleware(['auth', 'verified', 'throttle:60,1', 'cache.headers:private;no_store'])->prefix('investor/nearby-alerts')->name('investor.nearby.')->group(function (): void {
+    Route::put('settings', [InvestorNearbyAlertController::class, 'choose'])->name('choose');
+    Route::get('locations', [InvestorNearbyAlertController::class, 'locations'])->name('locations');
+    Route::post('/', [InvestorNearbyAlertController::class, 'near'])->middleware('throttle:20,1')->name('near');
+    Route::post('{alert}/opened', [InvestorNearbyAlertController::class, 'opened'])->where('alert', '[0-9a-z]{26}')->name('opened');
+});
+Route::post('investor/portfolio/map-usage', InvestorMapUsageController::class)->middleware(['auth', 'verified', 'throttle:60,1'])->name('investor.map-usage');
+
+Route::get('perk/{token}', [InvestorPerkUseController::class, 'code'])->where('token', '[A-Za-z0-9]{32}')->middleware(['auth', 'throttle:60,1'])->name('perks.code');
+Route::middleware(['auth', 'verified', 'throttle:60,1', 'cache.headers:private;no_store'])->prefix('investor/perks')->name('investor.perks.')->group(function (): void {
+    Route::get('scan', [InvestorPerkUseController::class, 'scanner'])->name('scan');
+    Route::post('uses', [InvestorPerkUseController::class, 'store'])->middleware('throttle:20,1')->name('uses.store');
+    Route::get('uses/{use}', [InvestorPerkUseController::class, 'show'])->where('use', '[0-9a-z]{26}')->name('uses.show');
+    Route::post('uses/{use}/applied', [InvestorPerkUseController::class, 'apply'])->where('use', '[0-9a-z]{26}')->name('uses.apply');
+    Route::post('uses/{use}/claim', [InvestorPerkUseController::class, 'claim'])->where('use', '[0-9a-z]{26}')->middleware('throttle:10,1')->name('uses.claim');
 });

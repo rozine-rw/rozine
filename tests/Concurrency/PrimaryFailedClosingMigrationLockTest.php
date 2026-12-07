@@ -8,7 +8,15 @@ use Illuminate\Support\Facades\Schema;
 it('installs terminal failure behind caller gates without occupying an in-flight writers remaining tables', function (): void {
     $migration = require database_path('migrations/2026_10_12_054843_retain_primary_terminal_failed_closings.php');
     // The platform fee and automatic disbursement migrations rebind the failed closing authority, so they come off first and go back last.
+    // The later migrations that rebind the ledger kinds come off before them, so the platform fee's re-install cannot leave an older ledger behind.
     $later = [
+        // The sale proceeds wallet rebinds the ledger accounts and sources last, so it comes off first and goes back last.
+        require database_path('migrations/2026_12_05_040000_add_sale_proceeds_wallet.php'),
+        require database_path('migrations/2026_12_03_190000_add_ledger_corrections.php'),
+        require database_path('migrations/2026_11_19_200000_allow_concurrent_secondary_reservations.php'),
+        require database_path('migrations/2026_11_19_180000_add_disbursement_payout_entries.php'),
+        require database_path('migrations/2026_11_14_120000_create_servicing_payouts.php'),
+        require database_path('migrations/2026_11_11_060000_create_secondary_market_tables.php'),
         require database_path('migrations/2026_10_16_180415_disburse_funded_campaigns_automatically.php'),
         require database_path('migrations/2026_10_16_161905_add_platform_fee_to_disbursements.php'),
     ];

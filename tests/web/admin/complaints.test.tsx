@@ -19,7 +19,9 @@ const ROWS: ComplaintRow[] = [
         opened_at: '2026-10-14T06:00:00+00:00',
         acknowledge_by: '2026-10-14T10:00:00+00:00',
         resolve_by: '2026-10-16T06:00:00+00:00',
+        acknowledged_at: null,
         messages: 1,
+        escalated_to: null,
         link: {
             url: '/admin/complaints?complaint=01k7a0c0000000000000000001',
             method: 'get',
@@ -35,7 +37,9 @@ const ROWS: ComplaintRow[] = [
         opened_at: '2026-10-14T07:00:00+00:00',
         acknowledge_by: '2026-10-14T11:00:00+00:00',
         resolve_by: '2026-10-16T07:00:00+00:00',
+        acknowledged_at: '2026-10-14T08:00:00+00:00',
         messages: 2,
+        escalated_to: 'compliance_officer',
         link: {
             url: '/admin/complaints?complaint=01k7a0c0000000000000000002',
             method: 'get',
@@ -51,7 +55,9 @@ const ROWS: ComplaintRow[] = [
         opened_at: '2026-10-14T08:00:00+00:00',
         acknowledge_by: '2026-10-14T12:00:00+00:00',
         resolve_by: '2026-10-16T08:00:00+00:00',
+        acknowledged_at: null,
         messages: 1,
+        escalated_to: null,
         link: {
             url: '/admin/complaints?complaint=01k7a0c0000000000000000003',
             method: 'get',
@@ -97,6 +103,8 @@ const OPEN: NonNullable<AdminComplaintsProps['complaint']> = {
     opened_at: ROWS[0].opened_at,
     acknowledge_by: ROWS[0].acknowledge_by,
     resolve_by: ROWS[0].resolve_by,
+    acknowledged_at: null,
+    escalations: [],
     messages: [
         {
             id: 'm1',
@@ -117,6 +125,15 @@ const OPEN: NonNullable<AdminComplaintsProps['complaint']> = {
     answer: {
         url: '/admin/complaints/01k7a0c0000000000000000001/answers',
         method: 'post',
+    },
+    acknowledge: {
+        url: '/admin/complaints/01k7a0c0000000000000000001/acknowledge',
+        method: 'post',
+    },
+    escalate: {
+        url: '/admin/complaints/01k7a0c0000000000000000001/escalations',
+        method: 'post',
+        levels: ['compliance_officer', 'board'],
     },
 };
 
@@ -215,6 +232,8 @@ describe('Complaints', () => {
                     status: 'resolved',
                     late: null,
                     answer: null,
+                    acknowledge: null,
+                    escalate: null,
                     messages: [
                         ...OPEN.messages,
                         {
@@ -239,5 +258,126 @@ describe('Complaints', () => {
         expect(
             screen.queryByRole('button', { name: 'Send answer' }),
         ).not.toBeInTheDocument();
+        expect(
+            screen.queryByRole('button', { name: 'Acknowledge' }),
+        ).not.toBeInTheDocument();
+        expect(screen.queryByText('Escalate')).not.toBeInTheDocument();
+    });
+
+    it('acknowledges the open complaint as its own step, with a fresh request', async () => {
+        render(<AdminComplaints {...page(OPEN)} />);
+
+        expect(
+            screen.getByText('Escalated to Compliance Officer'),
+        ).toBeInTheDocument();
+        await userEvent.click(
+            screen.getByRole('button', { name: 'Acknowledge' }),
+        );
+
+        expect(inertia.posts).toHaveLength(1);
+        expect(inertia.posts[0].url).toBe(OPEN.acknowledge?.url);
+        expect(inertia.posts[0].data.request_id).toMatch(/^[0-9a-f-]{36}$/u);
+    });
+
+    it('escalates to the chosen level with the reason, and lists earlier escalations', async () => {
+        inertia.succeed = true;
+        render(
+            <AdminComplaints
+                {...page({
+                    ...OPEN,
+                    acknowledged_at: ROWS[0].acknowledge_by,
+                    acknowledge: null,
+                    escalations: [
+                        {
+                            level: 'compliance_officer',
+                            reason: 'Refund disputed by the bank.',
+                            actor: 'Grace Mukamana',
+                            at: ROWS[0].acknowledge_by,
+                        },
+                    ],
+                    escalate: { ...OPEN.escalate!, levels: ['board'] },
+                })}
+            />,
+        );
+        const drawer = screen.getByRole('dialog', {
+            name: 'Complaint CMP-00000001',
+        });
+
+        expect(within(drawer).getByText(/^Acknowledged /u)).toBeInTheDocument();
+        // Still awaiting an answer, but acknowledged: the chip says so (QA #897).
+        expect(within(drawer).getByText('Acknowledged')).toBeInTheDocument();
+        expect(
+            within(drawer).getByText(
+                /^Grace Mukamana escalated to Compliance Officer ·/u,
+            ),
+        ).toBeInTheDocument();
+        expect(
+            within(drawer).getByText('Refund disputed by the bank.'),
+        ).toBeInTheDocument();
+        expect(
+            within(drawer).queryByRole('button', { name: 'Acknowledge' }),
+        ).not.toBeInTheDocument();
+
+        await userEvent.click(
+            within(drawer).getByText('Escalate', { selector: 'summary' }),
+        );
+        expect(within(drawer).getByLabelText('Escalate to')).toHaveValue(
+            'board',
+        );
+        await userEvent.type(
+            within(drawer).getByLabelText('Why'),
+            'Bank refuses; needs a board decision.',
+        );
+        await userEvent.click(
+            within(drawer).getByRole('button', { name: 'Send escalation' }),
+        );
+
+        expect(inertia.posts[0].url).toBe(OPEN.escalate?.url);
+        expect(inertia.posts[0].data).toMatchObject({
+            level: 'board',
+            reason: 'Bank refuses; needs a board decision.',
+        });
+        expect(inertia.posts[0].data.request_id).toMatch(/^[0-9a-f-]{36}$/u);
+        expect(within(drawer).getByLabelText('Why')).toHaveValue('');
+    });
+
+    it('shows a refused acknowledgement or escalation on its own form', () => {
+        inertia.errors = {
+            acknowledge:
+                'This complaint is already acknowledged. Refresh the page.',
+            reason: 'It is already escalated that far. Refresh the page.',
+        };
+        render(<AdminComplaints {...page(OPEN)} />);
+
+        const alerts = screen.getAllByRole('alert', { hidden: true });
+        expect(alerts.map((alert) => alert.textContent)).toEqual(
+            expect.arrayContaining([
+                'This complaint is already acknowledged. Refresh the page.',
+                'It is already escalated that far. Refresh the page.',
+            ]),
+        );
+    });
+
+    it('changes the escalation level and shows a refused level on the form', async () => {
+        inertia.errors = { level: 'Choose a level above the current one.' };
+        render(<AdminComplaints {...page(OPEN)} />);
+        const drawer = screen.getByRole('dialog', {
+            name: 'Complaint CMP-00000001',
+        });
+
+        await userEvent.click(
+            within(drawer).getByText('Escalate', { selector: 'summary' }),
+        );
+        await userEvent.selectOptions(
+            within(drawer).getByLabelText('Escalate to'),
+            'board',
+        );
+        expect(within(drawer).getByLabelText('Escalate to')).toHaveValue(
+            'board',
+        );
+        expect(
+            within(drawer).getByText('Choose a level above the current one.'),
+        ).toBeInTheDocument();
+        inertia.errors = {};
     });
 });

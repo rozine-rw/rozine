@@ -336,6 +336,8 @@ describe('Compliance review drawer', () => {
         const drawer = screen.getByRole('dialog', {
             name: 'Identity submission',
         });
+        // Reviews open as a full page over the list (Erastus, 3 Dec 2026).
+        expect(drawer).toHaveAttribute('data-variant', 'page');
 
         expect(
             within(drawer).getByText(
@@ -621,6 +623,125 @@ describe('Compliance review drawer', () => {
         });
     });
 
+    it('keeps a refusal hidden behind a held check and sends back without a pre-ticked ID number', async () => {
+        inertia.errors = { form: 'This case changed since you opened it.' };
+        const { user } = renderWithUser(
+            <AdminInvestorVerifications
+                {...queue({
+                    review: review({
+                        blocked: 'IDENTITY_VERIFIED_FOR_ANOTHER_PERSON',
+                        revisable: { selfie: 'Selfie' },
+                        actions: {
+                            reject: {
+                                url: '/admin/investor-verifications/a/reject',
+                                method: 'post',
+                            },
+                        },
+                    }),
+                })}
+            />,
+        );
+
+        expect(screen.getByRole('alert')).toHaveTextContent(
+            'This ID number is already verified for another person',
+        );
+        expect(
+            screen.queryByText('This case changed since you opened it.'),
+        ).not.toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Send back' }));
+        expect(
+            within(
+                screen.getByRole('form', {
+                    name: 'Send this check back for changes',
+                }),
+            ).getByLabelText('Selfie'),
+        ).not.toBeChecked();
+
+        inertia.errors = {};
+    });
+
+    it('shows an auditor’s ICPAR licence among the facts', () => {
+        renderWithUser(
+            <AdminInvestorVerifications
+                {...queue({
+                    review: review({
+                        purpose: 'auditor',
+                        licence: {
+                            number: 'ICPAR/P-2026/0481',
+                            expires_on: '2027-03-31',
+                        },
+                    }),
+                })}
+            />,
+        );
+
+        expect(
+            screen.getByText(/Licence ICPAR\/P-2026\/0481 · Expires/u),
+        ).toBeInTheDocument();
+    });
+
+    it('holds a possible sanctions match without telling the person why on a send-back (#817)', async () => {
+        const { user } = renderWithUser(
+            <AdminInvestorVerifications
+                {...queue({
+                    review: review({
+                        blocked: 'SCREENING_MATCH',
+                        screening: [
+                            {
+                                reference: 'SCR-00ABCD',
+                                list: 'UN',
+                                entry: 'Sanctions Test Person',
+                                status: 'open',
+                            },
+                            {
+                                reference: 'SCR-00EFGH',
+                                list: 'PEP',
+                                entry: 'Exposed Test Person',
+                                status: 'confirmed',
+                            },
+                        ],
+                        revisable: {
+                            id_number: 'National ID number',
+                            selfie: 'Selfie',
+                        },
+                        actions: {
+                            reject: {
+                                url: '/admin/investor-verifications/a/reject',
+                                method: 'post',
+                            },
+                        },
+                    }),
+                })}
+            />,
+        );
+
+        expect(screen.getByRole('alert')).toHaveTextContent(
+            'A possible sanctions or PEP list match holds this check',
+        );
+        const matches = screen.getByRole('region', {
+            name: 'Sanctions and PEP screening',
+        });
+        expect(matches).toHaveTextContent(
+            'SCR-00ABCDUN sanctions list: Sanctions Test PersonOpen on Exceptions',
+        );
+        expect(matches).toHaveTextContent(
+            'SCR-00EFGHPolitically exposed persons list: Exposed Test PersonConfirmed match',
+        );
+        expect(
+            screen.queryByRole('button', { name: 'Approve' }),
+        ).not.toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Send back' }));
+        const stage = screen.getByRole('form', {
+            name: 'Send this check back for changes',
+        });
+        expect(
+            within(stage).getByLabelText('Reason for the record'),
+        ).toHaveValue('');
+        expect(
+            within(stage).getByLabelText('National ID number'),
+        ).not.toBeChecked();
+    });
+
     it('shows the server refusal and only the actions the server sends', () => {
         inertia.errors = {
             form: 'This case changed since you opened it. Review it again.',
@@ -881,8 +1002,13 @@ describe('Compliance figures and decisions', () => {
         expect(screen.getByText('Sanctions hits')).toBeInTheDocument();
         expect(screen.getAllByText('Not connected')).toHaveLength(2);
         expect(
-            screen.getAllByText('Screening (KYC-R04) not built yet'),
-        ).toHaveLength(2);
+            screen.getByText('Transaction monitoring is not connected yet'),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText(
+                'Open sanctions or PEP matches, cleared on Exceptions',
+            ),
+        ).toBeInTheDocument();
         expect(screen.getByText('Avg 6.0h turnaround')).toBeInTheDocument();
 
         const jean = screen.getByRole('row', { name: /Jean Habimana/ });
@@ -892,7 +1018,7 @@ describe('Compliance figures and decisions', () => {
         ).toBeInTheDocument();
         expect(
             within(jean).getByText(
-                'Age, ID number, documents, selfie · no screening yet',
+                'Age, ID number, documents, selfie · sanctions and PEP screened hourly and before approval',
             ),
         ).toHaveAttribute(
             'title',

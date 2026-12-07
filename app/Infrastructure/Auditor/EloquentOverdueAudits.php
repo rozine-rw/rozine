@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Unfinished Flash Audits read from `audit_assignments`: their clock sits in the encrypted state,
- * so the open assignments are read and filtered here. A sealed report finishes the audit.
+ * so the open assignments are read and filtered here. A sealed report, or a sealed on-site visit, finishes the audit.
  */
 final class EloquentOverdueAudits implements OverdueAudits
 {
@@ -43,6 +43,24 @@ final class EloquentOverdueAudits implements OverdueAudits
             'status' => $row['status'], 'due_at' => $row['due_at']], $overdue);
     }
 
+    public function waitingForPartner(DateTimeInterface $at): array
+    {
+        $now = CarbonImmutable::instance($at)->utc();
+        $waiting = [];
+        AuditAssignment::query()->where('status', 'operations')->lazyById(100)->each(function (AuditAssignment $assignment) use ($now, &$waiting): void {
+            if ($this->due($assignment, $now)) {
+                return;
+            }
+            $waiting[] = ['id' => $assignment->id, 'business_id' => $assignment->business_id, 'status' => 'operations',
+                'due_at' => CarbonImmutable::parse($assignment->state['complete_by'] ?? $assignment->state['original_dispatch_at'])->utc()->toIso8601String()];
+        });
+        $businesses = DB::table('business_profiles')->whereIn('id', array_column($waiting, 'business_id'))
+            ->selectRaw("id, profile->>'name' AS name")->pluck('name', 'id')->all();
+        usort($waiting, fn (array $a, array $b): int => [$a['due_at'], $a['id']] <=> [$b['due_at'], $b['id']]);
+
+        return array_map(fn (array $row): array => [...$row, 'business' => (string) ($businesses[$row['business_id']] ?? 'Business'), 'partner' => null], $waiting);
+    }
+
     public function isFlashOverdue(string $assignmentId, DateTimeInterface $at): bool
     {
         $assignment = $this->unfinished()->whereKey($assignmentId)->first();
@@ -50,11 +68,19 @@ final class EloquentOverdueAudits implements OverdueAudits
         return $assignment !== null && $this->due($assignment, CarbonImmutable::instance($at)->utc());
     }
 
+    public function claimFlashOverdueAlert(string $assignmentId, DateTimeInterface $at): bool
+    {
+        return DB::table('flash_audit_overdue_alerts')->insertOrIgnore([
+            'assignment_id' => $assignmentId, 'alerted_at' => CarbonImmutable::instance($at)->utc(),
+        ]) === 1;
+    }
+
     /** @return Builder<AuditAssignment> */
     private function unfinished(): Builder
     {
         return AuditAssignment::query()->whereIn('status', self::OPEN)
-            ->whereNotExists(fn ($query) => $query->from('audit_reports')->whereColumn('audit_reports.assignment_id', 'audit_assignments.id')->where('audit_reports.status', 'sealed'));
+            ->whereNotExists(fn ($query) => $query->from('audit_reports')->whereColumn('audit_reports.assignment_id', 'audit_assignments.id')->where('audit_reports.status', 'sealed'))
+            ->whereNotExists(fn ($query) => $query->from('flash_audit_visits')->whereColumn('flash_audit_visits.assignment_id', 'audit_assignments.id')->where('flash_audit_visits.stage', 'sealed'));
     }
 
     private function due(AuditAssignment $assignment, CarbonImmutable $now): bool

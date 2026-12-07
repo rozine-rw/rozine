@@ -6,6 +6,7 @@ import type {
 import type { LegalDocumentText } from './legal';
 import type { Money } from './money';
 import type { OperationCommand, OperationResource } from './operation';
+import type { AuditorPerk, AuditorPerkCheck } from './perks';
 import type { RouteAction, RouteLink } from './routing';
 
 /**
@@ -400,6 +401,14 @@ export type AuditorActivity =
           /** Recorded variance, one decimal, or null when none was measured. */
           variance_pct: string | null;
       }
+    | {
+          kind: 'visit_sealed';
+          at: string;
+          business: string;
+          outcome: 'pass' | 'concern' | 'fail' | 'no_access';
+          /** Reopens the sealed job read-only. */
+          link: RouteLink;
+      }
     | { kind: 'report_published'; at: string; business: string; month: string }
     | {
           kind: 'repayment_received';
@@ -465,6 +474,42 @@ export type JobActions = {
     conflict: RouteAction;
 };
 
+/** The four questions a partner answers about a Business before their first job there (BRS v4.1 AUD-R01). */
+export type IndependenceAnswers = {
+    financial_interest: boolean;
+    role_tie: boolean;
+    family_or_business: boolean;
+    other: boolean;
+};
+
+/**
+ * What accepting an offer asks (Erastus, 4 Dec 2026): a declaration for a Business the partner has
+ * not declared at (or whose directors or owners changed since, `changed`), or one tick that nothing
+ * has changed since their current one. Null once accepted.
+ */
+export type OfferIndependence =
+    | {
+          step: 'declare';
+          answers: null;
+          declared_at: null;
+          changed: boolean;
+      }
+    | { step: 'confirm'; answers: IndependenceAnswers; declared_at: string };
+
+/** One of the partner's own declarations, on their profile; they may update it at any time. */
+export type AuditorDeclaration = {
+    business_id: string;
+    business: string;
+    revision: number;
+    /** Declared for the Business's current directors and owners. */
+    current: boolean;
+    answers: IndependenceAnswers;
+    conflict: boolean;
+    blocked: boolean;
+    declared_at: string | null;
+    update: RouteAction | null;
+};
+
 /**
  * A Flash Audit or monthly visit this partner is eligible for, offered by dispatch. A persisted
  * draft can lack any of its figures: each missing one is null and reads "—" or "Unavailable",
@@ -508,6 +553,8 @@ export type EligibleJob = {
     deadline: null;
     /** Offers are never shown as reassigned: always null. */
     reassigned_from: null;
+    /** What accepting asks: a declaration or a one-tick confirmation. */
+    independence: OfferIndependence | null;
     link: RouteLink;
     actions: JobActions;
     /**
@@ -666,6 +713,10 @@ export type AuditorJobsProps = AuditorPageContract &
 
 /** A statement the business submitted: its format, the Kigali day it arrived and, once its text was extracted, how many records it held. */
 export type FileDocument = {
+    /** Set once the work is the partner's: the statement opens in the in-app viewer. */
+    id?: string;
+    filename?: string;
+    open?: RouteLink;
     kind: 'statement';
     format: 'pdf' | 'csv';
     status: 'parsed' | 'present';
@@ -740,6 +791,8 @@ export type FileJob = {
     complete_by: string | null;
     /** Set when the file was reassigned to this partner; never shown, so no partner is named. */
     reassigned_from: string | null;
+    /** While offered: what accepting asks, a declaration or a one-tick confirmation. */
+    independence: OfferIndependence | null;
     /**
      * Where the sealed report stands, as Jobs shows it (#490): awaiting the Business's co-signature,
      * disputed, escalated or published. The file then shows that state and runs no countdown; null
@@ -788,6 +841,19 @@ export type AuditorFileProps = AuditorPageContract &
          * absent for any other engagement.
          */
         review?: StatementReviewFile | null;
+        /**
+         * A Flash audit worked on site (BRS v4.1 AUD-R07) when there is no audit report to start:
+         * check in, fieldwork, findings and seal. Null for any other job.
+         */
+        visit?: FlashVisit | null;
+        /** The business's address and contact, once the job is the partner's. */
+        site?: SiteContact | null;
+        /** The business's verified locations (BRS v4.1 MAP-R01), while the job is the partner's. */
+        pins?: BusinessPins | null;
+        /** The business's drafted or confirmed investor perks (BRS v4.1 PRK-R02), while the job is the partner's. */
+        perks?: AuditorPerk[] | null;
+        /** Claims to mark and pauses to lift at the visit (BRS v4.1 PRK-R06). */
+        perk_check?: AuditorPerkCheck | null;
     } & (
         | { file: BusinessFile; blocked: null }
         /** A blocking conflict: the file is withheld and only the partner's receipt remains. */
@@ -1683,6 +1749,7 @@ export type ProfileSection =
     | 'accreditation'
     | 'payout'
     | 'availability'
+    | 'independence'
     | 'telemetry'
     | 'security'
     | 'learn'
@@ -1739,6 +1806,8 @@ export type AuditorProfileProps = AuditorPageContract &
         /** Whether dispatch may offer work now; read with `availability.accepting`. */
         standing: DispatchStanding;
         availability: AuditorAvailability;
+        /** The partner's own independence declarations, each updatable at any time (4 Dec 2026). */
+        independence: AuditorDeclaration[];
         /**
          * Where the accreditation commands go: a first-time submission, a renewal and a withdrawal.
          * `allowed_actions` decides which are offered.
@@ -1839,11 +1908,136 @@ export type AuditorEngagementProps = {
     server_time: string;
     /** Null while no usable terms are published. */
     release: EngagementRelease | null;
+    /** Each document's body rendered from its Markdown, raw HTML stripped; null with no release. */
+    document_html: Record<EngagementDocumentKind, string> | null;
     acceptance: EngagementAcceptance | null;
     allowed_actions: EngagementAllowedAction[];
     actions: { accept: RouteAction | null };
     /** Eligible Flash Audits right now, for the Jobs tab badge; the web page sends none. */
     open_jobs: number;
-    links: AuditorAppLinks & OperationLookupLinks & { current: RouteLink };
+    links: AuditorAppLinks &
+        OperationLookupLinks & {
+            current: RouteLink;
+            /** Each document on a page of its own; null on the API or with no release. */
+            documents: Record<EngagementDocumentKind, RouteLink> | null;
+        };
     preview_outcome?: EngagementPreviewOutcome;
+};
+
+export type EngagementDocumentKind = 'master_services' | 'agreed_procedures';
+
+/**
+ * One engagement document on a page of its own (GET `/auditor/engagement/documents/{kind}`,
+ * `auditor.engagement.documents.show`), for reading in full and printing.
+ */
+export type AuditorEngagementDocumentProps = {
+    kind: EngagementDocumentKind;
+    document: { title: string; sha256: string; html: string };
+    version: string;
+    procedure_version: string;
+    synthetic: boolean;
+    accepted: boolean;
+    open_jobs: number;
+    links: AuditorAppLinks & { engagement: RouteLink };
+};
+
+/** The steps of a Flash audit worked on site, in order. */
+export type FlashVisitStep =
+    | 'accepted'
+    | 'checked_in'
+    | 'fieldwork'
+    | 'findings'
+    | 'sealed';
+
+export type FlashVisitOutcome = 'pass' | 'concern' | 'fail' | 'no_access';
+
+export type FlashVisitPhotoLabel = 'premises' | 'stock' | 'records' | 'other';
+
+export type FlashVisitFieldwork = {
+    /** Whole RWF, as digits. */
+    stock_counted: string | null;
+    stock_declared: string | null;
+    stock_note: string;
+    ledgers: 'reconciled' | 'exceptions' | null;
+    ledgers_note: string;
+};
+
+/** A Flash audit's on-site visit, as the partner's job page reads it. */
+export type FlashVisit = {
+    id: string | null;
+    revision: number;
+    step: FlashVisitStep;
+    outcome: FlashVisitOutcome | null;
+    check_in: {
+        at: string;
+        accuracy_m: number;
+        latitude: number;
+        longitude: number;
+    } | null;
+    fieldwork: FlashVisitFieldwork;
+    /** Counted less declared stock value, once both are entered. */
+    difference: string | null;
+    photos: {
+        id: string;
+        label: FlashVisitPhotoLabel;
+        captured_at: string;
+        distance_m: number;
+        url: string;
+    }[];
+    /** What still keeps the fieldwork open, by field. */
+    open_items: Record<string, string[]>;
+    findings: { outcome: 'pass' | 'concern' | 'fail'; summary: string } | null;
+    no_access: {
+        reason: 'closed' | 'refused' | 'not_found';
+        note: string;
+        at: string;
+    } | null;
+    timeline: {
+        step: 'checked_in' | 'fieldwork' | 'findings' | 'no_access' | 'sealed';
+        at: string;
+    }[];
+    sealed_at: string | null;
+    seal_sha256: string | null;
+    actions: { step: RouteAction; photo: RouteAction } | null;
+};
+
+export type SiteContact = {
+    province: string;
+    district: string;
+    sector: string;
+    cell: string;
+    street: string;
+    phone: string;
+    email: string;
+    /** The full address on one line. */
+    address: string;
+    map_url: string;
+    phone_url: string | null;
+    /** False when only the district is on file (a business registered before addresses were captured). */
+    complete: boolean;
+};
+
+/** A business site the Audit Partner pinned on site (BRS v4.1 MAP-R01). */
+export type PinnedSite = {
+    id: string;
+    label: string;
+    street: string;
+    district: string;
+    latitude: string;
+    longitude: string;
+    accuracy_m: number;
+    /** Whether the business sells directly to people here (PRK-R01). */
+    sells_direct: boolean;
+    pinned_at: string;
+    close: RouteAction;
+};
+
+/** The business's current verified locations and the route to pin another. */
+export type BusinessPins = {
+    business_id: string;
+    /** The business's district on file, offered first. */
+    district: string;
+    districts: string[];
+    sites: PinnedSite[];
+    pin: RouteAction;
 };

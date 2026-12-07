@@ -59,6 +59,7 @@ export function KycReview({
     } | null>(null);
     const [requestId] = useState(() => crypto.randomUUID());
     const { approve, reject } = review.actions;
+    const screening = review.screening ?? [];
 
     return (
         <>
@@ -204,6 +205,41 @@ export function KycReview({
                     ))}
                 </ol>
             </section>
+            {screening.length > 0 && (
+                <section
+                    aria-label={t('admin.kyc.screening.title')}
+                    className="mt-4 rounded-[11px] border border-[#e5484d] bg-[rgba(229,72,77,.06)] px-3.5 py-2.5"
+                >
+                    <h3 className="text-[12.5px] font-semibold text-[#c2292e] dark:text-rz-danger-text">
+                        {t('admin.kyc.screening.title')}
+                    </h3>
+                    <ul className="mt-1.5 space-y-1">
+                        {screening.map((match) => (
+                            <li
+                                key={match.reference}
+                                className="flex flex-wrap items-center gap-2 text-[12px] text-rz-body"
+                            >
+                                <span className="font-semibold text-rz-ink tabular-nums">
+                                    {match.reference}
+                                </span>
+                                <span className="flex-1">
+                                    {t('admin.kyc.screening.match', {
+                                        list: t(
+                                            `admin.kyc.screening.list.${match.list}`,
+                                        ),
+                                        entry: match.entry,
+                                    })}
+                                </span>
+                                <span className="rounded-full bg-[rgba(229,72,77,.12)] px-2 py-0.5 text-[11px] font-semibold text-[#c2292e] dark:text-rz-danger-text">
+                                    {t(
+                                        `admin.kyc.screening.status.${match.status}`,
+                                    )}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
             {review.blocked && review.status === 'submitted' && (
                 <p
                     role="alert"
@@ -248,7 +284,8 @@ export function KycReview({
                         stage.kind === 'reject' ? review.revisable : undefined
                     }
                     {...(stage.kind === 'reject' &&
-                        review.blocked && {
+                        review.blocked ===
+                            'IDENTITY_VERIFIED_FOR_ANOTHER_PERSON' && {
                             initialReason: t(
                                 `admin.kyc.blocked.${review.blocked}_reason`,
                             ),

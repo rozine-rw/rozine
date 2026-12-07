@@ -7,6 +7,7 @@ namespace App\Infrastructure\Identity;
 use App\Application\Identity\Contracts\InvestorDirectoryStore;
 use App\Models\InvestorVerification;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -30,13 +31,14 @@ final class EloquentInvestorDirectoryStore implements InvestorDirectoryStore
             $investors->where(fn (Builder $match) => $match->whereLike('name', $term)->orWhereLike('email', $term));
         }
         $totals = (clone $investors)->selectRaw("count(*) AS everyone, count(*) FILTER (WHERE kyc = 'verified') AS verified, count(*) FILTER (WHERE kyc = 'pending') AS pending,
-            count(*) FILTER (WHERE restricted) AS restricted, count(*) FILTER (WHERE verification_status = 'submitted' AND kyc <> 'verified') AS awaiting,
+            count(*) FILTER (WHERE restricted) AS restricted, count(*) FILTER (WHERE frozen) AS frozen, count(*) FILTER (WHERE verification_status = 'submitted' AND kyc <> 'verified') AS awaiting,
             coalesce(sum(portfolio), 0)::text AS aum")->first();
         match ($chip) {
             'verified', 'pending' => $investors->where('kyc', $chip),
             'restricted' => $investors->where('restricted', true),
-            // No KYC expiry or account freeze exists for Investors yet, so neither chip can match anyone.
-            'kyc_overdue', 'frozen' => $investors->whereRaw('false'),
+            'frozen' => $investors->where('frozen', true),
+            // No KYC expiry exists for Investors yet, so the chip cannot match anyone.
+            'kyc_overdue' => $investors->whereRaw('false'),
             default => null,
         };
         $matching = (clone $investors)->count();
@@ -45,7 +47,7 @@ final class EloquentInvestorDirectoryStore implements InvestorDirectoryStore
         return ['rows' => array_values(array_map(self::row(...), $investors->orderBy('party_id')->limit($limit)->get()->all())),
             'matching' => $matching,
             'counts' => ['all' => (int) ($totals->everyone ?? 0), 'verified' => (int) ($totals->verified ?? 0), 'pending' => (int) ($totals->pending ?? 0),
-                'kyc_overdue' => 0, 'frozen' => 0, 'restricted' => (int) ($totals->restricted ?? 0)],
+                'kyc_overdue' => 0, 'frozen' => (int) ($totals->frozen ?? 0), 'restricted' => (int) ($totals->restricted ?? 0)],
             'awaiting_review' => (int) ($totals->awaiting ?? 0), 'aum' => (string) ($totals->aum ?? '0')];
     }
 
@@ -79,7 +81,8 @@ final class EloquentInvestorDirectoryStore implements InvestorDirectoryStore
                 $version = (array) $version;
 
                 return ['id' => (string) $version['id'], 'at' => (string) $version['created_at'], 'actor' => (string) ($version['name'] ?? ''),
-                    'command' => (string) $version['command'], 'reason' => $version['reason'] === null ? null : (string) $version['reason']];
+                    'command' => (string) $version['command'], // The column is encrypted at rest (the model's cast), so this raw read decrypts it (QA #893).
+                    'reason' => $version['reason'] === null ? null : Crypt::decryptString((string) $version['reason'])];
             })->all())];
     }
 
@@ -91,16 +94,19 @@ final class EloquentInvestorDirectoryStore implements InvestorDirectoryStore
     }
 
     /**
-     * Every Party with an Investor membership or an Investor verification case, one row each. A case
-     * made for Business or Auditor access is not an Investor. KYC is verified once the verified-person
+     * Every Party with an Investor membership that is not revoked, or an Investor verification case and
+     * no Investor membership yet, one row each. A case made for Business or Auditor access is not an
+     * Investor, and neither is someone whose Investor role ended when they switched to another role. KYC is verified once the verified-person
      * writer has set the Party verified, rejected while the case's last decision stands, and pending
      * otherwise.
      */
     private function investors(): Builder
     {
         return DB::table('parties')->leftJoin('investor_verifications AS iv', 'iv.party_id', '=', 'parties.id')
-            ->where(fn (Builder $investor) => $investor->where('iv.purpose', 'investor')->orWhereExists(fn (Builder $membership) => $membership->selectRaw('1')
-                ->from('role_memberships')->whereColumn('role_memberships.party_id', 'parties.id')->where('role_memberships.role', 'investor')))
+            ->where(fn (Builder $investor) => $investor->whereExists(fn (Builder $membership) => $membership->selectRaw('1')->from('role_memberships')
+                ->whereColumn('role_memberships.party_id', 'parties.id')->where('role_memberships.role', 'investor')->where('role_memberships.status', '<>', 'revoked'))
+                ->orWhere(fn (Builder $applicant) => $applicant->where('iv.purpose', 'investor')->whereNotExists(fn (Builder $membership) => $membership->selectRaw('1')
+                    ->from('role_memberships')->whereColumn('role_memberships.party_id', 'parties.id')->where('role_memberships.role', 'investor'))))
             ->selectRaw("parties.id AS party_id, iv.id AS verification_id, iv.status AS verification_status,
                 coalesce((SELECT u.name FROM users u WHERE u.party_id = parties.id ORDER BY u.id LIMIT 1), '') AS name,
                 coalesce((SELECT u.email FROM users u WHERE u.party_id = parties.id ORDER BY u.id LIMIT 1), '') AS email,
@@ -110,7 +116,9 @@ final class EloquentInvestorDirectoryStore implements InvestorDirectoryStore
                 (SELECT count(*) FROM primary_holdings h WHERE h.party_id = parties.id) AS holdings,
                 (SELECT count(DISTINCT c.business_id) FROM primary_holdings h JOIN business_campaigns c ON c.id = h.business_campaign_id WHERE h.party_id = parties.id) AS businesses,
                 EXISTS (SELECT 1 FROM investor_account_restrictions r WHERE r.party_id = parties.id AND r.effective_at <= now()
-                    AND (r.expires_at IS NULL OR r.expires_at > now())) AS restricted");
+                    AND (r.expires_at IS NULL OR r.expires_at > now())) AS restricted,
+                EXISTS (SELECT 1 FROM account_freezes f WHERE f.party_id = parties.id AND f.action = 'freeze' AND NOT EXISTS (SELECT 1 FROM account_freezes l
+                    WHERE l.party_id = f.party_id AND (l.created_at, l.id) > (f.created_at, f.id))) AS frozen");
     }
 
     /** @return DirectoryRow */
@@ -126,6 +134,6 @@ final class EloquentInvestorDirectoryStore implements InvestorDirectoryStore
         return ['party_id' => (string) $row['party_id'], 'name' => (string) $row['name'], 'email' => (string) $row['email'], 'kyc' => $kyc,
             'verification_id' => $row['verification_id'] === null ? null : (string) $row['verification_id'],
             'wallet' => (string) $row['wallet'], 'portfolio' => (string) $row['portfolio'], 'holdings' => (int) $row['holdings'],
-            'businesses' => (int) $row['businesses'], 'restricted' => (bool) $row['restricted']];
+            'businesses' => (int) $row['businesses'], 'restricted' => (bool) $row['restricted'], 'frozen' => (bool) $row['frozen']];
     }
 }

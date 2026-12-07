@@ -11,24 +11,29 @@ use Illuminate\Http\Resources\Json\JsonResource;
 /**
  * The designed Audit Partner network (`admin/parties`, kind auditor) from live records: the four
  * figures, the chips with their counts, the first sixty matches and one partner's 360 with their
- * licence, engagements and accreditation history. Fields the platform does not record yet are not
- * invented: no firm, ICPAR member ID or district is captured, no on-time record is kept and no audit
- * fee has been paid, so those read null; no partner can be frozen. A licence waiting for review
+ * licence, engagements and accreditation history. A row's district is the district of the partner's
+ * registered address (#824). Fields the platform does not record yet are not invented: no firm or
+ * ICPAR member ID is captured, no report deadline is kept to judge on-time filing and no audit fee
+ * has been paid, so those read null; no partner can be frozen. A licence waiting for review
  * carries verify and reject, which run the accreditation review that already exists. Every licence
  * waiting for review is also queued above the directory, as the design's ICPAR verification desk
  * (a first licence) and partner change requests (a renewal): approving or rejecting one opens that
- * partner's 360 on the decision's reason stage, since every decision carries a reason. The 360
+ * partner's 360 on the decision's reason stage, since every decision carries a reason. A staff
+ * freeze (#812) marks the row and its 360, where Compliance and Super-admins freeze or reactivate. The 360
  * shows the partner's registered address and the districts they accept, which dispatch matches a
- * Business's district against; nothing about it needs staff verification (Erastus, 24 Nov 2026).
+ * Business's district against; nothing about it needs staff verification (Erastus, 24 Nov 2026). Staff who verify partners
+ * also see every independence declaration the partner made, with its versions, and block, lift or flag one (4 Dec 2026).
  *
  * @phpstan-import-type DirectoryRow from \App\Application\Auditor\Contracts\AuditorDirectoryStore
  * @phpstan-import-type Counts from \App\Application\Auditor\Contracts\AuditorDirectoryStore
  * @phpstan-import-type Detail from \App\Application\Auditor\Contracts\AuditorDirectoryStore
  * @phpstan-import-type QueueEntry from \App\Application\Auditor\Contracts\AuditorDirectoryStore
+ * @phpstan-import-type Fields from StaffAccountFreezeResource
+ * @phpstan-import-type Declaration from \App\Application\Auditor\Contracts\AuditAssignmentStore
  *
  * @phpstan-type Page array{
  *     rows: list<DirectoryRow>, matching: int, counts: Counts, licences_expiring: int, active_audits: int, chip: string, search: string,
- *     queue: list<QueueEntry>, partner: Detail|null, coverage?: array{accepting: bool, districts: list<string>, max_jobs_per_week: int, address: array<string, string>|null}|null, decide: 'approve'|'reject'|null, roles: list<string>, permissions: list<string>
+ *     queue: list<QueueEntry>, partner: Detail|null, freeze?: Fields|null, frozen?: list<string>, coverage?: array{accepting: bool, districts: list<string>, max_jobs_per_week: int, address: array<string, string>|null}|null, independence?: list<Declaration>|null, decide: 'approve'|'reject'|null, roles: list<string>, permissions: list<string>
  * }
  */
 class StaffAuditorDirectoryResource extends JsonResource
@@ -61,6 +66,9 @@ class StaffAuditorDirectoryResource extends JsonResource
         $counts = $page['counts'];
         $name = (string) $request->user()?->name;
         $verify = ! $request->routeIs('api.*') || $request->user()?->tokenCan('staff:auditors:verify') === true;
+        // The console reviews a licence on the partner's own page (Erastus, 3 Dec 2026); the API keeps the directory's 360.
+        $review = fn (string $partyId, array $decide = []): array => $prefix === ''
+            ? ['url' => route('staff.auditors.show', ['auditor' => $partyId, ...$decide], false), 'method' => 'get'] : $link([...$position, 'auditor' => $partyId, ...$decide]);
 
         return ['contract_version' => 'staff-auditor-directory-v1', 'server_time' => now()->toIso8601String(),
             'viewer' => ['id' => (string) $request->user()?->getAuthIdentifier(), 'name' => $name, 'email' => (string) $request->user()?->email,
@@ -75,14 +83,19 @@ class StaffAuditorDirectoryResource extends JsonResource
                 'active' => $chip === $page['chip']], self::CHIPS),
             'filters' => [], 'shown' => count($page['rows']), 'total' => $page['matching'],
             'directory' => ['kind' => 'auditor', 'rows' => array_map(fn (array $row): array => ['id' => $row['party_id'], 'name' => $row['name'],
-                'firm' => null, 'licence' => $row['licence'], 'district' => null, 'active_engagements' => $row['active_engagements'],
-                'on_time_pct' => null, 'share_mtd' => null, 'standing' => $row['standing'], 'frozen' => false,
+                'firm' => null, 'licence' => $row['licence'], 'district' => $row['district'], 'active_engagements' => $row['active_engagements'],
+                'on_time_pct' => null, 'share_mtd' => null, 'standing' => $row['standing'], 'frozen' => in_array($row['party_id'], $page['frozen'] ?? [], true),
                 'link' => $link([...$position, 'auditor' => $row['party_id']])], $page['rows'])],
-            'desk' => self::queue(array_filter($page['queue'], fn (array $entry): bool => ! $entry['renewal']), $link, $position, $verify),
-            'requests' => self::queue(array_filter($page['queue'], fn (array $entry): bool => $entry['renewal']), $link, $position, $verify),
-            'party' => $page['partner'] === null ? null : [...self::partner($page['partner'], $link($position), $verify ? $prefix : null, $page['decide']),
+            'desk' => self::queue(array_filter($page['queue'], fn (array $entry): bool => ! $entry['renewal']), $review, $verify),
+            'requests' => self::queue(array_filter($page['queue'], fn (array $entry): bool => $entry['renewal']), $review, $verify),
+            'party' => $page['partner'] === null ? null : [...self::withFreeze(self::partner($page['partner'], $link($position), $verify ? $prefix : null, $page['decide'],
+                $prefix === '' ? ['url' => route('staff.auditors.show', ['auditor' => $page['partner']['row']['party_id']], false), 'method' => 'get'] : null),
+                (new StaffAccountFreezeResource(['party_id' => $page['partner']['row']['party_id'], 'fields' => $page['freeze'] ?? null, 'permissions' => $page['permissions']]))->resolve($request)),
                 'coverage' => ($page['coverage'] ?? null) === null ? null : [...$page['coverage'],
-                    'address_line' => $page['coverage']['address'] === null ? null : self::addressLine($page['coverage']['address'])]]];
+                    'address_line' => $page['coverage']['address'] === null ? null : self::addressLine($page['coverage']['address'])],
+                'independence' => ($page['independence'] ?? null) === null ? null : array_map(fn (array $row): array => [...$row,
+                    'rule' => ['url' => route('staff.auditors.independence.rule', ['auditor' => $page['partner']['row']['party_id'], 'business' => $row['business_id']], false),
+                        'method' => 'post']], $page['independence'])]];
     }
 
     /**
@@ -90,17 +103,16 @@ class StaffAuditorDirectoryResource extends JsonResource
      * who may decide, that 360's approve or reject reason stage.
      *
      * @param  array<int, QueueEntry>  $entries
-     * @param  Closure(array<string, string>): array{url: string, method: string}  $link
-     * @param  array<string, string>  $position
+     * @param  Closure(string, array<string, string>=): array{url: string, method: string}  $review
      * @return list<array<string, mixed>>
      */
-    private static function queue(array $entries, Closure $link, array $position, bool $verify): array
+    private static function queue(array $entries, Closure $review, bool $verify): array
     {
         return array_values(array_map(fn (array $entry): array => ['id' => $entry['party_id'], 'name' => $entry['name'], 'licence' => $entry['licence'],
             'expires_on' => $entry['expires_on'], 'submitted_at' => $entry['submitted_at'],
-            'links' => ['review' => $link([...$position, 'auditor' => $entry['party_id']]),
-                ...($verify ? ['approve' => $link([...$position, 'auditor' => $entry['party_id'], 'decide' => 'approve']),
-                    'reject' => $link([...$position, 'auditor' => $entry['party_id'], 'decide' => 'reject'])] : [])]], $entries));
+            'links' => ['review' => $review($entry['party_id']),
+                ...($verify ? ['approve' => $review($entry['party_id'], ['decide' => 'approve']),
+                    'reject' => $review($entry['party_id'], ['decide' => 'reject'])] : [])]], $entries));
     }
 
     /**
@@ -108,9 +120,10 @@ class StaffAuditorDirectoryResource extends JsonResource
      * @param  array{url: string, method: string}  $close
      * @param  string|null  $prefix  the route prefix for licence decisions, or null when the viewer may not decide
      * @param  'approve'|'reject'|null  $decide  the decision the queue opened the 360 on, if any
+     * @param  array{url: string, method: string}|null  $workspace  the partner's own page, in the console
      * @return array<string, mixed>
      */
-    private static function partner(array $partner, array $close, ?string $prefix, ?string $decide): array
+    private static function partner(array $partner, array $close, ?string $prefix, ?string $decide, ?array $workspace): array
     {
         $row = $partner['row'];
         $licence = $partner['licence'];
@@ -129,9 +142,23 @@ class StaffAuditorDirectoryResource extends JsonResource
             'licence' => $licence === null ? null : ['member_id' => null, 'licence' => $licence['licence'], 'expires_on' => $licence['expires_on'],
                 'district' => null, 'state' => $licence['state'],
                 'review' => $licence['submission_id'] === null ? null : ['revision' => $licence['revision'], 'submission_id' => $licence['submission_id']]],
-            'freeze' => null, 'release_blocked' => null, 'restrictions' => [], 'links' => ['close' => $close],
+            'freeze' => null, 'release_blocked' => null, 'restrictions' => [], 'links' => ['close' => $close, ...($workspace === null ? [] : ['workspace' => $workspace])],
             'actions' => $waiting ? ['verify_licence' => $decision('approve'), 'reject_licence' => $decision('reject')] : (object) [],
             'stage' => $waiting && $decide !== null ? ($decide === 'approve' ? 'verify_licence' : 'reject_licence') : null];
+    }
+
+    /**
+     * The partner's 360 with its freeze fields; the licence decisions and the freeze command sit side by side.
+     *
+     * @param  array<string, mixed>  $partner
+     * @param  array<string, mixed>  $freeze
+     * @return array<string, mixed>
+     */
+    private static function withFreeze(array $partner, array $freeze): array
+    {
+        $actions = [...(array) $partner['actions'], ...(array) $freeze['actions']];
+
+        return [...$partner, ...$freeze, 'actions' => $actions === [] ? (object) [] : $actions];
     }
 
     /**

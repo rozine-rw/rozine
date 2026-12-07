@@ -28,7 +28,7 @@ final class EloquentAccountClosures implements AccountClosures
     /** The placeholder sign-in email a closed account keeps, so its own address can register again. */
     public const RELEASED_EMAIL = 'closed-account-%d@closed.rozine.invalid';
 
-    private const INVESTOR_BUCKETS = ['investor_available', 'investor_held', 'investor_committed', 'investor_withdrawing'];
+    private const INVESTOR_BUCKETS = ['investor_available', 'investor_held', 'investor_committed', 'investor_withdrawing', 'investor_sale_proceeds'];
 
     public function __construct(private NoteRepayments $notes) {}
 
@@ -265,6 +265,7 @@ final class EloquentAccountClosures implements AccountClosures
 
         $inReview = DB::table('business_applications')->where('business_id', $businessId)->where('status', 'submitted')
             ->whereNotExists(fn ($query) => $query->from('business_application_releases')->whereColumn('business_application_releases.business_application_id', 'business_applications.id'))
+            ->whereNotExists(fn ($query) => $query->from('business_application_closures')->whereColumn('business_application_closures.business_application_id', 'business_applications.id'))
             ->exists();
         if ($inReview) {
             $blockers[] = self::blocker('BUSINESS_APPLICATION_IN_REVIEW', 'business', $businessId);
