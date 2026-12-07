@@ -354,10 +354,10 @@ final class EloquentDisbursementStore implements DisbursementStore
                 effectiveAt: $final->effective_at, effectiveDate: $schedule->effectiveDate, dueDates: $schedule->dueDates);
             $this->funding->issue($campaign, new IssueInstruction($closingId, $disbursement->id, $intent->operation_id, $effectiveAt,
                 $schedule->effectiveDate, $schedule->dueDates, $recordedAt->toIso8601String()));
-            // The platform fee is earned once the note is issued (BRS v2.0 SVC-R01); a disbursement
-            // opened before the fee rule carries none.
+            // The platform fee is earned once the note is issued (SVC-R01), at the rate the disbursement
+            // was opened under; a disbursement opened before the fee rule carries none.
             $disbursement->fee_version === null || $this->fees->post($disbursement->id, $disbursement->business_id, $closingId, $intent->operation_id,
-                PlatformFee::of($disbursement->amount), $this->auditPartners->forCampaign($disbursement->business_campaign_id));
+                PlatformFee::of($disbursement->amount, $disbursement->fee_version), $this->auditPartners->forCampaign($disbursement->business_campaign_id));
             // What the Business was sent leaves disbursement settlement for the provider (QA #663).
             $this->payouts->post($disbursement->business_id, $closingId, $intent->operation_id, (string) $intent->amount);
             $this->appendEvent($disbursement, $state->revision + 1, 'succeeded', null, null, null, ['closing_id' => $closingId]);
@@ -406,7 +406,7 @@ final class EloquentDisbursementStore implements DisbursementStore
         $disbursement = new Disbursement;
         $disbursement->forceFill(['business_campaign_id' => $campaign->campaignId, 'business_id' => $campaign->businessId,
             'exposure_reservation_id' => $campaign->exposureReservationId, 'amount' => $campaign->principal, 'currency' => 'RWF',
-            'platform_fee' => (string) $fee->fee, 'audit_partner_fee' => (string) $fee->auditPartnerShare, 'fee_version' => PlatformFee::VERSION,
+            'platform_fee' => (string) $fee->fee, 'audit_partner_fee' => (string) $fee->auditPartnerShare, 'fee_version' => $fee->version,
             'commitments_digest' => $campaign->commitmentsDigest(), 'commitment_count' => count($campaign->commitments),
             'term_months' => $campaign->termMonths, 'funded_at' => $campaign->fundedAt, 'environment' => $this->environment(),
             'payload' => $payload, 'sha256' => hash('sha256', $this->json->encode($payload)), 'created_at' => now('UTC')])->save();

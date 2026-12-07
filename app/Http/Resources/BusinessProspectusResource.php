@@ -8,13 +8,16 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * The Listing Builder page: the prospectus inputs, the facts the Business cannot edit with the 3%
+ * The Listing Builder page: the prospectus inputs, the facts the Business cannot edit with the 2%
  * platform fee worked out, every gate with its fix, and the save and sign actions the actor may use.
  *
  * @phpstan-import-type Prospectus from \App\Application\Business\Contracts\BusinessProspectuses
  */
 class BusinessProspectusResource extends JsonResource
 {
+    /** The 2% platform fee (BRS v4.1 FEE-R01) in basis points; a test holds it equal to the domain's rate. */
+    public const int PLATFORM_FEE_BPS = 200;
+
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
@@ -23,7 +26,7 @@ class BusinessProspectusResource extends JsonResource
         $route = ['business' => $page['business_id'], 'application' => $page['application_id']];
         $home = ['url' => route('business.show', ['business' => $page['business_id']], false), 'method' => 'get'];
         $facts = $page['facts'];
-        $fee = $facts === null ? null : (string) intdiv((int) $facts['principal'] * 3, 100);
+        $fee = $facts === null ? null : (string) intdiv((int) $facts['principal'] * self::PLATFORM_FEE_BPS, 10000);
 
         return ['contract_version' => 'business-prospectus-v1', 'server_time' => now()->toIso8601String(), 'sections' => $page['sections'],
             'shell_links' => ['home' => $home, 'launcher' => ['url' => route('dashboard', [], false), 'method' => 'get'], ...BusinessHomeResource::tabs($request, $page['business_id'])],

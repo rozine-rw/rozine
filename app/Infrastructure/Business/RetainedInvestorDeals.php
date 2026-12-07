@@ -133,7 +133,8 @@ final class RetainedInvestorDeals implements InvestorDealCatalogue
             }, 'restriction' => null,
             'clock' => ['starts_at' => $payload['recorded_at'], 'expires_at' => $payload['expires_at']],
             'listing_fee' => $payload['listing_fee'], 'story' => $draft['story'],
-            'rate_pct' => $payload['quote']['rate_pct'], 'term_months' => $payload['quote']['term_months']];
+            // Investors earn the Business's rate less the 2-point spread (BRS v4.1 UW-R05); a quote priced before v4.1 has no spread.
+            'rate_pct' => $payload['quote']['investor_rate_pct'] ?? $payload['quote']['rate_pct'], 'term_months' => $payload['quote']['term_months']];
         if (! $detail) {
             return $card;
         }

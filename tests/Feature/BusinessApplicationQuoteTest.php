@@ -41,8 +41,9 @@ it('publishes one immutable replayable quote with a minimal public offer and exa
         ->and($result['data']['quote']['principal']['amount'])->toBe('10800000')
         ->and($result['data']['quote']['offered_principal']['amount'])->toBe('10800000')
         ->and($result['data']['quote']['requested_principal']['amount'])->toBe('12000000')
-        ->and($result['data']['quote']['rate_pct'])->toBe('11.1')
-        ->and($result['data']['quote']['total']['amount'])->toBe('11998800')
+        ->and($result['data']['quote']['rate_pct'])->toBe('14.5')
+        ->and($result['data']['quote']['investor_rate_pct'])->toBe('12.5')
+        ->and($result['data']['quote']['total']['amount'])->toBe('12366000')
         ->and($result['data']['quote']['schedule'])->toHaveCount(6)
         ->and($result['data']['quote']['schedule'][5]['instalment'])->toBe(6)
         ->and(BusinessQuoteFixture::evaluate($fixture, request: $request))->toBe($result)
@@ -127,7 +128,7 @@ it('keeps the original request and maximum offer when publishing a lower accepte
         ->and($lower['data']['quote']['offered_principal']['amount'])->toBe('10800000')
         ->and($lower['data']['quote']['requested_principal']['amount'])->toBe('12000000')
         ->and($lower['data']['quote']['repeat_growth_limit'])->toBeNull()
-        ->and($lower['data']['quote']['interest']['amount'])->toBe('555000')
+        ->and($lower['data']['quote']['interest']['amount'])->toBe('725000')
         ->and($lower['data']['quote']['quote_id'])->not->toBe($first['data']['quote']['quote_id'])
         ->and(BusinessQuoteFixture::quote($fixture))->toEqual($lower['data']['quote']);
     expect(BusinessApplicationQuote::query()->where('revision', 1)->firstOrFail()->payload['result']['capacity']['offer']['principal']['amount'])->toBe('10800000');

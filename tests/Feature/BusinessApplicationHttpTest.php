@@ -81,22 +81,22 @@ it('creates and resumes the same application using the supplied next route acros
     expect(BusinessApplication::query()->count())->toBe(1)->and(BusinessApplicationVersion::query()->count())->toBe(1);
 });
 
-it('cannot select the disconnected v4.1 model through client supplied quote policy fields', function (): void {
+it('prices from the server\'s BRS v4.1 table whatever quote policy fields the client supplies', function (): void {
     $fixture = QuoteFixture::make();
     Sanctum::actingAs($fixture['audit']['authority']['users'][0], ['business:read', 'business:command']);
     $path = '/api/v1/business/'.$fixture['audit']['business'].'/applications/'.$fixture['application']->id;
     $page = $this->getJson($path)->assertOk()->json('data');
     $before = LedgerEntry::query()->count();
     $body = [...applicationHttpEnvelope(2), 'target' => '12000000', 'term_months' => 6, 'evidence_version' => $page['evidence']['version'],
-        'money_model' => 'brs-4.1', 'policy_version' => 'brs-4.1-uw-r05', 'pricing_label' => 'Strong',
-        'business_rate' => '14.5', 'investor_return_rate' => '12.5', 'platform_fee_percent' => '2', 'investor_earnings_fee_percent' => '0'];
+        'money_model' => 'legacy', 'policy_version' => 'brs-2.0-uw-r05', 'pricing_label' => 'Distressed',
+        'business_rate' => '10.0', 'investor_return_rate' => '10.0', 'platform_fee_percent' => '3', 'investor_earnings_fee_percent' => '15'];
     $first = $this->postJson($path.'/evaluate', $body)->assertOk()->assertJsonPath('code', 'APPLICATION_EVALUATED')
-        ->assertJsonPath('data.quote.rate_pct', '11.1')->assertJsonPath('data.quote.total.amount', '11998800')->json();
+        ->assertJsonPath('data.quote.rate_pct', '14.5')->assertJsonPath('data.quote.investor_rate_pct', '12.5')->assertJsonPath('data.quote.total.amount', '12366000')->json();
     $quote = BusinessApplicationQuote::query()->sole();
     expect($quote->payload['result']['policy_version'])->toBe(FlatReturnPricing::POLICY_VERSION)
         ->and($quote->payload['result']['calculation_version'])->toBe(ApplicationUnderwriting::VERSION)
         ->and(LedgerEntry::query()->count())->toBe($before);
-    $this->postJson($path.'/evaluate', [...$body, 'money_model' => 'legacy', 'business_rate' => '0'])->assertOk()
+    $this->postJson($path.'/evaluate', [...$body, 'money_model' => 'brs-4.1', 'business_rate' => '16.0'])->assertOk()
         ->assertJsonPath('operation_id', $first['operation_id'])->assertJsonPath('data', $first['data']);
     $this->assertDatabaseCount('business_application_quotes', 1);
 });
@@ -109,19 +109,19 @@ it('executes save evaluate lower selection review submit and immutable lookup wi
     $this->withToken($token);
     $path = '/api/v1/business/'.$fixture['audit']['business'].'/applications/'.$fixture['application']->id;
     $page = $this->getJson($path)->assertOk()->assertJsonPath('data.evidence.period.months', 36)
-        ->assertJsonPath('data.evidence.totals.revenue.amount', '144000000')->assertJsonPath('data.evidence.years.0.months', 4)
+        ->assertJsonPath('data.evidence.totals.revenue.amount', '147312000')->assertJsonPath('data.evidence.years.0.months', 4)
         ->assertJsonPath('data.evidence.existing_debt.amount', '0')->assertJsonPath('data.evidence.debt_verified', false)
         ->assertJsonPath('data.evidence.eligibility.status', 'eligible')->json('data');
     $save = $this->postJson($path.'/save', [...applicationHttpEnvelope(2), ...DraftFixture::fields('12000000')])->assertOk()
         ->assertJsonPath('data.quote', null)->assertJsonPath('data.acceptance.required_signatures', 1)->json();
     $evaluate = [...applicationHttpEnvelope($save['revision']), 'target' => '12000000', 'term_months' => 6, 'evidence_version' => $page['evidence']['version']];
     $quote = $this->postJson($path.'/evaluate', $evaluate)->assertOk()->assertJsonPath('code', 'APPLICATION_EVALUATED')
-        ->assertJsonPath('data.quote.principal.amount', '10800000')->assertJsonPath('data.quote.rate_pct', '11.1')
+        ->assertJsonPath('data.quote.principal.amount', '10800000')->assertJsonPath('data.quote.rate_pct', '14.5')
         ->assertJsonPath('data.quote.rate_basis.band', 'strong')->assertJsonPath('data.quote.reserve', null)
         ->assertJsonPath('allowed_actions', ['application.save', 'application.evaluate'])->json();
     $lower = $this->postJson($path.'/evaluate', [...$evaluate, ...applicationHttpEnvelope($quote['revision']), 'accepted_principal' => '5000000'])
         ->assertOk()->assertJsonPath('data.quote.principal.amount', '5000000')->assertJsonPath('data.quote.offered_principal.amount', '10800000')
-        ->assertJsonPath('data.quote.total.amount', '5555000')->json();
+        ->assertJsonPath('data.quote.total.amount', '5725000')->json();
     $review = $this->postJson($path.'/save', [...applicationHttpEnvelope($lower['revision']), ...DraftFixture::fields('12000000'), 'step' => 'review'])
         ->assertOk()->assertJsonPath('data.quote.quote_id', $lower['data']['quote']['quote_id'])->json();
     $this->getJson($path)->assertOk()->assertJsonPath('data.step', 'review')->assertJsonCount(2, 'data.acceptance.documents');

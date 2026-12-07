@@ -60,7 +60,7 @@ it('shows each fee stream earned, swept and awaiting the sweep, and what each Au
             ->and($row['awaiting'])->toBe($row['earned']);
     }
     expect($props['partner_pay'])->toBe([['party_id' => $credit->auditor_party_id, 'name' => $partner->name, 'credits' => 1,
-        'owed' => ['currency' => 'RWF', 'amount' => '129600'], 'paid' => ['currency' => 'RWF', 'amount' => '0'], 'hold' => null,
+        'owed' => ['currency' => 'RWF', 'amount' => '86400'], 'paid' => ['currency' => 'RWF', 'amount' => '0'], 'hold' => null,
         'actions' => ['hold' => ['url' => '/admin/finance/partner-pay/'.$credit->auditor_party_id.'/hold', 'method' => 'post']]]]);
 
     // A period narrows the revenue figures, never the sweep, which counts since the ledger began.
@@ -91,7 +91,7 @@ it('holds an Audit Partner\'s pay with a reason, shows who and why, and releases
         ->and($row['hold']['at'])->toBeString()->not->toBe('')
         ->and($row['actions'])->toBe(['release' => ['url' => '/admin/finance/partner-pay/'.$partyId.'/release', 'method' => 'post']])
         // Holding moves no money: the partner is still owed the same.
-        ->and($row['owed'])->toBe(['currency' => 'RWF', 'amount' => '129600']);
+        ->and($row['owed'])->toBe(['currency' => 'RWF', 'amount' => '86400']);
 
     $this->actingAs($this->treasury)->post(route('staff.partner-pay.release', ['party' => $partyId]), ($this->body)('ICPAR renewed the licence.'))
         ->assertSessionHasNoErrors();

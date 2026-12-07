@@ -11,6 +11,8 @@ it('installs terminal failure behind caller gates without occupying an in-flight
     // The later migrations that rebind the ledger kinds come off before them, so the platform fee's re-install cannot leave an older ledger behind.
     $later = [
         // The sale proceeds wallet rebinds the ledger accounts and sources last, so it comes off first and goes back last.
+        // The BRS v4.1 money model rebinds the fee and ledger checks last, so it comes off first and goes back last.
+        require database_path('migrations/2026_12_07_120000_add_brs_v41_money_model.php'),
         require database_path('migrations/2026_12_05_040000_add_sale_proceeds_wallet.php'),
         require database_path('migrations/2026_12_03_190000_add_ledger_corrections.php'),
         require database_path('migrations/2026_11_19_200000_allow_concurrent_secondary_reservations.php'),

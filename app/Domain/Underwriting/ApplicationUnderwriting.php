@@ -20,7 +20,7 @@ use Brick\Math\BigRational;
  */
 final class ApplicationUnderwriting
 {
-    public const VERSION = 'application-underwriting-3-brs-4.1-counteroffer';
+    public const VERSION = 'application-underwriting-4-brs-4.1-rate-table';
 
     public function __construct(
         private CashFlowEvidence $evidence,
@@ -69,7 +69,7 @@ final class ApplicationUnderwriting
         if ($score['rating'] === null) {
             return [...$result, 'code' => 'UNDERWRITING_EVIDENCE_REQUIRED'];
         }
-        $pricing = $this->pricing->calculate($score['rating'], $inputs['tenor_months']);
+        $pricing = $this->pricing->calculate($score['band'], $inputs['tenor_months']);
         $rate = BigRational::ofFraction($pricing['fraction']['numerator'], $pricing['fraction']['denominator']);
         $result['pricing'] = $pricing;
         $monthly = array_column($facts['repeat_projections'], 'cfads');

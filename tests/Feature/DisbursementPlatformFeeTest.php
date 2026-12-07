@@ -48,25 +48,25 @@ it('sends the Business its raise less the fee, posts the fee once on issue and t
     $closing = DisbursementClosing::query()->where('disbursement_id', $disbursement->id)->sole();
 
     expect([$disbursement->amount, $disbursement->platform_fee, $disbursement->audit_partner_fee, $disbursement->fee_version])
-        ->toBe(['10800000', '324000', '129600', 'brs-2.0-fee-r01'])
-        ->and($intent->amount)->toBe('10476000')
+        ->toBe(['10800000', '216000', '86400', 'brs-4.1-fee-r01-r02'])
+        ->and($intent->amount)->toBe('10584000')
         ->and($closing->kind)->toBe('issued');
 
     $entry = LedgerEntry::query()->where('kind', 'disbursement_platform_fee')->sole();
     expect([$entry->source_type, $entry->source_id, $entry->origin_operation_id])->toBe(['disbursement_closing', $closing->id, $intent->operation_id])
         ->and(DB::table('business_wallets')->where('id', $entry->wallet_id)->value('business_id'))->toBe($campaign->businessId)
-        ->and(platformFeeLines($entry->id))->toBe(['audit_partner_fee_payable' => '-129600', 'disbursement_settlement' => '324000', 'platform_fee_revenue' => '-194400']);
+        ->and(platformFeeLines($entry->id))->toBe(['audit_partner_fee_payable' => '-86400', 'disbursement_settlement' => '216000', 'platform_fee_revenue' => '-129600']);
     $credit = AuditPartnerCredit::query()->sole();
     $report = DB::table('audit_reports')->where('status', 'sealed')
         ->where('application_id', DB::table('business_campaigns')->where('id', $campaign->campaignId)->value('business_application_id'))->sole();
-    expect([$credit->disbursement_id, $credit->ledger_entry_id, $credit->amount, $credit->kind])->toBe([$disbursement->id, $entry->id, '129600', 'platform_fee_share'])
+    expect([$credit->disbursement_id, $credit->ledger_entry_id, $credit->amount, $credit->kind])->toBe([$disbursement->id, $entry->id, '86400', 'platform_fee_share'])
         ->and([$credit->audit_report_id, $credit->auditor_party_id])->toBe([$report->id, $report->author_party_id]);
 
     $treasury = User::factory()->withTwoFactor()->create();
     app(ConfigureStaffAccess::class)->handle($treasury->id, true, 'Ledger assignment.', (string) Str::uuid(), ['treasury']);
     $this->actingAs($treasury)->get(route('staff.ledger.index', ['entry' => $entry->id]))->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('entry.kind', 'platform_fee')->where('entry.from', 'Disbursement settlement')
-            ->where('entry.to', 'Platform fee revenue')->where('entry.amount.amount', '324000'));
+            ->where('entry.to', 'Platform fee revenue')->where('entry.amount.amount', '216000'));
     // The outbound leg is found by the payout's bank reference (QA #663).
     foreach ([$intent->provider_reference, ' '.$intent->provider_reference.' '] as $search) {
         $this->actingAs($treasury)->get(route('staff.ledger.index', ['q' => $search]))->assertOk()
@@ -77,13 +77,13 @@ it('sends the Business its raise less the fee, posts the fee once on issue and t
     // find it by the disbursement's reference or its amount as they type it (QA #663).
     $payout = LedgerEntry::query()->where('kind', 'disbursement_payout')->sole();
     expect([$payout->source_type, $payout->source_id, $payout->origin_operation_id, $payout->wallet_id])->toBe(['disbursement_closing', $closing->id, $intent->operation_id, $entry->wallet_id])
-        ->and(platformFeeLines($payout->id))->toBe(['disbursement_settlement' => '10476000', 'withdrawal_clearing' => '-10476000'])
+        ->and(platformFeeLines($payout->id))->toBe(['disbursement_settlement' => '10584000', 'withdrawal_clearing' => '-10584000'])
         ->and((string) DB::scalar("SELECT coalesce(sum(CASE WHEN direction = 'credit' THEN amount ELSE -amount END), 0)::text FROM ledger_lines
             JOIN ledger_accounts ON ledger_accounts.id = ledger_lines.account_id WHERE ledger_accounts.kind = 'disbursement_settlement'"))->toBe('0');
     $this->actingAs($treasury)->get(route('staff.ledger.index', ['entry' => $payout->id]))->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('entry.kind', 'disbursement')->where('entry.from', 'Disbursement settlement')
-            ->where('entry.to', 'Withdrawal clearing (provider)')->where('entry.amount.amount', '10476000'));
-    foreach (['DSB-'.strtoupper(substr($disbursement->id, -8)), '10,476,000', 'RWF 10476000', 'disbursement'] as $search) {
+            ->where('entry.to', 'Withdrawal clearing (provider)')->where('entry.amount.amount', '10584000'));
+    foreach (['DSB-'.strtoupper(substr($disbursement->id, -8)), '10,584,000', 'RWF 10584000', 'disbursement'] as $search) {
         $this->actingAs($treasury)->get(route('staff.ledger.index', ['q' => $search]))->assertOk()
             ->assertInertia(fn (Assert $page) => $page->where('entries', fn (Collection $rows): bool => $rows->contains('id', $payout->id))->etc());
     }
@@ -91,7 +91,7 @@ it('sends the Business its raise less the fee, posts the fee once on issue and t
         ->assertInertia(fn (Assert $page) => $page->where('entries', [])->etc());
 
     $sent = PartyNotice::query()->where('kind', 'business.disbursement_sent')->sole();
-    expect($sent->facts)->toMatchArray(['amount' => '10476000', 'principal' => '10800000', 'platform_fee' => '324000']);
+    expect($sent->facts)->toMatchArray(['amount' => '10584000', 'principal' => '10800000', 'platform_fee' => '216000']);
 
     app(ReconcileDisbursements::class)->handle();
     expect(LedgerEntry::query()->where('kind', 'disbursement_platform_fee')->count())->toBe(1)
@@ -120,7 +120,7 @@ it('takes the fee from a synthetic payout but posts nothing for a Business with 
     DisbursementFixture::provider()->scriptQuery($intent->id, 'succeeded');
     app(ReconcileDisbursements::class)->handle();
 
-    expect($intent->amount)->toBe('2910000')
+    expect($intent->amount)->toBe('2940000')
         ->and(DisbursementClosing::query()->where('disbursement_id', $disbursement->id)->sole()->kind)->toBe('issued')
         ->and(LedgerEntry::query()->where('kind', 'disbursement_platform_fee')->exists())->toBeFalse()
         ->and(LedgerEntry::query()->where('kind', 'disbursement_payout')->exists())->toBeFalse();
@@ -167,10 +167,10 @@ it('shows a disbursement opened before the fee rule with no fee, and refuses a f
     expect($page['amount']['amount'])->toBe('3000000')->and($page['platform_fee'])->toBeNull();
 
     $codes = [];
-    foreach ([['platform_fee' => '90000', 'audit_partner_fee' => '36000', 'fee_version' => null],
-        ['platform_fee' => '90001', 'audit_partner_fee' => '36000', 'fee_version' => PlatformFee::VERSION],
-        ['platform_fee' => '90000', 'audit_partner_fee' => '36001', 'fee_version' => PlatformFee::VERSION],
-        ['platform_fee' => '90000', 'audit_partner_fee' => '36000', 'fee_version' => 'brs-1.0']] as $fee) {
+    foreach ([['platform_fee' => '60000', 'audit_partner_fee' => '24000', 'fee_version' => null],
+        ['platform_fee' => '60001', 'audit_partner_fee' => '24000', 'fee_version' => PlatformFee::VERSION],
+        ['platform_fee' => '60000', 'audit_partner_fee' => '24001', 'fee_version' => PlatformFee::VERSION],
+        ['platform_fee' => '60000', 'audit_partner_fee' => '24000', 'fee_version' => 'brs-1.0']] as $fee) {
         try {
             DB::transaction(fn () => Disbursement::factory()->create($fee));
         } catch (QueryException $exception) {
@@ -178,8 +178,8 @@ it('shows a disbursement opened before the fee rule with no fee, and refuses a f
         }
     }
     expect($codes)->toBe(['23514', '23514', '23514', '23514'])
-        ->and(Disbursement::factory()->create(['platform_fee' => '90000', 'audit_partner_fee' => '36000', 'fee_version' => PlatformFee::VERSION])->platform_fee)
-        ->toBe('90000');
+        ->and(Disbursement::factory()->create(['platform_fee' => '60000', 'audit_partner_fee' => '24000', 'fee_version' => PlatformFee::VERSION])->platform_fee)
+        ->toBe('60000');
 });
 
 it('refuses closing evidence for a disbursement read back without the fee its authenticated record carries', function (): void {
@@ -204,7 +204,7 @@ it('refuses an Audit Partner credit that does not repeat its fee, and a fee entr
     $disbursement = Disbursement::query()->where('business_campaign_id', $campaign->campaignId)->sole();
     $entry = LedgerEntry::query()->where('kind', 'disbursement_platform_fee')->sole();
     $credit = fn (array $overrides): mixed => DB::transaction(fn () => (new AuditPartnerCredit)->forceFill([...['disbursement_id' => $disbursement->id,
-        'ledger_entry_id' => $entry->id, 'kind' => 'platform_fee_share', 'amount' => '129600', 'fee_version' => PlatformFee::VERSION,
+        'ledger_entry_id' => $entry->id, 'kind' => 'platform_fee_share', 'amount' => '86400', 'fee_version' => PlatformFee::VERSION,
         'created_at' => now()], ...$overrides])->save());
 
     $codes = [];

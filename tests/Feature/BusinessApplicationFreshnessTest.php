@@ -59,7 +59,7 @@ it('withdraws signing authority at the 46th Kigali day without changing the hist
     $page = app(BusinessApplicationStore::class)->page($owner->id, 1, $fixture['audit']['business'], $fixture['application']->id);
     expect($page['allowed_actions'])->toBe(['application.save', 'application.evaluate'])
         ->and($page['evidence']['period']['through_month'])->toBe('2026-08')
-        ->and($page['evidence']['totals']['revenue']['amount'])->toBe('144000000')
+        ->and($page['evidence']['totals']['revenue']['amount'])->toBe('147312000')
         ->and($page['evidence']['eligibility']['code'])->toBe('UNDERWRITING_EVIDENCE_REQUIRED');
     $refused = BusinessQuoteFixture::evaluate($fixture, 4);
     expect($refused['data']['quote']['status'])->toBe('refused')->and($refused['data']['quote']['code'])->toBe('UNDERWRITING_EVIDENCE_REQUIRED')
@@ -91,7 +91,7 @@ it('selects the latest qualified repeat window from the retained audited baselin
     $page = app(BusinessApplicationStore::class)->page($fixture['audit']['authority']['users'][0]->id, 1,
         $fixture['audit']['business'], $fixture['application']->id);
     expect($page['evidence']['period'])->toBe(['from_month' => '2025-09', 'through_month' => '2026-08', 'months' => 12])
-        ->and($page['evidence']['totals']['revenue']['amount'])->toBe('48000000');
+        ->and($page['evidence']['totals']['revenue']['amount'])->toBe('49104000');
 });
 
 it('requires requoting a pre-freshness-policy quote while preserving the original receipt', function (): void {

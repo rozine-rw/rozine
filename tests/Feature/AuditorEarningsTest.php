@@ -48,10 +48,10 @@ it('states the platform fee share credited to the partner who sealed the report,
     $auditor = User::query()->where('party_id', $credit->auditor_party_id)->sole();
     $month = $credit->created_at->setTimezone('Africa/Kigali')->format('Y-m');
     $line = ['id' => $credit->id, 'business' => 'Synthetic business', 'district' => 'Gasabo',
-        'raise' => ['currency' => 'RWF', 'amount' => '10800000'], 'platform_fee' => ['currency' => 'RWF', 'amount' => '324000'],
-        'amount' => ['currency' => 'RWF', 'amount' => '129600'], 'credited_at' => $credit->created_at->toIso8601String()];
-    $statement = ['month' => $month.'-01', 'this_month' => ['currency' => 'RWF', 'amount' => '129600'],
-        'total' => ['currency' => 'RWF', 'amount' => '129600'], 'lines' => [$line], 'deals' => 1, 'managed' => [$line]];
+        'raise' => ['currency' => 'RWF', 'amount' => '10800000'], 'platform_fee' => ['currency' => 'RWF', 'amount' => '216000'],
+        'amount' => ['currency' => 'RWF', 'amount' => '86400'], 'credited_at' => $credit->created_at->toIso8601String()];
+    $statement = ['month' => $month.'-01', 'this_month' => ['currency' => 'RWF', 'amount' => '86400'],
+        'total' => ['currency' => 'RWF', 'amount' => '86400'], 'lines' => [$line], 'deals' => 1, 'managed' => [$line]];
 
     expect(auditorEarnings($auditor, 'auditor.portfolio.index'))->toBe($statement)
         ->and(auditorRaising(BusinessCampaign::query()->sole()))->toBe([])
@@ -60,8 +60,8 @@ it('states the platform fee share credited to the partner who sealed the report,
             'this_month' => ['currency' => 'RWF', 'amount' => '0'], 'total' => ['currency' => 'RWF', 'amount' => '0'], 'lines' => [], 'deals' => 0, 'managed' => []]);
     // Home's "earned this month" is the same month's credit, the wallet what is owed, and deals the funded raises.
     actingAs($auditor)->get(route('auditor.home'))->assertOk()
-        ->assertInertia(fn (Assert $page): Assert => $page->where('earned_this_month', ['currency' => 'RWF', 'amount' => '129600'])
-            ->where('wallet.available', ['currency' => 'RWF', 'amount' => '129600'])->where('active_deals', 1));
+        ->assertInertia(fn (Assert $page): Assert => $page->where('earned_this_month', ['currency' => 'RWF', 'amount' => '86400'])
+            ->where('wallet.available', ['currency' => 'RWF', 'amount' => '86400'])->where('active_deals', 1));
 
     $this->travelTo(CarbonImmutable::parse($month.'-01 00:00:00', 'Africa/Kigali')->addMonthNoOverflow());
     expect(auditorEarnings($auditor, 'auditor.profile'))->toBe([...$statement, 'month' => now('Africa/Kigali')->format('Y-m').'-01',
@@ -78,7 +78,7 @@ it('counts a credit made in the first Kigali hours of a month in that month', fu
     $this->travelTo(CarbonImmutable::parse($credit->created_at)->addHour());
 
     expect($credit->created_at->setTimezone('Africa/Kigali')->format('Y-m-d'))->toBe('2026-10-01')
-        ->and(auditorEarnings($auditor, 'auditor.profile')['this_month'])->toBe(['currency' => 'RWF', 'amount' => '129600']);
+        ->and(auditorEarnings($auditor, 'auditor.profile')['this_month'])->toBe(['currency' => 'RWF', 'amount' => '86400']);
 });
 
 it('owes the partner every credit while nothing in the ledger pays their pooled share out', function (): void {
@@ -86,7 +86,7 @@ it('owes the partner every credit while nothing in the ledger pays their pooled 
     $credit = AuditPartnerCredit::query()->sole();
     $auditor = User::query()->where('party_id', $credit->auditor_party_id)->sole();
 
-    expect(app(GetAuditorEarnings::class)->handle($auditor->id, 1))->toMatchArray(['total' => '129600', 'owed' => '129600', 'deals' => 1])
+    expect(app(GetAuditorEarnings::class)->handle($auditor->id, 1))->toMatchArray(['total' => '86400', 'owed' => '86400', 'deals' => 1])
         ->and(DB::table('ledger_lines')->join('ledger_accounts', 'ledger_accounts.id', '=', 'ledger_lines.account_id')
             ->where('ledger_accounts.kind', 'audit_partner_fee_payable')->pluck('ledger_lines.direction')->all())->toBe(['credit']);
 });

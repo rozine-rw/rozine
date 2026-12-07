@@ -36,7 +36,7 @@ final readonly class PrimaryTerms
         if (! is_string($feeVersion) || ! is_string($earningsFee['tier'] ?? null) || ! is_int($earningsFee['rate_bps'] ?? null)
             || ($earningsFee['basis'] ?? null) !== 'return_only'
             || ! isset(EarningsFeeBand::RATES[$earningsFee['tier']]) || EarningsFeeBand::RATES[$earningsFee['tier']] !== $earningsFee['rate_bps']
-            || ! preg_match('/^(1[0-4]\.[0-9]|15\.0)$/D', $ratePercent) || ! in_array($termMonths, [3, 4, 5, 6], true)
+            || ! preg_match('/^(1[0-5]\.[0-9]|16\.0)$/D', $ratePercent) || ! in_array($termMonths, [3, 4, 5, 6], true)
             || trim($disclosureVersion) === '' || ! preg_match('/^(0|[1-9][0-9]{0,63})$/D', $payoutFee)) {
             throw new PrimaryViolation('INVALID_PRIMARY_TERMS');
         }

@@ -1385,12 +1385,13 @@ const rw: Catalog = {
     'business.apply.raise.rate_info': 'Uko iyi nyungu ibarwa',
     'business.apply.raise.rate_how': 'Uko igipimo cyawe gishyirwaho',
     'business.apply.raise.rate_one_charge':
-        "Ikiguzi kimwe ku byo uguza. Igikurwamo cyonyine ni amafaranga ya platifomu ya 3%, akurwa ku mafaranga wakusanyije igihe akoherejwe — nta yandi mafaranga y'inyongera.",
+        "Ikiguzi kimwe ku byo uguza. Igikurwamo cyonyine ni amafaranga ya platifomu ya 2%, akurwa ku mafaranga wakusanyije igihe akoherejwe — nta yandi mafaranga y'inyongera.",
     'business.apply.raise.rate_yours': 'Amanota yawe',
     'business.apply.raise.rate_rated': 'Ku rwego rwa {band}',
     'business.apply.raise.rate_best': 'Amanota yo hejuru, amezi 3',
     'business.apply.raise.rate_best_detail': 'Igipimo cyiza kuri Rozine',
-    'business.apply.raise.rate_term_detail': "+{ratio} y'inyongera y'igihe",
+    'business.apply.raise.rate_term_detail':
+        'Abashoramari babona {rate}%, igipimo cyawe gukuyemo amanota 2',
     'business.apply.raise.rate_cap': 'Ntirenga {cap}%',
     'business.apply.raise.quote_pending':
         "Andika intego n'igihe kugira ngo ubone ibiciro.",
@@ -1458,7 +1459,7 @@ const rw: Catalog = {
     'business.apply.review.application_fee_when':
         'Rimwe gusa, yishyurwa nibyemezwa.',
     'business.apply.review.fee_note':
-        'Yishyurwa urupapuro rwemejwe, mbere yo gutangazwa. Igihe amafaranga wakusanyije akoherejwe, havanwamo amafaranga ya platifomu ya 3%; wishyura amafaranga yose wakusanyije.',
+        'Yishyurwa urupapuro rwemejwe, mbere yo gutangazwa. Igihe amafaranga wakusanyije akoherejwe, havanwamo amafaranga ya platifomu ya 2%; wishyura amafaranga yose wakusanyije.',
     'business.apply.review.binding':
         "Umukono wawe utegeka ubucuruzi mu mategeko kubahiriza inshingano zatangajwe. Nimero y'ubusabe itangwa iyo bwoherejwe.",
     'business.apply.approved.title': 'Ubusabe bwawe bwemejwe',
@@ -3461,9 +3462,9 @@ const rw: Catalog = {
     'admin.policy.withdrawal_max': 'Kubikuza kunini',
     'admin.policy.cpa_share_upcountry': 'Umugabane wa CPA — mu ntara',
     'admin.policy.resale_fee': 'Amafaranga yo kugurisha · ugurisha',
-    'admin.policy.earnings_fee': "Ibyiciro by'amafaranga ku nyungu",
+    'admin.policy.earnings_fee': "Amafaranga ku nyungu z'abashoramari",
     'admin.policy.cpa_earnings_share':
-        'Umugabane wa CPA ku mafaranga ku nyungu',
+        "Umugabane wa CPA ku kinyuranyo cy'amanota 2",
     'admin.policy.application_fee': 'Amafaranga yo gusaba · sandbox',
     'admin.policy.withdrawal_fee': 'Amafaranga yo kubikuza',
     'admin.policy.loss_reserve': "Ikigega cy'igihombo",
@@ -3508,9 +3509,9 @@ const rw: Catalog = {
     'admin.policy.hint.cpa_share_upcountry':
         'Umugabane umwe ku masezerano yo hanze ya Kigali.',
     'admin.policy.hint.earnings_fee':
-        "Bikurwa ku nyungu z'umushoramari. Urwego rukurikira icyiciro cye.",
+        "Byavanyweho na BRS v4.1. Abashoramari ntibishyura amafaranga; Rozine ibona ikinyuranyo cy'amanota 2 hagati y'igipimo cy'ubucuruzi n'icy'umushoramari.",
     'admin.policy.hint.cpa_earnings_share':
-        "Umugabane w'amafaranga ku nyungu uhabwa umugenzuzi.",
+        "Umugabane w'ikinyuranyo cy'amanota 2 uhabwa umugenzuzi wagenzuye inyandiko, uko buri kwishyura kugeze ku bashoramari.",
     'admin.policy.hint.resale_fee':
         "Yishyurwa n'ugurisha iyo inyandiko igurishijwe mbere y'igihe cyayo.",
     'admin.policy.hint.listing_fee':
@@ -3973,7 +3974,7 @@ const rw: Catalog = {
     'admin.disbursements.drawer_label': 'Kwishyura {reference}',
     'admin.disbursements.amount': 'Amafaranga',
     'admin.disbursements.platform_fee':
-        'Amafaranga ya platifomu ya 3%: {fee}, muri yo {share} ajya ku mugenzuzi. Ikigo cyakira {payout}.',
+        'Amafaranga ya platifomu ya 2%: {fee}, muri yo {share} ajya ku mugenzuzi. Ikigo cyakira {payout}.',
     'admin.disbursements.destination': 'Aho yoherezwa',
     'admin.disbursements.due': 'Igihe',
     'admin.disbursements.rule_dual':
@@ -5696,7 +5697,7 @@ const rw: Catalog = {
     'auditor.profile.earnings.platform_fee':
         "Umugabane w'amafaranga ya platform",
     'auditor.profile.earnings.platform_fee_rule':
-        "40% by'amafaranga ya platform ya 3% kuri buri nkunga wagenzuye, ashyirwa kuri konti iyo yishyuwe.",
+        "40% by'amafaranga ya platform ya 2% kuri buri nkunga wagenzuye, ashyirwa kuri konti iyo yishyuwe.",
     'auditor.profile.earnings.earnings_fee': "Umugabane w'amafaranga ku nyungu",
     'auditor.profile.earnings.earnings_fee_rule':
         "25% by'amafaranga ku nyungu kuri buri bwishyu bwa buri kwezi bw'abashoramari. Bitangirana n'ubwishyu bwa mbere.",
@@ -5708,7 +5709,7 @@ const rw: Catalog = {
     'auditor.profile.earnings.empty':
         'Nta cyo urinjiza uku kwezi. Umurongo ugaragara ako kanya inkunga wagenzuye yishyuwe.',
     'auditor.profile.earnings.basis':
-        'Inkunga {raise} · amafaranga ya platform ya 3% {fee} · 40% byawe {amount}',
+        'Inkunga {raise} · amafaranga ya platform ya 2% {fee} · 40% byawe {amount}',
     'auditor.profile.pending.payout_title':
         'Nta konti yo kwishyurirwaho iracyahari',
     'auditor.profile.pending.payout_body':
@@ -6453,7 +6454,7 @@ const rw: Catalog = {
     'investor.prospectus.purpose': 'Icyo amafaranga agenewe',
     'investor.prospectus.terms': 'Ibisabwa n’amafaranga ya serivisi',
     'investor.prospectus.principal': 'Amafaranga akusanywa',
-    'investor.prospectus.fee': 'Amafaranga ya Rozine (3%)',
+    'investor.prospectus.fee': 'Amafaranga ya Rozine (2%)',
     'investor.prospectus.net': 'Asigaye ikigo kizakoresha',
     'investor.prospectus.term': 'Igihe',
     'investor.prospectus.instalment': 'Ubwishyu bwa buri kwezi',
@@ -6557,6 +6558,7 @@ const rw: Catalog = {
     'investor.plus.fee_rate': '{rate}% ({tier})',
     'investor.plus.fee_note':
         'Akatwa ku nyungu zawe gusa, ntabwo akatwa ku gishoro cyawe. Iki gipimo ntigihinduka kuri uru rupapuro.',
+    'investor.plus.tier.none': 'Nta mafaranga',
     'investor.plus.tier.standard': 'Isanzwe',
     'investor.plus.tier.bronze': 'Umuringa',
     'investor.plus.tier.silver': 'Ifeza',
@@ -9243,7 +9245,7 @@ const rw: Catalog = {
         "Uko kohereza amafaranga byagenze ntibiremezwa. Nta kirarangira mbere y'uko byemezwa; tuzabigaragaza hano nibimara kwemezwa.",
     'business.campaign.disbursed': '{amount} byoherejwe kuri {destination}.',
     'business.campaign.raised_gross': 'Byakusanyijwe',
-    'business.campaign.platform_fee': 'Amafaranga ya platifomu (3%)',
+    'business.campaign.platform_fee': 'Amafaranga ya platifomu (2%)',
     'business.campaign.disbursed_amount': 'Byoherejwe',
     'business.campaign.destination': 'Kuri',
     'business.campaign.effective_at': 'Byakurikijwe',
@@ -9797,7 +9799,7 @@ const rw: Catalog = {
     'investor.notices.business.disbursement_sent.body':
         '{amount} ya {title} yoherejwe kuri {account}.',
     'investor.notices.business.disbursement_sent.body_fee':
-        '{amount} ya {title} yoherejwe kuri {account}: ni {principal} zakusanyijwe havuyemo amafaranga ya serivisi ya 3% angana na {fee}.',
+        '{amount} ya {title} yoherejwe kuri {account}: ni {principal} zakusanyijwe havuyemo amafaranga ya serivisi ya 2% angana na {fee}.',
     'investor.notices.primary.flash_audit_red_flag.title':
         "Iburira ry'igenzura",
     'investor.notices.primary.flash_audit_red_flag.body':
@@ -11362,7 +11364,7 @@ const rw: Catalog = {
         'Iki kirego cyakemutse. Nta kindi gishobora kongerwaho.',
     'auditor.academy.title': 'Ishuri ry’Umugenzuzi',
     'auditor.academy.intro':
-        'Amasomo magufi ku igenzura, raporo zifunze n’uko uhembwa kuri Rozine, akubiyemo amategeko akurikizwa ubu n’amabwiriza yanditse y’ubwishyu bwo mu gihe kizaza. Ayo mabwiriza y’ahazaza agaragazwa mu masomo. Aho ugeze ubikwa kuri iki gikoresho gusa.',
+        'Amasomo magufi ku igenzura, raporo zifunze n’uko uhembwa kuri Rozine hakurikijwe amategeko akurikizwa ubu. Aho ugeze ubikwa kuri iki gikoresho gusa.',
     'auditor.academy.summary_start': 'Menya uko igenzura rikorwa kuri Rozine',
     'auditor.academy.resume': 'Komeza: {lesson}',
     'auditor.academy.review': 'Subiramo Ishuri',
@@ -11611,20 +11613,19 @@ const rw: Catalog = {
     'auditor.academy.lesson.earnings.topic1.title':
         '40% by’amafaranga y’urubuga',
     'auditor.academy.lesson.earnings.topic1.body':
-        'Ubucuruzi bwishyura amafaranga y’urubuga angana na 3% by’igishoro igihe amafaranga atanzwe. 40% by’ayo mafaranga ashyirwa kuri konti yawe, nk’Umufatanyabikorwa mu igenzura wagenzuye iyo nyandiko, igihe amafaranga atanzwe. Ku ikusanya rya RWF 12,000,000, amafaranga y’urubuga ni 360,000, umugabane wawe ukaba 144,000.',
+        'Ubucuruzi bwishyura amafaranga y’urubuga angana na 2% by’igishoro igihe amafaranga atanzwe. 40% by’ayo mafaranga ashyirwa kuri konti yawe, nk’Umufatanyabikorwa mu igenzura wagenzuye iyo nyandiko, igihe amafaranga atanzwe. Ku ikusanya rya RWF 12,000,000, amafaranga y’urubuga ni 240,000, umugabane wawe ukaba 96,000.',
     'auditor.academy.lesson.earnings.topic1.q':
         'Ikusanya rya RWF 10,000,000 ryatanzwe. Umugabane wawe ku mafaranga y’urubuga ni angahe?',
-    'auditor.academy.lesson.earnings.topic1.option1': 'RWF 300,000',
+    'auditor.academy.lesson.earnings.topic1.option1': 'RWF 200,000',
     'auditor.academy.lesson.earnings.topic1.option2': 'RWF 40,000',
-    'auditor.academy.lesson.earnings.topic1.option3': 'RWF 120,000',
-    'auditor.academy.lesson.earnings.topic2.title':
-        '25% by’amafaranga ku nyungu (amabwiriza y’ahazaza)',
+    'auditor.academy.lesson.earnings.topic1.option3': 'RWF 80,000',
+    'auditor.academy.lesson.earnings.topic2.title': '25% by’ikinyuranyo',
     'auditor.academy.lesson.earnings.topic2.body':
-        'Amabwiriza yanditse y’ubwishyu bwo mu gihe kizaza ateganya amafaranga ku gice cy’inyungu cya buri bwishyu bwa buri kwezi ku bashoramari, aho 25% by’ayo mafaranga yazajya ashyirwa kuri konti yawe kuri buri bwishyu bw’inyandiko ugenzura. Aya mafaranga ntaratangira gushyirwa kuri konti.',
+        'Buri bwishyu bwa buri kwezi burimo ikinyuranyo: ubucuruzi bwishyura igipimo cyabwo, abashoramari bakabona 2% munsi yacyo, urugero 14.5% na 12.5%. 25% by’icyo kinyuranyo bishyirwa kuri konti yawe kuri buri bwishyu bw’inyandiko ugenzura; Rozine igumana 75% bisigaye.',
     'auditor.academy.lesson.earnings.topic2.q':
-        'Dukurikije amabwiriza yanditse y’ubwishyu bwo mu gihe kizaza, umugabane wa 25% ku mafaranga y’inyungu wazajya ugushyirwaho ryari?',
+        'Umugabane wawe wa 25% w’ikinyuranyo ushyirwa kuri konti ryari?',
     'auditor.academy.lesson.earnings.topic2.option1':
-        'Kuri buri bwishyu bwa buri kwezi bw’inyandiko ugenzura, bimaze gutangira gukurikizwa',
+        'Kuri buri bwishyu bwa buri kwezi bw’inyandiko ugenzura',
     'auditor.academy.lesson.earnings.topic2.option2':
         'Rimwe kuri buri genzura rirangiye',
     'auditor.academy.lesson.earnings.topic2.option3':
@@ -11736,7 +11737,7 @@ const rw: Catalog = {
     'business.prospectus.facts.note':
         'Biva ku cyifuzo wemeye no ku nyandiko z’imari zagenzuwe. Ntushobora kubihindura hano.',
     'business.prospectus.facts.principal': 'Amafaranga yakusanyijwe',
-    'business.prospectus.facts.fee': 'Amafaranga y’urubuga (3%)',
+    'business.prospectus.facts.fee': 'Amafaranga y’urubuga (2%)',
     'business.prospectus.facts.net': 'Ayo gukoresha muri gahunda yawe',
     'business.prospectus.facts.term': 'Igihe',
     'business.prospectus.facts.instalment': 'Igice cya buri kwezi',

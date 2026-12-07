@@ -246,14 +246,13 @@
             ],
             "reason_codes": ["PRINCIPAL_CAPPED_AT_CAPACITY"],
             "repeat_growth_limit": null,
+            "investor_rate_pct": "8.9",
             "rate_basis": {
                 "band": "strong",
-                "floor_pct": "10.0",
-                "cap_pct": "15.0",
-                "term_premium": {
-                    "numerator": "9",
-                    "denominator": "1000"
-                }
+                "label": "strong",
+                "floor_pct": "13.0",
+                "cap_pct": "16.0",
+                "spread_pct": "2.0"
             }
         },
         "acceptance": {

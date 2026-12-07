@@ -159,7 +159,7 @@ function Fact({ label, value }: { label: string; value: string }) {
 
 /**
  * The Listing Builder (BRS v3.0 §19, PRO-R01 to PRO-R04). The Business writes the parts of its
- * prospectus only it can tell; principal, term, instalment, the 3% platform fee and verified
+ * prospectus only it can tell; principal, term, instalment, the 2% platform fee and verified
  * revenue come from its accepted application and are shown, never typed. Every gate the server
  * judged appears beside its section with the exact fix. Saving keeps a new draft version; once
  * gates P-G01 to P-G11 pass, the official representative signs, which locks the prospectus under

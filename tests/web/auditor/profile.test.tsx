@@ -1267,7 +1267,7 @@ describe('Auditor Profile', () => {
         expect(screen.getAllByText('RWF 129,600')).toHaveLength(2);
         expect(
             screen.getAllByText(
-                'Raise RWF 10,800,000 · 3% platform fee RWF 324,000 · your 40% RWF 129,600',
+                'Raise RWF 10,800,000 · 2% platform fee RWF 324,000 · your 40% RWF 129,600',
             ),
         ).toHaveLength(2);
         expect(screen.getByText('Earnings fee share')).toBeInTheDocument();

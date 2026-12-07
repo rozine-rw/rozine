@@ -141,7 +141,7 @@ final class EloquentPrimaryCampaignSource implements PrimaryCampaignSource
 
     /**
      * @param  array<string, mixed>  $publication
-     * @return array{principal: string, units: string, rate_pct: string, term_months: int, policy_version: string, payments: list<string>}
+     * @return array{principal: string, units: string, rate_pct: string, term_months: int, policy_version: string, payments: list<string>, business_rate_pct: string, business_payments: list<string>}
      */
     private function terms(BusinessCampaign $campaign, array $publication): array
     {
@@ -161,7 +161,7 @@ final class EloquentPrimaryCampaignSource implements PrimaryCampaignSource
         if (! hash_equals($quote->sha256, hash('sha256', $this->json->encode($payload)))
             || ($binding['id'] ?? null) !== $quote->id || ($binding['revision'] ?? null) !== $quote->revision || ($binding['sha256'] ?? null) !== $quote->sha256
             || ($payload['result']['eligible'] ?? null) !== true || ($disclosed['status'] ?? null) !== 'ready'
-            || ! is_int($tenor) || ! in_array($tenor, [3, 4, 5, 6], true) || ! is_string($rate) || ! preg_match('/^(1[0-4]\.[0-9]|15\.0)$/D', $rate)
+            || ! is_int($tenor) || ! in_array($tenor, [3, 4, 5, 6], true) || ! is_string($rate) || ! preg_match('/^(1[0-5]\.[0-9]|16\.0)$/D', $rate)
             || ! is_string($policy) || trim($policy) === '' || ! preg_match('/^[1-9][0-9]{6,8}$/D', $principal)
             || BigInteger::of($principal)->isLessThan(3000000) || BigInteger::of($principal)->isGreaterThan(100000000) || ! BigInteger::of($principal)->mod(5000)->isZero()) {
             throw new RuntimeException('APPLICATION_QUOTE_INTEGRITY_FAILED');
@@ -182,7 +182,20 @@ final class EloquentPrimaryCampaignSource implements PrimaryCampaignSource
             throw new RuntimeException('APPLICATION_QUOTE_INTEGRITY_FAILED');
         }
 
-        return ['principal' => $principal, 'units' => $units, 'rate_pct' => $rate, 'term_months' => $tenor,
-            'policy_version' => $policy, 'payments' => $payments];
+        // BRS v4.1 (UW-R05, FEE-R01): the business pays the quoted rate, holders are issued rights at the
+        // investor rate, and the difference is Rozine's 2-point spread. A quote priced before v4.1 has no
+        // investor rate, so its holders keep the full rate.
+        $investorRate = $payload['result']['pricing']['investor_percent'] ?? null;
+        $holderPayments = $payments;
+        if ($investorRate !== null) {
+            if (! is_string($investorRate) || ! preg_match('/^(1[0-4]\.[0-9])$/D', $investorRate)
+                || ! BigRational::of($rate)->minus($investorRate)->isEqualTo(2)) {
+                throw new RuntimeException('APPLICATION_QUOTE_INTEGRITY_FAILED');
+            }
+            $holderPayments = array_map(strval(...), LoanSchedule::build($principal, $tenor, BigRational::of($investorRate)->dividedBy(100))->instalments);
+        }
+
+        return ['principal' => $principal, 'units' => $units, 'rate_pct' => $investorRate ?? $rate, 'term_months' => $tenor,
+            'policy_version' => $policy, 'payments' => $holderPayments, 'business_rate_pct' => $rate, 'business_payments' => $payments];
     }
 }

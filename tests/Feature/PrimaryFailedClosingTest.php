@@ -187,9 +187,9 @@ it('refunds separate commitments to their original Party and counts distinct inv
 });
 
 it('reverses an empty forward migration and reinstalls it without weakening the earlier gates', function (): void {
-    // The platform fee and automatic disbursement migrations rebind this closing authority, so they come off first and go back last.
+    // The platform fee, automatic disbursement and BRS v4.1 money model migrations rebind this closing authority, so they come off first and go back last.
     $migrations = ['2026_10_12_054843_retain_primary_terminal_failed_closings', '2026_10_16_161905_add_platform_fee_to_disbursements',
-        '2026_10_16_180415_disburse_funded_campaigns_automatically'];
+        '2026_10_16_180415_disburse_funded_campaigns_automatically', '2026_12_07_120000_add_brs_v41_money_model'];
     foreach (array_reverse($migrations) as $migration) {
         (require database_path('migrations/'.$migration.'.php'))->down();
     }

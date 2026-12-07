@@ -1348,12 +1348,13 @@ const en = {
     'business.apply.raise.rate_info': 'How this yield is calculated',
     'business.apply.raise.rate_how': 'How your rate is set',
     'business.apply.raise.rate_one_charge':
-        'One flat charge on what you borrow. The only deduction is the 3% platform fee, taken from your raise when it is paid out — there is no origination fee or levy on top.',
+        'One flat charge on what you borrow. The only deduction is the 2% platform fee, taken from your raise when it is paid out — there is no origination fee or levy on top.',
     'business.apply.raise.rate_yours': 'Your rating',
     'business.apply.raise.rate_rated': 'Rated {band}',
     'business.apply.raise.rate_best': 'Strongest rating, 3 months',
     'business.apply.raise.rate_best_detail': 'Best rate on Rozine',
-    'business.apply.raise.rate_term_detail': '+{ratio} term premium',
+    'business.apply.raise.rate_term_detail':
+        'Investors earn {rate}%, your rate less the 2-point spread',
     'business.apply.raise.rate_cap': 'Never above {cap}%',
     'business.apply.raise.quote_pending':
         'Enter a target and a term to see your quote.',
@@ -1364,7 +1365,7 @@ const en = {
     'business.apply.raise.term_any': '· any 3–6',
     'business.apply.raise.amount_raised': 'Amount raised',
     'business.apply.raise.fee_at_payout':
-        'A 3% platform fee is deducted when this is paid out to you. You repay the full amount raised.',
+        'A 2% platform fee is deducted when this is paid out to you. You repay the full amount raised.',
     'business.apply.raise.interest': '+ Interest',
     'business.apply.raise.interest_basis': '({rate}% flat · {months} months)',
     'business.apply.raise.you_repay': 'You repay',
@@ -1420,7 +1421,7 @@ const en = {
     'business.apply.review.application_fee_when':
         'One-time, charged when approved.',
     'business.apply.review.fee_note':
-        'Charged once your note is approved, before it goes live. When your raise is paid out, a 3% platform fee is deducted from it; you repay the full amount raised.',
+        'Charged once your note is approved, before it goes live. When your raise is paid out, a 2% platform fee is deducted from it; you repay the full amount raised.',
     'business.apply.review.binding':
         'Your signature legally binds the business to the disclosed obligations. Your application ID is issued on submission.',
     'business.apply.approved.title': 'Your application is approved',
@@ -3329,8 +3330,8 @@ const en = {
     'admin.policy.withdrawal_max': 'Largest withdrawal',
     'admin.policy.cpa_share_upcountry': 'CPA share — upcountry',
     'admin.policy.resale_fee': 'Resale fee · seller',
-    'admin.policy.earnings_fee': 'Earnings fee bands',
-    'admin.policy.cpa_earnings_share': 'CPA share of the earnings fee',
+    'admin.policy.earnings_fee': 'Investor earnings fee',
+    'admin.policy.cpa_earnings_share': 'CPA share of the spread',
     'admin.policy.application_fee': 'Application fee · sandbox',
     'admin.policy.withdrawal_fee': 'Withdrawal fee',
     'admin.policy.loss_reserve': 'Loss reserve',
@@ -3370,9 +3371,9 @@ const en = {
     'admin.policy.hint.cpa_share_upcountry':
         'The same share on deals outside Kigali.',
     'admin.policy.hint.earnings_fee':
-        "Taken from what an investor earns. The band follows the investor's tier.",
+        'Removed in BRS v4.1. Investors pay no fee; Rozine earns the 2-point spread between the business rate and the investor rate.',
     'admin.policy.hint.cpa_earnings_share':
-        'Share of the earnings fee paid to the auditor of record.',
+        'Share of the 2-point spread paid to the Audit Partner who verified the note, as each repayment is paid on.',
     'admin.policy.hint.resale_fee':
         'Charged to the seller when a note is resold before maturity.',
     'admin.policy.hint.listing_fee': 'Charged to a business to list a raise.',
@@ -3811,7 +3812,7 @@ const en = {
     'admin.disbursements.drawer_label': 'Disbursement {reference}',
     'admin.disbursements.amount': 'Amount',
     'admin.disbursements.platform_fee':
-        '3% platform fee {fee}, of which {share} to the Audit Partner. The Business receives {payout}.',
+        '2% platform fee {fee}, of which {share} to the Audit Partner. The Business receives {payout}.',
     'admin.disbursements.destination': 'Destination',
     'admin.disbursements.due': 'Due',
     'admin.disbursements.rule_dual':
@@ -5505,7 +5506,7 @@ const en = {
     'auditor.profile.earnings.sources': 'Where it came from',
     'auditor.profile.earnings.platform_fee': 'Platform fee share',
     'auditor.profile.earnings.platform_fee_rule':
-        '40% of the 3% platform fee on each raise you audited, credited when it is paid out.',
+        '40% of the 2% platform fee on each raise you audited, credited when it is paid out.',
     'auditor.profile.earnings.earnings_fee': 'Earnings fee share',
     'auditor.profile.earnings.earnings_fee_rule':
         '25% of the earnings fee on each monthly payout to investors. Starts with the first payout.',
@@ -5517,7 +5518,7 @@ const en = {
     'auditor.profile.earnings.empty':
         'Nothing earned yet this month. A line appears the moment a raise you audited is paid out.',
     'auditor.profile.earnings.basis':
-        'Raise {raise} · 3% platform fee {fee} · your 40% {amount}',
+        'Raise {raise} · 2% platform fee {fee} · your 40% {amount}',
     'auditor.profile.pending.payout_title': 'No payout account yet',
     'auditor.profile.pending.payout_body':
         'The bank account your earnings are paid to will show here.',
@@ -6233,7 +6234,7 @@ const en = {
     'investor.prospectus.purpose': 'Purpose',
     'investor.prospectus.terms': 'Terms and fees',
     'investor.prospectus.principal': 'Amount raised',
-    'investor.prospectus.fee': 'Rozine platform fee (3%)',
+    'investor.prospectus.fee': 'Rozine platform fee (2%)',
     'investor.prospectus.net': 'Left for the business to spend',
     'investor.prospectus.term': 'Term',
     'investor.prospectus.instalment': 'Monthly instalment',
@@ -6332,6 +6333,7 @@ const en = {
     'investor.plus.fee_rate': '{rate}% ({tier})',
     'investor.plus.fee_note':
         'Charged on your return only, never on your principal. This rate is fixed for this note.',
+    'investor.plus.tier.none': 'No fee',
     'investor.plus.tier.standard': 'Standard',
     'investor.plus.tier.bronze': 'Bronze',
     'investor.plus.tier.silver': 'Silver',
@@ -8896,7 +8898,7 @@ const en = {
         "The payment's outcome hasn't been confirmed yet. Nothing is final until it is; we'll show it here once it's confirmed.",
     'business.campaign.disbursed': '{amount} was disbursed to {destination}.',
     'business.campaign.raised_gross': 'Raised',
-    'business.campaign.platform_fee': 'Platform fee (3%)',
+    'business.campaign.platform_fee': 'Platform fee (2%)',
     'business.campaign.disbursed_amount': 'Disbursed',
     'business.campaign.destination': 'To',
     'business.campaign.effective_at': 'Effective',
@@ -9445,7 +9447,7 @@ const en = {
     'investor.notices.business.disbursement_sent.body':
         '{amount} for {title} was sent to {account}.',
     'investor.notices.business.disbursement_sent.body_fee':
-        '{amount} for {title} was sent to {account}: the {principal} raised less the 3% platform fee of {fee}.',
+        '{amount} for {title} was sent to {account}: the {principal} raised less the 2% platform fee of {fee}.',
     'investor.notices.primary.flash_audit_red_flag.title': 'Audit alert',
     'investor.notices.primary.flash_audit_red_flag.body':
         "An Audit Partner's on-site visit to {business} found it was not as declared. Rozine's team is reviewing it.",
@@ -11027,7 +11029,7 @@ const en = {
         'This complaint is resolved. Nothing more can be added.',
     'auditor.academy.title': 'Auditor Academy',
     'auditor.academy.intro':
-        'Short lessons on verification, sealed reports and your pay on Rozine, covering current rules and documented future repayment terms. Future terms are marked in the lessons. Your progress is saved on this device only.',
+        'Short lessons on verification, sealed reports and your pay on Rozine under the current rules. Your progress is saved on this device only.',
     'auditor.academy.summary_start': 'Learn how verification works on Rozine',
     'auditor.academy.resume': 'Resume: {lesson}',
     'auditor.academy.review': 'Review the Academy',
@@ -11256,20 +11258,19 @@ const en = {
         'A share of what Rozine earns on your notes',
     'auditor.academy.lesson.earnings.topic1.title': '40% of the platform fee',
     'auditor.academy.lesson.earnings.topic1.body':
-        'The business pays a 3% platform fee on the principal at disbursement. 40% of that fee is credited to you, the Audit Partner who verified the note, at disbursement. On a RWF 12,000,000 raise the fee is 360,000 and your share is 144,000.',
+        'The business pays a 2% platform fee on the principal at disbursement. 40% of that fee is credited to you, the Audit Partner who verified the note, at disbursement. On a RWF 12,000,000 raise the fee is 240,000 and your share is 96,000.',
     'auditor.academy.lesson.earnings.topic1.q':
         'A RWF 10,000,000 raise is disbursed. What is your share of the platform fee?',
-    'auditor.academy.lesson.earnings.topic1.option1': 'RWF 300,000',
+    'auditor.academy.lesson.earnings.topic1.option1': 'RWF 200,000',
     'auditor.academy.lesson.earnings.topic1.option2': 'RWF 40,000',
-    'auditor.academy.lesson.earnings.topic1.option3': 'RWF 120,000',
-    'auditor.academy.lesson.earnings.topic2.title':
-        '25% of the earnings fee (future terms)',
+    'auditor.academy.lesson.earnings.topic1.option3': 'RWF 80,000',
+    'auditor.academy.lesson.earnings.topic2.title': '25% of the spread',
     'auditor.academy.lesson.earnings.topic2.body':
-        'The documented future repayment terms provide for an earnings fee on the return part of each monthly payout to investors, with 25% of that fee credited to you on each payout of the notes you verify. These credits are not active yet.',
+        'Each monthly repayment carries a spread: the business pays its rate and investors earn 2% less, for example 14.5% and 12.5%. 25% of the spread is credited to you on each repayment of the notes you verify; Rozine keeps the other 75%.',
     'auditor.academy.lesson.earnings.topic2.q':
-        'Under the documented future repayment terms, when would the 25% earnings-fee share be credited?',
+        'When is your 25% share of the spread credited?',
     'auditor.academy.lesson.earnings.topic2.option1':
-        'On each monthly payout of notes you verify, once active',
+        'On each monthly repayment of notes you verify',
     'auditor.academy.lesson.earnings.topic2.option2':
         'Once per completed audit',
     'auditor.academy.lesson.earnings.topic2.option3':
@@ -11382,7 +11383,7 @@ const en = {
     'business.prospectus.facts.note':
         'These come from your accepted offer and verified statements. You can’t edit them here.',
     'business.prospectus.facts.principal': 'Amount raised',
-    'business.prospectus.facts.fee': 'Platform fee (3%)',
+    'business.prospectus.facts.fee': 'Platform fee (2%)',
     'business.prospectus.facts.net': 'To spend on your plan',
     'business.prospectus.facts.term': 'Term',
     'business.prospectus.facts.instalment': 'Monthly instalment',

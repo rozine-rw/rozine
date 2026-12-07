@@ -80,7 +80,7 @@ it('lists a live publication with its fill, terms and days left, and offers no m
         ->and($props['raises'])->toBe([['id' => $campaign->id, 'reference' => 'RSE-'.Str::upper(Str::substr($campaign->id, -6)),
             'business' => $evidence['business']['name'], 'sector' => $evidence['business']['industry'], 'district' => $evidence['business']['district'],
             'rating' => ['band' => $evidence['rating']['band'], 'score' => $evidence['rating']['score']],
-            'rate_pct' => $campaign->payload['quote']['rate_pct'], 'term_months' => $campaign->payload['quote']['term_months'], 'funded_pct' => $props['raises'][0]['funded_pct'],
+            'rate_pct' => $campaign->payload['quote']['investor_rate_pct'], 'term_months' => $campaign->payload['quote']['term_months'], 'funded_pct' => $props['raises'][0]['funded_pct'],
             'raised' => ['currency' => 'RWF', 'amount' => '15000'], 'target' => ['currency' => 'RWF', 'amount' => $campaign->payload['principal']],
             'investors' => 1, 'lifecycle' => 'live',
             'opened_at' => CarbonImmutable::parse($campaign->payload['recorded_at'])->setTimezone('Africa/Kigali')->toIso8601String(),

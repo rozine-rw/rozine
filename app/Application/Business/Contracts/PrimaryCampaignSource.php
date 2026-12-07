@@ -11,7 +11,7 @@ use DateTimeImmutable;
  * provides investor authority, complete current eligibility or remaining inventory.
  * The Primary command must check those before moving cash.
  *
- * @phpstan-type CampaignInput array{id: string, business_id: string, application_id: string, exposure_reservation_id: string, publication_sha256: string, principal: string, units: string, rate_pct: string, term_months: int, policy_version: string, payments: list<string>, live_at: DateTimeImmutable, expires_at: DateTimeImmutable}
+ * @phpstan-type CampaignInput array{id: string, business_id: string, application_id: string, exposure_reservation_id: string, publication_sha256: string, principal: string, units: string, rate_pct: string, term_months: int, policy_version: string, payments: list<string>, business_rate_pct: string, business_payments: list<string>, live_at: DateTimeImmutable, expires_at: DateTimeImmutable}
  */
 interface PrimaryCampaignSource
 {

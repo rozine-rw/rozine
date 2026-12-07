@@ -143,13 +143,12 @@ final class PlatformPolicies
     {
         $setting = fn (string $key): int => $values[$key] ?? PolicyChange::SETTINGS[$key]['default'];
         $tenors = FlatReturnPricing::TENORS;
-        $bands = implode(' · ', array_map(fn (int $basisPoints): string => ($basisPoints / 100).'%', EarningsFeeBand::RATES));
         [$platform, $share, $upcountry, $listing, $repayment, $resale] = self::fees();
         $business = self::businesses();
         $compliance = self::compliance();
 
         return [...self::tab('fees', PlatformFee::VERSION, [$platform, $share, $upcountry]),
-            ...self::tab('fees', EarningsFeeBand::POLICY_VERSION, [['key' => 'earnings_fee', 'value' => $bands]]),
+            ...self::tab('fees', EarningsFeeBand::POLICY_VERSION, [self::term('earnings_fee', 'none')]),
             ...self::tab('fees', null, [self::brs(['key' => 'cpa_earnings_share', 'value' => self::CPA_EARNINGS_SHARE_PERCENT.'%'], 'FEE-R02'),
                 self::brs($resale, 'FEE-R01'), self::brs($listing, 'FEE-R01'), self::brs($repayment, 'FEE-R01'),
                 self::brs(['key' => 'application_fee', 'value' => self::rwf(0)], 'FEE-R01'),

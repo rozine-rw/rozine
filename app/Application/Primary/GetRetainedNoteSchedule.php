@@ -6,7 +6,11 @@ namespace App\Application\Primary;
 
 use App\Application\Disbursement\ClosingEvidence;
 use App\Application\Primary\Contracts\IssuedHoldingEvidence;
+use App\Domain\Underwriting\FlatReturnPricing;
+use App\Domain\Underwriting\LoanSchedule;
 use App\Domain\Wallet\WalletMoney;
+use Brick\Math\BigInteger;
+use Brick\Math\BigRational;
 use RuntimeException;
 
 /**
@@ -70,14 +74,47 @@ final readonly class GetRetainedNoteSchedule
             $contractualReturn = $contractualReturn->plus($holdingReturn);
         }
         $this->require($principal->amount() === $closing->amount);
+        $spreads = $this->spreads($holdings, $principal->amount(), $closing->termMonths,
+            array_map(fn (array $component): string => $component['principal']->plus($component['return'])->amount(), $components));
         $instalments = [];
         foreach ($components as $offset => $component) {
             $instalments[] = new RetainedNoteInstalment($offset + 1, $closing->dueDates[$offset], $component['principal']->amount(),
-                $component['return']->amount(), $component['principal']->plus($component['return'])->amount());
+                $component['return']->amount(), $component['principal']->plus($component['return'])->amount(), $spreads[$offset]);
         }
 
         return new RetainedNoteSchedule($campaignId, $bundle['business_id'], $bundle['funding_id'], $closing, $bundle['issued_at'],
-            $principal->amount(), $contractualReturn->amount(), $principal->plus($contractualReturn)->amount(), $holdings, $instalments);
+            $principal->amount(), $contractualReturn->amount(), $principal->plus($contractualReturn)->amount(), $holdings, $instalments,
+            (string) array_reduce($spreads, fn (BigInteger $sum, string $spread): BigInteger => $sum->plus($spread), BigInteger::zero()));
+    }
+
+    /**
+     * Rozine's spread on each instalment of a BRS v4.1 note (UW-R05, FEE-R01): the Business repays the
+     * schedule at the business rate, two points above the investor rate its holders were issued at, and
+     * the spread is the difference to the franc. A note priced before v4.1 has none.
+     *
+     * @param  list<RetainedHoldingSchedule>  $holdings
+     * @param  list<string>  $holderGross
+     * @return list<string>
+     */
+    private function spreads(array $holdings, string $principal, int $termMonths, array $holderGross): array
+    {
+        /** @var list<array{rate_pct?: mixed, policy_version?: mixed}> $terms */
+        $terms = array_map(fn (RetainedHoldingSchedule $holding): array => $holding->terms, $holdings);
+        $priced = array_map(fn (array $term): bool => ($term['policy_version'] ?? null) === FlatReturnPricing::POLICY_VERSION, $terms);
+        if (! in_array(true, $priced, true)) {
+            return array_fill(0, $termMonths, '0');
+        }
+        $rates = array_values(array_unique(array_map(fn (array $term): mixed => $term['rate_pct'] ?? null, $terms)));
+        $this->require(! in_array(false, $priced, true) && count($rates) === 1 && is_string($rates[0]));
+        $business = LoanSchedule::build($principal, $termMonths, BigRational::of($rates[0])->plus(FlatReturnPricing::SPREAD_PERCENTAGE_POINTS)->dividedBy(100));
+        $spreads = [];
+        foreach ($business->instalments as $offset => $amount) {
+            $spread = $amount->minus($holderGross[$offset]);
+            $this->require(! $spread->isNegative());
+            $spreads[] = (string) $spread;
+        }
+
+        return $spreads;
     }
 
     /** @param array{currency: string, amount: string} $money */

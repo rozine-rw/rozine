@@ -15,7 +15,7 @@ const CARD =
 const LABEL = 'text-[11px] font-bold tracking-[.06em] text-rz-slate uppercase';
 
 /**
- * Earnings (design L635–735), as BRS v2.0 FEE-R02 pays the partner: 40% of the 3% platform fee on
+ * Earnings (design L635–735), as BRS v2.0 FEE-R02 pays the partner: 40% of the 2% platform fee on
  * each raise they audited, credited when it is paid out. The month's total and every line, each
  * with the raise and fee it was worked out from. The 25% share of the earnings fee is listed as a
  * source that starts with Investor payouts; the design's bonus cap, filing multiplier and withdraw

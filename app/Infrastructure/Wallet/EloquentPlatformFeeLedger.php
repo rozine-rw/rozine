@@ -62,7 +62,7 @@ final class EloquentPlatformFeeLedger implements PlatformFeeLedger
         }
         (new AuditPartnerCredit)->forceFill(['disbursement_id' => $disbursementId, 'ledger_entry_id' => $entry->id,
             'audit_report_id' => $auditPartner['report_id'] ?? null, 'auditor_party_id' => $auditPartner['party_id'] ?? null, 'kind' => 'platform_fee_share',
-            'amount' => (string) $fee->auditPartnerShare, 'fee_version' => PlatformFee::VERSION, 'created_at' => $recordedAt])->save();
+            'amount' => (string) $fee->auditPartnerShare, 'fee_version' => $fee->version, 'created_at' => $recordedAt])->save();
         DB::statement('SET CONSTRAINTS ledger_entries_balanced, ledger_lines_entry_balanced IMMEDIATE');
         DB::statement('SET CONSTRAINTS ledger_entries_balanced, ledger_lines_entry_balanced DEFERRED');
 

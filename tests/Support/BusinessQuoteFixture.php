@@ -42,7 +42,7 @@ final class BusinessQuoteFixture
         $csv = "date,reference,amount\n";
         for ($index = 0; $index < $historyMonths; $index++) {
             $day = $first->addMonths($index)->format('Y-m-d');
-            $csv .= "{$day},sales,4000000\n{$day},costs,-1000000\n";
+            $csv .= "{$day},sales,4092000\n{$day},costs,-1000000\n";
         }
         $original = app(IngestStatement::class)->handle($owner->id, 1, $audit['business'], 0, 'synthetic-quote-history.csv', $csv, (string) Str::uuid());
         $source = $original['data']['document_id'];
@@ -51,9 +51,9 @@ final class BusinessQuoteFixture
             $date = $first->addMonths($index);
             $month = $date->format('Y-m');
             $months[] = $month;
-            $statements[] = ['rail_id' => 'bank-a', 'month' => $month, 'opening_balance' => (string) ($index * 3000000),
-                'closing_balance' => (string) (($index + 1) * 3000000), 'source_ids' => [$source], 'transactions' => [
-                    StatementFixture::transaction('sales', '4000000', 'operating_inflow', $date->format('Y-m-d'), $source),
+            $statements[] = ['rail_id' => 'bank-a', 'month' => $month, 'opening_balance' => (string) ($index * 3092000),
+                'closing_balance' => (string) (($index + 1) * 3092000), 'source_ids' => [$source], 'transactions' => [
+                    StatementFixture::transaction('sales', '4092000', 'operating_inflow', $date->format('Y-m-d'), $source),
                     StatementFixture::transaction('costs', '-1000000', 'operating_outflow', $date->format('Y-m-d'), $source),
                 ]];
         }

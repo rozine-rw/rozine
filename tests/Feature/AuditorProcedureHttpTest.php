@@ -148,20 +148,20 @@ it('projects the exact monthly facts and authorizes every original download on b
     $page = $this->get($path)->assertOk();
     if ($api) {
         $page->assertJsonPath('data.audit.month', '2026-08')->assertJsonPath('data.can_continue', true)
-            ->assertJsonPath('data.stage.statements.inflow.amount', '4000000')->assertJsonPath('data.stage.statements.net.amount', '3000000')
-            ->assertJsonPath('data.stage.statements.cover', ['value' => '4.00', 'band' => null]);
+            ->assertJsonPath('data.stage.statements.inflow.amount', '4092000')->assertJsonPath('data.stage.statements.net.amount', '3092000')
+            ->assertJsonPath('data.stage.statements.cover', ['value' => '4.09', 'band' => null]);
         $documents = $page->json('data.stage.statements.documents');
     } else {
         $page->assertInertia(fn (Assert $inertia): Assert => $inertia->where('audit.month', '2026-08')->where('can_continue', true)
-            ->where('stage.statements.inflow.amount', '4000000')->where('stage.statements.net.amount', '3000000')
-            ->where('stage.statements.cover', ['value' => '4.00', 'band' => null]));
+            ->where('stage.statements.inflow.amount', '4092000')->where('stage.statements.net.amount', '3092000')
+            ->where('stage.statements.cover', ['value' => '4.09', 'band' => null]));
         $documents = $page->viewData('page')['props']['stage']['statements']['documents'];
     }
     expect($documents)->toHaveCount(1);
     $download = $this->get($documents[0]['link']['url'])->assertOk()->assertHeaderContains('Cache-Control', 'no-store')
         ->assertHeader('X-Content-Type-Options', 'nosniff')->assertHeader('Content-Security-Policy', "default-src 'none'; sandbox");
     expect($download->headers->get('Content-Disposition'))->not->toContain('synthetic-quote-history')
-        ->and($download->getContent())->toContain('2026-08-01,sales,4000000');
+        ->and($download->getContent())->toContain('2026-08-01,sales,4092000');
     $foreign = procedureHttpFixture();
     $foreignDocument = app(GetAuditStatements::class)->handle($foreign['audit']['partners'][0]['user']->id, 1, $foreign['assignment']->id)['evidence']['documents'][0]['id'];
     $this->getJson(route($prefix.'reports.statements.show', ['report' => $id, 'document' => $foreignDocument]))
@@ -273,7 +273,7 @@ it('completes the isolated factual procedure and previews only the persisted rep
     $steps = $kind === 'flash'
         ? ['review' => [], 'check_in' => [], ...AuditSealingFixture::baseline(AuditReport::query()->whereKey($id)->firstOrFail()), 'photos' => ['titles' => ['extra-1' => 'Rear stock room']],
             'ledger' => ['observed_stock' => '37000000', 'reconciled' => true]]
-        : ['statements' => [], 'count' => ['cash' => '108000001', 'stock_units' => '189', 'operational_status' => 'restricted',
+        : ['statements' => [], 'count' => ['cash' => '111312001', 'stock_units' => '189', 'operational_status' => 'restricted',
             'financial_proofs' => ['bank', 'momo'], 'inventory_proofs' => ['photo']],
             'cash_sales' => ['undeposited_cash_sales' => '15000'],
             'costs' => ['costs' => ['stock' => '400000', 'staff' => '250000', 'premises' => '80000', 'transport' => '30000', 'taxes' => '20000', 'other' => '0']],
@@ -326,11 +326,11 @@ it('completes the isolated factual procedure and previews only the persisted rep
         } elseif ($step === 'changes') {
             expect($current['stage'])->toBe(['step' => 'changes', 'kinds' => AuditProcedure::CHANGE_KINDS, 'changes' => null]);
         } elseif ($step === 'differences') {
-            expect($current['stage'])->toMatchArray(['reported' => ['currency' => 'RWF', 'amount' => '108000000'],
-                'observed' => ['currency' => 'RWF', 'amount' => '108000001'], 'difference' => ['currency' => 'RWF', 'amount' => '1'],
+            expect($current['stage'])->toMatchArray(['reported' => ['currency' => 'RWF', 'amount' => '111312000'],
+                'observed' => ['currency' => 'RWF', 'amount' => '111312001'], 'difference' => ['currency' => 'RWF', 'amount' => '1'],
                 'causes' => AuditProcedure::DIFFERENCE_CAUSES, 'explanations' => []]);
         } elseif ($step === 'count') {
-            expect($current['stage']['cash']['statement']['amount'])->toBe('108000000')
+            expect($current['stage']['cash']['statement']['amount'])->toBe('111312000')
                 ->and($current['stage']['sector']['definition'])->toBe('Sealed crates')
                 ->and($current['stage']['account_ref'])->toBe('Synthetic bank ending 4417');
         }

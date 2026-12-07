@@ -950,7 +950,7 @@ describe('A disbursed campaign', () => {
 
         expect(view.getByText('Raised')).toBeInTheDocument();
         expect(view.getByText('RWF 18,556,701')).toBeInTheDocument();
-        expect(view.getByText('Platform fee (3%)')).toBeInTheDocument();
+        expect(view.getByText('Platform fee (2%)')).toBeInTheDocument();
         expect(view.getByText('− RWF 556,701')).toBeInTheDocument();
     });
 

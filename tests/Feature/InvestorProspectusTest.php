@@ -35,7 +35,7 @@ beforeEach(function (): void {
         $profile = 'I have run the workshop for eleven years, '.str_repeat('managing suppliers, staff and the cold chain every week ', 5).'and I keep the books myself.';
         app(SaveBusinessProspectus::class)->handle($user, 1, $business, $application, 0, [
             'purpose' => 'Buy and install a solar cold room so fresh produce keeps for a week, cutting spoilage and letting us take larger orders.',
-            'use_of_funds' => [['label' => 'Solar cold room', 'amount' => '8476000', 'quote_amount' => '8500000', 'quote_document_id' => $quote],
+            'use_of_funds' => [['label' => 'Solar cold room', 'amount' => '8584000', 'quote_amount' => '8500000', 'quote_document_id' => $quote],
                 ['label' => 'Installation and wiring', 'amount' => '2000000', 'quote_amount' => null, 'quote_document_id' => null]],
             'forecast' => array_map(fn (int $month): array => ['month' => sprintf('2027-%02d', $month), 'revenue' => '4000000', 'costs' => '1000000',
                 'contract_document_id' => $month === 2 ? $contract : null], range(1, 6)),
@@ -73,8 +73,8 @@ it('leads the deal\'s details with the signed prospectus and opens it in the app
         ->where('contract_version', 'investor-prospectus-v1')->where('deal.campaign_id', $campaign->id)
         ->where('prospectus.version', 2)->where('prospectus.fingerprint', $signed->fingerprint)
         ->where('inputs.use_of_funds.0.label', 'Solar cold room')->where('quoted_lines', [0])->where('contracted_months', ['2027-02'])
-        ->where('facts', ['principal' => '10800000', 'term_months' => 6, 'instalment' => '1999800', 'verified_monthly_revenue' => '4000000',
-            'latest_sealed_report_at' => $signed->payload['document']['facts']['latest_sealed_report_at'] ?? null, 'platform_fee' => '324000', 'net_of_fee' => '10476000'])
+        ->where('facts', ['principal' => '10800000', 'term_months' => 6, 'instalment' => '2061000', 'verified_monthly_revenue' => '4092000',
+            'latest_sealed_report_at' => $signed->payload['document']['facts']['latest_sealed_report_at'] ?? null, 'platform_fee' => '216000', 'net_of_fee' => '10584000'])
         ->where('links.back', ['url' => route('investor.deals.show', $route, false), 'method' => 'get'])->where('links.wallet', null)
         ->where('links.pdf', ['url' => route('investor.deals.prospectus_pdf', $route, false), 'method' => 'get']));
     $api = $this->getJson(route('api.v1.investor.deals.prospectus', $route))->assertOk()
@@ -116,7 +116,7 @@ it('downloads the signed version as a private PDF that keeps the evidence docume
             ->and($response->headers->get('Content-Disposition'))->toStartWith('attachment; filename=rozine-prospectus-')->toEndWith('-v2.pdf');
         $text = preg_replace('/\s+/u', ' ', (new Parser)->parseContent((string) $response->getContent())->getText());
         expect($text)->toContain('prospectus')->toContain('signed by '.$this->representative)->toContain($signed->fingerprint)
-            ->toContain('Solar cold room')->toContain('Quote on file')->toContain('Signed contract on file')->toContain('RWF 324,000')
+            ->toContain('Solar cold room')->toContain('Quote on file')->toContain('Signed contract on file')->toContain('Rozine platform fee (2%) RWF 216,000')
             ->toContain('The largest customer brings 10% of revenue.')->toContain('Power cuts can spoil stock')
             ->not->toContain('cold-room-quote.pdf')->not->toContain('hotel-contract.pdf')->not->toContain('8,500,000')
             ->not->toContain($this->evidence[0])->not->toContain($this->evidence[1]);
