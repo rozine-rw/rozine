@@ -45,10 +45,12 @@ it('retains the maximum offer while recalculating a lower accepted principal', f
         ->and($result['inputs']['requested_principal'])->toBe('12000000');
 });
 
-it('does not use a lower accepted amount to bypass the original-request rejection', function (): void {
+it('counter-offers a request below 1.50 coverage and lets the business accept less (BRS v4.1 UW-R03)', function (): void {
     $result = applicationCalculator()->evaluate([...UnderwritingEvidenceFixture::application(), 'requested_principal' => '20000000', 'accepted_principal' => '3000000']);
-    expect($result['eligible'])->toBeFalse()->and($result['code'])->toBe('DSCR_BELOW_CUTOFF')
-        ->and($result['capacity']['offer'])->toBeNull()->and($result['maximum_capacity']['offer'])->toBeNull();
+    expect($result['eligible'])->toBeTrue()->and($result['code'])->toBe('UNDERWRITING_ELIGIBLE')
+        ->and($result['capacity']['offer']['principal']['amount'])->toBe('3000000')
+        ->and($result['maximum_capacity']['offer']['principal']['amount'])->toBe('10800000')
+        ->and($result['maximum_capacity']['reason_codes'])->toContain('DSCR_SCALED');
 });
 
 it('uses the audited existing exposure when limiting the maximum offer', function (): void {

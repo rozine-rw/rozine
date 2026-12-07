@@ -7,24 +7,26 @@ namespace App\Domain\Underwriting;
 use Brick\Math\BigInteger;
 use Brick\Math\BigRational;
 
-/** Arithmetic eligibility; the application must still authorize and lock current evidence/exposure. */
+/**
+ * Arithmetic eligibility under BRS v4.1 UW-R03 and REP-R05; the application must still authorize and
+ * lock current evidence/exposure. A request is rounded down to whole issuance units before any test.
+ * Coverage of 1.50 or more is offered as requested; anything below is counter-offered at exactly 1.50.
+ * There is no coverage rejection: only an offer below the minimum principal is refused.
+ */
 final class LoanCapacity
 {
-    public const CALCULATOR_VERSION = 'underwriting-1';
+    public const CALCULATOR_VERSION = 'underwriting-brs-4.1-uw-r03';
 
-    /** The coverage every offer is sized to (DSCR 1.50). */
+    /** The coverage every offer is sized to (DSCR 1.50); a request below it is counter-offered, never rejected. */
     public const string TARGET_COVERAGE = '3/2';
-
-    /** Below this coverage (DSCR 1.25) an application is rejected. */
-    public const string MINIMUM_COVERAGE = '5/4';
 
     /** The smallest and largest principal one note may raise, in RWF. */
     public const int MINIMUM_PRINCIPAL = 3000000;
 
     public const int MAXIMUM_PRINCIPAL = 100000000;
 
-    /** Every repeat month must cover its instalment at least this well (DSCR 1.35). */
-    public const string REPEAT_MONTHLY_COVERAGE = '27/20';
+    /** Every repeat month must cover its actual instalment at the same 1.50 (UW-R03 applies to the new note alone). */
+    public const string REPEAT_MONTHLY_COVERAGE = self::TARGET_COVERAGE;
 
     /** Offers are whole issuance units of this many RWF (one note). */
     public const int ISSUANCE_UNIT = 5000;
@@ -47,7 +49,8 @@ final class LoanCapacity
         ?string $acceptedPrincipal = null,
         ?string $lastRepaidPrincipal = null,
     ): array {
-        $original = LoanSchedule::build($requestedPrincipal, $tenor, $rate);
+        $requested = ExactFinancialValue::amount($requestedPrincipal)->quotient(self::ISSUANCE_UNIT)->multipliedBy(self::ISSUANCE_UNIT);
+        $original = LoanSchedule::build((string) $requested, $tenor, $rate);
         if ($repeatMonthlyCfads !== [] && count($repeatMonthlyCfads) !== $tenor) {
             throw new UnderwritingViolation('UNDERWRITING_EVIDENCE_REQUIRED');
         }
@@ -55,7 +58,7 @@ final class LoanCapacity
         $result = [
             'policy_version' => FlatReturnPricing::POLICY_VERSION,
             'calculator_version' => self::CALCULATOR_VERSION,
-            'code' => 'DSCR_BELOW_CUTOFF',
+            'code' => 'CAPACITY_BELOW_MINIMUM',
             'eligible' => false,
             'original_schedule' => $original->toArray(),
             'original_dscr' => ExactFinancialValue::ratio($initialDscr),
@@ -69,22 +72,16 @@ final class LoanCapacity
             'repeat_monthly_dscr' => [],
             'reason_codes' => [],
         ];
-        if ($initialDscr->isLessThan(self::MINIMUM_COVERAGE)) {
-            return $result;
-        }
-
         $rawCapacity = $cfads->dividedBy(self::TARGET_COVERAGE)->multipliedBy($tenor)->dividedBy($rate->plus(1));
         $result['raw_capacity'] = ExactFinancialValue::ratio($rawCapacity);
-        if (BigRational::min($rawCapacity, $remainingRoom, $requestedPrincipal)->isLessThan(self::MINIMUM_PRINCIPAL)) {
-            $result['code'] = 'CAPACITY_BELOW_MINIMUM';
-
+        if (BigRational::min($rawCapacity, $remainingRoom, $requested)->isLessThan(self::MINIMUM_PRINCIPAL)) {
             return $result;
         }
 
         $growthCap = $lastRepaidPrincipal === null ? null
             : ExactFinancialValue::floor(ExactFinancialValue::amount($lastRepaidPrincipal)->toBigRational()->multipliedBy(self::REPEAT_GROWTH));
         $candidate = BigInteger::min(
-            ExactFinancialValue::halfUp($rawCapacity), $requestedPrincipal, self::MAXIMUM_PRINCIPAL,
+            ExactFinancialValue::halfUp($rawCapacity), $requested, self::MAXIMUM_PRINCIPAL,
             ExactFinancialValue::floor($remainingRoom), ...($growthCap === null ? [] : [$growthCap]),
         );
         $result['rounded_candidate'] = ExactFinancialValue::money($candidate);
@@ -97,16 +94,16 @@ final class LoanCapacity
         $guard = BigInteger::of($result['rounded_candidate']['amount'])->minus($candidate);
         $result['rounding_guard'] = ExactFinancialValue::money($guard);
         $reasons = [];
-        if ($rawCapacity->isLessThan($requestedPrincipal)) {
+        if ($rawCapacity->isLessThan($requested)) {
             $reasons[] = 'DSCR_SCALED';
         }
-        if ($remainingRoom->isLessThan(BigRational::min($rawCapacity, $requestedPrincipal, self::MAXIMUM_PRINCIPAL))) {
+        if ($remainingRoom->isLessThan(BigRational::min($rawCapacity, $requested, self::MAXIMUM_PRINCIPAL))) {
             $reasons[] = 'EXPOSURE_CAPPED';
         }
         if ($original->principal->isGreaterThan(self::MAXIMUM_PRINCIPAL)) {
             $reasons[] = 'PRINCIPAL_MAX_CAPPED';
         }
-        if ($growthCap !== null && $growthCap->toBigRational()->isLessThan(BigRational::min($rawCapacity, $requestedPrincipal, self::MAXIMUM_PRINCIPAL, $remainingRoom))) {
+        if ($growthCap !== null && $growthCap->toBigRational()->isLessThan(BigRational::min($rawCapacity, $requested, self::MAXIMUM_PRINCIPAL, $remainingRoom))) {
             $reasons[] = 'REPEAT_GROWTH_CAPPED';
         }
         if (! $guard->isZero()) {

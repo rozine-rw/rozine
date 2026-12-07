@@ -20,7 +20,7 @@ use Brick\Math\BigRational;
  */
 final class ApplicationUnderwriting
 {
-    public const VERSION = 'application-underwriting-2-repeat-growth';
+    public const VERSION = 'application-underwriting-3-brs-4.1-counteroffer';
 
     public function __construct(
         private CashFlowEvidence $evidence,

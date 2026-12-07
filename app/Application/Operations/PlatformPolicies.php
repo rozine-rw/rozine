@@ -72,8 +72,8 @@ final class PlatformPolicies
 
     /**
      * The underwriting rules the applications queue is decided under: the coverage offers are sized
-     * to, the sealed baseline every listing needs (AUD-R03), the coverage below which an application
-     * is rejected, and the flat return band.
+     * to (a request below it is counter-offered there, UW-R03), the sealed baseline every listing
+     * needs (AUD-R03), and the flat return band.
      *
      * @return list<PolicyItem>
      */
@@ -82,7 +82,6 @@ final class PlatformPolicies
         $coverage = fn (string $ratio): string => BigRational::of($ratio)->toScale(2).'×';
 
         return [['key' => 'target_dscr', 'value' => $coverage(LoanCapacity::TARGET_COVERAGE)], self::term('listing_audit', 'every_deal'),
-            ['key' => 'audit_routing', 'value' => '≥ '.$coverage(LoanCapacity::MINIMUM_COVERAGE)],
             ['key' => 'rate_band', 'value' => FlatReturnPricing::MINIMUM_RETURN_PERCENT.'–'.FlatReturnPricing::MAXIMUM_RETURN_PERCENT.'%']];
     }
 

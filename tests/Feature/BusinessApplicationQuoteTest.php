@@ -287,7 +287,7 @@ it('allows incomplete descriptive fields in a quote but requires them for Review
         ->and($fixture['application']->refresh()->step)->toBe('raise')->and($fixture['application']->revision)->toBe(4);
 });
 
-it('preserves affordability and exposure refusals through the quote projection', function (string $case, string $instant): void {
+it('counter-offers a request below 1.50 coverage and preserves exposure refusals through the quote projection', function (string $case, string $instant): void {
     if ($instant !== 'current') {
         $kigaliMonthStart = now('Africa/Kigali')->toImmutable()->startOfMonth()->utc();
         $this->travelTo($instant === 'kigali-month-start' ? $kigaliMonthStart : $kigaliMonthStart->subSecond());
@@ -306,11 +306,18 @@ it('preserves affordability and exposure refusals through the quote projection',
             facts: [...BusinessCreditFactsFixture::facts(), 'obligations' => [['id' => 'platform:existing', 'principal' => '15000000', 'service_by_month' => $schedule]]]);
     }
     $result = BusinessQuoteFixture::evaluate($fixture, $case === 'affordability' ? 3 : 2, $case === 'affordability' ? '3000000' : null);
+    if ($case === 'affordability') {
+        expect($result['data']['quote']['status'])->toBe('ready')
+            ->and($result['data']['quote']['requested_principal']['amount'])->toBe('20000000')
+            ->and($result['data']['quote']['offered_principal']['amount'])->toBe('10800000')
+            ->and($result['data']['quote']['principal']['amount'])->toBe('3000000')
+            ->and($result['data']['quote']['reason_codes'])->toContain('DSCR_SCALED');
+
+        return;
+    }
     expect($result['data']['quote']['status'])->toBe('refused')
-        ->and($result['data']['quote']['code'])->toBe($case === 'affordability' ? 'DSCR_BELOW_CUTOFF' : 'CAPACITY_BELOW_MINIMUM')
-        ->and($result['data']['quote']['message'])->toBe($case === 'affordability'
-            ? 'Your verified cash flow does not cover the repayments on this amount. Try a smaller amount or a longer term.'
-            : 'The available borrowing capacity is below the minimum offer.')
+        ->and($result['data']['quote']['code'])->toBe('CAPACITY_BELOW_MINIMUM')
+        ->and($result['data']['quote']['message'])->toBe('The available borrowing capacity is below the minimum offer.')
         ->and($result['data']['quote'])->not->toHaveKey('principal');
 })->with(['affordability', 'exposure'])->with('kigali month boundaries');
 
