@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Application\Business\Contracts\BusinessCampaignStore;
 use App\Application\Business\Contracts\ScheduledRaises;
+use App\Application\Identity\Contracts\AccountFreezes;
 use App\Application\Operations\Contracts\MarketBalanceAlerts;
 use App\Application\Operations\Contracts\MarketBalanceStore;
 use App\Application\Operations\MeasureMarketBalance;
@@ -252,4 +253,18 @@ it('writes the red alert with every figure, and keeps e-mailing the rest when on
     app(MarketBalanceAlerts::class)->send(['balance'], $figures);
     Exceptions::assertReported(RuntimeException::class);
     expect($recipients)->toBeGreaterThanOrEqual(2);
+});
+
+it('counts everyone with automatic investing on and says why any of them are left out of the money that counts', function (): void {
+    ($this->automaticInvestor)('100000');
+    $frozen = ($this->automaticInvestor)('100000');
+    app(AccountFreezes::class)->freeze($this->staff->id, $frozen['party']->id, 'Suspicious deposits under review.', (string) Str::uuid());
+
+    $figures = app(MeasureMarketBalance::class)->handle();
+
+    // QA #1011: the screen said "0 investors with automatic investing on" while one was; it now says
+    // whose money counts, how many are switched on, and why the others are left out.
+    expect($figures['investors'])->toBe(1)
+        ->and($figures['switched_on'])->toBe(['on' => 2, 'frozen' => 1, 'unacknowledged' => 0, 'wallet_inactive' => 0])
+        ->and(($this->page)()['latest']['switched_on']['on'])->toBe(2);
 });
