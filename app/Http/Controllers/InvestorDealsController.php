@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Application\Perks\ManageInvestorPerks;
 use App\Application\Primary\GetInvestorCheckout;
 use App\Application\Primary\GetInvestorDeals;
 use App\Http\Requests\Investor\ShowDealsRequest;
 use App\Http\Resources\InvestorCheckoutResource;
 use App\Http\Resources\InvestorDealsResource;
+use App\Http\Resources\InvestorPerkResource;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -24,11 +26,13 @@ class InvestorDealsController extends Controller
         return $request->routeIs('api.*') ? $resource : Inertia::render('investor/deals', $resource->resolve($request));
     }
 
-    public function show(ShowDealsRequest $request, GetInvestorDeals $action, string $campaign): Response|InvestorDealsResource
+    public function show(ShowDealsRequest $request, GetInvestorDeals $action, ManageInvestorPerks $perks, string $campaign): Response|InvestorDealsResource
     {
         $resource = new InvestorDealsResource($action->show($this->user($request), $this->context($request), $campaign), true);
 
-        return $request->routeIs('api.*') ? $resource : Inertia::render('investor/deal', $resource->resolve($request));
+        // BRS v4.1 PRK-R08: the raise's investor perk, shown after the financials and the rating.
+        return $request->routeIs('api.*') ? $resource : Inertia::render('investor/deal', [...$resource->resolve($request),
+            'perk' => InvestorPerkResource::forInvestor($perks->forCampaign($campaign))]);
     }
 
     /** The live checkout sheet for one deal (`investor.checkout`), on both transports. */

@@ -33,10 +33,12 @@ class StaffInvestorVerificationController extends Controller
         'VERIFICATION_NOT_SUBMITTED' => 'This case is no longer waiting for review.',
         'VERIFICATION_NOT_FOUND' => 'This case no longer exists.',
         'IDENTITY_VERIFIED_FOR_ANOTHER_PERSON' => 'This ID number is already verified for another person, so it cannot be approved. Reject the case so the person can check the ID they gave.',
+        'SCREENING_MATCH' => 'A possible sanctions or PEP list match holds this case. Compliance clears it on Exceptions before it can be approved.',
         'IDENTITY_RECONCILIATION_REQUIRED' => 'This account needs an identity operator: it has several accounts, or its Party already holds roles or another identity. It cannot be approved here.',
         'VERIFIED_PARTICIPANT_ACCOUNT_REQUIRED' => 'The account needs a verified email and cannot be a staff or operator account.',
         'IDEMPOTENCY_CONFLICT' => 'That request was already used for different details. Try again.',
         'VERIFICATION_DOCUMENT_REQUIRED' => 'A document on this case is missing, so it cannot be approved. Reject it so the person can upload it again.',
+        'REVISION_ITEM_INVALID' => 'One of the ticked items is not on this case. Review it again.',
         'VERIFICATION_DOCUMENT_INTEGRITY_FAILED' => 'A document on this case no longer matches what was uploaded, so it cannot be approved. Reject it so the person can upload it again.',
     ];
 
@@ -86,7 +88,12 @@ class StaffInvestorVerificationController extends Controller
 
     public function reject(DecideInvestorVerificationRequest $request): RedirectResponse|OperationResource
     {
-        return $this->answer($request, $this->review->reject(...$this->command($request)), 'Identity rejected. :name will see your reason and can correct their details.');
+        /** @var list<array{key: string, note: string}> $items */
+        $items = array_values(array_map(fn (array $item): array => ['key' => (string) $item['key'], 'note' => (string) ($item['note'] ?? '')],
+            (array) $request->validated('items', [])));
+
+        return $this->answer($request, $this->review->reject(...[...$this->command($request), $items]),
+            'Sent back to :name. They have been emailed and see your reason and each item you ticked.');
     }
 
     /** @return array{int, string, int, string, string} */

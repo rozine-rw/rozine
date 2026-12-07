@@ -26,6 +26,7 @@ use App\Models\StatementOriginal;
 use App\Models\StatementTranscription;
 use App\Models\StatementVerification;
 use Closure;
+use DateTimeImmutable;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -395,6 +396,45 @@ final class EloquentStatementStore implements StatementStore
                     throw new CommandRejection('STATEMENT_ALREADY_VERIFIED', 409, $source['evidence_revision']);
                 }
             });
+    }
+
+    public function requestReviewAutomatically(string $businessId): ?string
+    {
+        return $this->engagements->requestStatementReviewAutomatically($businessId, function (array $business) use ($businessId): ?DateTimeImmutable {
+            $evidence = StatementEvidence::query()->where('business_id', $businessId)->lockForUpdate()->first();
+            $current = $this->storedTranscription($businessId, null);
+            if ($current === null || $this->evidenceReasons($this->sourceBinding($evidence), $current, false) !== []
+                || ($this->storedVerification($businessId, null, $business['revision'])['current'] ?? false) === true) {
+                return null;
+            }
+
+            $savedAt = StatementTranscription::query()->findOrFail($current['id'])->created_at;
+
+            return $savedAt?->toImmutable();
+        });
+    }
+
+    public function awaitingReview(int $limit): array
+    {
+        /** @var list<string> $businesses */
+        $businesses = DB::table('statement_evidence as se')
+            ->join('statement_transcriptions as st', fn ($join) => $join->on('st.statement_evidence_id', '=', 'se.id')->whereColumn('st.evidence_revision', 'se.revision'))
+            ->whereNotExists(fn ($query) => $query->selectRaw('1')->from('statement_verifications as sv')
+                ->whereColumn('sv.statement_evidence_id', 'se.id')->whereColumn('sv.source_revision', 'se.revision'))
+            // Already asked for these figures, waiting on a partner or Audit Operations, or closed for good. An
+            // accepted engagement may be finished, which only the request itself can tell.
+            ->whereNotExists(fn ($query) => $query->selectRaw('1')->from('audit_assignments as aa')
+                ->whereColumn('aa.business_id', 'se.business_id')
+                ->where(fn ($open) => $open->whereIn('aa.status', ['offered', 'operations', 'closed'])
+                    ->orWhere(fn ($asked) => $asked->whereColumn('aa.created_at', '>=', 'st.created_at')
+                        ->whereExists(fn ($versions) => $versions->selectRaw('1')->from('audit_assignment_versions as av')
+                            ->whereColumn('av.assignment_id', 'aa.id')->where('av.command', 'audit.statement_review.request')))))
+            // A Business on the waitlist (BRS v4.1 UW-R07) is booked when it is released, not by this sweep.
+            ->whereNotExists(fn ($query) => $query->selectRaw('1')->from('business_waitlist as bw')->whereColumn('bw.business_id', 'se.business_id')
+                ->whereNull('bw.released_at')->whereNull('bw.left_at'))
+            ->orderBy('st.created_at')->orderBy('se.business_id')->limit($limit)->pluck('se.business_id')->all();
+
+        return $businesses;
     }
 
     /** @return array<string, mixed> */

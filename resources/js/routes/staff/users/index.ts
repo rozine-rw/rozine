@@ -1,7 +1,7 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\StaffUserDirectoryController::index
-* @see app/Http/Controllers/StaffUserDirectoryController.php:43
+* @see app/Http/Controllers/StaffUserDirectoryController.php:47
 * @route '/admin/users'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\StaffUserDirectoryController::index
-* @see app/Http/Controllers/StaffUserDirectoryController.php:43
+* @see app/Http/Controllers/StaffUserDirectoryController.php:47
 * @route '/admin/users'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\StaffUserDirectoryController::index
-* @see app/Http/Controllers/StaffUserDirectoryController.php:43
+* @see app/Http/Controllers/StaffUserDirectoryController.php:47
 * @route '/admin/users'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\StaffUserDirectoryController::index
-* @see app/Http/Controllers/StaffUserDirectoryController.php:43
+* @see app/Http/Controllers/StaffUserDirectoryController.php:47
 * @route '/admin/users'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\StaffUserDirectoryController::index
-* @see app/Http/Controllers/StaffUserDirectoryController.php:43
+* @see app/Http/Controllers/StaffUserDirectoryController.php:47
 * @route '/admin/users'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\StaffUserDirectoryController::index
-* @see app/Http/Controllers/StaffUserDirectoryController.php:43
+* @see app/Http/Controllers/StaffUserDirectoryController.php:47
 * @route '/admin/users'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\StaffUserDirectoryController::index
-* @see app/Http/Controllers/StaffUserDirectoryController.php:43
+* @see app/Http/Controllers/StaffUserDirectoryController.php:47
 * @route '/admin/users'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -80,8 +80,158 @@ indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 index.form = indexForm
 
+/**
+* @see \App\Http\Controllers\StaffAccountRecoveryController::twoFactorReset
+* @see app/Http/Controllers/StaffAccountRecoveryController.php:36
+* @route '/admin/users/{user}/two-factor-reset'
+*/
+export const twoFactorReset = (args: { user: string | number } | [user: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: twoFactorReset.url(args, options),
+    method: 'post',
+})
+
+twoFactorReset.definition = {
+    methods: ["post"],
+    url: '/admin/users/{user}/two-factor-reset',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\StaffAccountRecoveryController::twoFactorReset
+* @see app/Http/Controllers/StaffAccountRecoveryController.php:36
+* @route '/admin/users/{user}/two-factor-reset'
+*/
+twoFactorReset.url = (args: { user: string | number } | [user: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { user: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            user: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        user: args.user,
+    }
+
+    return twoFactorReset.definition.url
+            .replace('{user}', parsedArgs.user.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\StaffAccountRecoveryController::twoFactorReset
+* @see app/Http/Controllers/StaffAccountRecoveryController.php:36
+* @route '/admin/users/{user}/two-factor-reset'
+*/
+twoFactorReset.post = (args: { user: string | number } | [user: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: twoFactorReset.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\StaffAccountRecoveryController::twoFactorReset
+* @see app/Http/Controllers/StaffAccountRecoveryController.php:36
+* @route '/admin/users/{user}/two-factor-reset'
+*/
+const twoFactorResetForm = (args: { user: string | number } | [user: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: twoFactorReset.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\StaffAccountRecoveryController::twoFactorReset
+* @see app/Http/Controllers/StaffAccountRecoveryController.php:36
+* @route '/admin/users/{user}/two-factor-reset'
+*/
+twoFactorResetForm.post = (args: { user: string | number } | [user: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: twoFactorReset.url(args, options),
+    method: 'post',
+})
+
+twoFactorReset.form = twoFactorResetForm
+
+/**
+* @see \App\Http\Controllers\StaffAccountRecoveryController::email
+* @see app/Http/Controllers/StaffAccountRecoveryController.php:45
+* @route '/admin/users/{user}/email'
+*/
+export const email = (args: { user: string | number } | [user: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: email.url(args, options),
+    method: 'post',
+})
+
+email.definition = {
+    methods: ["post"],
+    url: '/admin/users/{user}/email',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\StaffAccountRecoveryController::email
+* @see app/Http/Controllers/StaffAccountRecoveryController.php:45
+* @route '/admin/users/{user}/email'
+*/
+email.url = (args: { user: string | number } | [user: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { user: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            user: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        user: args.user,
+    }
+
+    return email.definition.url
+            .replace('{user}', parsedArgs.user.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\StaffAccountRecoveryController::email
+* @see app/Http/Controllers/StaffAccountRecoveryController.php:45
+* @route '/admin/users/{user}/email'
+*/
+email.post = (args: { user: string | number } | [user: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: email.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\StaffAccountRecoveryController::email
+* @see app/Http/Controllers/StaffAccountRecoveryController.php:45
+* @route '/admin/users/{user}/email'
+*/
+const emailForm = (args: { user: string | number } | [user: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: email.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\StaffAccountRecoveryController::email
+* @see app/Http/Controllers/StaffAccountRecoveryController.php:45
+* @route '/admin/users/{user}/email'
+*/
+emailForm.post = (args: { user: string | number } | [user: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: email.url(args, options),
+    method: 'post',
+})
+
+email.form = emailForm
+
 const users = {
     index: Object.assign(index, index),
+    twoFactorReset: Object.assign(twoFactorReset, twoFactorReset),
+    email: Object.assign(email, email),
 }
 
 export default users

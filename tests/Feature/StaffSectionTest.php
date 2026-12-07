@@ -52,13 +52,14 @@ test('Policies lists the rules the domain enforces under the design tabs, and ot
         ->and($values)->not->toHaveKeys(['rate_band', 'tenors'])
         ->and(array_values(array_unique(array_column($rules, 'tab'))))->toBe(['fees', 'underwriting', 'business', 'investor', 'kyc', 'penalties', 'limits'])
         ->and(array_column($rules, 'value', 'key'))->toMatchArray(['earnings_fee' => '15% · 12% · 10% · 9% · 8%', 'resale_fee' => '2%',
-            'min_revenue' => 'RWF 30,000,000', 'min_rating' => '2.0', 'concentration' => '50%', 'resale_listing_days' => '7',
-            'resale_reservation_minutes' => '5', 'cpa_radius' => '30 km', 'sandbox_principal' => 'RWF 5,000,000,000', 'min_investment' => 'RWF 5,000', 'risk_statements' => '5'])
+            'min_revenue' => 'RWF 30,000,000', 'min_rating' => '2.0', 'investor_cap_percent' => '10%', 'institution_cap_percent' => '25%',
+            'institution_min_commitment' => 'RWF 30,000,000', 'institution_reminder_day' => '25', 'raise_open_percent' => '0%', 'resale_listing_days' => '7',
+            'resale_reservation_minutes' => '5', 'cpa_weekly_limit' => '4 (from 1 to 20)', 'sandbox_principal' => 'RWF 5,000,000,000', 'min_investment' => 'RWF 5,000', 'risk_statements' => '6'])
         ->and(array_column(array_filter($rules, fn (array $rule): bool => isset($rule['term'])), 'term', 'key'))->toBe([
             'withdrawal_fee' => 'none', 'loss_reserve' => 'none', 'listing_audit' => 'every_deal', 'registration_countries' => 'rwanda',
             'rdb_certificate' => 'required', 'max_notes' => 'not_set', 'residency' => 'resident_rwanda', 'kyc_investor_id' => 'required',
             'kyc_investor_selfie' => 'required', 'kyc_investor_dob' => 'required', 'kyc_investor_address' => 'not_collected', 'kyc_business_rdb' => 'required', 'kyc_reverify' => 'not_set', 'late_charge' => 'late_schedule', 'miss_grace' => 'late_from_due',
-            'default_at' => 'day_31', 'recovery_rate' => 'pro_rata', 'auto_freeze' => 'not_set', 'withdrawal_daily_cap' => 'none'])
+            'default_at' => 'day_31', 'recovery_rate' => 'pro_rata', 'auto_freeze' => 'not_set', 'withdrawal_daily_cap' => 'none', 'cpa_dispatch' => 'district_match'])
         ->and(array_column($rules, 'version', 'key'))->toMatchArray(['min_revenue' => 'brs-2.0-uw-r01', 'max_notes' => 'brs-2.0-od-20',
             'earnings_fee' => 'brs-2.0-inv-r04', 'withdrawal_max' => 'LED-R04/2026-10', 'minimum_age' => null,
             'bank_signatories' => 'brs-2.0-kyc-r03', 'recovery_rate' => 'brs-2.0-col-r06', 'withdrawal_daily_cap' => 'brs-2.0-led-r04']);
@@ -118,7 +119,7 @@ test('Engines and Ratings show underwriters the engine settings and the scorecar
 
     $engines = array_column(EngineSettings::engines(), 'value', 'key');
     $scorecard = array_column(EngineSettings::scorecard(), 'value', 'key');
-    expect($engines)->toBe(['target_dscr' => '1.50×', 'minimum_dscr' => '1.50×', 'repeat_monthly_dscr' => '1.50×',
+    expect($engines)->toBe(['target_dscr' => '1.50×', 'minimum_dscr' => '1.25×', 'repeat_monthly_dscr' => '1.35×',
         'min_principal' => 'RWF 3,000,000', 'max_principal' => 'RWF 100,000,000', 'issuance_unit' => 'RWF 5,000',
         'first_issue_months' => '36', 'repeat_issue_months' => '12', 'tenors' => '3–6', 'rate_band' => '10–15%',
         'platform_fee' => '3%', 'cpa_share' => '40%'])
@@ -165,20 +166,20 @@ test('the frame names the most privileged role, and Payments and Compliance open
         ->assertInertia(fn (Assert $page) => $page->where('nav.payments.url', '/admin/disbursements'));
     $this->actingAs(sectionStaff(['approver', 'superadmin']))->get(route('staff.sections.show', ['section' => 'secondary-market']))->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('viewer.role', 'superadmin')
-            ->where('nav.payments.url', '/admin/payments')->where('nav.compliance.url', '/admin/investor-verifications')
+            ->where('nav.payments.url', '/admin/payments')->where('nav.compliance.url', '/admin/users?kyc=in_review')
             ->where('nav.investors.url', '/admin/investors')
             ->where('nav.businesses.url', '/admin/businesses')->where('nav.auditors.url', '/admin/auditors'));
 });
 
 test('Compliance opens the investor identity review queue for compliance officers, and the design page otherwise', function (): void {
     $this->actingAs(sectionStaff(['compliance']))->get(route('staff.sections.show', ['section' => 'secondary-market']))->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->where('nav.compliance.url', '/admin/investor-verifications'));
+        ->assertInertia(fn (Assert $page) => $page->where('nav.compliance.url', '/admin/users?kyc=in_review'));
     $this->actingAs(sectionStaff(['compliance']))->getJson(route('api.v1.staff.investor-verifications.index'))->assertOk()
         ->assertJsonPath('data.nav.compliance.url', '/api/v1/staff/investor-verifications');
     $this->actingAs(sectionStaff(['approver']))->get(route('staff.sections.show', ['section' => 'secondary-market']))->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('nav.compliance.url', '/admin/compliance'));
     $this->actingAs(sectionStaff(['compliance']))->get(route('staff.sections.show', ['section' => 'compliance']))
-        ->assertRedirect(route('staff.investor-verifications.index'));
+        ->assertRedirect(route('staff.users.index', ['kyc' => 'in_review']));
 });
 
 test('Messaging opens Messaging & Automations for whoever may read message history, and the design page otherwise', function (): void {

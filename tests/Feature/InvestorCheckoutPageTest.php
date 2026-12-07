@@ -50,7 +50,7 @@ it('quotes one unit at the standard band and asks for the risk statements before
         ->and($props['disclosure']['points'])->toHaveCount(4)
         ->and($props['risks'])->toMatchArray(['version' => RiskStatements::VERSION, 'statements_sha256' => RiskStatements::sha256(), 'acknowledged' => false,
             'action' => ['url' => '/investor/risk-statements/acknowledgements', 'method' => 'post']])
-        ->and($props['risks']['statements'])->toHaveCount(5)
+        ->and($props['risks']['statements'])->toHaveCount(6)
         ->and($props['links'])->toMatchArray(['close' => ['url' => "/investor/deals/{$campaign}", 'method' => 'get'],
             'deposit' => ['url' => '/investor/wallet?kind=deposit', 'method' => 'get'], 'portfolio' => ['url' => '/investor/portfolio', 'method' => 'get'],
             'operation' => ['url' => "/investor/deals/{$campaign}/primary-operations/{request_id}", 'method' => 'get']])

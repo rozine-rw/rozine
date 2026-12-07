@@ -10,15 +10,17 @@ namespace App\Application\Identity\Contracts;
  * through the verified-person writer, which alone sets Party verification.
  *
  * @phpstan-import-type State from \App\Domain\Identity\InvestorVerificationCase
+ * @phpstan-import-type PartyMatch from ScreeningCases
  *
  * @phpstan-type QueueEntry array{
  *     id: string, revision: int, status: string, submitted_at: string,
- *     decided_at: string|null, name: string, email: string, id_type: string, purpose: 'investor'|'business'|'auditor'
+ *     decided_at: string|null, name: string, email: string, id_type: string, purpose: 'investor'|'business'|'auditor',
+ *     blocked: 'IDENTITY_VERIFIED_FOR_ANOTHER_PERSON'|'SCREENING_MATCH'|null
  * }
  * @phpstan-type Queue array{
  *     tab: 'submitted'|'decided', search: string, limit: int, before: string|null, entries: list<QueueEntry>,
  *     next_cursor: string|null, counts: array{submitted: int, decided: int},
- *     stats: array{completion_pct: string|null, verified: int, total: int, turnaround_hours: string|null, approved_30d: int, rejected_30d: int}
+ *     stats: array{completion_pct: string|null, verified: int, total: int, turnaround_hours: string|null, approved_30d: int, rejected_30d: int, sanctions_hits: int}
  * }
  * @phpstan-type ReviewDocument array{
  *     id: string, slot: 'front'|'back'|'selfie'|'certificate', filename: string, media_type: string, size_bytes: int,
@@ -29,7 +31,7 @@ namespace App\Application\Identity\Contracts;
  *     licence: array{number: string, expires_on: string}|null, submitted_at: string|null,
  *     account: array{name: string, email: string}, state: State, documents: list<ReviewDocument>,
  *     history: list<array{revision: int, status: string, command: string, reason: string|null, at: string}>,
- *     allowed_actions: list<'approve'|'reject'>
+ *     revisable: array<string, string>, screening: list<PartyMatch>, blocked: 'IDENTITY_VERIFIED_FOR_ANOTHER_PERSON'|'SCREENING_MATCH'|null, allowed_actions: list<'approve'|'reject'>
  * }
  */
 interface InvestorVerificationReviewStore
@@ -46,6 +48,12 @@ interface InvestorVerificationReviewStore
     /** @return array<string, mixed> */
     public function approve(int $actorId, string $verificationId, int $expectedRevision, string $reason, string $requestId): array;
 
-    /** @return array<string, mixed> */
-    public function reject(int $actorId, string $verificationId, int $expectedRevision, string $reason, string $requestId): array;
+    /**
+     * Sends the case back with the reason and, when the reviewer ticked them, the answers and documents to
+     * change (`$items`, each `{key, note?}`), which the person sees flagged; they may still change any answer.
+     *
+     * @param  list<mixed>  $items
+     * @return array<string, mixed>
+     */
+    public function reject(int $actorId, string $verificationId, int $expectedRevision, string $reason, string $requestId, array $items = []): array;
 }

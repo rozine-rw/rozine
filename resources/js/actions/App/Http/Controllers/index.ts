@@ -37,6 +37,7 @@ import StaffLedgerController from './StaffLedgerController'
 import StaffExceptionsController from './StaffExceptionsController'
 import StaffPrimaryMarketController from './StaffPrimaryMarketController'
 import StaffPaymentsController from './StaffPaymentsController'
+import StaffServicingController from './StaffServicingController'
 import StaffCoverageController from './StaffCoverageController'
 import StaffComplaintController from './StaffComplaintController'
 import StaffSystemHealthController from './StaffSystemHealthController'
@@ -48,9 +49,11 @@ import BusinessAuditReportController from './BusinessAuditReportController'
 import EmailVerificationCodeController from './EmailVerificationCodeController'
 import PulseController from './PulseController'
 import DashboardController from './DashboardController'
+import DashboardVersionController from './DashboardVersionController'
 import EnterAppController from './EnterAppController'
 import RoleHomeController from './RoleHomeController'
 import AuditorHomeController from './AuditorHomeController'
+import AuditorHomeVersionController from './AuditorHomeVersionController'
 import StaffHomeController from './StaffHomeController'
 import AuditorProfileController from './AuditorProfileController'
 import RoleApplicationController from './RoleApplicationController'
@@ -64,25 +67,53 @@ import AuditorProcedureController from './AuditorProcedureController'
 import AuditorEngagementController from './AuditorEngagementController'
 import AuditorJobsController from './AuditorJobsController'
 import AuditorPortfolioController from './AuditorPortfolioController'
+import AuditorFlashVisitController from './AuditorFlashVisitController'
+import AuditorBusinessSiteController from './AuditorBusinessSiteController'
+import AuditorInvestorPerkController from './AuditorInvestorPerkController'
+import AuditorPerkClaimController from './AuditorPerkClaimController'
 import AuditorStatementVerificationController from './AuditorStatementVerificationController'
+import BusinessWaitlistController from './BusinessWaitlistController'
 import BusinessContactController from './BusinessContactController'
+import BusinessMapVisibilityController from './BusinessMapVisibilityController'
 import BusinessPayoutAccountController from './BusinessPayoutAccountController'
 import BusinessComplaintController from './BusinessComplaintController'
 import BusinessMonthlyFiguresController from './BusinessMonthlyFiguresController'
 import BusinessAcademyController from './BusinessAcademyController'
 import BusinessApplicationController from './BusinessApplicationController'
 import BusinessProspectusController from './BusinessProspectusController'
+import BusinessInvestorPerkController from './BusinessInvestorPerkController'
 import IdentityManagementController from './IdentityManagementController'
 import RoleAccessRequestController from './RoleAccessRequestController'
 import RoleBookmarkController from './RoleBookmarkController'
 import Settings from './Settings'
 import StaffNotesController from './StaffNotesController'
+import StaffAuditOperationsController from './StaffAuditOperationsController'
 import StaffAuditReportController from './StaffAuditReportController'
+import StaffPolicyChangeController from './StaffPolicyChangeController'
 import StaffSectionController from './StaffSectionController'
+import StaffAccountFreezeController from './StaffAccountFreezeController'
+import StaffPartnerPayController from './StaffPartnerPayController'
 import StaffUserDirectoryController from './StaffUserDirectoryController'
+import StaffAccountRecoveryController from './StaffAccountRecoveryController'
+import StaffInstitutionDirectoryController from './StaffInstitutionDirectoryController'
+import StaffBroadcastController from './StaffBroadcastController'
+import StaffLedgerCorrectionController from './StaffLedgerCorrectionController'
 import StaffCartReleaseController from './StaffCartReleaseController'
+import StaffScreeningMatchController from './StaffScreeningMatchController'
+import StaffExceptionActionController from './StaffExceptionActionController'
+import StaffSecondaryMarketController from './StaffSecondaryMarketController'
+import StaffMarketBalanceController from './StaffMarketBalanceController'
+import StaffRepaymentsController from './StaffRepaymentsController'
+import StaffArrearsController from './StaffArrearsController'
+import StaffMapPerksController from './StaffMapPerksController'
+import StaffRaiseFlowController from './StaffRaiseFlowController'
+import StaffSandboxMeasuresController from './StaffSandboxMeasuresController'
 import StaffRoleApplicationController from './StaffRoleApplicationController'
 import StaffStagingMailTesterController from './StaffStagingMailTesterController'
+import BusinessPerkCounterController from './BusinessPerkCounterController'
+import InvestorNearbyAlertController from './InvestorNearbyAlertController'
+import InvestorMapUsageController from './InvestorMapUsageController'
+import InvestorPerkUseController from './InvestorPerkUseController'
 
 const Controllers = {
     AuditSealVerificationController: Object.assign(AuditSealVerificationController, AuditSealVerificationController),
@@ -124,6 +155,7 @@ const Controllers = {
     StaffExceptionsController: Object.assign(StaffExceptionsController, StaffExceptionsController),
     StaffPrimaryMarketController: Object.assign(StaffPrimaryMarketController, StaffPrimaryMarketController),
     StaffPaymentsController: Object.assign(StaffPaymentsController, StaffPaymentsController),
+    StaffServicingController: Object.assign(StaffServicingController, StaffServicingController),
     StaffCoverageController: Object.assign(StaffCoverageController, StaffCoverageController),
     StaffComplaintController: Object.assign(StaffComplaintController, StaffComplaintController),
     StaffSystemHealthController: Object.assign(StaffSystemHealthController, StaffSystemHealthController),
@@ -135,9 +167,11 @@ const Controllers = {
     EmailVerificationCodeController: Object.assign(EmailVerificationCodeController, EmailVerificationCodeController),
     PulseController: Object.assign(PulseController, PulseController),
     DashboardController: Object.assign(DashboardController, DashboardController),
+    DashboardVersionController: Object.assign(DashboardVersionController, DashboardVersionController),
     EnterAppController: Object.assign(EnterAppController, EnterAppController),
     RoleHomeController: Object.assign(RoleHomeController, RoleHomeController),
     AuditorHomeController: Object.assign(AuditorHomeController, AuditorHomeController),
+    AuditorHomeVersionController: Object.assign(AuditorHomeVersionController, AuditorHomeVersionController),
     StaffHomeController: Object.assign(StaffHomeController, StaffHomeController),
     AuditorProfileController: Object.assign(AuditorProfileController, AuditorProfileController),
     RoleApplicationController: Object.assign(RoleApplicationController, RoleApplicationController),
@@ -151,25 +185,53 @@ const Controllers = {
     AuditorEngagementController: Object.assign(AuditorEngagementController, AuditorEngagementController),
     AuditorJobsController: Object.assign(AuditorJobsController, AuditorJobsController),
     AuditorPortfolioController: Object.assign(AuditorPortfolioController, AuditorPortfolioController),
+    AuditorFlashVisitController: Object.assign(AuditorFlashVisitController, AuditorFlashVisitController),
+    AuditorBusinessSiteController: Object.assign(AuditorBusinessSiteController, AuditorBusinessSiteController),
+    AuditorInvestorPerkController: Object.assign(AuditorInvestorPerkController, AuditorInvestorPerkController),
+    AuditorPerkClaimController: Object.assign(AuditorPerkClaimController, AuditorPerkClaimController),
     AuditorStatementVerificationController: Object.assign(AuditorStatementVerificationController, AuditorStatementVerificationController),
+    BusinessWaitlistController: Object.assign(BusinessWaitlistController, BusinessWaitlistController),
     BusinessContactController: Object.assign(BusinessContactController, BusinessContactController),
+    BusinessMapVisibilityController: Object.assign(BusinessMapVisibilityController, BusinessMapVisibilityController),
     BusinessPayoutAccountController: Object.assign(BusinessPayoutAccountController, BusinessPayoutAccountController),
     BusinessComplaintController: Object.assign(BusinessComplaintController, BusinessComplaintController),
     BusinessMonthlyFiguresController: Object.assign(BusinessMonthlyFiguresController, BusinessMonthlyFiguresController),
     BusinessAcademyController: Object.assign(BusinessAcademyController, BusinessAcademyController),
     BusinessApplicationController: Object.assign(BusinessApplicationController, BusinessApplicationController),
     BusinessProspectusController: Object.assign(BusinessProspectusController, BusinessProspectusController),
+    BusinessInvestorPerkController: Object.assign(BusinessInvestorPerkController, BusinessInvestorPerkController),
     IdentityManagementController: Object.assign(IdentityManagementController, IdentityManagementController),
     RoleAccessRequestController: Object.assign(RoleAccessRequestController, RoleAccessRequestController),
     RoleBookmarkController: Object.assign(RoleBookmarkController, RoleBookmarkController),
     Settings: Object.assign(Settings, Settings),
     StaffNotesController: Object.assign(StaffNotesController, StaffNotesController),
+    StaffAuditOperationsController: Object.assign(StaffAuditOperationsController, StaffAuditOperationsController),
     StaffAuditReportController: Object.assign(StaffAuditReportController, StaffAuditReportController),
+    StaffPolicyChangeController: Object.assign(StaffPolicyChangeController, StaffPolicyChangeController),
     StaffSectionController: Object.assign(StaffSectionController, StaffSectionController),
+    StaffAccountFreezeController: Object.assign(StaffAccountFreezeController, StaffAccountFreezeController),
+    StaffPartnerPayController: Object.assign(StaffPartnerPayController, StaffPartnerPayController),
     StaffUserDirectoryController: Object.assign(StaffUserDirectoryController, StaffUserDirectoryController),
+    StaffAccountRecoveryController: Object.assign(StaffAccountRecoveryController, StaffAccountRecoveryController),
+    StaffInstitutionDirectoryController: Object.assign(StaffInstitutionDirectoryController, StaffInstitutionDirectoryController),
+    StaffBroadcastController: Object.assign(StaffBroadcastController, StaffBroadcastController),
+    StaffLedgerCorrectionController: Object.assign(StaffLedgerCorrectionController, StaffLedgerCorrectionController),
     StaffCartReleaseController: Object.assign(StaffCartReleaseController, StaffCartReleaseController),
+    StaffScreeningMatchController: Object.assign(StaffScreeningMatchController, StaffScreeningMatchController),
+    StaffExceptionActionController: Object.assign(StaffExceptionActionController, StaffExceptionActionController),
+    StaffSecondaryMarketController: Object.assign(StaffSecondaryMarketController, StaffSecondaryMarketController),
+    StaffMarketBalanceController: Object.assign(StaffMarketBalanceController, StaffMarketBalanceController),
+    StaffRepaymentsController: Object.assign(StaffRepaymentsController, StaffRepaymentsController),
+    StaffArrearsController: Object.assign(StaffArrearsController, StaffArrearsController),
+    StaffMapPerksController: Object.assign(StaffMapPerksController, StaffMapPerksController),
+    StaffRaiseFlowController: Object.assign(StaffRaiseFlowController, StaffRaiseFlowController),
+    StaffSandboxMeasuresController: Object.assign(StaffSandboxMeasuresController, StaffSandboxMeasuresController),
     StaffRoleApplicationController: Object.assign(StaffRoleApplicationController, StaffRoleApplicationController),
     StaffStagingMailTesterController: Object.assign(StaffStagingMailTesterController, StaffStagingMailTesterController),
+    BusinessPerkCounterController: Object.assign(BusinessPerkCounterController, BusinessPerkCounterController),
+    InvestorNearbyAlertController: Object.assign(InvestorNearbyAlertController, InvestorNearbyAlertController),
+    InvestorMapUsageController: Object.assign(InvestorMapUsageController, InvestorMapUsageController),
+    InvestorPerkUseController: Object.assign(InvestorPerkUseController, InvestorPerkUseController),
 }
 
 export default Controllers

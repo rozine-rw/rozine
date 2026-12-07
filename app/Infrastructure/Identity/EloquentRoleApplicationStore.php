@@ -7,9 +7,12 @@ namespace App\Infrastructure\Identity;
 use App\Application\Business\OnboardBusiness;
 use App\Application\Identity\AuthorizeStaffPermission;
 use App\Application\Identity\Contracts\AccountClosures;
+use App\Application\Identity\Contracts\PartyNotices;
 use App\Application\Identity\Contracts\RoleApplicationStore;
 use App\Application\Operations\Contracts\OperationJournal;
 use App\Domain\Identity\IdentityViolation;
+use App\Domain\Identity\PartyNoticeKind;
+use App\Domain\Identity\RevisionItems;
 use App\Domain\Identity\RoleApplicationCase;
 use App\Domain\Identity\VerificationDocument;
 use App\Domain\Operations\CommandRejection;
@@ -38,7 +41,10 @@ final class EloquentRoleApplicationStore implements RoleApplicationStore
     private const string POLICY_VERSION = 'role-application-2026-11-23.1';
 
     /** The staff permission that reviews each role's applications. */
-    private const array PERMISSIONS = ['business' => 'businesses.verify', 'auditor' => 'audit.partners.verify'];
+    private const array PERMISSIONS = ['business' => 'businesses.verify', 'auditor' => 'audit.partners.verify', 'institution' => 'businesses.verify'];
+
+    /** The applications each review queue holds: an institution's KYB is reviewed with businesses' (26 Nov 2026). */
+    private const array QUEUES = ['business' => ['business', 'institution'], 'auditor' => ['auditor'], 'institution' => ['institution']];
 
     public function __construct(
         private OperationJournal $journal,
@@ -46,6 +52,7 @@ final class EloquentRoleApplicationStore implements RoleApplicationStore
         private VerificationDocument $documents,
         private AuthorizeStaffPermission $staff,
         private AccountClosures $closures,
+        private PartyNotices $notices,
     ) {}
 
     /** @return Standing */
@@ -111,7 +118,7 @@ final class EloquentRoleApplicationStore implements RoleApplicationStore
             }, submitted: true);
     }
 
-    /** @return array<string, array{filename: string, media_type: string}> */
+    /** @return array<string, array{id: string, filename: string, media_type: string}> */
     public function uploads(int $userId): array
     {
         return $this->own($userId, null, function (User $user, Party $party, ?RoleApplication $record): array {
@@ -122,7 +129,7 @@ final class EloquentRoleApplicationStore implements RoleApplicationStore
             foreach ($current as $slot => $documentId) {
                 $document = $documents->get($documentId);
                 if ($document !== null) {
-                    $uploads[$slot] = ['filename' => $document->filename, 'media_type' => $document->media_type];
+                    $uploads[$slot] = ['id' => (string) $documentId, 'filename' => $document->filename, 'media_type' => $document->media_type];
                 }
             }
 
@@ -147,7 +154,9 @@ final class EloquentRoleApplicationStore implements RoleApplicationStore
         $this->cases->role($role);
         $this->staff->check($actorId, self::PERMISSIONS[$role]);
         $tab = in_array($tab, ['submitted', 'changes_requested', 'approved', 'rejected'], true) ? $tab : 'submitted';
-        $query = $this->withAccount(RoleApplication::query())->where('role', $role)->where('status', $tab);
+        // Applications of a Party whose every account is closed leave the queue (#746); the Users page keeps closed accounts.
+        $open = fn ($users) => $users->selectRaw('1')->from('users')->whereColumn('users.party_id', 'role_applications.party_id')->whereNull('users.closed_at');
+        $query = $this->withAccount(RoleApplication::query())->whereIn('role', self::QUEUES[$role])->where('status', $tab)->whereExists($open);
         if ($search !== '') {
             $term = '%'.addcslashes(mb_strtolower($search), '%_\\').'%';
             $query->where(fn (Builder $match) => $match->whereLike('search_name', $term)->orWhereExists(fn ($users) => $users->selectRaw('1')->from('users')
@@ -156,7 +165,7 @@ final class EloquentRoleApplicationStore implements RoleApplicationStore
         }
         $tab === 'submitted' ? $query->orderBy('submitted_at')->orderBy('id') : $query->orderByDesc('updated_at')->orderByDesc('id');
         $counts = [];
-        foreach (RoleApplication::query()->where('role', $role)->whereIn('status', ['submitted', 'changes_requested', 'approved', 'rejected'])
+        foreach (RoleApplication::query()->whereIn('role', self::QUEUES[$role])->whereIn('status', ['submitted', 'changes_requested', 'approved', 'rejected'])->whereExists($open)
             ->groupBy('status')->selectRaw('status, count(*) AS total')->pluck('total', 'status') as $status => $total) {
             $counts[(string) $status] = (int) $total;
         }
@@ -195,7 +204,7 @@ final class EloquentRoleApplicationStore implements RoleApplicationStore
             'account' => ['name' => (string) $record->getAttribute('account_name'), 'email' => (string) $record->getAttribute('account_email'),
                 'two_factor' => $account?->hasEnabledTwoFactorAuthentication() === true],
             'kyc' => $this->kyc($party), 'kyc_verification_id' => InvestorVerification::query()->where('party_id', $party->id)->value('id'),
-            'state' => $record->state, 'people' => $this->cases->peopleById($record->state),
+            'state' => $record->state, 'people' => $this->cases->peopleById($record->state), 'revisable' => $this->cases->revisable($record->state),
             'documents' => array_values(RoleApplicationDocument::query()->where('role_application_id', $record->id)->orderBy('created_at')->orderBy('id')
                 ->get(['id', 'slot', 'filename', 'media_type', 'size_bytes', 'created_at'])->map(fn (RoleApplicationDocument $document): array => [
                     'id' => $document->id, 'slot' => $document->slot, 'filename' => $document->filename, 'media_type' => $document->media_type,
@@ -204,8 +213,12 @@ final class EloquentRoleApplicationStore implements RoleApplicationStore
             'history' => array_values(RoleApplicationVersion::query()->where('role_application_id', $record->id)->orderBy('revision')->get()
                 ->map(fn (RoleApplicationVersion $version): array => ['revision' => $version->revision, 'status' => $version->status,
                     'command' => $version->command, 'reason' => $version->reason, 'at' => $version->created_at->toIso8601String()])->all()),
-            'blockers' => $userId === null ? [] : array_values(array_unique(array_column($this->closures->investorBlockers((int) $userId), 'code'))),
-            'problems' => array_keys($this->cases->problems($record->state, $this->today(), $this->industries(), $this->districts())),
+            // What still stands in the way of approval only matters while it can be approved; on a decided
+            // application it would show rules added since (QA #752) as if they blocked it.
+            'blockers' => $userId === null || $record->status !== 'submitted' ? []
+                : array_values(array_unique(array_column($this->closures->investorBlockers((int) $userId), 'code'))),
+            'problems' => $record->status !== 'submitted' ? []
+                : array_values(array_unique(array_merge(...array_values($this->cases->problems($record->state, $this->today(), $this->industries(), $this->districts()))))),
             'business_id' => $record->business_id,
             'allowed_actions' => $record->status === 'submitted' ? ['approve', 'more', 'reject'] : []];
     }
@@ -223,30 +236,33 @@ final class EloquentRoleApplicationStore implements RoleApplicationStore
     }
 
     /** @return array<string, mixed> */
-    public function decide(int $actorId, string $applicationId, int $expectedRevision, string $decision, string $note, string $requestId, Closure $switch): array
+    public function decide(int $actorId, string $applicationId, int $expectedRevision, string $decision, string $note, string $requestId, Closure $switch, array $items = []): array
     {
         if (! in_array($decision, ['approve', 'more', 'reject'], true)) {
             return ['status' => 'rejected', 'code' => 'DECISION_INVALID', 'field_errors' => [], 'http_status' => 422];
         }
         $note = trim($note);
-        if (($decision !== 'approve' && $note === '') || mb_strlen($note) > 1000) {
-            return ['status' => 'rejected', 'code' => 'DECISION_NOTE_REQUIRED', 'field_errors' => ['note' => ['Tell the applicant what to fix, in at most 1,000 characters.']], 'http_status' => 422];
+        if (($decision === 'reject' && $note === '') || mb_strlen($note) > 1000) {
+            return ['status' => 'rejected', 'code' => 'DECISION_NOTE_REQUIRED', 'field_errors' => ['note' => ['Tell the applicant why, in at most 1,000 characters.']], 'http_status' => 422];
+        }
+        if ($decision === 'more' && $items === []) {
+            return ['status' => 'rejected', 'code' => 'REVISION_ITEMS_REQUIRED', 'field_errors' => ['items' => ['Tick at least one answer or document the applicant must change.']], 'http_status' => 422];
         }
         $role = RoleApplication::query()->whereKey($applicationId)->value('role');
         if (! is_string($role)) {
             return ['status' => 'rejected', 'code' => 'APPLICATION_NOT_FOUND', 'field_errors' => [], 'http_status' => 404];
         }
-        $reason = $note !== '' ? $note : 'Approved after reviewing the application and its documents.';
+        $reason = $note !== '' ? $note : ($decision === 'approve' ? 'Approved after reviewing the application and its documents.' : '');
         try {
-            return DB::transaction(function () use ($actorId, $applicationId, $expectedRevision, $decision, $reason, $requestId, $switch, $role): array {
+            return DB::transaction(function () use ($actorId, $applicationId, $expectedRevision, $decision, $reason, $requestId, $switch, $role, $items): array {
                 $partyId = (string) RoleApplication::query()->whereKey($applicationId)->value('party_id');
                 $participant = $this->participant($partyId);
                 User::query()->whereKey(array_filter([$actorId, $participant]))->orderBy('id')->lockForUpdate()->get();
 
                 return $this->staff->handle($actorId, self::PERMISSIONS[$role], fn (): array => $this->journal->execute('staff:'.$actorId, $actorId,
                     'role.application.'.$decision, $requestId, 'role.application', $applicationId,
-                    ['expected_revision' => $expectedRevision, 'reason' => $reason], static function (): void {},
-                    fn (): OperationResult => $this->underPolicy(fn (): OperationResult => $this->decided($actorId, $applicationId, $expectedRevision, $decision, $reason, $requestId, $participant, $switch))));
+                    ['expected_revision' => $expectedRevision, 'reason' => $reason, 'items' => $items], static function (): void {},
+                    fn (): OperationResult => $this->underPolicy(fn (): OperationResult => $this->decided($actorId, $applicationId, $expectedRevision, $decision, $reason, $requestId, $participant, $switch, $items))));
             }, 3);
         } catch (CommandRejection $exception) {
             return ['status' => 'rejected', 'code' => $exception->reason, 'field_errors' => $exception->fieldErrors, 'http_status' => $exception->status];
@@ -255,8 +271,11 @@ final class EloquentRoleApplicationStore implements RoleApplicationStore
         }
     }
 
-    /** @param  Closure(Approval): (string|null)  $switch */
-    private function decided(int $actorId, string $applicationId, int $expectedRevision, string $decision, string $reason, string $requestId, ?int $participant, Closure $switch): OperationResult
+    /**
+     * @param  Closure(Approval): (string|null)  $switch
+     * @param  list<mixed>  $items
+     */
+    private function decided(int $actorId, string $applicationId, int $expectedRevision, string $decision, string $reason, string $requestId, ?int $participant, Closure $switch, array $items): OperationResult
     {
         $record = RoleApplication::query()->whereKey($applicationId)->lockForUpdate()->first() ?? throw new CommandRejection('APPLICATION_NOT_FOUND', 404);
         if ($record->revision !== $expectedRevision) {
@@ -289,11 +308,13 @@ final class EloquentRoleApplicationStore implements RoleApplicationStore
                 }
             }
             $certificate = $record->role === 'auditor' ? $documents->get($state['documents']['practising_certificate']) : null;
-            $businessId = $switch(['party_id' => $party->id, 'user_id' => $participant, 'email' => (string) User::query()->whereKey($participant)->value('email'),
+            $businessId = $switch(['party_id' => $party->id, 'application_id' => $record->id, 'actor_id' => $actorId, 'user_id' => $participant, 'email' => (string) User::query()->whereKey($participant)->value('email'),
                 'state' => $state, 'reference' => 'role-application:'.$record->id.'@'.$record->revision, 'request_id' => $requestId,
                 'certificate' => $certificate === null ? null : ['filename' => $certificate->filename, 'content' => $certificate->content]]);
         } else {
-            $state = $this->cases->returned($state, $reason);
+            $picked = $decision === 'more' ? RevisionItems::pick($items, $this->cases->revisable($state)) : [];
+            $reason = $reason !== '' ? $reason : RevisionItems::summary($picked);
+            $state = $this->cases->returned($state, $reason, $picked, now()->toIso8601String());
         }
         $status = match ($decision) {
             'approve' => 'approved',
@@ -305,6 +326,13 @@ final class EloquentRoleApplicationStore implements RoleApplicationStore
         (new RoleApplicationVersion)->forceFill(['role_application_id' => $record->id, 'revision' => $record->revision, 'status' => $status,
             'snapshot' => $state, 'actor_user_id' => $actorId, 'command' => 'application.'.$decision, 'reason' => $reason,
             'policy_version' => self::POLICY_VERSION])->save();
+        $this->notices->record($party->id, match ($decision) {
+            'approve' => PartyNoticeKind::RoleApplicationApproved,
+            'more' => PartyNoticeKind::RoleApplicationReturned,
+            default => PartyNoticeKind::RoleApplicationRejected,
+        }, [...$this->noticeFacts($state), ...($decision === 'approve' ? [] : ['note' => $reason])],
+            'role-application:'.$record->id.'@'.$record->revision, null,
+            $decision === 'more' ? array_map(fn (array $item): array => ['label' => $item['label'], 'note' => $item['note']], $state['revision']['items'] ?? []) : []);
 
         return new OperationResult(match ($decision) {
             'approve' => 'APPLICATION_APPROVED',
@@ -350,6 +378,10 @@ final class EloquentRoleApplicationStore implements RoleApplicationStore
                     (new RoleApplicationVersion)->forceFill(['role_application_id' => $record->id, 'revision' => $record->revision,
                         'status' => $record->status, 'snapshot' => $state, 'actor_user_id' => $userId, 'command' => $command,
                         'policy_version' => self::POLICY_VERSION])->save();
+                    if ($submitted) {
+                        $this->notices->record($party->id, PartyNoticeKind::RoleApplicationSubmitted, $this->noticeFacts($state),
+                            'role-application:'.$record->id.'@'.$record->revision);
+                    }
 
                     return new OperationResult($submitted ? 'APPLICATION_SUBMITTED' : 'APPLICATION_SAVED',
                         ['application_id' => $record->id, 'role' => $record->role, 'status' => $record->status, 'step' => $state['step']], $record->revision, [], self::POLICY_VERSION);
@@ -371,6 +403,24 @@ final class EloquentRoleApplicationStore implements RoleApplicationStore
         } catch (IdentityViolation $violation) {
             throw (new CommandRejection($violation->reason, $violation->status))->underPolicy(self::POLICY_VERSION);
         }
+    }
+
+    /**
+     * What every notice about an application names: the role, and the company for a business.
+     *
+     * @param  State  $state
+     * @return array{role: 'business'|'auditor'|'institution', company?: string}
+     */
+    private function noticeFacts(array $state): array
+    {
+        $company = $state['answers']['company']['legal_name'] ?? null;
+
+        $facts = ['role' => $state['role']];
+        if ($state['role'] !== 'auditor' && is_string($company) && $company !== '') {
+            $facts['company'] = $company;
+        }
+
+        return $facts;
     }
 
     /** @return array{filename: string, media_type: string, content: string} */
@@ -428,13 +478,13 @@ final class EloquentRoleApplicationStore implements RoleApplicationStore
         return OnboardBusiness::sectors();
     }
 
-    /** @return list<string> */
+    /** @return array<string, list<string>> the districts of each province */
     private function districts(): array
     {
-        /** @var list<string> $districts */
-        $districts = array_merge(...array_values((array) config('rwanda.districts', [])));
+        /** @var array<string, list<string>> $provinces */
+        $provinces = (array) config('rwanda.districts', []);
 
-        return $districts;
+        return $provinces;
     }
 
     /**
@@ -443,7 +493,8 @@ final class EloquentRoleApplicationStore implements RoleApplicationStore
      */
     private function withAccount(Builder $query): Builder
     {
-        $account = fn (string $column) => User::query()->select($column)->whereColumn('users.party_id', 'role_applications.party_id')->orderBy('id')->limit(1);
+        $account = fn (string $column) => User::query()->select($column)->whereColumn('users.party_id', 'role_applications.party_id')
+            ->orderByRaw('closed_at IS NOT NULL')->orderBy('id')->limit(1);
 
         return $query->select('role_applications.*')->addSelect(['account_name' => $account('name'), 'account_email' => $account('email')]);
     }

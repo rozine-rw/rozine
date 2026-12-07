@@ -21,6 +21,7 @@ import { cn } from '@/lib/utils';
 import type {
     AdminComplaintsProps,
     ComplaintDetail,
+    ComplaintEscalationLevel,
     ComplaintRow,
     ComplaintStatKey,
     ComplaintStatusKey,
@@ -35,6 +36,18 @@ const STATUS_TONE: Record<ComplaintStatusKey, Tone> = {
     answered: 'blue',
     resolved: 'green',
 };
+
+/**
+ * The chip's words: a complaint still waiting for an answer reads Acknowledged once staff have
+ * acknowledged it, so the chip agrees with the drawer (QA #897).
+ */
+function statusCode(
+    complaint: Pick<ComplaintRow, 'status' | 'acknowledged_at'>,
+) {
+    return complaint.status === 'awaiting' && complaint.acknowledged_at !== null
+        ? ('admin.complaints.status.acknowledged' as const)
+        : (`admin.complaints.status.${complaint.status}` as const);
+}
 
 /** Each tile keeps its accent whatever the order: past a clock reads in the red accent. */
 const STAT_ACCENT: Record<ComplaintStatKey, number> = {
@@ -59,7 +72,7 @@ function useClock(): (row: ComplaintRow | ComplaintDetail) => {
             return { text: t('admin.complaints.done'), late: false };
         }
 
-        return row.status === 'awaiting'
+        return row.acknowledged_at === null
             ? {
                   text: t('admin.complaints.acknowledge_by', {
                       time: formatDateTime(row.acknowledge_by, locale),
@@ -90,10 +103,17 @@ function Row({ row }: { row: ComplaintRow }) {
                     {row.customer} · {t(`admin.complaints.role.${row.role}`)}
                 </span>
             </span>
-            <span role="cell">
-                <Chip tone={STATUS_TONE[row.status]}>
-                    {t(`admin.complaints.status.${row.status}`)}
-                </Chip>
+            <span role="cell" className="flex flex-col items-start gap-1">
+                <Chip tone={STATUS_TONE[row.status]}>{t(statusCode(row))}</Chip>
+                {row.escalated_to !== null && (
+                    <span className="text-[11px] font-semibold text-[#b3352a] dark:text-[#ff6b6f]">
+                        {t('admin.complaints.escalated_to', {
+                            level: t(
+                                `admin.complaints.level.${row.escalated_to}`,
+                            ),
+                        })}
+                    </span>
+                )}
             </span>
             <span
                 role="cell"
@@ -197,6 +217,135 @@ function AnswerForm({ action }: { action: { url: string } }) {
     );
 }
 
+/** Acknowledge as its own step: the customer is told it was received, and the 4-hour clock stops. */
+function AcknowledgeButton({ action }: { action: { url: string } }) {
+    const { t } = useTranslation();
+    const form = useForm<Record<string, never>>({});
+    const errors = form.errors as Record<string, string | undefined>;
+
+    const submit = (event: FormEvent) => {
+        event.preventDefault();
+        form.transform(() => ({ request_id: crypto.randomUUID() }));
+        form.post(action.url, { preserveScroll: true });
+    };
+
+    return (
+        <form onSubmit={submit} className="flex flex-col gap-1">
+            <div className="flex items-center gap-3">
+                <button
+                    type="submit"
+                    disabled={form.processing}
+                    className="shrink-0 rounded-[10px] bg-[#1e3aff] px-3.5 py-1.5 text-[12px] font-bold text-white disabled:opacity-60"
+                >
+                    {t('admin.complaints.acknowledge.send')}
+                </button>
+                <p className={cn('text-[11.5px]', EXPLAIN)}>
+                    {t('admin.complaints.acknowledge.hint')}
+                </p>
+            </div>
+            {errors.acknowledge !== undefined && (
+                <p
+                    role="alert"
+                    className="text-[12px] font-semibold text-[#b3352a] dark:text-rz-danger-text"
+                >
+                    {errors.acknowledge}
+                </p>
+            )}
+        </form>
+    );
+}
+
+/** Escalate to the next level it has not reached, with the reason recorded under the staff member's name. */
+function EscalateForm({
+    action,
+}: {
+    action: { url: string; levels: ComplaintEscalationLevel[] };
+}) {
+    const { t } = useTranslation();
+    const form = useForm<{ level: ComplaintEscalationLevel; reason: string }>({
+        level: action.levels[0],
+        reason: '',
+    });
+
+    const submit = (event: FormEvent) => {
+        event.preventDefault();
+        form.transform((data) => ({
+            ...data,
+            request_id: crypto.randomUUID(),
+        }));
+        form.post(action.url, {
+            preserveScroll: true,
+            onSuccess: () => form.reset(),
+        });
+    };
+
+    return (
+        <details className="group rounded-xl border border-rz-hairline px-3 py-2">
+            <summary className="cursor-pointer text-[12px] font-bold text-rz-ink">
+                {t('admin.complaints.escalate.title')}
+            </summary>
+            <form onSubmit={submit} className="mt-2 flex flex-col gap-2">
+                <label className="flex flex-col gap-1 text-[11px] font-bold tracking-[.04em] text-rz-slate uppercase">
+                    {t('admin.complaints.escalate.level')}
+                    <select
+                        value={form.data.level}
+                        onChange={(event) =>
+                            form.setData(
+                                'level',
+                                event.target.value as ComplaintEscalationLevel,
+                            )
+                        }
+                        className="rounded-lg border border-rz-hairline bg-rz-surface px-2.5 py-1.5 text-[12.5px] font-semibold tracking-normal text-rz-ink normal-case"
+                    >
+                        {action.levels.map((level) => (
+                            <option key={level} value={level}>
+                                {t(`admin.complaints.level.${level}`)}
+                            </option>
+                        ))}
+                    </select>
+                </label>
+                <label
+                    htmlFor="complaint-escalation-reason"
+                    className="text-[11px] font-bold tracking-[.04em] text-rz-slate uppercase"
+                >
+                    {t('admin.complaints.escalate.reason')}
+                </label>
+                <textarea
+                    id="complaint-escalation-reason"
+                    rows={2}
+                    value={form.data.reason}
+                    onChange={(event) =>
+                        form.setData('reason', event.target.value)
+                    }
+                    placeholder={t('admin.complaints.escalate.placeholder')}
+                    aria-invalid={form.errors.reason !== undefined || undefined}
+                    className="box-border w-full resize-none rounded-xl border border-rz-hairline bg-[#f8fafc] px-3 py-2 text-[13px] text-rz-ink outline-none dark:bg-rz-surface-sunken"
+                />
+                {(form.errors.reason ?? form.errors.level) !== undefined && (
+                    <p
+                        role="alert"
+                        className="text-[12px] font-semibold text-[#b3352a] dark:text-rz-danger-text"
+                    >
+                        {form.errors.reason ?? form.errors.level}
+                    </p>
+                )}
+                <div className="flex items-center justify-between gap-3">
+                    <p className={cn('text-[11.5px]', EXPLAIN)}>
+                        {t('admin.complaints.escalate.hint')}
+                    </p>
+                    <button
+                        type="submit"
+                        disabled={form.processing}
+                        className="shrink-0 rounded-[10px] bg-[#b3352a] px-3.5 py-1.5 text-[12px] font-bold text-white disabled:opacity-60"
+                    >
+                        {t('admin.complaints.escalate.send')}
+                    </button>
+                </div>
+            </form>
+        </details>
+    );
+}
+
 function ComplaintDrawer({ complaint }: { complaint: ComplaintDetail }) {
     const { t, locale } = useTranslation();
     const clock = useClock()(complaint);
@@ -219,7 +368,7 @@ function ComplaintDrawer({ complaint }: { complaint: ComplaintDetail }) {
                     </p>
                     <div className="mt-2 flex flex-wrap items-center gap-2">
                         <Chip tone={STATUS_TONE[complaint.status]}>
-                            {t(`admin.complaints.status.${complaint.status}`)}
+                            {t(statusCode(complaint))}
                         </Chip>
                         <span
                             className={cn(
@@ -232,9 +381,62 @@ function ComplaintDrawer({ complaint }: { complaint: ComplaintDetail }) {
                             {clock.text}
                         </span>
                     </div>
+                    {complaint.acknowledged_at !== null && (
+                        <p className="mt-1.5 text-[11.5px] text-rz-muted">
+                            {t('admin.complaints.acknowledged_at', {
+                                time: formatDateTime(
+                                    complaint.acknowledged_at,
+                                    locale,
+                                ),
+                            })}
+                        </p>
+                    )}
                 </div>
                 <DrawerClose close={complaint.close} />
             </div>
+            {(complaint.escalations.length > 0 ||
+                complaint.acknowledge !== null ||
+                complaint.escalate !== null) && (
+                <div className="flex shrink-0 flex-col gap-2.5 border-b border-[#e2e8f4] px-5 py-3 dark:border-rz-border">
+                    {complaint.escalations.length > 0 && (
+                        <section aria-label={t('admin.complaints.escalations')}>
+                            <ul className="flex flex-col gap-1.5">
+                                {complaint.escalations.map((escalation) => (
+                                    <li
+                                        key={escalation.level}
+                                        className="text-[12px] text-rz-ink"
+                                    >
+                                        <span className="font-semibold text-[#b3352a] dark:text-[#ff6b6f]">
+                                            {t('admin.complaints.escalation', {
+                                                actor: escalation.actor,
+                                                level: t(
+                                                    `admin.complaints.level.${escalation.level}`,
+                                                ),
+                                                time: formatDateTime(
+                                                    escalation.at,
+                                                    locale,
+                                                ),
+                                            })}
+                                        </span>
+                                        <span className="mt-0.5 block whitespace-pre-line text-rz-slate">
+                                            {escalation.reason}
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    )}
+                    {complaint.acknowledge !== null && (
+                        <AcknowledgeButton action={complaint.acknowledge} />
+                    )}
+                    {complaint.escalate !== null && (
+                        <EscalateForm
+                            key={complaint.escalations.length}
+                            action={complaint.escalate}
+                        />
+                    )}
+                </div>
+            )}
             <ol className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-5 py-4">
                 {complaint.messages.map((message) => (
                     <li
@@ -280,10 +482,11 @@ function ComplaintDrawer({ complaint }: { complaint: ComplaintDetail }) {
 }
 
 /**
- * Complaints (BRS v2.0 CMP-R03, `staff-complaints-v1`): every complaint with its reference, the
+ * Complaints (BRS v4.1 CMP-R03, `staff-complaints-v1`): every complaint with its reference, the
  * customer, its status and the clock that matters next, or the one it is past; the figures are the
  * server's. A complaint opens in the drawer with its conversation, where staff holding
- * `complaints.answer` answer it, and an answer marked as the resolution closes it.
+ * `complaints.answer` acknowledge, answer and escalate it, and an answer marked as the resolution
+ * closes it.
  */
 export default function AdminComplaints(props: AdminComplaintsProps) {
     const { t } = useTranslation();

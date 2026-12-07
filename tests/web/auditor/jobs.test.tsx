@@ -38,7 +38,7 @@ const UUID = /^[0-9a-f-]{36}$/u;
 beforeEach(() => inertia.reset());
 
 describe('Auditor Jobs', () => {
-    it('shows the dispatch radius and each eligible job with its engine figures', () => {
+    it('shows the districts the partner accepts and each eligible job with its engine figures', () => {
         render(<AuditorJobs {...props()} />);
 
         expect(screen.getByTestId('head')).toHaveTextContent('Jobs');
@@ -47,23 +47,32 @@ describe('Auditor Jobs', () => {
         ).toBeInTheDocument();
         expect(
             screen.getByText(
-                "Open field checks within 30km. First to accept locks the file. Each flash audit is due 24 hours after it's sent out.",
+                "Open field checks in the districts you accept. First to accept locks the file. Each flash audit is due 24 hours after it's sent out.",
             ),
         ).toBeInTheDocument();
+        const coverage = screen.getByRole('region', {
+            name: 'Districts you accept',
+        });
+
+        expect(coverage).toHaveTextContent('Gasabo1');
+        expect(coverage).toHaveTextContent('Kicukiro');
+        expect(coverage).toHaveTextContent('Nyarugenge');
         expect(
-            screen.getByRole('img', {
-                name: 'Map of your 30 km dispatch radius with 1 open jobs at approximate positions',
-            }),
+            within(coverage).getByText('3 districts · 1 open'),
         ).toBeInTheDocument();
-        expect(screen.getByText('Approximate positions')).toBeInTheDocument();
-        expect(screen.getByText('30km radius · 1 open')).toBeInTheDocument();
+        expect(
+            within(coverage).getByText('Up to 4 jobs a week'),
+        ).toBeInTheDocument();
+        expect(
+            within(coverage).getByRole('link', { name: 'Edit coverage' }),
+        ).toHaveAttribute('href', '/auditor/profile?section=availability');
 
         const card = screen.getByRole('article', { name: 'Huye Motors' });
 
         expect(
             within(card).getByText('Logistics · Gasabo · 3h ago'),
         ).toBeInTheDocument();
-        expect(within(card).getByText('11.2km')).toBeInTheDocument();
+        expect(within(card).getByText('District')).toBeInTheDocument();
         expect(within(card).getByText('RWF 51.2M')).toBeInTheDocument();
         expect(within(card).getByText('1.02×')).toBeInTheDocument();
         expect(within(card).getByText('6mo')).toBeInTheDocument();
@@ -113,6 +122,166 @@ describe('Auditor Jobs', () => {
                 { url: '/preview/auditor-audit-review' },
             ]),
         );
+    });
+
+    it('asks for an independence declaration before accepting at a new business, and sends the answers', async () => {
+        inertia.queue.push(answers(operation({ code: 'ASSIGNMENT_ACCEPTED' })));
+        const page = props();
+
+        page.eligible[0].independence = {
+            step: 'declare',
+            answers: null,
+            declared_at: null,
+            changed: false,
+        };
+        const { user } = renderWithUser(<AuditorJobs {...page} />);
+
+        await user.click(
+            screen.getByRole('button', { name: 'Accept · due 4 Oct · 16:00' }),
+        );
+        const sheet = screen.getByRole('dialog', {
+            name: /^Independence at /u,
+        });
+
+        expect(inertia.calls).toHaveLength(0);
+        const accept = within(sheet).getByRole('button', {
+            name: 'Accept the job',
+        });
+
+        expect(accept).toBeDisabled();
+
+        for (const group of within(sheet).getAllByRole('radiogroup')) {
+            await user.click(within(group).getByRole('radio', { name: 'No' }));
+        }
+
+        await user.type(
+            within(sheet).getByLabelText('Anything to add (optional)'),
+            'No ties.',
+        );
+        await user.click(accept);
+        expect(inertia.calls[0]?.body).toMatchObject({
+            assignment_id: 'fa_huye',
+            independence: {
+                answers: {
+                    financial_interest: false,
+                    role_tie: false,
+                    family_or_business: false,
+                    other: false,
+                },
+                note: 'No ties.',
+            },
+        });
+    });
+
+    it('turns a “yes” into a conflict declaration instead of an acceptance', async () => {
+        const page = props();
+
+        page.eligible[0].independence = {
+            step: 'declare',
+            answers: null,
+            declared_at: null,
+            changed: true,
+        };
+        const { user } = renderWithUser(<AuditorJobs {...page} />);
+
+        await user.click(
+            screen.getByRole('button', { name: 'Accept · due 4 Oct · 16:00' }),
+        );
+        const sheet = screen.getByRole('dialog', {
+            name: /^Independence at /u,
+        });
+
+        expect(sheet).toHaveTextContent(
+            'This business changed its directors or owners',
+        );
+        const [first] = within(sheet).getAllByRole('radiogroup');
+
+        await user.click(within(first).getByRole('radio', { name: 'Yes' }));
+        expect(
+            within(sheet).queryByRole('button', { name: 'Accept the job' }),
+        ).not.toBeInTheDocument();
+        await user.click(
+            within(sheet).getByRole('button', { name: 'Declare the conflict' }),
+        );
+        expect(
+            screen.queryByRole('dialog', { name: /^Independence at /u }),
+        ).not.toBeInTheDocument();
+        expect(inertia.calls).toHaveLength(0);
+    });
+
+    it('lets a partner who already declared confirm nothing has changed in one tick', async () => {
+        inertia.queue.push(answers(operation({ code: 'ASSIGNMENT_ACCEPTED' })));
+        const page = props();
+
+        page.eligible[0].independence = {
+            step: 'confirm',
+            answers: {
+                financial_interest: false,
+                role_tie: false,
+                family_or_business: false,
+                other: false,
+            },
+            declared_at: '2026-10-01T08:00:00Z',
+        };
+        const { user } = renderWithUser(<AuditorJobs {...page} />);
+
+        await user.click(
+            screen.getByRole('button', { name: 'Accept · due 4 Oct · 16:00' }),
+        );
+        const sheet = screen.getByRole('dialog', {
+            name: /^Independence at /u,
+        });
+
+        await user.click(
+            within(sheet).getByLabelText('Nothing has changed since then'),
+        );
+        await user.click(
+            within(sheet).getByRole('button', { name: 'Accept the job' }),
+        );
+        expect(inertia.calls[0]?.body).toMatchObject({
+            independence: { confirmed: true },
+        });
+    });
+
+    it('lets a partner say something changed, and offers no conflict declaration where the job allows none', async () => {
+        const page = props();
+
+        page.eligible[0].allowed_actions = ['assignment.accept'];
+        page.eligible[0].independence = {
+            step: 'confirm',
+            answers: {
+                financial_interest: false,
+                role_tie: false,
+                family_or_business: false,
+                other: false,
+            },
+            declared_at: '2026-10-01T08:00:00Z',
+        };
+        const { user } = renderWithUser(<AuditorJobs {...page} />);
+
+        await user.click(
+            screen.getByRole('button', { name: 'Accept · due 4 Oct · 16:00' }),
+        );
+        const sheet = screen.getByRole('dialog', {
+            name: /^Independence at /u,
+        });
+
+        await user.click(
+            within(sheet).getByRole('button', { name: 'Something changed' }),
+        );
+        const [first] = within(sheet).getAllByRole('radiogroup');
+
+        await user.click(within(first).getByRole('radio', { name: 'Yes' }));
+        expect(
+            within(sheet).queryByRole('button', {
+                name: 'Declare the conflict',
+            }),
+        ).not.toBeInTheDocument();
+        await user.click(within(sheet).getByRole('button', { name: 'Cancel' }));
+        expect(
+            screen.queryByRole('dialog', { name: /^Independence at /u }),
+        ).not.toBeInTheDocument();
+        expect(inertia.calls).toHaveLength(0);
     });
 
     it('holds a command whose answer is still coming, allowing only a conflict declaration meanwhile', async () => {
@@ -587,28 +756,39 @@ describe('Auditor Jobs', () => {
 
     it.each([
         [
-            'missing',
-            "Rozine hasn't verified your office location yet, so no jobs can be sent to you. Jobs go to partners whose office is within 30 km of the business. Contact Audit Operations to have it verified.",
+            'no districts',
+            { accepting: true, districts: [], max_jobs_per_week: 4 },
+            "You haven't chosen any districts yet, so no audits can be offered to you. Choose them under Availability & coverage.",
         ],
         [
-            'expired',
-            'Your office location was verified more than a year ago, so no new jobs can be sent to you until Rozine verifies it again. Contact Audit Operations.',
+            'paused',
+            { accepting: false, districts: ['Huye'], max_jobs_per_week: 4 },
+            "You're paused, so no new audits are offered until you turn Accepting audits back on.",
         ],
     ] as const)(
-        'says why no jobs arrive while the office is %s',
-        (office, message) => {
-            render(<AuditorJobs {...props(emptyFixture)} office={office} />);
-
-            expect(screen.getByRole('status', { name: '' })).toHaveTextContent(
-                message,
+        'says why no jobs arrive with %s',
+        (_case, coverage, message) => {
+            render(
+                <AuditorJobs
+                    {...props(emptyFixture)}
+                    coverage={{
+                        ...coverage,
+                        districts: [...coverage.districts],
+                    }}
+                />,
             );
+
+            expect(screen.getByText(message)).toHaveAttribute('role', 'status');
         },
     );
 
-    it('says nothing about a verified office', () => {
-        render(<AuditorJobs {...props(emptyFixture)} office="verified" />);
+    it('says nothing more when the partner accepts audits in their districts', () => {
+        render(<AuditorJobs {...props(emptyFixture)} />);
 
-        expect(screen.queryByText(/office location/u)).not.toBeInTheDocument();
+        expect(
+            screen.queryByText(/haven't chosen any districts/u),
+        ).not.toBeInTheDocument();
+        expect(screen.queryByText(/You're paused/u)).not.toBeInTheDocument();
     });
 
     it('explains an empty area and an empty month', () => {
@@ -616,7 +796,7 @@ describe('Auditor Jobs', () => {
 
         expect(
             screen.getByText(
-                "No open jobs in your area. We'll ping you the moment a Tier 2 deal needs a field check within 30km.",
+                "No open jobs in your districts. We'll ping you the moment a business in one of them needs a field check.",
             ),
         ).toBeInTheDocument();
         expect(
@@ -832,7 +1012,7 @@ describe('Auditor Jobs on the live S-C projection', () => {
     const LIVE_FLASH = '01k6m3x2v8q4r7t9w1y5z0b3c6';
     const LIVE_MONTHLY = '01k6m2h7n4c8d2f5g9j3k6p1q4';
 
-    it('shows a figure the draft lacks as a dash or unavailable, never 0', () => {
+    it('says a job with no raise has no figures yet, never 0', () => {
         render(<AuditorJobs {...props(liveMinimalFixture)} />);
 
         const card = screen.getByRole('article', {
@@ -842,8 +1022,13 @@ describe('Auditor Jobs on the live S-C projection', () => {
         expect(
             within(card).getByText('Sector unavailable · Nyarugenge · 40m ago'),
         ).toBeInTheDocument();
-        /* Distance, requested, DSCR and term: four dashes, and no zero anywhere. */
-        expect(within(card).getAllByText('—')).toHaveLength(4);
+        /* No raise submitted: the card says so instead of three dashes, and no zero anywhere (#925). */
+        expect(
+            within(card).getByText(
+                "The business hasn't submitted its raise yet. You can still visit and confirm the business, its stock and its records.",
+            ),
+        ).toBeInTheDocument();
+        expect(within(card).queryByText('—')).not.toBeInTheDocument();
         expect(
             within(card).queryByText(/^RWF 0|^0mo$|^0km$/u),
         ).not.toBeInTheDocument();
@@ -853,6 +1038,27 @@ describe('Auditor Jobs on the live S-C projection', () => {
         expect(
             within(card).getByRole('link', { name: /View full application/ }),
         ).toHaveAttribute('href', `/auditor/jobs/${LIVE_FLASH}`);
+    });
+
+    it('keeps the figure tiles when only some figures are known, dashing the rest', () => {
+        const partial = props(liveMinimalFixture);
+        partial.eligible = partial.eligible.map((job) => ({
+            ...job,
+            requested: null,
+            dscr: '1.40',
+            term_months: null,
+        }));
+        render(<AuditorJobs {...partial} />);
+
+        const card = screen.getByRole('article', {
+            name: 'Kimisagara Hardware',
+        });
+
+        expect(within(card).getByText('1.40×')).toBeInTheDocument();
+        expect(within(card).getAllByText('—')).toHaveLength(2);
+        expect(
+            within(card).queryByText(/^The business hasn't submitted/u),
+        ).not.toBeInTheDocument();
     });
 
     it('marks a monthly offer, whose deadline the calendar owns, and accepts it on its own route', async () => {
@@ -887,21 +1093,22 @@ describe('Auditor Jobs on the live S-C projection', () => {
         });
     });
 
-    it('pins only the offers with a position and never centres a missing one', () => {
+    it('counts the offers on this page in each district the partner accepts', () => {
         render(<AuditorJobs {...props(liveMinimalFixture)} />);
 
-        const map = screen.getByRole('img', {
-            name: 'Map of your 30 km dispatch radius with 2 jobs on this page at approximate positions',
+        const coverage = screen.getByRole('region', {
+            name: 'Districts you accept',
         });
-        const pins = within(map).getAllByTestId('radius-pin');
 
         expect(
-            within(map).getByText('30km radius · 2 on this page'),
+            within(coverage).getByText('3 districts · 2 on this page'),
         ).toBeInTheDocument();
-        expect(pins).toHaveLength(1);
-        expect(pins[0]).toHaveStyle({
-            left: 'calc(50% + -7.233333333333333px)',
-        });
+        expect(within(coverage).getByText('Nyarugenge')).toHaveTextContent(
+            'Nyarugenge2',
+        );
+        expect(within(coverage).getByText('Gasabo')).toHaveTextContent(
+            /^Gasabo$/u,
+        );
     });
 
     it('leaves the Monthly section out while the server sends none', () => {
@@ -925,7 +1132,7 @@ describe('Auditor Jobs on the live S-C projection', () => {
         const card = screen.getByRole('link', { name: /Gikondo Metal Works/ });
 
         expect(card).toHaveAttribute('href', `/auditor/jobs/${job.id}`);
-        expect(within(card).getByText('Kicukiro · 6.4km')).toBeInTheDocument();
+        expect(within(card).getByText('Kicukiro')).toBeInTheDocument();
         expect(within(card).queryByText(/Step/u)).not.toBeInTheDocument();
         expect(
             within(card).queryByText(/Review|sign off/u),
@@ -982,7 +1189,7 @@ describe('Auditor Jobs, live details', () => {
         ).toHaveAttribute('href', '/auditor/conflicts');
     });
 
-    it('gives the district alone when the distance cannot be stated', () => {
+    it('gives the district with the step the work is on', () => {
         const base = props(liveMinimalFixture);
 
         render(
@@ -991,7 +1198,6 @@ describe('Auditor Jobs, live details', () => {
                 assigned={[
                     {
                         ...base.assigned[0],
-                        distance_km: null,
                         step: 2,
                         steps: 5,
                     },
@@ -1018,12 +1224,7 @@ describe('Auditor Jobs, paged', () => {
             NEXT,
         );
         expect(
-            screen.getByRole('img', {
-                name: 'Map of your 30 km dispatch radius with 2 jobs on this page at approximate positions',
-            }),
-        ).toBeInTheDocument();
-        expect(
-            screen.getByText('30km radius · 2 on this page'),
+            screen.getByText('3 districts · 2 on this page'),
         ).toBeInTheDocument();
         expect(screen.queryByText(/2 open/u)).not.toBeInTheDocument();
         /* A page count is never a total: the Jobs tab carries no badge. */
@@ -1070,15 +1271,10 @@ describe('Auditor Jobs, paged', () => {
         expect(
             screen.queryByRole('link', { name: 'Show more' }),
         ).not.toBeInTheDocument();
-        /* The last page after `?before=` holds a subset: no badge, and the map says so. */
+        /* The last page after `?before=` holds a subset: no badge, and the coverage card says so. */
         expect(screen.queryByLabelText(/open offers/u)).not.toBeInTheDocument();
         expect(
-            screen.getByText('30km radius · 2 on this page'),
-        ).toBeInTheDocument();
-        expect(
-            screen.getByRole('img', {
-                name: 'Map of your 30 km dispatch radius with 2 jobs on this page at approximate positions',
-            }),
+            screen.getByText('3 districts · 2 on this page'),
         ).toBeInTheDocument();
     });
 
@@ -1091,7 +1287,7 @@ describe('Auditor Jobs, paged', () => {
         expect(
             screen.getAllByLabelText('2 open offers').length,
         ).toBeGreaterThan(0);
-        expect(screen.getByText('30km radius · 2 open')).toBeInTheDocument();
+        expect(screen.getByText('3 districts · 2 open')).toBeInTheDocument();
         expect(screen.getByText('Monthly visit')).toBeInTheDocument();
         expect(
             screen.queryByLabelText(/Flash Audits/u),

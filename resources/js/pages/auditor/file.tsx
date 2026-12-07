@@ -1,5 +1,8 @@
 import { Link } from '@inertiajs/react';
+import type { ReactNode } from 'react';
+import { useState } from 'react';
 import { AuditorShell } from '@/components/auditor/auditor-shell';
+import { BusinessSitesCard } from '@/components/auditor/business-sites';
 import {
     AuditorCommandNotice,
     AuditorCommandProvider,
@@ -14,10 +17,21 @@ import { StatementVerification } from '@/components/auditor/file/statement-verif
 import { useJobCommands } from '@/components/auditor/job-commands';
 import { JobsBody, openOffers } from '@/components/auditor/jobs/jobs-body';
 import { OfferAccept } from '@/components/auditor/jobs/offer-accept';
+import { PerkCheckCard } from '@/components/auditor/perk-check';
+import { PerkConfirmCard } from '@/components/auditor/perk-confirm';
 import type { ReloadScope } from '@/components/auditor/refresh';
+import { IndependenceSheet } from '@/components/auditor/sheets/independence-sheet';
+import type { IndependencePayload } from '@/components/auditor/sheets/independence-sheet';
 import { OutcomeModal } from '@/components/auditor/sheets/outcome-modal';
 import { StatusPill } from '@/components/auditor/ui';
 import type { PillTone } from '@/components/auditor/ui';
+import {
+    FlashVisitPanel,
+    FlashVisitPrimary,
+    FlashVisitSteps,
+    SiteCard,
+    useFlashVisitPage,
+} from '@/components/auditor/visit/flash-visit';
 import { useTranslation } from '@/hooks/use-translation';
 import { useWide } from '@/lib/investor/use-wide';
 import type {
@@ -26,6 +40,8 @@ import type {
     BusinessFile,
     ConflictReceipt,
     FileReportState,
+    FlashVisit,
+    PinnedSite,
 } from '@/types/auditor';
 
 /**
@@ -54,7 +70,57 @@ type FileSheetProps = AuditorFileProps & {
     receipt: ConflictReceipt | null;
 };
 
-function FileSheet({ receipt, ...props }: FileSheetProps) {
+/** A Flash audit worked on site fills the sheet's step bar, its primary action and its first card. */
+type VisitSlots = {
+    steps: ReactNode;
+    primary: ReactNode;
+    panel: ReactNode;
+    sealed: boolean;
+    /** Whether the business file opens in full; past check-in it folds away so the step's task stays in view. */
+    fileOpen: boolean;
+    /** Sites are pinned on site during fieldwork; every other step leaves the card out. */
+    pinsOpen: boolean;
+    onPins: (sites: PinnedSite[]) => void;
+};
+
+/** The file of a Flash audit worked on site: the visit's state lives here, above the sheet. */
+function VisitFileSheet({
+    visit,
+    ...props
+}: FileSheetProps & { visit: FlashVisit }) {
+    const page = useFlashVisitPage(visit);
+    const [pinned, setPinned] = useState(props.pins?.sites ?? []);
+
+    return (
+        <FileSheet
+            {...props}
+            slots={{
+                steps: <FlashVisitSteps visit={page.controller.visit} />,
+                primary:
+                    page.primary === null ? null : (
+                        <FlashVisitPrimary page={page} primary={page.primary} />
+                    ),
+                panel: (
+                    <FlashVisitPanel
+                        page={page}
+                        site={props.site ?? null}
+                        pinned={pinned}
+                    />
+                ),
+                sealed: page.controller.visit.step === 'sealed',
+                fileOpen: page.controller.visit.step === 'accepted',
+                pinsOpen: page.controller.visit.step === 'checked_in',
+                onPins: setPinned,
+            }}
+        />
+    );
+}
+
+function FileSheet({
+    receipt,
+    slots = null,
+    ...props
+}: FileSheetProps & { slots?: VisitSlots | null }) {
     const { t } = useTranslation();
     const { job, links } = props;
     const allowed = (action: AuditorAllowedAction) =>
@@ -81,13 +147,24 @@ function FileSheet({ receipt, ...props }: FileSheetProps) {
     /* A statement review is verified from its own form; it has no report to start. */
     const review = props.review ?? null;
 
+    const [declaring, setDeclaring] = useState(false);
+    const send = (independence: IndependencePayload | null) =>
+        center.send(
+            {
+                name: 'assignment.accept',
+                business: job.business,
+                route: props.actions.accept,
+                payload: {
+                    assignment_id: job.id,
+                    expected_revision: job.revision,
+                    ...(independence === null ? {} : { independence }),
+                },
+            },
+            { onCompleted: () => setDeclaring(false) },
+        );
+    /* Accepting first asks for the partner's independence declaration, or their one tick. */
     const accept = () =>
-        center.send({
-            name: 'assignment.accept',
-            business: job.business,
-            route: props.actions.accept,
-            payload: { assignment_id: job.id, expected_revision: job.revision },
-        });
+        job.independence === null ? send(null) : setDeclaring(true);
 
     /* A start needs its route, the application it binds and the server's permission. */
     const startRoute = props.actions.start;
@@ -112,7 +189,13 @@ function FileSheet({ receipt, ...props }: FileSheetProps) {
     let primary = null;
 
     if (blocked === null) {
-        if (job.accept_by !== null) {
+        if (slots !== null && job.accept_by === null) {
+            primary = slots.primary ?? (
+                <Link href={links.close} className={SHEET_PRIMARY}>
+                    {t('auditor.audit.back_to_jobs')}
+                </Link>
+            );
+        } else if (job.accept_by !== null) {
             primary = (
                 <OfferAccept
                     serverTime={props.server_time}
@@ -178,10 +261,14 @@ function FileSheet({ receipt, ...props }: FileSheetProps) {
                     close={links.close}
                     business={job.business}
                     district={job.district}
-                    distanceKm={job.distance_km}
                     serverTime={props.server_time}
                     dueAt={job.deadline?.due_at ?? job.complete_by}
-                    clock={blocked === null && job.report_state === null}
+                    steps={blocked === null ? slots?.steps : undefined}
+                    clock={
+                        blocked === null &&
+                        job.report_state === null &&
+                        !(slots?.sealed ?? false)
+                    }
                     badge={
                         blocked === null && job.report_state !== null ? (
                             <StatusPill
@@ -199,7 +286,28 @@ function FileSheet({ receipt, ...props }: FileSheetProps) {
                     {blocked === null && commands.links}
                 </>
             }
-            nested={blocked === null ? commands.sheet : null}
+            nested={
+                blocked !== null ? null : declaring &&
+                  job.independence !== null ? (
+                    <IndependenceSheet
+                        business={job.business}
+                        independence={job.independence}
+                        busy={center.busy}
+                        onAccept={send}
+                        onConflict={
+                            commands.openConflict === null
+                                ? null
+                                : () => {
+                                      setDeclaring(false);
+                                      commands.openConflict?.();
+                                  }
+                        }
+                        onClose={() => setDeclaring(false)}
+                    />
+                ) : (
+                    commands.sheet
+                )
+            }
         >
             {blocked === null && (
                 <EngagementBanner
@@ -210,11 +318,49 @@ function FileSheet({ receipt, ...props }: FileSheetProps) {
             <AuditorCommandNotice placement="page" />
             {blocked === null ? (
                 <>
-                    <FileReview
-                        business={job.business}
-                        file={props.file as BusinessFile}
-                        reassignedFrom={job.reassigned_from}
-                    />
+                    {slots !== null
+                        ? slots.panel
+                        : props.site !== undefined &&
+                          props.site !== null && (
+                              <div className="mb-5">
+                                  <SiteCard site={props.site} />
+                              </div>
+                          )}
+                    {props.pins !== undefined &&
+                        props.pins !== null &&
+                        (slots === null || slots.pinsOpen) && (
+                            <BusinessSitesCard
+                                pins={props.pins}
+                                onChange={slots?.onPins}
+                            />
+                        )}
+                    {props.perks !== undefined && props.perks !== null && (
+                        <PerkConfirmCard perks={props.perks} />
+                    )}
+                    {props.perk_check !== undefined &&
+                        props.perk_check !== null && (
+                            <PerkCheckCard check={props.perk_check} />
+                        )}
+                    {slots === null || slots.fileOpen ? (
+                        <FileReview
+                            business={job.business}
+                            file={props.file as BusinessFile}
+                            reassignedFrom={job.reassigned_from}
+                            onSite={slots !== null}
+                        />
+                    ) : (
+                        <details className="mt-2 rounded-2xl border border-rz-border bg-rz-surface px-3.5 py-2.5">
+                            <summary className="cursor-pointer text-[12.5px] font-semibold text-rz-ink">
+                                {t('auditor.visit.business_file')}
+                            </summary>
+                            <FileReview
+                                business={job.business}
+                                file={props.file as BusinessFile}
+                                reassignedFrom={job.reassigned_from}
+                                onSite
+                            />
+                        </details>
+                    )}
                     {review !== null && (
                         <StatementVerification
                             /* A changed binding starts the review afresh, so nothing ticked carries over. */
@@ -284,9 +430,20 @@ export default function AuditorFile(props: AuditorFileProps) {
                     backdrop
                     overlay={{
                         column: 'left',
-                        content: (
-                            <FileSheet {...props} receipt={center.blocked} />
-                        ),
+                        content:
+                            props.visit !== undefined &&
+                            props.visit !== null ? (
+                                <VisitFileSheet
+                                    {...props}
+                                    visit={props.visit}
+                                    receipt={center.blocked}
+                                />
+                            ) : (
+                                <FileSheet
+                                    {...props}
+                                    receipt={center.blocked}
+                                />
+                            ),
                     }}
                 />
                 <OutcomeModal

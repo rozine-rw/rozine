@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import AdminUsers from '@/pages/admin/users';
 import type { AdminUsersProps, UserDetail, UserRow } from '@/types/admin';
 import coverageFixture from '../../../resources/fixtures/ui/admin-coverage.json';
+import { renderWithUser } from '../helpers/render-with-user';
 import { inertia, resetInertia } from './inertia-mock';
 
 vi.mock('@inertiajs/react', () => import('./inertia-mock'));
@@ -24,6 +25,7 @@ const row = (
     memberships: [],
     staff: null,
     requested: [],
+    institution: null,
     kyc: 'not_started',
     restricted: false,
     closed_at: null,
@@ -190,13 +192,70 @@ const detail = (overrides: Partial<UserDetail> = {}): UserDetail => {
             staff: null,
             access_requests: link('/admin/access-requests'),
         },
+        actions: { reset_two_factor: null, change_email: null },
         ...overrides,
     };
 };
 
+const recoverable = (): UserDetail =>
+    detail({
+        two_factor: true,
+        history: [
+            {
+                id: 'e3',
+                at: '2027-01-22T10:00:00+02:00',
+                actor: 'Ada Admin',
+                action: 'account.two_factor_reset',
+                reason: 'Lost phone; ID matched on a call.',
+            },
+        ],
+        actions: {
+            reset_two_factor: {
+                url: '/admin/users/2/two-factor-reset',
+                method: 'post',
+            },
+            change_email: { url: '/admin/users/2/email', method: 'post' },
+        },
+    });
+
 beforeEach(resetInertia);
 
 describe('Users', () => {
+    it('names the institution an account invests for, or shows it applying (QA #826)', () => {
+        const rows = [
+            row({
+                id: '7',
+                name: 'Inès Institution',
+                institution: 'Kivu Pension Fund',
+                memberships: [
+                    {
+                        role: 'investor',
+                        status: 'active',
+                        since: '2027-01-20T08:00:00+02:00',
+                    },
+                ],
+            }),
+            row({
+                id: '8',
+                name: 'Jules Applying',
+                requested: ['institution'],
+            }),
+        ];
+        render(<AdminUsers {...page({ rows, shown: 2, total: 2 })} />);
+
+        expect(rowOf('Inès Institution')).toHaveTextContent(
+            'Investor for Kivu Pension Fund',
+        );
+        /* The plain Investor chip would only repeat it. */
+        expect(
+            within(rowOf('Inès Institution')).queryByText('Investor'),
+        ).not.toBeInTheDocument();
+        expect(rowOf('Jules Applying')).toHaveTextContent(
+            'Institution (applying)',
+        );
+        expect(rowOf('Jules Applying')).not.toHaveTextContent('No role yet');
+    });
+
     it('lists every account with its roles, KYC state, sign-up date and last activity', () => {
         render(<AdminUsers {...page()} />);
 
@@ -231,7 +290,7 @@ describe('Users', () => {
         const unnamed = rowOf('Name pending');
         expect(unnamed).toHaveTextContent('Email not verified');
         expect(unnamed).toHaveTextContent('No role yet');
-        expect(unnamed).toHaveTextContent('Rejected');
+        expect(unnamed).toHaveTextContent('Sent back');
 
         expect(screen.getByText('Staff: Compliance, core')).toHaveClass(
             'line-through',
@@ -299,6 +358,8 @@ describe('Users', () => {
         const drawer = screen.getByRole('dialog', {
             name: 'Bosco Mixed, user account',
         });
+        // Reviews open as a full page over the list (Erastus, 3 Dec 2026).
+        expect(drawer).toHaveAttribute('data-variant', 'page');
         expect(drawer).toHaveTextContent('2@example.test');
         expect(
             within(drawer).getByRole('region', { name: 'Roles' }),
@@ -331,6 +392,37 @@ describe('Users', () => {
         expect(history).toHaveTextContent('something.new');
         expect(history).toHaveTextContent('System');
         expect(history).toHaveTextContent('Signed up');
+    });
+
+    it('shows a revoked role once, in the list with its date, and only current roles as chips', () => {
+        render(
+            <AdminUsers
+                {...page({
+                    user: detail({
+                        memberships: [
+                            {
+                                role: 'investor',
+                                status: 'revoked',
+                                since: '2027-01-20T08:00:00+02:00',
+                            },
+                            {
+                                role: 'business',
+                                status: 'active',
+                                since: '2027-01-22T08:00:00+02:00',
+                            },
+                        ],
+                    }),
+                })}
+            />,
+        );
+
+        const roles = within(
+            screen.getByRole('dialog', { name: 'Bosco Mixed, user account' }),
+        ).getByRole('region', { name: 'Roles' });
+        expect(within(roles).getAllByText(/Investor · Revoked/u)).toHaveLength(
+            1,
+        );
+        expect(roles).toHaveTextContent('Business');
     });
 
     it('shows a staff account, a restricted person and an account with nothing to open', () => {
@@ -474,5 +566,176 @@ describe('Users', () => {
         expect(screen.getByRole('dialog')).toHaveTextContent(
             'No reason given.',
         );
+    });
+
+    it('resets a locked-out account’s two-factor sign-in once a reason is written (#822)', async () => {
+        const { user } = renderWithUser(
+            <AdminUsers {...page({ user: recoverable() })} />,
+        );
+
+        expect(
+            screen.getByText('Two-factor sign-in reset by staff'),
+        ).toBeInTheDocument();
+        await user.click(
+            screen.getByRole('button', { name: 'Reset two-factor sign-in' }),
+        );
+        const stage = screen.getByRole('form', {
+            name: 'Reset two-factor sign-in',
+        });
+        const reset = within(stage).getByRole('button', {
+            name: 'Reset two-factor',
+        });
+
+        expect(reset).toBeDisabled();
+        await user.type(
+            within(stage).getByRole('textbox'),
+            'Lost phone; ID matched on a call.',
+        );
+        await user.click(reset);
+
+        expect(inertia.posts).toEqual([
+            {
+                url: '/admin/users/2/two-factor-reset',
+                data: expect.objectContaining({
+                    reason: 'Lost phone; ID matched on a call.',
+                    request_id: expect.any(String),
+                }),
+            },
+        ]);
+    });
+
+    it('changes the sign-in email only to a new valid address, then asks for a reason (#822)', async () => {
+        const { user } = renderWithUser(
+            <AdminUsers {...page({ user: recoverable() })} />,
+        );
+
+        await user.click(
+            screen.getByRole('button', { name: 'Change sign-in email' }),
+        );
+        const form = screen.getByRole('form', {
+            name: 'Change sign-in email',
+        });
+        const next = within(form).getByRole('button', { name: 'Continue' });
+        const field = within(form).getByRole('textbox', {
+            name: 'New email address',
+        });
+
+        await user.type(field, 'not-an-email');
+        expect(next).toBeDisabled();
+        await user.clear(field);
+        await user.type(field, ROWS[1].email.toUpperCase());
+        expect(next).toBeDisabled();
+        await user.clear(field);
+        await user.type(field, ' New@Example.test ');
+        expect(next).toBeEnabled();
+        await user.click(next);
+
+        const stage = screen.getByRole('form', {
+            name: 'Change sign-in email',
+        });
+
+        expect(stage).toHaveTextContent('new@example.test');
+        await user.type(
+            within(stage).getByRole('textbox'),
+            'Old inbox closed.',
+        );
+        await user.click(
+            within(stage).getByRole('button', { name: 'Change email' }),
+        );
+
+        expect(inertia.posts).toEqual([
+            {
+                url: '/admin/users/2/email',
+                data: expect.objectContaining({
+                    email: 'new@example.test',
+                    reason: 'Old inbox closed.',
+                }),
+            },
+        ]);
+    });
+
+    it('puts recovery away on cancel, and offers none without the actions (#822)', async () => {
+        const { user } = renderWithUser(
+            <AdminUsers {...page({ user: recoverable() })} />,
+        );
+
+        await user.click(
+            screen.getByRole('button', { name: 'Change sign-in email' }),
+        );
+        fireEvent.submit(
+            screen.getByRole('form', { name: 'Change sign-in email' }),
+        );
+        expect(
+            screen.getByRole('form', { name: 'Change sign-in email' }),
+        ).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Cancel' }));
+        await user.click(
+            screen.getByRole('button', { name: 'Reset two-factor sign-in' }),
+        );
+        await user.click(screen.getByRole('button', { name: 'Cancel' }));
+        expect(
+            screen.getByRole('button', { name: 'Reset two-factor sign-in' }),
+        ).toBeInTheDocument();
+        expect(inertia.posts).toEqual([]);
+    });
+
+    it('reviews the account’s identity check in the drawer and returns to the user after a decision', async () => {
+        const { user } = renderWithUser(
+            <AdminUsers
+                {...page({
+                    user: detail(),
+                    kyc_review: {
+                        id: 'kyc-2',
+                        revision: 3,
+                        status: 'submitted',
+                        purpose: 'investor',
+                        submitted_at: '2027-01-21T08:00:00+02:00',
+                        account: {
+                            name: 'Bosco Mixed',
+                            email: '2@example.test',
+                        },
+                        date_of_birth: '01 / 05 / 1990',
+                        id_type: 'national_id',
+                        id_number: '1199080012345678',
+                        decision: null,
+                        documents: [],
+                        history: [],
+                        links: { close: link('/admin/users?user=2') },
+                        revisable: {},
+                        actions: {
+                            approve: {
+                                url: '/admin/investor-verifications/kyc-2/approve',
+                                method: 'post',
+                            },
+                        },
+                    },
+                })}
+            />,
+        );
+        const section = screen.getByRole('region', {
+            name: 'Identity submission',
+        });
+
+        await user.click(
+            within(section).getByRole('button', { name: 'Approve' }),
+        );
+        await user.type(
+            within(section).getByRole('textbox'),
+            'Documents match.',
+        );
+        await user.click(
+            within(section).getByRole('button', { name: 'Approve identity' }),
+        );
+        expect(inertia.posts[0]).toMatchObject({
+            data: { return_to: 'users', return_user: '2' },
+        });
+    });
+
+    it('offers no recovery when the account cannot be recovered (#822)', () => {
+        render(<AdminUsers {...page({ user: detail() })} />);
+
+        expect(
+            screen.queryByRole('region', { name: 'Recover account' }),
+        ).not.toBeInTheDocument();
     });
 });

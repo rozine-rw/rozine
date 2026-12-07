@@ -21,7 +21,11 @@ use DateTimeImmutable;
  *     assignment_id: string, report_id: string|null, business_id: string, business: string, kind: 'flash'|'monthly', period: string|null,
  *     auditor: string|null, auditor_party_id: string|null, licence: string|null, status: RegisterStatus, due_at: string|null,
  *     sealed_at: string|null, cosign_by: string|null, digest: string|null, variance_pct: string|null, variance_flagged: bool, owes: 'auditor'|'business'|null,
- *     reminded_at: string|null
+ *     reminded_at: string|null, statement_review: bool
+ * }
+ * @phpstan-type WaitingRow array{
+ *     assignment_id: string, business_id: string, business: string, kind: 'flash'|'monthly', period: string|null,
+ *     status: 'pending'|'offered'|'operations', auditor: string|null, accept_by: string|null, due_at: string|null, statement_review: bool
  * }
  * @phpstan-type SealedReport array{
  *     report_id: string, kind: string, business: string, district: string, period: string|null, auditor: string, licence: string,
@@ -33,6 +37,14 @@ interface AuditReportRegisterStore
 {
     /** @return list<RegisterRow> newest dispatch first */
     public function register(DateTimeImmutable $now): array;
+
+    /**
+     * The audits no partner has accepted yet: waiting to be offered, offered to a partner who has
+     * until `accept_by` to answer, or with Audit Operations because no partner can take them.
+     *
+     * @return list<WaitingRow> newest dispatch first
+     */
+    public function waiting(DateTimeImmutable $now): array;
 
     /** @return RegisterRow|null */
     public function row(string $assignmentId, DateTimeImmutable $now): ?array;

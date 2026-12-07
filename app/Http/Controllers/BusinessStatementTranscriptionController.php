@@ -11,6 +11,7 @@ use App\Application\Evidence\GetStatementEvidence;
 use App\Application\Evidence\GetStatementTranscription;
 use App\Application\Evidence\GetStatementTranscriptionDraft;
 use App\Application\Evidence\RecordStatementTranscription;
+use App\Application\Evidence\RequestStatementReviewAutomatically;
 use App\Application\Identity\AuthorizeActiveRole;
 use App\Http\Requests\Business\SaveStatementTranscriptionRequest;
 use App\Http\Requests\Business\ShowBusinessHomeRequest;
@@ -98,14 +99,19 @@ class BusinessStatementTranscriptionController extends Controller
         return new JsonResponse(['data' => $transcriptions->handle($userId, $this->context($userId), (string) $request->route('business'), $id)]);
     }
 
-    public function save(SaveStatementTranscriptionRequest $request, RecordStatementTranscription $action): OperationResource|RedirectResponse
+    /**
+     * Saving the figures also asks an Audit Partner to verify them, so the business is not left waiting on
+     * staff (Erastus, 5 Dec 2026).
+     */
+    public function save(SaveStatementTranscriptionRequest $request, RecordStatementTranscription $action, RequestStatementReviewAutomatically $reviews): OperationResource|RedirectResponse
     {
         $business = (string) $request->route('business');
         $result = $action->handle((int) $request->user()?->getAuthIdentifier(), (int) $request->validated('identity_context_revision'), $business,
             (int) $request->validated('expected_evidence_revision'), $request->rails(), $request->months(), $request->statements(), $request->review(),
             (string) $request->validated('request_id'));
+        $requested = $result['status'] === 'completed' && $reviews->handle($business) !== null;
         if (! $request->routeIs('api.*')) {
-            return $this->redirect($result);
+            return $this->redirect($result, $requested);
         }
         if ($result['status'] === 'completed') {
             $result['data'] = [...(array) $result['data'],
@@ -136,7 +142,7 @@ class BusinessStatementTranscriptionController extends Controller
      *
      * @param  array<string, mixed>  $result
      */
-    private function redirect(array $result): RedirectResponse
+    private function redirect(array $result, bool $requested): RedirectResponse
     {
         if ($result['status'] !== 'completed') {
             /** @var array<string, list<string>> $fields */
@@ -145,7 +151,9 @@ class BusinessStatementTranscriptionController extends Controller
 
             throw ValidationException::withMessages(['transcription' => [self::MESSAGES[$code] ?? 'We could not save these figures. Try again.'], ...$fields]);
         }
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Figures saved. An Audit Partner still has to verify them against your statements.')]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => $requested
+            ? __('Figures saved. We have asked an Audit Partner to verify them against your statements.')
+            : __('Figures saved. An Audit Partner still has to verify them against your statements.')]);
 
         return redirect()->back();
     }

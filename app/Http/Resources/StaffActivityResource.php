@@ -22,7 +22,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * }
  * @phpstan-type Page array{
  *     entries: list<TrailEntry>, total: int, search: string, preset: 'today'|'7d'|'30d'|null, from: string|null, to: string|null,
- *     limit: int, roles: list<string>, permissions: list<string>, cursor_mode?: bool, next_cursor?: string|null
+ *     limit: int, roles: list<string>, permissions: list<string>, cursor_mode?: bool, next_cursor?: string|null, export?: string|null, viewer_name?: string
  * }
  */
 class StaffActivityResource extends JsonResource
@@ -48,6 +48,9 @@ class StaffActivityResource extends JsonResource
         'disbursement.authorize' => ['Authorized a disbursement', 'blue'], 'disbursement.approve' => ['Approved a disbursement', 'green'],
         'disbursement.reject' => ['Rejected a disbursement', 'red'], 'disbursement.hold' => ['Held a disbursement', 'amber'],
         'disbursement.release_hold' => ['Released a disbursement hold', 'blue'], 'disbursement.requery' => ['Re-queried a disbursement', 'grey'],
+        'account.freeze' => ['Froze an account', 'red'], 'account.release' => ['Reactivated a frozen account', 'green'],
+        'partner_pay.hold' => ["Held an Audit Partner's pay", 'amber'], 'partner_pay.release' => ["Released an Audit Partner's pay", 'green'],
+        'ledger.correct' => ['Corrected a ledger entry', 'amber'],
         'investor.verification.approve' => ['Approved an identity submission', 'green'],
         'investor.verification.reject' => ['Rejected an identity submission', 'red'],
         'business.authority.configure' => ['Configured a Business mandate', 'purple'], 'consent.release.record' => ['Recorded a consent release', 'blue'],
@@ -60,7 +63,9 @@ class StaffActivityResource extends JsonResource
         'audit.assignment.redispatch' => ['Redispatched an audit', 'amber'], 'audit.assignment.close' => ['Closed an audit', 'red'],
         'audit.assignment.withdraw' => ['Withdrew an audit', 'amber'],
         'audit.engagement.accept' => ['Accepted an audit engagement', 'green'], 'audit.engagement.record' => ['Recorded an audit engagement', 'blue'],
-        'audit.independence.review' => ['Reviewed auditor independence', 'purple'], 'conflict.declare' => ['Declared a conflict of interest', 'amber'],
+        'audit.independence.review' => ['Reviewed auditor independence', 'purple'], 'audit.independence.declare' => ['Updated an independence declaration', 'purple'],
+        'audit.independence.block' => ['Blocked an auditor at a business', 'red'], 'audit.independence.unblock' => ['Lifted an auditor block', 'green'],
+        'audit.independence.false_declaration' => ['Flagged a false independence declaration', 'red'], 'conflict.declare' => ['Declared a conflict of interest', 'amber'],
         'audit.start' => ['Started an audit', 'blue'], 'audit.save_step' => ['Saved an audit step', 'grey'], 'audit.seal' => ['Sealed an audit report', 'green'],
         'audit.amend' => ['Amended an audit report', 'amber'], 'audit.dispute.uphold' => ['Upheld a report dispute', 'amber'],
         'audit.location.verify' => ['Verified a dispatch location', 'green'], 'audit.location.invalidate' => ['Marked a dispatch location moved', 'amber'],
@@ -109,7 +114,10 @@ class StaffActivityResource extends JsonResource
                 'actor' => $entry['actor'] ?? self::SOURCES['console'], 'action' => self::action($entry['code'], $entry['outcome']['status'] ?? null),
                 'target' => self::target($entry),
                 'source' => self::SOURCES[$entry['actor_kind']], 'reason' => $entry['reason'], 'changes' => self::changes($entry)], $page['entries']),
-            'total' => $page['total'], 'filters' => $filters, 'more' => $more, ...(($page['cursor_mode'] ?? false) ? ['cursor_pagination' => true] : []), 'export' => ['state' => 'idle'], 'actions' => (object) []];
+            'total' => $page['total'], 'filters' => $filters, 'more' => $more, ...(($page['cursor_mode'] ?? false) ? ['cursor_pagination' => true] : []), 'export' => ($page['export'] ?? null) === null || $prefix !== '' ? ['state' => 'idle'] : ['state' => 'ready',
+                'requested' => ['actor' => $page['viewer_name'] ?? '', 'at' => now()->toIso8601String(), 'reason' => null],
+                'download' => ['url' => route('staff.events.exports.download', ['export' => $page['export']], false), 'method' => 'get']],
+            'actions' => $prefix === '' ? ['export' => ['url' => route('staff.events.exports.request', [], false), 'method' => 'post']] : (object) []];
     }
 
     /**

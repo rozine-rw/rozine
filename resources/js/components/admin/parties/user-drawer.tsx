@@ -7,6 +7,7 @@ import {
     initialOf,
 } from '@/components/admin/format';
 import { KycReview } from '@/components/admin/kyc-review';
+import { RecoveryPanel } from '@/components/admin/parties/recovery-panel';
 import {
     UserKycChip,
     UserRoleChips,
@@ -30,6 +31,8 @@ const BOX = 'rounded-[13px] border border-rz-hairline bg-rz-surface';
 /** The identity history actions the drawer names; any other reads as its code. */
 const ACTIONS = [
     'account.close',
+    'account.two_factor_reset',
+    'account.email_change',
     'investor.self_grant',
     'membership.mandate_grant',
     'membership.change',
@@ -109,6 +112,7 @@ export function UserDrawer({
         <Drawer
             label={t('admin.users.drawer_label', { name })}
             close={user.links.close}
+            variant="page"
         >
             <div className="shrink-0 border-b border-rz-hairline bg-rz-surface px-[18px] py-4">
                 <div className="flex items-center gap-3">
@@ -163,7 +167,7 @@ export function UserDrawer({
                 <section aria-label={t('admin.users.roles_title')}>
                     <h3 className={SECTION}>{t('admin.users.roles_title')}</h3>
                     <div className={cn(BOX, 'mt-2.5 px-4 py-3.5')}>
-                        <UserRoleChips row={user} />
+                        <UserRoleChips row={user} current />
                         {user.memberships.length > 0 && (
                             <ul className="mt-3 space-y-1.5">
                                 {user.memberships.map((membership) => (
@@ -326,6 +330,27 @@ export function UserDrawer({
                         </div>
                     </section>
                 )}
+
+                {viewer !== undefined &&
+                    (user.actions.reset_two_factor !== null ||
+                        user.actions.change_email !== null) && (
+                        <section
+                            aria-label={t('admin.users.recover.title')}
+                            className="mt-5"
+                        >
+                            <h3 className={SECTION}>
+                                {t('admin.users.recover.title')}
+                            </h3>
+                            <RecoveryPanel
+                                key={user.id}
+                                name={name}
+                                email={user.email}
+                                resetTwoFactor={user.actions.reset_two_factor}
+                                changeEmail={user.actions.change_email}
+                                viewer={viewer}
+                            />
+                        </section>
+                    )}
 
                 <section
                     aria-label={t('admin.users.history_title')}

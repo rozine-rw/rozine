@@ -535,3 +535,21 @@ body:has(.rz-site) {
         font-size: 13.5px !important;
     }
 }
+
+/* Small links (the header's "Sign in", the footer's legal links and email) keep their look but
+   get a tap area at least 44px tall, so they are easy to hit on a phone. */
+.rz-site .rz-tap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+.rz-site .rz-tap::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 44px;
+    min-height: 100%;
+    transform: translateY(-50%);
+}

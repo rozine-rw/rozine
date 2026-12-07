@@ -262,6 +262,20 @@ it('rolls the unused report schema back and reapplies it without rewriting legac
     $disbursementPayouts = require database_path('migrations/2026_11_19_180000_add_disbursement_payout_entries.php');
     $concurrentReservations = require database_path('migrations/2026_11_19_200000_allow_concurrent_secondary_reservations.php');
     $secondaryMarket = require database_path('migrations/2026_11_11_060000_create_secondary_market_tables.php');
+    // Ledger corrections rebind the ledger entry sources after the payouts, so they come off first and go back last.
+    $ledgerCorrections = require database_path('migrations/2026_12_03_190000_add_ledger_corrections.php');
+    // Scheduled raises reference business application releases.
+    $scheduledRaises = require database_path('migrations/2026_12_05_140000_create_scheduled_raises.php');
+    $scheduledRaises->down();
+    // The standby reserve references automatic investing settings and primary reservations.
+    $automaticStandby = require database_path('migrations/2026_12_05_160000_create_automatic_standby.php');
+    $automaticStandby->down();
+    // Ledger corrections rewrite ledger_entry_source, so the Sale proceeds branch comes off first and goes back on after.
+    $saleProceeds = require database_path('migrations/2026_12_05_040000_add_sale_proceeds_wallet.php');
+    $saleProceeds->down();
+    $automaticInvesting = require database_path('migrations/2026_12_05_030000_create_automatic_investing_tables.php');
+    $automaticInvesting->down();
+    $ledgerCorrections->down();
     $concurrentReservations->down();
     $disbursementPayouts->down();
     $servicingPayouts->down();
@@ -271,6 +285,9 @@ it('rolls the unused report schema back and reapplies it without rewriting legac
     $withdrawnClaims->down();
     $cartCheckouts->down();
     $heldReleasePrecision->down();
+    // Application closures reference application_business_key too, so they come off with repeat applications and go back after them.
+    $applicationClosures = require database_path('migrations/2026_12_04_040000_create_business_application_closures.php');
+    $applicationClosures->down();
     $repeatApplications->down();
     $cartLines->down();
     $automaticDisbursement->down();
@@ -381,6 +398,7 @@ it('rolls the unused report schema back and reapplies it without rewriting legac
     $automaticDisbursement->up();
     $cartLines->up();
     $repeatApplications->up();
+    $applicationClosures->up();
     $heldReleasePrecision->up();
     $cartCheckouts->up();
     $withdrawnClaims->up();
@@ -388,6 +406,11 @@ it('rolls the unused report schema back and reapplies it without rewriting legac
     $servicingPayouts->up();
     $disbursementPayouts->up();
     $concurrentReservations->up();
+    $ledgerCorrections->up();
+    $automaticInvesting->up();
+    $saleProceeds->up();
+    $automaticStandby->up();
+    $scheduledRaises->up();
     expect($closingAuthorityShape())->toEqual($originalClosingAuthority);
     expect(DB::scalar("SELECT count(*) FROM pg_trigger WHERE tgname IN ('primary_issued_closing_complete', 'primary_funded_closing_complete')"))->toBe(2);
     expect(DB::select($primaryGuardQuery))->toEqual($primaryGuards)

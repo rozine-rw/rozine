@@ -24,13 +24,13 @@ const ACTION = {
 };
 
 const due = (): InvestorRiskAcknowledgementDue => ({
-    version: 'brs-3.0-kyc-r05',
+    version: 'brs-4.1-kyc-r05',
     statements_sha256: 'a'.repeat(64),
     statements: [
         { key: 'total_loss', text: 'I can lose all the money I invest.' },
         {
             key: 'no_guarantee',
-            text: 'There is no guarantee or collateral.',
+            text: 'There is no guarantee, collateral or reserve fund.',
         },
     ],
     identity_context_revision: 7,
@@ -72,7 +72,7 @@ describe('The once-only risk acknowledgement (BRS v3.0 KYC-R05)', () => {
         });
         expect(dialog).toHaveTextContent('I can lose all the money I invest.');
         expect(dialog).toHaveTextContent(
-            'There is no guarantee or collateral.',
+            'There is no guarantee, collateral or reserve fund.',
         );
         expect(screen.getAllByRole('checkbox')).toHaveLength(1);
 
@@ -94,7 +94,7 @@ describe('The once-only risk acknowledgement (BRS v3.0 KYC-R05)', () => {
             method: 'post',
             body: {
                 identity_context_revision: 7,
-                version: 'brs-3.0-kyc-r05',
+                version: 'brs-4.1-kyc-r05',
                 statements_sha256: 'a'.repeat(64),
                 acknowledged: true,
             },
@@ -168,7 +168,7 @@ describe('The once-only risk acknowledgement (BRS v3.0 KYC-R05)', () => {
             'lets a holder read %s and withdraw once the statements are put off (#660)',
             (url) => {
                 window.sessionStorage.setItem(
-                    'rozine.risk-gate.later.brs-3.0-kyc-r05',
+                    'rozine.risk-gate.later.brs-4.1-kyc-r05',
                     '1',
                 );
                 inertia.shared = { risk_acknowledgement: due() };
@@ -193,7 +193,7 @@ describe('The once-only risk acknowledgement (BRS v3.0 KYC-R05)', () => {
         it('asks again when Deposit is used, and Not now just closes them over the wallet (#663)', async () => {
             const user = userEvent.setup();
             window.sessionStorage.setItem(
-                'rozine.risk-gate.later.brs-3.0-kyc-r05',
+                'rozine.risk-gate.later.brs-4.1-kyc-r05',
                 '1',
             );
             inertia.shared = { risk_acknowledgement: due() };
@@ -250,7 +250,7 @@ describe('The once-only risk acknowledgement (BRS v3.0 KYC-R05)', () => {
             async (url) => {
                 const user = userEvent.setup();
                 window.sessionStorage.setItem(
-                    'rozine.risk-gate.later.brs-3.0-kyc-r05',
+                    'rozine.risk-gate.later.brs-4.1-kyc-r05',
                     '1',
                 );
                 inertia.shared = { risk_acknowledgement: due() };
@@ -274,7 +274,7 @@ describe('The once-only risk acknowledgement (BRS v3.0 KYC-R05)', () => {
 
         it('asks again when the wording changes, even after Not now', () => {
             window.sessionStorage.setItem(
-                'rozine.risk-gate.later.brs-3.0-kyc-r05',
+                'rozine.risk-gate.later.brs-4.1-kyc-r05',
                 '1',
             );
             inertia.shared = {

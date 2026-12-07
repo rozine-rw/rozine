@@ -85,8 +85,13 @@ class BusinessHomeResource extends JsonResource
             'rating' => $raises['rating'], 'wallet' => ['available' => $data['wallet']['available']], 'unread_notifications' => $data['unread_notices'],
             'live_raise' => $live === null ? null : ['title' => $live['title'], 'funded_pct' => $live['funded_pct'], 'investors' => $live['investors'],
                 'raised' => $live['raised'], 'target' => $live['target'], 'link' => $live['link']],
-            'today' => [...$cosign, ...$ready, ...$due, ...$signature, ...$waiting, ...$window, ...array_map(fn (array $released): array => ['kind' => 'application_approved', 'title' => $released['title'], 'fee' => ['currency' => 'RWF', 'amount' => '0'],
-                'link' => self::link($request, 'business.applications.publish.show', ['business' => $business, 'application' => $released['application_id']])], $raises['released'])],
+            'today' => [...$cosign, ...$ready, ...$due, ...$signature, ...$waiting, ...$window, ...array_map(fn (array $released): array => ($released['scheduled'] ?? null) === null
+                ? ['kind' => 'application_approved', 'title' => $released['title'], 'fee' => ['currency' => 'RWF', 'amount' => '0'],
+                    'link' => self::link($request, 'business.applications.publish.show', ['business' => $business, 'application' => $released['application_id']])]
+                // BRS v4.1 NOTE-R03: published, waiting for automatic-investing money to open.
+                : ['kind' => 'raise_scheduled', 'title' => $released['title'], 'expected_on' => $released['scheduled']['expected_on'],
+                    'position' => $released['scheduled']['position'], 'matched_pct' => $released['scheduled']['matched_pct'],
+                    'link' => self::link($request, 'business.applications.publish.show', ['business' => $business, 'application' => $released['application_id']])], $raises['released'])],
             'capital' => [...$raises['capital'], 'repaid' => $data['wallet']['repaid'], 'on_time_pct' => $raises['on_time_pct'] ?? null],
             'notes' => $notes, 'headroom' => $raises['sizing']['headroom'] ?? null,
             'links' => ['home' => self::link($request, 'business.show', ['business' => $business]),
@@ -94,6 +99,12 @@ class BusinessHomeResource extends JsonResource
                 ...self::tabs($request, $business), 'wallet' => $wallet(), 'deposit' => $wallet(['kind' => 'deposit']), 'withdraw' => null,
                 'notifications' => self::link($request, 'business.notices.index', ['business' => $business]), 'rating' => $request->routeIs('api.*') ? null : self::link($request, 'business.rating', ['business' => $business]),
                 'apply' => $draft === null ? null : self::link($request, 'business.applications.show', ['business' => $business, 'application' => $draft])],
+            // BRS v4.1 REP-R03 / REP-R06: why a new raise cannot start yet, and from when it can.
+            'repeat_wait' => $draft === null ? ($entry['repeat_wait'] ?? null) : null,
+            // BRS v4.1 UW-R07: waiting for onboarding to resume, with its place and expected start date.
+            'waitlist' => ($data['waitlist'] ?? null) === null ? null : ['position' => $data['waitlist']['position'],
+                'expected_start_on' => $data['waitlist']['entry']['expected_start_on'], 'joined_at' => $data['waitlist']['entry']['joined_at'],
+                'leave' => $request->routeIs('api.*') ? null : ['url' => route('business.waitlist.leave', ['business' => $business], false), 'method' => 'post']],
             'create_application' => $draft !== null || ! in_array('application.create', $allowed, true) ? null : [
                 'action' => ['url' => route(self::prefix($request).'business.applications.create', ['business' => $business], false), 'method' => 'post'],
                 'operation' => ['url' => str_replace($placeholder, '{request_id}', route(self::prefix($request).'business.applications.operations.show', ['request_id' => $placeholder], false)), 'method' => 'get'],

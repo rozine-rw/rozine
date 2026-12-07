@@ -2,8 +2,11 @@ import { router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Drawer, DrawerClose } from '@/components/admin/drawer';
+import { RevisionPicker } from '@/components/admin/revision-picker';
+import type { PickedItem } from '@/components/admin/revision-picker';
 import { useTranslation } from '@/hooks/use-translation';
 import type { MessageCode } from '@/lib/i18n/types';
+import { answerAt } from '@/lib/role-application-answers';
 import { formatDate, formatDateTime } from '@/lib/rozine/format';
 import { cn } from '@/lib/utils';
 import { decide, document } from '@/routes/staff/role-applications';
@@ -44,9 +47,12 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function People({
     title,
     people,
+    pep,
 }: {
     title: string;
     people: RoleApplicationPerson[];
+    /** The ID numbers of everyone declared a politically exposed person, as owner or director. */
+    pep: Set<string>;
 }) {
     const { t } = useTranslation();
 
@@ -61,7 +67,7 @@ function People({
                     >
                         <span className="font-semibold">
                             {person.full_name}
-                            {person.pep && (
+                            {pep.has(person.id_number) && (
                                 <span className="ml-1.5 rounded bg-[rgba(194,102,31,.14)] px-1.5 py-0.5 text-[10px] font-bold text-[#a3480a] dark:text-[#f0a060]">
                                     PEP
                                 </span>
@@ -96,14 +102,81 @@ export function RoleApplicationDrawer({
     const { t, locale } = useTranslation();
     const errors = usePage().props.errors as Record<string, string>;
     const [note, setNote] = useState('');
+    const [asking, setAsking] = useState(false);
+    const [items, setItems] = useState<PickedItem[]>([]);
     const [busy, setBusy] = useState<Decision | null>(null);
+    const [diligence, setDiligence] = useState(false);
+    const [confirming, setConfirming] = useState(false);
+    const resent =
+        application.status === 'submitted'
+            ? application.state.revision
+            : undefined;
+    const changed = (key: string): boolean | null => {
+        const before = resent?.before;
+
+        if (before === undefined) {
+            return null;
+        }
+
+        if (key.startsWith('documents.')) {
+            const slot = key.slice('documents.'.length);
+
+            return application.state.documents[slot] !== before.documents[slot];
+        }
+
+        return (
+            JSON.stringify(answerAt(application.state.answers, key)) !==
+            JSON.stringify(answerAt(before.answers, key))
+        );
+    };
+    const unchangedCount = (resent?.items ?? []).filter(
+        (item) => changed(item.key) === false,
+    ).length;
     const answers = application.state.answers;
+    const pep = new Set(
+        [...(answers.directors ?? []), ...(answers.owners ?? [])]
+            .filter((person) => person.pep === true)
+            .map((person) => person.id_number),
+    );
+    /** Consecutive history entries with the same status read as one line, with how many saves it took. */
+    const history = application.history.reduce<
+        { status: string; at: string; reason: string | null; count: number }[]
+    >((lines, entry) => {
+        const last = lines.at(-1);
+
+        if (
+            last !== undefined &&
+            last.status === entry.status &&
+            entry.reason === null &&
+            last.reason === null
+        ) {
+            last.at = entry.at;
+            last.count += 1;
+
+            return lines;
+        }
+
+        return [
+            ...lines,
+            {
+                // Sent again after a send-back reads as such, not as a first submission.
+                status:
+                    entry.status === 'submitted' &&
+                    last?.status === 'changes_requested'
+                        ? 'resubmitted'
+                        : entry.status,
+                at: entry.at,
+                reason: entry.reason,
+                count: 1,
+            },
+        ];
+    }, []);
     const name =
         application.account.name.trim() === ''
             ? application.account.email
             : application.account.name;
     const title =
-        application.role === 'business'
+        application.role !== 'auditor'
             ? (answers.company?.legal_name ?? name)
             : name;
     const closeLink = { url: close, method: 'get' as const };
@@ -126,6 +199,7 @@ export function RoleApplicationDrawer({
             {
                 decision,
                 note,
+                ...(decision === 'more' ? { items } : {}),
                 expected_revision: application.revision,
                 request_id: crypto.randomUUID(),
             },
@@ -137,6 +211,7 @@ export function RoleApplicationDrawer({
         <Drawer
             label={t('admin.role_applications.drawer_label', { name: title })}
             close={closeLink}
+            variant="page"
         >
             <div className="shrink-0 border-b border-rz-hairline bg-rz-surface px-[18px] py-4">
                 <div className="flex items-center gap-3">
@@ -170,6 +245,58 @@ export function RoleApplicationDrawer({
                 tabIndex={0}
                 className="rz-scroll min-h-0 flex-1 overflow-y-auto px-[18px] pt-[18px] pb-[26px]"
             >
+                {resent !== undefined && resent.items.length > 0 && (
+                    <section
+                        aria-label={t('admin.role_applications.resent_title')}
+                        className="mb-5 rounded-[13px] border border-[#cfe0f5] bg-[#f3f8ff] px-4 py-3 dark:border-[rgba(120,170,255,.3)] dark:bg-[rgba(60,120,220,.12)]"
+                    >
+                        <p className="text-[12.5px] font-bold text-rz-ink">
+                            {t('admin.role_applications.resent_title')}
+                        </p>
+                        <p className="mt-0.5 text-[12px] text-rz-muted">
+                            {t('admin.role_applications.resent_body', {
+                                date: formatDate(resent.requested_at, locale),
+                            })}
+                        </p>
+                        <ul className="mt-2 space-y-1.5">
+                            {resent.items.map((item) => {
+                                const moved = changed(item.key);
+
+                                return (
+                                    <li
+                                        key={item.key}
+                                        className="text-[12px] text-rz-body"
+                                    >
+                                        <span className="font-semibold text-rz-ink">
+                                            {item.label}
+                                        </span>
+                                        {moved !== null && (
+                                            <span
+                                                className={cn(
+                                                    'ml-1.5 rounded px-1.5 py-0.5 text-[10px] font-bold',
+                                                    moved
+                                                        ? 'bg-[rgba(29,158,117,.12)] text-[#17795a] dark:text-[#5fd3a5]'
+                                                        : 'bg-[rgba(194,102,31,.14)] text-[#a3480a] dark:text-[#f0a060]',
+                                                )}
+                                            >
+                                                {t(
+                                                    moved
+                                                        ? 'admin.role_applications.item_changed'
+                                                        : 'admin.role_applications.item_unchanged',
+                                                )}
+                                            </span>
+                                        )}
+                                        {item.note !== '' && (
+                                            <span className="block text-rz-muted">
+                                                {item.note}
+                                            </span>
+                                        )}
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    </section>
+                )}
                 <Section title={t('admin.role_applications.identity')}>
                     <div
                         className={cn(
@@ -204,8 +331,8 @@ export function RoleApplicationDrawer({
                     )}
                 </Section>
 
-                {application.role === 'business' && answers.company && (
-                    <Section title={t('role.apply.step.company.title')}>
+                {application.role !== 'auditor' && answers.company && (
+                    <Section title={t('admin.role_applications.company')}>
                         <dl className="grid grid-cols-2 gap-2">
                             <Fact label={t('role.apply.company.rdb_code')}>
                                 {answers.company.rdb_code}
@@ -224,11 +351,20 @@ export function RoleApplicationDrawer({
                             <Fact label={t('role.apply.company.sector')}>
                                 {answers.company.industry}
                             </Fact>
+                            <Fact label={t('role.apply.address.province')}>
+                                {answers.company.province}
+                            </Fact>
                             <Fact label={t('role.apply.company.district')}>
                                 {answers.company.district}
                             </Fact>
-                            <Fact label={t('role.apply.company.address')}>
-                                {answers.company.registered_address}
+                            <Fact label={t('role.apply.address.sector')}>
+                                {answers.company.sector}
+                            </Fact>
+                            <Fact label={t('role.apply.address.cell')}>
+                                {answers.company.cell}
+                            </Fact>
+                            <Fact label={t('role.apply.address.street')}>
+                                {answers.company.street}
                             </Fact>
                             <Fact label={t('role.apply.company.phone')}>
                                 {answers.company.phone}
@@ -237,25 +373,107 @@ export function RoleApplicationDrawer({
                     </Section>
                 )}
 
-                {application.role === 'business' && (
+                {application.role === 'institution' && answers.institution && (
+                    <Section title={t('role.apply.step.institution.title')}>
+                        <dl className="grid grid-cols-2 gap-2">
+                            <Fact label={t('role.apply.institution.type')}>
+                                {t(
+                                    `role.apply.institution.type.${answers.institution.type}` as MessageCode,
+                                )}
+                            </Fact>
+                            <Fact
+                                label={t(
+                                    'role.apply.institution.monthly_commitment',
+                                )}
+                            >
+                                {Number(
+                                    answers.institution.monthly_commitment,
+                                ).toLocaleString(locale)}
+                            </Fact>
+                            <Fact label={t('role.apply.institution.bank_name')}>
+                                {answers.institution.bank_name}
+                            </Fact>
+                            <Fact
+                                label={t(
+                                    'role.apply.institution.account_number',
+                                )}
+                            >
+                                {answers.institution.account_number}
+                            </Fact>
+                            <Fact
+                                label={t('role.apply.institution.account_name')}
+                            >
+                                {answers.institution.account_name}
+                                {answers.company &&
+                                    answers.institution.account_name.trim() !==
+                                        answers.company.legal_name.trim() && (
+                                        <span className="mt-0.5 block text-[11.5px] font-normal text-[#8a4b0f] dark:text-[#f0b37a]">
+                                            {t(
+                                                'admin.role_applications.institution.name_differs',
+                                                {
+                                                    name: answers.company
+                                                        .legal_name,
+                                                },
+                                            )}
+                                        </span>
+                                    )}
+                            </Fact>
+                            <Fact
+                                label={t('role.apply.institution.declarations')}
+                            >
+                                {t(
+                                    answers.institution.automates &&
+                                        answers.institution.own_rules
+                                        ? 'admin.role_applications.institution.declared'
+                                        : 'admin.role_applications.institution.not_declared',
+                                )}
+                            </Fact>
+                        </dl>
+                    </Section>
+                )}
+
+                {application.role !== 'auditor' && (
                     <Section title={t('role.apply.step.people.title')}>
                         {answers.representative && (
-                            <p className="text-[12.5px] text-rz-body">
-                                {t('admin.role_applications.representative', {
-                                    name,
-                                    title: answers.representative.title,
-                                    phone: answers.representative.phone,
-                                })}
-                            </p>
+                            <dl className="grid grid-cols-2 gap-2">
+                                <Fact
+                                    label={t(
+                                        'admin.role_applications.rep_name',
+                                    )}
+                                >
+                                    {name}
+                                </Fact>
+                                <Fact
+                                    label={t(
+                                        'admin.role_applications.rep_title',
+                                    )}
+                                >
+                                    {answers.representative.title}
+                                </Fact>
+                                <Fact
+                                    label={t(
+                                        'admin.role_applications.rep_phone',
+                                    )}
+                                >
+                                    {answers.representative.phone}
+                                </Fact>
+                            </dl>
                         )}
                         <People
                             title={t('role.apply.people.directors')}
                             people={answers.directors ?? []}
+                            pep={pep}
                         />
                         <People
                             title={t('role.apply.people.owners')}
                             people={answers.owners ?? []}
+                            pep={pep}
                         />
+                        {answers.no_major_owner === true && (
+                            <p className="mt-2 text-[12px] text-rz-body">
+                                {t('role.apply.people.no_major_owner')}
+                            </p>
+                        )}
                     </Section>
                 )}
 
@@ -275,11 +493,80 @@ export function RoleApplicationDrawer({
                                 {answers.licence.firm}
                             </Fact>
                         </dl>
+                        {answers.address && (
+                            <h4 className={cn(SECTION, 'mt-4')}>
+                                {t('role.apply.company.address')}
+                            </h4>
+                        )}
+                        {answers.address && (
+                            <dl className="mt-2.5 grid grid-cols-2 gap-2">
+                                <Fact label={t('role.apply.address.province')}>
+                                    {answers.address.province}
+                                </Fact>
+                                <Fact label={t('role.apply.company.district')}>
+                                    {answers.address.district}
+                                </Fact>
+                                <Fact label={t('role.apply.address.sector')}>
+                                    {answers.address.sector}
+                                </Fact>
+                                <Fact label={t('role.apply.address.cell')}>
+                                    {answers.address.cell}
+                                </Fact>
+                                <Fact label={t('role.apply.address.street')}>
+                                    {answers.address.street}
+                                </Fact>
+                            </dl>
+                        )}
                         {answers.coverage && (
-                            <p className="mt-2 text-[12.5px] text-rz-body">
-                                {t('role.apply.coverage.districts')}:{' '}
-                                {answers.coverage.districts.join(', ')}
-                            </p>
+                            <>
+                                <p className="mt-2 text-[12.5px] text-rz-body">
+                                    {t('role.apply.coverage.districts')}:{' '}
+                                    {answers.coverage.districts.join(', ')}
+                                </p>
+                                <p className="mt-3 text-[12px] font-semibold text-rz-ink">
+                                    {t('role.apply.coverage.conflicts')}
+                                </p>
+                                <ul className="mt-1 space-y-1 text-[12.5px] text-rz-body">
+                                    {(
+                                        [
+                                            'no_conflicts',
+                                            'will_declare',
+                                            'ethics',
+                                        ] as const
+                                    ).map((key) => (
+                                        <li
+                                            key={key}
+                                            className="flex items-start gap-2"
+                                        >
+                                            <span
+                                                aria-hidden
+                                                className={
+                                                    answers.coverage?.[key]
+                                                        ? 'text-[#17795a]'
+                                                        : 'text-[#b3352a]'
+                                                }
+                                            >
+                                                {answers.coverage?.[key]
+                                                    ? '✓'
+                                                    : '✗'}
+                                            </span>
+                                            <span>
+                                                {t(
+                                                    `role.apply.coverage.${key}`,
+                                                )}
+                                                <span className="sr-only">
+                                                    {' '}
+                                                    {t(
+                                                        answers.coverage?.[key]
+                                                            ? 'admin.role_applications.declared_yes'
+                                                            : 'admin.role_applications.declared_no',
+                                                    )}
+                                                </span>
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </>
                         )}
                     </Section>
                 )}
@@ -342,13 +629,9 @@ export function RoleApplicationDrawer({
                                     )}
                                 </li>
                             ))}
-                            {application.problems.length > 0 && (
-                                <li>
-                                    {t('admin.role_applications.incomplete', {
-                                        fields: application.problems.join(', '),
-                                    })}
-                                </li>
-                            )}
+                            {application.problems.map((problem) => (
+                                <li key={problem}>{problem}</li>
+                            ))}
                         </ul>
                     </Section>
                 )}
@@ -377,54 +660,227 @@ export function RoleApplicationDrawer({
                                 {errors.note ?? errors.form}
                             </p>
                         )}
-                        <div className="mt-3 flex flex-wrap gap-2">
-                            <button
-                                type="button"
-                                disabled={busy !== null}
-                                onClick={() => send('reject')}
-                                className="rounded-[10px] border border-[#fdeaea] bg-rz-surface px-3.5 py-[9px] text-[12.5px] font-bold text-[#b3352a] disabled:opacity-60 dark:border-rz-danger-tint dark:text-[#ff6b6f]"
+                        {asking ? (
+                            <div className="mt-3">
+                                <p className="text-[13px] font-semibold text-rz-ink">
+                                    {t('admin.revision.ask_title')}
+                                </p>
+                                <p className="mt-1 text-[12px] text-rz-body">
+                                    {t('admin.revision.ask_body')}
+                                </p>
+                                <RevisionPicker
+                                    revisable={application.revisable}
+                                    value={items}
+                                    onChange={setItems}
+                                    error={
+                                        errors.items ??
+                                        Object.entries(errors).find(([key]) =>
+                                            key.startsWith('items.'),
+                                        )?.[1]
+                                    }
+                                    idPrefix="role-application-revision"
+                                />
+                                <div className="mt-3 flex flex-wrap gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => setAsking(false)}
+                                        className="rounded-[10px] border border-rz-hairline bg-rz-surface px-3.5 py-[9px] text-[12.5px] font-semibold text-rz-slate"
+                                    >
+                                        {t('admin.stage.cancel')}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        disabled={
+                                            busy !== null || items.length === 0
+                                        }
+                                        onClick={() => send('more')}
+                                        className="flex-1 rounded-[10px] bg-[#c2661f] px-4 py-[9px] text-[12.5px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                                    >
+                                        {items.length === 1
+                                            ? t('admin.revision.send_one')
+                                            : t('admin.revision.send_many', {
+                                                  count: items.length,
+                                              })}
+                                    </button>
+                                </div>
+                            </div>
+                        ) : confirming ? (
+                            <div
+                                role="group"
+                                aria-label={t(
+                                    `admin.role_applications.${application.role}.confirm_title`,
+                                    { name: title, person: name },
+                                )}
+                                className="mt-3 rounded-[11px] border border-rz-hairline bg-rz-surface px-3.5 py-3 text-[12.5px] text-rz-body"
                             >
-                                {t('admin.role_applications.reject')}
-                            </button>
-                            <button
-                                type="button"
-                                disabled={busy !== null}
-                                onClick={() => send('more')}
-                                className="rounded-[10px] border border-rz-hairline bg-rz-surface px-3.5 py-[9px] text-[12.5px] font-bold text-rz-slate disabled:opacity-60"
-                            >
-                                {t('admin.role_applications.more')}
-                            </button>
-                            <button
-                                type="button"
-                                disabled={busy !== null}
-                                onClick={() => send('approve')}
-                                className="flex-1 rounded-[10px] bg-[#17795a] px-4 py-[9px] text-[12.5px] font-bold text-white disabled:opacity-60"
-                            >
-                                {busy === 'approve'
-                                    ? t('admin.role_applications.approving')
-                                    : t(
-                                          `admin.role_applications.${application.role}.approve`,
-                                      )}
-                            </button>
-                        </div>
+                                <p className="text-[13px] font-semibold text-rz-ink">
+                                    {t(
+                                        `admin.role_applications.${application.role}.confirm_title`,
+                                        { name: title, person: name },
+                                    )}
+                                </p>
+                                <p className="mt-1">
+                                    {t(
+                                        `admin.role_applications.${application.role}.confirm_body`,
+                                        { name },
+                                    )}
+                                </p>
+                                {unchangedCount > 0 && (
+                                    <p className="mt-2 font-semibold text-[#a3480a] dark:text-[#f0a060]">
+                                        {t(
+                                            unchangedCount === 1
+                                                ? 'admin.role_applications.confirm_unchanged_one'
+                                                : 'admin.role_applications.confirm_unchanged',
+                                            { count: String(unchangedCount) },
+                                        )}
+                                    </p>
+                                )}
+                                {pep.size > 0 && (
+                                    <div
+                                        role="note"
+                                        className="mt-2.5 rounded-[11px] border border-[#f1d9bd] bg-[#fff8ef] px-3.5 py-2.5 dark:border-[rgba(255,180,100,.3)] dark:bg-[rgba(194,102,31,.12)]"
+                                    >
+                                        <p className="font-semibold text-rz-ink">
+                                            {t(
+                                                'admin.role_applications.pep_title',
+                                            )}
+                                        </p>
+                                        <p className="mt-1">
+                                            {t(
+                                                'admin.role_applications.pep_body',
+                                            )}
+                                        </p>
+                                        <label className="mt-2 flex items-start gap-2 font-semibold">
+                                            <input
+                                                type="checkbox"
+                                                checked={diligence}
+                                                onChange={(event) =>
+                                                    setDiligence(
+                                                        event.target.checked,
+                                                    )
+                                                }
+                                                className="mt-0.5"
+                                            />
+                                            {t(
+                                                'admin.role_applications.pep_confirm',
+                                            )}
+                                        </label>
+                                    </div>
+                                )}
+                                {note.trim() === '' && (
+                                    <p className="mt-2 text-[12px] text-rz-muted">
+                                        {t(
+                                            'admin.role_applications.confirm_note',
+                                        )}
+                                    </p>
+                                )}
+                                <div className="mt-3 flex flex-wrap gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => setConfirming(false)}
+                                        className="rounded-[10px] border border-rz-hairline bg-rz-surface px-3.5 py-[9px] text-[12.5px] font-semibold text-rz-slate"
+                                    >
+                                        {t('admin.stage.cancel')}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        disabled={
+                                            busy !== null ||
+                                            note.trim() === '' ||
+                                            (pep.size > 0 && !diligence)
+                                        }
+                                        onClick={() => send('approve')}
+                                        className="flex-1 rounded-[10px] bg-[#17795a] px-4 py-[9px] text-[12.5px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                                    >
+                                        {busy === 'approve'
+                                            ? t(
+                                                  'admin.role_applications.approving',
+                                              )
+                                            : t(
+                                                  `admin.role_applications.${application.role}.approve`,
+                                              )}
+                                    </button>
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="mt-3 flex flex-wrap gap-2">
+                                <button
+                                    type="button"
+                                    disabled={busy !== null}
+                                    onClick={() => send('reject')}
+                                    className="rounded-[10px] border border-[#fdeaea] bg-rz-surface px-3.5 py-[9px] text-[12.5px] font-bold text-[#b3352a] disabled:opacity-60 dark:border-rz-danger-tint dark:text-[#ff6b6f]"
+                                >
+                                    {t('admin.role_applications.reject')}
+                                </button>
+                                <button
+                                    type="button"
+                                    disabled={busy !== null}
+                                    onClick={() => setAsking(true)}
+                                    className="rounded-[10px] border border-rz-hairline bg-rz-surface px-3.5 py-[9px] text-[12.5px] font-bold text-rz-slate disabled:opacity-60"
+                                >
+                                    {t('admin.role_applications.more')}
+                                </button>
+                                {application.allowed_actions.includes(
+                                    'approve',
+                                ) && (
+                                    <button
+                                        type="button"
+                                        disabled={
+                                            busy !== null ||
+                                            application.kyc !== 'approved'
+                                        }
+                                        aria-describedby={
+                                            application.kyc === 'approved'
+                                                ? undefined
+                                                : 'role-application-kyc-first'
+                                        }
+                                        onClick={() => setConfirming(true)}
+                                        className="flex-1 rounded-[10px] bg-[#17795a] px-4 py-[9px] text-[12.5px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                                    >
+                                        {t(
+                                            `admin.role_applications.${application.role}.approve`,
+                                        )}
+                                    </button>
+                                )}
+                            </div>
+                        )}
+                        {application.allowed_actions.includes('approve') &&
+                            application.kyc !== 'approved' && (
+                                <p
+                                    id="role-application-kyc-first"
+                                    className="mt-2 text-[12px] font-semibold text-[#8a4b0f] dark:text-[#f0b37a]"
+                                >
+                                    {t('admin.role_applications.kyc_first')}
+                                </p>
+                            )}
                         <p className="mt-2 text-[11.5px] text-rz-muted">
-                            {t('admin.role_applications.note_hint')}
+                            {t(
+                                application.role === 'institution'
+                                    ? 'admin.role_applications.note_hint_institution'
+                                    : 'admin.role_applications.note_hint',
+                            )}
                         </p>
                     </Section>
                 )}
 
                 <Section title={t('admin.role_applications.history')}>
                     <ol className="space-y-1.5">
-                        {[...application.history].reverse().map((entry) => (
+                        {[...history].reverse().map((entry) => (
                             <li
-                                key={entry.revision}
+                                key={`${entry.status}-${entry.at}`}
                                 className="text-[12px] text-rz-body"
                             >
                                 <span className="font-semibold">
                                     {t(
                                         `admin.role_applications.status.${entry.status}` as MessageCode,
                                     )}
-                                </span>{' '}
+                                </span>
+                                {entry.count === 2 &&
+                                    t('admin.role_applications.saves_one')}
+                                {entry.count > 2 &&
+                                    t('admin.role_applications.saves', {
+                                        count: String(entry.count - 1),
+                                    })}{' '}
                                 · {formatDateTime(entry.at, locale)}
                                 {entry.reason !== null && (
                                     <span className="block text-rz-muted">

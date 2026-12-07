@@ -30,9 +30,11 @@ namespace App\Application\Business\Contracts;
  * @phpstan-type Note array{id: string, title: string, status: 'active'|'funded'|'repaying'|'completed'|'failed'}
  * @phpstan-type HistoryEntry array{
  *     id: string, at: string, actor: string, subject: string|null, reason: string|null,
- *     command: 'business.authority.configure'|'business.authority.revoke'|'campaign.publish'|'campaign.cancel'|'campaign.expire'|'campaign.failed_closing'|'campaign.disburse'|'note.repay'|'report.publish'
+ *     command: 'business.authority.configure'|'business.authority.revoke'|'campaign.publish'|'campaign.cancel'|'campaign.expire'|'campaign.failed_closing'|'campaign.disburse'|'note.repay'|'report.publish'|'audit.request'|'audit.accept'|'statement.figures_saved'|'visit.check_in'|'visit.fieldwork'|'visit.findings'|'visit.seal'|'visit.red_flag'
  * }
- * @phpstan-type Detail array{row: DirectoryRow, notes: list<Note>, history: list<HistoryEntry>}
+ * @phpstan-type Detail array{row: DirectoryRow, party_id: string, notes: list<Note>, history: list<HistoryEntry>}
+ *
+ * A Detail's `party_id` is the Business's entity Party, which a staff freeze (#812) acts on.
  */
 interface BusinessDirectoryStore
 {
@@ -49,4 +51,12 @@ interface BusinessDirectoryStore
 
     /** @return Detail|null */
     public function business(string $businessId): ?array;
+
+    /**
+     * The registered name of each listed Business, keyed by its id; an unknown id is left out.
+     *
+     * @param  list<string>  $businessIds
+     * @return array<string, string>
+     */
+    public function names(array $businessIds): array;
 }

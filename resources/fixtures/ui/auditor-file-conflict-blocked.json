@@ -11,7 +11,6 @@
             "revision": 2,
             "business": "Huye Motors",
             "district": "Gasabo",
-            "distance_km": "11.2",
             "state": "assigned",
             "deadline": {
                 "due_at": "2026-10-04T13:59:55Z"
@@ -21,7 +20,8 @@
             "reassigned_from": null,
             "report_state": null,
             "kind": "flash",
-            "allowed_actions": []
+            "allowed_actions": [],
+            "independence": null
         },
         "file": null,
         "actions": {
@@ -68,7 +68,7 @@
                 "assignment.decline",
                 "conflict.declare"
             ],
-            "radius_km": 30,
+            "coverage": null,
             "flash_hours": 24,
             "eligible": [
                 {
@@ -80,7 +80,6 @@
                     "sector": "logistics",
                     "district": "Gasabo",
                     "offered_at": "2026-10-03T14:00:00Z",
-                    "distance_km": "11.2",
                     "requested": {
                         "currency": "RWF",
                         "amount": "51200000"
@@ -117,7 +116,8 @@
                         "conflict.declare"
                     ],
                     "deadline": null,
-                    "reassigned_from": null
+                    "reassigned_from": null,
+                    "independence": null
                 }
             ],
             "assigned": [],

@@ -22,6 +22,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Sanctum\Sanctum;
 use Tests\Support\AuditAssignmentFixture as Fixture;
 use Tests\Support\AuditorFixture;
+use Tests\Support\AuditorIndependenceFixture;
 use Tests\Support\BusinessApplicationFixture;
 use Tests\Support\BusinessAuthorityFixture;
 use Tests\Support\BusinessQuoteFixture;
@@ -34,7 +35,8 @@ beforeEach(function (): void {
 /** @return array{identity_context_revision: int, expected_revision: int, request_id: string} */
 function jobsHttpEnvelope(AuditAssignment $assignment): array
 {
-    return ['identity_context_revision' => 1, 'expected_revision' => $assignment->revision, 'request_id' => (string) Str::uuid()];
+    return ['identity_context_revision' => 1, 'expected_revision' => $assignment->revision, 'request_id' => (string) Str::uuid(),
+        'independence' => ['answers' => AuditorIndependenceFixture::answers()]];
 }
 
 it('presents the same real offered case over web and API without exposing original evidence or private prose', function (): void {
@@ -61,7 +63,7 @@ it('presents the same real offered case over web and API without exposing origin
     Sanctum::actingAs($user, ['auditor:read']);
     $api = $this->getJson('/api/v1/auditor/jobs')->assertOk()->assertHeader('Cache-Control', 'no-store, private')
         ->assertJsonPath('data.eligible.0.requested', ['currency' => 'RWF', 'amount' => '8000000'])
-        ->assertJsonPath('data.eligible.0.distance_km', '0.0')->assertJsonPath('data.eligible.0.sector', 'retail')
+        ->assertJsonPath('data.eligible.0.district', 'Gasabo')->assertJsonMissingPath('data.eligible.0.distance_km')->assertJsonPath('data.eligible.0.sector', 'retail')
         ->assertJsonPath('data.eligible.0.dscr', null)->assertJsonPath('data.eligible.0.map', null)->assertJsonPath('data.pagination.next', null)
         ->assertJsonPath('data.eligible.0.allowed_actions', ['conflict.declare', 'assignment.decline', 'assignment.accept'])->json('data');
     expect($api['eligible'][0]['complete_by'])->toBe($web['eligible'][0]['complete_by'])
@@ -332,11 +334,11 @@ it('keeps submitted application facts in an Auditor file when a legacy draft is 
     expect($save->handle($owner->id, 1, $fixture['business'], $later, 1, [...BusinessApplicationFixture::fields('15000000'), 'term_months' => 3, 'use_of_funds' => ['inventory']], 'raise', (string) Str::uuid())['code'])->toBe('APPLICATION_SAVED');
     Sanctum::actingAs($fixture['partners'][0]['user'], ['auditor:read']);
     $this->getJson('/api/v1/auditor/jobs/'.$assignment->id)->assertOk()
-        ->assertJsonPath('data.file.raise.requested.amount', '10800000')->assertJsonPath('data.file.raise.term_months', 6)->assertJsonPath('data.file.raise.use_of_funds', 'equipment');
+        ->assertJsonPath('data.file.raise.requested.amount', '12000000')->assertJsonPath('data.file.raise.term_months', 6)->assertJsonPath('data.file.raise.use_of_funds', 'equipment');
     expect($save->handle($owner->id, 1, $fixture['business'], $later, 2, BusinessApplicationFixture::fields('20000000'), 'raise', (string) Str::uuid())['code'])->toBe('APPLICATION_SAVED');
     $this->getJson('/api/v1/auditor/jobs')->assertOk()->assertJsonPath('data.assigned.0.id', $assignment->id);
     $this->getJson('/api/v1/auditor/jobs/'.$assignment->id)->assertOk()
-        ->assertJsonPath('data.file.raise.requested.amount', '10800000')->assertJsonPath('data.file.raise.term_months', 6);
+        ->assertJsonPath('data.file.raise.requested.amount', '12000000')->assertJsonPath('data.file.raise.term_months', 6);
 });
 
 it('shows a closed offer as a refusal and an unknown offer as not found when read in the browser', function (): void {

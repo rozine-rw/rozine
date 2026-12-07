@@ -14,6 +14,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
+use Tests\Support\AccountFreezeFixture;
 use Tests\Support\InvestorWalletFixture;
 use Tests\Support\PrimaryReservationFixture;
 
@@ -51,10 +52,17 @@ it('refuses a reserve RISK_ACKNOWLEDGEMENT_REQUIRED and holds nothing until the 
     expect(PrimaryReservationRecord::query()->count())->toBe(0);
 });
 
-it('shows the five statements and records one acknowledgement, replayed by its request', function (): void {
+it('refuses a frozen account a reserve before anything else, and holds nothing (#812)', function (): void {
+    AccountFreezeFixture::freeze($this->investor['party']->id);
+    ($this->reserve)('2')->assertJsonPath('status', 'rejected')->assertJsonPath('code', 'RESTRICTION_ACTIVE');
+
+    expect(PrimaryReservationRecord::query()->count())->toBe(0);
+});
+
+it('shows the six statements and records one acknowledgement, replayed by its request', function (): void {
     $this->getJson(route('investor.risks.show', ['identity_context_revision' => 1]))->assertOk()
         ->assertJsonPath('data.version', RiskStatements::VERSION)->assertJsonPath('data.statements_sha256', RiskStatements::sha256())
-        ->assertJsonCount(5, 'data.statements')->assertJsonPath('data.statements.0.key', 'total_loss')->assertJsonPath('data.acknowledged', false);
+        ->assertJsonCount(6, 'data.statements')->assertJsonPath('data.statements.0.key', 'total_loss')->assertJsonPath('data.acknowledged', false);
     $request = (string) Str::uuid();
 
     $first = ($this->acknowledge)([], $request)->assertOk()->assertJsonPath('status', 'completed')->assertJsonPath('code', 'RISKS_ACKNOWLEDGED')

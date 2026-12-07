@@ -24,14 +24,15 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * @phpstan-import-type Summary from \App\Application\Auditor\GetAuditEngagementSummary
  * @phpstan-import-type AuditApplication from \App\Application\Business\Contracts\BusinessApplicationStore
  * @phpstan-import-type Earnings from \App\Application\Auditor\Contracts\AuditorEarningsStore
+ * @phpstan-import-type Declaration from \App\Application\Auditor\Contracts\AuditAssignmentStore
  * @phpstan-import-type TrackRecord from \App\Application\Auditor\Contracts\AuditorFiledReportStore
  *
- * @phpstan-type Page array{accreditation: Accreditation, certificate_id: string|null, name: string, email: string, two_factor: bool, section: string, engagement: Summary, jobs: array{data: list<AuditApplication>, next_cursor: string|null}, filed: int, track_record?: TrackRecord, earnings: Earnings}
+ * @phpstan-type Page array{accreditation: Accreditation, certificate_id: string|null, name: string, email: string, two_factor: bool, section: string, engagement: Summary, jobs: array{data: list<AuditApplication>, next_cursor: string|null}, filed: int, track_record?: TrackRecord, earnings: Earnings, independence?: list<Declaration>}
  */
 class AuditorProfileResource extends JsonResource
 {
     /** The design's Profile sections (Auditor.dc.html L3528–3536), in its menu order. */
-    public const SECTIONS = ['earnings', 'contact', 'accreditation', 'payout', 'availability', 'telemetry', 'security', 'learn', 'legal'];
+    public const SECTIONS = ['earnings', 'contact', 'accreditation', 'payout', 'availability', 'independence', 'telemetry', 'security', 'learn', 'legal'];
 
     /** The everyday names a link may use for a section: personal details, the academy and the terms. */
     private const ALIASES = ['personal' => 'contact', 'academy' => 'learn', 'terms' => 'legal'];
@@ -63,11 +64,19 @@ class AuditorProfileResource extends JsonResource
             'on_time_pct' => $page['track_record']['on_time_pct'] ?? null,
             'jobs_done' => $page['filed'],
             'earnings' => AuditorPortfolioResource::earnings($page['earnings']),
-            'contact' => ['email' => $page['email'], 'phone' => null, 'address' => null],
+            'contact' => ['email' => $page['email'], 'phone' => null, 'address' => $address = $data['availability']['address'] ?? null,
+                'address_line' => is_array($address) ? self::addressLine($address) : null, 'update' => self::action($prefix.'address.update')],
+            'provinces' => (array) config('rwanda.districts', []),
             'security' => ['two_factor' => $page['two_factor']],
             'accreditation' => $data['accreditation'],
             'standing' => $data['standing'],
             'availability' => [...$data['availability'], 'update' => self::action($prefix.'availability.update')],
+            // The partner's own independence declarations, which they may change at any time (Erastus, 4 Dec 2026).
+            'independence' => array_map(fn (array $declaration): array => ['business_id' => $declaration['business_id'], 'business' => $declaration['business'],
+                'revision' => $declaration['revision'], 'current' => $declaration['current'], 'answers' => $declaration['answers'], 'conflict' => $declaration['conflict'],
+                'blocked' => $declaration['blocked'], 'declared_at' => $declaration['versions'][0]['at'] ?? null,
+                'update' => $prefix === 'auditor.' ? ['url' => route('auditor.independence.declare', ['business' => $declaration['business_id']], false), 'method' => 'post'] : null],
+                array_values(array_filter($page['independence'] ?? [], fn (array $declaration): bool => $declaration['revision'] > 0))),
             'actions' => [
                 'submit' => self::action($prefix.'accreditation.submit'),
                 'renew' => self::action($prefix.'accreditation.renew'),
@@ -128,5 +137,17 @@ class AuditorProfileResource extends JsonResource
         $url = route($prefix.'operations.show', ['request_id' => self::REQUEST_ID_PLACEHOLDER], false);
 
         return ['url' => str_replace(self::REQUEST_ID_PLACEHOLDER, '{request_id}', $url), 'method' => 'get'];
+    }
+
+    /**
+     * The address on one line, as the design shows it: street, cell, sector, district.
+     *
+     * @param  array<string, mixed>  $address
+     */
+    private static function addressLine(array $address): string
+    {
+        $parts = array_map(fn (string $field): string => is_string($address[$field] ?? null) ? trim($address[$field]) : '', ['street', 'cell', 'sector', 'district']);
+
+        return implode(', ', array_values(array_filter($parts, fn (string $part): bool => $part !== '')));
     }
 }

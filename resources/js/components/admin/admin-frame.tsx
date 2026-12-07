@@ -37,6 +37,15 @@ const GLYPHS: Record<AdminFrameSection, ReactNode> = {
     secondary_market: (
         <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />
     ),
+    market_balance: (
+        <>
+            <path d="M12 4v16M5 20h14" strokeLinecap="round" />
+            <path
+                d="M4 8h16M6 8l-3 6a3 3 0 0 0 6 0Zm12 0-3 6a3 3 0 0 0 6 0Z"
+                strokeLinejoin="round"
+            />
+        </>
+    ),
     risk: (
         <>
             <path
@@ -127,6 +136,28 @@ const GLYPHS: Record<AdminFrameSection, ReactNode> = {
             />
         </>
     ),
+    raise_flow: (
+        <path
+            d="M3 17l5-5 4 4 8-8M15 8h5v5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+        />
+    ),
+    sandbox_measures: (
+        <>
+            <path d="M4 20h16" strokeLinecap="round" />
+            <path d="M7 16v-5M12 16V6M17 16v-8" strokeLinecap="round" />
+        </>
+    ),
+    map_perks: (
+        <>
+            <path
+                d="M12 21s-6-5.4-6-10a6 6 0 1 1 12 0c0 4.6-6 10-6 10Z"
+                strokeLinejoin="round"
+            />
+            <circle cx="12" cy="11" r="2.2" />
+        </>
+    ),
     system_health: (
         <path
             d="M3 12h4l2-5 4 10 2-5h6"
@@ -190,6 +221,16 @@ const GLYPHS: Record<AdminFrameSection, ReactNode> = {
             />
         </>
     ),
+    arrears: (
+        <>
+            <circle cx="12" cy="12" r="8" />
+            <path
+                d="M12 8v4.5l3 2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+            />
+        </>
+    ),
     book: (
         <>
             <rect x="4" y="4" width="16" height="16" rx="2.5" />
@@ -230,6 +271,15 @@ const GLYPHS: Record<AdminFrameSection, ReactNode> = {
             />
         </>
     ),
+    institutions: (
+        <>
+            <path d="M3 10 12 4l9 6" strokeLinejoin="round" />
+            <path
+                d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"
+                strokeLinecap="round"
+            />
+        </>
+    ),
     access_requests: (
         <>
             <circle cx="10" cy="8" r="3.2" />
@@ -253,6 +303,12 @@ const GLYPHS: Record<AdminFrameSection, ReactNode> = {
                 strokeLinecap="round"
                 strokeLinejoin="round"
             />
+        </>
+    ),
+    audits: (
+        <>
+            <circle cx="12" cy="13" r="7.5" />
+            <path d="M12 9.5V13l2.5 1.5M10 3h4" strokeLinecap="round" />
         </>
     ),
     reports: (
@@ -289,7 +345,8 @@ const GLYPHS: Record<AdminFrameSection, ReactNode> = {
 };
 
 /**
- * The console's navigation, in the design's groups and order. Sections whose screens are not wired
+ * The console's navigation, grouped by the work it serves (Erastus, 3 Dec 2026): Operations for the
+ * queues and decisions, People for every account, Money & markets, then the Platform itself. Sections whose screens are not wired
  * yet still appear: their link opens the frame with an empty state. Pages the design's sidebar does
  * not name light the entry they sit under (see LIT_BY): Payments for disbursements, repayments and
  * the ledger; Notes for the book; Risk Center for exceptions; Finance for reconciliation; Auditors
@@ -297,40 +354,47 @@ const GLYPHS: Record<AdminFrameSection, ReactNode> = {
  * manage it.
  */
 const GROUPS: {
-    group:
-        | 'accounts'
-        | 'capital'
-        | 'oversight'
-        | 'treasury'
-        | 'engagement'
-        | 'console'
-        | null;
+    group: 'operations' | 'people' | 'money' | 'platform' | null;
     items: AdminFrameSection[];
 }[] = [
     { group: null, items: ['today'] },
     {
-        group: 'accounts',
+        group: 'operations',
+        items: ['applications', 'audits', 'reports', 'risk', 'compliance'],
+    },
+    {
+        group: 'people',
         items: [
             'users',
             'businesses',
             'investors',
+            'institutions',
             'auditors',
             'access_requests',
         ],
     },
     {
-        group: 'capital',
-        items: ['applications', 'notes', 'primary_market', 'secondary_market'],
-    },
-    { group: 'oversight', items: ['reports', 'risk', 'compliance'] },
-    {
-        group: 'treasury',
-        items: ['payments', 'ratings', 'deferrals', 'plus', 'finance'],
-    },
-    { group: 'engagement', items: ['messaging', 'academies'] },
-    {
-        group: 'console',
+        group: 'money',
         items: [
+            'notes',
+            'primary_market',
+            'market_balance',
+            'secondary_market',
+            'map_perks',
+            'raise_flow',
+            'sandbox_measures',
+            'payments',
+            'ratings',
+            'deferrals',
+            'plus',
+            'finance',
+        ],
+    },
+    {
+        group: 'platform',
+        items: [
+            'messaging',
+            'academies',
             'app_control',
             'engines',
             'policies',
@@ -349,9 +413,23 @@ const LIT_BY: Partial<Record<AdminFrameSection, AdminFrameSection>> = {
     ledger: 'payments',
     book: 'notes',
     exceptions: 'risk',
+    arrears: 'risk',
     reconciliation: 'finance',
     coverage: 'auditors',
     complaints: 'compliance',
+};
+
+/**
+ * Pages a sidebar entry holds beyond its own, offered as a row of links at the top of each of them,
+ * so a queue the design's sidebar does not name is still one click away (staging audit, 27 Nov
+ * 2026): the disbursement queue, repayments and the ledger under Payments, reconciliation under Finance and
+ * complaints under Users. Only the links the server sends appear.
+ */
+const SUB_PAGES: Partial<Record<AdminFrameSection, AdminFrameSection[]>> = {
+    payments: ['disbursements', 'repayments', 'ledger'],
+    risk: ['arrears'],
+    finance: ['reconciliation'],
+    users: ['complaints'],
 };
 
 type AdminFrameProps = AdminFrameShellProps & {
@@ -396,6 +474,12 @@ export function AdminFrame({
     const title = t(`admin.section.${section}.title`);
     /** The sidebar entry this page sits under, named before its title (#623). */
     const parent = LIT_BY[section];
+    const entry = parent ?? section;
+    const related = [entry, ...(SUB_PAGES[entry] ?? [])].flatMap((key) => {
+        const href = nav[key];
+
+        return href === null || href === undefined ? [] : [{ key, href }];
+    });
 
     const runSearch = (
         q: string,
@@ -722,6 +806,34 @@ export function AdminFrame({
                             tabIndex={-1}
                             className="rz-scroll px-4 pt-5 pb-10 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:px-7 lg:pt-[26px] lg:pb-[34px]"
                         >
+                            {related.length > 1 && (
+                                <nav
+                                    aria-label={t('admin.nav.related', {
+                                        title: t(`admin.nav.${entry}`),
+                                    })}
+                                    className="mb-4 flex flex-wrap gap-2"
+                                >
+                                    {related.map(({ key, href }) => (
+                                        <Link
+                                            key={key}
+                                            href={href}
+                                            aria-current={
+                                                key === section
+                                                    ? 'page'
+                                                    : undefined
+                                            }
+                                            className={cn(
+                                                'rounded-[10px] border px-3 py-[7px] text-[12.5px] font-semibold',
+                                                key === section
+                                                    ? 'border-[#1e3aff] bg-[rgba(30,58,255,.08)] text-[#1e3aff] dark:border-[#8fa2ff] dark:text-white'
+                                                    : 'border-rz-hairline bg-rz-surface text-rz-slate',
+                                            )}
+                                        >
+                                            {t(`admin.nav.${key}`)}
+                                        </Link>
+                                    ))}
+                                </nav>
+                            )}
                             {children}
                         </main>
                         {overlay}

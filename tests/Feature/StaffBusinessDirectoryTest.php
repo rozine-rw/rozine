@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Application\Business\Contracts\BusinessDirectoryStore;
 use App\Application\Business\Contracts\BusinessExposureStore;
+use App\Application\Business\Contracts\ReadinessRequirementStore;
 use App\Application\Business\Contracts\ServicingRecord;
 use App\Models\AuditAssignment;
 use App\Models\BusinessApplication;
@@ -193,6 +194,10 @@ test("a Business's 360 carries its notes, rating, KYC and history, and an unknow
     $publisher = User::query()->whereKey($cancelled->actor_user_id)->sole();
     $expired = BusinessCampaign::factory()->create(['payload' => ['title' => 'Old raise'], 'live_at' => now()->subDays(40)->startOfSecond()]);
     BusinessCampaignClosure::factory()->create(['business_campaign_id' => $expired->id, 'phase' => 'expired', 'actor_user_id' => null, 'closed_at' => $expired->expires_at]);
+    // A repeat raise the system cancelled after a missed final instalment reads as a cancellation (BRS v4.1 REP-R03).
+    $missed = BusinessCampaign::factory()->create(['payload' => ['title' => 'Repeat raise'], 'live_at' => now()->subDays(3)->startOfSecond()]);
+    BusinessCampaignClosure::factory()->create(['business_campaign_id' => $missed->id, 'phase' => 'missed_final', 'actor_user_id' => null,
+        'closed_at' => now()->subHour()->startOfSecond()]);
     $bakery = BusinessProfile::factory()->create(['entity_party_id' => Party::factory(),
         'profile' => ['name' => 'Amahoro Bakery', 'company_code' => 'RDB-77', 'industry' => 'Food', 'district' => 'Huye', 'established_year' => 2019]]);
     $mandate = BusinessMandate::factory()->create(['business_id' => $bakery->id, 'actor_user_id' => $this->analyst->id, 'reason' => 'Reviewed the RDB extract.',
@@ -219,6 +224,9 @@ test("a Business's 360 carries its notes, rating, KYC and history, and an unknow
             ->where('party.history.0.action.label', 'Note closed unfunded at its deadline · Old raise')
             ->where('party.history.0.action.tone', 'amber')->where('party.history.0.actor', 'System')
             ->where('party.list.rows.0.detail.value', 'failed'));
+    $this->actingAs($this->analyst)->get(route('staff.businesses.index', ['business' => $missed->business_id]))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('party.history.0.action', ['code' => 'campaign.cancel', 'label' => 'Note cancelled · Repeat raise', 'tone' => 'red'])
+            ->where('party.history.0.actor', 'System'));
 
     $this->actingAs($this->analyst)->get(route('staff.businesses.index', ['business' => $bakery->id]))->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('party.subtitle', 'Food · RDB-77 · Huye')->where('party.kyc.state', 'pending')->where('party.health', 'kyb_pending')
@@ -238,6 +246,19 @@ test("a Business's 360 carries its notes, rating, KYC and history, and an unknow
             ->assertJsonPath('data.party.history.0.action.label', $label)
             ->assertJsonPath('data.party.history.0.action.tone', $tone);
     }
+});
+
+test("a Business's 360 lists the readiness requirements it has triggered, for staff who may view Businesses (RDY-R03, #821)", function (): void {
+    $seed = businessDirectoryNote('Isoko Farms', 'Agriculture', ['title' => 'Seed stock']);
+    $store = app(ReadinessRequirementStore::class);
+    $store->trigger($seed->business_id, 'C1', 'met', null, '2026-11-10');
+    $store->trigger($seed->business_id, 'F2', 'due', '2026-12-10', '2026-11-10');
+
+    $this->actingAs($this->analyst)->get(route('staff.businesses.index', ['business' => $seed->business_id]))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('party.readiness', $store->forBusiness($seed->business_id))
+            ->where('party.readiness.0.code', 'C1')->where('party.readiness.1.status', 'due'));
+    $this->actingAs($this->analyst)->get(route('staff.businesses.index'))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('party', null));
 });
 
 test('staff web and API history distinguish an authentic funded failure from unfunded expiry', function (string $cause): void {

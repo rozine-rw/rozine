@@ -47,8 +47,9 @@ final class ManagePrimaryCheckout
 
     /**
      * The Investor withdraws a commitment before its raise reaches 100% (BRS v3.0 INV-R03): a full,
-     * fee-free refund to Available, and the units go back on offer. From 100% the commitment is
-     * final and this refuses `COMMITMENT_LOCKED` (409). The commitment is resolved to its campaign and
+     * fee-free refund to Available, and the units go back on offer. Within the commitment's 12-hour
+     * cooling-off (BRS v4.1 INV-R08) this holds at any fill; once that has ended and the raise is at
+     * 100% the commitment is final and this refuses `COMMITMENT_LOCKED` (409). The commitment is resolved to its campaign and
      * reservation first; one of another Party is not found, as an unknown one is.
      *
      * @return array<string, mixed>

@@ -152,6 +152,35 @@
             "open": 6,
             "unassigned": 3
         },
+        "owners": [
+            {
+                "key": "all",
+                "count": 6,
+                "link": {
+                    "url": "/preview/admin-exceptions",
+                    "method": "get"
+                },
+                "active": true
+            },
+            {
+                "key": "mine",
+                "count": 1,
+                "link": {
+                    "url": "/preview/admin-exceptions?owner=mine",
+                    "method": "get"
+                },
+                "active": false
+            },
+            {
+                "key": "unassigned",
+                "count": 3,
+                "link": {
+                    "url": "/preview/admin-exceptions?owner=unassigned",
+                    "method": "get"
+                },
+                "active": false
+            }
+        ],
         "chips": [
             {
                 "key": "all",
@@ -213,6 +242,9 @@
                     "at": "2026-12-18T09:30:00+02:00",
                     "reason": "Called the owner; recovery plan requested."
                 },
+                "deadline": null,
+                "escalation": null,
+                "actions": null,
                 "link": {
                     "url": "/preview/admin-book",
                     "method": "get"
@@ -241,6 +273,9 @@
                     "at": "2027-01-15T10:12:00+02:00",
                     "reason": "Following up with the business on the short receipt."
                 },
+                "deadline": null,
+                "escalation": null,
+                "actions": null,
                 "link": {
                     "url": "/preview/admin-book",
                     "method": "get"
@@ -265,6 +300,9 @@
                 "opened_at": "2027-01-22T00:05:00+02:00",
                 "age_days": 1,
                 "owner": null,
+                "deadline": null,
+                "escalation": null,
+                "actions": null,
                 "link": {
                     "url": "/preview/admin-repayments-requery-unknown",
                     "method": "get"
@@ -289,6 +327,9 @@
                 "opened_at": "2027-01-22T16:05:33+02:00",
                 "age_days": 0,
                 "owner": null,
+                "deadline": "2027-01-20T09:00:00+02:00",
+                "escalation": null,
+                "actions": null,
                 "link": {
                     "url": "/preview/admin-repayments-exception-mismatch",
                     "method": "get"
@@ -313,6 +354,13 @@
                 "opened_at": "2027-01-22T08:15:00+02:00",
                 "age_days": 1,
                 "owner": null,
+                "deadline": "2027-01-19T08:00:00+02:00",
+                "escalation": {
+                    "actor": "A. Diane",
+                    "at": "2027-01-19T11:40:00+02:00",
+                    "reason": "Bank has not confirmed the RWF 3,100 fee in two days."
+                },
+                "actions": null,
                 "link": {
                     "url": "/preview/admin-reconciliation",
                     "method": "get"
@@ -338,6 +386,9 @@
                     "at": "2026-09-18T10:20:00+02:00",
                     "reason": "Provider fraud alert FA-2291 on the payout destination."
                 },
+                "deadline": null,
+                "escalation": null,
+                "actions": null,
                 "link": {
                     "url": "/preview/admin-businesses-frozen",
                     "method": "get"

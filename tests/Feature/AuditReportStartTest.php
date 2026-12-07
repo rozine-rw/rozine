@@ -6,6 +6,7 @@ use App\Application\Auditor\FindAuditReportOperation;
 use App\Application\Auditor\GetAssignmentAuditReport;
 use App\Application\Auditor\GetAuditReport;
 use App\Application\Auditor\ResolveAuditAssignment;
+use App\Application\Auditor\SetAuditorAvailability;
 use App\Application\Auditor\StartAuditReport;
 use App\Application\Identity\Contracts\IdentityRepository;
 use App\Application\Operations\Contracts\CanonicalJson;
@@ -206,13 +207,14 @@ it('withdraws the original draft atomically and lets the replacement Auditor sta
     $binding = $original->getRawOriginal('binding');
     $other = AuditAssignmentFixture::make(1);
     $replacement = $other['partners'][0];
-    if (! $redispatch) {
-        AuditAssignmentFixture::independence($fixture['audit']['staff'], $fixture['audit']['business'], $replacement['party']->id);
+    // The replacement declares their own conflicts (BRS v4.1 AUD-R01); to force a redispatch they are paused at the conflict.
+    if ($redispatch) {
+        app(SetAuditorAvailability::class)->handle($replacement['user']->id, 1, 3, false, (string) Str::uuid(), ['Gasabo', 'Kicukiro'], 10);
     }
     AuditAssignmentFixture::respond($fixture['audit']['partners'][0]['user'], $fixture['assignment']->refresh(), 'conflict', 'New family tie.', 'family_or_business');
     if ($redispatch) {
         expect($fixture['assignment']->refresh()->status)->toBe('operations');
-        AuditAssignmentFixture::independence($fixture['audit']['staff'], $fixture['audit']['business'], $replacement['party']->id);
+        app(SetAuditorAvailability::class)->handle($replacement['user']->id, 1, 4, true, (string) Str::uuid(), ['Gasabo', 'Kicukiro'], 10);
         expect(app(ResolveAuditAssignment::class)->handle($fixture['audit']['staff']->id, $fixture['assignment']->id, $fixture['assignment']->revision,
             'redispatch', 'Reviewed new independent partner.', (string) Str::uuid())['code'])->toBe('ASSIGNMENT_REDISPATCHED');
     }

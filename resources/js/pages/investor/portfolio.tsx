@@ -8,6 +8,7 @@ import {
     PayoutChart,
     TotalCard,
 } from '@/components/investor/portfolio/portfolio-insights';
+import { PortfolioMapView } from '@/components/investor/portfolio/portfolio-map';
 import { AwaitingIssue } from '@/components/investor/primary/commitment';
 import { Icon } from '@/components/rozine/icon';
 import { useTranslation } from '@/hooks/use-translation';
@@ -65,6 +66,55 @@ function BoughtCard({ lot }: { lot: BoughtLot }) {
     );
 }
 
+/** Where the List | Map choice is remembered on this device (MAP-R02). */
+export const VIEW_KEY = 'rozine.portfolio.view';
+
+type PortfolioView = 'list' | 'map';
+
+function rememberedView(): PortfolioView {
+    try {
+        return window.localStorage.getItem(VIEW_KEY) === 'map' ? 'map' : 'list';
+    } catch {
+        return 'list';
+    }
+}
+
+/** The List | Map switch (MAP-R02); the app remembers the last choice. */
+function ViewSwitch({
+    view,
+    onChange,
+}: {
+    view: PortfolioView;
+    onChange: (view: PortfolioView) => void;
+}) {
+    const { t } = useTranslation();
+
+    return (
+        <div
+            role="group"
+            aria-label={t('investor.portfolio.view.label')}
+            className="flex rounded-[10px] border border-rz-border bg-rz-surface p-0.5"
+        >
+            {(['list', 'map'] as const).map((key) => (
+                <button
+                    key={key}
+                    type="button"
+                    aria-pressed={view === key}
+                    onClick={() => onChange(key)}
+                    className={cn(
+                        'rounded-lg px-3 py-1 text-xs font-semibold',
+                        view === key
+                            ? 'bg-rz-accent-fill text-white'
+                            : 'text-rz-slate',
+                    )}
+                >
+                    {t(`investor.portfolio.view.${key}`)}
+                </button>
+            ))}
+        </div>
+    );
+}
+
 /** The design lists three holdings on a phone and four on a wide screen before "See all". */
 const FIRST = { phone: 3, desk: 4 } as const;
 
@@ -84,6 +134,18 @@ export default function InvestorPortfolio(
     const { t } = useTranslation();
     const wide = useWide();
     const [all, setAll] = useState(false);
+    const [view, setView] = useState<PortfolioView>(() =>
+        typeof window === 'undefined' ? 'list' : rememberedView(),
+    );
+    const choose = (next: PortfolioView) => {
+        setView(next);
+
+        try {
+            window.localStorage.setItem(VIEW_KEY, next);
+        } catch {
+            // A private window may refuse storage; the choice still holds for this visit.
+        }
+    };
     const first = wide ? FIRST.desk : FIRST.phone;
     const shown = all ? props.holdings : props.holdings.slice(0, first);
     const more = props.holdings.length - first;
@@ -105,107 +167,140 @@ export default function InvestorPortfolio(
                         : 'px-5 pt-[calc(env(safe-area-inset-top)+14px)]',
                 )}
             >
-                <h1 className="text-2xl font-semibold text-rz-ink">
-                    {t('investor.portfolio.title')}
-                </h1>
+                <div className="flex items-center justify-between gap-3">
+                    <h1 className="text-2xl font-semibold text-rz-ink">
+                        {t('investor.portfolio.title')}
+                    </h1>
+                    <ViewSwitch view={view} onChange={choose} />
+                </div>
             </div>
-            {!wide && <div className="mt-4 px-5">{total}</div>}
-            <nav
-                aria-label={t('investor.portfolio.tabs')}
-                className={cn(
-                    'flex gap-[7px]',
-                    wide ? 'px-4 pb-2.5' : 'mt-4 px-5',
-                )}
-            >
-                {props.tabs.map((tab) => (
-                    <Link
-                        key={tab.key}
-                        href={tab.link}
-                        preserveScroll
-                        aria-current={tab.active ? 'page' : undefined}
+            {view === 'map' && (
+                <div
+                    className={cn(
+                        'flex flex-1 flex-col',
+                        wide ? 'px-4 pb-4' : 'mt-4 h-[calc(100dvh-210px)] px-5',
+                    )}
+                >
+                    <div className="flex flex-1 flex-col overflow-hidden rounded-2xl border border-rz-border">
+                        <PortfolioMapView
+                            map={props.map}
+                            serverTime={props.server_time}
+                        />
+                    </div>
+                </div>
+            )}
+            {view === 'list' && (
+                <>
+                    {!wide && <div className="mt-4 px-5">{total}</div>}
+                    <nav
+                        aria-label={t('investor.portfolio.tabs')}
                         className={cn(
-                            'min-w-0 flex-1 rounded-[10px] border px-1 py-2 text-center text-xs font-semibold whitespace-nowrap',
-                            tab.active
-                                ? 'border-rz-accent-fill bg-rz-accent-fill text-white'
-                                : 'border-rz-border bg-rz-surface text-rz-slate',
+                            'flex gap-[7px]',
+                            wide ? 'px-4 pb-2.5' : 'mt-4 px-5',
                         )}
                     >
-                        {t(`investor.portfolio.tab.${tab.key}`)}
-                    </Link>
-                ))}
-            </nav>
-            <div
-                className={cn(
-                    'flex flex-col gap-2.5',
-                    wide ? 'px-4 pb-4' : 'px-5 pt-4',
-                )}
-            >
-                {props.tab === 'active' && (
-                    <AwaitingIssue commitments={props.commitments} />
-                )}
-                {/* The note belongs to the awaiting group, so it sits right under it (QA #656). */}
-                {props.holdings.length === 0 && awaiting && (
-                    <p className="px-1 pt-1 text-center text-[12.5px] leading-normal text-rz-secondary">
-                        {t('investor.portfolio.empty.active.awaiting')}
-                    </p>
-                )}
-                {shown.map((holding) => (
-                    <HoldingCard key={holding.id} holding={holding} />
-                ))}
-                {bought.length > 0 && (
-                    <section aria-label={t('investor.portfolio.bought.title')}>
-                        <h2 className="px-1 pb-2 text-[10px] font-bold tracking-[.05em] text-rz-body uppercase">
-                            {t('investor.portfolio.bought.title')}
-                        </h2>
-                        <div className="flex flex-col gap-2.5">
-                            {bought.map((lot) => (
-                                <BoughtCard key={lot.lot_id} lot={lot} />
-                            ))}
-                        </div>
-                    </section>
-                )}
-                {more > 0 && !all && (
-                    <div className="flex justify-end">
-                        <button
-                            type="button"
-                            onClick={() => setAll(true)}
-                            className="inline-flex items-center gap-[3px] px-0.5 py-0.5 text-[12.5px] font-bold text-rz-accent-app-text"
-                        >
-                            {t('investor.portfolio.see_all', { count: more })}
-                        </button>
-                    </div>
-                )}
-                {props.holdings.length === 0 &&
-                    !awaiting &&
-                    bought.length === 0 && (
-                        <div className="px-5 py-[46px] text-center">
-                            <span className="text-[31px]">
-                                <Icon name="inbox-empty" />
-                            </span>
-                            <p className="mt-3 text-[15px] font-semibold text-rz-ink">
-                                {t(
-                                    `investor.portfolio.empty.${props.tab}.title`,
+                        {props.tabs.map((tab) => (
+                            <Link
+                                key={tab.key}
+                                href={tab.link}
+                                preserveScroll
+                                aria-current={tab.active ? 'page' : undefined}
+                                className={cn(
+                                    'min-w-0 flex-1 rounded-[10px] border px-1 py-2 text-center text-xs font-semibold whitespace-nowrap',
+                                    tab.active
+                                        ? 'border-rz-accent-fill bg-rz-accent-fill text-white'
+                                        : 'border-rz-border bg-rz-surface text-rz-slate',
                                 )}
+                            >
+                                {t(`investor.portfolio.tab.${tab.key}`)}
+                            </Link>
+                        ))}
+                    </nav>
+                    <div
+                        className={cn(
+                            'flex flex-col gap-2.5',
+                            wide ? 'px-4 pb-4' : 'px-5 pt-4',
+                        )}
+                    >
+                        {props.tab === 'active' && (
+                            <AwaitingIssue commitments={props.commitments} />
+                        )}
+                        {/* The note belongs to the awaiting group, so it sits right under it (QA #656). */}
+                        {props.holdings.length === 0 && awaiting && (
+                            <p className="px-1 pt-1 text-center text-[12.5px] leading-normal text-rz-secondary">
+                                {t('investor.portfolio.empty.active.awaiting')}
                             </p>
-                            {props.tab !== 'saved' && (
-                                <p className="mt-1.5 text-[13px] leading-normal text-rz-secondary">
-                                    {t(
-                                        `investor.portfolio.empty.${props.tab}.body`,
-                                    )}
-                                </p>
-                            )}
-                            {(props.tab === 'active' ||
-                                props.tab === 'saved') && (
-                                <Link
-                                    href={props.links.deals}
-                                    className="mt-4 inline-block rounded-xl bg-rz-accent-fill px-5 py-[11px] text-[13.5px] font-semibold text-white"
+                        )}
+                        {shown.map((holding) => (
+                            <HoldingCard key={holding.id} holding={holding} />
+                        ))}
+                        {bought.length > 0 && (
+                            <section
+                                aria-label={t(
+                                    'investor.portfolio.bought.title',
+                                )}
+                            >
+                                <h2 className="px-1 pb-2 text-[10px] font-bold tracking-[.05em] text-rz-body uppercase">
+                                    {t('investor.portfolio.bought.title')}
+                                </h2>
+                                <div className="flex flex-col gap-2.5">
+                                    {bought.map((lot) => (
+                                        <BoughtCard
+                                            key={lot.lot_id}
+                                            lot={lot}
+                                        />
+                                    ))}
+                                </div>
+                            </section>
+                        )}
+                        {more > 0 && !all && (
+                            <div className="flex justify-end">
+                                <button
+                                    type="button"
+                                    onClick={() => setAll(true)}
+                                    className="inline-flex items-center gap-[3px] px-0.5 py-0.5 text-[12.5px] font-bold text-rz-accent-app-text"
                                 >
-                                    {t('investor.portfolio.browse_deals')}
-                                </Link>
+                                    {t('investor.portfolio.see_all', {
+                                        count: more,
+                                    })}
+                                </button>
+                            </div>
+                        )}
+                        {props.holdings.length === 0 &&
+                            !awaiting &&
+                            bought.length === 0 && (
+                                <div className="px-5 py-[46px] text-center">
+                                    <span className="text-[31px]">
+                                        <Icon name="inbox-empty" />
+                                    </span>
+                                    <p className="mt-3 text-[15px] font-semibold text-rz-ink">
+                                        {t(
+                                            `investor.portfolio.empty.${props.tab}.title`,
+                                        )}
+                                    </p>
+                                    {props.tab !== 'saved' && (
+                                        <p className="mt-1.5 text-[13px] leading-normal text-rz-secondary">
+                                            {t(
+                                                `investor.portfolio.empty.${props.tab}.body`,
+                                            )}
+                                        </p>
+                                    )}
+                                    {(props.tab === 'active' ||
+                                        props.tab === 'saved') && (
+                                        <Link
+                                            href={props.links.deals}
+                                            className="mt-4 inline-block rounded-xl bg-rz-accent-fill px-5 py-[11px] text-[13.5px] font-semibold text-white"
+                                        >
+                                            {t(
+                                                'investor.portfolio.browse_deals',
+                                            )}
+                                        </Link>
+                                    )}
+                                </div>
                             )}
-                        </div>
-                    )}
-            </div>
+                    </div>
+                </>
+            )}
         </>
     );
 
@@ -252,7 +347,7 @@ export default function InvestorPortfolio(
             ) : (
                 <div className="pb-[calc(63px+env(safe-area-inset-bottom)+16px)]">
                     {list}
-                    {insights}
+                    {view === 'list' && insights}
                 </div>
             )}
         </InvestorShell>

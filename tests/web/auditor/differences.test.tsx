@@ -71,6 +71,60 @@ describe('Audit procedure — explain the monthly difference', () => {
         expect(within(sheet()).getByText('RWF 26,000')).toBeInTheDocument();
     });
 
+    it('says all three match when every declared part equals what was verified', () => {
+        render(
+            <AuditorAudit
+                {...page((stage) => ({
+                    ...stage,
+                    declared: [
+                        {
+                            key: 'costs',
+                            declared: { currency: 'RWF', amount: '780000' },
+                            verified: { currency: 'RWF', amount: '780000' },
+                            difference: null,
+                        },
+                    ],
+                    difference: null,
+                    explanations: [],
+                }))}
+            />,
+        );
+        expect(
+            within(sheet()).getByText(
+                'Cash, costs and owner drawings all match, so there is nothing to explain.',
+            ),
+        ).toBeInTheDocument();
+    });
+
+    it('shows a part the business did not declare as missing, not as a match', () => {
+        render(
+            <AuditorAudit
+                {...page((stage) => ({
+                    ...stage,
+                    declared: [
+                        {
+                            key: 'costs',
+                            declared: null,
+                            verified: { currency: 'RWF', amount: '780000' },
+                            difference: { currency: 'RWF', amount: '780000' },
+                        },
+                    ],
+                    difference: { currency: 'RWF', amount: '780000' },
+                }))}
+            />,
+        );
+        expect(
+            within(sheet()).getByText(
+                'Costs: declared not recorded, verified RWF 780,000',
+            ),
+        ).toBeInTheDocument();
+        expect(
+            within(sheet()).queryByText(
+                'Cash, costs and owner drawings all match, so there is nothing to explain.',
+            ),
+        ).not.toBeInTheDocument();
+    });
+
     it('shows the reported, counted and difference figures with the saved amounts', () => {
         render(<AuditorAudit {...page()} />);
         expect(within(sheet()).getByText('RWF 1,210,000')).toBeInTheDocument();

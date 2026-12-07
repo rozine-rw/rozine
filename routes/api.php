@@ -52,6 +52,7 @@ use App\Http\Controllers\StaffMessagingController;
 use App\Http\Controllers\StaffPaymentsController;
 use App\Http\Controllers\StaffPrimaryMarketController;
 use App\Http\Controllers\StaffReconciliationController;
+use App\Http\Controllers\StaffServicingController;
 use App\Http\Controllers\StaffStatementAuditReadinessController;
 use App\Http\Controllers\StaffStatementReviewController;
 use App\Http\Controllers\StaffSystemHealthController;
@@ -200,6 +201,7 @@ Route::middleware(['auth:sanctum', 'throttle:60,1'])->prefix('v1/auditor')->name
     Route::get('accreditation/certificates/{certificate}', [AuditorProfileController::class, 'certificate'])
         ->where('certificate', '[0-9a-z]{26}')->name('accreditation.certificates.show');
     Route::post('availability', [AuditorProfileController::class, 'availability'])->name('availability.update');
+    Route::post('address', [AuditorProfileController::class, 'address'])->name('address.update');
     Route::get('operations/{request_id}', [AuditorProfileController::class, 'operation'])->whereUuid('request_id')->name('operations.show');
 });
 
@@ -240,6 +242,7 @@ Route::middleware(['auth:sanctum', 'throttle:60,1', 'cache.headers:private;no_st
     Route::get('wallet/statement.{format}', [InvestorWalletController::class, 'statement'])->whereIn('format', ['csv', 'pdf'])->name('wallet.statement');
     Route::post('wallet/deposits', [InvestorWalletController::class, 'deposit'])->name('wallet.deposit');
     Route::post('wallet/withdrawals', [InvestorWalletController::class, 'withdraw'])->name('wallet.withdraw');
+    Route::post('wallet/sale-proceeds/transfers', [InvestorWalletController::class, 'moveSaleProceeds'])->name('wallet.sale_proceeds.move');
     Route::get('wallet-operations/{request_id}', [InvestorWalletController::class, 'operation'])->whereUuid('request_id')->name('wallet.operations.show');
     Route::get('risk-statements', [InvestorRiskAcknowledgementController::class, 'show'])->name('risks.show');
     Route::post('risk-statements/acknowledgements', [InvestorRiskAcknowledgementController::class, 'store'])->name('risks.acknowledge');
@@ -288,6 +291,7 @@ Route::middleware(['auth:sanctum', 'throttle:60,1', 'cache.headers:private;no_st
     Route::get('v1/staff/exceptions', StaffExceptionsController::class)->name('api.v1.staff.exceptions.index');
     Route::get('v1/staff/primary-market', StaffPrimaryMarketController::class)->name('api.v1.staff.primary-market.index');
     Route::get('v1/staff/payments', StaffPaymentsController::class)->name('api.v1.staff.payments.index');
+    Route::get('v1/staff/repayments', StaffServicingController::class)->name('api.v1.staff.repayments.index');
     Route::get('v1/staff/coverage', StaffCoverageController::class)->name('api.v1.staff.coverage.index');
     Route::get('v1/staff/complaints', [StaffComplaintController::class, 'index'])->name('api.v1.staff.complaints.index');
     Route::get('v1/staff/system-health', StaffSystemHealthController::class)->name('api.v1.staff.system-health.index');

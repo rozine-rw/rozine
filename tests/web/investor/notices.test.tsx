@@ -167,6 +167,105 @@ describe('Notices behind the bell (BRS NTF-R01)', () => {
         );
     });
 
+    it('words an automatic commitment and a budget top-up reminder (INV-R04)', async () => {
+        const user = userEvent.setup();
+        const page = notices();
+
+        page.notices = [
+            {
+                ...page.notices[0],
+                kind: 'primary.automatic_commitment',
+                facts: {
+                    business: 'Umuganda Supply',
+                    label: 'Strong',
+                    term_months: '6',
+                    rate_pct: '14.5',
+                    units: '2',
+                    amount: '10000',
+                    currency: 'RWF',
+                },
+            },
+            {
+                ...page.notices[0],
+                id: 'standby',
+                kind: 'primary.automatic_standby',
+                facts: {
+                    business: 'Kivu Harvest',
+                    units: '3',
+                    campaign_id: '01kbtq9r1x2y3z4a5b6c7d8e9f',
+                    amount: '15000',
+                    currency: 'RWF',
+                },
+            },
+            {
+                ...page.notices[0],
+                id: 'budget',
+                kind: 'wallet.budget_reminder',
+                facts: {
+                    budget: '100000',
+                    received: '45000',
+                    due: '25000',
+                    gap: '30000',
+                    month: '2026-12',
+                    amount: '30000',
+                    currency: 'RWF',
+                },
+            },
+        ] as InvestorNotices['notices'];
+        render(<InvestorDeals {...deals()} />);
+        inertia.queue.push(answers({ data: page }));
+        const panel = await openBell(user);
+
+        expect(
+            await within(panel).findByRole('button', { name: /Umuganda/u }),
+        ).toHaveTextContent(
+            'Automatic commitmentAutomatic investing committed RWF 10,000 to Umuganda Supply (Strong, 6 months, 14.5%) for 2 notes. You can withdraw it within 12 hours.',
+        );
+        expect(
+            within(panel).getByRole('button', { name: /Kivu Harvest/u }),
+        ).toHaveTextContent(
+            'On standbyKivu Harvest is full. Automatic investing put RWF 15,000 on standby for 3 notes, used only if another investor withdraws. You can cancel it in Automatic investing.',
+        );
+        expect(
+            within(panel).getByRole('button', { name: /budget/u }),
+        ).toHaveTextContent(
+            'Top up to your budgetAdd RWF 30,000 to reach your monthly investing budget of RWF 100,000.',
+        );
+    });
+
+    it('words a Flash audit red flag for a failed visit and for a business that could not be visited', async () => {
+        const user = userEvent.setup();
+        const page = notices();
+
+        page.notices = [
+            {
+                ...page.notices[0],
+                kind: 'primary.flash_audit_red_flag',
+                facts: { business: 'Umuganda Supply', outcome: 'fail' },
+            },
+            {
+                ...page.notices[0],
+                id: 'no-access',
+                kind: 'primary.flash_audit_red_flag',
+                facts: { business: 'Rugali Textiles', outcome: 'no_access' },
+            },
+        ] as InvestorNotices['notices'];
+        render(<InvestorDeals {...deals()} />);
+        inertia.queue.push(answers({ data: page }));
+        const panel = await openBell(user);
+
+        expect(
+            await within(panel).findByRole('button', { name: /Umuganda/u }),
+        ).toHaveTextContent(
+            "Audit alertAn Audit Partner's on-site visit to Umuganda Supply found it was not as declared. Rozine's team is reviewing it.",
+        );
+        expect(
+            within(panel).getByRole('button', { name: /Rugali/u }),
+        ).toHaveTextContent(
+            "An Audit Partner couldn't access Rugali Textiles for its on-site check. Rozine's team is following up.",
+        );
+    });
+
     it('marks a notice read on the way to its record, and opens a read one directly', async () => {
         const user = userEvent.setup();
         render(<InvestorDeals {...deals()} />);
@@ -421,6 +520,108 @@ describe('Notices behind the bell (BRS NTF-R01)', () => {
         );
     });
 
+    it('words a cancelled listing, a released reservation and a reopened market with the reason Compliance gave (SEC-R08, SEC-R09)', async () => {
+        const user = userEvent.setup();
+        const inbox = notices();
+        const [first] = inbox.notices;
+
+        inbox.notices = [
+            {
+                ...first,
+                id: 'cancelled',
+                kind: 'market.listing_cancelled',
+                facts: {
+                    title: 'Kivu Harvest Ltd',
+                    units: '10',
+                    reason: 'Price misleads buyers.',
+                    by: 'staff',
+                },
+            },
+            {
+                ...first,
+                id: 'halted',
+                kind: 'market.listing_cancelled',
+                facts: {
+                    title: 'Kivu Harvest Ltd',
+                    units: '1',
+                    reason: 'Business under review.',
+                    by: 'halt',
+                },
+            },
+            {
+                ...first,
+                id: 'released',
+                kind: 'market.reservation_released',
+                facts: {
+                    title: 'Kivu Harvest Ltd',
+                    units: '2',
+                    reason: 'Business under review.',
+                },
+            },
+            {
+                ...first,
+                id: 'market-halted',
+                kind: 'market.listing_cancelled',
+                facts: {
+                    title: 'Kivu Harvest Ltd',
+                    units: '3',
+                    reason: 'Market review.',
+                    by: 'halt',
+                    scope: 'market',
+                },
+            },
+            {
+                ...first,
+                id: 'market-released',
+                kind: 'market.reservation_released',
+                facts: {
+                    title: 'Kivu Harvest Ltd',
+                    units: '1',
+                    reason: 'Market review.',
+                    scope: 'market',
+                },
+            },
+            {
+                ...first,
+                id: 'reopened',
+                kind: 'market.resale_reopened',
+                facts: { title: '', reason: 'Review closed.' },
+            },
+        ] as InvestorNotices['notices'];
+        render(<InvestorDeals {...deals()} />);
+        const panel = await openBell(user);
+
+        inertia.queue.push(answers({ data: inbox }));
+        await user.click(
+            screen.getByRole('button', { name: 'Notifications, 2 unread' }),
+        );
+
+        const items = await within(panel).findAllByRole('button', {
+            name: /Listing cancelled|Reservation released|Resale reopened/u,
+        });
+
+        expect(items.map((item) => item.textContent)).toEqual([
+            expect.stringContaining(
+                'Rozine cancelled your listing of 10 notes of Kivu Harvest Ltd. Reason: Price misleads buyers.',
+            ),
+            expect.stringContaining(
+                'Resale of Kivu Harvest Ltd is halted, so your listing of 1 note was cancelled. Reason: Business under review.',
+            ),
+            expect.stringContaining(
+                'Resale of Kivu Harvest Ltd is halted, so your reservation of 2 notes ended. Its cash is back in your wallet. Reason: Business under review.',
+            ),
+            expect.stringContaining(
+                'The resale market is halted, so your listing of 3 notes of Kivu Harvest Ltd was cancelled. Reason: Market review.',
+            ),
+            expect.stringContaining(
+                'The resale market is halted, so your reservation of 1 note of Kivu Harvest Ltd ended. Its cash is back in your wallet. Reason: Market review.',
+            ),
+            expect.stringContaining(
+                'The resale market has reopened. Reason: Review closed.',
+            ),
+        ]);
+    });
+
     it('words a sent and a returned withdrawal with the account they went to', async () => {
         const user = userEvent.setup();
         const inbox = notices();
@@ -596,6 +797,97 @@ describe('Notices behind the bell (BRS NTF-R01)', () => {
         );
     });
 
+    it('words joining, redating and leaving the business waitlist (BRS v4.1 UW-R07)', async () => {
+        const user = userEvent.setup();
+        const inbox = notices();
+        const [first] = inbox.notices;
+        const facts = { business_id: 'b', expected_start_on: '2027-03-10' };
+
+        inbox.notices = [
+            { ...first, id: 'joined', kind: 'business.waitlist_joined', facts },
+            {
+                ...first,
+                id: 'rescheduled',
+                kind: 'business.waitlist_rescheduled',
+                facts,
+            },
+            {
+                ...first,
+                id: 'released',
+                kind: 'business.waitlist_released',
+                facts,
+            },
+        ] as InvestorNotices['notices'];
+        render(<InvestorDeals {...deals()} />);
+        const panel = await openBell(user);
+
+        inertia.queue.push(answers({ data: inbox }));
+        await user.click(
+            screen.getByRole('button', { name: 'Notifications, 2 unread' }),
+        );
+
+        expect(
+            await within(panel).findByRole('button', {
+                name: /You joined the waitlist/u,
+            }),
+        ).toHaveTextContent('Your expected start date is 10 Mar 2027.');
+        expect(
+            within(panel).getByRole('button', {
+                name: /Your start date changed/u,
+            }),
+        ).toHaveTextContent('Your expected start date is now 10 Mar 2027.');
+        expect(
+            within(panel).getByRole('button', { name: /Your turn has come/u }),
+        ).toHaveTextContent('You left the waitlist on 10 Mar 2027.');
+    });
+
+    it('words a scheduled raise opening and its 14-day statement refresh (BRS v4.1 NOTE-R03)', async () => {
+        const user = userEvent.setup();
+        const inbox = notices();
+        const [first] = inbox.notices;
+
+        inbox.notices = [
+            {
+                ...first,
+                id: 'opened',
+                kind: 'business.raise_opened',
+                facts: {
+                    title: 'Cold room',
+                    business_id: 'b',
+                    campaign_id: 'c',
+                },
+            },
+            {
+                ...first,
+                id: 'refresh',
+                kind: 'business.raise_refresh_due',
+                facts: {
+                    title: 'Cold room',
+                    business_id: 'b',
+                    application_id: 'a',
+                },
+            },
+        ] as InvestorNotices['notices'];
+        render(<InvestorDeals {...deals()} />);
+        const panel = await openBell(user);
+
+        inertia.queue.push(answers({ data: inbox }));
+        await user.click(
+            screen.getByRole('button', { name: 'Notifications, 2 unread' }),
+        );
+
+        expect(
+            await within(panel).findByRole('button', {
+                name: /Your raise is open/u,
+            }),
+        ).toHaveTextContent('Cold room is now open to investors for 30 days.');
+        expect(
+            within(panel).getByRole('button', {
+                name: /Upload your latest statements/u,
+            }),
+        ).toHaveTextContent('Cold room has waited 14 days to open.');
+    });
+
     it('words a linked and an unlinked payout account as security notices', async () => {
         const user = userEvent.setup();
         const inbox = notices();
@@ -634,6 +926,137 @@ describe('Notices behind the bell (BRS NTF-R01)', () => {
             'Payout account unlinkedMTN MoMo +250 788 ···· 456 is no longer linked. If this was not you, contact Rozine support now.',
         );
     });
+    it('words payouts, reopened notes, identity and role application notices, repayments and complaints by kind', async () => {
+        const user = userEvent.setup();
+        const inbox = notices();
+        const [first] = inbox.notices;
+        const role = (
+            kind: string,
+            facts: Record<string, unknown> | never[],
+            id: string,
+        ) => ({ ...first, id, kind, facts });
+
+        inbox.notices = [
+            role(
+                'wallet.payout_received',
+                {
+                    currency: 'RWF',
+                    amount: '10200',
+                    gross: '10500',
+                    fee: '300',
+                    title: 'Karongi Freight Ltd',
+                    instalments: '2',
+                },
+                'payout',
+            ),
+            role(
+                'market.resale_reopened',
+                { title: 'Karongi Freight Ltd', reason: 'Review finished.' },
+                'reopened',
+            ),
+            role('verification.submitted', [], 'submitted'),
+            role(
+                'role.application_submitted',
+                { role: 'institution', company: null },
+                'sub-institution',
+            ),
+            role(
+                'role.application_submitted',
+                { role: 'business', company: null },
+                'sub-business',
+            ),
+            role(
+                'role.application_submitted',
+                { role: 'auditor', company: null },
+                'sub-auditor',
+            ),
+            role(
+                'role.application_returned',
+                {
+                    role: 'business',
+                    company: 'Kivu Harvest Ltd',
+                    note: 'Two fixes',
+                    items: [
+                        { label: 'TIN certificate', note: 'Blurred' },
+                        { label: 'Address', note: 'Add the cell' },
+                    ],
+                },
+                'returned',
+            ),
+            role(
+                'role.application_approved',
+                { role: 'institution', company: null },
+                'ok-institution',
+            ),
+            role(
+                'role.application_approved',
+                { role: 'business', company: null },
+                'ok-business',
+            ),
+            role(
+                'role.application_approved',
+                { role: 'auditor', company: null },
+                'ok-auditor',
+            ),
+            role(
+                'role.application_rejected',
+                {
+                    role: 'auditor',
+                    company: null,
+                    note: 'The licence has lapsed.',
+                },
+                'rejected',
+            ),
+            role(
+                'business.repayment_received',
+                {
+                    currency: 'RWF',
+                    amount: '75000',
+                    repayment_id: 'r1',
+                    title: 'Kivu Harvest Ltd',
+                    instalments: '3',
+                },
+                'repaid',
+            ),
+            role(
+                'support.complaint_acknowledged',
+                { reference: 'CMP-0042' },
+                'complaint',
+            ),
+        ] as InvestorNotices['notices'];
+        render(<InvestorDeals {...deals()} />);
+        const panel = await openBell(user);
+
+        inertia.queue.push(answers({ data: inbox }));
+        await user.click(
+            screen.getByRole('button', { name: 'Notifications, 2 unread' }),
+        );
+
+        for (const text of [
+            'RWF 10,200 reached your wallet from Karongi Freight Ltd, instalment 2: RWF 10,500 less the RWF 300 earnings fee.',
+            'Resale of Karongi Freight Ltd has reopened. Reason: Review finished.',
+            'Compliance has your details and usually decides within 1 working day. We will email you.',
+            'Compliance has your Auditor application. It is decided once your identity is approved.',
+            'Change TIN certificate, Address, then send your application again.',
+            'Your account is now a Business account.',
+            'You now invest for it.',
+            'Your ICPAR licence is approved. Your account is now an Auditor account.',
+            'Compliance could not approve it: The licence has lapsed.',
+            'RWF 75,000 was paid from your wallet to Kivu Harvest Ltd, instalment 3.',
+            'We have received complaint CMP-0042 and are looking into it. We aim to resolve it within 48 hours.',
+        ]) {
+            expect(
+                await within(panel).findByText(text, { exact: false }),
+            ).toBeInTheDocument();
+        }
+
+        expect(
+            within(panel).getAllByText(
+                'Compliance has the application for . It is decided once your identity is approved.',
+            ),
+        ).toHaveLength(2);
+    });
+
     it('words a new device sign-in as a security notice', async () => {
         const user = userEvent.setup();
         const inbox = notices();
@@ -704,6 +1127,40 @@ describe('Notices behind the bell (BRS NTF-R01)', () => {
             within(panel).getByRole('button', { name: /Complaint resolved/u }),
         ).toHaveTextContent(
             'Complaint resolvedComplaint CMP-00000002 is resolved. Open it to read the resolution.',
+        );
+    });
+
+    it('shows a broadcast from Rozine with the subject and message staff wrote (#823)', async () => {
+        const user = userEvent.setup();
+        const inbox = notices();
+        const [first] = inbox.notices;
+
+        inbox.unread = 1;
+        inbox.notices = [
+            {
+                ...first,
+                id: 'announcement',
+                kind: 'platform.announcement',
+                facts: {
+                    subject: 'Resale market paused',
+                    body: 'Trading is paused while we reconcile.',
+                },
+            },
+        ] as InvestorNotices['notices'];
+        render(<InvestorDeals {...deals()} />);
+        const panel = await openBell(user);
+
+        inertia.queue.push(answers({ data: inbox }));
+        await user.click(
+            screen.getByRole('button', { name: /Notifications, \d+ unread/u }),
+        );
+
+        expect(
+            await within(panel).findByRole('button', {
+                name: /Resale market paused/u,
+            }),
+        ).toHaveTextContent(
+            'Resale market pausedTrading is paused while we reconcile.',
         );
     });
 });

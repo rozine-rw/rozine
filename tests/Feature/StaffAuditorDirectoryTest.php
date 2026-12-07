@@ -91,6 +91,8 @@ test('rows carry real standing, licences and engagements, and the chips and sear
     $engagement = AuditAssignmentFixture::engagement($verified['party']->id, 'accepted', $business->id);
     AuditAssignmentFixture::engagement($verified['party']->id, 'completed');
     $expiring = auditorDirectoryStanding('Diane Uwase', 'active', now('Africa/Kigali')->addDays(10)->format('Y-m-d'));
+    // A partner's registered address gives the registry its District column (#824).
+    $expiring->forceFill(['state' => [...$expiring->state, 'address' => ['province' => 'Northern', 'district' => 'Musanze', 'sector' => 'Muhoza', 'cell' => 'Ruhengeri', 'street' => 'NM 12 St']]])->save();
     auditorDirectoryStanding('Eric Nkusi', 'active', now('Africa/Kigali')->subDay()->format('Y-m-d'));
     auditorDirectoryStanding('Fabrice Gatete', 'revoked', now('Africa/Kigali')->addYear()->format('Y-m-d'));
 
@@ -110,6 +112,8 @@ test('rows carry real standing, licences and engagements, and the chips and sear
                         'licence' => 'SYNTHETIC-CPA', 'district' => null, 'active_engagements' => 1, 'on_time_pct' => null, 'share_mtd' => null,
                         'standing' => 'active', 'frozen' => false, 'link' => ['url' => '/admin/auditors?auditor='.$verified['party']->id, 'method' => 'get']]
                     && $rows->firstWhere('name', 'Diane Uwase')['licence'] === $expiring->state['standing']['licence']
+                    && $rows->pluck('district', 'name')->all() === ['Aline Mukamana' => null, 'Bosco Habimana' => null, 'Claude Niyonzima' => null,
+                        'Diane Uwase' => 'Musanze', 'Eric Nkusi' => null, 'Fabrice Gatete' => null]
                     && $rows->firstWhere('name', 'Aline Mukamana')['id'] === $joined['party']->id;
             }));
 
@@ -134,7 +138,8 @@ test('rows carry real standing, licences and engagements, and the chips and sear
             ->where('party.history.0.action', ['code' => 'accreditation.approved', 'label' => 'Licence verified', 'tone' => 'green'])
             ->where('party.history.0.actor', $verified['staff']->name)->where('party.history.0.reason', 'Synthetic reviewed evidence.')
             ->where('party.history.1.action.label', 'Submitted a licence for verification')->where('party.history.1.actor', 'Claude Niyonzima')
-            ->where('party.kyc', null)->where('party.actions', []));
+            ->where('party.kyc', null)
+            ->where('party.actions', ['freeze' => ['url' => '/admin/accounts/'.$verified['party']->id.'/freeze', 'method' => 'post']]));
     $this->actingAs($this->officer)->get(route('staff.auditors.index', ['auditor' => $joined['party']->id]))->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('party.health', 'licence_pending')->where('party.licence', null)->where('party.history', [])
             ->where('party.list.rows', []));
@@ -167,7 +172,8 @@ test("a partner's 360 reads every accreditation event, and a waiting licence car
             ->where('party.history.6.action', ['code' => 'accreditation.rejected', 'label' => 'Licence rejected', 'tone' => 'red'])
             ->where('party.licence', ['member_id' => null, 'licence' => 'PPC-0412', 'expires_on' => now()->addYears(2)->format('Y-m-d'), 'district' => null,
                 'state' => 'pending', 'review' => ['revision' => 10, 'submission_id' => $renewal['data']['submission_id']]])
-            ->where('party.actions', ['verify_licence' => ['url' => '/admin/auditors/'.$partner['party']->id.'/licence/approve', 'method' => 'post'],
+            ->where('party.actions', ['freeze' => ['url' => '/admin/accounts/'.$partner['party']->id.'/freeze', 'method' => 'post'],
+                'verify_licence' => ['url' => '/admin/auditors/'.$partner['party']->id.'/licence/approve', 'method' => 'post'],
                 'reject_licence' => ['url' => '/admin/auditors/'.$partner['party']->id.'/licence/reject', 'method' => 'post']]));
 });
 
@@ -186,24 +192,26 @@ test('staff verify or reject a waiting licence from the 360 with a reason, and a
         ->assertSessionHasErrors(['reason' => "This partner's record changed since you opened it. Review it again."]);
 
     $approve = $decision();
-    $this->actingAs($this->officer)->post($url('approve'), $approve)->assertRedirect(route('staff.auditors.index', ['auditor' => $partner['party']->id]));
+    $this->actingAs($this->officer)->post($url('approve'), $approve)->assertRedirect(route('staff.auditors.show', ['auditor' => $partner['party']->id]));
     $standing = AuditorProfile::query()->where('party_id', $partner['party']->id)->sole()->state['standing'];
     expect($standing['status'])->toBe('active')->and($standing['licence'])->toBe('SYNTHETIC-CPA')
         ->and($standing['check_reference'])->toBe('admin-console:'.$approve['request_id']);
 
     $this->actingAs($this->officer)->get(route('staff.auditors.index', ['auditor' => $partner['party']->id]))->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('party.history.0.reason', 'ICPAR register checked today; practising certificate current.')
-            ->where('party.history.0.actor', $this->officer->name)->where('party.actions', []));
+            ->where('party.history.0.actor', $this->officer->name)
+            ->where('party.actions', ['freeze' => ['url' => '/admin/accounts/'.$partner['party']->id.'/freeze', 'method' => 'post']]));
 
     $other = auditorDirectoryPartner('Aline Mukamana');
     $waiting = AuditorFixture::submit($other['user'])['data']['submission_id'];
     $this->actingAs($this->officer)->post(route('staff.auditors.licence.reject', $other['party']->id), [...$decision(), 'submission_id' => $waiting,
-        'reason' => 'Member ID not on the ICPAR register.'])->assertRedirect(route('staff.auditors.index', ['auditor' => $other['party']->id]));
+        'reason' => 'Member ID not on the ICPAR register.'])->assertRedirect(route('staff.auditors.show', ['auditor' => $other['party']->id]));
     expect(AuditorProfile::query()->where('party_id', $other['party']->id)->sole()->state['submission'])
         ->toBe(['status' => 'rejected', 'id' => $waiting, 'reason' => 'Member ID not on the ICPAR register.']);
     // A rejected first submission leaves no licence to show and nothing to decide.
     $this->actingAs($this->officer)->get(route('staff.auditors.index', ['auditor' => $other['party']->id]))->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->where('party.licence', null)->where('party.actions', [])->where('directory.rows.0.licence', null)
+        ->assertInertia(fn (Assert $page) => $page->where('party.licence', null)
+            ->where('party.actions', ['freeze' => ['url' => '/admin/accounts/'.$other['party']->id.'/freeze', 'method' => 'post']])->where('directory.rows.0.licence', null)
             ->where('party.history.0.action.label', 'Licence rejected')->where('party.history.0.reason', 'Member ID not on the ICPAR register.'));
 });
 
@@ -246,7 +254,8 @@ test('licences waiting for review queue as the verification desk and change requ
     $renewing->forceFill(['state' => $state])->save();
     auditorDirectoryStanding('Eric Nkusi', 'active', now('Africa/Kigali')->addYear()->format('Y-m-d'));
     $id = $first['party']->id;
-    $open = fn (string $party, string $decide = ''): array => ['url' => '/admin/auditors?chip=pending&auditor='.$party.($decide === '' ? '' : '&decide='.$decide), 'method' => 'get'];
+    // The console reviews each licence on the partner's own page (Erastus, 3 Dec 2026).
+    $open = fn (string $party, string $decide = ''): array => ['url' => '/admin/auditors/'.$party.($decide === '' ? '' : '?decide='.$decide), 'method' => 'get'];
 
     $this->actingAs($this->officer)->get(route('staff.auditors.index', ['chip' => 'pending']))->assertOk()
         ->assertInertia(fn (Assert $page) => $page
@@ -257,16 +266,19 @@ test('licences waiting for review queue as the verification desk and change requ
                 'submitted_at' => $state['submission']['submitted_at'], 'links' => ['review' => $open($renewing->party_id),
                     'approve' => $open($renewing->party_id, 'approve'), 'reject' => $open($renewing->party_id, 'reject')]]]));
 
-    // The queue's approve opens the 360 on the approve reason stage; a decided licence opens on none.
-    $this->actingAs($this->officer)->get(route('staff.auditors.index', ['auditor' => $id, 'decide' => 'approve']))->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->where('party.stage', 'verify_licence'));
-    $this->actingAs($this->officer)->get(route('staff.auditors.index', ['auditor' => $id, 'decide' => 'reject']))->assertOk()
+    // The queue's approve opens the partner's page on the approve reason stage; a decided licence opens on none.
+    $this->actingAs($this->officer)->get(route('staff.auditors.show', ['auditor' => $id, 'decide' => 'approve']))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('admin/party-workspace')->where('party.stage', 'verify_licence')
+            ->where('party.links.workspace', ['url' => '/admin/auditors/'.$id, 'method' => 'get'])
+            ->where('links.directory', ['url' => '/admin/auditors', 'method' => 'get']));
+    $this->actingAs($this->officer)->get(route('staff.auditors.show', ['auditor' => $id, 'decide' => 'reject']))->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('party.stage', 'reject_licence'));
     $this->actingAs($this->officer)->get(route('staff.auditors.index', ['auditor' => $id]))->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->where('party.stage', null));
+        ->assertInertia(fn (Assert $page) => $page->component('admin/parties')->where('party.stage', null));
     $this->actingAs($this->officer)->get(route('staff.auditors.index', ['decide' => 'later']))->assertSessionHasErrors('decide');
+    $this->actingAs($this->officer)->get(route('staff.auditors.show', ['auditor' => strtolower((string) Str::ulid())]))->assertNotFound();
     AuditorFixture::review($first['staff'], $id, 1, 'approve', $submission);
-    $this->actingAs($this->officer)->get(route('staff.auditors.index', ['auditor' => $id, 'decide' => 'approve']))->assertOk()
+    $this->actingAs($this->officer)->get(route('staff.auditors.show', ['auditor' => $id, 'decide' => 'approve']))->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('party.stage', null)->where('desk', []));
 
     // A token without the verify ability may read the queue but is offered no decision.

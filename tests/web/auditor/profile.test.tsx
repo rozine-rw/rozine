@@ -1,4 +1,5 @@
 import {
+    act,
     fireEvent,
     render,
     screen,
@@ -13,6 +14,7 @@ import {
     it,
     vi,
 } from 'vite-plus/test';
+import { PendingSection } from '@/components/auditor/profile/account-sections';
 import AuditorProfile from '@/pages/auditor/profile';
 import type { Accreditation, AuditorProfileProps } from '@/types/auditor';
 import availabilityFixture from '../../../resources/fixtures/ui/auditor-profile-availability.json';
@@ -29,7 +31,7 @@ import securityFixture from '../../../resources/fixtures/ui/auditor-profile-secu
 import telemetryFixture from '../../../resources/fixtures/ui/auditor-profile-telemetry.json';
 import profileFixture from '../../../resources/fixtures/ui/auditor-profile.json';
 import { renderWithUser } from '../helpers/render-with-user';
-import { answers, inertia, invalid, operation } from './inertia';
+import { answers, fails, inertia, invalid, operation } from './inertia';
 
 vi.mock('@inertiajs/react', () => import('./inertia'));
 
@@ -88,6 +90,126 @@ describe('Auditor Profile on a phone', () => {
 });
 
 describe('Auditor Profile', () => {
+    it('lists the partner’s independence declarations and saves an update as a new version', async () => {
+        const page = props();
+
+        page.section = 'independence';
+        page.independence = [
+            {
+                business_id: 'biz_1',
+                business: 'Kivu Harvest',
+                revision: 1,
+                current: true,
+                answers: {
+                    financial_interest: false,
+                    role_tie: false,
+                    family_or_business: false,
+                    other: false,
+                },
+                conflict: false,
+                blocked: false,
+                declared_at: '2026-12-01T08:00:00Z',
+                update: {
+                    url: '/auditor/independence/biz_1',
+                    method: 'post',
+                },
+            },
+        ];
+        const { user } = renderWithUser(<AuditorProfile {...page} />);
+
+        expect(screen.getAllByText('Kivu Harvest')[0]).toBeInTheDocument();
+        await user.click(screen.getAllByRole('button', { name: 'Update' })[0]);
+        const sheet = screen.getByRole('dialog', {
+            name: 'Update your declaration for Kivu Harvest',
+        });
+
+        await user.click(
+            within(sheet).getByRole('switch', {
+                name: 'Any other conflict of interest?',
+            }),
+        );
+        await user.type(
+            within(sheet).getByLabelText('Anything to add (optional)'),
+            '  My cousin joined their board.  ',
+        );
+        await user.click(
+            within(sheet).getByRole('button', { name: 'Save declaration' }),
+        );
+        const sent = inertia.posts.at(-1);
+
+        expect(sent).toMatchObject({
+            url: '/auditor/independence/biz_1',
+            data: {
+                expected_revision: 1,
+                answers: { other: true, financial_interest: false },
+                note: 'My cousin joined their board.',
+            },
+        });
+        act(() =>
+            sent?.options.onError?.({
+                independence: 'You hold an open job there.',
+            }),
+        );
+        expect(sheet).toHaveTextContent('You hold an open job there.');
+        act(() => sent?.options.onError?.({}));
+        expect(sheet).toHaveTextContent('We could not save that. Try again.');
+        act(() => sent?.options.onSuccess?.());
+        expect(
+            screen.queryByRole('dialog', {
+                name: 'Update your declaration for Kivu Harvest',
+            }),
+        ).not.toBeInTheDocument();
+    });
+
+    it('says where compliance blocked the partner, where they declared a conflict and where owners changed', () => {
+        const page = props();
+        const answers = {
+            financial_interest: false,
+            role_tie: false,
+            family_or_business: false,
+            other: false,
+        };
+
+        page.section = 'independence';
+        page.independence = [
+            {
+                business_id: 'biz_1',
+                business: 'Kivu Harvest',
+                revision: 2,
+                current: true,
+                answers,
+                conflict: true,
+                blocked: true,
+                declared_at: null,
+                update: null,
+            },
+            {
+                business_id: 'biz_2',
+                business: 'Huye Motors',
+                revision: 1,
+                current: false,
+                answers: { ...answers, role_tie: true },
+                conflict: true,
+                blocked: false,
+                declared_at: null,
+                update: null,
+            },
+        ];
+        render(<AuditorProfile {...page} />);
+
+        expect(
+            screen.getAllByText('Compliance has blocked you here')[0],
+        ).toBeInTheDocument();
+        expect(
+            screen.getAllByText(
+                'Conflict declared · Owners changed: declare again',
+            )[0],
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByRole('button', { name: 'Update' }),
+        ).not.toBeInTheDocument();
+    });
+
     it('shows the partner, their accreditation standing and the section menu', () => {
         render(<AuditorProfile {...props()} />);
 
@@ -114,6 +236,7 @@ describe('Auditor Profile', () => {
             'Accreditation',
             'Payout bank account',
             'Availability & coverage',
+            'Independence',
             'Audit-the-Auditor telemetry',
             'Security & devices',
             'Auditor Academy',
@@ -576,9 +699,25 @@ describe('Auditor Profile', () => {
                 'You appear in the dispatch pool and can be offered flash audits.',
             ),
         ).toBeInTheDocument();
-        expect(screen.getByText('Jobs at a time')).toBeInTheDocument();
-        expect(screen.getByText('3')).toBeInTheDocument();
-        expect(screen.getByText('30km')).toBeInTheDocument();
+        expect(screen.getByText('Max jobs per week')).toBeInTheDocument();
+        expect(screen.getByText('4')).toBeInTheDocument();
+        expect(screen.queryByText(/km/u)).not.toBeInTheDocument();
+
+        const chips = within(
+            screen.getByRole('group', { name: 'Districts you accept' }),
+        ).getAllByRole('button');
+
+        expect(chips).toHaveLength(30);
+        expect(
+            chips
+                .filter((chip) => chip.getAttribute('aria-pressed') === 'true')
+                .map((chip) => chip.textContent),
+        ).toEqual(['Gasabo', 'Kicukiro', 'Nyarugenge']);
+        expect(
+            screen.getByText(
+                '3 of 30 districts · Gasabo, Kicukiro, Nyarugenge',
+            ),
+        ).toBeInTheDocument();
 
         await user.click(
             screen.getByRole('switch', { name: 'Accepting audits' }),
@@ -587,6 +726,239 @@ describe('Auditor Profile', () => {
             url: '/preview/auditor-profile',
             body: { accepting: false, expected_revision: 5 },
         });
+    });
+
+    it('adds a district in Rwanda order and changes the weekly limit, each as one saved change', async () => {
+        const view = renderWithUser(
+            <AuditorProfile {...props(availabilityFixture)} />,
+        );
+
+        await view.user.click(screen.getByRole('button', { name: 'Huye' }));
+        expect(screen.getByRole('button', { name: 'Huye' })).toHaveAttribute(
+            'aria-pressed',
+            'true',
+        );
+        expect(screen.getByText(/Saving…/u)).toBeInTheDocument();
+        await waitFor(() => expect(inertia.calls).toHaveLength(1));
+        expect(inertia.calls[0]).toMatchObject({
+            url: '/preview/auditor-profile',
+            body: {
+                accepting: true,
+                districts: ['Gasabo', 'Kicukiro', 'Nyarugenge', 'Huye'],
+                max_jobs_per_week: 4,
+                expected_revision: 5,
+            },
+        });
+        view.unmount();
+
+        const utils = renderWithUser(
+            <AuditorProfile {...props(availabilityFixture)} />,
+        );
+
+        const before = inertia.calls.length;
+
+        await utils.user.click(
+            screen.getByRole('button', { name: 'One more job per week' }),
+        );
+        await waitFor(() => expect(inertia.calls).toHaveLength(before + 1));
+        expect(inertia.calls.at(-1)).toMatchObject({
+            body: {
+                districts: ['Gasabo', 'Kicukiro', 'Nyarugenge'],
+                max_jobs_per_week: 5,
+            },
+        });
+    });
+
+    it('saves quick taps together as one change, so none is lost (QA #769)', async () => {
+        const { user } = renderWithUser(
+            <AuditorProfile {...props(availabilityFixture)} />,
+        );
+
+        await user.click(screen.getByRole('button', { name: 'Huye' }));
+        await user.click(screen.getByRole('button', { name: 'Musanze' }));
+        await user.click(screen.getByRole('button', { name: 'Gasabo' }));
+        await user.click(
+            screen.getByRole('button', { name: 'One more job per week' }),
+        );
+
+        expect(
+            screen.getByText(
+                /^4 of 30 districts · Kicukiro, Nyarugenge, Musanze \+1/u,
+            ),
+        ).toBeInTheDocument();
+        await waitFor(() => expect(inertia.calls).toHaveLength(1));
+        expect(inertia.calls[0]).toMatchObject({
+            body: {
+                districts: ['Kicukiro', 'Nyarugenge', 'Musanze', 'Huye'],
+                max_jobs_per_week: 5,
+                expected_revision: 5,
+            },
+        });
+    });
+
+    it('sends a tap undone while its save is on the way once that save is recorded', async () => {
+        let respond: (value: unknown) => void = () => {};
+        inertia.queue.push(
+            () =>
+                new Promise((resolve) => {
+                    respond = resolve;
+                }),
+        );
+        const { user, rerender } = renderWithUser(
+            <AuditorProfile {...props(availabilityFixture)} />,
+        );
+
+        await user.click(screen.getByRole('button', { name: 'Huye' }));
+        await waitFor(() => expect(inertia.calls).toHaveLength(1));
+        await user.click(screen.getByRole('button', { name: 'Huye' }));
+        expect(screen.getByRole('button', { name: 'Huye' })).toHaveAttribute(
+            'aria-pressed',
+            'false',
+        );
+
+        respond(operation({ code: 'AVAILABILITY_UPDATED', revision: 6 }));
+        const recorded = props(availabilityFixture);
+        recorded.availability = {
+            ...recorded.availability,
+            districts: ['Gasabo', 'Kicukiro', 'Nyarugenge', 'Huye'],
+            revision: 6,
+        };
+        rerender(<AuditorProfile {...recorded} />);
+
+        await waitFor(() => expect(inertia.calls).toHaveLength(2));
+        expect(inertia.calls[1]).toMatchObject({
+            body: {
+                districts: ['Gasabo', 'Kicukiro', 'Nyarugenge'],
+                expected_revision: 6,
+            },
+        });
+    });
+
+    it('keeps a coverage change saved elsewhere when its own save meets a newer revision', async () => {
+        inertia.queue.push(fails(409, { code: 'VERSION_CONFLICT' }));
+        const page = props(availabilityFixture);
+        const { user, rerender } = renderWithUser(<AuditorProfile {...page} />);
+
+        await user.click(screen.getByRole('button', { name: 'Huye' }));
+        await waitFor(() => expect(inertia.reloads).toHaveLength(1));
+
+        // Another tab dropped Gasabo, added Rubavu and raised the limit meanwhile.
+        const newer = props(availabilityFixture);
+        newer.availability = {
+            ...newer.availability,
+            districts: ['Kicukiro', 'Nyarugenge', 'Rubavu'],
+            max_jobs_per_week: 6,
+            revision: 6,
+        };
+        rerender(<AuditorProfile {...newer} />);
+
+        await waitFor(() => expect(inertia.calls).toHaveLength(2));
+        expect(inertia.calls[1]).toMatchObject({
+            body: {
+                districts: ['Kicukiro', 'Nyarugenge', 'Huye', 'Rubavu'],
+                max_jobs_per_week: 6,
+                expected_revision: 6,
+            },
+        });
+    });
+
+    it('says so and shows the saved districts again when a coverage save is refused', async () => {
+        inertia.queue.push(fails(429, { code: 'TOO_MANY_ATTEMPTS' }));
+        const { user } = renderWithUser(
+            <AuditorProfile {...props(availabilityFixture)} />,
+        );
+
+        await user.click(screen.getByRole('button', { name: 'Huye' }));
+
+        expect(
+            await screen.findByText(
+                'Your coverage was not saved. Check your connection and try again.',
+            ),
+        ).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Huye' })).toHaveAttribute(
+            'aria-pressed',
+            'false',
+        );
+    });
+
+    it('lowers the weekly limit and shows the recorded coverage once the save comes back', async () => {
+        inertia.queue.push(
+            answers(operation({ code: 'AVAILABILITY_UPDATED', revision: 6 })),
+        );
+        const { user, rerender } = renderWithUser(
+            <AuditorProfile {...props(availabilityFixture)} />,
+        );
+
+        await user.click(
+            screen.getByRole('button', { name: 'One fewer job per week' }),
+        );
+        await waitFor(() => expect(inertia.calls.length).toBeGreaterThan(0));
+        expect(inertia.calls[0]).toMatchObject({
+            body: { max_jobs_per_week: 3, expected_revision: 5 },
+        });
+
+        const recorded = props(availabilityFixture);
+        recorded.availability = {
+            ...recorded.availability,
+            max_jobs_per_week: 3,
+            revision: 6,
+        };
+        rerender(<AuditorProfile {...recorded} />);
+
+        await waitFor(() =>
+            expect(screen.queryByText(/Saving…/u)).not.toBeInTheDocument(),
+        );
+        expect(
+            inertia.calls.filter(
+                (call) =>
+                    (call.body as { max_jobs_per_week?: number } | undefined)
+                        ?.max_jobs_per_week !== undefined,
+            ),
+        ).toHaveLength(1);
+    });
+
+    it('says the coverage was not saved when the change is withdrawn before it is sent', async () => {
+        const page = props(availabilityFixture);
+        const { user, rerender } = renderWithUser(<AuditorProfile {...page} />);
+
+        await user.click(screen.getByRole('button', { name: 'Gasabo' }));
+        await user.click(screen.getByRole('button', { name: 'Huye' }));
+        rerender(<AuditorProfile {...page} allowed_actions={[]} />);
+
+        expect(
+            await screen.findByText(
+                'Your coverage was not saved. Check your connection and try again.',
+            ),
+        ).toBeInTheDocument();
+        expect(inertia.calls).toHaveLength(0);
+    });
+
+    it('warns that no audits can be offered without a district and keeps the limit within 1 to 20', () => {
+        const base = props(availabilityFixture);
+
+        render(
+            <AuditorProfile
+                {...base}
+                availability={{
+                    ...base.availability,
+                    districts: [],
+                    max_jobs_per_week: 20,
+                }}
+            />,
+        );
+
+        expect(
+            screen.getByText(
+                'Choose at least one district. Until you do, no audits can be offered to you.',
+            ),
+        ).toBeInTheDocument();
+        expect(screen.getByText('0 of 30 districts')).toBeInTheDocument();
+        expect(
+            screen.getByRole('button', { name: 'One more job per week' }),
+        ).toBeDisabled();
+        expect(
+            screen.getByRole('button', { name: 'One fewer job per week' }),
+        ).toBeEnabled();
     });
 
     it('keeps the switch still, with a note, when the server does not offer the change', () => {
@@ -633,9 +1005,125 @@ describe('Auditor Profile', () => {
             'Not provided',
             'diane.uwase@uwaseco.rw',
             'Not provided',
-            'Not provided',
+            'Gasabo, Kicukiro, Nyarugenge',
         ]);
         expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    });
+
+    it('records a registered address from province, a district of that province, sector, cell and street', async () => {
+        const { user } = renderWithUser(
+            <AuditorProfile {...props(contactFixture)} />,
+        );
+
+        await user.click(
+            screen.getByRole('button', { name: 'Add your registered address' }),
+        );
+        await user.selectOptions(screen.getByLabelText('Province'), 'Southern');
+
+        const district = screen.getByLabelText('District');
+
+        expect(
+            within(district)
+                .getAllByRole('option')
+                .map((option) => option.textContent),
+        ).toEqual([
+            'Select district',
+            'Gisagara',
+            'Huye',
+            'Kamonyi',
+            'Muhanga',
+            'Nyamagabe',
+            'Nyanza',
+            'Nyaruguru',
+            'Ruhango',
+        ]);
+        await user.selectOptions(district, 'Huye');
+        await user.type(screen.getByLabelText('Sector'), 'Ngoma');
+        await user.type(screen.getByLabelText('Cell'), 'Butare');
+        await user.type(screen.getByLabelText('Street'), 'KG 5 Ave');
+        await user.click(screen.getByRole('button', { name: 'Save address' }));
+
+        expect(inertia.calls[0]).toMatchObject({
+            url: '/auditor/address',
+            body: {
+                address: {
+                    province: 'Southern',
+                    district: 'Huye',
+                    sector: 'Ngoma',
+                    cell: 'Butare',
+                    street: 'KG 5 Ave',
+                },
+                expected_revision: 5,
+            },
+        });
+    });
+
+    it('edits a held address, keeps a district its new province holds, and closes with Cancel', async () => {
+        const page = props(contactFixture);
+
+        page.contact = {
+            ...page.contact,
+            address: {
+                province: 'Kigali City',
+                district: 'Huye',
+                sector: 'Ngoma',
+                cell: 'Butare',
+                street: 'KG 5 Ave',
+            },
+            address_line: 'KG 5 Ave, Butare, Ngoma, Huye',
+        };
+        page.availability = { ...page.availability, districts: [] };
+        const { user } = renderWithUser(<AuditorProfile {...page} />);
+
+        expect(screen.getAllByRole('definition')[3]).toHaveTextContent(
+            'Not provided',
+        );
+        await user.click(
+            screen.getByRole('button', { name: 'Edit registered address' }),
+        );
+        await user.selectOptions(screen.getByLabelText('Province'), 'Southern');
+        expect(screen.getByLabelText('District')).toHaveValue('Huye');
+        await user.selectOptions(screen.getByLabelText('Province'), '');
+        expect(screen.getByLabelText('District')).toHaveValue('');
+
+        await user.click(screen.getByRole('button', { name: 'Cancel' }));
+        expect(screen.queryByLabelText('Province')).not.toBeInTheDocument();
+    });
+
+    it('suggests a landmark for a street with no name, and clears its error once the street is typed', async () => {
+        inertia.queue.push(
+            invalid({
+                'address.street':
+                    'Enter the street, or the nearest road or landmark if it has no name.',
+            }),
+        );
+        const { user } = renderWithUser(
+            <AuditorProfile {...props(contactFixture)} />,
+        );
+
+        await user.click(
+            screen.getByRole('button', { name: 'Add your registered address' }),
+        );
+        expect(screen.getByLabelText('Street')).toHaveAccessibleDescription(
+            'No street name? Enter the nearest road or a landmark.',
+        );
+        await user.click(screen.getByRole('button', { name: 'Save address' }));
+        expect(
+            await screen.findByText(
+                'Enter the street, or the nearest road or landmark if it has no name.',
+            ),
+        ).toBeInTheDocument();
+
+        await user.type(
+            screen.getByLabelText('Street'),
+            'Near Kimironko market',
+        );
+
+        expect(
+            screen.queryByText(
+                'Enter the street, or the nearest road or landmark if it has no name.',
+            ),
+        ).not.toBeInTheDocument();
     });
 
     it('measures on-time closing and the jobs done, and dashes what is not measured', () => {
@@ -810,4 +1298,12 @@ describe('Auditor Profile', () => {
             expect(screen.queryByText(/RWF/u)).not.toBeInTheDocument();
         },
     );
+});
+
+describe('A profile section with nothing to read yet', () => {
+    it('titles the legal section by its own name', () => {
+        render(<PendingSection kind="legal" />);
+
+        expect(screen.getByText('Terms & legal')).toBeInTheDocument();
+    });
 });

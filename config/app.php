@@ -59,6 +59,20 @@ return [
     'uat_money_simulation' => (bool) env('UAT_MONEY_SIMULATION', false),
 
     /*
+    |--------------------------------------------------------------------------
+    | Automatic Investing In Production
+    |--------------------------------------------------------------------------
+    |
+    | The automatic-investing engine and its budget reminders (BRS v4.1
+    | INV-R04) run in every environment except production, where they stay
+    | off until the CMA has been notified (OD-27) and this is set to true.
+    | Erastus, 29 Nov 2026.
+    |
+    */
+
+    'automatic_investing_in_production' => (bool) env('AUTOMATIC_INVESTING_IN_PRODUCTION', false),
+
+    /*
     | The synthetic test Businesses the simulation may act on, as a comma-separated list of Business
     | IDs. Only their funded raises disburse, only they can repay, and only their notes can be listed
     | for resale. Empty means none.

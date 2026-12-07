@@ -13,13 +13,14 @@ import ledger from './ledger'
 import exceptions from './exceptions'
 import primaryMarket from './primary-market'
 import payments from './payments'
+import repayments from './repayments'
 import coverage from './coverage'
 import complaints from './complaints'
 import systemHealth from './system-health'
 import investorVerifications from './investor-verifications'
 /**
 * @see \App\Http\Controllers\StaffDashboardController::__invoke
-* @see app/Http/Controllers/StaffDashboardController.php:24
+* @see app/Http/Controllers/StaffDashboardController.php:26
 * @route '/api/v1/staff/dashboard'
 */
 export const dashboard = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,7 +35,7 @@ dashboard.definition = {
 
 /**
 * @see \App\Http\Controllers\StaffDashboardController::__invoke
-* @see app/Http/Controllers/StaffDashboardController.php:24
+* @see app/Http/Controllers/StaffDashboardController.php:26
 * @route '/api/v1/staff/dashboard'
 */
 dashboard.url = (options?: RouteQueryOptions) => {
@@ -43,7 +44,7 @@ dashboard.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\StaffDashboardController::__invoke
-* @see app/Http/Controllers/StaffDashboardController.php:24
+* @see app/Http/Controllers/StaffDashboardController.php:26
 * @route '/api/v1/staff/dashboard'
 */
 dashboard.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +54,7 @@ dashboard.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\StaffDashboardController::__invoke
-* @see app/Http/Controllers/StaffDashboardController.php:24
+* @see app/Http/Controllers/StaffDashboardController.php:26
 * @route '/api/v1/staff/dashboard'
 */
 dashboard.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +64,7 @@ dashboard.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\StaffDashboardController::__invoke
-* @see app/Http/Controllers/StaffDashboardController.php:24
+* @see app/Http/Controllers/StaffDashboardController.php:26
 * @route '/api/v1/staff/dashboard'
 */
 const dashboardForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +74,7 @@ const dashboardForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> 
 
 /**
 * @see \App\Http\Controllers\StaffDashboardController::__invoke
-* @see app/Http/Controllers/StaffDashboardController.php:24
+* @see app/Http/Controllers/StaffDashboardController.php:26
 * @route '/api/v1/staff/dashboard'
 */
 dashboardForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +84,7 @@ dashboardForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =>
 
 /**
 * @see \App\Http\Controllers\StaffDashboardController::__invoke
-* @see app/Http/Controllers/StaffDashboardController.php:24
+* @see app/Http/Controllers/StaffDashboardController.php:26
 * @route '/api/v1/staff/dashboard'
 */
 dashboardForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -114,6 +115,7 @@ const staffNamespace = {
     exceptions: Object.assign(exceptions, exceptions),
     primaryMarket: Object.assign(primaryMarket, primaryMarket),
     payments: Object.assign(payments, payments),
+    repayments: Object.assign(repayments, repayments),
     coverage: Object.assign(coverage, coverage),
     complaints: Object.assign(complaints, complaints),
     systemHealth: Object.assign(systemHealth, systemHealth),

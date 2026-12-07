@@ -2,7 +2,7 @@ import type { HelpGroup } from '@/components/rozine/help-center';
 
 /**
  * The Investor help center's answers, in the design's groups (Investor L3884–4140). Each answer
- * restates a BRS v2.0 rule; the design's Learning & rewards group is left out, since no points,
+ * restates a BRS v4.1 rule; the design's Learning & rewards group is left out, since no points,
  * tiers, discounts or referral pay are approved.
  */
 export const HELP_GROUPS: readonly HelpGroup[] = [
@@ -154,4 +154,4 @@ export const HELP_GROUPS: readonly HelpGroup[] = [
 ];
 
 /** When the answers were last checked against the BRS (v2.0). */
-export const HELP_UPDATED = '2026-10-15T12:00:00+02:00';
+export const HELP_UPDATED = '2026-12-04T12:00:00+02:00';

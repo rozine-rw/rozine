@@ -7,6 +7,7 @@ namespace App\Application\Business;
 use App\Application\Business\Contracts\BusinessApplicationStore;
 use App\Application\Business\Contracts\BusinessAuditWindows;
 use App\Application\Business\Contracts\BusinessCampaignStore;
+use App\Application\Business\Contracts\BusinessWaitlist;
 use App\Application\Wallet\GetBusinessWallet;
 
 /**
@@ -20,7 +21,7 @@ use App\Application\Wallet\GetBusinessWallet;
 final class GetBusinessHome
 {
     public function __construct(private BusinessApplicationStore $applications, private BusinessCampaignStore $campaigns, private GetBusinessWallet $wallet,
-        private ReadBusinessNotices $notices, private BusinessAuditWindows $audits) {}
+        private ReadBusinessNotices $notices, private BusinessAuditWindows $audits, private BusinessWaitlist $waitlist) {}
 
     /** @return array<string, mixed> */
     public function handle(int $userId, int $contextRevision, string $businessId): array
@@ -30,6 +31,8 @@ final class GetBusinessHome
         return ['identity_context_revision' => $contextRevision, 'entry' => $entry,
             'raises' => $this->campaigns->home($userId, $contextRevision, $businessId), 'wallet' => $this->wallet->summary($userId, $contextRevision, $businessId),
             'unread_notices' => $this->notices->unread($userId, $contextRevision, $businessId),
-            'audit_window' => $this->audits->upcoming((string) $entry['business_id'], now()->toDateTimeImmutable())];
+            'audit_window' => $this->audits->upcoming((string) $entry['business_id'], now()->toDateTimeImmutable()),
+            // BRS v4.1 UW-R07: its place on the waitlist and expected start date, while it waits.
+            'waitlist' => $this->waitlist->find((string) $entry['business_id'])];
     }
 }

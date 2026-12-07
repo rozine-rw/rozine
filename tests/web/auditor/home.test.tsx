@@ -229,20 +229,20 @@ describe('Auditor Home', () => {
         expect(screen.getByText('Mar 2027')).toBeInTheDocument();
         expect(screen.queryByText(/pass rate/i)).not.toBeInTheDocument();
         expect(
-            screen.getByText('30 km radius · max 3 jobs at a time'),
+            screen.getByText('3 districts · max 4 jobs/week'),
         ).toBeInTheDocument();
         expect(
-            screen.getByRole('link', { name: /1 Flash Audit nearby/ }),
+            screen.getByRole('link', {
+                name: /1 Flash Audit in your districts/,
+            }),
         ).toHaveAttribute('href', '/preview/auditor-jobs');
         expect(
-            screen.getByText('Closest 11.2km · first to accept locks the file'),
+            screen.getByText('In Gasabo · first to accept locks the file'),
         ).toBeInTheDocument();
         expect(
             screen.getByRole('link', { name: /Murakoze Tech/ }),
         ).toHaveAttribute('href', '/preview/auditor-audit-review');
-        expect(
-            screen.getByText('Kicukiro · 7.7km · Step 1 of 5'),
-        ).toBeInTheDocument();
+        expect(screen.getByText('Kicukiro · Step 1 of 5')).toBeInTheDocument();
         expect(
             screen.getAllByRole('timer', { name: 'Time left on this job' })[0],
         ).toHaveTextContent(/20:59:5\d/);
@@ -266,6 +266,20 @@ describe('Auditor Home', () => {
         ).toBeInTheDocument();
         expect(
             screen.getByRole('link', { name: 'Statement' }),
+        ).toBeInTheDocument();
+    });
+
+    it('counts a single accepted district in the singular', () => {
+        const props = fixture();
+
+        props.availability = {
+            ...props.availability,
+            districts: [props.availability.districts[0]],
+        };
+        render(<AuditorHome {...props} />);
+
+        expect(
+            screen.getByText('1 district · max 4 jobs/week'),
         ).toBeInTheDocument();
     });
 
@@ -502,7 +516,7 @@ describe('Auditor Home', () => {
                 quality_score={null}
                 earned_this_month={null}
                 availability={{ ...props.availability, accepting: false }}
-                nearby={{ count: 0, closest_km: null }}
+                nearby={{ count: 0, districts: [] }}
                 in_progress={[]}
                 activity={[]}
                 unread_notifications={0}
@@ -527,7 +541,7 @@ describe('Auditor Home', () => {
         expect(
             screen.getByText('Tap to start accepting flash audits again'),
         ).toBeInTheDocument();
-        expect(screen.queryByText(/nearby/)).not.toBeInTheDocument();
+        expect(screen.queryByText(/in your districts/)).not.toBeInTheDocument();
         expect(screen.queryByText('In progress')).not.toBeInTheDocument();
         expect(
             screen.getByText('Nothing has happened on your files yet.'),
@@ -545,13 +559,17 @@ describe('Auditor Home', () => {
             <AuditorHome
                 {...fixture()}
                 server_time="2026-10-03T12:00:00Z"
-                nearby={{ count: 3, closest_km: null }}
+                nearby={{ count: 3, districts: [] }}
             />,
         );
 
         expect(screen.getByText('Good afternoon,')).toBeInTheDocument();
-        expect(screen.getByText('3 Flash Audits nearby')).toBeInTheDocument();
-        expect(screen.queryByText(/Closest/)).not.toBeInTheDocument();
+        expect(
+            screen.getByText('3 Flash Audits in your districts'),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByText(/first to accept locks the file/),
+        ).not.toBeInTheDocument();
     });
 
     it('leaves out the tabs and the nearby-work link whose routes the server has not published', () => {
@@ -565,7 +583,7 @@ describe('Auditor Home', () => {
         );
 
         expect(
-            screen.queryByText(/Flash Audit nearby/),
+            screen.queryByText(/Flash Audit in your districts/),
         ).not.toBeInTheDocument();
 
         for (const nav of screen.getAllByRole('navigation', {
@@ -608,9 +626,31 @@ describe('Auditor Home', () => {
                 at: '2026-10-01T12:00:00Z',
                 business: 'Delta',
             },
+            {
+                kind: 'visit_sealed',
+                at: '2026-09-30T12:00:00Z',
+                business: 'Epsilon',
+                outcome: 'pass',
+                link: { url: '/auditor/jobs/job_e', method: 'get' },
+            },
+            {
+                kind: 'visit_sealed',
+                at: '2026-09-29T12:00:00Z',
+                business: 'Zeta',
+                outcome: 'fail',
+                link: { url: '/auditor/jobs/job_z', method: 'get' },
+            },
         ];
 
         render(<AuditorHome {...fixture()} activity={activity} />);
+
+        /* A sealed on-site visit links back to its read-only job (#921). */
+        expect(
+            screen.getByRole('link', { name: /Visit sealed · Epsilon/u }),
+        ).toHaveAttribute('href', '/auditor/jobs/job_e');
+        expect(
+            screen.getByRole('link', { name: /Visit sealed · Zeta/u }),
+        ).toHaveTextContent('Fail');
 
         expect(screen.getByText('Filed · Alpha')).toBeInTheDocument();
         expect(screen.getByText('30m ago')).toBeInTheDocument();

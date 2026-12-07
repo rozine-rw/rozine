@@ -1,7 +1,14 @@
 import { router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { AdminAcademies } from '@/components/admin/academies';
 import { AdminFrame } from '@/components/admin/admin-frame';
+import {
+    MarketOversight,
+    TradeActivity,
+} from '@/components/admin/market-oversight';
+import { PartnerPay } from '@/components/admin/partner-pay';
+import { PolicyChanges } from '@/components/admin/policy-changes';
 import { SECTION_DESIGNS } from '@/components/admin/section-designs';
 import type {
     DesignBlock,
@@ -33,6 +40,7 @@ import type {
     AppContentRow,
     AppStatus,
     EngineRow,
+    FeeSweepRow,
     FinanceStream,
     PolicyRule,
     RatingBookRow,
@@ -115,6 +123,18 @@ function DesignedSection(props: AdminPendingSectionProps) {
                         ))}
                     </div>
                 )}
+                {props.market_oversight !== undefined && (
+                    <MarketOversight
+                        oversight={props.market_oversight}
+                        viewer={props.viewer}
+                    />
+                )}
+                {props.policy_changes !== undefined && (
+                    <PolicyChanges
+                        board={props.policy_changes}
+                        viewer={props.viewer}
+                    />
+                )}
                 {design.tabs !== undefined && (
                     <div
                         role="tablist"
@@ -148,13 +168,34 @@ function DesignedSection(props: AdminPendingSectionProps) {
                                 block.tab === undefined ||
                                 block.tab === tab,
                         )
-                        .map((block) => (
-                            <Block
-                                key={block.key}
-                                block={block}
-                                rows={rowsOf(block, tab, props, t)}
-                            />
-                        ))}
+                        .map((block) =>
+                            block.key === 'partner_pay' ? (
+                                <PartnerPay
+                                    key={block.key}
+                                    block={block}
+                                    rows={props.partner_pay ?? []}
+                                    viewer={props.viewer}
+                                />
+                            ) : (
+                                <Block
+                                    key={block.key}
+                                    block={block}
+                                    rows={rowsOf(block, tab, props, t)}
+                                    chart={
+                                        block.key === 'activity' &&
+                                        (props.market_oversight?.activity
+                                            .length ?? 0) > 0 ? (
+                                            <TradeActivity
+                                                days={
+                                                    props.market_oversight
+                                                        ?.activity ?? []
+                                                }
+                                            />
+                                        ) : undefined
+                                    }
+                                />
+                            ),
+                        )}
                 </div>
             </section>
         </AdminFrame>
@@ -431,6 +472,41 @@ function rowsOf(
         }));
     }
 
+    if (block.key === 'sweep') {
+        const rows = props.sweep ?? [];
+        const total = (pick: 'earned' | 'swept' | 'awaiting'): string =>
+            formatRwf({
+                currency: 'RWF',
+                amount: rows
+                    .reduce((sum, row) => sum + BigInt(row[pick].amount), 0n)
+                    .toString(),
+            });
+
+        return rows.length === 0
+            ? []
+            : [
+                  ...rows.map((row: FeeSweepRow) => ({
+                      key: row.key,
+                      cells: [
+                          t(`admin.finance.stream.${row.key}`),
+                          formatRwf(row.earned),
+                          formatRwf(row.swept),
+                          formatRwf(row.awaiting),
+                      ],
+                  })),
+                  {
+                      key: 'total',
+                      hint: t('admin.finance.sweep.next'),
+                      cells: [
+                          t('admin.finance.sweep.total'),
+                          total('earned'),
+                          total('swept'),
+                          total('awaiting'),
+                      ],
+                  },
+              ];
+    }
+
     if (props.section === 'finance' && block.tab === 'streams') {
         return (props.streams ?? [])
             .filter(
@@ -463,7 +539,15 @@ function rowsOf(
 type BlockRow = { key: string; cells: string[]; hint?: string };
 
 /** One designed panel: its title and caption over a chart's or a table's rows or empty state. */
-function Block({ block, rows }: { block: DesignBlock; rows: BlockRow[] }) {
+function Block({
+    block,
+    rows,
+    chart,
+}: {
+    block: DesignBlock;
+    rows: BlockRow[];
+    chart?: ReactNode;
+}) {
     const { t } = useTranslation();
     const title = t(block.title);
     const columns = block.columns ?? [];
@@ -487,7 +571,7 @@ function Block({ block, rows }: { block: DesignBlock; rows: BlockRow[] }) {
                     aria-label={title}
                     className={cn(CARD, CARD_SHADOW, 'rounded-[20px]')}
                 >
-                    {empty}
+                    {chart ?? empty}
                 </section>
             ) : (
                 <TableCard

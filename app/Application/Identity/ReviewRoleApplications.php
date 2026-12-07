@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Application\Identity;
 
 use App\Application\Auditor\Contracts\AuditorProfileStore;
+use App\Application\Business\Contracts\BusinessContacts;
 use App\Application\Business\OnboardBusiness;
 use App\Application\Identity\Contracts\IdentityAccessStore;
+use App\Application\Identity\Contracts\InstitutionalInvestors;
 use App\Application\Identity\Contracts\RoleApplicationStore;
 use App\Domain\Operations\CommandRejection;
 
@@ -28,6 +30,8 @@ final class ReviewRoleApplications
         private OnboardBusiness $onboarding,
         private IdentityAccessStore $access,
         private AuditorProfileStore $auditors,
+        private BusinessContacts $contacts,
+        private InstitutionalInvestors $institutions,
     ) {}
 
     /** @return Queue */
@@ -57,7 +61,8 @@ final class ReviewRoleApplications
         }
 
         return ['applications' => $this->store->queue($actorId, $role, $tab, '', 50),
-            'application' => $application !== null && $application['role'] === $role ? $application : null];
+            'application' => $application !== null && ($application['role'] === $role || ($role === 'business' && $application['role'] === 'institution'))
+                ? $application : null];
     }
 
     /**
@@ -81,12 +86,18 @@ final class ReviewRoleApplications
         return $this->store->document($actorId, $applicationId, $documentId);
     }
 
-    /** @return array<string, mixed> */
-    public function decide(int $actorId, string $applicationId, int $expectedRevision, string $decision, string $note, string $requestId): array
+    /**
+     * @param  list<mixed>  $items  the answers and documents to change when asking for more
+     * @return array<string, mixed>
+     */
+    public function decide(int $actorId, string $applicationId, int $expectedRevision, string $decision, string $note, string $requestId, array $items = []): array
     {
         return $this->store->decide($actorId, $applicationId, $expectedRevision, $decision, $note, $requestId,
-            fn (array $approval): ?string => $approval['state']['role'] === 'business'
-                ? $this->business($actorId, $approval) : $this->auditor($actorId, $approval));
+            fn (array $approval): ?string => match ($approval['state']['role']) {
+                'business' => $this->business($actorId, $approval),
+                'institution' => $this->institution($actorId, $approval),
+                default => $this->auditor($actorId, $approval),
+            }, $items);
     }
 
     /** @param Approval $approval */
@@ -102,9 +113,28 @@ final class ReviewRoleApplications
         if ($result['status'] !== 'completed') {
             throw new CommandRejection($result['code'], 409);
         }
+        $this->contacts->adopt($result['business_id'], $approval['party_id'], ['email' => $approval['email'], 'phone' => $company['phone'],
+            'province' => $company['province'], 'district' => $company['district'], 'sector' => $company['sector'],
+            'cell' => $company['cell'], 'street' => $company['street']]);
         $this->access->switchRole($actorId, 'businesses.verify', $approval['party_id'], 'business', $reason, self::derived($approval['request_id'], 'switch'));
 
         return $result['business_id'];
+    }
+
+    /**
+     * An institution's KYB approved: the account keeps its Investor role and from now on invests for the
+     * institution, under the monthly commitment it made (BRS v3 KYC-R02, 26 Nov 2026).
+     *
+     * @param  Approval  $approval
+     */
+    private function institution(int $actorId, array $approval): null
+    {
+        $company = $approval['state']['answers']['company'] ?? throw new CommandRejection('APPLICATION_INCOMPLETE', 409);
+        $institution = $approval['state']['answers']['institution'] ?? throw new CommandRejection('APPLICATION_INCOMPLETE', 409);
+        $this->institutions->record($actorId, $approval['party_id'], $approval['application_id'], $company['legal_name'], $company['rdb_code'],
+            $institution['type'], (int) $institution['monthly_commitment']);
+
+        return null;
     }
 
     /** @param Approval $approval */
@@ -115,7 +145,8 @@ final class ReviewRoleApplications
         $reason = 'Auditor licence approved after checking the ICPAR register.';
         $this->access->switchRole($actorId, 'audit.partners.verify', $approval['party_id'], 'auditor', $reason, self::derived($approval['request_id'], 'switch'));
         $this->auditors->accreditFromIdentityCheck($actorId, $approval['party_id'], $licence['licence_number'], $licence['expires_on'],
-            $certificate['filename'], $certificate['content'], $approval['reference'], $reason);
+            $certificate['filename'], $certificate['content'], $approval['reference'], $reason,
+            $approval['state']['answers']['coverage']['districts'] ?? [], $approval['state']['answers']['address'] ?? null);
 
         return null;
     }

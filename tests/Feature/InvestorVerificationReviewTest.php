@@ -95,7 +95,7 @@ test('the queue lists submitted cases oldest first and pages by cursor', functio
             ->where('active_tab', 'submitted')->where('policy', [['key' => 'miss_grace', 'value' => '', 'term' => 'late_from_due'],
                 ['key' => 'default_at', 'value' => '', 'term' => 'day_31'], ['key' => 'kyc_reverify', 'value' => '', 'term' => 'not_set'],
                 ['key' => 'auto_freeze', 'value' => '', 'term' => 'not_set'], ['key' => 'minimum_age', 'value' => '18']])->where('tabs.0.count', 2)->where('tabs.1.count', 0)
-            ->where('nav.investors.url', '/admin/investors')->where('nav.compliance.url', '/admin/investor-verifications')->where('nav.applications', null)
+            ->where('nav.investors.url', '/admin/investors')->where('nav.compliance.url', '/admin/users?kyc=in_review')->where('nav.applications', null)
             ->has('entries', 1)->where('entries.0.id', $first->id)->where('entries.0.name', 'Aline Uwase')
             ->where('entries.0.email', $this->person->email)->where('entries.0.id_type', 'national_id')->where('entries.0.selected', false)
             ->where('entries.0.link.url', '/admin/investor-verifications?tab=submitted&verification='.$first->id)
@@ -126,8 +126,9 @@ test('a selected case shows its answers, private document links and history', fu
             ->where('review.documents.0.view.url', '/admin/investor-verifications/'.$case->id.'/documents/'.$front->id.'?disposition=inline')
             ->has('review.history', 6)->where('review.history.5.status', 'submitted')->where('review.history.5.command', 'verification.submit')
             ->where('review.links.close.url', '/admin/investor-verifications?tab=submitted')
-            ->where('review.actions.approve.url', '/admin/investor-verifications/'.$case->id.'/approve')
-            ->where('review.actions.reject.url', '/admin/investor-verifications/'.$case->id.'/reject'));
+            // Decided in the Users drawer only (#743): this queue shows the case read-only with a link there.
+            ->where('review.actions', [])
+            ->where('review.decide.url', route('staff.users.index', ['q' => $this->person->email], false)));
 
     $this->actingAs($this->officer)->get(route('staff.investor-verifications.index', ['verification' => strtolower((string) Str::ulid())]))
         ->assertNotFound()->assertInertia(fn (Assert $page) => $page->where('code', 'VERIFICATION_NOT_FOUND'));
@@ -222,7 +223,7 @@ test('rejection keeps the reason for the participant, whose next edit reopens th
         ->and(RoleMembership::query()->count())->toBe(0);
     $this->actingAs($this->officer)->get(route('staff.investor-verifications.index', ['tab' => 'decided', 'verification' => $case->id]))
         ->assertInertia(fn (Assert $page) => $page->hasFlash('toast', ['type' => 'success',
-            'message' => 'Identity rejected. Aline Uwase will see your reason and can correct their details.']));
+            'message' => 'Sent back to Aline Uwase. They have been emailed and see your reason and each item you ticked.']));
 
     $this->actingAs($this->person)->get(route('investor.verification'))
         ->assertInertia(fn (Assert $page) => $page->where('status', 'rejected')->where('decision_reason', 'The ID photo is blurred. Upload a sharper photo.'));
@@ -252,6 +253,15 @@ test('an identity already verified for another person is never relinked by staff
     $other->forceFill(['verified_at' => now()->subDay()])->save();
     (new VerifiedPersonIdentity)->forceFill(['identity_digest' => hash('sha256', 'rw-nid:1199080012345678'), 'party_id' => $other->id,
         'evidence_reference' => 'operator:prior'])->save();
+
+    // The drawer says so before anyone tries, and offers only Send back (QA #765).
+    $this->actingAs($this->officer)->get(route('staff.users.index', ['user' => $this->person->id]))->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page->where('kyc_review.blocked', 'IDENTITY_VERIFIED_FOR_ANOTHER_PERSON')
+            ->has('kyc_review.actions.reject')->missing('kyc_review.actions.approve'));
+    // The queue row says so too, rather than that every check passed (QA #794).
+    $this->actingAs($this->officer)->get(route('staff.investor-verifications.index'))->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page->where('entries.0.id', $case->id)
+            ->where('entries.0.blocked', 'IDENTITY_VERIFIED_FOR_ANOTHER_PERSON'));
 
     $this->actingAs($this->officer)->post(route('staff.investor-verifications.approve', $case), reviewDecision($case))
         ->assertSessionHasErrors(['form' => 'This ID number is already verified for another person, so it cannot be approved. Reject the case so the person can check the ID they gave.']);
@@ -448,9 +458,10 @@ test('a decision leaves the person one notice and e-mails it once, with a receip
     $this->actingAs($this->officer)->post(route('staff.investor-verifications.'.$outcome, $case), $command)->assertSessionHasNoErrors();
     $this->post(route('staff.investor-verifications.'.$outcome, $case), $command)->assertSessionHasNoErrors();
 
-    $notice = PartyNotice::query()->sole();
+    // Sending the check left its own "received" notice first (24 Nov 2026); the decision adds exactly one more.
+    $notice = PartyNotice::query()->where('kind', '!=', 'verification.submitted')->sole();
     expect([$notice->party_id, $notice->kind, $notice->facts, $notice->read_at])->toBe([$this->person->party_id, $kind, $facts, null])
-        ->and(PartyNoticeDelivery::query()->orderBy('channel')->get(['channel', 'status', 'user_id'])->toArray())->toBe([
+        ->and(PartyNoticeDelivery::query()->where('party_notice_id', $notice->id)->orderBy('channel')->get(['channel', 'status', 'user_id'])->toArray())->toBe([
             ['channel' => 'in_app', 'status' => 'delivered', 'user_id' => null],
             ['channel' => 'mail', 'status' => 'sent', 'user_id' => $this->person->id],
         ]);
@@ -458,7 +469,7 @@ test('a decision leaves the person one notice and e-mails it once, with a receip
     Notification::assertSentTo($this->person, VerificationDecided::class,
         fn (VerificationDecided $mail): bool => $mail->rejectionReason === ($facts['reason'] ?? null));
 
-    $this->actingAs($this->person)->getJson(route('investor.notices'))->assertOk()->assertJsonPath('data.unread', 1)
+    $this->actingAs($this->person)->getJson(route('investor.notices'))->assertOk()->assertJsonPath('data.unread', 2)
         ->assertJsonPath('data.notices.0.kind', $kind)
         ->assertJsonPath('data.notices.0.link.url', $outcome === 'approve' ? '/investor/deals' : '/investor/verification');
 })->with([
@@ -467,25 +478,25 @@ test('a decision leaves the person one notice and e-mails it once, with a receip
 ]);
 
 test('a failed e-mail still leaves the notice, with a failed receipt', function (): void {
+    $case = reviewSubmitted($this->person);
     $sending = Notification::partialMock()->shouldReceive('sendNow');
     if (! $sending instanceof CompositeExpectation) {
         throw new LogicException('Expected a sending expectation.');
     }
     $sending->__call('andThrow', [new RuntimeException('Mail transport down.')]);
-    $case = reviewSubmitted($this->person);
 
     $this->actingAs($this->officer)->post(route('staff.investor-verifications.reject', $case), reviewDecision($case, 'The photo of your ID is blurred.'))
         ->assertSessionHasNoErrors();
 
-    expect(PartyNotice::query()->count())->toBe(1)
-        ->and(PartyNoticeDelivery::query()->where('channel', 'mail')->sole()->only(['status', 'detail']))
+    $notice = PartyNotice::query()->where('kind', 'verification.rejected')->sole();
+    expect(PartyNoticeDelivery::query()->where('party_notice_id', $notice->id)->where('channel', 'mail')->sole()->only(['status', 'detail']))
         ->toBe(['status' => 'failed', 'detail' => RuntimeException::class]);
 });
 
 test('the queue carries completion, turnaround and 30-day decision figures over every case', function (): void {
     $this->actingAs($this->officer)->get(route('staff.investor-verifications.index'))
         ->assertInertia(fn (Assert $page) => $page->where('stats', ['completion_pct' => null, 'verified' => 0, 'total' => 0,
-            'turnaround_hours' => null, 'approved_30d' => 0, 'rejected_30d' => 0, 'aml_alerts' => null, 'sanctions_hits' => null]));
+            'turnaround_hours' => null, 'approved_30d' => 0, 'rejected_30d' => 0, 'sanctions_hits' => 0, 'aml_alerts' => null]));
     $approved = reviewSubmitted($this->person);
     $rejected = reviewSubmitted(User::factory()->create(['name' => 'Eric N', 'party_id' => Party::factory()]), number: '1 1991 8 0012345 6 79');
     reviewSubmitted(User::factory()->create(['name' => 'Grace K', 'party_id' => Party::factory()]), number: '1 1992 8 0012345 6 70');
@@ -496,7 +507,7 @@ test('the queue carries completion, turnaround and 30-day decision figures over 
 
     $this->actingAs($this->officer)->get(route('staff.investor-verifications.index'))
         ->assertInertia(fn (Assert $page) => $page->where('stats', ['completion_pct' => '33.3', 'verified' => 1, 'total' => 3,
-            'turnaround_hours' => '6.0', 'approved_30d' => 1, 'rejected_30d' => 1, 'aml_alerts' => null, 'sanctions_hits' => null])
+            'turnaround_hours' => '6.0', 'approved_30d' => 1, 'rejected_30d' => 1, 'sanctions_hits' => 0, 'aml_alerts' => null])
             ->where('entries.0.checks', ['age', 'id_number', 'documents', 'selfie']));
     $this->travel(31)->days();
     $this->actingAs($this->officer)->get(route('staff.investor-verifications.index'))

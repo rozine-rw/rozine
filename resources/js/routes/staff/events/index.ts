@@ -1,7 +1,8 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../wayfinder'
+import exports from './exports'
 /**
 * @see \App\Http\Controllers\StaffActivityController::index
-* @see app/Http/Controllers/StaffActivityController.php:22
+* @see app/Http/Controllers/StaffActivityController.php:30
 * @route '/admin/activity'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +17,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\StaffActivityController::index
-* @see app/Http/Controllers/StaffActivityController.php:22
+* @see app/Http/Controllers/StaffActivityController.php:30
 * @route '/admin/activity'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +26,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\StaffActivityController::index
-* @see app/Http/Controllers/StaffActivityController.php:22
+* @see app/Http/Controllers/StaffActivityController.php:30
 * @route '/admin/activity'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +36,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\StaffActivityController::index
-* @see app/Http/Controllers/StaffActivityController.php:22
+* @see app/Http/Controllers/StaffActivityController.php:30
 * @route '/admin/activity'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +46,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\StaffActivityController::index
-* @see app/Http/Controllers/StaffActivityController.php:22
+* @see app/Http/Controllers/StaffActivityController.php:30
 * @route '/admin/activity'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +56,7 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\StaffActivityController::index
-* @see app/Http/Controllers/StaffActivityController.php:22
+* @see app/Http/Controllers/StaffActivityController.php:30
 * @route '/admin/activity'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +66,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\StaffActivityController::index
-* @see app/Http/Controllers/StaffActivityController.php:22
+* @see app/Http/Controllers/StaffActivityController.php:30
 * @route '/admin/activity'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,6 +83,7 @@ index.form = indexForm
 
 const events = {
     index: Object.assign(index, index),
+    exports: Object.assign(exports, exports),
 }
 
 export default events

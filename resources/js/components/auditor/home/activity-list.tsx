@@ -1,3 +1,4 @@
+import { Link } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { useAgo } from '@/components/auditor/clock';
 import { compactRwf } from '@/components/auditor/money';
@@ -6,6 +7,7 @@ import { useTranslation } from '@/hooks/use-translation';
 import { formatMonthYearLong } from '@/lib/rozine/format';
 import { cn } from '@/lib/utils';
 import type { AuditorActivity } from '@/types/auditor';
+import type { RouteLink } from '@/types/routing';
 
 const GREEN_TILE = 'bg-[rgba(29,158,117,.10)]';
 
@@ -77,6 +79,8 @@ type Row = {
     title: string;
     sub: string;
     amount?: { text: string; tone: string };
+    /** Opens the record the row is about, when it has a page of its own. */
+    href?: RouteLink;
 };
 
 /** Recent activity (design L187–197, rows L3060–3109), newest first as the server orders it. */
@@ -108,6 +112,19 @@ export function ActivityList({
                                   when,
                                   variance: item.variance_pct,
                               }),
+                };
+            case 'visit_sealed':
+                return {
+                    tile:
+                        item.outcome === 'pass'
+                            ? `${GREEN_TILE} text-rz-positive`
+                            : 'bg-[rgba(192,57,43,.10)] text-rz-danger-text',
+                    icon: <Tick className="size-4" />,
+                    title: t('auditor.activity.visit_sealed', {
+                        business: item.business,
+                    }),
+                    sub: `${when} · ${t(`auditor.visit.outcome.${item.outcome}`)}`,
+                    href: item.link,
                 };
             case 'report_published':
                 return {
@@ -183,14 +200,8 @@ export function ActivityList({
                     {activity.map((item, index) => {
                         const view = row(item);
 
-                        return (
-                            <li
-                                key={`${item.kind}-${item.at}-${index}`}
-                                className={cn(
-                                    'flex items-center gap-3 border-b px-3.5 py-3',
-                                    DIVIDER,
-                                )}
-                            >
+                        const body = (
+                            <>
                                 <span
                                     className={cn(
                                         'flex size-8 shrink-0 items-center justify-center rounded-[10px]',
@@ -216,6 +227,29 @@ export function ActivityList({
                                     >
                                         {view.amount.text}
                                     </span>
+                                )}
+                            </>
+                        );
+                        const rowClass =
+                            'flex items-center gap-3 border-b px-3.5 py-3';
+
+                        return (
+                            <li
+                                key={`${item.kind}-${item.at}-${index}`}
+                                className={cn(!view.href && rowClass, DIVIDER)}
+                            >
+                                {view.href ? (
+                                    <Link
+                                        href={view.href}
+                                        className={cn(
+                                            rowClass,
+                                            'border-b-0 hover:bg-rz-page',
+                                        )}
+                                    >
+                                        {body}
+                                    </Link>
+                                ) : (
+                                    body
                                 )}
                             </li>
                         );

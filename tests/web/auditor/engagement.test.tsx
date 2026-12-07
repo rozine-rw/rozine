@@ -1,10 +1,4 @@
-import {
-    act,
-    getDefaultNormalizer,
-    render,
-    screen,
-    waitFor,
-} from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import {
     afterEach,
     beforeEach,
@@ -61,12 +55,6 @@ const ACCEPTED: EngagementOperationResource = {
     field_errors: {},
 };
 
-/** Matches text exactly as it stands, with no whitespace trimmed or collapsed. */
-const VERBATIM = getDefaultNormalizer({
-    trim: false,
-    collapseWhitespace: false,
-});
-
 const LABEL =
     'I have read and accept the Master Services Agreement and the Agreed Procedures';
 
@@ -83,8 +71,9 @@ afterEach(() => {
 });
 
 describe('Auditor engagement terms', () => {
-    it('shows both documents in full as plain text, with their version, hashes and synthetic provenance', () => {
-        render(<AuditorEngagement {...props()} />);
+    it('shows both documents in full as rendered text, with their version, hashes, links and synthetic provenance', () => {
+        const page = props();
+        render(<AuditorEngagement {...page} />);
 
         expect(screen.getByTestId('head')).toHaveTextContent(
             'Engagement terms',
@@ -104,14 +93,11 @@ describe('Auditor engagement terms', () => {
             const body = screen.getByTestId(`terms-${kind}`);
             const document = RELEASE.documents[kind];
 
-            /*
-             * The original text exactly, as the body's own text: every line break and indent kept,
-             * and no element inside it, so nothing was rendered as markup.
-             */
-            expect(
-                screen.getByText(document.body, { normalizer: VERBATIM }),
-            ).toBe(body);
-            expect(body).toHaveClass('whitespace-pre-wrap');
+            /* The server's rendered wording, exactly, in a reader the browser does not translate. */
+            expect(body.innerHTML).toBe(page.document_html![kind]);
+            expect(body).toHaveTextContent(
+                document.body.split('\n')[0].replace(/\s+/gu, ' ').trim(),
+            );
             expect(body).toHaveAttribute('translate', 'no');
             expect(
                 screen.getByText(
@@ -119,6 +105,26 @@ describe('Auditor engagement terms', () => {
                 ),
             ).toBeInTheDocument();
         }
+
+        expect(
+            screen.getByRole('link', {
+                name: 'Open the full Master Services Agreement',
+            }),
+        ).toHaveAttribute('href', page.links.documents!.master_services.url);
+        expect(
+            screen.getByRole('link', {
+                name: 'Open the full Agreed Procedures',
+            }),
+        ).toHaveAttribute('href', page.links.documents!.agreed_procedures.url);
+        expect(
+            screen.getByRole('link', { name: 'Terms and Conditions' }),
+        ).toHaveAttribute('href', '/terms');
+        expect(
+            screen.getByRole('link', { name: 'Privacy Notice' }),
+        ).toHaveAttribute('href', '/privacy');
+        expect(
+            screen.getByRole('link', { name: 'Disclaimers' }),
+        ).toHaveAttribute('href', '/disclaimers');
 
         expect(screen.getByText('Master Services Agreement')).toBeVisible();
         expect(screen.getByText('Agreed Procedures')).toBeVisible();
@@ -152,6 +158,27 @@ describe('Auditor engagement terms', () => {
         expect(screen.queryByRole('note')).not.toBeInTheDocument();
     });
 
+    it('still lists a document whose text and link the page was not given', () => {
+        const base = props();
+
+        render(
+            <AuditorEngagement
+                {...base}
+                document_html={null}
+                links={{ ...base.links, documents: null }}
+            />,
+        );
+
+        expect(
+            screen.getByTestId('terms-master_services'),
+        ).toBeEmptyDOMElement();
+        expect(
+            screen.getByRole('heading', {
+                name: 'Synthetic master services terms',
+            }),
+        ).toBeInTheDocument();
+    });
+
     it('keeps the retained text in its original language under a translated page', () => {
         render(
             <I18nContext value={{ locale: 'fr', catalog: catalogFor('fr') }}>
@@ -164,11 +191,9 @@ describe('Auditor engagement terms', () => {
                 'Les conditions sont affichées dans leur langue d’origine.',
             ),
         ).toBeInTheDocument();
-        expect(
-            screen.getByText(RELEASE.documents.master_services.body, {
-                normalizer: VERBATIM,
-            }),
-        ).toBe(screen.getByTestId('terms-master_services'));
+        expect(screen.getByTestId('terms-master_services').innerHTML).toBe(
+            props().document_html!.master_services,
+        );
         expect(
             screen.getByRole('button', { name: 'Accepter les conditions' }),
         ).toBeDisabled();
@@ -370,9 +395,9 @@ describe('Auditor engagement terms', () => {
         expect(screen.getByRole('alert')).toHaveTextContent(
             /The engagement terms changed/u,
         );
-        expect(
-            screen.getByText(/6\. Changes/u, { selector: 'div' }),
-        ).toBeInTheDocument();
+        expect(screen.getByTestId('terms-master_services')).toHaveTextContent(
+            /Changes/u,
+        );
 
         inertia.queue.push(answers(ACCEPTED));
         await tick(view);

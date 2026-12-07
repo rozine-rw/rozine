@@ -417,6 +417,29 @@ describe('Suite launcher', () => {
             screen.getByRole('link', { name: 'Verify your identity →' }),
         ).toHaveAttribute('href', '/investor/verification');
     });
+    it('keeps a business application with Compliance in view while the identity check waits on fixes (#766)', () => {
+        render(
+            <Launcher
+                identity={identityFrom(pendingFixture)}
+                role_application={{
+                    kyc: 'draft',
+                    status: 'submitted',
+                    role: 'business',
+                }}
+            />,
+        );
+        const business = screen
+            .getAllByRole('listitem')
+            .find((app) => app.dataset.audience === 'business')!;
+
+        expect(within(business).getByRole('link')).toHaveAttribute(
+            'href',
+            '/investor/verification',
+        );
+        expect(within(business).getByRole('link')).toHaveTextContent(
+            'Your application is with Compliance. They can approve it once you fix what they asked on your identity check.Fix your identity check →',
+        );
+    });
     it('says a check already with Compliance is under review instead of asking for it again', () => {
         render(
             <Launcher
@@ -829,6 +852,93 @@ describe('Asking for Business or Auditor access', () => {
         );
     });
 
+    it('offers the institutional investor application under the apps, and follows it through review (QA #800)', () => {
+        const { rerender } = render(
+            <Launcher
+                identity={investor}
+                role_application={{
+                    kyc: 'submitted',
+                    status: 'none',
+                    role: null,
+                }}
+            />,
+        );
+
+        expect(
+            screen.getByRole('link', {
+                name: 'Apply as an institutional investor →',
+            }),
+        ).toHaveAttribute('href', '/role?for=institution');
+
+        rerender(
+            <Launcher
+                identity={investor}
+                role_application={{
+                    kyc: 'submitted',
+                    status: 'changes_requested',
+                    role: 'institution',
+                }}
+            />,
+        );
+        expect(
+            screen.getByRole('link', { name: 'Fix and send again →' }),
+        ).toHaveAttribute('href', '/role?for=institution');
+
+        rerender(
+            <Launcher
+                identity={investor}
+                role_application={{
+                    kyc: 'approved',
+                    status: 'draft',
+                    role: 'institution',
+                }}
+            />,
+        );
+        expect(
+            screen.getByRole('link', { name: 'Continue your application →' }),
+        ).toHaveAttribute('href', '/role?for=institution');
+
+        rerender(
+            <Launcher
+                identity={investor}
+                role_application={{
+                    kyc: 'submitted',
+                    status: 'submitted',
+                    role: 'institution',
+                }}
+            />,
+        );
+        expect(
+            screen.getByText(
+                'Your institutional investor application is with Compliance for review.',
+            ),
+        ).toBeInTheDocument();
+
+        // Hidden before the person's own KYC is sent, and while another role is pending.
+        rerender(
+            <Launcher
+                identity={investor}
+                role_application={{
+                    kyc: 'submitted',
+                    status: 'submitted',
+                    role: 'business',
+                }}
+            />,
+        );
+        expect(
+            screen.queryByText(/institutional investor/u),
+        ).not.toBeInTheDocument();
+        rerender(
+            <Launcher
+                identity={investor}
+                role_application={{ kyc: 'none', status: 'none', role: null }}
+            />,
+        );
+        expect(
+            screen.queryByText(/institutional investor/u),
+        ).not.toBeInTheDocument();
+    });
+
     it('shows a sent application on its card and keeps the other role closed, since an account holds one role', () => {
         render(
             <Launcher
@@ -849,6 +959,26 @@ describe('Asking for Business or Auditor access', () => {
         expect(auditor).toHaveTextContent(
             'An account holds one role at a time.',
         );
+        expect(within(auditor).queryByRole('link')).not.toBeInTheDocument();
+    });
+
+    it('says which role the account already holds once an application is approved', () => {
+        render(
+            <Launcher
+                identity={investor}
+                role_application={{
+                    kyc: 'approved',
+                    status: 'approved',
+                    role: 'business',
+                }}
+            />,
+        );
+        const auditor = screen.getAllByRole('listitem')[2];
+
+        expect(auditor).toHaveTextContent(
+            'An account holds one role at a time, and yours is Business.',
+        );
+        expect(auditor).not.toHaveTextContent(/with Compliance/u);
         expect(within(auditor).queryByRole('link')).not.toBeInTheDocument();
     });
 

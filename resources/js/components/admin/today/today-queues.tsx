@@ -96,6 +96,7 @@ const ATTENTION_TONE: Record<AttentionKey, Tone> = {
     notes_late: 'amber',
     notes_default_risk: 'red',
     frozen_accounts: 'grey',
+    complaints_late: 'red',
 };
 
 const ATTENTION_HOVER: Record<Tone, string> = {
@@ -115,7 +116,7 @@ export function AttentionTiles({ tiles }: { tiles: AttentionTile[] }) {
     const { t } = useTranslation();
 
     return (
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {tiles.map((tile) => {
                 const tone = ATTENTION_TONE[tile.key];
                 const body = (

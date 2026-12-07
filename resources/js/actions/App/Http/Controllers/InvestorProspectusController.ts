@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\InvestorProspectusController::__invoke
-* @see app/Http/Controllers/InvestorProspectusController.php:16
+* @see app/Http/Controllers/InvestorProspectusController.php:18
 * @route '/api/v1/investor/deals/{campaign}/prospectus'
 */
 const InvestorProspectusController40dc7806f84baa04772b4c50cf390547 = (args: { campaign: string | number } | [campaign: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ InvestorProspectusController40dc7806f84baa04772b4c50cf390547.definition = {
 
 /**
 * @see \App\Http\Controllers\InvestorProspectusController::__invoke
-* @see app/Http/Controllers/InvestorProspectusController.php:16
+* @see app/Http/Controllers/InvestorProspectusController.php:18
 * @route '/api/v1/investor/deals/{campaign}/prospectus'
 */
 InvestorProspectusController40dc7806f84baa04772b4c50cf390547.url = (args: { campaign: string | number } | [campaign: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ InvestorProspectusController40dc7806f84baa04772b4c50cf390547.url = (args: { camp
 
 /**
 * @see \App\Http\Controllers\InvestorProspectusController::__invoke
-* @see app/Http/Controllers/InvestorProspectusController.php:16
+* @see app/Http/Controllers/InvestorProspectusController.php:18
 * @route '/api/v1/investor/deals/{campaign}/prospectus'
 */
 InvestorProspectusController40dc7806f84baa04772b4c50cf390547.get = (args: { campaign: string | number } | [campaign: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ InvestorProspectusController40dc7806f84baa04772b4c50cf390547.get = (args: { camp
 
 /**
 * @see \App\Http\Controllers\InvestorProspectusController::__invoke
-* @see app/Http/Controllers/InvestorProspectusController.php:16
+* @see app/Http/Controllers/InvestorProspectusController.php:18
 * @route '/api/v1/investor/deals/{campaign}/prospectus'
 */
 InvestorProspectusController40dc7806f84baa04772b4c50cf390547.head = (args: { campaign: string | number } | [campaign: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ InvestorProspectusController40dc7806f84baa04772b4c50cf390547.head = (args: { cam
 
 /**
 * @see \App\Http\Controllers\InvestorProspectusController::__invoke
-* @see app/Http/Controllers/InvestorProspectusController.php:16
+* @see app/Http/Controllers/InvestorProspectusController.php:18
 * @route '/api/v1/investor/deals/{campaign}/prospectus'
 */
 const InvestorProspectusController40dc7806f84baa04772b4c50cf390547Form = (args: { campaign: string | number } | [campaign: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ const InvestorProspectusController40dc7806f84baa04772b4c50cf390547Form = (args: 
 
 /**
 * @see \App\Http\Controllers\InvestorProspectusController::__invoke
-* @see app/Http/Controllers/InvestorProspectusController.php:16
+* @see app/Http/Controllers/InvestorProspectusController.php:18
 * @route '/api/v1/investor/deals/{campaign}/prospectus'
 */
 InvestorProspectusController40dc7806f84baa04772b4c50cf390547Form.get = (args: { campaign: string | number } | [campaign: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ InvestorProspectusController40dc7806f84baa04772b4c50cf390547Form.get = (args: { 
 
 /**
 * @see \App\Http\Controllers\InvestorProspectusController::__invoke
-* @see app/Http/Controllers/InvestorProspectusController.php:16
+* @see app/Http/Controllers/InvestorProspectusController.php:18
 * @route '/api/v1/investor/deals/{campaign}/prospectus'
 */
 InvestorProspectusController40dc7806f84baa04772b4c50cf390547Form.head = (args: { campaign: string | number } | [campaign: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -99,7 +99,7 @@ InvestorProspectusController40dc7806f84baa04772b4c50cf390547Form.head = (args: {
 InvestorProspectusController40dc7806f84baa04772b4c50cf390547.form = InvestorProspectusController40dc7806f84baa04772b4c50cf390547Form
 /**
 * @see \App\Http\Controllers\InvestorProspectusController::__invoke
-* @see app/Http/Controllers/InvestorProspectusController.php:16
+* @see app/Http/Controllers/InvestorProspectusController.php:18
 * @route '/investor/deals/{campaign}/prospectus'
 */
 const InvestorProspectusController51260e8a5c219802a03ed03c701a680e = (args: { campaign: string | number } | [campaign: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -114,7 +114,7 @@ InvestorProspectusController51260e8a5c219802a03ed03c701a680e.definition = {
 
 /**
 * @see \App\Http\Controllers\InvestorProspectusController::__invoke
-* @see app/Http/Controllers/InvestorProspectusController.php:16
+* @see app/Http/Controllers/InvestorProspectusController.php:18
 * @route '/investor/deals/{campaign}/prospectus'
 */
 InvestorProspectusController51260e8a5c219802a03ed03c701a680e.url = (args: { campaign: string | number } | [campaign: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -141,7 +141,7 @@ InvestorProspectusController51260e8a5c219802a03ed03c701a680e.url = (args: { camp
 
 /**
 * @see \App\Http\Controllers\InvestorProspectusController::__invoke
-* @see app/Http/Controllers/InvestorProspectusController.php:16
+* @see app/Http/Controllers/InvestorProspectusController.php:18
 * @route '/investor/deals/{campaign}/prospectus'
 */
 InvestorProspectusController51260e8a5c219802a03ed03c701a680e.get = (args: { campaign: string | number } | [campaign: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -151,7 +151,7 @@ InvestorProspectusController51260e8a5c219802a03ed03c701a680e.get = (args: { camp
 
 /**
 * @see \App\Http\Controllers\InvestorProspectusController::__invoke
-* @see app/Http/Controllers/InvestorProspectusController.php:16
+* @see app/Http/Controllers/InvestorProspectusController.php:18
 * @route '/investor/deals/{campaign}/prospectus'
 */
 InvestorProspectusController51260e8a5c219802a03ed03c701a680e.head = (args: { campaign: string | number } | [campaign: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -161,7 +161,7 @@ InvestorProspectusController51260e8a5c219802a03ed03c701a680e.head = (args: { cam
 
 /**
 * @see \App\Http\Controllers\InvestorProspectusController::__invoke
-* @see app/Http/Controllers/InvestorProspectusController.php:16
+* @see app/Http/Controllers/InvestorProspectusController.php:18
 * @route '/investor/deals/{campaign}/prospectus'
 */
 const InvestorProspectusController51260e8a5c219802a03ed03c701a680eForm = (args: { campaign: string | number } | [campaign: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -171,7 +171,7 @@ const InvestorProspectusController51260e8a5c219802a03ed03c701a680eForm = (args: 
 
 /**
 * @see \App\Http\Controllers\InvestorProspectusController::__invoke
-* @see app/Http/Controllers/InvestorProspectusController.php:16
+* @see app/Http/Controllers/InvestorProspectusController.php:18
 * @route '/investor/deals/{campaign}/prospectus'
 */
 InvestorProspectusController51260e8a5c219802a03ed03c701a680eForm.get = (args: { campaign: string | number } | [campaign: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -181,7 +181,7 @@ InvestorProspectusController51260e8a5c219802a03ed03c701a680eForm.get = (args: { 
 
 /**
 * @see \App\Http\Controllers\InvestorProspectusController::__invoke
-* @see app/Http/Controllers/InvestorProspectusController.php:16
+* @see app/Http/Controllers/InvestorProspectusController.php:18
 * @route '/investor/deals/{campaign}/prospectus'
 */
 InvestorProspectusController51260e8a5c219802a03ed03c701a680eForm.head = (args: { campaign: string | number } | [campaign: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

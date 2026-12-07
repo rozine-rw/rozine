@@ -76,6 +76,11 @@ final readonly class DecoratedPrimaryReservations implements PrimaryReservations
         return $this->live->settleExpiredCampaign($campaignId, $closureId);
     }
 
+    public function settleMissedFinalCampaign(string $campaignId): array
+    {
+        return $this->live->settleMissedFinalCampaign($campaignId);
+    }
+
     public function refund(string $campaignId, string $reservationId, string $partyId, int $expectedRevision): ReservationRefund
     {
         return $this->live->refund($campaignId, $reservationId, $partyId, $expectedRevision);

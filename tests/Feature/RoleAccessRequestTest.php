@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Application\Identity\BrowseRoleAccessRequests;
+use App\Application\Identity\Contracts\IdentityAccessStore;
 use App\Models\IdentityAuditEvent;
 use App\Models\Party;
 use App\Models\RoleAccessRequest;
@@ -140,7 +141,7 @@ it('shows staff who grant each role the requests for it, newest first, and refus
     $rows = RoleAccessRequest::query()->orderByDesc('created_at')->get();
     expect($props['roles'])->toBe(['business', 'auditor'])
         ->and($props['links'])->toBe(['business' => ['url' => '/admin/businesses', 'method' => 'get'], 'auditor' => ['url' => '/admin/auditors', 'method' => 'get']])
-        ->and($props['nav']['access_requests'])->toBe(['url' => '/admin/access-requests', 'method' => 'get'])
+        ->and($props['nav']['access_requests'])->toBeNull()
         ->and($props['viewer']['role'])->toBe('compliance')
         ->and($props['requests'])->toBe([
             ['id' => $rows[0]->id, 'role' => 'auditor', 'name' => 'Jean Mugisha', 'email' => $auditor->email, 'organization' => 'Ledger & Co',
@@ -261,4 +262,17 @@ it('grants the Auditor access a request asked for, once, from the access request
     $treasury = User::factory()->withTwoFactor()->create();
     StaffFixture::provision($treasury, ['treasury'], 'Access request refusal.');
     $this->actingAs($treasury)->post(route('staff.access-requests.grant', $request))->assertForbidden();
+});
+
+it('replays a repeated Auditor access grant with the same request', function (): void {
+    $auditor = accessRequester([]);
+    $this->actingAs($auditor)->post(route('identity.access-requests.store'),
+        accessRequest(['role' => 'auditor', 'organization' => '', 'reference' => 'ICPAR-2042']))->assertSessionHasNoErrors();
+    $staff = User::factory()->withTwoFactor()->create();
+    StaffFixture::provision($staff, ['compliance'], 'Auditor access grant.');
+    $grant = fn (): array => app(IdentityAccessStore::class)->grantRequestedAuditorAccess($staff->id, RoleAccessRequest::query()->sole()->id, 'Licence confirmed.', 'b5c0f0b2-6a52-4a7e-9a55-6f7d1c0e0001');
+
+    $granted = $grant();
+    expect($granted['membership']['role'])->toBe('auditor')->and($grant())->toBe($granted)
+        ->and(IdentityAuditEvent::query()->where('action', 'membership.request_grant')->count())->toBe(1);
 });

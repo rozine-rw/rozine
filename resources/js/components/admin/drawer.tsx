@@ -10,6 +10,12 @@ type DrawerProps = {
     close: RouteLink;
     children: ReactNode;
     className?: string;
+    /**
+     * `page` opens the record over the whole content column on a desktop, as a full page, for the
+     * reviews and verifications staff work through (Erastus, 3 Dec 2026). Its contents are the
+     * drawer's, so every control works the same; only the room changes.
+     */
+    variant?: 'drawer' | 'page';
 };
 
 /**
@@ -18,7 +24,13 @@ type DrawerProps = {
  * so the sidebar and top bar stay visible. On a phone it fills the screen. Closing is a visit to
  * the page without the record, so the URL always says what is open.
  */
-export function Drawer({ label, close, children, className }: DrawerProps) {
+export function Drawer({
+    label,
+    close,
+    children,
+    className,
+    variant = 'drawer',
+}: DrawerProps) {
     const { t } = useTranslation();
 
     const dialog = useModalDialog<HTMLDivElement>(() =>
@@ -40,8 +52,12 @@ export function Drawer({ label, close, children, className }: DrawerProps) {
                 role="dialog"
                 aria-modal="true"
                 aria-label={label}
+                data-variant={variant}
                 className={cn(
-                    'fixed inset-0 z-[53] flex animate-[rz-slide_.26s_cubic-bezier(.16,1,.3,1)] flex-col overflow-hidden bg-rz-page-console lg:absolute lg:inset-auto lg:top-2.5 lg:right-2.5 lg:bottom-2.5 lg:w-[552px] lg:max-w-[calc(100%-20px)] lg:rounded-2xl lg:border lg:border-[#e2e8f4] lg:shadow-[0_2px_6px_rgba(16,32,58,.06),0_26px_60px_-18px_rgba(16,32,58,.34)] dark:lg:border-rz-border',
+                    'fixed inset-0 z-[53] flex animate-[rz-slide_.26s_cubic-bezier(.16,1,.3,1)] flex-col overflow-hidden bg-rz-page-console lg:absolute lg:rounded-2xl lg:border lg:border-[#e2e8f4] lg:shadow-[0_2px_6px_rgba(16,32,58,.06),0_26px_60px_-18px_rgba(16,32,58,.34)] dark:lg:border-rz-border',
+                    variant === 'page'
+                        ? '@container lg:inset-2.5'
+                        : 'lg:inset-auto lg:top-2.5 lg:right-2.5 lg:bottom-2.5 lg:w-[552px] lg:max-w-[calc(100%-20px)]',
                     className,
                 )}
             >

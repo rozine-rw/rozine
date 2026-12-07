@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\AuditAssignmentFixture as Fixture;
+use Tests\Support\AuditorIndependenceFixture;
 
 use function Pest\Laravel\actingAs;
 
@@ -66,7 +67,7 @@ function jobsUiProps(User $user, string $url, string $fixture): array
             return $inertia->component($page['component']);
         });
 
-    return array_diff_key($props, array_flip(['auth', 'name', 'locale', 'errors', 'sidebarOpen', 'nonLiveEnvironment', 'head', 'cart_count', 'checkout_holds', 'risk_acknowledgement', 'staff_console']));
+    return array_diff_key($props, array_flip(['auth', 'name', 'locale', 'errors', 'sidebarOpen', 'nonLiveEnvironment', 'head', 'cart_count', 'investing_for', 'checkout_holds', 'risk_acknowledgement', 'staff_console']));
 }
 
 /**
@@ -152,7 +153,7 @@ it('accepts, declines and declares with the bodies the pages send, landing on ea
     $user = $scene['user'];
     $offer = $scene['offer'];
 
-    $accept = jobsUiCommand($offer);
+    $accept = jobsUiCommand($offer, ['independence' => ['answers' => AuditorIndependenceFixture::answers()]]);
     $this->actingAs($user)->postJson('/auditor/jobs/'.$offer->id.'/accept', $accept)->assertOk()
         ->assertJsonPath('code', 'ASSIGNMENT_ACCEPTED')->assertJsonPath('data.next.url', '/auditor/jobs/'.$offer->id);
     $this->getJson('/auditor/assignment-operations/'.$accept['request_id'].'?command=assignment.accept')->assertOk()

@@ -193,7 +193,7 @@ class SelectionPerformanceTests(fixtures.NativeCoordinationFixture):
             token = policy._commit_reads.set(policy.ImmutableCommitReads())
             try:
                 with self.server():
-                    artifact = policy.coordination_artifact_index(self.repository)['ci-coordination-identity-100-1']
+                    artifact = policy.coordination_artifact_index(self.repository, [source])['ci-coordination-identity-100-1']
                     policy.coordination_identity(self.repository, source, artifact=artifact)
                     if change == "failed job":
                         self.jobs[100][0]["conclusion"] = "failure"

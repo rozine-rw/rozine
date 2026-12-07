@@ -2,8 +2,10 @@ import { Link, useForm } from '@inertiajs/react';
 import { useRef } from 'react';
 import type { ReactNode } from 'react';
 import { BusinessShell } from '@/components/business/business-shell';
+import { PerkStep } from '@/components/business/perk-step';
 import { FieldError } from '@/components/rozine/form';
 import { useTranslation } from '@/hooks/use-translation';
+import type { MessageCode } from '@/lib/i18n/types';
 import { formatDateTime, formatRwf } from '@/lib/rozine/format';
 import { cn } from '@/lib/utils';
 import type {
@@ -26,6 +28,31 @@ const rwf = (amount: string): Money => ({ currency: 'RWF', amount });
 const LABEL = 'mb-1.5 block text-xs font-semibold text-rz-label uppercase';
 
 const ROLES = ['representative', 'director', 'owner'] as const;
+
+/**
+ * Why the prospectus can't be checked against the approved terms, in words: the server's refusal
+ * code is never shown to the business.
+ */
+function unavailableMessage(code: string): MessageCode {
+    switch (code) {
+        case 'PROSPECTUS_NOT_AVAILABLE':
+        case 'APPLICATION_NOT_SUBMITTED':
+            return 'business.prospectus.unavailable.not_accepted';
+        case 'QUOTE_STALE':
+            return 'business.prospectus.unavailable.quote_stale';
+        case 'TERMS_CHANGED':
+            return 'business.prospectus.unavailable.terms_changed';
+        case 'AUTHORITY_CHANGED':
+        case 'SIGNATURES_REQUIRED':
+            return 'business.prospectus.unavailable.authority_changed';
+        case 'REPORT_NOT_CURRENT':
+            return 'business.prospectus.unavailable.report';
+        case 'RESTRICTION_ACTIVE':
+            return 'business.prospectus.unavailable.restricted';
+        default:
+            return 'business.prospectus.unavailable';
+    }
+}
 
 /** The months of the term, starting the month after `serverTime`, keeping any month already written. */
 export function forecastMonths(
@@ -151,6 +178,7 @@ export default function BusinessProspectus({
     documents,
     actions,
     links,
+    perk,
 }: BusinessProspectusProps) {
     const { t, locale } = useTranslation();
     const editable = actions.save !== null;
@@ -296,9 +324,7 @@ export default function BusinessProspectus({
                         role="status"
                         className="rounded-xl bg-rz-warning-tint px-4 py-3 text-sm text-rz-warning-text"
                     >
-                        {t('business.prospectus.unavailable', {
-                            code: unavailable,
-                        })}
+                        {t(unavailableMessage(unavailable))}
                     </p>
                 ) : null}
 
@@ -347,6 +373,8 @@ export default function BusinessProspectus({
                         </dl>
                     </section>
                 ) : null}
+
+                {perk !== undefined && <PerkStep perk={perk} />}
 
                 {evaluation !== null ? (
                     <section aria-labelledby="checks-title" className={CARD}>

@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Application\Auditor\RecordAuditorIndependence;
 use App\Application\Auditor\SetAuditorAvailability;
 use App\Application\Evidence\GetAuditStatements;
 use App\Application\Evidence\GetAuditTranscription;
@@ -17,6 +16,7 @@ use App\Domain\Identity\IdentityViolation;
 use App\Domain\Operations\CommandRejection;
 use App\Models\AuditEngagementAcceptance;
 use App\Models\AuditorIndependenceReview;
+use App\Models\AuditorIndependenceRuling;
 use App\Models\AuditorProfile;
 use App\Models\BusinessMandate;
 use App\Models\IdentityOperator;
@@ -26,7 +26,6 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Tests\Support\AuditAssignmentFixture as Fixture;
 use Tests\Support\AuditorFixture;
-use Tests\Support\AuditorIndependenceFixture;
 use Tests\Support\BusinessAuthorityFixture;
 use Tests\Support\StatementFixture;
 
@@ -40,7 +39,7 @@ it('requires an accepted assignment and leaves missing audit evidence explicitly
         ->and(fn () => app(GetAuditTranscription::class)->handle($user->id, 1, $offer->id))->toThrow(CommandRejection::class, 'ASSIGNMENT_NOT_ACCEPTED');
     Fixture::respond($user, $offer);
     $file = app(GetAuditStatements::class)->handle($user->id, 1, $offer->id);
-    $review = AuditorIndependenceReview::query()->where('business_id', $fixture['business'])->firstOrFail();
+    $review = AuditorIndependenceReview::query()->where('business_id', $fixture['business'])->where('party_id', $user->party_id)->firstOrFail();
     $json = app(CanonicalJson::class);
     $engagement = AuditEngagementAcceptance::query()->where('party_id', $user->party_id)->firstOrFail();
     expect($file['assignment'])->toBe(['id' => $offer->id, 'business_id' => $fixture['business'], 'party_id' => $user->party_id,
@@ -50,7 +49,7 @@ it('requires an accepted assignment and leaves missing audit evidence explicitly
             'release_revision' => $engagement->release_revision, 'release_sha256' => $engagement->release_sha256,
             'accepted_at' => $engagement->payload['accepted_at'], 'sha256' => $engagement->sha256], 'mandate_version' => 1,
         'mandate_sha256' => hash('sha256', $json->encode(BusinessMandate::query()->where('business_id', $fixture['business'])->firstOrFail()->terms)),
-        'independence' => ['id' => $review->id, 'revision' => 1, 'checked_at' => $review->state['checked_at'],
+        'independence' => ['id' => $review->id, 'revision' => $review->revision, 'checked_at' => $review->state['checked_at'],
             'evidence_reference' => $review->state['evidence_reference'], 'sha256' => hash('sha256', $json->encode($review->state))],
         'accreditation' => ['status' => 'active', 'profile_revision' => 3, 'licence' => 'SYNTHETIC-CPA', 'expires_on' => now()->addYear()->format('Y-m-d'), 'checked_at' => now('UTC')->format('Y-m-d\TH:i:s\Z')]])
         ->and($file['evidence'])->toBe(['revision' => 0, 'documents' => []])->and($file['transcription'])->toBeNull()
@@ -132,8 +131,7 @@ it('rechecks current standing independence mandate membership and MFA before ret
     if ($fault === 'standing') {
         AuditorFixture::review($partner['staff'], $partner['party']->id, 3, 'suspend');
     } elseif ($fault === 'independence') {
-        app(RecordAuditorIndependence::class)->handle($fixture['staff']->id, $fixture['business'], $partner['party']->id, 1,
-            [...AuditorIndependenceFixture::facts(), 'financial_interest' => true], now('UTC')->format('Y-m-d\TH:i:s\Z'), 'new:interest', 'New financial interest.', (string) Str::uuid());
+        AuditorIndependenceRuling::factory()->create(['business_id' => $fixture['business'], 'party_id' => $partner['party']->id]);
     } elseif ($fault === 'mandate') {
         $authority = $fixture['authority'];
         $authority['terms']['status'] = 'revoked';

@@ -15,6 +15,7 @@ use App\Application\Evidence\IngestStatement;
 use App\Application\Evidence\RecordStatementTranscription;
 use App\Models\AuditAssignment;
 use App\Models\BusinessApplication;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
@@ -29,14 +30,14 @@ final class BusinessQuoteFixture
      * @param  list<ObligationInput>  $auditedObligations
      * @return Fixture
      */
-    public static function make(bool $credit = true, string $kind = 'person', int $signatories = 1, int $historyMonths = 36, array $auditedObligations = [], string $auditKind = 'flash', ?int $requiredSignatories = null, string $requestedPrincipal = '10800000'): array
+    public static function make(bool $credit = true, string $kind = 'person', int $signatories = 1, int $historyMonths = 36, array $auditedObligations = [], string $auditKind = 'flash', ?int $requiredSignatories = null): array
     {
         $audit = AuditAssignmentFixture::make(1, $kind, $signatories, $requiredSignatories);
         $owner = $audit['authority']['users'][0];
         $created = app(CreateBusinessApplication::class)->handle($owner->id, 1, $audit['business'], 0, (string) Str::uuid());
         $application = BusinessApplication::query()->whereKey($created['data']['application']['id'])->firstOrFail();
         app(SaveBusinessApplication::class)->handle($owner->id, 1, $audit['business'], $application->id, 1,
-            BusinessApplicationFixture::fields($requestedPrincipal), 'raise', (string) Str::uuid());
+            BusinessApplicationFixture::fields('12000000'), 'raise', (string) Str::uuid());
         $first = now('Africa/Kigali')->toImmutable()->startOfMonth()->subMonths($historyMonths);
         $csv = "date,reference,amount\n";
         for ($index = 0; $index < $historyMonths; $index++) {
@@ -99,12 +100,14 @@ final class BusinessQuoteFixture
     public static function ready(int $signatories = 1, string $auditKind = 'flash', ?int $requiredSignatories = null, bool $recordConsent = true): array
     {
         $fixture = self::make(kind: $signatories === 1 ? 'person' : 'organization', signatories: $signatories, auditKind: $auditKind, requiredSignatories: $requiredSignatories);
+        // The business has made its map choice (BRS v4.1 MAP-R01), so its first raise can publish.
+        DB::table('business_profiles')->where('id', $fixture['audit']['business'])->update(['map_visibility' => 'district', 'map_visibility_set_at' => now('UTC')]);
         if ($recordConsent) {
             ConsentFixture::record($fixture['audit']['staff']);
         }
         self::evaluate($fixture);
         app(SaveBusinessApplication::class)->handle($fixture['audit']['authority']['users'][0]->id, 1, $fixture['audit']['business'],
-            $fixture['application']->id, 3, BusinessApplicationFixture::fields('10800000'), 'review', (string) Str::uuid());
+            $fixture['application']->id, 3, BusinessApplicationFixture::fields('12000000'), 'review', (string) Str::uuid());
         $fixture['application']->refresh();
 
         return $fixture;

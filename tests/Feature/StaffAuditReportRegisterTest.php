@@ -71,7 +71,7 @@ it('lists every audit with its state for any staff member, and reminds the partn
     $row = ['id' => $assignment->id, 'business' => 'Synthetic business', 'kind' => 'monthly', 'period' => $period.'-01',
         'auditor' => $partner['user']->name, 'licence' => 'SYNTHETIC-CPA', 'status' => 'not_started',
         'due_at' => now()->parse($due)->utc()->format('Y-m-d\TH:i:s\Z'), 'cosign_by' => null, 'sealed_at' => null, 'digest' => null,
-        'variance_pct' => null, 'variance_flagged' => false, 'owes' => 'auditor', 'reminded_at' => null, 'links' => ['pdf' => null, 'remind' => null]];
+        'variance_pct' => null, 'variance_flagged' => false, 'owes' => 'auditor', 'reminded_at' => null, 'links' => ['pdf' => null, 'remind' => null, 'business' => null]];
 
     $page = auditRegister($analyst);
     expect($page['rows'])->toBe([$row])->and($page['field'])->toBe([])
@@ -116,9 +116,13 @@ it('reminds the Business while a sealed monthly report waits for it, offers no P
     $report = $fixture['report'];
     $assignment = $report->assignment_id;
     expect(auditRegister($staff)['rows'][0])->toMatchArray(['status' => 'in_progress', 'owes' => 'auditor', 'links' => ['pdf' => null,
-        'remind' => ['url' => '/admin/reports/'.$assignment.'/remind', 'method' => 'post']]]);
+        'remind' => ['url' => '/admin/reports/'.$assignment.'/remind', 'method' => 'post'],
+        'business' => ['url' => '/admin/businesses/'.$fixture['audit']['business'], 'method' => 'get']]]);
     actingAs($staff)->get(route('staff.reports.pdf', $report->id))->assertNotFound();
     actingAs($staff)->post(route('staff.reports.remind', $assignment))->assertRedirect();
+    // The desk says who the reminder went to (QA #897).
+    actingAs($staff)->get(route('staff.reports.index'))
+        ->assertInertia(fn (Assert $page): Assert => $page->hasFlash('toast', ['type' => 'success', 'message' => 'Reminder sent to the Audit Partner.']));
     expect(auditRegister($staff)['rows'][0]['links']['remind'])->toBeNull();
 
     AuditSealingFixture::seal($fixture);
@@ -132,6 +136,8 @@ it('reminds the Business while a sealed monthly report waits for it, offers no P
         ->and($row['links']['pdf'])->toBeNull();
 
     actingAs($staff)->post(route('staff.reports.remind', $assignment))->assertRedirect();
+    actingAs($staff)->get(route('staff.reports.index'))
+        ->assertInertia(fn (Assert $page): Assert => $page->hasFlash('toast', ['type' => 'success', 'message' => 'Reminder sent to the Business.']));
     $notice = PartyNotice::query()->where('kind', 'business.report_review_closing')->sole();
     expect($notice->facts)->toEqualCanonicalizing(['due_at' => $row['cosign_by'], 'business_id' => $fixture['audit']['business'], 'report_id' => $report->id]);
 
@@ -276,7 +282,8 @@ it('retains the original published report when the next audit completes its assi
     $page = auditRegister($staff);
     $row = collect($page['rows'])->firstWhere('id', $report->assignment_id);
     expect($row)->toMatchArray(['status' => 'published', 'owes' => null, 'digest' => substr($seal->digest, 0, 12),
-        'links' => ['pdf' => ['url' => '/admin/reports/'.$report->id.'/pdf', 'method' => 'get'], 'remind' => null]])
+        'links' => ['pdf' => ['url' => '/admin/reports/'.$report->id.'/pdf', 'method' => 'get'], 'remind' => null,
+            'business' => ['url' => '/admin/businesses/'.$fixture['audit']['business'], 'method' => 'get']]])
         ->and($page['chips'][3]['count'])->toBe(1)
         ->and($page['stats'][0]['value'])->toBe(['kind' => 'count', 'value' => 1]);
     actingAs($staff)->get(route('staff.reports.pdf', $report->id))->assertOk()->assertHeader('Content-Type', 'application/pdf');

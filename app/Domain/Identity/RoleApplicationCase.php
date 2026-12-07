@@ -14,27 +14,39 @@ use App\Domain\Operations\CommandRejection;
  * ids only; it never verifies anyone and grants nothing. Compliance approves, asks for more or rejects,
  * and only approval switches the role.
  *
+ * An Investor may instead apply to invest for an institution (26 Nov 2026, BRS v3 KYC-R02): the
+ * institution's KYB exactly as for a business, plus its type, its monthly distribution commitment, a
+ * bank account in its own name and a letter authorising this person to act for it. They stay an
+ * Investor; approval records the institution they invest for.
+ *
  * @phpstan-type Person array{full_name: string, id_type: 'national_id'|'passport', id_number: string, nationality: string}
  * @phpstan-type Owner array{full_name: string, id_type: 'national_id'|'passport', id_number: string, nationality: string, ownership_pct: string, pep: bool}
+ *
+ * @phpstan-import-type Address from RwandaAddress
+ *
  * @phpstan-type Company array{legal_name: string, rdb_code: string, tin: string, company_type: string, incorporation_date: string, industry: string,
- *     district: string, registered_address: string, phone: string}
+ *     province: string, district: string, sector: string, cell: string, street: string, phone: string}
  * @phpstan-type Representative array{title: string, phone: string, authorised: bool}
  * @phpstan-type Licence array{membership_number: string, licence_number: string, expires_on: string, firm: string}
  * @phpstan-type Coverage array{districts: list<string>, no_conflicts: bool, will_declare: bool, ethics: bool}
+ * @phpstan-type Institution array{type: string, monthly_commitment: string, bank_name: string, account_name: string, account_number: string, automates: bool, own_rules: bool}
  * @phpstan-type Answers array{
- *     company?: Company, representative?: Representative, directors?: list<Person>, owners?: list<Owner>,
- *     licence?: Licence, coverage?: Coverage, declared: bool
+ *     company?: Company, representative?: Representative, directors?: list<Person>, owners?: list<Owner>, no_major_owner?: bool,
+ *     licence?: Licence, address?: Address, coverage?: Coverage, institution?: Institution, declared: bool
  * }
- * @phpstan-type State array{role: 'business'|'auditor', step: string, answers: Answers, documents: array<string, string>, note: string|null}
+ * @phpstan-type RevisionItem array{key: string, label: string, note: string}
+ * @phpstan-type Revision array{note: string|null, items: list<RevisionItem>, requested_at: string, before?: array{answers: Answers, documents: array<string, string>}}
+ * @phpstan-type State array{role: 'business'|'auditor'|'institution', step: string, answers: Answers, documents: array<string, string>, note: string|null, revision?: Revision}
  */
 final class RoleApplicationCase
 {
-    public const ROLES = ['business', 'auditor'];
+    public const ROLES = ['business', 'auditor', 'institution'];
 
     /** Each role's steps in the order they are filled in; `review` is the summary they are sent from. */
     public const STEPS = [
         'business' => ['company', 'people', 'documents', 'review'],
         'auditor' => ['licence', 'coverage', 'review'],
+        'institution' => ['company', 'people', 'institution', 'documents', 'review'],
     ];
 
     /** The company documents KYC-R03 requires. The board resolution is optional (a non-director representative's authority). */
@@ -44,19 +56,31 @@ final class RoleApplicationCase
 
     public const AUDITOR_DOCUMENTS = ['practising_certificate'];
 
+    /**
+     * An institution's KYB documents: the business ones, the letter or board resolution authorising this
+     * person to act for it, and the bank's letter confirming the account is in the institution's name.
+     */
+    public const INSTITUTION_DOCUMENTS = [...self::BUSINESS_DOCUMENTS, 'authorisation_letter', 'bank_letter'];
+
     public const COMPANY_TYPES = ['private_limited', 'public_limited', 'cooperative', 'partnership', 'other'];
 
     /** The statuses in which the applicant may still change their answers. */
     public const EDITABLE = ['draft', 'changes_requested', 'rejected'];
 
+    /** The sector an institution may record besides the business sectors (QA #800). */
+    public const string FINANCIAL_SERVICES = 'Financial services';
+
     /** Directors or owners listed on the form, at most. */
     public const MAX_PEOPLE = 12;
+
+    /** @param  int  $minimumMonthlyCommitment  the founders' institution minimum in force, in RWF */
+    public function __construct(private int $minimumMonthlyCommitment = InstitutionalInvestorTerms::MIN_MONTHLY_COMMITMENT) {}
 
     /** @return State */
     public function empty(string $role): array
     {
         $this->role($role);
-        $role = $role === 'auditor' ? 'auditor' : 'business';
+        $role = in_array($role, ['auditor', 'institution'], true) ? $role : 'business';
 
         return ['role' => $role, 'step' => self::STEPS[$role][0], 'answers' => ['declared' => false], 'documents' => [], 'note' => null];
     }
@@ -68,22 +92,25 @@ final class RoleApplicationCase
      * @param  State  $state
      * @param  array<string, mixed>  $input
      * @param  list<string>  $industries
-     * @param  list<string>  $districts
+     * @param  array<string, list<string>>  $provinces  the districts of each province
      * @return State
      */
-    public function save(array $state, string $status, string $step, array $input, string $today, array $industries, array $districts): array
+    public function save(array $state, string $status, string $step, array $input, string $today, array $industries, array $provinces): array
     {
         $this->editable($status);
         $this->reachable($state, $step);
         $errors = [];
         switch ($step) {
             case 'company':
-                [$state['answers']['company'], $errors] = $this->company($input, $today, $industries, $districts);
+                [$state['answers']['company'], $errors] = $this->company($input, $today, $this->sectorsFor($state['role'], $industries), $provinces);
                 break;
             case 'people':
                 [$state['answers']['representative'], $representative] = $this->representative($input['representative'] ?? null);
                 [$state['answers']['directors'], $directors] = $this->directors($input['directors'] ?? null);
-                [$state['answers']['owners'], $owners] = $this->owners($input['owners'] ?? null);
+                // An institution such as a pension fund or listed bank may have no one owning 25% (QA #800):
+                // it says so, and its directors stand as the people who control it.
+                $state['answers']['no_major_owner'] = $state['role'] === 'institution' && filter_var($input['no_major_owner'] ?? false, FILTER_VALIDATE_BOOLEAN);
+                [$state['answers']['owners'], $owners] = $this->owners($input['owners'] ?? null, $state['answers']['directors'], $state['answers']['no_major_owner']);
                 $errors = [...$representative, ...$directors, ...$owners];
                 break;
             case 'documents':
@@ -93,8 +120,13 @@ final class RoleApplicationCase
                 [$state['answers']['licence'], $licence] = $this->licence($input, $today);
                 $errors = [...$licence, ...$this->missingDocuments($state)];
                 break;
+            case 'institution':
+                [$state['answers']['institution'], $errors] = $this->institution($input, $state['answers']['company']['legal_name'] ?? '');
+                break;
             case 'coverage':
-                [$state['answers']['coverage'], $errors] = $this->coverage($input, $districts);
+                [$state['answers']['address'], $address] = RwandaAddress::fromInput(is_array($input['address'] ?? null) ? $input['address'] : [], $provinces, 'address.');
+                [$state['answers']['coverage'], $coverage] = $this->coverage($input, $provinces);
+                $errors = [...$address, ...$coverage];
                 break;
             default:
                 throw new CommandRejection('APPLICATION_STEP_INVALID', 422, fieldErrors: ['step' => ['Send the application from the review step.']]);
@@ -135,13 +167,13 @@ final class RoleApplicationCase
      *
      * @param  State  $state
      * @param  list<string>  $industries
-     * @param  list<string>  $districts
+     * @param  array<string, list<string>>  $provinces  the districts of each province
      * @return State
      */
-    public function submit(array $state, string $status, bool $declared, string $today, array $industries, array $districts): array
+    public function submit(array $state, string $status, bool $declared, string $today, array $industries, array $provinces): array
     {
         $this->editable($status);
-        $errors = $this->problems($state, $today, $industries, $districts);
+        $errors = $this->problems($state, $today, $industries, $provinces);
         if (! $declared) {
             $errors['declared'] = ['Confirm that everything you have given is true and complete.'];
         }
@@ -160,21 +192,24 @@ final class RoleApplicationCase
      *
      * @param  State  $state
      * @param  list<string>  $industries
-     * @param  list<string>  $districts
+     * @param  array<string, list<string>>  $provinces  the districts of each province
      * @return array<string, list<string>>
      */
-    public function problems(array $state, string $today, array $industries, array $districts): array
+    public function problems(array $state, string $today, array $industries, array $provinces): array
     {
         $answers = $state['answers'];
-        if ($state['role'] === 'business') {
-            return [...$this->company($answers['company'] ?? [], $today, $industries, $districts)[1],
+        if ($state['role'] !== 'auditor') {
+            $institution = $state['role'] === 'institution'
+                ? $this->institution($answers['institution'] ?? [], $answers['company']['legal_name'] ?? '')[1] : [];
+
+            return [...$this->company($answers['company'] ?? [], $today, $this->sectorsFor($state['role'], $industries), $provinces)[1],
                 ...$this->representative($answers['representative'] ?? null)[1],
                 ...$this->people($answers['directors'] ?? null, 'directors', false)[1],
-                ...$this->people($answers['owners'] ?? null, 'owners', true)[1], ...$this->missingDocuments($state)];
+                ...$this->people($answers['owners'] ?? null, 'owners', true, $state['role'] === 'institution' && ($answers['no_major_owner'] ?? false))[1], ...$institution, ...$this->missingDocuments($state)];
         }
 
-        return [...$this->licence($answers['licence'] ?? [], $today)[1], ...$this->coverage($answers['coverage'] ?? [], $districts)[1],
-            ...$this->missingDocuments($state)];
+        return [...$this->licence($answers['licence'] ?? [], $today)[1], ...RwandaAddress::fromInput($answers['address'] ?? [], $provinces, 'address.')[1],
+            ...$this->coverage($answers['coverage'] ?? [], $provinces)[1], ...$this->missingDocuments($state)];
     }
 
     /**
@@ -190,7 +225,7 @@ final class RoleApplicationCase
             return self::AUDITOR_DOCUMENTS;
         }
 
-        return [...self::BUSINESS_DOCUMENTS, ...self::OPTIONAL_DOCUMENTS,
+        return [...($state['role'] === 'institution' ? self::INSTITUTION_DOCUMENTS : [...self::BUSINESS_DOCUMENTS, ...self::OPTIONAL_DOCUMENTS]),
             ...array_map(fn (string $id): string => 'id:'.$id, array_map('strval', array_keys($this->peopleById($state))))];
     }
 
@@ -220,7 +255,7 @@ final class RoleApplicationCase
     public function missingDocuments(array $state): array
     {
         $errors = [];
-        foreach ($state['role'] === 'business' ? self::BUSINESS_DOCUMENTS : self::AUDITOR_DOCUMENTS as $slot) {
+        foreach ($this->requiredDocuments($state['role']) as $slot) {
             if (($state['documents'][$slot] ?? null) === null) {
                 $errors['documents.'.$slot] = ['Upload this document.'];
             }
@@ -234,18 +269,72 @@ final class RoleApplicationCase
         return $errors;
     }
 
+    /** @return list<string> */
+    private function requiredDocuments(string $role): array
+    {
+        return match ($role) {
+            'auditor' => self::AUDITOR_DOCUMENTS,
+            'institution' => self::INSTITUTION_DOCUMENTS,
+            default => self::BUSINESS_DOCUMENTS,
+        };
+    }
+
     /**
      * Compliance's note when it asks for more or rejects: the applicant sees it and may change their answers.
+     * Asking for more also names the answers and documents to change; the applicant sees them flagged.
      *
      * @param  State  $state
+     * @param  list<RevisionItem>  $items
      * @return State
      */
-    public function returned(array $state, string $note): array
+    public function returned(array $state, string $note, array $items = [], string $requestedAt = ''): array
     {
         $state['note'] = $note;
         $state['answers']['declared'] = false;
+        if ($items !== []) {
+            // What the flagged items held when they were sent back, so the applicant and Compliance can
+            // both see which ones changed on the resubmission (QA 24 Nov 2026).
+            $state['revision'] = ['note' => $note, 'items' => $items, 'requested_at' => $requestedAt,
+                'before' => ['answers' => $state['answers'], 'documents' => $state['documents']]];
+        } else {
+            unset($state['revision']);
+        }
 
         return $state;
+    }
+
+    /**
+     * Every answer and document Compliance may ask the applicant to change, keyed as the form and the
+     * revision request name them, with the label the applicant and the email show (24 Nov 2026).
+     *
+     * @param  State  $state
+     * @return array<string, string>
+     */
+    public function revisable(array $state): array
+    {
+        if ($state['role'] === 'auditor') {
+            return ['licence.membership_number' => 'ICPAR membership number', 'licence.licence_number' => 'Practising certificate number (the typed number)',
+                'licence.expires_on' => 'Licence valid until', 'licence.firm' => 'Audit firm', 'address' => 'Registered address', 'coverage.districts' => 'Districts you accept',
+                'coverage.declarations' => 'Conflicts and ethics declarations', 'documents.practising_certificate' => 'ICPAR practising certificate (the uploaded file)'];
+        }
+        $items = ['company.legal_name' => 'Company legal name', 'company.rdb_code' => 'RDB company code', 'company.tin' => 'TIN',
+            'company.company_type' => 'Company type', 'company.incorporation_date' => 'Date of incorporation', 'company.industry' => 'Sector',
+            'company.address' => 'Registered address', 'company.phone' => 'Company phone',
+            'representative' => 'Your title, phone and authority', 'directors' => 'Directors', 'owners' => 'Beneficial owners',
+            'documents.rdb_certificate' => 'RDB registration certificate', 'documents.tin_certificate' => 'TIN certificate',
+            'documents.articles' => 'Articles of Association', 'documents.shareholder_register' => 'Shareholder register',
+            'documents.board_resolution' => 'Board resolution'];
+        if ($state['role'] === 'institution') {
+            unset($items['documents.board_resolution']);
+            $items = [...$items, 'institution.type' => 'Type of institution', 'institution.monthly_commitment' => 'Monthly distribution commitment',
+                'institution.bank_account' => 'Bank account in the institution’s name', 'institution.declarations' => 'Automation declarations',
+                'documents.authorisation_letter' => 'Letter authorising you to act for the institution', 'documents.bank_letter' => 'Bank confirmation letter'];
+        }
+        foreach ($this->peopleById($state) as $idNumber => $person) {
+            $items['documents.id:'.$idNumber] = $person['full_name']."'s ID";
+        }
+
+        return $items;
     }
 
     public function editable(string $status): void
@@ -258,7 +347,7 @@ final class RoleApplicationCase
     public function role(string $role): void
     {
         if (! in_array($role, self::ROLES, true)) {
-            throw new CommandRejection('APPLICATION_ROLE_INVALID', 422, fieldErrors: ['role' => ['Choose Business or Auditor.']]);
+            throw new CommandRejection('APPLICATION_ROLE_INVALID', 422, fieldErrors: ['role' => ['Choose Business, Auditor or Institutional investor.']]);
         }
     }
 
@@ -278,17 +367,18 @@ final class RoleApplicationCase
     /**
      * @param  array<string, mixed>  $input
      * @param  list<string>  $industries
-     * @param  list<string>  $districts
+     * @param  array<string, list<string>>  $provinces  the districts of each province
      * @return array{0: Company, 1: array<string, list<string>>}
      */
-    private function company(array $input, string $today, array $industries, array $districts): array
+    private function company(array $input, string $today, array $industries, array $provinces): array
     {
         $text = fn (string $key, int $max = 180): string => mb_substr(trim($this->text($input[$key] ?? '')), 0, $max);
         $digits = fn (string $key): string => (string) preg_replace('/\s+/', '', $this->text($input[$key] ?? ''));
         $company = ['legal_name' => $text('legal_name'), 'rdb_code' => $digits('rdb_code'), 'tin' => $digits('tin'),
             'company_type' => $text('company_type', 40), 'incorporation_date' => $text('incorporation_date', 10), 'industry' => $text('industry', 60),
-            'district' => $text('district', 60), 'registered_address' => $text('registered_address', 255), 'phone' => $text('phone', 32)];
-        $errors = [];
+            'province' => '', 'district' => '', 'sector' => '', 'cell' => '', 'street' => '', 'phone' => $text('phone', 32)];
+        [$address, $errors] = RwandaAddress::fromInput($input, $provinces, 'company.');
+        $company = [...$company, ...$address];
         if ($company['legal_name'] === '') {
             $errors['company.legal_name'] = ['Enter the company’s registered name, as on the RDB certificate.'];
         }
@@ -307,17 +397,17 @@ final class RoleApplicationCase
         if (! in_array($company['industry'], $industries, true)) {
             $errors['company.industry'] = ['Choose the sector.'];
         }
-        if (! in_array($company['district'], $districts, true)) {
-            $errors['company.district'] = ['Choose the district of the registered office.'];
-        }
-        if ($company['registered_address'] === '') {
-            $errors['company.registered_address'] = ['Enter the registered office address.'];
-        }
-        if (preg_match('/^\+?[0-9 ]{9,20}$/D', $company['phone']) !== 1) {
+        if (! self::rwandanPhone($company['phone'])) {
             $errors['company.phone'] = ['Enter the company phone number, for example +250 788 000 000.'];
         }
 
         return [$company, $errors];
+    }
+
+    /** A Rwandan number: +250 or 250 then nine digits, or 0 then nine digits, spaces allowed (QA 24 Nov 2026). */
+    private static function rwandanPhone(string $phone): bool
+    {
+        return preg_match('/^(\+?250|0)[0-9]{9}$/D', str_replace(' ', '', $phone)) === 1;
     }
 
     /** @return array{0: Representative, 1: array<string, list<string>>} */
@@ -331,7 +421,7 @@ final class RoleApplicationCase
         if ($representative['title'] === '') {
             $errors['representative.title'] = ['Enter your role at the company, for example Managing Director.'];
         }
-        if (preg_match('/^\+?[0-9 ]{9,20}$/D', $representative['phone']) !== 1) {
+        if (! self::rwandanPhone($representative['phone'])) {
             $errors['representative.phone'] = ['Enter your phone number, for example +250 788 000 000.'];
         }
         if (! $representative['authorised']) {
@@ -350,10 +440,24 @@ final class RoleApplicationCase
             'id_number' => $person['id_number'], 'nationality' => $person['nationality']], $people), $errors];
     }
 
-    /** @return array{0: list<Owner>, 1: array<string, list<string>>} */
-    private function owners(mixed $input): array
+    /**
+     * Owners, each either one of the directors (picked from them, so the same name and ID) or someone
+     * who isn't a director (#761). An owner typed with a director's ID number under another name is
+     * the same ID claimed by two people, so it is refused.
+     *
+     * @param  list<Person>  $directors
+     * @return array{0: list<Owner>, 1: array<string, list<string>>}
+     */
+    private function owners(mixed $input, array $directors, bool $noMajorOwner = false): array
     {
-        [$people, $errors] = $this->people($input, 'owners', true);
+        [$people, $errors] = $this->people($input, 'owners', true, $noMajorOwner);
+        $names = array_column($directors, 'full_name', 'id_number');
+        foreach ($people as $index => $person) {
+            $director = $names[$person['id_number']] ?? null;
+            if ($director !== null && mb_strtolower($director) !== mb_strtolower($person['full_name']) && ! isset($errors['owners.'.$index.'.id_number'])) {
+                $errors['owners.'.$index.'.id_number'] = ['This ID number is the director '.$director.'’s. Pick them from the directors instead.'];
+            }
+        }
 
         return [array_map(fn (array $person): array => ['full_name' => $person['full_name'], 'id_type' => $person['id_type'],
             'id_number' => $person['id_number'], 'nationality' => $person['nationality'], 'ownership_pct' => $person['ownership_pct'] ?? '',
@@ -361,16 +465,32 @@ final class RoleApplicationCase
     }
 
     /**
+     * The sectors a company may be recorded under: an institution may also be in financial services.
+     *
+     * @param  list<string>  $industries
+     * @return list<string>
+     */
+    private function sectorsFor(string $role, array $industries): array
+    {
+        return $role === 'institution' ? [...$industries, self::FINANCIAL_SERVICES] : $industries;
+    }
+
+    /**
      * Directors (at least one) or owners of 25% or more (at least one, their shares adding up to no more
-     * than 100%), each with a valid ID number.
+     * than 100%), each with a valid ID number. An institution that has said no one owns 25% or more lists no
+     * owners at all.
      *
      * @return array{0: list<array{full_name: string, id_type: 'national_id'|'passport', id_number: string, nationality: string, ownership_pct?: string, pep?: bool}>, 1: array<string, list<string>>}
      */
-    private function people(mixed $input, string $field, bool $owners): array
+    private function people(mixed $input, string $field, bool $owners, bool $noneRequired = false): array
     {
         $rows = is_array($input) ? array_values(array_filter($input, 'is_array')) : [];
         $errors = [];
-        if ($rows === []) {
+        if ($rows !== [] && $noneRequired) {
+            // A declaration that no one owns 25% and a listed 25% owner contradict each other (#801 review).
+            return [[], [$field => ['You said no one owns or controls 25% or more. Remove the owners listed, or untick that box.']]];
+        }
+        if ($rows === [] && ! $noneRequired) {
             $errors[$field] = [$owners ? 'Add every person who owns or controls 25% or more of the company.' : 'Add at least one director.'];
         }
         if (count($rows) > self::MAX_PEOPLE) {
@@ -402,7 +522,9 @@ final class RoleApplicationCase
                 $share = trim($this->text($row['ownership_pct'] ?? ''));
                 $person['ownership_pct'] = mb_substr($share, 0, 8);
                 $person['pep'] = filter_var($row['pep'] ?? false, FILTER_VALIDATE_BOOLEAN);
-                if (! is_numeric($share) || (float) $share < 25 || (float) $share > 100) {
+                // Plain digits with an optional decimal part, the grammar the form accepts: is_numeric
+                // would also take 3e1 or +25, which the form flags (#775 review).
+                if (preg_match('/^\d+(\.\d+)?$/D', $share) !== 1 || (float) $share < 25 || (float) $share > 100) {
                     $errors[$at.'ownership_pct'] = ['List owners of 25% or more. Enter their share between 25 and 100.'];
                 } else {
                     $total += (float) $share;
@@ -443,11 +565,12 @@ final class RoleApplicationCase
 
     /**
      * @param  array<string, mixed>  $input
-     * @param  list<string>  $districts
+     * @param  array<string, list<string>>  $provinces  the districts of each province
      * @return array{0: Coverage, 1: array<string, list<string>>}
      */
-    private function coverage(array $input, array $districts): array
+    private function coverage(array $input, array $provinces): array
     {
+        $districts = array_merge(...array_values($provinces));
         $chosen = is_array($input['districts'] ?? null) ? array_values(array_unique(array_filter($input['districts'], 'is_string'))) : [];
         $coverage = ['districts' => array_values(array_intersect($chosen, $districts)),
             'no_conflicts' => filter_var($input['no_conflicts'] ?? false, FILTER_VALIDATE_BOOLEAN),
@@ -455,7 +578,7 @@ final class RoleApplicationCase
             'ethics' => filter_var($input['ethics'] ?? false, FILTER_VALIDATE_BOOLEAN)];
         $errors = [];
         if ($coverage['districts'] === [] || count($coverage['districts']) !== count($chosen)) {
-            $errors['coverage.districts'] = ['Choose the districts you can cover.'];
+            $errors['coverage.districts'] = ['Choose the districts you accept audits in.'];
         }
         foreach (['no_conflicts' => 'Confirm you have no conflict with a business raising on Rozine.',
             'will_declare' => 'Confirm you will declare any new conflict before an audit.',
@@ -466,6 +589,51 @@ final class RoleApplicationCase
         }
 
         return [$coverage, $errors];
+    }
+
+    /**
+     * The institution's type, its monthly distribution commitment (at least RWF 30,000,000), the bank
+     * account in its own registered name, and its two declarations: it automates the distribution, and
+     * it sets its own rules because Rozine recommends no business (Robert, 26 Nov 2026).
+     *
+     * @param  array<string, mixed>  $input
+     * @return array{0: Institution, 1: array<string, list<string>>}
+     */
+    private function institution(array $input, string $legalName): array
+    {
+        $text = fn (string $key, int $max): string => mb_substr(trim($this->text($input[$key] ?? '')), 0, $max);
+        $institution = ['type' => $text('type', 40), 'monthly_commitment' => (string) preg_replace('/[\s,]+/', '', $text('monthly_commitment', 20)),
+            'bank_name' => $text('bank_name', 80), 'account_name' => $text('account_name', 180),
+            'account_number' => (string) preg_replace('/[\s-]+/', '', $text('account_number', 40)),
+            'automates' => filter_var($input['automates'] ?? false, FILTER_VALIDATE_BOOLEAN),
+            'own_rules' => filter_var($input['own_rules'] ?? false, FILTER_VALIDATE_BOOLEAN)];
+        $errors = [];
+        if (! in_array($institution['type'], InstitutionalInvestorTerms::TYPES, true)) {
+            $errors['institution.type'] = ['Choose the type of institution.'];
+        }
+        $amount = $institution['monthly_commitment'];
+        if (preg_match('/^[1-9][0-9]{0,12}$/D', $amount) === 1 && (int) $amount > InstitutionalInvestorTerms::MAX_MONTHLY_COMMITMENT) {
+            $errors['institution.monthly_commitment'] = [sprintf('The most the form takes is RWF %s a month.', number_format(InstitutionalInvestorTerms::MAX_MONTHLY_COMMITMENT))];
+        } elseif (preg_match('/^[1-9][0-9]{0,12}$/D', $amount) !== 1 || (int) $amount < $this->minimumMonthlyCommitment) {
+            $errors['institution.monthly_commitment'] = [sprintf('Institutions commit to distributing at least RWF %s a month.', number_format($this->minimumMonthlyCommitment))];
+        }
+        if ($institution['bank_name'] === '') {
+            $errors['institution.bank_name'] = ['Enter the bank that holds the institution’s account.'];
+        }
+        if (! InstitutionalInvestorTerms::accountNameMatches($institution['account_name'], $legalName)) {
+            $errors['institution.account_name'] = ['The account must be in the institution’s registered name, exactly as on the RDB certificate.'];
+        }
+        if (preg_match('/^[0-9]{6,20}$/D', $institution['account_number']) !== 1) {
+            $errors['institution.account_number'] = ['Enter the account number, 6 to 20 digits.'];
+        }
+        if (! $institution['automates']) {
+            $errors['institution.automates'] = ['Confirm the institution will distribute this amount every month through Auto-Deploy.'];
+        }
+        if (! $institution['own_rules']) {
+            $errors['institution.own_rules'] = ['Confirm the institution sets its own investing rules. Rozine does not recommend businesses.'];
+        }
+
+        return [$institution, $errors];
     }
 
     private function pastDate(string $date, string $today): bool

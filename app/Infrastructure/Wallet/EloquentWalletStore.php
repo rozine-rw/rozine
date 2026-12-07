@@ -6,6 +6,7 @@ namespace App\Infrastructure\Wallet;
 
 use App\Application\Business\Contracts\CampaignTitles;
 use App\Application\Identity\AuthorizeActiveRole;
+use App\Application\Identity\Contracts\AccountFreezes;
 use App\Application\Identity\Contracts\PartyNotices;
 use App\Application\Operations\Contracts\CanonicalJson;
 use App\Application\Operations\Contracts\ChangeFeed;
@@ -76,7 +77,7 @@ final class EloquentWalletStore implements WalletStore
     public function __construct(private AuthorizeActiveRole $authority, private OperationJournal $journal, private CanonicalJson $json,
         private DepositProvider $provider, private SyntheticWalletGuard $guard, private ChangeFeed $changes, private SyntheticDepositAdmission $admission,
         private PartyNotices $notices, private PrimaryPurchaseIndex $purchases, private OperationRecords $operations,
-        private WithdrawalProvider $payouts, private CampaignTitles $titles) {}
+        private WithdrawalProvider $payouts, private CampaignTitles $titles, private AccountFreezes $freezes) {}
 
     /**
      * @param  array{currency: string, amount: string}  $amount
@@ -116,7 +117,7 @@ final class EloquentWalletStore implements WalletStore
     }
 
     /**
-     * @param  array{kind?: string|null, amount?: string|null, movement?: string|null, period?: string|null, before?: string|null, receipt?: string|null}  $query
+     * @param  array{kind?: string|null, amount?: string|null, movement?: string|null, period?: string|null, before?: string|null, receipt?: string|null, source?: string|null}  $query
      * @return array<string, mixed>
      */
     public function page(int $userId, ?int $contextRevision, array $query): array
@@ -131,6 +132,7 @@ final class EloquentWalletStore implements WalletStore
             $terms = $this->withdrawalTerms();
             $canWithdraw = $terms !== null && $methods->isNotEmpty() && ! $this->withdrawalBlocked($partyId) && $this->admission->admitsInvestor($partyId);
             $kind = in_array($query['kind'] ?? null, ['deposit', 'withdraw'], true) ? $query['kind'] : null;
+            $source = ($query['source'] ?? null) === 'sale_proceeds' ? 'sale_proceeds' : 'main';
             $deposits = $wallet === null ? [] : $this->deposits($wallet);
             $movement = ($query['movement'] ?? null) === 'internal' ? 'internal' : 'external';
             $period = in_array($query['period'] ?? null, WalletStore::HISTORY_PERIODS, true) ? (string) $query['period'] : 'all';
@@ -142,16 +144,17 @@ final class EloquentWalletStore implements WalletStore
             };
 
             return ['identity_context_revision' => $identity['context_revision'],
-                'allowed_actions' => array_keys(array_filter(['wallet.deposit' => $canDeposit, 'wallet.withdraw' => $canWithdraw])),
-                'wallet' => $this->balances($wallet, $cases->first()?->effective_at->toIso8601String()),
+                'allowed_actions' => array_keys(array_filter(['wallet.deposit' => $canDeposit, 'wallet.withdraw' => $canWithdraw,
+                    'wallet.move_sale_proceeds' => $wallet !== null && ! $this->available($wallet->id, 'investor_sale_proceeds')->isZero()])),
+                'wallet' => $this->balances($wallet, $cases->first()?->effective_at->toIso8601String() ?? $this->freezes->current($partyId)['at'] ?? null),
                 'funding' => ['kind' => $kind, 'policy' => $policy === null ? null : [
                     'version' => $policy['terms']->version, 'synthetic' => $policy['terms']->synthetic, 'fee' => $policy['terms']->fee->money(),
                     'minimum' => $policy['terms']->minimum?->money(), 'maximum' => $policy['terms']->maximum?->money()],
                     'methods' => $methods->map(fn (InvestorFundingMethod $method): array => $this->method($method))->values()->all(), 'picks' => [],
                     'quote' => $this->quote($policy, $methods->isNotEmpty(), $kind, $query['amount'] ?? null),
                     'withdrawal' => $terms === null ? null : ['version' => WithdrawalTerms::VERSION, 'minimum' => $terms->minimum()->money(),
-                        'maximum' => $terms->maximum()->money(), 'charge' => $terms->providerCharge->money(),
-                        'quote' => $kind === 'withdraw' ? $this->withdrawalQuote($terms, $wallet, $methods->isNotEmpty(), $query['amount'] ?? null) : null]],
+                        'maximum' => $terms->maximum()->money(), 'charge' => $terms->providerCharge->money(), 'source' => $source,
+                        'quote' => $kind === 'withdraw' ? $this->withdrawalQuote($terms, $wallet, $methods->isNotEmpty(), $query['amount'] ?? null, self::bucketOf($source)) : null]],
                 'holds' => $this->purchases->activeHolds($partyId), 'deposits' => $deposits,
                 'withdrawals' => $wallet === null ? [] : $this->withdrawals($wallet), 'history' => ['movement' => $movement, 'period' => $period, ...$history],
                 'receipt' => $wallet === null ? null : $this->openedReceipt($wallet, $query['receipt'] ?? null)];
@@ -358,13 +361,14 @@ final class EloquentWalletStore implements WalletStore
         $final = WalletProviderEvent::query()->where('disposition', 'applied')->whereIn('state', ['succeeded', 'failed'])->select('intent_id');
         $pending = $wallet === null ? '0' : (string) WalletDepositIntent::query()->where('wallet_id', $wallet->id)->whereNotIn('id', $final)
             ->selectRaw('coalesce(sum(amount), 0)::text AS pending')->value('pending');
-        $balance = new WalletBalance($bucket('available'), $bucket('held'), $bucket('committed'), WalletMoney::of($pending));
+        $balance = new WalletBalance($bucket('available'), $bucket('held'), $bucket('committed'), WalletMoney::of($pending), $bucket('sale_proceeds'));
 
         return ['revision' => $wallet === null ? 0 : LedgerEntry::query()->where('wallet_id', $wallet->id)->count(),
             'status' => $restrictedSince === null ? 'active' : 'restricted',
             'restriction' => $restrictedSince === null ? null : ['code' => 'RESTRICTION_ACTIVE', 'since' => $restrictedSince],
             'total' => $balance->total()->money(), 'breakdown' => ['available' => $balance->available->money(), 'held' => $balance->held->money(),
-                'committed' => $balance->committed->money()], 'pending_deposits' => $balance->pendingDeposits->money(),
+                'committed' => $balance->committed->money()], 'sale_proceeds' => ($balance->saleProceeds ?? WalletMoney::zero())->money(),
+            'pending_deposits' => $balance->pendingDeposits->money(),
             'pending_withdrawals' => $bucket('withdrawing')->money()];
     }
 
@@ -403,12 +407,13 @@ final class EloquentWalletStore implements WalletStore
             ->orderByDesc('id')->limit(20)->get();
         $credits = WalletDepositCredit::query()->whereIn('intent_id', $intents->pluck('id'))->get()->keyBy('intent_id');
         $methods = InvestorFundingMethod::query()->whereIn('id', $intents->pluck('method_id'))->get()->keyBy('id');
-        $deposits = $intents->map(function (WalletDepositIntent $intent) use ($credits, $methods): array {
+        $states = $this->currentStates($intents->modelKeys());
+        $deposits = $intents->map(function (WalletDepositIntent $intent) use ($credits, $methods, $states): array {
             $credit = $credits->get($intent->id);
 
             return ['id' => $intent->id, 'request_id' => $intent->request_id, 'amount' => WalletMoney::of($intent->amount)->money(),
                 'method' => $this->method($methods->get($intent->method_id) ?? throw new RuntimeException('WALLET_DEPOSIT_INTEGRITY_FAILED')), 'created_at' => $this->intentPayload($intent)['recorded_at'],
-                'state' => $this->currentState($intent->id), 'intent_receipt' => $this->intentReceipt($intent),
+                'state' => $states[$intent->id] ?? 'pending', 'intent_receipt' => $this->intentReceipt($intent),
                 'credit_receipt' => $credit === null ? null : $this->creditReceipt($credit)];
         });
 
@@ -608,16 +613,20 @@ final class EloquentWalletStore implements WalletStore
      * @param  array{currency: string, amount: string}  $amount
      * @return array<string, mixed>
      */
-    public function withdraw(int $userId, int $contextRevision, string $requestId, array $amount, string $methodId): array
+    public function withdraw(int $userId, int $contextRevision, string $requestId, array $amount, string $methodId, string $source = 'main'): array
     {
         return $this->authority->handle($userId, 'investor', null, $contextRevision,
-            function (array $identity) use ($userId, $contextRevision, $requestId, $amount, $methodId): array {
+            function (array $identity) use ($userId, $contextRevision, $requestId, $amount, $methodId, $source): array {
                 $partyId = (string) $identity['party']['id'];
                 $wallet = $this->lockWallet($partyId);
                 $input = ['identity_context_revision' => $contextRevision, 'amount' => ['currency' => $amount['currency'], 'amount' => $amount['amount']], 'method_id' => $methodId];
+                // A main-wallet withdrawal keeps its original input, so requests recorded before LED-R07 still replay as the same request.
+                if ($source !== 'main') {
+                    $input['source'] = $source;
+                }
 
                 return $this->journal->execute('party:'.$partyId, $userId, 'wallet.withdraw', $requestId, 'investor_wallet', $wallet->id, $input,
-                    function (): void {}, function (string $operationId) use ($wallet, $partyId, $userId, $requestId, $amount, $methodId): OperationResult {
+                    function (): void {}, function (string $operationId) use ($wallet, $partyId, $userId, $requestId, $amount, $methodId, $source): OperationResult {
                         $data = ['wallet_id' => $wallet->id];
                         $terms = $this->withdrawalTerms() ?? throw new CommandRejection('POLICY_INPUT_REQUIRED', data: $data);
                         if (! $this->admission->admitsInvestor($partyId)) {
@@ -628,11 +637,11 @@ final class EloquentWalletStore implements WalletStore
                             throw new CommandRejection('RESTRICTION_ACTIVE', data: $data);
                         }
                         $money = $amount['currency'] === 'RWF' ? WalletMoney::fromInput($amount['amount']) : null;
-                        $error = $money === null ? 'Enter a whole RWF amount of at most 12 digits.' : $terms->boundsError($money, $this->available($wallet->id));
+                        $error = $money === null ? 'Enter a whole RWF amount of at most 12 digits.' : $terms->boundsError($money, $this->available($wallet->id, self::bucketOf($source)));
                         if ($money === null || $error !== null) {
                             throw new CommandRejection('VALIDATION_FAILED', 422, fieldErrors: ['amount' => [(string) $error]], data: $data);
                         }
-                        $withdrawal = $this->recordWithdrawal($wallet, $method, $terms, $money, $operationId, $requestId, $userId);
+                        $withdrawal = $this->recordWithdrawal($wallet, $method, $terms, $money, $operationId, $requestId, $userId, self::bucketOf($source));
                         $this->changes->record(ChangeScope::party($partyId), 'wallet', $wallet->id);
 
                         return new OperationResult('WITHDRAWAL_RECORDED', [...$data, 'withdrawal_id' => $withdrawal->id,
@@ -641,14 +650,70 @@ final class EloquentWalletStore implements WalletStore
             });
     }
 
-    /** @return array<string, mixed> */
-    public function findWithdrawal(int $userId, int $contextRevision, string $requestId): array
+    public function moveSaleProceeds(int $userId, int $contextRevision, string $requestId, array $amount): array
     {
-        return $this->authority->handle($userId, 'investor', null, $contextRevision, function (array $identity) use ($requestId): array {
+        return $this->authority->handle($userId, 'investor', null, $contextRevision,
+            function (array $identity) use ($userId, $contextRevision, $requestId, $amount): array {
+                $partyId = (string) $identity['party']['id'];
+                $wallet = $this->lockWallet($partyId);
+                $input = ['identity_context_revision' => $contextRevision, 'amount' => ['currency' => $amount['currency'], 'amount' => $amount['amount']]];
+
+                return $this->journal->execute('party:'.$partyId, $userId, 'wallet.move_sale_proceeds', $requestId, 'investor_wallet', $wallet->id, $input,
+                    function (): void {}, function (string $operationId) use ($wallet, $userId, $requestId, $amount): OperationResult {
+                        $data = ['wallet_id' => $wallet->id];
+                        $money = $amount['currency'] === 'RWF' ? WalletMoney::fromInput($amount['amount']) : null;
+                        $proceeds = $this->available($wallet->id, 'investor_sale_proceeds');
+                        if ($money === null) {
+                            throw new CommandRejection('VALIDATION_FAILED', 422, fieldErrors: ['amount' => ['Enter a whole RWF amount of at most 12 digits.']], data: $data);
+                        }
+                        if ($money->compareTo($proceeds) > 0) {
+                            throw new CommandRejection('INSUFFICIENT_AVAILABLE_FUNDS', 422, data: [...$data, 'available' => $proceeds->money()]);
+                        }
+                        $transferId = $this->postSaleProceedsTransfer($wallet, $money, $operationId, $requestId, $userId);
+                        $this->changes->record(ChangeScope::party($wallet->party_id), 'wallet', $wallet->id);
+
+                        return new OperationResult('SALE_PROCEEDS_MOVED', [...$data, 'transfer_id' => $transferId,
+                            'receipt' => ['request_id' => strtolower($requestId), 'transfer_id' => $transferId, 'amount' => $money->money()]], 1);
+                    });
+            });
+    }
+
+    /** Records one Sale proceeds transfer and its balanced posting, from Sale proceeds to the main wallet (LED-R07). */
+    private function postSaleProceedsTransfer(InvestorWallet $wallet, WalletMoney $amount, string $operationId, string $requestId, int $userId): string
+    {
+        $recordedAt = now('UTC')->toImmutable()->startOfSecond();
+        $transferId = strtolower((string) Str::ulid());
+        DB::table('sale_proceeds_transfers')->insert(['id' => $transferId, 'wallet_id' => $wallet->id, 'party_id' => $wallet->party_id,
+            'amount' => $amount->amount(), 'operation_id' => $operationId, 'request_id' => strtolower($requestId), 'actor_user_id' => $userId,
+            'created_at' => $recordedAt]);
+        $journal = JournalEntry::saleProceedsTransfer($amount);
+        $entry = new LedgerEntry;
+        $entry->id = strtolower((string) Str::ulid());
+        $lines = array_map(fn ($line): array => ['account' => $line->account, 'direction' => $line->direction, 'amount' => $line->amount->amount()], $journal->lines);
+        $payload = ['entry_id' => $entry->id, 'wallet_id' => $wallet->id, 'kind' => $journal->kind, 'source_type' => 'sale_proceeds_transfer',
+            'source_id' => $transferId, 'operation_id' => $operationId, 'request_id' => strtolower($requestId), 'lines' => $lines,
+            'recorded_at' => $recordedAt->toIso8601String()];
+        $entry->forceFill(['wallet_id' => $wallet->id, 'kind' => $journal->kind, 'source_type' => 'sale_proceeds_transfer', 'source_id' => $transferId,
+            'origin_operation_id' => $operationId, 'currency' => 'RWF', 'payload' => $payload,
+            'sha256' => hash('sha256', $this->json->encode($payload)), 'created_at' => $recordedAt])->save();
+        foreach ($journal->lines as $line) {
+            (new LedgerLine)->forceFill(['entry_id' => $entry->id, 'account_id' => $this->account($line->account, $wallet->id),
+                'direction' => $line->direction, 'amount' => $line->amount->amount(), 'created_at' => $recordedAt])->save();
+        }
+        DB::statement('SET CONSTRAINTS ledger_entries_balanced, ledger_lines_entry_balanced IMMEDIATE');
+        DB::statement('SET CONSTRAINTS ledger_entries_balanced, ledger_lines_entry_balanced DEFERRED');
+
+        return $transferId;
+    }
+
+    /** @return array<string, mixed> */
+    public function findWithdrawal(int $userId, int $contextRevision, string $requestId, string $command = 'wallet.withdraw'): array
+    {
+        return $this->authority->handle($userId, 'investor', null, $contextRevision, function (array $identity) use ($requestId, $command): array {
             $partyId = (string) $identity['party']['id'];
             $walletId = InvestorWallet::query()->where('party_id', $partyId)->value('id');
 
-            return $this->journal->find('party:'.$partyId, 'wallet.withdraw', $requestId, function (string $type, string $id) use ($walletId): void {
+            return $this->journal->find('party:'.$partyId, $command, $requestId, function (string $type, string $id) use ($walletId): void {
                 ($type === 'investor_wallet' && $id === $walletId) || throw new CommandRejection('OPERATION_NOT_FOUND', 404);
             });
         });
@@ -769,17 +834,23 @@ final class EloquentWalletStore implements WalletStore
         return $this->guard->allowed() ? new WithdrawalTerms(WalletMoney::of($this->payouts->charge())) : null;
     }
 
-    /** Whether any current case's recorded scope covers withdrawals. The 11.4 hold always does. */
+    /** Whether a staff freeze (#812) or any current case's recorded scope covers withdrawals. The 11.4 hold always does. */
     private function withdrawalBlocked(string $partyId): bool
     {
-        return $this->currentCases($partyId)->contains(fn (InvestorAccountRestriction $case): bool => (new AccountRestriction($case->cause, $case->scope))->blocksWithdrawal());
+        return $this->freezes->isFrozen($partyId) || $this->currentCases($partyId)->contains(fn (InvestorAccountRestriction $case): bool => (new AccountRestriction($case->cause, $case->scope))->blocksWithdrawal());
     }
 
-    /** The wallet's spendable balance, from its postings. */
-    private function available(string $walletId): WalletMoney
+    /** The ledger bucket a withdrawal source names: the main wallet, or the Sale proceeds wallet (LED-R07). */
+    private static function bucketOf(string $source): string
+    {
+        return $source === 'sale_proceeds' ? 'investor_sale_proceeds' : 'investor_available';
+    }
+
+    /** The wallet's spendable balance in one bucket (the main wallet unless named), from its postings. */
+    private function available(string $walletId, string $bucket = 'investor_available'): WalletMoney
     {
         $sums = DB::table('ledger_lines')->join('ledger_accounts', 'ledger_accounts.id', '=', 'ledger_lines.account_id')
-            ->where('ledger_accounts.wallet_id', $walletId)->where('ledger_accounts.kind', 'investor_available')
+            ->where('ledger_accounts.wallet_id', $walletId)->where('ledger_accounts.kind', $bucket)
             ->selectRaw("coalesce(sum(ledger_lines.amount) FILTER (WHERE ledger_lines.direction = 'credit'), 0)::text AS credits,
                 coalesce(sum(ledger_lines.amount) FILTER (WHERE ledger_lines.direction = 'debit'), 0)::text AS debits")->first();
 
@@ -790,7 +861,7 @@ final class EloquentWalletStore implements WalletStore
      * Records the withdrawal with its hold and its queued dispatch. The hold is checked here, before
      * commit, so an overdraw surfaces as the refusal it is.
      */
-    private function recordWithdrawal(InvestorWallet $wallet, InvestorFundingMethod $method, WithdrawalTerms $terms, WalletMoney $amount, string $operationId, string $requestId, int $userId): WalletWithdrawal
+    private function recordWithdrawal(InvestorWallet $wallet, InvestorFundingMethod $method, WithdrawalTerms $terms, WalletMoney $amount, string $operationId, string $requestId, int $userId, string $bucket): WalletWithdrawal
     {
         $reference = 'syw_'.bin2hex(random_bytes(20));
         $withdrawal = new WalletWithdrawal;
@@ -800,10 +871,13 @@ final class EloquentWalletStore implements WalletStore
             'request_id' => strtolower($requestId), 'method_id' => $method->id, 'terms_version' => WithdrawalTerms::VERSION,
             'amount' => $amount->amount(), 'provider_charge' => $terms->providerCharge->amount(), 'received' => $terms->received($amount)->amount(),
             'currency' => 'RWF', 'provider' => $this->payouts->name(), 'actor_user_id' => $userId, 'recorded_at' => $recordedAt->toIso8601String()];
+        if ($bucket !== 'investor_available') {
+            $payload['source_bucket'] = $bucket;
+        }
         $withdrawal->forceFill(['wallet_id' => $wallet->id, 'party_id' => $wallet->party_id, 'method_id' => $method->id, 'operation_id' => $operationId,
             'request_id' => $payload['request_id'], 'terms_version' => WithdrawalTerms::VERSION, 'amount' => $payload['amount'],
             'provider_charge' => $payload['provider_charge'], 'received' => $payload['received'], 'currency' => 'RWF', 'provider' => $payload['provider'],
-            'provider_reference' => $reference, 'provider_reference_sha256' => hash('sha256', $reference), 'payload' => $payload,
+            'provider_reference' => $reference, 'provider_reference_sha256' => hash('sha256', $reference), 'payload' => $payload, 'source_bucket' => $bucket,
             'sha256' => hash('sha256', $this->json->encode($payload)), 'created_at' => $recordedAt])->save();
         $this->postWithdrawal($withdrawal, 'withdrawal_hold', null);
         (new WalletWithdrawalDispatch)->forceFill(['withdrawal_id' => $withdrawal->id, 'phase' => 'queued', 'created_at' => $recordedAt])->save();
@@ -814,7 +888,7 @@ final class EloquentWalletStore implements WalletStore
     /** Posts one balanced withdrawal movement of the withdrawal's whole amount and seals it at once. */
     private function postWithdrawal(WalletWithdrawal $withdrawal, string $kind, ?WalletWithdrawalEvent $event): LedgerEntry
     {
-        $journal = JournalEntry::withdrawal($kind, WalletMoney::of($withdrawal->amount));
+        $journal = JournalEntry::withdrawal($kind, WalletMoney::of($withdrawal->amount), $withdrawal->source_bucket);
         $recordedAt = now('UTC')->toImmutable()->startOfSecond();
         $entry = new LedgerEntry;
         $entry->id = strtolower((string) Str::ulid());
@@ -1061,7 +1135,7 @@ final class EloquentWalletStore implements WalletStore
      *
      * @return array<string, mixed>|null
      */
-    private function withdrawalQuote(?WithdrawalTerms $terms, ?InvestorWallet $wallet, bool $hasMethod, ?string $amount): ?array
+    private function withdrawalQuote(?WithdrawalTerms $terms, ?InvestorWallet $wallet, bool $hasMethod, ?string $amount, string $bucket): ?array
     {
         if ($amount === null || $amount === '' || $terms === null) {
             return null;
@@ -1070,7 +1144,7 @@ final class EloquentWalletStore implements WalletStore
         if ($money === null) {
             return ['amount' => WalletMoney::zero()->money(), 'charge' => $terms->providerCharge->money(), 'received' => WalletMoney::zero()->money(), 'refusal' => 'VALIDATION_FAILED'];
         }
-        $available = $wallet === null ? WalletMoney::zero() : $this->available($wallet->id);
+        $available = $wallet === null ? WalletMoney::zero() : $this->available($wallet->id, $bucket);
         $refusal = match (true) {
             ! $hasMethod => 'WITHDRAWAL_METHOD_UNVERIFIED',
             $terms->boundsError($money, $available) === null => null,
@@ -1137,10 +1211,10 @@ final class EloquentWalletStore implements WalletStore
             ->where(fn ($query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', now()))->orderBy('effective_at')->orderBy('id')->get();
     }
 
-    /** Whether any current case's recorded scope covers deposits. The 11.4 hold never does. */
+    /** Whether a staff freeze (#812) or any current case's recorded scope covers deposits. The 11.4 hold never does. */
     private function depositBlocked(string $partyId): bool
     {
-        return $this->currentCases($partyId)->contains(fn (InvestorAccountRestriction $case): bool => (new AccountRestriction($case->cause, $case->scope))->blocksDeposit());
+        return $this->freezes->isFrozen($partyId) || $this->currentCases($partyId)->contains(fn (InvestorAccountRestriction $case): bool => (new AccountRestriction($case->cause, $case->scope))->blocksDeposit());
     }
 
     /** @param Policy $policy */
@@ -1175,6 +1249,27 @@ final class EloquentWalletStore implements WalletStore
 
         return (clone $applied)->whereIn('state', ['succeeded', 'failed'])->value('state')
             ?? $applied->orderByDesc('created_at')->orderByDesc('id')->value('state') ?? 'pending';
+    }
+
+    /**
+     * The provider state of each listed intent in one read, decided as {@see currentState()} decides it.
+     *
+     * @param  array<int, array-key>  $intentIds
+     * @return array<string, string>
+     */
+    private function currentStates(array $intentIds): array
+    {
+        $states = [];
+        $applied = WalletProviderEvent::query()->whereIn('intent_id', $intentIds)->where('disposition', 'applied')
+            ->orderByDesc('created_at')->orderByDesc('id')->get(['intent_id', 'state']);
+        foreach ($applied as $event) {
+            $final = in_array($event->state, ['succeeded', 'failed'], true);
+            if (! isset($states[$event->intent_id]) || ($final && ! in_array($states[$event->intent_id], ['succeeded', 'failed'], true))) {
+                $states[$event->intent_id] = $event->state;
+            }
+        }
+
+        return $states;
     }
 
     /**

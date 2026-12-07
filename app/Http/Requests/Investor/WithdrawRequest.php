@@ -6,7 +6,10 @@ namespace App\Http\Requests\Investor;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-/** `wallet.withdraw` input only. Party, wallet, terms, provider charge and provider are resolved on the server. */
+/**
+ * `wallet.withdraw` input only: `source` names the main wallet (the default) or the Sale proceeds
+ * wallet (LED-R07). Party, wallet, terms, provider charge and provider are resolved on the server.
+ */
 class WithdrawRequest extends FormRequest
 {
     public function authorize(): bool
@@ -20,6 +23,7 @@ class WithdrawRequest extends FormRequest
     {
         return ['request_id' => ['required', 'uuid'], 'identity_context_revision' => ['required', 'integer', 'min:0'],
             'amount' => ['required', 'array:currency,amount'], 'amount.currency' => ['required', 'string', 'in:RWF'],
-            'amount.amount' => ['required', 'string', 'regex:/^[0-9]{1,15}$/D'], 'method_id' => ['required', 'ulid']];
+            'amount.amount' => ['required', 'string', 'regex:/^[0-9]{1,15}$/D'], 'method_id' => ['required', 'ulid'],
+            'source' => ['sometimes', 'string', 'in:main,sale_proceeds']];
     }
 }

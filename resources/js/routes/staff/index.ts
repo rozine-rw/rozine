@@ -3,10 +3,15 @@ import audit from './audit'
 import disbursements from './disbursements'
 import applications from './applications'
 import notes from './notes'
+import audits from './audits'
 import reports from './reports'
+import policies from './policies'
 import sections from './sections'
+import accounts from './accounts'
+import partnerPay from './partner-pay'
 import investors from './investors'
 import users from './users'
+import institutions from './institutions'
 import businesses from './businesses'
 import auditors from './auditors'
 import staff from './staff'
@@ -15,19 +20,26 @@ import reconciliation from './reconciliation'
 import messaging from './messaging'
 import ledger from './ledger'
 import exceptions from './exceptions'
+import secondary from './secondary'
 import primaryMarket from './primary-market'
+import marketBalance from './market-balance'
 import payments from './payments'
+import repayments from './repayments'
+import arrears from './arrears'
 import coverage from './coverage'
 import accessRequests from './access-requests'
 import complaints from './complaints'
 import systemHealth from './system-health'
+import mapPerks from './map-perks'
+import raiseFlow from './raise-flow'
+import sandboxMeasures from './sandbox-measures'
 import roleApplications from './role-applications'
 import investorVerifications from './investor-verifications'
 import stagingMailTesters from './staging-mail-testers'
 import changes from './changes'
 /**
 * @see \App\Http\Controllers\StaffDashboardController::__invoke
-* @see app/Http/Controllers/StaffDashboardController.php:24
+* @see app/Http/Controllers/StaffDashboardController.php:26
 * @route '/admin/dashboard'
 */
 export const dashboard = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -42,7 +54,7 @@ dashboard.definition = {
 
 /**
 * @see \App\Http\Controllers\StaffDashboardController::__invoke
-* @see app/Http/Controllers/StaffDashboardController.php:24
+* @see app/Http/Controllers/StaffDashboardController.php:26
 * @route '/admin/dashboard'
 */
 dashboard.url = (options?: RouteQueryOptions) => {
@@ -51,7 +63,7 @@ dashboard.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\StaffDashboardController::__invoke
-* @see app/Http/Controllers/StaffDashboardController.php:24
+* @see app/Http/Controllers/StaffDashboardController.php:26
 * @route '/admin/dashboard'
 */
 dashboard.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -61,7 +73,7 @@ dashboard.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\StaffDashboardController::__invoke
-* @see app/Http/Controllers/StaffDashboardController.php:24
+* @see app/Http/Controllers/StaffDashboardController.php:26
 * @route '/admin/dashboard'
 */
 dashboard.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -71,7 +83,7 @@ dashboard.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\StaffDashboardController::__invoke
-* @see app/Http/Controllers/StaffDashboardController.php:24
+* @see app/Http/Controllers/StaffDashboardController.php:26
 * @route '/admin/dashboard'
 */
 const dashboardForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -81,7 +93,7 @@ const dashboardForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> 
 
 /**
 * @see \App\Http\Controllers\StaffDashboardController::__invoke
-* @see app/Http/Controllers/StaffDashboardController.php:24
+* @see app/Http/Controllers/StaffDashboardController.php:26
 * @route '/admin/dashboard'
 */
 dashboardForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -91,7 +103,7 @@ dashboardForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =>
 
 /**
 * @see \App\Http\Controllers\StaffDashboardController::__invoke
-* @see app/Http/Controllers/StaffDashboardController.php:24
+* @see app/Http/Controllers/StaffDashboardController.php:26
 * @route '/admin/dashboard'
 */
 dashboardForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -111,10 +123,15 @@ const staffNamespace = {
     disbursements: Object.assign(disbursements, disbursements),
     applications: Object.assign(applications, applications),
     notes: Object.assign(notes, notes),
+    audits: Object.assign(audits, audits),
     reports: Object.assign(reports, reports),
+    policies: Object.assign(policies, policies),
     sections: Object.assign(sections, sections),
+    accounts: Object.assign(accounts, accounts),
+    partnerPay: Object.assign(partnerPay, partnerPay),
     investors: Object.assign(investors, investors),
     users: Object.assign(users, users),
+    institutions: Object.assign(institutions, institutions),
     businesses: Object.assign(businesses, businesses),
     auditors: Object.assign(auditors, auditors),
     dashboard: Object.assign(dashboard, dashboard),
@@ -124,12 +141,19 @@ const staffNamespace = {
     messaging: Object.assign(messaging, messaging),
     ledger: Object.assign(ledger, ledger),
     exceptions: Object.assign(exceptions, exceptions),
+    secondary: Object.assign(secondary, secondary),
     primaryMarket: Object.assign(primaryMarket, primaryMarket),
+    marketBalance: Object.assign(marketBalance, marketBalance),
     payments: Object.assign(payments, payments),
+    repayments: Object.assign(repayments, repayments),
+    arrears: Object.assign(arrears, arrears),
     coverage: Object.assign(coverage, coverage),
     accessRequests: Object.assign(accessRequests, accessRequests),
     complaints: Object.assign(complaints, complaints),
     systemHealth: Object.assign(systemHealth, systemHealth),
+    mapPerks: Object.assign(mapPerks, mapPerks),
+    raiseFlow: Object.assign(raiseFlow, raiseFlow),
+    sandboxMeasures: Object.assign(sandboxMeasures, sandboxMeasures),
     roleApplications: Object.assign(roleApplications, roleApplications),
     investorVerifications: Object.assign(investorVerifications, investorVerifications),
     stagingMailTesters: Object.assign(stagingMailTesters, stagingMailTesters),

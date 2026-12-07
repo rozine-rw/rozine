@@ -3,6 +3,7 @@ import { FileText } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { InvestorAuthFrame } from '@/components/investor/auth/auth-frame';
+import { RailNote, StepRail } from '@/components/investor/auth/step-rail';
 import { ErrorBanner } from '@/components/rozine/form';
 import { Icon } from '@/components/rozine/icon';
 import { UploadStatus } from '@/components/rozine/upload-status';
@@ -493,6 +494,70 @@ export default function InvestorVerification(props: InvestorVerificationProps) {
     );
 }
 
+/** One row of the review: its label, and what the person entered or uploaded. */
+type ReviewRow = { label: string; value: ReactNode };
+
+/** One step's answers on the review, with the way back to change them. */
+function ReviewSection({
+    title,
+    rows,
+    onEdit,
+}: {
+    title: string;
+    rows: ReviewRow[];
+    onEdit: () => void;
+}) {
+    const { t } = useTranslation();
+
+    return (
+        <section
+            aria-label={title}
+            className="rounded-2xl border border-rz-border bg-rz-surface p-4"
+        >
+            <div className="flex items-center justify-between gap-3">
+                <h2 className="text-[14px] font-semibold text-rz-ink">
+                    {title}
+                </h2>
+                <button
+                    type="button"
+                    onClick={onEdit}
+                    aria-label={t('investor.kyc.check.edit_step', {
+                        step: title,
+                    })}
+                    className="text-[12.5px] font-semibold text-rz-accent-app-text underline-offset-2 hover:underline"
+                >
+                    {t('investor.kyc.check.edit')}
+                </button>
+            </div>
+            <dl className="mt-2.5 flex flex-col gap-2.5">
+                {rows.map((row) => (
+                    <div key={row.label}>
+                        <dt className={cn(LABEL, 'mb-0.5')}>{row.label}</dt>
+                        <dd className="text-[13.5px] break-words text-rz-ink">
+                            {row.value}
+                        </dd>
+                    </div>
+                ))}
+            </dl>
+        </section>
+    );
+}
+
+/** An upload on the review: on file, or still missing. */
+function UploadValue({ state }: { state: UploadState | undefined }) {
+    const { t } = useTranslation();
+
+    return (state?.status ?? 'missing') === 'missing' ? (
+        <span className="text-rz-danger-text">
+            {t('investor.kyc.check.missing')}
+        </span>
+    ) : (
+        <span className="text-rz-positive">
+            {t('investor.kyc.check.uploaded')}
+        </span>
+    );
+}
+
 function VerificationForm({
     userId,
     ...props
@@ -500,7 +565,33 @@ function VerificationForm({
     const { t } = useTranslation();
     // A participant can step back to correct an earlier answer (for example after a rejection); the
     // server's step returns once that earlier step is saved.
-    const [viewing, setViewing] = useState<Step | null>(null);
+    // A send-back opens on the earliest step holding a flagged item (QA #766), not on the step the
+    // form had reached.
+    const [viewing, setViewing] = useState<Step | null>(() => {
+        const order: readonly Step[] =
+            props.investor_type === 'individual'
+                ? PERSONAL_STEPS
+                : ENTITY_STEPS;
+        const requested =
+            props.investor_type === 'individual'
+                ? props.requested_changes
+                : undefined;
+        const flagged = (requested?.items ?? []).map((item): Step =>
+            item.key === 'date_of_birth'
+                ? 'personal'
+                : item.key === 'selfie'
+                  ? 'liveness'
+                  : 'document',
+        );
+        const earliest = order.find((candidate) => flagged.includes(candidate));
+
+        return earliest !== undefined &&
+            order.indexOf(earliest) < order.indexOf(props.step)
+            ? earliest
+            : null;
+    });
+    /* After the last step's answers, one full review of everything before it is sent. */
+    const [reviewing, setReviewing] = useState(false);
     const [uploadError, setUploadError] = useState<string | null>(null);
     const [sending, setSending] = useState<Sending | null>(null);
     const [idNumberTouched, setIdNumberTouched] = useState(false);
@@ -513,10 +604,22 @@ function VerificationForm({
     const submitted =
         props.investor_type === 'individual' && props.status === 'submitted';
     // Sent for review, every step is done: the bar is full and nothing is left to submit.
-    const percent = submitted ? 100 : Math.round((index / 3) * 100);
-    const heading: `investor.kyc.${Step | 'review'}` = submitted
+    const percent = submitted
+        ? 100
+        : reviewing
+          ? 90
+          : Math.round((index / 3) * 100);
+    const heading: `investor.kyc.${Step | 'review' | 'check'}` = submitted
         ? 'investor.kyc.review'
-        : `investor.kyc.${step}`;
+        : reviewing
+          ? 'investor.kyc.check'
+          : `investor.kyc.${step}`;
+    /* The step whose fields show: none while the review is up, so each step shows only its own task. */
+    const shown: Step | null = reviewing ? null : step;
+    const open = (target: Step) => {
+        setReviewing(false);
+        setViewing(target);
+    };
     const form = useForm<Record<string, string | boolean | null>>(
         props.investor_type === 'individual'
             ? {
@@ -547,6 +650,12 @@ function VerificationForm({
               },
     );
     const data = form.data;
+    /* An answer on the review, or a dash where nothing has been entered yet. */
+    const answer = (key: string): string => {
+        const value = data[key];
+
+        return typeof value === 'string' && value !== '' ? value : '—';
+    };
     const set = (key: string, value: string | boolean) =>
         form.setData(key, value);
     const submission: Partial<KycSubmission> =
@@ -601,6 +710,12 @@ function VerificationForm({
             return;
         }
 
+        if (last && !reviewing) {
+            setReviewing(true);
+
+            return;
+        }
+
         form.transform((values) => ({
             ...values,
             step,
@@ -645,10 +760,37 @@ function VerificationForm({
     );
 
     return (
-        <InvestorAuthFrame title={t(`${heading}.title`)} layout="column">
+        <InvestorAuthFrame
+            title={t(`${heading}.title`)}
+            layout="workspace"
+            aside={
+                <StepRail
+                    kicker={t(
+                        props.investor_type === 'individual'
+                            ? KICKER[props.purpose ?? 'investor']
+                            : 'investor.kyc.kicker_entity',
+                    )}
+                    steps={steps.map((key) => ({
+                        key,
+                        label: t(`investor.kyc.${key}.title`),
+                    }))}
+                    current={submitted ? steps.length : index}
+                    onOpen={locked ? undefined : (key) => open(key as Step)}
+                >
+                    <RailNote
+                        title={t('kyc.rail.next_title')}
+                        body={t('kyc.rail.next_body')}
+                    />
+                    <RailNote
+                        title={t('kyc.rail.privacy_title')}
+                        body={t('kyc.rail.privacy_body')}
+                    />
+                </StepRail>
+            }
+        >
             <form
                 onSubmit={submit}
-                className="px-5 pt-[calc(env(safe-area-inset-top)+14px)] pb-10 lg:pt-14"
+                className="px-5 pt-[calc(env(safe-area-inset-top)+14px)] pb-10 lg:px-0 lg:pt-10"
             >
                 <div className="flex items-center gap-3">
                     <Link
@@ -664,7 +806,7 @@ function VerificationForm({
                         aria-valuemin={0}
                         aria-valuemax={100}
                         aria-valuenow={percent}
-                        className="h-1.5 flex-1 overflow-hidden rounded-[4px] bg-rz-border"
+                        className="h-1.5 flex-1 overflow-hidden rounded-[4px] bg-rz-border lg:invisible"
                     >
                         <div
                             className="h-full bg-[linear-gradient(90deg,#1e3aff,#17795a)] transition-[width] duration-400"
@@ -673,12 +815,12 @@ function VerificationForm({
                     </div>
                     <span
                         aria-hidden
-                        className="text-[12.5px] font-semibold text-rz-secondary"
+                        className="text-[12.5px] font-semibold text-rz-secondary lg:hidden"
                     >
                         {percent}%
                     </span>
                 </div>
-                <p className="mt-2 text-[12.5px] font-semibold tracking-[.05em] text-rz-accent-app-text uppercase">
+                <p className="mt-2 text-[12.5px] font-semibold tracking-[.05em] text-rz-accent-app-text uppercase lg:hidden">
                     {t(
                         props.investor_type === 'individual'
                             ? KICKER[props.purpose ?? 'investor']
@@ -691,10 +833,43 @@ function VerificationForm({
                 <p className="mt-1.5 text-[13.5px] text-rz-secondary">
                     {t(`${heading}.subtitle`)}
                 </p>
+                {submission.requested_changes &&
+                    submission.requested_changes.items.length > 0 &&
+                    submission.status !== 'submitted' && (
+                        <section
+                            aria-label={t('investor.kyc.requested.title')}
+                            className="mt-4 rounded-2xl border border-[#f1d9bd] bg-[#fff8ef] px-4 py-3 dark:border-[rgba(255,180,100,.3)] dark:bg-[rgba(194,102,31,.12)]"
+                        >
+                            <p className="text-[11px] font-bold tracking-[.05em] text-[#8a4b0f] uppercase dark:text-[#f0b37a]">
+                                {t('investor.kyc.requested.title')}
+                            </p>
+                            {submission.requested_changes.reason !== '' && (
+                                <p className="mt-1.5 text-[13px] text-rz-body">
+                                    “{submission.requested_changes.reason}”
+                                </p>
+                            )}
+                            <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-[13px] text-rz-body">
+                                {submission.requested_changes.items.map(
+                                    (item) => (
+                                        <li key={item.key}>
+                                            <span className="font-semibold text-rz-ink">
+                                                {item.label}
+                                            </span>
+                                            {item.note !== '' &&
+                                                `: ${item.note}`}
+                                        </li>
+                                    ),
+                                )}
+                            </ul>
+                            <p className="mt-2 text-[12px] text-rz-secondary">
+                                {t('investor.kyc.requested.still_editable')}
+                            </p>
+                        </section>
+                    )}
 
                 {props.investor_type === 'individual' &&
-                    step === 'personal' && (
-                        <div className="mt-5 flex flex-col gap-[13px]">
+                    shown === 'personal' && (
+                        <div className="mt-5 flex flex-col gap-[13px] lg:grid lg:grid-cols-2 lg:gap-x-6">
                             <div>
                                 <p className={LABEL}>
                                     {t('investor.kyc.country')}
@@ -749,7 +924,7 @@ function VerificationForm({
                     )}
 
                 {props.investor_type === 'individual' &&
-                    step === 'document' && (
+                    shown === 'document' && (
                         <>
                             <div className="mt-4">
                                 <Chips<IdDocument>
@@ -901,7 +1076,7 @@ function VerificationForm({
                     )}
 
                 {props.investor_type === 'individual' &&
-                    step === 'liveness' && (
+                    shown === 'liveness' && (
                         <Upload
                             onError={setUploadError}
                             sending={sending}
@@ -935,85 +1110,90 @@ function VerificationForm({
                         </Upload>
                     )}
                 {props.investor_type === 'individual' &&
-                    step === 'liveness' && (
+                    shown === 'liveness' && (
                         <ViewUpload
                             state={props.uploads.selfie}
                             label={t('investor.kyc.selfie_slot')}
                         />
                     )}
 
-                {props.investor_type === 'institution' && step === 'entity' && (
-                    <div className="mt-5 flex flex-col gap-[13px]">
-                        <div>
-                            <p className={LABEL}>
-                                {t('investor.kyc.entity_type')}
-                            </p>
-                            <Chips<EntityType>
-                                label={t('investor.kyc.entity_type')}
-                                options={[
-                                    'fund',
-                                    'sacco',
-                                    'treasury',
-                                    'insurer',
-                                    'pension',
-                                    'other',
-                                ]}
-                                value={data.entity_type as EntityType | null}
-                                onChange={(value) => set('entity_type', value)}
-                                render={(value) =>
-                                    t(`investor.kyc.entity.${value}`)
-                                }
-                            />
-                        </div>
-                        {text(
-                            'company_code',
-                            t('investor.kyc.company_code'),
-                            '103847291',
-                            'numeric',
-                        )}
-                        {text(
-                            'incorporated',
-                            t('investor.kyc.incorporated'),
-                            t('investor.kyc.incorporated_placeholder'),
-                        )}
-                        <Upload
-                            onError={setUploadError}
-                            sending={sending}
-                            onSending={setSending}
-                            slot="certificate"
-                            action={props.actions.upload}
-                            submission={submission}
-                            state={props.uploads.certificate}
-                            label={t('investor.kyc.certificate')}
-                            className="rounded-2xl px-3.5 py-5 text-center"
-                        >
-                            <span className="text-[22px]">
-                                <Icon
-                                    name={
-                                        props.uploads.certificate.status ===
-                                        'missing'
-                                            ? 'document'
-                                            : 'check-badge'
+                {props.investor_type === 'institution' &&
+                    shown === 'entity' && (
+                        <div className="mt-5 flex flex-col gap-[13px]">
+                            <div>
+                                <p className={LABEL}>
+                                    {t('investor.kyc.entity_type')}
+                                </p>
+                                <Chips<EntityType>
+                                    label={t('investor.kyc.entity_type')}
+                                    options={[
+                                        'fund',
+                                        'sacco',
+                                        'treasury',
+                                        'insurer',
+                                        'pension',
+                                        'other',
+                                    ]}
+                                    value={
+                                        data.entity_type as EntityType | null
+                                    }
+                                    onChange={(value) =>
+                                        set('entity_type', value)
+                                    }
+                                    render={(value) =>
+                                        t(`investor.kyc.entity.${value}`)
                                     }
                                 />
-                            </span>
-                            <span className="mt-1.5 block text-[12.5px] font-semibold text-rz-slate">
-                                {t(
-                                    props.uploads.certificate.status ===
-                                        'missing'
-                                        ? 'investor.kyc.certificate'
-                                        : 'investor.kyc.certificate_done',
-                                )}
-                            </span>
-                            <span className="mt-0.5 block text-[11px] text-rz-secondary">
-                                {t('investor.kyc.certificate_hint')}
-                            </span>
-                        </Upload>
-                    </div>
-                )}
+                            </div>
+                            {text(
+                                'company_code',
+                                t('investor.kyc.company_code'),
+                                '103847291',
+                                'numeric',
+                            )}
+                            {text(
+                                'incorporated',
+                                t('investor.kyc.incorporated'),
+                                t('investor.kyc.incorporated_placeholder'),
+                            )}
+                            <Upload
+                                onError={setUploadError}
+                                sending={sending}
+                                onSending={setSending}
+                                slot="certificate"
+                                action={props.actions.upload}
+                                submission={submission}
+                                state={props.uploads.certificate}
+                                label={t('investor.kyc.certificate')}
+                                className="rounded-2xl px-3.5 py-5 text-center"
+                            >
+                                <span className="text-[22px]">
+                                    <Icon
+                                        name={
+                                            props.uploads.certificate.status ===
+                                            'missing'
+                                                ? 'document'
+                                                : 'check-badge'
+                                        }
+                                    />
+                                </span>
+                                <span className="mt-1.5 block text-[12.5px] font-semibold text-rz-slate">
+                                    {t(
+                                        props.uploads.certificate.status ===
+                                            'missing'
+                                            ? 'investor.kyc.certificate'
+                                            : 'investor.kyc.certificate_done',
+                                    )}
+                                </span>
+                                <span className="mt-0.5 block text-[11px] text-rz-secondary">
+                                    {t('investor.kyc.certificate_hint')}
+                                </span>
+                            </Upload>
+                        </div>
+                    )}
 
                 {props.investor_type === 'institution' &&
-                    step === 'representative' && (
+                    shown === 'representative' && (
                         <div className="mt-5 flex flex-col gap-[13px]">
                             <div className="flex gap-3">
                                 {text(
@@ -1107,7 +1287,7 @@ function VerificationForm({
                     )}
 
                 {props.investor_type === 'institution' &&
-                    step === 'declarations' && (
+                    shown === 'declarations' && (
                         <div className="mt-5 flex flex-col gap-[13px]">
                             <div>
                                 <p className={LABEL}>
@@ -1160,6 +1340,194 @@ function VerificationForm({
                         </div>
                     )}
 
+                {reviewing && props.investor_type === 'individual' && (
+                    <div className="mt-5 flex flex-col gap-3">
+                        <ReviewSection
+                            title={t('investor.kyc.personal.title')}
+                            onEdit={() => open('personal')}
+                            rows={[
+                                {
+                                    label: t('investor.kyc.country'),
+                                    value: props.country,
+                                },
+                                {
+                                    label: t('investor.kyc.dob'),
+                                    value: answer('date_of_birth'),
+                                },
+                            ]}
+                        />
+                        <ReviewSection
+                            title={t('investor.kyc.document.title')}
+                            onEdit={() => open('document')}
+                            rows={[
+                                {
+                                    label: t(
+                                        'investor.signup.identity.id_type',
+                                    ),
+                                    value: t(`investor.signup.id.${idType}`),
+                                },
+                                {
+                                    label: t('investor.kyc.id_number'),
+                                    value: idNumber || '—',
+                                },
+                                ...sides.map((side) => ({
+                                    label: t(
+                                        `investor.kyc.check.${idType === 'passport' ? 'passport' : side}`,
+                                    ),
+                                    value: (
+                                        <UploadValue
+                                            state={props.uploads[side]}
+                                        />
+                                    ),
+                                })),
+                                ...(props.purpose === 'auditor'
+                                    ? [
+                                          {
+                                              label: t(
+                                                  'investor.kyc.licence.number',
+                                              ),
+                                              value: answer('licence_number'),
+                                          },
+                                          {
+                                              label: t(
+                                                  'investor.kyc.licence.expires_on',
+                                              ),
+                                              value: answer(
+                                                  'licence_expires_on',
+                                              ),
+                                          },
+                                          {
+                                              label: t(
+                                                  'investor.kyc.check.licence_certificate',
+                                              ),
+                                              value: (
+                                                  <UploadValue
+                                                      state={
+                                                          props.uploads
+                                                              .certificate
+                                                      }
+                                                  />
+                                              ),
+                                          },
+                                      ]
+                                    : []),
+                            ]}
+                        />
+                        <ReviewSection
+                            title={t('investor.kyc.liveness.title')}
+                            onEdit={() => open('liveness')}
+                            rows={[
+                                {
+                                    label: t('investor.kyc.check.selfie'),
+                                    value: (
+                                        <UploadValue
+                                            state={props.uploads.selfie}
+                                        />
+                                    ),
+                                },
+                            ]}
+                        />
+                    </div>
+                )}
+                {reviewing && props.investor_type === 'institution' && (
+                    <div className="mt-5 flex flex-col gap-3">
+                        <ReviewSection
+                            title={t('investor.kyc.entity.title')}
+                            onEdit={() => open('entity')}
+                            rows={[
+                                {
+                                    label: t('investor.kyc.entity_type'),
+                                    value:
+                                        typeof data.entity_type === 'string' &&
+                                        data.entity_type !== ''
+                                            ? t(
+                                                  `investor.kyc.entity.${data.entity_type as EntityType}`,
+                                              )
+                                            : '—',
+                                },
+                                {
+                                    label: t('investor.kyc.company_code'),
+                                    value: answer('company_code'),
+                                },
+                                {
+                                    label: t('investor.kyc.incorporated'),
+                                    value: answer('incorporated'),
+                                },
+                                {
+                                    label: t('investor.kyc.check.certificate'),
+                                    value: (
+                                        <UploadValue
+                                            state={props.uploads.certificate}
+                                        />
+                                    ),
+                                },
+                            ]}
+                        />
+                        <ReviewSection
+                            title={t('investor.kyc.representative.title')}
+                            onEdit={() => open('representative')}
+                            rows={[
+                                {
+                                    label: t('investor.kyc.rep_name'),
+                                    value: answer('representative_name'),
+                                },
+                                {
+                                    label: t('investor.kyc.rep_role'),
+                                    value: answer('representative_role'),
+                                },
+                                {
+                                    label: t('investor.kyc.rep_id'),
+                                    value: answer('representative_id'),
+                                },
+                                {
+                                    label: t('investor.kyc.check.resolution'),
+                                    value: (
+                                        <UploadValue
+                                            state={props.uploads.resolution}
+                                        />
+                                    ),
+                                },
+                                {
+                                    label: t('investor.kyc.check.selfie'),
+                                    value: (
+                                        <UploadValue
+                                            state={props.uploads.selfie}
+                                        />
+                                    ),
+                                },
+                            ]}
+                        />
+                        <ReviewSection
+                            title={t('investor.kyc.declarations.title')}
+                            onEdit={() => open('declarations')}
+                            rows={[
+                                {
+                                    label: t('investor.kyc.source'),
+                                    value:
+                                        typeof data.funds_source === 'string' &&
+                                        data.funds_source !== ''
+                                            ? t(
+                                                  `investor.kyc.funds.${data.funds_source as FundsSource}`,
+                                              )
+                                            : '—',
+                                },
+                                {
+                                    label: t('investor.kyc.commitment'),
+                                    value: answer('annual_commitment'),
+                                },
+                                {
+                                    label: t('investor.kyc.check.declarations'),
+                                    value: t(
+                                        data.aml === true &&
+                                            data.target === true
+                                            ? 'investor.kyc.check.confirmed'
+                                            : 'investor.kyc.check.not_confirmed',
+                                    ),
+                                },
+                            ]}
+                        />
+                    </div>
+                )}
                 {locked && (
                     <p
                         role="note"
@@ -1169,7 +1537,12 @@ function VerificationForm({
                     </p>
                 )}
                 {submission.status === 'rejected' &&
-                    submission.decision_reason && (
+                    submission.decision_reason &&
+                    !(
+                        (submission.requested_changes?.items.length ?? 0) > 0 &&
+                        submission.requested_changes?.reason ===
+                            submission.decision_reason
+                    ) && (
                         <div className="mt-4">
                             <ErrorBanner>
                                 {t('investor.kyc.rejected_notice', {
@@ -1197,28 +1570,38 @@ function VerificationForm({
                     </p>
                 )}
                 {!locked && (
-                    <button
-                        type="submit"
-                        disabled={form.processing || sending !== null}
-                        aria-busy={form.processing || undefined}
-                        className="mt-6 h-[52px] w-full rounded-2xl bg-rz-accent-fill text-[15px] font-semibold text-white disabled:opacity-70"
-                    >
-                        {t(
-                            last
-                                ? 'investor.kyc.submit'
-                                : 'investor.auth.continue',
+                    <div className="flex flex-col lg:mt-8 lg:flex-row-reverse lg:justify-start lg:gap-3 lg:border-t lg:border-rz-border lg:pt-6">
+                        {!locked && (
+                            <button
+                                type="submit"
+                                disabled={form.processing || sending !== null}
+                                aria-busy={form.processing || undefined}
+                                className="mt-6 h-[52px] w-full rounded-2xl bg-rz-accent-fill text-[15px] font-semibold text-white disabled:opacity-70 lg:mt-0 lg:w-auto lg:min-w-[220px] lg:px-10"
+                            >
+                                {t(
+                                    !last
+                                        ? 'investor.auth.continue'
+                                        : reviewing
+                                          ? 'investor.kyc.submit'
+                                          : 'investor.kyc.check.continue',
+                                )}
+                            </button>
                         )}
-                    </button>
-                )}
-                {index > 0 && !locked && (
-                    <button
-                        type="button"
-                        onClick={() => setViewing(steps[index - 1])}
-                        disabled={sending !== null}
-                        className="mt-3 h-[46px] w-full rounded-2xl border border-rz-border bg-rz-surface text-[14px] font-semibold text-rz-ink disabled:opacity-70"
-                    >
-                        {t('investor.kyc.previous')}
-                    </button>
+                        {(index > 0 || reviewing) && !locked && (
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    reviewing
+                                        ? setReviewing(false)
+                                        : setViewing(steps[index - 1])
+                                }
+                                disabled={sending !== null}
+                                className="mt-3 h-[46px] w-full rounded-2xl border border-rz-border bg-rz-surface text-[14px] font-semibold text-rz-ink disabled:opacity-70 lg:mt-0 lg:h-[52px] lg:w-auto lg:min-w-[160px] lg:px-8"
+                            >
+                                {t('investor.kyc.previous')}
+                            </button>
+                        )}
+                    </div>
                 )}
             </form>
         </InvestorAuthFrame>

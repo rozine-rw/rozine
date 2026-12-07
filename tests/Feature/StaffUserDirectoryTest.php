@@ -94,7 +94,7 @@ test('every account is listed with its roles, KYC state and basics, and the chip
                 ['key' => 'kyc_verified', 'value' => ['kind' => 'percent', 'value' => '16']],
                 ['key' => 'awaiting_kyc', 'value' => ['kind' => 'count', 'value' => 1]]])
             ->where('chips', fn (Collection $chips): bool => $chips->pluck('count', 'key')->all()
-                === ['all' => 6, 'investor' => 2, 'business' => 2, 'auditor' => 1, 'staff' => 1, 'no_role' => 1])
+                === ['all' => 6, 'investor' => 2, 'institution' => 0, 'business' => 2, 'auditor' => 1, 'staff' => 1, 'no_role' => 1])
             ->where('chips.0', ['key' => 'all', 'count' => 6, 'link' => ['url' => '/admin/users', 'method' => 'get'], 'active' => true])
             ->where('filters', [['key' => 'kyc', 'value' => 'any', 'options' => ['any', 'verified', 'in_review', 'in_progress', 'rejected', 'not_started']],
                 ['key' => 'sort', 'value' => 'newest', 'options' => ['newest', 'oldest', 'name']]])
@@ -184,7 +184,7 @@ test("an account's drawer shows its roles, identity, sign-in security, access re
             ->where('user.links.close', ['url' => '/admin/users?role=investor', 'method' => 'get'])
             ->where('user.links.investor', ['url' => '/admin/investors?verification='.$caseId, 'method' => 'get'])
             ->where('user.links.business', null)->where('user.links.auditor', null)->where('user.links.staff', null)
-            ->where('user.links.access_requests', ['url' => '/admin/access-requests', 'method' => 'get']));
+            ->where('user.links.access_requests', null));
 
     // Staff accounts link to Staff & Roles and show their own access history; an Investor without a case opens by Party.
     $investor = usersPerson('Aline Investor', 1, ['verified_at' => now()]);
@@ -200,7 +200,7 @@ test("an account's drawer shows its roles, identity, sign-in security, access re
     $this->actingAs($this->officer)->get(route('staff.users.index', ['user' => 999999]))->assertNotFound();
 });
 
-test('a superadmin reaches the Business, Auditor and Access requests tools from an account that holds those roles', function (): void {
+test('a superadmin reaches the Business and Auditor tools from an account that holds those roles, and the retired Access requests page is not linked', function (): void {
     $superadmin = User::factory()->withTwoFactor()->create();
     StaffFixture::provision($superadmin, ['superadmin'], 'Users page assignment.');
     $person = usersPerson('Chantal Both', 4);
@@ -211,7 +211,7 @@ test('a superadmin reaches the Business, Auditor and Access requests tools from 
     $this->actingAs($superadmin)->get(route('staff.users.index', ['user' => $person->id]))->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('user.links.business', ['url' => '/admin/businesses', 'method' => 'get'])
             ->where('user.links.auditor', ['url' => '/admin/auditors', 'method' => 'get'])
-            ->where('user.links.access_requests', ['url' => '/admin/access-requests', 'method' => 'get'])
+            ->where('user.links.access_requests', null)
             ->where('user.requested', [])->where('user.requests.0.role', 'business'));
 });
 

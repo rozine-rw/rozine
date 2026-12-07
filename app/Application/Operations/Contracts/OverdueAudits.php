@@ -28,6 +28,21 @@ interface OverdueAudits
      */
     public function flashOverdue(DateTimeInterface $at): array;
 
+    /**
+     * The audits waiting on Audit Operations because dispatch found no partner, that are not yet
+     * overdue, oldest first (Erastus, 3 Dec 2026: admin must see them at once). Their due_at is the
+     * Flash deadline, or when they were requested for a monthly audit.
+     *
+     * @return list<Overdue>
+     */
+    public function waitingForPartner(DateTimeInterface $at): array;
+
     /** Whether this assignment is one of those Flash Audits at the given instant. */
     public function isFlashOverdue(string $assignmentId, DateTimeInterface $at): bool;
+
+    /**
+     * Records that this Flash Audit's overdue alert went out, the one write here. True only the
+     * first time for an audit, so the alert is raised once even across deploys and restarts.
+     */
+    public function claimFlashOverdueAlert(string $assignmentId, DateTimeInterface $at): bool;
 }

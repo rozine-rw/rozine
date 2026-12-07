@@ -13,10 +13,12 @@ use App\Application\Business\Contracts\BusinessApplicationStore;
 use App\Application\Business\Contracts\BusinessAuthorityStore;
 use App\Application\Business\Contracts\BusinessCreditFactsStore;
 use App\Application\Business\Contracts\BusinessExposureStore;
+use App\Application\Business\Contracts\RepeatRaiseHistory;
 use App\Application\Business\Contracts\ServicingRecord;
 use App\Application\Business\WithBusinessAuthority;
 use App\Application\Evidence\Contracts\StatementStore;
 use App\Application\Evidence\WithBusinessStatementVerification;
+use App\Application\Identity\Contracts\AccountFreezes;
 use App\Application\Identity\Contracts\IdentityAccessStore;
 use App\Application\Identity\Contracts\IdentityRepository;
 use App\Application\Identity\WithCurrentConsent;
@@ -26,6 +28,7 @@ use App\Application\Operations\Contracts\OperationJournal;
 use App\Domain\Business\ApplicationAcceptance;
 use App\Domain\Business\ApplicationDraft;
 use App\Domain\Business\ApplicationEvidence;
+use App\Domain\Business\RepeatRaiseWait;
 use App\Domain\Identity\ConsentDocuments;
 use App\Domain\Identity\IdentityViolation;
 use App\Domain\Operations\ChangeScope;
@@ -38,6 +41,7 @@ use App\Domain\Underwriting\LoanCapacity;
 use App\Domain\Underwriting\UnderwritingObservationWindow;
 use App\Domain\Underwriting\UnderwritingViolation;
 use App\Models\BusinessApplication;
+use App\Models\BusinessApplicationClosure;
 use App\Models\BusinessApplicationQuote;
 use App\Models\BusinessApplicationRelease;
 use App\Models\BusinessApplicationSignature;
@@ -45,6 +49,7 @@ use App\Models\BusinessApplicationSubmission;
 use App\Models\BusinessApplicationVersion;
 use App\Models\BusinessCampaign;
 use App\Models\BusinessExposureReservation;
+use App\Models\BusinessProfile;
 use Closure;
 use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -92,6 +97,8 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
         private PublishedApplicationReport $publishedReports,
         private ChangeFeed $changes,
         private ServicingRecord $servicing,
+        private AccountFreezes $freezes,
+        private RepeatRaiseHistory $repeatHistory,
     ) {}
 
     /**
@@ -107,6 +114,9 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
             $application = $this->application($business['id'], $applicationId);
             if ($application->status !== 'submitted') {
                 throw new CommandRejection('APPLICATION_NOT_SUBMITTED', revision: $application->revision);
+            }
+            if (BusinessApplicationClosure::query()->where('business_application_id', $application->id)->exists()) {
+                throw new CommandRejection('APPLICATION_CLOSED', revision: $application->revision);
             }
             $binding = $this->auditBinding($application);
             $submitted = $this->submittedSnapshot($application);
@@ -127,7 +137,9 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
             }
 
             return $this->creditFacts->withCurrent($business['id'], function (?array $credit) use ($business, $verification, $application, $binding, $submitted, $reservation, $operation, $passedGate): mixed {
-                if ($credit['facts']['restriction_active'] ?? false) {
+                // A frozen Business cannot launch a new raise (#812).
+                if (($credit['facts']['restriction_active'] ?? false)
+                    || $this->freezes->isFrozen((string) BusinessProfile::query()->whereKey($business['id'])->value('entity_party_id'))) {
                     throw new CommandRejection('RESTRICTION_ACTIVE', revision: $application->revision);
                 }
                 $quote = $this->currentQuote($application, $business, $verification, $credit, $reservation->id);
@@ -270,13 +282,14 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
             }
         }
         $pending = $this->pendingApplication($business['id']);
-        $canCreate = $canCreate && $pending === null;
+        $wait = $pending === null ? $this->repeatWait($business['id']) : null;
+        $canCreate = $canCreate && $pending === null && $wait === null;
         $application = $pending ?? BusinessApplication::query()->where('business_id', $business['id'])
-            ->orderByRaw('CASE WHEN status = ? THEN 0 ELSE 1 END', ['draft'])->orderByDesc('id')->first();
+            ->whereNotIn('id', BusinessApplicationClosure::query()->select('business_application_id'))->orderByRaw('CASE WHEN status = ? THEN 0 ELSE 1 END', ['draft'])->orderByDesc('id')->first();
 
         return ['business_id' => $business['id'], 'name' => $business['profile']['name'],
             'audit_report' => $this->reports->latestForBusiness($business['id']),
-            'allowed_actions' => $canCreate ? ['application.create'] : [],
+            'allowed_actions' => $canCreate ? ['application.create'] : [], 'repeat_wait' => $wait,
             'application' => $application === null ? null : ['id' => $application->id, 'status' => $application->status,
                 'step' => $application->step, 'revision' => $application->revision]];
     }
@@ -301,6 +314,10 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
                         $existing = BusinessApplication::query()->where('business_id', $business['id'])->where('status', 'draft')->lockForUpdate()->first();
                         if ($existing !== null) {
                             return new OperationResult('APPLICATION_RESUMED', ['application' => $this->snapshot($existing)], $existing->revision);
+                        }
+                        $wait = $this->repeatWait($business['id']);
+                        if ($wait !== null) {
+                            throw new CommandRejection($wait['reason'], 409, 0, data: ['until' => $wait['until']]);
                         }
                         $application = new BusinessApplication;
                         $application->forceFill(['business_id' => $business['id'], 'revision' => 1, 'status' => 'draft', 'step' => 'business',
@@ -1117,12 +1134,25 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
                 ->where(fn (Builder $ended): Builder => $ended->whereExists(fn ($funding) => $funding->selectRaw('1')->from('primary_campaign_fundings')
                     ->whereColumn('primary_campaign_fundings.business_campaign_id', 'business_campaigns.id'))
                     ->orWhereExists(fn ($closure) => $closure->selectRaw('1')->from('business_campaign_closures')
-                        ->whereColumn('business_campaign_closures.business_campaign_id', 'business_campaigns.id'))));
+                        ->whereColumn('business_campaign_closures.business_campaign_id', 'business_campaigns.id'))))
+            ->whereNotIn('id', BusinessApplicationClosure::query()->select('business_application_id'));
         if ($exceptApplicationId !== null) {
             $query->where('id', '!=', $exceptApplicationId);
         }
 
         return $query->first();
+    }
+
+    /**
+     * Whether the Business must wait before starting a new raise (BRS v4.1 REP-R03, REP-R06).
+     *
+     * @return array{reason: 'REPEAT_NOTE_OUTSTANDING'|'REPEAT_WAIT_LATE_REPAYMENT'|'REPEAT_WAIT_FAILED_RAISE', until: string|null}|null
+     */
+    private function repeatWait(string $businessId): ?array
+    {
+        $history = $this->repeatHistory->forBusiness($businessId);
+
+        return RepeatRaiseWait::judge($history['notes'], $history['failed_raises'], now('Africa/Kigali')->toDateString());
     }
 
     private function assertNoPendingApplication(string $businessId, ?string $exceptApplicationId, int $revision): void

@@ -12,6 +12,7 @@ import type {
     OperationCommand,
     OperationResource as SharedOperationResource,
 } from './operation';
+import type { ListingPerk } from './perks';
 import type { RouteAction, RouteLink } from './routing';
 import type {
     Bps,
@@ -97,6 +98,15 @@ export type BusinessTodo =
           kind: 'application_approved';
           title: string;
           fee: Money;
+          link: RouteLink;
+      }
+    | {
+          /** Published and waiting for automatic-investing money (BRS v4.1 NOTE-R03). */
+          kind: 'raise_scheduled';
+          title: string;
+          expected_on: string | null;
+          position: number | null;
+          matched_pct: number;
           link: RouteLink;
       }
     | {
@@ -209,6 +219,32 @@ export type BusinessHomeProps = {
      * (option (a) on #96); null otherwise. One open draft per business is the server's rule.
      */
     create_application: CreateApplicationEntry | null;
+    /**
+     * Why a new raise cannot start yet (BRS v4.1 REP-R03 / REP-R06), with the Kigali day it can
+     * (null while a late note is still being repaid); absent or null when nothing waits.
+     */
+    repeat_wait?: RepeatRaiseWait | null;
+    /** BRS v4.1 UW-R07: its place on the waitlist while onboarding is paused; absent or null otherwise. */
+    waitlist?: BusinessWaitlistPlace | null;
+};
+
+/** A business waiting for onboarding to resume (BRS v4.1 UW-R07). */
+export type BusinessWaitlistPlace = {
+    /** 1 = released next. */
+    position: number;
+    /** YYYY-MM-DD in Kigali, refreshed daily. */
+    expected_start_on: string;
+    joined_at: string;
+    /** Leaves the waitlist (POST); null where the surface cannot post. */
+    leave: { url: string; method: 'post' } | null;
+};
+
+export type RepeatRaiseWait = {
+    reason:
+        | 'REPEAT_NOTE_OUTSTANDING'
+        | 'REPEAT_WAIT_LATE_REPAYMENT'
+        | 'REPEAT_WAIT_FAILED_RAISE';
+    until: string | null;
 };
 
 /** The `application.create` command Home posts to start a raise (business-application-v1). */
@@ -1313,7 +1349,29 @@ export type CompanyRegistration = {
     signatories_required: number;
 };
 
+/** How much of the business's verified locations investors see (BRS v4.1 MAP-R01). */
+export type MapVisibility = 'exact' | 'district' | 'hidden';
+
+/** The business's map setting: its pinned sites (no coordinates) and its choice. */
+export type BusinessMapSetting = {
+    visibility: MapVisibility | null;
+    sites: {
+        id: string;
+        label: string;
+        street: string;
+        district: string;
+        sells_direct: boolean;
+        pinned_at: string;
+    }[];
+    /** Null without `business.profile.update`. */
+    save: { url: string; method: 'put' } | null;
+    /** The perk counter codes (PRK-R04); null while no place sells to the public. */
+    counter?: { url: string; method: 'get' } | null;
+};
+
 export type BusinessProfileProps = {
+    /** Sent with every section; shown under Company information. */
+    map?: BusinessMapSetting;
     business: {
         name: string;
         address_line: string;
@@ -1888,6 +1946,20 @@ export type PublishPrerequisite = {
     met: boolean;
 };
 
+/** A published raise waiting to open (BRS v4.1 NOTE-R03). Percentages are whole numbers of its target. */
+export type ScheduledRaise = {
+    scheduled_at: string;
+    /** Its place among the raises still waiting, null before the first check. */
+    position: number | null;
+    matched_pct: number;
+    open_pct: number;
+    /** YYYY-MM-DD in Kigali, null while the money is not yet in sight. */
+    expected_on: string | null;
+    /** The release check that stops it opening, null while none does. */
+    blocked_by: string | null;
+    refresh_requested: boolean;
+};
+
 export type C3BusinessPublishProps = {
     contract_version: 'business-campaign-v1';
     identity_context_revision: number;
@@ -1909,7 +1981,18 @@ export type C3BusinessPublishProps = {
     fee_disclosure: { version: string; text: string };
     /** The published listing: its zero-fee receipt and the campaign it opened. */
     listing: { receipt: Receipt; campaign: RouteLink } | null;
+    /** BRS v4.1 NOTE-R03: published and waiting for automatic-investing money; absent or null otherwise. */
+    scheduled?: ScheduledRaise | null;
     allowed_actions: 'application.publish'[];
+    /**
+     * BRS v4.1 MAP-R01: the map choice, made here before the first raise (`required`); null once
+     * the listing is published.
+     */
+    map?: {
+        required: boolean;
+        visibility: MapVisibility | null;
+        save: { url: string; method: 'put' } | null;
+    } | null;
     actions: { publish: RouteAction };
     links: {
         close: RouteLink;
@@ -2191,4 +2274,6 @@ export type BusinessProspectusProps = {
         sign: RouteAction | null;
     };
     links: { close: RouteLink };
+    /** The perk step (BRS v4.1 PRK-R01, PRK-R02); absent in older previews. */
+    perk?: ListingPerk;
 };

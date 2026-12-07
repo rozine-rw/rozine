@@ -23,7 +23,8 @@ const GRID =
 /**
  * The ledger (design Finance → Ledger & payouts, T1650–1688): every money movement, newest first,
  * searchable by type, party or reference, paged back fifty at a time. Each row opens its postings.
- * A search starts again from the newest page with no entry open. Read-only.
+ * A search starts again from the newest page with no entry open. Entries are never edited; staff
+ * holding `ledger.correct` post a linked correction from the open entry (#814).
  */
 export default function AdminLedger(props: AdminLedgerProps) {
     const { t } = useTranslation();
@@ -39,7 +40,9 @@ export default function AdminLedger(props: AdminLedgerProps) {
     const typing = useSearchAsYouType(props.search, runSearch);
     const search = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        typing.submit(String(new FormData(event.currentTarget).get('q')));
+        const term = new FormData(event.currentTarget).get('q');
+
+        typing.submit(typeof term === 'string' ? term : '');
     };
 
     return (
@@ -49,7 +52,11 @@ export default function AdminLedger(props: AdminLedgerProps) {
             searchable={false}
             overlay={
                 props.entry && (
-                    <EntryDrawer key={props.entry.id} entry={props.entry} />
+                    <EntryDrawer
+                        key={props.entry.id}
+                        entry={props.entry}
+                        viewer={props.viewer}
+                    />
                 )
             }
         >

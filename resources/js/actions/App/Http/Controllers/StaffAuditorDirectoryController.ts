@@ -172,7 +172,7 @@ export const index = {
 
 /**
 * @see \App\Http\Controllers\StaffAuditorDirectoryController::decide
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:88
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:119
 * @route '/api/v1/staff/auditors/{party}/licence/approve'
 */
 const decideb0ace22935edb94b050be0f480b7c60f = (args: { party: string | number } | [party: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -187,7 +187,7 @@ decideb0ace22935edb94b050be0f480b7c60f.definition = {
 
 /**
 * @see \App\Http\Controllers\StaffAuditorDirectoryController::decide
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:88
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:119
 * @route '/api/v1/staff/auditors/{party}/licence/approve'
 */
 decideb0ace22935edb94b050be0f480b7c60f.url = (args: { party: string | number } | [party: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -214,7 +214,7 @@ decideb0ace22935edb94b050be0f480b7c60f.url = (args: { party: string | number } |
 
 /**
 * @see \App\Http\Controllers\StaffAuditorDirectoryController::decide
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:88
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:119
 * @route '/api/v1/staff/auditors/{party}/licence/approve'
 */
 decideb0ace22935edb94b050be0f480b7c60f.post = (args: { party: string | number } | [party: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -224,7 +224,7 @@ decideb0ace22935edb94b050be0f480b7c60f.post = (args: { party: string | number } 
 
 /**
 * @see \App\Http\Controllers\StaffAuditorDirectoryController::decide
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:88
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:119
 * @route '/api/v1/staff/auditors/{party}/licence/approve'
 */
 const decideb0ace22935edb94b050be0f480b7c60fForm = (args: { party: string | number } | [party: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -234,7 +234,7 @@ const decideb0ace22935edb94b050be0f480b7c60fForm = (args: { party: string | numb
 
 /**
 * @see \App\Http\Controllers\StaffAuditorDirectoryController::decide
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:88
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:119
 * @route '/api/v1/staff/auditors/{party}/licence/approve'
 */
 decideb0ace22935edb94b050be0f480b7c60fForm.post = (args: { party: string | number } | [party: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -245,7 +245,7 @@ decideb0ace22935edb94b050be0f480b7c60fForm.post = (args: { party: string | numbe
 decideb0ace22935edb94b050be0f480b7c60f.form = decideb0ace22935edb94b050be0f480b7c60fForm
 /**
 * @see \App\Http\Controllers\StaffAuditorDirectoryController::decide
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:88
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:119
 * @route '/api/v1/staff/auditors/{party}/licence/reject'
 */
 const decide146bb3aac4ed95f60b4912e52bd7a892 = (args: { party: string | number } | [party: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -260,7 +260,7 @@ decide146bb3aac4ed95f60b4912e52bd7a892.definition = {
 
 /**
 * @see \App\Http\Controllers\StaffAuditorDirectoryController::decide
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:88
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:119
 * @route '/api/v1/staff/auditors/{party}/licence/reject'
 */
 decide146bb3aac4ed95f60b4912e52bd7a892.url = (args: { party: string | number } | [party: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -287,7 +287,7 @@ decide146bb3aac4ed95f60b4912e52bd7a892.url = (args: { party: string | number } |
 
 /**
 * @see \App\Http\Controllers\StaffAuditorDirectoryController::decide
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:88
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:119
 * @route '/api/v1/staff/auditors/{party}/licence/reject'
 */
 decide146bb3aac4ed95f60b4912e52bd7a892.post = (args: { party: string | number } | [party: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -297,7 +297,7 @@ decide146bb3aac4ed95f60b4912e52bd7a892.post = (args: { party: string | number } 
 
 /**
 * @see \App\Http\Controllers\StaffAuditorDirectoryController::decide
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:88
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:119
 * @route '/api/v1/staff/auditors/{party}/licence/reject'
 */
 const decide146bb3aac4ed95f60b4912e52bd7a892Form = (args: { party: string | number } | [party: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -307,7 +307,7 @@ const decide146bb3aac4ed95f60b4912e52bd7a892Form = (args: { party: string | numb
 
 /**
 * @see \App\Http\Controllers\StaffAuditorDirectoryController::decide
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:88
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:119
 * @route '/api/v1/staff/auditors/{party}/licence/reject'
 */
 decide146bb3aac4ed95f60b4912e52bd7a892Form.post = (args: { party: string | number } | [party: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -318,7 +318,7 @@ decide146bb3aac4ed95f60b4912e52bd7a892Form.post = (args: { party: string | numbe
 decide146bb3aac4ed95f60b4912e52bd7a892.form = decide146bb3aac4ed95f60b4912e52bd7a892Form
 /**
 * @see \App\Http\Controllers\StaffAuditorDirectoryController::decide
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:88
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:119
 * @route '/admin/auditors/{party}/licence/approve'
 */
 const decideb6a30e00e0c578ede3b3623e9f641973 = (args: { party: string | number } | [party: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -333,7 +333,7 @@ decideb6a30e00e0c578ede3b3623e9f641973.definition = {
 
 /**
 * @see \App\Http\Controllers\StaffAuditorDirectoryController::decide
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:88
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:119
 * @route '/admin/auditors/{party}/licence/approve'
 */
 decideb6a30e00e0c578ede3b3623e9f641973.url = (args: { party: string | number } | [party: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -360,7 +360,7 @@ decideb6a30e00e0c578ede3b3623e9f641973.url = (args: { party: string | number } |
 
 /**
 * @see \App\Http\Controllers\StaffAuditorDirectoryController::decide
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:88
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:119
 * @route '/admin/auditors/{party}/licence/approve'
 */
 decideb6a30e00e0c578ede3b3623e9f641973.post = (args: { party: string | number } | [party: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -370,7 +370,7 @@ decideb6a30e00e0c578ede3b3623e9f641973.post = (args: { party: string | number } 
 
 /**
 * @see \App\Http\Controllers\StaffAuditorDirectoryController::decide
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:88
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:119
 * @route '/admin/auditors/{party}/licence/approve'
 */
 const decideb6a30e00e0c578ede3b3623e9f641973Form = (args: { party: string | number } | [party: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -380,7 +380,7 @@ const decideb6a30e00e0c578ede3b3623e9f641973Form = (args: { party: string | numb
 
 /**
 * @see \App\Http\Controllers\StaffAuditorDirectoryController::decide
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:88
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:119
 * @route '/admin/auditors/{party}/licence/approve'
 */
 decideb6a30e00e0c578ede3b3623e9f641973Form.post = (args: { party: string | number } | [party: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -391,7 +391,7 @@ decideb6a30e00e0c578ede3b3623e9f641973Form.post = (args: { party: string | numbe
 decideb6a30e00e0c578ede3b3623e9f641973.form = decideb6a30e00e0c578ede3b3623e9f641973Form
 /**
 * @see \App\Http\Controllers\StaffAuditorDirectoryController::decide
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:88
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:119
 * @route '/admin/auditors/{party}/licence/reject'
 */
 const decide1ff94fac3be191d026e9e50a2441058e = (args: { party: string | number } | [party: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -406,7 +406,7 @@ decide1ff94fac3be191d026e9e50a2441058e.definition = {
 
 /**
 * @see \App\Http\Controllers\StaffAuditorDirectoryController::decide
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:88
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:119
 * @route '/admin/auditors/{party}/licence/reject'
 */
 decide1ff94fac3be191d026e9e50a2441058e.url = (args: { party: string | number } | [party: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -433,7 +433,7 @@ decide1ff94fac3be191d026e9e50a2441058e.url = (args: { party: string | number } |
 
 /**
 * @see \App\Http\Controllers\StaffAuditorDirectoryController::decide
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:88
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:119
 * @route '/admin/auditors/{party}/licence/reject'
 */
 decide1ff94fac3be191d026e9e50a2441058e.post = (args: { party: string | number } | [party: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -443,7 +443,7 @@ decide1ff94fac3be191d026e9e50a2441058e.post = (args: { party: string | number } 
 
 /**
 * @see \App\Http\Controllers\StaffAuditorDirectoryController::decide
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:88
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:119
 * @route '/admin/auditors/{party}/licence/reject'
 */
 const decide1ff94fac3be191d026e9e50a2441058eForm = (args: { party: string | number } | [party: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -453,7 +453,7 @@ const decide1ff94fac3be191d026e9e50a2441058eForm = (args: { party: string | numb
 
 /**
 * @see \App\Http\Controllers\StaffAuditorDirectoryController::decide
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:88
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:119
 * @route '/admin/auditors/{party}/licence/reject'
 */
 decide1ff94fac3be191d026e9e50a2441058eForm.post = (args: { party: string | number } | [party: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -476,79 +476,177 @@ export const decide = {
 }
 
 /**
-* @see \App\Http\Controllers\StaffAuditorDirectoryController::office
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:109
-* @route '/admin/auditors/{party}/office'
+* @see \App\Http\Controllers\StaffAuditorDirectoryController::show
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:67
+* @route '/admin/auditors/{auditor}'
 */
-export const office = (args: { party: string | number } | [party: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: office.url(args, options),
-    method: 'post',
+export const show = (args: { auditor: string | number } | [auditor: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: show.url(args, options),
+    method: 'get',
 })
 
-office.definition = {
-    methods: ["post"],
-    url: '/admin/auditors/{party}/office',
-} satisfies RouteDefinition<["post"]>
+show.definition = {
+    methods: ["get","head"],
+    url: '/admin/auditors/{auditor}',
+} satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \App\Http\Controllers\StaffAuditorDirectoryController::office
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:109
-* @route '/admin/auditors/{party}/office'
+* @see \App\Http\Controllers\StaffAuditorDirectoryController::show
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:67
+* @route '/admin/auditors/{auditor}'
 */
-office.url = (args: { party: string | number } | [party: string | number ] | string | number, options?: RouteQueryOptions) => {
+show.url = (args: { auditor: string | number } | [auditor: string | number ] | string | number, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
-        args = { party: args }
+        args = { auditor: args }
     }
 
     if (Array.isArray(args)) {
         args = {
-            party: args[0],
+            auditor: args[0],
         }
     }
 
     args = applyUrlDefaults(args)
 
     const parsedArgs = {
-        party: args.party,
+        auditor: args.auditor,
     }
 
-    return office.definition.url
-            .replace('{party}', parsedArgs.party.toString())
+    return show.definition.url
+            .replace('{auditor}', parsedArgs.auditor.toString())
             .replace(/\/+$/, '') + queryParams(options)
 }
 
 /**
-* @see \App\Http\Controllers\StaffAuditorDirectoryController::office
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:109
-* @route '/admin/auditors/{party}/office'
+* @see \App\Http\Controllers\StaffAuditorDirectoryController::show
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:67
+* @route '/admin/auditors/{auditor}'
 */
-office.post = (args: { party: string | number } | [party: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: office.url(args, options),
+show.get = (args: { auditor: string | number } | [auditor: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: show.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\StaffAuditorDirectoryController::show
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:67
+* @route '/admin/auditors/{auditor}'
+*/
+show.head = (args: { auditor: string | number } | [auditor: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: show.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\StaffAuditorDirectoryController::show
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:67
+* @route '/admin/auditors/{auditor}'
+*/
+const showForm = (args: { auditor: string | number } | [auditor: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: show.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\StaffAuditorDirectoryController::show
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:67
+* @route '/admin/auditors/{auditor}'
+*/
+showForm.get = (args: { auditor: string | number } | [auditor: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: show.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\StaffAuditorDirectoryController::show
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:67
+* @route '/admin/auditors/{auditor}'
+*/
+showForm.head = (args: { auditor: string | number } | [auditor: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: show.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'get',
+})
+
+show.form = showForm
+
+/**
+* @see \App\Http\Controllers\StaffAuditorDirectoryController::rule
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:140
+* @route '/admin/auditors/{auditor}/independence/{business}'
+*/
+export const rule = (args: { auditor: string | number, business: string | number } | [auditor: string | number, business: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: rule.url(args, options),
+    method: 'post',
+})
+
+rule.definition = {
+    methods: ["post"],
+    url: '/admin/auditors/{auditor}/independence/{business}',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\StaffAuditorDirectoryController::rule
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:140
+* @route '/admin/auditors/{auditor}/independence/{business}'
+*/
+rule.url = (args: { auditor: string | number, business: string | number } | [auditor: string | number, business: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            auditor: args[0],
+            business: args[1],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        auditor: args.auditor,
+        business: args.business,
+    }
+
+    return rule.definition.url
+            .replace('{auditor}', parsedArgs.auditor.toString())
+            .replace('{business}', parsedArgs.business.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\StaffAuditorDirectoryController::rule
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:140
+* @route '/admin/auditors/{auditor}/independence/{business}'
+*/
+rule.post = (args: { auditor: string | number, business: string | number } | [auditor: string | number, business: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: rule.url(args, options),
     method: 'post',
 })
 
 /**
-* @see \App\Http\Controllers\StaffAuditorDirectoryController::office
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:109
-* @route '/admin/auditors/{party}/office'
+* @see \App\Http\Controllers\StaffAuditorDirectoryController::rule
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:140
+* @route '/admin/auditors/{auditor}/independence/{business}'
 */
-const officeForm = (args: { party: string | number } | [party: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: office.url(args, options),
+const ruleForm = (args: { auditor: string | number, business: string | number } | [auditor: string | number, business: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: rule.url(args, options),
     method: 'post',
 })
 
 /**
-* @see \App\Http\Controllers\StaffAuditorDirectoryController::office
-* @see app/Http/Controllers/StaffAuditorDirectoryController.php:109
-* @route '/admin/auditors/{party}/office'
+* @see \App\Http\Controllers\StaffAuditorDirectoryController::rule
+* @see app/Http/Controllers/StaffAuditorDirectoryController.php:140
+* @route '/admin/auditors/{auditor}/independence/{business}'
 */
-officeForm.post = (args: { party: string | number } | [party: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: office.url(args, options),
+ruleForm.post = (args: { auditor: string | number, business: string | number } | [auditor: string | number, business: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: rule.url(args, options),
     method: 'post',
 })
 
-office.form = officeForm
+rule.form = ruleForm
 
-const StaffAuditorDirectoryController = { index, decide, office }
+const StaffAuditorDirectoryController = { index, decide, show, rule }
 
 export default StaffAuditorDirectoryController

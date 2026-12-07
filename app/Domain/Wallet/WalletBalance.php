@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Domain\Wallet;
 
 /**
- * Ledger-derived buckets. `total` counts available, held and unissued committed once each; only
- * `available` is spendable. Pending deposits are not credited and so sit outside `total`.
+ * Ledger-derived buckets. `total` counts available, held, unissued committed and the Sale proceeds
+ * wallet (LED-R07) once each; only `available` is spendable on investments, and Sale proceeds only
+ * moves to available or is withdrawn. Pending deposits are not credited and so sit outside `total`.
  */
 final readonly class WalletBalance
 {
@@ -15,6 +16,7 @@ final readonly class WalletBalance
         public WalletMoney $held,
         public WalletMoney $committed,
         public WalletMoney $pendingDeposits,
+        public ?WalletMoney $saleProceeds = null,
     ) {}
 
     /**
@@ -28,6 +30,6 @@ final readonly class WalletBalance
 
     public function total(): WalletMoney
     {
-        return $this->available->plus($this->held)->plus($this->committed);
+        return $this->available->plus($this->held)->plus($this->committed)->plus($this->saleProceeds ?? WalletMoney::zero());
     }
 }

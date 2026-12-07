@@ -9,10 +9,12 @@ import type {
 } from '@/types/admin';
 
 const STAFF_ROLES: string[] = [
+    'supervisor',
     'analyst',
     'approver',
     'compliance',
     'treasury',
+    'founder',
     'superadmin',
 ] satisfies StaffRole[];
 
@@ -45,18 +47,37 @@ const membershipTone = (membership: UserMembership): Tone =>
  */
 export function UserRoleChips({
     row,
+    current = false,
 }: {
-    row: Pick<UserRow, 'memberships' | 'staff' | 'requested'>;
+    row: Pick<UserRow, 'memberships' | 'staff' | 'requested' | 'institution'>;
+    /** Only the roles held now; the drawer lists revoked ones with their dates underneath. */
+    current?: boolean;
 }) {
     const { t } = useTranslation();
+    /* An institution's active Investor role reads once, as "Investor for {institution}" (QA #826). */
+    const memberships = (
+        current
+            ? row.memberships.filter(
+                  (membership) => membership.status !== 'revoked',
+              )
+            : row.memberships
+    ).filter(
+        (membership) =>
+            !(
+                row.institution &&
+                membership.role === 'investor' &&
+                membership.status === 'active'
+            ),
+    );
     const none =
-        row.memberships.length === 0 &&
+        memberships.length === 0 &&
         row.staff === null &&
-        row.requested.length === 0;
+        row.requested.length === 0 &&
+        !row.institution;
 
     return (
         <span className="flex flex-wrap gap-1">
-            {row.memberships.map((membership) => (
+            {memberships.map((membership) => (
                 <Chip key={membership.role} tone={membershipTone(membership)}>
                     {membership.status === 'active'
                         ? t(`admin.users.role.${membership.role}`)
@@ -86,15 +107,22 @@ export function UserRoleChips({
                           })}
                 </Chip>
             )}
+            {row.institution && (
+                <Chip tone="blue">
+                    {t('admin.users.invests_for', { name: row.institution })}
+                </Chip>
+            )}
             {row.requested.map((role) => (
                 <Chip
                     key={`requested-${role}`}
                     tone="grey"
                     className="border border-dashed border-rz-hairline bg-transparent"
                 >
-                    {t('admin.users.requested', {
-                        role: t(`admin.users.role.${role}`),
-                    })}
+                    {role === 'institution'
+                        ? t('admin.users.institution_applying')
+                        : t('admin.users.requested', {
+                              role: t(`admin.users.role.${role}`),
+                          })}
                 </Chip>
             ))}
             {none && (

@@ -6,6 +6,7 @@ import type {
 import type { LegalDocumentText } from './legal';
 import type { Money } from './money';
 import type { OperationCommand, OperationResource } from './operation';
+import type { AuditorPerk, AuditorPerkCheck } from './perks';
 import type { RouteAction, RouteLink } from './routing';
 
 /**
@@ -40,6 +41,7 @@ export type AuditorAllowedAction =
     | 'accreditation.renew'
     | 'accreditation.withdraw'
     | 'availability.update'
+    | 'contact.update'
     | 'statement.verify';
 
 /** What every Auditor page carries (point 1). */
@@ -272,17 +274,36 @@ export type AuditorIdentity = {
     since_year: number;
 };
 
+/** A registered address in Rwanda: province, a district of it, and the sector, cell and street as typed. */
+export type RwandaAddress = {
+    province: string;
+    district: string;
+    sector: string;
+    cell: string;
+    /** Empty where the premises has no street name. */
+    street: string;
+};
+
+/** Rwanda's provinces, each with its districts, in the order the forms list them. */
+export type RwandaProvinces = Record<string, string[]>;
+
 /**
- * Dispatch availability. Radius and concurrency are policy values (CFG-05), shown, never edited
- * here; only the partner's own on/off choice is a command.
+ * Dispatch availability and coverage (Erastus, 24 Nov 2026): audits are offered when the
+ * Business's district is one the partner accepts, up to their weekly limit. The concurrency cap is
+ * a policy value, shown, never edited here.
  */
 export type AuditorAvailability = {
     /**
      * The partner's saved preference, not whether work is arriving: dispatch also needs
-     * `standing.current`.
+     * `standing.current`. Switched on automatically at the first verification.
      */
     accepting: boolean;
-    radius_km: number;
+    /** The districts the partner accepts audits in, in Rwanda's own order. */
+    districts: string[];
+    /** The engine stops offering work past this many accepted audits a week (Monday to Sunday, Kigali). */
+    max_jobs_per_week: number;
+    /** The partner's registered address, or null until they give one. */
+    address: RwandaAddress | null;
     max_active: number;
     /** The availability record's revision, sent back as `expected_revision`. */
     revision: number;
@@ -345,11 +366,6 @@ export type AssignedJob = {
     kind: 'flash' | 'monthly';
     business: string;
     district: string;
-    /**
-     * Distance from the registered office, already formatted by the server: "7.7". Null when it
-     * cannot be stated; the card then gives the district alone.
-     */
-    distance_km: string | null;
     deadline: Deadline;
     /** Accepted: no offer window is left. */
     accept_by: null;
@@ -385,6 +401,14 @@ export type AuditorActivity =
           /** Recorded variance, one decimal, or null when none was measured. */
           variance_pct: string | null;
       }
+    | {
+          kind: 'visit_sealed';
+          at: string;
+          business: string;
+          outcome: 'pass' | 'concern' | 'fail' | 'no_access';
+          /** Reopens the sealed job read-only. */
+          link: RouteLink;
+      }
     | { kind: 'report_published'; at: string; business: string; month: string }
     | {
           kind: 'repayment_received';
@@ -414,8 +438,12 @@ export type AuditorHomeProps = AuditorPageContract &
         /** Null when no licence is on record or the fact is unavailable; never a stand-in date. */
         licence_expires_on: string | null;
         availability: AuditorAvailability;
-        /** Eligible Flash Audits right now and the closest one's distance. */
-        nearby: { count: number; closest_km: string | null };
+        /** Offers waiting for the partner now, and the districts they are in. */
+        nearby: { count: number; districts: string[] };
+        /** The Home fingerprint the page compares with `live` to reload without a refresh. */
+        pulse?: string | null;
+        /** Where the open page asks whether anything it shows has changed. */
+        live?: RouteLink;
         in_progress: AssignedJob[];
         standing: AuditorStanding;
         activity: AuditorActivity[];
@@ -446,6 +474,42 @@ export type JobActions = {
     conflict: RouteAction;
 };
 
+/** The four questions a partner answers about a Business before their first job there (BRS v4.1 AUD-R01). */
+export type IndependenceAnswers = {
+    financial_interest: boolean;
+    role_tie: boolean;
+    family_or_business: boolean;
+    other: boolean;
+};
+
+/**
+ * What accepting an offer asks (Erastus, 4 Dec 2026): a declaration for a Business the partner has
+ * not declared at (or whose directors or owners changed since, `changed`), or one tick that nothing
+ * has changed since their current one. Null once accepted.
+ */
+export type OfferIndependence =
+    | {
+          step: 'declare';
+          answers: null;
+          declared_at: null;
+          changed: boolean;
+      }
+    | { step: 'confirm'; answers: IndependenceAnswers; declared_at: string };
+
+/** One of the partner's own declarations, on their profile; they may update it at any time. */
+export type AuditorDeclaration = {
+    business_id: string;
+    business: string;
+    revision: number;
+    /** Declared for the Business's current directors and owners. */
+    current: boolean;
+    answers: IndependenceAnswers;
+    conflict: boolean;
+    blocked: boolean;
+    declared_at: string | null;
+    update: RouteAction | null;
+};
+
 /**
  * A Flash Audit or monthly visit this partner is eligible for, offered by dispatch. A persisted
  * draft can lack any of its figures: each missing one is null and reads "—" or "Unavailable",
@@ -464,8 +528,6 @@ export type EligibleJob = {
     sector: SectorCode | null;
     district: string;
     offered_at: string;
-    /** Distance from the registered office, formatted: "11.2". Null when it cannot be stated. */
-    distance_km: string | null;
     /** Null while the draft carries no amount. */
     requested: Money | null;
     /** The engine's DSCR for the case, formatted: "1.12". Null until an evaluation is published. */
@@ -491,6 +553,8 @@ export type EligibleJob = {
     deadline: null;
     /** Offers are never shown as reassigned: always null. */
     reassigned_from: null;
+    /** What accepting asks: a declaration or a one-tick confirmation. */
+    independence: OfferIndependence | null;
     link: RouteLink;
     actions: JobActions;
     /**
@@ -601,13 +665,16 @@ export type AuditorPagination = {
  */
 export type AuditorJobsProps = AuditorPageContract &
     EngagementSummaryProp & {
-        radius_km: number;
-        flash_hours: number;
         /**
-         * Whether dispatch can measure the radius from this partner's registered office: verified by
-         * Rozine within the last year, lapsed, or not on record. Null or absent where not served.
+         * What dispatch matches this partner on: whether they accept audits, the districts they
+         * accept and their weekly limit. Null where not served.
          */
-        office?: 'verified' | 'expired' | 'missing' | null;
+        coverage: {
+            accepting: boolean;
+            districts: string[];
+            max_jobs_per_week: number;
+        } | null;
+        flash_hours: number;
         /**
          * Offers to this partner and their accepted work: the server splits one bounded page into
          * these two lists, and `pagination` covers the page as a whole.
@@ -646,6 +713,10 @@ export type AuditorJobsProps = AuditorPageContract &
 
 /** A statement the business submitted: its format, the Kigali day it arrived and, once its text was extracted, how many records it held. */
 export type FileDocument = {
+    /** Set once the work is the partner's: the statement opens in the in-app viewer. */
+    id?: string;
+    filename?: string;
+    open?: RouteLink;
     kind: 'statement';
     format: 'pdf' | 'csv';
     status: 'parsed' | 'present';
@@ -705,8 +776,6 @@ export type FileJob = {
     kind: 'flash' | 'monthly';
     business: string;
     district: string;
-    /** Formatted: "11.2". Null when it cannot be stated; the header then gives the district alone. */
-    distance_km: string | null;
     /**
      * Offered or assigned. A flash audit's clock runs from its original dispatch either way;
      * accepting does not start it.
@@ -722,6 +791,8 @@ export type FileJob = {
     complete_by: string | null;
     /** Set when the file was reassigned to this partner; never shown, so no partner is named. */
     reassigned_from: string | null;
+    /** While offered: what accepting asks, a declaration or a one-tick confirmation. */
+    independence: OfferIndependence | null;
     /**
      * Where the sealed report stands, as Jobs shows it (#490): awaiting the Business's co-signature,
      * disputed, escalated or published. The file then shows that state and runs no countdown; null
@@ -770,6 +841,19 @@ export type AuditorFileProps = AuditorPageContract &
          * absent for any other engagement.
          */
         review?: StatementReviewFile | null;
+        /**
+         * A Flash audit worked on site (BRS v4.1 AUD-R07) when there is no audit report to start:
+         * check in, fieldwork, findings and seal. Null for any other job.
+         */
+        visit?: FlashVisit | null;
+        /** The business's address and contact, once the job is the partner's. */
+        site?: SiteContact | null;
+        /** The business's verified locations (BRS v4.1 MAP-R01), while the job is the partner's. */
+        pins?: BusinessPins | null;
+        /** The business's drafted or confirmed investor perks (BRS v4.1 PRK-R02), while the job is the partner's. */
+        perks?: AuditorPerk[] | null;
+        /** Claims to mark and pauses to lift at the visit (BRS v4.1 PRK-R06). */
+        perk_check?: AuditorPerkCheck | null;
     } & (
         | { file: BusinessFile; blocked: null }
         /** A blocking conflict: the file is withheld and only the partner's receipt remains. */
@@ -1377,7 +1461,6 @@ export type AuditProcedureProps = AuditorPageContract & {
         kind: 'flash' | 'monthly';
         business: string;
         district: string;
-        distance_km: string;
         /** The audited month for a monthly report. */
         month: string | null;
         /** Null once the engagement is no longer running, such as a completed one opened read-only. */
@@ -1666,6 +1749,7 @@ export type ProfileSection =
     | 'accreditation'
     | 'payout'
     | 'availability'
+    | 'independence'
     | 'telemetry'
     | 'security'
     | 'learn'
@@ -1706,13 +1790,24 @@ export type AuditorProfileProps = AuditorPageContract &
         on_time_pct: number | null;
         jobs_done: number;
         earnings: AuditorEarnings;
-        /** The account's own email; no phone or address is held, so they are null. */
-        contact: { email: string; phone: null; address: null };
+        /** The account's own email and the partner's registered address; no phone is held. */
+        contact: {
+            email: string;
+            phone: null;
+            address: RwandaAddress | null;
+            address_line: string | null;
+            /** Where `contact.update` saves the address. */
+            update: RouteAction;
+        };
+        /** Rwanda's provinces and districts, for the address form and the district chips. */
+        provinces: RwandaProvinces;
         security: { two_factor: boolean };
         accreditation: Accreditation;
         /** Whether dispatch may offer work now; read with `availability.accepting`. */
         standing: DispatchStanding;
         availability: AuditorAvailability;
+        /** The partner's own independence declarations, each updatable at any time (4 Dec 2026). */
+        independence: AuditorDeclaration[];
         /**
          * Where the accreditation commands go: a first-time submission, a renewal and a withdrawal.
          * `allowed_actions` decides which are offered.
@@ -1813,11 +1908,136 @@ export type AuditorEngagementProps = {
     server_time: string;
     /** Null while no usable terms are published. */
     release: EngagementRelease | null;
+    /** Each document's body rendered from its Markdown, raw HTML stripped; null with no release. */
+    document_html: Record<EngagementDocumentKind, string> | null;
     acceptance: EngagementAcceptance | null;
     allowed_actions: EngagementAllowedAction[];
     actions: { accept: RouteAction | null };
     /** Eligible Flash Audits right now, for the Jobs tab badge; the web page sends none. */
     open_jobs: number;
-    links: AuditorAppLinks & OperationLookupLinks & { current: RouteLink };
+    links: AuditorAppLinks &
+        OperationLookupLinks & {
+            current: RouteLink;
+            /** Each document on a page of its own; null on the API or with no release. */
+            documents: Record<EngagementDocumentKind, RouteLink> | null;
+        };
     preview_outcome?: EngagementPreviewOutcome;
+};
+
+export type EngagementDocumentKind = 'master_services' | 'agreed_procedures';
+
+/**
+ * One engagement document on a page of its own (GET `/auditor/engagement/documents/{kind}`,
+ * `auditor.engagement.documents.show`), for reading in full and printing.
+ */
+export type AuditorEngagementDocumentProps = {
+    kind: EngagementDocumentKind;
+    document: { title: string; sha256: string; html: string };
+    version: string;
+    procedure_version: string;
+    synthetic: boolean;
+    accepted: boolean;
+    open_jobs: number;
+    links: AuditorAppLinks & { engagement: RouteLink };
+};
+
+/** The steps of a Flash audit worked on site, in order. */
+export type FlashVisitStep =
+    | 'accepted'
+    | 'checked_in'
+    | 'fieldwork'
+    | 'findings'
+    | 'sealed';
+
+export type FlashVisitOutcome = 'pass' | 'concern' | 'fail' | 'no_access';
+
+export type FlashVisitPhotoLabel = 'premises' | 'stock' | 'records' | 'other';
+
+export type FlashVisitFieldwork = {
+    /** Whole RWF, as digits. */
+    stock_counted: string | null;
+    stock_declared: string | null;
+    stock_note: string;
+    ledgers: 'reconciled' | 'exceptions' | null;
+    ledgers_note: string;
+};
+
+/** A Flash audit's on-site visit, as the partner's job page reads it. */
+export type FlashVisit = {
+    id: string | null;
+    revision: number;
+    step: FlashVisitStep;
+    outcome: FlashVisitOutcome | null;
+    check_in: {
+        at: string;
+        accuracy_m: number;
+        latitude: number;
+        longitude: number;
+    } | null;
+    fieldwork: FlashVisitFieldwork;
+    /** Counted less declared stock value, once both are entered. */
+    difference: string | null;
+    photos: {
+        id: string;
+        label: FlashVisitPhotoLabel;
+        captured_at: string;
+        distance_m: number;
+        url: string;
+    }[];
+    /** What still keeps the fieldwork open, by field. */
+    open_items: Record<string, string[]>;
+    findings: { outcome: 'pass' | 'concern' | 'fail'; summary: string } | null;
+    no_access: {
+        reason: 'closed' | 'refused' | 'not_found';
+        note: string;
+        at: string;
+    } | null;
+    timeline: {
+        step: 'checked_in' | 'fieldwork' | 'findings' | 'no_access' | 'sealed';
+        at: string;
+    }[];
+    sealed_at: string | null;
+    seal_sha256: string | null;
+    actions: { step: RouteAction; photo: RouteAction } | null;
+};
+
+export type SiteContact = {
+    province: string;
+    district: string;
+    sector: string;
+    cell: string;
+    street: string;
+    phone: string;
+    email: string;
+    /** The full address on one line. */
+    address: string;
+    map_url: string;
+    phone_url: string | null;
+    /** False when only the district is on file (a business registered before addresses were captured). */
+    complete: boolean;
+};
+
+/** A business site the Audit Partner pinned on site (BRS v4.1 MAP-R01). */
+export type PinnedSite = {
+    id: string;
+    label: string;
+    street: string;
+    district: string;
+    latitude: string;
+    longitude: string;
+    accuracy_m: number;
+    /** Whether the business sells directly to people here (PRK-R01). */
+    sells_direct: boolean;
+    pinned_at: string;
+    close: RouteAction;
+};
+
+/** The business's current verified locations and the route to pin another. */
+export type BusinessPins = {
+    business_id: string;
+    /** The business's district on file, offered first. */
+    district: string;
+    districts: string[];
+    sites: PinnedSite[];
+    pin: RouteAction;
 };

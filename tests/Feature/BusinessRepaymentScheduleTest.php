@@ -125,9 +125,11 @@ it('puts the next instalment and the open visit-ready checklist on Home\'s Today
     $this->travelTo($kigali(-13));
     $this->actingAs($user)->post(route('business.repayments.visit-ready.tick', ['business' => $campaign->businessId]),
         ['request_id' => (string) Str::uuid(), 'due_on' => $first, 'item' => (new VisitReadyChecklist)->items()[0]['key'], 'ticked' => true])->assertRedirect();
+    // Documents the CPA already holds past this visit are not asked for, so they are not counted either.
+    $held = app(HeldVisitDocuments::class)->held($campaign->businessId, $kigali(-3)->toDateString());
     $visit = array_values(array_filter($home()['today'], fn (array $item): bool => $item['kind'] === 'visit_ready'));
     expect($visit)->toBe([['kind' => 'visit_ready', 'due_on' => $first, 'visit_from' => $kigali(-10)->toDateString(), 'visit_by' => $kigali(-3)->toDateString(),
-        'ready' => 1, 'total' => count((new VisitReadyChecklist)->items()), 'link' => $repayments]]);
+        'ready' => 1, 'total' => count((new VisitReadyChecklist)->items($held)), 'link' => $repayments]]);
 
     // The bearer transport has no Repayments read, so its Today carries neither.
     Sanctum::actingAs($user, ['business:read']);

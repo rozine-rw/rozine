@@ -43,4 +43,19 @@ interface BusinessCampaignStore
     public function findCancellation(int $userId, int $contextRevision, string $requestId): array;
 
     public function expireDue(int $limit): int;
+
+    /**
+     * Live, unfunded, unclosed raises, oldest first: the raises a missed final instalment on
+     * their Business's current note could cancel (BRS v4.1 REP-R03).
+     *
+     * @return list<array{campaign_id: string, business_id: string}>
+     */
+    public function openRepeatCandidates(): array;
+
+    /**
+     * Cancels the raise at once and refunds every investor in full because the Business missed its
+     * current note's final instalment (BRS v4.1 REP-R03, REP-R06). False when it already closed or
+     * funded, or when a live hold defers it to the next run.
+     */
+    public function cancelForMissedFinal(string $campaignId): bool;
 }

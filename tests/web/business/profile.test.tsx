@@ -773,6 +773,67 @@ describe('Business account sections', () => {
         ).toBeInTheDocument();
     });
 
+    it('answers pricing and fee questions with the BRS v4.1 model (#894)', async () => {
+        const user = userEvent.setup();
+        const answer = async (question: RegExp, name: string) => {
+            await user.click(screen.getByRole('button', { name: question }));
+            const sheet = screen.getByRole('dialog', { name });
+            const text = sheet.textContent ?? '';
+            await user.click(
+                within(sheet).getByRole('button', { name: 'Close' }),
+            );
+
+            return text;
+        };
+
+        render(<BusinessProfile {...props(supportFixture)} />);
+
+        const rate = await answer(
+            /What return will I pay\?/u,
+            'What return will I pay?',
+        );
+        const size = await answer(
+            /How is the size of my note decided\?/u,
+            'How is the size of my note decided?',
+        );
+        const fees = await answer(
+            /What fees does Rozine charge\?/u,
+            'What fees does Rozine charge?',
+        );
+        const more = await answer(
+            /Can I raise more than I am offered\?/u,
+            'Can I raise more than I am offered?',
+        );
+
+        expect(rate).toContain('13% to 16% of principal');
+        expect(rate).toContain("less Rozine's 2-point spread");
+        expect(size).toContain(
+            'you are offered the amount that keeps it at 1.5 times',
+        );
+        expect(size).not.toContain('1.25');
+        expect(fees).toContain('A 2% platform fee on the principal raised');
+        expect(more).toContain('final month of your current note');
+        const schedule = await answer(
+            /When do I know my repayment schedule\?/u,
+            'When do I know my repayment schedule?',
+        );
+        const rating = await answer(
+            /How is my Rozine rating set\?/u,
+            'How is my Rozine rating set?',
+        );
+        const eligible = await answer(
+            /Which businesses can raise\?/u,
+            'Which businesses can raise?',
+        );
+
+        expect(schedule).toContain('14.5%');
+        expect(schedule).toContain('2,290,000 a month');
+        expect(rating).toContain('Strong, Stable or Distressed');
+        expect(eligible).toContain('Every rating label may raise.');
+        expect(`${rating}${eligible}`).not.toMatch(/Weak|at least 2\.0/u);
+        expect(`${rate}${size}${fees}${more}`).not.toMatch(/10\.0% to 15\.0%/u);
+    });
+
     it('shows the support center answers, with the support chat over the Business complaints', async () => {
         const user = userEvent.setup();
 
@@ -811,5 +872,112 @@ describe('Business account sections', () => {
         expect(inertia.puts.at(-1)?.data).toMatchObject({
             body: 'The bank reference is FT123.',
         });
+    });
+});
+
+describe('Your business on the investor map (BRS v4.1 MAP-R01)', () => {
+    const map = (
+        visibility: 'exact' | 'district' | 'hidden' | null,
+        canSave = true,
+    ): NonNullable<BusinessProfileProps['map']> => ({
+        visibility,
+        sites: [
+            {
+                id: 's1',
+                label: 'Kimihurura café',
+                street: 'KG 7 Ave 12',
+                district: 'Gasabo',
+                sells_direct: true,
+                pinned_at: '2026-12-05T08:00:00Z',
+            },
+        ],
+        save: canSave
+            ? { url: '/business/b/profile/map', method: 'put' }
+            : null,
+    });
+
+    it('lists the pinned sites and saves the chosen visibility', async () => {
+        const user = userEvent.setup();
+        render(<BusinessProfile {...props(companyFixture)} map={map(null)} />);
+        const card = screen.getByRole('form', {
+            name: 'Your business on the investor map',
+        });
+
+        expect(within(card).getByText('Kimihurura café')).toBeInTheDocument();
+        const save = within(card).getByRole('button', {
+            name: 'Save map setting',
+        });
+        expect(save).toBeDisabled();
+        await user.click(
+            within(card).getByRole('radio', { name: /^Exact pin/u }),
+        );
+        expect(save).toBeEnabled();
+        await user.click(save);
+
+        expect(inertia.puts).toEqual([
+            {
+                url: '/business/b/profile/map',
+                data: { map_visibility: 'exact' },
+            },
+        ]);
+        expect(await within(card).findByRole('status')).toHaveTextContent(
+            'Map setting saved.',
+        );
+        // The confirmation stays until the owner picks another choice.
+        await user.click(
+            within(card).getByRole('radio', { name: /^District only/u }),
+        );
+        expect(within(card).getByRole('status')).toBeEmptyDOMElement();
+    });
+
+    it('is read-only without permission, and says when no site is pinned', () => {
+        render(
+            <BusinessProfile
+                {...props(companyFixture)}
+                map={{ ...map('district', false), sites: [] }}
+            />,
+        );
+        const card = screen.getByRole('form', {
+            name: 'Your business on the investor map',
+        });
+
+        expect(
+            within(card).getByText(
+                'No site is pinned yet. Your Audit Partner pins it at the next visit.',
+            ),
+        ).toBeInTheDocument();
+        expect(
+            within(card).getByRole('radio', { name: /^District only/u }),
+        ).toBeChecked();
+        expect(
+            within(card).getByRole('radio', { name: /^Hidden/u }),
+        ).toBeDisabled();
+        expect(
+            within(card).queryByRole('button', { name: 'Save map setting' }),
+        ).not.toBeInTheDocument();
+    });
+
+    it('shows saving and a refusal', () => {
+        inertia.processing = true;
+        inertia.errors = {
+            map_visibility:
+                'You do not have permission to change the map setting.',
+        };
+        render(
+            <BusinessProfile {...props(companyFixture)} map={map('hidden')} />,
+        );
+
+        const card = screen.getByRole('form', {
+            name: 'Your business on the investor map',
+        });
+
+        expect(
+            within(card).getByRole('button', { name: 'Saving…' }),
+        ).toBeDisabled();
+        expect(
+            within(card).getByText(
+                'You do not have permission to change the map setting.',
+            ),
+        ).toBeInTheDocument();
     });
 });

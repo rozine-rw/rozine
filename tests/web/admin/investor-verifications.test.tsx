@@ -167,6 +167,11 @@ const review = (
         },
     ],
     links: { close: link('/admin/investor-verifications?tab=submitted') },
+    revisable: {
+        date_of_birth: 'Date of birth',
+        id_front: 'ID front photo',
+        selfie: 'Selfie',
+    },
     actions: {
         approve: {
             url: '/admin/investor-verifications/a/approve',
@@ -239,9 +244,7 @@ describe('Compliance identity queue', () => {
         renderWithUser(<AdminInvestorVerifications {...queue()} />);
 
         expect(
-            screen.getByText(
-                /Identity submissions from people who want to invest/,
-            ),
+            screen.getByText(/Identity checks from people who want to invest/),
         ).toBeInTheDocument();
         const tabs = screen.getByRole('navigation', {
             name: 'Verification states',
@@ -333,6 +336,8 @@ describe('Compliance review drawer', () => {
         const drawer = screen.getByRole('dialog', {
             name: 'Identity submission',
         });
+        // Reviews open as a full page over the list (Erastus, 3 Dec 2026).
+        expect(drawer).toHaveAttribute('data-variant', 'page');
 
         expect(
             within(drawer).getByText(
@@ -483,26 +488,258 @@ describe('Compliance review drawer', () => {
         ).not.toBeInTheDocument();
     });
 
-    it('rejects through the red stage, which can be cancelled', async () => {
+    it('sends a check back through the red stage, which can be cancelled', async () => {
         const { user } = renderWithUser(
             <AdminInvestorVerifications {...queue({ review: review() })} />,
         );
 
-        await user.click(screen.getByRole('button', { name: 'Reject' }));
+        await user.click(screen.getByRole('button', { name: 'Send back' }));
         const stage = screen.getByRole('form', {
-            name: 'Reject this submission',
+            name: 'Send this check back for changes',
         });
         expect(stage).toHaveClass('border-[#e5484d]');
         expect(
             within(stage).getByText(
-                'The person sees your reason and can correct their details.',
+                'Tick what the person must change and say why. They are emailed and see each item flagged on their form.',
             ),
         ).toBeInTheDocument();
         await user.click(within(stage).getByRole('button', { name: 'Cancel' }));
         expect(
-            screen.getByRole('button', { name: 'Reject' }),
+            screen.getByRole('button', { name: 'Send back' }),
         ).toBeInTheDocument();
         expect(inertia.posts).toEqual([]);
+    });
+
+    it('names each item to change, with an optional word on each, before sending the check back', async () => {
+        const { user } = renderWithUser(
+            <AdminInvestorVerifications {...queue({ review: review() })} />,
+        );
+
+        await user.click(screen.getByRole('button', { name: 'Send back' }));
+        const stage = screen.getByRole('form', {
+            name: 'Send this check back for changes',
+        });
+        const send = within(stage).getByRole('button', {
+            name: 'Send back for changes',
+        });
+        await user.type(
+            within(stage).getByLabelText('Reason for the record'),
+            'The selfie is too dark.',
+        );
+        expect(send).toBeDisabled();
+        expect(
+            within(stage).getByText('Personal details and photos'),
+        ).toBeInTheDocument();
+        await user.click(within(stage).getByLabelText('Selfie'));
+        await user.click(within(stage).getByLabelText('ID front photo'));
+        await user.type(
+            within(stage).getByLabelText('What to fix in Selfie'),
+            'Use daylight.',
+        );
+        await user.click(within(stage).getByLabelText('ID front photo'));
+        expect(send).toBeEnabled();
+        await user.click(send);
+        expect(inertia.posts[0]).toMatchObject({
+            url: '/admin/investor-verifications/a/reject',
+            data: {
+                reason: 'The selfie is too dark.',
+                items: [{ key: 'selfie', note: 'Use daylight.' }],
+            },
+        });
+    });
+
+    it('shows a refused item under the picker', async () => {
+        inertia.errors = {
+            'items.0.note': 'Keep each note to at most 300 characters.',
+        };
+        const { user } = renderWithUser(
+            <AdminInvestorVerifications {...queue({ review: review() })} />,
+        );
+
+        await user.click(screen.getByRole('button', { name: 'Send back' }));
+        expect(
+            screen.getByText('Keep each note to at most 300 characters.'),
+        ).toBeInTheDocument();
+        inertia.errors = {
+            items: 'Choose the items to change from this application.',
+        };
+        await user.click(screen.getByRole('button', { name: 'Cancel' }));
+        await user.click(screen.getByRole('button', { name: 'Send back' }));
+        expect(
+            screen.getByText(
+                'Choose the items to change from this application.',
+            ),
+        ).toBeInTheDocument();
+        inertia.errors = {};
+    });
+
+    it('says up front when an ID is verified for someone else, and starts the send-back with the ID number ticked (#765)', async () => {
+        const { user } = renderWithUser(
+            <AdminInvestorVerifications
+                {...queue({
+                    review: review({
+                        blocked: 'IDENTITY_VERIFIED_FOR_ANOTHER_PERSON',
+                        revisable: {
+                            id_number: 'National ID number',
+                            selfie: 'Selfie',
+                        },
+                        actions: {
+                            reject: {
+                                url: '/admin/investor-verifications/a/reject',
+                                method: 'post',
+                            },
+                        },
+                    }),
+                })}
+            />,
+        );
+
+        expect(screen.getByRole('alert')).toHaveTextContent(
+            'This ID number is already verified for another person',
+        );
+        expect(
+            screen.queryByRole('button', { name: 'Approve' }),
+        ).not.toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Send back' }));
+        const stage = screen.getByRole('form', {
+            name: 'Send this check back for changes',
+        });
+        expect(
+            within(stage).getByLabelText('Reason for the record'),
+        ).toHaveValue(
+            'The ID number you gave is already verified on another account. Please check it and send again.',
+        );
+        expect(
+            within(stage).getByLabelText('National ID number'),
+        ).toBeChecked();
+        await user.click(
+            within(stage).getByRole('button', {
+                name: 'Send back for changes',
+            }),
+        );
+        expect(inertia.posts[0]).toMatchObject({
+            url: '/admin/investor-verifications/a/reject',
+            data: { items: [{ key: 'id_number', note: '' }] },
+        });
+    });
+
+    it('keeps a refusal hidden behind a held check and sends back without a pre-ticked ID number', async () => {
+        inertia.errors = { form: 'This case changed since you opened it.' };
+        const { user } = renderWithUser(
+            <AdminInvestorVerifications
+                {...queue({
+                    review: review({
+                        blocked: 'IDENTITY_VERIFIED_FOR_ANOTHER_PERSON',
+                        revisable: { selfie: 'Selfie' },
+                        actions: {
+                            reject: {
+                                url: '/admin/investor-verifications/a/reject',
+                                method: 'post',
+                            },
+                        },
+                    }),
+                })}
+            />,
+        );
+
+        expect(screen.getByRole('alert')).toHaveTextContent(
+            'This ID number is already verified for another person',
+        );
+        expect(
+            screen.queryByText('This case changed since you opened it.'),
+        ).not.toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Send back' }));
+        expect(
+            within(
+                screen.getByRole('form', {
+                    name: 'Send this check back for changes',
+                }),
+            ).getByLabelText('Selfie'),
+        ).not.toBeChecked();
+
+        inertia.errors = {};
+    });
+
+    it('shows an auditor’s ICPAR licence among the facts', () => {
+        renderWithUser(
+            <AdminInvestorVerifications
+                {...queue({
+                    review: review({
+                        purpose: 'auditor',
+                        licence: {
+                            number: 'ICPAR/P-2026/0481',
+                            expires_on: '2027-03-31',
+                        },
+                    }),
+                })}
+            />,
+        );
+
+        expect(
+            screen.getByText(/Licence ICPAR\/P-2026\/0481 · Expires/u),
+        ).toBeInTheDocument();
+    });
+
+    it('holds a possible sanctions match without telling the person why on a send-back (#817)', async () => {
+        const { user } = renderWithUser(
+            <AdminInvestorVerifications
+                {...queue({
+                    review: review({
+                        blocked: 'SCREENING_MATCH',
+                        screening: [
+                            {
+                                reference: 'SCR-00ABCD',
+                                list: 'UN',
+                                entry: 'Sanctions Test Person',
+                                status: 'open',
+                            },
+                            {
+                                reference: 'SCR-00EFGH',
+                                list: 'PEP',
+                                entry: 'Exposed Test Person',
+                                status: 'confirmed',
+                            },
+                        ],
+                        revisable: {
+                            id_number: 'National ID number',
+                            selfie: 'Selfie',
+                        },
+                        actions: {
+                            reject: {
+                                url: '/admin/investor-verifications/a/reject',
+                                method: 'post',
+                            },
+                        },
+                    }),
+                })}
+            />,
+        );
+
+        expect(screen.getByRole('alert')).toHaveTextContent(
+            'A possible sanctions or PEP list match holds this check',
+        );
+        const matches = screen.getByRole('region', {
+            name: 'Sanctions and PEP screening',
+        });
+        expect(matches).toHaveTextContent(
+            'SCR-00ABCDUN sanctions list: Sanctions Test PersonOpen on Exceptions',
+        );
+        expect(matches).toHaveTextContent(
+            'SCR-00EFGHPolitically exposed persons list: Exposed Test PersonConfirmed match',
+        );
+        expect(
+            screen.queryByRole('button', { name: 'Approve' }),
+        ).not.toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Send back' }));
+        const stage = screen.getByRole('form', {
+            name: 'Send this check back for changes',
+        });
+        expect(
+            within(stage).getByLabelText('Reason for the record'),
+        ).toHaveValue('');
+        expect(
+            within(stage).getByLabelText('National ID number'),
+        ).not.toBeChecked();
     });
 
     it('shows the server refusal and only the actions the server sends', () => {
@@ -531,7 +768,7 @@ describe('Compliance review drawer', () => {
             screen.getByRole('button', { name: 'Approve' }),
         ).toBeInTheDocument();
         expect(
-            screen.queryByRole('button', { name: 'Reject' }),
+            screen.queryByRole('button', { name: 'Send back' }),
         ).not.toBeInTheDocument();
 
         inertia.errors = {};
@@ -594,7 +831,7 @@ describe('Compliance review drawer', () => {
         expect(within(drawer).getByText('Reopened')).toBeInTheDocument();
         expect(within(drawer).queryByText('Submitted')).not.toBeInTheDocument();
         expect(
-            screen.queryByRole('button', { name: 'Reject' }),
+            screen.queryByRole('button', { name: 'Send back' }),
         ).not.toBeInTheDocument();
     });
 });
@@ -765,8 +1002,13 @@ describe('Compliance figures and decisions', () => {
         expect(screen.getByText('Sanctions hits')).toBeInTheDocument();
         expect(screen.getAllByText('Not connected')).toHaveLength(2);
         expect(
-            screen.getAllByText('Screening (KYC-R04) not built yet'),
-        ).toHaveLength(2);
+            screen.getByText('Transaction monitoring is not connected yet'),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText(
+                'Open sanctions or PEP matches, cleared on Exceptions',
+            ),
+        ).toBeInTheDocument();
         expect(screen.getByText('Avg 6.0h turnaround')).toBeInTheDocument();
 
         const jean = screen.getByRole('row', { name: /Jean Habimana/ });
@@ -776,7 +1018,7 @@ describe('Compliance figures and decisions', () => {
         ).toBeInTheDocument();
         expect(
             within(jean).getByText(
-                'Age, ID number, documents, selfie · no screening yet',
+                'Age, ID number, documents, selfie · sanctions and PEP screened hourly and before approval',
             ),
         ).toHaveAttribute(
             'title',
@@ -788,6 +1030,32 @@ describe('Compliance figures and decisions', () => {
             'href',
             '/admin/investor-verifications?verification=b',
         );
+    });
+
+    it('flags a row whose ID is already verified for someone else instead of saying every check passed (#794)', () => {
+        const base = queue();
+
+        renderWithUser(
+            <AdminInvestorVerifications
+                {...queue({
+                    entries: base.entries.map((entry) => ({
+                        ...entry,
+                        blocked:
+                            'IDENTITY_VERIFIED_FOR_ANOTHER_PERSON' as const,
+                    })),
+                })}
+            />,
+        );
+
+        const jean = screen.getByRole('row', { name: /Jean Habimana/ });
+        expect(
+            within(jean).getByText(
+                'ID number already verified for another person',
+            ),
+        ).toBeInTheDocument();
+        expect(
+            within(jean).queryByText('All automated KYC checks passed'),
+        ).not.toBeInTheDocument();
     });
 
     it('reads empty figures and shows when a decided case was decided', () => {
