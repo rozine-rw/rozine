@@ -107,6 +107,34 @@ export default function AdminMarketBalance(props: AdminMarketBalanceProps) {
         ),
     ];
     const dash = t('admin.market_balance.not_measured');
+    const switchedOn = latest.switched_on;
+    const facts = [
+        t('admin.market_balance.fact.counted', { count: latest.investors }),
+        ...(switchedOn === undefined
+            ? []
+            : [
+                  t('admin.market_balance.fact.switched_on', {
+                      count: switchedOn.on,
+                  }),
+              ]),
+        t('admin.market_balance.fact.ready', { ready: money(latest.ready) }),
+        t('admin.market_balance.fact.released', {
+            count: latest.raises.released,
+        }),
+        t('admin.market_balance.fact.scheduled', {
+            count: latest.raises.scheduled,
+        }),
+    ];
+    const leftOut =
+        switchedOn === undefined
+            ? []
+            : (['unacknowledged', 'wallet_inactive', 'frozen'] as const)
+                  .filter((reason) => switchedOn[reason] > 0)
+                  .map((reason) =>
+                      t(`admin.market_balance.left_out.${reason}`, {
+                          count: switchedOn[reason],
+                      }),
+                  );
 
     return (
         <AdminFrame section="market_balance" searchable={false} {...props}>
@@ -145,13 +173,15 @@ export default function AdminMarketBalance(props: AdminMarketBalanceProps) {
                     })}
                 </p>
                 <p className="mt-1 text-[12px] text-rz-secondary">
-                    {t('admin.market_balance.facts', {
-                        investors: latest.investors,
-                        ready: money(latest.ready),
-                        released: latest.raises.released,
-                        scheduled: latest.raises.scheduled,
-                    })}
+                    {facts.join(' · ')}
                 </p>
+                {leftOut.length > 0 ? (
+                    <p className="mt-1 text-[12px] text-rz-secondary">
+                        {t('admin.market_balance.left_out', {
+                            reasons: leftOut.join(' · '),
+                        })}
+                    </p>
+                ) : null}
             </section>
 
             <div className="mb-5 grid gap-3 lg:grid-cols-3">
@@ -161,7 +191,7 @@ export default function AdminMarketBalance(props: AdminMarketBalanceProps) {
                         queue_wait.days === null
                             ? t('admin.market_balance.queue_unknown')
                             : t('admin.market_balance.queue_days', {
-                                  days: queue_wait.days,
+                                  count: queue_wait.days,
                               })
                     }
                     status={queue_wait.status}

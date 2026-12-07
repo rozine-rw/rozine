@@ -33,7 +33,8 @@ const day: MarketBalanceDay = {
     }),
     ready: 400000000,
     investors: 820,
-    raises: { released: 2, scheduled: 5 },
+    switched_on: { on: 823, frozen: 0, unacknowledged: 2, wallet_inactive: 1 },
+    raises: { released: 1, scheduled: 5 },
     queue_wait: { days: 1, status: 'green' },
     idle: { average: '4.0', p90: '9.5', status: 'green' },
     distressed: { room: 45000000, scheduled: 30000000, status: 'green' },
@@ -109,14 +110,23 @@ describe('Admin market balance', () => {
             'Healthy: slightly more money than raises.',
         );
         expect(balance).toHaveTextContent(
-            'RWF 354,000,000 usable against RWF 300,000,000 of approved raises',
+            'RWF 354,000,000 usable against RWF 300,000,000 of approved raises not yet open',
+        );
+        // QA #1011: whose money counts, who is switched on, and why the rest are left out; plurals agree.
+        expect(balance).toHaveTextContent(
+            '820 investors whose automatic money counts · 823 with automatic investing on',
         );
         expect(balance).toHaveTextContent(
-            '820 investors with automatic investing on',
+            '1 offer awaiting publish · 5 raises scheduled',
         );
+        expect(balance).toHaveTextContent(
+            'Left out: 2 without a current risk acknowledgement · 1 whose wallet is not active',
+        );
+        expect(balance).not.toHaveTextContent('frozen');
 
         const queue = screen.getByRole('article', { name: 'Queue wait' });
-        expect(queue).toHaveTextContent('1 days');
+        expect(queue).toHaveTextContent('1 day');
+        expect(queue).not.toHaveTextContent('1 days');
         expect(queue).toHaveTextContent('within 2 days');
         expect(
             screen.getByRole('article', { name: 'Idle money' }),
@@ -156,10 +166,17 @@ describe('Admin market balance', () => {
                             means: 'not_enough',
                         }),
                         queue_wait: { days: null, status: 'none' },
+                        switched_on: undefined,
                     },
                 })}
             />,
         );
+        // A snapshot from before QA #1011 has no switched-on count: the line just leaves it out.
+        const region = screen.getByRole('region', { name: 'Market balance' });
+        expect(region).toHaveTextContent(
+            '820 investors whose automatic money counts · RWF 400,000,000 ready',
+        );
+        expect(region).not.toHaveTextContent('Left out');
 
         expect(screen.getByRole('status')).toHaveTextContent(
             'Not enough investor money.',

@@ -2049,7 +2049,7 @@ const rw: Catalog = {
     'admin.market_balance.balance': "Iringaniza ry'isoko",
     'admin.market_balance.no_raises': 'Nta busabe buteganyijwe',
     'admin.market_balance.usable':
-        "{usable} akoreshwa ku {approved} by'ubusabe bwemejwe",
+        "{usable} akoreshwa ku {approved} by'ubusabe bwemejwe butarafungurwa (ibyifuzo bitegereje gutangazwa n'ubusabe buteganyijwe, mu minsi 30 iri imbere)",
     'admin.market_balance.means.not_enough':
         "Amafaranga y'abashoramari ntahagije. Ongera amafaranga abikwa; ubusabe buteganyirizwa igihe; kwakira ubucuruzi bikurikiza igihe cyo gutegereza.",
     'admin.market_balance.means.tight':
@@ -2063,7 +2063,10 @@ const rw: Catalog = {
     'admin.market_balance.means.nothing':
         "Nta mafaranga y'abashoramari ateguye kandi nta busabe buteganyijwe.",
     'admin.market_balance.queue_wait': 'Igihe cyo gutegereza',
-    'admin.market_balance.queue_days': 'Iminsi {days}',
+    'admin.market_balance.queue_days': {
+        one: 'Umunsi {count}',
+        other: 'Iminsi {count}',
+    },
     'admin.market_balance.queue_unknown': 'Ntikiramenyekana',
     'admin.market_balance.queue.green':
         'Kwakira bikomeje: ubusabe buheruka kwemezwa bufungurwa mu minsi 2.',
@@ -2100,8 +2103,36 @@ const rw: Catalog = {
     'admin.market_balance.status.amber': 'Umuhondo',
     'admin.market_balance.status.green': 'Icyatsi',
     'admin.market_balance.status.none': 'Nta gipimo',
-    'admin.market_balance.facts':
-        'Abashoramari {investors} bafite ishoramari ryikora · {ready} biteguye · ibyifuzo {released} bitegereje gutangazwa · ubusabe {scheduled} buteganyijwe',
+    'admin.market_balance.fact.counted': {
+        one: 'Umushoramari {count} ufite amafaranga yikora abarwa',
+        other: 'Abashoramari {count} bafite amafaranga yikora abarwa',
+    },
+    'admin.market_balance.fact.switched_on': {
+        one: '{count} ufite ishoramari ryikora',
+        other: '{count} bafite ishoramari ryikora',
+    },
+    'admin.market_balance.fact.ready': '{ready} biteguye',
+    'admin.market_balance.fact.released': {
+        one: 'Icyifuzo {count} gitegereje gutangazwa',
+        other: 'Ibyifuzo {count} bitegereje gutangazwa',
+    },
+    'admin.market_balance.fact.scheduled': {
+        one: 'Ubusabe {count} buteganyijwe',
+        other: 'Ubusabe {count} buteganyijwe',
+    },
+    'admin.market_balance.left_out': 'Basigaye inyuma: {reasons}',
+    'admin.market_balance.left_out.frozen': {
+        one: '{count} wahagaritswe',
+        other: '{count} bahagaritswe',
+    },
+    'admin.market_balance.left_out.unacknowledged': {
+        one: '{count} utaremeje ingaruka vuba',
+        other: '{count} bataremeje ingaruka vuba',
+    },
+    'admin.market_balance.left_out.wallet_inactive': {
+        one: '{count} ufite konti idakora',
+        other: '{count} bafite konti idakora',
+    },
     'admin.market_balance.breakdown': "Ukurikije ikirango n'igihe",
     'admin.market_balance.col.group': 'Ubusabe',
     'admin.market_balance.col.usable': 'Amafaranga akoreshwa',
