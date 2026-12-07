@@ -106,10 +106,10 @@ it('refuses every payment while no servicing domain is bound, debiting nothing',
     expect(BusinessRepayment::query()->count())->toBe(0)->and(repaymentPayAvailable($fixture['business']->id))->toBe('200000');
 });
 
-it('pays the quoted option once from the wallet under the acting Party and hands the repayment to servicing', function (): void {
+it('pays the quoted option once from the wallet under the acting Party and hands the repayment to servicing', function (array $untrustedPolicy): void {
     $fixture = repaymentPayFixture();
     $servicing = repaymentPayServicing($fixture['note']);
-    $body = repaymentPayBody($fixture['note']);
+    $body = [...repaymentPayBody($fixture['note']), ...$untrustedPolicy];
     $response = $this->actingAs($fixture['payer'])->postJson(route('business.repayments.pay', $fixture['business']->id), $body)->assertOk();
     $repayment = BusinessRepayment::query()->sole();
     $operation = CommandOperation::query()->where('command', 'repayment.pay')->sole();
@@ -126,7 +126,14 @@ it('pays the quoted option once from the wallet under the acting Party and hands
     $this->actingAs($fixture['payer'])->postJson(route('business.repayments.pay', $fixture['business']->id), $body)->assertOk()
         ->assertJsonPath('data.receipt.receipt_id', $repayment->id);
     expect(BusinessRepayment::query()->count())->toBe(1)->and($servicing->applied)->toHaveCount(1)->and(repaymentPayAvailable($fixture['business']->id))->toBe('87500');
-});
+})->with([
+    'ordinary legacy request' => [[]],
+    'client cannot select disconnected v4.1 allocation' => [[
+        'money_model' => 'brs-4.1', 'policy_version' => 'brs-4.1-note-r05-col-r01-od11',
+        'platform_fee_percent' => '2', 'investor_earnings_fee_percent' => '0',
+        'allocation' => ['holders' => '0', 'spread' => '112500'],
+    ]],
+]);
 
 it('refuses a stale revision, a changed total, an option not offered and a shortfall, charging nothing', function (array $body, int $status, string $code): void {
     $fixture = repaymentPayFixture('100000');
