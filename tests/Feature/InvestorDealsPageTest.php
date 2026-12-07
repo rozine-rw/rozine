@@ -78,7 +78,7 @@ it('lists the live publication with allowlisted facts, live fill, no quote and a
             'unit_price' => ['currency' => 'RWF', 'amount' => '5000'], 'investors' => 0, 'lifecycle' => 'live', 'restriction' => null,
             'clock' => ['starts_at' => $this->campaign->payload['recorded_at'], 'expires_at' => $this->campaign->payload['expires_at']],
             'listing_fee' => ['currency' => 'RWF', 'amount' => '0'], 'story' => $this->draft['story'],
-            'rate_pct' => $this->campaign->payload['quote']['rate_pct'], 'term_months' => $this->campaign->payload['quote']['term_months'],
+            'rate_pct' => $this->campaign->payload['quote']['investor_rate_pct'], 'term_months' => $this->campaign->payload['quote']['term_months'],
             'links' => ['detail' => ['url' => '/investor/deals/'.$this->campaign->id, 'method' => 'get']]])
         ->and($card['accent'])->toBeIn(['green', 'blue', 'amber', 'purple', 'teal', 'magenta', 'ink'])
         ->and($props['focus'])->toMatchArray(['campaign_id' => $this->campaign->id, 'use_of_funds' => $this->draft['use_of_funds'],

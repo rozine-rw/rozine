@@ -109,7 +109,7 @@ it('starts and completes the factual procedure, saves its note and withdraws sta
             await page.getByRole("checkbox", {name:/^bank/}).click();
             await page.getByRole("checkbox", {name:/^momo/}).click();
             await page.getByRole("checkbox", {name:/^photo/}).click();
-            await page.locator("#auditor-cash").fill("108000001");
+            await page.locator("#auditor-cash").fill("111312001");
             await page.locator("#auditor-stock").fill("189");
             await page.getByRole("radio", {name:"Active", exact:true}).click();
             await page.getByRole("button", {name:"Continue to photos", exact:true}).click();';

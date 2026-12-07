@@ -51,8 +51,11 @@ it('loads fixed published rights and the original exposure without writing or re
     expect($input)->toMatchArray(['id' => $this->campaign->id, 'business_id' => $this->campaign->business_id,
         'application_id' => $this->campaign->business_application_id, 'exposure_reservation_id' => $this->campaign->exposure_reservation_id,
         'publication_sha256' => $this->campaign->sha256, 'principal' => '10800000', 'units' => '2160',
-        'term_months' => $published['quote']['term_months'], 'rate_pct' => $published['quote']['rate_pct'], 'policy_version' => $published['quote']['policy_version']])
-        ->and($input['payments'])->toBe(array_column(array_column($published['quote']['schedule'], 'amount'), 'amount'))
+        'term_months' => $published['quote']['term_months'], 'rate_pct' => $published['quote']['investor_rate_pct'], 'policy_version' => $published['quote']['policy_version'],
+        'business_rate_pct' => $published['quote']['rate_pct']])
+        // Holders are paid at the Investor rate; the Business repays the published schedule at its full rate (BRS v4.1 UW-R05).
+        ->and($input['business_payments'])->toBe(array_column(array_column($published['quote']['schedule'], 'amount'), 'amount'))
+        ->and((string) array_sum($input['payments']))->toBe((string) ((int) $input['principal'] * 1125 / 1000))
         ->and($input['live_at']->format(DATE_ATOM))->toBe($published['recorded_at'])
         ->and($input['expires_at']->format(DATE_ATOM))->toBe($published['expires_at'])
         ->and(CommandOperation::query()->count())->toBe($operations);
@@ -153,7 +156,7 @@ it('rejects altered accepted quote data even when the campaign digest remains va
 it('does not return release reasons mandates evidence or operation receipts to Primary', function (): void {
     expect(array_keys($this->source->lock($this->campaign->id)))->toBe([
         'id', 'business_id', 'application_id', 'exposure_reservation_id', 'publication_sha256', 'principal', 'units',
-        'rate_pct', 'term_months', 'policy_version', 'payments', 'live_at', 'expires_at',
+        'rate_pct', 'term_months', 'policy_version', 'payments', 'business_rate_pct', 'business_payments', 'live_at', 'expires_at',
     ]);
 });
 

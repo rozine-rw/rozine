@@ -118,7 +118,7 @@ it('refuses absent policy inputs rather than inventing a zero fee', function (ar
 it('rejects invalid terms before creating a reservation', function (array $change): void {
     expect(fn () => primaryDisclosedTerms($change))->toThrow(PrimaryViolation::class, 'INVALID_PRIMARY_TERMS');
 })->with([
-    [['ratePercent' => '15.1']],
+    [['ratePercent' => '16.1']],
     [['ratePercent' => '9.9']],
     [['termMonths' => 2]],
     [['disclosureVersion' => '']],

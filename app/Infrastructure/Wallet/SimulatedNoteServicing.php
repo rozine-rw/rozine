@@ -139,10 +139,10 @@ final readonly class SimulatedNoteServicing implements NoteServicing, ServicingS
         $dueToday = false;
         foreach ($schedule->instalments as $instalment) {
             $dueOn = substr($instalment->dueDate, 0, 10);
-            $scheduled = self::components($instalment->principal, $instalment->contractualReturn);
+            $scheduled = self::components($instalment->principal, $instalment->businessReturn);
             $done = $settled[$instalment->index] ?? null;
             if ($done !== null) {
-                $repaid = $repaid->plus(WalletMoney::of($instalment->gross));
+                $repaid = $repaid->plus(WalletMoney::of($instalment->businessGross));
                 $status = $done['allocated'] ? 'paid' : 'processing';
                 $rows[] = ['index' => $instalment->index, 'due_on' => $dueOn, 'scheduled' => $scheduled, 'paid' => $scheduled,
                     'outstanding' => self::components('0', '0'), 'status' => $status, 'dpd' => null, 'paid_on' => $done['on'], 'late_fees' => [], 'repayment_id' => $done['by']];
@@ -157,7 +157,7 @@ final readonly class SimulatedNoteServicing implements NoteServicing, ServicingS
                 'outstanding' => $scheduled, 'status' => $status, 'dpd' => $dpd, 'paid_on' => null, 'late_fees' => []];
         }
 
-        $total = WalletMoney::of($schedule->gross);
+        $total = WalletMoney::of($schedule->businessGross);
         $options = $this->options($schedule, $paid);
         $dueNow = array_values(array_filter($options, fn (array $option): bool => $option['key'] === 'due_now'))[0]['amounts'] ?? null;
         $next = array_values(array_filter($rows, fn (array $row): bool => $row['status'] !== 'paid' && $row['status'] !== 'processing'))[0] ?? null;
@@ -258,7 +258,7 @@ final readonly class SimulatedNoteServicing implements NoteServicing, ServicingS
         $return = WalletMoney::zero();
         foreach ($rows as $row) {
             $principal = $principal->plus(WalletMoney::of($row->principal));
-            $return = $return->plus(WalletMoney::of($row->contractualReturn));
+            $return = $return->plus(WalletMoney::of($row->businessReturn));
         }
 
         return self::components($principal->amount(), $return->amount());

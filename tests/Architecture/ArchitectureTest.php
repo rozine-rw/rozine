@@ -194,9 +194,9 @@ arch('eloquent resources only shape authorized output')
 // Integrations and providers
 // ---------------------------------------------------------------------------
 
-it('keeps every v4.1 preparation reference out of active requests writers and configuration', function (): void {
+it('reaches the v4.1 rate table only through the pricing it backs, never from requests writers or configuration', function (): void {
     $root = dirname(__DIR__, 2);
-    $allowed = ['app/Domain/Underwriting/V41RateTable.php', 'app/Domain/Underwriting/V41NoteSchedule.php',
+    $allowed = ['app/Domain/Underwriting/FlatReturnPricing.php', 'app/Domain/Underwriting/V41RateTable.php', 'app/Domain/Underwriting/V41NoteSchedule.php',
         'app/Domain/Underwriting/V41LoanCapacity.php', 'app/Domain/Disbursement/V41PlatformFee.php', 'app/Domain/Primary/V41RepaymentAllocation.php'];
     $violations = [];
     foreach (Finder::create()->files()->in([$root.'/app', $root.'/routes', $root.'/config'])->name('*.php') as $file) {

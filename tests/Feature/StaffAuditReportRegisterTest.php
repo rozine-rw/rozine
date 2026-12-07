@@ -144,7 +144,7 @@ it('reminds the Business while a sealed monthly report waits for it, offers no P
     $pdf = actingAs(registerStaff(['analyst']))->get(route('staff.reports.pdf', $report->id))->assertOk()
         ->assertHeader('Content-Type', 'application/pdf')->assertHeader('Content-Disposition', 'attachment; filename="rozine-audit-report-'.$report->id.'.pdf"');
     expect($pdf->getContent())->toStartWith('%PDF-1.4')->toContain('Rozine - Sealed Audit Report')->toContain('Synthetic business')
-        ->toContain($seal->digest)->toContain('Cash \\(RWF\\)')->toContain('108000001')->toContain('Weighted variance: 0.0%')
+        ->toContain($seal->digest)->toContain('Cash \\(RWF\\)')->toContain('111312001')->toContain('Weighted variance: 0.0%')
         ->toContain('Observed difference retained for review.');
     actingAs(registerStaff(['analyst']))->get(route('staff.reports.pdf', (string) Str::ulid()))->assertNotFound();
 

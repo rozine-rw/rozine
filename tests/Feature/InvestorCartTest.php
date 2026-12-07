@@ -57,10 +57,10 @@ it('adds a live deal, lists it with its card, capacity and one unit\'s return, a
         ->and($props['links']['wallet'])->toBe(['url' => '/investor/wallet', 'method' => 'get'])
         ->and($props['cart']['lines'])->toHaveCount(1)
         ->and($line)->toMatchArray(['campaign_id' => $campaign, 'units' => '2', 'max_units' => '1080', 'binding' => 'raise_cap', 'filled' => false,
-            'unit_return' => ['currency' => 'RWF', 'amount' => '555'], 'checkout' => ['url' => "/investor/deals/{$campaign}/checkout", 'method' => 'get'],
+            'unit_return' => ['currency' => 'RWF', 'amount' => '625'], 'checkout' => ['url' => "/investor/deals/{$campaign}/checkout", 'method' => 'get'],
             'actions' => ['units' => ['url' => "/investor/cart/{$campaign}/units", 'method' => 'post'],
                 'remove' => ['url' => "/investor/cart/{$campaign}/remove", 'method' => 'post']]])
-        ->and($line['deal'])->toMatchArray(['campaign_id' => $campaign, 'lifecycle' => 'live', 'rate_pct' => '11.1', 'term_months' => 6,
+        ->and($line['deal'])->toMatchArray(['campaign_id' => $campaign, 'lifecycle' => 'live', 'rate_pct' => '12.5', 'term_months' => 6,
             'links' => ['detail' => ['url' => "/investor/deals/{$campaign}", 'method' => 'get']]])
         ->and($line['deal'])->toHaveKeys(['name', 'industry', 'district', 'raised', 'target', 'avg_monthly_revenue', 'left_to_fill', 'units', 'unit_price'])
         ->and($line['deal'])->not->toHaveKeys(['updates', 'audit', 'financials', 'use_of_funds']);

@@ -27,36 +27,34 @@ beforeEach(() => {
 });
 
 describe('Auditor Academy', () => {
-    it('separates current upfront credits from future repayment-fee terms', () => {
+    it('teaches the 40% platform fee share at disbursement and the 25% spread share on each repayment', () => {
         render(<AuditorProfile {...props()} />);
         fireEvent.click(
             screen.getByRole('button', { name: 'Browse all lessons' }),
         );
         expect(screen.getByText(/^Short lessons/u)).toHaveTextContent(
-            'current rules and documented future repayment terms',
+            'under the current rules',
         );
         fireEvent.click(screen.getByRole('button', { name: /Your earnings/u }));
 
         const lesson = screen.getByRole('region', { name: 'Your earnings' });
         expect(lesson).toHaveTextContent('40% of that fee is credited to you');
         expect(lesson).toHaveTextContent('at disbursement');
-        expect(lesson).toHaveTextContent('your share is 144,000');
+        expect(lesson).toHaveTextContent('your share is 96,000');
         fireEvent.click(screen.getByRole('button', { name: 'Got it' }));
-        fireEvent.click(screen.getByRole('button', { name: 'RWF 120,000' }));
+        fireEvent.click(screen.getByRole('button', { name: 'RWF 80,000' }));
         expect(screen.getByRole('status')).toHaveTextContent('Correct');
         fireEvent.click(screen.getByRole('button', { name: 'Next' }));
 
-        expect(lesson).toHaveTextContent(
-            '25% of the earnings fee (future terms)',
-        );
-        expect(lesson).toHaveTextContent('These credits are not active yet.');
+        expect(lesson).toHaveTextContent('25% of the spread');
+        expect(lesson).toHaveTextContent('Rozine keeps the other 75%');
         fireEvent.click(screen.getByRole('button', { name: 'Got it' }));
         expect(lesson).toHaveTextContent(
-            'Under the documented future repayment terms, when would the 25% earnings-fee share be credited?',
+            'When is your 25% share of the spread credited?',
         );
         fireEvent.click(
             screen.getByRole('button', {
-                name: 'On each monthly payout of notes you verify, once active',
+                name: 'On each monthly repayment of notes you verify',
             }),
         );
         expect(screen.getByRole('status')).toHaveTextContent('Correct');

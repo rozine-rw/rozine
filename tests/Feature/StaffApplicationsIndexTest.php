@@ -50,7 +50,7 @@ it('projects the same retained queue and current release gates through web and A
             ->where('applications.0.rate_pct', BusinessApplicationSubmission::query()->where('business_application_id', $id)->firstOrFail()->payload['review']['quote']['rate_pct'])
             ->where('applications.0.state', 'submitted')->where('applications.0.capacity_used_pct', fn (int $used): bool => $used > 0 && $used <= 100)
             ->where('applications.0.approve_link', null)->where('tabs.0.count', 1)->where('tabs.1.count', 0)
-            ->where('nav.today.url', '/admin/dashboard')->where('nav.businesses.url', '/admin/businesses')->where('nav.ledger.url', '/admin/ledger')->where('policy', [['key' => 'target_dscr', 'value' => '1.50×'], ['key' => 'listing_audit', 'value' => '', 'term' => 'every_deal'], ['key' => 'rate_band', 'value' => '10–15%']])
+            ->where('nav.today.url', '/admin/dashboard')->where('nav.businesses.url', '/admin/businesses')->where('nav.ledger.url', '/admin/ledger')->where('policy', [['key' => 'target_dscr', 'value' => '1.50×'], ['key' => 'listing_audit', 'value' => '', 'term' => 'every_deal'], ['key' => 'rate_band', 'value' => '13.0–16.0%']])
             ->where('review.release.allowed_actions', ['application.release'])->where('review.capacity.outstanding', ['currency' => 'RWF', 'amount' => '0'])
             ->where('review.capacity.active_notes', 0)->where('review.decision.code', 'review')
             ->where('review.links.business', ['url' => '/admin/businesses?business='.$fixture['application']->business_id, 'method' => 'get'])->where('review.audit.state', null)->where('review.factors', [])

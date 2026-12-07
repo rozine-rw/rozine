@@ -77,7 +77,7 @@ it('sums the last fourteen days of deposits and payouts, charts them per day and
         ->and($props['bars'])->toBe([['label' => now('Africa/Kigali')->format('d/m'), 'amount' => ['currency' => 'RWF', 'amount' => '400500'], 'height_pct' => 100]])
         ->and($props['payouts'])->toBe([$row($held, '20000', 'pending'), $row($unknown, '5000', 'unknown')])
         ->and($props['nav']['payments'])->toBe(['url' => '/admin/payments', 'method' => 'get'])
-        ->and($props['policy'])->toBe([['key' => 'platform_fee', 'value' => '3%'], ['key' => 'cpa_share', 'value' => '40%'],
+        ->and($props['policy'])->toBe([['key' => 'platform_fee', 'value' => '2%'], ['key' => 'cpa_share', 'value' => '40%'],
             ['key' => 'cpa_share_upcountry', 'value' => '40%'], ['key' => 'listing_fee', 'value' => '0%'], ['key' => 'repayment_fee', 'value' => '0%'],
             ['key' => 'resale_fee', 'value' => '2%']]);
 

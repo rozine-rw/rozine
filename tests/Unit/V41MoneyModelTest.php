@@ -11,6 +11,8 @@ use App\Domain\Underwriting\UnderwritingViolation;
 use App\Domain\Underwriting\V41LoanCapacity;
 use App\Domain\Underwriting\V41NoteSchedule;
 use App\Domain\Underwriting\V41RateTable;
+use App\Http\Resources\BusinessProspectusResource;
+use App\Http\Resources\InvestorProspectusResource;
 use Brick\Math\BigInteger;
 use Brick\Math\BigRational;
 
@@ -259,9 +261,12 @@ it('refuses inconsistent paid evidence and incomplete early-repayment scope', fu
     expect(fn () => V41RepaymentAllocation::allocate('1', $plan, [1, 1]))->toThrow(PrimaryViolation::class, 'INVALID_V41_REPAYMENT_STATE');
 });
 
-it('does not reinterpret legacy fee receipts or legacy numerical pricing as v4.1', function (): void {
-    expect(PlatformFee::of('12000000')->toArray())->toBe(['principal' => '12000000', 'fee' => '360000', 'audit_partner_share' => '144000',
+it('keeps the legacy fee receipt replay and prices new quotes from the v4.1 table', function (): void {
+    expect(PlatformFee::of('12000000', PlatformFee::LEGACY_VERSION)->toArray())->toBe(['principal' => '12000000', 'fee' => '360000', 'audit_partner_share' => '144000',
         'rozine_share' => '216000', 'payout' => '11640000', 'version' => 'brs-2.0-fee-r01'])
-        ->and((new FlatReturnPricing)->calculate('4.0', 6)['percent'])->toBe('12.1')
-        ->and(V41PlatformFee::of('12000000')['fee'])->toBe('240000');
+        ->and((new FlatReturnPricing)->calculate('Strong', 6)['percent'])->toBe(V41RateTable::forLabel('Strong', 6)['business_percent'])
+        ->and(V41PlatformFee::of('12000000')['fee'])->toBe('240000')
+        ->and((string) PlatformFee::of('12000000')->fee)->toBe(V41PlatformFee::of('12000000')['fee'])
+        ->and(BusinessProspectusResource::PLATFORM_FEE_BPS)->toBe(PlatformFee::FEE_BPS)
+        ->and(InvestorProspectusResource::PLATFORM_FEE_BPS)->toBe(PlatformFee::FEE_BPS);
 });

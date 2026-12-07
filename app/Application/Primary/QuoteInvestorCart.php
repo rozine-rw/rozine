@@ -118,7 +118,6 @@ final readonly class QuoteInvestorCart
         }
         $active = $total->plus($capital['outstanding_principal']);
         $band = EarningsFeeBand::forActiveCapital($active);
-        $next = EarningsFeeBand::nextBandAt($active);
         $lines = [];
         $fee = BigInteger::zero();
         $net = BigInteger::zero();
@@ -132,8 +131,8 @@ final readonly class QuoteInvestorCart
         return ['lines' => $lines, 'principal' => self::money($total), 'earnings_fee' => self::money($fee), 'net_return' => self::money($net),
             'fee_band' => [...$band, 'rate_pct' => EarningsFeeBand::percent($band['rate_bps']),
                 'held_note_principal' => self::money($capital['outstanding_principal']), 'checkout_total' => self::money($total),
-                'active_capital_after_checkout' => self::money($active), 'next_band_at' => $next === null ? null : self::money($next),
-                'next_band_distance' => $next === null ? null : self::money(BigInteger::of($next)->minus($active)),
+                'active_capital_after_checkout' => self::money($active), 'next_band_at' => null,
+                'next_band_distance' => null,
                 'capital_revision' => $capital['revision'], 'capital_sha256' => $capital['sha256']]];
     }
 

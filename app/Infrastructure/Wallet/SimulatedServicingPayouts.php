@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Wallet;
 
+use App\Application\Auditor\Contracts\NoteAuditPartner;
 use App\Application\Business\Contracts\CampaignTitles;
 use App\Application\Business\Contracts\ServicingPayouts;
 use App\Application\Environment\UatMoneySimulation;
@@ -11,6 +12,7 @@ use App\Application\Identity\Contracts\PartyNotices;
 use App\Application\Operations\Contracts\CanonicalJson;
 use App\Application\Primary\Contracts\RetainedNoteSchedules;
 use App\Application\Primary\RetainedHoldingSchedule;
+use App\Application\Primary\RetainedNoteSchedule;
 use App\Application\Secondary\Contracts\NoteUnitHolders;
 use App\Application\Wallet\Contracts\WalletPostings;
 use App\Domain\Identity\PartyNoticeKind;
@@ -33,13 +35,25 @@ use RuntimeException;
  * lot's return, half up (FEE-R01); principal is never charged. Each lot is one `servicing_payouts` row
  * and one `servicing_payout` entry: repayment clearing pays the gross, the holder's available balance
  * gets the net and `earnings_fee_revenue` the fee. Wallets lock in Party id order.
+ *
+ * A BRS v4.1 note's holders are issued at the investor rate, so the Business repays more than they
+ * are owed: Rozine's 2-point spread (FEE-R01). Once every holder has been paid for the instalments,
+ * the spread leaves repayment clearing in one `servicing_spread` entry: 25% to the Audit Partner who
+ * verified the note, 75% to Rozine (FEE-R02). Each instalment's Audit Partner part is rounded down,
+ * and the final instalment's carries the remainder, so the note's parts total exactly 25% (OD-12).
  */
 final readonly class SimulatedServicingPayouts implements ServicingPayouts
 {
     public const string POLICY_VERSION = 'uat-simulation-v1';
 
+    public const string SPREAD_VERSION = 'brs-4.1-fee-r01-r02';
+
+    /** The Audit Partner's share of the spread, in basis points (FEE-R02). */
+    public const int AUDIT_PARTNER_SPREAD_BPS = 2500;
+
     public function __construct(private RetainedNoteSchedules $schedules, private NoteUnitHolders $holders, private WalletPostings $wallets,
-        private CanonicalJson $json, private UatMoneySimulation $simulation, private PartyNotices $notices, private CampaignTitles $titles) {}
+        private CanonicalJson $json, private UatMoneySimulation $simulation, private PartyNotices $notices, private CampaignTitles $titles,
+        private NoteAuditPartner $auditPartners) {}
 
     public function payOut(string $repaymentId): int
     {
@@ -115,6 +129,7 @@ final readonly class SimulatedServicingPayouts implements ServicingPayouts
                     'gross' => (string) $sum['gross'], 'fee' => (string) $sum['fee'], 'title' => $title, 'instalments' => implode(', ', $indexes)],
                     'servicing-payout:'.$repayment->id.':'.$party);
             }
+            $this->postSpread($repayment, $schedule, $indexes);
             DB::statement('SET CONSTRAINTS ledger_entries_balanced, ledger_lines_entry_balanced, ledger_entries_servicing_payout_bound, ledger_lines_entry_servicing_payout_bound, servicing_payouts_posted IMMEDIATE');
             DB::statement('SET CONSTRAINTS ledger_entries_balanced, ledger_lines_entry_balanced, ledger_entries_servicing_payout_bound, ledger_lines_entry_servicing_payout_bound, servicing_payouts_posted DEFERRED');
 
@@ -207,6 +222,71 @@ final readonly class SimulatedServicingPayouts implements ServicingPayouts
             (new LedgerLine)->forceFill(['entry_id' => $entry->id, 'account_id' => $this->account($account, $walletId),
                 'direction' => $direction, 'amount' => (string) $amount, 'created_at' => $recordedAt])->save();
         }
+    }
+
+    /**
+     * Moves the spread on the instalments a repayment paid out of repayment clearing, once its holders
+     * have been paid: the Audit Partner's 25% to its payable, the rest to Rozine's spread revenue.
+     *
+     * @param  list<int>  $indexes
+     */
+    private function postSpread(BusinessRepayment $repayment, RetainedNoteSchedule $schedule, array $indexes): void
+    {
+        $spread = BigInteger::zero();
+        $auditPartner = BigInteger::zero();
+        foreach ($schedule->instalments as $instalment) {
+            if (in_array($instalment->index, $indexes, true)) {
+                $spread = $spread->plus($instalment->spread);
+                $auditPartner = $auditPartner->plus(self::auditPartnerSpread($schedule, $instalment->index));
+            }
+        }
+        if ($spread->isZero()) {
+            return;
+        }
+        $partner = $this->auditPartners->forCampaign($schedule->campaignId);
+        $recordedAt = now('UTC')->toImmutable()->startOfSecond();
+        $postingId = strtolower((string) Str::ulid());
+        $rozine = $spread->minus($auditPartner);
+        DB::table('servicing_spreads')->insert(['id' => $postingId, 'repayment_id' => $repayment->id, 'note_id' => $repayment->note_id,
+            'wallet_id' => $repayment->wallet_id, 'audit_report_id' => $partner['report_id'] ?? null, 'auditor_party_id' => $partner['party_id'] ?? null,
+            'instalment_indexes' => json_encode($indexes, JSON_THROW_ON_ERROR), 'spread' => (string) $spread,
+            'audit_partner_share' => (string) $auditPartner, 'rozine_share' => (string) $rozine, 'policy_version' => self::SPREAD_VERSION,
+            'created_at' => $recordedAt]);
+        $lines = array_values(array_filter([['repayment_clearing', 'debit', $spread], ['audit_partner_fee_payable', 'credit', $auditPartner],
+            ['spread_revenue', 'credit', $rozine]], fn (array $line): bool => $line[2]->isPositive()));
+        $entry = new LedgerEntry;
+        $entry->id = strtolower((string) Str::ulid());
+        $payload = ['entry_id' => $entry->id, 'wallet_id' => $repayment->wallet_id, 'kind' => 'servicing_spread', 'source_type' => 'servicing_spread',
+            'source_id' => $postingId, 'origin_operation_id' => $repayment->operation_id, 'cause_type' => 'business_repayment', 'cause_id' => $repayment->id,
+            'lines' => array_map(fn (array $line): array => ['account' => $line[0], 'direction' => $line[1], 'amount' => (string) $line[2]], $lines),
+            'audit_partner' => $partner, 'recorded_at' => $recordedAt->toIso8601String()];
+        $entry->forceFill(['wallet_id' => $repayment->wallet_id, 'kind' => 'servicing_spread', 'source_type' => 'servicing_spread', 'source_id' => $postingId,
+            'origin_operation_id' => $repayment->operation_id, 'cause_type' => 'business_repayment', 'cause_id' => $repayment->id, 'currency' => 'RWF',
+            'payload' => $payload, 'sha256' => hash('sha256', $this->json->encode($payload)), 'created_at' => $recordedAt])->save();
+        foreach ($lines as [$account, $direction, $amount]) {
+            (new LedgerLine)->forceFill(['entry_id' => $entry->id, 'account_id' => $this->account($account, $repayment->wallet_id),
+                'direction' => $direction, 'amount' => (string) $amount, 'created_at' => $recordedAt])->save();
+        }
+        DB::statement('SET CONSTRAINTS ledger_entries_servicing_spread_bound, ledger_lines_entry_servicing_spread_bound, servicing_spreads_posted IMMEDIATE');
+        DB::statement('SET CONSTRAINTS ledger_entries_servicing_spread_bound, ledger_lines_entry_servicing_spread_bound, servicing_spreads_posted DEFERRED');
+    }
+
+    /**
+     * The Audit Partner's part of one instalment's spread: 25%, rounded down, with the final instalment
+     * carrying whatever makes the note's parts exactly 25% of its spread.
+     */
+    public static function auditPartnerSpread(RetainedNoteSchedule $schedule, int $index): BigInteger
+    {
+        $share = fn (string $amount): BigInteger => BigInteger::of($amount)->multipliedBy(self::AUDIT_PARTNER_SPREAD_BPS)->dividedBy(10000, RoundingMode::Down);
+        if ($index !== count($schedule->instalments)) {
+            return $share($schedule->instalments[$index - 1]->spread);
+        }
+        $earlier = BigInteger::zero();
+        foreach (array_slice($schedule->instalments, 0, -1) as $instalment) {
+            $earlier = $earlier->plus($share($instalment->spread));
+        }
+
+        return $share($schedule->spread)->minus($earlier);
     }
 
     private function account(string $kind, string $walletId): string

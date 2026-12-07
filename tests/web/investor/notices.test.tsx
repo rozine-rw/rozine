@@ -713,7 +713,7 @@ describe('Notices behind the bell (BRS NTF-R01)', () => {
         });
 
         expect(items[0]).toHaveTextContent(
-            'Funds sentRWF 11,640,000 for Bakery ovens was sent to Bank of Kigali ···· 4417: the RWF 12,000,000 raised less the 3% platform fee of RWF 360,000.',
+            'Funds sentRWF 11,640,000 for Bakery ovens was sent to Bank of Kigali ···· 4417: the RWF 12,000,000 raised less the 2% platform fee of RWF 360,000.',
         );
         expect(items[1]).toHaveTextContent(
             'Funds sentRWF 3,000,000 for Cold room was sent to Bank of Kigali ···· 4417.',

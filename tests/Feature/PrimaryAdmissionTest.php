@@ -93,37 +93,36 @@ it('keeps acknowledgements immutable in the database', function (): void {
     expect(fn () => DB::table('investor_risk_acknowledgements')->delete())->toThrow(QueryException::class);
 });
 
-it('reserves and confirms at the band of the first RWF 1M, on the return only', function (): void {
+it('reserves and confirms at the Investor rate with no earnings fee (BRS v4.1 FEE-R01)', function (): void {
     ($this->acknowledge)()->assertOk();
 
     $held = ($this->reserve)('2')->assertOk()->assertJsonPath('code', 'RESERVATION_HELD')->json('data.receipt');
     $confirmed = ($this->confirm)($held['reservation_id'])->assertOk()->assertJsonPath('code', 'RESERVATION_CONFIRMED')->json('data.receipt');
 
-    expect($confirmed['terms']['earnings_fee'])->toEqual(['tier' => 'standard', 'rate_bps' => 1500, 'basis' => 'return_only', 'policy_version' => 'brs-2.0-inv-r04'])
+    expect($confirmed['terms']['earnings_fee'])->toEqual(['tier' => 'none', 'rate_bps' => 0, 'basis' => 'return_only', 'policy_version' => 'brs-4.1-fee-r01'])
         ->and($confirmed['terms']['disclosure_version'])->toBe(PrimaryDisclosure::VERSION)
-        ->and($confirmed['terms']['rate_pct'])->toBe('11.1')->and($confirmed['amount'])->toBe('10000')
+        ->and($confirmed['terms']['rate_pct'])->toBe('12.5')->and($confirmed['amount'])->toBe('10000')
         ->and(PrimaryCommitment::query()->count())->toBe(1);
 });
 
-it('locks the next band once committed principal plus the checkout reaches exactly RWF 1M', function (): void {
+it('charges no earnings fee once committed principal plus the checkout reaches RWF 1M', function (): void {
     ($this->acknowledge)()->assertOk();
     $first = ($this->reserve)('199')->json('data.receipt.reservation_id');
-    expect(($this->confirm)($first)->json('data.receipt.terms.earnings_fee.tier'))->toBe('standard');
+    expect(($this->confirm)($first)->json('data.receipt.terms.earnings_fee.tier'))->toBe('none');
 
     $second = ($this->reserve)('1')->assertOk()->json('data.receipt.reservation_id');
     $confirmed = ($this->confirm)($second)->assertOk()->assertJsonPath('code', 'RESERVATION_CONFIRMED')->json('data.receipt');
 
-    expect($confirmed['terms']['earnings_fee']['tier'])->toBe('bronze')->and($confirmed['terms']['earnings_fee']['rate_bps'])->toBe(1200);
+    expect($confirmed['terms']['earnings_fee']['tier'])->toBe('none')->and($confirmed['terms']['earnings_fee']['rate_bps'])->toBe(0);
 });
 
-it('requotes a held line whose band moved before it was confirmed', function (): void {
+it('confirms a held line without a requote when other confirmations cross RWF 1M, as no fee band applies', function (): void {
     ($this->acknowledge)()->assertOk();
     $small = ($this->reserve)('1')->json('data.receipt.reservation_id');
     $large = ($this->reserve)('199')->json('data.receipt.reservation_id');
     ($this->confirm)($large)->assertJsonPath('code', 'RESERVATION_CONFIRMED');
 
-    ($this->confirm)($small)->assertOk()->assertJsonPath('code', 'RESERVATION_REQUOTED')->assertJsonPath('data.receipt.terms.earnings_fee.tier', 'bronze');
-    ($this->confirm)($small)->assertOk()->assertJsonPath('code', 'RESERVATION_CONFIRMED');
+    ($this->confirm)($small)->assertOk()->assertJsonPath('code', 'RESERVATION_CONFIRMED')->assertJsonPath('data.receipt.terms.earnings_fee.tier', 'none');
 });
 
 it('refuses a reserve against a campaign revision the Investor did not see', function (): void {

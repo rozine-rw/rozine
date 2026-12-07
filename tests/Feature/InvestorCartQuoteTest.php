@@ -73,16 +73,16 @@ it('prices every line of the cart under one band and keeps the quote, holding no
     $lines = InvestorCartLine::query()->get()->keyBy('business_campaign_id');
     $ordered = [$this->campaign->id, $this->second->id];
     sort($ordered);
-    $standard = ['tier' => 'standard', 'rate_bps' => 1500, 'basis' => 'return_only', 'policy_version' => 'brs-2.0-inv-r04'];
+    $none = ['tier' => 'none', 'rate_bps' => 0, 'basis' => 'return_only', 'policy_version' => 'brs-4.1-fee-r01'];
     expect($quote)->toMatchArray(['revision' => 1, 'contract_version' => 'cart-checkout-1', 'cart_id' => $root->id, 'cart_revision' => 2,
-        'cart_sha256' => $root->sha256, 'principal' => ['currency' => 'RWF', 'amount' => '25000'], 'earnings_fee' => ['currency' => 'RWF', 'amount' => '417'],
-        'net_return' => ['currency' => 'RWF', 'amount' => '2358'], 'confirmation_required' => true,
+        'cart_sha256' => $root->sha256, 'principal' => ['currency' => 'RWF', 'amount' => '25000'], 'earnings_fee' => ['currency' => 'RWF', 'amount' => '0'],
+        'net_return' => ['currency' => 'RWF', 'amount' => '3125'], 'confirmation_required' => true,
         'created_at' => now('UTC')->format('Y-m-d\TH:i:s.u\Z'), 'expires_at' => now('UTC')->addSeconds(300)->format('Y-m-d\TH:i:s.u\Z')])
         ->and($quote['id'])->toMatch('/^[0-9a-hjkmnp-tv-z]{26}$/')
         ->and($quote['disclosure_sha256'])->toMatch('/^[0-9a-f]{64}$/')
-        ->and($quote['fee_band'])->toBe([...$standard, 'rate_pct' => '15.00', 'held_note_principal' => ['currency' => 'RWF', 'amount' => '0'],
+        ->and($quote['fee_band'])->toBe([...$none, 'rate_pct' => '0.00', 'held_note_principal' => ['currency' => 'RWF', 'amount' => '0'],
             'checkout_total' => ['currency' => 'RWF', 'amount' => '25000'], 'active_capital_after_checkout' => ['currency' => 'RWF', 'amount' => '25000'],
-            'next_band_at' => ['currency' => 'RWF', 'amount' => '1000000'], 'next_band_distance' => ['currency' => 'RWF', 'amount' => '975000'],
+            'next_band_at' => null, 'next_band_distance' => null,
             'capital_revision' => 0, 'capital_sha256' => $quote['fee_band']['capital_sha256']])
         ->and(array_column($quote['lines'], 'campaign_id'))->toBe($ordered);
 
@@ -90,12 +90,12 @@ it('prices every line of the cart under one band and keeps the quote, holding no
     $quotedLines = $quote['lines'];
     $byCampaign = collect($quotedLines)->keyBy('campaign_id');
     expect($byCampaign[$this->campaign->id])->toMatchArray(['cart_line_id' => $lines[$this->campaign->id]->id, 'units' => '2', 'campaign_revision' => 1,
-        'principal' => ['currency' => 'RWF', 'amount' => '10000'], 'basis' => 'indicative', 'contractual_return' => ['currency' => 'RWF', 'amount' => '1110'],
-        'earnings_fee' => ['currency' => 'RWF', 'amount' => '167'], 'net_return' => ['currency' => 'RWF', 'amount' => '943'],
-        'terms' => ['rate_pct' => '11.1', 'term_months' => 6, 'policy_version' => $byCampaign[$this->campaign->id]['terms']['policy_version'], 'earnings_fee' => $standard]])
+        'principal' => ['currency' => 'RWF', 'amount' => '10000'], 'basis' => 'indicative', 'contractual_return' => ['currency' => 'RWF', 'amount' => '1250'],
+        'earnings_fee' => ['currency' => 'RWF', 'amount' => '0'], 'net_return' => ['currency' => 'RWF', 'amount' => '1250'],
+        'terms' => ['rate_pct' => '12.5', 'term_months' => 6, 'policy_version' => $byCampaign[$this->campaign->id]['terms']['policy_version'], 'earnings_fee' => $none]])
         ->and($byCampaign[$this->campaign->id]['publication_sha256'])->toBe($this->campaign->refresh()->sha256)
-        ->and($byCampaign[$this->second->id])->toMatchArray(['units' => '3', 'contractual_return' => ['currency' => 'RWF', 'amount' => '1665'],
-            'earnings_fee' => ['currency' => 'RWF', 'amount' => '250'], 'net_return' => ['currency' => 'RWF', 'amount' => '1415']]);
+        ->and($byCampaign[$this->second->id])->toMatchArray(['units' => '3', 'contractual_return' => ['currency' => 'RWF', 'amount' => '1875'],
+            'earnings_fee' => ['currency' => 'RWF', 'amount' => '0'], 'net_return' => ['currency' => 'RWF', 'amount' => '1875']]);
 
     $record = InvestorCartQuote::query()->sole();
     expect($record->payload)->toBe($quote)
@@ -120,21 +120,21 @@ it('gives a fresh quote of the same cart a new id and the same disclosure, and e
         ->and(InvestorCartQuote::query()->count())->toBe(2);
 });
 
-it('chooses the band from held-note principal plus the cart, and refuses when held capital cannot be proved complete', function (): void {
+it('charges no earnings fee however much capital is held (BRS v4.1 FEE-R01), and refuses when held capital cannot be proved complete', function (): void {
     ($this->add)($this->campaign->id, '2');
     ($this->acknowledge)();
     ($this->capital)('990000');
 
     $quote = ($this->quote)(1);
 
-    expect($quote['fee_band'])->toMatchArray(['tier' => 'bronze', 'rate_bps' => 1200, 'rate_pct' => '12.00',
+    expect($quote['fee_band'])->toMatchArray(['tier' => 'none', 'rate_bps' => 0, 'rate_pct' => '0.00',
         'held_note_principal' => ['currency' => 'RWF', 'amount' => '990000'], 'active_capital_after_checkout' => ['currency' => 'RWF', 'amount' => '1000000'],
-        'next_band_at' => ['currency' => 'RWF', 'amount' => '5000000'], 'next_band_distance' => ['currency' => 'RWF', 'amount' => '4000000'],
+        'next_band_at' => null, 'next_band_distance' => null,
         'capital_revision' => 4, 'capital_sha256' => str_repeat('c', 64)])
-        ->and($quote['lines'][0]['earnings_fee'])->toBe(['currency' => 'RWF', 'amount' => '133']);
+        ->and($quote['lines'][0]['earnings_fee'])->toBe(['currency' => 'RWF', 'amount' => '0']);
 
     ($this->capital)('100000000');
-    expect(($this->quote)(1)['fee_band'])->toMatchArray(['tier' => 'platinum', 'next_band_at' => null, 'next_band_distance' => null]);
+    expect(($this->quote)(1)['fee_band'])->toMatchArray(['tier' => 'none', 'next_band_at' => null, 'next_band_distance' => null]);
 
     ($this->capital)('0', false);
     expect(($this->refusal)(fn () => ($this->quote)(1)))->reason->toBe('POLICY_INPUT_REQUIRED');

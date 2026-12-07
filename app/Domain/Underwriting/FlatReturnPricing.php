@@ -5,19 +5,29 @@ declare(strict_types=1);
 namespace App\Domain\Underwriting;
 
 use Brick\Math\BigRational;
-use Brick\Math\RoundingMode;
 
+/**
+ * The BRS v4.1 rate table (UW-R05). The label sets the business rate for the term, investors receive
+ * that rate less the 2-point spread, and both stay fixed for the life of the note. The engine's four
+ * bands map onto the three BRS labels: Weak prices as Distressed until OD-04 publishes its formula.
+ */
 final class FlatReturnPricing
 {
-    public const POLICY_VERSION = 'engineering-2026-09-23.4';
+    public const POLICY_VERSION = V41RateTable::VERSION;
 
-    /** The flat, all-in return is kept within this band, in percent. */
-    public const int MINIMUM_RETURN_PERCENT = 10;
+    /** The business rate table's lowest and highest rate, in percent. */
+    public const string MINIMUM_RETURN_PERCENT = '13.0';
 
-    public const int MAXIMUM_RETURN_PERCENT = 15;
+    public const string MAXIMUM_RETURN_PERCENT = '16.0';
+
+    /** Rozine's spread: investors receive the business rate less these points (UW-R05, FEE-R01). */
+    public const int SPREAD_PERCENTAGE_POINTS = V41RateTable::SPREAD_BPS / 100;
 
     /** The terms a note may run, in months. */
     public const array TENORS = [3, 4, 5, 6];
+
+    /** The engine band each BRS v4.1 label is priced from. */
+    public const array LABELS = ['Strong' => 'Strong', 'Stable' => 'Stable', 'Weak' => 'Distressed', 'Distressed' => 'Distressed'];
 
     public static function validateTenor(int $tenor): void
     {
@@ -26,27 +36,26 @@ final class FlatReturnPricing
         }
     }
 
-    /** @return array<string, mixed> */
-    public function calculate(string $publishedRating, int $tenor): array
+    /**
+     * @return array{policy_version: string, band: string, label: string, tenor_months: int, percent: string, fraction: array{numerator: string, denominator: string},
+     *     investor_percent: string, investor_fraction: array{numerator: string, denominator: string}, spread_percent: string}
+     */
+    public function calculate(string $band, int $tenor): array
     {
         self::validateTenor($tenor);
-        if (! preg_match('/^(?:[0-4]\.[0-9]|5\.0)$/D', $publishedRating)) {
-            throw new UnderwritingViolation('PUBLISHED_RATING_REQUIRED');
-        }
-        $premium = BigRational::ofFraction($tenor - 3, 6);
-        $raw = BigRational::of(5)->minus($publishedRating)->multipliedBy('8/5')->plus(10)->plus($premium);
-        $clamped = BigRational::min(self::MAXIMUM_RETURN_PERCENT, BigRational::max(self::MINIMUM_RETURN_PERCENT, $raw));
-        $percent = $clamped->toScale(1, RoundingMode::HalfUp);
+        $label = self::LABELS[$band] ?? throw new UnderwritingViolation('VERIFIED_RATING_LABEL_REQUIRED');
+        $rates = V41RateTable::forLabel($label, $tenor);
 
         return [
             'policy_version' => self::POLICY_VERSION,
-            'published_rating' => $publishedRating,
+            'band' => $band,
+            'label' => $label,
             'tenor_months' => $tenor,
-            'premium_percentage_points' => ExactFinancialValue::ratio($premium),
-            'raw_percent' => ExactFinancialValue::ratio($raw),
-            'clamped_percent' => ExactFinancialValue::ratio($clamped),
-            'percent' => (string) $percent,
-            'fraction' => ExactFinancialValue::ratio($percent->toBigRational()->dividedBy(100)),
+            'percent' => $rates['business_percent'],
+            'fraction' => ExactFinancialValue::ratio(BigRational::ofFraction($rates['business_bps'], 10000)),
+            'investor_percent' => $rates['investor_percent'],
+            'investor_fraction' => ExactFinancialValue::ratio(BigRational::ofFraction($rates['investor_bps'], 10000)),
+            'spread_percent' => (string) BigRational::ofFraction($rates['spread_bps'], 100)->toScale(1),
         ];
     }
 }

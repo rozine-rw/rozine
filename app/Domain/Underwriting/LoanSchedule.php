@@ -25,7 +25,7 @@ final readonly class LoanSchedule
     {
         FlatReturnPricing::validateTenor($tenor);
         $amount = ExactFinancialValue::amount($principal);
-        if ($amount->isLessThan(3000000) || $rate->isLessThan('1/10') || $rate->isGreaterThan('3/20')
+        if ($amount->isLessThan(3000000) || $rate->isLessThan('1/10') || $rate->isGreaterThan('4/25')
             || ! $rate->multipliedBy(1000)->getFractionalPart()->isZero()) {
             throw new UnderwritingViolation('INVALID_LOAN_TERMS');
         }

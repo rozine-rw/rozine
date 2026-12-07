@@ -70,7 +70,7 @@ it('requires a fresh quote after another acceptance consumes borrowing room', fu
     expect($refused['code'])->toBe('QUOTE_STALE')->and($refused['http_status'])->toBe(409)
         ->and(BusinessQuoteFixture::submit($fixture, $accepted, request: $request))->toBe($refused)
         ->and(BusinessApplicationSignature::query()->count())->toBe(0)
-        ->and(BusinessQuoteFixture::evaluate($fixture, 4)['data']['quote']['principal']['amount'])->toBe('6800000');
+        ->and(BusinessQuoteFixture::evaluate($fixture, 4)['data']['quote']['principal']['amount'])->toBe('7185000');
 });
 
 it('refuses reservation mutation deletion and rollback at the database boundary', function (string $change): void {
@@ -166,6 +166,9 @@ it('does not silently backfill pre-C3 submissions when the reservation migration
     // Ledger corrections rebind the ledger kinds last, so they come off first and go back last.
     $ledgerCorrections = require database_path('migrations/2026_12_03_190000_add_ledger_corrections.php');
     $secondaryMarket = require database_path('migrations/2026_11_11_060000_create_secondary_market_tables.php');
+    // The BRS v4.1 money model references Business repayments and rebinds the fee and ledger checks, so it comes off first and goes back last.
+    $v41MoneyModel = require database_path('migrations/2026_12_07_120000_add_brs_v41_money_model.php');
+    $v41MoneyModel->down();
     // Scheduled raises reference business application releases.
     $scheduledRaises = require database_path('migrations/2026_12_05_140000_create_scheduled_raises.php');
     $scheduledRaises->down();
@@ -266,6 +269,7 @@ it('does not silently backfill pre-C3 submissions when the reservation migration
     $saleProceeds->up();
     $automaticStandby->up();
     $scheduledRaises->up();
+    $v41MoneyModel->up();
     expect(DB::scalar("SELECT count(*) FROM pg_trigger WHERE tgname IN ('primary_issued_closing_complete', 'primary_funded_closing_complete')"))->toBe(2);
     expect(DB::select($primaryGuardQuery))->toEqual($primaryGuards)
         ->and(DB::select($functionQuery))->toEqual($functions)->and(DB::select($constraintQuery))->toEqual($constraints);

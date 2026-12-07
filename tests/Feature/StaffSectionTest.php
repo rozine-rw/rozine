@@ -42,26 +42,26 @@ test('Policies lists the rules the domain enforces under the design tabs, and ot
     $rules = PlatformPolicies::rules();
     $this->actingAs(sectionStaff(['analyst']))->get('/admin/policies')->assertOk()
         ->assertInertia(fn (Assert $page) => $page->component('admin/section')->where('section', 'policies')->has('rules', count($rules))
-            ->where('rules.0', ['tab' => 'fees', 'key' => 'platform_fee', 'value' => '3%', 'version' => 'brs-2.0-fee-r01']));
+            ->where('rules.0', ['tab' => 'fees', 'key' => 'platform_fee', 'value' => '2%', 'version' => 'brs-4.1-fee-r01-r02']));
     $values = array_column($rules, 'value', 'key');
 
     expect($values)->toMatchArray([
-        'target_dscr' => '1.50×', 'min_rate' => '10%', 'max_rate' => '15%', 'note_unit_price' => 'RWF 5,000', 'min_principal' => 'RWF 3,000,000',
+        'target_dscr' => '1.50×', 'min_rate' => '13.0%', 'max_rate' => '16.0%', 'note_unit_price' => 'RWF 5,000', 'min_principal' => 'RWF 3,000,000',
         'max_principal' => 'RWF 100,000,000', 'min_term' => '3', 'max_term' => '6', 'first_issue_months' => '36', 'repeat_issue_months' => '12',
         'minimum_age' => '18', 'complaint_resolve' => '48 h', 'withdrawal_max' => 'RWF 2,000,000', 'bank_signatories' => '1'])
         ->and($values)->not->toHaveKeys(['rate_band', 'tenors'])
         ->and(array_values(array_unique(array_column($rules, 'tab'))))->toBe(['fees', 'underwriting', 'business', 'investor', 'kyc', 'penalties', 'limits'])
-        ->and(array_column($rules, 'value', 'key'))->toMatchArray(['earnings_fee' => '15% · 12% · 10% · 9% · 8%', 'resale_fee' => '2%',
+        ->and(array_column($rules, 'value', 'key'))->toMatchArray(['earnings_fee' => '', 'resale_fee' => '2%',
             'min_revenue' => 'RWF 30,000,000', 'min_rating' => '2.0', 'investor_cap_percent' => '10%', 'institution_cap_percent' => '25%',
             'institution_min_commitment' => 'RWF 30,000,000', 'institution_reminder_day' => '25', 'raise_open_percent' => '0%', 'resale_listing_days' => '7',
             'resale_reservation_minutes' => '5', 'cpa_weekly_limit' => '4 (from 1 to 20)', 'sandbox_principal' => 'RWF 5,000,000,000', 'min_investment' => 'RWF 5,000', 'risk_statements' => '6'])
         ->and(array_column(array_filter($rules, fn (array $rule): bool => isset($rule['term'])), 'term', 'key'))->toBe([
-            'withdrawal_fee' => 'none', 'loss_reserve' => 'none', 'listing_audit' => 'every_deal', 'registration_countries' => 'rwanda',
+            'earnings_fee' => 'none', 'withdrawal_fee' => 'none', 'loss_reserve' => 'none', 'listing_audit' => 'every_deal', 'registration_countries' => 'rwanda',
             'rdb_certificate' => 'required', 'max_notes' => 'not_set', 'residency' => 'resident_rwanda', 'kyc_investor_id' => 'required',
             'kyc_investor_selfie' => 'required', 'kyc_investor_dob' => 'required', 'kyc_investor_address' => 'not_collected', 'kyc_business_rdb' => 'required', 'kyc_reverify' => 'not_set', 'late_charge' => 'late_schedule', 'miss_grace' => 'late_from_due',
             'default_at' => 'day_31', 'recovery_rate' => 'pro_rata', 'auto_freeze' => 'not_set', 'withdrawal_daily_cap' => 'none', 'cpa_dispatch' => 'district_match'])
         ->and(array_column($rules, 'version', 'key'))->toMatchArray(['min_revenue' => 'brs-2.0-uw-r01', 'max_notes' => 'brs-2.0-od-20',
-            'earnings_fee' => 'brs-2.0-inv-r04', 'withdrawal_max' => 'LED-R04/2026-10', 'minimum_age' => null,
+            'earnings_fee' => 'brs-4.1-fee-r01', 'withdrawal_max' => 'LED-R04/2026-10', 'minimum_age' => null,
             'bank_signatories' => 'brs-2.0-kyc-r03', 'recovery_rate' => 'brs-2.0-col-r06', 'withdrawal_daily_cap' => 'brs-2.0-led-r04']);
     $this->actingAs(sectionStaff(['analyst']))->get('/admin/risk')->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('rules', []));
@@ -77,12 +77,12 @@ test('Finance counts only the fees posted within a window of Kigali dates, and r
     $revenue = fn (array $window): mixed => $this->actingAs($treasury)->get('/admin/finance?'.http_build_query($window))->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('period', ['from' => $window['from'] ?? null, 'to' => $window['to'] ?? null]));
 
-    $revenue(['from' => $day, 'to' => $day])->assertInertia(fn (Assert $page) => $page->where('figures.revenue.amount', '194400')
-        ->where('streams.1.collected.amount', '129600'));
+    $revenue(['from' => $day, 'to' => $day])->assertInertia(fn (Assert $page) => $page->where('figures.revenue.amount', '129600')
+        ->where('streams.1.collected.amount', '86400'));
     $revenue(['from' => $posted->addDay()->toDateString()])->assertInertia(fn (Assert $page) => $page->where('figures.revenue.amount', '0')
         ->where('figures.primary.amount', '0')->where('streams.1.collected.amount', '0'));
     $revenue(['to' => $posted->subDay()->toDateString()])->assertInertia(fn (Assert $page) => $page->where('figures.revenue.amount', '0'));
-    $revenue([])->assertInertia(fn (Assert $page) => $page->where('figures.revenue.amount', '194400'));
+    $revenue([])->assertInertia(fn (Assert $page) => $page->where('figures.revenue.amount', '129600'));
 
     $this->actingAs($treasury)->from('/admin/finance')->get('/admin/finance?from='.$day.'&to='.$posted->subDay()->toDateString())
         ->assertRedirect('/admin/finance')->assertSessionHasErrors('to');
@@ -95,11 +95,11 @@ test('Finance shows the fee revenue the ledger holds to whoever may read the led
 
     $this->actingAs(sectionStaff(['treasury']))->get('/admin/finance')->assertOk()
         ->assertInertia(fn (Assert $page) => $page->component('admin/section')->where('section', 'finance')->where('nav.finance.url', '/admin/finance')
-            ->where('figures', ['revenue' => $money('194400'), 'primary' => $money('194400'), 'investor_fees' => $money('0'), 'secondary' => $money('0')])
-            ->where('streams', [['key' => 'platform_fee', 'rate' => ['key' => 'platform_fee', 'value' => '3%'], 'paid_by' => 'business', 'collected' => $money('194400')],
-                ['key' => 'audit_partner_share', 'rate' => ['key' => 'cpa_share', 'value' => '40%'], 'paid_by' => 'business', 'collected' => $money('129600')],
+            ->where('figures', ['revenue' => $money('129600'), 'primary' => $money('129600'), 'investor_fees' => $money('0'), 'secondary' => $money('0')])
+            ->where('streams', [['key' => 'platform_fee', 'rate' => ['key' => 'platform_fee', 'value' => '2%'], 'paid_by' => 'business', 'collected' => $money('129600')],
+                ['key' => 'audit_partner_share', 'rate' => ['key' => 'cpa_share', 'value' => '40%'], 'paid_by' => 'business', 'collected' => $money('86400')],
                 ['key' => 'deposit_fees', 'rate' => null, 'paid_by' => 'investor', 'collected' => $money('0')],
-                ['key' => 'earnings_fee', 'rate' => ['key' => 'earnings_fee', 'value' => '15% · 12% · 10% · 9% · 8%'], 'paid_by' => 'investor', 'collected' => $money('0')],
+                ['key' => 'earnings_fee', 'rate' => ['key' => 'earnings_fee', 'value' => '', 'term' => 'none'], 'paid_by' => 'investor', 'collected' => $money('0')],
                 ['key' => 'resale_fee', 'rate' => ['key' => 'resale_fee', 'value' => '2%'], 'paid_by' => 'seller', 'collected' => $money('0')],
                 ['key' => 'withdrawal_fee', 'rate' => ['key' => 'withdrawal_fee', 'value' => '', 'term' => 'none'], 'paid_by' => null, 'collected' => null],
                 ['key' => 'loss_reserve', 'rate' => ['key' => 'loss_reserve', 'value' => '', 'term' => 'none'], 'paid_by' => null, 'collected' => null]]));
@@ -121,8 +121,8 @@ test('Engines and Ratings show underwriters the engine settings and the scorecar
     $scorecard = array_column(EngineSettings::scorecard(), 'value', 'key');
     expect($engines)->toBe(['target_dscr' => '1.50×', 'repeat_monthly_dscr' => '1.50×',
         'min_principal' => 'RWF 3,000,000', 'max_principal' => 'RWF 100,000,000', 'issuance_unit' => 'RWF 5,000',
-        'first_issue_months' => '36', 'repeat_issue_months' => '12', 'tenors' => '3–6', 'rate_band' => '10–15%',
-        'platform_fee' => '3%', 'cpa_share' => '40%'])
+        'first_issue_months' => '36', 'repeat_issue_months' => '12', 'tenors' => '3–6', 'rate_band' => '13.0–16.0%',
+        'platform_fee' => '2%', 'cpa_share' => '40%'])
         ->and($scorecard)->toBe(['coverage' => '30% · 1.00×–1.50×', 'cfads_margin' => '20% · 5%–25%', 'nocf_stability' => '20% · 10%–60%',
             'positive_months' => '10% · 50%–100%', 'history_depth' => '5% · 6–18', 'conduct' => '15%', 'new_issuer_conduct' => '50', 'instalment_conduct' => '70%', 'report_conduct' => '30%', 'adverse_conduct_cap' => '2.9',
             'default_cap' => '1.9', 'strong' => '≥ 4.0', 'stable' => '≥ 3.0', 'weak' => '≥ 2.0', 'distressed' => '< 2.0'])

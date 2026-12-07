@@ -1417,7 +1417,7 @@ describe('Apply — step 2, the quote', () => {
         ).not.toBeInTheDocument();
     });
 
-    it('explains the rate with the exact term premium, and the note unit', async () => {
+    it('explains the rate from the v4.1 table and what investors earn, and the note unit', async () => {
         const user = userEvent.setup();
 
         render(<BusinessApply {...props(raiseStep)} />);
@@ -1431,9 +1431,11 @@ describe('Apply — step 2, the quote', () => {
         const rate = screen.getByRole('tooltip');
 
         expect(rate).toHaveTextContent('Rated Strong');
-        expect(rate).toHaveTextContent('10.0%');
-        expect(rate).toHaveTextContent('+9/1000 term premium');
-        expect(rate).toHaveTextContent('Never above 15.0%');
+        expect(rate).toHaveTextContent('13.0%');
+        expect(rate).toHaveTextContent(
+            'Investors earn 8.9%, your rate less the 2-point spread',
+        );
+        expect(rate).toHaveTextContent('Never above 16.0%');
 
         await user.click(within(rate).getByRole('button', { name: 'Close' }));
         await user.click(
@@ -2630,12 +2632,12 @@ describe('Apply — step 3, review & sign', () => {
         expect(screen.getByText('Tick every disclosure')).toBeInTheDocument();
     });
 
-    it('discloses only the 3% platform fee, with no fee on each repayment', () => {
+    it('discloses only the 2% platform fee, with no fee on each repayment', () => {
         render(<BusinessApply {...props(reviewStep)} />);
 
         expect(
             screen.getByText(
-                'Charged once your note is approved, before it goes live. When your raise is paid out, a 3% platform fee is deducted from it; you repay the full amount raised.',
+                'Charged once your note is approved, before it goes live. When your raise is paid out, a 2% platform fee is deducted from it; you repay the full amount raised.',
             ),
         ).toBeInTheDocument();
         expect(
@@ -2725,7 +2727,7 @@ describe('Apply — the amount raised and the platform fee', () => {
             expect(screen.queryByText('You receive')).not.toBeInTheDocument();
             expect(
                 screen.getByText(
-                    'A 3% platform fee is deducted when this is paid out to you. You repay the full amount raised.',
+                    'A 2% platform fee is deducted when this is paid out to you. You repay the full amount raised.',
                 ),
             ).toBeInTheDocument();
         },

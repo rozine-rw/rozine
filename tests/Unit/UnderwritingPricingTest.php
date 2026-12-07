@@ -8,39 +8,34 @@ use App\Domain\Underwriting\LoanSchedule;
 use App\Domain\Underwriting\UnderwritingViolation;
 use Brick\Math\BigRational;
 
-it('prices the current approved tenor vectors with one half-up rounding', function (array $example): void {
-    $hundredths = $example['rating_hundredths'];
-    $rating = intdiv($hundredths, 100).'.'.intdiv($hundredths % 100, 10);
-    $tenths = $example['expected_return_tenths_percent'];
-    $result = (new FlatReturnPricing)->calculate($rating, $example['tenor_months']);
-    expect($result['percent'])->toBe(intdiv($tenths, 10).'.'.($tenths % 10))
-        ->and($result['policy_version'])->toBe('engineering-2026-09-23.4');
-})->with(function (): array {
-    $contents = file_get_contents(__DIR__.'/../../docs/phase-0/engineering-contract-fixtures-2026-09-20.json');
-    if ($contents === false) {
-        throw new UnexpectedValueException('Missing approved engineering fixtures.');
+it('prices every BRS v4.1 label and term from the UW-R05 table with a fixed 2-point spread', function (string $band, string $label, array $business, array $investor): void {
+    foreach ([3, 4, 5, 6] as $position => $tenor) {
+        $result = (new FlatReturnPricing)->calculate($band, $tenor);
+        expect($result['policy_version'])->toBe('brs-4.1-uw-r05')
+            ->and($result['label'])->toBe($label)->and($result['band'])->toBe($band)
+            ->and($result['percent'])->toBe($business[$position])
+            ->and($result['investor_percent'])->toBe($investor[$position])
+            ->and($result['spread_percent'])->toBe('2.0');
     }
-    $pack = json_decode($contents, true, flags: JSON_THROW_ON_ERROR);
+})->with([
+    ['Strong', 'Strong', ['13.0', '13.5', '14.0', '14.5'], ['11.0', '11.5', '12.0', '12.5']],
+    ['Stable', 'Stable', ['13.5', '14.0', '14.5', '15.0'], ['11.5', '12.0', '12.5', '13.0']],
+    ['Weak', 'Distressed', ['14.5', '15.0', '15.5', '16.0'], ['12.5', '13.0', '13.5', '14.0']],
+    ['Distressed', 'Distressed', ['14.5', '15.0', '15.5', '16.0'], ['12.5', '13.0', '13.5', '14.0']],
+]);
 
-    return array_map(fn (array $example): array => [$example], $pack['default_pricing_examples']);
+it('keeps the business and investor rates as exact fractions', function (): void {
+    $result = (new FlatReturnPricing)->calculate('Strong', 6);
+    expect($result['fraction'])->toBe(['numerator' => '29', 'denominator' => '200'])
+        ->and($result['investor_fraction'])->toBe(['numerator' => '1', 'denominator' => '8']);
 });
 
-it('retains fractional four and five month premiums until the final percent is rounded', function (): void {
-    $four = (new FlatReturnPricing)->calculate('4.9', 4);
-    $five = (new FlatReturnPricing)->calculate('4.8', 5);
-    expect($four['percent'])->toBe('10.3')
-        ->and($four['premium_percentage_points'])->toBe(['numerator' => '1', 'denominator' => '6'])
-        ->and($five['percent'])->toBe('10.7')
-        ->and($five['premium_percentage_points'])->toBe(['numerator' => '1', 'denominator' => '3'])
-        ->and((new FlatReturnPricing)->calculate('0.0', 6)['percent'])->toBe('15.0');
-});
-
-it('rejects unsupported tenors and unpublished rating precision', function (): void {
+it('rejects unsupported tenors and anything but a verified band', function (): void {
     foreach ([0, 2, 7, 9, 12] as $tenor) {
-        expect(fn () => (new FlatReturnPricing)->calculate('4.0', $tenor))->toThrow(UnderwritingViolation::class, 'INVALID_TENOR');
+        expect(fn () => (new FlatReturnPricing)->calculate('Strong', $tenor))->toThrow(UnderwritingViolation::class, 'INVALID_TENOR');
     }
-    foreach (['4', '4.00', '4.05', '-1.0', '5.1', 'NaN'] as $rating) {
-        expect(fn () => (new FlatReturnPricing)->calculate($rating, 3))->toThrow(UnderwritingViolation::class, 'PUBLISHED_RATING_REQUIRED');
+    foreach (['Unrated', 'strong', '4.0', ''] as $band) {
+        expect(fn () => (new FlatReturnPricing)->calculate($band, 3))->toThrow(UnderwritingViolation::class, 'VERIFIED_RATING_LABEL_REQUIRED');
     }
 });
 
@@ -67,7 +62,7 @@ it('rejects malformed money and out of policy schedule terms', function (): void
     }
     expect((string) ExactFinancialValue::amount('0'))->toBe('0')
         ->and((string) ExactFinancialValue::floor(BigRational::of('-7/2')))->toBe('-4');
-    foreach (['9/100', '151/1000', '1001/10000'] as $rate) {
+    foreach (['9/100', '161/1000', '1001/10000'] as $rate) {
         expect(fn () => LoanSchedule::build('3000000', 3, BigRational::of($rate)))->toThrow(UnderwritingViolation::class, 'INVALID_LOAN_TERMS');
     }
     expect(fn () => LoanSchedule::build('2999999', 3, BigRational::of('1/10')))->toThrow(UnderwritingViolation::class, 'INVALID_LOAN_TERMS');

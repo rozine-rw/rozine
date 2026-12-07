@@ -51,7 +51,7 @@ function Row({ label, value }: { label: string; value: ReactNode }) {
 /**
  * The signed prospectus behind a deal (BRS v3.0 PRO-R04), opened from Read on the deal's
  * Prospectus card. It shows exactly the version the business's official representative signed,
- * with its fingerprint: the purpose, the terms and the 3% platform fee, the use of funds, the
+ * with its fingerprint: the purpose, the terms and the 2% platform fee, the use of funds, the
  * CPA-verified figures beside the business's own forecast, management and risks. A line or month
  * backed by an uploaded quote or signed contract says so; the documents themselves stay private.
  * Download PDF saves the same signed version as a file.

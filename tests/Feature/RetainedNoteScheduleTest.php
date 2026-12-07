@@ -48,9 +48,12 @@ it('projects all original bindings and conserves gross components including fixe
     expect($snapshot->campaignId)->toBe($campaign->campaignId)->and($snapshot->businessId)->toBe($campaign->businessId)
         ->and($snapshot->fundingId)->toBe($bundle['funding_id'])->and(get_object_vars($snapshot->closing))->toBe($bundle['closing'])
         ->and($snapshot->issuedAt)->toBe($instruction->issuedAt)->and($snapshot->principal)->toBe($campaign->principal)
-        ->and($snapshot->contractualReturn)->toBe($quote['interest']['amount'])->and($snapshot->gross)->toBe($quote['total']['amount'])
+        // The Business owes the quote at its full rate; the holders' part is that less the 2-point spread (BRS v4.1 FEE-R01).
+        ->and($snapshot->businessReturn)->toBe($quote['interest']['amount'])->and($snapshot->businessGross)->toBe($quote['total']['amount'])
+        ->and((int) $snapshot->spread)->toBeGreaterThan(0)
+        ->and((int) $snapshot->contractualReturn + (int) $snapshot->spread)->toBe((int) $quote['interest']['amount'])
         ->and($snapshot->holdings)->toHaveCount(3)->and(array_column($snapshot->instalments, 'dueDate'))->toBe($instruction->dueDates)
-        ->and(array_column($snapshot->instalments, 'gross'))->toBe(array_column(array_column($quote['schedule'], 'amount'), 'amount'));
+        ->and(array_column($snapshot->instalments, 'businessGross'))->toBe(array_column(array_column($quote['schedule'], 'amount'), 'amount'));
     foreach ($snapshot->holdings as $offset => $holding) {
         $original = $bundle['issued_holdings'][$offset];
         $certificate = array_column($bundle['holdings'], null, 'id')[$holding->holdingId];
@@ -70,7 +73,7 @@ it('projects all original bindings and conserves gross components including fixe
         }
         if ($holding->units === 1) {
             expect(array_column($holding->instalments, 'principal'))->toBe(['834', '833', '833', '834', '833', '833'])
-                ->and(array_column($holding->instalments, 'contractualReturn'))->toBe(['93', '92', '93', '92', '93', '92']);
+                ->and(array_column($holding->instalments, 'contractualReturn'))->toBe(['105', '104', '104', '104', '104', '104']);
         }
     }
     foreach ($snapshot->instalments as $offset => $row) {

@@ -50,7 +50,7 @@ final class AuditSealingFixture
                 'reason' => ['late_reason' => 'customers_owe', 'late_reason_note' => '']],
             'flash' => ['review' => [], 'check_in' => [], ...self::baseline($report), 'photos' => ['titles' => ['extra-1' => 'Stock room']],
                 'ledger' => ['observed_stock' => $findings ? '37000000' : '38000000', 'reconciled' => true]],
-            default => ['statements' => [], 'count' => ['cash' => $findings ? '108000001' : '108000000', 'stock_units' => '190',
+            default => ['statements' => [], 'count' => ['cash' => $findings ? '111312001' : '111312000', 'stock_units' => '190',
                 'operational_status' => 'active', 'financial_proofs' => ['bank', 'momo'], 'inventory_proofs' => ['photo']],
                 'cash_sales' => ['undeposited_cash_sales' => '15000'], 'costs' => ['costs' => ['stock' => '400000', 'staff' => '250000', 'premises' => '80000', 'transport' => '30000', 'taxes' => '20000', 'other' => '0']],
                 'drawings' => ['owner_drawings' => '0'], 'loans' => ['loans' => []],

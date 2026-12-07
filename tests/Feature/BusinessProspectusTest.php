@@ -49,7 +49,7 @@ beforeEach(function (): void {
         $profile = 'I have run the workshop for eleven years, '.str_repeat('managing suppliers, staff and the cold chain every week ', 5).'and I keep the books myself.';
 
         return ['purpose' => 'Buy and install a solar cold room so fresh produce keeps for a week, cutting spoilage and letting us take larger orders.',
-            'use_of_funds' => [['label' => 'Solar cold room', 'amount' => '8476000', 'quote_amount' => '8500000', 'quote_document_id' => $quote],
+            'use_of_funds' => [['label' => 'Solar cold room', 'amount' => '8584000', 'quote_amount' => '8500000', 'quote_document_id' => $quote],
                 ['label' => 'Installation and wiring', 'amount' => '2000000', 'quote_amount' => null, 'quote_document_id' => null]],
             'forecast' => array_map(fn (int $month): array => ['month' => sprintf('2027-%02d', $month), 'revenue' => '4000000', 'costs' => '1000000',
                 'contract_document_id' => null], range(1, 6)),
@@ -69,13 +69,13 @@ it('prefills the people to introduce and saves each draft as an immutable versio
     $blank = ($this->read)($fixture);
     expect($blank['version'])->toBe(0)->and($blank['signed'])->toBeNull()->and($blank['can_edit'])->toBeTrue()->and($blank['can_sign'])->toBeFalse()
         ->and($blank['inputs']['profiles'])->toBe([['name' => $name, 'role' => 'representative', 'text' => '']])
-        ->and($blank['facts'])->toMatchArray(['principal' => '10800000', 'term_months' => 6, 'instalment' => '1999800',
-            'verified_monthly_revenue' => '4000000', 'registered_names' => [$name], 'required_people' => [['name' => $name, 'role' => 'representative']],
+        ->and($blank['facts'])->toMatchArray(['principal' => '10800000', 'term_months' => 6, 'instalment' => '2061000',
+            'verified_monthly_revenue' => '4092000', 'registered_names' => [$name], 'required_people' => [['name' => $name, 'role' => 'representative']],
             'evidence' => [], 'signed' => false])
         ->and($blank['documents'])->toBe([])
         ->and($blank['evaluation']['may_sign'])->toBeFalse()
         ->and(collect($blank['evaluation']['gates'])->firstWhere('id', 'P-G04')['fix'])
-        ->toBe('Use-of-funds lines must add up to RWF 10,476,000, the principal less the 3% platform fee.');
+        ->toBe('Use-of-funds lines must add up to RWF 10,584,000, the principal less the 2% platform fee.');
 
     $first = ($this->save)($fixture, 0, ['purpose' => 'A first thought.', 'profiles' => $blank['inputs']['profiles']]);
     expect($first['status'])->toBe('completed')->and($first['data'])->toEqual(['application_id' => $fixture['application']->id, 'version' => 1]);
@@ -188,7 +188,7 @@ it('serves the Listing Builder and answers its saves and signature over the web'
 
     $this->actingAs($owner)->get(route('business.applications.prospectus.show', $route))->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page->component('business/prospectus')->where('version', 0)
-            ->where('facts.platform_fee', '324000')->where('facts.net_of_fee', '10476000')->where('signed', null)
+            ->where('facts.platform_fee', '216000')->where('facts.net_of_fee', '10584000')->where('signed', null)
             ->where('actions.save.url', route('business.applications.prospectus.save', $route, false))->where('actions.sign', null)
             ->where('sections', ProspectusGates::SECTIONS));
 

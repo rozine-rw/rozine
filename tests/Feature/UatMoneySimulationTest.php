@@ -193,7 +193,7 @@ function investorAvailable(string $partyId): string
         WHERE account.kind = 'investor_available' AND wallet.party_id = ?", [$partyId]);
 }
 
-it('lets the Business repay its note on UAT and pays each holder its share less the earnings fee', function (): void {
+it('lets the Business repay its note on UAT at the full rate, pays each holder its share and posts the spread', function (): void {
     $note = simulatedIssuedNote();
     $schedule = app(RetainedNoteSchedules::class)->find($note['campaign']);
     $first = $schedule->instalments[0];
@@ -204,12 +204,12 @@ it('lets the Business repay its note on UAT and pays each holder its share less 
             ->where('note.id', strtolower($note['campaign']))->where('servicing.state', 'current')->where('servicing.revision', 1)
             ->where('servicing.progress.payments_made', 0)->where('servicing.progress.payments_total', count($schedule->instalments))
             ->where('pay.options.0.key', 'next_instalment')->where('pay.options.0.instalment_indexes', [1])
-            ->where('pay.options.0.amounts.total.amount', $first->gross)->where('pay.funding.sufficient.next_instalment', true)
+            ->where('pay.options.0.amounts.total.amount', $first->businessGross)->where('pay.funding.sufficient.next_instalment', true)
             ->where('schedule.0.status', 'upcoming')->where('actions.pay.method', 'post')->where('recent', []));
 
     $this->actingAs($note['payer'])->postJson(route('business.repayments.pay', $note['business']),
         ['request_id' => (string) Str::uuid(), 'identity_context_revision' => 1, 'note_id' => $note['campaign'], 'option' => 'next_instalment',
-            'expected_servicing_revision' => 1, 'quoted_total' => ['currency' => 'RWF', 'amount' => $first->gross]])
+            'expected_servicing_revision' => 1, 'quoted_total' => ['currency' => 'RWF', 'amount' => $first->businessGross]])
         ->assertOk()->assertJsonPath('code', 'REPAYMENT_RECEIVED');
 
     $payouts = DB::table('servicing_payouts')->orderBy('id')->get();
@@ -229,10 +229,20 @@ it('lets the Business repay its note on UAT and pays each holder its share less 
             ->and(investorAvailable($payout->party_id))->toBe((string) ((int) $holders[$payout->party_id] + (int) $payout->net));
     }
 
+    // The Business repaid the full rate; the 2-point spread left clearing once the holders were paid (BRS v4.1 FEE-R01, FEE-R02).
+    $spread = DB::table('servicing_spreads')->sole();
+    expect((int) $first->spread)->toBeGreaterThan(0)
+        ->and((int) $first->businessGross)->toBe((int) $first->gross + (int) $first->spread)
+        ->and((string) $spread->spread)->toBe($first->spread)
+        ->and((int) $spread->audit_partner_share)->toBe(intdiv((int) $first->spread, 4))
+        ->and((int) $spread->rozine_share)->toBe((int) $first->spread - intdiv((int) $first->spread, 4))
+        ->and(DB::table('ledger_entries')->where('kind', 'servicing_spread')->where('cause_id', $spread->repayment_id)->count())->toBe(1)
+        ->and((int) DB::table('business_repayments')->value('amount'))->toBe((int) $payouts->sum(fn (object $row): int => (int) $row->principal + (int) $row->contractual_return) + (int) $spread->spread);
+
     $this->actingAs($note['payer'])->get(route('business.repayments.show', $note['business']))
         ->assertInertia(fn (Assert $page): Assert => $page->where('servicing.revision', 2)->where('servicing.progress.payments_made', 1)
-            ->where('schedule.0.status', 'paid')->where('schedule.0.paid.total.amount', $first->gross)->where('pay.options.0.instalment_indexes', [2])
-            ->where('recent.0.allocation', 'allocated')->where('recent.0.investors_paid', 2)->where('recent.0.amount.amount', $first->gross));
+            ->where('schedule.0.status', 'paid')->where('schedule.0.paid.total.amount', $first->businessGross)->where('pay.options.0.instalment_indexes', [2])
+            ->where('recent.0.allocation', 'allocated')->where('recent.0.investors_paid', 2)->where('recent.0.amount.amount', $first->businessGross));
 
     // Staff see the fee on earnings in Finance and each payout typed as an investor payout (QA #646).
     $treasury = User::factory()->withTwoFactor()->create();
@@ -261,12 +271,12 @@ it('lets the Business repay its note on UAT and pays each holder its share less 
     // Paid on once, and a stale quote is refused.
     $this->actingAs($note['payer'])->postJson(route('business.repayments.pay', $note['business']),
         ['request_id' => (string) Str::uuid(), 'identity_context_revision' => 1, 'note_id' => $note['campaign'], 'option' => 'next_instalment',
-            'expected_servicing_revision' => 1, 'quoted_total' => ['currency' => 'RWF', 'amount' => $first->gross]])
+            'expected_servicing_revision' => 1, 'quoted_total' => ['currency' => 'RWF', 'amount' => $first->businessGross]])
         ->assertStatus(409);
     $repaymentId = (string) DB::table('servicing_payouts')->value('repayment_id');
     expect(app(SimulatedServicingPayouts::class)->payOut($repaymentId))->toBe(0)
         ->and(fn () => DB::transaction(fn (): int => app(SimulatedNoteServicing::class)->applyRepayment(strtolower($note['campaign']), $repaymentId,
-            'next_instalment', WalletMoney::of($first->gross), 2)))->toThrow(CommandRejection::class, 'VERSION_CONFLICT');
+            'next_instalment', WalletMoney::of($first->businessGross), 2)))->toThrow(CommandRejection::class, 'VERSION_CONFLICT');
 });
 
 it('shows a holder the repayment paid on in its wallet, statement, holding page and portfolio', function (): void {
@@ -275,7 +285,7 @@ it('shows a holder the repayment paid on in its wallet, statement, holding page 
     $first = $schedule->instalments[0];
     $this->actingAs($note['payer'])->postJson(route('business.repayments.pay', $note['business']),
         ['request_id' => (string) Str::uuid(), 'identity_context_revision' => 1, 'note_id' => $note['campaign'], 'option' => 'next_instalment',
-            'expected_servicing_revision' => 1, 'quoted_total' => ['currency' => 'RWF', 'amount' => $first->gross]])
+            'expected_servicing_revision' => 1, 'quoted_total' => ['currency' => 'RWF', 'amount' => $first->businessGross]])
         ->assertOk();
     $holding = $schedule->holdings[0];
     $payout = DB::table('servicing_payouts')->where('lot_id', $holding->holdingId)->sole();
@@ -460,7 +470,7 @@ it('shows a resale on both sides: the buyer\'s units in Portfolio and both walle
     asUatProfile(...config('app.uat_money_simulation_businesses'));
     $this->actingAs($note['payer'])->postJson(route('business.repayments.pay', $note['business']),
         ['request_id' => (string) Str::uuid(), 'identity_context_revision' => 1, 'note_id' => $note['campaign'], 'option' => 'next_instalment',
-            'expected_servicing_revision' => 1, 'quoted_total' => ['currency' => 'RWF', 'amount' => $schedule->instalments[0]->gross]])->assertOk();
+            'expected_servicing_revision' => 1, 'quoted_total' => ['currency' => 'RWF', 'amount' => $schedule->instalments[0]->businessGross]])->assertOk();
     app()->forgetInstance(EnvironmentIsolation::class);
     config(['app.uat_money_simulation' => false]);
     $lotPayout = DB::table('servicing_payouts')->where('lot_type', 'secondary_transfer')->where('lot_id', $transfer->id)->sole();
@@ -485,7 +495,7 @@ it('shows an instalment paid early before a resale as the seller\'s on the bough
     $command = fn (array $input): array => ['request_id' => (string) Str::uuid(), 'identity_context_revision' => 1, ...$input];
     $pay = fn (int $offset) => $this->actingAs($note['payer'])->postJson(route('business.repayments.pay', $note['business']),
         ['request_id' => (string) Str::uuid(), 'identity_context_revision' => 1, 'note_id' => $note['campaign'], 'option' => 'next_instalment',
-            'expected_servicing_revision' => $offset + 1, 'quoted_total' => ['currency' => 'RWF', 'amount' => $schedule->instalments[$offset]->gross]])->assertOk();
+            'expected_servicing_revision' => $offset + 1, 'quoted_total' => ['currency' => 'RWF', 'amount' => $schedule->instalments[$offset]->businessGross]])->assertOk();
     // The first instalment is paid early, before its due date, and only then are units resold.
     $pay(0);
     $cap = null;
@@ -547,7 +557,7 @@ it('reopens resale and drops a paid instalment from the cap once its payouts pos
     expect($postedThrough())->toBeNull();
     $this->actingAs($note['payer'])->postJson(route('business.repayments.pay', $note['business']),
         ['request_id' => (string) Str::uuid(), 'identity_context_revision' => 1, 'note_id' => $note['campaign'], 'option' => 'next_instalment',
-            'expected_servicing_revision' => 1, 'quoted_total' => ['currency' => 'RWF', 'amount' => $schedule->instalments[0]->gross]])->assertOk();
+            'expected_servicing_revision' => 1, 'quoted_total' => ['currency' => 'RWF', 'amount' => $schedule->instalments[0]->businessGross]])->assertOk();
 
     expect($postedThrough())->toBe($schedule->instalments[0]->dueDate);
 });
@@ -576,7 +586,7 @@ it('moves the raise on once its payout settles, and Home past a paid instalment'
 
     $this->actingAs($note['payer'])->postJson(route('business.repayments.pay', $note['business']),
         ['request_id' => (string) Str::uuid(), 'identity_context_revision' => 1, 'note_id' => $note['campaign'], 'option' => 'next_instalment',
-            'expected_servicing_revision' => 1, 'quoted_total' => ['currency' => 'RWF', 'amount' => $schedule->instalments[0]->gross]])->assertOk();
+            'expected_servicing_revision' => 1, 'quoted_total' => ['currency' => 'RWF', 'amount' => $schedule->instalments[0]->businessGross]])->assertOk();
     $this->actingAs($note['payer'])->get(route('business.show', $note['business']))
         ->assertInertia(fn (Assert $page): Assert => $page->where('today', fn (Collection $today): bool => $today->contains(fn (array $item): bool => $item['kind'] === 'repayment_due'
             && $item['due_on'] === $schedule->instalments[1]->dueDate))->etc());
@@ -585,7 +595,7 @@ it('moves the raise on once its payout settles, and Home past a paid instalment'
 it('lists a repayment in the Business wallet with its receipt, opens it from Repayments, and notifies the Business (QA #643)', function (): void {
     $note = simulatedIssuedNote();
     $schedule = app(RetainedNoteSchedules::class)->find($note['campaign']);
-    $gross = $schedule->instalments[0]->gross;
+    $gross = $schedule->instalments[0]->businessGross;
     $this->actingAs($note['payer'])->postJson(route('business.repayments.pay', $note['business']),
         ['request_id' => (string) Str::uuid(), 'identity_context_revision' => 1, 'note_id' => $note['campaign'], 'option' => 'next_instalment',
             'expected_servicing_revision' => 1, 'quoted_total' => ['currency' => 'RWF', 'amount' => $gross]])->assertOk();
@@ -635,7 +645,7 @@ it('refuses a repayment whose payout cannot post, so nothing is collected withou
 
     $this->actingAs($note['payer'])->postJson(route('business.repayments.pay', $note['business']),
         ['request_id' => (string) Str::uuid(), 'identity_context_revision' => 1, 'note_id' => $note['campaign'], 'option' => 'next_instalment',
-            'expected_servicing_revision' => 1, 'quoted_total' => ['currency' => 'RWF', 'amount' => $schedule->instalments[0]->gross]])->assertServerError();
+            'expected_servicing_revision' => 1, 'quoted_total' => ['currency' => 'RWF', 'amount' => $schedule->instalments[0]->businessGross]])->assertServerError();
     expect(DB::table('business_repayments')->count())->toBe(0)->and(DB::table('servicing_payouts')->count())->toBe(0);
 });
 
@@ -643,7 +653,7 @@ it('shows instalments past their date as due now and overdue with their days pas
     $note = simulatedIssuedNote();
     $schedule = app(RetainedNoteSchedules::class)->find($note['campaign']);
     $this->travelTo(CarbonImmutable::parse(substr($schedule->instalments[1]->dueDate, 0, 10).' 12:00', 'Africa/Kigali'));
-    $dueNow = (int) $schedule->instalments[0]->gross + (int) $schedule->instalments[1]->gross;
+    $dueNow = (int) $schedule->instalments[0]->businessGross + (int) $schedule->instalments[1]->businessGross;
 
     $this->actingAs($note['payer'])->get(route('business.repayments.show', $note['business']))
         ->assertInertia(fn (Assert $page): Assert => $page->where('servicing.state', 'overdue')->where('servicing.dpd', fn (int $dpd): bool => $dpd > 0)
@@ -656,7 +666,7 @@ it('reads repaid once every instalment is paid, and offers nothing more', functi
     $note = simulatedIssuedNote('20000000');
     $schedule = app(RetainedNoteSchedules::class)->find($note['campaign']);
     $this->travelTo(CarbonImmutable::parse(substr($schedule->instalments[count($schedule->instalments) - 1]->dueDate, 0, 10).' 12:00', 'Africa/Kigali'));
-    $total = array_sum(array_map(fn ($row): int => (int) $row->gross, $schedule->instalments));
+    $total = array_sum(array_map(fn ($row): int => (int) $row->businessGross, $schedule->instalments));
 
     $this->actingAs($note['payer'])->postJson(route('business.repayments.pay', $note['business']),
         ['request_id' => (string) Str::uuid(), 'identity_context_revision' => 1, 'note_id' => $note['campaign'], 'option' => 'due_now',
@@ -678,7 +688,7 @@ it('files a note repaid in full as repaid on Home and the staff screens, scores 
     foreach ($schedule->instalments as $offset => $instalment) {
         $this->actingAs($note['payer'])->postJson(route('business.repayments.pay', $note['business']),
             ['request_id' => (string) Str::uuid(), 'identity_context_revision' => 1, 'note_id' => $note['campaign'], 'option' => 'next_instalment',
-                'expected_servicing_revision' => $offset + 1, 'quoted_total' => ['currency' => 'RWF', 'amount' => $instalment->gross]])->assertOk();
+                'expected_servicing_revision' => $offset + 1, 'quoted_total' => ['currency' => 'RWF', 'amount' => $instalment->businessGross]])->assertOk();
     }
     expect(app(ServicingRecord::class)->forBusiness($note['business']))->toBe(['repaid' => [['campaign_id' => $note['campaign'],
         'exposure_reservation_id' => $reservation, 'principal' => $schedule->principal]],
@@ -730,7 +740,7 @@ it('counts an instalment paid after its due date as late', function (): void {
     $this->travelTo(CarbonImmutable::parse(substr($schedule->instalments[1]->dueDate, 0, 10).' 12:00', 'Africa/Kigali'));
     $this->actingAs($note['payer'])->postJson(route('business.repayments.pay', $note['business']),
         ['request_id' => (string) Str::uuid(), 'identity_context_revision' => 1, 'note_id' => $note['campaign'], 'option' => 'due_now',
-            'expected_servicing_revision' => 1, 'quoted_total' => ['currency' => 'RWF', 'amount' => (string) ((int) $schedule->instalments[0]->gross + (int) $schedule->instalments[1]->gross)]])
+            'expected_servicing_revision' => 1, 'quoted_total' => ['currency' => 'RWF', 'amount' => (string) ((int) $schedule->instalments[0]->businessGross + (int) $schedule->instalments[1]->businessGross)]])
         ->assertOk();
 
     expect(app(ServicingRecord::class)->forBusiness($note['business']))->toBe(['repaid' => [], 'instalments_paid' => 2, 'paid_on_time' => 1])
@@ -763,7 +773,7 @@ it('pays a sold unit\'s share to whoever holds it at collection, and a later res
 
     $this->actingAs($note['payer'])->postJson(route('business.repayments.pay', $note['business']),
         ['request_id' => (string) Str::uuid(), 'identity_context_revision' => 1, 'note_id' => $note['campaign'], 'option' => 'next_instalment',
-            'expected_servicing_revision' => 1, 'quoted_total' => ['currency' => 'RWF', 'amount' => $schedule->instalments[0]->gross]])->assertOk();
+            'expected_servicing_revision' => 1, 'quoted_total' => ['currency' => 'RWF', 'amount' => $schedule->instalments[0]->businessGross]])->assertOk();
     $bought = DB::table('servicing_payouts')->where('party_id', $buyer)->sole();
     expect(DB::table('servicing_payouts')->count())->toBe(3)->and($bought->lot_type)->toBe('secondary_transfer')->and((int) $bought->units)->toBe(80)
         ->and($bought->rate_bps)->toBe($seller->terms['earnings_fee']['rate_bps'])
@@ -778,7 +788,7 @@ it('pays a sold unit\'s share to whoever holds it at collection, and a later res
         ->and((int) $kept->contractual_return + (int) $bought->contractual_return)->toBe((int) $row->contractualReturn)
         ->and((int) $bought->principal)->toBe(intdiv((int) $row->principal * 80, 1080) + ((int) $row->principal * 80 % 1080 * 2 > 1080 ? 1 : 0))
         ->and([$other->principal, $other->contractual_return])->toBe([$schedule->holdings[1]->instalments[0]->principal, $schedule->holdings[1]->instalments[0]->contractualReturn])
-        ->and((int) DB::table('servicing_payouts')->sum(DB::raw('principal + contractual_return')))->toBe((int) DB::table('business_repayments')->value('amount'));
+        ->and((int) DB::table('servicing_payouts')->sum(DB::raw('principal + contractual_return')) + (int) DB::table('servicing_spreads')->sum('spread'))->toBe((int) DB::table('business_repayments')->value('amount'));
 
     // The buyer resells all 80 units after collection: the repayment already paid stays with the holder at collection.
     $later = $this->createStub(NoteUnitHolders::class);

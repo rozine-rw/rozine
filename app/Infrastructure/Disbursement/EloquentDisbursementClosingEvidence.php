@@ -201,9 +201,12 @@ final class EloquentDisbursementClosingEvidence implements DisbursementClosingEv
         if ($disbursement->fee_version === null) {
             return $disbursement->platform_fee === '0' && $disbursement->audit_partner_fee === '0' && ! array_key_exists('platform_fee', $payload);
         }
-        $fee = PlatformFee::of($disbursement->amount);
+        if (! in_array($disbursement->fee_version, [PlatformFee::VERSION, PlatformFee::LEGACY_VERSION], true)) {
+            return false;
+        }
+        $fee = PlatformFee::of($disbursement->amount, $disbursement->fee_version);
 
-        return $disbursement->fee_version === PlatformFee::VERSION && ($payload['platform_fee'] ?? null) === $fee->toArray()
+        return ($payload['platform_fee'] ?? null) === $fee->toArray()
             && $disbursement->platform_fee === (string) $fee->fee && $disbursement->audit_partner_fee === (string) $fee->auditPartnerShare;
     }
 

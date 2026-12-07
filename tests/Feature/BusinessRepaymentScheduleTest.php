@@ -42,7 +42,7 @@ it('shows the issued schedule of each issued Note, as issued, with nothing due o
         ->and($props['visit_ready'])->toBeNull();
     $issued = $props['issued'][0];
     expect($issued)->toMatchArray(['note_id' => $campaign->campaignId, 'title' => $publication->payload['title'], 'effective_date' => $instruction->effectiveDate,
-        'principal' => $money($campaign->principal), 'return' => $money($snapshot->contractualReturn), 'total' => $money($snapshot->gross)])
+        'principal' => $money($campaign->principal), 'return' => $money($snapshot->businessReturn), 'total' => $money($snapshot->businessGross)])
         ->and(array_column($issued['instalments'], 'due_on'))->toBe($instruction->dueDates)
         ->and(array_column(array_column($issued['instalments'], 'total'), 'amount'))->toBe(array_column(array_column($publication->payload['quote']['schedule'], 'amount'), 'amount'))
         ->and((string) BigInteger::sum(...array_column(array_column($issued['instalments'], 'principal'), 'amount')))->toBe($campaign->principal);
@@ -111,7 +111,7 @@ it('puts the next instalment and the open visit-ready checklist on Home\'s Today
     $repayments = ['url' => route('business.repayments.show', ['business' => $campaign->businessId], false), 'method' => 'get'];
     $first = $instruction->dueDates[0];
     $schedule = DB::transaction(fn () => app(GetRetainedNoteSchedule::class)->find($campaign->campaignId));
-    $due = ['kind' => 'repayment_due', 'amount' => ['currency' => 'RWF', 'amount' => $schedule->instalments[0]->gross], 'note_title' => $publication->payload['title'],
+    $due = ['kind' => 'repayment_due', 'amount' => ['currency' => 'RWF', 'amount' => $schedule->instalments[0]->businessGross], 'note_title' => $publication->payload['title'],
         'due_on' => $first, 'link' => $repayments];
     $kigali = fn (int $days): CarbonImmutable => CarbonImmutable::parse($first, 'Africa/Kigali')->addDays($days)->setTime(9, 0);
 
