@@ -1083,8 +1083,10 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
                 array_keys($instalments), $instalments),
             'reason_codes' => $result['capacity']['reason_codes'],
             'repeat_growth_limit' => $growthLimit,
-            'rate_basis' => ['band' => strtolower($result['scorecard']['band']), 'floor_pct' => '10.0', 'cap_pct' => '15.0',
-                'term_premium' => $result['pricing']['premium_percentage_points']]];
+            'investor_rate_pct' => $result['pricing']['investor_percent'] ?? null,
+            'rate_basis' => ['band' => strtolower($result['scorecard']['band']), 'label' => strtolower($result['pricing']['label'] ?? $result['scorecard']['band']),
+                'floor_pct' => FlatReturnPricing::MINIMUM_RETURN_PERCENT, 'cap_pct' => FlatReturnPricing::MAXIMUM_RETURN_PERCENT,
+                'spread_pct' => $result['pricing']['spread_percent'] ?? null]];
     }
 
     /**

@@ -24,11 +24,11 @@ it('composes a deterministic exact-money replay record from the verified baselin
         ->and($result['inputs'])->toBe($inputs)
         ->and($result['cash_flow']['cfads'])->toBe(['numerator' => '3000000', 'denominator' => '1'])
         ->and($result['scorecard']['rating'])->toBe('4.6')
-        ->and($result['pricing']['percent'])->toBe('11.1')
-        ->and($result['capacity']['offer']['principal'])->toBe(['currency' => 'RWF', 'amount' => '10800000'])
-        ->and($result['capacity']['offer']['contractual_return']['amount'])->toBe('1198800')
-        ->and($result['capacity']['offer']['total']['amount'])->toBe('11998800')
-        ->and($result['capacity']['offer']['units'])->toBe('2160')
+        ->and($result['pricing']['percent'])->toBe('14.5')->and($result['pricing']['investor_percent'])->toBe('12.5')->and($result['pricing']['label'])->toBe('Strong')
+        ->and($result['capacity']['offer']['principal'])->toBe(['currency' => 'RWF', 'amount' => '10480000'])
+        ->and($result['capacity']['offer']['contractual_return']['amount'])->toBe('1519600')
+        ->and($result['capacity']['offer']['total']['amount'])->toBe('11999600')
+        ->and($result['capacity']['offer']['units'])->toBe('2096')
         ->and($result['maximum_capacity'])->toBe($result['capacity'])
         ->and(applicationCalculator()->evaluate($result['inputs']))->toBe($result)
         ->and(json_decode(json_encode($result, JSON_THROW_ON_ERROR), true, flags: JSON_THROW_ON_ERROR))->toBe($result);
@@ -38,17 +38,19 @@ it('retains the maximum offer while recalculating a lower accepted principal', f
     $inputs = [...UnderwritingEvidenceFixture::application(), 'accepted_principal' => '5000000'];
     $result = applicationCalculator()->evaluate($inputs);
     expect($result['capacity']['offer']['principal']['amount'])->toBe('5000000')
-        ->and($result['maximum_capacity']['offer']['principal']['amount'])->toBe('10800000')
-        ->and($result['capacity']['offer']['contractual_return']['amount'])->toBe('555000')
+        ->and($result['maximum_capacity']['offer']['principal']['amount'])->toBe('10480000')
+        ->and($result['capacity']['offer']['contractual_return']['amount'])->toBe('725000')
         ->and($result['capacity']['offer']['instalments'])->toHaveCount(6)
-        ->and($result['capacity']['offer']['instalments'][5]['amount'])->toBe('925835')
+        ->and($result['capacity']['offer']['instalments'][5]['amount'])->toBe('954165')
         ->and($result['inputs']['requested_principal'])->toBe('12000000');
 });
 
-it('does not use a lower accepted amount to bypass the original-request rejection', function (): void {
+it('counter-offers a request below 1.50 coverage and lets the business accept less (BRS v4.1 UW-R03)', function (): void {
     $result = applicationCalculator()->evaluate([...UnderwritingEvidenceFixture::application(), 'requested_principal' => '20000000', 'accepted_principal' => '3000000']);
-    expect($result['eligible'])->toBeFalse()->and($result['code'])->toBe('DSCR_BELOW_CUTOFF')
-        ->and($result['capacity']['offer'])->toBeNull()->and($result['maximum_capacity']['offer'])->toBeNull();
+    expect($result['eligible'])->toBeTrue()->and($result['code'])->toBe('UNDERWRITING_ELIGIBLE')
+        ->and($result['capacity']['offer']['principal']['amount'])->toBe('3000000')
+        ->and($result['maximum_capacity']['offer']['principal']['amount'])->toBe('10480000')
+        ->and($result['maximum_capacity']['reason_codes'])->toContain('DSCR_SCALED');
 });
 
 it('uses the audited existing exposure when limiting the maximum offer', function (): void {

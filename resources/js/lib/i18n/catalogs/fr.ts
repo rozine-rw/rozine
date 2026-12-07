@@ -1389,12 +1389,13 @@ const fr: Catalog = {
     'business.apply.raise.rate_info': 'Comment ce rendement est calculé',
     'business.apply.raise.rate_how': 'Comment votre taux est fixé',
     'business.apply.raise.rate_one_charge':
-        'Un seul coût forfaitaire sur ce que vous empruntez. La seule déduction est la commission de plateforme de 3 %, prélevée sur votre levée lors du versement — aucuns frais de dossier ni prélèvement en plus.',
+        'Un seul coût forfaitaire sur ce que vous empruntez. La seule déduction est la commission de plateforme de 2 %, prélevée sur votre levée lors du versement — aucuns frais de dossier ni prélèvement en plus.',
     'business.apply.raise.rate_yours': 'Votre notation',
     'business.apply.raise.rate_rated': 'Notée {band}',
     'business.apply.raise.rate_best': 'Meilleure notation, 3 mois',
     'business.apply.raise.rate_best_detail': 'Meilleur taux sur Rozine',
-    'business.apply.raise.rate_term_detail': '+{ratio} de prime de durée',
+    'business.apply.raise.rate_term_detail':
+        'Les investisseurs reçoivent {rate} %, votre taux moins l’écart de 2 points',
     'business.apply.raise.rate_cap': 'Jamais au-dessus de {cap} %',
     'business.apply.raise.quote_pending':
         'Saisissez un objectif et une durée pour voir votre offre.',
@@ -1405,7 +1406,7 @@ const fr: Catalog = {
     'business.apply.raise.term_any': '· de 3 à 6',
     'business.apply.raise.amount_raised': 'Montant levé',
     'business.apply.raise.fee_at_payout':
-        'Des frais de plateforme de 3 % sont déduits lors du versement. Vous remboursez la totalité du montant levé.',
+        'Des frais de plateforme de 2 % sont déduits lors du versement. Vous remboursez la totalité du montant levé.',
     'business.apply.raise.interest': '+ Intérêts',
     'business.apply.raise.interest_basis':
         '({rate} % forfaitaire · {months} mois)',
@@ -1463,7 +1464,7 @@ const fr: Catalog = {
     'business.apply.review.application_fee_when':
         "Unique, facturés à l'approbation.",
     'business.apply.review.fee_note':
-        'Facturés une fois la note approuvée, avant sa mise en ligne. Lors du versement de votre levée, une commission de plateforme de 3 % en est déduite ; vous remboursez la totalité du montant levé.',
+        'Facturés une fois la note approuvée, avant sa mise en ligne. Lors du versement de votre levée, une commission de plateforme de 2 % en est déduite ; vous remboursez la totalité du montant levé.',
     'business.apply.review.binding':
         "Votre signature engage légalement l'entreprise aux obligations divulguées. L'identifiant de la demande est attribué à la soumission.",
     'business.apply.approved.title': 'Votre demande est approuvée',
@@ -3478,8 +3479,8 @@ const fr: Catalog = {
     'admin.policy.withdrawal_max': 'Retrait maximal',
     'admin.policy.cpa_share_upcountry': 'Part du CPA — hors Kigali',
     'admin.policy.resale_fee': 'Frais de revente · vendeur',
-    'admin.policy.earnings_fee': 'Tranches des frais sur gains',
-    'admin.policy.cpa_earnings_share': 'Part du CPA sur les frais sur gains',
+    'admin.policy.earnings_fee': 'Frais sur gains des investisseurs',
+    'admin.policy.cpa_earnings_share': "Part du CPA sur l'écart",
     'admin.policy.application_fee': 'Frais de dossier · bac à sable',
     'admin.policy.withdrawal_fee': 'Frais de retrait',
     'admin.policy.loss_reserve': 'Réserve pour pertes',
@@ -3524,9 +3525,9 @@ const fr: Catalog = {
     'admin.policy.hint.cpa_share_upcountry':
         'La même part pour les dossiers hors de Kigali.',
     'admin.policy.hint.earnings_fee':
-        "Prélevés sur les gains de l'investisseur. La tranche suit son niveau.",
+        "Supprimés par la BRS v4.1. Les investisseurs ne paient aucuns frais ; Rozine perçoit l'écart de 2 points entre le taux de l'entreprise et celui de l'investisseur.",
     'admin.policy.hint.cpa_earnings_share':
-        "Part des frais sur les gains versée à l'auditeur attitré.",
+        "Part de l'écart de 2 points versée au partenaire d'audit qui a vérifié la note, à chaque remboursement reversé.",
     'admin.policy.hint.resale_fee':
         "Facturés au vendeur quand une note est revendue avant l'échéance.",
     'admin.policy.hint.listing_fee':
@@ -3985,7 +3986,7 @@ const fr: Catalog = {
     'admin.disbursements.drawer_label': 'Décaissement {reference}',
     'admin.disbursements.amount': 'Montant',
     'admin.disbursements.platform_fee':
-        'Commission de plateforme de 3 % : {fee}, dont {share} pour le partenaire d’audit. L’entreprise reçoit {payout}.',
+        'Commission de plateforme de 2 % : {fee}, dont {share} pour le partenaire d’audit. L’entreprise reçoit {payout}.',
     'admin.disbursements.destination': 'Destination',
     'admin.disbursements.due': 'Échéance',
     'admin.disbursements.rule_dual':
@@ -5721,7 +5722,7 @@ const fr: Catalog = {
     'auditor.profile.earnings.sources': 'Provenance',
     'auditor.profile.earnings.platform_fee': 'Part des frais de plateforme',
     'auditor.profile.earnings.platform_fee_rule':
-        '40 % des frais de plateforme de 3 % sur chaque levée que vous avez auditée, crédités au décaissement.',
+        '40 % des frais de plateforme de 2 % sur chaque levée que vous avez auditée, crédités au décaissement.',
     'auditor.profile.earnings.earnings_fee': 'Part des frais sur les gains',
     'auditor.profile.earnings.earnings_fee_rule':
         '25 % des frais sur les gains à chaque versement mensuel aux investisseurs. Commence au premier versement.',
@@ -5733,7 +5734,7 @@ const fr: Catalog = {
     'auditor.profile.earnings.empty':
         "Rien de gagné ce mois-ci. Une ligne apparaît dès qu'une levée que vous avez auditée est décaissée.",
     'auditor.profile.earnings.basis':
-        'Levée {raise} · frais de plateforme de 3 % {fee} · vos 40 % {amount}',
+        'Levée {raise} · frais de plateforme de 2 % {fee} · vos 40 % {amount}',
     'auditor.profile.pending.payout_title': 'Aucun compte de versement',
     'auditor.profile.pending.payout_body':
         'Le compte bancaire sur lequel vos revenus sont versés apparaîtra ici.',
@@ -6469,7 +6470,7 @@ const fr: Catalog = {
     'investor.prospectus.purpose': 'Objet',
     'investor.prospectus.terms': 'Conditions et frais',
     'investor.prospectus.principal': 'Montant levé',
-    'investor.prospectus.fee': 'Frais de plateforme Rozine (3 %)',
+    'investor.prospectus.fee': 'Frais de plateforme Rozine (2 %)',
     'investor.prospectus.net': 'Montant restant à dépenser par l’entreprise',
     'investor.prospectus.term': 'Durée',
     'investor.prospectus.instalment': 'Mensualité',
@@ -6571,6 +6572,7 @@ const fr: Catalog = {
     'investor.plus.fee_rate': '{rate} % ({tier})',
     'investor.plus.fee_note':
         'Prélevés uniquement sur votre rendement, jamais sur votre capital. Ce taux est fixé pour ce titre.',
+    'investor.plus.tier.none': 'Sans frais',
     'investor.plus.tier.standard': 'Standard',
     'investor.plus.tier.bronze': 'Bronze',
     'investor.plus.tier.silver': 'Argent',
@@ -9279,7 +9281,7 @@ const fr: Catalog = {
     'business.campaign.disbursed':
         '{amount} ont été décaissés vers {destination}.',
     'business.campaign.raised_gross': 'Levé',
-    'business.campaign.platform_fee': 'Frais de plateforme (3 %)',
+    'business.campaign.platform_fee': 'Frais de plateforme (2 %)',
     'business.campaign.disbursed_amount': 'Décaissé',
     'business.campaign.destination': 'Vers',
     'business.campaign.effective_at': 'Effectif',
@@ -9836,7 +9838,7 @@ const fr: Catalog = {
     'investor.notices.business.disbursement_sent.body':
         '{amount} pour {title} ont été envoyés vers {account}.',
     'investor.notices.business.disbursement_sent.body_fee':
-        '{amount} pour {title} ont été envoyés vers {account} : les {principal} levés moins les frais de plateforme de 3 % ({fee}).',
+        '{amount} pour {title} ont été envoyés vers {account} : les {principal} levés moins les frais de plateforme de 2 % ({fee}).',
     'investor.notices.primary.flash_audit_red_flag.title': "Alerte d'audit",
     'investor.notices.primary.flash_audit_red_flag.body':
         "La visite sur place d'un Audit Partner chez {business} a révélé une situation non conforme. L'équipe Rozine examine le dossier.",
@@ -11415,7 +11417,7 @@ const fr: Catalog = {
         'Cette réclamation est résolue. Rien ne peut plus y être ajouté.',
     'auditor.academy.title': 'Académie de l’auditeur',
     'auditor.academy.intro':
-        'De courtes leçons sur la vérification, les rapports scellés et votre rémunération sur Rozine, couvrant les règles actuelles et les conditions documentées des futurs remboursements. Les conditions futures sont signalées dans les leçons. Votre progression est enregistrée sur cet appareil uniquement.',
+        'De courtes leçons sur la vérification, les rapports scellés et votre rémunération sur Rozine selon les règles actuelles. Votre progression est enregistrée sur cet appareil uniquement.',
     'auditor.academy.summary_start':
         'Découvrez le fonctionnement de la vérification sur Rozine',
     'auditor.academy.resume': 'Reprendre : {lesson}',
@@ -11663,20 +11665,19 @@ const fr: Catalog = {
     'auditor.academy.lesson.earnings.topic1.title':
         '40 % des frais de plateforme',
     'auditor.academy.lesson.earnings.topic1.body':
-        'L’entreprise paie des frais de plateforme de 3 % du principal au décaissement. 40 % de ces frais vous sont crédités, en tant que Partenaire d’audit ayant vérifié la note, au décaissement. Sur une levée de 12 000 000 RWF, les frais sont de 360 000 et votre part de 144 000.',
+        'L’entreprise paie des frais de plateforme de 2 % du principal au décaissement. 40 % de ces frais vous sont crédités, en tant que Partenaire d’audit ayant vérifié la note, au décaissement. Sur une levée de 12 000 000 RWF, les frais sont de 240 000 et votre part de 96 000.',
     'auditor.academy.lesson.earnings.topic1.q':
         'Une levée de 10 000 000 RWF est décaissée. Quelle est votre part des frais de plateforme ?',
-    'auditor.academy.lesson.earnings.topic1.option1': '300 000 RWF',
+    'auditor.academy.lesson.earnings.topic1.option1': '200 000 RWF',
     'auditor.academy.lesson.earnings.topic1.option2': '40 000 RWF',
-    'auditor.academy.lesson.earnings.topic1.option3': '120 000 RWF',
-    'auditor.academy.lesson.earnings.topic2.title':
-        '25 % des frais sur les gains (conditions futures)',
+    'auditor.academy.lesson.earnings.topic1.option3': '80 000 RWF',
+    'auditor.academy.lesson.earnings.topic2.title': '25 % de l’écart',
     'auditor.academy.lesson.earnings.topic2.body':
-        'Les conditions documentées des futurs remboursements prévoient des frais sur la part de rendement de chaque versement mensuel aux investisseurs, dont 25 % vous seraient crédités à chaque versement des notes que vous vérifiez. Ces crédits ne sont pas encore actifs.',
+        'Chaque remboursement mensuel comporte un écart : l’entreprise paie son taux et les investisseurs perçoivent 2 % de moins, par exemple 14,5 % et 12,5 %. 25 % de l’écart vous sont crédités à chaque remboursement des notes que vous vérifiez ; Rozine garde les 75 % restants.',
     'auditor.academy.lesson.earnings.topic2.q':
-        'Selon les conditions documentées des futurs remboursements, quand la part de 25 % des frais sur les gains serait-elle créditée ?',
+        'Quand votre part de 25 % de l’écart est-elle créditée ?',
     'auditor.academy.lesson.earnings.topic2.option1':
-        'À chaque versement mensuel des notes que vous vérifiez, une fois les crédits actifs',
+        'À chaque remboursement mensuel des notes que vous vérifiez',
     'auditor.academy.lesson.earnings.topic2.option2':
         'Une fois par audit terminé',
     'auditor.academy.lesson.earnings.topic2.option3':
@@ -11791,7 +11792,7 @@ const fr: Catalog = {
     'business.prospectus.facts.note':
         'Elles proviennent de votre offre acceptée et de vos relevés vérifiés. Vous ne pouvez pas les modifier ici.',
     'business.prospectus.facts.principal': 'Montant levé',
-    'business.prospectus.facts.fee': 'Frais de plateforme (3 %)',
+    'business.prospectus.facts.fee': 'Frais de plateforme (2 %)',
     'business.prospectus.facts.net': 'À dépenser pour votre projet',
     'business.prospectus.facts.term': 'Durée',
     'business.prospectus.facts.instalment': 'Mensualité',

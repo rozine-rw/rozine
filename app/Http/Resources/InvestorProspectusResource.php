@@ -9,12 +9,15 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * `InvestorProspectusProps` (investor-prospectus-v1): the signed prospectus behind one deal, with
- * its version, fingerprint and signer, the approved terms and the 3% platform fee, and which
+ * its version, fingerprint and signer, the approved terms and the 2% platform fee, and which
  * use-of-funds lines and forecast months cite uploaded evidence. Back returns to the deal, and the
  * PDF link downloads the same signed version.
  */
 class InvestorProspectusResource extends JsonResource
 {
+    /** The 2% platform fee (BRS v4.1 FEE-R01) in basis points; a test holds it equal to the domain's rate. */
+    public const int PLATFORM_FEE_BPS = 200;
+
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
@@ -23,7 +26,7 @@ class InvestorProspectusResource extends JsonResource
          *     quoted_lines: list<int>, contracted_months: list<string>} $data */
         $data = $this->resource;
         $page = fn (string $name): ?array => $request->routeIs('api.*') ? null : self::link($request, $name);
-        $fee = (string) intdiv((int) $data['facts']['principal'] * 3, 100);
+        $fee = (string) intdiv((int) $data['facts']['principal'] * self::PLATFORM_FEE_BPS, 10000);
 
         return ['contract_version' => 'investor-prospectus-v1', 'server_time' => now()->toIso8601String(),
             'deal' => ['campaign_id' => $data['campaign_id'], 'name' => $data['business_name']], 'prospectus' => $data['summary'],

@@ -161,12 +161,8 @@ export type UnitRights = {
  * client never derives it from a balance. `diamond` remains only in older preview fixtures.
  */
 export type PlusTier =
-    | 'standard'
-    | 'bronze'
-    | 'silver'
-    | 'gold'
-    | 'platinum'
-    | 'diamond';
+    /** BRS v4.1 removed the earnings fee: every new checkout locks `none` at 0. */
+    'none' | 'standard' | 'bronze' | 'silver' | 'gold' | 'platinum' | 'diamond';
 
 /**
  * The Plus fee on earnings, which replaces the 1% investor repayment fee. It applies to the return

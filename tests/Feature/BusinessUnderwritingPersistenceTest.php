@@ -31,9 +31,9 @@ it('persists the qualified repeat window and signs the exact replayable whole-un
     $request = (string) Str::uuid();
     $receipt = BusinessQuoteFixture::evaluate($fixture, request: $request);
     $offer = $receipt['data']['quote'];
-    expect($offer['status'])->toBe('ready')->and($offer['principal']['amount'])->toBe('10840000')
-        ->and($offer['rate_pct'])->toBe('10.7')->and($offer['interest']['amount'])->toBe('1159880')
-        ->and($offer['total']['amount'])->toBe('11999880')->and($offer['schedule'])->toHaveCount(6);
+    expect($offer['status'])->toBe('ready')->and($offer['principal']['amount'])->toBe('10800000')
+        ->and($offer['rate_pct'])->toBe('14.5')->and($offer['interest']['amount'])->toBe('1566000')
+        ->and($offer['total']['amount'])->toBe('12366000')->and($offer['schedule'])->toHaveCount(6);
     $quote = BusinessApplicationQuote::query()->firstOrFail();
     $payload = $quote->payload;
     $result = $payload['result'];
@@ -42,9 +42,9 @@ it('persists the qualified repeat window and signs the exact replayable whole-un
         ->and($result['inputs']['first_repayment_month'])->toBe('2026-09')
         ->and($result['inputs']['months'])->toHaveCount(12)
         ->and($result['cash_flow']['verified_months'])->toBe(12)
-        ->and($result['cash_flow']['ttm_revenue'])->toBe(['numerator' => '48000000', 'denominator' => '1'])
+        ->and($result['cash_flow']['ttm_revenue'])->toBe(['numerator' => '49104000', 'denominator' => '1'])
         ->and($result['scorecard']['rating'])->toBe('4.9')
-        ->and($result['capacity']['offer']['units'])->toBe('2168')
+        ->and($result['capacity']['offer']['units'])->toBe('2160')
         ->and($result['capacity']['repeat_monthly_dscr'])->toHaveCount(6)
         ->and($payload['credit']['sha256'])->toBe(BusinessCreditSnapshot::query()->firstOrFail()->sha256)
         ->and($quote->sha256)->toBe(hash('sha256', app(CanonicalJson::class)->encode($payload)))
@@ -53,13 +53,13 @@ it('persists the qualified repeat window and signs the exact replayable whole-un
         $instalment = $result['capacity']['offer']['instalments'][$index]['amount'];
         expect($projection['month'])->toBe(CarbonImmutable::parse('2026-09-01')->addMonths($index)->format('Y-m'))
             ->and($projection['source_month'])->toBe(CarbonImmutable::parse('2025-09-01')->addMonths($index)->format('Y-m'))
-            ->and($projection['cfads'])->toBe(['numerator' => '3000000', 'denominator' => '1'])
-            ->and($instalment)->toBe('1999980')
+            ->and($projection['cfads'])->toBe(['numerator' => '3092000', 'denominator' => '1'])
+            ->and($instalment)->toBe('2061000')
             ->and((int) $projection['cfads']['numerator'] * 20)->toBeGreaterThanOrEqual((int) $instalment * 27);
     }
-    $nextUnitTotal = intdiv(((int) $offer['principal']['amount'] + 5000) * 1107, 1000);
-    expect(18000000 * 2)->toBeGreaterThanOrEqual((int) $offer['total']['amount'] * 3)
-        ->and(18000000 * 2)->toBeLessThan($nextUnitTotal * 3);
+    $nextUnitTotal = intdiv(((int) $offer['principal']['amount'] + 5000) * 1145, 1000);
+    expect(18552000 * 2)->toBeGreaterThanOrEqual((int) $offer['total']['amount'] * 3)
+        ->and(18552000 * 2)->toBeLessThan($nextUnitTotal * 3);
     app(SaveBusinessApplication::class)->handle($fixture['audit']['authority']['users'][0]->id, 1, $fixture['audit']['business'],
         $fixture['application']->id, 3, BusinessApplicationFixture::fields('12000000'), 'review', (string) Str::uuid());
     $submitted = BusinessQuoteFixture::submit($fixture, BusinessQuoteFixture::acceptance($fixture));
@@ -128,15 +128,15 @@ it('deduplicates the same evidenced debt across sources and isolates other busin
     BusinessCreditFactsFixture::record($other['authority']['staff'], $other['business']->id,
         facts: [...BusinessCreditFactsFixture::facts(), 'obligations' => [[...$debt, 'principal' => '19000000']]]);
     $receipt = BusinessQuoteFixture::evaluate($fixture);
-    expect($receipt['data']['quote']['status'])->toBe('ready')->and($receipt['data']['quote']['principal']['amount'])->toBe('6800000');
+    expect($receipt['data']['quote']['status'])->toBe('ready')->and($receipt['data']['quote']['principal']['amount'])->toBe('7185000');
     $result = BusinessApplicationQuote::query()->firstOrFail()->payload['result'];
     expect($result['inputs']['obligations'])->toHaveCount(2)
-        ->and($result['cash_flow']['ttm_revenue'])->toBe(['numerator' => '48000000', 'denominator' => '1'])
-        ->and($result['cash_flow']['exposure_limit'])->toBe(['numerator' => '16800000', 'denominator' => '1'])
+        ->and($result['cash_flow']['ttm_revenue'])->toBe(['numerator' => '49104000', 'denominator' => '1'])
+        ->and($result['cash_flow']['exposure_limit'])->toBe(['numerator' => '17186400', 'denominator' => '1'])
         ->and($result['cash_flow']['committed_exposure'])->toBe(['numerator' => '10000000', 'denominator' => '1'])
-        ->and($result['cash_flow']['remaining_room'])->toBe(['numerator' => '6800000', 'denominator' => '1'])
+        ->and($result['cash_flow']['remaining_room'])->toBe(['numerator' => '7186400', 'denominator' => '1'])
         ->and($result['cash_flow']['existing_debt_service'])->toBe(['numerator' => '100000', 'denominator' => '1'])
-        ->and($result['cash_flow']['cfads'])->toBe(['numerator' => '2900000', 'denominator' => '1'])
+        ->and($result['cash_flow']['cfads'])->toBe(['numerator' => '2992000', 'denominator' => '1'])
         ->and($result['capacity']['reason_codes'])->toContain('EXPOSURE_CAPPED')
         ->and(app(ApplicationUnderwriting::class)->evaluate($result['inputs']))->toBe($result);
 });

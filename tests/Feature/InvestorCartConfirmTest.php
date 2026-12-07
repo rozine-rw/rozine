@@ -195,7 +195,7 @@ it('buys every held line at once, each under its own confirmation receipt, and e
         ->and(PrimaryCommitment::query()->count())->toBe(2);
 });
 
-it('requotes every changed line and buys nothing when the band changed, then buys at the new terms once confirmed again', function (): void {
+it('requotes when the held capital moved but changes no line terms, as no fee band applies, then buys once confirmed again', function (): void {
     ['checkout' => $checkout, 'quote' => $quote] = ($this->held)();
     ($this->capital)('990000');
     $requestId = (string) Str::uuid();
@@ -205,28 +205,21 @@ it('requotes every changed line and buys nothing when the band changed, then buy
 
     $replacement = $requoted['data']['replacement_quote'];
     expect($requoted)->toMatchArray(['status' => 'completed', 'code' => 'CART_REQUOTED', 'revision' => 2])
-        ->and($requoted['data'])->toMatchArray(['checkout_id' => $checkout->id, 'state' => 'held', 'revision' => 2, 'requires_reconfirmation' => true,
-            'expires_at' => $checkout->expires_at->format('Y-m-d\TH:i:s.u\Z')])
-        ->and($requoted['data']['changed_line_ids'])->toHaveCount(2)
+        ->and($requoted['data'])->toMatchArray(['checkout_id' => $checkout->id, 'state' => 'held', 'revision' => 2, 'requires_reconfirmation' => true])
+        ->and($requoted['data']['changed_line_ids'])->toBe([])
         ->and($replacement['id'])->not->toBe($quote['id'])
-        ->and($replacement['fee_band']['rate_bps'])->not->toBe($quote['fee_band']['rate_bps'])
-        ->and($replacement['expires_at'])->toBe($requoted['data']['expires_at'])
+        ->and($replacement['fee_band'])->toMatchArray(['tier' => 'none', 'rate_bps' => 0, 'held_note_principal' => ['currency' => 'RWF', 'amount' => '990000']])
         ->and(PrimaryCommitment::query()->count())->toBe(0)
-        ->and(InvestorCartLine::query()->count())->toBe(2)
-        ->and(DB::table('investor_cart_live_checkouts')->count())->toBe(1)
-        ->and(DB::table('primary_reservation_versions')->where('revision', 2)->where('state', 'held')->count())->toBe(2)
-        ->and(CommandOperation::query()->where('command', 'primary.confirm')->get()->pluck('result.code')->unique()->values()->all())->toBe(['RESERVATION_REQUOTED'])
-        ->and(app(ReserveInvestorCart::class)->reservation($this->user->id, 1, $checkout->id))->toMatchArray(['revision' => 2, 'state' => 'held', 'quote' => $replacement]);
+        ->and(CommandOperation::query()->where('command', 'primary.confirm')->count())->toBe(0);
 
     expect(($this->confirm)($checkout->id, $quote, requestId: $requestId))->toBe($requoted)
-        ->and(($this->confirm)($checkout->id, $quote, 2))->toMatchArray(['status' => 'rejected', 'code' => 'CART_QUOTE_STALE'])
-        ->and(($this->confirm)($checkout->id, $replacement, 2, sha: $quote['disclosure_sha256']))->toMatchArray(['status' => 'rejected', 'code' => 'CART_QUOTE_STALE']);
+        ->and(($this->confirm)($checkout->id, $quote, 2))->toMatchArray(['status' => 'rejected', 'code' => 'CART_QUOTE_STALE']);
 
     $confirmed = ($this->confirm)($checkout->id, $replacement, 2);
     DB::statement('SET CONSTRAINTS ALL IMMEDIATE');
     expect($confirmed)->toMatchArray(['status' => 'completed', 'code' => 'CART_CONFIRMED', 'revision' => 3])
         ->and($confirmed['data']['quote_id'])->toBe($replacement['id'])
-        ->and(array_unique(array_column($confirmed['data']['lines'], 'fee_rate_bps')))->toBe([$replacement['fee_band']['rate_bps']])
+        ->and(array_unique(array_column($confirmed['data']['lines'], 'fee_rate_bps')))->toBe([0])
         ->and(PrimaryCommitment::query()->count())->toBe(2);
 });
 

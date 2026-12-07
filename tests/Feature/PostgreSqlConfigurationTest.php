@@ -147,6 +147,9 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
         'primary_version_outcome_bound', 'primary_version_cash_bound', 'ledger_primary_terminal_bound', 'primary_expiry_outcome_bound');
     // The Sale proceeds wallet references investor wallets and rewrites ledger checks, so it comes off before them (once the
     // ledger guards are recorded with it in place) and goes back last.
+    // The BRS v4.1 money model rebinds the fee and ledger checks after the Sale proceeds wallet, so it comes off just before it and goes back last.
+    $v41MoneyModel = require database_path('migrations/2026_12_07_120000_add_brs_v41_money_model.php');
+    $v41MoneyModel->down();
     $saleProceeds = require database_path('migrations/2026_12_05_040000_add_sale_proceeds_wallet.php');
     $saleProceeds->down();
     $confirmationReceipts = require database_path('migrations/2026_09_28_195022_bind_primary_confirmation_receipts_to_commitments.php');
@@ -622,6 +625,7 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     $nearbyAlerts->up();
     $mapUsage->up();
     $businessWaitlist->up();
+    $v41MoneyModel->up();
     expect(Schema::hasColumn('business_photos', 'url'))->toBeTrue();
     expect(Schema::hasTable('investor_cart_lines'))->toBeTrue()
         ->and(DB::scalar("SELECT count(*) FROM pg_constraint WHERE conname = 'investor_cart_line_units'"))->toBe(1);

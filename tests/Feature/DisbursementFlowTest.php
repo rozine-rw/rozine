@@ -42,7 +42,7 @@ it('records the automatic intent as the system, bound to the verified destinatio
     ['disbursement' => $disbursement, 'intent' => $intent] = DisbursementFixture::paid();
     $event = DisbursementEvent::query()->where('disbursement_id', $disbursement->id)->where('kind', 'auto_intent_recorded')->sole();
     expect([$intent->maker_user_id, $intent->checker_user_id, $intent->rule_version, $intent->revision])->toBe([null, null, 'brs-2.0-svc-r01', 0])
-        ->and([$disbursement->amount, $disbursement->platform_fee, $intent->amount])->toBe(['3000000', '90000', '2910000'])
+        ->and([$disbursement->amount, $disbursement->platform_fee, $intent->amount])->toBe(['3000000', '60000', '2940000'])
         ->and($intent->operation_id)->toMatch('/^[0-9a-hjkmnp-tv-z]{26}$/')
         ->and(DB::table('command_operations')->where('id', $intent->operation_id)->exists())->toBeFalse()
         ->and(Str::isUuid($intent->request_id))->toBeTrue()
@@ -51,7 +51,7 @@ it('records the automatic intent as the system, bound to the verified destinatio
         ->and($event->payload['precheck']['state'])->toBe('passed')
         ->and($event->payload['destination']['id'])->toBe($intent->destination_id);
     $detail = DisbursementFixture::detail(DisbursementFixture::staff(['compliance']), $disbursement);
-    expect($detail['automation'])->toBe(['rule_version' => 'brs-2.0-svc-r01', 'payout' => ['currency' => 'RWF', 'amount' => '2910000'], 'waiting_for' => null])
+    expect($detail['automation'])->toBe(['rule_version' => 'brs-2.0-svc-r01', 'payout' => ['currency' => 'RWF', 'amount' => '2940000'], 'waiting_for' => null])
         ->and([$detail['revision'], $detail['precheck']['state'], $detail['intent']['operation_id'], $detail['allowed_actions']])
         ->toBe([2, 'passed', $intent->operation_id, []])
         ->and($detail['trail'][1]['actor'])->toBe('System');

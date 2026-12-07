@@ -703,12 +703,15 @@ export type ApplicationQuote =
           reason_codes: string[];
           /** A repeat raise's 1.5× the last note repaid in full (REP-R05), binding or not; null on a first raise. */
           repeat_growth_limit: Money | null;
+          /** What investors earn: the business rate less the 2-point spread (BRS v4.1 UW-R05); null on a quote priced before v4.1. */
+          investor_rate_pct: string | null;
           rate_basis: {
               band: RatingBand | null;
+              /** The BRS v4.1 pricing label; the engine's Weak band prices as Distressed. */
+              label: string;
               floor_pct: string;
               cap_pct: string;
-              /** The exact term premium, never a rounded coefficient. */
-              term_premium: Ratio;
+              spread_pct: string | null;
           };
       }
     | {

@@ -71,7 +71,7 @@ it('tells each Investor its issued Holding, by notice and e-mail, and the Busine
 
     [$sent] = lifecycleNotices('business.disbursement_sent');
     // The Business receives its raise less the 3% platform fee (BRS v2.0 SVC-R01).
-    expect($sent->facts)->toMatchArray(['amount' => '10476000', 'principal' => (string) $campaign->principal, 'platform_fee' => '324000',
+    expect($sent->facts)->toMatchArray(['amount' => '10584000', 'principal' => (string) $campaign->principal, 'platform_fee' => '216000',
         'currency' => 'RWF', 'business_id' => $campaign->businessId,
         'campaign_id' => $campaign->campaignId])
         ->and($sent->facts['account'])->toContain('••••')

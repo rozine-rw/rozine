@@ -53,12 +53,12 @@ it('renders the queue and the opened disbursement with only this viewer\'s actio
     $this->actingAs($treasury)->get(route('staff.disbursements.show', ['disbursement' => $disbursement->id]))->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('disbursement.allowed_actions', ['disbursement.hold'])
             ->where('disbursement.actions.hold.url', route('staff.disbursements.hold', ['disbursement' => $disbursement->id], false))
-            ->where('disbursement.automation', ['rule_version' => 'brs-2.0-svc-r01', 'payout' => ['currency' => 'RWF', 'amount' => '2910000'],
+            ->where('disbursement.automation', ['rule_version' => 'brs-2.0-svc-r01', 'payout' => ['currency' => 'RWF', 'amount' => '2940000'],
                 'waiting_for' => 'verified_payout_destination'])
             ->where('disbursement.amount.amount', $disbursement->amount)
-            ->where('disbursement.platform_fee', ['fee' => ['currency' => 'RWF', 'amount' => '90000'],
-                'audit_partner_share' => ['currency' => 'RWF', 'amount' => '36000'], 'rozine_share' => ['currency' => 'RWF', 'amount' => '54000'],
-                'payout' => ['currency' => 'RWF', 'amount' => '2910000'], 'version' => 'brs-2.0-fee-r01'])
+            ->where('disbursement.platform_fee', ['fee' => ['currency' => 'RWF', 'amount' => '60000'],
+                'audit_partner_share' => ['currency' => 'RWF', 'amount' => '24000'], 'rozine_share' => ['currency' => 'RWF', 'amount' => '36000'],
+                'payout' => ['currency' => 'RWF', 'amount' => '2940000'], 'version' => 'brs-4.1-fee-r01-r02'])
             ->where('disbursement.intent', null)->where('disbursement.hold', null)
             ->missing('disbursement.maker')->missing('disbursement.checker')->missing('disbursement.approval_binding')->missing('disbursement.step_up')
             ->missing('disbursement.step_up_allowed')->missing('disbursement.independence')->missing('disbursement.viewer_is_maker')

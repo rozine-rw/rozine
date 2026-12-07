@@ -41,8 +41,9 @@ it('publishes one immutable replayable quote with a minimal public offer and exa
         ->and($result['data']['quote']['principal']['amount'])->toBe('10800000')
         ->and($result['data']['quote']['offered_principal']['amount'])->toBe('10800000')
         ->and($result['data']['quote']['requested_principal']['amount'])->toBe('12000000')
-        ->and($result['data']['quote']['rate_pct'])->toBe('11.1')
-        ->and($result['data']['quote']['total']['amount'])->toBe('11998800')
+        ->and($result['data']['quote']['rate_pct'])->toBe('14.5')
+        ->and($result['data']['quote']['investor_rate_pct'])->toBe('12.5')
+        ->and($result['data']['quote']['total']['amount'])->toBe('12366000')
         ->and($result['data']['quote']['schedule'])->toHaveCount(6)
         ->and($result['data']['quote']['schedule'][5]['instalment'])->toBe(6)
         ->and(BusinessQuoteFixture::evaluate($fixture, request: $request))->toBe($result)
@@ -127,7 +128,7 @@ it('keeps the original request and maximum offer when publishing a lower accepte
         ->and($lower['data']['quote']['offered_principal']['amount'])->toBe('10800000')
         ->and($lower['data']['quote']['requested_principal']['amount'])->toBe('12000000')
         ->and($lower['data']['quote']['repeat_growth_limit'])->toBeNull()
-        ->and($lower['data']['quote']['interest']['amount'])->toBe('555000')
+        ->and($lower['data']['quote']['interest']['amount'])->toBe('725000')
         ->and($lower['data']['quote']['quote_id'])->not->toBe($first['data']['quote']['quote_id'])
         ->and(BusinessQuoteFixture::quote($fixture))->toEqual($lower['data']['quote']);
     expect(BusinessApplicationQuote::query()->where('revision', 1)->firstOrFail()->payload['result']['capacity']['offer']['principal']['amount'])->toBe('10800000');
@@ -287,7 +288,7 @@ it('allows incomplete descriptive fields in a quote but requires them for Review
         ->and($fixture['application']->refresh()->step)->toBe('raise')->and($fixture['application']->revision)->toBe(4);
 });
 
-it('preserves affordability and exposure refusals through the quote projection', function (string $case, string $instant): void {
+it('counter-offers a request below 1.50 coverage and preserves exposure refusals through the quote projection', function (string $case, string $instant): void {
     if ($instant !== 'current') {
         $kigaliMonthStart = now('Africa/Kigali')->toImmutable()->startOfMonth()->utc();
         $this->travelTo($instant === 'kigali-month-start' ? $kigaliMonthStart : $kigaliMonthStart->subSecond());
@@ -306,11 +307,18 @@ it('preserves affordability and exposure refusals through the quote projection',
             facts: [...BusinessCreditFactsFixture::facts(), 'obligations' => [['id' => 'platform:existing', 'principal' => '15000000', 'service_by_month' => $schedule]]]);
     }
     $result = BusinessQuoteFixture::evaluate($fixture, $case === 'affordability' ? 3 : 2, $case === 'affordability' ? '3000000' : null);
+    if ($case === 'affordability') {
+        expect($result['data']['quote']['status'])->toBe('ready')
+            ->and($result['data']['quote']['requested_principal']['amount'])->toBe('20000000')
+            ->and($result['data']['quote']['offered_principal']['amount'])->toBe('10800000')
+            ->and($result['data']['quote']['principal']['amount'])->toBe('3000000')
+            ->and($result['data']['quote']['reason_codes'])->toContain('DSCR_SCALED');
+
+        return;
+    }
     expect($result['data']['quote']['status'])->toBe('refused')
-        ->and($result['data']['quote']['code'])->toBe($case === 'affordability' ? 'DSCR_BELOW_CUTOFF' : 'CAPACITY_BELOW_MINIMUM')
-        ->and($result['data']['quote']['message'])->toBe($case === 'affordability'
-            ? 'Your verified cash flow does not cover the repayments on this amount. Try a smaller amount or a longer term.'
-            : 'The available borrowing capacity is below the minimum offer.')
+        ->and($result['data']['quote']['code'])->toBe('CAPACITY_BELOW_MINIMUM')
+        ->and($result['data']['quote']['message'])->toBe('The available borrowing capacity is below the minimum offer.')
         ->and($result['data']['quote'])->not->toHaveKey('principal');
 })->with(['affordability', 'exposure'])->with('kigali month boundaries');
 

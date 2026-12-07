@@ -47,7 +47,7 @@
     <h2>Terms and fees</h2>
     <table>
         <tr><td>Amount raised</td><td class="num">{{ $rwf($facts['principal']) }}</td></tr>
-        <tr><td>Rozine platform fee (3%)</td><td class="num">{{ $rwf($facts['platform_fee']) }}</td></tr>
+        <tr><td>Rozine platform fee (2%)</td><td class="num">{{ $rwf($facts['platform_fee']) }}</td></tr>
         <tr><td>Left for the business to spend</td><td class="num">{{ $rwf($facts['net_of_fee']) }}</td></tr>
         <tr><td>Term</td><td class="num">{{ $facts['term_months'] }} {{ $facts['term_months'] === 1 ? 'month' : 'months' }}</td></tr>
         <tr><td>Monthly instalment</td><td class="num">{{ $rwf($facts['instalment']) }}</td></tr>

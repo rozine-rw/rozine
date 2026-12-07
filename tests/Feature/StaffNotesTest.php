@@ -61,7 +61,7 @@ it('lists a live publication as a live note, agreeing with the dashboard', funct
             'raised' => ['kind' => 'money', 'value' => ['currency' => 'RWF', 'amount' => '0']]])
         ->and($props['notes'])->toHaveCount(1)
         ->and($props['notes'][0])->toMatchArray(['id' => $campaign->id, 'reference' => 'NTE-'.Str::upper(Str::substr($campaign->id, -6)),
-            'business' => $evidence['business']['name'], 'state' => 'live', 'rate_pct' => $campaign->payload['quote']['rate_pct'],
+            'business' => $evidence['business']['name'], 'state' => 'live', 'rate_pct' => $campaign->payload['quote']['investor_rate_pct'],
             'term_months' => $campaign->payload['quote']['term_months'], 'target' => ['currency' => 'RWF', 'amount' => $campaign->payload['principal']]]);
     $this->get(route('staff.dashboard'))->assertInertia(fn (Assert $page): Assert => $page->where('kpis.0.value.value.amount', '0'));
 });

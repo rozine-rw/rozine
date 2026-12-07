@@ -46,9 +46,9 @@ final readonly class GetBusinessRepayments
                 continue;
             }
             $issued[] = ['note_id' => $schedule->campaignId, 'title' => (string) $note['title'], 'effective_date' => $schedule->closing->effectiveDate,
-                'principal' => self::money($schedule->principal), 'return' => self::money($schedule->contractualReturn), 'total' => self::money($schedule->gross),
+                'principal' => self::money($schedule->principal), 'return' => self::money($schedule->businessReturn), 'total' => self::money($schedule->businessGross),
                 'instalments' => array_map(fn (RetainedNoteInstalment $row): array => ['index' => $row->index, 'due_on' => $row->dueDate,
-                    'principal' => self::money($row->principal), 'return' => self::money($row->contractualReturn), 'total' => self::money($row->gross)], $schedule->instalments)];
+                    'principal' => self::money($row->principal), 'return' => self::money($row->businessReturn), 'total' => self::money($row->businessGross)], $schedule->instalments)];
         }
 
         $today = CarbonImmutable::now('Africa/Kigali')->toDateString();

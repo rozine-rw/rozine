@@ -67,7 +67,7 @@ beforeEach(function (): void {
         ->getJson(route('investor.cart_operation', ['request_id' => $requestId, 'identity_context_revision' => 1, ...$query]));
 });
 
-it('quotes the whole saved cart under one band, names the next band and holds nothing', function (): void {
+it('quotes the whole saved cart with no earnings fee and no next band (BRS v4.1 FEE-R01), and holds nothing', function (): void {
     ($this->filled)();
     ($this->acknowledge)();
 
@@ -76,14 +76,13 @@ it('quotes the whole saved cart under one band, names the next band and holds no
     expect($response->json())->toMatchArray(['operation_id' => null, 'status' => 'completed', 'code' => 'CART_QUOTED', 'revision' => 1,
         'policy_version' => 'cart-checkout-1'])
         ->and($response->json('data'))->toMatchArray(['cart_revision' => 2, 'principal' => ['currency' => 'RWF', 'amount' => '25000'],
-            'next_fee_band' => ['tier' => 'bronze', 'rate_bps' => 1200, 'rate_pct' => '12.00']])
-        ->and($response->json('data.fee_band'))->toMatchArray(['tier' => 'standard', 'rate_pct' => '15.00',
-            'next_band_distance' => ['currency' => 'RWF', 'amount' => '975000']])
+            'next_fee_band' => null, 'earnings_fee' => ['currency' => 'RWF', 'amount' => '0']])
+        ->and($response->json('data.fee_band'))->toMatchArray(['tier' => 'none', 'rate_pct' => '0.00', 'next_band_distance' => null])
         ->and($response->json('data.lines'))->toHaveCount(2)
         ->and(DB::table('primary_reservations')->count())->toBe(0);
 });
 
-it('names no next band from the top band', function (): void {
+it('names no next band however much capital is held', function (): void {
     app()->instance(HeldNoteCapital::class, new class implements HeldNoteCapital
     {
         public function current(string $partyId): array
@@ -95,7 +94,7 @@ it('names no next band from the top band', function (): void {
     ($this->acknowledge)();
 
     expect(($this->quote)()->assertOk()->json('data'))->toMatchArray(['next_fee_band' => null])
-        ->and(($this->quote)()->json('data.fee_band.tier'))->toBe('platinum');
+        ->and(($this->quote)()->json('data.fee_band.tier'))->toBe('none');
 });
 
 it('answers a refused quote with its code, status and facts', function (): void {

@@ -48,7 +48,7 @@ it('pays a funded campaign automatically under a system intent that no staff mem
     $event = DisbursementEvent::query()->where('kind', 'auto_intent_recorded')->sole();
     expect($counts)->toBe(['opened' => 1, 'known' => 0, 'queued' => 1, 'failed' => 0])
         ->and([$intent->maker_user_id, $intent->checker_user_id, $intent->rule_version, $intent->amount, $intent->revision])
-        ->toBe([null, null, DisbursementState::AUTO_RULE_VERSION, '2910000', 0])
+        ->toBe([null, null, DisbursementState::AUTO_RULE_VERSION, '2940000', 0])
         ->and(CommandOperation::query()->whereKey($intent->operation_id)->exists())->toBeFalse()
         ->and(Str::isUuid($intent->request_id))->toBeTrue()
         ->and([$event->actor_user_id, $event->operation_id, $event->request_id, $event->revision])->toBe([null, null, null, 1])
@@ -60,7 +60,7 @@ it('pays a funded campaign automatically under a system intent that no staff mem
         ->and(DisbursementIntent::query()->count())->toBe(1);
     $detail = DisbursementFixture::detail(DisbursementFixture::staff(['treasury']), Disbursement::query()->sole());
     expect([$detail['state'], $detail['revision'], $detail['precheck']['state'], $detail['automation']['waiting_for']])->toBe(['dispatched', 2, 'passed', null])
-        ->and($detail['automation']['payout'])->toBe(['currency' => 'RWF', 'amount' => '2910000'])
+        ->and($detail['automation']['payout'])->toBe(['currency' => 'RWF', 'amount' => '2940000'])
         ->and(trailKinds($detail))->toBe(['dispatched', 'auto_intent_recorded'])
         ->and($detail['trail'][1]['actor'])->toBe('System')
         ->and($detail['allowed_actions'])->toBe(['disbursement.requery'])

@@ -353,12 +353,17 @@ export function StepRaise({
                                                 label={t(
                                                     'business.apply.raise.term',
                                                 )}
-                                                detail={t(
-                                                    'business.apply.raise.rate_term_detail',
-                                                    {
-                                                        ratio: `${ready.rate_basis.term_premium.numerator}/${ready.rate_basis.term_premium.denominator}`,
-                                                    },
-                                                )}
+                                                detail={
+                                                    ready.investor_rate_pct ===
+                                                    null
+                                                        ? undefined
+                                                        : t(
+                                                              'business.apply.raise.rate_term_detail',
+                                                              {
+                                                                  rate: ready.investor_rate_pct,
+                                                              },
+                                                          )
+                                                }
                                                 value={t(
                                                     'business.apply.raise.term_months',
                                                     {
@@ -585,7 +590,7 @@ function RateRow({
     accent = false,
 }: {
     label: string;
-    detail: string;
+    detail?: string;
     value: string;
     accent?: boolean;
 }) {
@@ -593,9 +598,11 @@ function RateRow({
         <div className="flex items-baseline justify-between gap-3">
             <span className="min-w-0">
                 <span className="block text-[13px] text-rz-slate">{label}</span>
-                <span className="mt-px block text-[11px] text-rz-secondary">
-                    {detail}
-                </span>
+                {detail && (
+                    <span className="mt-px block text-[11px] text-rz-secondary">
+                        {detail}
+                    </span>
+                )}
             </span>
             <span
                 className={cn(

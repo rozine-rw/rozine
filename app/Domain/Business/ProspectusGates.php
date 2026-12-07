@@ -32,8 +32,8 @@ final class ProspectusGates
     public const array SECTIONS = ['offer_summary', 'business', 'purpose', 'financial_performance', 'forecast', 'management', 'terms', 'schedule',
         'band_returns', 'fees', 'rating', 'investor_rights', 'risks', 'cpa_statement', 'declaration', 'rozine_statement'];
 
-    /** The platform fee taken from principal at disbursement, as a fraction. */
-    public const string PLATFORM_FEE = '3/100';
+    /** The platform fee taken from principal at disbursement, as a fraction (BRS v4.1 SVC-R01). */
+    public const string PLATFORM_FEE = '2/100';
 
     public const int REPORT_FRESHNESS_DAYS = 35;
 
@@ -172,8 +172,8 @@ final class ProspectusGates
         $expected = $fee->getNumerator()->mod($fee->getDenominator())->isZero() ? $principal->minus($fee->toBigInteger()) : null;
 
         return $this->gate('P-G04', 'purpose', $balanced, $balanced ? null : ($expected === null
-            ? 'Choose a principal whose 3% platform fee is a whole franc.'
-            : 'Use-of-funds lines must add up to RWF '.number_format($expected->toInt()).', the principal less the 3% platform fee.'));
+            ? 'Choose a principal whose 2% platform fee is a whole franc.'
+            : 'Use-of-funds lines must add up to RWF '.number_format($expected->toInt()).', the principal less the 2% platform fee.'));
     }
 
     /**

@@ -5,8 +5,8 @@ declare(strict_types=1);
 use App\Domain\Business\ProspectusGates;
 
 /**
- * A prospectus for RWF 12,000,000 over 6 months: the 3% platform fee is 360,000, so use-of-funds lines
- * must total 11,640,000. The verified monthly revenue is 7,000,000 and the instalment 2,280,000.
+ * A prospectus for RWF 12,000,000 over 6 months: the 2% platform fee is 240,000, so use-of-funds lines
+ * must total 11,760,000. The verified monthly revenue is 7,000,000 and the instalment 2,280,000.
  *
  * @return array{0: array{purpose: string, use_of_funds: array<int, array{label: string, amount: string, quote_amount: string|null, quote_document_id: string|null}>, forecast: array<int, array{month: string, revenue: string, costs: string, contract_document_id: string|null}>, assumptions: string, downside: string, profiles: array<int, array{name: string, role: string, text: string}>, largest_customer_share_percent: int|null, risks: array<int, array{text: string, concentration: bool}>}, 1: array{principal: string, term_months: int, instalment: string, verified_monthly_revenue: string, latest_sealed_report_at: string|null, registered_names: list<string>, required_people: list<array{name: string, role: string}>, evidence: array<string, string>, signed: bool}}
  */
@@ -16,7 +16,7 @@ function prospectusCase(): array
     $month = fn (string $month): array => ['month' => $month, 'revenue' => '7000000', 'costs' => '3000000', 'contract_document_id' => null];
     $inputs = [
         'purpose' => 'Buy a second cold room so we can hold three weeks of stock for hotel customers in Kigali during the busy season.',
-        'use_of_funds' => [['label' => 'Cold room', 'amount' => '9640000', 'quote_amount' => '9700000', 'quote_document_id' => '01jc0quote0000000000000000'], ['label' => 'Installation', 'amount' => '2000000', 'quote_amount' => null, 'quote_document_id' => null]],
+        'use_of_funds' => [['label' => 'Cold room', 'amount' => '9760000', 'quote_amount' => '9700000', 'quote_document_id' => '01jc0quote0000000000000000'], ['label' => 'Installation', 'amount' => '2000000', 'quote_amount' => null, 'quote_document_id' => null]],
         'forecast' => array_map($month, ['2026-12', '2027-01', '2027-02', '2027-03', '2027-04', '2027-05']),
         'assumptions' => 'Hotel orders stay at the level verified over the last three months.',
         'downside' => 'If orders fall, we pause the second delivery van and repay from the existing cold room.',
@@ -92,23 +92,23 @@ it('matches every profile name to KYC and RDB, ignoring only case and spacing', 
         ->toMatchArray(['passed' => false, 'fix' => 'Use each person\'s name exactly as it appears in KYC and the RDB register: Jean-Paul Mugabo.']);
 });
 
-it('balances use of funds plus the 3% platform fee against principal to the franc', function (): void {
+it('balances use of funds plus the 2% platform fee against principal to the franc', function (): void {
     [$inputs, $facts] = prospectusCase();
     $lines = $inputs['use_of_funds'];
     $lines[1] = [...$lines[1], 'amount' => '2000001'];
     expect(prospectusGates([...$inputs, 'use_of_funds' => $lines], $facts)['P-G04'])
-        ->toMatchArray(['passed' => false, 'fix' => 'Use-of-funds lines must add up to RWF 11,640,000, the principal less the 3% platform fee.']);
+        ->toMatchArray(['passed' => false, 'fix' => 'Use-of-funds lines must add up to RWF 11,760,000, the principal less the 2% platform fee.']);
     $odd = prospectusGates($inputs, [...$facts, 'principal' => '12000010'])['P-G04'];
-    expect($odd)->toMatchArray(['passed' => false, 'fix' => 'Choose a principal whose 3% platform fee is a whole franc.']);
+    expect($odd)->toMatchArray(['passed' => false, 'fix' => 'Choose a principal whose 2% platform fee is a whole franc.']);
 });
 
 it('backs each line of 20% or more of principal with a quote within 5%', function (): void {
     [$inputs, $facts] = prospectusCase();
     $lines = $inputs['use_of_funds'];
     expect(prospectusGates($inputs, $facts)['P-G05']['passed'])->toBeTrue();
-    $lines[0] = [...$lines[0], 'quote_amount' => '10122000'];
+    $lines[0] = [...$lines[0], 'quote_amount' => '10248000'];
     expect(prospectusGates([...$inputs, 'use_of_funds' => $lines], $facts)['P-G05']['passed'])->toBeTrue();
-    $lines[0] = [...$lines[0], 'quote_amount' => '10122001'];
+    $lines[0] = [...$lines[0], 'quote_amount' => '10248001'];
     expect(prospectusGates([...$inputs, 'use_of_funds' => $lines], $facts)['P-G05'])->toMatchArray(['passed' => false, 'section' => 'purpose']);
     $lines[0] = [...$lines[0], 'quote_amount' => null];
     expect(prospectusGates([...$inputs, 'use_of_funds' => $lines], $facts)['P-G05']['fix'])->toContain('Cold room');

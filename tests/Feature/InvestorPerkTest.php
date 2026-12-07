@@ -100,10 +100,10 @@ it('drafts an affordable perk against the raise\'s own figures, refuses one that
     $listing = draftPerk($job, bakeryPerk());
 
     expect($listing['eligible'])->toBeTrue()->and($listing['locked'])->toBeFalse()
-        ->and($listing['basis'])->toBe(['target' => '10800000', 'median_commitment' => '20000', 'monthly_cash' => '3000000', 'instalment' => '1999800'])
+        ->and($listing['basis'])->toBe(['target' => '10800000', 'median_commitment' => '20000', 'monthly_cash' => '3092000', 'instalment' => '2061000'])
         ->and($listing['perk'])->toMatchArray(['kind' => 'percent', 'percent' => 10, 'max_per_use' => '500', 'uses_per_month' => 1, 'status' => 'draft'])
         ->and($listing['perk']['affordability'])->toEqual(['value_of_one_use' => '500', 'expected_holders' => 540, 'worst_case' => '54000',
-            'cash_after_instalment' => '1000200', 'limit' => '100020', 'passes' => true]);
+            'cash_after_instalment' => '1031000', 'limit' => '103100', 'passes' => true]);
 
     $costly = refusal(fn () => draftPerk($job, bakeryPerk(['kind' => 'fixed', 'percent' => null, 'max_per_use' => null, 'fixed_amount' => '30000', 'uses_per_month' => 4])));
     expect($costly->reason)->toBe('PERK_NOT_AFFORDABLE')->and($costly->fieldErrors['affordability'][0])->toContain('10% of the cash left after the instalment');
