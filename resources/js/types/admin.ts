@@ -287,6 +287,13 @@ export type MarketBalanceDay = {
     balance: BalanceFigure;
     ready: number;
     investors: number;
+    /** Everyone with automatic investing on and why any are left out; absent on snapshots before QA #1011. */
+    switched_on?: {
+        on: number;
+        frozen: number;
+        unacknowledged: number;
+        wallet_inactive: number;
+    };
     raises: { released: number; scheduled: number };
     queue_wait: { days: number | null; status: BalanceStatus };
     idle: { average: string | null; p90: string | null; status: BalanceStatus };

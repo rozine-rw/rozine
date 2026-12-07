@@ -2057,7 +2057,7 @@ const fr: Catalog = {
     'admin.market_balance.balance': 'Équilibre du marché',
     'admin.market_balance.no_raises': 'Aucune levée prévue',
     'admin.market_balance.usable':
-        '{usable} utilisables pour {approved} de levées approuvées',
+        '{usable} utilisables pour {approved} de levées approuvées pas encore ouvertes (offres à publier et levées programmées, dans les 30 prochains jours)',
     'admin.market_balance.means.not_enough':
         "Pas assez d'argent investisseur. Développer les dépôts ; les levées sont programmées ; l'intégration suit l'attente de la file.",
     'admin.market_balance.means.tight':
@@ -2071,7 +2071,10 @@ const fr: Catalog = {
     'admin.market_balance.means.nothing':
         "Aucun argent investisseur n'est prêt et aucune levée n'est prévue.",
     'admin.market_balance.queue_wait': 'Attente de la file',
-    'admin.market_balance.queue_days': '{days} jours',
+    'admin.market_balance.queue_days': {
+        one: '{count} jour',
+        other: '{count} jours',
+    },
     'admin.market_balance.queue_unknown': 'Pas encore connue',
     'admin.market_balance.queue.green':
         "L'intégration continue : la dernière levée approuvée ouvre sous 2 jours.",
@@ -2108,8 +2111,36 @@ const fr: Catalog = {
     'admin.market_balance.status.amber': 'Orange',
     'admin.market_balance.status.green': 'Vert',
     'admin.market_balance.status.none': 'Aucune mesure',
-    'admin.market_balance.facts':
-        '{investors} investisseurs en investissement automatique · {ready} prêts · {released} offres à publier · {scheduled} levées programmées',
+    'admin.market_balance.fact.counted': {
+        one: '{count} investisseur dont l’argent automatique compte',
+        other: '{count} investisseurs dont l’argent automatique compte',
+    },
+    'admin.market_balance.fact.switched_on': {
+        one: '{count} en investissement automatique',
+        other: '{count} en investissement automatique',
+    },
+    'admin.market_balance.fact.ready': '{ready} prêts',
+    'admin.market_balance.fact.released': {
+        one: '{count} offre à publier',
+        other: '{count} offres à publier',
+    },
+    'admin.market_balance.fact.scheduled': {
+        one: '{count} levée programmée',
+        other: '{count} levées programmées',
+    },
+    'admin.market_balance.left_out': 'Écartés : {reasons}',
+    'admin.market_balance.left_out.frozen': {
+        one: '{count} gelé',
+        other: '{count} gelés',
+    },
+    'admin.market_balance.left_out.unacknowledged': {
+        one: '{count} sans reconnaissance des risques à jour',
+        other: '{count} sans reconnaissance des risques à jour',
+    },
+    'admin.market_balance.left_out.wallet_inactive': {
+        one: '{count} dont le portefeuille n’est pas actif',
+        other: '{count} dont le portefeuille n’est pas actif',
+    },
     'admin.market_balance.breakdown': 'Par label et durée',
     'admin.market_balance.col.group': 'Levées',
     'admin.market_balance.col.usable': 'Argent utilisable',

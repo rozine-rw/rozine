@@ -125,6 +125,32 @@ final readonly class ReadyAutomaticMoney
     }
 
     /**
+     * Everyone with automatic investing switched on, and how many of them `queue()` leaves out and
+     * why, so a screen counting the money that counts can say who is missing (QA #1011).
+     *
+     * @return array{on: int, frozen: int, unacknowledged: int, wallet_inactive: int}
+     */
+    public function switchedOn(): array
+    {
+        $counts = ['on' => 0, 'frozen' => 0, 'unacknowledged' => 0, 'wallet_inactive' => 0];
+        foreach ($this->store->enabled() as $investor) {
+            $counts['on']++;
+            $partyId = $investor['party_id'];
+            $reason = match (true) {
+                $this->freezes->isFrozen($partyId) => 'frozen',
+                ! $this->acknowledgements->current($partyId) => 'unacknowledged',
+                ! $this->walletActive($investor['user_id']) => 'wallet_inactive',
+                default => null,
+            };
+            if ($reason !== null) {
+                $counts[$reason]++;
+            }
+        }
+
+        return $counts;
+    }
+
+    /**
      * The most units this investor may take in one raise, given the most its cap of the raise still
      * allows: none in an excluded sector, then their most per business and, for a Distressed raise,
      * their investing style and the 10-business rule.

@@ -1987,7 +1987,7 @@ const en = {
     'admin.market_balance.balance': 'Market balance',
     'admin.market_balance.no_raises': 'No raises due',
     'admin.market_balance.usable':
-        '{usable} usable against {approved} of approved raises',
+        '{usable} usable against {approved} of approved raises not yet open (offers awaiting publish and scheduled raises, due in the next 30 days)',
     'admin.market_balance.means.not_enough':
         'Not enough investor money. Grow investor deposits; raises are scheduled; onboarding follows the queue wait.',
     'admin.market_balance.means.tight':
@@ -2001,7 +2001,10 @@ const en = {
     'admin.market_balance.means.nothing':
         'No investor money is ready and no raise is due.',
     'admin.market_balance.queue_wait': 'Queue wait',
-    'admin.market_balance.queue_days': '{days} days',
+    'admin.market_balance.queue_days': {
+        one: '{count} day',
+        other: '{count} days',
+    },
     'admin.market_balance.queue_unknown': 'Not known yet',
     'admin.market_balance.queue.green':
         'Onboarding runs: the newest approved raise opens within 2 days.',
@@ -2038,8 +2041,36 @@ const en = {
     'admin.market_balance.status.amber': 'Amber',
     'admin.market_balance.status.green': 'Green',
     'admin.market_balance.status.none': 'No reading',
-    'admin.market_balance.facts':
-        '{investors} investors with automatic investing on · {ready} ready · {released} offers awaiting publish · {scheduled} raises scheduled',
+    'admin.market_balance.fact.counted': {
+        one: '{count} investor whose automatic money counts',
+        other: '{count} investors whose automatic money counts',
+    },
+    'admin.market_balance.fact.switched_on': {
+        one: '{count} with automatic investing on',
+        other: '{count} with automatic investing on',
+    },
+    'admin.market_balance.fact.ready': '{ready} ready',
+    'admin.market_balance.fact.released': {
+        one: '{count} offer awaiting publish',
+        other: '{count} offers awaiting publish',
+    },
+    'admin.market_balance.fact.scheduled': {
+        one: '{count} raise scheduled',
+        other: '{count} raises scheduled',
+    },
+    'admin.market_balance.left_out': 'Left out: {reasons}',
+    'admin.market_balance.left_out.frozen': {
+        one: '{count} frozen',
+        other: '{count} frozen',
+    },
+    'admin.market_balance.left_out.unacknowledged': {
+        one: '{count} without a current risk acknowledgement',
+        other: '{count} without a current risk acknowledgement',
+    },
+    'admin.market_balance.left_out.wallet_inactive': {
+        one: '{count} whose wallet is not active',
+        other: '{count} whose wallet is not active',
+    },
     'admin.market_balance.breakdown': 'By label and term',
     'admin.market_balance.col.group': 'Raises',
     'admin.market_balance.col.usable': 'Usable money',

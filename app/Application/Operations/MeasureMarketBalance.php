@@ -92,7 +92,7 @@ final readonly class MeasureMarketBalance
             $byTerm[(string) $term] = $this->measure(array_values(array_filter($raises, fn (array $raise): bool => $raise['term_months'] === $term)), 0, $investors, $pools, $wallets, $exposure, $bands);
         }
         $figures = ['day' => $today, 'calculated_at' => $now->utc()->toIso8601String(),
-            'balance' => $all, 'ready' => array_sum($pools) * AutomaticAllocation::UNIT, 'investors' => count($investors),
+            'balance' => $all, 'ready' => array_sum($pools) * AutomaticAllocation::UNIT, 'investors' => count($investors), 'switched_on' => $this->ready->switchedOn(),
             'raises' => ['released' => count(array_filter($raises, fn (array $raise): bool => $raise['kind'] === 'released')),
                 'scheduled' => count(array_filter($raises, fn (array $raise): bool => $raise['kind'] === 'scheduled'))],
             'queue_wait' => ['days' => $queueWait, 'status' => MarketBalance::queueStatus($queueWait === null ? null : (string) $queueWait)],
