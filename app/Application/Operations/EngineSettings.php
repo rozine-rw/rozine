@@ -35,7 +35,6 @@ final class EngineSettings
         $split = fn (string $key, string $value): array => ['tab' => 'cpa', 'key' => $key, 'value' => $value, 'source' => PlatformFee::VERSION];
 
         return [$sizing('target_dscr', $coverage(LoanCapacity::TARGET_COVERAGE)),
-            $sizing('minimum_dscr', $coverage(LoanCapacity::MINIMUM_COVERAGE)),
             $sizing('repeat_monthly_dscr', $coverage(LoanCapacity::REPEAT_MONTHLY_COVERAGE)),
             $sizing('min_principal', $rwf(LoanCapacity::MINIMUM_PRINCIPAL)),
             $sizing('max_principal', $rwf(LoanCapacity::MAXIMUM_PRINCIPAL)),

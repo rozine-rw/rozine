@@ -11,9 +11,17 @@ it('preserves approved sizing vectors before applying the current unit grid', fu
     $input = $example['inputs'];
     $expected = $example['expected'];
     $result = (new LoanCapacity)->evaluate((string) $input['requested_rwf'], $input['tenor_months'], BigRational::ofFraction($input['rate_tenths_percent'], 1000), BigRational::of($input['cfads_rwf']), BigRational::of($input['remaining_room_rwf']));
+    if ($expected['status'] === 'REJECT_ORIGINAL') {
+        expect($result['code'])->toBeIn(['UNDERWRITING_ELIGIBLE', 'CAPACITY_BELOW_MINIMUM']);
+        if ($result['eligible']) {
+            expect($result['reason_codes'])->toContain('DSCR_SCALED')
+                ->and(BigRational::ofFraction($result['final_dscr']['numerator'], $result['final_dscr']['denominator'])->isGreaterThanOrEqualTo('3/2'))->toBeTrue();
+        }
+
+        return;
+    }
     if ($expected['principal_rwf'] === null) {
-        expect($result['eligible'])->toBeFalse()->and($result['offer'])->toBeNull()
-            ->and($result['code'])->toBe($expected['status'] === 'REJECT_ORIGINAL' ? 'DSCR_BELOW_CUTOFF' : 'CAPACITY_BELOW_MINIMUM');
+        expect($result['eligible'])->toBeFalse()->and($result['offer'])->toBeNull()->and($result['code'])->toBe('CAPACITY_BELOW_MINIMUM');
 
         return;
     }
@@ -39,15 +47,34 @@ it('builds the exact current EC-010 offer and discloses quantization', function 
         ->and($result['reason_codes'])->toBe(['DSCR_SCALED', 'ISSUANCE_UNIT_QUANTIZED']);
 });
 
-it('does not resize a rejected original request even for a smaller acceptance', function (): void {
-    $result = (new LoanCapacity)->evaluate('10000000', 6, BigRational::of('121/1000'), BigRational::of(2000000), BigRational::of(100000000), acceptedPrincipal: '3000000');
-    expect($result['code'])->toBe('DSCR_BELOW_CUTOFF')->and($result['raw_capacity'])->toBeNull();
+it('counter-offers the BRS v4.1 UW-R03 example at exactly 1.50 instead of rejecting it', function (): void {
+    $result = (new LoanCapacity)->evaluate('12000000', 6, BigRational::of('145/1000'), BigRational::of(3200000), BigRational::of(100000000));
+    expect($result['code'])->toBe('UNDERWRITING_ELIGIBLE')->and($result['offer']['principal']['amount'])->toBe('11175000')
+        ->and($result['reason_codes'])->toContain('DSCR_SCALED');
+    $next = LoanSchedule::build('11180000', 6, BigRational::of('145/1000'));
+    expect($next->dscr(BigRational::of(3200000))->isLessThan('3/2'))->toBeTrue();
 });
 
-it('compares the original cutoff exactly on each side of equality', function (string $cfads, bool $passes): void {
+it('lets a business accept less than a counter-offer made on a request below 1.50', function (): void {
+    $result = (new LoanCapacity)->evaluate('10000000', 6, BigRational::of('121/1000'), BigRational::of(2000000), BigRational::of(100000000), acceptedPrincipal: '3000000');
+    expect($result['code'])->toBe('UNDERWRITING_ELIGIBLE')->and($result['offer']['principal']['amount'])->toBe('3000000');
+});
+
+it('offers exactly 1.50 coverage as requested and counter-offers anything below it, however close', function (string $cfads, bool $asRequested): void {
+    $result = (new LoanCapacity)->evaluate('12000000', 6, BigRational::of('145/1000'), BigRational::of($cfads), BigRational::of(100000000));
+    expect($result['eligible'])->toBeTrue()->and($result['offer']['principal']['amount'] === '12000000')->toBe($asRequested)
+        ->and(in_array('DSCR_SCALED', $result['reason_codes'], true))->toBe(! $asRequested);
+})->with([['3434999', false], ['3435000', true], ['3435001', true]]);
+
+it('refuses only when the counter-offer would fall below the minimum principal', function (string $cfads): void {
     $result = (new LoanCapacity)->evaluate('3000000', 3, BigRational::of('1/10'), BigRational::of($cfads), BigRational::of(100000000));
-    expect($result['code'] !== 'DSCR_BELOW_CUTOFF')->toBe($passes);
-})->with([['1374999', false], ['1375000', true], ['1375001', true], ['-1', false]]);
+    expect($result['code'])->toBe('CAPACITY_BELOW_MINIMUM')->and($result['offer'])->toBeNull();
+})->with(['1649999', '0', '-1']);
+
+it('rounds the request down to whole RWF 5,000 units before any test', function (): void {
+    $result = (new LoanCapacity)->evaluate('12558023', 6, BigRational::of('145/1000'), BigRational::of(10000000), BigRational::of(100000000));
+    expect($result['original_schedule']['principal']['amount'])->toBe('12555000')->and($result['offer']['principal']['amount'])->toBe('12555000');
+});
 
 it('preserves fractional and negative exposure without rounding into eligibility', function (string $room): void {
     $result = (new LoanCapacity)->evaluate('12000000', 6, BigRational::of('121/1000'), BigRational::of(3000000), BigRational::of($room));
@@ -76,10 +103,10 @@ it('finds the largest whole-unit repeat offer satisfying every actual instalment
     $result = (new LoanCapacity)->evaluate('12000000', 6, BigRational::of('121/1000'), BigRational::of(3000000), BigRational::of(100000000), $monthly);
     expect($result['eligible'])->toBeTrue()->and($result['reason_codes'])->toContain('REPEAT_MONTHLY_DSCR_SCALED');
     foreach ($result['repeat_monthly_dscr'] as $ratio) {
-        expect(BigRational::ofFraction($ratio['numerator'], $ratio['denominator'])->isGreaterThanOrEqualTo('27/20'))->toBeTrue();
+        expect(BigRational::ofFraction($ratio['numerator'], $ratio['denominator'])->isGreaterThanOrEqualTo('3/2'))->toBeTrue();
     }
     $next = LoanSchedule::build((string) ((int) $result['offer']['principal']['amount'] + 5000), 6, BigRational::of('121/1000'));
-    expect($monthly[0]->dividedBy($next->instalments[0])->isLessThan('27/20'))->toBeTrue();
+    expect($monthly[0]->dividedBy($next->instalments[0])->isLessThan('3/2'))->toBeTrue();
 });
 
 it('denies repeat offers with a weak or missing month and preserves a strong-month offer', function (): void {
