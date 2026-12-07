@@ -9,8 +9,7 @@ use Brick\Math\BigInteger;
 
 it('locks no earnings fee at any active capital under BRS v4.1 (FEE-R01, INV-R06)', function (string $capital): void {
     expect(EarningsFeeBand::forActiveCapital(BigInteger::of($capital)))
-        ->toBe(['tier' => 'none', 'rate_bps' => 0, 'basis' => 'return_only', 'policy_version' => 'brs-4.1-fee-r01'])
-        ->and(EarningsFeeBand::nextBandAt(BigInteger::of($capital)))->toBeNull();
+        ->toBe(['tier' => 'none', 'rate_bps' => 0, 'basis' => 'return_only', 'policy_version' => 'brs-4.1-fee-r01']);
 })->with(['0', '999999', '1000000', '25000000', '100000000', '900000000000']);
 
 it('keeps the legacy INV-R04 bands so terms locked before v4.1 still replay', function (): void {

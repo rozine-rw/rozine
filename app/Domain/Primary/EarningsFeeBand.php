@@ -31,12 +31,6 @@ final class EarningsFeeBand
         return ['tier' => 'none', 'rate_bps' => 0, 'basis' => 'return_only', 'policy_version' => self::POLICY_VERSION];
     }
 
-    /** There is no cheaper band to reach: the fee is gone. */
-    public static function nextBandAt(BigInteger $activeCapital): ?string
-    {
-        return null;
-    }
-
     /** A rate in basis points as a percentage with two decimals, such as `12.00`. */
     public static function percent(int $rateBps): string
     {

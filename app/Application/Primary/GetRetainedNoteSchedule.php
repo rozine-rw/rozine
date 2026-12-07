@@ -75,7 +75,7 @@ final readonly class GetRetainedNoteSchedule
         }
         $this->require($principal->amount() === $closing->amount);
         $spreads = $this->spreads($holdings, $principal->amount(), $closing->termMonths,
-            array_map(fn (array $component): string => $component['principal']->plus($component['return'])->amount(), $components));
+            array_values(array_map(fn (array $component): string => $component['principal']->plus($component['return'])->amount(), $components)));
         $instalments = [];
         foreach ($components as $offset => $component) {
             $instalments[] = new RetainedNoteInstalment($offset + 1, $closing->dueDates[$offset], $component['principal']->amount(),
