@@ -6,7 +6,20 @@ Documentation only: this PR changes no runtime behavior, permissions, settings, 
 
 Historical publication refresh, 2026-10-29: base `dev` was `e8af42fbf824bc44239bd7d4bc86a406b0667586`. The inspected delta includes #359 refusal copy/tests, local app-entry/assets and the #432 staff-permission refactor. The latter resolves role-backed current staff grants through the existing authorization boundary; `audit.assignments.manage`, current identity/mandate checks and the relevant assignment/statement contracts remain applicable. These source reads do not certify the refactor or runtime behavior. No new product policy was adopted. [Erastus confirmed UI ownership](https://github.com/rozine-rw/rozine/issues/383#issuecomment-6502081931); the historical proposal register below must be read with the later governing reconciliation and recorded decisions.
 
-## BRS v3 reconciliation — 2026-11-09
+## BRS v4.1 supersession — 2026-12-07
+
+BRS v4.1 (29 November 2026, [docs/Rozine-BRS-v4.1-2026-11-29.pdf](../Rozine-BRS-v4.1-2026-11-29.pdf)) replaces v3.0 and governs. Where anything below disagrees with it, v4.1 wins; the v3 reconciliation that follows is kept as history. The changes that touch these contracts:
+
+- **Coverage (UW-R03):** a request below 1.50 is counter-offered at exactly 1.50, never rejected for coverage. The offer is the lowest of the request, capacity at 1.50, 35% of verified annual revenue and RWF 100M, on the RWF 5,000 grid; only an offer below RWF 3,000,000 is rejected. This reverses the single-threshold rejection recorded below.
+- **No investor earnings fee (FEE-R01, INV-R06):** investors receive exactly the return shown. Rozine earns a 2-point spread. The earnings-fee band, its snapshots and `net_return` arithmetic below describe history created under earlier versions only.
+- **Rates (UW-R05):** 13.0–16.0% for the business by label and term; investors receive the rate less 2 points.
+- **Platform fee (FEE-R01, FEE-R02):** 2% at disbursement (was 3%). The Audit Partner keeps 40% of it plus 25% of the spread.
+- **Repeat raises (REP-R03, REP-R05):** the next raise may open in the final month of a note paid on time; the offer is capped at 1.5× the current note.
+- **Cooling-off (INV-R08):** every commitment can be cancelled for a full refund within 12 hours.
+
+The money-model changes are tracked in [#846](https://github.com/rozine-rw/rozine/issues/846).
+
+## BRS v3 reconciliation — 2026-11-09 (historical)
 
 **Precedence:** BRS v3.0, dated 6 November 2026, is the governing requirements draft by Aminu's direction. It supersedes conflicting earlier requirements; its cover still says “Draft for approval”, not CMA/legal approval. This update changes documentation only. The October source snapshots below are historical engineering evidence, not proof of current implementation or v3 compliance. Unchanged safety/integrity mechanisms remain design constraints; a historical behavior conflicting with this section must not be implemented as a v3 requirement.
 

@@ -1,11 +1,11 @@
 # Server contract handoff: #383 and #396
 
-Reconciled to governing **BRS v3.0 (6 November 2026)** on 9 November; delivery evidence refreshed 16 November. This PR changes documentation only, not legal/CMA approval or runtime certification.
+**BRS v4.1 (29 November 2026) now governs** and replaces v3.0; see the v4.1 supersession section at the top of each contract. The v3.0 reconciliation below (9 November, delivery evidence refreshed 16 November) is kept as history. This PR changes documentation only, not legal/CMA approval or runtime certification.
 
 - [#383 — atomic whole-cart checkout](383-atomic-cart-checkout.md): v3 wallet commitment/withdrawal semantics, Pay acknowledgement, prospectus versions, material-change handling, immutable fee snapshots and retained engineering mechanisms.
 - [#396 — initial statement verification](396-initial-statement-verification.md): routine statement-review lifecycle from merged #434, separate baseline sealing, one-CPA sealing/disputes, guided visits and remaining v3 coverage.
 
-## Precedence and ownership
+## Precedence and ownership (v3, historical)
 
 Aminu directed that v3 supersede earlier requirements. Each document starts with a governing delta; older source/payload examples are historical engineering detail subject to it, not competing product policy. V3 section 25 allows explicitly proposed defaults unless told otherwise; undefined methods and contradictions stay explicit.
 
