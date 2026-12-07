@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::draft
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:85
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:86
 * @route '/api/v1/business/{business}/statements/transcription-draft'
 */
 export const draft = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ draft.definition = {
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::draft
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:85
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:86
 * @route '/api/v1/business/{business}/statements/transcription-draft'
 */
 draft.url = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ draft.url = (args: { business: string | number } | [business: string | number ] 
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::draft
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:85
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:86
 * @route '/api/v1/business/{business}/statements/transcription-draft'
 */
 draft.get = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ draft.get = (args: { business: string | number } | [business: string | number ] 
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::draft
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:85
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:86
 * @route '/api/v1/business/{business}/statements/transcription-draft'
 */
 draft.head = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ draft.head = (args: { business: string | number } | [business: string | number ]
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::draft
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:85
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:86
 * @route '/api/v1/business/{business}/statements/transcription-draft'
 */
 const draftForm = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ const draftForm = (args: { business: string | number } | [business: string | num
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::draft
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:85
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:86
 * @route '/api/v1/business/{business}/statements/transcription-draft'
 */
 draftForm.get = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ draftForm.get = (args: { business: string | number } | [business: string | numbe
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::draft
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:85
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:86
 * @route '/api/v1/business/{business}/statements/transcription-draft'
 */
 draftForm.head = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -100,7 +100,7 @@ draft.form = draftForm
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::show
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:92
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:93
 * @route '/api/v1/business/{business}/statements/transcription'
 */
 export const show = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -115,7 +115,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::show
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:92
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:93
 * @route '/api/v1/business/{business}/statements/transcription'
 */
 show.url = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -142,7 +142,7 @@ show.url = (args: { business: string | number } | [business: string | number ] |
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::show
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:92
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:93
 * @route '/api/v1/business/{business}/statements/transcription'
 */
 show.get = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -152,7 +152,7 @@ show.get = (args: { business: string | number } | [business: string | number ] |
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::show
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:92
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:93
 * @route '/api/v1/business/{business}/statements/transcription'
 */
 show.head = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -162,7 +162,7 @@ show.head = (args: { business: string | number } | [business: string | number ] 
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::show
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:92
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:93
 * @route '/api/v1/business/{business}/statements/transcription'
 */
 const showForm = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -172,7 +172,7 @@ const showForm = (args: { business: string | number } | [business: string | numb
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::show
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:92
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:93
 * @route '/api/v1/business/{business}/statements/transcription'
 */
 showForm.get = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -182,7 +182,7 @@ showForm.get = (args: { business: string | number } | [business: string | number
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::show
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:92
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:93
 * @route '/api/v1/business/{business}/statements/transcription'
 */
 showForm.head = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -199,7 +199,7 @@ show.form = showForm
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::save
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:101
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:106
 * @route '/api/v1/business/{business}/statements/transcription'
 */
 const savea51f66a9d3818fcf9a19089e3f6972fa = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -214,7 +214,7 @@ savea51f66a9d3818fcf9a19089e3f6972fa.definition = {
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::save
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:101
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:106
 * @route '/api/v1/business/{business}/statements/transcription'
 */
 savea51f66a9d3818fcf9a19089e3f6972fa.url = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -241,7 +241,7 @@ savea51f66a9d3818fcf9a19089e3f6972fa.url = (args: { business: string | number } 
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::save
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:101
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:106
 * @route '/api/v1/business/{business}/statements/transcription'
 */
 savea51f66a9d3818fcf9a19089e3f6972fa.post = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -251,7 +251,7 @@ savea51f66a9d3818fcf9a19089e3f6972fa.post = (args: { business: string | number }
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::save
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:101
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:106
 * @route '/api/v1/business/{business}/statements/transcription'
 */
 const savea51f66a9d3818fcf9a19089e3f6972faForm = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -261,7 +261,7 @@ const savea51f66a9d3818fcf9a19089e3f6972faForm = (args: { business: string | num
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::save
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:101
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:106
 * @route '/api/v1/business/{business}/statements/transcription'
 */
 savea51f66a9d3818fcf9a19089e3f6972faForm.post = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -272,7 +272,7 @@ savea51f66a9d3818fcf9a19089e3f6972faForm.post = (args: { business: string | numb
 savea51f66a9d3818fcf9a19089e3f6972fa.form = savea51f66a9d3818fcf9a19089e3f6972faForm
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::save
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:101
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:106
 * @route '/business/{business}/statements/transcription'
 */
 const save9726eff259edc3ad3af3c75d586726c6 = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -287,7 +287,7 @@ save9726eff259edc3ad3af3c75d586726c6.definition = {
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::save
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:101
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:106
 * @route '/business/{business}/statements/transcription'
 */
 save9726eff259edc3ad3af3c75d586726c6.url = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -314,7 +314,7 @@ save9726eff259edc3ad3af3c75d586726c6.url = (args: { business: string | number } 
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::save
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:101
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:106
 * @route '/business/{business}/statements/transcription'
 */
 save9726eff259edc3ad3af3c75d586726c6.post = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -324,7 +324,7 @@ save9726eff259edc3ad3af3c75d586726c6.post = (args: { business: string | number }
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::save
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:101
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:106
 * @route '/business/{business}/statements/transcription'
 */
 const save9726eff259edc3ad3af3c75d586726c6Form = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -334,7 +334,7 @@ const save9726eff259edc3ad3af3c75d586726c6Form = (args: { business: string | num
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::save
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:101
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:106
 * @route '/business/{business}/statements/transcription'
 */
 save9726eff259edc3ad3af3c75d586726c6Form.post = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -356,7 +356,7 @@ export const save = {
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::readiness
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:127
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:133
 * @route '/api/v1/business/{business}/statements/audit-readiness'
 */
 export const readiness = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -371,7 +371,7 @@ readiness.definition = {
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::readiness
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:127
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:133
 * @route '/api/v1/business/{business}/statements/audit-readiness'
 */
 readiness.url = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -398,7 +398,7 @@ readiness.url = (args: { business: string | number } | [business: string | numbe
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::readiness
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:127
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:133
 * @route '/api/v1/business/{business}/statements/audit-readiness'
 */
 readiness.get = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -408,7 +408,7 @@ readiness.get = (args: { business: string | number } | [business: string | numbe
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::readiness
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:127
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:133
 * @route '/api/v1/business/{business}/statements/audit-readiness'
 */
 readiness.head = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -418,7 +418,7 @@ readiness.head = (args: { business: string | number } | [business: string | numb
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::readiness
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:127
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:133
 * @route '/api/v1/business/{business}/statements/audit-readiness'
 */
 const readinessForm = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -428,7 +428,7 @@ const readinessForm = (args: { business: string | number } | [business: string |
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::readiness
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:127
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:133
 * @route '/api/v1/business/{business}/statements/audit-readiness'
 */
 readinessForm.get = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -438,7 +438,7 @@ readinessForm.get = (args: { business: string | number } | [business: string | n
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::readiness
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:127
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:133
 * @route '/api/v1/business/{business}/statements/audit-readiness'
 */
 readinessForm.head = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -455,7 +455,7 @@ readiness.form = readinessForm
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::operation
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:118
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:124
 * @route '/api/v1/business/{business}/statement-operations/{request_id}'
 */
 export const operation = (args: { business: string | number, request_id: string | number } | [business: string | number, request_id: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -470,7 +470,7 @@ operation.definition = {
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::operation
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:118
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:124
 * @route '/api/v1/business/{business}/statement-operations/{request_id}'
 */
 operation.url = (args: { business: string | number, request_id: string | number } | [business: string | number, request_id: string | number ], options?: RouteQueryOptions) => {
@@ -496,7 +496,7 @@ operation.url = (args: { business: string | number, request_id: string | number 
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::operation
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:118
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:124
 * @route '/api/v1/business/{business}/statement-operations/{request_id}'
 */
 operation.get = (args: { business: string | number, request_id: string | number } | [business: string | number, request_id: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -506,7 +506,7 @@ operation.get = (args: { business: string | number, request_id: string | number 
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::operation
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:118
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:124
 * @route '/api/v1/business/{business}/statement-operations/{request_id}'
 */
 operation.head = (args: { business: string | number, request_id: string | number } | [business: string | number, request_id: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -516,7 +516,7 @@ operation.head = (args: { business: string | number, request_id: string | number
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::operation
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:118
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:124
 * @route '/api/v1/business/{business}/statement-operations/{request_id}'
 */
 const operationForm = (args: { business: string | number, request_id: string | number } | [business: string | number, request_id: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -526,7 +526,7 @@ const operationForm = (args: { business: string | number, request_id: string | n
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::operation
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:118
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:124
 * @route '/api/v1/business/{business}/statement-operations/{request_id}'
 */
 operationForm.get = (args: { business: string | number, request_id: string | number } | [business: string | number, request_id: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -536,7 +536,7 @@ operationForm.get = (args: { business: string | number, request_id: string | num
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::operation
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:118
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:124
 * @route '/api/v1/business/{business}/statement-operations/{request_id}'
 */
 operationForm.head = (args: { business: string | number, request_id: string | number } | [business: string | number, request_id: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -553,7 +553,7 @@ operation.form = operationForm
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::page
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:72
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:73
 * @route '/business/{business}/statements/transcription'
 */
 export const page = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -568,7 +568,7 @@ page.definition = {
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::page
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:72
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:73
 * @route '/business/{business}/statements/transcription'
 */
 page.url = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -595,7 +595,7 @@ page.url = (args: { business: string | number } | [business: string | number ] |
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::page
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:72
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:73
 * @route '/business/{business}/statements/transcription'
 */
 page.get = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -605,7 +605,7 @@ page.get = (args: { business: string | number } | [business: string | number ] |
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::page
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:72
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:73
 * @route '/business/{business}/statements/transcription'
 */
 page.head = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -615,7 +615,7 @@ page.head = (args: { business: string | number } | [business: string | number ] 
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::page
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:72
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:73
 * @route '/business/{business}/statements/transcription'
 */
 const pageForm = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -625,7 +625,7 @@ const pageForm = (args: { business: string | number } | [business: string | numb
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::page
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:72
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:73
 * @route '/business/{business}/statements/transcription'
 */
 pageForm.get = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -635,7 +635,7 @@ pageForm.get = (args: { business: string | number } | [business: string | number
 
 /**
 * @see \App\Http\Controllers\BusinessStatementTranscriptionController::page
-* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:72
+* @see app/Http/Controllers/BusinessStatementTranscriptionController.php:73
 * @route '/business/{business}/statements/transcription'
 */
 pageForm.head = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

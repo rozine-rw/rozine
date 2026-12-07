@@ -80,6 +80,7 @@ vi.mock('@inertiajs/core', async (importOriginal) => ({
                 inertia.onResponse = null;
             };
         },
+        onError: () => () => undefined,
     },
 }));
 
@@ -760,6 +761,25 @@ describe('Apply — step 2, the quote', () => {
                     revision: 6,
                     data: snapshotOf(page, {
                         application: { ...saved, revision: 6 },
+                        quote: null,
+                    }),
+                }),
+            ),
+            answers(
+                operation({
+                    code: 'APPLICATION_EVALUATED',
+                    revision: 7,
+                    data: snapshotOf(page, {
+                        application: { ...saved, revision: 7 },
+                        quote,
+                    }),
+                }),
+            ),
+            answers(
+                operation({
+                    revision: 8,
+                    data: snapshotOf(page, {
+                        application: { ...saved, revision: 8 },
                         quote,
                     }),
                 }),
@@ -847,12 +867,24 @@ describe('Apply — step 2, the quote', () => {
                 method: 'get',
             }),
         );
+        /*
+         * The quote binds the saved draft, uses included, so the changed uses are saved and
+         * evaluated again before the Continue, never refused as a stale quote (QA #833).
+         */
         expect(inertia.calls[2].body).toMatchObject({
+            use_of_funds: ['equipment', 'hiring'],
+            expected_revision: 5,
+        });
+        expect(inertia.calls[2].body).not.toHaveProperty('step');
+        expect(inertia.calls[3].url).toBe(
+            '/preview/business-apply-evaluations',
+        );
+        expect(inertia.calls[4].body).toMatchObject({
             target: '25000000',
             term_months: 4,
             use_of_funds: ['equipment', 'hiring'],
             step: 'review',
-            expected_revision: 5,
+            expected_revision: 7,
         });
     });
 
@@ -897,6 +929,41 @@ describe('Apply — step 2, the quote', () => {
             vi.advanceTimersByTime(2000);
         });
         expect(inertia.calls).toHaveLength(2);
+    });
+
+    it('saves and re-quotes a story edited after the quote before it continues, keeping what was typed (QA #833)', async () => {
+        const user = userEvent.setup();
+        const page = props(raiseStep);
+        const story = 'We supply fresh produce to forty Kigali shops.';
+
+        inertia.queue.push(
+            answers(operation({ data: snapshotOf(page) })),
+            answers(
+                operation({
+                    code: 'APPLICATION_EVALUATED',
+                    data: snapshotOf(page),
+                }),
+            ),
+            answers(operation({ data: snapshotOf(page) })),
+        );
+        render(<BusinessApply {...page} />);
+
+        const field = screen.getByLabelText(
+            'Why should investors trust your business?',
+        );
+
+        await user.clear(field);
+        await user.type(field, story);
+        await user.click(screen.getByRole('button', { name: 'Continue' }));
+
+        await waitFor(() => expect(inertia.calls).toHaveLength(3));
+        expect(inertia.calls[0].body).toMatchObject({ story });
+        expect(inertia.calls[0].body).not.toHaveProperty('step');
+        expect(inertia.calls[1].url).toBe(
+            '/preview/business-apply-evaluations',
+        );
+        expect(inertia.calls[2].body).toMatchObject({ story, step: 'review' });
+        expect(field).toHaveValue(story);
     });
 
     it('opens on a refusal without re-evaluating it', () => {
@@ -2682,6 +2749,16 @@ describe('Apply — submitted', () => {
         ).toBeInTheDocument();
         expect(screen.queryByText(/^Note ID/u)).not.toBeInTheDocument();
 
+        // What was signed, in francs, and the limit that sized it (QA #673).
+        const offer = screen.getByRole('region', { name: 'Your offer' });
+        expect(offer).toHaveTextContent('RWF 33,915,000');
+        expect(offer).toHaveTextContent('RWF 6,268,622 × 6 months');
+        expect(offer).toHaveTextContent('RWF 3,696,735 (10.9% flat)');
+        expect(offer).toHaveTextContent('RWF 37,611,735');
+        expect(offer).toHaveTextContent(
+            'Sized to what your business can carry (you asked for RWF 35,000,000).',
+        );
+
         const stages = within(
             screen.getByRole('list', { name: 'Application progress' }),
         ).getAllByRole('listitem');
@@ -2696,6 +2773,86 @@ describe('Apply — submitted', () => {
         expect(
             screen.queryByRole('button', { name: 'Continue' }),
         ).not.toBeInTheDocument();
+    });
+
+    it('names the 1.5× last-repaid-note limit when it sized a repeat raise', () => {
+        const page = props(submittedStep);
+        const quote = page.quote as Extract<
+            NonNullable<typeof page.quote>,
+            { status: 'ready' }
+        >;
+
+        page.quote = {
+            ...quote,
+            reason_codes: ['REPEAT_GROWTH_CAPPED', 'DSCR_SCALED'],
+        };
+        render(<BusinessApply {...page} />);
+
+        expect(
+            screen.getByRole('region', { name: 'Your offer' }),
+        ).toHaveTextContent(
+            'Capped at 1.5 times the last note you repaid in full (you asked for RWF 35,000,000).',
+        );
+    });
+
+    it('names the 1.5× limit beside the others when a repeat raise gets the full amount (QA #673)', () => {
+        const page = props(submittedStep);
+        const quote = page.quote as Extract<
+            NonNullable<typeof page.quote>,
+            { status: 'ready' }
+        >;
+
+        page.quote = {
+            ...quote,
+            principal: quote.requested_principal,
+            offered_principal: quote.requested_principal,
+            reason_codes: [],
+            repeat_growth_limit: { currency: 'RWF', amount: '52500000' },
+        };
+        render(<BusinessApply {...page} />);
+
+        expect(
+            screen.getByRole('region', { name: 'Your offer' }),
+        ).toHaveTextContent(
+            'You are raising the full RWF 35,000,000 you asked for: it fits your cash flow, 35% of your yearly revenue less what you already owe, RWF 52,500,000 (1.5 times the last note you repaid in full), and the RWF 100M maximum.',
+        );
+    });
+
+    it('says the business chose a smaller amount, or got the full first raise it asked for', () => {
+        const page = props(submittedStep);
+        const quote = page.quote as Extract<
+            NonNullable<typeof page.quote>,
+            { status: 'ready' }
+        >;
+
+        page.quote = {
+            ...quote,
+            principal: { currency: 'RWF', amount: '20000000' },
+            schedule: [],
+        };
+        const { rerender } = render(<BusinessApply {...page} />);
+        const offer = () => screen.getByRole('region', { name: 'Your offer' });
+
+        expect(offer()).toHaveTextContent('—');
+        expect(offer()).toHaveTextContent(
+            'You chose to raise less than the amount offered.',
+        );
+
+        rerender(
+            <BusinessApply
+                {...page}
+                quote={{
+                    ...quote,
+                    principal: quote.requested_principal,
+                    offered_principal: quote.requested_principal,
+                    reason_codes: [],
+                    repeat_growth_limit: null,
+                }}
+            />,
+        );
+        expect(offer()).toHaveTextContent(
+            'You are raising the full RWF 35,000,000 you asked for',
+        );
     });
 
     it('shows the note ID once the server has issued one', () => {

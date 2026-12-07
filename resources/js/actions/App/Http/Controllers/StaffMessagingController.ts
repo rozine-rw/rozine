@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\StaffMessagingController::__invoke
-* @see app/Http/Controllers/StaffMessagingController.php:24
+* @see app/Http/Controllers/StaffMessagingController.php:25
 * @route '/api/v1/staff/messaging/history'
 */
 const StaffMessagingController35bd237eba7654bc158cc5aeecbede52 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ StaffMessagingController35bd237eba7654bc158cc5aeecbede52.definition = {
 
 /**
 * @see \App\Http\Controllers\StaffMessagingController::__invoke
-* @see app/Http/Controllers/StaffMessagingController.php:24
+* @see app/Http/Controllers/StaffMessagingController.php:25
 * @route '/api/v1/staff/messaging/history'
 */
 StaffMessagingController35bd237eba7654bc158cc5aeecbede52.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ StaffMessagingController35bd237eba7654bc158cc5aeecbede52.url = (options?: RouteQ
 
 /**
 * @see \App\Http\Controllers\StaffMessagingController::__invoke
-* @see app/Http/Controllers/StaffMessagingController.php:24
+* @see app/Http/Controllers/StaffMessagingController.php:25
 * @route '/api/v1/staff/messaging/history'
 */
 StaffMessagingController35bd237eba7654bc158cc5aeecbede52.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ StaffMessagingController35bd237eba7654bc158cc5aeecbede52.get = (options?: RouteQ
 
 /**
 * @see \App\Http\Controllers\StaffMessagingController::__invoke
-* @see app/Http/Controllers/StaffMessagingController.php:24
+* @see app/Http/Controllers/StaffMessagingController.php:25
 * @route '/api/v1/staff/messaging/history'
 */
 StaffMessagingController35bd237eba7654bc158cc5aeecbede52.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ StaffMessagingController35bd237eba7654bc158cc5aeecbede52.head = (options?: Route
 
 /**
 * @see \App\Http\Controllers\StaffMessagingController::__invoke
-* @see app/Http/Controllers/StaffMessagingController.php:24
+* @see app/Http/Controllers/StaffMessagingController.php:25
 * @route '/api/v1/staff/messaging/history'
 */
 const StaffMessagingController35bd237eba7654bc158cc5aeecbede52Form = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const StaffMessagingController35bd237eba7654bc158cc5aeecbede52Form = (options?: 
 
 /**
 * @see \App\Http\Controllers\StaffMessagingController::__invoke
-* @see app/Http/Controllers/StaffMessagingController.php:24
+* @see app/Http/Controllers/StaffMessagingController.php:25
 * @route '/api/v1/staff/messaging/history'
 */
 StaffMessagingController35bd237eba7654bc158cc5aeecbede52Form.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ StaffMessagingController35bd237eba7654bc158cc5aeecbede52Form.get = (options?: Ro
 
 /**
 * @see \App\Http\Controllers\StaffMessagingController::__invoke
-* @see app/Http/Controllers/StaffMessagingController.php:24
+* @see app/Http/Controllers/StaffMessagingController.php:25
 * @route '/api/v1/staff/messaging/history'
 */
 StaffMessagingController35bd237eba7654bc158cc5aeecbede52Form.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -81,7 +81,7 @@ StaffMessagingController35bd237eba7654bc158cc5aeecbede52Form.head = (options?: R
 StaffMessagingController35bd237eba7654bc158cc5aeecbede52.form = StaffMessagingController35bd237eba7654bc158cc5aeecbede52Form
 /**
 * @see \App\Http\Controllers\StaffMessagingController::__invoke
-* @see app/Http/Controllers/StaffMessagingController.php:24
+* @see app/Http/Controllers/StaffMessagingController.php:25
 * @route '/admin/messaging/history'
 */
 const StaffMessagingControlleradcc36db34ac5cc3be5e84868cbf97de = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -96,7 +96,7 @@ StaffMessagingControlleradcc36db34ac5cc3be5e84868cbf97de.definition = {
 
 /**
 * @see \App\Http\Controllers\StaffMessagingController::__invoke
-* @see app/Http/Controllers/StaffMessagingController.php:24
+* @see app/Http/Controllers/StaffMessagingController.php:25
 * @route '/admin/messaging/history'
 */
 StaffMessagingControlleradcc36db34ac5cc3be5e84868cbf97de.url = (options?: RouteQueryOptions) => {
@@ -105,7 +105,7 @@ StaffMessagingControlleradcc36db34ac5cc3be5e84868cbf97de.url = (options?: RouteQ
 
 /**
 * @see \App\Http\Controllers\StaffMessagingController::__invoke
-* @see app/Http/Controllers/StaffMessagingController.php:24
+* @see app/Http/Controllers/StaffMessagingController.php:25
 * @route '/admin/messaging/history'
 */
 StaffMessagingControlleradcc36db34ac5cc3be5e84868cbf97de.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -115,7 +115,7 @@ StaffMessagingControlleradcc36db34ac5cc3be5e84868cbf97de.get = (options?: RouteQ
 
 /**
 * @see \App\Http\Controllers\StaffMessagingController::__invoke
-* @see app/Http/Controllers/StaffMessagingController.php:24
+* @see app/Http/Controllers/StaffMessagingController.php:25
 * @route '/admin/messaging/history'
 */
 StaffMessagingControlleradcc36db34ac5cc3be5e84868cbf97de.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -125,7 +125,7 @@ StaffMessagingControlleradcc36db34ac5cc3be5e84868cbf97de.head = (options?: Route
 
 /**
 * @see \App\Http\Controllers\StaffMessagingController::__invoke
-* @see app/Http/Controllers/StaffMessagingController.php:24
+* @see app/Http/Controllers/StaffMessagingController.php:25
 * @route '/admin/messaging/history'
 */
 const StaffMessagingControlleradcc36db34ac5cc3be5e84868cbf97deForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -135,7 +135,7 @@ const StaffMessagingControlleradcc36db34ac5cc3be5e84868cbf97deForm = (options?: 
 
 /**
 * @see \App\Http\Controllers\StaffMessagingController::__invoke
-* @see app/Http/Controllers/StaffMessagingController.php:24
+* @see app/Http/Controllers/StaffMessagingController.php:25
 * @route '/admin/messaging/history'
 */
 StaffMessagingControlleradcc36db34ac5cc3be5e84868cbf97deForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -145,7 +145,7 @@ StaffMessagingControlleradcc36db34ac5cc3be5e84868cbf97deForm.get = (options?: Ro
 
 /**
 * @see \App\Http\Controllers\StaffMessagingController::__invoke
-* @see app/Http/Controllers/StaffMessagingController.php:24
+* @see app/Http/Controllers/StaffMessagingController.php:25
 * @route '/admin/messaging/history'
 */
 StaffMessagingControlleradcc36db34ac5cc3be5e84868cbf97deForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

@@ -7,21 +7,23 @@ namespace App\Domain\Primary;
 use Mmccook\JsonCanonicalizator\JsonCanonicalizatorFactory;
 
 /**
- * The five statements an Investor ticks before a first investment (BRS v2.0 KYC-R05). Each
- * acknowledgement binds this version and the digest of these exact statements, so changing the
- * wording changes the digest and the Investor acknowledges again before the next investment.
+ * The six statements an Investor acknowledges once, with a single tick, after identity
+ * verification (BRS v4.1 KYC-R05). Each acknowledgement binds this version and the digest of these
+ * exact statements, so changing the wording changes the digest and the Investor acknowledges again
+ * before the next investment.
  */
 final class RiskStatements
 {
-    public const string VERSION = 'brs-2.0-kyc-r05';
+    public const string VERSION = 'brs-4.1-kyc-r05';
 
     /** @var array<string, string> */
     public const array STATEMENTS = [
-        'total_loss' => 'I understand I can lose all the money I invest.',
-        'no_guarantee' => 'I understand there is no guarantee, collateral or reserve fund.',
-        'business_pays' => 'I understand returns are paid only if the business pays.',
-        'no_buyer' => 'I understand I may not find a buyer if I want to sell early.',
-        'sandbox' => 'I understand Rozine is operating in the CMA sandbox under limits.',
+        'total_loss' => 'I can lose all the money I invest.',
+        'no_guarantee' => 'There is no guarantee, collateral or reserve fund.',
+        'business_pays' => 'Returns are paid only if the business pays.',
+        'no_buyer' => 'I may not find a buyer if I want to sell early.',
+        'no_compensation' => 'My investment is not covered by any investor compensation scheme.',
+        'sandbox' => 'Rozine operates in the CMA sandbox under limits.',
     ];
 
     public static function sha256(): string

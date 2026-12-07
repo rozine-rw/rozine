@@ -3,6 +3,7 @@ import { InvestorShell } from '@/components/investor/investor-shell';
 import {
     BalanceCard,
     DepositPanel,
+    SaleProceedsCard,
     WithdrawPanel,
 } from '@/components/investor/wallet/funding';
 import {
@@ -25,7 +26,8 @@ import type { C3InvestorWalletProps } from '@/types/investor';
  * to the Investor's own verified account (BRS LED-R04), recorded deposits and withdrawals, and the
  * history with external cash apart from internal transfers, with its statement downloads. Earnings
  * are hidden in C3. Deposits and withdrawals still `pending` or `unknown` are polled, boundedly, for
- * fresh facts. The design's Rozine Plus upsell is outside the MVP.
+ * fresh facts. The design's Rozine Plus upsell is outside the MVP. Money from resale sits in the Sale
+ * proceeds wallet (BRS v4.1 LED-R07) until the Investor moves it to the main wallet or withdraws it.
  */
 /** What a wallet change reloads: the wallet's facts and actions, never the deposit form. */
 const BEACON_RELOADS = [
@@ -54,6 +56,8 @@ export default function InvestorWallet(props: C3InvestorWalletProps) {
         'withdrawals',
         'history',
     ]);
+    const proceeds = props.wallet.sale_proceeds ?? null;
+    const fromProceeds = props.funding.withdrawal?.source === 'sale_proceeds';
     const closeReceipt = () =>
         router.visit(props.links.close, { preserveScroll: true });
 
@@ -65,6 +69,21 @@ export default function InvestorWallet(props: C3InvestorWalletProps) {
                     'wallet.deposit',
                 )}
             />
+            {proceeds !== null &&
+                proceeds.amount !== '0' &&
+                props.actions.move_sale_proceeds !== undefined &&
+                props.links.move_operation !== undefined && (
+                    <SaleProceedsCard
+                        amount={proceeds}
+                        action={props.actions.move_sale_proceeds}
+                        operation={props.links.move_operation}
+                        withdraw={props.links.withdraw_sale_proceeds ?? null}
+                        allowed_actions={props.allowed_actions}
+                        identity_context_revision={
+                            props.identity_context_revision
+                        }
+                    />
+                )}
             <nav
                 aria-label={t('investor.wallet.c3.funding')}
                 className="mt-3.5 flex gap-2"
@@ -115,9 +134,16 @@ export default function InvestorWallet(props: C3InvestorWalletProps) {
             </nav>
             {kind === 'withdraw' && (
                 <WithdrawPanel
+                    key={fromProceeds ? 'sale_proceeds' : 'main'}
                     funding={props.funding}
                     action={props.actions.withdraw}
-                    available={props.wallet.breakdown.available}
+                    available={
+                        fromProceeds && proceeds !== null
+                            ? proceeds
+                            : props.wallet.breakdown.available
+                    }
+                    payload={fromProceeds ? { source: 'sale_proceeds' } : {}}
+                    quoteData={fromProceeds ? { source: 'sale_proceeds' } : {}}
                     allowed_actions={props.allowed_actions}
                     identity_context_revision={props.identity_context_revision}
                     preview_outcome={props.preview_outcome}
@@ -174,7 +200,7 @@ export default function InvestorWallet(props: C3InvestorWalletProps) {
     return (
         <InvestorShell
             title={t('investor.wallet.title')}
-            tab={null}
+            tab="deals"
             links={props.links}
             showTabBar={false}
             beacon={{

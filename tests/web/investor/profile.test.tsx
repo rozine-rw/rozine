@@ -1,9 +1,10 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import InvestorProfile from '@/pages/investor/profile';
 import type { InvestorProfileProps } from '@/types/investor';
 import automationFixture from '../../../resources/fixtures/ui/investor-profile-automation.json';
+import disclaimersFixture from '../../../resources/fixtures/ui/investor-profile-disclaimers.json';
 import helpFixture from '../../../resources/fixtures/ui/investor-profile-help.json';
 import expiredFixture from '../../../resources/fixtures/ui/investor-profile-kyc-expired.json';
 import linkedFixture from '../../../resources/fixtures/ui/investor-profile-linked.json';
@@ -25,16 +26,19 @@ vi.setConfig({ testTimeout: 30_000 });
 const profile = (fixture: { props: unknown } = profileFixture) =>
     structuredClone(fixture.props) as InvestorProfileProps;
 
-/** The design's eight menu rows, in its order (Investor.dc.html L9933–9941). */
+/** The design's eight menu rows, in its order (Investor.dc.html L9933–9941), then the Disclaimers. */
 const MENU_ROWS = [
     'Personal information›',
     'Rozine Plus · how to unlock›',
+    'Automatic investing›',
+    'Notifications›',
     'Security center›',
     'Linked accounts›',
     'Statements & tax›',
     'Help center›',
     'Terms & Conditions›',
     'Privacy Note›',
+    'Disclaimers›',
 ];
 
 beforeEach(() => {
@@ -71,12 +75,15 @@ describe('Profile', () => {
         ).toEqual([
             '/preview/investor-profile-personal',
             '/preview/investor-profile-plan',
+            '/preview/investor-profile-automation',
+            '/preview/investor-profile-alerts',
             '/preview/investor-profile-security',
             '/preview/investor-profile-linked',
             '/preview/investor-profile-statements',
             '/preview/investor-profile-help',
             '/preview/investor-profile-terms',
             '/preview/investor-profile-privacy',
+            '/preview/investor-profile-disclaimers',
         ]);
         expect(
             within(menu).queryByText('Identity verification'),
@@ -333,35 +340,150 @@ describe('Profile', () => {
         expect(screen.queryByText('✓ KYC Verified')).not.toBeInTheDocument();
     });
 
-    it('explains Auto-Deploy as gated, with the missing approval and a next step, and nothing to switch on', () => {
+    it('shows automatic investing settings, money back and recent commitments, and saves them', async () => {
+        const user = userEvent.setup();
         render(<InvestorProfile {...profile(automationFixture)} />);
 
         expect(
-            screen.getByRole('heading', { name: 'Auto-Deploy' }),
+            screen.getByRole('heading', { name: 'Automatic investing' }),
         ).toBeInTheDocument();
-        expect(screen.getByRole('status')).toHaveTextContent(
-            "Auto-Deploy isn't available yet",
+        expect(screen.getByRole('switch')).toBeChecked();
+        expect(screen.getByLabelText('Monthly budget (RWF)')).toHaveValue(
+            '100000',
         );
-        expect(screen.getByRole('status')).toHaveTextContent(
-            'product, fee and legal approval',
-        );
+        expect(screen.getByRole('radio', { name: /Balanced/u })).toBeChecked();
         expect(
-            screen.getByText(/Nothing is set up, running or charged/u),
-        ).toBeInTheDocument();
-        expect(
-            screen.getByRole('link', { name: 'Choose a deal yourself' }),
-        ).toHaveAttribute('href', '/preview/investor-deals');
-        expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute(
-            'href',
-            '/preview/investor-profile',
+            screen.getByRole('checkbox', { name: 'Beverages' }),
+        ).toBeChecked();
+        expect(screen.getByText('Get my money back')).toBeInTheDocument();
+        expect(screen.getByText('Kivu Harvest')).toBeInTheDocument();
+        expect(screen.getByText(/From day 20/u)).toBeInTheDocument();
+
+        await user.click(screen.getByRole('radio', { name: /Steady/u }));
+        await user.click(screen.getByRole('checkbox', { name: 'Beverages' }));
+        await user.click(screen.getByRole('checkbox', { name: 'Retail' }));
+        await user.click(
+            screen.getByRole('checkbox', { name: /Reinvest balance/u }),
         );
-        expect(screen.queryByRole('button')).not.toBeInTheDocument();
-        expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
-        expect(screen.queryByRole('switch')).not.toBeInTheDocument();
-        expect(screen.queryByText(/%/u)).not.toBeInTheDocument();
+        await user.clear(screen.getByLabelText('Monthly budget (RWF)'));
+        await user.type(
+            screen.getByLabelText('Monthly budget (RWF)'),
+            '250,000',
+        );
+        await user.click(screen.getByRole('switch'));
+        inertia.succeed = true;
+        await user.click(screen.getByRole('button', { name: 'Save settings' }));
+
+        expect(inertia.posts.at(-1)).toEqual({
+            url: '/preview/investor-profile-automation',
+            data: {
+                enabled: false,
+                monthly_budget: 250000,
+                style: 'steady',
+                reinvest: false,
+                excluded_sectors: ['Retail'],
+            },
+        });
+        expect(screen.getByRole('status')).toHaveTextContent(
+            'Your settings apply to the next commitment',
+        );
     });
 
-    it('leaves Auto-Deploy out of the menu, as the design does outside Rozine Plus', () => {
+    it('lists standby places on full raises and cancels one without saving the settings', async () => {
+        const user = userEvent.setup();
+        inertia.holdPosts = true;
+        render(<InvestorProfile {...profile(automationFixture)} />);
+
+        expect(screen.getByText('On standby')).toBeInTheDocument();
+        expect(screen.getByText('Umuganda Supply')).toBeInTheDocument();
+        expect(screen.getByText(/RWF 15,000 · placed/u)).toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: 'Cancel' }));
+
+        expect(inertia.routerPost).toHaveBeenCalledWith(
+            '/investor/profile/automatic-investing/standby/01kbtq8r1x2y3z4a5b6c7d8e9f/cancel',
+            {},
+            expect.objectContaining({ preserveScroll: true }),
+        );
+        expect(inertia.posts).toEqual([]);
+        expect(
+            screen.getByRole('button', { name: 'Cancelling…' }),
+        ).toBeDisabled();
+
+        const options = inertia.routerPost.mock.calls[0][2] as {
+            onError: (errors: Record<string, string>) => void;
+            onFinish: () => void;
+        };
+        act(() => {
+            options.onError({ standby: 'This standby has already ended.' });
+            options.onFinish();
+        });
+
+        expect(screen.getByRole('alert')).toHaveTextContent(
+            'This standby has already ended.',
+        );
+        expect(screen.getByRole('button', { name: 'Cancel' })).toBeEnabled();
+    });
+
+    it('tells an institution its Auto-Deploy minimum, and an unverified person to verify first', () => {
+        const institution = structuredClone(automationFixture);
+        institution.props.automation.institution = {
+            monthly_commitment: 40000000,
+            min_budget: 30000000,
+        } as never;
+        institution.props.automation.money_back = null as never;
+        institution.props.automation.recent = [];
+        institution.props.automation.sectors = [];
+        const { unmount } = render(
+            <InvestorProfile {...profile(institution)} />,
+        );
+
+        expect(
+            screen.getByText(/Auto-Deploy places your institution/u),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText(/at least RWF 30,000,000 a month/u),
+        ).toBeInTheDocument();
+        expect(screen.queryByText('Get my money back')).not.toBeInTheDocument();
+        expect(screen.getByText(/None yet/u)).toBeInTheDocument();
+        expect(
+            screen.getByText(/no sectors to choose from/u),
+        ).toBeInTheDocument();
+        unmount();
+
+        const unavailable = structuredClone(automationFixture);
+        unavailable.props.automation.available = false;
+        render(<InvestorProfile {...profile(unavailable)} />);
+        expect(
+            screen.getByText('Verify your identity first'),
+        ).toBeInTheDocument();
+        expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    });
+
+    it('shows automatic investing errors while saving, and names an unknown raise plainly', () => {
+        inertia.errors = {
+            enabled: 'We could not save your settings. Try again.',
+            monthly_budget:
+                'Enter a monthly budget between RWF 0 and RWF 5,000,000,000.',
+        };
+        inertia.processing = true;
+        const unknown = structuredClone(automationFixture);
+        unknown.props.automation.recent[0].business = null as never;
+        render(<InvestorProfile {...profile(unknown)} />);
+
+        expect(
+            screen.getByText('We could not save your settings. Try again.'),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText(
+                'Enter a monthly budget between RWF 0 and RWF 5,000,000,000.',
+            ),
+        ).toBeInTheDocument();
+        expect(screen.getByText('Saving…')).toBeInTheDocument();
+        expect(screen.getByText('A raise')).toBeInTheDocument();
+    });
+
+    it('lists automatic investing in the menu and marks it open', () => {
         setWide(true);
         render(<InvestorProfile {...profile(automationFixture)} />);
         const menu = screen.getByRole('navigation', { name: 'Profile menu' });
@@ -372,14 +494,8 @@ describe('Profile', () => {
                 .map((link) => link.textContent),
         ).toEqual(MENU_ROWS);
         expect(
-            within(menu).queryByRole('link', { name: /Auto-Deploy/u }),
-        ).not.toBeInTheDocument();
-        expect(
-            within(menu).queryByRole('link', { current: 'page' }),
-        ).not.toBeInTheDocument();
-        expect(
-            screen.getByRole('heading', { name: 'Auto-Deploy' }),
-        ).toBeInTheDocument();
+            within(menu).getByRole('link', { name: /Automatic investing/u }),
+        ).toHaveAttribute('aria-current', 'page');
     });
 
     it('keeps the menu beside the open sub-page on a wide screen', () => {
@@ -492,7 +608,9 @@ describe('Profile', () => {
         expect(
             screen.getByRole('link', { name: /Change password/u }),
         ).toHaveAttribute('href', '/preview/investor-profile-security');
-        expect(screen.queryByText(/Delete account/u)).not.toBeInTheDocument();
+        expect(
+            screen.getByRole('link', { name: /Delete account/u }),
+        ).toHaveAttribute('href', '/settings/profile#close-account');
         unmount();
 
         const off = profile(securityFixture);
@@ -541,10 +659,64 @@ describe('Profile', () => {
     });
 
     it.each([
-        [planFixture, 'Rozine Plus', 'Rozine Plus is not open yet'],
-        [termsFixture, 'Terms & Conditions', 'Coming to the app soon'],
-        [privacyFixture, 'Privacy Note', 'Coming to the app soon'],
+        [
+            termsFixture,
+            'Terms & Conditions',
+            'Terms and Conditions',
+            '1. About Rozine',
+        ],
+        [
+            privacyFixture,
+            'Privacy Note',
+            'Privacy Notice',
+            '1. Who we are and the law we follow',
+        ],
+        [
+            disclaimersFixture,
+            'Disclaimers',
+            'Disclaimers',
+            '1. The CMA sandbox notice',
+        ],
     ])(
+        'shows %#: the full document in place, with its version and fingerprint',
+        (fixture, heading, title, section) => {
+            const page = profile(fixture);
+
+            render(<InvestorProfile {...page} />);
+
+            expect(
+                screen.getByRole('heading', { name: heading }),
+            ).toBeInTheDocument();
+            const article = screen.getByRole('article', { name: title });
+            expect(
+                within(article).getByRole('heading', { name: section }),
+            ).toBeInTheDocument();
+            expect(
+                screen.getByText(
+                    `Version ${page.legal_document?.version} · Fingerprint (SHA-256) ${page.legal_document?.sha256}`,
+                ),
+            ).toBeInTheDocument();
+            expect(
+                screen.queryByRole('link', { name: 'Read the full document' }),
+            ).not.toBeInTheDocument();
+        },
+    );
+
+    it('keeps a link to another legal document inside the profile', () => {
+        render(<InvestorProfile {...profile(termsFixture)} />);
+
+        const article = screen.getByRole('article', {
+            name: 'Terms and Conditions',
+        });
+        expect(
+            within(article).getAllByRole('link', { name: 'Privacy Notice' })[0],
+        ).toHaveAttribute('href', '/preview/investor-profile-privacy');
+        expect(
+            within(article).getAllByRole('link', { name: 'Disclaimers' })[0],
+        ).toHaveAttribute('href', '/preview/investor-profile-disclaimers');
+    });
+
+    it.each([[planFixture, 'Rozine Plus', 'Rozine Plus is not open yet']])(
         'shows %#: the design page, empty until its content is approved',
         (fixture, heading, title) => {
             render(<InvestorProfile {...profile(fixture)} />);
@@ -582,9 +754,11 @@ describe('Profile', () => {
             within(sheet).getByText('Risk & how businesses are vetted'),
         ).toBeInTheDocument();
         expect(sheet).toHaveTextContent(
-            'Strong (4.0 to 5.0), Stable (3.0 to 3.9), Weak (2.0 to 2.9) or Distressed (below 2.0)',
+            'one of three labels: Strong, Stable or Distressed',
         );
-        expect(sheet).toHaveTextContent('Last updated 15 October 2026');
+        expect(sheet).toHaveTextContent('Every label may raise');
+        expect(sheet).not.toHaveTextContent(/Weak|2\.0/u);
+        expect(sheet).toHaveTextContent('Last updated 4 December 2026');
 
         await user.click(within(sheet).getByRole('button', { name: 'Close' }));
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -617,6 +791,59 @@ describe('Profile', () => {
                 screen.getByRole('dialog', { name: 'Rozine Support' }),
             ).getByText('Reference CMP-00000001'),
         ).toBeInTheDocument();
+    });
+
+    it('answers money questions with the BRS v4.1 model, not the old earnings fee (#894)', async () => {
+        const user = userEvent.setup();
+        const answer = async (question: RegExp, name: string) => {
+            await user.click(screen.getByRole('button', { name: question }));
+            const sheet = screen.getByRole('dialog', { name });
+            const text = sheet.textContent ?? '';
+            await user.click(
+                within(sheet).getByRole('button', { name: 'Close' }),
+            );
+
+            return text;
+        };
+
+        render(<InvestorProfile {...profile(helpFixture)} />);
+
+        const answers = [
+            await answer(
+                /What return can I expect\?/u,
+                'What return can I expect?',
+            ),
+            await answer(
+                /Can I reinvest my payouts\?/u,
+                'Can I reinvest my payouts?',
+            ),
+            await answer(
+                /Can I exit an investment early\?/u,
+                'Can I exit an investment early?',
+            ),
+            await answer(
+                /What fees does Rozine charge investors\?/u,
+                'What fees does Rozine charge investors?',
+            ),
+        ];
+
+        expect(answers[0]).toContain('11% to 14% of principal');
+        expect(answers[0]).toContain('You pay no fee on what you earn.');
+        expect(answers[1]).toContain('Reinvest balance is on by default');
+        expect(answers[1]).toContain(
+            'Sale proceeds wallet is never invested automatically',
+        );
+        expect(answers[2]).toContain('Yes, through resale');
+        expect(answers[3]).toContain(
+            'None to invest and none on what you earn',
+        );
+        expect(answers[3]).toContain('2% of the sale price');
+
+        for (const text of answers) {
+            expect(text).not.toMatch(
+                /earnings fee|10% to 15%|Nothing is reinvested|not open yet/iu,
+            );
+        }
     });
 
     it('shows the Help center answers, with the support chat over real complaints', async () => {

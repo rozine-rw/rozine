@@ -101,6 +101,7 @@ export function ReviewDrawer({
         <Drawer
             label={t('admin.review.label', { business: review.business })}
             close={review.links.close}
+            variant="page"
         >
             <div className="rz-scroll min-h-0 flex-1 overflow-y-auto">
                 <div className="bg-[#0d1a31] px-[26px] py-[22px] text-white">
@@ -348,6 +349,16 @@ export function ReviewDrawer({
                                             count: review.capacity.active_notes,
                                             amount: formatRwfShort(
                                                 review.capacity.outstanding,
+                                            ),
+                                        })}
+                                    </span>
+                                )}
+                            {review.capacity.other_debts !== null &&
+                                review.capacity.other_debts.amount !== '0' && (
+                                    <span>
+                                        {t('admin.review.capacity_other', {
+                                            amount: formatRwfShort(
+                                                review.capacity.other_debts,
                                             ),
                                         })}
                                     </span>

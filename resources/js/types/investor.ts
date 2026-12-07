@@ -1,4 +1,8 @@
+import type { NearbyAlertSettings } from '@/types/nearby';
+import type { ProspectusInputs, ReadinessRequirementCode } from './business';
+import type { LegalDocumentText } from './legal';
 import type { Money } from './money';
+import type { DealPerk } from './perks';
 import type { RouteAction, RouteLink } from './routing';
 import type {
     Bps,
@@ -478,7 +482,23 @@ export type InvestorPortfolioProps = {
     concentration: Concentration | null;
     /** Uninvested wallet cash, or null when there is none. */
     idle: Money | null;
+    /** Units bought on the market and still held, listed on the Secondary tab. */
+    bought?: BoughtLot[];
     links: InvestorAppLinks;
+};
+
+/** Units bought on the market and still held, at the price paid. */
+export type BoughtLot = {
+    lot_id: string;
+    note_id: string;
+    name: string;
+    accent: BusinessAccent;
+    industry: string;
+    units: string;
+    price: Money;
+    paid: Money;
+    bought_at: string;
+    link: RouteLink;
 };
 
 export type RecoveryStepState = 'done' | 'current' | 'pending';
@@ -665,8 +685,9 @@ export type InvestorType = 'individual' | 'institution';
 export type KycState = 'verified' | 'pending' | 'unverified' | 'expired';
 
 /**
- * The design's profile sub-pages (Investor.dc.html L9933–9941). `plan`, `help`, `terms` and
- * `privacy` have no approved content yet and show an empty state. `automation`
+ * The design's profile sub-pages (Investor.dc.html L9933–9941), plus the Disclaimers. `plan` has
+ * no approved content yet and shows an empty state; `terms`, `privacy` and `disclaimers` show the
+ * current document in place. `automation`
  * (MVP-INVESTOR-SCR-09) is a gated explainer only: Auto-Deploy cannot run in the MVP (D-61, C-29),
  * so it carries no mandate, tier or outcome data.
  */
@@ -680,7 +701,9 @@ export type ProfileSection =
     | 'help'
     | 'terms'
     | 'privacy'
-    | 'automation';
+    | 'disclaimers'
+    | 'automation'
+    | 'alerts';
 
 export type LinkedAccount = FundingMethod & {
     verified: boolean;
@@ -699,6 +722,8 @@ export type StatementFile = {
 
 export type InvestorProfileProps = {
     section: ProfileSection;
+    /** On the Terms, Privacy Notice or Disclaimers section, that document read in place; otherwise null. */
+    legal_document: LegalDocumentText | null;
     identity: {
         name: string;
         email: string;
@@ -737,6 +762,13 @@ export type InvestorProfileProps = {
      * and where a first message opens a new one.
      */
     support: SupportCenter;
+    /**
+     * Automatic investing (BRS v4.1 INV-R04), Auto-Deploy for an institution: on its own section only,
+     * null elsewhere.
+     */
+    automation: AutomaticInvesting | null;
+    /** Nearby alerts (BRS v4.1 MAP-R04), on Profile › Notifications only; null elsewhere. */
+    nearby: NearbyAlertSettings | null;
     /** A destination with no live route yet is null and its row hidden (C3InvestorShellLinks). */
     links: C3InvestorShellLinks & {
         deals: RouteLink;
@@ -749,14 +781,74 @@ export type InvestorProfileProps = {
         help: RouteLink;
         terms: RouteLink;
         privacy: RouteLink;
-        /** Present only when the server offers the gated Auto-Deploy explainer. */
-        automation?: RouteLink;
+        disclaimers: RouteLink;
+        /** The Automatic investing screen (Auto-Deploy for an institution). */
+        automation: RouteLink;
+        /** Profile › Notifications: the nearby alerts switch. */
+        alerts: RouteLink;
         verification: RouteLink | null;
         /** The account's security settings, where the password and two-factor sign-in are managed. */
         security_settings: RouteLink;
     };
     /** `link_account` is null until linking has a live command; no form is offered then. */
-    actions: { link_account: RouteAction | null; logout: RouteAction };
+    actions: {
+        link_account: RouteAction | null;
+        logout: RouteAction;
+        save_automation: RouteAction;
+    };
+};
+
+export type InvestingStyle = 'steady' | 'balanced' | 'ambitious';
+
+/** The Automatic investing screen's facts (BRS v4.1 INV-R04); amounts are whole RWF. */
+export type AutomaticInvesting = {
+    /** False for an account with no investor identity yet: nothing can be saved. */
+    available: boolean;
+    /** False until the investor first saves settings; the form then shows the defaults, switched off. */
+    configured: boolean;
+    /** An approved institution's KYB commitment and the least its budget may be while switched on. */
+    institution: { monthly_commitment: number; min_budget: number } | null;
+    settings: {
+        revision: number;
+        enabled: boolean;
+        monthly_budget: number;
+        style: InvestingStyle;
+        reinvest: boolean;
+        excluded_sectors: string[];
+        saved_at: string;
+    };
+    /** Every sector a listed raise is in, with those already excluded. */
+    sectors: string[];
+    /** The day of the month budget reminders start. */
+    reminder_day: number;
+    /** "Get my money back": what returns, and by when, if switched off now. */
+    money_back: {
+        committed: number;
+        notes: number;
+        notes_count: number;
+        last_payout_on: string | null;
+    } | null;
+    recent: {
+        id: string;
+        campaign_id: string;
+        commitment_id: string | null;
+        business: string | null;
+        units: number;
+        amount: number;
+        share: 'automatic' | 'open' | 'standby';
+        state: string;
+        created_at: string;
+    }[];
+    /** BRS v4.1 INV-R11: places held for the investor on full raises, used if someone withdraws. */
+    standby: {
+        id: string;
+        campaign_id: string;
+        business: string | null;
+        units: number;
+        amount: number;
+        placed_at: string;
+        cancel: RouteAction;
+    }[];
 };
 
 /* ------------------------------------------------------------------------------------------ */
@@ -875,20 +967,34 @@ export type KycSubmission = {
     revision: number;
     status: 'draft' | 'submitted' | 'approved' | 'rejected';
     decision_reason: string | null;
+    /** What Compliance asked to change, kept while the person edits the check (24 Nov 2026). */
+    requested_changes?: {
+        reason: string;
+        requested_at: string;
+        items: { key: string; label: string; note: string }[];
+    } | null;
 };
 
 export type InvestorVerificationProps =
     | ({
           investor_type: 'individual';
           step: KycStep;
+          /** The app this identity check is for: only an Investor check grants Investor access. */
+          purpose?: 'investor' | 'business' | 'auditor';
           country: string;
           date_of_birth: string;
           id_type: IdDocument;
           id_number: string;
+          /** An Auditor check also carries the ICPAR licence, verified with the identity in one review. */
+          licence_number?: string;
+          /** YYYY-MM-DD. */
+          licence_expires_on?: string;
           uploads: {
               front: UploadState;
               back: UploadState;
               selfie: UploadState;
+              /** The ICPAR licence certificate, for an Auditor check only. */
+              certificate?: UploadState;
           };
           links: { back: RouteLink };
           actions: {
@@ -948,7 +1054,8 @@ export type InvestorAllowedAction =
     | 'primary.reserve'
     | 'primary.confirm'
     | 'primary.release'
-    | 'primary.cancel';
+    | 'primary.cancel'
+    | 'wallet.move_sale_proceeds';
 
 /* Wallet (v2 §2a) ------------------------------------------------------------------------- */
 
@@ -967,6 +1074,11 @@ export type WalletBalances = {
     pending_deposits: Money;
     /** Cash held for withdrawals the provider has not yet paid or returned; outside `total`. */
     pending_withdrawals: Money;
+    /**
+     * The Sale proceeds wallet (BRS v4.1 LED-R07): resale money kept apart from the main wallet,
+     * never reinvested automatically; it moves to the main wallet or is withdrawn. Inside `total`.
+     */
+    sale_proceeds?: Money;
 };
 
 /** Explicitly synthetic and versioned in fixtures; never frozen as live policy (H6). */
@@ -1023,6 +1135,8 @@ export type WithdrawalTerms = {
     minimum: Money;
     maximum: Money;
     charge: Money;
+    /** Which wallet the quote reads: the main wallet, or Sale proceeds (LED-R07). */
+    source?: 'main' | 'sale_proceeds';
     /** The server's reading of an entered amount; null until one is entered. */
     quote: WithdrawalQuote | null;
 };
@@ -1101,6 +1215,29 @@ export type WalletEntry =
       }
     | {
           id: string;
+          movement: 'external';
+          /** A business's note repayment paid on to the Investor, net of the fee on earnings. */
+          kind: 'repayment';
+          direction: 'in';
+          amount: Money;
+          counterparty: string;
+          occurred_at: string;
+          link: RouteLink;
+      }
+    | {
+          id: string;
+          movement: 'external';
+          /** A resale trade: paid for units bought on the market, or received (net of the fee) for units sold. */
+          kind: 'resale';
+          direction: 'in' | 'out';
+          amount: Money;
+          counterparty: string;
+          units: string;
+          occurred_at: string;
+          link: RouteLink;
+      }
+    | {
+          id: string;
           movement: 'internal';
           kind: 'hold' | 'hold_release' | 'commitment' | 'commitment_refund';
           from: WalletBucket;
@@ -1135,6 +1272,92 @@ export type C3InvestorShellLinks = {
 export type InvestorShellPageProps = {
     identity_context_revision: number;
     links: C3InvestorShellLinks;
+};
+
+/** A live resale listing on the Market board (BRS v3.0 §12), with what this Investor may do with it. */
+export type MarketListing = {
+    listing_id: string;
+    note_id: string;
+    deal_name: string;
+    remaining_units: string;
+    /** Per unit, whole francs. */
+    price: Money;
+    listed_at: string;
+    expires_at: string;
+    /** The Investor's own listing. */
+    mine: boolean;
+    /** Held by another buyer's live reservation. */
+    /** Other buyers' reservations hold every unit still listed, so there is nothing to buy right now. */
+    reserved: boolean;
+    /** Units other buyers hold in live reservations ('0' when none); the rest stays buyable. */
+    reserved_units?: string;
+    /** The Investor's own live reservation of it, if any. */
+    reservation: {
+        reservation_id: string;
+        units: string;
+        price: Money;
+        buyer_pays: Money;
+        expires_at: string;
+    } | null;
+    actions: {
+        reserve: RouteAction | null;
+        settle: RouteAction | null;
+        withdraw: RouteAction | null;
+    };
+};
+
+/** A lot the Investor holds, with the units not already listed and the price cap per unit. */
+export type MarketSellableLot = {
+    lot_id: string;
+    note_id: string;
+    deal_name: string;
+    units: string;
+    free_units: string;
+    cap: Money;
+    /** Whether the note's trading window is open now. */
+    tradable: boolean;
+};
+
+export type MarketTrade = {
+    transfer_id: string;
+    side: 'buy' | 'sell';
+    deal_name: string;
+    units: string;
+    price: Money;
+    /** What the buyer paid, or what the seller received. */
+    amount: Money;
+    fee: Money;
+    settled_at: string;
+};
+
+/** One of the Investor's own listings that ended unsold: withdrawn, cancelled by staff or a halt, or expired. */
+export type MarketClosedListing = {
+    listing_id: string;
+    deal_name: string;
+    listed_units: string;
+    remaining_units: string;
+    price: Money;
+    listed_at: string;
+    state: 'cancelled' | 'expired';
+    cancelled_by: 'seller' | 'staff' | 'halt' | null;
+    /** The reason Compliance recorded when staff or a halt cancelled it; null otherwise. */
+    reason: string | null;
+    ended_at: string;
+};
+
+/** `investor-market-v1`: the Market page with the resale board. */
+export type InvestorMarketProps = InvestorShellPageProps & {
+    contract_version: 'investor-market-v1';
+    server_time: string;
+    market: {
+        open: boolean;
+        listings: MarketListing[];
+        sellable: MarketSellableLot[];
+        trades: MarketTrade[];
+        /** Newest first; absent from older payloads. */
+        closed?: MarketClosedListing[];
+    };
+    actions: { list: RouteAction | null };
 };
 
 export type C3InvestorWalletProps = InvestorPageContract & {
@@ -1181,10 +1404,19 @@ export type C3InvestorWalletProps = InvestorPageContract & {
         operation: RouteLink;
         /** The withdrawal operation lookup, with the same token. */
         withdraw_operation: RouteLink;
+        /** The withdraw panel reading the Sale proceeds wallet (LED-R07). */
+        withdraw_sale_proceeds?: RouteLink;
+        /** The Sale proceeds move lookup, with the same token. */
+        move_operation?: RouteLink;
         /** The change beacon (S4-E), with its render-time cursor; null in previews. */
         changes?: RouteLink | null;
     };
-    actions: { deposit: RouteAction; withdraw: RouteAction };
+    actions: {
+        deposit: RouteAction;
+        withdraw: RouteAction;
+        /** Moves Sale proceeds to the main wallet (LED-R07). */
+        move_sale_proceeds?: RouteAction;
+    };
     preview_outcome?: C3PreviewOutcome<'wallet.deposit' | 'wallet.withdraw'>;
 };
 
@@ -1238,7 +1470,17 @@ export type C3DealCard = {
     story: string;
     rate_pct: string;
     term_months: number;
-    links: { detail: RouteLink };
+    /** `prospectus` is set on the focused deal when its business signed a prospectus. */
+    links: { detail: RouteLink; prospectus?: RouteLink | null };
+};
+
+/** The signed prospectus's identity as the deal shows it (BRS v3.0 PRO-R04). */
+export type ProspectusSummary = {
+    version: number;
+    fingerprint: string;
+    signed_at: string;
+    /** The official representative's name, as their profile gives it. */
+    signed_by: string;
 };
 
 /** Allowlisted aggregates only (H9). EBITDA is unavailable unless it was sourced as EBITDA. */
@@ -1278,6 +1520,13 @@ export type MonthlyUpdateSummary = Omit<MonthlyUpdate, 'photos'> & {
 };
 
 export type C3DealDetail = C3DealCard & {
+    /** Null until the business signs its prospectus. */
+    prospectus?: ProspectusSummary | null;
+    /**
+     * The verified Investor's own limit in this live raise (QA #832): the most notes they may still
+     * take and what binds it. Null before verification or once the raise is not live.
+     */
+    limit?: DealLimit | null;
     use_of_funds: UseOfFunds[];
     financials: C3DealFinancials;
     /** The engine's published rating basis; null until the engine publishes one. */
@@ -1300,6 +1549,14 @@ export type CapacityBinding =
     | 'availability'
     | 'restriction'
     | 'connected_party';
+
+export type DealLimit = {
+    max_units: Units;
+    /** What binds `max_units`, as `InvestorCapacity.binding`. */
+    bound_by: CapacityBinding;
+    /** The share of one raise this Investor may hold: 10 for a person, 25 for an institution. */
+    cap_percent: number;
+};
 
 export type InvestorCapacity = {
     max_units: Units;
@@ -1492,6 +1749,8 @@ export type C3InvestorDealProps = InvestorPageContract & {
     quote: PrimaryQuote | null;
     home: C3InvestorDealsProps;
     links: { back: RouteLink; checkout: RouteLink | null };
+    /** The raise's investor perk (BRS v4.1 PRK-R08); null when it has none, absent in older previews. */
+    perk?: DealPerk | null;
 };
 
 /* Reserve, confirm and commitment (v2 §2c) ------------------------------------------------ */
@@ -1558,10 +1817,19 @@ export type Commitment = {
 };
 
 /**
- * The five risk statements an Investor ticks before a first investment (BRS v2.0 KYC-R05). The
+ * The six risk statements an Investor ticks before a first investment (BRS v4.1 KYC-R05). The
  * server's exact wording is shown, because the acknowledgement binds its version and digest.
  * `action` is null once they are acknowledged.
  */
+/** The shared `risk_acknowledgement` prop: statements still to acknowledge at app open (KYC-R05). */
+export type InvestorRiskAcknowledgementDue = {
+    version: string;
+    statements_sha256: string;
+    statements: { key: string; text: string }[];
+    identity_context_revision: number;
+    action: RouteAction;
+};
+
 export type InvestorRiskStatements = {
     version: string;
     statements_sha256: string;
@@ -1585,6 +1853,48 @@ export type InvestorNotice = {
 } & (
     | { kind: 'wallet.deposit_received'; facts: Money }
     | {
+          kind: 'wallet.payout_received';
+          facts: Money & {
+              gross: string;
+              fee: string;
+              title: string;
+              instalments: string;
+          };
+      }
+    | {
+          kind: 'market.units_bought';
+          facts: Money & { units: string; title: string };
+      }
+    | {
+          kind: 'market.units_sold';
+          facts: Money & { units: string; fee: string; title: string };
+      }
+    | {
+          kind: 'market.listing_cancelled';
+          facts: {
+              title: string;
+              units: string;
+              reason: string;
+              by: 'staff' | 'halt';
+              /** Which halt cancelled it; absent on notices recorded before halts carried it. */
+              scope?: 'market' | 'note';
+          };
+      }
+    | {
+          kind: 'market.reservation_released';
+          facts: {
+              title: string;
+              units: string;
+              reason: string;
+              scope?: 'market' | 'note';
+          };
+      }
+    | {
+          kind: 'market.resale_reopened';
+          /** `title` is empty when the whole market reopened. */
+          facts: { title: string; reason: string };
+      }
+    | {
           kind: 'wallet.withdrawal_sent';
           facts: Money & { account: string; received: string };
       }
@@ -1605,6 +1915,34 @@ export type InvestorNotice = {
           };
       }
     | {
+          kind: 'primary.automatic_commitment';
+          facts: Money & {
+              business: string;
+              label: string;
+              term_months: string;
+              rate_pct: string;
+              units: string;
+          };
+      }
+    | {
+          kind: 'primary.automatic_standby';
+          facts: Money & {
+              business: string;
+              units: string;
+              campaign_id: string;
+          };
+      }
+    | {
+          kind: 'wallet.budget_reminder';
+          facts: Money & {
+              budget: string;
+              received: string;
+              due: string;
+              gap: string;
+              month: string;
+          };
+      }
+    | {
           kind: 'primary.holding_issued';
           facts: Money & {
               business: string;
@@ -1618,6 +1956,10 @@ export type InvestorNotice = {
           kind: 'primary.report_published';
           facts: { business: string; period: string; partner: string };
       }
+    | {
+          kind: 'primary.flash_audit_red_flag';
+          facts: { business: string; outcome: 'fail' | 'no_access' };
+      }
     | { kind: 'verification.approved'; facts: never[] }
     | { kind: 'security.password_changed'; facts: never[] }
     | { kind: 'security.new_device'; facts: { device: string } }
@@ -1627,11 +1969,54 @@ export type InvestorNotice = {
               | 'security.payout_account_unlinked';
           facts: { account: string };
       }
-    | { kind: 'verification.rejected'; facts: { reason: string } }
+    | {
+          kind: 'verification.rejected';
+          facts: {
+              reason: string;
+              items?: { label: string; note: string }[];
+          };
+      }
+    | { kind: 'verification.submitted'; facts: never[] }
+    | {
+          kind: 'role.application_submitted' | 'role.application_approved';
+          facts: {
+              role: 'business' | 'auditor' | 'institution';
+              company: string | null;
+          };
+      }
+    | {
+          kind: 'role.application_returned';
+          facts: {
+              role: 'business' | 'auditor' | 'institution';
+              company: string | null;
+              note: string;
+              items: { label: string; note: string }[];
+          };
+      }
+    | {
+          kind: 'role.application_rejected';
+          facts: {
+              role: 'business' | 'auditor' | 'institution';
+              company: string | null;
+              note: string;
+          };
+      }
     | { kind: 'business.deposit_received'; facts: Money }
     | {
           kind: 'business.application_approved';
           facts: Money & { title: string; term_months: string };
+      }
+    | {
+          kind: 'business.application_closed';
+          facts: Money & { title: string; term_months: string; reason: string };
+      }
+    | {
+          kind: 'business.repayment_received';
+          facts: Money & {
+              repayment_id: string;
+              title: string;
+              instalments: string;
+          };
       }
     | {
           kind: 'business.withdrawal_sent';
@@ -1662,16 +2047,32 @@ export type InvestorNotice = {
           };
       }
     | {
-          kind: 'support.complaint_answered' | 'support.complaint_resolved';
+          kind:
+              | 'support.complaint_acknowledged'
+              | 'support.complaint_answered'
+              | 'support.complaint_resolved';
           facts: { reference: string };
+      }
+    | {
+          /** A broadcast from Rozine (#823): the subject and message staff wrote. */
+          kind: 'platform.announcement';
+          facts: { subject: string; body: string };
       }
     | {
           kind: 'auditor.job_offered';
           facts: {
-              type: 'flash' | 'routine';
+              /** The job's real type; a statement review is named as one (#587). */
+              type: 'flash' | 'routine' | 'statement_review';
               business: string;
               location: string;
               accept_by: string;
+              /** How the offer turned out, read when the Auditor bell lists it; absent elsewhere. */
+              outcome?:
+                  | 'open'
+                  | 'accepted'
+                  | 'declined'
+                  | 'expired'
+                  | 'withdrawn';
           };
       }
     | {
@@ -1689,6 +2090,34 @@ export type InvestorNotice = {
     | {
           kind: 'business.reporting_window_open';
           facts: { period: string; closes_at: string };
+      }
+    | {
+          kind: 'business.visit_ready_open';
+          facts: { due_on: string; items: string };
+      }
+    | {
+          kind: 'business.visit_ready_reminder';
+          facts: { due_on: string; open: string; items: string };
+      }
+    | {
+          kind: 'business.readiness_stage_changed';
+          /** Stages as '0'–'4'; `period` is the report month (YYYY-MM) that moved it. */
+          facts: { stage: string; previous: string; period: string };
+      }
+    | {
+          kind:
+              | 'business.readiness_requirement_due'
+              | 'business.readiness_requirement_closing'
+              | 'business.readiness_requirement_overdue';
+          facts: { code: ReadinessRequirementCode; due_on: string };
+      }
+    | {
+          kind: 'business.raise_opened';
+          facts: { title: string; business_id: string; campaign_id: string };
+      }
+    | {
+          kind: 'business.raise_refresh_due';
+          facts: { title: string; business_id: string; application_id: string };
       }
     | {
           kind: 'business.raise_funded';
@@ -1717,11 +2146,30 @@ export type InvestorNotice = {
               committed: string;
           };
       }
+    | {
+          kind:
+              | 'business.waitlist_joined'
+              | 'business.waitlist_rescheduled'
+              | 'business.waitlist_released';
+          facts: { business_id: string; expected_start_on: string };
+      }
+    | {
+          kind: 'business.raise_cancelled_missed_final';
+          facts: {
+              currency: 'RWF';
+              title: string;
+              committed: string;
+              business_id: string;
+              campaign_id: string;
+          };
+      }
 );
 
 /** The account's newest notices behind the bell, with the unread count. */
 export type InvestorNotices = {
     unread: number;
+    /** The server's clock when the inbox was read, for "5 minutes ago". */
+    server_time?: string;
     notices: InvestorNotice[];
     actions: { read_all: RouteAction | null };
 };
@@ -1836,9 +2284,61 @@ export type CommitmentSummary = Pick<
  * Commitments are `confirmed` or `funded` only, and never counted as holdings. A destination with
  * no live route yet is null (C3InvestorShellLinks); Deals always exists.
  */
+/** A point on the Portfolio map, in WGS84 degrees. */
+export type MapPoint = { latitude: number; longitude: number };
+
+/** One verified site of a business shown Exact (MAP-R01), with the phone maps' directions link. */
+export type PortfolioMapSite = MapPoint & {
+    id: string;
+    label: string;
+    directions: string;
+};
+
+/** One business on the Portfolio map (BRS v4.1 MAP-R02, MAP-R03): held, raising, or both. */
+export type PortfolioMapBusiness = {
+    id: string;
+    name: string;
+    industry: string;
+    district: string;
+    rating: InvestorRatingBand;
+    accent: BusinessAccent;
+    /** Exact draws each site as a pin; District draws a soft circle over the district centre. */
+    visibility: 'exact' | 'district';
+    sites: PortfolioMapSite[];
+    district_centre: MapPoint | null;
+    /** What the Investor holds in a note not yet repaid; null when they hold nothing here. */
+    held: {
+        amount: Money;
+        holdings: string[];
+        next_payout: { due_on: string; amount: Money } | null;
+        link: RouteLink | null;
+    } | null;
+    /** The raise open now; null when the business is not raising. */
+    raising: {
+        campaign_id: string;
+        funded_pct: string;
+        rate_pct: string;
+        term_months: number;
+        unit_price: Money;
+        units_available: string;
+        expires_at: string;
+        link: RouteLink;
+        prospectus: RouteLink;
+    } | null;
+    campaign_id: string;
+};
+
+export type PortfolioMap = {
+    /** Where the map opens when the Investor has not allowed location: Kigali. */
+    centre: MapPoint;
+    businesses: PortfolioMapBusiness[];
+};
+
 export type C3InvestorPortfolioProps = Omit<InvestorPortfolioProps, 'links'> &
     InvestorPageContract & {
         commitments: CommitmentSummary[];
+        /** The Portfolio map, loaded only when the Map view asks for it (MAP-R02). */
+        map?: PortfolioMap;
         links: C3InvestorShellLinks & {
             deals: RouteLink;
             /** The change beacon for purchases and the wallet, with its render-time cursor; null in previews. */
@@ -1851,6 +2351,10 @@ export type C3HoldingDetail = Omit<HoldingDetail, 'updates'> & {
     updates: MonthlyUpdateSummary[];
     /** The newest published monthly report, which sets the Holding's health; null before the first. */
     latest_report?: Pick<MonthlyUpdate, 'month' | 'status' | 'summary'> | null;
+    /** How many of the Holding's units were sold on the market. */
+    resold_units?: string;
+    /** The schedule as it stands now: paid rows with what was paid, the rest for the units still held. */
+    schedule?: HoldingScheduleRow[];
     issue: IssuedHolding;
 };
 
@@ -1861,6 +2365,35 @@ export type C3InvestorHoldingProps = InvestorPageContract & {
         /** The change beacon for the Investor's purchases, with its render-time cursor; null in previews. */
         changes?: RouteLink | null;
     };
+};
+
+/** One instalment of a bought lot: paid to it, paid to the seller before the purchase, or still to come. */
+export type LotInstalment = {
+    index: number;
+    due_on: string;
+    /** What the instalment pays on the units held, net of the earnings fee. */
+    expected: Money;
+    status: 'paid' | 'before_purchase' | 'upcoming';
+    paid_on: string | null;
+    net: Money | null;
+};
+
+/** The bought-lot page (`investor-lot-v1`): one lot bought on the market, its cost, payouts and schedule. */
+export type InvestorLotProps = {
+    contract_version: 'investor-lot-v1';
+    identity_context_revision: number;
+    server_time: string;
+    lot: BoughtLot & {
+        received: Money;
+        payments_made: number;
+        payments_total: number;
+        next_payment: { amount: Money; due_on: string } | null;
+        matures_on: string;
+        /** Every instalment of the note is paid: nothing left to receive or resell. */
+        repaid: boolean;
+        schedule: LotInstalment[];
+    };
+    links: InvestorAppLinks & { back: RouteLink; changes?: RouteLink | null };
 };
 
 /* ------------------------------------------------------------------------------------------ */
@@ -2106,3 +2639,51 @@ export type C4InvestorPortfolioProps = InvestorServicingPageContract &
             Record<'invested' | 'realised' | 'outstanding_principal', RouteLink>
         >;
     };
+
+/** The signed prospectus behind one deal, read in the app before paying (BRS v3.0 PRO-R04). */
+/**
+ * The signed prospectus as an Investor may read it: the Business's own inputs without the ids of
+ * the private documents behind them (`quoted_lines` and `contracted_months` say which lines cite one).
+ */
+export type InvestorProspectusInputs = Omit<
+    ProspectusInputs,
+    'use_of_funds' | 'forecast'
+> & {
+    use_of_funds: { label: string; amount: string }[];
+    forecast: { month: string; revenue: string; costs: string }[];
+};
+
+export type InvestorProspectusProps = {
+    contract_version: 'investor-prospectus-v1';
+    server_time: string;
+    deal: { campaign_id: string; name: string };
+    prospectus: ProspectusSummary;
+    inputs: InvestorProspectusInputs;
+    facts: {
+        principal: string;
+        term_months: number;
+        instalment: string;
+        verified_monthly_revenue: string;
+        latest_sealed_report_at: string | null;
+        platform_fee: string;
+        net_of_fee: string;
+    };
+    /** Indexes of the use-of-funds lines that cite an uploaded quote or invoice. */
+    quoted_lines: number[];
+    /** The forecast months that cite an uploaded signed contract. */
+    contracted_months: string[];
+    /** Back to the deal, and the same signed version as a PDF download. */
+    links: C3InvestorShellLinks & { back: RouteLink; pdf: RouteLink };
+};
+
+/** One instalment of a Holding's schedule as it stands now (QA #645). */
+export type HoldingScheduleRow = {
+    index: number;
+    due_on: string;
+    principal: Money;
+    return: Money;
+    /** The Kigali date it was paid, or null while it is still to come. */
+    paid_on: string | null;
+    /** What reached the wallet, on the first instalment a payout covered; null otherwise. */
+    net: Money | null;
+};

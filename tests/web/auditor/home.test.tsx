@@ -84,6 +84,79 @@ describe('Auditor Home', () => {
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
 
+    it('names a statement review as one and says how a settled offer turned out, not when to accept it (#587)', async () => {
+        const offer = (
+            id: string,
+            type: 'flash' | 'routine' | 'statement_review',
+            outcome: 'open' | 'accepted' | 'declined' | 'expired' | 'withdrawn',
+        ) => ({
+            ...inbox.notices[0],
+            id,
+            facts: { ...inbox.notices[0].facts, type, outcome },
+        });
+        inertia.queue.push(
+            answers({
+                data: {
+                    ...inbox,
+                    notices: [
+                        offer(
+                            '01k7nq0c2y6w8e4t1v3x5z7d21',
+                            'statement_review',
+                            'open',
+                        ),
+                        offer(
+                            '01k7nq0c2y6w8e4t1v3x5z7d22',
+                            'statement_review',
+                            'accepted',
+                        ),
+                        offer(
+                            '01k7nq0c2y6w8e4t1v3x5z7d23',
+                            'flash',
+                            'declined',
+                        ),
+                        offer(
+                            '01k7nq0c2y6w8e4t1v3x5z7d24',
+                            'routine',
+                            'expired',
+                        ),
+                        offer(
+                            '01k7nq0c2y6w8e4t1v3x5z7d25',
+                            'flash',
+                            'withdrawn',
+                        ),
+                    ],
+                },
+            }),
+        );
+        const { user } = renderWithUser(<AuditorHome {...fixture()} />);
+
+        await user.click(
+            screen.getByRole('button', { name: 'Notifications, 2 unread' }),
+        );
+        const panel = screen.getByRole('dialog', { name: 'Notifications' });
+        const items = await within(panel).findAllByRole('button', {
+            name: /New audit job/u,
+        });
+
+        expect(items.map((item) => item.textContent)).toEqual([
+            expect.stringContaining(
+                'Statement review for Sebeya Logistics, Musanze. Accept by',
+            ),
+            expect.stringContaining(
+                'Statement review at Sebeya Logistics, Musanze. You accepted it.',
+            ),
+            expect.stringContaining(
+                'Flash audit at Sebeya Logistics, Musanze. You declined it.',
+            ),
+            expect.stringContaining(
+                'Routine audit at Sebeya Logistics, Musanze. The offer expired.',
+            ),
+            expect.stringContaining(
+                'Flash audit at Sebeya Logistics, Musanze. The offer was withdrawn.',
+            ),
+        ]);
+    });
+
     it('reminds the partner to renew a licence that is about to lapse, opening the profile', async () => {
         inertia.queue.push(
             answers({
@@ -156,20 +229,20 @@ describe('Auditor Home', () => {
         expect(screen.getByText('Mar 2027')).toBeInTheDocument();
         expect(screen.queryByText(/pass rate/i)).not.toBeInTheDocument();
         expect(
-            screen.getByText('30 km radius · max 3 jobs at a time'),
+            screen.getByText('3 districts · max 4 jobs/week'),
         ).toBeInTheDocument();
         expect(
-            screen.getByRole('link', { name: /1 Flash Audit nearby/ }),
+            screen.getByRole('link', {
+                name: /1 Flash Audit in your districts/,
+            }),
         ).toHaveAttribute('href', '/preview/auditor-jobs');
         expect(
-            screen.getByText('Closest 11.2km · first to accept locks the file'),
+            screen.getByText('In Gasabo · first to accept locks the file'),
         ).toBeInTheDocument();
         expect(
             screen.getByRole('link', { name: /Murakoze Tech/ }),
         ).toHaveAttribute('href', '/preview/auditor-audit-review');
-        expect(
-            screen.getByText('Kicukiro · 7.7km · Step 1 of 5'),
-        ).toBeInTheDocument();
+        expect(screen.getByText('Kicukiro · Step 1 of 5')).toBeInTheDocument();
         expect(
             screen.getAllByRole('timer', { name: 'Time left on this job' })[0],
         ).toHaveTextContent(/20:59:5\d/);
@@ -196,6 +269,20 @@ describe('Auditor Home', () => {
         ).toBeInTheDocument();
     });
 
+    it('counts a single accepted district in the singular', () => {
+        const props = fixture();
+
+        props.availability = {
+            ...props.availability,
+            districts: [props.availability.districts[0]],
+        };
+        render(<AuditorHome {...props} />);
+
+        expect(
+            screen.getByText('1 district · max 4 jobs/week'),
+        ).toBeInTheDocument();
+    });
+
     it('marks Home current in the sidebar and tab bar, with the open-jobs badge on the phone', () => {
         render(<AuditorHome {...fixture()} />);
 
@@ -215,6 +302,22 @@ describe('Auditor Home', () => {
         }
 
         expect(screen.getAllByLabelText('1 open offers')).toHaveLength(2);
+    });
+
+    it('draws Jobs as a briefcase in the phone tab bar, not a bell that reads as notifications (#589)', () => {
+        render(<AuditorHome {...fixture()} />);
+
+        const [sidebar, tabBar] = screen.getAllByRole('navigation', {
+            name: 'App navigation',
+        });
+        const briefcase = (nav: HTMLElement) =>
+            within(nav)
+                .getByRole('link', { name: /Jobs/ })
+                // eslint-disable-next-line testing-library/no-node-access -- an icon's SVG shapes have no role to query by.
+                .querySelector('svg rect[width="17"][height="13"]');
+
+        expect(briefcase(sidebar)).not.toBeNull();
+        expect(briefcase(tabBar)).not.toBeNull();
     });
 
     it('asks the server to pause dispatch as a command and waits for its answer', async () => {
@@ -413,7 +516,7 @@ describe('Auditor Home', () => {
                 quality_score={null}
                 earned_this_month={null}
                 availability={{ ...props.availability, accepting: false }}
-                nearby={{ count: 0, closest_km: null }}
+                nearby={{ count: 0, districts: [] }}
                 in_progress={[]}
                 activity={[]}
                 unread_notifications={0}
@@ -438,7 +541,7 @@ describe('Auditor Home', () => {
         expect(
             screen.getByText('Tap to start accepting flash audits again'),
         ).toBeInTheDocument();
-        expect(screen.queryByText(/nearby/)).not.toBeInTheDocument();
+        expect(screen.queryByText(/in your districts/)).not.toBeInTheDocument();
         expect(screen.queryByText('In progress')).not.toBeInTheDocument();
         expect(
             screen.getByText('Nothing has happened on your files yet.'),
@@ -456,13 +559,17 @@ describe('Auditor Home', () => {
             <AuditorHome
                 {...fixture()}
                 server_time="2026-10-03T12:00:00Z"
-                nearby={{ count: 3, closest_km: null }}
+                nearby={{ count: 3, districts: [] }}
             />,
         );
 
         expect(screen.getByText('Good afternoon,')).toBeInTheDocument();
-        expect(screen.getByText('3 Flash Audits nearby')).toBeInTheDocument();
-        expect(screen.queryByText(/Closest/)).not.toBeInTheDocument();
+        expect(
+            screen.getByText('3 Flash Audits in your districts'),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByText(/first to accept locks the file/),
+        ).not.toBeInTheDocument();
     });
 
     it('leaves out the tabs and the nearby-work link whose routes the server has not published', () => {
@@ -476,7 +583,7 @@ describe('Auditor Home', () => {
         );
 
         expect(
-            screen.queryByText(/Flash Audit nearby/),
+            screen.queryByText(/Flash Audit in your districts/),
         ).not.toBeInTheDocument();
 
         for (const nav of screen.getAllByRole('navigation', {
@@ -519,9 +626,31 @@ describe('Auditor Home', () => {
                 at: '2026-10-01T12:00:00Z',
                 business: 'Delta',
             },
+            {
+                kind: 'visit_sealed',
+                at: '2026-09-30T12:00:00Z',
+                business: 'Epsilon',
+                outcome: 'pass',
+                link: { url: '/auditor/jobs/job_e', method: 'get' },
+            },
+            {
+                kind: 'visit_sealed',
+                at: '2026-09-29T12:00:00Z',
+                business: 'Zeta',
+                outcome: 'fail',
+                link: { url: '/auditor/jobs/job_z', method: 'get' },
+            },
         ];
 
         render(<AuditorHome {...fixture()} activity={activity} />);
+
+        /* A sealed on-site visit links back to its read-only job (#921). */
+        expect(
+            screen.getByRole('link', { name: /Visit sealed · Epsilon/u }),
+        ).toHaveAttribute('href', '/auditor/jobs/job_e');
+        expect(
+            screen.getByRole('link', { name: /Visit sealed · Zeta/u }),
+        ).toHaveTextContent('Fail');
 
         expect(screen.getByText('Filed · Alpha')).toBeInTheDocument();
         expect(screen.getByText('30m ago')).toBeInTheDocument();
@@ -578,7 +707,7 @@ describe('Auditor Home', () => {
         expect(screen.getAllByText('Overdue')).toHaveLength(2);
         expect(screen.getByText('Reassigned to you')).toBeInTheDocument();
         expect(screen.queryByText(/Chantal Rwema/)).not.toBeInTheDocument();
-        expect(screen.getByText('Awaiting co-signature')).toBeInTheDocument();
+        expect(screen.getByText('In dispute window')).toBeInTheDocument();
 
         act(() => {
             vi.advanceTimersByTime(3000);

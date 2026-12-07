@@ -5,8 +5,15 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Application\Environment\EnvironmentIsolation;
+use App\Application\Identity\Contracts\InstitutionalInvestors;
+use App\Application\Identity\GetIdentityContext;
+use App\Application\Identity\GetStaffAccess;
+use App\Application\Primary\AcknowledgeInvestorRisks;
 use App\Application\Primary\Contracts\PrimaryPurchaseIndex;
+use App\Application\Primary\Contracts\RiskAcknowledgements;
 use App\Application\Primary\GetInvestorCart;
+use App\Domain\Identity\IdentityViolation;
+use App\Domain\Operations\CommandRejection;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Middleware;
@@ -52,13 +59,29 @@ class HandleInertiaRequests extends Middleware
             // The Investor app's Cart tab badge; every other page has no cart.
             'cart_count' => fn (): ?int => $request->routeIs('investor.*') && $request->user() !== null
                 ? app(GetInvestorCart::class)->count((int) $request->user()->getAuthIdentifier()) : null,
+            // The institution an Investor invests for, named across the Investor app once approved (QA #826).
+            'investing_for' => fn (): ?string => $this->investingFor($request),
             // The floating "Held for checkout" countdown on every Investor page but the checkout itself,
             // sent on partial reloads too so a change beacon drops a hold released or confirmed elsewhere.
             'checkout_holds' => Inertia::always(fn (): ?array => $this->checkoutHolds($request)),
+            // KYC-R05: the risk statements still to acknowledge, asked once at app open, never inside checkout.
+            'risk_acknowledgement' => fn (): ?array => $this->riskAcknowledgement($request),
+            // Account settings sit outside the console (#618), so staff get their way back to it there, and on the
+            // password check in front of Security (#623).
+            'staff_console' => fn (): ?array => $request->routeIs('profile.edit', 'security.edit', 'appearance.edit', 'password.confirm') && $this->opensConsole($request)
+                ? ['url' => route('staff.dashboard', [], false), 'method' => 'get'] : null,
             'nonLiveEnvironment' => Inertia::always(fn (): ?string => app(EnvironmentIsolation::class)->isIsolated()
                 ? app(EnvironmentIsolation::class)->profile()
                 : null),
         ];
+    }
+
+    /** Whether the signed-in account opens the Admin console, as the launcher decides it (settings routes require sign-in). */
+    private function opensConsole(Request $request): bool
+    {
+        $staff = app(GetStaffAccess::class)->handle((int) $request->user()?->getAuthIdentifier());
+
+        return ($staff['can_open_admin'] ?? false) === true && in_array('admin.open', (array) ($staff['allowed_actions'] ?? []), true);
     }
 
     /**
@@ -81,5 +104,40 @@ class HandleInertiaRequests extends Middleware
             'expires_at' => $hold['expires_at'],
             'link' => ['url' => route('investor.checkout', ['campaign' => $hold['campaign_id'], 'reservation' => $hold['reservation_id']], false), 'method' => 'get'],
         ], $holds)];
+    }
+
+    /** The legal name of the institution the signed-in Investor invests for, on Investor pages only. */
+    private function investingFor(Request $request): ?string
+    {
+        $partyId = $request->routeIs('investor.*') ? $request->user()?->getAttribute('party_id') : null;
+
+        return is_string($partyId) ? (app(InstitutionalInvestors::class)->forParty($partyId)['legal_name'] ?? null) : null;
+    }
+
+    /**
+     * The six risk statements a verified Investor has not yet acknowledged in their current wording
+     * (BRS v3.0 KYC-R05), with the command that acknowledges them all with one tick. Null off the
+     * Investor app, once acknowledged, and for anyone who is not an active, verified Investor.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function riskAcknowledgement(Request $request): ?array
+    {
+        if (! $request->routeIs('investor.*') || $request->user() === null) {
+            return null;
+        }
+        $partyId = $request->user()->getAttribute('party_id');
+        if (is_string($partyId) && app(RiskAcknowledgements::class)->current($partyId)) {
+            return null;
+        }
+        $userId = (int) $request->user()->getAuthIdentifier();
+        try {
+            $risks = app(AcknowledgeInvestorRisks::class)->read($userId, null);
+        } catch (IdentityViolation|CommandRejection) {
+            return null;
+        }
+
+        return [...$risks, 'identity_context_revision' => (int) app(GetIdentityContext::class)->handle($userId)['context_revision'],
+            'action' => ['url' => route('investor.risks.acknowledge', absolute: false), 'method' => 'post']];
     }
 }

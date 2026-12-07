@@ -90,7 +90,7 @@ test('an empty platform shows zero figures, empty queues and every untracked fig
             // An analyst cannot review applications, so the queue is not read at all.
             ->where('attention', [['key' => 'applications_pending', 'count' => null, 'link' => null], ['key' => 'kyc_awaiting', 'count' => 0, 'link' => null],
                 ['key' => 'notes_late', 'count' => null, 'link' => null], ['key' => 'notes_default_risk', 'count' => null, 'link' => null],
-                ['key' => 'frozen_accounts', 'count' => 0, 'link' => null]])
+                ['key' => 'frozen_accounts', 'count' => 0, 'link' => null], ['key' => 'complaints_late', 'count' => null, 'link' => null]])
             ->where('breaks', null)->where('portfolio_health', ['total' => 0, 'healthy' => ['count' => 0, 'pct' => 0], 'watch' => ['count' => 0, 'pct' => 0], 'distressed' => null])->missing('activity')->where('sector_exposure', [])->where('collections', null)
             ->where('capital_raised', ['from' => null, 'to' => null, 'grain' => 'year', 'bars' => []])
             ->where('funnel', array_map(fn (string $stage): array => ['stage' => $stage, 'count' => in_array($stage, ['submitted', 'matured'], true) ? null : 0, 'width_pct' => 0],
@@ -192,7 +192,7 @@ test('the lifecycle places each published campaign where it sits now', function 
 test('the queues count applications waiting, submissions awaiting review and disbursements automatic payment has not queued', function (): void {
     $fixture = AuditSealingFixture::ready();
     AuditSealingFixture::seal($fixture);
-    AuditSealingFixture::cosign($fixture);
+    AuditSealingFixture::publish($fixture);
     $application = $fixture['application'];
     boardSubmission(User::factory()->create(['name' => 'Aline Uwase', 'party_id' => Party::factory()]));
     DisbursementFixture::funded();
@@ -255,7 +255,7 @@ test('the Payments badge counts ready, held and legacy awaiting disbursements, n
 test('the API mirror withholds pending application details from staff without applications.review', function (): void {
     $fixture = AuditSealingFixture::ready();
     AuditSealingFixture::seal($fixture);
-    AuditSealingFixture::cosign($fixture);
+    AuditSealingFixture::publish($fixture);
 
     Sanctum::actingAs(boardStaff(['compliance']), ['staff:dashboard:read']);
     $this->getJson('/api/v1/staff/dashboard')->assertOk()

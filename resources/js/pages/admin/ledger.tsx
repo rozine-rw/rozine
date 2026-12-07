@@ -1,3 +1,4 @@
+import type { CancelToken } from '@inertiajs/core';
 import { Link, router } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import { AdminFrame } from '@/components/admin/admin-frame';
@@ -10,6 +11,7 @@ import {
     ShowMoreLink,
     TableCard,
 } from '@/components/admin/ui';
+import { useSearchAsYouType } from '@/hooks/use-search-as-you-type';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatCount, formatRwfShort } from '@/lib/rozine/format';
 import { cn } from '@/lib/utils';
@@ -21,30 +23,40 @@ const GRID =
 /**
  * The ledger (design Finance → Ledger & payouts, T1650–1688): every money movement, newest first,
  * searchable by type, party or reference, paged back fifty at a time. Each row opens its postings.
- * A search starts again from the newest page with no entry open. Read-only.
+ * A search starts again from the newest page with no entry open. Entries are never edited; staff
+ * holding `ledger.correct` post a linked correction from the open entry (#814).
  */
 export default function AdminLedger(props: AdminLedgerProps) {
     const { t } = useTranslation();
 
+    const runSearch = (
+        q: string,
+        onCancelToken: (token: CancelToken) => void,
+    ) =>
+        router.reload({
+            data: { q, entry: undefined, limit: undefined, before: undefined },
+            onCancelToken,
+        });
+    const typing = useSearchAsYouType(props.search, runSearch);
     const search = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        router.reload({
-            data: {
-                q: new FormData(event.currentTarget).get('q'),
-                entry: undefined,
-                limit: undefined,
-                before: undefined,
-            },
-        });
+        const term = new FormData(event.currentTarget).get('q');
+
+        typing.submit(typeof term === 'string' ? term : '');
     };
 
     return (
         <AdminFrame
             section="ledger"
             {...props}
+            searchable={false}
             overlay={
                 props.entry && (
-                    <EntryDrawer key={props.entry.id} entry={props.entry} />
+                    <EntryDrawer
+                        key={props.entry.id}
+                        entry={props.entry}
+                        viewer={props.viewer}
+                    />
                 )
             }
         >
@@ -53,7 +65,10 @@ export default function AdminLedger(props: AdminLedgerProps) {
                 minWidth="min-w-[820px]"
                 className="shadow-[0_1px_2px_rgba(16,32,58,.04),0_14px_30px_-24px_rgba(16,32,58,.28)]"
                 footer={
-                    (props.more || props.older || props.newest) && (
+                    (props.more ||
+                        props.older ||
+                        props.newer ||
+                        props.newest) && (
                         <>
                             {props.more && (
                                 <ShowMoreLink link={props.more}>
@@ -65,6 +80,11 @@ export default function AdminLedger(props: AdminLedgerProps) {
                             {props.older && (
                                 <ShowMoreLink link={props.older}>
                                     {t('admin.ledger.older')}
+                                </ShowMoreLink>
+                            )}
+                            {props.newer && (
+                                <ShowMoreLink link={props.newer}>
+                                    {t('admin.ledger.newer')}
                                 </ShowMoreLink>
                             )}
                             {props.newest && (
@@ -120,6 +140,7 @@ export default function AdminLedger(props: AdminLedgerProps) {
                                 type="search"
                                 name="q"
                                 defaultValue={props.search}
+                                onChange={typing.onChange}
                                 aria-label={t('admin.ledger.search_label')}
                                 placeholder={t(
                                     'admin.ledger.search_placeholder',
@@ -177,13 +198,13 @@ export default function AdminLedger(props: AdminLedgerProps) {
                         </span>
                         <span
                             role="cell"
-                            className="truncate text-[12px] text-rz-ink"
+                            className="min-w-0 text-[12px] [overflow-wrap:anywhere] text-rz-ink"
                         >
                             {row.from} → {row.to}
                         </span>
                         <span
                             role="cell"
-                            className="truncate text-[11.5px] text-rz-body"
+                            className="min-w-0 text-[11.5px] [overflow-wrap:anywhere] text-rz-body"
                         >
                             {row.reference}
                         </span>

@@ -10,7 +10,6 @@
             "kind": "monthly",
             "business": "Kivu Coffee Roasters",
             "district": "Gasabo",
-            "distance_km": "8.8",
             "month": "2026-09-01",
             "deadline": {
                 "due_at": "2026-10-07T21:59:59Z"
@@ -26,6 +25,42 @@
             },
             {
                 "key": "count",
+                "state": "done"
+            },
+            {
+                "key": "cash_sales",
+                "state": "done"
+            },
+            {
+                "key": "costs",
+                "state": "done"
+            },
+            {
+                "key": "drawings",
+                "state": "done"
+            },
+            {
+                "key": "loans",
+                "state": "done"
+            },
+            {
+                "key": "differences",
+                "state": "done"
+            },
+            {
+                "key": "staff",
+                "state": "done"
+            },
+            {
+                "key": "expiries",
+                "state": "done"
+            },
+            {
+                "key": "loan_use",
+                "state": "done"
+            },
+            {
+                "key": "changes",
                 "state": "done"
             },
             {
@@ -115,7 +150,7 @@
                 "assignment.decline",
                 "conflict.declare"
             ],
-            "radius_km": 30,
+            "coverage": null,
             "flash_hours": 24,
             "eligible": [
                 {
@@ -127,7 +162,6 @@
                     "sector": "logistics",
                     "district": "Gasabo",
                     "offered_at": "2026-10-03T14:00:00Z",
-                    "distance_km": "11.2",
                     "requested": {
                         "currency": "RWF",
                         "amount": "51200000"
@@ -164,7 +198,8 @@
                         "conflict.declare"
                     ],
                     "deadline": null,
-                    "reassigned_from": null
+                    "reassigned_from": null,
+                    "independence": null
                 }
             ],
             "assigned": [],

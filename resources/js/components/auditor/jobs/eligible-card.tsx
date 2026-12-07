@@ -1,9 +1,12 @@
 import { Link } from '@inertiajs/react';
+import { useState } from 'react';
 import { useAgo } from '@/components/auditor/clock';
 import { useAuditorCommands } from '@/components/auditor/commands';
 import { useJobCommands } from '@/components/auditor/job-commands';
 import { OfferAccept } from '@/components/auditor/jobs/offer-accept';
 import { compactRwf } from '@/components/auditor/money';
+import { IndependenceSheet } from '@/components/auditor/sheets/independence-sheet';
+import type { IndependencePayload } from '@/components/auditor/sheets/independence-sheet';
 import { SectorTile, StatTile, StatusPill } from '@/components/auditor/ui';
 import { useTranslation } from '@/hooks/use-translation';
 import type { DeclineReason, EligibleJob, ServerOption } from '@/types/auditor';
@@ -40,14 +43,25 @@ export function EligibleCard({
         decline: { route: job.actions.decline, options: declineOptions },
     });
 
+    const [declaring, setDeclaring] = useState(false);
+    const send = (independence: IndependencePayload | null) =>
+        center.send(
+            {
+                name: 'assignment.accept',
+                business: job.business,
+                route: job.actions.accept,
+                scope: job.allowed_actions,
+                payload: {
+                    assignment_id: job.id,
+                    expected_revision: job.revision,
+                    ...(independence === null ? {} : { independence }),
+                },
+            },
+            { onCompleted: () => setDeclaring(false) },
+        );
+    /* Accepting first asks for the partner's independence declaration, or their one tick. */
     const accept = () =>
-        center.send({
-            name: 'assignment.accept',
-            business: job.business,
-            route: job.actions.accept,
-            scope: job.allowed_actions,
-            payload: { assignment_id: job.id, expected_revision: job.revision },
-        });
+        job.independence === null ? send(null) : setDeclaring(true);
 
     return (
         <article
@@ -70,14 +84,10 @@ export function EligibleCard({
                     </span>
                     <span className="shrink-0 text-right">
                         <span className="block text-[10.5px] font-bold text-rz-slate uppercase">
-                            {t('auditor.jobs.distance')}
+                            {t('auditor.jobs.district')}
                         </span>
                         <span className="block text-[14px] font-bold text-rz-ink">
-                            {job.distance_km === null
-                                ? NO_FIGURE
-                                : t('auditor.jobs.km', {
-                                      distance: job.distance_km,
-                                  })}
+                            {job.district}
                         </span>
                     </span>
                 </span>
@@ -88,30 +98,41 @@ export function EligibleCard({
                 >
                     {t(`auditor.jobs.kind_${job.kind}`)}
                 </StatusPill>
-                <div className="mt-3 flex gap-2">
-                    <StatTile
-                        label={t('auditor.jobs.requested')}
-                        value={
-                            job.requested === null
-                                ? NO_FIGURE
-                                : compactRwf(job.requested)
-                        }
-                    />
-                    <StatTile
-                        label={t('auditor.jobs.dscr')}
-                        value={job.dscr === null ? NO_FIGURE : `${job.dscr}×`}
-                    />
-                    <StatTile
-                        label={t('auditor.jobs.term')}
-                        value={
-                            job.term_months === null
-                                ? NO_FIGURE
-                                : t('auditor.jobs.term_months', {
-                                      months: job.term_months,
-                                  })
-                        }
-                    />
-                </div>
+                {/* With no raise submitted there are no figures to show, so the card says so instead of three dashes. */}
+                {job.requested === null &&
+                job.dscr === null &&
+                job.term_months === null ? (
+                    <p className="mt-3 text-[12px] leading-[1.5] text-rz-secondary">
+                        {t('auditor.file.no_raise')}
+                    </p>
+                ) : (
+                    <div className="mt-3 flex gap-2">
+                        <StatTile
+                            label={t('auditor.jobs.requested')}
+                            value={
+                                job.requested === null
+                                    ? NO_FIGURE
+                                    : compactRwf(job.requested)
+                            }
+                        />
+                        <StatTile
+                            label={t('auditor.jobs.dscr')}
+                            value={
+                                job.dscr === null ? NO_FIGURE : `${job.dscr}×`
+                            }
+                        />
+                        <StatTile
+                            label={t('auditor.jobs.term')}
+                            value={
+                                job.term_months === null
+                                    ? NO_FIGURE
+                                    : t('auditor.jobs.term_months', {
+                                          months: job.term_months,
+                                      })
+                            }
+                        />
+                    </div>
+                )}
                 <span className="mt-2.5 block text-[11.5px] font-bold text-rz-ink">
                     {t('auditor.jobs.view_file')}
                 </span>
@@ -130,6 +151,23 @@ export function EligibleCard({
                 <div className="mt-2.5">{commands.links}</div>
             )}
             {commands.sheet}
+            {declaring && job.independence !== null && (
+                <IndependenceSheet
+                    business={job.business}
+                    independence={job.independence}
+                    busy={center.busy}
+                    onAccept={send}
+                    onConflict={
+                        commands.openConflict === null
+                            ? null
+                            : () => {
+                                  setDeclaring(false);
+                                  commands.openConflict?.();
+                              }
+                    }
+                    onClose={() => setDeclaring(false)}
+                />
+            )}
         </article>
     );
 }

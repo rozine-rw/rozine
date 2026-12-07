@@ -6,8 +6,10 @@ use App\Application\Business\Contracts\BusinessCampaignStore;
 use App\Models\BusinessApplicationRelease;
 use App\Models\BusinessCampaign;
 use App\Models\BusinessExposureReservation;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\AuditSealingFixture;
 use Tests\Support\BusinessCreditFactsFixture;
 
@@ -15,7 +17,7 @@ beforeEach(function (): void {
     $this->freezeSecond();
     $this->fixture = AuditSealingFixture::ready();
     AuditSealingFixture::seal($this->fixture);
-    AuditSealingFixture::cosign($this->fixture);
+    AuditSealingFixture::publish($this->fixture);
     $this->store = app(BusinessCampaignStore::class);
     $this->release = fn (?string $request = null): array => $this->store->release($this->fixture['audit']['staff']->id,
         $this->fixture['application']->id, 0, 'Verified current release gates.', $request ?? (string) Str::uuid());
@@ -73,4 +75,21 @@ it('rolls back publication on an insertion failure and permits retrying the same
         Event::forget($event);
     }
     expect(BusinessCampaign::query()->count())->toBe(0)->and(($this->publish)($request)['code'])->toBe('LISTING_PUBLISHED');
+});
+
+it('refuses a first raise until the business has chosen its map visibility (BRS v4.1 MAP-R01)', function (): void {
+    DB::table('business_profiles')->where('id', $this->fixture['audit']['business'])->update(['map_visibility' => null, 'map_visibility_set_at' => null]);
+    ($this->release)();
+    $user = $this->fixture['audit']['authority']['users'][0];
+    $path = '/business/'.$this->fixture['audit']['business'].'/applications/'.$this->fixture['application']->id.'/publish';
+
+    $this->actingAs($user)->get($path)->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page->where('allowed_actions', [])
+            ->where('map', ['required' => true, 'visibility' => null, 'save' => ['url' => '/business/'.$this->fixture['audit']['business'].'/profile/map', 'method' => 'put']]));
+    expect(($this->publish)()['code'])->toBe('MAP_VISIBILITY_REQUIRED')
+        ->and(BusinessCampaign::query()->count())->toBe(0);
+
+    $this->put('/business/'.$this->fixture['audit']['business'].'/profile/map', ['map_visibility' => 'hidden'])->assertSessionHasNoErrors();
+    $this->get($path)->assertInertia(fn (Assert $page): Assert => $page->where('allowed_actions', ['application.publish'])->where('map.visibility', 'hidden'));
+    expect(($this->publish)()['code'])->toBe('LISTING_PUBLISHED');
 });

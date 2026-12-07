@@ -25,8 +25,18 @@ it('installs the wallet supertype behind an in-flight posting without blocking i
     $businessWithdrawals = require database_path('migrations/2026_10_14_104058_create_business_wallet_withdrawals.php');
     $platformFee = require database_path('migrations/2026_10_16_161905_add_platform_fee_to_disbursements.php');
     $automaticDisbursement = require database_path('migrations/2026_10_16_180415_disburse_funded_campaigns_automatically.php');
+    // The secondary market rewrites the ledger's kind constraints, so it comes off first and goes back last.
+    // Servicing payouts reference Business repayments and rebind the ledger kinds after the secondary market, so they come off before it and go back after it.
+    $servicingPayouts = require database_path('migrations/2026_11_14_120000_create_servicing_payouts.php');
+    $disbursementPayouts = require database_path('migrations/2026_11_19_180000_add_disbursement_payout_entries.php');
+    $concurrentReservations = require database_path('migrations/2026_11_19_200000_allow_concurrent_secondary_reservations.php');
+    // Ledger corrections rebind the ledger kinds last, so they come off first and go back last.
+    $ledgerCorrections = require database_path('migrations/2026_12_03_190000_add_ledger_corrections.php');
+    // The sale proceeds wallet rebinds the ledger kinds after ledger corrections, so it comes off first and goes back last.
+    $saleProceeds = require database_path('migrations/2026_12_05_040000_add_sale_proceeds_wallet.php');
+    $secondaryMarket = require database_path('migrations/2026_11_11_060000_create_secondary_market_tables.php');
     $restore = function () use ($migration, $ownerGuard, $businessDeposits, $businessRepayments, $businessWithdrawals, $platformFee,
-        $automaticDisbursement): void {
+        $automaticDisbursement, $secondaryMarket, $servicingPayouts, $disbursementPayouts, $concurrentReservations, $ledgerCorrections, $saleProceeds): void {
         if (! Schema::hasTable('business_wallets')) {
             $migration->up();
         }
@@ -36,7 +46,19 @@ it('installs the wallet supertype behind an in-flight posting without blocking i
         $businessWithdrawals->up();
         $platformFee->up();
         $automaticDisbursement->up();
+        $secondaryMarket->up();
+        $servicingPayouts->up();
+        $disbursementPayouts->up();
+        $concurrentReservations->up();
+        $ledgerCorrections->up();
+        $saleProceeds->up();
     };
+    $saleProceeds->down();
+    $ledgerCorrections->down();
+    $concurrentReservations->down();
+    $disbursementPayouts->down();
+    $servicingPayouts->down();
+    $secondaryMarket->down();
     $automaticDisbursement->down();
     $platformFee->down();
     $businessWithdrawals->down();

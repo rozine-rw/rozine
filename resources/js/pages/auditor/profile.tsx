@@ -14,13 +14,16 @@ import {
     PendingSection,
     SecuritySection,
     TelemetrySection,
+    ADDRESS_ERROR_FIELDS,
 } from '@/components/auditor/profile/account-sections';
 import { AccreditationSection } from '@/components/auditor/profile/accreditation-section';
 import { AvailabilitySection } from '@/components/auditor/profile/availability-section';
 import { EarningsSection } from '@/components/auditor/profile/earnings-section';
 import { IdentityCard } from '@/components/auditor/profile/identity-card';
+import { IndependenceSection } from '@/components/auditor/profile/independence-section';
 import { COLUMN } from '@/components/auditor/tab-columns';
 import { DIVIDER } from '@/components/auditor/ui';
+import { DeleteAccountRow } from '@/components/delete-user';
 import { Icon } from '@/components/rozine/icon';
 import type { IconName } from '@/components/rozine/icon';
 import { useTranslation } from '@/hooks/use-translation';
@@ -28,13 +31,14 @@ import { useWide } from '@/lib/investor/use-wide';
 import { cn } from '@/lib/utils';
 import type { AuditorProfileProps, ProfileSection } from '@/types/auditor';
 
-/** The design's nine Profile rows (Auditor.dc.html L3528–3536), in its order. */
+/** The design's nine Profile rows (Auditor.dc.html L3528–3536), in its order, with Independence (4 Dec 2026). */
 const SECTIONS: { key: ProfileSection; icon: IconName }[] = [
     { key: 'earnings', icon: 'trend-up' },
     { key: 'contact', icon: 'person' },
     { key: 'accreditation', icon: 'graduation' },
     { key: 'payout', icon: 'bank' },
     { key: 'availability', icon: 'pin' },
+    { key: 'independence', icon: 'shield' },
     { key: 'telemetry', icon: 'bar-chart' },
     { key: 'security', icon: 'lock' },
     { key: 'learn', icon: 'books' },
@@ -48,6 +52,7 @@ const PHONE_ORDER: ProfileSection[] = [
     'accreditation',
     'payout',
     'availability',
+    'independence',
     'telemetry',
     'learn',
     'security',
@@ -82,15 +87,24 @@ export default function AuditorProfile(props: AuditorProfileProps) {
     );
     const sections: Record<ProfileSection, ReactNode> = {
         earnings: <EarningsSection earnings={props.earnings} />,
-        contact: <ContactSection contact={props.contact} />,
+        contact: (
+            <ContactSection
+                contact={props.contact}
+                provinces={props.provinces}
+                revision={props.availability.revision}
+                districts={props.availability.districts}
+            />
+        ),
         accreditation,
         payout: <PendingSection kind="payout" />,
         availability: (
             <AvailabilitySection
                 availability={props.availability}
                 standing={props.standing}
+                provinces={props.provinces}
             />
         ),
+        independence: <IndependenceSection declarations={props.independence} />,
         telemetry: (
             <TelemetrySection
                 onTimePct={props.on_time_pct}
@@ -98,13 +112,21 @@ export default function AuditorProfile(props: AuditorProfileProps) {
             />
         ),
         security: (
-            <SecuritySection
-                security={props.security}
-                settings={props.links.security_settings}
-            />
+            <>
+                <SecuritySection
+                    security={props.security}
+                    settings={props.links.security_settings}
+                />
+                <DeleteAccountRow />
+            </>
         ),
         learn: <AcademySection />,
-        legal: <LegalSection engagement={props.engagement} />,
+        legal: (
+            <LegalSection
+                engagement={props.engagement}
+                documents={props.legal_documents}
+            />
+        ),
     };
 
     return (
@@ -189,7 +211,12 @@ export default function AuditorProfile(props: AuditorProfileProps) {
                         <div className="rz-scroll px-5 lg:flex-1 lg:overflow-y-auto lg:px-[18px] lg:pt-[18px]">
                             <AuditorCommandNotice
                                 placement="page"
-                                shown={['licence', 'expires_on', 'certificate']}
+                                shown={[
+                                    'licence',
+                                    'expires_on',
+                                    'certificate',
+                                    ...ADDRESS_ERROR_FIELDS,
+                                ]}
                                 className="mt-4 lg:mt-0 lg:mb-4"
                             />
                             {wide ? (

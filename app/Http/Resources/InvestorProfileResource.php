@@ -19,23 +19,26 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * account can be verified, the section offers the link form with its banks and an unlink action
  * on each account; elsewhere neither is offered. Statements lists a monthly wallet
  * statement for each month with wallet activity, opening the wallet statement PDF for that month; a
- * month not yet over is marked open. There is no annual summary yet. Rozine Plus, the help center's
- * answers, the terms and the privacy note have no approved content yet and show their empty state. The
+ * month not yet over is marked open. There is no annual summary yet. Rozine Plus has no approved
+ * content yet and shows its empty state. On the Terms, Privacy Notice or Disclaimers section,
+ * `legal_document` is that document's current wording, read in place; elsewhere it is null. The
  * help center's support chat is real: it lists the Investor's complaints with their reference, clocks and
  * conversation (BRS v2.0 CMP-R03), offers a reply on each one not yet resolved, and opens a new one. The verification link opens the
- * verification flow, or the verified page once the identity is verified.
+ * verification flow, or the verified page once the identity is verified. On the Automatic investing
+ * section (Auto-Deploy for an institution, BRS v4.1 INV-R04), `automation` holds the settings in force,
+ * the sectors to choose from, "Get my money back" and the newest automatic commitments; elsewhere null.
  */
 class InvestorProfileResource extends JsonResource
 {
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
-        /** @var array{section: string, name: string, email: string, member_since: string, kyc: string, investor_type: string, methods: list<array<string, mixed>>, document: array{id_type: string, id_number: string}|null, two_factor: bool, login_alerts: bool, statement_months: list<string>, complaints: list<array{id: string, reference: string, status: string, opened_at: string, acknowledge_by: string, resolve_by: string, messages: list<array<string, mixed>>}>, linkable: bool, banks: list<array{code: string, name: string}>} $data */
+        /** @var array{section: string, legal_document: array{key: string, title: string, version: string, sha256: string, html: string}|null, name: string, email: string, member_since: string, kyc: string, investor_type: string, methods: list<array<string, mixed>>, document: array{id_type: string, id_number: string}|null, two_factor: bool, login_alerts: bool, statement_months: list<string>, complaints: list<array{id: string, reference: string, status: string, opened_at: string, acknowledge_by: string, resolve_by: string, messages: list<array<string, mixed>>}>, linkable: bool, banks: list<array{code: string, name: string}>, automation?: array<string, mixed>|null, nearby?: array{enabled: bool, wording_version: string, given_at: string|null}|null} $data */
         $data = $this->resource;
         $verified = $data['kyc'] === 'verified';
         $profile = fn (array $query = []): array => self::link('investor.profile', $query);
 
-        return ['section' => $data['section'],
+        return ['section' => $data['section'], 'legal_document' => $data['legal_document'],
             'identity' => ['name' => $data['name'], 'email' => $data['email'], 'investor_type' => $data['investor_type'], 'kyc' => $data['kyc'],
                 'member_since' => $data['member_since']],
             'personal' => ['name' => $data['name'], 'email' => $data['email'], 'phone' => null, 'id_type' => $data['document']['id_type'] ?? null,
@@ -47,15 +50,25 @@ class InvestorProfileResource extends JsonResource
             'support' => ['open' => ['url' => route('investor.complaints.store', [], false), 'method' => 'post'],
                 'complaints' => array_map(fn (array $complaint): array => [...$complaint, 'reply' => $complaint['status'] === 'resolved' ? null
                     : ['url' => route('investor.complaints.reply', ['complaint' => $complaint['id']], false), 'method' => 'post']], $data['complaints'])],
+            // BRS v4.1 INV-R11: each standby still waiting can be cancelled in one tap.
+            'automation' => ($data['automation'] ?? null) === null ? null : [...$data['automation'],
+                'standby' => array_map(fn (array $standby): array => [...$standby, 'cancel' => ['url' => route('investor.profile.standby_cancel', ['standby' => $standby['id']], false),
+                    'method' => 'post']], $data['automation']['standby'] ?? [])],
+            // BRS v4.1 MAP-R04: the nearby alerts switch, on Profile › Notifications only.
+            'nearby' => ($data['nearby'] ?? null) === null ? null : [...$data['nearby'],
+                'save' => ['url' => route('investor.nearby.choose', [], false), 'method' => 'put'],
+                'locations' => ['url' => route('investor.nearby.locations', [], false), 'method' => 'get']],
             'statements' => ['annual' => null, 'monthly' => array_map(fn (string $month): array => self::monthly($month), $data['statement_months'])],
             'links' => ['deals' => self::link('investor.deals'), 'portfolio' => self::link('investor.portfolio'), 'market' => self::link('investor.market'), 'cart' => self::link('investor.cart'), 'profile' => $profile(),
                 'wallet' => $verified ? self::link('investor.wallet') : null, 'notifications' => null, 'launcher' => self::link('dashboard'),
                 'overview' => $profile(), 'personal' => $profile(['section' => 'personal']), 'plan' => $profile(['section' => 'plan']),
                 'security' => $profile(['section' => 'security']), 'linked' => $profile(['section' => 'linked']), 'statements' => $profile(['section' => 'statements']),
                 'help' => $profile(['section' => 'help']), 'terms' => $profile(['section' => 'terms']), 'privacy' => $profile(['section' => 'privacy']),
-                'automation' => $profile(['section' => 'automation']), 'verification' => self::link($verified ? 'investor.verified' : 'investor.verification'),
+                'disclaimers' => $profile(['section' => 'disclaimers']),
+                'automation' => $profile(['section' => 'automation']), 'alerts' => $profile(['section' => 'alerts']), 'verification' => self::link($verified ? 'investor.verified' : 'investor.verification'),
                 'security_settings' => self::link('security.edit')],
-            'actions' => ['link_account' => $data['linkable'] ? ['url' => route('investor.profile.link', [], false), 'method' => 'post'] : null, 'logout' => ['url' => route('logout', [], false), 'method' => 'post']]];
+            'actions' => ['link_account' => $data['linkable'] ? ['url' => route('investor.profile.link', [], false), 'method' => 'post'] : null, 'logout' => ['url' => route('logout', [], false), 'method' => 'post'],
+                'save_automation' => ['url' => route('investor.profile.automation', [], false), 'method' => 'post']]];
     }
 
     /**

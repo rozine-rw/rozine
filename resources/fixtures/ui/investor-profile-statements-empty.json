@@ -2,6 +2,7 @@
     "component": "investor/profile",
     "props": {
         "section": "statements",
+        "legal_document": null,
         "identity": {
             "name": "Robert Mugisha",
             "email": "robert.m@example.rw",
@@ -150,12 +151,24 @@
                 "url": "/preview/investor-profile-privacy",
                 "method": "get"
             },
+            "disclaimers": {
+                "url": "/preview/investor-profile-disclaimers",
+                "method": "get"
+            },
             "verification": {
                 "url": "/preview/investor-verification",
                 "method": "get"
             },
             "security_settings": {
                 "url": "/preview/investor-profile-security",
+                "method": "get"
+            },
+            "automation": {
+                "url": "/preview/investor-profile-automation",
+                "method": "get"
+            },
+            "alerts": {
+                "url": "/preview/investor-profile-alerts",
                 "method": "get"
             }
         },
@@ -167,7 +180,13 @@
             "logout": {
                 "url": "/preview/investor-login",
                 "method": "post"
+            },
+            "save_automation": {
+                "url": "/preview/investor-profile-automation",
+                "method": "post"
             }
-        }
+        },
+        "automation": null,
+        "nearby": null
     }
 }

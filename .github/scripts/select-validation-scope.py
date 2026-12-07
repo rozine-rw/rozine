@@ -2,6 +2,7 @@
 """Select POC/full execution, or reuse fresh GitHub evidence for the exact tree."""
 
 import datetime
+import contextlib
 import contextvars
 import copy
 import io
@@ -15,7 +16,7 @@ import threading
 import time
 import zipfile
 from collections.abc import Mapping
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, as_completed, wait
 from pathlib import Path
 
 from poc_validation import POC_JOBS, POC_STEPS, STATIC_JOB, static_evidence, catalog_evidence
@@ -23,7 +24,8 @@ from poc_validation import POC_JOBS, POC_STEPS, STATIC_JOB, static_evidence, cat
 FULL_JOBS = [
     "Board sync offline tests", "PHP 8.5 quality gate", "TypeScript/React quality gate",
     "PostgreSQL concurrency lane", "PHP gate negative controls", "Deployment admission negative controls",
-    *[f"PHP 8.5 tests (shard {shard}/4)" for shard in range(1, 5)],
+    *[f"PHP 8.5 tests (shard {shard}/8)" for shard in range(1, 9)],
+    *[f"PostgreSQL concurrency lane (shard {shard}/4)" for shard in range(1, 5)],
     *[f"PHP negative controls ({group})" for group in ["architecture", "business", "auditor", "coverage"]],
 ]
 REUSE_JOBS = ["Select CI scope", "Board sync offline tests", "Reuse POC validation evidence"]
@@ -38,11 +40,97 @@ MAX_EVIDENCE_BYTES = 1024 * 1024
 # Maximum wait only: the current native job and combined POC budget can shorten it.
 FOLLOWER_PUBLICATION_WAIT_SECONDS = 300
 FOLLOWER_PUBLICATION_CLEANUP_SECONDS = 60
+# Failed peers older than this are not scanned for a matching tree. Every scanned
+# peer costs an identity download plus native reads, and the workflow token's
+# hourly API budget fits only about one 30-day scan once ~340 runs have failed.
+FAILED_PEER_WINDOW = datetime.timedelta(days=3)
 _follower_read_deadline = contextvars.ContextVar("follower_read_deadline", default=None)
 _recovery_read_deadline = contextvars.ContextVar("recovery_read_deadline", default=None)
 _follower_publication_deadlines = {}
 _lookup_counts = {}
 _lookup_counts_lock = threading.Lock()
+_commit_reads = contextvars.ContextVar("commit_reads", default=None)
+
+
+class ImmutableCommitReads:
+    """Single-flight immutable Git objects for one selection, never native run state."""
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.reads = {}
+
+    def read(self, repository, sha):
+        deadlines = [(value, reason) for value, reason in
+                     ((_follower_read_deadline.get(), "follower_decision_publication_timeout"),
+                      (_recovery_read_deadline.get(), "recovery_evidence_lookup_timeout")) if value is not None]
+        deadline, reason = min(deadlines) if deadlines else (None, None)
+        if deadline is not None and time.monotonic() >= deadline:
+            raise CoordinationRefusal(reason)
+        key = (repository, sha)
+        with self.lock:
+            owner = key not in self.reads
+            future = self.reads.setdefault(key, Future())
+        if owner:
+            try:
+                future.set_result(api(f"repos/{repository}/git/commits/{sha}"))
+            except BaseException as error:
+                future.set_exception(error)
+        try:
+            result = future.result(timeout=None if deadline is None else max(0, deadline - time.monotonic()))
+        except TimeoutError:
+            if deadline is not None and time.monotonic() >= deadline:
+                raise CoordinationRefusal(reason) from None
+            raise
+        if deadline is not None and time.monotonic() >= deadline:
+            raise CoordinationRefusal(reason)
+        return copy.deepcopy(result)
+
+
+def immutable_commit(repository, sha):
+    reads = _commit_reads.get()
+    return reads.read(repository, sha) if reads is not None else api(f"repos/{repository}/git/commits/{sha}")
+
+
+def historical_identities(repository, runs, inventory, blocking_tree=None):
+    """Keep four readers busy without batch barriers; consume results in history order.
+
+    With ``blocking_tree``, a peer whose natively verified tree differs is returned
+    after its proof and commit checks, without its job and attempt reads: only a
+    peer on the same tree can block, so those reads cannot change the decision."""
+    readers = ThreadPoolExecutor(max_workers=4)
+    pending, ready = {}, {}
+    remaining = iter(enumerate(runs))
+    next_result = 0
+
+    def submit():
+        item = next(remaining, None)
+        if item is not None:
+            index, run = item
+            artifact = inventory[f"ci-coordination-identity-{run['id']}-{run['run_attempt']}"]
+            context = contextvars.copy_context()
+            pending[readers.submit(context.run, coordination_identity, repository, run, artifact=artifact,
+                                   blocking_tree=blocking_tree)] = (index, run)
+
+    try:
+        for _ in range(4):
+            submit()
+        while pending:
+            done, _ = wait(pending, return_when=FIRST_COMPLETED)
+            for future in done:
+                index, run = pending.pop(future)
+                ready[index] = (run, future)
+            # Admit only in the original order, including refusals. Completed later
+            # reads may refill the bounded pool while an earlier read is still slow.
+            while next_result in ready:
+                run, future = ready.pop(next_result)
+                yield run, future.result()
+                next_result += 1
+            for _ in done:
+                submit()
+    finally:
+        for future in pending:
+            future.cancel()
+        readers.shutdown(wait=True, cancel_futures=True)
 
 
 def count_lookup(name, amount=1):
@@ -74,7 +162,7 @@ class PreflightPublicationPending(PublicationPending):
 
 
 class CoordinationArtifactIndex(dict):
-    """Complete identity descriptors and per-run sizes from one inventory."""
+    """Complete identity descriptors and per-run sizes for pinned failed runs."""
 
     def __init__(self):
         super().__init__()
@@ -130,11 +218,35 @@ def report_api_failure(error):
             "returncode": code if type(code) is int and abs(code) < 2 ** 31 else None,
             "stderr_truncated": truncated,
         }, sort_keys=True))
+        return category
     except (OSError, ValueError, TypeError, AttributeError):
-        pass
+        return None
 
 
-def command(*args, timeout=45, binary=False):
+_api_token_override = None
+ARCHIVE_RETRY_SECONDS = 3
+
+
+def server_error(error):
+    """Whether a failed gh read ended on a GitHub 5xx response."""
+    detail = error.stderr.decode(errors="replace") if isinstance(error.stderr, bytes) else error.stderr or ""
+    explicit = re.findall(r"\(HTTP (5[0-9]{2})\)", detail)
+    statuses = re.findall(r"^< HTTP/\S+ ([1-5][0-9]{2})", detail, re.MULTILINE)
+    last = explicit[-1] if explicit else statuses[-1] if statuses else ""
+    return last.startswith("5")
+
+
+def fallback_api_token():
+    """The job token to use once the CI App token's own hourly limit is spent.
+
+    Both tokens are read-only for this workflow, so switching changes only
+    whose rate limit pays for the same reads, never what the reads prove.
+    """
+    fallback = os.environ.get("GH_FALLBACK_TOKEN", "")
+    return fallback if fallback and fallback != os.environ.get("GH_TOKEN", "") else None
+
+
+def command(*args, timeout=45, binary=False, _archive_retried=False):
     deadlines = [(value, reason) for value, reason in
                  ((_follower_read_deadline.get(), "follower_decision_publication_timeout"),
                   (_recovery_read_deadline.get(), "recovery_evidence_lookup_timeout")) if value is not None]
@@ -144,17 +256,36 @@ def command(*args, timeout=45, binary=False):
         if remaining <= 0:
             raise CoordinationRefusal(deadline_reason)
         timeout = min(timeout, remaining)
-    options = {"env": {**os.environ, "GH_DEBUG": "api"}} if args[:2] == ("gh", "api") else {}
+    global _api_token_override
+    options = {}
     if args[:2] == ("gh", "api"):
+        environment = {**os.environ, "GH_DEBUG": "api"}
+        if _api_token_override is not None:
+            environment["GH_TOKEN"] = _api_token_override
+        options = {"env": environment}
         count_lookup("api_commands")
         if binary:
             count_lookup("archive_commands")
     try:
         result = subprocess.check_output(args, text=not binary, stderr=subprocess.PIPE, timeout=timeout, **options)
     except subprocess.CalledProcessError as error:
-        if args[:2] == ("gh", "api"):
-            report_api_failure(error)
-        raise
+        if args[:2] != ("gh", "api"):
+            raise
+        category = report_api_failure(error)
+        if binary and not _archive_retried and category == "http_error" and server_error(error):
+            # An evidence archive is an immutable object read by its inventoried
+            # ID, so one repeat of a GitHub 5xx proves exactly the same bytes.
+            diagnostic("retrying_evidence_archive_after_server_error")
+            time.sleep(ARCHIVE_RETRY_SECONDS)
+            return command(*args, timeout=timeout, binary=binary, _archive_retried=True)
+        fallback = fallback_api_token() if _api_token_override is None else None
+        if category != "rate_limit" or fallback is None:
+            raise
+        # The App token's hourly limit is spent: repeat this one read, and
+        # every later read in this step, on the job token's separate limit.
+        _api_token_override = fallback
+        diagnostic("ci_app_token_rate_limited_using_job_token")
+        return command(*args, timeout=timeout, binary=binary, _archive_retried=_archive_retried)
     except subprocess.TimeoutExpired as error:
         if args[:2] == ("gh", "api"):
             report_api_failure(error)
@@ -304,7 +435,7 @@ def verify_recovery_source(repository, source, tree):
             or (decision["source_run"], decision["source_attempt"]) != own or "recovery" not in decision):
         raise CoordinationRefusal("recovery_is_not_original_complete_execution")
     proof = read(repository, source)
-    commit = api(f"repos/{repository}/git/commits/{proof['tested_sha']}")
+    commit = immutable_commit(repository, proof['tested_sha'])
     validate_proof(proof, source, run_jobs(repository, source), commit, tree, repository, "poc")
     validate_recovery_failures(repository, source, decision["recovery"])
     latest = same_attempt(repository, source)
@@ -514,7 +645,7 @@ def successful_steps(jobs, name, steps, *, artifact_verified=False):
             raise CoordinationRefusal("identity_or_decision_step_not_successful")
 
 
-def coordination_identity(repository, run, *, reader=None, artifact=None):
+def coordination_identity(repository, run, *, reader=None, artifact=None, blocking_tree=None):
     if reader is not None and artifact is not None:
         raise ValueError("identity reader and indexed descriptor cannot be combined")
     proof = ((reader or download_evidence)(repository, run, "ci-coordination-identity") if artifact is None else
@@ -528,7 +659,7 @@ def coordination_identity(repository, run, *, reader=None, artifact=None):
         validate_recovery_intent(proof["recovery_intent"], run)
     if any(not re.fullmatch(SHA, str(proof.get(key, ""))) for key in ("tested_sha", "tree_sha", "head_sha")):
         raise CoordinationRefusal("coordination_identity_invalid_sha")
-    commit = api(f"repos/{repository}/git/commits/{proof['tested_sha']}")
+    commit = immutable_commit(repository, proof['tested_sha'])
     if commit.get("sha") != proof["tested_sha"] or commit["tree"]["sha"] != proof["tree_sha"]:
         raise CoordinationRefusal("coordination_identity_native_tree_mismatch")
     if run["event"] == "pull_request":
@@ -538,6 +669,12 @@ def coordination_identity(repository, run, *, reader=None, artifact=None):
             raise CoordinationRefusal("coordination_identity_pr_contract_mismatch")
     elif run["event"] not in ("push", "workflow_dispatch") or run.get("head_branch") not in ("dev", "uat") or proof["tested_sha"] != run["head_sha"]:
         raise CoordinationRefusal("coordination_identity_target_mismatch")
+    if blocking_tree is not None and proof["tree_sha"] != blocking_tree:
+        # The tree is bound natively above. A failed peer on another tree can
+        # never block this selection, so its mutable job/attempt reads (two API
+        # requests per peer, the bulk of the hourly token budget) are skipped.
+        count_lookup("unrelated_peers_without_job_reads")
+        return proof
     for read in range(3):
         jobs = run_jobs(repository, run)
         try:
@@ -727,6 +864,16 @@ def pending_follower_ids(env, runs, tree):
 
 
 def canonical_selection(env):
+    # A different selection always starts cold. Only content-addressed Git objects
+    # can be shared; jobs, attempts, inventories and the final guards stay live.
+    token = _commit_reads.set(ImmutableCommitReads())
+    try:
+        return select_canonical_candidate(env)
+    finally:
+        _commit_reads.reset(token)
+
+
+def select_canonical_candidate(env):
     repository = env["GITHUB_REPOSITORY"]
     if command("git", "rev-parse", "HEAD") != env["GITHUB_SHA"]:
         raise CoordinationRefusal("selector_checkout_mismatch")
@@ -749,9 +896,9 @@ def canonical_selection(env):
     # Its immutable claim remains authoritative; a waiter cannot take over.
     retry = not intent and (int(current["run_attempt"]) > 1 or current["event"] == "workflow_dispatch")
     retry_started = datetime.datetime.fromisoformat(current.get("run_started_at", current["created_at"]).replace("Z", "+00:00"))
-    inventory = coordination_artifact_index(repository)
     failed_peers = []
     relevant_names = set()
+    historical_runs = []
     refreshed_sources = set()
 
     def refresh_inventory_before_source(source):
@@ -760,14 +907,23 @@ def canonical_selection(env):
         revalidate_historical_inventory(repository, inventory, relevant_names)
         refreshed_sources.add((str(source["id"]), str(source["run_attempt"])))
 
+    peer_scan_started = datetime.datetime.now(datetime.timezone.utc)
     for run in runs:
         if (run["status"] != "completed" or run["conclusion"] == "success"
                 or retry and attempt_order(run)[0] < retry_started):
             continue
         if run["id"] in covered and terminal_failure_pin(run) == covered[run["id"]]:
             continue
+        # A rerun of an old run ID is as recent as its latest attempt activity.
+        if peer_scan_started - attempt_order(run)[0] > FAILED_PEER_WINDOW:
+            count_lookup("failed_peers_outside_window")
+            continue
         name = f"ci-coordination-identity-{run['id']}-{run['run_attempt']}"
         relevant_names.add(name)
+        historical_runs.append(run)
+    inventory = coordination_artifact_index(repository, historical_runs)
+    for run in historical_runs:
+        name = f"ci-coordination-identity-{run['id']}-{run['run_attempt']}"
         if name not in inventory:
             continue
         if inventory.run_sizes.get(run["id"], 0) > 1000:
@@ -786,17 +942,13 @@ def canonical_selection(env):
     # Each immutable identity still receives all native tree/job/attempt checks.
     # Bound independent reads instead of serially downloading every old proof.
     try:
-        with ThreadPoolExecutor(max_workers=4) as readers:
-            for start in range(0, len(failed_peers), 4):
-                batch = failed_peers[start:start + 4]
-                identities = readers.map(lambda run: coordination_identity(repository, run, artifact=inventory[
-                    f"ci-coordination-identity-{run['id']}-{run['run_attempt']}"]), batch)
-                for run, failed_identity in zip(batch, identities):
-                    if failed_identity["tree_sha"] == tree:
-                        if intent or run["head_sha"] not in possible_recovery_heads:
-                            diagnostic("canonical_peer_unsuccessful", run)
-                            raise CoordinationRefusal("canonical_peer_unsuccessful_no_takeover")
-                        matching_failed.append(run)
+        with contextlib.closing(historical_identities(repository, failed_peers, inventory, tree)) as identities:
+            for run, failed_identity in identities:
+                if failed_identity["tree_sha"] == tree:
+                    if intent or run["head_sha"] not in possible_recovery_heads:
+                        diagnostic("canonical_peer_unsuccessful", run)
+                        raise CoordinationRefusal("canonical_peer_unsuccessful_no_takeover")
+                    matching_failed.append(run)
     except MissingEvidence:
         raise CoordinationRefusal("coordination_index_changed_during_failed_peer_validation") from None
     deadline = time.monotonic() + 45
@@ -904,7 +1056,7 @@ def validate_source(repository, run, tree, scope):
     proof = download_evidence(repository, run)
     if proof.get("tree_sha") != tree or proof.get("scope") != scope:
         raise ValueError("source tree or scope differs")
-    commit = api(f"repos/{repository}/git/commits/{proof['tested_sha']}")
+    commit = immutable_commit(repository, proof['tested_sha'])
     validate_proof(proof, run, run_jobs(repository, run), commit, tree, repository, scope)
     if run["event"] == "pull_request":
         pull = api(f"repos/{repository}/pulls/{proof['pull_number']}")
@@ -939,7 +1091,7 @@ def immutable_merge_identity(repository, run):
     age = datetime.datetime.now(datetime.timezone.utc) - datetime.datetime.fromisoformat(run["created_at"].replace("Z", "+00:00"))
     if age.total_seconds() < 0 or age > datetime.timedelta(days=30):
         raise ValueError("PR merge identity is stale")
-    tested = api(f"repos/{repository}/git/commits/{proof['tested_sha']}")
+    tested = immutable_commit(repository, proof['tested_sha'])
     if (tested.get("sha") != proof["tested_sha"] or tested["tree"]["sha"] != proof["tree_sha"]
             or [parent["sha"] for parent in tested["parents"]] != [proof["base_sha"], run["head_sha"]]):
         raise ValueError("PR merge identity does not match native ordered parents/tree")
@@ -975,6 +1127,58 @@ def preflight_merge_identity(repository, run):
     return proof
 
 
+def complete_attempt_jobs(repository, run):
+    # Absence of other work is provable only from a complete inventory that is
+    # bound to this attempt and unchanged across two reads. Anything less
+    # returns None, so the caller keeps refusing.
+    endpoint = f"repos/{repository}/actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs?per_page=100"
+
+    def read():
+        responses = pages(endpoint)
+        if not responses or any(not isinstance(response, dict) or not isinstance(response.get("jobs"), list)
+                                for response in responses):
+            return None
+        total = responses[0].get("total_count")
+        if type(total) is not int or not 0 < total <= 1000:
+            return None
+        jobs = [job for response in responses for job in response["jobs"]]
+        if (any(response.get("total_count") != total for response in responses)
+                or any(not isinstance(job, dict) or type(job.get("id")) is not int or job["id"] <= 0 for job in jobs)
+                or len(jobs) != total or len({job["id"] for job in jobs}) != total
+                or any(job.get("run_id") != run["id"] or job.get("run_attempt") != run["run_attempt"] for job in jobs)):
+            return None
+        return sorted(jobs, key=lambda job: job["id"])
+
+    first = read()
+    if first is None or read() != first:
+        diagnostic("peer_job_inventory_incomplete_or_changed", run)
+        return None
+    return first
+
+
+def refused_before_identity(repository, run):
+    # A finished run whose identity job refused (for example a stale base SHA)
+    # published no evidence and ran no tree-bound work, so its failure says
+    # nothing about any tree. Any other job that ran, or an unsettled run,
+    # keeps the absence unexplained and the selection refuses.
+    if run.get("status") != "completed":
+        return False
+    jobs = complete_attempt_jobs(repository, run)
+    if jobs is None:
+        return False
+    identity = [job for job in jobs if job["name"] == IDENTITY_JOB]
+    if (len(identity) != 1 or identity[0].get("status") != "completed"
+            or identity[0].get("conclusion") not in ("failure", "cancelled", "timed_out")):
+        return False
+    for job in jobs:
+        allowed = ("skipped", "success") if job["name"] == "Board sync offline tests" else ("skipped",)
+        if job is not identity[0] and (job.get("status") != "completed" or job.get("conclusion") not in allowed):
+            return False
+    same_attempt(repository, run)
+    diagnostic("peer_refused_before_identity", run)
+    return True
+
+
 def newer_run_blocks(repository, run, source, tree):
     # A later rerun attempt keeps the same run ID. Its status is authoritative.
     if run["id"] == source["id"]:
@@ -983,7 +1187,7 @@ def newer_run_blocks(repository, run, source, tree):
         return False
     if run["head_sha"] == source["head_sha"]:
         return True
-    commit = api(f"repos/{repository}/git/commits/{run['head_sha']}")
+    commit = immutable_commit(repository, run['head_sha'])
     if commit["tree"]["sha"] == tree:
         return True
     if run["event"] == "pull_request":
@@ -995,11 +1199,16 @@ def newer_run_blocks(repository, run, source, tree):
             try:
                 return immutable_merge_identity(repository, run)["tree_sha"] == tree
             except MissingEvidence:
-                return preflight_merge_identity(repository, run)["tree_sha"] == tree
+                try:
+                    return preflight_merge_identity(repository, run)["tree_sha"] == tree
+                except MissingEvidence:
+                    if refused_before_identity(repository, run):
+                        return False
+                    raise
         expected = {"schema": 2, "repository": repository, "run_id": str(run["id"]), "run_attempt": str(run["run_attempt"])}
         if any(proof.get(key) != value for key, value in expected.items()) or not re.fullmatch(SHA, str(proof.get("tested_sha", ""))):
             raise ValueError("failed-run merge evidence has unverifiable provenance")
-        tested = api(f"repos/{repository}/git/commits/{proof['tested_sha']}")
+        tested = immutable_commit(repository, proof['tested_sha'])
         if (tested["sha"] != proof["tested_sha"] or tested["tree"]["sha"] != proof.get("tree_sha")
                 or len(tested["parents"]) != 2 or tested["parents"][1]["sha"] != run["head_sha"]):
             raise ValueError("failed-run merge tree does not bind the actual source head")
@@ -1007,15 +1216,36 @@ def newer_run_blocks(repository, run, source, tree):
     return False
 
 
+# Up to this many history pages fit the base 45 s read cap with four readers.
+# A longer history (2,600+ runs, 27 pages, on 1 Dec 2026) gets 2 s more per extra
+# page and eight readers, still bounded by any follower or recovery cap, so a
+# complete, stable snapshot stays reachable as history grows (#857 follow-up).
+HISTORY_BASE_PAGES = 12
+HISTORY_SECONDS_PER_EXTRA_PAGE = 2
+
+
+def history_readers(count):
+    return 8 if count > HISTORY_BASE_PAGES else 4
+
+
 def workflow_history(repository):
     endpoint = f"repos/{repository}/actions/workflows/tests.yml/runs?per_page=100"
-    deadline = bounded_read_deadline()
+    caps = [value for value in (_follower_read_deadline.get(), _recovery_read_deadline.get()) if value is not None]
+    started = time.monotonic()
+    # The same cap as bounded_read_deadline(), read from one clock sample.
+    deadline = min([started + 45, *caps])
 
     def remaining():
         seconds = deadline - time.monotonic()
         if seconds <= 0:
             raise CoordinationRefusal("workflow_history_incomplete_or_changed")
         return seconds
+
+    def widen(count):
+        nonlocal deadline
+        extra = max(0, count - HISTORY_BASE_PAGES) * HISTORY_SECONDS_PER_EXTRA_PAGE
+        if extra:
+            deadline = max(deadline, min([started + 45 + extra, *caps]))
 
     def read_page(number):
         return api(f"{endpoint}&page={number}", timeout=remaining())
@@ -1026,9 +1256,10 @@ def workflow_history(repository):
         if type(total) is not int or not 0 <= total <= 5000:
             raise ValueError("workflow history exceeds the verified lookup bound")
         count = max(1, (total + 99) // 100)
+        widen(count)
         responses = [first] + [None] * (count - 1)
         if count > 1:
-            readers = ThreadPoolExecutor(max_workers=4)
+            readers = ThreadPoolExecutor(max_workers=history_readers(count))
             try:
                 futures = {readers.submit(contextvars.copy_context().run, read_page, number): number for number in range(2, count + 1)}
                 for future in as_completed(futures, timeout=remaining()):
@@ -1062,10 +1293,77 @@ def workflow_history(repository):
         return runs
 
 
-def coordination_artifact_index(repository):
-    # One bounded paginated request replaces a serial lookup for every old
-    # unsuccessful run. Absence is usable only from a complete stable inventory.
+def stable_coordination_artifacts(endpoint, maximum, remaining):
+    """Complete a bounded endpoint, never combine pages from different reads."""
+    for attempt in range(3):
+        first = api(endpoint, timeout=remaining())
+        total = first["total_count"]
+        if type(total) is not int or not 0 <= total <= maximum:
+            raise CoordinationRefusal("coordination_artifact_inventory_exceeds_bound")
+        count = max(1, (total + 99) // 100)
+        responses = [first] + [api(f"{endpoint}&page={page}", timeout=remaining()) for page in range(2, count + 1)]
+        artifacts = [item for response in responses for item in response["artifacts"]]
+        if any(not isinstance(item, dict) or not isinstance(item.get("name"), str)
+               or type(item.get("id")) is not int or item["id"] <= 0 for item in artifacts):
+            raise CoordinationRefusal("coordination_artifact_inventory_invalid_descriptor")
+        complete = (all(response["total_count"] == total for response in responses)
+                    and len(artifacts) == total and len({item["id"] for item in artifacts}) == total
+                    and all(len(response["artifacts"]) == min(100, max(0, total - page * 100))
+                            for page, response in enumerate(responses)))
+        if complete and count > 1:
+            anchor = api(endpoint, timeout=remaining())
+            complete = anchor["total_count"] == total and anchor["artifacts"] == first["artifacts"]
+        if complete:
+            remaining()
+            return artifacts
+        if attempt == 2:
+            raise CoordinationRefusal("coordination_artifact_inventory_incomplete_or_changed")
+        diagnostic("retrying_unstable_coordination_artifact_inventory")
+        time.sleep(min(1, remaining()))
+
+
+def complete_global_coordination_artifacts(repository, first, remaining):
+    """Cheaper dense-history path: use only a complete stable repository read.
+
+    One unstable pass falls back to scoped reads under the SAME deadline. No
+    descriptor or absence from the discarded pass is used in the decision.
+    """
     endpoint = f"repos/{repository}/actions/artifacts?per_page=100"
+    total = first["total_count"]
+    count = max(1, (total + 99) // 100)
+    responses = [first] + [None] * (count - 1)
+    if count > 1:
+        readers = ThreadPoolExecutor(max_workers=4)
+        def read_page(page):
+            return api(f"{endpoint}&page={page}", timeout=remaining())
+        try:
+            futures = {readers.submit(contextvars.copy_context().run, read_page, page): page for page in range(2, count + 1)}
+            for future in as_completed(futures, timeout=remaining()):
+                responses[futures[future] - 1] = future.result()
+        except TimeoutError:
+            raise CoordinationRefusal("coordination_artifact_inventory_incomplete_or_changed") from None
+        finally:
+            readers.shutdown(wait=True, cancel_futures=True)
+    artifacts = [item for response in responses for item in response["artifacts"]]
+    if any(not isinstance(item, dict) or not isinstance(item.get("name"), str)
+           or type(item.get("id")) is not int or item["id"] <= 0 for item in artifacts):
+        raise CoordinationRefusal("coordination_artifact_inventory_invalid_descriptor")
+    complete = (all(response["total_count"] == total for response in responses)
+                and len(artifacts) == total and len({item["id"] for item in artifacts}) == total
+                and all(len(response["artifacts"]) == min(100, max(0, total - page * 100))
+                        for page, response in enumerate(responses)))
+    if complete and count > 1:
+        anchor = api(endpoint, timeout=remaining())
+        complete = anchor["total_count"] == total and anchor["artifacts"] == first["artifacts"]
+    remaining()
+    return artifacts if complete else None
+
+
+def coordination_artifact_index(repository, runs):
+    # Scope is the already-eligible failed run/attempt set, not every artifact in
+    # the repository. Both full run inventories and exact-name lookups matter:
+    # a name published under another run must not become false absence, and a
+    # second run must not hide a duplicate identity behind a valid first match.
     count_lookup("repository_inventory_reads")
     deadline = bounded_read_deadline()
     parent_deadline = _follower_read_deadline.get()
@@ -1079,64 +1377,88 @@ def coordination_artifact_index(repository):
             raise CoordinationRefusal("coordination_artifact_inventory_incomplete_or_changed")
         return min(seconds, parent_deadline - now) if parent_deadline is not None else seconds
 
-    def read_page(number):
-        return api(f"{endpoint}&page={number}", timeout=remaining())
+    remaining()
+    if (len(runs) > 5000 or any(type(run.get(key)) is not int or run[key] <= 0 for run in runs for key in ("id", "run_attempt"))
+            or len({run["id"] for run in runs}) != len(runs)):
+        raise CoordinationRefusal("coordination_artifact_inventory_invalid_run_scope")
+    if not runs:
+        return CoordinationArtifactIndex()
+    # One advisory page chooses the cheaper bounded strategy. Its contents are
+    # never evidence unless the whole repository read completes and reanchors.
+    first = api(f"repos/{repository}/actions/artifacts?per_page=100", timeout=remaining())
+    total = first["total_count"]
+    if type(total) is not int or total < 0:
+        raise CoordinationRefusal("coordination_artifact_inventory_exceeds_bound")
+    pages_needed = max(1, (total + 99) // 100)
+    if total <= 10000 and pages_needed + int(pages_needed > 1) <= 2 * len(runs):
+        artifacts = complete_global_coordination_artifacts(repository, first, remaining)
+        if artifacts is not None:
+            names = {f"ci-coordination-identity-{run['id']}-{run['run_attempt']}": run["id"] for run in runs}
+            index = CoordinationArtifactIndex()
+            run_ids = set(names.values())
+            for item in artifacts:
+                run_id = item["workflow_run"]["id"]
+                if run_id in run_ids:
+                    index.run_sizes[run_id] = index.run_sizes.get(run_id, 0) + 1
+                if item["name"] in names:
+                    if item["name"] in index:
+                        raise CoordinationRefusal("coordination_artifact_inventory_duplicate_identity")
+                    if type(run_id) is not int or run_id != names[item["name"]]:
+                        raise CoordinationRefusal("coordination_artifact_inventory_run_binding_mismatch")
+                    index[item["name"]] = copy.deepcopy(item)
+            if any(size > 1000 for size in index.run_sizes.values()):
+                raise CoordinationRefusal("coordination_artifact_inventory_exceeds_bound")
+            count_lookup("complete_global_coordination_inventories")
+            return index
+        diagnostic("unstable_global_inventory_using_scoped_reads")
+    count_lookup("scoped_coordination_inventories")
 
-    for attempt in range(3):
-        # Concurrent uploads can move page boundaries. Discard every page of
-        # an unstable read; never combine it with a later inventory.
-        first = api(endpoint, timeout=remaining())
-        total = first["total_count"]
-        if not isinstance(total, int) or not 0 <= total <= 10000:
-            raise CoordinationRefusal("coordination_artifact_inventory_exceeds_bound")
-        count = max(1, (total + 99) // 100)
-        responses = [first] + [None] * (count - 1)
-        if count > 1:
-            readers = ThreadPoolExecutor(max_workers=4)
-            try:
-                futures = {readers.submit(contextvars.copy_context().run, read_page, number): number for number in range(2, count + 1)}
-                for future in as_completed(futures, timeout=remaining()):
-                    responses[futures[future] - 1] = future.result()
-            except TimeoutError:
-                raise CoordinationRefusal("coordination_artifact_inventory_incomplete_or_changed") from None
-            finally:
-                readers.shutdown(wait=True, cancel_futures=True)
-        artifacts = [artifact for response in responses for artifact in response["artifacts"]]
-        for artifact in artifacts:
-            if not isinstance(artifact["name"], str):
-                raise CoordinationRefusal("coordination_artifact_inventory_invalid_name")
-        complete = (all(response["total_count"] == total for response in responses)
-                    and len(artifacts) == total and len({artifact["id"] for artifact in artifacts}) == total
-                    and all(len(response["artifacts"]) == min(100, max(0, total - page * 100))
-                            for page, response in enumerate(responses)))
-        if complete and count > 1:
-            anchor = api(endpoint, timeout=remaining())
-            complete = anchor["total_count"] == total and anchor["artifacts"] == first["artifacts"]
-        if not complete:
-            if attempt == 2:
-                raise CoordinationRefusal("coordination_artifact_inventory_incomplete_or_changed")
-            diagnostic("retrying_unstable_coordination_artifact_inventory")
-            time.sleep(min(1, remaining()))
-            continue
-        remaining()  # Do not accept a read that finished outside its budget.
-        index = CoordinationArtifactIndex()
-        for artifact in artifacts:
-            run_id = artifact["workflow_run"]["id"]
-            index.run_sizes[run_id] = index.run_sizes.get(run_id, 0) + 1
-            if artifact["name"].startswith("ci-coordination-identity-"):
-                name = artifact["name"]
-                if name in index:
+    def read(run):
+        name = f"ci-coordination-identity-{run['id']}-{run['run_attempt']}"
+        count_lookup("coordination_run_inventory_reads")
+        artifacts = stable_coordination_artifacts(f"repos/{repository}/actions/runs/{run['id']}/artifacts?per_page=100", 1000, remaining)
+        if any(type(item.get("workflow_run", {}).get("id")) is not int or item["workflow_run"]["id"] != run["id"] for item in artifacts):
+            raise CoordinationRefusal("coordination_artifact_inventory_run_binding_mismatch")
+        matching = [item for item in artifacts if item["name"] == name]
+        if len(matching) > 1:
+            raise CoordinationRefusal("coordination_artifact_inventory_duplicate_identity")
+        count_lookup("coordination_name_inventory_reads")
+        filtered = stable_coordination_artifacts(f"repos/{repository}/actions/artifacts?per_page=100&name={name}", 1, remaining)
+        if any(item["name"] != name or type(item.get("workflow_run", {}).get("id")) is not int
+               or item["workflow_run"]["id"] != run["id"] for item in filtered):
+            raise CoordinationRefusal("coordination_artifact_inventory_run_binding_mismatch")
+        if matching != filtered:
+            raise CoordinationRefusal("coordination_artifact_inventory_incomplete_or_changed")
+        return name, filtered, len(artifacts)
+
+    index = CoordinationArtifactIndex()
+    readers = ThreadPoolExecutor(max_workers=4)
+    try:
+        futures = [readers.submit(contextvars.copy_context().run, read, run) for run in runs]
+        ids = set()
+        for future in as_completed(futures, timeout=remaining()):
+            name, artifacts, size = future.result()
+            index.run_sizes[int(name.rsplit("-", 2)[1])] = size
+            for artifact in artifacts:
+                if artifact["id"] in ids:
                     raise CoordinationRefusal("coordination_artifact_inventory_duplicate_identity")
+                ids.add(artifact["id"])
                 index[name] = copy.deepcopy(artifact)
-        return index
+    except TimeoutError:
+        raise CoordinationRefusal("coordination_artifact_inventory_incomplete_or_changed") from None
+    finally:
+        readers.shutdown(wait=True, cancel_futures=True)
+    remaining()
+    return index
 
 
 def revalidate_historical_inventory(repository, original, names):
     # Absence also matters: a failed peer can publish its identity after the
     # initial read. Compare complete descriptors, never only IDs or counts.
     if names:
-        latest = coordination_artifact_index(repository)
-        runs = {int(name.rsplit("-", 2)[1]) for name in names}
+        scope = [{"id": int(name.rsplit("-", 2)[1]), "run_attempt": int(name.rsplit("-", 1)[1])} for name in sorted(names)]
+        latest = coordination_artifact_index(repository, scope)
+        runs = {run["id"] for run in scope}
         if (any(original.get(name) != latest.get(name) for name in names)
                 or any(original.run_sizes.get(run, 0) != latest.run_sizes.get(run, 0) for run in runs)):
             raise CoordinationRefusal("coordination_inventory_changed_before_decision")

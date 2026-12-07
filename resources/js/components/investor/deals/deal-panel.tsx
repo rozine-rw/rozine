@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { AuditDrawer } from '@/components/investor/audit-drawer';
 import { AboutCard, EbitdaValue } from '@/components/investor/deals/deal-facts';
+import { DealPerkSection } from '@/components/investor/deals/deal-perk';
 import {
     FundingProgress,
     PhotosRow,
+    ProspectusCard,
     Section,
     SourceBadge,
     UseOfFundsChips,
@@ -11,12 +13,14 @@ import {
 import { DealStatusNotice } from '@/components/investor/deals/deal-status';
 import { CartToggle } from '@/components/investor/deals/invest-bar';
 import type { CartToggleState } from '@/components/investor/deals/invest-bar';
+import { RiskWarning } from '@/components/investor/deals/risk-warning';
 import { UpdateList, UpdateSheet } from '@/components/investor/monthly-updates';
 import { POSITIVE_TEXT, RATING_STYLE } from '@/components/investor/tokens';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatRwfShort } from '@/lib/rozine/format';
 import { cn } from '@/lib/utils';
 import type { C3DealDetail, MonthlyUpdateSummary } from '@/types/investor';
+import type { DealPerk } from '@/types/perks';
 
 const MICRO =
     'text-[10.5px] font-bold tracking-[.04em] whitespace-nowrap text-rz-slate uppercase';
@@ -34,9 +38,12 @@ export function DealPanel({
     serverTime,
     cart = null,
     units = 1,
+    perk,
 }: {
     deal: C3DealDetail;
     serverTime: string;
+    /** The raise's investor perk (PRK-R08); undefined where it was not read. */
+    perk?: DealPerk | null;
     /** Null where the Investor has no cart (before verification, while restricted). */
     cart?: CartToggleState | null;
     /** The notes chosen in the invest bar, which Add to cart puts in the cart. */
@@ -109,10 +116,13 @@ export function DealPanel({
                         </div>
                     )}
 
+                    <RiskWarning className="mt-3.5" />
+
                     <p className="mt-4 text-[11px] font-bold tracking-[.08em] text-rz-slate uppercase">
                         {t('investor.deal.details')}
                     </p>
 
+                    <ProspectusCard deal={deal} variant="desk" />
                     <PhotosRow deal={deal} variant="desk" />
                     <UseOfFundsChips deal={deal} variant="desk" />
 
@@ -165,6 +175,10 @@ export function DealPanel({
                                 {deal.rationale}
                             </p>
                         </Section>
+                    )}
+
+                    {perk !== undefined && (
+                        <DealPerkSection perk={perk} variant="desk" />
                     )}
 
                     {deal.track_record !== null && (
@@ -224,7 +238,7 @@ export function DealPanel({
                             </SourceBadge>
                         }
                     >
-                        <AboutCard about={deal.about} />
+                        <AboutCard about={deal.about} story={deal.story} />
                     </Section>
 
                     {deal.audit !== null && (
@@ -237,9 +251,12 @@ export function DealPanel({
                         title={t('investor.deal.monthly_updates')}
                         variant="desk"
                         badge={
-                            <SourceBadge kind="verified" variant="desk">
-                                {t('investor.deal.audited')}
-                            </SourceBadge>
+                            /* No "Audited" claim on a section with no report yet (#594). */
+                            deal.updates.length > 0 ? (
+                                <SourceBadge kind="verified" variant="desk">
+                                    {t('investor.deal.audited')}
+                                </SourceBadge>
+                            ) : undefined
                         }
                     >
                         <UpdateList

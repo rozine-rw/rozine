@@ -1,6 +1,8 @@
 import { Head, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { FloatingHold } from '@/components/investor/floating-hold';
+import { NearbyAlertWatch } from '@/components/investor/nearby-alerts';
+import { RiskGate } from '@/components/investor/risk-gate';
 import { AppFrame } from '@/components/rozine/app-frame';
 import { useChangeBeacon } from '@/hooks/use-change-beacon';
 import type { ChangeBeacon } from '@/hooks/use-change-beacon';
@@ -55,8 +57,8 @@ const GLYPHS: Record<InvestorTab, ReactNode> = {
 
 type InvestorShellProps = {
     title: string;
-    /** The tab to mark current; Wallet has no tab of its own, as in the design. */
-    tab: InvestorTab | null;
+    /** The tab to mark current. Wallet has no tab of its own, so it marks Deals, whose top bar opens it (#597). */
+    tab: InvestorTab;
     /** Phase 1B links, or a C3 page's narrowed links: a null destination is hidden, never faked. */
     links: C3InvestorShellLinks;
     showTabBar?: boolean;
@@ -79,7 +81,8 @@ export function InvestorShell({
     children,
 }: InvestorShellProps) {
     const { t } = useTranslation();
-    const cartCount = usePage().props.cart_count;
+    const { cart_count: cartCount, investing_for: investingFor } =
+        usePage().props;
     useChangeBeacon(beacon);
     const nav = (
         ['deals', 'portfolio', 'market', 'cart', 'profile'] as const
@@ -106,13 +109,20 @@ export function InvestorShell({
         <AppFrame
             audience="investor"
             nav={nav}
-            active={tab ?? ''}
+            active={tab}
             launcher={links.launcher}
             showTabBar={showTabBar}
         >
             <Head title={title} />
+            {typeof investingFor === 'string' && (
+                <p className="mx-4 mt-3 rounded-[10px] bg-rz-accent-soft px-3 py-2 text-[12.5px] font-semibold text-rz-accent-app-text lg:mx-6">
+                    {t('investor.investing_for', { name: investingFor })}
+                </p>
+            )}
             {children}
             <FloatingHold wallet={links.wallet} raised={showTabBar ?? true} />
+            <RiskGate />
+            <NearbyAlertWatch />
         </AppFrame>
     );
 }

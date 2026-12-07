@@ -51,6 +51,23 @@ return [
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
 
+        /*
+        | Cloudflare Email Service over authenticated SMTP: the fallback when
+        | the main relay refuses a message (for example a spent daily quota).
+        | The username is the literal "api_token" and the password is an API
+        | token allowed to send for the From domain. Left empty, no fallback.
+        */
+        'cloudflare' => [
+            'transport' => 'smtp',
+            'scheme' => 'smtps',
+            'host' => 'smtp.mx.cloudflare.net',
+            'port' => 465,
+            'username' => env('CLOUDFLARE_EMAIL_API_TOKEN') ? 'api_token' : null,
+            'password' => env('CLOUDFLARE_EMAIL_API_TOKEN'),
+            'timeout' => null,
+            'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
+        ],
+
         'ses' => [
             'transport' => 'ses',
         ],

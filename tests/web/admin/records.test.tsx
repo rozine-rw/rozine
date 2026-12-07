@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import AdminEvents from '@/pages/admin/events';
 import AdminLedger from '@/pages/admin/ledger';
@@ -28,17 +28,29 @@ describe('Ledger', () => {
         );
 
         expect(screen.getByText('1,932 entries')).toBeInTheDocument();
+        const nav = screen.getByRole('navigation', {
+            name: 'Console navigation',
+        });
+
+        expect(
+            within(nav).getByRole('link', { name: /^Payments/u }),
+        ).toHaveAttribute('aria-current', 'page');
+        expect(screen.getByTestId('frame-parent')).toHaveTextContent(
+            'Payments ›',
+        );
         expect(screen.getByText('2026-09-23 20:36:51 CAT')).toBeInTheDocument();
         expect(
             screen.getByText('Rozine Platform → Diane Uwase, CPA'),
         ).toBeInTheDocument();
-        expect(screen.getByText('Contra entry')).toBeInTheDocument();
+        expect(screen.getByText('Correction')).toBeInTheDocument();
         expect(screen.getByText('RWF 4.8M')).toBeInTheDocument();
         expect(
             screen.getByRole('link', { name: 'Open entry LED-1928' }),
         ).toHaveAttribute('href', '/preview/admin-ledger-entry');
         expect(
-            screen.getByRole('link', { name: /See all 1,932 entries/ }),
+            screen.getByRole('link', {
+                name: /Show more on this page \(1,932 in all\)/,
+            }),
         ).toHaveAttribute('data-preserve-scroll', 'true');
 
         await user.type(
@@ -53,8 +65,49 @@ describe('Ledger', () => {
                     limit: undefined,
                     before: undefined,
                 },
+                onCancelToken: expect.any(Function),
             },
         ]);
+    });
+
+    it('searches for nothing when the form carries no search term', () => {
+        render(<AdminLedger {...ledgerProps(ledgerFixture)} />);
+        const box = screen.getByRole('searchbox', {
+            name: 'Search the ledger',
+        });
+
+        box.setAttribute('name', 'other');
+        fireEvent.submit(screen.getByRole('search'));
+        expect(inertia.reload.at(-1)?.data).toMatchObject({ q: '' });
+    });
+
+    it('searches the ledger once typing pauses, starting from the newest page', () => {
+        vi.useFakeTimers();
+
+        try {
+            render(<AdminLedger {...ledgerProps(ledgerFixture)} />);
+
+            fireEvent.change(
+                screen.getByRole('searchbox', { name: 'Search the ledger' }),
+                { target: { value: 'contra' } },
+            );
+            act(() => {
+                vi.advanceTimersByTime(400);
+            });
+            expect(inertia.reload).toEqual([
+                {
+                    data: {
+                        q: 'contra',
+                        entry: undefined,
+                        limit: undefined,
+                        before: undefined,
+                    },
+                    onCancelToken: expect.any(Function),
+                },
+            ]);
+        } finally {
+            vi.useRealTimers();
+        }
     });
 
     it('pages back to older entries and returns to the newest', () => {
@@ -66,7 +119,7 @@ describe('Ledger', () => {
         );
 
         expect(
-            screen.getByRole('link', { name: /Older entries/ }),
+            screen.getByRole('link', { name: /Next page: older entries/ }),
         ).toHaveAttribute('href', '/admin/ledger?before=LED-1880');
         expect(
             screen.queryByRole('link', { name: /Back to the newest/ }),
@@ -83,10 +136,32 @@ describe('Ledger', () => {
             screen.getByRole('link', { name: /Back to the newest/ }),
         ).toHaveAttribute('href', '/admin/ledger');
         expect(
+            screen.queryByRole('link', {
+                name: /Previous page: newer entries/,
+            }),
+        ).not.toBeInTheDocument();
+        expect(
             screen.queryByRole('link', { name: /See all/ }),
         ).not.toBeInTheDocument();
         expect(
-            screen.queryByRole('link', { name: /Older entries/ }),
+            screen.queryByRole('link', { name: /Next page: older entries/ }),
+        ).not.toBeInTheDocument();
+    });
+
+    it('steps one page toward the newest from an older page (#623)', () => {
+        render(
+            <AdminLedger
+                {...ledgerProps(ledgerFixture)}
+                more={null}
+                newer={{ url: '/admin/ledger?before=LED-1990', method: 'get' }}
+            />,
+        );
+
+        expect(
+            screen.getByRole('link', { name: /Previous page: newer entries/ }),
+        ).toHaveAttribute('href', '/admin/ledger?before=LED-1990');
+        expect(
+            screen.queryByRole('link', { name: /Back to the newest/ }),
         ).not.toBeInTheDocument();
     });
 
@@ -113,7 +188,7 @@ describe('Ledger', () => {
         );
         expect(
             screen.getByText(
-                'Nothing in Ledger matches “zzz”. This search only looks inside the current page.',
+                'Nothing in Ledger matches “zzz”. Try a shorter or different term.',
             ),
         ).toBeInTheDocument();
     });
@@ -150,6 +225,11 @@ describe('Ledger', () => {
             within(drawer).getByRole('link', { name: 'LED-1925' }),
         ).toHaveAttribute('href', '/preview/admin-ledger-entry');
         expect(within(drawer).queryByRole('textbox')).not.toBeInTheDocument();
+        expect(
+            within(drawer).queryByRole('button', {
+                name: 'Correct this entry',
+            }),
+        ).not.toBeInTheDocument();
         expect(
             within(drawer).getByRole('link', {
                 name: 'See this entry in the event log →',
@@ -188,11 +268,127 @@ describe('Ledger', () => {
             screen.getByText(/Reason: Duplicate credit/),
         ).toBeInTheDocument();
         expect(
-            screen.getByText('This contra entry reverses'),
+            screen.getByText('This correction is linked to'),
         ).toBeInTheDocument();
         expect(
-            screen.queryByText('Reversed by contra entry'),
+            screen.queryByText('Corrected by entry'),
         ).not.toBeInTheDocument();
+    });
+
+    it('corrects an entry with a linked entry once an amount and a reason are given (#814)', async () => {
+        const fixture = ledgerProps(entryFixture);
+
+        if (fixture.entry === null) {
+            throw new Error('fixture has an entry');
+        }
+
+        fixture.entry = {
+            ...fixture.entry,
+            contra_by: null,
+            actions: {
+                correct: {
+                    url: '/admin/ledger/LED-1928/corrections',
+                    method: 'post',
+                },
+            },
+        };
+        const { user } = renderWithUser(<AdminLedger {...fixture} />);
+
+        await user.click(
+            screen.getByRole('button', { name: 'Correct this entry' }),
+        );
+        const form = screen.getByRole('form', {
+            name: 'Correct entry LED-1928',
+        });
+        const next = within(form).getByRole('button', { name: 'Continue' });
+
+        expect(next).toBeDisabled();
+        fireEvent.submit(form);
+        expect(
+            screen.queryByRole('form', { name: 'Post the correction' }),
+        ).not.toBeInTheDocument();
+        await user.type(
+            within(form).getByRole('textbox', { name: 'Amount (RWF)' }),
+            '2,500',
+        );
+        expect(next).toBeEnabled();
+        await user.click(
+            within(form).getByRole('radio', {
+                name: 'Take back money credited in error',
+            }),
+        );
+        await user.click(next);
+
+        const stage = screen.getByRole('form', {
+            name: 'Post the correction',
+        });
+
+        expect(stage).toHaveTextContent(
+            'Takes RWF 2,500 back from the wallet’s available balance, linked to entry LED-1928.',
+        );
+        const post = within(stage).getByRole('button', {
+            name: 'Post correction',
+        });
+
+        expect(post).toBeDisabled();
+        await user.type(
+            within(stage).getByRole('textbox'),
+            'Deposit credited twice.',
+        );
+        await user.click(post);
+
+        expect(inertia.posts).toEqual([
+            {
+                url: '/admin/ledger/LED-1928/corrections',
+                data: expect.objectContaining({
+                    direction: 'debit',
+                    amount: '2500',
+                    reason: 'Deposit credited twice.',
+                    request_id: expect.any(String),
+                }),
+            },
+        ]);
+    });
+
+    it('puts the correction away again on cancel', async () => {
+        const fixture = ledgerProps(entryFixture);
+
+        if (fixture.entry === null) {
+            throw new Error('fixture has an entry');
+        }
+
+        fixture.entry = {
+            ...fixture.entry,
+            actions: { correct: { url: '/c', method: 'post' } },
+        };
+        const { user } = renderWithUser(<AdminLedger {...fixture} />);
+
+        await user.click(
+            screen.getByRole('button', { name: 'Correct this entry' }),
+        );
+        await user.type(
+            screen.getByRole('textbox', { name: 'Amount (RWF)' }),
+            '100',
+        );
+        await user.click(screen.getByRole('button', { name: 'Continue' }));
+        await user.click(screen.getByRole('button', { name: 'Cancel' }));
+        await user.click(
+            screen.getByRole('button', { name: 'Correct this entry' }),
+        );
+        await user.type(
+            screen.getByRole('textbox', { name: 'Amount (RWF)' }),
+            '50',
+        );
+        expect(
+            screen.getByRole('radio', {
+                name: 'Pay the customer from Rozine’s own funds',
+            }),
+        ).toBeChecked();
+        await user.click(screen.getByRole('button', { name: 'Cancel' }));
+        expect(
+            screen.queryByRole('form', { name: 'Correct entry LED-1928' }),
+        ).not.toBeInTheDocument();
+        expect(inertia.posts).toEqual([]);
     });
 });
 
@@ -514,6 +710,7 @@ describe('Event log', () => {
                 url: '/admin/events/export',
                 data: {
                     reason: 'RCMA request',
+                    request_id: expect.any(String),
                     q: '',
                     preset: '',
                     from: '',
@@ -581,4 +778,12 @@ describe('Table structure', () => {
             expect(within(table).getAllByRole('row').length).toBeGreaterThan(1);
         },
     );
+
+    it('tells a phone the other columns are a swipe away, and hides that on desktop', () => {
+        render(<AdminLedger {...ledgerProps(ledgerFixture)} />);
+
+        expect(
+            screen.getByText('Swipe sideways to see every column.'),
+        ).toHaveClass('lg:hidden');
+    });
 });

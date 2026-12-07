@@ -1,6 +1,14 @@
+import type { FlashVisit } from './auditor';
 import type { BusinessRating, NoteStatus } from './business';
 import type { InvestorNotice } from './investor';
 import type { Money } from './money';
+import type {
+    RoleApplicationCompany,
+    RoleApplicationDocument,
+    RoleApplicationInstitution,
+    RoleApplicationPerson,
+    RoleApplicationReview,
+} from './role-application';
 import type { RouteAction, RouteLink } from './routing';
 import type {
     AllocationKind,
@@ -35,7 +43,9 @@ export type AdminSection =
     | 'events';
 
 export type StaffRole =
+    | 'founder'
     | 'analyst'
+    | 'supervisor'
     | 'approver'
     | 'compliance'
     | 'treasury'
@@ -56,13 +66,22 @@ export type StaffViewer = {
  * shows one only when its link is sent.
  */
 export type AdminOptionalSection =
+    | 'audits'
+    | 'arrears'
     | 'book'
     | 'exceptions'
     | 'reconciliation'
     | 'coverage'
     | 'complaints'
+    | 'market_balance'
     | 'reports'
     | 'mail_testers'
+    | 'map_perks'
+    | 'raise_flow'
+    | 'sandbox_measures'
+    | 'access_requests'
+    | 'users'
+    | 'institutions'
     | AdminPendingSection;
 
 /**
@@ -99,12 +118,18 @@ export type AdminPendingSectionProps = AdminFrameShellProps & {
         | 'events';
     /** Policies only: each rule the platform enforces, under its design tab. */
     rules?: PolicyRule[];
+    /** Policies only: the settings the founders approve changes to, and recent decisions. */
+    policy_changes?: PolicyChangeBoard;
     /** A KPI tile's figure by its design key, where the server reads one (Finance). */
     figures?: Partial<Record<string, Money>>;
     /** Finance only, for whoever may read the ledger: each fee stream and who pays it. */
     streams?: FinanceStream[];
     /** Finance only: the window of Kigali dates `Y-m-d` every figure covers; null ends are open. */
     period?: { from: string | null; to: string | null };
+    /** Finance only: each fee stream Rozine earned, swept and still awaiting the sweep, all time. */
+    sweep?: FeeSweepRow[];
+    /** Finance only: what Rozine owes each Audit Partner, and Treasury's hold on it. */
+    partner_pay?: PartnerPayRow[];
     /** Engines and Ratings, for underwriters: the engine's settings and the rating scorecard. */
     engine?: EngineRow[];
     /** A KPI tile's count by its design key, where the server reads one (Ratings). */
@@ -117,6 +142,72 @@ export type AdminPendingSectionProps = AdminFrameShellProps & {
     apps?: AppStatus[];
     /** App Control only, for whoever may view Businesses: the Businesses that raised most. */
     content?: AppContentRow[];
+    /** Secondary Market only, for Compliance: halts in force and open listings (SEC-R08, SEC-R09). */
+    market_oversight?: MarketOversight;
+};
+
+/** A halt in force: the whole market when `note_id` is null, else one note. */
+export type MarketHalt = {
+    halt_id: string;
+    note_id: string | null;
+    deal_name: string | null;
+    reason: string;
+    halted_at: string;
+    lift: RouteAction;
+};
+
+/** An open resale listing a staff cancel could end, with the note's halt unless it is halted. */
+export type MarketListing = {
+    listing_id: string;
+    note_id: string;
+    deal_name: string;
+    remaining_units: string;
+    price: Money;
+    listed_at: string;
+    expires_at: string;
+    halt_note: RouteAction | null;
+    cancel: RouteAction | null;
+};
+
+/** An issued note a halt can name, with its halt unless it is halted. */
+export type MarketNote = {
+    note_id: string;
+    deal_name: string;
+    halt: RouteAction | null;
+};
+
+/** One settled resale trade, with the fee the seller paid on it. */
+export type MarketTrade = {
+    transfer_id: string;
+    note_id: string;
+    deal_name: string;
+    units: string;
+    price: Money;
+    gross: Money;
+    seller_fee: Money;
+    settled_at: string;
+};
+
+/** One Kigali day's settled resale trades and their value (QA #867). */
+export type MarketTradeDay = { day: string; trades: number; gross: Money };
+
+/**
+ * Compliance's controls on the secondary market. `halt` is null while the market is halted.
+ * `mode` is how resale runs: switched on, served by UAT's money simulation, or off.
+ */
+export type MarketOversight = {
+    trading: boolean;
+    mode: 'live' | 'simulated' | 'off';
+    market_halted: boolean;
+    halt: RouteAction | null;
+    halts: MarketHalt[];
+    listings: MarketListing[];
+    notes: MarketNote[];
+    trades: MarketTrade[];
+    trade_count: number;
+    fees_collected: Money;
+    /** Each day with a trade over the last 30 Kigali days, oldest first. */
+    activity: MarketTradeDay[];
 };
 
 /** One rated Business in the rating book. */
@@ -171,6 +262,61 @@ export type AppContentRow = {
     state: 'active' | 'pending';
 };
 
+/** A market balance figure's colour (BRS v4.1 ADM-R10); `none` when there is nothing to measure. */
+export type BalanceStatus = 'red' | 'amber' | 'green' | 'none';
+
+/** Usable investor money against approved raises, in whole RWF, for all raises or one label or term. */
+export type BalanceFigure = {
+    usable: number;
+    approved: number;
+    balance: string | null;
+    status: BalanceStatus;
+    means:
+        | 'not_enough'
+        | 'tight'
+        | 'healthy'
+        | 'waiting'
+        | 'too_much'
+        | 'nothing';
+};
+
+/** One day's market balance figures, as calculated at 06:00 Kigali. */
+export type MarketBalanceDay = {
+    day: string;
+    calculated_at: string;
+    balance: BalanceFigure;
+    ready: number;
+    investors: number;
+    /** Everyone with automatic investing on and why any are left out; absent on snapshots before QA #1011. */
+    switched_on?: {
+        on: number;
+        frozen: number;
+        unacknowledged: number;
+        wallet_inactive: number;
+    };
+    raises: { released: number; scheduled: number };
+    queue_wait: { days: number | null; status: BalanceStatus };
+    idle: { average: string | null; p90: string | null; status: BalanceStatus };
+    distressed: { room: number; scheduled: number; status: BalanceStatus };
+    by_label: Record<'strong' | 'stable' | 'distressed', BalanceFigure>;
+    by_term: (BalanceFigure & { months: number })[];
+};
+
+/** One week of the 12-week trend: the last day calculated in it, or nulls. */
+export type MarketBalanceWeek = {
+    week_start: string;
+    balance: string | null;
+    queue_wait: number | null;
+    idle: string | null;
+    distressed_room: number | null;
+};
+
+/** Admin › Market balance (BRS v4.1 ADM-R10). */
+export type AdminMarketBalanceProps = AdminFrameShellProps & {
+    latest: MarketBalanceDay | null;
+    trend: MarketBalanceWeek[];
+};
+
 export type AppStatus = {
     key: 'investor' | 'business' | 'auditor';
     features: {
@@ -195,6 +341,28 @@ export type SandboxUsage = {
     used_pct: number;
 };
 
+/** One stream on Finance's fee sweep (BRS LED-R06): earned since the ledger began, moved, waiting. */
+export type FeeSweepRow = {
+    key: 'platform_fee' | 'deposit_fees' | 'earnings_fee' | 'resale_fee';
+    earned: Money;
+    swept: Money;
+    awaiting: Money;
+};
+
+/**
+ * An Audit Partner Rozine owes (BRS FEE-R02): their credited shares, what was paid out, Treasury's
+ * hold if one is in force, and the hold or release command for a viewer who may use it.
+ */
+export type PartnerPayRow = {
+    party_id: string;
+    name: string;
+    credits: number;
+    owed: Money;
+    paid: Money;
+    hold: { actor: string; at: string; reason: string } | null;
+    actions: Partial<Record<'hold' | 'release', RouteAction>>;
+};
+
 export type FinanceStream = {
     key:
         | 'platform_fee'
@@ -210,6 +378,61 @@ export type FinanceStream = {
     paid_by: 'business' | 'investor' | 'seller' | null;
     /** Null when no ledger account takes it yet. */
     collected: Money | null;
+};
+
+/** One founder's decision on a proposed policy change. */
+export type PolicyChangeDecision = {
+    by: string;
+    decision: 'approve' | 'reject';
+    reason: string;
+    at: string;
+};
+
+/** The policies the founders approve changes to. */
+export type PolicySettingKey =
+    | 'investor_cap_percent'
+    | 'institution_cap_percent'
+    | 'institution_min_commitment'
+    | 'institution_reminder_day'
+    | 'raise_open_percent';
+
+/** A proposed new value for a changeable policy, and where the founders' decision stands. */
+export type PolicyChange = {
+    id: string;
+    key: PolicySettingKey;
+    from_value: number;
+    to_value: number;
+    status: 'pending' | 'applied' | 'rejected';
+    reason: string;
+    proposed_by: string;
+    proposed_at: string;
+    decided_at: string | null;
+    decisions: PolicyChangeDecision[];
+    viewer_decided: boolean;
+    /** Present while pending: set only for a founder who has not decided it yet. */
+    approve?: RouteAction | null;
+    reject?: RouteAction | null;
+};
+
+/** A policy the console can change once both founders approve (26 Nov 2026). */
+export type PolicySetting = {
+    key: PolicySettingKey;
+    unit: 'percent' | 'rwf' | 'day';
+    value: number;
+    min: number;
+    max: number;
+    revision: number;
+    updated_at: string;
+    pending: PolicyChange | null;
+};
+
+export type PolicyChangeBoard = {
+    settings: PolicySetting[];
+    history: PolicyChange[];
+    approvals_needed: number;
+    /** Null unless the viewer may propose a change. */
+    propose: RouteAction | null;
+    can_approve: boolean;
 };
 
 /** One rule in effect, with the policy version it comes from when the rule carries one. */
@@ -310,11 +533,16 @@ export type PolicyItem = {
         | 'default_at'
         | 'auto_freeze'
         | 'min_investment'
-        | 'concentration'
+        | 'investor_cap_percent'
+        | 'institution_cap_percent'
+        | 'institution_min_commitment'
+        | 'institution_reminder_day'
+        | 'raise_open_percent'
         | 'raise_days'
         | 'resale_listing_days'
         | 'resale_reservation_minutes'
-        | 'cpa_radius'
+        | 'cpa_dispatch'
+        | 'cpa_weekly_limit'
         | 'sandbox_businesses'
         | 'sandbox_investors'
         | 'sandbox_principal'
@@ -349,6 +577,7 @@ export type PolicyTerm =
     | 'day_31'
     | 'late_schedule'
     | 'pro_rata'
+    | 'district_match'
     | 'resident_rwanda'
     | 'rwanda'
     | 'not_collected';
@@ -402,7 +631,8 @@ export type AttentionKey =
     | 'kyc_awaiting'
     | 'notes_late'
     | 'notes_default_risk'
-    | 'frozen_accounts';
+    | 'frozen_accounts'
+    | 'complaints_late';
 
 export type AttentionTile = {
     key: AttentionKey;
@@ -461,6 +691,16 @@ export type FunnelStage =
  * panel or figure the platform does not record yet; the console shows those as not tracked.
  */
 export type AdminTodayProps = AdminFrameShellProps & {
+    /**
+     * The internal arrears alert (BRS v4.1 ADM-R08): set while PAR30 is at or above 3%, null below
+     * it or when PAR30 cannot be measured. The link is null for a viewer who may not view payments.
+     */
+    par30_alert: {
+        percent: string;
+        threshold_percent: string;
+        sandbox_target_percent: string;
+        link: RouteLink | null;
+    } | null;
     kpis: TodayKpi[];
     attention: AttentionTile[];
     /** Null for a viewer who may not view reconciliation; empty when no break is open. */
@@ -524,14 +764,16 @@ export type ApplicationState =
     | 'info_requested'
     | 'escalated'
     | 'approved'
-    | 'rejected';
+    | 'rejected'
+    | 'closed';
 
 export type ApplicationTab =
     | 'pending'
     | 'under_review'
     | 'escalated'
     | 'approved'
-    | 'rejected';
+    | 'rejected'
+    | 'closed';
 
 /** The underwriting engine's recommendation. Staff never score or rate (AC-04). */
 export type EngineDecision = {
@@ -590,7 +832,10 @@ export type ApplicationReview = {
         used_pct: number | null;
         approved: Money;
         active_notes: number | null;
+        /** The notes' outstanding principal. */
         outstanding: Money | null;
+        /** What the Business owes beyond its notes: other loans its verified evidence lists. */
+        other_debts: Money | null;
     };
     /** The engine's evidence, each on 0–100. Read-only. */
     factors: { key: EvidenceFactorKey; value: number }[];
@@ -687,6 +932,15 @@ export type PartyKind = 'business' | 'investor' | 'auditor' | 'staff';
 
 export type KycState = 'verified' | 'pending' | 'overdue' | 'rejected';
 
+/** How far a Business has come towards its first listing: KYB, its application, the CPA baseline audit, then a note on the market. */
+export type BusinessStage =
+    | 'kyb_pending'
+    | 'not_applied'
+    | 'applying'
+    | 'applied'
+    | 'auditing'
+    | 'listed';
+
 export type BusinessPartyRow = {
     id: string;
     name: string;
@@ -697,8 +951,8 @@ export type BusinessPartyRow = {
     raised: Money;
     /** Null until the platform reads a Business's capacity; the cell shows a dash. */
     capacity_used_pct: number | null;
-    /** `not_tracked` until the platform reads arrears and freezes; the cell says so. */
-    health: 'healthy' | 'watch' | 'distressed' | 'not_tracked';
+    /** Until the platform reads arrears, a Business's onboarding stage (BusinessStage). */
+    health: 'healthy' | 'watch' | 'distressed' | 'not_tracked' | BusinessStage;
     /** Null while no freeze read exists. */
     frozen: boolean | null;
     kyc: KycState;
@@ -773,12 +1027,19 @@ export type StaffPermissionKey =
     | 'complaints.answer'
     | 'health.view'
     | 'cart.releases.resolve'
+    | 'secondary.halt'
+    | 'secondary.listings.cancel'
     | 'staff.manage'
     | 'accounts.freeze'
+    | 'accounts.recover'
+    | 'activity.view'
+    | 'messaging.broadcast'
     | 'capacity.adjust'
     | 'records.edit'
     | 'ledger.correct'
+    | 'partners.pay.hold'
     | 'policies.change'
+    | 'policies.approve'
     | 'records.delete';
 
 /**
@@ -826,25 +1087,67 @@ export type PartyListRow = {
         | { kind: 'holding'; value: Money; notes: number };
 };
 
-/**
- * A dispatch location as staff last verified it, a partner's registered office or a Business's
- * premises; lapsed after 365 days.
- */
-export type DispatchLocation = {
-    state: 'verified' | 'expired' | 'missing';
-    latitude: string | null;
-    longitude: string | null;
-    /** How many metres the point may be off. */
-    uncertainty_m: number | null;
-    verified_at: string | null;
-    /** The evidence the verifier checked. */
-    reference: string | null;
+/** Why audit dispatch would pass an Audit Partner over for a Business right now. */
+export type AuditPartnerBlocker =
+    | 'AUDITOR_ROLE_INACTIVE'
+    | 'ACCREDITATION_SUSPENDED'
+    | 'ACCREDITATION_REQUIRED'
+    | 'ACCREDITATION_EXPIRED'
+    | 'STANDING_CHECK_REQUIRED'
+    | 'AUDITOR_FACTS_INVALID'
+    | 'AUDITOR_UNAVAILABLE'
+    | 'AUDIT_ENGAGEMENT_ACCEPTANCE_REQUIRED'
+    | 'AUDITOR_CAPACITY_REACHED'
+    | 'AUDITOR_WEEKLY_LIMIT_REACHED'
+    | 'AUDITOR_ROTATION_REQUIRED'
+    | 'AUDITOR_CONFLICT'
+    | 'AUDITOR_BLOCKED'
+    | 'AUDITOR_ALREADY_OFFERED'
+    | 'AUDITOR_OUTSIDE_COVERAGE';
+
+/** The four questions an Audit Partner answers about a Business before their first job there. */
+export type IndependenceAnswers = {
+    financial_interest: boolean;
+    role_tie: boolean;
+    family_or_business: boolean;
+    other: boolean;
+};
+
+/** One version of a partner's declaration at a Business; every one is kept. */
+export type IndependenceVersion = {
     revision: number;
-    /**
-     * Where the viewer records a newly verified location, with the time the server offered the
-     * form (the verification's time), or null when they may not.
-     */
-    verify: (RouteAction & { verified_at: string }) | null;
+    /** declared: answered the questions; confirmed: ticked nothing has changed; conflict: declared on an offer. */
+    kind: 'declared' | 'confirmed' | 'conflict' | 'reviewed';
+    source: 'partner' | 'staff';
+    answers: IndependenceAnswers;
+    note: string;
+    at: string;
+    by: string;
+};
+
+/** Compliance's ruling on a partner at a Business, with the reason kept. */
+export type IndependenceRuling = {
+    kind: 'block' | 'unblock' | 'false_declaration';
+    reason: string;
+    at: string;
+    by: string;
+};
+
+/** A partner's declaration at one Business, with its versions and compliance's rulings. */
+export type IndependenceDeclaration = {
+    business_id: string;
+    business: string;
+    revision: number;
+    /** Declared for the Business's current directors and owners. */
+    current: boolean;
+    answers: IndependenceAnswers;
+    conflict: boolean;
+    blocked: boolean;
+    flagged: boolean;
+    versions: IndependenceVersion[];
+    rulings: IndependenceRuling[];
+    /** Block, lift or flag; staff who verify partners only. */
+    rule?: RouteAction;
 };
 
 /**
@@ -864,9 +1167,8 @@ export type BusinessAudit = {
         /** Why no partner can take it now, while it waits on Audit Operations. */
         operations_reason:
             | 'AUDIT_PARTNER_AVAILABLE'
-            | 'AUDIT_PREMISES_UNVERIFIED'
-            | 'AUDIT_NO_PARTNER_IN_RANGE'
-            | 'AUDIT_INDEPENDENCE_REVIEW_REQUIRED'
+            | 'AUDIT_DISTRICT_MISSING'
+            | 'AUDIT_NO_PARTNER_IN_DISTRICT'
             | 'AUDIT_NO_ELIGIBLE_PARTNER'
             | 'AUDIT_DISPATCH_EXHAUSTED'
             | null;
@@ -874,6 +1176,16 @@ export type BusinessAudit = {
         due_at: string | null;
         /** The Flash deadline passed with the audit still open (FR-303). */
         overdue: boolean;
+        /** When staff or the scheduler requested it (ISO); the Flash clock starts here. */
+        requested_at: string;
+        /** The partner it is offered to or accepted by, if any. */
+        partner: string | null;
+        offered_at: string | null;
+        /** When the offered partner must accept by before it moves on (ISO). */
+        accept_by: string | null;
+        accepted_at: string | null;
+        /** How many partners it has been offered to so far. */
+        tried: number;
     } | null;
     /** Audit Operations closed the Business's last audit, so no new one can be requested here. */
     closed: boolean;
@@ -882,20 +1194,40 @@ export type BusinessAudit = {
     /** Ends this audit only (#489), unlike close: a new one can be requested afterwards. */
     withdraw: RouteAction | null;
     close: RouteAction | null;
-    /** Where to fix a missing partner within 30 km. */
+    /** Where to fix a district no partner accepts. */
     remedy: RouteLink | null;
-    /** Audit Partners with a verified office within 30 km, and whether each is reviewed as independent. */
+    /**
+     * Audit Partners who accept the Business's district, as counts and grouped reasons (Erastus, 4 Dec
+     * 2026): never everyone. Items are those who can take it, or the ones a search or reason picks.
+     */
     partners: {
-        party_id: string;
-        name: string;
-        reviewed: boolean;
-        revision: number;
-        review: RouteAction | null;
-        /** The server time the review is checked as of, fixed when the form is issued. */
-        checked_at: string;
-    }[];
+        total: number;
+        can_take: number;
+        cannot_take: number;
+        reasons: { code: AuditPartnerBlocker; count: number }[];
+        items: {
+            party_id: string;
+            name: string;
+            /** They have declared their independence at this Business before. */
+            declared: boolean;
+            /** Why dispatch would pass this partner over now; empty when they can take the audit. */
+            blockers: AuditPartnerBlocker[];
+        }[];
+        /** How many partners the search or reason matched; items holds the first 20. */
+        matched: number;
+        search: string;
+        reason: AuditPartnerBlocker | null;
+    };
+    /** The offered or accepting partner's declaration at this Business, with every version. */
+    declaration: IndependenceDeclaration | null;
     /** Whether the Business's uploaded statements are ready for a factual review, and why not (#396). */
     statement_review: StatementReview;
+    /** The latest on-site Flash audit visit, its photos opening through the staff route. */
+    visit?: FlashVisit | null;
+    /** The Business's earlier on-site visits, newest first, each with its photos (#924). */
+    past_visits?: FlashVisit[];
+    /** Whether any sealed visit on record, however old, failed or could not get in. */
+    red_flag?: boolean;
 };
 
 export type StatementReviewBlocker =
@@ -931,6 +1263,15 @@ export type StatementReview = {
         | null;
 };
 
+/** One readiness requirement a Business has triggered (RDY-R03). */
+export type ReadinessRequirementRow = {
+    code: 'C1' | 'F1' | 'F2' | 'F3' | 'F4' | 'P1' | 'P2' | 'G1' | 'G2';
+    status: 'due' | 'overdue' | 'met' | 'lapsed';
+    triggered_on: string;
+    due_on: string | null;
+    met_on: string | null;
+};
+
 export type PartyDetail = {
     id: string;
     kind: PartyKind;
@@ -944,7 +1285,8 @@ export type PartyDetail = {
         | 'kyc_pending'
         | 'licence_pending'
         | 'frozen'
-        | 'not_tracked';
+        | 'not_tracked'
+        | BusinessStage;
     stats: { key: PartyStatKey; value: StatValue }[];
     list: {
         key: 'active_notes' | 'holdings' | 'engagements';
@@ -972,13 +1314,37 @@ export type PartyDetail = {
     verification?: InvestorVerificationReview | null;
     /** An Investor's cash committed to raises whose notes are not issued yet; absent for other parties. */
     committed?: Money | null;
-    /** An Audit Partner's registered office, which dispatch measures the 30 km from; absent for other parties. */
-    office?: DispatchLocation | null;
-    /** A Business's premises, which dispatch measures the 30 km to; sent only to viewers who verify Businesses. */
-    premises?: DispatchLocation | null;
+    /**
+     * An Audit Partner's dispatch coverage: the districts they accept, their weekly limit and their
+     * registered address; sent only to viewers who verify partners, absent for other parties.
+     */
+    coverage?: {
+        accepting: boolean;
+        districts: string[];
+        max_jobs_per_week: number;
+        address: {
+            province: string;
+            district: string;
+            sector: string;
+            cell: string;
+            street: string;
+        } | null;
+        address_line: string | null;
+    } | null;
+    /**
+     * An Audit Partner's independence declarations at Businesses, every version, with block, lift and
+     * flag; sent only to viewers who verify partners, absent for other parties.
+     */
+    independence?: IndependenceDeclaration[] | null;
     /** A Business's open audit; sent only to viewers who manage audit assignments. */
     audit?: BusinessAudit | null;
-    links: { close: RouteLink };
+    /** A Business's readiness requirements triggered so far (RDY-R03); absent for other parties. */
+    readiness?: ReadinessRequirementRow[];
+    links: {
+        close: RouteLink;
+        /** A party managed on its own full page (a Business): the drawer becomes a quick look that opens it. */
+        workspace?: RouteLink;
+    };
     actions: {
         freeze?: RouteAction;
         release?: RouteAction;
@@ -1044,6 +1410,14 @@ export type OnboardBusinessAction = RouteAction & {
     sectors: string[];
     districts: Record<string, string[]>;
     latest_year: number;
+    /** True when the link named an access request that is handled or no longer exists. */
+    request_closed: boolean;
+    /** Filled from an access request when staff open the form from one (#627). */
+    prefill: {
+        name: string;
+        rdb_code: string;
+        representative_email: string;
+    } | null;
 };
 
 export type AdminPartiesProps = AdminFrameShellProps & {
@@ -1070,6 +1444,12 @@ export type AdminPartiesProps = AdminFrameShellProps & {
     onboard?: OnboardBusinessAction | null;
     /** Businesses only: the business just onboarded, and whether its representative can open the Business app yet. */
     onboarded?: BusinessOnboarded | null;
+};
+
+/** One party's full-page workspace: its 360 and every control on it, side by side (Erastus, 3 Dec 2026). */
+export type AdminPartyWorkspaceProps = AdminFrameShellProps & {
+    party: PartyDetail;
+    links: { directory: RouteLink };
 };
 
 export type BusinessOnboarded = {
@@ -1136,6 +1516,8 @@ export type LedgerEntryDetail = LedgerRow & {
     /** A correction is a contra entry, never an edit (AC-02). */
     contra_of: { id: string; link: RouteLink } | null;
     contra_by: { id: string; link: RouteLink } | null;
+    /** Correct this entry with a new linked entry (#814); null without `ledger.correct` or once corrected. */
+    actions: { correct: RouteAction | null };
     links: { close: RouteLink; events: RouteLink };
 };
 
@@ -1145,7 +1527,9 @@ export type AdminLedgerProps = AdminShellProps & {
     more: RouteLink | null;
     /** The next older page, after the last row shown; null on the last page. */
     older: RouteLink | null;
-    /** Back to the newest page; null while on it. */
+    /** One page toward the newest (#623); null on the newest page. */
+    newer: RouteLink | null;
+    /** Back to the newest page, when that is more than one page away; null otherwise. */
     newest: RouteLink | null;
     entry: LedgerEntryDetail | null;
 };
@@ -1583,7 +1967,9 @@ export type ExceptionKind =
     | 'variance'
     | 'audit'
     | 'complaint'
-    | 'cart_release';
+    | 'cart_release'
+    | 'disbursement'
+    | 'screening';
 
 /** A server-counted filter over the open exceptions; `all` is every open one. */
 export type ExceptionChip = {
@@ -1612,7 +1998,28 @@ export type ExceptionItem = {
     dpd: number | null;
     opened_at: string;
     age_days: number;
+    /** When it should be dealt with (BRS ADM-R04); null for a halt with no expiry. */
+    deadline: string | null;
     owner: Attribution | null;
+    /** Its latest escalation, with the reason. */
+    escalation: Attribution | null;
+    /**
+     * Assign, Escalate and, for a variance, halt or overdue audit, Resolve (#813). Null over the
+     * API, which reads the handling but offers no command.
+     */
+    actions: {
+        assign: RouteAction & {
+            owners: { id: number; name: string }[];
+            current: number | null;
+        };
+        escalate: RouteAction;
+        resolve: RouteAction | null;
+        /**
+         * Confirms a sanctions or PEP match as a true match, which freezes the account (#817 QA);
+         * null for every other kind. Resolve then clears it as a false positive.
+         */
+        confirm: RouteAction | null;
+    } | null;
     /** The record it sits on, null when the viewer may not open it. */
     link: RouteLink | null;
     /**
@@ -1625,6 +2032,13 @@ export type ExceptionItem = {
 export type AdminExceptionsProps = AdminFrameShellProps &
     StaffExceptionsPageContract & {
         counts: { open: number; unassigned: number };
+        /** Needs attention: every open exception, the viewer's own, or those nobody owns; the kind chips count within it. */
+        owners?: {
+            key: 'all' | 'mine' | 'unassigned';
+            count: number;
+            link: RouteLink;
+            active: boolean;
+        }[];
         chips: ExceptionChip[];
         exceptions: ExceptionItem[];
         pagination: Pagination;
@@ -1696,7 +2110,7 @@ export type NotesSort =
  * before its payout closes, `repaying` once its notes issued, `failed` when it closed unfunded or
  * its payout failed. `matured` is a tab only: servicing records no final repayment yet.
  */
-export type NoteState = 'live' | 'funded' | 'repaying' | 'failed';
+export type NoteState = 'live' | 'funded' | 'repaying' | 'matured' | 'failed';
 
 export type NotesTabKey = 'all' | 'live' | 'repaying' | 'matured' | 'failed';
 
@@ -1713,6 +2127,19 @@ export type NoteRegisterRow = {
     target: Money;
     investors: number;
     listed_at: string;
+    /** Opens this note's holders drawer. */
+    link?: RouteLink;
+};
+
+/** Who holds a note's units now: issued Holdings and lots bought on the market. */
+export type NoteHoldersDrawer = {
+    id: string;
+    reference: string;
+    business: string;
+    state: NoteState;
+    investors: number;
+    holders: { name: string; units: string; bought: boolean }[];
+    close: RouteLink;
 };
 
 export type AdminNotesProps = AdminFrameShellProps &
@@ -1727,6 +2154,7 @@ export type AdminNotesProps = AdminFrameShellProps &
         notes: NoteRegisterRow[];
         pagination: Pagination;
         sort: NotesSort;
+        drawer?: NoteHoldersDrawer | null;
     };
 
 export type AdminPrimaryMarketProps = AdminFrameShellProps &
@@ -1742,7 +2170,56 @@ export type AdminPrimaryMarketProps = AdminFrameShellProps &
         };
         raises: PrimaryMarketRaise[];
         pagination: Pagination;
+        adoption: AutomaticAdoption;
     };
+
+/** One share of a group, as a whole percent. */
+export type AdoptionShare<K extends string = string> = { key: K; pct: string };
+
+export type AdoptionStatus = 'on' | 'switched_off' | 'opted_out';
+export type AdoptionStyle = 'steady' | 'balanced' | 'ambitious';
+export type AdoptionBudget =
+    | 'under_50k'
+    | '50k_200k'
+    | '200k_1m'
+    | '1m_30m'
+    | '30m_up';
+
+/**
+ * One group of investors (everyone, retail or institutions). A group of fewer than `min_group`
+ * investors is hidden (`group` null); its settings are hidden the same way while fewer than
+ * `min_group` have automatic investing on, and last month's budget figure while fewer than
+ * `min_group` had it on then.
+ */
+export type AdoptionSegment = {
+    key: 'all' | 'retail' | 'institution';
+    group: {
+        investors: number;
+        enabled: number;
+        status: AdoptionShare<AdoptionStatus>[];
+        settings: {
+            styles: AdoptionShare<AdoptionStyle>[];
+            budgets: AdoptionShare<AdoptionBudget>[];
+            reinvest_pct: string;
+            /** Sector names as investors excluded them, most excluded first. */
+            excluded: AdoptionShare[];
+        } | null;
+        budget_reached_pct: string | null;
+    } | null;
+};
+
+/** The share of investors with automatic investing on at a moment; null while the group was too small. */
+export type AdoptionPoint = { at: string; on_pct: string | null };
+
+/** Automatic investing adoption (BRS v4.1 ADM-R09): aggregates only, never one investor. */
+export type AutomaticAdoption = {
+    as_of: string;
+    min_group: number;
+    budget_month: string;
+    segments: AdoptionSegment[];
+    weekly: AdoptionPoint[];
+    monthly: AdoptionPoint[];
+};
 
 /** The Payment Center offers no release, hold or reverse command; `allowed_actions` is always empty. */
 export type StaffPaymentsPageContract = {
@@ -1892,20 +2369,49 @@ export type CoverageDistrict = {
     id: string;
     district: string;
     province: string;
+    /** Partners who can take an audit here now. */
     active_partners: number;
+    /** Partners who list this district, ready or not. */
+    accepting_partners: number;
     audits_open: number;
     capacity: 'covered' | 'uncovered';
+    /** Opens this district's partners; null when nobody lists it. */
     link: RouteLink | null;
+};
+
+/** Why audit dispatch would pass a partner over in a district, or `ready`. */
+export type CoveragePartnerStatus =
+    | 'ready'
+    | 'paused'
+    | 'terms'
+    | 'full'
+    | 'weekly'
+    | 'standing';
+
+export type CoveragePartner = {
+    id: string;
+    name: string;
+    status: CoveragePartnerStatus;
+    link: RouteLink;
+};
+
+/** One district's partners, opened from its row. */
+export type CoverageDetail = {
+    district: string;
+    province: string;
+    close: RouteLink;
+    partners: CoveragePartner[];
 };
 
 export type AdminCoverageProps = AdminFrameShellProps &
     StaffCoveragePageContract & {
         stats: { key: CoverageStatKey; value: StatValue }[];
         districts: CoverageDistrict[];
+        detail?: CoverageDetail | null;
     };
 
 /* ------------------------------------------------------------------------------------------ */
-/* Phase 2: Complaints (BRS v2.0 CMP-R03), `staff-complaints-v1`                                */
+/* Phase 2: Complaints (BRS v4.1 CMP-R03), `staff-complaints-v1`                                */
 /* ------------------------------------------------------------------------------------------ */
 
 export type ComplaintStatusKey = 'awaiting' | 'answered' | 'resolved';
@@ -1914,6 +2420,9 @@ export type ComplaintStatusKey = 'awaiting' | 'answered' | 'resolved';
 export type ComplaintLate = 'acknowledge' | 'resolve' | null;
 
 export type ComplaintStatKey = 'unresolved' | 'awaiting' | 'late';
+
+/** Who a complaint is escalated to, in order (BRS v4.1): the Compliance Officer, then the board. */
+export type ComplaintEscalationLevel = 'compliance_officer' | 'board';
 
 /** One complaint as the list shows it; `link` opens it in the drawer. */
 export type ComplaintRow = {
@@ -1926,12 +2435,35 @@ export type ComplaintRow = {
     opened_at: string;
     acknowledge_by: string;
     resolve_by: string;
+    /** When staff acknowledged it, by the Acknowledge step or their first answer; null until then. */
+    acknowledged_at: string | null;
     messages: number;
+    /** The highest level it is escalated to, or null. */
+    escalated_to: ComplaintEscalationLevel | null;
     link: RouteLink;
 };
 
-/** The complaint open in the drawer, with its whole conversation; `answer` is null once resolved. */
-export type ComplaintDetail = Omit<ComplaintRow, 'messages' | 'link'> & {
+/**
+ * The complaint open in the drawer, with its whole conversation and escalations. Every action is
+ * null once it is resolved; `acknowledge` once it is acknowledged; `escalate` offers only the levels
+ * it has not reached yet.
+ */
+export type ComplaintDetail = Omit<
+    ComplaintRow,
+    'messages' | 'link' | 'escalated_to'
+> & {
+    escalations: {
+        level: ComplaintEscalationLevel;
+        reason: string;
+        actor: string;
+        at: string;
+    }[];
+    acknowledge: { url: string; method: 'post' } | null;
+    escalate: {
+        url: string;
+        method: 'post';
+        levels: ComplaintEscalationLevel[];
+    } | null;
     messages: {
         id: string;
         author: 'customer' | 'staff';
@@ -1991,6 +2523,9 @@ export type KycIdType = 'national_id' | 'passport' | 'drivers_license';
 
 export type KycCaseStatus = 'draft' | 'submitted' | 'approved' | 'rejected';
 
+/** The app a person verified their identity for: only an Investor check grants Investor access. */
+export type KycPurpose = 'investor' | 'business' | 'auditor';
+
 export type InvestorVerificationEntry = {
     id: string;
     revision: number;
@@ -2000,8 +2535,11 @@ export type InvestorVerificationEntry = {
     name: string;
     email: string;
     id_type: KycIdType;
+    purpose: KycPurpose;
     /** The automated checks the case passed before it could be submitted. */
     checks: KycCheck[];
+    /** Set when approval would be refused (QA #794), so the row doesn't say every check passed. */
+    blocked?: 'IDENTITY_VERIFIED_FOR_ANOTHER_PERSON' | 'SCREENING_MATCH' | null;
     selected: boolean;
     link: RouteLink;
 };
@@ -2011,7 +2549,7 @@ export type KycCheck = 'age' | 'id_number' | 'documents' | 'selfie';
 /** A private upload: read only through its link, never inlined in the props. */
 export type InvestorVerificationDocument = {
     id: string;
-    slot: 'front' | 'back' | 'selfie';
+    slot: 'front' | 'back' | 'selfie' | 'certificate';
     filename: string;
     media_type: string;
     size_bytes: number;
@@ -2029,11 +2567,23 @@ export type InvestorVerificationReview = {
     id: string;
     revision: number;
     status: KycCaseStatus;
+    purpose: KycPurpose;
+    /** The ICPAR licence an Auditor check carries, reviewed with the identity; null otherwise. */
+    licence?: { number: string; expires_on: string } | null;
     submitted_at: string | null;
     account: { name: string; email: string };
     date_of_birth: string;
     id_type: KycIdType;
     id_number: string;
+    /** The person's age today, from the date of birth; null before one is given. */
+    age?: number | null;
+    /** What the automated checks establish, each passed or flagged for Compliance. */
+    checks?: {
+        key: 'age' | 'id_birth_year' | 'passport_format';
+        outcome: 'passed' | 'flagged';
+    }[];
+    /** Where this submission is decided, when it is shown read-only here. */
+    decide?: RouteLink;
     decision: {
         outcome: 'approved' | 'rejected';
         reason: string;
@@ -2053,6 +2603,20 @@ export type InvestorVerificationReview = {
         at: string;
     }[];
     links: { close: RouteLink };
+    /** The answers and documents Compliance may ask the person to change, key to label. */
+    revisable?: Record<string, string>;
+    /** Why approval would be refused, read before anyone tries (QA #765); approve is then not offered. */
+    blocked?: 'IDENTITY_VERIFIED_FOR_ANOTHER_PERSON' | 'SCREENING_MATCH' | null;
+    /**
+     * The person's sanctions or PEP matches still open on Exceptions or confirmed as true (#817 QA);
+     * a match cleared as a false positive is not listed.
+     */
+    screening?: {
+        reference: string;
+        list: 'UN' | 'OFAC' | 'EU' | 'PEP';
+        entry: string;
+        status: 'open' | 'confirmed';
+    }[];
     /** Present only while the case waits for review. */
     actions: { approve?: RouteAction; reject?: RouteAction };
 };
@@ -2156,10 +2720,27 @@ export type MessageAutomation = {
     channels: ('in_app' | 'mail')[];
 };
 
+/** One broadcast from Rozine (#823): who it went to, what it said, who sent it and why, and how far it has gone out. */
+export type MessageBroadcast = {
+    id: string;
+    audience: 'everyone' | 'investor' | 'business' | 'auditor' | 'account';
+    /** For a broadcast to one account, that account's name; otherwise null. */
+    recipient: string | null;
+    subject: string;
+    body: string;
+    reason: string;
+    actor: string;
+    sent_at: string;
+    recipients: number;
+    delivered: number;
+};
+
 /** One transactional email template, by folder and name. */
 export type MessageTemplate = {
     key:
+        | 'account.account_recovered'
         | 'account.new_device_sign_in'
+        | 'account.platform_announcement'
         | 'account.one_time_code'
         | 'account.reset_password'
         | 'account.verify_email'
@@ -2187,6 +2768,17 @@ export type AdminMessagingProps = AdminFrameShellProps & {
     history: MessageHistoryRow[];
     automations: MessageAutomation[];
     templates: MessageTemplate[];
+    /** The tab the page opens on. */
+    tab: 'automations' | 'templates' | 'campaigns' | 'history';
+    /** Rozine's broadcasts, newest first (#823). */
+    campaigns: MessageBroadcast[];
+    /** Send a broadcast; null unless the viewer holds `messaging.broadcast`. */
+    broadcast: RouteAction | null;
+    /** How many accounts each audience reaches now, shown before a broadcast is sent. */
+    audience_sizes: Record<
+        'everyone' | 'investor' | 'business' | 'auditor',
+        number
+    >;
     /** The next page of older receipts, or null when this page holds the oldest. */
     older: RouteLink | null;
     /** Back to the newest receipts, sent only on an older page. */
@@ -2252,3 +2844,508 @@ export type AdminSystemHealthProps = AdminFrameShellProps &
         /** Worst first: critical, watch, healthy, then the untracked signals. */
         signals: HealthSignal[];
     };
+
+/* ------------------------------------------------------------------------------------------ */
+/* Business and Auditor access requests from the launcher (#616)                               */
+/* ------------------------------------------------------------------------------------------ */
+
+export type AccessRequestRole = 'business' | 'auditor';
+
+/** One request as a person sent it from the launcher, with who sent it. */
+export type AccessRequestRow = {
+    id: string;
+    role: AccessRequestRole;
+    name: string;
+    email: string;
+    /** The business name; an Auditor may leave the firm blank. */
+    organization: string;
+    /** The RDB code a Business may give, or the ICPAR licence an Auditor must. */
+    reference: string | null;
+    phone: string | null;
+    note: string | null;
+    sent_at: string;
+    /**
+     * Null while the request is open. Once staff create the membership it asked for, that
+     * membership's status: the request is handled and leaves the open queue.
+     */
+    outcome: 'pending' | 'active' | 'suspended' | 'revoked' | null;
+    /** When that membership last changed (not when it was first granted); null while the request is open. */
+    handled_at: string | null;
+    /** Whether the requester's identity is verified, which granting the role needs. */
+    identity_verified: boolean;
+    /** Where staff grant this request: Onboard a business filled from it, or Auditor access granted in place. */
+    grant: RouteLink | RouteAction;
+};
+
+export type AdminAccessRequestsProps = AdminFrameShellProps & {
+    /** The kinds of request this viewer may act on. */
+    roles: AccessRequestRole[];
+    requests: AccessRequestRow[];
+    /** Where staff grant each kind: Onboard business, or the Auditor Network. */
+    links: Record<AccessRequestRole, RouteLink>;
+};
+
+/** An account's identity (KYC) state on the Users page. */
+export type UserKyc =
+    | 'verified'
+    | 'in_review'
+    | 'in_progress'
+    | 'rejected'
+    | 'not_started';
+
+export type UserMembership = {
+    role: 'investor' | 'business' | 'auditor';
+    status: 'pending' | 'active' | 'suspended' | 'revoked';
+    since: string;
+};
+
+/** One sign-in account on the Users page, with every role it holds. */
+export type UserRow = {
+    id: string;
+    name: string;
+    email: string;
+    email_verified: boolean;
+    signed_up_at: string;
+    last_seen_at: string | null;
+    memberships: UserMembership[];
+    staff: { roles: string[]; enabled: boolean } | null;
+    /** Roles asked for from the launcher and not held yet. */
+    requested: ('business' | 'auditor' | 'institution')[];
+    /** The institution the account invests for, once approved. */
+    institution: string | null;
+    kyc: UserKyc;
+    restricted: boolean;
+    /** When the holder closed the account (soft delete); null while it is open. */
+    closed_at: string | null;
+    /** The holder's own words on closing, when they gave any. */
+    closure_reason: string | null;
+    link: RouteLink;
+};
+
+/** The Users drawer: the row, sign-in security, access requests and identity history. */
+export type UserDetail = Omit<UserRow, 'link'> & {
+    email_verified_at: string | null;
+    two_factor: boolean;
+    passkeys: number;
+    submitted_at: string | null;
+    requests: {
+        role: 'business' | 'auditor';
+        organization: string;
+        reference: string | null;
+        sent_at: string;
+    }[];
+    history: {
+        id: string;
+        at: string;
+        actor: string;
+        action: string;
+        reason: string;
+    }[];
+    links: {
+        close: RouteLink;
+        investor: RouteLink | null;
+        business: RouteLink | null;
+        auditor: RouteLink | null;
+        staff: RouteLink | null;
+        access_requests: RouteLink | null;
+    };
+    /** Account recovery (#822): offered to a Super-admin on open, non-staff accounts other than their own. */
+    actions: {
+        reset_two_factor: RouteAction | null;
+        change_email: RouteAction | null;
+    };
+};
+
+export type UserRoleChip =
+    | 'all'
+    | 'investor'
+    | 'institution'
+    | 'business'
+    | 'auditor'
+    | 'staff'
+    | 'no_role';
+
+/** Users (Accounts): every account on the platform, filtered and searched on the server. */
+export type AdminUsersProps = AdminFrameShellProps & {
+    /** Open accounts, and the accounts their holders closed. */
+    tabs: {
+        key: 'active' | 'deleted';
+        count: number;
+        link: RouteLink;
+        active: boolean;
+    }[];
+    stats: {
+        key: 'total_users' | 'new_this_week' | 'kyc_verified' | 'awaiting_kyc';
+        value: StatValue;
+    }[];
+    chips: {
+        key: UserRoleChip;
+        count: number;
+        link: RouteLink;
+        active: boolean;
+    }[];
+    filters: (
+        | { key: 'kyc'; value: 'any' | UserKyc; options: ('any' | UserKyc)[] }
+        | {
+              key: 'sort';
+              value: 'newest' | 'oldest' | 'name';
+              options: ('newest' | 'oldest' | 'name')[];
+          }
+    )[];
+    shown: number;
+    total: number;
+    rows: UserRow[];
+    user: UserDetail | null;
+    /** The open account's own KYC, for a viewer who approves identity checks. */
+    kyc_review?: InvestorVerificationReview | null;
+};
+
+/* ------------------------------------------------------------------------------------------ */
+/* Institutions (Accounts; Erastus, 27 Nov 2026)                                               */
+/* ------------------------------------------------------------------------------------------ */
+
+export type InstitutionStatus =
+    | 'draft'
+    | 'submitted'
+    | 'changes_requested'
+    | 'approved'
+    | 'rejected';
+
+export type InstitutionRow = {
+    /** The institution's application, which also keys its 360. */
+    id: string;
+    party_id: string;
+    status: InstitutionStatus;
+    /** Empty until the applicant names the company. */
+    name: string;
+    rdb_code: string;
+    type: string;
+    monthly_commitment: Money;
+    representative: string;
+    email: string;
+    wallet: Money;
+    invested: Money;
+    holdings: number;
+    submitted_at: string | null;
+    approved_at: string | null;
+    link: RouteLink;
+};
+
+/** One raise the institution holds or has committed to, against its cap of the raise. */
+export type InstitutionRaise = {
+    campaign_id: string;
+    business: string;
+    units: string;
+    amount: Money;
+    raise_amount: Money;
+    /** Its share of the raise in basis points (2500 = 25%). */
+    share_bps: number;
+    cap_percent: number;
+};
+
+export type InstitutionDetail = Omit<InstitutionRow, 'link' | 'holdings'> & {
+    approved_by: string | null;
+    decided_at: string | null;
+    cap_percent: number;
+    committed: Money;
+    company: RoleApplicationCompany | null;
+    representative_role: {
+        title: string;
+        phone: string;
+        authorised: boolean;
+    } | null;
+    account_details: RoleApplicationInstitution | null;
+    directors: RoleApplicationPerson[];
+    owners: RoleApplicationPerson[];
+    no_major_owner: boolean;
+    account: {
+        user_id: number | null;
+        name: string;
+        email: string;
+        two_factor: boolean;
+        kyc: string;
+    };
+    documents: (RoleApplicationDocument & { link: RouteLink })[];
+    holdings: {
+        business_id: string;
+        name: string;
+        principal: Money;
+        notes: number;
+    }[];
+    raises: InstitutionRaise[];
+    /** The institution's automatic investing settings in force (BRS v4.1 INV-R04). */
+    auto_deploy: {
+        enabled: boolean;
+        configured: boolean;
+        monthly_budget: Money | null;
+        style: 'steady' | 'balanced' | 'ambitious' | null;
+        reinvest: boolean | null;
+        excluded_sectors: string[];
+        revision: number;
+        saved_at: string | null;
+    };
+    history: {
+        revision: number;
+        status: string;
+        command: string;
+        reason: string | null;
+        at: string;
+    }[];
+    links: {
+        close: RouteLink;
+        review: RouteLink;
+        user: RouteLink | null;
+        investor: RouteLink | null;
+    };
+};
+
+export type InstitutionChip = 'all' | InstitutionStatus;
+
+export type AdminInstitutionsProps = AdminFrameShellProps & {
+    server_time: string;
+    stats: {
+        key:
+            | 'institutions'
+            | 'awaiting_review'
+            | 'committed_monthly'
+            | 'invested';
+        value: StatValue;
+    }[];
+    chips: {
+        key: InstitutionChip;
+        count: number;
+        link: RouteLink;
+        active: boolean;
+    }[];
+    shown: number;
+    total: number;
+    rows: InstitutionRow[];
+    institution: InstitutionDetail | null;
+    application: RoleApplicationReview | null;
+    applications_close: string;
+};
+
+/* ------------------------------------------------------------------------------------------ */
+/* Repayments board (#815) from `staff-servicing-read-v1` (#841)                               */
+/* ------------------------------------------------------------------------------------------ */
+
+export type ServicingPolicyStage =
+    | 'late'
+    | 'escalation'
+    | 'legal_demand'
+    | 'default';
+
+/** One repaying note. An unavailable note carries no servicing figures at all. */
+export type ServicingNoteRow = {
+    id: string;
+    title: string | null;
+    business_id: string;
+    /** The Business's registered name; null when its profile has none. */
+    business: string | null;
+    availability: 'simulation' | 'recorded' | 'unavailable';
+    reason: 'outside_simulation_coverage' | 'servicing_unavailable' | null;
+    state: 'current' | 'due_today' | 'overdue' | 'repaid' | null;
+    dpd: number | null;
+    next_due_on: string | null;
+    next_amount: Money | null;
+    principal_outstanding: Money | null;
+    repaid_pct: string | null;
+    payments_made: number | null;
+    payments_total: number | null;
+    policy_stage_due: ServicingPolicyStage | null;
+    link: RouteLink;
+};
+
+export type AdminServicingProps = AdminFrameShellProps & {
+    contract_version: 'staff-servicing-read-v1';
+    staff_access_version: 'staff-access-v1';
+    allowed_actions: never[];
+    /** Repayments under Payments, or the Risk Center's arrears board (late or unreadable notes only). */
+    board: 'repayments' | 'arrears';
+    /** How many listed notes are past due. */
+    in_arrears: number;
+    mode: 'simulation' | 'unavailable';
+    as_of: string;
+    coverage: {
+        issued_notes: number;
+        available_notes: number;
+        complete: boolean;
+    };
+    par30: {
+        state: 'unavailable' | 'no_outstanding_principal' | 'simulation';
+        percent: string | null;
+        principal_outstanding: Money | null;
+        principal_at_risk: Money | null;
+        /** The internal alert (ADM-R08): reached at or above this percent. */
+        threshold_percent: string;
+        /** The sandbox target PAR30 stays below. */
+        sandbox_target_percent: string;
+        threshold_exceeded: boolean | null;
+        basis: string;
+    };
+    pd: { state: 'not_calibrated'; value: null };
+    unavailable_capabilities: string[];
+    notes: ServicingNoteRow[];
+};
+
+/** One Kigali week of the map and nearby alerts (BRS v4.1 ADM-R13), aggregates only. */
+export type MapPerksWeek = {
+    week_start: string;
+    map_users: number;
+    raising_users: number;
+    map_investments: number;
+    alerts_sent: number;
+    alerts_opened: number;
+    perk_uses_after_alert: number;
+};
+
+/** One month of perk uses and claims. */
+export type MapPerksMonth = {
+    month: string;
+    uses: number;
+    claims: number;
+    decided: number;
+    upheld: number;
+};
+
+/** A live perk's cost this month, at most, against its affordability limit (PRK-R02). */
+export type MapPerksCost = {
+    business_id: string;
+    name: string;
+    uses: number;
+    cost_at_most: string;
+    limit: string;
+    over: boolean;
+};
+
+/** One raise behind the raise flow figures (BRS v4.1 ADM-R11). Percentages are of the raise's units. */
+export type RaiseFlowRow = {
+    id: string;
+    business: string;
+    principal: number;
+    listed_at: string;
+    scheduled: boolean;
+    delay_hours: number | null;
+    hours_to_disbursement: number | null;
+    automatic_pct: number | null;
+    manual_pct: number | null;
+    manual_taken_pct: number | null;
+    standby_used: number;
+    cancelled: number;
+    commitments: number;
+    past_day_limit: boolean;
+};
+
+/** Admin › Raise flow (BRS v4.1 ADM-R11): raises listed in the last `weeks` weeks. */
+export type AdminRaiseFlowProps = AdminFrameShellProps & {
+    weeks: number;
+    raises: number;
+    disbursement: {
+        median_hours: number | null;
+        p90_hours: number | null;
+        target_hours: number;
+        on_target: boolean | null;
+        measured: number;
+    };
+    opening: {
+        at_once_pct: number | null;
+        scheduled_pct: number | null;
+        average_delay_hours: number | null;
+    };
+    fill: {
+        automatic_pct: number | null;
+        manual_pct: number | null;
+        manual_taken_pct: number | null;
+    };
+    standby: {
+        raises: number;
+        used_pct: number | null;
+        refill_rounds: number | null;
+        held_hours: number | null;
+    };
+    cancellations: {
+        automatic_pct: number | null;
+        manual_pct: number | null;
+        automatic: number;
+        manual: number;
+    };
+    queue: { oldest_days: number | null };
+    unfilled: { count: number; target: number };
+    /** BRS v4.1 UW-R07: businesses waiting now, the longest wait in days and the next expected release dates (YYYY-MM-DD). */
+    waitlist: {
+        waiting: number;
+        longest_days: number | null;
+        releases: string[];
+    };
+    rows: RaiseFlowRow[];
+};
+
+/** One CMA sandbox measure (BRS v4.1 ADM-R12) with its target and 12-week trend. */
+export type SandboxMeasureKey =
+    | 'listing_to_disbursement'
+    | 'repeat_after_on_time'
+    | 'small_first_investment'
+    | 'automatic_money_share'
+    | 'automatic_kept_on'
+    | 'par30'
+    | 'return_vs_table'
+    | 'withdrawal_complaints_upheld'
+    | 'resale_fill'
+    | 'prospectus_corrections'
+    | 'retail_concentration'
+    | 'label_kept'
+    | 'above_capacity'
+    | 'cpa_on_time'
+    | 'reconciliation_variance'
+    | 'complaints_48h';
+
+/** Why a sandbox measure has no value yet. */
+export type SandboxMeasureGap =
+    | 'no_completed_payouts'
+    | 'complaints_have_no_topic'
+    | 'no_label_history'
+    | 'checked_at_signing'
+    | 'no_monthly_due_dates'
+    | 'no_disbursement'
+    | 'no_on_time_note'
+    | 'no_investment'
+    | 'no_commitment'
+    | 'no_investor_3_months'
+    | 'no_loan_book'
+    | 'no_resale'
+    | 'no_signed_prospectus'
+    | 'no_investor_6_months'
+    | 'no_reconciled_day'
+    | 'no_complaint_due';
+
+export type SandboxMeasure = {
+    key: SandboxMeasureKey;
+    compare: '<=' | '>=' | '<' | '>' | '=';
+    target: number;
+    unit: 'hours' | 'percent' | 'points' | 'count';
+    value: number | null;
+    status: 'green' | 'red' | 'none';
+    not_measured: SandboxMeasureGap | null;
+    /** The span the value covers, shown under the measure's name. */
+    window: 'weeks_12' | 'all_time' | 'now' | 'days_30';
+    trend: { week_start: string; value: number | null }[];
+};
+
+/** Admin › Sandbox measures (BRS v4.1 ADM-R12); the CMA supervisor seat sees it read-only. */
+export type AdminSandboxMeasuresProps = AdminFrameShellProps & {
+    measured_at: string | null;
+    measures: SandboxMeasure[];
+};
+
+/** Admin › Map, alerts and perks (BRS v4.1 ADM-R13). No investor location appears anywhere. */
+export type AdminMapPerksProps = AdminFrameShellProps & {
+    weeks: MapPerksWeek[];
+    alerts: { on: number; investors: number };
+    perks: {
+        offering: number;
+        paused: number;
+        ended: number;
+        months: MapPerksMonth[];
+        costs: MapPerksCost[];
+    };
+};

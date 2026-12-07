@@ -22,13 +22,28 @@ class InvestorNoticesResource extends JsonResource
     private const array DESTINATIONS = [
         'verification.approved' => ['investor.deals', []],
         'verification.rejected' => ['investor.verification', []],
+        'verification.submitted' => ['dashboard', []],
+        'role.application_submitted' => ['role-application.show', []],
+        'role.application_returned' => ['role-application.show', []],
+        'role.application_approved' => ['dashboard', []],
+        'role.application_rejected' => ['role-application.show', []],
         'wallet.deposit_received' => ['investor.wallet', []],
         'wallet.withdrawal_sent' => ['investor.wallet', []],
         'wallet.withdrawal_returned' => ['investor.wallet', []],
+        'wallet.payout_received' => ['investor.wallet', []],
+        'market.units_bought' => ['investor.portfolio', []],
+        'market.units_sold' => ['investor.wallet', []],
+        'market.listing_cancelled' => ['investor.market', []],
+        'market.reservation_released' => ['investor.market', []],
+        'market.resale_reopened' => ['investor.market', []],
         'primary.refunded' => ['investor.wallet', []],
         'primary.report_published' => ['investor.portfolio', []],
+        'primary.flash_audit_red_flag' => ['investor.portfolio', []],
         'primary.raise_funded' => ['investor.portfolio', []],
         'primary.commitment_confirmed' => ['investor.commitments.show', ['commitment' => ':commitment_id']],
+        'primary.automatic_commitment' => ['investor.commitments.show', ['commitment' => ':commitment_id']],
+        'primary.automatic_standby' => ['investor.profile', ['section' => 'automation']],
+        'wallet.budget_reminder' => ['investor.wallet', []],
         'primary.holding_issued' => ['investor.holdings.show', ['holding' => ':holding_id']],
         'security.password_changed' => ['investor.profile', ['section' => 'security']],
         'security.new_device' => ['investor.profile', ['section' => 'security']],
@@ -39,6 +54,7 @@ class InvestorNoticesResource extends JsonResource
         'auditor.job_offered' => ['auditor.jobs.index', []],
         'auditor.accreditation_renewal_due' => ['auditor.profile', []],
         'auditor.report_reminder' => ['auditor.jobs.show', ['assignment' => ':assignment_id']],
+        'support.complaint_acknowledged' => ['investor.profile', ['section' => 'help']],
         'support.complaint_answered' => ['investor.profile', ['section' => 'help']],
         'support.complaint_resolved' => ['investor.profile', ['section' => 'help']],
     ];
@@ -56,7 +72,7 @@ class InvestorNoticesResource extends JsonResource
         $inbox = $this->resource;
         $prefix = $request->routeIs('api.*') ? 'api.v1.' : '';
 
-        return ['unread' => $inbox['unread'],
+        return ['unread' => $inbox['unread'], 'server_time' => now()->toIso8601String(),
             'notices' => array_map(fn (array $notice): array => [...$notice,
                 'link' => $this->link($prefix, $this->destination($notice['kind'])[0],
                     array_map(fn (string $value): string => str_starts_with($value, ':') ? (string) $notice['facts'][substr($value, 1)] : $value,
@@ -76,7 +92,7 @@ class InvestorNoticesResource extends JsonResource
      * @param  array<string, string>  $parameters
      * @return array{url: string, method: 'get'}|null
      */
-    private function link(string $prefix, string $name, array $parameters): ?array
+    protected function link(string $prefix, string $name, array $parameters): ?array
     {
         return Route::has($prefix.$name) ? ['url' => route($prefix.$name, $parameters, false), 'method' => 'get'] : null;
     }

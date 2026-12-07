@@ -22,6 +22,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Sanctum\Sanctum;
 use Tests\Support\AuditAssignmentFixture as Fixture;
 use Tests\Support\AuditorFixture;
+use Tests\Support\AuditorIndependenceFixture;
 use Tests\Support\BusinessApplicationFixture;
 use Tests\Support\BusinessAuthorityFixture;
 use Tests\Support\BusinessQuoteFixture;
@@ -34,7 +35,8 @@ beforeEach(function (): void {
 /** @return array{identity_context_revision: int, expected_revision: int, request_id: string} */
 function jobsHttpEnvelope(AuditAssignment $assignment): array
 {
-    return ['identity_context_revision' => 1, 'expected_revision' => $assignment->revision, 'request_id' => (string) Str::uuid()];
+    return ['identity_context_revision' => 1, 'expected_revision' => $assignment->revision, 'request_id' => (string) Str::uuid(),
+        'independence' => ['answers' => AuditorIndependenceFixture::answers()]];
 }
 
 it('presents the same real offered case over web and API without exposing original evidence or private prose', function (): void {
@@ -61,7 +63,7 @@ it('presents the same real offered case over web and API without exposing origin
     Sanctum::actingAs($user, ['auditor:read']);
     $api = $this->getJson('/api/v1/auditor/jobs')->assertOk()->assertHeader('Cache-Control', 'no-store, private')
         ->assertJsonPath('data.eligible.0.requested', ['currency' => 'RWF', 'amount' => '8000000'])
-        ->assertJsonPath('data.eligible.0.distance_km', '0.0')->assertJsonPath('data.eligible.0.sector', 'retail')
+        ->assertJsonPath('data.eligible.0.district', 'Gasabo')->assertJsonMissingPath('data.eligible.0.distance_km')->assertJsonPath('data.eligible.0.sector', 'retail')
         ->assertJsonPath('data.eligible.0.dscr', null)->assertJsonPath('data.eligible.0.map', null)->assertJsonPath('data.pagination.next', null)
         ->assertJsonPath('data.eligible.0.allowed_actions', ['conflict.declare', 'assignment.decline', 'assignment.accept'])->json('data');
     expect($api['eligible'][0]['complete_by'])->toBe($web['eligible'][0]['complete_by'])

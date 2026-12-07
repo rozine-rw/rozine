@@ -248,6 +248,7 @@
             "method": "get"
         },
         "older": null,
+        "newer": null,
         "newest": null,
         "entry": {
             "id": "LED-1928",
@@ -312,6 +313,9 @@
                     "url": "/preview/admin-ledger-entry",
                     "method": "get"
                 }
+            },
+            "actions": {
+                "correct": null
             },
             "links": {
                 "close": {

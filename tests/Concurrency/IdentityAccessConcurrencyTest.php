@@ -12,10 +12,10 @@ use App\Application\Auditor\IngestAuditLedger;
 use App\Application\Auditor\ListOwnAuditConflicts;
 use App\Application\Auditor\MarkAuditLocationMoved;
 use App\Application\Auditor\RecordAuditEngagementTerms;
-use App\Application\Auditor\RecordAuditorIndependence;
 use App\Application\Auditor\RecordIsolatedAuditSourceFacts;
 use App\Application\Auditor\RequestAuditAssignment;
 use App\Application\Auditor\ResolveAuditAssignment;
+use App\Application\Auditor\RuleAuditorIndependence;
 use App\Application\Auditor\SaveAuditReportStep;
 use App\Application\Auditor\SetAuditorAvailability;
 use App\Application\Auditor\StartAuditReport;
@@ -60,8 +60,7 @@ use App\Models\AuditLedgerOriginal;
 use App\Models\AuditLocation;
 use App\Models\AuditLocationVersion;
 use App\Models\AuditorCertificate;
-use App\Models\AuditorIndependenceReview;
-use App\Models\AuditorIndependenceVersion;
+use App\Models\AuditorIndependenceRuling;
 use App\Models\AuditorProfile;
 use App\Models\AuditorProfileVersion;
 use App\Models\AuditReport;
@@ -98,7 +97,6 @@ use Tests\Support\AuditAssignmentFixture;
 use Tests\Support\AuditEngagementFixture;
 use Tests\Support\AuditLedgerFixture;
 use Tests\Support\AuditorFixture;
-use Tests\Support\AuditorIndependenceFixture;
 use Tests\Support\AuditSourceFactsFixture;
 use Tests\Support\BusinessApplicationFixture;
 use Tests\Support\BusinessAuthorityFixture;
@@ -216,9 +214,7 @@ it('holds source authority through the Business calculation effect', function (s
             app(ChangeMembership::class)->handle($operator->id, $partner['party']->id, 'auditor', 'revoked', 1,
                 'case:withdrawal', 'Withdraw membership.', (string) Str::uuid());
         } elseif ($change === 'independence') {
-            app(RecordAuditorIndependence::class)->handle($fixture['staff']->id, $fixture['business'], $partner['party']->id, 1,
-                [...AuditorIndependenceFixture::facts(), 'financial_interest' => true], now('UTC')->format('Y-m-d\TH:i:s\Z'),
-                'new:interest', 'Current interest found.', (string) Str::uuid());
+            app(RuleAuditorIndependence::class)->handle($fixture['staff']->id, $fixture['business'], $partner['party']->id, 'block', 'Current interest found.', (string) Str::uuid());
         } else {
             app(IngestStatement::class)->handle($fixture['authority']['users'][0]->id, 1, $fixture['business'], 2,
                 'new.csv', StatementFixture::csv('200'), (string) Str::uuid());
@@ -960,41 +956,35 @@ it('serializes a move against re-verification so stale evidence cannot replace t
         ->and(AuditLocationVersion::query()->count())->toBe(2);
 });
 
-it('records one independence review for concurrent identical Operations retries', function (): void {
-    $fixture = AuditorIndependenceFixture::make();
+it('records one compliance ruling for concurrent identical retries', function (): void {
+    $fixture = AuditAssignmentFixture::make(1);
+    $partner = $fixture['partners'][0];
     $request = (string) Str::uuid();
     $this->freezeTime();
-    $record = function () use ($fixture, $request): void {
-        $result = AuditorIndependenceFixture::record($fixture, request: $request);
+    $rule = function () use ($fixture, $partner, $request): void {
+        $result = app(RuleAuditorIndependence::class)->handle($fixture['staff']->id, $fixture['business'], $partner['party']->id, 'block', 'Holds shares.', $request);
         if ($result['http_status'] !== 200) {
             throw new CommandRejection($result['code'], $result['http_status']);
         }
     };
-    expect(runIdentityContenders([$record, $record]))->toBe([0, 0])
-        ->and(AuditorIndependenceReview::query()->count())->toBe(1)
-        ->and(AuditorIndependenceVersion::query()->count())->toBe(1)
-        ->and(CommandOperation::query()->where('command', 'audit.independence.review')->count())->toBe(1);
+    expect(runIdentityContenders([$rule, $rule]))->toBe([0, 0])
+        ->and(AuditorIndependenceRuling::query()->count())->toBe(1)
+        ->and(CommandOperation::query()->where('command', 'audit.independence.block')->count())->toBe(1);
 });
 
-it('locks crossed Business and Auditor identities without reverse-order Party deadlocks', function (): void {
-    $left = AuditorIndependenceFixture::make('person', 1);
-    $right = AuditorIndependenceFixture::make('person', 1);
-    $left['party'] = $right['authority']['people'][0];
-    $right['party'] = $left['authority']['people'][0];
+it('rules on two partners at one Business at once without deadlocks', function (): void {
+    $fixture = AuditAssignmentFixture::make(2);
     $operations = [];
-    foreach ([$left, $right] as $fixture) {
-        $operations[] = function () use ($fixture): void {
-            DB::transaction(function () use ($fixture): void {
-                $result = AuditorIndependenceFixture::record($fixture);
-                if ($result['http_status'] !== 200) {
-                    throw new CommandRejection($result['code'], $result['http_status']);
-                }
-            });
+    foreach ($fixture['partners'] as $partner) {
+        $operations[] = function () use ($fixture, $partner): void {
+            $result = app(RuleAuditorIndependence::class)->handle($fixture['staff']->id, $fixture['business'], $partner['party']->id, 'block', 'Related party.', (string) Str::uuid());
+            if ($result['http_status'] !== 200) {
+                throw new CommandRejection($result['code'], $result['http_status']);
+            }
         };
     }
     expect(runIdentityContenders($operations))->toBe([0, 0])
-        ->and(AuditorIndependenceReview::query()->count())->toBe(2)
-        ->and(AuditorIndependenceVersion::query()->count())->toBe(2);
+        ->and(AuditorIndependenceRuling::query()->count())->toBe(2);
 });
 
 it('creates one audit offer for simultaneous identical Operations requests', function (): void {
@@ -1124,7 +1114,7 @@ it('commits one conflict and one reassignment for concurrent identical declarati
         ->and($record->refresh()->state['attempt'])->toBe(2);
 });
 
-it('orders assignment locks consistently against office invalidation and availability changes', function (): void {
+it('orders assignment locks consistently against availability changes', function (): void {
     $this->freezeTime();
     $fixture = AuditAssignmentFixture::make(1);
     $partner = $fixture['partners'][0];
@@ -1133,22 +1123,15 @@ it('orders assignment locks consistently against office invalidation and availab
             DB::transaction(fn () => AuditAssignmentFixture::request($fixture));
         },
         function () use ($partner): void {
-            DB::transaction(function () use ($partner): void {
-                app(MarkAuditLocationMoved::class)->handle($partner['staff']->id, 'office', $partner['party']->id, 1,
-                    now('UTC')->format('Y-m-d\TH:i:s\Z'), 'Moved office.', (string) Str::uuid());
-            });
-        },
-        function () use ($partner): void {
             DB::transaction(fn () => app(SetAuditorAvailability::class)->handle($partner['user']->id, 1, 3, false, (string) Str::uuid()));
         },
     ];
-    expect(runIdentityContenders($operations))->toBe([0, 0, 0]);
+    expect(runIdentityContenders($operations))->toBe([0, 0]);
     $record = AuditAssignment::query()->firstOrFail();
     if ($record->status === 'offered') {
         expect(AuditAssignmentFixture::respond($partner['user'], $record)['http_status'])->toBe(403);
     }
-    expect(AuditorProfile::query()->firstOrFail()->state['accepting'])->toBeFalse()
-        ->and(AuditLocation::query()->where('office_party_id', $partner['party']->id)->firstOrFail()->state['point'])->toBeNull();
+    expect(AuditorProfile::query()->firstOrFail()->state['accepting'])->toBeFalse();
 });
 
 it('holds accepted-assignment and Business authority throughout a protected statement read', function (string $fault): void {
@@ -1256,9 +1239,7 @@ it('cannot leave a source verification current after a racing source or authorit
                 app(RecordStatementTranscription::class)->handle($fixture['authority']['users'][0]->id, 1, $fixture['business'], 2,
                     $input['rails'], $input['months'], $input['statements'], StatementFixture::reviewed($fixture['authority']['users'][0]->id, $fixture['business']), (string) Str::uuid());
             } elseif ($change === 'review') {
-                app(RecordAuditorIndependence::class)->handle($fixture['staff']->id, $fixture['business'], $partner['party']->id, 1,
-                    [...AuditorIndependenceFixture::facts(), 'financial_interest' => true], now('UTC')->format('Y-m-d\TH:i:s\Z'),
-                    'new:interest', 'Current interest found.', (string) Str::uuid());
+                app(RuleAuditorIndependence::class)->handle($fixture['staff']->id, $fixture['business'], $partner['party']->id, 'block', 'Current interest found.', (string) Str::uuid());
             } elseif ($change === 'standing') {
                 AuditorFixture::review($partner['staff'], $partner['party']->id, 3, 'suspend');
             } elseif ($change === 'membership') {
@@ -1506,11 +1487,11 @@ it('takes no staff row lock during preflight and rechecks a revocation before pr
 
 it('serializes redispatch with a same-Party acceptance on another Business at the capacity limit', function (): void {
     $this->freezeTime();
-    $first = AuditAssignmentFixture::make(1);
+    // The second Business's audit waits on Operations because no partner covered its district when it was requested.
     $second = AuditAssignmentFixture::make(0);
-    $partner = $first['partners'][0];
     $pending = AuditAssignmentFixture::request($second);
-    AuditAssignmentFixture::independence($second['staff'], $second['business'], $partner['party']->id);
+    $first = AuditAssignmentFixture::make(1);
+    $partner = $first['partners'][0];
     $offered = AuditAssignmentFixture::request($first);
     AuditAssignmentFixture::engagement($partner['party']->id);
     AuditAssignmentFixture::engagement($partner['party']->id);
@@ -2143,7 +2124,7 @@ it('keeps Auditor ledger uploads independent of concurrent Business statement ch
     $version = $file['evidence']['revision'];
     $payload = $file['transcription']['payload'];
     $ledger = function () use ($user, $report): void {
-        $result = app(IngestAuditLedger::class)->handle($user->id, 1, $report->id, 4, 'ledger.csv', "amount\n38000000\n", null, (string) Str::uuid());
+        $result = app(IngestAuditLedger::class)->handle($user->id, 1, $report->id, 9, 'ledger.csv', "amount\n38000000\n", null, (string) Str::uuid());
         expect($result['code'])->toBe('INGESTED_NOT_AUDIT_APPROVED');
     };
     $business = function () use ($command, $businessUser, $businessId, $version, $payload): void {
@@ -2154,7 +2135,7 @@ it('keeps Auditor ledger uploads independent of concurrent Business statement ch
         expect($result['code'])->toBe($command === 'ingest' ? 'INGESTED_NOT_AUDIT_APPROVED' : 'STATEMENT_RECONCILED_UNVERIFIED');
     };
     expect(runIdentityContenders([$ledger, $business]))->toBe([0, 0])
-        ->and($report->refresh()->revision)->toBe(5)
+        ->and($report->refresh()->revision)->toBe(10)
         ->and(AuditLedgerOriginal::query()->where('audit_report_id', $report->id)->count())->toBe(1)
         ->and(app(GetAuditStatements::class)->handle($user->id, 1, $report->assignment_id)['evidence']['revision'])->toBe($version + 1);
 })->with(['ingest', 'reconcile']);
@@ -2166,12 +2147,12 @@ it('serializes same and competing UUID ledger uploads across canonical Party log
     $first = (string) Str::uuid();
     $second = $sameRequest ? $first : (string) Str::uuid();
     $upload = fn (User $actor, string $request): Closure => function () use ($actor, $request, $report): void {
-        $result = app(IngestAuditLedger::class)->handle($actor->id, 1, $report->id, 4, 'ledger.csv', "amount\n38000000\n", null, $request);
+        $result = app(IngestAuditLedger::class)->handle($actor->id, 1, $report->id, 9, 'ledger.csv', "amount\n38000000\n", null, $request);
         expect($result['code'])->toBeIn(['INGESTED_NOT_AUDIT_APPROVED', 'VERSION_CONFLICT']);
     };
     expect(runIdentityContenders([$upload($user, $first), $upload($other, $second)]))->toBe([0, 0])
-        ->and($report->refresh()->revision)->toBe(5)->and(AuditLedgerOriginal::query()->count())->toBe(1)
-        ->and(AuditReportVersion::query()->where('audit_report_id', $report->id)->count())->toBe(5);
+        ->and($report->refresh()->revision)->toBe(10)->and(AuditLedgerOriginal::query()->count())->toBe(1)
+        ->and(AuditReportVersion::query()->where('audit_report_id', $report->id)->count())->toBe(10);
     $codes = CommandOperation::query()->whereIn('request_id', [$first, $second])->get()->map(fn (CommandOperation $operation): string => $operation->result['code'])->sort()->values()->all();
     expect($codes)->toBe($sameRequest ? ['INGESTED_NOT_AUDIT_APPROVED'] : ['INGESTED_NOT_AUDIT_APPROVED', 'VERSION_CONFLICT']);
 })->with([false, true]);
@@ -2181,7 +2162,7 @@ it('holds the ledger insertion report state through commit against a direct comp
     $row = AuditLedgerOriginal::factory()->forReport($report, $user)->make(['id' => (string) Str::ulid(), 'created_at' => now()])->getAttributes();
     config(['database.connections.ledger_contender' => config('database.connections.pgsql')]);
     DB::connection('ledger_contender')->statement("SET lock_timeout = '500ms'");
-    $advance = fn (): int => DB::connection('ledger_contender')->table('audit_reports')->where('id', $report->id)->update(['revision' => 5, 'step' => 'seal']);
+    $advance = fn (): int => DB::connection('ledger_contender')->table('audit_reports')->where('id', $report->id)->update(['revision' => 10, 'step' => 'seal']);
     try {
         DB::transaction(function () use ($row, $advance): void {
             DB::table('audit_ledger_originals')->insert($row);

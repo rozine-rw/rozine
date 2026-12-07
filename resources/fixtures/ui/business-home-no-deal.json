@@ -15,6 +15,8 @@
             }
         },
         "unread_notifications": 0,
+        "repeat_wait": null,
+        "waitlist": null,
         "live_raise": null,
         "today": [
             {
@@ -161,6 +163,10 @@
             },
             "reports": {
                 "url": "/preview/business-reports",
+                "method": "get"
+            },
+            "readiness": {
+                "url": "/preview/business-readiness",
                 "method": "get"
             },
             "market": {

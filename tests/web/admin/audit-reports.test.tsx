@@ -87,7 +87,7 @@ describe('Audit reports register', () => {
         render(<AdminAuditReports {...props()} />);
 
         const awaiting = rowOf('Musanze Agro Traders');
-        expect(awaiting).toHaveTextContent('Awaiting sign-off');
+        expect(awaiting).toHaveTextContent('In dispute window');
         expect(
             within(awaiting).getByRole('button', { name: 'Remind' }),
         ).toHaveAttribute('data-method', 'post');
@@ -186,6 +186,45 @@ describe('Audit reports register', () => {
         expect(
             screen.getByText('✓ Audited on site by — · —'),
         ).toBeInTheDocument();
+    });
+
+    it('opens an escalated Flash visit on its business page, where staff act on it (#924)', () => {
+        const fixture = props();
+        const row = {
+            ...fixture.rows[0],
+            business: 'Red Flag Traders',
+            kind: 'flash' as const,
+            period: null,
+            status: 'escalated' as const,
+            owes: null,
+            links: {
+                pdf: null,
+                remind: null,
+                business: {
+                    url: '/admin/businesses/biz_9',
+                    method: 'get' as const,
+                },
+            },
+        };
+
+        render(
+            <AdminAuditReports
+                {...fixture}
+                rows={[row]}
+                field={[]}
+                published={[]}
+            />,
+        );
+
+        const escalated = rowOf('Red Flag Traders');
+        expect(
+            within(escalated).getByRole('link', { name: 'Red Flag Traders' }),
+        ).toHaveAttribute('href', '/admin/businesses/biz_9');
+        expect(
+            within(escalated).getByRole('link', {
+                name: 'Review and act on Red Flag Traders',
+            }),
+        ).toHaveAttribute('href', '/admin/businesses/biz_9');
     });
 
     it('says so when no audit matches the filter', () => {

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\StaffComplaintController::index
-* @see app/Http/Controllers/StaffComplaintController.php:32
+* @see app/Http/Controllers/StaffComplaintController.php:39
 * @route '/api/v1/staff/complaints'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\StaffComplaintController::index
-* @see app/Http/Controllers/StaffComplaintController.php:32
+* @see app/Http/Controllers/StaffComplaintController.php:39
 * @route '/api/v1/staff/complaints'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\StaffComplaintController::index
-* @see app/Http/Controllers/StaffComplaintController.php:32
+* @see app/Http/Controllers/StaffComplaintController.php:39
 * @route '/api/v1/staff/complaints'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\StaffComplaintController::index
-* @see app/Http/Controllers/StaffComplaintController.php:32
+* @see app/Http/Controllers/StaffComplaintController.php:39
 * @route '/api/v1/staff/complaints'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\StaffComplaintController::index
-* @see app/Http/Controllers/StaffComplaintController.php:32
+* @see app/Http/Controllers/StaffComplaintController.php:39
 * @route '/api/v1/staff/complaints'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\StaffComplaintController::index
-* @see app/Http/Controllers/StaffComplaintController.php:32
+* @see app/Http/Controllers/StaffComplaintController.php:39
 * @route '/api/v1/staff/complaints'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\StaffComplaintController::index
-* @see app/Http/Controllers/StaffComplaintController.php:32
+* @see app/Http/Controllers/StaffComplaintController.php:39
 * @route '/api/v1/staff/complaints'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

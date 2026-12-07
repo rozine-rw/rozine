@@ -21,15 +21,19 @@ class StaffNavigationResource extends JsonResource
     /**
      * The Dashboard and Staff & Roles are for every enabled staff member (`admin.open`). Activity &
      * Audit names participants and their identity decisions, so it takes the supervisory
-     * `investors.verify` that already reads Investors' identity history.
+     * `investors.verify` that already reads Investors' identity history, as does Users, which lists
+     * every account with its roles and KYC state.
      *
      * @var array<string, array{permission: string, route: string}>
      */
     private const SECTIONS = [
         'today' => ['permission' => 'admin.open', 'route' => 'staff.dashboard'],
         'staff' => ['permission' => 'admin.open', 'route' => 'staff.staff.index'],
-        'events' => ['permission' => 'investors.verify', 'route' => 'staff.events.index'],
+        'events' => ['permission' => 'activity.view', 'route' => 'staff.events.index'],
         'investors' => ['permission' => 'investors.verify', 'route' => 'staff.investors.index'],
+        'users' => ['permission' => 'investors.verify', 'route' => 'staff.users.index'],
+        // Institutions are reviewed with business KYB, so whoever verifies Businesses sees them (27 Nov 2026).
+        'institutions' => ['permission' => 'businesses.verify', 'route' => 'staff.institutions.index'],
         'businesses' => ['permission' => 'businesses.view', 'route' => 'staff.businesses.index'],
         'auditors' => ['permission' => 'audit.partners.verify', 'route' => 'staff.auditors.index'],
         'applications' => ['permission' => 'applications.review', 'route' => 'staff.applications.index'],
@@ -38,12 +42,24 @@ class StaffNavigationResource extends JsonResource
         'ledger' => ['permission' => 'ledger.view', 'route' => 'staff.ledger.index'],
         'exceptions' => ['permission' => 'exceptions.view', 'route' => 'staff.exceptions.index'],
         'primary_market' => ['permission' => 'primary.view', 'route' => 'staff.primary-market.index'],
+        // BRS v4.1 ADM-R10: whether investor money and business raises are in balance.
+        'market_balance' => ['permission' => 'primary.view', 'route' => 'staff.market-balance.index'],
         'notes' => ['permission' => 'primary.view', 'route' => 'staff.notes.index'],
         'payments' => ['permission' => 'payments.view', 'route' => 'staff.payments.index'],
+        'repayments' => ['permission' => 'payments.view', 'route' => 'staff.repayments.index'],
+        // Arrears and defaults sit in the Risk Center, from the same servicing read (#815).
+        'arrears' => ['permission' => 'payments.view', 'route' => 'staff.arrears.index'],
         'coverage' => ['permission' => 'audit.partners.verify', 'route' => 'staff.coverage.index'],
+        'audits' => ['permission' => 'audit.reports.view', 'route' => 'staff.audits.index'],
         'reports' => ['permission' => 'audit.reports.view', 'route' => 'staff.reports.index'],
         'complaints' => ['permission' => 'complaints.answer', 'route' => 'staff.complaints.index'],
         'system_health' => ['permission' => 'health.view', 'route' => 'staff.system-health.index'],
+        // BRS v4.1 ADM-R13: map, nearby alerts and perks, with the market's other figures.
+        'map_perks' => ['permission' => 'primary.view', 'route' => 'staff.map-perks.index'],
+        // BRS v4.1 ADM-R11: how fast raises fill and pay out, and where they slow down.
+        'raise_flow' => ['permission' => 'primary.view', 'route' => 'staff.raise-flow.index'],
+        // BRS v4.1 ADM-R12: every measure promised to the CMA, with its target and 12-week trend.
+        'sandbox_measures' => ['permission' => 'primary.view', 'route' => 'staff.sandbox-measures.index'],
     ];
 
     /** @return array<string, array{url: string, method: string}|null> */
@@ -68,8 +84,11 @@ class StaffNavigationResource extends JsonResource
         foreach (StaffSectionController::SECTIONS as $slug => $section) {
             $pending[$section] = $pendingPage($slug);
         }
+        // KYC is decided in the Users drawer only (Erastus, 23 Nov 2026), so the web Compliance link opens
+        // the Users list filtered to identities waiting for review; the API keeps its review queue.
         $compliance = in_array('investors.verify', $permissions, true)
-            ? ['url' => route($prefix.'staff.investor-verifications.index', [], false), 'method' => 'get'] : $pendingPage('compliance');
+            ? ['url' => $prefix === '' ? route('staff.users.index', ['kyc' => 'in_review'], false)
+                : route($prefix.'staff.investor-verifications.index', [], false), 'method' => 'get'] : $pendingPage('compliance');
         // The staging mail testers page exists only on staging (the `uat` isolation profile), for
         // whoever may manage the list; it sits in the console group of the sidebar.
         $mailTesters = $prefix === '' && app()->environment(['staging', 'uat']) && in_array('staging.mail.testers.manage', $permissions, true)
@@ -80,6 +99,9 @@ class StaffNavigationResource extends JsonResource
             'risk' => $links['exceptions'] ?? $pendingPage('risk'), 'compliance' => $compliance,
             'messaging' => in_array('messaging.view', $permissions, true)
                 ? ['url' => route($prefix.'staff.messaging.index', [], false), 'method' => 'get'] : $pendingPage('messaging'),
-            'repayments' => null, 'mail_testers' => $mailTesters];
+            'mail_testers' => $mailTesters,
+            // The old Business and Auditor access requests page (#616) is retired from the console:
+            // business KYB is decided on Businesses and auditor licences on Auditors (Erastus, 23 Nov 2026).
+            'access_requests' => null];
     }
 }

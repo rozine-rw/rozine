@@ -31,7 +31,14 @@ import gatedFixture from '../../../resources/fixtures/ui/investor-deals-gated.js
 import minimalFixture from '../../../resources/fixtures/ui/investor-deals-live-minimal.json';
 import restrictedFixture from '../../../resources/fixtures/ui/investor-deals-restricted.json';
 import dealsFixture from '../../../resources/fixtures/ui/investor-deals.json';
-import { answers, fails, inertia, resetInertia, setWide } from './inertia-mock';
+import {
+    answers,
+    fails,
+    inertia,
+    invalid,
+    resetInertia,
+    setWide,
+} from './inertia-mock';
 
 vi.mock('@inertiajs/react', () => import('./inertia-mock'));
 
@@ -649,6 +656,23 @@ describe('Deals on a wide screen', () => {
         expect(screen.getByText('No deals open right now')).toBeInTheDocument();
     });
 
+    it('keeps the desktop panel to one description and claims no audit on monthly updates without a report (#594)', () => {
+        setWide(true);
+        const { unmount } = render(<InvestorDeal {...deal()} />);
+        const withReports = screen.queryAllByText('Audited').length;
+
+        unmount();
+        const props = deal();
+        const focus = props.home.focus!;
+
+        focus.about.description = focus.story;
+        focus.updates = [];
+        render(<InvestorDeal {...props} />);
+
+        expect(screen.getAllByText(focus.story)).toHaveLength(1);
+        expect(screen.queryAllByText('Audited')).toHaveLength(withReports - 1);
+    });
+
     it('opens a deal as the desktop panel rather than a separate page', () => {
         setWide(true);
         render(<InvestorDeal {...deal()} />);
@@ -661,6 +685,38 @@ describe('Deals on a wide screen', () => {
 });
 
 describe('Deal detail on a phone', () => {
+    it('shows the return and what comes back for the chosen notes while no quote is in hand, the fee at checkout (#594)', () => {
+        const props = deal();
+
+        props.quote = null;
+        render(<InvestorDeal {...props} />);
+
+        const card = screen.getByRole('region', { name: 'YOUR INVESTMENT' });
+
+        expect(card).toHaveTextContent('RWF 5,000 × 1 note');
+        expect(card).toHaveTextContent('+RWF 675');
+        expect(card).toHaveTextContent('Fee on earningsShown at checkout');
+        expect(card).toHaveTextContent('Get back, before the feeRWF 5,675');
+        expect(card).toHaveTextContent(
+            'Get back is before the charge on earnings. Each checkout shows the exact amount.',
+        );
+        expect(card).not.toHaveTextContent('—');
+    });
+
+    it('tells the business story once and claims no audit on a section with no report (#594)', () => {
+        const props = deal();
+
+        props.deal.about.description = props.deal.story;
+        props.deal.updates = [];
+        render(<InvestorDeal {...props} />);
+
+        expect(screen.getAllByText(props.deal.story)).toHaveLength(1);
+        expect(
+            screen.getByText('No monthly reports published yet.'),
+        ).toBeInTheDocument();
+        expect(screen.queryByText('Audited')).not.toBeInTheDocument();
+    });
+
     it('lays out the evidence with its provenance and the investment card', async () => {
         const user = userEvent.setup();
 
@@ -1640,6 +1696,15 @@ describe('Add to cart', () => {
         );
     });
 
+    it('names the institution its holder invests for (QA #826)', () => {
+        inertia.shared = { investing_for: 'Kivu Pension Fund' };
+        render(<InvestorDeals {...deals()} />);
+
+        expect(
+            screen.getByText('You invest for Kivu Pension Fund'),
+        ).toBeInTheDocument();
+    });
+
     it('keeps a shortened In cart deck usable after its last selected card is removed', async () => {
         const page = deals();
         page.deals = page.deals.slice(0, 2);
@@ -1822,6 +1887,66 @@ describe('Add to cart', () => {
 
         expect(within(bar).getByRole('alert')).toBeInTheDocument();
         expect(inertia.calls).toHaveLength(3);
+    });
+
+    it('shows the server’s reason when an add goes over the Investor’s limit, and stops the notes at it (QA #832)', async () => {
+        const page = deals();
+        const focus = page.focus as NonNullable<typeof page.focus>;
+
+        focus.campaign_id = page.deals[0].campaign_id;
+        focus.limit = {
+            max_units: '100',
+            bound_by: 'raise_cap',
+            cap_percent: 10,
+        };
+        /* The server sends Deals no quote; the limit alone bounds the choice. */
+        page.quote = null;
+        page.cart = {
+            campaign_ids: [],
+            add: { url: '/preview/investor-cart-add', method: 'post' },
+            remove: null,
+        };
+        inertia.queue.push(
+            invalid({
+                units: 'The most you may take in this raise is 100 notes.',
+            }),
+        );
+        render(<InvestorDeals {...page} />);
+
+        const bar = screen.getByRole('article', { name: 'GreenLeaf Agro' });
+
+        await userEvent.click(
+            within(bar).getByRole('button', { name: 'Add to cart' }),
+        );
+
+        expect(within(bar).getByRole('alert')).toHaveTextContent(
+            'The most you may take in this raise is 100 notes.',
+        );
+        expect(screen.getAllByRole('slider')[0]).toHaveAttribute('max', '100');
+        expect(
+            screen.getAllByText(/up to 100 for you/u).length,
+        ).toBeGreaterThan(0);
+    });
+
+    it('names an institution’s own limit, not a single investor’s, at the cap (QA #832)', () => {
+        const page = deals();
+        const focus = page.focus as NonNullable<typeof page.focus>;
+
+        focus.campaign_id = page.deals[0].campaign_id;
+        focus.limit = {
+            max_units: '1',
+            bound_by: 'raise_cap',
+            cap_percent: 25,
+        };
+        page.quote = null;
+        inertia.shared = { investing_for: 'Kivu Pension Fund' };
+        render(<InvestorDeals {...page} />);
+
+        expect(
+            screen.getAllByText(
+                "Up to 1 note: your institution's limit for this raise.",
+            ).length,
+        ).toBeGreaterThan(0);
     });
 
     it('cannot add a fully funded deal', () => {

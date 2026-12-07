@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Application\Operations;
 
+use App\Domain\Auditor\AuditorDispatch;
 use App\Domain\Disbursement\PlatformFee;
 use App\Domain\Identity\Complaint;
 use App\Domain\Identity\InvestorVerificationCase;
+use App\Domain\Operations\PolicyChange;
 use App\Domain\Primary\EarningsFeeBand;
 use App\Domain\Primary\RiskStatements;
 use App\Domain\Primary\UnitRights;
@@ -31,7 +33,9 @@ use Brick\Math\BigRational;
  * `rwanda` and `not_collected`.
  *
  * The values are code, not versioned policy data yet, so the console only reads them: a change goes
- * through a release under ADM-R05 rather than an Edit form.
+ * through a release under ADM-R05 rather than an Edit form. The exceptions are the settings in
+ * `PolicyChange` (the per-investor caps and the institution terms), whose values in force are passed
+ * in and change once both founders approve.
  *
  * @phpstan-type PolicyItem array{key: string, value: string, term?: string}
  * @phpstan-type PolicyRule array{tab: string, key: string, value: string, term?: string, version: string|null}
@@ -47,17 +51,11 @@ final class PlatformPolicies
     /** UW-R04: the lowest rating that may raise. */
     public const string MIN_RATING = '2.0';
 
-    /** INV-R01: the most of any raise one Investor may hold. */
-    public const int CONCENTRATION_PERCENT = 50;
-
     /** NOTE-R03: how long a raise stays open. */
     public const int RAISE_DAYS = 30;
 
     /** FEE-R02: the Audit Partner's share of the earnings fee. */
     public const int CPA_EARNINGS_SHARE_PERCENT = 25;
-
-    /** AUD-R02: how far from the CPA's office an assignment may be. */
-    public const int CPA_RADIUS_KM = 30;
 
     /** SBX-R01: the sandbox's hard limits. */
     public const array SANDBOX = ['businesses' => 100, 'investors' => 10000, 'principal' => 5000000000];
@@ -138,9 +136,13 @@ final class PlatformPolicies
         return 'RWF '.number_format((int) $amount);
     }
 
-    /** @return list<PolicyRule> */
-    public static function rules(): array
+    /**
+     * @param  array<string, int>  $values  the changeable settings in force, their defaults when left out
+     * @return list<PolicyRule>
+     */
+    public static function rules(array $values = []): array
     {
+        $setting = fn (string $key): int => $values[$key] ?? PolicyChange::SETTINGS[$key]['default'];
         $tenors = FlatReturnPricing::TENORS;
         $bands = implode(' · ', array_map(fn (int $basisPoints): string => ($basisPoints / 100).'%', EarningsFeeBand::RATES));
         [$platform, $share, $upcountry, $listing, $repayment, $resale] = self::fees();
@@ -169,7 +171,11 @@ final class PlatformPolicies
             ...self::tab('investor', null, [self::brs(self::term('residency', 'resident_rwanda'), 'KYC-R02'),
                 ['key' => 'minimum_age', 'value' => (string) InvestorVerificationCase::MINIMUM_AGE],
                 ['key' => 'min_investment', 'value' => self::rwf(UnitRights::UNIT_PRINCIPAL)],
-                self::brs(['key' => 'concentration', 'value' => self::CONCENTRATION_PERCENT.'%'], 'INV-R01'),
+                ['key' => 'investor_cap_percent', 'value' => $setting('investor_cap_percent').'%'],
+                ['key' => 'institution_cap_percent', 'value' => $setting('institution_cap_percent').'%'],
+                ['key' => 'institution_min_commitment', 'value' => self::rwf($setting('institution_min_commitment'))],
+                ['key' => 'institution_reminder_day', 'value' => (string) $setting('institution_reminder_day')],
+                ['key' => 'raise_open_percent', 'value' => $setting('raise_open_percent').'%'],
                 ['key' => 'risk_statements', 'value' => (string) count(RiskStatements::STATEMENTS)]]),
             ...self::tab('kyc', null, [self::term('kyc_investor_id', 'required'), self::term('kyc_investor_selfie', 'required'),
                 self::term('kyc_investor_dob', 'required'), self::term('kyc_investor_address', 'not_collected'), self::term('kyc_business_rdb', 'required'),
@@ -184,7 +190,8 @@ final class PlatformPolicies
             ...self::tab('limits', null, [self::brs(self::term('withdrawal_daily_cap', 'none'), 'LED-R04')]),
             ...self::tab('limits', null, [['key' => 'resale_listing_days', 'value' => (string) intdiv(SecondaryTerms::LISTING_SECONDS, 86400)],
                 ['key' => 'resale_reservation_minutes', 'value' => (string) intdiv(SecondaryTerms::RESERVATION_SECONDS, 60)],
-                self::brs(['key' => 'cpa_radius', 'value' => self::CPA_RADIUS_KM.' km'], 'AUD-R02'),
+                self::brs(self::term('cpa_dispatch', 'district_match'), 'AUD-R02'),
+                ['key' => 'cpa_weekly_limit', 'value' => AuditorDispatch::DEFAULT_MAX_JOBS_PER_WEEK.' (from '.AuditorDispatch::MIN_JOBS_PER_WEEK.' to '.AuditorDispatch::MAX_JOBS_PER_WEEK.')'],
                 self::brs(['key' => 'sandbox_businesses', 'value' => number_format(self::SANDBOX['businesses'])], 'SBX-R01'),
                 self::brs(['key' => 'sandbox_investors', 'value' => number_format(self::SANDBOX['investors'])], 'SBX-R01'),
                 self::brs(['key' => 'sandbox_principal', 'value' => self::rwf(self::SANDBOX['principal'])], 'SBX-R01')])];

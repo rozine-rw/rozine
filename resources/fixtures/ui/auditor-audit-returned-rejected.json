@@ -10,7 +10,6 @@
             "kind": "monthly",
             "business": "GreenLeaf Agro",
             "district": "Gasabo",
-            "distance_km": "8.8",
             "month": "2026-09-01",
             "deadline": {
                 "due_at": "2026-10-07T21:59:59Z"
@@ -26,6 +25,42 @@
             },
             {
                 "key": "count",
+                "state": "todo"
+            },
+            {
+                "key": "cash_sales",
+                "state": "todo"
+            },
+            {
+                "key": "costs",
+                "state": "todo"
+            },
+            {
+                "key": "drawings",
+                "state": "todo"
+            },
+            {
+                "key": "loans",
+                "state": "todo"
+            },
+            {
+                "key": "differences",
+                "state": "todo"
+            },
+            {
+                "key": "staff",
+                "state": "todo"
+            },
+            {
+                "key": "expiries",
+                "state": "todo"
+            },
+            {
+                "key": "loan_use",
+                "state": "todo"
+            },
+            {
+                "key": "changes",
                 "state": "todo"
             },
             {
@@ -92,7 +127,7 @@
                 "assignment.decline",
                 "conflict.declare"
             ],
-            "radius_km": 30,
+            "coverage": null,
             "flash_hours": 24,
             "eligible": [
                 {
@@ -104,7 +139,6 @@
                     "sector": "logistics",
                     "district": "Gasabo",
                     "offered_at": "2026-10-03T14:00:00Z",
-                    "distance_km": "11.2",
                     "requested": {
                         "currency": "RWF",
                         "amount": "51200000"
@@ -141,7 +175,8 @@
                         "conflict.declare"
                     ],
                     "deadline": null,
-                    "reassigned_from": null
+                    "reassigned_from": null,
+                    "independence": null
                 }
             ],
             "assigned": [],

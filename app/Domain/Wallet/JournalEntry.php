@@ -90,6 +90,17 @@ final readonly class JournalEntry
     }
 
     /**
+     * A disbursement's payout (QA #663): the net the Business was sent, the principal less the
+     * platform fee, leaves disbursement settlement for the provider's clearing account, as a paid
+     * withdrawal does, so the settlement account holds nothing once the note is issued.
+     */
+    public static function disbursementPayout(WalletMoney $net): self
+    {
+        return self::balanced('disbursement_payout', [new JournalLine('disbursement_settlement', 'debit', $net),
+            new JournalLine('withdrawal_clearing', 'credit', $net)]);
+    }
+
+    /**
      * A primary movement: the source bucket is debited and the destination credited by the same
      * amount. Between the Investor's own buckets (hold, commit, release, refund) the total never
      * changes; an issue moves committed principal out to the system settlement account, so it
@@ -105,14 +116,18 @@ final readonly class JournalEntry
     /**
      * A withdrawal movement (LED-R04), of an Investor or a Business wallet: a hold moves the amount
      * from available to withdrawing; a paid withdrawal moves it out to withdrawal clearing; a failed
-     * one returns it to available.
+     * one returns it to available. An Investor withdrawal may instead leave from, and return to, the
+     * Sale proceeds wallet (`investor_sale_proceeds`, LED-R07).
      */
-    public static function withdrawal(string $kind, WalletMoney $amount): self
+    public static function withdrawal(string $kind, WalletMoney $amount, string $source = 'investor_available'): self
     {
+        if (! in_array($source, ['investor_available', 'investor_sale_proceeds'], true)) {
+            throw new WalletViolation('WALLET_POSTING_KIND_INVALID');
+        }
         [$from, $to] = match ($kind) {
-            'withdrawal_hold' => ['investor_available', 'investor_withdrawing'],
+            'withdrawal_hold' => [$source, 'investor_withdrawing'],
             'withdrawal_payout' => ['investor_withdrawing', 'withdrawal_clearing'],
-            'withdrawal_return' => ['investor_withdrawing', 'investor_available'],
+            'withdrawal_return' => ['investor_withdrawing', $source],
             'business_withdrawal_hold' => ['business_available', 'business_withdrawing'],
             'business_withdrawal_payout' => ['business_withdrawing', 'withdrawal_clearing'],
             'business_withdrawal_return' => ['business_withdrawing', 'business_available'],
@@ -120,5 +135,32 @@ final readonly class JournalEntry
         };
 
         return new self($kind, [new JournalLine($from, 'debit', $amount), new JournalLine($to, 'credit', $amount)]);
+    }
+
+    /**
+     * A Sale proceeds transfer (LED-R07): money moves one way only, from the Sale proceeds wallet to
+     * the main wallet, at the Investor's request.
+     */
+    public static function saleProceedsTransfer(WalletMoney $amount): self
+    {
+        return new self('sale_proceeds_transfer', [new JournalLine('investor_sale_proceeds', 'debit', $amount),
+            new JournalLine('investor_available', 'credit', $amount)]);
+    }
+
+    /**
+     * A manual correction (#814; BRS ADM-R02, FEE-R03), on an Investor (`investor`) or Business
+     * (`business`) wallet: a `credit` pays the amount into the wallet's available bucket from
+     * Rozine's own funds; a `debit` takes it back from that bucket into them.
+     */
+    public static function correction(string $owner, string $direction, WalletMoney $amount): self
+    {
+        $bucket = match ($owner) {
+            'investor' => 'investor_available', 'business' => 'business_available', default => throw new WalletViolation('WALLET_POSTING_KIND_INVALID'),
+        };
+        [$debit, $credit] = match ($direction) {
+            'credit' => ['error_compensation', $bucket], 'debit' => [$bucket, 'error_compensation'], default => throw new WalletViolation('WALLET_POSTING_KIND_INVALID'),
+        };
+
+        return new self($owner.'_correction', [new JournalLine($debit, 'debit', $amount), new JournalLine($credit, 'credit', $amount)]);
     }
 }

@@ -7,6 +7,25 @@
  * codes stay aligned.
  */
 const en = {
+    'legal.back_home': 'Back to Rozine',
+    'legal.nav_label': 'Legal documents',
+    'legal.fingerprint': 'Version {version} · Fingerprint (SHA-256) {hash}',
+    'legal.review_banner':
+        'These documents are new or have changed. Agree to the current versions to keep using Rozine.',
+    'legal.review_banner_cta': 'Review and agree',
+    'legal.review.head_title': 'Agree to continue',
+    'legal.review.title': 'Please read and agree before you continue',
+    'legal.review.lead':
+        'Our Terms, Privacy Notice and Disclaimers are new or have changed. Open each one, then tick the box to agree. We record the version you agree to and the time.',
+    'legal.review.submit': 'Agree and continue',
+    'legal.review.processing': 'Saving…',
+    'legal.consent.legend': 'Terms, privacy and disclaimers',
+    'legal.consent.terms_before': 'I have read and agree to the',
+    'legal.consent.privacy_before': 'I have read and accept the',
+    'legal.consent.disclaimers_before': 'I have read and understand the',
+    'legal.risk_warning':
+        'Investing carries risk, including loss of capital. Returns are not guaranteed.',
+    'legal.risk_warning_link': 'Read the disclaimers',
     'suite.sign_out': 'Sign out',
     'site.app_entry.label': 'Rozine apps',
     'site.app_entry.sign_in': 'Sign in',
@@ -33,7 +52,7 @@ const en = {
     'identity.denied.role_not_available.title':
         "This app isn't on your account",
     'identity.denied.role_not_available.body':
-        "Your account doesn't have access to this app yet. Choose an app, or request access from your apps.",
+        "This app belongs to a role your account doesn't hold. An account holds one role at a time, so choose one of your own apps.",
     'identity.denied.staff_only.title': 'This page is for Rozine staff',
     'identity.denied.staff_only.body':
         'Only Rozine staff can open this page. Choose an app to go back to your own work.',
@@ -151,6 +170,7 @@ const en = {
     'auth.verify_email.submit': 'Verify email',
     'auth.verify_email.resend': 'Send a new code',
     'auth.verify_email.log_out': 'Log out',
+    'auth.confirm_password.cancel': 'Cancel and go back to settings',
     'auth.confirm_password.head_title': 'Confirm password',
     'auth.confirm_password.layout_title': 'Confirm password',
     'auth.confirm_password.layout_description':
@@ -178,16 +198,623 @@ const en = {
     'suite.tagline': 'The Retail Capital Markets Layer for Emerging Economies',
     'suite.motto': 'One live core · every surface',
     'suite.section.apps': 'Your apps',
+    'suite.header.updates': 'Updates, {count} unread',
+    'suite.header.profile': 'Your profile',
+    'suite.hub.live': 'Live',
+    'suite.hub.greeting': 'Hello, {name}',
+    'suite.hub.greeting_plain': 'Welcome',
+    'suite.hub.summary':
+        'You are {done} of {total} steps into setting up your account.',
+    'suite.hub.summary_complete': 'Your account is set up.',
+    'suite.hub.needs_one': '1 thing needs you now.',
+    'suite.hub.needs_many': '{count} things need you now.',
+    'suite.hub.setup.title': 'Your setup',
+    'suite.hub.setup.percent': '{percent}% done',
+    'suite.hub.step.account': 'Account created',
+    'suite.hub.step.email': 'Email verified',
+    'suite.hub.step.kyc': 'Identity check',
+    'suite.hub.step.role_business': 'Business check',
+    'suite.hub.step.role_auditor': 'Auditor licence check',
+    'suite.hub.step.open_investor': 'Start investing',
+    'suite.hub.step.open_business': 'Open Business',
+    'suite.hub.step.open_auditor': 'Open Auditor',
+    'suite.hub.state.done': 'Done',
+    'suite.hub.state.attention': 'Changes requested',
+    'suite.hub.state.rejected': 'Not approved',
+    'suite.hub.state.review': 'With Compliance',
+    'suite.hub.state.current': 'To do',
+    'suite.hub.state.upcoming': 'After approval',
+    'suite.hub.needs.title': 'Needs you now',
+    'suite.hub.needs.empty':
+        'Nothing needs you right now. We will tell you here and by email when something does.',
+    'suite.hub.tag.urgent': 'Urgent · from Compliance',
+    'suite.hub.tag.todo': 'To do',
+    'suite.hub.tag.recommended': 'Recommended',
+    'suite.hub.items_label': 'Items to change',
+    'suite.hub.action.kyc_changes.title':
+        'Compliance needs changes to your identity check',
+    'suite.hub.action.kyc_changes.body':
+        'Change the items below, then send it again.',
+    'suite.hub.action.role_changes_business.title':
+        'Compliance needs changes to your business application',
+    'suite.hub.action.role_changes_auditor.title':
+        'Compliance needs changes to your Auditor application',
+    'suite.hub.action.role_changes.body':
+        'Change the items below, then send it again. You can still change any other answer.',
+    'suite.hub.action.role_rejected_business.title':
+        'Your business application was not approved',
+    'suite.hub.action.role_rejected_auditor.title':
+        'Your Auditor application was not approved',
+    'suite.hub.action.role_rejected.body':
+        'Your Investor account is unchanged. You can correct your details and apply again.',
+    'suite.hub.action.kyc_start.title': 'Verify your identity',
+    'suite.hub.action.kyc_start.body':
+        'Every account starts here. It takes about 5 minutes with your ID and a selfie.',
+    'suite.hub.action.kyc_continue.title': 'Finish your identity check',
+    'suite.hub.action.kyc_continue.body':
+        'You started it. Pick up where you left off.',
+    'suite.hub.action.role_continue_business.title':
+        'Finish your business application',
+    'suite.hub.action.role_continue_auditor.title':
+        'Finish your Auditor application',
+    'suite.hub.action.role_continue.body':
+        'Send it to Compliance once your answers and documents are in.',
+    'suite.hub.action.two_factor.title': 'Turn on two-factor sign-in',
+    'suite.hub.action.two_factor.body':
+        'Protects your account and wallet. Takes 2 minutes with an authenticator app.',
+    'suite.hub.action.two_factor.body_auditor':
+        'Auditors need it before they can open the Auditor app. Takes 2 minutes.',
+    'suite.hub.button.fix': 'Fix now',
+    'suite.hub.button.reapply': 'Review and apply again',
+    'suite.hub.button.start': 'Start',
+    'suite.hub.button.continue': 'Continue',
+    'suite.hub.button.setup': 'Set up',
+    'suite.hub.next.title': 'What happens next',
+    'suite.hub.your_business': 'Your business',
+    'suite.hub.next.kyc_send.title': 'Send your identity check',
+    'suite.hub.next.kyc_send.body':
+        'Compliance reviews it, usually within 1 working day.',
+    'suite.hub.next.kyc_resend.title': 'Compliance re-checks your identity',
+    'suite.hub.next.kyc_resend.body':
+        'Usually within 1 working day of you sending the fixes. We email you either way.',
+    'suite.hub.next.kyc_review.title': 'Compliance reviews your identity',
+    'suite.hub.next.kyc_review.body':
+        'Usually within 1 working day. We email you as soon as it is decided.',
+    'suite.hub.next.role_send_business.title': 'Send your business application',
+    'suite.hub.next.role_send_auditor.title': 'Send your Auditor application',
+    'suite.hub.next.role_send_business.body':
+        'Compliance reviews it once your identity check is approved.',
+    'suite.hub.next.role_send_auditor.body':
+        'Compliance reviews your ICPAR licence once your identity check is approved.',
+    'suite.hub.next.role_resend.title': 'Send your application again',
+    'suite.hub.next.role_resend.body':
+        'Change the items Compliance named, then send it. You can still change any other answer.',
+    'suite.hub.next.role_review_business.title': '{company} is reviewed',
+    'suite.hub.next.role_review_auditor.title':
+        'Your ICPAR licence is reviewed',
+    'suite.hub.next.role_review_business.body':
+        'Compliance reviews it once your identity check is approved. We email you as soon as it is decided.',
+    'suite.hub.next.role_review_auditor.body':
+        'Compliance reviews it once your identity check is approved. We email you as soon as it is decided.',
+    'suite.hub.next.role_send_business.body_approved':
+        'Your identity is approved, so Compliance reviews it as soon as you send it.',
+    'suite.hub.next.role_send_auditor.body_approved':
+        'Your identity is approved, so Compliance reviews your ICPAR licence as soon as you send it.',
+    'suite.hub.next.role_review_business.body_approved':
+        'Compliance is reviewing your business now. We email you as soon as it is decided.',
+    'suite.hub.next.role_review_auditor.body_approved':
+        'Compliance is reviewing your ICPAR licence now. We email you as soon as it is decided.',
+    'suite.hub.next.role_reapply.title': 'Apply again when ready',
+    'suite.hub.next.role_reapply.body':
+        'Correct your details and send a new application.',
+    'suite.hub.next.role_switch_business.title':
+        'Your account switches to Business',
+    'suite.hub.next.role_switch_business.body':
+        'Then you can apply for funding. Prepare 12 months of bank statements to save time.',
+    'suite.hub.next.role_switch_auditor.title':
+        'Your account switches to Auditor',
+    'suite.hub.next.role_switch_auditor.body':
+        'Then you can receive audit jobs in the districts you choose.',
+    'suite.hub.next.investor_ready.title': 'Browse open deals',
+    'suite.hub.next.investor_ready.body':
+        'Your account is ready. Open Investor to see the businesses raising now.',
+    'suite.hub.next.business_ready.title': 'Open Business',
+    'suite.hub.next.business_ready.body':
+        'Your business is approved. Open Business to apply for funding.',
+    'suite.hub.next.auditor_ready.title': 'Open Auditor',
+    'suite.hub.next.auditor_ready.body':
+        'You are an active Audit Partner. Open Auditor to see your jobs.',
+    'suite.hub.done.title': 'Done',
+    'suite.hub.done.account': 'Account created',
+    'suite.hub.done.email': 'Email verified',
+    'suite.hub.done.two_factor': 'Two-factor sign-in on',
+    'suite.hub.done.kyc_sent': 'Identity check sent',
+    'suite.hub.done.kyc_approved': 'Identity verified',
+    'suite.hub.done.role_sent_business': 'Business application sent',
+    'suite.hub.done.role_sent_auditor': 'Auditor application sent',
+    'suite.hub.done.role_approved_business': 'Business approved',
+    'suite.hub.done.role_approved_auditor': 'ICPAR licence verified',
+    'suite.hub.step.role_institution': 'Institution check',
+    'suite.hub.step.open_institution': 'Invest for the institution',
+    'suite.hub.action.role_changes_institution.title':
+        'Compliance needs changes to your institution application',
+    'suite.hub.action.role_rejected_institution.title':
+        'Your institution application was not approved',
+    'suite.hub.action.role_continue_institution.title':
+        'Finish your institution application',
+    'suite.hub.next.role_send_institution.title':
+        'Send your institution application',
+    'suite.hub.next.role_send_institution.body':
+        'Compliance reviews it once your identity check is approved.',
+    'suite.hub.next.role_send_institution.body_approved':
+        'Your identity is approved, so Compliance reviews it as soon as you send it.',
+    'suite.hub.next.role_review_institution.title': '{company} is reviewed',
+    'suite.hub.next.role_review_institution.body':
+        'Compliance reviews it once your identity check is approved. We email you as soon as it is decided.',
+    'suite.hub.next.role_review_institution.body_approved':
+        'Compliance is reviewing the institution now. We email you as soon as it is decided.',
+    'suite.hub.next.role_switch_institution.title':
+        'You invest for the institution',
+    'suite.hub.next.role_switch_institution.body':
+        'Then you open Investor to fund the institution’s wallet and invest for it.',
+    'suite.hub.next.institution_ready.title': 'Invest for the institution',
+    'suite.hub.next.institution_ready.body':
+        'The institution is approved. Open Investor to fund its wallet and invest.',
+    'suite.hub.done.role_sent_institution': 'Institution application sent',
+    'suite.hub.done.role_approved_institution': 'Institution approved',
+    'suite.hub.flash.role_title_institution':
+        'Your institution application needs changes',
+    'suite.hub.recent.title': 'Recent updates',
+    'suite.hub.recent.empty': 'Updates from Compliance show here.',
+    'suite.hub.recent.emailed': 'Emailed',
+    'suite.hub.help.title': 'Need a hand?',
+    'suite.hub.help.body': 'Our team answers within 1 working day.',
+    'suite.hub.help.contact': 'Contact support',
+    'suite.hub.flash.label': 'Urgent',
+    'suite.hub.flash.source': 'Compliance · {time}',
+    'suite.hub.flash.position': '{index} of {total}',
+    'suite.hub.flash.previous': 'Previous',
+    'suite.hub.flash.next': 'Next',
+    'suite.hub.flash.later': 'Later',
+    'suite.hub.flash.details': 'View details',
+    'suite.hub.flash.kyc_title': 'Your identity check needs changes',
+    'suite.hub.flash.role_title_business':
+        'Your business application needs changes',
+    'suite.hub.flash.role_title_auditor':
+        'Your Auditor application needs changes',
+    'suite.hub.flash.body_items':
+        'Compliance flagged: {items}. Fix them so your review can finish.',
+    'suite.hub.flash.body':
+        'Compliance sent it back. Fix it so your review can finish.',
     'suite.app.open': 'Open app →',
     'suite.app.browse': 'Browse deals →',
     'suite.app.request_access': 'Request access →',
     'suite.app.add_access': 'Start investing →',
+    'suite.app.request_sent': 'Request sent ✓',
+    'suite.app.request_sent_summary':
+        'Rozine staff have your request and will contact you.',
+    'suite.app.verify_first': 'Verify your identity first →',
+    'suite.app.unavailable_reason.business_on_record':
+        'Your Business access is already on record with Rozine. Contact Rozine support to change it.',
+    'suite.app.unavailable_reason.auditor_account':
+        'Audit Partners can’t hold another Rozine role, so this Auditor account can’t ask for Business access.',
+    'suite.app.unavailable_reason.auditor_on_record':
+        'Your Auditor access is already on record with Rozine. Contact Rozine support to change it.',
+    'suite.app.unavailable_reason.auditor_only_role':
+        'Audit Partners can’t hold another Rozine role, so this account can’t ask for Auditor access.',
+    'suite.app.unavailable': 'Not available with your current access',
+    'admin.kyc.checks.blocked.IDENTITY_VERIFIED_FOR_ANOTHER_PERSON':
+        'ID number already verified for another person',
+    'admin.kyc.blocked.IDENTITY_VERIFIED_FOR_ANOTHER_PERSON':
+        'This ID number is already verified for another person, so it can’t be approved. Send the check back so the person can check the ID they gave.',
+    'admin.kyc.blocked.IDENTITY_VERIFIED_FOR_ANOTHER_PERSON_reason':
+        'The ID number you gave is already verified on another account. Please check it and send again.',
+    'admin.kyc.checks.blocked.SCREENING_MATCH':
+        'Possible sanctions or PEP list match',
+    'admin.kyc.blocked.SCREENING_MATCH':
+        'A possible sanctions or PEP list match holds this check. Compliance clears it on Exceptions before it can be approved; if the match is real, send the check back.',
+    'admin.kyc.screening.title': 'Sanctions and PEP screening',
+    'admin.kyc.screening.match': '{list}: {entry}',
+    'admin.kyc.screening.list.UN': 'UN sanctions list',
+    'admin.kyc.screening.list.OFAC': 'OFAC sanctions list',
+    'admin.kyc.screening.list.EU': 'EU sanctions list',
+    'admin.kyc.screening.list.PEP': 'Politically exposed persons list',
+    'admin.kyc.screening.status.open': 'Open on Exceptions',
+    'admin.kyc.screening.status.confirmed': 'Confirmed match',
+    'role.apply.people.share_number':
+        'Enter the share as a number, like 25 or 25.5.',
+    'suite.app.switch.kyc_fix_summary':
+        'Your application is with Compliance. They can approve it once you fix what they asked on your identity check.',
+    'suite.app.switch.kyc_fix': 'Fix your identity check →',
+    'admin.role_applications.status.resubmitted': 'Sent again for review',
+    'role.apply.people.pick_director':
+        'Is a director also an owner? Pick them:',
+    'role.apply.people.add_other_owner': '+ Add an owner who isn’t a director',
+    'role.apply.people.director_badge': 'Director',
+    'role.apply.people.total': 'Shares listed: {total}% of 100%',
+    'role.apply.people.total_over':
+        'The shares add up to more than 100%. Lower a share.',
+    'role.apply.people.full':
+        'The shares add up to 100%, so no more owners can be added.',
+    'role.apply.people.share_range': 'Enter a share between 25 and 100.',
+    'admin.role_applications.kyc_first':
+        "Approve the applicant's own KYC first (Users page). Then approve this application.",
+    'admin.role_applications.declared_yes': 'confirmed',
+    'admin.role_applications.declared_no': 'not confirmed',
+    'kyc.rail.steps': 'Steps',
+    'kyc.rail.step_of': 'Step {current} of {total}',
+    'kyc.rail.privacy_title': 'Your documents stay private',
+    'kyc.rail.privacy_body':
+        'Files you upload are stored encrypted, and only Rozine Compliance can open them.',
+    'kyc.rail.next_title': 'What happens next',
+    'kyc.rail.next_body':
+        'Rozine’s Compliance team reviews what you send. If anything needs changing, they mark exactly what, and you only fix that.',
+    'admin.role_applications.resent_title':
+        'Sent again after you asked for changes',
+    'admin.role_applications.resent_body': 'You asked for these on {date}:',
+    'admin.role_applications.item_changed': 'Changed',
+    'admin.role_applications.item_unchanged': 'Not changed',
+    'admin.role_applications.business.confirm_title':
+        'Approve and onboard {name}?',
+    'admin.role_applications.business.confirm_body':
+        'This creates the business with {name} as its representative as their only role, replacing Investor if they hold it. Record why in the note.',
+    'admin.role_applications.auditor.confirm_title':
+        'Approve {name} as an Auditor?',
+    'admin.role_applications.auditor.confirm_body':
+        'This accredits {name} as an Auditor, their only role, replacing Investor if they hold it. Record why in the note.',
+    'admin.role_applications.confirm_unchanged':
+        '{count} items you asked to change were not changed.',
+    'admin.role_applications.confirm_unchanged_one':
+        '1 item you asked to change was not changed.',
+    'admin.role_applications.confirm_note': 'Write a note above to approve.',
+    'admin.role_applications.company': 'Company',
+    'admin.role_applications.rep_name': 'Representative',
+    'admin.role_applications.rep_title': 'Role at the company',
+    'admin.role_applications.rep_phone': 'Representative phone',
+    'admin.role_applications.pep_title':
+        'A politically exposed person is named',
+    'admin.role_applications.pep_body':
+        'Do enhanced due diligence before approving: check the source of funds and wealth, and record what you checked in the note.',
+    'admin.role_applications.pep_confirm':
+        'I have done enhanced due diligence on this person.',
+    'admin.role_applications.saves_one': ', then 1 save by the applicant',
+    'admin.role_applications.saves': ', then {count} saves by the applicant',
+    'role.apply.review.unchanged_title': "You haven't changed these yet",
+    'role.apply.review.unchanged_body':
+        'Compliance asked you to change them. Send it again only if they are already correct.',
+    'role.apply.document.resolution_needed':
+        'Needed: you are not listed as a director.',
+    'admin.kyc.checks.title': 'Automated checks',
+    'admin.kyc.check.id_birth_year':
+        'Birth year in the ID number matches the date of birth',
+    'admin.kyc.check.passport_format':
+        'Passport number has 6 to 12 letters or digits',
+    'admin.kyc.check.passed': 'Passed',
+    'admin.kyc.check.flagged': 'Check this',
+    'admin.kyc.fact.age': 'Age',
+    'admin.kyc.fact.age_value': '{age} years',
+    'admin.kyc.decide_in_users':
+        'KYC is approved or rejected in the Users page.',
+    'admin.kyc.open_in_users': 'Open in Users',
+    'admin.role_applications.business.title': 'Business applications (KYB)',
+    'admin.role_applications.business.caption':
+        'Investors asking to switch to Business representative or to invest for an institution. Review the company, its people and documents, then decide here.',
+    'admin.role_applications.business.kicker': 'Business application',
+    'admin.role_applications.business.approve': 'Approve and onboard',
+    'admin.role_applications.auditor.title': 'Auditor applications',
+    'admin.role_applications.auditor.caption':
+        'Investors asking to switch to Auditor. Check the ICPAR certificate against the register, then decide here.',
+    'admin.role_applications.auditor.kicker': 'Auditor application',
+    'admin.role_applications.auditor.approve': 'Approve and accredit',
+    'admin.role_applications.institution.confirm_title':
+        'Approve {person} to invest for {name}?',
+    'admin.role_applications.institution.confirm_body':
+        '{name} stays an Investor and invests for the institution from now on, under its monthly commitment. Record what you checked in the note.',
+    'admin.role_applications.institution.title':
+        'Institutional investor applications',
+    'admin.role_applications.institution.caption':
+        'Investors asking to invest for an institution.',
+    'admin.role_applications.institution.kicker':
+        'Institutional investor application',
+    'admin.role_applications.institution.approve': 'Approve institution',
+    'admin.role_applications.institution.badge': 'Institutional investor',
+    'admin.role_applications.institution.name_differs':
+        'Written differently from the registered name, {name}.',
+    'admin.role_applications.institution.declared':
+        'Automates its distribution under its own rules',
+    'admin.role_applications.institution.not_declared': 'Not confirmed',
+    'admin.role_applications.tabs': 'Application status',
+    'admin.role_applications.tab.submitted': 'Waiting',
+    'admin.role_applications.tab.changes_requested': 'Sent back',
+    'admin.role_applications.tab.approved': 'Approved',
+    'admin.role_applications.tab.rejected': 'Rejected',
+    'admin.role_applications.empty.submitted': 'Nothing waiting for review.',
+    'admin.role_applications.empty.changes_requested':
+        'No applications sent back.',
+    'admin.role_applications.empty.approved': 'No approved applications yet.',
+    'admin.role_applications.empty.rejected': 'No rejected applications.',
+    'admin.role_applications.kyc_approved': 'KYC approved',
+    'admin.role_applications.kyc_pending': 'KYC pending',
+    'admin.role_applications.review': 'Review',
+    'admin.role_applications.sent_on': 'Sent {date}',
+    'admin.role_applications.drawer_label': 'Application from {name}',
+    'admin.role_applications.status.draft': 'Draft',
+    'admin.role_applications.status.submitted': 'Waiting for review',
+    'admin.role_applications.status.changes_requested': 'Sent back for changes',
+    'admin.role_applications.status.approved': 'Approved',
+    'admin.role_applications.status.rejected': 'Rejected',
+    'admin.role_applications.identity': 'Applicant’s own KYC',
+    'admin.role_applications.kyc.none': 'Not started',
+    'admin.role_applications.kyc.draft': 'Started, not sent',
+    'admin.role_applications.kyc.submitted': 'Sent, waiting for approval',
+    'admin.role_applications.kyc.approved': 'Approved',
+    'admin.role_applications.kyc.rejected': 'Sent back',
+    'admin.role_applications.open_kyc': 'Open in Users →',
+    'admin.role_applications.two_factor_on': 'Two-factor authentication is on.',
+    'admin.role_applications.two_factor_off':
+        'Two-factor authentication is off.',
+    'admin.role_applications.representative':
+        '{name} applies as {title} ({phone}).',
+    'admin.role_applications.before_approval': 'Before you can approve',
+    'admin.role_applications.incomplete': 'Missing or invalid: {fields}',
+    'admin.role_applications.decision': 'Decision',
+    'admin.role_applications.note': 'Note to the applicant',
+    'admin.role_applications.note_hint':
+        'A note is required to reject. To send back, tick the items to change; a note is optional. Approving makes this the applicant’s only role, replacing Investor if they hold it.',
+    'admin.role_applications.note_hint_institution':
+        'A note is required to reject. To send back, tick the items to change; a note is optional. Approving keeps the applicant an Investor, investing for the institution.',
+    'admin.role_applications.reject': 'Reject',
+    'admin.role_applications.more': 'Ask for more',
+    'admin.revision.legend': 'What must the applicant change?',
+    'admin.revision.group.details': 'Personal details and photos',
+    'admin.revision.group.company': 'Company',
+    'admin.revision.group.people': 'People',
+    'admin.revision.group.licence': 'ICPAR licence',
+    'admin.revision.group.coverage': 'Coverage',
+    'admin.revision.group.institution': 'Commitment and account',
+    'admin.revision.group.documents': 'Documents',
+    'admin.revision.note_label': 'What to fix in {item}',
+    'admin.revision.note_placeholder': 'What to fix (optional)',
+    'admin.revision.ask_title': 'Ask for changes',
+    'admin.revision.ask_body':
+        'Tick each item the applicant must change. They see them flagged on their form, and get an email and an in-app notice.',
+    'admin.revision.send_one': 'Send back with 1 item',
+    'admin.revision.send_many': 'Send back with {count} items',
+    'admin.role_applications.approving': 'Approving…',
+    'admin.role_applications.history': 'History',
+    'suite.app.business.switch':
+        'Raise capital for your company. Add your company’s details and documents (KYB) to switch to Business.',
+    'suite.app.auditor.switch':
+        'Audit listed businesses. Add your ICPAR licence and coverage to switch to Auditor.',
+    'suite.app.switch.one_role':
+        'An account holds one role at a time. Your other application is with Compliance.',
+    'suite.app.switch.held_business':
+        'An account holds one role at a time, and yours is Business.',
+    'suite.app.switch.held_institution':
+        'An account holds one role at a time, and yours invests for an institution.',
+    'suite.institution.prompt':
+        'Investing for a pension fund, VC firm, insurer or other institution?',
+    'suite.institution.apply': 'Apply as an institutional investor →',
+    'suite.institution.under_review':
+        'Your institutional investor application is with Compliance for review.',
+    'suite.app.switch.held_auditor':
+        'An account holds one role at a time, and yours is Auditor.',
+    'suite.app.switch.under_review_summary':
+        'Your application is with our Compliance team. We will tell you when it has been reviewed.',
+    'suite.app.switch.asked_summary':
+        'Compliance asked for a few changes. Open your application to see what to fix.',
+    'suite.app.switch.start': 'Switch to this role →',
+    'suite.app.switch.continue': 'Continue your application →',
+    'suite.app.switch.fix': 'Fix and send again →',
+    'suite.app.switch.under_review': 'Under review',
+    'role.choice.title': 'Choose your role',
+    'role.choice.kicker': 'Your role',
+    'role.choice.subtitle':
+        'Everyone starts as an Investor. You can switch to one other role. An account holds one role at a time.',
+    'role.choice.current': 'Current',
+    'role.choice.investor_approved': 'Your identity check is approved.',
+    'role.choice.investor_pending':
+        'Your identity check is sent and under review.',
+    'role.choice.business.title': 'Business representative',
+    'role.choice.business.body':
+        'Raise capital for a company you represent. You add the company’s registration, people and documents (KYB).',
+    'role.choice.business.start': 'Apply as a business',
+    'role.choice.auditor.title': 'Auditor',
+    'role.choice.auditor.body':
+        'Audit listed businesses each month. You add your ICPAR practising certificate and the districts you cover.',
+    'role.choice.auditor.start': 'Apply as an auditor',
+    'role.choice.kyc_note':
+        'You can send your application now. Compliance approves it once your identity check is approved.',
+    'role.choice.kyc_link': 'See your identity check',
+    'role.apply.kicker_business': 'Business application',
+    'role.apply.kicker_auditor': 'Auditor application',
+    'role.apply.progress': 'Application progress',
+    'role.apply.step.company.title': 'Your company',
+    'role.apply.step.company.subtitle':
+        'As registered with RDB. We check these details against the RDB register.',
+    'role.apply.step.people.title': 'People',
+    'role.apply.step.people.subtitle':
+        'You, the directors and everyone who owns 25% or more.',
+    'role.apply.step.documents.title': 'Documents',
+    'role.apply.step.documents.subtitle':
+        'Clear copies of the company’s documents and each person’s ID.',
+    'role.apply.step.licence.title': 'ICPAR licence',
+    'role.apply.step.licence.subtitle':
+        'Your ICPAR membership and current practising certificate.',
+    'role.apply.step.coverage.title': 'Coverage and conflicts',
+    'role.apply.step.coverage.subtitle':
+        'Where you can audit, and your independence.',
+    'role.apply.step.review.title': 'Check and send',
+    'role.apply.step.review.subtitle':
+        'Check your answers, then send them to our Compliance team.',
+    'role.apply.company.rdb_code': 'RDB company code',
+    'role.apply.company.rdb_code_hint': '9 digits, on your RDB certificate',
+    'role.apply.company.legal_name': 'Registered name',
+    'role.apply.company.tin': 'TIN',
+    'role.apply.company.tin_hint': '9 digits, from RRA',
+    'role.apply.company.company_type': 'Company type',
+    'role.apply.company_type.private_limited': 'Private limited',
+    'role.apply.company_type.public_limited': 'Public limited',
+    'role.apply.company_type.cooperative': 'Cooperative',
+    'role.apply.company_type.partnership': 'Partnership',
+    'role.apply.company_type.other': 'Other',
+    'role.apply.company.incorporated': 'Date of incorporation',
+    'role.apply.company.district': 'District',
+    'role.apply.company.sector': 'Sector',
+    'role.apply.company.address': 'Registered address',
+    'role.apply.company.phone': 'Company phone',
+    'role.apply.people.your_title': 'Your title in the company',
+    'role.apply.people.your_phone': 'Your phone',
+    'role.apply.people.authorised':
+        'I am authorised to act for this company on Rozine.',
+    'role.apply.people.directors': 'Directors',
+    'role.apply.people.no_major_owner':
+        'No one owns or controls 25% or more of this institution (for example a pension fund, insurer or listed bank). Its directors are the people who control it.',
+    'role.apply.people.owners': 'Owners with 25% or more',
+    'role.apply.people.full_name': 'Full name',
+    'role.apply.people.national_id': 'National ID',
+    'role.apply.people.passport': 'Passport',
+    'role.apply.people.id_number': 'ID number',
+    'role.apply.people.nationality': 'Nationality',
+    'role.apply.people.share': 'Share (%)',
+    'role.apply.people.pep': 'Holds or held a prominent public position (PEP)',
+    'role.apply.people.remove': 'Remove',
+    'role.apply.people.add_director': '+ Add a director',
+    'role.apply.people.add_owner': '+ Add an owner',
+    'role.apply.document.rdb_certificate': 'RDB certificate of incorporation',
+    'role.apply.document.tin_certificate': 'TIN certificate (RRA)',
+    'role.apply.document.articles': 'Articles of association',
+    'role.apply.document.shareholder_register': 'Shareholder register',
+    'role.apply.document.board_resolution': 'Board resolution naming you',
+    'role.apply.document.practising_certificate':
+        'ICPAR practising certificate',
+    'role.apply.document.person_id': 'ID of {name}',
+    'role.apply.document.optional':
+        'Optional. Needed if you are not a director.',
+    'role.apply.document.staff_only': 'Only our Compliance team sees these.',
+    'role.apply.document.formats': 'PDF, JPG or PNG, up to 10 MB each.',
+    'role.apply.document.replace': 'Replace',
+    'role.apply.document.tap': 'Tap to upload',
+    'role.apply.document.view': 'View',
+    'role.apply.licence.membership': 'ICPAR membership number',
+    'role.apply.licence.certificate': 'Practising certificate number',
+    'role.apply.licence.valid_until': 'Valid until',
+    'role.apply.licence.firm': 'Audit firm (optional)',
+    'role.apply.coverage.districts': 'Districts you can cover',
+    'role.apply.coverage.conflicts': 'Independence',
+    'role.apply.coverage.no_conflicts':
+        'I have no financial or family interest in any business listed on Rozine.',
+    'role.apply.coverage.will_declare':
+        'I will declare any conflict before accepting an audit.',
+    'role.apply.coverage.ethics': 'I follow the ICPAR code of ethics.',
+    'role.apply.review.kyc_pending_title':
+        'Your identity check is still under review',
+    'role.apply.review.kyc_pending_body':
+        'You can send this now. Compliance approves it once your identity check is approved.',
+    'role.apply.review.uploaded': 'Uploaded',
+    'role.apply.review.declare_business':
+        'I confirm these details are true and complete, and that I may act for this company.',
+    'role.apply.review.declare_auditor':
+        'I confirm these details are true and that my licence is current.',
+    'role.apply.blockers.title': 'Before Compliance can switch your role',
+    'role.apply.blocker.INVESTOR_WALLET_BALANCE':
+        'Withdraw the money in your Investor wallet.',
+    'role.apply.blocker.INVESTOR_MONEY_MOVING':
+        'Wait for your deposits and withdrawals to finish.',
+    'role.apply.blocker.INVESTOR_COMMITMENTS':
+        'Your open investments must close first.',
+    'role.apply.blocker.INVESTOR_HOLDINGS':
+        'You still hold investments. They must be repaid or sold first.',
+    'role.apply.blocker.INVESTOR_MARKET_ORDERS':
+        'Cancel your open market orders.',
+    'role.apply.two_factor.title': 'Turn on two-factor authentication',
+    'role.apply.two_factor.body':
+        'Auditors must protect their account with two-factor authentication before sending their application.',
+    'role.apply.two_factor.action': 'Open security settings',
+    'role.apply.asked_for_more': 'Compliance asked for changes',
+    'role.apply.flag.change': 'Compliance asked you to change this.',
+    'role.apply.flag.note': 'Compliance: {note}',
+    'role.apply.flag.list_title': 'Change these, then send it again:',
+    'role.apply.flag.still_editable':
+        'You can still change any other answer before you send it again.',
+    'role.apply.rejected': 'Your last application was not approved',
+    'role.apply.send': 'Send to Compliance',
+    'role.apply.sending': 'Sending…',
+    'role.apply.continue': 'Save and continue',
+    'role.apply.saving': 'Saving…',
+    'role.apply.waiting_uploads': 'Waiting for uploads to finish…',
+    'role.apply.choose': 'Choose…',
+    'role.apply.edit': 'Edit',
+    'role.apply.back_home': 'Back to home',
+    'role.apply.review_state.title': 'Application sent',
+    'role.apply.review_state.business':
+        'Our Compliance team is checking your company. You stay an Investor until it is approved.',
+    'role.apply.review_state.auditor':
+        'Our Compliance team is checking your licence. You stay an Investor until it is approved.',
+    'role.choice.institution.title': 'Institutional investor',
+    'role.choice.institution.body':
+        'Invest for a pension fund, VC, bank or other institution. You add its registration, people, bank account and a monthly distribution of RWF 30M or more.',
+    'role.choice.institution.start': 'Apply for an institution',
+    'role.apply.kicker_institution': 'Institutional investor application',
+    'role.apply.step.institution.title': 'Commitment and account',
+    'role.apply.step.institution.subtitle':
+        'What the institution distributes each month, and the bank account in its own name.',
+    'role.apply.institution.type': 'Type of institution',
+    'role.apply.institution.type.pension_fund': 'Pension fund',
+    'role.apply.institution.type.venture_capital': 'Venture capital',
+    'role.apply.institution.type.asset_manager': 'Asset manager',
+    'role.apply.institution.type.insurer': 'Insurer',
+    'role.apply.institution.type.bank': 'Bank',
+    'role.apply.institution.type.corporate_treasury': 'Corporate treasury',
+    'role.apply.institution.type.other': 'Other',
+    'role.apply.institution.monthly_commitment': 'Monthly distribution (RWF)',
+    'role.apply.institution.monthly_commitment_hint':
+        'At least RWF {amount} a month',
+    'role.apply.institution.month': 'month',
+    'role.apply.institution.account': 'Institution’s bank account',
+    'role.apply.institution.bank_name': 'Bank',
+    'role.apply.institution.account_number': 'Account number',
+    'role.apply.institution.account_name': 'Account name',
+    'role.apply.institution.account_name_hint':
+        'Must be the registered name: {name}',
+    'role.apply.institution.declarations': 'How the institution invests',
+    'role.apply.institution.automates':
+        'The institution will distribute RWF {amount} every month through Auto-Deploy, and will keep its account topped up for each month.',
+    'role.apply.institution.own_rules':
+        'The institution sets its own investing rules and caps. Rozine does not recommend businesses.',
+    'role.apply.document.authorisation_letter':
+        'Letter or board resolution authorising you to act for the institution',
+    'role.apply.document.bank_letter':
+        'Bank letter confirming the account is in the institution’s name',
+    'role.apply.review.declare_institution':
+        'I confirm these details are true and complete, and that I may act for this institution.',
+    'role.apply.review_state.institution':
+        'Our Compliance team is checking the institution. You stay an Investor, and invest for it once it is approved.',
+    'role.apply.review_state.sent': 'Application sent',
+    'role.apply.review_state.kyc': 'Your identity check approved',
+    'role.apply.review_state.compliance': 'Compliance decision',
+    'suite.request_access.business.title': 'Request Business access',
+    'suite.request_access.business.body':
+        'Tell us which business you want to raise capital for. Rozine staff verify the business and you as its representative before Business access opens.',
+    'suite.request_access.business.organization': 'Business name',
+    'suite.request_access.business.reference': 'RDB company code (optional)',
+    'suite.request_access.auditor.title': 'Request Auditor access',
+    'suite.request_access.auditor.body':
+        'Audit Partners are licensed accountants. Rozine staff check your ICPAR licence before Auditor access opens. An Auditor account cannot also invest or raise capital.',
+    'suite.request_access.auditor.organization': 'Audit firm (optional)',
+    'suite.request_access.auditor.reference': 'ICPAR licence number',
+    'suite.request_access.phone': 'Phone number (optional)',
+    'suite.request_access.note': 'Anything staff should know (optional)',
+    'suite.request_access.submit': 'Send request',
+    'suite.request_access.sending': 'Sending…',
+    'suite.request_access.cancel': 'Cancel',
     'suite.app.investor.add':
         'Add Investor access to your verified identity. No second identity check.',
     'suite.add_investor.title': 'Add Investor access',
     'suite.add_investor.body':
         'Your identity is already verified for your Business account, so you will not be asked to verify it again. Read and accept the Investor terms to start investing.',
-    'suite.add_investor.accept': 'I have read and accept these Investor terms.',
+    'suite.add_investor.accept':
+        'Continuing means you agree to these Investor terms.',
     'suite.add_investor.confirm': 'Add Investor access',
     'suite.add_investor.cancel': 'Cancel',
     'suite.add_investor.network_error':
@@ -283,8 +910,235 @@ const en = {
         "You're offline. What you see may be out of date, and nothing can be sent until you're back online.",
     'business.nav.home': 'Home',
     'business.nav.reports': 'Reports',
+    'business.nav.readiness': 'Readiness',
     'business.nav.market': 'Market',
     'business.nav.profile': 'Profile',
+    'business.readiness.title': 'Readiness',
+    'business.readiness.subtitle':
+        'How your business grows toward the capital market, in step with its size. Only you see this page.',
+    'business.readiness.stage.0': 'Below Foundation',
+    'business.readiness.stage.1': 'Stage 1 · Foundation',
+    'business.readiness.stage.2': 'Stage 2 · Growth',
+    'business.readiness.stage.3': 'Stage 3 · Scale',
+    'business.readiness.stage.4': 'Stage 4 · Market',
+    'business.readiness.stage_pending': 'Stage not set yet',
+    'business.readiness.status.building': 'Building',
+    'business.readiness.status.ready': 'Ready',
+    'business.readiness.vmr': 'Verified monthly revenue',
+    'business.readiness.vmr_basis':
+        'The average of your last 3 published monthly reports.',
+    'business.readiness.reports_needed': {
+        one: 'Your stage is set once 3 monthly reports are published. {count} more to go.',
+        other: 'Your stage is set once 3 monthly reports are published. {count} more to go.',
+    },
+    'business.readiness.pending.up': {
+        one: '{count} reading so far points to {stage}. The stage moves up after {needed} readings in a row, with 2 of the last 3 months there too.',
+        other: '{count} readings in a row point to {stage}. The stage moves up after {needed} readings in a row, with 2 of the last 3 months there too.',
+    },
+    'business.readiness.pending.down': {
+        one: '{count} reading so far points to {stage}. The stage moves down only after {needed} readings in a row, with 2 of the last 3 months there too.',
+        other: '{count} readings in a row point to {stage}. The stage moves down only after {needed} readings in a row, with 2 of the last 3 months there too.',
+    },
+    'business.readiness.next':
+        '{stage} starts at {threshold} a month: {gap} to go.',
+    'business.readiness.next_reached':
+        '{stage} starts at {threshold} a month. Your average is there: hold it for {needed} readings in a row.',
+    'business.readiness.top': 'You are in the top stage.',
+    'business.readiness.ready_rule':
+        'Ready comes when every requirement due is met, your three signals stay on target for 3 reports in a row, and you pass your stage’s core Academy modules.',
+    'business.readiness.guidance.title': 'Monthly guidance',
+    'business.readiness.guidance.rule':
+        'After each published report, each signal is measured against the target for your stage, with one action.',
+    'business.readiness.guidance.empty':
+        'Your guidance starts once a month you sent figures for is verified in a published report.',
+    'business.readiness.guidance.record_gap': 'Record Gap',
+    'business.readiness.guidance.forecast_error': 'Forecast Error',
+    'business.readiness.guidance.on_target': 'On target',
+    'business.readiness.guidance.off_target': 'Off target',
+    'business.readiness.guidance.value': {
+        one: '{value}% over the last {count} month. Target: {target}% or less.',
+        other: '{value}% over the last {count} months. Target: {target}% or less.',
+    },
+    'business.readiness.guidance.bias.over':
+        'Your forecasts were above the money that came in.',
+    'business.readiness.guidance.bias.under':
+        'Your forecasts were below the money that came in.',
+    'business.readiness.guidance.record_gap.keep':
+        'Keep recording every sale and every payment in your books on the day it happens.',
+    'business.readiness.guidance.record_gap.fix':
+        'Record every cash sale and every payment in your books on the same day, and keep each receipt.',
+    'business.readiness.guidance.forecast_error.keep':
+        'Keep starting each forecast from your verified average and the orders you hold in writing.',
+    'business.readiness.guidance.forecast_error.fix':
+        "Start next month's forecast from your verified average, and add only orders you hold in writing.",
+    'business.academy.title': 'Academy',
+    'business.academy.intro':
+        'Short lessons for your stage. Each module is a set of flashcards, then a test of {questions} questions. {pass} correct answers pass.',
+    'business.academy.core_title': 'Core modules for {stage}',
+    'business.academy.preview_title': 'Preview of {stage}',
+    'business.academy.preview_body':
+        'Cards only. The test opens when you reach this stage.',
+    'business.academy.cards': {
+        one: '{count} card',
+        other: '{count} cards',
+    },
+    'business.academy.state.open': 'Test open',
+    'business.academy.state.passed': 'Passed',
+    'business.academy.state.waiting': 'Retake from {date}',
+    'business.academy.state.preview': 'Preview',
+    'business.academy.best': 'Best score: {score} of {total}',
+    'business.academy.syllabus':
+        'Academy: {passed} of {total} core modules passed for your stage.',
+    'business.academy.open': 'Open the Academy',
+    'business.academy.back': 'Back',
+    'business.academy.flashcards': 'Flashcards',
+    'business.academy.card_progress': 'Card {current} of {total}',
+    'business.academy.show_back': 'Show answer',
+    'business.academy.previous': 'Previous',
+    'business.academy.start_test': 'Start the test',
+    'business.academy.stars': { one: '{count} star', other: '{count} stars' },
+    'business.academy.progress': 'Progress',
+    'business.academy.term': 'Flashcard',
+    'business.academy.flip_hint': 'Tap the card to turn it over.',
+    'business.academy.still_learning': 'Still learning',
+    'business.academy.got_it': 'Got it',
+    'business.academy.feedback.known': 'Nice one! +1 star',
+    'business.academy.feedback.learning':
+        'No problem. This card comes back at the end.',
+    'business.academy.practice_round': {
+        one: 'Practice again: {count} card to go',
+        other: 'Practice again: {count} cards to go',
+    },
+    'business.academy.skip_to_test': 'Skip to the test',
+    'business.academy.deck_done_title': 'Deck complete!',
+    'business.academy.deck_done_body':
+        'You knew {known} of {total} cards on the first try.',
+    'business.academy.deck_done_ready':
+        'You are ready for the test: {count} questions, {pass} correct answers pass.',
+    'business.academy.deck_done_revise':
+        'Come back to these cards whenever you want a refresher.',
+    'business.academy.restart_cards': 'Go through the cards again',
+    'business.academy.back_to_academy': 'Back to the Academy',
+    'business.academy.back_to_cards': 'Back to the cards',
+    'business.academy.go_to_question': 'Go to question {current}',
+    'business.academy.next_question': 'Next question',
+    'business.academy.review_answers': 'Review answers',
+    'business.academy.review_title': 'Check your answers',
+    'business.academy.unanswered': 'Not answered yet',
+    'business.academy.change': 'Change',
+    'business.academy.change_answer': 'Change answer {current}',
+    'business.academy.ready_to_send': 'All answered. Send when you are ready.',
+    'business.academy.test_title': 'Test',
+    'business.academy.test_intro':
+        'Answer all {count} questions. {pass} correct answers pass.',
+    'business.academy.question': 'Question {current} of {total}',
+    'business.academy.left': {
+        one: '{count} question left to answer.',
+        other: '{count} questions left to answer.',
+    },
+    'business.academy.send': 'Send answers',
+    'business.academy.sending': 'Sending…',
+    'business.academy.result.passed': 'Passed with {score} of {total}.',
+    'business.academy.result.waiting':
+        'Not passed: {score} of {total}. The test reopens on {date} with new questions.',
+    'business.academy.result.open':
+        'Not passed: {score} of {total}. Your next test is ready below.',
+    'business.academy.note.passed':
+        'You have passed this module. Its cards stay here to revise.',
+    'business.academy.note.preview':
+        'This module belongs to the next stage. Its test opens when you reach it.',
+    'business.readiness.milestones.title':
+        'Milestones toward the capital market',
+    'business.readiness.milestones.rule':
+        'Each milestone is reached automatically once every condition is met. Conditions Rozine cannot measure yet are shown as pending.',
+    'business.readiness.milestones.bond.title': 'Bond track',
+    'business.readiness.milestones.bond.summary':
+        'Meet every condition and Rozine prepares your bond-readiness file.',
+    'business.readiness.milestones.bond.reached':
+        'Every condition is met. Rozine prepares your bond-readiness file.',
+    'business.readiness.milestones.clinic.title':
+        'RSE Investment Clinic referral',
+    'business.readiness.milestones.clinic.summary':
+        'Meet every condition and Rozine can refer you to the Rwanda Stock Exchange Investment Clinic, with your consent. Referrals start once Rozine’s agreement with the RSE is signed.',
+    'business.readiness.milestones.clinic.reached':
+        'Every condition is met. Rozine refers you, with your consent, once its agreement with the RSE is signed.',
+    'business.readiness.milestones.condition.stage': 'Stage 3 or 4',
+    'business.readiness.milestones.condition.ready_6_months':
+        'Ready for 6 months in a row',
+    'business.readiness.milestones.condition.ready_12_months':
+        'Ready for 12 months in a row',
+    'business.readiness.milestones.condition.notes_on_time':
+        '3 or more Rozine notes, every instalment collected on its due day',
+    'business.readiness.milestones.condition.audited_statements':
+        'Audited annual statements uploaded',
+    'business.readiness.milestones.condition.limited_company':
+        'A limited company',
+    'business.readiness.milestones.condition.trading_3_years':
+        '3 or more years trading',
+    'business.readiness.milestones.condition.no_proceedings':
+        'No major legal proceedings',
+    'business.readiness.milestones.state.met': 'Met',
+    'business.readiness.milestones.state.not_met': 'Not met',
+    'business.readiness.milestones.state.pending': 'Pending',
+    'business.readiness.stages': 'The four stages',
+    'business.readiness.stage_from': 'From {amount} a month',
+    'business.readiness.current': 'Current',
+    'business.readiness.months': 'Months counted',
+    'business.readiness.months_empty': 'No monthly report is published yet.',
+    'business.readiness.requirements': 'Requirements',
+    'business.readiness.requirements_rule':
+        'Your size sets these requirements. Your CPA confirms each one at the monthly visit.',
+    'business.readiness.requirement.status.not_triggered': 'Not yet',
+    'business.readiness.requirement.status.due': 'Due',
+    'business.readiness.requirement.status.overdue': 'Overdue',
+    'business.readiness.requirement.status.met': 'Met',
+    'business.readiness.requirement.status.lapsed': 'Lapsed',
+    'business.readiness.requirement.due_by': {
+        one: 'Due by {date} · {count} day left',
+        other: 'Due by {date} · {count} days left',
+    },
+    'business.readiness.requirement.lapsed_by': {
+        one: 'Meet it again by {date} · {count} day left',
+        other: 'Meet it again by {date} · {count} days left',
+    },
+    'business.readiness.requirement.overdue_line':
+        'Overdue since {date}. Your next raise waits until it is met.',
+    'business.readiness.requirement.met_on': 'Confirmed on {date}',
+    'business.readiness.requirement.met_entry':
+        'Checked when you joined Rozine',
+    'business.readiness.requirement.applies_entry':
+        'Applies once your entry audit is published',
+    'business.readiness.requirement.applies_stage': 'Applies from {stage}',
+    'business.readiness.requirement.applies_headcount':
+        'Applies from {count} employees',
+    'business.readiness.requirement.C1.title': 'Tax and RSSB up to date',
+    'business.readiness.requirement.C1.detail':
+        'Tax clearance and RSSB contributions current.',
+    'business.readiness.requirement.F1.title':
+        'Business money in business accounts',
+    'business.readiness.requirement.F1.detail':
+        'All business money goes through business-named accounts, with at least 90% of verified revenue traceable to them.',
+    'business.readiness.requirement.F2.title': 'Qualified accountant',
+    'business.readiness.requirement.F2.detail':
+        'A qualified accountant, employed or contracted, and accounting software in use.',
+    'business.readiness.requirement.F3.title': 'Finance manager',
+    'business.readiness.requirement.F3.detail':
+        'A full-time qualified finance manager (CPA, ACCA or equivalent, at least 3 years) and monthly management accounts.',
+    'business.readiness.requirement.F4.title': 'External audit',
+    'business.readiness.requirement.F4.detail':
+        'An annual audit under IFRS for SMEs by an ICPAR auditor other than your Rozine CPA, and payments prepared and approved by different people.',
+    'business.readiness.requirement.P1.title': 'Contracts for every employee',
+    'business.readiness.requirement.P1.detail':
+        'Written contracts and RSSB registration for every employee.',
+    'business.readiness.requirement.P2.title': 'HR lead and policy',
+    'business.readiness.requirement.P2.detail':
+        'A named HR lead or contracted HR provider, and a written HR policy.',
+    'business.readiness.requirement.G1.title': 'Board of directors',
+    'business.readiness.requirement.G1.detail':
+        'A board of at least 2 directors meeting quarterly with minutes, and a written payment delegation.',
+    'business.readiness.requirement.G2.title': 'Independent director',
+    'business.readiness.requirement.G2.detail':
+        'At least one independent director, a governance code and a related-party register.',
     'business.market.title': 'Market Overview',
     'business.market.subtitle':
         'How your notes are performing on the secondary market.',
@@ -313,11 +1167,19 @@ const en = {
     'business.home.company_code': 'RDB {code}',
     'business.home.rozine_rating': 'Rozine rating',
     'business.rating.pending': 'Pending audit',
+    'business.rating.pending_hint': 'Rated after your first audited month',
+    'business.rating.pending_next':
+        "Your rating appears once your first monthly report is audited. We'll tell you when your audit opens, so you can get the month's records ready.",
     'business.rating.band.strong': 'Strong',
     'business.rating.band.stable': 'Stable',
     'business.rating.band.weak': 'Weak',
     'business.rating.band.distressed': 'Distressed',
     'business.home.raising_now': 'Raising now',
+    'business.waitlist.kicker': 'On the waitlist',
+    'business.waitlist.title': 'Number {position} · expected to start {date}',
+    'business.waitlist.body':
+        'Investor money is funding the raises already approved, so new businesses are joining in turn. Your Audit Partner visit is booked when your turn comes. You pay nothing while you wait.',
+    'business.waitlist.leave': 'Leave the waitlist',
     'business.home.funded_progress': '{title} funding progress',
     'business.home.raised_of': '{raised} of {target}',
     'business.home.investors_link': '{count} investors ›',
@@ -330,12 +1192,19 @@ const en = {
     'business.today.approved.sub_free':
         "Publish it to investors. There's no listing fee.",
     'business.today.approved.cta_free': 'Publish',
+    'business.today.scheduled.kicker': 'Raise scheduled',
+    'business.today.scheduled.sub': 'Expected to open {date}',
+    'business.today.scheduled.sub_unknown':
+        'Waiting for investor money · {pct}% ready',
+    'business.today.scheduled.cta': 'View',
     'business.today.cosign.kicker': 'Audit report ready',
     'business.today.cosign.sub':
+        'Your CPA sealed it. Read the findings. There is nothing to sign.',
+    'business.today.cosign.cta': 'Review report',
+    'business.today.cosign.due': 'Dispute by {date} · {hours} h left',
+    'business.today.cosign.sign_sub':
         'Your CPA sealed it. Read the findings before you co-sign.',
-    'business.today.cosign.cta': 'Review & co-sign',
-    'business.today.cosign.due':
-        'Co-sign or dispute by {date} · {hours} h left',
+    'business.today.cosign.sign_cta': 'Review & co-sign',
     'business.today.signature.kicker': 'Signature needed',
     'business.today.signature.sub':
         'Your signature is needed before this application can be submitted.',
@@ -358,7 +1227,11 @@ const en = {
     'business.today.audit.cta': 'Get ready',
     'business.today.repayment.kicker': 'Upcoming repayment',
     'business.today.repayment.sub': '{note} · Due {date}',
-    'business.today.repayment.cta': 'Pay now',
+    'business.today.repayment.cta': 'Open Repayments',
+    'business.today.visit_ready.kicker': 'Get ready for this month’s visit',
+    'business.today.visit_ready.sub':
+        'Your CPA visits between {from} and {by}.',
+    'business.today.visit_ready.cta': 'Open the checklist',
     'business.today.blocked.kicker': 'Application on hold',
     'business.today.blocked.untitled': 'Your application',
     'business.today.blocked.sub.UNDERWRITING_EVIDENCE_REQUIRED':
@@ -379,6 +1252,9 @@ const en = {
     'business.capital.subtitle':
         'Your all-time track record, across every note.',
     'business.capital.active_notes': '{count} active',
+    'business.capital.active_and_repaying':
+        '{active} active · {repaying} repaying',
+    'business.capital.repaying_notes': '{count} repaying',
     'business.capital.about': 'About {label}',
     'business.capital.close': 'Close',
     'business.capital.raised.label': 'Raised',
@@ -389,7 +1265,7 @@ const en = {
         'Unique investors backing your notes. Anyone who invested in more than one of your notes is counted once.',
     'business.capital.repaid.label': 'Repaid',
     'business.capital.repaid.about':
-        'Total returns (yield) you’ve paid out to investors across all your notes to date.',
+        'Principal and returns you’ve repaid to investors across all your notes to date.',
     'business.capital.on_time.label': 'On-time',
     'business.capital.on_time.about':
         'Share of your scheduled repayments made on or before their due date, all-time.',
@@ -404,7 +1280,7 @@ const en = {
     'business.note.status.active': 'Active',
     'business.note.status.funded': 'Funded',
     'business.note.status.repaying': 'Repaying',
-    'business.note.status.completed': 'Completed',
+    'business.note.status.completed': 'Repaid',
     'business.note.status.failed': 'Failed',
     'business.note.funded': 'funded',
     'business.note.investors': '{count} investors',
@@ -561,6 +1437,31 @@ const en = {
     'business.apply.submitted.funded_title': 'Once fully funded',
     'business.apply.submitted.funded_body':
         'Funds reach your linked business bank account within 24 hours of closing. That day becomes your monthly repayment due date, repeating every month until the total is fully repaid.',
+    'business.apply.offer.title': 'Your offer',
+    'business.apply.offer.principal': 'Principal',
+    'business.apply.offer.instalment': 'Monthly instalment',
+    'business.apply.offer.instalment_value': '{amount} × {count} months',
+    'business.apply.offer.return': 'Investor return',
+    'business.apply.offer.return_value': '{amount} ({rate}% flat)',
+    'business.apply.offer.total': 'Total to repay',
+    'business.apply.offer.sized.requested':
+        'You are raising the full {requested} you asked for: it fits your cash flow, 35% of your yearly revenue less what you already owe, and the RWF 100M maximum.',
+    'business.apply.offer.sized.requested_repeat':
+        'You are raising the full {requested} you asked for: it fits your cash flow, 35% of your yearly revenue less what you already owe, {limit} (1.5 times the last note you repaid in full), and the RWF 100M maximum.',
+    'business.apply.offer.sized.capacity':
+        'Sized to what your business can carry (you asked for {requested}).',
+    'business.apply.offer.sized.chosen':
+        'You chose to raise less than the amount offered.',
+    'business.apply.offer.sized.EXPOSURE_CAPPED':
+        'Capped at 35% of your yearly revenue less the Rozine principal you still owe (you asked for {requested}).',
+    'business.apply.offer.sized.DSCR_SCALED':
+        'Sized so your cash flow covers each repayment 1.5 times (you asked for {requested}).',
+    'business.apply.offer.sized.REPEAT_MONTHLY_DSCR_SCALED':
+        'Sized so every month’s cash flow covers that month’s repayments (you asked for {requested}).',
+    'business.apply.offer.sized.REPEAT_GROWTH_CAPPED':
+        'Capped at 1.5 times the last note you repaid in full (you asked for {requested}).',
+    'business.apply.offer.sized.PRINCIPAL_MAX_CAPPED':
+        'Capped at the RWF 100M maximum per note (you asked for {requested}).',
     'business.apply.submitted.timeline': 'Application progress',
     'business.apply.submitted.stage.submitted': 'Submitted',
     'business.apply.submitted.stage.under_review': 'Under review',
@@ -739,7 +1640,7 @@ const en = {
     'business.reports.guide.title': 'How audits work',
     'business.reports.guide.flash.title': 'A Flash audit, when Rozine asks',
     'business.reports.guide.flash.body':
-        'Before you raise, or whenever Rozine needs a fresh check, an Audit Partner visits unannounced and seals a Flash report within 24 hours. You co-sign it just like a monthly report.',
+        'Before you raise, or whenever Rozine needs a fresh check, an Audit Partner visits unannounced and seals a Flash report within 24 hours. You review it just like a monthly report.',
     'business.reports.guide.opens.title': 'Every month, gather your records',
     'business.reports.guide.opens.body':
         'Between the 20th and month-end, gather all physical and digital financial records for your scheduled CPA in-person audit.',
@@ -747,22 +1648,22 @@ const en = {
     'business.reports.guide.visit.body_before':
         'Your assigned CPA visits your premises to review records and reconcile cash flows, then seals the report before the',
     'business.reports.guide.visit.body_after': '.',
-    'business.reports.guide.cosign.title': 'Co-sign, or dispute',
+    'business.reports.guide.cosign.title': 'Review, or dispute',
     'business.reports.guide.cosign.body':
-        'When the audit is sealed you have 24 hours to review it and co-sign it, or raise a dispute with counter-proof. If you do neither within 24 hours, the report counts as approved. Because you never touch the figures, the report is independent — which is exactly what investors pay for.',
+        'When the audit is sealed you have 24 hours to review it and, if something is wrong, raise a dispute with counter-proof. You do not sign it: with no dispute, the report stands. Because you never touch the figures, the report is independent — which is exactly what investors pay for.',
     'business.reports.guide.visit.body_undated':
         'Your assigned CPA visits your premises to review records and reconcile cash flows, then seals the report.',
     'business.reports.tabs': 'Report status',
     'business.reports.tab.verified': 'Published',
     'business.reports.tab.in_audit': 'In audit',
     'business.reports.tab.in_audit_cosign': {
-        one: 'In audit · {count} to co-sign',
-        other: 'In audit · {count} to co-sign',
+        one: 'In audit · {count} to review',
+        other: 'In audit · {count} to review',
     },
     'business.reports.tab.archived': 'Archived',
     'business.reports.status.verified': 'Verified',
     'business.reports.status.in_audit': 'In audit',
-    'business.reports.status.awaiting': 'Co-sign now',
+    'business.reports.status.awaiting': 'Review now',
     'business.reports.status.archived': 'Archived',
     'business.reports.health.healthy': 'Healthy',
     'business.reports.health.watch': 'Watch',
@@ -770,12 +1671,12 @@ const en = {
     'business.reports.row.filed':
         'Inflow {inflow} · {health} · audited by {auditor}',
     'business.reports.row.in_audit': 'With {auditor} · sealed by {date}',
-    'business.reports.row.awaiting': 'Needs your co-signature',
+    'business.reports.row.awaiting': 'Ready for your review',
     'business.reports.row.hours_left': {
         one: '{date} · {count} hour left',
         other: '{date} · {count} hours left',
     },
-    'business.reports.row.awaiting_by': 'Co-sign or dispute by {date}',
+    'business.reports.row.awaiting_by': 'Dispute by {date}',
     'business.reports.row.annual': 'Full year summary',
     'business.reports.annual': '{year} Annual',
     'business.reports.empty': 'No reports here yet.',
@@ -813,6 +1714,7 @@ const en = {
     'business.profile.section.linked': 'Linked accounts',
     'business.profile.section.terms': 'Terms & Conditions',
     'business.profile.section.privacy': 'Privacy Note',
+    'business.profile.section.disclaimers': 'Disclaimers',
     'business.profile.section.security': 'Security center',
     'business.profile.section.permissions': 'Permissions & roles',
     'business.profile.section.support': 'Support center',
@@ -856,29 +1758,29 @@ const en = {
         'Rozine lets verified Rwandan businesses borrow from many investors through a note. You raise RWF 3,000,000 to 100,000,000 for 3 to 6 months and repay it in equal monthly instalments of principal and a fixed return.\n\nYou give up no ownership in your company. Each investor is owed in proportion to the units they hold.',
     'business.help.start.eligible.q': 'Which businesses can raise?',
     'business.help.start.eligible.a':
-        'A Rwandan-registered business with verified annual revenue of at least RWF 30,000,000 and 36 months of bank and mobile money statements. A repeat issuer that repaid its last Rozine note on time needs 12 months.\n\nYour rating must be at least 2.0, and an Audit Partner must visit your premises and seal a baseline report before your raise can list.',
+        'A Rwandan-registered business with verified annual revenue of at least RWF 30,000,000 and 36 months of bank and mobile money statements. A repeat issuer that repaid its last Rozine note on time needs 12 months.\n\nEvery rating label may raise. An Audit Partner must visit your premises and seal a baseline report before your raise can list.',
     'business.help.start.documents.q': 'What do I need to apply?',
     'business.help.start.documents.a':
         'Your registration details and your bank and mobile money statements, uploaded in the app. The app tells you if anything else is needed.\n\nThere is no application fee during the sandbox.',
     'business.help.capacity.how.q': 'How is the size of my note decided?',
     'business.help.capacity.how.a':
-        'Rozine works out the cash your business has left each month after operating costs, owner drawings and other debt payments, and sizes the note so that this cash covers the monthly instalment 1.5 times. A business that would cover it less than 1.25 times is not offered a note.\n\nA note is never more than 35% of your verified annual revenue, and is between RWF 3,000,000 and 100,000,000.',
+        'Rozine works out the cash your business has left each month after operating costs, owner drawings and other debt payments, and sizes the note so that this cash covers the monthly instalment at least 1.5 times. If the amount you ask for would be covered less than that, you are offered the amount that keeps it at 1.5 times, and you choose whether to accept.\n\nA note is never more than 35% of your verified annual revenue, and is between RWF 3,000,000 and 100,000,000.',
     'business.help.capacity.rate.q': 'What return will I pay?',
     'business.help.capacity.rate.a':
-        'A total return of 10.0% to 15.0% of principal for the whole term, set by your rating, with a small premium for longer terms. It is fixed when the raise opens.\n\nA later change in your rating never changes the terms of a note already issued.',
+        "A total return of 13% to 16% of principal for the whole term, set from your rating and term in a published table. It is fixed when the raise opens.\n\nInvestors receive this rate less Rozine's 2-point spread. A later change in your rating never changes the terms of a note already issued.",
     'business.help.capacity.more.q': 'Can I raise more than I am offered?',
     'business.help.capacity.more.a':
-        'No. A raise cannot be larger than the size Rozine calculates from your verified figures.\n\nRepaying on time and keeping your monthly verification on track are what improve your next offer.',
+        'No. A raise cannot be larger than the size Rozine calculates from your verified figures, and a repeat raise is at most 1.5 times your current note.\n\nIf you paid every instalment on its due date, your next raise may open in the final month of your current note. If any instalment was late, it can open 30 days after full repayment.',
     'business.help.raise.time.q': 'How long does a raise stay open?',
     'business.help.raise.time.a':
-        'A raise is open to investors for 30 days, or until it is fully funded. Investors buy units of RWF 5,000, and no investor can hold more than half of your raise.\n\nYou can follow how much is committed in the app at any time.',
+        'A raise is open to investors for 30 days, or until it is fully funded. Investors buy units of RWF 5,000, and no single investor can hold more than a set share of your raise, so it is filled by several investors.\n\nEach investor has 12 hours to withdraw a commitment. You can follow how much is committed in the app at any time.',
     'business.help.raise.unfunded.q':
         'What happens if my raise is not fully funded?',
     'business.help.raise.unfunded.a':
-        'If the raise does not reach 100% within 30 days, it expires and every investor is refunded in full. Nothing is paid out and nothing is owed.\n\nYou can apply again later.',
+        'If the raise does not reach 100% within 30 days, it expires and every investor is refunded in full. Nothing is paid out and nothing is owed, and no fee is charged.\n\nYou can apply again after 60 days.',
     'business.help.raise.schedule.q': 'When do I know my repayment schedule?',
     'business.help.raise.schedule.a':
-        'Before anyone commits. The instalment is the principal plus the total return, divided by the number of months. The first instalment is due one month after the money is paid out, and each later one on the same day of the following month.\n\nFor example, RWF 12,000,000 at 11.1% for 6 months means 13,332,000 in total, or 2,222,000 a month.',
+        'Before anyone commits. The instalment is the principal plus the total return, divided by the number of months. The first instalment is due one month after the money is paid out, and each later one on the same day of the following month.\n\nFor example, RWF 12,000,000 for a Strong business over 6 months is priced at 14.5%, so 13,740,000 in total, or 2,290,000 a month.',
     'business.help.repay.how.q': 'How do I make a repayment?',
     'business.help.repay.how.a':
         "Keep the instalment in your Rozine business wallet. At 23:59 on the due date it is collected and shared among the note's holders automatically.\n\nAdd money to the wallet from a bank or mobile money account in your business's name.",
@@ -894,23 +1796,23 @@ const en = {
         "Every month while your note is outstanding, you provide the month's statements and records, your Audit Partner checks them in person at your premises, and seals a report that is published to your investors before payment day.\n\nYou are told when a sealed report is waiting for you.",
     'business.help.reports.rating.q': 'How is my Rozine rating set?',
     'business.help.reports.rating.a':
-        'Your rating is one score out of 5.0, shown as Strong (4.0 to 5.0), Stable (3.0 to 3.9), Weak (2.0 to 2.9) or Distressed (below 2.0). It is recomputed with every sealed monthly report and published to your holders.\n\nPaying on time and keeping your records ready for each visit help it most.',
+        'Your business carries one of three labels: Strong, Stable or Distressed. It comes from a published formula using verified facts: time trading, profitability, consistency of profit and size. It is recomputed with every sealed monthly report and published to your holders.\n\nEvery label may raise, and your rate follows your label. A new label never changes the terms of a note already issued.',
     'business.help.reports.dispute.q': 'What if I disagree with a report?',
     'business.help.reports.dispute.a':
         'You have 24 hours from delivery to dispute a sealed report, with supporting text or up to five proof files. While a dispute is open, your note pauses on the market.\n\nIf you do not dispute it in time, the report is published.',
     'business.help.fees.fees.q': 'What fees does Rozine charge?',
     'business.help.fees.fees.a':
-        "Every fee is shown in RWF before you confirm, with the amount you will receive and the amount you will repay.\n\nThe return you pay is calculated on the full principal. Withdrawals carry no Rozine fee; the provider's own charge is shown first.",
+        "A 2% platform fee on the principal raised, taken from the money paid out to you. Rozine's 2-point spread is already inside your rate, so nothing else is added to your instalments. If a raise does not fill, you pay nothing.\n\nEvery amount is shown in RWF before you confirm. Withdrawals carry no Rozine fee; the provider's own charge is shown first.",
     'business.help.fees.funds.q': 'When do I receive the money raised?',
     'business.help.fees.funds.a':
-        "Once your raise reaches 100%, the money is paid out to your business and your repayment schedule starts.\n\nYou are notified when the money is sent, and can withdraw it to a verified account in your business's name.",
+        "Once your raise reaches 100% and every investor's 12-hour cooling-off has passed, the money, less the 2% platform fee, is paid out to your business and your repayment schedule starts.\n\nYou are notified when the money is sent, and can withdraw it to a verified account in your business's name.",
     'business.help.investors.who.q': 'Who funds my raise?',
     'business.help.investors.who.a':
         'Verified investors on Rozine, each holding units of RWF 5,000 in your note.\n\nYou do not deal with them one by one: Rozine shares each payment among them and publishes your sealed reports to them.',
     'business.help.investors.secondary.q':
         'Does the secondary market affect me?',
     'business.help.investors.secondary.a':
-        'When the secondary market opens, investors will be able to sell units of your note to each other. That never changes what you owe or when.\n\nWhile your note is late, in default or disputed, its units cannot be traded.',
+        'Investors may sell units of your note to each other on resale. That never changes what you owe or when.\n\nWhile your note is late, in default or disputed, its units cannot be traded.',
     'business.help.account.team.q': 'Who can act for my business?',
     'business.help.account.team.a':
         'Profile > Permissions & roles shows each person on your account and what they may do.\n\nAdd an authenticator app under Security center so every sign-in needs a code.',
@@ -928,7 +1830,9 @@ const en = {
     'business.profile.company.name': 'Company name',
     'business.profile.company.email': 'Business email',
     'business.profile.company.phone': 'Business phone',
-    'business.profile.company.phone_placeholder': '0788 123 456',
+    'business.profile.company.phone_placeholder': '07XX XXX XXX',
+    'business.profile.company.email_hint':
+        "Where Rozine sends the business's receipts, notices and statements.",
     'business.profile.company.address': 'Registered address',
     'business.profile.company.province': 'Province',
     'business.profile.company.district': 'District',
@@ -970,22 +1874,13 @@ const en = {
     'business.profile.linked.add': '+ Link a payout account',
     'business.profile.linked.none':
         'No account linked yet. Link one to deposit and withdraw.',
-    'business.profile.linked.empty':
-        'No account linked yet. Linking opens once this account is cleared for money movement. Your payouts go to the verified account you link here.',
+    'business.profile.linked.closed':
+        "No account linked yet. Rozine hasn't opened payout accounts for businesses yet, so there is nothing for you to do now. Your balance stays safe in your wallet, and you'll be able to link an account in the business's name here once payouts open.",
+    'business.profile.linked.not_permitted':
+        'No account linked yet. Only a signatory who can withdraw for this business can link a payout account. Ask one of them to link it here.',
+    'business.profile.linked.ask_support': 'Questions? Ask Rozine support.',
     'business.profile.linked.footnote':
         "Only an account held in the business's registered name can be linked. Withdrawals go only to a linked account.",
-    'business.profile.legal.updated': 'Last updated {date} · Version {version}',
-    'business.profile.legal.terms_intro':
-        'Please read these Terms carefully. By registering your business, starting a raise or otherwise using Rozine, you agree to be bound by these Terms in full. If you do not agree, you must not use the platform.',
-    'business.profile.legal.privacy_intro':
-        'This Privacy Note explains what information Rozine collects about your business, how we use it, and the choices you have. By using Rozine you consent to the practices described here.',
-    'business.profile.legal.terms_footer':
-        'These Terms are governed by the laws of the Republic of Rwanda. For any questions, contact',
-    'business.profile.legal.terms_contact': 'legal@rozine.rw',
-    'business.profile.legal.privacy_footer':
-        'To exercise a data right or reach our Data Protection Officer, contact',
-    'business.profile.legal.privacy_contact': 'privacy@rozine.rw',
-    'business.profile.legal.footer_end': '.',
     'admin.auth.head_title': 'Sign in',
     'admin.auth.title': 'Sign in',
     'admin.auth.subtitle':
@@ -998,17 +1893,199 @@ const en = {
     'admin.auth.submitting': 'Signing in…',
     'admin.auth.back': '← Back to all apps',
     'admin.nav.label': 'Console navigation',
+    'admin.nav.related': 'Pages under {title}',
+    'admin.market.title': 'Resale controls',
+    'admin.market.state.open':
+        'Resale trading is open. A halt cancels every open listing it covers and releases reservations. The reason is recorded and shown to the people affected.',
+    'admin.market.state.halted':
+        'The whole market is halted. Nothing trades until the halt is lifted.',
+    'admin.market.state.off':
+        'Resale trading is switched off. Halts and cancels are refused until it is switched on.',
+    'admin.market.halt_market': 'Halt whole market',
+    'admin.market.halt_note': 'Halt note',
+    'admin.market.halt_note_label': 'Halt resale of {note}',
+    'admin.market.lift': 'Lift halt',
+    'admin.market.lift_label': 'Lift the halt on {scope}',
+    'admin.market.cancel': 'Cancel listing',
+    'admin.market.cancel_label': 'Cancel the listing on {note}',
+    'admin.market.whole_market': 'Whole market',
+    'admin.market.halts.title': 'Halts in force',
+    'admin.market.halts.table': 'Halts in force',
+    'admin.market.halts.empty': 'No halt is in force.',
+    'admin.market.listings.title': 'Open listings',
+    'admin.market.listings.table': 'Open resale listings',
+    'admin.market.listings.empty': 'No listing is open.',
+    'admin.market.state.simulated':
+        'Resale is running in the staging money simulation. A halt cancels every open listing it covers and releases reservations. The people affected are told the reason in the app and by email.',
+    'admin.market.notes.title': 'Issued notes',
+    'admin.market.notes.table': 'Issued notes',
+    'admin.market.notes.explain':
+        'Halt resale of one note, whether or not it has a listing open.',
+    'admin.market.notes.empty': 'No note has been issued yet.',
+    'admin.market.notes.halted': 'Halted',
+    'admin.market.activity.label': 'Trade activity by day',
+    'admin.market.activity.day': {
+        one: '{day}: {count} trade worth {value}',
+        other: '{day}: {count} trades worth {value}',
+    },
+    'admin.market.trades.title': 'Recent trades',
+    'admin.market.trades.table': 'Recent trades',
+    'admin.market.trades.summary': {
+        one: '{count} trade so far. Its seller paid {fees} in resale fees, the figure Finance shows.',
+        other: '{count} trades so far. Sellers paid {fees} in resale fees, the figure Finance shows.',
+    },
+    'admin.market.trades.empty': 'No resale trade has settled yet.',
+    'admin.market.col.units_traded': 'Units',
+    'admin.market.col.gross': 'Value',
+    'admin.market.col.seller_fee': 'Seller fee',
+    'admin.market.col.settled_at': 'Settled',
+    'admin.market.col.scope': 'Covers',
+    'admin.market.col.reason': 'Reason',
+    'admin.market.col.halted_at': 'Halted',
+    'admin.market.col.note': 'Note',
+    'admin.market.col.units': 'Units left',
+    'admin.market.col.price': 'Price per unit',
+    'admin.market.col.expires_at': 'Expires',
+    'admin.market.col.actions': 'Actions',
+    'admin.market.stage.placeholder':
+        'Why? This is recorded and shown to the people affected.',
+    'admin.market.stage.halt_market.title': 'Halt the whole resale market',
+    'admin.market.stage.halt_market.body':
+        'Every open listing is cancelled for good and every reservation is released. Nothing comes back when the halt is lifted.',
+    'admin.market.stage.halt_market.cta': 'Halt market',
+    'admin.market.stage.halt_note.title': 'Halt resale of {note}',
+    'admin.market.stage.halt_note.body':
+        'Every open listing on this note is cancelled for good and its reservations are released. The rest of the market keeps trading.',
+    'admin.market.stage.halt_note.cta': 'Halt note',
+    'admin.market.stage.lift.title': 'Lift the halt on {scope}',
+    'admin.market.stage.lift.body':
+        'Trading can start again. Listings the halt cancelled stay cancelled.',
+    'admin.market.stage.lift.cta': 'Lift halt',
+    'admin.market.stage.cancel.title': 'Cancel the listing on {note}',
+    'admin.market.stage.cancel.body':
+        "The seller sees your reason. A listing with a buyer's reservation open cannot be cancelled until it ends.",
+    'admin.market.stage.cancel.cta': 'Cancel listing',
     'admin.nav.open_menu': 'Open menu',
     'admin.nav.close_menu': 'Close menu',
     'admin.nav.all_apps': '← All apps',
-    'admin.nav.group.accounts': 'Accounts',
-    'admin.nav.group.capital': 'Capital',
-    'admin.nav.group.treasury': 'Treasury',
-    'admin.nav.group.console': 'Console',
+    'admin.nav.group.operations': 'Operations',
+    'admin.nav.group.people': 'People',
+    'admin.nav.group.money': 'Money & markets',
+    'admin.nav.group.platform': 'Platform',
     'admin.nav.notes': 'Notes',
     'admin.section.notes.title': 'Notes',
     'admin.section.notes.subtitle': 'Every note issued on Rozine',
     'admin.section.notes.search': 'Search notes by business or note ID…',
+    'admin.nav.market_balance': 'Market balance',
+    'admin.section.market_balance.title': 'Market balance',
+    'admin.section.market_balance.subtitle':
+        'Whether investor money and business raises are in balance, and what to do about it. Calculated every day at 06:00 Kigali.',
+    'admin.section.market_balance.search': 'Search',
+    'admin.market_balance.empty':
+        'The first market balance is calculated at 06:00 Kigali.',
+    'admin.market_balance.calculated': 'Calculated {when}',
+    'admin.market_balance.balance': 'Market balance',
+    'admin.market_balance.no_raises': 'No raises due',
+    'admin.market_balance.usable':
+        '{usable} usable against {approved} of approved raises not yet open (offers awaiting publish and scheduled raises, due in the next 30 days)',
+    'admin.market_balance.means.not_enough':
+        'Not enough investor money. Grow investor deposits; raises are scheduled; onboarding follows the queue wait.',
+    'admin.market_balance.means.tight':
+        'Money tight. Slow onboarding and push investor deposits.',
+    'admin.market_balance.means.healthy':
+        'Healthy: slightly more money than raises. Normal operation, the target zone.',
+    'admin.market_balance.means.waiting':
+        'Money waiting. Speed up business onboarding and slow investor marketing.',
+    'admin.market_balance.means.too_much':
+        'Too much money waiting. As amber, plus a management review within 48 hours. Credit rules never loosen.',
+    'admin.market_balance.means.nothing':
+        'No investor money is ready and no raise is due.',
+    'admin.market_balance.queue_wait': 'Queue wait',
+    'admin.market_balance.queue_days': {
+        one: '{count} day',
+        other: '{count} days',
+    },
+    'admin.market_balance.queue_unknown': 'Not known yet',
+    'admin.market_balance.queue.green':
+        'Onboarding runs: the newest approved raise opens within 2 days.',
+    'admin.market_balance.queue.amber':
+        'Between 2 and 5 days: onboarding carries on, paused businesses stay paused.',
+    'admin.market_balance.queue.red':
+        'Above 5 days: onboarding pauses and new businesses join the waitlist.',
+    'admin.market_balance.queue.none':
+        'No opening date is known yet for the newest approved raise.',
+    'admin.market_balance.idle': 'Idle money',
+    'admin.market_balance.idle_days':
+        '{average} days on average · {p90} at the 90th percentile',
+    'admin.market_balance.idle_none': 'No money waiting',
+    'admin.market_balance.idle.green':
+        'Money is invested within the 7-day target on average.',
+    'admin.market_balance.idle.amber':
+        'Money waits longer than the 7-day target.',
+    'admin.market_balance.idle.red':
+        'Money waits more than twice the 7-day target.',
+    'admin.market_balance.idle.none':
+        'No automatic-investing money is waiting.',
+    'admin.market_balance.distressed': 'Distressed room',
+    'admin.market_balance.distressed_value':
+        '{room} room · {scheduled} scheduled',
+    'admin.market_balance.distressed.green':
+        'Distressed raises fit well inside what investors may take.',
+    'admin.market_balance.distressed.amber':
+        'Distressed raises use most of the room.',
+    'admin.market_balance.distressed.red':
+        'Distressed raises exceed what investors may take: schedule no more.',
+    'admin.market_balance.distressed.none':
+        'No Distressed room and none scheduled.',
+    'admin.market_balance.status.red': 'Red',
+    'admin.market_balance.status.amber': 'Amber',
+    'admin.market_balance.status.green': 'Green',
+    'admin.market_balance.status.none': 'No reading',
+    'admin.market_balance.fact.counted': {
+        one: '{count} investor whose automatic money counts',
+        other: '{count} investors whose automatic money counts',
+    },
+    'admin.market_balance.fact.switched_on': {
+        one: '{count} with automatic investing on',
+        other: '{count} with automatic investing on',
+    },
+    'admin.market_balance.fact.ready': '{ready} ready',
+    'admin.market_balance.fact.released': {
+        one: '{count} offer awaiting publish',
+        other: '{count} offers awaiting publish',
+    },
+    'admin.market_balance.fact.scheduled': {
+        one: '{count} raise scheduled',
+        other: '{count} raises scheduled',
+    },
+    'admin.market_balance.left_out': 'Left out: {reasons}',
+    'admin.market_balance.left_out.frozen': {
+        one: '{count} frozen',
+        other: '{count} frozen',
+    },
+    'admin.market_balance.left_out.unacknowledged': {
+        one: '{count} without a current risk acknowledgement',
+        other: '{count} without a current risk acknowledgement',
+    },
+    'admin.market_balance.left_out.wallet_inactive': {
+        one: '{count} whose wallet is not active',
+        other: '{count} whose wallet is not active',
+    },
+    'admin.market_balance.breakdown': 'By label and term',
+    'admin.market_balance.col.group': 'Raises',
+    'admin.market_balance.col.usable': 'Usable money',
+    'admin.market_balance.col.approved': 'Approved raises',
+    'admin.market_balance.col.balance': 'Balance',
+    'admin.market_balance.label.strong': 'Strong',
+    'admin.market_balance.label.stable': 'Stable',
+    'admin.market_balance.label.distressed': 'Distressed',
+    'admin.market_balance.term': '{months} months',
+    'admin.market_balance.trend': 'Last 12 weeks',
+    'admin.market_balance.col.week': 'Week of',
+    'admin.market_balance.col.queue_wait': 'Queue wait (days)',
+    'admin.market_balance.col.idle': 'Idle money (days)',
+    'admin.market_balance.col.distressed_room': 'Distressed room',
+    'admin.market_balance.not_measured': '—',
     'admin.nav.primary_market': 'Primary Market',
     'admin.section.primary_market.title': 'Primary Market Monitor',
     'admin.section.primary_market.subtitle': 'Live fundraising oversight',
@@ -1068,6 +2145,192 @@ const en = {
     'admin.section.policies.title': 'Policies & Rules',
     'admin.section.policies.subtitle': 'Every rule that governs the ecosystem',
     'admin.section.policies.search': 'Search rules by name or description…',
+    'admin.nav.map_perks': 'Map, alerts & perks',
+    'admin.section.map_perks.title': 'Map, alerts & perks',
+    'admin.section.map_perks.subtitle':
+        'Whether the map, nearby alerts and perks bring investors back. Totals only; no investor location is kept.',
+    'admin.section.map_perks.search': 'Search',
+    'admin.map_perks.weeks': 'Last 8 weeks',
+    'admin.map_perks.col.week': 'Week of',
+    'admin.map_perks.col.map_users': 'Map users',
+    'admin.map_perks.col.raising': 'Used Raising',
+    'admin.map_perks.col.map_investments': 'Investments from the map',
+    'admin.map_perks.col.alerts_sent': 'Alerts sent',
+    'admin.map_perks.col.alerts_opened': 'Alerts opened',
+    'admin.map_perks.col.perk_after_alert': 'Perk uses within 2 h of an alert',
+    'admin.map_perks.alerts_on': 'Investors with alerts on',
+    'admin.map_perks.alerts_on_sub':
+        '{on} of {investors} investors holding a note',
+    'admin.map_perks.offering': 'Businesses offering a perk',
+    'admin.map_perks.paused': 'Perks paused this month',
+    'admin.map_perks.ended': 'Perks ended',
+    'admin.map_perks.months': 'Perk uses and claims',
+    'admin.map_perks.col.month': 'Month',
+    'admin.map_perks.col.uses': 'Uses',
+    'admin.map_perks.col.claims': 'Claims',
+    'admin.map_perks.col.upheld': 'Upheld',
+    'admin.map_perks.upheld_share': '{upheld} of {decided} decided',
+    'admin.map_perks.costs': 'Perk cost this month against the limit',
+    'admin.map_perks.col.business': 'Business',
+    'admin.map_perks.col.cost': 'Cost, at most',
+    'admin.map_perks.col.limit': 'Affordability limit',
+    'admin.map_perks.over': 'Over the limit',
+    'admin.map_perks.within': 'Within the limit',
+    'admin.map_perks.costs_empty': 'No business has a live perk yet.',
+    'admin.map_perks.privacy':
+        'No admin view shows an investor’s location. Alerts record only which business and when.',
+    'admin.nav.raise_flow': 'Raise flow',
+    'admin.section.raise_flow.title': 'Raise flow',
+    'admin.section.raise_flow.subtitle':
+        'How fast raises fill and pay out, and where they slow down',
+    'admin.section.raise_flow.search': 'Search',
+    'admin.raise_flow.window':
+        'Raises listed in the last {weeks} weeks. Every figure comes from the raises listed below.',
+    'admin.raise_flow.none': '—',
+    'admin.raise_flow.hours': '{hours} h',
+    'admin.raise_flow.days': '{days} days',
+    'admin.raise_flow.to_disbursement': 'Listing to disbursement, median',
+    'admin.raise_flow.to_disbursement_sub':
+        '90th percentile {p90} · target {target} h',
+    'admin.raise_flow.at_once': 'Opened at once',
+    'admin.raise_flow.at_once_sub':
+        'Scheduled {scheduled} · average delay {delay}',
+    'admin.raise_flow.at_once_sub_none_scheduled':
+        'Scheduled {scheduled} · no raise had to wait',
+    'admin.raise_flow.automatic': 'Filled by automatic investing',
+    'admin.raise_flow.automatic_sub':
+        'Manual {manual} · manual investors took {taken} of the part left to them',
+    'admin.raise_flow.automatic_sub_manual_only':
+        'Manual {manual} · no automatic investing in these raises yet',
+    'admin.raise_flow.oldest': 'Oldest money in the queue',
+    'admin.raise_flow.oldest_sub': 'How long it has waited to be invested',
+    'admin.raise_flow.standby': 'Raises that used standby',
+    'admin.raise_flow.standby_sub':
+        '{raises} raises with standby · {rounds} refill rounds · held {held} on average',
+    'admin.raise_flow.cancelled':
+        'Automatic commitments cancelled in cooling-off',
+    'admin.raise_flow.cancelled_sub':
+        '{automatic} automatic · manual {manual} ({manual_count})',
+    'admin.raise_flow.unfilled': 'Raises past day 30 without filling',
+    'admin.raise_flow.unfilled_sub': 'Target: none',
+    'admin.raise_flow.waitlist': 'Business waitlist',
+    'admin.raise_flow.waitlist_empty': 'No business is waiting',
+    'admin.raise_flow.waitlist_sub':
+        'Longest wait {days} days · next releases {dates}',
+    'admin.raise_flow.raises': 'Raises behind the figures',
+    'admin.raise_flow.empty': 'No raise was listed in this period.',
+    'admin.raise_flow.col.business': 'Business',
+    'admin.raise_flow.col.listed': 'Listed',
+    'admin.raise_flow.col.opening': 'Opening check',
+    'admin.raise_flow.col.to_disbursement': 'To disbursement',
+    'admin.raise_flow.col.automatic': 'Automatic',
+    'admin.raise_flow.col.manual': 'Manual',
+    'admin.raise_flow.col.taken': 'Manual share taken',
+    'admin.raise_flow.col.standby': 'Standby refills',
+    'admin.raise_flow.col.cancelled': 'Cancelled in cooling-off',
+    'admin.raise_flow.cancelled_of': '{cancelled} of {commitments}',
+    'admin.raise_flow.opened_at_once': 'Opened at once',
+    'admin.raise_flow.scheduled_after': 'Scheduled, opened after {delay}',
+    'admin.raise_flow.past_day_limit': 'Past day 30',
+    'admin.raise_flow.not_disbursed': 'Not disbursed yet',
+    'admin.nav.sandbox_measures': 'Sandbox measures',
+    'admin.section.sandbox_measures.title': 'Sandbox measures',
+    'admin.section.sandbox_measures.subtitle':
+        'Every measure promised to the CMA, with its target and trend',
+    'admin.section.sandbox_measures.search': 'Search',
+    'admin.sandbox_measures.week':
+        'Week of {week}, worked out every day at 06:00 Kigali. Each measure says the span it covers. The monthly CMA export uses these figures.',
+    'admin.sandbox_measures.not_yet':
+        'Not measured yet. The first run is at 06:00 Kigali.',
+    'admin.sandbox_measures.table': 'Measures promised to the CMA',
+    'admin.sandbox_measures.col.measure': 'Measure',
+    'admin.sandbox_measures.col.target': 'Target',
+    'admin.sandbox_measures.col.value': 'Now',
+    'admin.sandbox_measures.col.trend': '12 weeks',
+    'admin.sandbox_measures.none': '—',
+    'admin.sandbox_measures.unit.hours': '{value} h',
+    'admin.sandbox_measures.unit.percent': '{value}%',
+    'admin.sandbox_measures.unit.points': {
+        one: '{value} pt',
+        other: '{value} pts',
+    },
+    'admin.sandbox_measures.unit.count': '{value}',
+    'admin.sandbox_measures.compare.at_most': '{target} or less',
+    'admin.sandbox_measures.compare.at_least': 'At least {target}',
+    'admin.sandbox_measures.compare.below': 'Below {target}',
+    'admin.sandbox_measures.compare.above': 'Above {target}',
+    'admin.sandbox_measures.compare.exactly': '{target}',
+    'admin.sandbox_measures.status.green': 'On target',
+    'admin.sandbox_measures.status.red': 'Off target',
+    'admin.sandbox_measures.trend_label': '{measure}, last 12 weeks',
+    'admin.sandbox_measures.measure.listing_to_disbursement':
+        'Median time from listing to disbursement',
+    'admin.sandbox_measures.measure.repeat_after_on_time':
+        'Businesses repaying on time that raise again',
+    'admin.sandbox_measures.measure.small_first_investment':
+        'Investors whose first investment was RWF 50,000 or less',
+    'admin.sandbox_measures.measure.automatic_money_share':
+        'Money raised through automatic investing',
+    'admin.sandbox_measures.measure.automatic_kept_on':
+        'Investors with automatic investing still on after 3 months',
+    'admin.sandbox_measures.measure.par30': 'PAR30',
+    'admin.sandbox_measures.measure.return_vs_table':
+        'Return received against the table rate',
+    'admin.sandbox_measures.measure.withdrawal_complaints_upheld':
+        'Upheld complaints: commitment could not be withdrawn in time',
+    'admin.sandbox_measures.measure.resale_fill':
+        'Median resale fill time, Strong and Stable notes',
+    'admin.sandbox_measures.measure.prospectus_corrections':
+        'Prospectuses needing a correction to original figures',
+    'admin.sandbox_measures.measure.retail_concentration':
+        'Retail investors with at most 25% in one business after 6 months',
+    'admin.sandbox_measures.measure.label_kept':
+        'Businesses keeping or improving their label',
+    'admin.sandbox_measures.measure.above_capacity':
+        'Notes issued above verified capacity',
+    'admin.sandbox_measures.measure.cpa_on_time':
+        'Monthly CPA verifications on time',
+    'admin.sandbox_measures.measure.reconciliation_variance':
+        'Daily reconciliation material variances, last 30 days',
+    'admin.sandbox_measures.measure.complaints_48h':
+        'Complaints resolved within 48 hours',
+    'admin.sandbox_measures.reason.no_completed_payouts':
+        'Measured once investor payouts are recorded against completed notes.',
+    'admin.sandbox_measures.reason.complaints_have_no_topic':
+        'Complaints do not record a topic yet, so these cannot be counted.',
+    'admin.sandbox_measures.reason.no_label_history':
+        'Measured once businesses have a second rating to compare.',
+    'admin.sandbox_measures.reason.checked_at_signing':
+        'Signing refuses a note above verified capacity; not counted separately yet.',
+    'admin.sandbox_measures.reason.no_monthly_due_dates':
+        'Monthly verification due dates are not recorded yet.',
+    'admin.sandbox_measures.trend_first': 'First week',
+    'admin.sandbox_measures.window.weeks_12': 'Last 12 weeks',
+    'admin.sandbox_measures.window.all_time': 'All time',
+    'admin.sandbox_measures.window.now': 'As of today',
+    'admin.sandbox_measures.window.days_30': 'Last 30 days',
+    'admin.sandbox_measures.reason.no_disbursement':
+        'No raise was disbursed in the last 12 weeks.',
+    'admin.sandbox_measures.reason.no_on_time_note':
+        'No business has repaid a note on time yet.',
+    'admin.sandbox_measures.reason.no_investment':
+        'No investor has made a first investment yet.',
+    'admin.sandbox_measures.reason.no_commitment':
+        'No commitment was confirmed in the last 12 weeks.',
+    'admin.sandbox_measures.reason.no_investor_3_months':
+        'No investor has had automatic investing for 3 months yet.',
+    'admin.sandbox_measures.reason.no_loan_book':
+        'No note is being repaid yet.',
+    'admin.sandbox_measures.reason.no_resale':
+        'No Strong or Stable resale listing sold in the last 12 weeks.',
+    'admin.sandbox_measures.reason.no_signed_prospectus':
+        'No prospectus has been signed yet.',
+    'admin.sandbox_measures.reason.no_investor_6_months':
+        'No retail investor has held notes for 6 months yet.',
+    'admin.sandbox_measures.reason.no_reconciled_day':
+        'No day has been reconciled yet: the accounts are not reported.',
+    'admin.sandbox_measures.reason.no_complaint_due':
+        'No complaint in the last 12 weeks has reached 48 hours or been resolved.',
     'admin.nav.system_health': 'System Health',
     'admin.section.system_health.title': 'System Health',
     'admin.section.system_health.subtitle':
@@ -1133,6 +2396,13 @@ const en = {
     'admin.design.col.rate': 'Rate',
     'admin.design.col.paid_by': 'Paid by',
     'admin.design.col.collected': 'Collected',
+    'admin.design.col.earned': 'Earned',
+    'admin.design.col.swept': 'Swept',
+    'admin.design.col.awaiting': 'Awaiting sweep',
+    'admin.design.col.partner': 'Audit Partner',
+    'admin.design.col.credits': 'Credits',
+    'admin.design.col.owed': 'Owed',
+    'admin.design.col.paid_out': 'Paid out',
     'admin.design.col.position': 'Position',
     'admin.design.col.updated': 'Updated',
     'admin.design.col.entry': 'Entry',
@@ -1195,8 +2465,9 @@ const en = {
     'admin.design.secondary_market.kpi.orders.sub': 'On the book',
     'admin.design.secondary_market.kpi.trades': 'Total Trades',
     'admin.design.secondary_market.kpi.trades.sub': 'All time',
-    'admin.design.secondary_market.kpi.tradable': 'Tradable Notes',
-    'admin.design.secondary_market.kpi.tradable.sub': 'Repaying · funded',
+    'admin.design.secondary_market.kpi.tradable': 'Issued Notes',
+    'admin.design.secondary_market.kpi.tradable.sub':
+        'Issued to investors, any state',
     'admin.design.secondary_market.activity.title': 'Trade activity',
     'admin.design.secondary_market.activity.empty': 'No trades to chart yet.',
     'admin.design.secondary_market.market.title': 'Market by note',
@@ -1304,6 +2575,17 @@ const en = {
     'admin.design.finance.residual.empty': 'No residual lines to show yet.',
     'admin.design.finance.ledger.title': 'Ledger & payouts',
     'admin.design.finance.ledger.empty': 'No ledger entries to show yet.',
+    'admin.design.finance.tab.sweep': 'Fee sweep',
+    'admin.design.finance.tab.partner_pay': 'Audit Partner pay',
+    'admin.design.finance.sweep.title': 'Fee sweep',
+    'admin.design.finance.sweep.sub':
+        'Rozine’s earned fees move to its operating account by system instruction only, matched to fee entries. No operating account is connected yet, so nothing has been swept. All time.',
+    'admin.design.finance.sweep.empty': 'No fees earned yet.',
+    'admin.design.finance.partner_pay.title': 'Audit Partner pay',
+    'admin.design.finance.partner_pay.sub':
+        'Each partner earns 40% of the platform fee on the notes they verify. Payouts are not running yet, so everything credited is still owed. A hold keeps a partner’s pay back until Treasury releases it.',
+    'admin.design.finance.partner_pay.empty':
+        'No Audit Partner has been credited yet.',
     'admin.design.messaging.tab.automations': 'Automations',
     'admin.design.messaging.tab.templates': 'Templates',
     'admin.design.messaging.tab.campaigns': 'Campaigns',
@@ -1314,6 +2596,35 @@ const en = {
     'admin.design.messaging.templates.empty': 'No templates to show yet.',
     'admin.design.messaging.campaigns.title': 'Campaigns',
     'admin.design.messaging.campaigns.empty': 'No campaigns to show yet.',
+    'admin.messaging.broadcast.open': 'New broadcast',
+    'admin.messaging.broadcast.title': 'Send a broadcast',
+    'admin.messaging.broadcast.explain':
+        'For a market halt, a wind-down or anything every account must know. Each person gets it in the app and by email.',
+    'admin.messaging.broadcast.audience': 'Who receives it',
+    'admin.messaging.broadcast.subject': 'Subject',
+    'admin.messaging.broadcast.body': 'Message',
+    'admin.messaging.broadcast.cancel': 'Cancel',
+    'admin.messaging.broadcast.continue': 'Continue',
+    'admin.messaging.broadcast.stage_title': 'Send this broadcast',
+    'admin.messaging.broadcast.stage_body':
+        '“{subject}” goes to {audience} in the app and by email. It cannot be recalled once sent.',
+    'admin.messaging.broadcast.cta': 'Send broadcast',
+    'admin.messaging.broadcast.placeholder':
+        'Why are you sending this? For example: market halted under SEC-R08 while we reconcile.',
+    'admin.messaging.broadcast.sent': '{delivered} of {recipients} · {date}',
+    'admin.messaging.broadcast.recipient': 'Email of the account',
+    'admin.messaging.broadcast.preview': 'What will be sent',
+    'admin.messaging.broadcast.reach': {
+        one: 'Goes to {count} account',
+        other: 'Goes to {count} accounts',
+    },
+    'admin.messaging.broadcast.reach_account': 'Goes to {email} only',
+    'admin.messaging.broadcast.to_account': 'One account · {name}',
+    'admin.messaging.trigger.platform.announcement':
+        'When Compliance or a Super-admin sends a broadcast',
+    'admin.messaging.template.account.platform_announcement':
+        'Message from Rozine',
+    'investor.notices.platform.announcement.title': 'Message from Rozine',
     'admin.design.messaging.history.title': 'History',
     'admin.design.messaging.history.empty': 'No messages to show yet.',
     'admin.messaging.col.recipient': 'Recipient',
@@ -1343,11 +2654,32 @@ const en = {
     'admin.messaging.audience.business': 'Businesses',
     'admin.messaging.audience.auditor': 'Audit Partners',
     'admin.messaging.audience.everyone': 'Everyone with an account',
+    'admin.messaging.audience.account': 'One account (to test a message)',
     'admin.messaging.audience.staff': 'Rozine staff',
     'admin.messaging.trigger.verification.approved':
         'Compliance approves an identity check',
     'admin.messaging.trigger.verification.rejected':
         'Compliance sends an identity check back',
+    'admin.messaging.trigger.verification.submitted':
+        'A person sends their identity check',
+    'admin.messaging.trigger.role.application_submitted':
+        'A person sends a Business or Auditor application',
+    'admin.messaging.trigger.role.application_returned':
+        'Compliance sends a Business or Auditor application back',
+    'admin.messaging.trigger.role.application_approved':
+        'Compliance approves a Business or Auditor application',
+    'admin.messaging.trigger.role.application_rejected':
+        'Compliance rejects a Business or Auditor application',
+    'admin.messaging.trigger.market.units_bought': 'A resale purchase settles',
+    'admin.messaging.trigger.market.units_sold': "A holder's listed units sell",
+    'admin.messaging.trigger.market.listing_cancelled':
+        "Compliance or a halt cancels a holder's listing",
+    'admin.messaging.trigger.market.reservation_released':
+        "A halt releases a buyer's reservation",
+    'admin.messaging.trigger.market.resale_reopened':
+        "A halt that stopped someone's order is lifted",
+    'admin.messaging.trigger.wallet.payout_received':
+        'Servicing pays a holder its share of a repayment',
     'admin.messaging.trigger.wallet.deposit_received':
         'The provider confirms a deposit',
     'admin.messaging.trigger.wallet.withdrawal_sent':
@@ -1356,10 +2688,18 @@ const en = {
         'A withdrawal comes back to the wallet',
     'admin.messaging.trigger.primary.refunded':
         'A raise closes without reaching its target',
+    'admin.messaging.trigger.primary.flash_audit_red_flag':
+        "A flash audit fails or the partner can't get in",
     'admin.messaging.trigger.primary.report_published':
         "A held business's monthly report is sealed",
     'admin.messaging.trigger.primary.raise_funded':
         'A raise the investor committed to is fully funded',
+    'admin.messaging.trigger.primary.automatic_commitment':
+        'Automatic investing commits money for the investor',
+    'admin.messaging.trigger.primary.automatic_standby':
+        'Automatic investing puts the investor on standby for a full raise',
+    'admin.messaging.trigger.wallet.budget_reminder':
+        'The investor is short of their monthly investing budget',
     'admin.messaging.trigger.primary.commitment_confirmed':
         'The investor confirms a purchase',
     'admin.messaging.trigger.primary.holding_issued':
@@ -1375,12 +2715,27 @@ const en = {
         'The provider confirms a business deposit',
     'admin.messaging.trigger.business.application_approved':
         'A note application is approved',
+    'admin.messaging.trigger.business.application_closed':
+        'A submitted application can no longer be approved and closes',
     'admin.messaging.trigger.business.raise_expired':
         'The raise closes without reaching its target',
     'admin.messaging.trigger.business.raise_funded':
         'A raise reaches its target',
+    'admin.messaging.trigger.business.raise_opened': 'A scheduled raise opens',
+    'admin.messaging.trigger.business.waitlist_joined':
+        'A new business joins the waitlist',
+    'admin.messaging.trigger.business.waitlist_rescheduled':
+        'A waiting business’s expected start date changes',
+    'admin.messaging.trigger.business.waitlist_released':
+        'A waiting business is released and its visit booked',
+    'admin.messaging.trigger.business.raise_cancelled_missed_final':
+        'A repeat raise is cancelled after a missed final instalment',
+    'admin.messaging.trigger.business.raise_refresh_due':
+        'A scheduled raise has waited 14 days',
     'admin.messaging.trigger.business.disbursement_sent':
         'Funds are released to the business wallet',
+    'admin.messaging.trigger.business.repayment_received':
+        'A business pays a repayment from its wallet',
     'admin.messaging.trigger.business.withdrawal_sent':
         'A business withdrawal is paid out',
     'admin.messaging.trigger.business.withdrawal_returned':
@@ -1388,9 +2743,21 @@ const en = {
     'admin.messaging.trigger.business.report_sealed':
         'The Audit Partner seals the monthly report',
     'admin.messaging.trigger.business.report_review_closing':
-        'The window to co-sign or dispute a report is closing',
+        'The window to dispute a report is closing',
     'admin.messaging.trigger.business.reporting_window_open':
         'A monthly audit opens for a business with a live note',
+    'admin.messaging.trigger.business.readiness_stage_changed':
+        'A business moves to another readiness stage',
+    'admin.messaging.trigger.business.readiness_requirement_due':
+        'A readiness requirement becomes due',
+    'admin.messaging.trigger.business.readiness_requirement_closing':
+        'A readiness requirement has 14 days left',
+    'admin.messaging.trigger.business.readiness_requirement_overdue':
+        'A readiness requirement turns overdue',
+    'admin.messaging.trigger.business.visit_ready_open':
+        'The visit-ready checklist opens 14 days before an instalment',
+    'admin.messaging.trigger.business.visit_ready_reminder':
+        'Checklist items are still not ticked 11 days before an instalment',
     'admin.messaging.trigger.auditor.accreditation_approved':
         'Accreditation is approved',
     'admin.messaging.trigger.auditor.accreditation_rejected':
@@ -1400,6 +2767,8 @@ const en = {
         'Staff reminds the Audit Partner about a report',
     'admin.messaging.trigger.auditor.accreditation_renewal_due':
         'The licence renewal falls due',
+    'admin.messaging.trigger.support.complaint_acknowledged':
+        'Support acknowledges a complaint',
     'admin.messaging.trigger.support.complaint_answered':
         'Support answers a complaint',
     'admin.messaging.trigger.support.complaint_resolved':
@@ -1419,9 +2788,12 @@ const en = {
     'admin.messaging.rule.verification_approved': 'Verification approved',
     'admin.messaging.rule.raise_fully_funded': 'Raise fully funded',
     'admin.messaging.template.account.new_device_sign_in': 'New device sign-in',
+    'admin.messaging.template.account.onboarding_update': 'Onboarding update',
     'admin.messaging.template.account.one_time_code': 'One-time code',
     'admin.messaging.template.account.reset_password': 'Reset password',
     'admin.messaging.template.account.verify_email': 'Verify email address',
+    'admin.messaging.template.account.account_recovered':
+        'Account recovered by staff',
     'admin.messaging.template.auditor.accreditation_decided':
         'Accreditation decision',
     'admin.messaging.template.auditor.job_offered': 'Audit job offered',
@@ -1483,7 +2855,7 @@ const en = {
     'admin.design.app_control.feature.note_creation': 'RNP creation',
     'admin.design.app_control.feature.monthly_reports': 'Monthly reports',
     'admin.design.app_control.feature.auditor_sign_ups': 'Auditor sign-ups',
-    'admin.design.app_control.feature.auto_dispatch': '30km auto-dispatch',
+    'admin.design.app_control.feature.auto_dispatch': 'District auto-dispatch',
     'admin.design.app_control.feature.flash_audits': 'Flash Audits (24h)',
     'admin.design.app_control.state.live': 'Live',
     'admin.design.app_control.state.not_built': 'Not built yet',
@@ -1544,8 +2916,6 @@ const en = {
     'admin.design.policies.rules.empty': 'No rules to show yet.',
     'admin.design.system_health.signals.title': 'Signals',
     'admin.design.system_health.signals.empty': 'No signals to show yet.',
-    'admin.nav.group.oversight': 'Oversight',
-    'admin.nav.group.engagement': 'Engagement',
     'admin.pending.title': 'Nothing here yet',
     'admin.pending.body':
         "This part of the console isn't connected yet. It will show live records as soon as the platform records them.",
@@ -1596,11 +2966,71 @@ const en = {
     'admin.section.events.subtitle':
         'Immutable record of every action — filter by actor, action or object',
     'admin.section.events.search': 'Search the trail…',
-    'admin.search.label': 'Search this page',
-    'admin.search.empty_title': 'No matches on this page',
+    'admin.search.label': 'Search this section',
+    'admin.search.empty_title': 'No matches',
+    'admin.search.clear': 'Clear search',
     'admin.search.empty_body':
-        'Nothing in {section} matches “{term}”. This search only looks inside the current page.',
+        'Nothing in {section} matches “{term}”. Try a shorter or different term.',
     'admin.account.open': 'Account, {name}',
+    'settings.back_to_console': 'Back to the Admin console',
+    'settings.close.title': 'Delete account',
+    'settings.close.description': 'Permanently close your Rozine account',
+    'settings.close.danger_zone': 'Danger zone',
+    'settings.close.ready_hint':
+        'Closing your account cannot be undone from the app.',
+    'settings.close.blocked_hint':
+        'Some items are still open. Settle them before you close your account.',
+    'settings.close.blocked_title': 'Before you can delete your account',
+    'settings.close.blocked_description':
+        'Your account stays open until each of these is settled.',
+    'settings.close.settle': 'Go there',
+    'settings.close.keep': 'Keep my account',
+    'settings.close.confirm_title': 'Delete your account?',
+    'settings.close.confirm_description':
+        'This closes your Rozine account for every role it holds.',
+    'settings.close.consequence.sign_in':
+        'You can no longer sign in, and your linked payout accounts can no longer be used.',
+    'settings.close.consequence.records':
+        'Rozine keeps your records for the period Rwandan financial and tax law requires, then deletes them.',
+    'settings.close.consequence.reopen':
+        'To reopen it later, write to info@rozine.rw.',
+    'settings.close.warning':
+        'Deletion does not waive any amount owed to you or by you. Rozine may retain records required for legal, tax and anti-money-laundering purposes under our Terms.',
+    'settings.close.reason': 'Why are you leaving? (optional)',
+    'settings.close.password': 'Password',
+    'settings.close.type_delete': 'Type DELETE to confirm',
+    'settings.close.submit': 'Permanently delete account',
+    'settings.close.processing': 'Deleting…',
+    'settings.close.role.investor': 'Investor',
+    'settings.close.role.business': 'Business',
+    'settings.close.role.auditor': 'Audit Partner',
+    'settings.close.role.staff': 'Staff',
+    'settings.close.blocker.STAFF_ACCOUNT':
+        'Staff accounts are closed by an administrator, not from settings.',
+    'settings.close.blocker.INVESTOR_WALLET_BALANCE':
+        'Your wallet still holds money. Withdraw it to your own account first.',
+    'settings.close.blocker.INVESTOR_MONEY_MOVING':
+        'A deposit is still on its way. Wait until it arrives, then withdraw it.',
+    'settings.close.blocker.INVESTOR_COMMITMENTS':
+        'You have money committed to a raise that has not closed yet.',
+    'settings.close.blocker.INVESTOR_HOLDINGS':
+        'You still hold notes that are being repaid. Sell them on the market or wait until they are repaid.',
+    'settings.close.blocker.INVESTOR_MARKET_ORDERS':
+        'You have an open listing or purchase on the market. Cancel or finish it first.',
+    'settings.close.blocker.BUSINESS_LIVE_RAISE':
+        'Your business has a raise that is live or not yet disbursed.',
+    'settings.close.blocker.BUSINESS_APPLICATION_IN_REVIEW':
+        'Your business has an application under review.',
+    'settings.close.blocker.BUSINESS_REPAYMENTS_OWED':
+        'Your business still owes repayments to investors.',
+    'settings.close.blocker.BUSINESS_WALLET_BALANCE':
+        'Your business wallet still holds money. Withdraw it first.',
+    'settings.close.blocker.BUSINESS_MONEY_MOVING':
+        'A deposit to your business wallet is still on its way.',
+    'settings.close.blocker.AUDITOR_OPEN_AUDITS':
+        'You have an audit offered to you or in progress. Finish or decline it first.',
+    'settings.close.blocker.AUDITOR_REPORTS_PENDING':
+        'You have a report that is not final yet. Finish it first.',
     'admin.account.close': 'Close account menu',
     'admin.account.sign_out': 'Sign out',
     'admin.role.analyst': 'Analyst',
@@ -1612,9 +3042,75 @@ const en = {
     'admin.role.compliance': 'Compliance',
     'admin.role.access.compliance': 'Compliance access',
     'admin.role.treasury': 'Treasury',
+    'admin.policy.investor_cap_percent':
+        'Most one individual may hold of a raise',
+    'admin.policy.institution_cap_percent':
+        'Most one institution may hold of a raise',
+    'admin.policy.institution_min_commitment':
+        'Institution minimum · per month',
+    'admin.policy.institution_reminder_day':
+        'Top-up reminders start · day of month',
+    'admin.policy.raise_open_percent': 'Raise opens at · automatic money ready',
+    'admin.policy.hint.investor_cap_percent':
+        'Cap one individual investor can hold of any one raise. Founders approve changes.',
+    'admin.policy.hint.institution_cap_percent':
+        'Cap one institutional investor can hold of any one raise. Founders approve changes.',
+    'admin.policy.hint.institution_min_commitment':
+        'Least an institution commits to distribute each month through Auto-Deploy.',
+    'admin.policy.hint.institution_reminder_day':
+        'Day institutions start getting reminders to top up for next month.',
+    'admin.policy.hint.raise_open_percent':
+        'Share of a raise automatic investing must be ready to buy before it opens. 0% opens every raise at once. Founders approve changes.',
+    'admin.role.founder': 'Founder',
+    'admin.role.access.founder': 'Approves policy changes',
+    'admin.role.supervisor': 'CMA supervisor',
+    'admin.role.access.supervisor': 'Reads everything, changes nothing',
+    'admin.policy_changes.title': 'Policies the founders approve',
+    'admin.policy_changes.intro': {
+        one: 'A change to these takes effect only after {count} founder approves it.',
+        other: 'A change to these takes effect only after both founders approve it ({count} approvals), each separately. One refusal closes it.',
+    },
+    'admin.policy_changes.waiting': 'Waiting · {done} of {count} approvals',
+    'admin.policy_changes.proposed': '{from} → {to}, proposed by {name}',
+    'admin.policy_changes.approved_by': 'Approved by {name}',
+    'admin.policy_changes.you_decided':
+        'You decided this. The other founder decides next.',
+    'admin.policy_changes.approve': 'Approve',
+    'admin.policy_changes.reject': 'Refuse',
+    'admin.policy_changes.change': 'Propose change',
+    'admin.policy_changes.new_value': 'New value for {name}',
+    'admin.policy_changes.range': 'From {min} to {max}',
+    'admin.policy_changes.next': 'Next',
+    'admin.policy_changes.cancel': 'Cancel',
+    'admin.policy_changes.day': 'Day {day}',
+    'admin.policy_changes.history': 'Recent decisions',
+    'admin.policy_changes.history_row': '{name}: {from} → {to} · {by}',
+    'admin.policy_changes.status.applied': 'In force',
+    'admin.policy_changes.status.rejected': 'Refused',
+    'admin.policy_changes.status.pending': 'Waiting',
+    'admin.policy_changes.stage.propose.title':
+        'Change {name} from {from} to {to}?',
+    'admin.policy_changes.stage.propose.body':
+        'Nothing changes yet. Both founders must approve this, each separately, before it takes effect.',
+    'admin.policy_changes.stage.propose.cta': 'Propose change',
+    'admin.policy_changes.stage.propose.placeholder':
+        'Why this change? The founders read this before deciding.',
+    'admin.policy_changes.stage.approve.title':
+        'Approve {name}: {from} → {to}?',
+    'admin.policy_changes.stage.approve.body':
+        'Your approval is recorded under your name. The change takes effect once every founder has approved it.',
+    'admin.policy_changes.stage.approve.cta': 'Approve change',
+    'admin.policy_changes.stage.approve.placeholder':
+        'Your reason for approving.',
+    'admin.policy_changes.stage.reject.title': 'Refuse {name}: {from} → {to}?',
+    'admin.policy_changes.stage.reject.body':
+        'Refusing closes this change. The value in force stays as it is.',
+    'admin.policy_changes.stage.reject.cta': 'Refuse change',
+    'admin.policy_changes.stage.reject.placeholder':
+        'Your reason for refusing.',
     'admin.role.access.treasury': 'Treasury access',
     'admin.kyc.intro':
-        'Identity submissions from people who want to invest. Open one to check its documents, then approve or reject it with a reason.',
+        'Identity checks from people who want to invest. Open one to read its documents and automated checks. Decide it in the Users page, where each person’s KYC is approved, sent back or rejected.',
     'admin.kyc.tabs': 'Verification states',
     'admin.kyc.tab.submitted': 'Waiting for review',
     'admin.kyc.tab.decided': 'Decided',
@@ -1626,7 +3122,7 @@ const en = {
     'admin.kyc.submitted_ago': 'Submitted {ago}',
     'admin.kyc.checks.passed': 'All automated KYC checks passed',
     'admin.kyc.checks.screening':
-        'Age, ID number, documents, selfie · no screening yet',
+        'Age, ID number, documents, selfie · sanctions and PEP screened hourly and before approval',
     'admin.kyc.check.age': 'Age 18 or over',
     'admin.kyc.check.id_number': 'ID number format',
     'admin.kyc.check.documents': 'Document photos uploaded',
@@ -1634,7 +3130,9 @@ const en = {
     'admin.kyc.stats.aml': 'AML alerts',
     'admin.kyc.stats.sanctions': 'Sanctions hits',
     'admin.kyc.stats.not_connected': 'Not connected',
-    'admin.kyc.stats.screening_sub': 'Screening (KYC-R04) not built yet',
+    'admin.kyc.stats.aml_sub': 'Transaction monitoring is not connected yet',
+    'admin.kyc.stats.sanctions_sub':
+        'Open sanctions or PEP matches, cleared on Exceptions',
     'admin.kyc.col.status': 'Status',
     'admin.kyc.col.decision': 'Decision',
     'admin.kyc.review': 'Review',
@@ -1652,7 +3150,15 @@ const en = {
     'admin.kyc.status.draft': 'Reopened',
     'admin.kyc.status.submitted': 'Waiting',
     'admin.kyc.status.approved': 'Approved',
-    'admin.kyc.status.rejected': 'Rejected',
+    'admin.kyc.licence.title': 'ICPAR licence',
+    'admin.kyc.licence.number': 'Licence {number}',
+    'admin.kyc.licence.expires': 'Expires {date}',
+    'admin.kyc.slot.certificate': 'ICPAR certificate',
+    'admin.kyc.purpose.business':
+        'For Business access · no Investor access on approval',
+    'admin.kyc.purpose.auditor':
+        'For Auditor access · approval also verifies the ICPAR licence and makes them an Auditor',
+    'admin.kyc.status.rejected': 'Sent back',
     'admin.kyc.empty.submitted': 'No submissions are waiting for review.',
     'admin.kyc.empty.decided': 'No decisions yet.',
     'admin.kyc.more': 'Show more',
@@ -1667,12 +3173,14 @@ const en = {
     'admin.kyc.slot.back': 'ID back',
     'admin.kyc.slot.selfie': 'Selfie',
     'admin.kyc.slot.passport': 'Passport photo page',
-    'admin.kyc.document.replaced': 'Replaced',
+    'admin.kyc.document.replaced': 'Replaced upload',
     'admin.kyc.document.meta': '{name} · {size} KB',
     'admin.kyc.document.open': 'Download {name}',
     'admin.kyc.document.download': 'Download',
     'admin.kyc.document.current': 'Current documents',
     'admin.kyc.document.earlier': 'Earlier uploads',
+    'admin.kyc.document.earlier_hint':
+        'Files the person replaced with a newer upload. They are kept for the record and are not named for a document type, because what each one shows is not checked.',
     'admin.kyc.document.view': 'View {slot}',
     'admin.kyc.document.show': 'View',
     'admin.kyc.document.view_file': 'View {name}',
@@ -1688,19 +3196,19 @@ const en = {
     'admin.kyc.command.verification.upload': 'Uploaded a document',
     'admin.kyc.command.verification.submit': 'Submitted for review',
     'admin.kyc.command.verification.approve': 'Approved by Compliance',
-    'admin.kyc.command.verification.reject': 'Rejected by Compliance',
+    'admin.kyc.command.verification.reject': 'Sent back by Compliance',
     'admin.kyc.approve': 'Approve',
-    'admin.kyc.reject': 'Reject',
+    'admin.kyc.reject': 'Send back',
     'admin.kyc.stage.approve.title': 'Approve this identity',
     'admin.kyc.stage.approve.body':
         'This verifies the person and opens their Investor access. Say what you checked.',
     'admin.kyc.stage.approve.cta': 'Approve identity',
     'admin.kyc.stage.approve.placeholder':
         'e.g. The ID photo, number and selfie match the account holder',
-    'admin.kyc.stage.reject.title': 'Reject this submission',
+    'admin.kyc.stage.reject.title': 'Send this check back for changes',
     'admin.kyc.stage.reject.body':
-        'The person sees your reason and can correct their details.',
-    'admin.kyc.stage.reject.cta': 'Reject submission',
+        'Tick what the person must change and say why. They are emailed and see each item flagged on their form.',
+    'admin.kyc.stage.reject.cta': 'Send back for changes',
     'admin.kyc.stage.reject.placeholder':
         'e.g. The ID photo is blurred. Upload a sharper photo.',
     'admin.nav.mail_testers': 'Staging mail testers',
@@ -1741,7 +3249,7 @@ const en = {
     'admin.stage.reason_label': 'Reason for the record',
     'admin.stage.logged_as': 'Logged to the audit trail as {name} · {role}',
     'admin.stage.cancel': 'Cancel',
-    'admin.rating.pending': 'Pending audit',
+    'admin.rating.pending': 'Not rated yet',
     'admin.rating.of_five': '{band} {score} / 5',
     'admin.rating.band.strong': 'Strong',
     'admin.rating.band.stable': 'Stable',
@@ -1834,11 +3342,11 @@ const en = {
     'admin.policy.default_at': 'Default',
     'admin.policy.auto_freeze': 'Auto-freeze on default',
     'admin.policy.min_investment': 'Minimum investment · one unit',
-    'admin.policy.concentration': 'Max investment / note · share of the raise',
     'admin.policy.raise_days': 'Raise window · days',
     'admin.policy.resale_listing_days': 'Resale listing life · days',
     'admin.policy.resale_reservation_minutes': 'Resale reservation · minutes',
-    'admin.policy.cpa_radius': 'CPA dispatch radius',
+    'admin.policy.cpa_dispatch': 'CPA dispatch',
+    'admin.policy.cpa_weekly_limit': 'CPA weekly job limit (default)',
     'admin.policy.sandbox_businesses': 'Sandbox limit · businesses',
     'admin.policy.sandbox_investors': 'Sandbox limit · investors',
     'admin.policy.sandbox_principal': 'Sandbox limit · principal outstanding',
@@ -1854,6 +3362,7 @@ const en = {
     'admin.policy.hint.withdrawal_daily_cap':
         'Maximum an account can withdraw per day.',
     'admin.policy.term.pro_rata': 'All of it, pro rata to holders',
+    'admin.policy.term.district_match': 'Business district match',
     'admin.policy.hint.platform_fee':
         'Taken from the raise when it is disbursed to the business.',
     'admin.policy.hint.cpa_share':
@@ -1905,8 +3414,6 @@ const en = {
     'admin.policy.hint.residency': 'Where an investor must live.',
     'admin.policy.hint.minimum_age': 'Youngest an investor may be.',
     'admin.policy.hint.min_investment': 'Smallest single investment allowed.',
-    'admin.policy.hint.concentration':
-        'Cap one investor can place in a single note.',
     'admin.policy.hint.risk_statements':
         'Statements an investor accepts before a first investment.',
     'admin.policy.hint.kyc_investor_id': 'Front and back of the document.',
@@ -1937,7 +3444,10 @@ const en = {
         'How long a resale listing stays open.',
     'admin.policy.hint.resale_reservation_minutes':
         'How long a buyer holds a resale unit before paying.',
-    'admin.policy.hint.cpa_radius': 'Furthest a CPA is sent for an audit.',
+    'admin.policy.hint.cpa_dispatch':
+        'Business district is one the CPA accepts; no distance limit.',
+    'admin.policy.hint.cpa_weekly_limit':
+        'Most audits a CPA is offered each week, unless they change it.',
     'admin.policy.hint.sandbox_businesses':
         'Cap on active businesses while in the CMA sandbox.',
     'admin.policy.hint.sandbox_investors':
@@ -1980,6 +3490,29 @@ const en = {
     'admin.finance.stream.resale_fee': 'Resale fee',
     'admin.finance.stream.withdrawal_fee': 'Withdrawal fee',
     'admin.finance.stream.loss_reserve': 'Loss reserve',
+    'admin.finance.sweep.total': 'Total',
+    'admin.finance.sweep.next':
+        'Swept daily after reconciliation once the operating account is connected',
+    'admin.finance.partner_pay.actions': 'Actions',
+    'admin.finance.partner_pay.owed': 'Owed',
+    'admin.finance.partner_pay.held': 'On hold',
+    'admin.finance.partner_pay.held_by': 'Held by {actor} on {at}',
+    'admin.finance.partner_pay.hold': 'Hold pay',
+    'admin.finance.partner_pay.release': 'Release hold',
+    'admin.finance.partner_pay.hold_label': 'Hold {name}’s pay',
+    'admin.finance.partner_pay.release_label':
+        'Release the hold on {name}’s pay',
+    'admin.finance.partner_pay.stage.hold.title': 'Hold {name}’s pay',
+    'admin.finance.partner_pay.stage.hold.body':
+        'Their pay stays with Rozine until Treasury releases it. They keep earning credits. Your reason is recorded with your name.',
+    'admin.finance.partner_pay.stage.hold.cta': 'Hold pay',
+    'admin.finance.partner_pay.stage.release.title':
+        'Release the hold on {name}’s pay',
+    'admin.finance.partner_pay.stage.release.body':
+        'Their pay goes out with the next payout run. Your reason is recorded with your name.',
+    'admin.finance.partner_pay.stage.release.cta': 'Release hold',
+    'admin.finance.partner_pay.stage.placeholder':
+        'Why? For example: licence under review, or the payout account is being checked.',
     'admin.policy.dual_control_threshold': 'Two approvers from',
     'admin.time.now': 'just now',
     'admin.time.minutes': '{count}m ago',
@@ -1997,7 +3530,7 @@ const en = {
     'admin.ledger.kind.withdrawal': 'Withdrawal',
     'admin.ledger.kind.secondary': 'Secondary trade',
     'admin.ledger.kind.secondary_fee': 'Secondary fee',
-    'admin.ledger.kind.contra': 'Contra entry',
+    'admin.ledger.kind.contra': 'Correction',
     'admin.today.commands': 'Quick commands',
     'admin.today.command.review_queue': 'Review queue',
     'admin.today.command.audit_desk': 'Audit desk',
@@ -2023,6 +3556,10 @@ const en = {
     'admin.today.attention.notes_late': 'Notes late on payment',
     'admin.today.attention.notes_default_risk': 'Notes at default risk',
     'admin.today.attention.frozen_accounts': 'Frozen accounts',
+    'admin.today.par30_alert':
+        'PAR30 is {percent}%, at or above the {threshold}% internal alert. Every console user is e-mailed once a day until it falls below. The sandbox target is below {target}%.',
+    'admin.today.par30_open': 'Open arrears and defaults',
+    'admin.today.attention.complaints_late': 'Complaints past a clock',
     'admin.today.breaks.title': 'Reconciliation breaks',
     'admin.today.breaks.caption':
         'Every break stays here, aged, until it is explained. Give it an owner or escalate it.',
@@ -2124,6 +3661,7 @@ const en = {
     'admin.applications.tab.escalated': 'Escalated',
     'admin.applications.tab.approved': 'Approved',
     'admin.applications.tab.rejected': 'Rejected',
+    'admin.applications.tab.closed': 'Closed',
     'admin.applications.table': 'Applications',
     'admin.applications.col.business': 'Business · Note',
     'admin.applications.col.sector': 'Sector',
@@ -2142,6 +3680,16 @@ const en = {
         'Coverage below 1.25: cash flow cannot carry the instalment.',
     'admin.decision.reason_code.RESTRICTION_ACTIVE':
         'An active credit restriction blocks new borrowing.',
+    'admin.decision.reason_code.QUOTE_STALE':
+        'Closed on its own: the figures its offer was based on changed, so the offer is no longer current.',
+    'admin.decision.reason_code.AUTHORITY_CHANGED':
+        'Closed on its own: the people who sign for the business changed after it was signed.',
+    'admin.decision.reason_code.TERMS_CHANGED':
+        "Closed on its own: Rozine's terms changed after it was signed.",
+    'admin.decision.reason_code.ENGINE_GATE_FAILED':
+        'Closed on its own: the offer no longer passes the published checks.',
+    'admin.decision.reason_code.SIGNATURES_REQUIRED':
+        'Closed on its own: its signatures no longer bind the offer.',
     'admin.applications.term_only': '{term}mo',
     'admin.applications.decision.approve': 'Auto-approve',
     'admin.applications.decision.reject': 'Flag: reject',
@@ -2158,6 +3706,7 @@ const en = {
     'admin.applications.state.escalated': 'Escalated',
     'admin.applications.state.approved': 'Approved',
     'admin.applications.state.rejected': 'Rejected',
+    'admin.applications.state.closed': 'Closed',
     'admin.review.label': 'Underwriting review, {business}',
     'admin.review.eyebrow': 'Underwriting review',
     'admin.review.recommend.approve': 'Recommend: Approve',
@@ -2179,6 +3728,7 @@ const en = {
     'admin.review.yield_value': '{rate}% flat',
     'admin.review.capacity_title': 'Capacity used by this raise',
     'admin.review.capacity_approved': 'Approved capacity {amount}',
+    'admin.review.capacity_other': '{amount} other loans',
     'admin.review.capacity_existing': '{count} active notes · {amount} out',
     'admin.review.factors_title': 'Rating breakdown',
     'admin.review.factors_caption': 'From the underwriting engine · read-only',
@@ -2231,12 +3781,13 @@ const en = {
         "e.g. Picking this up for today's credit session.",
     'admin.maker_checker.by': '{actor} · {at}',
     'admin.disbursements.policy_title': 'Release rules in effect',
-    'admin.disbursements.title': 'Pending disbursements',
-    'admin.disbursements.table': 'Pending disbursements',
+    'admin.disbursements.title': 'Disbursements',
+    'admin.disbursements.table': 'Disbursements',
     'admin.disbursements.col.reference': 'Payout ref',
     'admin.disbursements.col.note': 'Note',
     'admin.disbursements.col.recipient': 'Recipient',
     'admin.disbursements.col.amount': 'Amount',
+    'admin.disbursements.net': '{amount} to the business',
     'admin.disbursements.col.due': 'Due',
     'admin.disbursements.col.actions': 'State · Actions',
     'admin.disbursements.state.ready': 'Waiting for automatic payment',
@@ -2294,7 +3845,7 @@ const en = {
     'admin.parties.filter': 'Filter by status',
     'admin.audit_reports.title': 'Audit report tracker',
     'admin.audit_reports.caption':
-        'Every audit with the state of its report. Monthly audits are verified on site by the 7th; the business then has 24 hours to co-sign or dispute.',
+        'Every audit with the state of its report. Monthly audits are verified on site by the 7th; the business then has 24 hours to dispute.',
     'admin.audit_reports.field.title': 'Field Flash Audit operations',
     'admin.audit_reports.field.caption':
         'Each field audit shows its CPA and licence, report state and weighted variance, with the retained seal digest and report PDF when available.',
@@ -2314,23 +3865,25 @@ const en = {
     'admin.audit_reports.due': 'Due {date}',
     'admin.audit_reports.sealed_on': 'Sealed {date}',
     'admin.audit_reports.period_flash': 'On demand',
-    'admin.audit_reports.cosign_by': 'Co-sign by {date}',
+    'admin.audit_reports.cosign_by': 'Dispute window ends {date}',
     'admin.audit_reports.remind': 'Remind',
     'admin.audit_reports.remind_auditor':
         'Remind the Audit Partner about {business}',
     'admin.audit_reports.remind_business':
-        'Remind {business} to co-sign or dispute',
+        'Remind {business} to review the report',
     'admin.audit_reports.reminded': 'Reminded {date}',
+    'admin.audit_reports.act': 'Review and act',
+    'admin.audit_reports.act_named': 'Review and act on {business}',
     'admin.audit_reports.pdf': 'Generate PDF',
     'admin.audit_reports.pdf_named':
         'Download the sealed report for {business} (PDF)',
     'admin.audit_reports.stats.published': 'Audited & published',
-    'admin.audit_reports.stats.awaiting_cosign': 'Awaiting sign-off',
+    'admin.audit_reports.stats.awaiting_cosign': 'In dispute window',
     'admin.audit_reports.stats.overdue': 'Overdue reports',
     'admin.audit_reports.stats.on_time': 'On-time audit rate',
     'admin.audit_reports.chip.all': 'All',
     'admin.audit_reports.chip.owed': 'Owed by a partner',
-    'admin.audit_reports.chip.awaiting_cosign': 'Awaiting sign-off',
+    'admin.audit_reports.chip.awaiting_cosign': 'In dispute window',
     'admin.audit_reports.chip.published': 'Published',
     'admin.audit_reports.chip.disputed': 'In dispute',
     'admin.audit_reports.col.business': 'Business',
@@ -2344,7 +3897,7 @@ const en = {
     'admin.audit_reports.status.overdue': 'Overdue',
     'admin.audit_reports.status.returned': 'Returned',
     'admin.audit_reports.status.sealed': 'Sealed',
-    'admin.audit_reports.status.awaiting_cosign': 'Awaiting sign-off',
+    'admin.audit_reports.status.awaiting_cosign': 'In dispute window',
     'admin.audit_reports.status.published': 'Published',
     'admin.audit_reports.status.disputed': 'Disputed',
     'admin.audit_reports.status.escalated': 'Escalated',
@@ -2425,7 +3978,7 @@ const en = {
     'admin.parties.col.rating': 'Rating',
     'admin.parties.name_pending': 'Name pending',
     'admin.parties.col.active_notes': 'Active notes',
-    'admin.parties.col.investors': 'Funders',
+    'admin.parties.col.investors': 'Original funders',
     'admin.parties.col.raised': 'Funded',
     'admin.parties.col.capacity': 'Capacity used',
     'admin.parties.col.status': 'Status',
@@ -2443,6 +3996,7 @@ const en = {
     'admin.parties.col.operator': 'Operator',
     'admin.parties.col.role': 'Role',
     'admin.parties.badge.frozen': 'Frozen',
+    'admin.parties.badge.red_flag': 'Audit red flag',
     'admin.parties.badge.kyc_overdue': 'KYC overdue',
     'admin.parties.badge.restricted': 'Restricted',
     'admin.parties.health.healthy': 'Healthy',
@@ -2453,10 +4007,16 @@ const en = {
     'admin.parties.health.licence_pending': 'Licence pending',
     'admin.parties.health.frozen': 'Frozen',
     'admin.parties.health.not_tracked': 'Not tracked',
+    'admin.parties.health.kyb_pending': 'Verifying business',
+    'admin.parties.health.not_applied': 'Not applied yet',
+    'admin.parties.health.applying': 'Application in progress',
+    'admin.parties.health.applied': 'Application submitted',
+    'admin.parties.health.auditing': 'Audit in progress',
+    'admin.parties.health.listed': 'Listed',
     'admin.parties.kyc.verified': 'Verified',
     'admin.parties.kyc.pending': 'Pending',
     'admin.parties.kyc.overdue': 'Overdue',
-    'admin.parties.kyc.rejected': 'Rejected',
+    'admin.parties.kyc.rejected': 'Sent back',
     'admin.parties.status.frozen': 'Frozen',
     'admin.parties.status.suspended': 'Suspended',
     'admin.parties.status.restricted': 'Restricted',
@@ -2521,6 +4081,18 @@ const en = {
     'admin.permission.accounts.freeze': 'Freeze / suspend',
     'admin.permission_detail.accounts.freeze':
         'Pause an account’s access to either app.',
+    'admin.permission.partners.pay.hold': 'Hold Audit Partner pay',
+    'admin.permission_detail.partners.pay.hold':
+        'Put an Audit Partner’s pay on hold with a reason, and release it.',
+    'admin.permission.accounts.recover': 'Recover accounts',
+    'admin.permission_detail.accounts.recover':
+        'Reset a locked-out person’s two-factor sign-in or change their sign-in email, with a reason.',
+    'admin.permission.activity.view': 'Read the activity trail',
+    'admin.permission_detail.activity.view':
+        'See and export every staff and system action on Activity & Audit.',
+    'admin.permission.messaging.broadcast': 'Send broadcasts',
+    'admin.permission_detail.messaging.broadcast':
+        'Send an in-app and email message to a chosen audience, with a reason.',
     'admin.permission.capacity.adjust': 'Adjust capacity',
     'admin.permission_detail.capacity.adjust':
         'Change how much a business may raise.',
@@ -2532,7 +4104,10 @@ const en = {
         'Correct a settled entry with a new linked entry and a reason.',
     'admin.permission.policies.change': 'Policies',
     'admin.permission_detail.policies.change':
-        'Change pricing, eligibility and automation rules.',
+        'Propose a new value for a policy the founders approve.',
+    'admin.permission.policies.approve': 'Approve policy changes',
+    'admin.permission_detail.policies.approve':
+        'Approve or refuse a proposed policy change. It takes effect once both founders approve.',
     'admin.permission.records.delete': 'Delete',
     'admin.permission_detail.records.delete':
         'Remove a record from the platform permanently.',
@@ -2562,6 +4137,10 @@ const en = {
     'admin.businesses.onboard.title': 'Onboard a business',
     'admin.businesses.onboard.body':
         'Record a company from its RDB code, or a sole trader, with its official representative. The representative must already have a Rozine account with a verified identity. They get every role and permission on the first mandate. The change is logged with your name and reason.',
+    'admin.businesses.onboard.prefilled':
+        'Filled from an access request. Check each field and add the rest before you onboard.',
+    'admin.businesses.onboard.request_closed':
+        'That access request is already handled or no longer open, so nothing was filled in.',
     'admin.businesses.onboard.field.kind': 'Type of business',
     'admin.businesses.onboard.kind.organization': 'Company',
     'admin.businesses.onboard.kind.person': 'Sole trader',
@@ -2633,6 +4212,15 @@ const en = {
     'admin.permission.cart.releases.resolve': 'Retry stuck cart releases',
     'admin.permission_detail.cart.releases.resolve':
         'Release a whole-cart hold whose expiry failed, every line together.',
+    'admin.permission.secondary.halt': 'Halt resale trading',
+    'admin.permission_detail.secondary.halt':
+        'Halt or reopen the resale market or one note, with a recorded reason.',
+    'admin.permission.secondary.listings.cancel': 'Cancel resale listings',
+    'admin.permission_detail.secondary.listings.cancel':
+        'Cancel one resale listing, with a reason shown to the seller.',
+    'admin.permission.screening.clear': 'Clear screening matches',
+    'admin.permission_detail.screening.clear':
+        'Clear a possible sanctions or PEP list match, with a recorded reason.',
     'admin.parties.you': 'You',
     'admin.parties.drawer_label': '{name}, party record',
     'admin.parties.type.business': 'Business',
@@ -2652,7 +4240,7 @@ const en = {
     'admin.parties.kyc_overdue_note':
         'KYC re-verification overdue since {date}.',
     'admin.parties.stat.active_notes': 'Active notes',
-    'admin.parties.stat.investors': 'Funders',
+    'admin.parties.stat.investors': 'Original funders',
     'admin.parties.stat.raised': 'Funded',
     'admin.parties.stat.rating': 'Rozine rating',
     'admin.parties.stat.capacity': 'Capacity',
@@ -2692,68 +4280,39 @@ const en = {
     'admin.parties.verify_licence': '✓ Verify licence',
     'admin.parties.reject': 'Reject',
     'admin.parties.licence_title': 'ICPAR licence & verification',
-    'admin.parties.office.title': 'Registered office',
-    'admin.parties.office.status': 'Dispatch location',
-    'admin.parties.office.state.verified': 'Verified',
-    'admin.parties.office.state.expired': 'Verification lapsed',
-    'admin.parties.office.state.missing': 'Not verified',
-    'admin.parties.office.note.missing':
-        'No office location is on record, so this partner is not offered jobs. Jobs only go to partners whose verified office is within 30 km of the business.',
-    'admin.parties.office.note.expired':
-        'This office was verified more than a year ago, so this partner is not offered jobs until it is verified again.',
-    'admin.parties.office.coordinates': 'Coordinates',
-    'admin.parties.office.point': '{latitude}, {longitude} (±{metres} m)',
-    'admin.parties.office.verified_on': 'Verified on',
-    'admin.parties.office.evidence': 'Evidence checked',
-    'admin.parties.office.record': 'Record verified office',
-    'admin.parties.office.reverify': 'Verify office again',
-    'admin.parties.office.form': 'Verify the registered office',
-    'admin.parties.office.form_body':
-        'Enter the office coordinates you checked against the evidence. Dispatch adds the accuracy to the distance, so a wide margin can put businesses out of range.',
-    'admin.parties.office.field.latitude': 'Latitude',
-    'admin.parties.office.field.longitude': 'Longitude',
-    'admin.parties.office.field.uncertainty_m': 'Accuracy (metres)',
-    'admin.parties.office.field.reference': 'Evidence checked',
-    'admin.parties.office.field.reason': 'Reason',
-    'admin.parties.office.placeholder.latitude': '-1.9441',
-    'admin.parties.office.placeholder.longitude': '30.0619',
-    'admin.parties.office.placeholder.uncertainty_m': '50',
-    'admin.parties.office.placeholder.reference':
-        'e.g. ICPAR register entry, site visit',
-    'admin.parties.office.placeholder.reason':
-        'e.g. Office address confirmed on the ICPAR register and by phone.',
-    'admin.parties.office.cta': 'Record as verified',
-    'admin.parties.premises.title': 'Business premises',
-    'admin.parties.premises.status': 'Dispatch location',
-    'admin.parties.premises.state.verified': 'Verified',
-    'admin.parties.premises.state.expired': 'Verification lapsed',
-    'admin.parties.premises.state.missing': 'Not verified',
-    'admin.parties.premises.note.missing':
-        'No premises location is on record, so no Audit Partner can be dispatched here. Jobs only go to partners whose verified office is within 30 km of these premises.',
-    'admin.parties.premises.note.expired':
-        'These premises were verified more than a year ago, so no Audit Partner is dispatched here until they are verified again.',
-    'admin.parties.premises.coordinates': 'Coordinates',
-    'admin.parties.premises.point': '{latitude}, {longitude} (±{metres} m)',
-    'admin.parties.premises.verified_on': 'Verified on',
-    'admin.parties.premises.evidence': 'Evidence checked',
-    'admin.parties.premises.record': 'Record verified premises',
-    'admin.parties.premises.reverify': 'Verify premises again',
-    'admin.parties.premises.form': 'Verify the business premises',
-    'admin.parties.premises.form_body':
-        'Enter the premises coordinates you checked against the evidence. Dispatch adds the accuracy to the distance, so a wide margin can put partners out of range.',
-    'admin.parties.premises.field.latitude': 'Latitude',
-    'admin.parties.premises.field.longitude': 'Longitude',
-    'admin.parties.premises.field.uncertainty_m': 'Accuracy (metres)',
-    'admin.parties.premises.field.reference': 'Evidence checked',
-    'admin.parties.premises.field.reason': 'Reason',
-    'admin.parties.premises.placeholder.latitude': '-1.9441',
-    'admin.parties.premises.placeholder.longitude': '30.0619',
-    'admin.parties.premises.placeholder.uncertainty_m': '50',
-    'admin.parties.premises.placeholder.reference':
-        'e.g. site visit, RDB registered address',
-    'admin.parties.premises.placeholder.reason':
-        'e.g. Premises confirmed on a site visit and against the RDB address.',
-    'admin.parties.premises.cta': 'Record as verified',
+    'admin.parties.audit.visit.stock':
+        'counted {counted}, declared {declared}, difference {difference}',
+    'admin.parties.audit.escalated.title': 'Flash audit red flag',
+    'admin.parties.audit.escalated.chip': 'Escalated · needs action',
+    'admin.parties.audit.escalated.fail':
+        'The Audit Partner sealed this visit as a fail. No audit is open now, but the findings need a decision.',
+    'admin.parties.audit.escalated.no_access':
+        'The Audit Partner could not get into the business, so nothing was verified. No audit is open now, but this needs a decision.',
+    'admin.parties.audit.escalated.next': 'What happens next',
+    'admin.parties.audit.escalated.step_review':
+        'Review the findings and photos of the visit below.',
+    'admin.parties.audit.escalated.step_contact':
+        'Contact the business representative about what was found.',
+    'admin.parties.audit.escalated.step_restrict':
+        'If the findings warrant it, freeze the account under Account state, so no new raise goes ahead.',
+    'admin.parties.audit.escalated.step_again':
+        'Once the business has answered, request another Flash audit.',
+    'admin.parties.audit.visit.earlier': 'Earlier visits ({count})',
+    'admin.parties.audit.visit.earlier_title': 'Earlier on-site visit',
+    'admin.parties.audit.escalated.no_access_review':
+        'Read the partner’s note on why they could not get in, and its time.',
+    'admin.parties.audit.escalated.no_access_contact':
+        'Contact the business representative to confirm the address and opening hours.',
+    'admin.parties.audit.escalated.no_access_again':
+        'Request another Flash audit for a time the business is open.',
+    'admin.parties.audit.escalated.no_access_restrict':
+        'If the business cannot be reached or refuses entry again, freeze the account under Account state.',
+    'admin.parties.audit.visit.title': 'On-site visit',
+    'admin.parties.audit.visit.event.checked_in': 'Checked in {date}',
+    'admin.parties.audit.visit.event.fieldwork': 'Fieldwork finished {date}',
+    'admin.parties.audit.visit.event.findings': 'Findings recorded {date}',
+    'admin.parties.audit.visit.event.no_access': 'Could not get in {date}',
+    'admin.parties.audit.visit.event.sealed': 'Sealed {date}',
     'admin.parties.audit.title': 'Audit',
     'admin.parties.audit.none': 'No audit is open on this business.',
     'admin.parties.audit.closed_last':
@@ -2768,19 +4327,15 @@ const en = {
     'admin.parties.audit.overdue':
         'The 24-hour deadline passed on {date} without a sealed report. A Flash audit must be completed within 24 hours, so this one is in breach. It is listed in Open exceptions for Audit Operations to follow up.',
     'admin.parties.audit.reason.AUDIT_NO_ELIGIBLE_PARTNER':
-        'Audit Partners have verified offices within 30 km, but none can take this audit now (availability, capacity or independence). Dispatch attempts used: {attempts} of 3. Redispatch it once one can.',
+        'Audit Partners accept this business’s district, but none can take this audit now. Each partner below says why. Dispatch attempts used: {attempts} of 3. Redispatch it once one can.',
     'admin.parties.audit.reason.AUDIT_DISPATCH_EXHAUSTED':
         'Every dispatch attempt is used, or the deadline has passed, so this audit can no longer be redispatched.',
-    'admin.parties.audit.reason.AUDIT_PREMISES_UNVERIFIED':
-        'This business’s premises are not verified, so dispatch cannot measure the 30 km. Staff who verify businesses record them in the Premises section. Dispatch attempts used: {attempts} of 3.',
-    'admin.parties.audit.reason.AUDIT_NO_PARTNER_IN_RANGE':
-        'No Audit Partner has a verified office within 30 km of these premises. Approve a partner nearby or verify their office location. Dispatch attempts used: {attempts} of 3.',
     'admin.parties.audit.remedy': 'Open Audit Partners',
     'admin.parties.audit.field.reason': 'Reason',
     'admin.parties.audit.flash.open': 'Request Flash audit',
     'admin.parties.audit.flash.form': 'Request a Flash audit',
     'admin.parties.audit.flash.form_body':
-        'The audit is offered to the next eligible Audit Partner within 30 km and must be completed within 24 hours. The business is not told in advance.',
+        'The audit is offered to the next eligible Audit Partner who accepts this business’s district and must be completed within 24 hours. The business is not told in advance.',
     'admin.parties.audit.flash.placeholder':
         'e.g. Unusual movement on the revenue account this week.',
     'admin.parties.audit.flash.cta': 'Request Flash audit',
@@ -2790,7 +4345,7 @@ const en = {
     'admin.parties.audit.redispatch.form_body':
         'The audit is offered to the next eligible Audit Partner it has not been offered to. Its original deadline does not move.',
     'admin.parties.audit.redispatch.placeholder':
-        'e.g. A new Audit Partner near this business was approved.',
+        'e.g. A new Audit Partner covering this business’s district was approved.',
     'admin.parties.audit.redispatch.cta': 'Redispatch',
     'admin.parties.audit.redispatch.done': 'Audit sent back to dispatch.',
     'admin.parties.audit.close.open': 'Close permanently',
@@ -2814,31 +4369,75 @@ const en = {
     'admin.parties.audit.withdraw.done':
         'Audit withdrawn. You can request a new one.',
     'admin.parties.audit.reason.AUDIT_PARTNER_AVAILABLE':
-        'An Audit Partner within 30 km can take this audit now. Redispatch it to offer it to them. Dispatch attempts used: {attempts} of 3.',
+        'An Audit Partner who accepts this business’s district can take this audit now. Redispatch it to offer it to them. Dispatch attempts used: {attempts} of 3.',
     'admin.parties.audit.reason.AUDIT_INDEPENDENCE_REVIEW_REQUIRED':
-        'Audit Partners have verified offices within 30 km, but none has been reviewed as independent of this business for its current mandate, so dispatch can’t offer it to them. Record an independence review for a partner below. Dispatch attempts used: {attempts} of 3.',
-    'admin.parties.audit.partners.title': 'Audit Partners within 30 km',
-    'admin.parties.audit.partners.reviewed': 'Independence reviewed',
-    'admin.parties.audit.partners.unreviewed': 'Not reviewed',
-    'admin.parties.audit.independence.open':
-        'Record independence review for {name}',
-    'admin.parties.audit.independence.form': 'Independence review of {name}',
-    'admin.parties.audit.independence.form_body':
-        'Record what you checked about this partner’s ties to the business. Dispatch offers them this business’s audits only if none of these apply and any past role here ended over 24 months ago.',
-    'admin.parties.audit.independence.fact.financial_interest':
-        'Has a financial interest in the business',
-    'admin.parties.audit.independence.fact.current_role_tie':
-        'Holds a role at the business now',
-    'admin.parties.audit.independence.fact.family_or_business_conflict':
-        'Has a family or business tie to its owners',
-    'admin.parties.audit.independence.fact.unresolved_conflict':
-        'Has another conflict not yet resolved',
-    'admin.parties.audit.independence.field.ended':
-        'If they held a role here, the date it ended (optional)',
-    'admin.parties.audit.independence.field.reference': 'Evidence checked',
-    'admin.parties.audit.independence.placeholder.reference':
-        'e.g. Partner declaration of 30 Oct and RDB shareholder record.',
-    'admin.parties.audit.independence.cta': 'Record review',
+        'Audit Partners accept this business’s district, but none has been reviewed as independent of this business for its current mandate, so dispatch can’t offer it to them. Record an independence review for a partner below. Dispatch attempts used: {attempts} of 3.',
+    'admin.parties.audit.partners.title': 'Audit Partners in this district',
+    'admin.parties.audit.partners.counts': '{can} can take it · {cannot} can’t',
+    'admin.parties.audit.partners.reasons': 'Why partners can’t take it',
+    'admin.parties.audit.partners.search': 'Search partners by name',
+    'admin.parties.audit.partners.find': 'Find',
+    'admin.parties.audit.partners.clear': 'Clear',
+    'admin.parties.audit.partners.matched':
+        'Showing {shown} of {count} matching partners.',
+    'admin.parties.audit.partners.showing_can':
+        'Showing {shown} of the {count} partners who can take it. Pick a reason above or search to see others.',
+    'admin.parties.audit.partners.pick_reason':
+        'No partner can take it now. Pick a reason above, or search by name, to see who is held back.',
+    'admin.parties.audit.partners.declared':
+        'Has declared their independence here',
+    'admin.parties.audit.partners.first_time':
+        'Declares their independence when they accept',
+    'admin.parties.audit.next.title': 'What happens next',
+    'admin.parties.audit.step.requested': 'Requested {date}',
+    'admin.parties.audit.step.waiting':
+        'Waiting on Audit Operations: no Audit Partner can take it yet. Each partner below says why.',
+    'admin.parties.audit.step.offered':
+        'Offered to {name}, who has been emailed and sees it on their Auditor Home. They must accept by {date}, or it moves to the next partner.',
+    'admin.parties.audit.step.accept_pending': 'An Audit Partner accepts it',
+    'admin.parties.audit.step.accepted':
+        'Accepted by {name} on {date}. They visit the business and seal the report.',
+    'admin.parties.audit.step.report_due': 'Report sealed by {date}',
+    'admin.parties.audit.step.report': 'The partner seals the report',
+    'admin.parties.audit.clock.left':
+        '{hours}h {minutes}m left on the 24-hour clock',
+    'admin.parties.audit.clock.passed': 'The 24-hour clock has run out',
+    'admin.parties.audit.offered_count': {
+        one: 'Offered to {count} partner so far.',
+        other: 'Offered to {count} partners so far.',
+    },
+    'admin.parties.audit.partners.can_take': 'Can take it',
+    'admin.parties.audit.partners.cannot_take': 'Can’t take it now',
+    'admin.parties.audit.blocker.AUDITOR_ROLE_INACTIVE':
+        'Their Auditor role isn’t active or verified.',
+    'admin.parties.audit.blocker.ACCREDITATION_SUSPENDED':
+        'Their accreditation is suspended.',
+    'admin.parties.audit.blocker.ACCREDITATION_REQUIRED':
+        'They aren’t accredited yet.',
+    'admin.parties.audit.blocker.ACCREDITATION_EXPIRED':
+        'Their ICPAR licence has expired.',
+    'admin.parties.audit.blocker.STANDING_CHECK_REQUIRED':
+        'Their licence needs checking again.',
+    'admin.parties.audit.blocker.AUDITOR_FACTS_INVALID':
+        'Their dispatch record needs checking.',
+    'admin.parties.audit.blocker.AUDITOR_UNAVAILABLE':
+        'They paused “Accepting audits”.',
+    'admin.parties.audit.blocker.AUDIT_ENGAGEMENT_ACCEPTANCE_REQUIRED':
+        'They haven’t accepted the current Audit Partner engagement terms.',
+    'admin.parties.audit.blocker.AUDITOR_CAPACITY_REACHED':
+        'They already have 3 audits open.',
+    'admin.parties.audit.blocker.AUDITOR_WEEKLY_LIMIT_REACHED':
+        'They reached their weekly job limit.',
+    'admin.parties.audit.blocker.AUDITOR_ROTATION_REQUIRED':
+        'Rotation: they sealed this business’s last 3 reports.',
+    'admin.parties.audit.blocker.AUDITOR_CONFLICT':
+        'A conflict of interest is recorded with this business.',
+    'admin.parties.audit.blocker.AUDITOR_BLOCKED':
+        'Compliance blocked them from this business.',
+    'admin.parties.audit.blocker.AUDITOR_ALREADY_OFFERED':
+        'This audit was already offered to them.',
+    'admin.parties.audit.blocker.AUDITOR_OUTSIDE_COVERAGE':
+        'They don’t accept this business’s district.',
     'admin.parties.audit.review.title': 'Statement review',
     'admin.parties.audit.review.months': {
         one: '{count} month transcribed, {first} to {last}.',
@@ -2869,7 +4468,7 @@ const en = {
     'admin.parties.audit.review.open': 'Request statement review',
     'admin.parties.audit.review.form': 'Request a statement review',
     'admin.parties.audit.review.form_body':
-        'An Audit Partner within 30 km checks the uploaded statements against their originals. The request is for the statements shown here; if they change first, you’ll be asked to review them again.',
+        'An Audit Partner who accepts this business’s district checks the uploaded statements against their originals. The request is for the statements shown here; if they change first, you’ll be asked to review them again.',
     'admin.parties.audit.review.placeholder':
         'e.g. First review of the statements uploaded with the application.',
     'admin.parties.audit.review.cta': 'Request review',
@@ -2883,24 +4482,30 @@ const en = {
     'admin.parties.licence_field.expires_on': 'Expires',
     'admin.parties.licence_field.district': 'District',
     'admin.parties.account_state': 'Account state',
+    'admin.parties.readiness.title': 'Readiness requirements',
+    'admin.parties.readiness.empty':
+        'No readiness requirement has been triggered yet.',
     'admin.parties.frozen_by': 'Frozen by {actor} · {at}',
     'admin.parties.legal_hold':
         'A legal hold keeps this account frozen. Only Compliance or Legal can release it.',
     'admin.parties.freeze': 'Freeze account',
     'admin.parties.release': 'Reactivate account',
+    'admin.parties.freeze_unavailable':
+        "Freezing isn't available for this account from the console yet, so there's no Freeze button here.",
+    'admin.table.scroll_hint': 'Swipe sideways to see every column.',
     'admin.parties.freeze_caption':
-        "Freezing instantly revokes the account's access in the {app} app. Reversible at any time, and both the freeze and the release carry a reason and a name.",
+        'Freezing at once stops deposits, investing, trading, withdrawals and new raises in the {app} app. Repayments and payouts on issued notes keep running. Reversible at any time, and both the freeze and the release carry a reason and a name.',
     'admin.parties.restrictions': 'Freeze history',
     'admin.parties.restrictions_empty': 'This account has never been frozen.',
     'admin.parties.stage.freeze.title': 'Freeze {name}',
     'admin.parties.stage.freeze.body':
-        'Access to the {app} app stops at once. Say why, so the release can be judged against it.',
+        'Deposits, investing, trading, withdrawals and new raises in the {app} app stop at once. Say why, so the release can be judged against it.',
     'admin.parties.stage.freeze.cta': 'Freeze account',
     'admin.parties.stage.freeze.placeholder':
         'e.g. Provider fraud alert FA-2291 on the payout destination.',
     'admin.parties.stage.release.title': 'Reactivate {name}',
     'admin.parties.stage.release.body':
-        'Access to the {app} app comes back at once. Say what cleared the reason for the freeze.',
+        'Everything the freeze stopped in the {app} app works again at once. Say what cleared the reason for the freeze.',
     'admin.parties.stage.release.cta': 'Reactivate account',
     'admin.parties.stage.release.placeholder':
         'e.g. Provider closed FA-2291 as a false positive; destination re-verified.',
@@ -2943,8 +4548,9 @@ const en = {
     'admin.ledger.col.debit': 'Debit',
     'admin.ledger.col.credit': 'Credit',
     'admin.ledger.open_named': 'Open entry {id}',
-    'admin.ledger.see_all': 'See all {count} entries',
-    'admin.ledger.older': 'Older entries',
+    'admin.ledger.see_all': 'Show more on this page ({count} in all)',
+    'admin.ledger.older': 'Next page: older entries',
+    'admin.ledger.newer': 'Previous page: newer entries',
     'admin.ledger.newest': 'Back to the newest',
     'admin.ledger.empty': 'No ledger entries in this range.',
     'admin.ledger.drawer_label': 'Ledger entry {id}',
@@ -2961,11 +4567,30 @@ const en = {
     'admin.ledger.total': 'Total',
     'admin.ledger.balanced': 'Balanced',
     'admin.ledger.unbalanced': 'Out of balance',
-    'admin.ledger.contra_of': 'This contra entry reverses',
-    'admin.ledger.contra_by': 'Reversed by contra entry',
+    'admin.ledger.contra_of': 'This correction is linked to',
+    'admin.ledger.contra_by': 'Corrected by entry',
     'admin.ledger.immutable':
         'Ledger entries are never edited. A correction is its own contra entry, linked here.',
     'admin.ledger.open_events': 'See this entry in the event log →',
+    'admin.ledger.correct.open': 'Correct this entry',
+    'admin.ledger.correct.title': 'Correct entry {id}',
+    'admin.ledger.correct.explain':
+        'A correction is a new entry linked to this one. This entry never changes.',
+    'admin.ledger.correct.direction': 'Which way does the money move?',
+    'admin.ledger.correct.credit': 'Pay the customer from Rozine’s own funds',
+    'admin.ledger.correct.debit': 'Take back money credited in error',
+    'admin.ledger.correct.amount': 'Amount (RWF)',
+    'admin.ledger.correct.amount_hint': 'Whole RWF, up to 12 digits.',
+    'admin.ledger.correct.continue': 'Continue',
+    'admin.ledger.correct.cancel': 'Cancel',
+    'admin.ledger.correct.stage_title': 'Post the correction',
+    'admin.ledger.correct.stage_body_credit':
+        'Pays {amount} into the wallet’s available balance from Rozine’s own funds, linked to entry {id}.',
+    'admin.ledger.correct.stage_body_debit':
+        'Takes {amount} back from the wallet’s available balance, linked to entry {id}.',
+    'admin.ledger.correct.cta': 'Post correction',
+    'admin.ledger.correct.placeholder':
+        'Why is this entry corrected? e.g. Deposit credited twice by the provider, ticket T-1042.',
     'admin.events.immutable':
         'Audit logs are immutable. Nothing on this screen can be edited or deleted.',
     'admin.events.title': 'Audit trail',
@@ -3026,7 +4651,7 @@ const en = {
     'business.wallet.export.label': 'Download statement',
     'business.wallet.export.pdf': 'Download PDF',
     'business.wallet.export.csv': 'Download CSV',
-    'business.wallet.caption': 'Fees, payouts & disbursements settle here',
+    'business.wallet.caption': 'Deposits & repayments settle here',
     'business.wallet.deposit.button': 'Deposit',
     'business.wallet.withdraw.button': 'Withdraw',
     'business.wallet.processing': 'Processing…',
@@ -3035,17 +4660,22 @@ const en = {
     'business.wallet.detail.reference': 'Reference',
     'business.wallet.detail.done': 'Done',
     'business.servicing.wallet.status.active': 'Active',
+    'business.servicing.wallet.status.not_open': 'Not open yet',
     'business.servicing.wallet.status.restricted': 'Restricted',
     'business.servicing.wallet.restricted':
         'Restricted since {date}. Deposits and repayments still go through.',
     'business.servicing.wallet.pending': '{amount} waiting to be confirmed',
     'business.servicing.wallet.to_repayments': 'Go to repayments',
     'business.servicing.wallet.movement': 'Movement type',
+    'business.servicing.wallet.filter.all': 'All',
     'business.servicing.wallet.filter.external': 'Deposits',
     'business.servicing.wallet.filter.internal': 'Repayments',
     'business.servicing.wallet.entry.deposit': 'Deposit · {counterparty}',
     'business.servicing.wallet.entry.repayment': 'Repayment · {note}',
-    'business.servicing.wallet.instalments': 'Instalments {list}',
+    'business.servicing.wallet.instalments': {
+        one: 'Instalment {list}',
+        other: 'Instalments {list}',
+    },
     'business.servicing.wallet.empty': 'Nothing here yet.',
     'business.servicing.wallet.older': 'Show more',
     'business.servicing.wallet.receipt.label': 'Transaction receipt',
@@ -3080,19 +4710,18 @@ const en = {
     'auditor.rating.label': 'Partner rating {score} out of 100',
     'auditor.availability.accepting': 'Accepting audits',
     'auditor.availability.paused': 'Paused',
-    'auditor.availability.home_sub':
-        '{radius} km radius · max {max} jobs at a time',
+    'auditor.availability.home_sub': '{districts} · max {max} jobs/week',
     'auditor.availability.home_paused':
         'Tap to start accepting flash audits again',
     'auditor.availability.toggle': 'Accepting audits',
-    'auditor.home.nearby_one': '1 Flash Audit nearby',
-    'auditor.home.nearby_other': '{count} Flash Audits nearby',
+    'auditor.home.nearby_one': '1 Flash Audit in your districts',
+    'auditor.home.nearby_other': '{count} Flash Audits in your districts',
     'auditor.home.nearby_sub':
-        'Closest {distance}km · first to accept locks the file',
+        'In {districts} · first to accept locks the file',
     'auditor.home.in_progress': 'In progress',
     'auditor.job.step_of': 'Step {step} of {steps}',
     'auditor.job.status.overdue': 'Overdue',
-    'auditor.job.status.awaiting_cosign': 'Awaiting co-signature',
+    'auditor.job.status.awaiting_cosign': 'In dispute window',
     'auditor.job.reassigned': 'Reassigned to you',
     'auditor.standing.title': 'Your standing',
     'auditor.standing.on_time': 'On-time close',
@@ -3103,6 +4732,7 @@ const en = {
     'auditor.activity.empty': 'Nothing has happened on your files yet.',
     'auditor.activity.filed': 'Filed · {business}',
     'auditor.activity.filed_sub': '{when} · {variance}% variance',
+    'auditor.activity.visit_sealed': 'Visit sealed · {business}',
     'auditor.activity.published': '{month} report approved',
     'auditor.activity.repayment': 'Repayment received',
     'auditor.activity.missed': 'Repayment missed · {business}',
@@ -3119,16 +4749,8 @@ const en = {
     'auditor.jobs.head_title': 'Jobs',
     'auditor.jobs.title': 'Audit jobs',
     'auditor.jobs.lead':
-        "Open field checks within {radius}km. First to accept locks the file. Each flash audit is due {hours} hours after it's sent out.",
-    'auditor.jobs.map_label':
-        'Map of your {radius} km dispatch radius with {count} open jobs at approximate positions',
-    'auditor.jobs.map_badge': '{radius}km radius · {count} open',
-    'auditor.jobs.map_label_page':
-        'Map of your {radius} km dispatch radius with {count} jobs on this page at approximate positions',
-    'auditor.jobs.map_badge_page': '{radius}km radius · {count} on this page',
+        "Open field checks in the districts you accept. First to accept locks the file. Each flash audit is due {hours} hours after it's sent out.",
     'auditor.jobs.assigned': 'In progress',
-    'auditor.jobs.distance': 'Distance',
-    'auditor.jobs.km': '{distance}km',
     'auditor.jobs.sector_unavailable': 'Sector unavailable',
     'auditor.jobs.kind_monthly': 'Monthly visit',
     'auditor.jobs.kind_flash': 'Flash audit',
@@ -3146,15 +4768,11 @@ const en = {
     'auditor.jobs.view_file': 'View full application →',
     'auditor.jobs.decline': 'Decline',
     'auditor.jobs.declare_conflict': 'Declare a conflict',
-    'auditor.jobs.office.missing':
-        "Rozine hasn't verified your office location yet, so no jobs can be sent to you. Jobs go to partners whose office is within {radius} km of the business. Contact Audit Operations to have it verified.",
-    'auditor.jobs.office.expired':
-        'Your office location was verified more than a year ago, so no new jobs can be sent to you until Rozine verifies it again. Contact Audit Operations.',
     'auditor.jobs.empty':
-        "No open jobs in your area. We'll ping you the moment a Tier 2 deal needs a field check within {radius}km.",
+        "No open jobs in your districts. We'll ping you the moment a business in one of them needs a field check.",
     'auditor.monthly.title': 'Monthly reports',
     'auditor.monthly.lead':
-        "You open each month's audit file for the businesses you manage. Audit on site and seal before the 7th — the business co-signs after.",
+        "You open each month's audit file for the businesses you manage. Audit on site and seal before the 7th — the business then has 24 hours to dispute.",
     'auditor.monthly.to_open': 'Audits to open',
     'auditor.monthly.waiting': '{count} waiting',
     'auditor.monthly.not_opened': '{month} · audit file not opened yet',
@@ -3179,7 +4797,7 @@ const en = {
     'auditor.monthly.status.in_progress': 'In progress',
     'auditor.monthly.status.overdue': 'Overdue',
     'auditor.monthly.status.changes_requested': 'Sent back',
-    'auditor.monthly.status.awaiting_cosign': 'Awaiting co-sign',
+    'auditor.monthly.status.awaiting_cosign': 'In dispute window',
     'auditor.monthly.inflow': 'Inflow',
     'auditor.monthly.outflow': 'Outflow',
     'auditor.monthly.cover': 'Cover',
@@ -3214,9 +4832,9 @@ const en = {
         '{business} is back with dispatch and your reason is on the record.',
     'auditor.outcome.sealed.title': 'Audit sealed and filed',
     'auditor.outcome.sealed.flash':
-        'The field report for {business} is sealed. {business} co-signs by {date}; the engine rates the business from your findings.',
+        'The field report for {business} is sealed. {business} can dispute it until {date}; the engine rates the business from your findings.',
     'auditor.outcome.sealed.monthly':
-        'The {month} report for {business} — its uploaded statements and your factual findings — is sealed. {business} co-signs by {date}.',
+        'The {month} report for {business} — its uploaded statements and your factual findings — is sealed. {business} can dispute it until {date}.',
     'auditor.outcome.suggested.title': 'Changes requested',
     'auditor.outcome.suggested.body':
         'The business has your reason and explanation, and can resubmit the filing for your audit.',
@@ -3228,7 +4846,6 @@ const en = {
     'auditor.file.label': '{business} business file',
     'auditor.file.eyebrow_preview': 'Application preview',
     'auditor.file.eyebrow_file': 'Business file',
-    'auditor.file.place': '{district} · {distance}km',
     'auditor.file.continue': 'Continue the audit',
     'auditor.file.title': 'Review the application',
     'auditor.file.lead':
@@ -3263,12 +4880,198 @@ const en = {
         one: 'Received {date} · {count} record',
         other: 'Received {date} · {count} records',
     },
+    'auditor.file.title_flash': 'Visit the business',
+    'auditor.file.no_raise':
+        "The business hasn't submitted its raise yet. You can still visit and confirm the business, its stock and its records.",
+    'auditor.file.viewer.open': 'Open {name}',
+    'auditor.file.viewer.view': 'View',
+    'auditor.file.viewer.download': 'Download',
+    'auditor.file.viewer.close': 'Close',
+    'auditor.file.viewer.loading': 'Opening the document…',
+    'auditor.file.viewer.failed':
+        "This document couldn't be opened. Try Download instead.",
+    'auditor.visit.steps': 'Visit progress',
+    'auditor.visit.step.accepted': 'Accepted',
+    'auditor.visit.step.checked_in': 'Checked in',
+    'auditor.visit.step.fieldwork': 'Fieldwork',
+    'auditor.visit.step.findings': 'Findings',
+    'auditor.visit.step.sealed': 'Sealed',
+    'auditor.visit.primary.check_in': 'Check in at the business',
+    'auditor.visit.primary.fieldwork': 'Finish fieldwork',
+    'auditor.visit.primary.findings': 'Record findings',
+    'auditor.visit.primary.seal': 'Seal the visit',
+    'auditor.visit.primary.no_access': 'Report no access',
+    'auditor.visit.locating': 'Getting your location…',
+    'auditor.visit.primary.working': 'Working…',
+    'auditor.visit.no_access.open': "Couldn't access the business?",
+    'auditor.visit.no_access.cancel': 'Cancel, I got in',
+    'auditor.visit.no_access.title': "Couldn't access the business",
+    'auditor.visit.no_access.lead':
+        "Say what happened. Your live location is logged. This seals the visit as a red flag: Rozine's team and the business's investors are told.",
+    'auditor.visit.no_access.closed': 'The premises were closed',
+    'auditor.visit.no_access.refused': 'I was refused entry',
+    'auditor.visit.no_access.not_found': "The business isn't at this address",
+    'auditor.visit.no_access.note': 'What happened (required)',
+    'auditor.sites.title': 'Business sites on the map',
+    'auditor.sites.intro':
+        "Pin each site while you stand there. The pin uses this phone's live GPS and cannot be moved later; investors see only what the business chooses.",
+    'auditor.sites.none': 'No site is pinned yet. Pin the site on this visit.',
+    'auditor.sites.accuracy': 'GPS to {metres} m',
+    'auditor.sites.sells_direct.yes': 'Sells directly to people here',
+    'auditor.sites.sells_direct.no': 'Does not sell directly to people here',
+    'auditor.sites.move': 'The site moved: pin the new place',
+    'auditor.sites.close': 'The site has closed',
+    'auditor.sites.pin_first': 'Pin this site',
+    'auditor.sites.pin_another': 'Pin another site',
+    'auditor.sites.form.new': 'Pin the site where you are standing',
+    'auditor.sites.form.moved':
+        '{site} moved. Pin the new place where you are standing.',
+    'auditor.sites.form.label': 'Site name',
+    'auditor.sites.form.street': 'Street address',
+    'auditor.sites.form.district': 'District',
+    'auditor.sites.form.choose': 'Choose the district',
+    'auditor.sites.form.sells_direct':
+        'Does the business sell directly to people here?',
+    'auditor.sites.form.yes': 'Yes',
+    'auditor.sites.form.no': 'No',
+    'auditor.sites.form.sells_direct_hint':
+        'Yes for shops, restaurants, salons, clinics and pharmacies. No for sales mainly to other businesses or online only. Only a Yes site can offer an investor perk.',
+    'auditor.sites.form.locating': 'Reading your location…',
+    'auditor.sites.form.submit': 'Pin at my location',
+    'auditor.sites.form.cancel': 'Cancel',
+    'auditor.sites.form.privacy':
+        'The pin is used only to draw an Exact pin, to check perk scans at the counter and for nearby alerts.',
+    'auditor.sites.refused':
+        'We could not record the pin. Refresh the page and try again.',
+    'auditor.sites.position.unsupported':
+        "This browser cannot read your location. Open the job in your phone's browser.",
+    'auditor.sites.position.denied':
+        "Location is blocked. Allow location for Rozine in your phone's settings, then try again.",
+    'auditor.sites.position.unavailable':
+        'Your location could not be read. Step outside, wait a moment and try again.',
+    'business.map.title': 'Your business on the investor map',
+    'business.map.intro':
+        'Your Audit Partner pins each of your sites on a visit. You choose how much investors see, and you can change it at any time.',
+    'business.map.no_sites':
+        'No site is pinned yet. Your Audit Partner pins it at the next visit.',
+    'business.map.question': 'What investors see on the map',
+    'business.map.choice.exact': 'Exact pin',
+    'business.map.choice.exact.hint':
+        'A pin at each site. Investors who hold your notes can get directions and nearby alerts.',
+    'business.map.choice.district': 'District only',
+    'business.map.choice.district.hint':
+        'A soft circle over your district with your name. Your sites are never shown.',
+    'business.map.choice.hidden': 'Hidden',
+    'business.map.choice.hidden.hint':
+        'Your business does not appear on the map.',
+    'business.map.save': 'Save map setting',
+    'business.map.saving': 'Saving…',
+    'business.map.saved': 'Map setting saved.',
+    'business.map.privacy':
+        'Whatever you choose, Rozine keeps the verified location for perk checks at the counter. It is never shown unless you choose Exact pin.',
+    'business.publish.map_required':
+        'Choose what investors see on the map above before you publish your first raise.',
+    'auditor.visit.site.title': 'Where to go',
+    'auditor.visit.site.map': 'Open in Maps',
+    'auditor.visit.site.call': 'Call {phone}',
+    'auditor.visit.site.partial':
+        'Only the district is on file for this business. Before you go, ask the business for its exact address, or write to Rozine at',
+    'auditor.visit.site.unannounced':
+        "Flash audits are unannounced. Call only if you can't find the premises.",
+    'auditor.visit.photos.title': 'Photos',
+    'auditor.visit.photos.lead':
+        'Take them with the in-app camera at the business. Each photo is logged with your live location. Gallery uploads are blocked.',
+    'auditor.visit.photos.required': '(required)',
+    'auditor.visit.photos.alt': '{label} photo taken at {time}',
+    'auditor.visit.photo.premises': 'Premises',
+    'auditor.visit.photo.stock': 'Stock',
+    'auditor.visit.photo.records': 'Records',
+    'auditor.visit.photo.other': 'Other',
+    'auditor.visit.camera.title': 'Photo: {label}',
+    'auditor.visit.camera.close': 'Close',
+    'auditor.visit.camera.rule':
+        'Only live photos from this camera are accepted.',
+    'auditor.visit.camera.take': 'Take photo',
+    'auditor.visit.camera.saving': 'Saving…',
+    'auditor.visit.camera.starting': 'Starting the camera…',
+    'auditor.visit.camera.denied':
+        'Camera access was blocked. Allow the camera for Rozine in your browser settings, then try again.',
+    'auditor.visit.camera.unsupported':
+        "This device or browser can't open the camera. Use a phone with a recent browser.",
+    'auditor.visit.stock.title': 'Stock count',
+    'auditor.visit.stock.lead':
+        'Count the stock on site and value it in RWF. Enter the value the business declared.',
+    'auditor.visit.stock.counted': 'Counted value (RWF)',
+    'auditor.visit.stock.declared': 'Declared value (RWF)',
+    'auditor.visit.stock.no_difference': 'No difference',
+    'auditor.visit.stock.difference': 'Difference: RWF {amount}',
+    'auditor.visit.stock.explain': 'Explain the difference (required)',
+    'auditor.visit.ledgers.title': 'Ledgers and statements',
+    'auditor.visit.ledgers.lead':
+        'Agree the paper ledgers and receipts with the statements the business submitted (ISRS 4400 agreed-upon procedures).',
+    'auditor.visit.ledgers.reconciled': 'They agree with the statements',
+    'auditor.visit.ledgers.exceptions': 'I found exceptions',
+    'auditor.visit.ledgers.describe': 'Describe the exceptions (required)',
+    'auditor.visit.saved.saving': 'Saving…',
+    'auditor.visit.saved.saved': 'Saved',
+    'auditor.visit.saved.failed': 'Not saved. Check your connection.',
+    'auditor.visit.findings.title': 'Findings',
+    'auditor.visit.findings.lead':
+        'Choose the result of your visit and summarise what you saw.',
+    'auditor.visit.findings.pass_hint':
+        'The business, its stock and its records are as declared.',
+    'auditor.visit.findings.concern_hint':
+        'Real, with differences investors should know about.',
+    'auditor.visit.findings.fail_hint':
+        "Not as declared. Rozine's team and investors are alerted.",
+    'auditor.visit.findings.summary':
+        'Summary (required for a concern or fail)',
+    'auditor.visit.outcome.pass': 'Pass',
+    'auditor.visit.outcome.concern': 'Concern',
+    'auditor.visit.outcome.fail': 'Fail',
+    'auditor.visit.outcome.no_access': "Couldn't access the business",
+    'auditor.visit.seal.title': 'Seal the visit',
+    'auditor.visit.seal.serious':
+        "A fail is a red flag: Rozine's team is alerted and investors in this business get a notice.",
+    'auditor.visit.seal.confirm':
+        "I visited the premises in person and this record is true and complete. Once sealed it can't be changed.",
+    'auditor.visit.recap.review_title': 'Check everything before you seal',
+    'auditor.visit.recap.review_lead':
+        'This is the full record of your visit. Once sealed it cannot be changed.',
+    'auditor.visit.business_file': 'Business file and history',
+    'auditor.visit.recap.site': '{label}: {street}, {district}',
+    'auditor.visit.recap.title': 'What you recorded',
+    'auditor.visit.recap.stock':
+        'Counted RWF {counted} · declared RWF {declared}',
+    'auditor.visit.sealed.title': 'Visit sealed',
+    'auditor.visit.sealed.at': 'Sealed at {time}',
+    'auditor.visit.sealed.done':
+        "Rozine's team has your record. Nothing else is needed from you on this job.",
+    'auditor.visit.sealed.red_flag':
+        "Recorded as a red flag. Rozine's team has been alerted and may contact you.",
+    'auditor.visit.sealed.digest': 'Seal {digest}',
+    'auditor.visit.checked_in':
+        'Checked in at {time} (location within {accuracy} m)',
+    'auditor.visit.location.denied':
+        'Location access is blocked. Allow location for Rozine in your browser settings, then try again.',
+    'auditor.visit.location.unsupported':
+        "This device can't share its location. Use a phone with location turned on.",
+    'auditor.visit.location.unavailable':
+        "Your location couldn't be found. Move near a window or outside and try again.",
+    'auditor.visit.error.conflict':
+        'This visit changed on another device. Reload the page to see the latest.',
+    'auditor.visit.error.generic':
+        "That didn't go through. Check your connection and try again.",
+    'auditor.visit.next.accepted_title':
+        'Next: go to the business and check in',
+    'auditor.visit.next.accepted_body':
+        "Visit unannounced within 24 hours of accepting. Check in when you arrive; your live location must be near the business's address.",
     'auditor.file.brief.flash.reason':
-        'No note can list until an Audit Partner has visited the business and sealed a baseline report. Rozine checked the submitted statements remotely; your visit confirms on site that the business, its stock and its ledgers are real before any principal is issued.',
+        'Before this business can raise, an Audit Partner visits unannounced and confirms on site that it is real: the premises, its stock and its records. Rozine already checked the submitted statements remotely. Work through the steps below; each one saves as you go.',
     'auditor.file.brief.flash.step_1':
         'Check in at the business premises; your live location is logged with the audit.',
     'auditor.file.brief.flash.step_2':
-        'Take the required photos with the in-app camera inside the premises geofence. Gallery uploads are blocked.',
+        'Take the required photos with the in-app camera at the business. Gallery uploads are blocked.',
     'auditor.file.brief.flash.step_3':
         'Count the stock on site and record its value. Any difference from the declared figure must be explained before you can seal.',
     'auditor.file.brief.flash.step_4':
@@ -3280,7 +5083,7 @@ const en = {
     'auditor.file.brief.monthly.step_2':
         'Count cash and stock units on site. Any difference must be explained before you can seal.',
     'auditor.file.brief.monthly.step_3':
-        'Take the required photos with the in-app camera inside the premises geofence.',
+        'Take the required photos with the in-app camera at the business.',
     'auditor.file.brief.monthly.step_4':
         'Seal by the report’s due date: the end of the 7th of the following month (Kigali time) in the current app.',
     'auditor.file.why_review': 'Why this statement review is required',
@@ -3318,10 +5121,27 @@ const en = {
     'auditor.audit.step.seal': 'Seal',
     'auditor.audit.step.statements': 'Statements',
     'auditor.audit.step.count': 'Count & cash',
+    'auditor.audit.step.cash_sales': 'Cash sales',
+    'auditor.audit.step.costs': 'Costs',
+    'auditor.audit.step.history': 'History',
+    'auditor.audit.step.premises': 'Premises',
+    'auditor.audit.step.people': 'People',
+    'auditor.audit.step.registration': 'Registration',
+    'auditor.audit.step.trading': 'Trading start',
+    'auditor.audit.step.available': 'Money now',
+    'auditor.audit.step.reason': 'Reason',
+    'auditor.audit.step.drawings': 'Drawings',
+    'auditor.audit.step.loans': 'Other loans',
+    'auditor.audit.step.differences': 'Differences',
+    'auditor.audit.step.staff': 'Staff',
+    'auditor.audit.step.expiries': 'Expiry dates',
+    'auditor.audit.step.loan_use': 'Loan money',
+    'auditor.audit.step.changes': 'Changes',
     'auditor.audit.continue': 'Continue',
     'auditor.audit.to_seal': 'Review & seal',
     'auditor.audit.start_count': 'Start the count',
     'auditor.audit.to_photos': 'Continue to photos',
+    'auditor.audit.explain_differences': 'Explain the difference',
     'auditor.audit.back': 'Back',
     'auditor.audit.back_to_jobs': 'Back to jobs',
     'auditor.audit.offline':
@@ -3356,7 +5176,7 @@ const en = {
     'auditor.checkin.open': 'Check in with the capture app',
     'auditor.checkin.review_title': 'This check-in goes to review',
     'auditor.checkin.review_body':
-        "The location's accuracy or its distance from the registered premises is outside policy. Carry on; Audit Operations reviews it.",
+        "The location wasn't accurate enough to confirm. Carry on; Audit Operations reviews it.",
     'auditor.photos.title': 'Geo-tagged site photos',
     'auditor.photos.lead':
         'Captured live in the capture app — gallery uploads are disabled to prevent spoofing. {captured} of {required} required captured.',
@@ -3435,7 +5255,7 @@ const en = {
     'auditor.count.status.restricted': 'Restricted',
     'auditor.seal.title': 'Sign off & seal',
     'auditor.seal.lead':
-        'Your findings are attributed to your ICPAR licence and published to holders after the business signs off.',
+        'Your findings are attributed to your ICPAR licence and published to holders once the business has had 24 hours to dispute them.',
     'auditor.seal.note': 'Assessment note',
     'auditor.seal.note_optional': 'Optional',
     'auditor.seal.note_required': 'Required',
@@ -3463,7 +5283,7 @@ const en = {
     'auditor.seal.submit': 'Apply ICPAR licence seal',
     'auditor.sealed.title': 'Sealed and filed',
     'auditor.sealed.body':
-        'The report is sealed and can no longer be edited. {party} co-signs by {date}; it publishes to holders after that.',
+        'The report is sealed and can no longer be edited. {party} can dispute it until {date}; it publishes to holders after that.',
     'auditor.sealed.timeline': 'Filing progress',
     'auditor.sealed.stage.sealed': 'Sealed by you',
     'auditor.sealed.stage.cosigned': 'Business co-signature',
@@ -3571,7 +5391,7 @@ const en = {
     'auditor.conflicts.empty': 'You have not declared any conflicts.',
     'auditor.conflicts.page_empty':
         'Nothing to show on this page. Earlier declarations may follow.',
-    'auditor.reports.status.awaiting_cosign': 'Awaiting co-sign',
+    'auditor.reports.status.awaiting_cosign': 'In dispute window',
     'auditor.reports.status.published': 'Published',
     'auditor.reports.status.late': 'Late',
     'auditor.reports.status.rejected': 'Rejected',
@@ -3592,6 +5412,51 @@ const en = {
     'auditor.profile.section.security': 'Security & devices',
     'auditor.profile.section.learn': 'Auditor Academy',
     'auditor.profile.section.legal': 'Terms & legal',
+    'auditor.profile.section.independence': 'Independence',
+    'auditor.independence.section': 'Independence',
+    'auditor.independence.section_sub':
+        'Your independence declaration for each business you have audited. Update one any time; every version is kept.',
+    'auditor.independence.empty':
+        'You declare your independence when you accept your first job at a business. Your declarations show here.',
+    'auditor.independence.title': 'Independence at {business}',
+    'auditor.independence.lead':
+        'Before your first job at a business, tell us about any ties to it. It takes a minute and fits inside the Flash window.',
+    'auditor.independence.confirm_title_lead':
+        'You declared your independence here before.',
+    'auditor.independence.confirm_lead':
+        'Your declaration from {date} says you have no ties to this business.',
+    'auditor.independence.unchanged': 'Nothing has changed since then',
+    'auditor.independence.something_changed': 'Something changed',
+    'auditor.independence.accept': 'Accept the job',
+    'auditor.independence.changed':
+        'This business changed its directors or owners since you last declared, so declare again.',
+    'auditor.independence.conflict_note':
+        'A “yes” means you can’t audit this business. Declare the conflict and the job goes to the next partner. Your declaration is kept on your record.',
+    'auditor.independence.note': 'Anything to add (optional)',
+    'auditor.independence.note_placeholder':
+        'e.g. I audited a supplier of theirs in 2025.',
+    'auditor.independence.cancel': 'Cancel',
+    'auditor.independence.declare_conflict': 'Declare the conflict',
+    'auditor.independence.question.financial_interest':
+        'Do you or your family hold a financial interest in this business?',
+    'auditor.independence.question.role_tie':
+        'Have you held a role at this business in the last 24 months?',
+    'auditor.independence.question.family_or_business':
+        'Do you have family or business ties to its owners or directors?',
+    'auditor.independence.question.other': 'Any other conflict of interest?',
+    'auditor.independence.yes': 'Yes',
+    'auditor.independence.no': 'No',
+    'auditor.independence.update_title':
+        'Update your declaration for {business}',
+    'auditor.independence.update_lead':
+        'Your answers are saved as a new version. If you now have a conflict, you’ll stop getting this business’s audits.',
+    'auditor.independence.save_failed': 'We could not save that. Try again.',
+    'auditor.independence.save': 'Save declaration',
+    'auditor.independence.blocked': 'Compliance has blocked you here',
+    'auditor.independence.conflict': 'Conflict declared',
+    'auditor.independence.clear': 'No conflict',
+    'auditor.independence.stale': 'Owners changed: declare again',
+    'auditor.independence.update': 'Update',
     'auditor.profile.contact.title': 'Personal & contact',
     'auditor.profile.contact.phone': 'Phone',
     'auditor.profile.contact.email': 'Email',
@@ -3627,6 +5492,7 @@ const en = {
     'auditor.profile.security.password': 'Change password',
     'auditor.profile.legal.title': 'Terms & legal',
     'auditor.profile.legal.engagement': 'Engagement terms',
+    'auditor.profile.legal.platform': 'Rozine’s terms and policies',
     'auditor.profile.legal.current':
         'Accepted · the platform MSA and agreed procedures',
     'auditor.profile.legal.required': 'Needs your acceptance',
@@ -3689,12 +5555,6 @@ const en = {
         'You appear in the dispatch pool and can be offered flash audits.',
     'auditor.availability.paused_sub':
         'No new jobs are offered. Accepted jobs still run their clock.',
-    'auditor.availability.max_title': 'Jobs at a time',
-    'auditor.availability.max_sub':
-        'Dispatch stops offering you work past this.',
-    'auditor.availability.radius_title': 'Coverage',
-    'auditor.availability.radius_sub':
-        'Measured from your registered office to the business premises.',
     'business.rating.page_title': 'Financial health',
     'business.rating.page_subtitle':
         'Your score, capacity and verified financials.',
@@ -3731,8 +5591,15 @@ const en = {
     'business.rating.limit.exposure': 'Exposure limit',
     'business.rating.limit.exposure_detail':
         '{limit} (35% of a year’s revenue) less {committed} you already owe',
+    'business.rating.limit.exposure_detail_other':
+        '{limit} (35% of a year’s revenue) less {committed} you already owe, {other} of it other loans on your verified statements',
     'business.rating.limit.exposure_lift':
         'Grow your revenue, or repay what you owe',
+    'business.rating.limit.repeat_growth': 'Growth on your last note',
+    'business.rating.limit.repeat_growth_detail':
+        '1.5× the {last} note you last repaid in full',
+    'business.rating.limit.repeat_growth_lift':
+        'Repay this raise in full to grow the next one',
     'business.rating.limit.policy_max': 'Policy maximum',
     'business.rating.limit.policy_max_detail':
         'Hard ceiling on any single raise',
@@ -3761,6 +5628,82 @@ const en = {
     'business.repayments.issued.principal': 'Principal',
     'business.repayments.issued.return': 'Return',
     'business.repayments.issued.total': 'Total to repay',
+    'business.visit_ready.title': 'Get ready for this month’s visit',
+    'business.visit_ready.lede':
+        'Your next repayment is due on {due}. Your CPA visits between {from} and {by}, and will ask for the items below. Tick each one when it is ready.',
+    'business.visit_ready.progress': '{done} of {total} ready',
+    'business.visit_ready.shows': 'Must show: {text}',
+    'business.visit_ready.where': 'Where to get it: {text}',
+    'business.visit_ready.failed':
+        'We couldn’t save that tick. Check your connection and try again.',
+    'business.visit_ready.footer':
+        'The CPA sees these on the visit; investors only ever see the sealed report. The 10 transactions the CPA will check are shown here 3 days before the visit. Uploading early is optional.',
+    'business.visit_ready.item.bank_statements.title':
+        'Bank and mobile money statements',
+    'business.visit_ready.item.bank_statements.shows':
+        'every account’s money in and out for last month',
+    'business.visit_ready.item.bank_statements.where':
+        'your bank or mobile money app (download the monthly statement)',
+    'business.visit_ready.item.cash_and_stock.title':
+        'Cash and stock ready to count',
+    'business.visit_ready.item.cash_and_stock.shows':
+        'the cash on hand and the stock on the premises on the day',
+    'business.visit_ready.item.cash_and_stock.where':
+        'your till, safe and store room',
+    'business.visit_ready.item.sales_records.title':
+        'Record of cash sales not banked',
+    'business.visit_ready.item.sales_records.shows':
+        'cash sales kept or spent before reaching the bank',
+    'business.visit_ready.item.sales_records.where':
+        'your sales book or receipt book',
+    'business.visit_ready.item.cost_receipts.title':
+        'Receipts and invoices for costs',
+    'business.visit_ready.item.cost_receipts.shows':
+        'what you spent on stock, staff, premises, transport, taxes and other costs',
+    'business.visit_ready.item.cost_receipts.where':
+        'your suppliers, landlord and RRA receipts',
+    'business.visit_ready.item.owner_payments.title':
+        'Record of money paid to owners',
+    'business.visit_ready.item.owner_payments.shows':
+        'what the owners took out of the business last month',
+    'business.visit_ready.item.owner_payments.where':
+        'your cash book or bank statement',
+    'business.visit_ready.item.loan_papers.title': 'Papers for other loans',
+    'business.visit_ready.item.loan_papers.shows':
+        'each other lender, what is still owed and the monthly payment',
+    'business.visit_ready.item.loan_papers.where':
+        'your loan agreements or lender statements',
+    'business.visit_ready.item.rssb_total.title': 'RSSB total page',
+    'business.visit_ready.item.rssb_total.shows':
+        'the number of staff declared, with names covered',
+    'business.visit_ready.item.rssb_total.where':
+        'your RSSB declaration (the total page only)',
+    'business.visit_ready.item.tax_clearance.title':
+        'Tax clearance certificate',
+    'business.visit_ready.item.tax_clearance.shows': 'the date it expires',
+    'business.visit_ready.item.tax_clearance.where':
+        'RRA, or your copy of the certificate',
+    'business.visit_ready.item.rssb_clearance.title':
+        'RSSB clearance certificate',
+    'business.visit_ready.item.rssb_clearance.shows': 'the date it expires',
+    'business.visit_ready.item.rssb_clearance.where':
+        'RSSB, or your copy of the certificate',
+    'business.visit_ready.item.loan_use_proof.title':
+        'Proof of how the loan money was used',
+    'business.visit_ready.item.loan_use_proof.shows':
+        'what the Rozine money paid for',
+    'business.visit_ready.item.loan_use_proof.where':
+        'the invoices or receipts for what you bought',
+    'business.visit_ready.item.change_papers.title': 'Papers for any changes',
+    'business.visit_ready.item.change_papers.shows':
+        'any new debt, change of director or owner, or legal claim since the last visit',
+    'business.visit_ready.item.change_papers.where':
+        'contracts, board minutes or court papers',
+    'business.visit_ready.item.premises_access.title': 'Access for photos',
+    'business.visit_ready.item.premises_access.shows':
+        'the premises and stock, so the CPA can take photos in the app',
+    'business.visit_ready.item.premises_access.where':
+        'someone on site to open up on the day',
     'business.repayments.issued.split':
         'Principal {principal} · return {return}',
     'business.repayments.issued.note':
@@ -3809,6 +5752,13 @@ const en = {
         "Pays instalment {list} early, at its scheduled amount. There's no discount for paying early.",
     'business.servicing.repay.wallet_has':
         'Your wallet has {amount} available.',
+    'business.servicing.repay.confirm_title': 'Confirm this payment',
+    'business.servicing.repay.confirm_body.due_now':
+        "{amount} leaves your wallet for instalment {list}, with any late fees. It goes to your investors and can't be undone.",
+    'business.servicing.repay.confirm_body.next_instalment':
+        "{amount} leaves your wallet to pay instalment {list} early. There's no discount for paying early, and it can't be undone.",
+    'business.servicing.repay.confirm_cancel': 'Cancel',
+    'business.servicing.repay.confirm_cta': 'Confirm {amount}',
     'business.servicing.repay.pay_cta': 'Pay {amount}',
     'business.servicing.repay.short':
         "There isn't enough in your wallet for this payment.",
@@ -3824,7 +5774,9 @@ const en = {
     'business.servicing.repay.receipt_done': 'Done',
     'business.servicing.repay.recent': 'Recent repayments',
     'business.servicing.repay.row.due': '#{index} · due {date}',
-    'business.servicing.repay.row.paid': '#{index} · paid {date}',
+    'business.servicing.repay.row.paid_due':
+        '#{index} · due {due} · paid {date}',
+    'business.servicing.repay.early': 'Early',
     'business.servicing.repay.status.paid': 'Paid',
     'business.servicing.repay.status.processing': 'Processing',
     'business.servicing.repay.status.due': 'Due',
@@ -3846,6 +5798,62 @@ const en = {
         "The late-fee policy isn't available right now, so no late fee is shown.",
     'business.servicing.repay.ladder_version': 'Late-fee policy {version}.',
     'business.audit_prep.title': 'Get ready for your audit',
+    'business.monthly_figures.title': 'Monthly figures',
+    'business.monthly_figures.intro':
+        'Send what came in and went out in {month}. Your Audit Partner checks these figures at the visit, before {date}.',
+    'business.monthly_figures.step': 'Step {current} of {total}',
+    'business.monthly_figures.money_in.title': 'Money in for {month}',
+    'business.monthly_figures.money_in.body':
+        'All the money the business received in the month, in every account and in cash, in Rwandan francs.',
+    'business.monthly_figures.money_in.label': 'Money in',
+    'business.monthly_figures.costs.title': 'Costs for {month}',
+    'business.monthly_figures.costs.body':
+        'What the business spent in the month, in each of the six categories. Enter 0 where there was none.',
+    'business.monthly_figures.costs.stock': 'Stock and materials',
+    'business.monthly_figures.costs.staff': 'Staff pay',
+    'business.monthly_figures.costs.premises': 'Rent and utilities',
+    'business.monthly_figures.costs.transport': 'Transport',
+    'business.monthly_figures.costs.taxes': 'Taxes and fees',
+    'business.monthly_figures.costs.other': 'Other costs',
+    'business.monthly_figures.costs.total': 'Total costs',
+    'business.monthly_figures.costs.total_line': 'Total costs: {amount}',
+    'business.monthly_figures.paid.title': 'Paid to owners in {month}',
+    'business.monthly_figures.paid.body':
+        'Money the owners took out of the business for themselves. Enter 0 if there was none.',
+    'business.monthly_figures.paid.label': 'Paid to owners',
+    'business.monthly_figures.forecast.title': 'Forecast for {forecast}',
+    'business.monthly_figures.forecast.basis':
+        'Pre-filled with your verified average for the last three months: {amount}.',
+    'business.monthly_figures.forecast.no_basis':
+        'Enter the money you expect to come in. There is no verified average yet.',
+    'business.monthly_figures.forecast.label': 'Money in expected in {month}',
+    'business.monthly_figures.forecast.order': 'Signed order',
+    'business.monthly_figures.forecast.order_hint':
+        'This forecast is more than 25% away from your verified average. Name the signed order behind it, for example "Order 114 from Simba Supermarket". Your Audit Partner sees it at the visit.',
+    'business.monthly_figures.changes.title': 'Changes in {month}',
+    'business.monthly_figures.changes.owners': 'Owners or directors changed',
+    'business.monthly_figures.changes.premises':
+        'Moved premises, or opened or closed a location',
+    'business.monthly_figures.changes.borrowing': 'Took a new loan or credit',
+    'business.monthly_figures.changes.customers':
+        'Lost a main customer or supplier',
+    'business.monthly_figures.changes.yes': 'Yes',
+    'business.monthly_figures.changes.no': 'No',
+    'business.monthly_figures.summary.title': 'Check and send',
+    'business.monthly_figures.summary.line':
+        '{month}: money in {money_in}, costs {costs}, paid to owners {paid}. Forecast for {forecast_month}: {forecast}.',
+    'business.monthly_figures.summary.final':
+        'Once sent, these figures are final for the month.',
+    'business.monthly_figures.sent.title': 'Figures for {month}',
+    'business.monthly_figures.sent.body':
+        'Sent {date}. Your Audit Partner checks them at the visit.',
+    'business.monthly_figures.back': 'Back',
+    'business.monthly_figures.next': 'Next',
+    'business.monthly_figures.send': 'Send figures',
+    'business.monthly_figures.sending': 'Sending…',
+    'business.audit_prep.figures.title': 'Send your monthly figures',
+    'business.audit_prep.figures.body':
+        'Six short screens, about 3 minutes. Your Audit Partner checks them at the visit.',
     'business.audit_prep.window_open': 'Audit window open',
     'business.audit_prep.next': 'Next audit',
     'business.audit_prep.first': 'Your first audit',
@@ -3885,15 +5893,37 @@ const en = {
     'business.audit_prep.flow.sealed.title': 'Sealed',
     'business.audit_prep.flow.sealed.body':
         'The factual findings and variances are sealed under their ICPAR licence.',
-    'business.audit_prep.flow.cosign.title': 'You co-sign',
+    'business.audit_prep.flow.cosign.title': 'You review',
     'business.audit_prep.flow.cosign.body':
-        'You add a recap and co-sign by {date}, or dispute with counter-proof.',
+        'You read the findings and, if something is wrong, dispute with counter-proof by {date}.',
     'business.audit_prep.closing':
-        'You never file the monthly report yourself. Your CPA visits, reviews your records on site and seals the report — your part is being ready, then co-signing or disputing what they found.',
+        'You never file the monthly report yourself. Your CPA visits, reviews your records on site and seals the report — your part is being ready, then reviewing what they found and disputing it if something is wrong.',
+    'investor.investing_for': 'You invest for {name}',
     'investor.nav.deals': 'Deals',
     'investor.nav.portfolio': 'Portfolio',
     'investor.nav.profile': 'Profile',
     'investor.market.order_detail.title': 'Order detail',
+    'investor.market.order_detail.status': 'Status',
+    'investor.market.order_detail.status_open': 'Open',
+    'investor.market.order_detail.status_withdrawn': 'Withdrawn',
+    'investor.market.order_detail.status_cancelled': 'Cancelled by Rozine',
+    'investor.market.order_detail.status_expired': 'Expired',
+    'investor.market.order_detail.listed': 'Units listed',
+    'investor.market.order_detail.ended': 'Ended',
+    'investor.market.order_detail.reason': 'Reason',
+    'investor.market.order_detail.status_reserved': 'Reserved by a buyer',
+    'investor.market.order_detail.status_reserved_for_you': 'Reserved for you',
+    'investor.market.order_detail.filled': 'Filled',
+    'investor.market.order_detail.side': 'Side',
+    'investor.market.order_detail.side_buy': 'Buy',
+    'investor.market.order_detail.side_sell': 'Sell',
+    'investor.market.order_detail.remaining': 'Units',
+    'investor.market.order_detail.price': 'Price per unit',
+    'investor.market.order_detail.amount_buy': 'You paid',
+    'investor.market.order_detail.amount_sell': 'You received',
+    'investor.market.order_detail.fee': 'Fee',
+    'investor.market.order_detail.settled': 'Settled',
+    'investor.market.order_detail.expires': 'Open until',
     'investor.market.order_detail.empty_title': 'No order selected',
     'investor.market.order_detail.empty_body':
         "Pick an order on the left to see why it has or hasn't filled.",
@@ -3928,9 +5958,104 @@ const en = {
     'investor.market.orders.sell': 'Sell Orders',
     'investor.market.orders.completed': 'Completed',
     'investor.market.orders.cancelled': 'Cancelled',
+    'investor.market.orders.filled': 'Filled orders',
     'investor.market.orders.empty': 'No orders in this tab.',
+    'investor.market.browse_none.empty_title': 'No notes are for sale yet',
+    'investor.market.browse_none.empty_body':
+        'Notes appear here when investors list them for resale.',
     'investor.market.browse.empty_title': 'No notes match these filters',
     'investor.market.browse.empty_body': 'Try adjusting the filters above.',
+    'investor.market.resale.listings': 'Resale listings',
+    'investor.market.resale.sell': 'Sell units',
+    'investor.market.resale.sell_title': 'Sell units on the market',
+    'investor.market.resale.buy': 'Buy',
+    'investor.market.resale.buy_title': 'Buy units of {name}',
+    'investor.market.resale.units_at': {
+        one: '{units} unit at {price} each',
+        other: '{units} units at {price} each',
+    },
+    'investor.market.resale.yours': 'Your listing',
+    'investor.market.resale.reserved': 'Reserved',
+    'investor.market.resale.total': 'Total',
+    'investor.market.resale.expires': 'Listed until {when}',
+    'investor.market.resale.withdraw': 'Withdraw',
+    'investor.market.resale.withdraw_confirm': {
+        one: 'Withdraw this listing? Its {units} unit goes back to your holding.',
+        other: 'Withdraw this listing? Its {units} units go back to your holding.',
+    },
+    'investor.market.resale.withdraw_yes': 'Yes, withdraw',
+    'investor.market.resale.withdraw_keep': 'Keep listing',
+    'investor.market.resale.units_reserved':
+        '{available} available · {reserved} reserved by a buyer',
+    'investor.market.resale.free_only': {
+        one: 'You have {count} unit free to list.',
+        other: 'You have {count} units free to list.',
+    },
+    'investor.market.resale.reserved_for_you': {
+        one: '{units} unit reserved for you until {when}. Confirm to pay {amount} from your wallet.',
+        other: '{units} units reserved for you until {when}. Confirm to pay {amount} from your wallet.',
+    },
+    'investor.market.resale.confirm': 'Confirm purchase',
+    'investor.market.resale.working': 'Working…',
+    'investor.market.resale.units': 'Units',
+    'investor.market.resale.you_pay': 'You pay {amount}',
+    'investor.market.resale.reserve_note':
+        'Reserving holds this cash in your wallet for a short time while you confirm.',
+    'investor.market.resale.reserve': 'Reserve units',
+    'investor.market.resale.holding': 'Holding',
+    'investor.market.resale.lot_option': {
+        one: '{name} · {units} unit free',
+        other: '{name} · {units} units free',
+    },
+    'investor.market.resale.price': 'Price per unit (RWF)',
+    'investor.market.resale.cap': 'At most {cap} per unit',
+    'investor.market.resale.listing_total': 'Listing total {amount}',
+    'investor.market.resale.list': 'List for sale',
+    'investor.market.resale.trade_buy': 'Bought · {name}',
+    'investor.market.resale.too_many_free': {
+        one: 'Only {count} unit is free while another buyer holds the rest.',
+        other: 'Only {count} units are free while another buyer holds the rest.',
+    },
+    'investor.market.resale.too_many': {
+        one: 'Only {count} unit is listed.',
+        other: 'Only {count} units are listed.',
+    },
+    'investor.market.resale.bought': {
+        one: 'You bought {count} unit of {name} for {amount}.',
+        other: 'You bought {count} units of {name} for {amount}.',
+    },
+    'investor.market.resale.see_portfolio': 'See it in Portfolio',
+    'investor.market.resale.dismiss': 'Dismiss',
+    'investor.market.resale.withdrawn': {
+        one: 'Listing withdrawn. {count} unit of {name} is back in your holding.',
+        other: 'Listing withdrawn. {count} units of {name} are back in your holding.',
+    },
+    'investor.market.resale.closed_title': 'Listing · {name}',
+    'investor.market.resale.see_cancelled': 'See it in Cancelled',
+    'investor.market.resale.trade_sell': 'Sold · {name}',
+    'investor.market.resale.refusal.holding_limit': {
+        one: 'One investor can hold only a set share of a raise. You can buy up to {count} more unit of this note.',
+        other: 'One investor can hold only a set share of a raise. You can buy up to {count} more units of this note.',
+    },
+    'investor.market.resale.refusal.holding_full':
+        'One investor can hold only a set share of a raise, and you already hold that much of this note.',
+    'investor.market.resale.refusal.price_cap':
+        'The price is above the cap of {cap} per unit.',
+    'investor.market.resale.refusal.not_held':
+        'You don’t have that many units free to list.',
+    'investor.market.resale.refusal.not_listed':
+        'That many units aren’t listed any more. Choose fewer units.',
+    'investor.market.resale.refusal.own_listing':
+        'You can’t buy your own listing.',
+    'investor.market.resale.refusal.reserved':
+        'Another buyer is holding these units right now. Try again shortly.',
+    'investor.market.resale.refusal.closed': 'This listing has closed.',
+    'investor.market.resale.refusal.reservation_ended':
+        'Your reservation has ended. Reserve the units again to buy them.',
+    'investor.market.resale.refusal.paused':
+        'Trading on this note is paused right now. Try again later.',
+    'investor.market.resale.refused':
+        'That didn’t go through ({code}). Check the details and try again.',
     'investor.market.saved.empty_title': 'No saved notes yet',
     'investor.market.saved.empty_body':
         'Swipe a note up to save it here for later.',
@@ -3965,6 +6090,11 @@ const en = {
     'investor.cart.whole.band_basis':
         'Your band counts the notes you hold plus this cart, never wallet cash.',
     'investor.cart.whole.quoting': 'Pricing your cart…',
+    'investor.cart.whole.holding': 'Holding your notes…',
+    'investor.cart.whole.confirming': 'Confirming…',
+    'investor.cart.whole.releasing': 'Releasing…',
+    'investor.cart.whole.settling_wait':
+        'This usually takes a few minutes. This page updates by itself, then you can check out again.',
     'investor.cart.whole.checkout': 'Check out all · {amount}',
     'investor.cart.whole.fine_print':
         'Holds every note in your cart for 5 minutes while you confirm. Nothing is committed until you confirm.',
@@ -3978,7 +6108,7 @@ const en = {
         other: 'Fit to {count} notes',
     },
     'investor.cart.whole.risks_first':
-        'Confirm the risk statements on a deal’s checkout first, then check out the whole cart.',
+        'Confirm the risk statements first, then check out the whole cart.',
     'investor.cart.whole.open_checkout': 'Open checkout',
     'investor.cart.whole.held_title': 'Confirm your cart',
     'investor.cart.whole.held_lead':
@@ -3990,8 +6120,8 @@ const en = {
     'investor.cart.whole.line_return': 'Return {return} · fee {fee}',
     'investor.cart.whole.net_return': 'Expected return after fee',
     'investor.cart.whole.acknowledge':
-        'I have read these terms and confirm every note in this cart.',
-    'investor.cart.whole.confirm': 'Confirm all · {amount}',
+        'Paying confirms you have read the prospectus for each note.',
+    'investor.cart.whole.confirm': 'Pay {amount}',
     'investor.cart.whole.release': 'Release all notes',
     'investor.cart.whole.requoted':
         'The terms changed before you confirmed. Check the new total and band, then confirm again.',
@@ -4053,6 +6183,7 @@ const en = {
     'investor.deals.notes_quantity': 'Number of notes',
     'investor.deals.notes_suffix': 'NOTES',
     'investor.deals.of_left': 'of {count} left',
+    'investor.deals.up_to_you': ' · up to {count} for you',
     'investor.deals.term': 'TERM',
     'investor.deals.months_short': '{count} mo',
     'investor.deals.bar_invest': 'INVEST',
@@ -4088,6 +6219,48 @@ const en = {
     'investor.deal.notes_of': '{sold} of {total} notes',
     'investor.deal.details': 'DETAILS',
     'investor.deal.photos': 'Photos',
+    'investor.deal.prospectus.title': 'Prospectus · version {version}',
+    'investor.deal.prospectus.signed': 'Signed',
+    'investor.deal.prospectus.signed_by': 'Signed by {name} on {date}',
+    'investor.deal.prospectus.fingerprint': 'Fingerprint {fingerprint}…',
+    'investor.deal.prospectus.read': 'Read',
+    'investor.prospectus.title': '{name} prospectus',
+    'investor.prospectus.back': 'Back to the deal',
+    'investor.prospectus.download': 'Download PDF',
+    'investor.prospectus.signed':
+        'Version {version}, signed by {name} on {date}',
+    'investor.prospectus.fingerprint': 'Fingerprint {fingerprint}',
+    'investor.prospectus.purpose': 'Purpose',
+    'investor.prospectus.terms': 'Terms and fees',
+    'investor.prospectus.principal': 'Amount raised',
+    'investor.prospectus.fee': 'Rozine platform fee (3%)',
+    'investor.prospectus.net': 'Left for the business to spend',
+    'investor.prospectus.term': 'Term',
+    'investor.prospectus.instalment': 'Monthly instalment',
+    'investor.prospectus.funds': 'Use of funds',
+    'investor.prospectus.quoted': 'Quote on file',
+    'investor.prospectus.financials': 'CPA-verified financials and forecast',
+    'investor.prospectus.verified_revenue': 'Verified average monthly revenue',
+    'investor.prospectus.sealed': 'Latest sealed CPA report',
+    'investor.prospectus.forecast': 'The business’s forecast',
+    'investor.prospectus.month': 'Month',
+    'investor.prospectus.revenue': 'Revenue',
+    'investor.prospectus.costs': 'Costs',
+    'investor.prospectus.contracted': 'Signed contract on file',
+    'investor.prospectus.assumptions': 'Assumptions',
+    'investor.prospectus.downside': 'If sales fall short',
+    'investor.prospectus.management': 'Management',
+    'investor.prospectus.role.representative': 'Official representative',
+    'investor.prospectus.role.director': 'Director',
+    'investor.prospectus.role.owner': 'Owner',
+    'investor.prospectus.risks': 'Risks',
+    'investor.prospectus.largest_customer':
+        'The largest customer brings {percent}% of revenue.',
+    'investor.prospectus.concentration': 'Customer concentration',
+    'investor.prospectus.months': {
+        one: '{count} month',
+        other: '{count} months',
+    },
     'investor.deal.reported_by_business': 'Reported by business',
     'investor.deal.use_of_funds': 'Use of funds',
     'investor.deal.use.inventory': 'Inventory',
@@ -4141,6 +6314,8 @@ const en = {
     'investor.deal.unit_times_one': '{price} × {count} note',
     'investor.deal.unit_times_other': '{price} × {count} notes',
     'investor.deal.expected_return': 'Expected return',
+    'investor.deal.fee_at_checkout': 'Shown at checkout',
+    'investor.deal.get_back_before_fee': 'Get back, before the fee',
     'investor.deal.total_at_maturity': 'Total repaid at maturity',
     'investor.deal.fewer_notes': 'One note fewer',
     'investor.deal.more_notes': 'One note more',
@@ -4165,7 +6340,6 @@ const en = {
     'investor.plus.tier.diamond': 'Diamond',
     'investor.checkout.maturity_value': 'Maturity value · {date}',
     'investor.checkout.wallet': 'Wallet',
-    'investor.checkout.funding_source': 'Funding source',
     'investor.checkout.wallet_available': 'Available: {amount}',
     'investor.checkout.pay_with': 'Pay with',
     'investor.checkout.wallet_line': '{wallet} · {amount} available',
@@ -4174,7 +6348,7 @@ const en = {
     'investor.checkout.deposit': 'Deposit',
     'investor.checkout.disclosure': 'COST AND RISK',
     'investor.checkout.acknowledge':
-        'I have read the cost and risk disclosure ({version}).',
+        'Paying confirms you have read the prospectus for this note ({version}).',
     'investor.checkout.refusal.TRADE_BELOW_MINIMUM':
         'Invest at least one note.',
     'investor.checkout.refusal.INSUFFICIENT_AVAILABLE_FUNDS':
@@ -4190,7 +6364,7 @@ const en = {
     'investor.checkout.refusal.VERSION_CONFLICT':
         'The terms changed while you were reading. Review them and confirm again.',
     'investor.checkout.processing': 'Confirming…',
-    'investor.checkout.confirm': 'Confirm investment · {amount}',
+    'investor.checkout.confirm': 'Pay {amount}',
     'investor.checkout.fine_print':
         'Funds committed instantly · Returns are projected, not guaranteed',
     'investor.checkout.confirmed': 'Investment confirmed',
@@ -4401,14 +6575,15 @@ const en = {
         '✓ OTP sent · enter the 6-digit code to verify',
     'investor.signup.agree.head_title': 'Review & agree',
     'investor.signup.agree.title': 'Review & agree',
-    'investor.signup.agree.terms_before': 'I accept the Rozine',
+    'investor.signup.agree.terms_before': 'Continuing means you agree to the',
     'investor.signup.agree.terms': 'Terms & Conditions',
-    'investor.signup.agree.terms_after': '.',
-    'investor.signup.agree.privacy_before': 'I have read the',
+    'investor.signup.agree.privacy_before': 'and the',
     'investor.signup.agree.privacy': 'Privacy Note',
     'investor.signup.agree.privacy_after': '.',
     'investor.kyc.progress': 'Verification progress',
     'investor.kyc.kicker_identity': 'IDENTITY VERIFICATION',
+    'investor.kyc.kicker_business': 'IDENTITY CHECK FOR BUSINESS ACCESS',
+    'investor.kyc.kicker_auditor': 'IDENTITY CHECK FOR AUDITOR ACCESS',
     'investor.kyc.kicker_entity': 'ENTITY VERIFICATION',
     'investor.kyc.personal.title': 'Personal details',
     'investor.kyc.personal.subtitle':
@@ -4445,6 +6620,15 @@ const en = {
     'investor.kyc.selfie_done': 'Selfie captured',
     'investor.kyc.upload_passport': 'Upload passport photo page',
     'investor.kyc.uploaded_passport': 'Passport photo page uploaded',
+    'investor.kyc.licence.title': 'Your ICPAR licence',
+    'investor.kyc.licence.subtitle':
+        'Rozine reviews your licence with your ID, so one approval makes you an Audit Partner.',
+    'investor.kyc.licence.number': 'Licence number',
+    'investor.kyc.licence.number_placeholder': 'ICPAR-2024-0000',
+    'investor.kyc.licence.expires_on': 'Licence expiry date',
+    'investor.kyc.licence.upload': 'Upload your ICPAR certificate',
+    'investor.kyc.licence.uploaded': 'Certificate uploaded',
+    'investor.kyc.licence.certificate': 'ICPAR certificate',
     'investor.kyc.replace': 'Tap to replace',
     'investor.kyc.view_upload': 'View {slot}',
     'investor.kyc.selfie_slot': 'your selfie',
@@ -4497,10 +6681,31 @@ const en = {
         "I confirm the entity's beneficial owners have been disclosed and that the funds are not the proceeds of crime.",
     'investor.kyc.target':
         "I understand the Rozine Plus return is a target, not a guarantee, that notes are held in the entity's own name, and that Rozine does not hold capital on its balance sheet.",
+    'investor.kyc.check.title': 'Check your details',
+    'investor.kyc.check.subtitle':
+        "This is everything you're sending for verification. Edit anything that's wrong, then submit.",
+    'investor.kyc.check.continue': 'Review my details',
+    'investor.kyc.check.edit': 'Edit',
+    'investor.kyc.check.edit_step': 'Edit {step}',
+    'investor.kyc.check.uploaded': 'Uploaded',
+    'investor.kyc.check.missing': 'Not uploaded yet',
+    'investor.kyc.check.front': 'ID front',
+    'investor.kyc.check.back': 'ID back',
+    'investor.kyc.check.passport': 'Passport photo page',
+    'investor.kyc.check.selfie': 'Selfie',
+    'investor.kyc.check.licence_certificate': 'ICPAR licence certificate',
+    'investor.kyc.check.certificate': 'Certificate of incorporation',
+    'investor.kyc.check.resolution': 'Board resolution',
+    'investor.kyc.check.declarations': 'Declarations',
+    'investor.kyc.check.confirmed': 'Both confirmed',
+    'investor.kyc.check.not_confirmed': 'Not yet confirmed',
     'investor.kyc.submit': 'Submit for verification',
     'investor.kyc.previous': 'Previous step',
     'investor.kyc.submitted_notice':
         'Your details are with our Compliance team. We will tell you when they have been reviewed.',
+    'investor.kyc.requested.title': 'Compliance asked you to change',
+    'investor.kyc.requested.still_editable':
+        'Change these, then send it again. You can still change any other answer.',
     'investor.kyc.rejected_notice':
         'Compliance could not verify these details: {reason}. Correct them and submit again.',
     'investor.kyc.verifying': 'Verifying your identity…',
@@ -4518,7 +6723,230 @@ const en = {
     'investor.health.frozen': 'Frozen',
     'investor.health.defaulted': 'Defaulted',
     'investor.health.matured': 'Matured',
+    'perk.offer.percent': '{percent}% off, up to {max} a use',
+    'perk.offer.fixed': '{amount} off',
+    'perk.uses': '{count} uses a month',
+    'perk.notice':
+        'A perk is a customer discount from the business. It is not part of your return and does not make the investment safer.',
+    'perk.deal.title': 'Investor perk',
+    'perk.deal.none': 'No investor perk',
+    'perk.deal.ended': 'This perk has ended.',
+    'perk.step.title': 'Investor perk (optional)',
+    'perk.step.intro':
+        'Give your investors a customer discount on up to 5 named items. Every holder gets the same perk. Your CPA confirms it on their visit, and then it is fixed for the life of the note.',
+    'perk.step.no_direct_site':
+        'Only a business your CPA confirmed sells directly to people at a verified location can offer a perk.',
+    'perk.step.barred':
+        'A previous perk ended after claims, so this raise cannot offer one.',
+    'perk.step.confirmed':
+        'Confirmed by your CPA. It is printed in the prospectus and cannot change.',
+    'perk.step.awaiting':
+        'Waiting for your CPA to confirm it on their visit. You cannot sign the prospectus until they do, or you remove the perk.',
+    'perk.step.kind': 'Type of discount',
+    'perk.step.kind.percent': 'A percentage off',
+    'perk.step.kind.fixed': 'A fixed amount off',
+    'perk.step.percent': 'Percentage off (1 to 100)',
+    'perk.step.max_per_use': 'Most off per use (RWF)',
+    'perk.step.fixed_amount': 'Amount off (RWF)',
+    'perk.step.items': 'Products or services, with their regular price',
+    'perk.step.item_name': 'Item {number}',
+    'perk.step.item_price': 'Regular price (RWF)',
+    'perk.step.remove_item': 'Remove item {number}',
+    'perk.step.add_item': 'Add an item',
+    'perk.step.uses': 'Uses a month for each holder',
+    'perk.step.affordability': 'Affordability check',
+    'perk.step.passes': 'Affordable: this perk passes.',
+    'perk.step.fails':
+        'Too costly: lower the discount, the maximum or the uses a month.',
+    'perk.step.worst_case':
+        'Worst case {worst} a month (about {holders} holders), against a limit of {limit}.',
+    'perk.step.remove': 'Remove the perk',
+    'perk.step.save': 'Save the perk',
+    'perk.step.saving': 'Saving…',
+    'auditor.perks.title': 'Investor perk',
+    'auditor.perks.intro':
+        'Check the items and regular prices with the owner, then confirm with your authenticator code. A confirmed perk never changes.',
+    'auditor.perks.status.draft': 'Awaiting you',
+    'auditor.perks.status.confirmed': 'Confirmed',
+    'auditor.perks.status.ended': 'Ended',
+    'auditor.perks.item': '{name}: regular price {price}',
+    'auditor.perks.confirm_intro':
+        'Enter the 6-digit code from your authenticator app to confirm.',
+    'auditor.perks.code': 'Authenticator code',
+    'auditor.perks.confirm': 'Confirm perk',
+    'auditor.perks.confirming': 'Confirming…',
+    'auditor.perks.not_eligible':
+        'No verified site sells directly to people, so this perk cannot be confirmed. Pin the site first.',
+    'auditor.perks.not_found': 'This perk was withdrawn. Reload the page.',
+    'auditor.perks.failed': 'The perk could not be confirmed. Try again.',
+    'perk.counter.title': 'Perk counter codes',
+    'perk.counter.back': 'Back to profile',
+    'perk.counter.back_counter': 'Back to counter codes',
+    'perk.counter.intro':
+        'Print the code for each place that sells to the public and stick it by the till. Investors scan it with the Rozine app to use their perk.',
+    'perk.counter.live': 'Perks in use',
+    'perk.counter.none': 'No confirmed perk yet.',
+    'perk.counter.guide': 'Print the cashier guide',
+    'perk.counter.no_locations':
+        'No place selling to the public has been confirmed yet. Your audit partner confirms each place on their visit.',
+    'perk.counter.no_code': 'This place has no counter code yet.',
+    'perk.counter.create': 'Make a counter code',
+    'perk.counter.code_alt': 'Counter code for {label}',
+    'perk.counter.issued': 'Issued {date}',
+    'perk.counter.print': 'Print',
+    'perk.counter.replace': 'Replace code',
+    'perk.counter.replace_confirm': 'Yes, replace it',
+    'perk.counter.replace_warning':
+        'Only replace the code if the old one was lost or copied. The old code stops working at once.',
+    'perk.guide.heading': 'How to serve a Rozine investor',
+    'perk.guide.step1':
+        'The customer scans the counter code by the till with the Rozine app.',
+    'perk.guide.step2':
+        "Their phone turns green and shows the perk, today's date and a moving clock. A screenshot does not move.",
+    'perk.guide.step3': 'Give the discount shown on the screen.',
+    'perk.guide.step4':
+        'Tap "Discount applied" on their phone, or ask them to.',
+    'perk.guide.questions': 'Questions? Call {phone}.',
+    'perk.guide.questions_none': 'Questions? Ask the owner.',
+    'perk.scan.title': 'Use a perk',
+    'perk.scan.back': 'Back',
+    'perk.scan.none': 'You hold no note with a perk right now.',
+    'perk.scan.left': '{left} of {count} uses left this month',
+    'perk.scan.camera': 'Camera view for the counter code',
+    'perk.scan.start': 'Scan the counter code',
+    'perk.scan.check_in': 'Use my perk',
+    'perk.scan.checking': 'Checking…',
+    'perk.scan.choose': 'Which perk do you want to use?',
+    'perk.scan.refused.code':
+        'This counter code is not active. Ask the cashier for the current one.',
+    'perk.scan.refused.far':
+        'You need to be at this place to use the perk. Move closer and try again.',
+    'perk.scan.refused.not_held':
+        "You don't hold a note with a perk at this business.",
+    'perk.scan.refused.no_uses':
+        'You have used every perk use for this month. They come back on the 1st.',
+    'perk.scan.refused.paused': 'This perk is paused for now.',
+    'perk.scan.refused.location':
+        'We could not read your location. Turn on location for this site and try again.',
+    'perk.scan.refused.camera':
+        'We could not open the camera. Allow camera access and try again.',
+    'perk.scan.refused.not_ours': 'That is not a Rozine counter code.',
+    'perk.scan.refused.other': 'Something went wrong. Try again.',
+    'perk.use.title': 'Investor perk',
+    'perk.use.count': 'Use {number} of {count} this month',
+    'perk.use.clock': 'Live clock',
+    'perk.use.cashier': 'Cashier: give this discount, then tap below.',
+    'perk.use.apply': 'Discount applied',
+    'perk.use.applied': 'Discount applied. Thank you!',
+    'perk.use.done': 'Done',
+    'perk.counter.open': 'Perk counter codes',
+    'perk.scan.open': 'Use a perk at the counter',
+    'perk.scan.paused': 'Paused for now',
+    'perk.scan.refused.barred':
+        'Perks are closed to you for now after claims that were not upheld.',
+    'perk.claim.open': 'Perk not honoured?',
+    'perk.claim.title': 'Perk not honoured',
+    'perk.claim.intro':
+        'Report it if the cashier refused the discount. You can report until {time}.',
+    'perk.claim.note': 'Note (optional)',
+    'perk.claim.send': 'Report it',
+    'perk.claim.failed': 'We could not send that. Try again.',
+    'perk.log.title': 'Your uses',
+    'perk.log.open': 'Open',
+    'perk.log.status.open': 'Open',
+    'perk.log.status.applied': 'Applied',
+    'perk.log.status.not_closed': 'Not closed',
+    'perk.log.status.claimed': 'Claimed',
+    'perk.log.status.restored': 'Restored',
+    'perk.log.status.upheld': 'Upheld',
+    'perk.log.status.not_upheld': 'Not upheld',
+    'perk.log.explain.open': 'This use is still open.',
+    'perk.log.explain.not_closed':
+        'The cashier never tapped "Discount applied", and the 2 hours to report it have passed.',
+    'perk.log.explain.claimed':
+        'You reported this use. It is logged and the Audit Partner checks it at the next visit.',
+    'perk.log.explain.restored':
+        'You reported this use, and it has been given back to you.',
+    'perk.log.explain.upheld': 'The Audit Partner upheld your report.',
+    'perk.log.explain.not_upheld':
+        'The Audit Partner did not uphold your report.',
+    'perk.owner.title': 'Perk uses',
+    'perk.owner.month': 'Month',
+    'perk.owner.paused':
+        'Your perk is paused after reports from three investors this month. Your Audit Partner lifts it at the next visit once staff are briefed and the code is displayed.',
+    'perk.owner.totals': '{uses} uses · {applied} marked "Discount applied"',
+    'perk.owner.by_hour': 'By time of day',
+    'perk.owner.by_day': 'By day',
+    'perk.owner.claims': 'Reports of a perk not honoured',
+    'perk.owner.no_claims': 'No reports this month.',
+    'perk.owner.claim': '{place} · {time}',
+    'perk.owner.answered': 'Answer: {answer}',
+    'perk.owner.answer_until': 'You can answer until {time}.',
+    'perk.owner.answer_label': 'Your answer',
+    'perk.owner.answer_hint': 'For example, receipt number 4471',
+    'perk.owner.answer': 'Send answer',
+    'auditor.perk_check.title': 'Perk check',
+    'auditor.perk_check.intro':
+        'Mark each report Upheld or Not upheld, and check the counter code is displayed at each perk location.',
+    'auditor.perk_check.note': "Investor's note: {note}",
+    'auditor.perk_check.no_answer': 'The business has not answered.',
+    'auditor.perk_check.upheld': 'Upheld',
+    'auditor.perk_check.not_upheld': 'Not upheld',
+    'auditor.perk_check.paused':
+        'Perk paused since {time} after reports from three investors.',
+    'auditor.perk_check.ended': 'Perk ended after a second pause.',
+    'auditor.perk_check.briefed': 'Staff are briefed on the perk',
+    'auditor.perk_check.displayed':
+        'The counter code is displayed at each perk location',
+    'auditor.perk_check.resume': 'Lift the pause',
+    'auditor.perk_check.resume_hint':
+        'Uses start again from the 1st of next month.',
+    'auditor.perk_check.failed': 'That did not go through. Try again.',
+    'business.grow.wait.REPEAT_NOTE_OUTSTANDING':
+        "Your next raise opens once your current note is repaid. A business that pays every instalment on time may open it in the note's final month.",
+    'business.grow.wait.REPEAT_WAIT_LATE_REPAYMENT':
+        'An instalment on your last note was paid late, so your next raise waits 30 days after full repayment.',
+    'business.grow.wait.REPEAT_WAIT_FAILED_RAISE':
+        'Your last raise did not fill in time, so your next raise waits 60 days.',
+    'business.grow.wait.from': 'You can apply from {date}.',
+    'business.apply.outcome.refused.REPEAT_NOTE_OUTSTANDING':
+        'Your next raise opens once your current note is repaid, or in its final month if every instalment was paid on time.',
+    'business.apply.outcome.refused.REPEAT_WAIT_LATE_REPAYMENT':
+        'An instalment on your last note was paid late, so your next raise waits 30 days after full repayment.',
+    'business.apply.outcome.refused.REPEAT_WAIT_FAILED_RAISE':
+        'Your last raise did not fill in time, so your next raise waits 60 days.',
     'investor.portfolio.title': 'Portfolio',
+    'investor.portfolio.view.label': 'Show as',
+    'investor.portfolio.view.list': 'List',
+    'investor.portfolio.view.map': 'Map',
+    'investor.map.region': 'Map of your businesses in Rwanda',
+    'investor.map.filters': 'Show on the map',
+    'investor.map.filter.all': 'All',
+    'investor.map.filter.mine': 'My businesses',
+    'investor.map.filter.raising': 'Raising',
+    'investor.map.loading': 'Loading the map…',
+    'investor.map.empty.mine':
+        'You hold no notes in a business shown on the map yet.',
+    'investor.map.empty.raising':
+        'No business shown on the map is raising right now.',
+    'investor.map.empty.all': 'No business is on the map yet.',
+    'investor.map.cluster': '{count} businesses here. Zoom in',
+    'investor.map.close': 'Close',
+    'investor.map.held': 'You hold',
+    'investor.map.next_payout': 'Next payout',
+    'investor.map.view_holding': 'View holding',
+    'investor.map.directions': 'Directions',
+    'investor.map.directions_to': 'Directions to {site}',
+    'investor.map.district_only':
+        'This business shows its district only, not its exact location.',
+    'investor.map.rate': 'Return',
+    'investor.map.term': 'Term',
+    'investor.map.months': '{count} mo',
+    'investor.map.filled': 'Filled',
+    'investor.map.time_left': 'Time left',
+    'investor.map.invest': 'Invest',
+    'investor.map.invest_again': 'Invest in the new raise',
+    'investor.map.prospectus': 'Read the prospectus',
     'investor.portfolio.tabs': 'Holdings',
     'investor.portfolio.tab.active': 'Active',
     'investor.portfolio.tab.matured': 'Matured',
@@ -4528,6 +6956,27 @@ const en = {
     'investor.portfolio.matures_line':
         'Matures {date} · {made}/{total} payments',
     'investor.portfolio.details': 'Details',
+    'investor.lot.price_paid': 'PRICE PAID',
+    'investor.lot.per_unit': '{price} per unit',
+    'investor.lot.units_held': 'UNITS HELD',
+    'investor.lot.bought_on': 'Bought {date}',
+    'investor.lot.received': 'RECEIVED SO FAR',
+    'investor.lot.payments': '{made}/{total} payments',
+    'investor.lot.next_payment': 'NEXT PAYMENT',
+    'investor.lot.no_next': 'No payment ahead',
+    'investor.lot.matures': 'Matures {date}',
+    'investor.lot.repaid': 'Repaid in full',
+    'investor.lot.schedule': 'Payment schedule',
+    'investor.lot.instalment': 'Payment {index}',
+    'investor.lot.status.paid': 'Paid {date}',
+    'investor.lot.status.before_purchase': 'Paid to the seller',
+    'investor.lot.status.upcoming': 'Due {date}',
+    'investor.lot.resell': 'Resell on the market',
+    'investor.portfolio.bought.title': 'Bought on the market',
+    'investor.portfolio.bought.line': {
+        one: '{count} unit at {price} · bought {date}',
+        other: '{count} units at {price} each · bought {date}',
+    },
     'investor.portfolio.see_all': 'See all {count} more ›',
     'investor.portfolio.empty.active.title': 'Nothing held yet',
     'investor.portfolio.empty.active.body':
@@ -4636,6 +7085,11 @@ const en = {
     'investor.holding.payments_made': '{made} of {total} payments made',
     'investor.holding.investors': '{count} investors',
     'investor.holding.updates': 'MONTHLY UPDATES',
+    'investor.wallet.sale_proceeds.title': 'Sale proceeds',
+    'investor.wallet.sale_proceeds.body':
+        'Money from selling units on resale stays here, apart from your main wallet, so it is never invested without you choosing to. Move it to your main wallet or withdraw it to your account.',
+    'investor.wallet.sale_proceeds.move': 'Move all to main wallet',
+    'investor.wallet.sale_proceeds.withdraw': 'Withdraw to my account',
     'investor.wallet.title': 'Wallet',
     'investor.wallet.available': 'AVAILABLE BALANCE',
     'investor.wallet.status.active': 'Active',
@@ -4670,6 +7124,7 @@ const en = {
     'investor.wallet.done.withdraw.failed':
         "The {amount} withdrawal to {method} didn't go through. The money is back in your wallet.",
     'investor.wallet.c3.credited': 'Credited',
+    'investor.wallet.c3.debited': 'Paid',
     'investor.wallet.processing': 'Sending…',
     'investor.wallet.refusal.TRADE_BELOW_MINIMUM':
         'Enter an amount of at least the minimum',
@@ -4758,10 +7213,37 @@ const en = {
     'investor.profile.member_since': 'Member since {date}',
     'investor.profile.item.linked': 'Linked accounts',
     'investor.profile.item.statements': 'Statements & tax',
-    'investor.profile.item.automation': 'Auto-Deploy',
+    'investor.profile.item.alerts': 'Notifications',
+    'investor.nearby.settings.switch':
+        'Tell me when I’m near a business I’ve invested in',
+    'investor.nearby.settings.consent':
+        'When this is on, this phone checks its own location against the verified locations of the businesses you hold that show an exact pin. Rozine is told only which business you were near and when, never where you are, and stores no location. Switching it off deletes those locations from this phone.',
+    'investor.nearby.settings.limits':
+        'You get at most one alert a day, and at most two for the same business in any 7 days.',
+    'investor.nearby.settings.open_only':
+        'In the web app, alerts appear only while Rozine is open.',
+    'investor.nearby.settings.on_since': 'On since {date}.',
+    'investor.nearby.settings.off': 'Off.',
+    'investor.nearby.settings.saving': 'Saving…',
+    'investor.nearby.settings.denied':
+        'Location is blocked for Rozine on this phone. Allow it in your browser settings, then switch alerts on again.',
+    'investor.nearby.settings.unsupported':
+        'This browser can’t share its location, so nearby alerts can’t work here.',
+    'investor.nearby.settings.failed':
+        'We could not save your choice. Try again.',
+    'investor.nearby.alert':
+        'You’re {distance} m from {name}, one of your businesses.',
+    'investor.nearby.perk': {
+        one: 'Your investor discount works here ({offer}): {count} use left this month.',
+        other: 'Your investor discount works here ({offer}): {count} uses left this month.',
+    },
+    'investor.nearby.open': 'Open',
+    'investor.nearby.dismiss': 'Dismiss',
+    'investor.profile.item.automation': 'Automatic investing',
     'investor.profile.item.verification': 'Identity verification',
     'investor.profile.item.terms': 'Terms & Conditions',
     'investor.profile.item.privacy': 'Privacy Note',
+    'investor.profile.item.disclaimers': 'Disclaimers',
     'investor.profile.item.personal': 'Personal information',
     'investor.profile.item.plan': 'Rozine Plus · how to unlock',
     'investor.profile.item.security': 'Security center',
@@ -4889,14 +7371,16 @@ const en = {
     'investor.academy.lesson.wallet.topic2.option3':
         'Goes straight into a new note',
     'investor.academy.lesson.rating.title': 'Reading the Rozine rating',
-    'investor.academy.lesson.rating.sub': 'One score, one word',
+    'investor.academy.lesson.rating.sub': 'One plain label',
     'investor.academy.lesson.rating.topic1.title': 'What the rating means',
     'investor.academy.lesson.rating.topic1.body':
-        'Every business gets one score out of 5.0 with a plain word: Strong (4.0 to 5.0), Stable (3.0 to 3.9), Weak (2.0 to 2.9) or Distressed (below 2.0). A business must score at least 2.0 to raise.',
-    'investor.academy.lesson.rating.topic1.q': 'A business rated 4.4 is…',
-    'investor.academy.lesson.rating.topic1.option1': 'Distressed',
-    'investor.academy.lesson.rating.topic1.option2': 'Strong',
-    'investor.academy.lesson.rating.topic1.option3': 'Not allowed to raise',
+        'Every business carries one plain label: Strong, Stable or Distressed, from a published formula using verified facts. Every label may raise, and a riskier label pays a slightly higher rate.',
+    'investor.academy.lesson.rating.topic1.q':
+        'A Distressed business that passes coverage…',
+    'investor.academy.lesson.rating.topic1.option1': 'Cannot raise',
+    'investor.academy.lesson.rating.topic1.option2':
+        'Can raise, at a slightly higher rate',
+    'investor.academy.lesson.rating.topic1.option3': 'Is guaranteed to repay',
     'investor.academy.lesson.rating.topic2.title': 'Using it well',
     'investor.academy.lesson.rating.topic2.body':
         'The score is recomputed with every sealed monthly report. A higher score means lower risk, not no risk, so spread your money across several notes.',
@@ -4963,14 +7447,14 @@ const en = {
     'investor.academy.lesson.diversify.topic2.title':
         'Mix industries and terms',
     'investor.academy.lesson.diversify.topic2.body':
-        'Mixing industries, ratings and terms keeps you from depending on a single shock. You can hold at most half of any one raise.',
+        'Mixing industries, ratings and terms keeps you from depending on a single shock. You can hold only a set share of any one raise.',
     'investor.academy.lesson.diversify.topic2.q':
         'Mixing industries and terms helps you…',
     'investor.academy.lesson.diversify.topic2.option1':
         'Avoid depending on a single shock',
     'investor.academy.lesson.diversify.topic2.option2': 'Pay lower fees',
     'investor.academy.lesson.diversify.topic2.option3':
-        'Hold more than half of a raise',
+        'Hold more than your share limit of a raise',
     'investor.academy.lesson.deals.title': 'Choosing a deal',
     'investor.academy.lesson.deals.sub': 'Reading the deal page',
     'investor.academy.lesson.deals.topic1.title': 'What to check',
@@ -5003,7 +7487,7 @@ const en = {
         'Whenever the business chooses',
     'investor.academy.lesson.repayments.topic2.title': 'Reinvest or withdraw',
     'investor.academy.lesson.repayments.topic2.body':
-        'Each payout is yours to put into another open raise or to withdraw. Nothing is reinvested automatically.',
+        'Each payout is yours to put into another open raise or to withdraw. With automatic investing, Reinvest balance is on by default and invests payouts for you; you can switch it off at any time.',
     'investor.academy.lesson.repayments.topic2.q':
         'When you receive a payout you can…',
     'investor.academy.lesson.repayments.topic2.option1':
@@ -5026,33 +7510,33 @@ const en = {
         "Rozine lets you lend to verified Rwandan businesses through notes. You buy units in a business's raise; once the raise is fully funded, the business repays in equal monthly instalments, and your share of principal and return is credited to your Rozine wallet.\n\nRozine runs inside the Capital Market Authority's regulatory sandbox, so some limits apply while the sandbox lasts.",
     'investor.help.start.first.q': 'How do I make my first investment?',
     'investor.help.start.first.a':
-        "Verify your identity, then add money to your wallet from a mobile money or bank account in your own name. Open a deal on Market to see its rating, return, term, schedule and the business's verified figures, choose how many units you want, and confirm.\n\nBefore you confirm, you see the amount, every fee in RWF and exactly what you get back.",
+        "Verify your identity, then add money to your wallet from a mobile money or bank account in your own name. Open a deal on Market to see its rating, return, term, schedule and the business's verified figures, choose how many units you want, and confirm.\n\nBefore you confirm, you see the amount and exactly what you get back. You can withdraw a commitment for a full refund within 12 hours, and at any time before the raise reaches 100%.",
     'investor.help.start.minimum.q': 'Is there a minimum investment?',
     'investor.help.start.minimum.a':
-        'Notes are sold in units of RWF 5,000, so you can start with a single unit.\n\nYou can hold at most half of any one raise, and an investment can never be larger than what is left to fill.',
+        'Notes are sold in units of RWF 5,000, so you can start with a single unit.\n\nIn any one raise you can commit at most 10% of the target, or 25% for an institutional investor, and an investment can never be larger than what is left to fill. Units bought on resale do not count towards these limits.',
     'investor.help.returns.when.q': 'How and when are my returns paid?',
     'investor.help.returns.when.a':
         "The first instalment is due one month after the money is disbursed, and each later one on the same day of the following month. On each due date, the business's payment is shared among holders in proportion to the units they hold, and credited to their wallets.\n\nThe full schedule is shown before you commit, and it never changes after the note is issued.",
     'investor.help.returns.yield.q': 'What return can I expect?',
     'investor.help.returns.yield.a':
-        "Each note has a fixed total return of 10% to 15% of principal for the whole term of 3 to 6 months, set when the raise opens.\n\nRozine's earnings fee is taken from the return part of each payout, never from your principal. Its rate depends on your active capital and is locked for each investment.",
+        "Each note pays investors a fixed total return of 11% to 14% of principal for the whole term of 3 to 6 months, set from the business's rating and term when the raise opens. It is not a yearly rate.\n\nYou pay no fee on what you earn. Rozine is paid through a 2-point spread inside the business's instalment, taken only after investors are paid in full.",
     'investor.help.returns.guaranteed.q': 'Are my returns guaranteed?',
     'investor.help.returns.guaranteed.a':
         'No. The return shown is what the business has agreed to pay, not a guarantee. You can lose some or all of the money you invest if a business does not repay.\n\nDiversifying across several notes limits the effect of any one business.',
     'investor.help.risk.protected.q': 'Is my capital protected?',
     'investor.help.risk.protected.a':
-        'No. Your capital is at risk. Every business is checked from its statements and visited by an independent licensed accountant before it can raise, and every month while its note is outstanding. That lowers the risk, but it does not remove it.\n\nNotes cannot be cashed in before they end, so only invest money you will not need during the term.',
+        'No. Your capital is at risk. Every business is checked from its statements and visited by an independent licensed accountant before it can raise, and every month while its note is outstanding. That lowers the risk, but it does not remove it.\n\nYou can sell units early only on resale, when another investor buys at your price, so only invest money you will not need during the term.',
     'investor.help.risk.vetting.q':
         'How are businesses vetted before they raise?',
     'investor.help.risk.vetting.a':
         'A business needs verified annual revenue of at least RWF 30,000,000 and 36 months of bank and mobile money statements (12 for a repeat issuer that paid on time). Rozine sizes each note so that the business earns at least 1.5 times its monthly instalment.\n\nNo note lists until an Audit Partner has visited the premises and sealed a baseline report.',
     'investor.help.risk.rating.q': 'What is the Rozine rating?',
     'investor.help.risk.rating.a':
-        'Each business gets one score out of 5.0, to one decimal, shown with a word: Strong (4.0 to 5.0), Stable (3.0 to 3.9), Weak (2.0 to 2.9) or Distressed (below 2.0). A business must score at least 2.0 to raise.\n\nThe score is recomputed with every sealed monthly report. A new score never changes the terms of a note already issued.',
+        'Each business carries one of three labels: Strong, Stable or Distressed. It is a verified disclosure from a published formula using time trading, profitability, consistency of profit and size, not a recommendation. Every label may raise, and the rate follows the label.\n\nThe label is recomputed with every sealed monthly report and shown to holders. A new label never changes the terms of a note already issued.',
     'investor.help.risk.late.q':
         'What happens if a business pays late or defaults?',
     'investor.help.risk.late.a':
-        "On the due date, whatever is in the business's wallet is collected and paid out, and anything that arrives later is collected straight away. Late charges of 5% of the unpaid amount at the due date, day 7 and day 30 all go to holders. Rozine takes none of it.\n\nLate charges and penalty fees are accrued daily upon default and are payable to note holders only as and when collected from the borrower. Rozine does not guarantee or advance late fee recoveries.\n\nIf the arrears are not cleared by day 31, the note is in default. Recovery is pursued but may not return the full amount.",
+        "On the due date, whatever is in the business's wallet is collected and paid out, and anything that arrives later is collected straight away. Late charges of 5% of the unpaid amount at the due date, day 7 and day 30 all go to holders. Rozine takes none of it.\n\nLate charges are capped at 15% of the instalment and are paid to holders only as and when collected from the business. Rozine does not guarantee or advance them.\n\nIf the arrears are not cleared by day 31, the note is in default. Recovery is pursued but may not return the full amount.",
     'investor.help.portfolio.diversify.q': 'How should I diversify?',
     'investor.help.portfolio.diversify.a':
         'Spread your money across several businesses, industries and terms rather than one note. If one business pays late, the others soften the effect.\n\nMany investors set a limit for any single note and add variety over time.',
@@ -5061,13 +7545,13 @@ const en = {
         "Portfolio shows every holding with its principal, what has been paid and what is still due. Each business's sealed monthly report appears on the holding.\n\nEvery payout is listed in your wallet history, and Profile > Statements & tax holds your statements.",
     'investor.help.portfolio.reinvest.q': 'Can I reinvest my payouts?',
     'investor.help.portfolio.reinvest.a':
-        'Yes. Payouts land in your wallet, and you can put that balance into another open raise whenever you choose.\n\nNothing is reinvested automatically.',
+        'Yes. With automatic investing, Reinvest balance is on by default, so payouts and repaid principal in your main wallet are invested in new raises by the style you chose. You can switch it off at any time.\n\nYou can also put your balance into any open raise yourself. Money in your Sale proceeds wallet is never invested automatically.',
     'investor.help.secondary.exit.q': 'Can I exit an investment early?',
     'investor.help.secondary.exit.a':
-        'The secondary market is not open yet, so for now you hold each note until its last instalment.\n\nWhen it opens, you will be able to list units of a current note for another investor to buy. Late, defaulted or disputed notes cannot be traded.',
+        "Yes, through resale, while it is open. You can list units of a current note for another investor to buy, and the money, less the 2% seller fee, goes to your Sale proceeds wallet.\n\nLate, defaulted or disputed notes cannot be traded, and trading in a note pauses around each due date until that month's payouts are posted.",
     'investor.help.secondary.price.q': 'How will a resale price be decided?',
     'investor.help.secondary.price.a':
-        'You will choose the number of units and a whole-franc price per unit. The price can never be higher than the payouts the units still have to come, but it can be lower for a quicker sale.\n\nA listing lasts 7 days and can be relisted at no cost. The seller pays a 2% fee on the sale price; the buyer pays nothing.',
+        'You choose the number of units and a whole-franc price per unit. The price can never be higher than the payouts the units still have to come, but it can be lower for a quicker sale.\n\nA listing lasts 7 days and can be relisted at no cost. The seller pays a 2% fee on the sale price; the buyer pays nothing.',
     'investor.help.secondary.guaranteed.q': 'Will a sale be guaranteed?',
     'investor.help.secondary.guaranteed.a':
         'No. A sale needs another investor to buy at your price, so a listing may sell only in part, or not at all.\n\nUnits that do not sell stay yours and keep receiving payouts.',
@@ -5076,13 +7560,13 @@ const en = {
         'Deposits come by mobile money or bank from a verified account in your own name. Withdrawals go only to your own verified account, between RWF 1,000 and RWF 2,000,000 each.\n\nManage your accounts under Profile > Linked accounts.',
     'investor.help.wallet.fees.q': 'What fees does Rozine charge investors?',
     'investor.help.wallet.fees.a':
-        "Rozine's earnings fee is taken from the return part of each payout: 15% under RWF 1M of active capital, 12% from 1M to 5M, 10% from 5M to 25M, 9% from 25M to 100M and 8% above. It is never charged on principal.\n\nWithdrawals carry no Rozine fee; the provider's own charge is shown before you confirm.",
+        "None to invest and none on what you earn. Rozine is paid through a 2-point spread inside the business's instalment, taken only after investors are paid in full.\n\nIf you sell units on resale, you pay 2% of the sale price. Withdrawals carry no Rozine fee; the provider's own charge is shown before you confirm.",
     'investor.help.wallet.speed.q': 'How quickly are withdrawals processed?',
     'investor.help.wallet.speed.a':
         'Once you confirm, the withdrawal is sent to your account through the payment provider. An unusual request may be held for review for up to 24 hours.\n\nYou can follow each withdrawal in your wallet history. Money committed to an open raise cannot be withdrawn.',
     'investor.help.safety.held.q': 'Where is my money held?',
     'investor.help.safety.held.a':
-        "All customer money is held in a segregated client account at a licensed Rwandan bank, separate from Rozine's own money. The total of all wallets is matched to that account every day.\n\nOnly fees that were earned and disclosed can move to Rozine's own account.",
+        "Customer money will be held in a segregated client account at a licensed Rwandan commercial bank, separate from Rozine's own money. We are in talks with GT Bank to provide that account. No agreement has been signed yet, and Rozine will not take real customer money until the account is open.\n\nOnce it is open, the total of all wallets is matched to that account every day, and only fees that were earned and disclosed can move to Rozine's own account.",
     'investor.help.safety.stop.q': 'What happens if Rozine has to stop?',
     'investor.help.safety.stop.a':
         'New business stops the same day, every commitment in an unfunded raise is refunded in full, and every issued note keeps being serviced to maturity from a dedicated wind-down reserve.\n\nWithdrawals of wallet balances are free during a wind-down.',
@@ -5120,14 +7604,69 @@ const en = {
     'investor.profile.linked.submit': 'Link account',
     'investor.profile.linked.footnote':
         'Rozine sends a one-off verification debit. Payouts only ever reach an account in your own name.',
-    'investor.profile.automation.gated_title':
-        "Auto-Deploy isn't available yet",
-    'investor.profile.automation.gated_body':
-        'It needs product, fee and legal approval before Rozine can invest on your behalf.',
-    'investor.profile.automation.intro':
-        'Auto-Deploy would let Rozine reserve notes in new raises for you, within rules you set. Until it is approved, every investment is one you choose and confirm yourself.',
-    'investor.profile.automation.nothing_runs':
-        'Nothing is set up, running or charged for Auto-Deploy on your account.',
+    'investor.profile.automation.unavailable_title':
+        'Verify your identity first',
+    'investor.profile.automation.unavailable_body':
+        'Automatic investing starts once your identity is verified and your wallet is open.',
+    'investor.profile.automation.intro_retail':
+        'Rozine places the money in your main wallet into new raises for you, by published rules that are the same for everyone. You choose a monthly budget, a style and whether to reinvest. You never pick labels, terms or sectors, but you may exclude sectors.',
+    'investor.profile.automation.intro_institution':
+        "Auto-Deploy places your institution's main-wallet money into new raises by published rules that are the same for every investor, up to 25% of any one raise. Rozine never recommends a business: you set the budget, the style and the sectors to exclude.",
+    'investor.profile.automation.switch': 'Automatic investing',
+    'investor.profile.automation.switch_on':
+        'On. Every automatic commitment is notified and can be withdrawn within 12 hours.',
+    'investor.profile.automation.switch_off':
+        'Off. Switching off never cancels a commitment already made.',
+    'investor.profile.automation.budget': 'Monthly budget (RWF)',
+    'investor.profile.automation.budget_help':
+        'The least you plan to put to work each month. It never limits investing: everything in your main wallet is invested. From day {day} we remind you if you are short of it.',
+    'investor.profile.automation.institution_minimum':
+        'An institution distributes at least {amount} a month while Auto-Deploy is on. You committed {committed} at sign-up.',
+    'investor.profile.automation.style': 'Investing style',
+    'investor.profile.automation.style_steady': 'Steady',
+    'investor.profile.automation.style_steady_line':
+        'At most 10% of your money in Distressed notes.',
+    'investor.profile.automation.style_balanced': 'Balanced',
+    'investor.profile.automation.style_balanced_line':
+        'At most 25% of your money in Distressed notes. The default.',
+    'investor.profile.automation.style_ambitious': 'Ambitious',
+    'investor.profile.automation.style_ambitious_line':
+        'At most 40% of your money in Distressed notes.',
+    'investor.profile.automation.style_ten_businesses':
+        'No Distressed note is bought until you hold 10 businesses. Strong and Stable raises are open to every style. No style promises a return.',
+    'investor.profile.automation.reinvest': 'Reinvest balance',
+    'investor.profile.automation.reinvest_help':
+        'Payouts and repaid principal reaching your main wallet are invested by the same rules. Sale proceeds never are.',
+    'investor.profile.automation.exclude': 'Sectors to exclude',
+    'investor.profile.automation.exclude_help':
+        'For faith or ethical reasons. Raises in these sectors are never bought for you.',
+    'investor.profile.automation.exclude_empty':
+        'No raise is listed yet, so there are no sectors to choose from.',
+    'investor.profile.automation.save': 'Save settings',
+    'investor.profile.automation.saving': 'Saving…',
+    'investor.profile.automation.saved':
+        'Saved. Your settings apply to the next commitment.',
+    'investor.profile.automation.money_back': 'Get my money back',
+    'investor.profile.automation.money_back_help':
+        'If you switch off now, this is what comes back to your wallet.',
+    'investor.profile.automation.money_back_committed':
+        'Committed to raises not yet paid out',
+    'investor.profile.automation.money_back_notes': {
+        one: 'Still due on {count} note',
+        other: 'Still due on {count} notes',
+    },
+    'investor.profile.automation.money_back_by':
+        'All of it back by {date}, as the notes mature.',
+    'investor.profile.automation.recent': 'Automatic commitments',
+    'investor.profile.automation.recent_empty':
+        'None yet. They show here as soon as money is placed for you.',
+    'investor.profile.automation.standby': 'On standby',
+    'investor.profile.automation.standby_help':
+        'These raises are full. If an investor withdraws, your standby place is used first. Unused standby is released when the raise funds or closes.',
+    'investor.profile.automation.standby_line': '{amount} · placed {date}',
+    'investor.profile.automation.standby_cancel': 'Cancel',
+    'investor.profile.automation.standby_cancelling': 'Cancelling…',
+    'investor.profile.automation.recent_unknown': 'A raise',
     'investor.profile.automation.next': 'Choose a deal yourself',
     'investor.profile.statements.intro':
         'Download portfolio statements and tax summaries. Each is generated from your verified transaction history.',
@@ -5368,7 +7907,6 @@ const en = {
     'auditor.photos.add_unavailable': 'Capture unavailable',
     'auditor.checkin.position_unavailable': 'Position unavailable',
     'auditor.ledger.ingested': 'Received · not yet reviewed',
-    'auditor.jobs.map_approximate': 'Approximate positions',
     'auditor.reason.label': 'Reason',
     'auditor.reason.explanation_required': 'Factual explanation (required)',
     'auditor.reason.explanation_optional': 'Explanation (optional)',
@@ -5415,6 +7953,357 @@ const en = {
     'auditor.audit.amends':
         'This is a linked amendment of report {report}. That report remains unchanged.',
     'auditor.audit.open_original': 'Open the original',
+    'auditor.audit.guide.label': 'How to do this step',
+    'auditor.audit.guide.how_to': 'How to',
+    'auditor.audit.guide.part.do': 'Do',
+    'auditor.audit.guide.part.enter': 'Enter',
+    'auditor.audit.guide.part.upload': 'Upload',
+    'auditor.audit.guide.part.done': 'Done when',
+    'auditor.audit.guide.uploads_rule':
+        'Collect only what proves a figure: statements, invoices, receipts, contracts, loan agreements, certificates, minutes, audit reports, and premises and asset photos. Never collect staff names or personal details (the RSSB total page only, names covered), passwords or PINs, medical records, or anything about your other clients. Uploads are encrypted and seen only by you, the business and Rozine.',
+    'auditor.audit.guide.review.do':
+        'Read the business file before you go on site.',
+    'auditor.audit.guide.review.done':
+        'You have read the file. Continue to check in.',
+    'auditor.audit.guide.review.how':
+        'Open each document in the file and note what you need to see on site. Nothing is recorded in this step.',
+    'auditor.audit.guide.check_in.do':
+        'Check in at the business premises with the capture app.',
+    'auditor.audit.guide.check_in.enter':
+        'Nothing to type. Your position and the time come from your phone.',
+    'auditor.audit.guide.check_in.done':
+        'Your check-in has arrived and shows here.',
+    'auditor.audit.guide.check_in.how':
+        'Stand inside the premises, open the capture app, allow location and check in. A check-in with a weak location goes to review; carry on.',
+    'auditor.audit.guide.photos.do':
+        'Take every required site photo live in the capture app.',
+    'auditor.audit.guide.photos.upload':
+        'Live photos only. Gallery uploads are refused.',
+    'auditor.audit.guide.photos.done':
+        'Every required photo has arrived and has a title.',
+    'auditor.audit.guide.photos.how':
+        'Photograph the premises and the stock as the list asks. Each photo carries its own time and place. Add more photos only where they prove a figure.',
+    'auditor.audit.guide.ledger.do':
+        'Count the stock and enter the inventory value you counted.',
+    'auditor.audit.guide.ledger.enter':
+        'Inventory value in whole francs, for example 1250000.',
+    'auditor.audit.guide.ledger.upload':
+        'The original ledger as a PDF or CSV, up to 10 MB.',
+    'auditor.audit.guide.ledger.done':
+        'The ledger is attached and the difference from the reported figure is shown.',
+    'auditor.audit.guide.ledger.how':
+        'Count what is on the shelves, add up its value and type the total. Then attach the ledger the business keeps. A scan without text is marked for manual review.',
+    'auditor.audit.guide.statements.do':
+        'Read what the bank, MoMo and POS statements on file report for the month.',
+    'auditor.audit.guide.statements.done':
+        'You have read money in, money out and the net for the month.',
+    'auditor.audit.guide.statements.how':
+        'Open each statement to see where a figure comes from. Nothing is typed here; the figures come from the statements.',
+    'auditor.audit.guide.count.do':
+        'Tick the proof you actually saw, then enter what you observed.',
+    'auditor.audit.guide.count.enter':
+        'Cash on hand in whole francs and the stock units you counted. For example 450000 and 120.',
+    'auditor.audit.guide.count.done':
+        'Every figure is entered and every listed proof is ticked.',
+    'auditor.audit.guide.count.how':
+        'Count the cash and the stock yourself. Each figure is compared to the statements on file; nothing here comes from the business.',
+    'auditor.audit.guide.cash_sales.do':
+        'Record the cash sales this month that were never paid into a bank or mobile-money account.',
+    'auditor.audit.guide.cash_sales.enter':
+        'One amount in whole francs. For example 15000. Enter 0 if every sale was deposited.',
+    'auditor.audit.guide.cash_sales.done':
+        'An amount is entered, even if it is 0.',
+    'auditor.audit.guide.cash_sales.how':
+        'Compare the sales book and receipts with the deposits on the statements. Cash kept back for change or spent before banking counts as not deposited.',
+    'auditor.audit.guide.costs.do':
+        'Sort this month’s costs into the six categories.',
+    'auditor.audit.guide.costs.enter':
+        'An amount in whole francs for each category: stock, staff, premises, transport, taxes and other. For example stock 400000. Enter 0 where there was no cost.',
+    'auditor.audit.guide.costs.done':
+        'Every category has an amount, even if it is 0.',
+    'auditor.audit.guide.costs.how':
+        'Use the invoices, receipts and statement payments for the month. Put each cost in one category only; anything that fits none goes under Other.',
+    'auditor.audit.guide.history.do':
+        'Compare each month of the verified history with the business’s statements.',
+    'auditor.audit.guide.history.done':
+        'You ticked that every month matches the statements.',
+    'auditor.audit.guide.history.how':
+        'Open the statements for a month, check the money in and out against the row, and move on. Raise anything that does not match with the business before you tick.',
+    'auditor.audit.guide.premises.do':
+        'Say who holds the premises and list the business’s main assets.',
+    'auditor.audit.guide.premises.enter':
+        'Owned, rented or shared, then each main asset with an estimated value in whole francs. For example Delivery motorbike, 1800000.',
+    'auditor.audit.guide.premises.done':
+        'Who holds the premises is chosen. Assets are optional; list at most 10.',
+    'auditor.audit.guide.premises.how':
+        'Ask for the title deed or the lease. Walk the premises and list only what the business uses to trade, such as vehicles, machines and cold rooms.',
+    'auditor.audit.guide.people.do':
+        'Check the identity of every director and owner, and confirm the management profiles.',
+    'auditor.audit.guide.people.done': 'Both checks are ticked.',
+    'auditor.audit.guide.people.how':
+        'Compare each person’s ID with the RDB register extract. Confirm that the management profiles the business gave match the people you met.',
+    'auditor.audit.guide.registration.do':
+        'Check the registration certificate and record the tax clearance expiry date.',
+    'auditor.audit.guide.registration.enter':
+        'The tax clearance expiry date as written on the certificate. For example 31 March 2027.',
+    'auditor.audit.guide.registration.done':
+        'The certificate is ticked as checked and a date is entered.',
+    'auditor.audit.guide.registration.how':
+        'The company name and code on the RDB certificate must match the business’s record. Read the expiry from the RRA tax clearance certificate.',
+    'auditor.audit.guide.trading.do':
+        'Record the month the business started trading.',
+    'auditor.audit.guide.trading.enter':
+        'A month and year. For example June 2021.',
+    'auditor.audit.guide.trading.done': 'A month is entered.',
+    'auditor.audit.guide.trading.how':
+        'Use the earliest invoice, statement or trading licence you can see, not the registration date if trading began later.',
+    'auditor.audit.guide.available.do':
+        'Ask to see every cash box, bank and mobile-money balance the business could pay from today.',
+    'auditor.audit.guide.available.enter':
+        'The total available now, in whole francs.',
+    'auditor.audit.guide.available.done':
+        'Every proof you saw is ticked and the total is entered.',
+    'auditor.audit.guide.available.how':
+        'Count cash yourself and read balances on the live app or a same-day statement, not a printout from earlier.',
+    'auditor.audit.guide.reason.do':
+        'Ask why the repayment is late and pick the one reason that fits best.',
+    'auditor.audit.guide.reason.enter':
+        'One reason from the list, and a short note if it is Other.',
+    'auditor.audit.guide.reason.done': 'A reason is chosen.',
+    'auditor.audit.guide.reason.how':
+        'Record what you were told and saw. Do not agree a plan, a new date or any discount: nothing is negotiated on this visit.',
+    'auditor.audit.guide.drawings.do':
+        'Record what the owners took out of the business this month.',
+    'auditor.audit.guide.drawings.enter':
+        'One amount in whole francs. For example 150000. Enter 0 if nothing was taken.',
+    'auditor.audit.guide.drawings.done':
+        'An amount is entered, even if it is 0.',
+    'auditor.audit.guide.drawings.how':
+        'Look for transfers and cash taken by the owners in the statements and the cash book. Count salaries paid to owners only if they are not on the payroll.',
+    'auditor.audit.guide.loans.do':
+        'List every loan the business owes anyone other than Rozine.',
+    'auditor.audit.guide.loans.enter':
+        'For each loan: who lent it, what is still owed and the monthly payment, in whole francs. For example Bank of Kigali, 2400000 and 200000.',
+    'auditor.audit.guide.loans.done':
+        'Each loan has a lender and the amount still owed. A business with no other loans continues with an empty list.',
+    'auditor.audit.guide.loans.how':
+        'Ask the owner and check the statements for regular repayments. Read the figures from the loan agreement or the lender’s latest statement.',
+    'auditor.audit.guide.differences.do':
+        'Give each cause of the cash difference an amount until nothing is left to explain.',
+    'auditor.audit.guide.differences.enter':
+        'Whole francs per cause. For example 20000 for personal spending and 6000 for an entry error.',
+    'auditor.audit.guide.differences.done':
+        'The amounts add up to the whole difference, to the franc. A month with no difference has nothing to explain.',
+    'auditor.audit.guide.differences.how':
+        'Ask the owner about each gap and check it against the ledger or receipts. Use only the causes listed; the amounts are sealed with the cash finding.',
+    'auditor.differences.title': 'Explain the difference',
+    'auditor.differences.lead':
+        'Split the gap between the cash counted and what the statements report across its causes, to the franc.',
+    'auditor.differences.lead_none':
+        'The cash counted matches the statements, so there is nothing to explain.',
+    'auditor.differences.reported': 'Statements',
+    'auditor.differences.observed': 'Counted',
+    'auditor.differences.difference': 'Difference',
+    'auditor.differences.unavailable': 'Unavailable',
+    'auditor.differences.lead_declared':
+        'Split the gaps in cash, costs and owner drawings across their causes, to the franc.',
+    'auditor.differences.lead_none_declared':
+        'Cash, costs and owner drawings all match, so there is nothing to explain.',
+    'auditor.differences.parts': 'Also to explain',
+    'auditor.differences.part.costs':
+        'Costs: declared {declared}, verified {verified}',
+    'auditor.differences.part.drawings':
+        'Owner drawings: declared {declared}, verified {verified}',
+    'auditor.differences.not_recorded': 'not recorded',
+    'auditor.differences.total': 'Total to explain',
+    'auditor.differences.causes': 'Causes',
+    'auditor.differences.amount': 'Amount for {cause}',
+    'auditor.differences.balanced': 'The whole difference is explained.',
+    'auditor.differences.left': '{amount} still to explain.',
+    'auditor.differences.over':
+        '{amount} more than the difference. Lower an amount.',
+    'auditor.differences.cause.unrecorded_sales': 'Sales not recorded',
+    'auditor.differences.cause.unproven_expense': 'Expense without proof',
+    'auditor.differences.cause.personal_spending':
+        'Personal spending from the business',
+    'auditor.differences.cause.wrong_month': 'Recorded in the wrong month',
+    'auditor.differences.cause.entry_error': 'Entry error',
+    'auditor.differences.cause.counted_twice': 'Counted twice',
+    'auditor.cash_sales.title': 'Cash sales not deposited',
+    'auditor.cash_sales.lead':
+        'Cash taken this month that never reached a bank or mobile-money account, from the sales book and receipts.',
+    'auditor.cash_sales.amount': 'Not deposited this month',
+    'auditor.cash_sales.hint': 'Enter 0 if every cash sale was deposited.',
+    'auditor.costs.title': 'Costs',
+    'auditor.costs.lead':
+        'This month’s costs in the six categories the business also uses for its monthly figures.',
+    'auditor.costs.category.stock': 'Stock and supplies',
+    'auditor.costs.category.staff': 'Staff',
+    'auditor.costs.category.premises': 'Premises',
+    'auditor.costs.category.transport': 'Transport',
+    'auditor.costs.category.taxes': 'Taxes and fees',
+    'auditor.costs.category.other': 'Other',
+    'auditor.costs.declared': 'Declared {amount}',
+    'auditor.costs.declared_total': 'Business declared',
+    'auditor.costs.verified_gap': 'Difference from the declaration',
+    'auditor.costs.use_declared': 'Start from the declared figures',
+    'auditor.costs.declared_hint':
+        'The business declared these figures for the month. Check each one against the statements and receipts and correct it; any difference is explained in step 9.',
+    'auditor.costs.not_declared':
+        'The business has not sent its figures for this month, so there is nothing to compare.',
+    'auditor.costs.total': 'Total costs',
+    'auditor.costs.hint': 'Enter 0 for a category with no cost this month.',
+    'auditor.history.title': 'Trading history',
+    'auditor.history.lead':
+        'The verified money in and out for the last {count} months, newest first.',
+    'auditor.history.none': 'No verified history is on file yet.',
+    'auditor.history.month': 'Month',
+    'auditor.history.in': 'Money in (RWF)',
+    'auditor.history.out': 'Money out (RWF)',
+    'auditor.history.checked':
+        'I compared every month with the statements and they match.',
+    'auditor.premises.title': 'Premises and assets',
+    'auditor.premises.lead':
+        'Who holds the premises, and the main assets the business trades with.',
+    'auditor.premises.tenure': 'The premises are',
+    'auditor.premises.tenure.owned': 'Owned by the business',
+    'auditor.premises.tenure.rented': 'Rented',
+    'auditor.premises.tenure.shared': 'Shared with another business',
+    'auditor.premises.assets': 'Main assets',
+    'auditor.premises.none':
+        'No assets listed. Continue if the business trades without any.',
+    'auditor.premises.item': 'Asset {number}',
+    'auditor.premises.asset': 'What it is',
+    'auditor.premises.value': 'Estimated value (RWF)',
+    'auditor.premises.remove': 'Remove asset {number}',
+    'auditor.premises.add': 'Add an asset',
+    'auditor.people.title': 'Directors, owners and managers',
+    'auditor.people.lead':
+        'Check who owns and runs the business before it lists for the first time.',
+    'auditor.people.owners_confirmed':
+        'I checked the ID of every director and owner against the RDB register.',
+    'auditor.people.management_confirmed':
+        'The management profiles match the people I met.',
+    'auditor.registration.title': 'Registration and tax',
+    'auditor.registration.lead':
+        'The RDB certificate and the RRA tax clearance, as you saw them.',
+    'auditor.registration.confirmed':
+        'The RDB certificate matches the business’s name and code.',
+    'auditor.registration.no_tax':
+        'The business has no tax clearance certificate',
+    'auditor.registration.tax': 'Tax clearance expires',
+    'auditor.trading.title': 'Date trading started',
+    'auditor.trading.lead':
+        'The month the business began trading, from its earliest records.',
+    'auditor.trading.since': 'Trading since',
+    'auditor.available.title': 'Money available now',
+    'auditor.available.lead':
+        'The repayment is 7 days late. Record what the business could pay with today.',
+    'auditor.available.proofs': 'Proof seen',
+    'auditor.available.amount': 'Available now',
+    'auditor.available.hint':
+        'Cash on hand plus bank and mobile-money balances. Enter 0 if there is none.',
+    'auditor.late_reason.title': 'Why it is late',
+    'auditor.late_reason.lead':
+        'Choose the reason that fits best. Nothing is negotiated on this visit.',
+    'auditor.late_reason.option.sales_fell': 'Sales fell',
+    'auditor.late_reason.option.customers_owe': 'Customers have not paid',
+    'auditor.late_reason.option.unexpected_cost': 'An unexpected cost',
+    'auditor.late_reason.option.stock_bought': 'Money went on stock',
+    'auditor.late_reason.option.owner_away': 'Owner away or unwell',
+    'auditor.late_reason.option.trading_stopped': 'Trading has stopped',
+    'auditor.late_reason.option.other': 'Other',
+    'auditor.late_reason.note': 'Note (optional)',
+    'auditor.late_reason.note_required': 'Say what happened',
+    'auditor.drawings.title': 'Owner drawings',
+    'auditor.drawings.lead':
+        'What the owners took out of the business this month, from the statements and the cash book.',
+    'auditor.drawings.amount': 'Taken by the owners this month',
+    'auditor.drawings.declared': 'Business declared {amount} paid to owners.',
+    'auditor.drawings.use_declared': 'Start from the declared figure',
+    'auditor.drawings.declared_hint':
+        'Check it against the statements and cash book and correct it; any difference is explained in step 9.',
+    'auditor.drawings.not_declared':
+        'The business has not sent its figures for this month, so there is nothing to compare.',
+    'auditor.drawings.hint': 'Enter 0 if the owners took nothing.',
+    'auditor.loans.title': 'Other loans',
+    'auditor.loans.lead':
+        'Every loan the business owes anyone other than Rozine, from the agreement or the lender’s statement.',
+    'auditor.loans.none':
+        'No other loans recorded. Continue if the business owes no one else.',
+    'auditor.loans.item': 'Loan {number}',
+    'auditor.loans.lender': 'Lender',
+    'auditor.loans.outstanding': 'Still owed (RWF)',
+    'auditor.loans.monthly_payment': 'Monthly payment (RWF)',
+    'auditor.loans.remove': 'Remove loan {number}',
+    'auditor.loans.add': 'Add a loan',
+    'auditor.audit.guide.staff.do':
+        'Record how many people the business employs, from the RSSB declaration.',
+    'auditor.audit.guide.staff.enter':
+        'One whole number. For example 6. Enter 0 if no one is employed.',
+    'auditor.audit.guide.staff.done':
+        'A number is entered and the RSSB total page is checked.',
+    'auditor.audit.guide.staff.how':
+        'Ask for the latest RSSB declaration and read the total from its summary page. Ask the owner to cover the names; Rozine never collects employee details.',
+    'auditor.audit.guide.expiries.do':
+        'Record when the tax and RSSB clearance certificates expire.',
+    'auditor.audit.guide.expiries.enter':
+        'Two dates, as printed on each certificate. For example 31/03/2027.',
+    'auditor.audit.guide.expiries.done':
+        'Both dates are entered, even if one has already passed.',
+    'auditor.audit.guide.expiries.how':
+        'Read each date from the certificate itself, not from what the owner says. An expired certificate is recorded as you saw it.',
+    'auditor.audit.guide.loan_use.do':
+        'Say how the Rozine loan money was used this month.',
+    'auditor.audit.guide.loan_use.enter':
+        'Choose as planned, partly or not as planned. Anything but as planned needs one line, for example: Part paid the October rent.',
+    'auditor.audit.guide.loan_use.done':
+        'An answer is chosen, with a line saying where the money went if it was not as planned.',
+    'auditor.audit.guide.loan_use.how':
+        'Compare what the money paid for with the use stated in the prospectus. Check receipts or statements for the larger payments.',
+    'auditor.audit.guide.changes.do':
+        'Ask about four changes since the last visit.',
+    'auditor.audit.guide.changes.enter':
+        'Yes or no for each: a new loan, a director change, an ownership change, a legal claim.',
+    'auditor.audit.guide.changes.done': 'Every question has a yes or no.',
+    'auditor.audit.guide.changes.how':
+        'Ask the owner each question plainly and check the registry extract or loan papers where you can. A yes is sealed with the report.',
+    'auditor.staff.title': 'Staff count',
+    'auditor.staff.lead':
+        'How many people the business employs, read from the RSSB total page.',
+    'auditor.staff.count': 'People employed',
+    'auditor.staff.rssb_checked':
+        'I checked this against the RSSB total page, with the names covered.',
+    'auditor.expiries.title': 'Tax and RSSB expiry dates',
+    'auditor.expiries.lead':
+        'The expiry date printed on each clearance certificate.',
+    'auditor.expiries.tax': 'Tax clearance expires',
+    'auditor.expiries.rssb': 'RSSB clearance expires',
+    'auditor.loan_use.title': 'Use of the loan money',
+    'auditor.loan_use.lead':
+        'Whether the Rozine loan money went where the prospectus said.',
+    'auditor.loan_use.option.as_planned': 'As planned',
+    'auditor.loan_use.option.partly': 'Partly as planned',
+    'auditor.loan_use.option.not_as_planned': 'Not as planned',
+    'auditor.loan_use.note': 'Note (optional)',
+    'auditor.loan_use.note_required': 'Where did the money go?',
+    'auditor.changes.title': 'Changes',
+    'auditor.changes.lead': 'Has any of these changed since the last visit?',
+    'auditor.changes.kind.new_debt': 'A new loan or debt',
+    'auditor.changes.kind.director_change': 'A change of director',
+    'auditor.changes.kind.ownership_change':
+        'A change of owners or shareholders',
+    'auditor.changes.kind.legal_claim': 'A legal claim against the business',
+    'auditor.changes.yes': 'Yes',
+    'auditor.changes.no': 'No',
+    'auditor.audit.guide.seal.do':
+        'Check the result, then seal with your authenticator code.',
+    'auditor.audit.guide.seal.enter':
+        'The six-digit code from your authenticator app.',
+    'auditor.audit.guide.seal.done':
+        'Every earlier step is complete. Seal stays off until then.',
+    'auditor.audit.guide.seal.how':
+        'Read the findings once more. When you seal, the report is fixed under your licence and the business has 24 hours to dispute it.',
     'auditor.receipt.title': 'Conflict recorded',
     'auditor.receipt.body.reassignment_pending':
         'Your conflict has been recorded. Work on this assignment is stopped while Audit Operations arranges reassignment.',
@@ -5655,6 +8544,8 @@ const en = {
         "Investors have already committed to this raise, so it can't be cancelled here. Their commitments have to be settled first.",
     'settlement.refusal.CAMPAIGN_FUNDED':
         "This raise is funded and awaiting disbursement, so it can't be cancelled.",
+    'settlement.refusal.COMMITMENT_WITHDRAWN':
+        "You've already withdrawn this commitment. Its amount is back in Available.",
     'settlement.refusal.NOTE_INELIGIBLE': "This note isn't eligible right now.",
     'settlement.refusal.DISCLOSURE_STALE':
         'The disclosure changed. Read the current version and acknowledge it again.',
@@ -5757,11 +8648,8 @@ const en = {
     'investor.wallet.c3.no_policy':
         "Deposits aren't available yet: no deposit policy has been set.",
     'investor.wallet.c3.credited_on_success': 'Credited once confirmed',
-    'investor.wallet.c3.policy_synthetic':
-        'Synthetic deposit policy {version} — preview figures, not live policy.',
-    'investor.wallet.c3.policy': 'Deposit policy {version}.',
-    'investor.wallet.c3.policy_minimum': 'Minimum {amount}.',
-    'investor.wallet.c3.policy_maximum': 'Maximum {amount}.',
+    'investor.wallet.c3.policy_minimum': 'Minimum {amount}',
+    'investor.wallet.c3.policy_maximum': 'Maximum {amount}',
     'investor.wallet.c3.deposit_between':
         'Enter an amount between {minimum} and {maximum}.',
     'investor.wallet.c3.deposit_at_least': 'Enter at least {amount}.',
@@ -5815,8 +8703,19 @@ const en = {
         'The payment was confirmed as not completed. Nothing was credited.',
     'investor.wallet.c3.credit_receipt': 'Credit receipt',
     'investor.wallet.c3.funding': 'Move money',
-    'investor.wallet.c3.withdraw_unavailable':
-        "Withdrawals aren't open on this account yet. They need a verified payout account under Profile → Linked accounts, and open once the account is cleared for money movement.",
+    'investor.wallet.c3.withdraw_needs_account':
+        "Withdrawals aren't open yet: this account has no verified payout account. Link one in your own name, then Rozine opens withdrawals once the account is cleared for money movement.",
+    'investor.wallet.c3.withdraw_not_cleared':
+        "Your payout account is verified. Withdrawals open once Rozine clears this account for money movement; you don't need to do anything else.",
+    'investor.wallet.c3.withdraw_linking_closed':
+        "Withdrawals aren't open yet. Rozine hasn't opened payout accounts for this wallet, so there is nothing to link or do now. Your balance stays safe here until it does.",
+    'investor.wallet.c3.withdraw_not_allowed':
+        'Your payout account is verified, but withdrawals from this wallet are not open to you right now. Contact Rozine support if you need to withdraw.',
+    'investor.wallet.c3.withdraw_link_account': 'Go to Linked accounts',
+    'investor.wallet.c3.withdraw_at_least': 'Minimum {amount}.',
+    'investor.wallet.c3.withdraw_at_most': 'Maximum {amount} at a time.',
+    'investor.wallet.c3.withdraw_over_available':
+        'More than your available {amount}.',
     'investor.wallet.c3.withdraw_available': 'Available to withdraw: {amount}',
     'investor.wallet.c3.provider_charge': 'Provider charge',
     'investor.wallet.c3.withdraw_terms':
@@ -5837,6 +8736,9 @@ const en = {
     'investor.wallet.c3.settled_receipt.WITHDRAWAL_RETURNED': 'Return receipt',
     'investor.wallet.c3.entry.withdrawal_in': 'Returned from {counterparty}',
     'investor.wallet.c3.entry.withdrawal_out': 'Withdrawal · {counterparty}',
+    'investor.wallet.c3.entry.resale_out': 'Market purchase · {counterparty}',
+    'investor.wallet.c3.entry.resale_in': 'Market sale · {counterparty}',
+    'investor.wallet.c3.entry.repayment_in': 'Repayment · {counterparty}',
     'business.publish.intro':
         "{title} goes live for investors once every step below is met. Publishing uses the signatures you gave at Review, so there's nothing more to sign here.",
     'business.publish.release.awaiting':
@@ -5895,6 +8797,19 @@ const en = {
     'business.publish.published.disclosure': 'Fee disclosure',
     'business.publish.published.campaign': 'View campaign',
     'business.publish.published.home': 'Back to Home',
+    'business.publish.scheduled.title': 'Scheduled to open',
+    'business.publish.scheduled.body':
+        '{title} opens to investors as soon as automatic-investing money for {pct}% of its target is ready. Raises open in the order they were approved.',
+    'business.publish.scheduled.refresh':
+        'Your raise has waited 14 days. Upload your latest month of statements so its coverage is checked again. There is no visit and no fee.',
+    'business.publish.scheduled.ready': 'Investor money ready',
+    'business.publish.scheduled.ready_of': '{ready}% of {needed}% needed',
+    'business.publish.scheduled.expected': 'Expected to open',
+    'business.publish.scheduled.expected_unknown': 'Not known yet',
+    'business.publish.scheduled.position': 'Place in line',
+    'business.publish.scheduled.since': 'Scheduled',
+    'business.publish.scheduled.note':
+        'Once it opens, your raise runs for 30 days from that day. We check every few minutes and update the date daily.',
     'business.campaign.investors.title': 'Investors',
     'business.campaign.investors.all': 'View all {count} ›',
     'business.campaign.investors.fewer': 'Show fewer',
@@ -5926,6 +8841,7 @@ const en = {
     'business.campaign.state.sold_out_pending_settlement': 'Fully committed',
     'business.campaign.state.inventory_unavailable': 'No notes available',
     'business.campaign.state.closing_pending_settlement': 'Closing',
+    'business.campaign.state.repaid': 'Repaid in full',
     'business.campaign.state.unavailable': 'Status unavailable',
     'business.campaign.lifecycle.live': 'Raising · live',
     'business.campaign.lifecycle.fully_reserved': 'Raising · fully reserved',
@@ -5979,6 +8895,8 @@ const en = {
     'business.campaign.closing.in_flight.unknown':
         "The payment's outcome hasn't been confirmed yet. Nothing is final until it is; we'll show it here once it's confirmed.",
     'business.campaign.disbursed': '{amount} was disbursed to {destination}.',
+    'business.campaign.raised_gross': 'Raised',
+    'business.campaign.platform_fee': 'Platform fee (3%)',
     'business.campaign.disbursed_amount': 'Disbursed',
     'business.campaign.destination': 'To',
     'business.campaign.effective_at': 'Effective',
@@ -6137,6 +9055,37 @@ const en = {
     'admin.applications.release.cause.RELEASE_CHECK_NOT_COMPLETED':
         "This check couldn't be completed.",
     'admin.applications.release.cause.other': "This check didn't pass.",
+    'admin.applications.release.gate_state.waiting': 'Not checked',
+    'admin.applications.release.cause.waiting':
+        'Not checked until the {check} check passes.',
+    'admin.applications.release.blocked_next':
+        "The business sees the same reason on its Publish page. Once it's fixed, the checks run again and Release appears here.",
+    'admin.applications.release.next.ENGINE_GATE_FAILED':
+        "The business's latest figures no longer support this note. The business gets a new quote and signs again.",
+    'admin.applications.release.next.AUTHORITY_CHANGED':
+        'The business signs again under its current signing mandate.',
+    'admin.applications.release.next.MANDATE_UNVERIFIED':
+        "The business's signing mandate needs verifying. Check it on the business profile.",
+    'admin.applications.release.next.REPORT_NOT_CURRENT':
+        'A new listing audit has to be sealed before release.',
+    'admin.applications.release.next.EXPOSURE_RESERVATION_REQUIRED':
+        'The business submits the application again, which reserves its borrowing.',
+    'admin.applications.release.next.SIGNATURES_REQUIRED':
+        'The remaining signatories sign at Review on the business account.',
+    'admin.applications.release.next.STAFF_RELEASE_REQUIRED':
+        'The business signed again after the release. Check the new terms, then release again.',
+    'admin.applications.release.next.TERMS_CHANGED':
+        'The business accepts the current terms and signs again.',
+    'admin.applications.release.next.FEE_DISCLOSURE_CHANGED':
+        'The business reads the current fee disclosure and signs again.',
+    'admin.applications.release.next.QUOTE_STALE':
+        'The business refreshes its quote and signs again.',
+    'admin.applications.release.next.RESTRICTION_ACTIVE':
+        "Review the restriction on the business profile. Release waits until it's lifted.",
+    'admin.applications.release.next.RELEASE_CHECK_NOT_COMPLETED':
+        'The check stopped before it finished. Open the application again to rerun it, and tell engineering if it keeps stopping.',
+    'admin.applications.release.next.other':
+        'Open the business profile to see what changed. The code on hover helps engineering trace it.',
     'admin.applications.release.blocked':
         "A check failed, so this application can't be released. Release never overrides a failed check.",
     'admin.applications.release.receipt': 'Release receipt',
@@ -6213,6 +9162,8 @@ const en = {
     'investor.deal.cap.none': "You can't take any more notes here: {reason}.",
     'investor.deal.cap.reason.raise_cap':
         'your single-investor limit for this raise',
+    'investor.deal.cap.reason.raise_cap_institution':
+        "your institution's limit for this raise",
     'investor.deal.cap.reason.availability':
         "that's every note still available",
     'investor.deal.cap.reason.restriction': 'a restriction applies',
@@ -6231,7 +9182,7 @@ const en = {
     'investor.checkout.c3.held_amount': 'Held from Available',
     'investor.checkout.c3.release': 'Release these notes',
     'investor.checkout.c3.confirm_fine_print':
-        "Confirming commits your held amount. A confirmed commitment is final and can't be cancelled. If the raise doesn't fill, your money comes back to your wallet.",
+        "Paying commits your held amount. You can withdraw it for a full refund until the raise reaches 100%. If the raise doesn't fill, your money comes back to your wallet.",
     'investor.checkout.c3.at_maturity': {
         one: 'Back over {count} month',
         other: 'Back over {count} months',
@@ -6261,6 +9212,12 @@ const en = {
         'Application approved',
     'investor.notices.business.application_approved.body':
         '{title} is approved for {amount} over {months} months. Review and sign to publish the raise.',
+    'investor.notices.business.application_closed.title': 'Application closed',
+    'investor.notices.business.application_closed.body':
+        '{title} for {amount} closed because its offer can no longer be approved. Start a new application to get a current offer.',
+    'investor.notices.business.repayment_received.title': 'Repayment received',
+    'investor.notices.business.repayment_received.body':
+        '{amount} was paid from your wallet to {title}, instalment {instalments}.',
     'investor.notices.business.withdrawal_sent.title': 'Withdrawal sent',
     'investor.notices.business.withdrawal_sent.body':
         '{amount} was sent to {account}.',
@@ -6285,6 +9242,10 @@ const en = {
         'Rozine reminds you that the {month} audit for {business} is due by {date}.',
     'investor.notices.auditor.report_reminder.body_flash':
         'Rozine reminds you that the Flash Audit for {business} is due by {date}.',
+    'investor.notices.support.complaint_acknowledged.title':
+        'Rozine received your complaint',
+    'investor.notices.support.complaint_acknowledged.body':
+        'We have received complaint {reference} and are looking into it. We aim to resolve it within 48 hours.',
     'investor.notices.support.complaint_answered.title':
         'Rozine answered your complaint',
     'investor.notices.support.complaint_answered.body':
@@ -6317,24 +9278,103 @@ const en = {
         'Flash audit at {business}, {location}. Accept by {time}.',
     'investor.notices.auditor.job_offered.body_routine':
         'Routine audit at {business}, {location}. Accept by {time}.',
+    'investor.notices.auditor.job_offered.body_statement_review':
+        'Statement review for {business}, {location}. Accept by {time}.',
+    'investor.notices.auditor.job_offered.type.flash': 'Flash audit',
+    'investor.notices.auditor.job_offered.type.routine': 'Routine audit',
+    'investor.notices.auditor.job_offered.type.statement_review':
+        'Statement review',
+    'investor.notices.auditor.job_offered.accepted':
+        '{job} at {business}, {location}. You accepted it.',
+    'investor.notices.auditor.job_offered.declined':
+        '{job} at {business}, {location}. You declined it.',
+    'investor.notices.auditor.job_offered.expired':
+        '{job} at {business}, {location}. The offer expired.',
+    'investor.notices.auditor.job_offered.withdrawn':
+        '{job} at {business}, {location}. The offer was withdrawn.',
     'investor.notices.business.report_sealed.title':
-        'Audit report ready for your approval',
+        'Audit report ready for review',
     'investor.notices.business.report_sealed.body':
-        '{auditor} sealed your audit report. Review it, then co-sign or dispute it.',
+        '{auditor} sealed your audit report. Review it, and dispute it if something is wrong.',
     'investor.notices.business.report_sealed.body_due':
-        '{auditor} sealed your audit report. Co-sign or dispute it by {time}.',
+        '{auditor} sealed your audit report. Dispute it by {time} if something is wrong.',
     'investor.notices.business.report_review_closing.title':
         'Review window closing',
     'investor.notices.business.report_review_closing.body':
-        'Your window to co-sign or dispute the audit report closes at {time}. If you do nothing, it is published as sealed.',
+        'Your window to dispute the audit report closes at {time}. If you do nothing, it is published as sealed.',
     'investor.notices.business.reporting_window_open.title':
         'Monthly audit open',
     'investor.notices.business.reporting_window_open.body':
-        "Your {month} audit has started. Have the month's statements and records ready so your Audit Partner can verify them and seal the audit report by {date}. You then co-sign it or raise a dispute.",
+        "Your {month} audit has started. Have the month's statements and records ready so your Audit Partner can verify them and seal the audit report by {date}. You then review it and can raise a dispute.",
+    'investor.notices.business.readiness_stage_changed.title':
+        'Readiness stage changed',
+    'investor.notices.business.readiness_stage_changed.body':
+        'Your {month} report moved you from {previous} to {stage}.',
+    'investor.notices.business.readiness_requirement_due.title':
+        'New readiness requirement',
+    'investor.notices.business.readiness_requirement_due.body':
+        '{requirement} now applies to your business. Meet it by {date}.',
+    'investor.notices.business.readiness_requirement_closing.title':
+        'Requirement due soon',
+    'investor.notices.business.readiness_requirement_closing.body':
+        '{requirement} is due by {date}. Your CPA confirms it at the next visit.',
+    'investor.notices.business.readiness_requirement_overdue.title':
+        'Requirement overdue',
+    'investor.notices.business.readiness_requirement_overdue.body':
+        '{requirement} was due on {date}. Your next raise waits until it is met.',
+    'investor.notices.business.visit_ready_open.title':
+        'Get ready for this month’s visit',
+    'investor.notices.business.visit_ready_open.body':
+        'Your repayment is due on {date}. Your Audit Partner will ask for {items} things on this month’s visit; the checklist on your Repayments page says what each one is and where to get it.',
+    'investor.notices.business.visit_ready_reminder.title':
+        'Visit checklist not finished',
+    'investor.notices.business.visit_ready_reminder.body':
+        '{open} of {items} checklist items are still not ticked for the repayment due on {date}. Tick each one off when it is ready for your Audit Partner’s visit.',
     'investor.notices.business.raise_expired.title':
         'Raise closed without full funding',
     'investor.notices.business.raise_expired.body':
         '{title} closed at its deadline with {committed} of {target} committed. Investors were refunded and no fee was charged.',
+    'investor.notices.market.units_bought.title': 'Units bought',
+    'investor.notices.market.units_bought.body': {
+        one: 'You bought {count} note of {title} on the market for {amount}.',
+        other: 'You bought {count} notes of {title} on the market for {amount}.',
+    },
+    'investor.notices.market.units_sold.title': 'Units sold',
+    'investor.notices.market.units_sold.body': {
+        one: 'Your {count} note of {title} sold. {amount} reached your wallet after the {fee} resale fee.',
+        other: 'Your {count} notes of {title} sold. {amount} reached your wallet after the {fee} resale fee.',
+    },
+    'investor.notices.market.listing_cancelled.title': 'Listing cancelled',
+    'investor.notices.market.listing_cancelled.body': {
+        one: 'Rozine cancelled your listing of {count} note of {title}. Reason: {reason}',
+        other: 'Rozine cancelled your listing of {count} notes of {title}. Reason: {reason}',
+    },
+    'investor.notices.market.listing_cancelled.body_halt': {
+        one: 'Resale of {title} is halted, so your listing of {count} note was cancelled. Reason: {reason}',
+        other: 'Resale of {title} is halted, so your listing of {count} notes was cancelled. Reason: {reason}',
+    },
+    'investor.notices.market.listing_cancelled.body_halt_market': {
+        one: 'The resale market is halted, so your listing of {count} note of {title} was cancelled. Reason: {reason}',
+        other: 'The resale market is halted, so your listing of {count} notes of {title} was cancelled. Reason: {reason}',
+    },
+    'investor.notices.market.reservation_released.title':
+        'Reservation released',
+    'investor.notices.market.reservation_released.body': {
+        one: 'Resale of {title} is halted, so your reservation of {count} note ended. Its cash is back in your wallet. Reason: {reason}',
+        other: 'Resale of {title} is halted, so your reservation of {count} notes ended. Its cash is back in your wallet. Reason: {reason}',
+    },
+    'investor.notices.market.reservation_released.body_market': {
+        one: 'The resale market is halted, so your reservation of {count} note of {title} ended. Its cash is back in your wallet. Reason: {reason}',
+        other: 'The resale market is halted, so your reservation of {count} notes of {title} ended. Its cash is back in your wallet. Reason: {reason}',
+    },
+    'investor.notices.market.resale_reopened.title': 'Resale reopened',
+    'investor.notices.market.resale_reopened.body':
+        'Resale of {title} has reopened. Reason: {reason}',
+    'investor.notices.market.resale_reopened.body_market':
+        'The resale market has reopened. Reason: {reason}',
+    'investor.notices.wallet.payout_received.title': 'Payout received',
+    'investor.notices.wallet.payout_received.body':
+        '{net} reached your wallet from {title}, instalment {instalments}: {gross} less the {fee} earnings fee.',
     'investor.notices.wallet.deposit_received.title': 'Deposit received',
     'investor.notices.wallet.deposit_received.body':
         '{amount} is now in your wallet.',
@@ -6348,22 +9388,69 @@ const en = {
     'investor.notices.primary.refunded.body':
         'The {business} raise closed without reaching its target. {amount} is back in your wallet, with no fee.',
     'investor.notices.primary.raise_funded.title': 'Raise funded',
-    'investor.notices.primary.raise_funded.body':
-        'The {business} raise is fully funded. Your {amount} for {units} notes is set aside until the funds are sent.',
+    'investor.notices.primary.raise_funded.body': {
+        one: 'The {business} raise is fully funded. Your {amount} for {count} note is set aside until the funds are sent.',
+        other: 'The {business} raise is fully funded. Your {amount} for {count} notes is set aside until the funds are sent.',
+    },
     'investor.notices.primary.commitment_confirmed.title': 'Purchase confirmed',
-    'investor.notices.primary.commitment_confirmed.body':
-        'You committed {amount} to {business} for {units} notes, at a {rate}% earnings fee. Reference {reference}.',
+    'investor.notices.primary.commitment_confirmed.body': {
+        one: 'You committed {amount} to {business} for {count} note, at a {rate}% earnings fee. Reference {reference}.',
+        other: 'You committed {amount} to {business} for {count} notes, at a {rate}% earnings fee. Reference {reference}.',
+    },
+    'investor.notices.primary.automatic_commitment.title':
+        'Automatic commitment',
+    'investor.notices.primary.automatic_commitment.body': {
+        one: 'Automatic investing committed {amount} to {business} ({label}, {term} months, {rate}%) for {count} note. You can withdraw it within 12 hours.',
+        other: 'Automatic investing committed {amount} to {business} ({label}, {term} months, {rate}%) for {count} notes. You can withdraw it within 12 hours.',
+    },
+    'investor.notices.primary.automatic_standby.title': 'On standby',
+    'investor.notices.primary.automatic_standby.body': {
+        one: '{business} is full. Automatic investing put {amount} on standby for {count} note, used only if another investor withdraws. You can cancel it in Automatic investing.',
+        other: '{business} is full. Automatic investing put {amount} on standby for {count} notes, used only if another investor withdraws. You can cancel it in Automatic investing.',
+    },
+    'investor.notices.wallet.budget_reminder.title': 'Top up to your budget',
+    'investor.notices.wallet.budget_reminder.body':
+        'Add {gap} to reach your monthly investing budget of {budget}.',
     'investor.notices.primary.holding_issued.title': 'Investment confirmed',
-    'investor.notices.primary.holding_issued.body':
-        'Your {units} notes in {business} are issued: {amount} invested, {maturity} expected at maturity on {date}.',
+    'investor.notices.primary.holding_issued.body': {
+        one: 'Your {count} note in {business} is issued: {amount} invested, {maturity} expected at maturity on {date}.',
+        other: 'Your {count} notes in {business} are issued: {amount} invested, {maturity} expected at maturity on {date}.',
+    },
     'investor.notices.business.raise_funded.title': 'Raise fully funded',
     'investor.notices.business.raise_funded.body':
         '{title} reached its target of {principal}. Rozine now prepares the payout to your account.',
+    'investor.notices.business.raise_cancelled_missed_final.title':
+        'Raise cancelled and refunded',
+    'investor.notices.business.waitlist_joined.title':
+        'You joined the waitlist',
+    'investor.notices.business.waitlist_joined.body':
+        'New businesses are joining in turn while approved raises wait for investor money. Your expected start date is {date}. You pay nothing while you wait.',
+    'investor.notices.business.waitlist_rescheduled.title':
+        'Your start date changed',
+    'investor.notices.business.waitlist_rescheduled.body':
+        'Your expected start date is now {date}.',
+    'investor.notices.business.waitlist_released.title': 'Your turn has come',
+    'investor.notices.business.waitlist_released.body':
+        'You left the waitlist on {date}. Your Audit Partner statement review is being booked.',
+    'investor.notices.business.raise_cancelled_missed_final.body':
+        '{title} was cancelled because your current note’s final instalment was not paid on its due date. Investors were refunded {committed} in full.',
+    'investor.notices.business.raise_opened.title': 'Your raise is open',
+    'investor.notices.business.raise_opened.body':
+        '{title} is now open to investors for 30 days. Automatic investing money was ready for it.',
+    'investor.notices.business.raise_refresh_due.title':
+        'Upload your latest statements',
+    'investor.notices.business.raise_refresh_due.body':
+        '{title} has waited 14 days to open. Upload your latest month of statements so its coverage is checked again. There is no visit and no fee.',
     'investor.notices.business.disbursement_sent.title': 'Funds sent',
     'investor.notices.business.disbursement_sent.body':
         '{amount} for {title} was sent to {account}.',
     'investor.notices.business.disbursement_sent.body_fee':
         '{amount} for {title} was sent to {account}: the {principal} raised less the 3% platform fee of {fee}.',
+    'investor.notices.primary.flash_audit_red_flag.title': 'Audit alert',
+    'investor.notices.primary.flash_audit_red_flag.body':
+        "An Audit Partner's on-site visit to {business} found it was not as declared. Rozine's team is reviewing it.",
+    'investor.notices.primary.flash_audit_red_flag.body_no_access':
+        "An Audit Partner couldn't access {business} for its on-site check. Rozine's team is following up.",
     'investor.notices.primary.report_published.title':
         'Monthly report published',
     'investor.notices.primary.report_published.body':
@@ -6386,18 +9473,55 @@ const en = {
     'investor.notices.verification.approved.title': 'You are verified',
     'investor.notices.verification.approved.body':
         'Your identity is verified and your wallet is ready to invest.',
+    'investor.notices.verification.approved.body_business':
+        'Your identity is verified. You can now apply for a raise.',
+    'investor.notices.verification.approved.body_auditor':
+        'Your identity is verified. You can now take audit jobs.',
     'investor.notices.verification.rejected.title':
         'Your identity details need another look',
     'investor.notices.verification.rejected.body':
         'Compliance could not verify your details: {reason}',
-    'investor.checkout.risks.title': 'Before your first investment',
+    'investor.notices.verification.submitted.title': 'Identity check received',
+    'investor.notices.verification.submitted.body':
+        'Compliance has your details and usually decides within 1 working day. We will email you.',
+    'investor.notices.role.application_submitted.title': 'Application received',
+    'investor.notices.role.application_submitted.body_business':
+        'Compliance has the application for {company}. It is decided once your identity is approved.',
+    'investor.notices.role.application_submitted.body_auditor':
+        'Compliance has your Auditor application. It is decided once your identity is approved.',
+    'investor.notices.role.application_returned.title':
+        'Compliance asked for changes',
+    'investor.notices.role.application_returned.body':
+        'Change {items}, then send your application again.',
+    'investor.notices.role.application_approved.title': 'Application approved',
+    'investor.notices.role.application_approved.body_business':
+        '{company} is approved. Your account is now a Business account.',
+    'investor.notices.role.application_approved.body_auditor':
+        'Your ICPAR licence is approved. Your account is now an Auditor account.',
+    'investor.notices.role.application_submitted.body_institution':
+        'Compliance has the application for {company}. It is decided once your identity is approved.',
+    'investor.notices.role.application_approved.body_institution':
+        '{company} is approved. You now invest for it.',
+    'investor.notices.role.application_rejected.title':
+        'Application not approved',
+    'investor.notices.role.application_rejected.body':
+        'Compliance could not approve it: {note}',
+    'investor.checkout.risks.title': 'Before you invest',
     'investor.checkout.risks.lead':
-        'Tick each statement to confirm you understand it.',
-    'investor.checkout.risks.accept': 'I understand these risks',
+        'Please read these six statements. You confirm them once; checkout then has nothing extra to ask.',
+    'investor.checkout.risks.understood': 'I understand all of the above',
+    'investor.checkout.risks.accept': 'Continue',
     'investor.checkout.risks.failed':
         "We couldn't record your answer. Try again.",
+    'investor.risk_gate.later': 'Not now',
+    'investor.risk_gate.later_wallet': 'Not now, back to Wallet',
+    'investor.risk_gate.later_portfolio': 'Not now, go to Portfolio',
+    'investor.risk_gate.deposit':
+        'Adding money to your wallet opens once you have confirmed these.',
+    'investor.risk_gate.money_page':
+        'Adding money, your cart and checkout open once you have confirmed these.',
     'investor.checkout.c3.reserve_after_risks':
-        'Confirm the risk statements above to reserve.',
+        'Confirm the risk statements first to reserve.',
     'investor.checkout.c3.reserve_unavailable':
         "Reserving isn't available right now.",
     'investor.checkout.c3.reserve_fine_print':
@@ -6414,7 +9538,7 @@ const en = {
     'investor.primary.status.expired': "Didn't fill — refunded",
     'investor.primary.status.failed_closing': 'Closed — refunded',
     'investor.primary.status_body.confirmed':
-        "The raise is still open. Your commitment is final; if the raise doesn't fill, your money comes back to your wallet.",
+        "The raise is still open. You can withdraw this commitment for a full refund until the raise reaches 100%. If the raise doesn't fill, your money comes back to your wallet.",
     'investor.primary.status_body.awaiting_disbursement':
         'The raise is fully funded, so cancelling is locked. Notes are issued once the payout to the business is confirmed.',
     'investor.primary.status_body.in_flight_pending':
@@ -6450,7 +9574,8 @@ const en = {
     'investor.primary.terms': 'Terms',
     'investor.primary.maturity': 'Maturity date',
     'investor.primary.maturity_at_issue': 'Set when notes are issued',
-    'investor.primary.versions': 'Policy · disclosure',
+    'investor.primary.disclosure': 'Disclosure',
+    'investor.primary.disclosure_value': 'Version of {date}',
     'investor.primary.view_holding': 'View holding',
     'investor.primary.awaiting_issue': 'Awaiting issue',
     'investor.primary.awaiting_issue_note': 'Commitments, not yet holdings',
@@ -6464,16 +9589,27 @@ const en = {
         "Due dates are set when the notes are issued: the first falls one month after the payout's effective date.",
     'investor.primary.commitment_title': 'Commitment',
     'investor.primary.back_to_portfolio': 'Back to portfolio',
-    'investor.primary.cancel': 'Cancel commitment',
-    'investor.primary.cancel_title': 'Cancel this commitment?',
+    'investor.checkout.fee_about': 'about {amount}',
+    'investor.checkout.fee_estimate_note':
+        'The exact fee is worked out on each repayment once your notes are reserved, so it can differ by a few francs.',
+    'investor.primary.cancel': 'Withdraw commitment',
+    'investor.primary.cancel_title': 'Withdraw this commitment?',
     'investor.primary.cancel_body':
-        "Your principal goes back to Available in full, with no fee. You'll no longer hold these notes.",
-    'investor.primary.cancel_confirm': 'Yes, cancel and refund',
+        'Your full amount goes back to Available at once, with no fee. You can withdraw until the raise reaches 100%.',
+    'investor.primary.cancel_confirm': 'Yes, withdraw and refund',
     'investor.primary.cancel_keep': 'Keep it',
     'investor.holding.issue.title': 'Issue record',
     'investor.holding.issue.issued_at': 'Issued',
     'investor.holding.issue.effective_at': 'Payout effective',
+    'investor.holding.issue.resold': 'Sold on the market',
+    'investor.holding.issue.resold_value': {
+        one: '{count} note · {held} still held',
+        other: '{count} notes · {held} still held',
+    },
     'investor.holding.issue.effective_date': 'Effective date (Kigali)',
+    'investor.holding.issue.paid_on': 'Paid {date}',
+    'investor.holding.issue.paid_early': 'Paid early {date}',
+    'investor.holding.issue.paid_net': '{amount} net',
     'investor.holding.issue.schedule': 'Schedule',
     'investor.holding.issue.due': 'Due',
     /**
@@ -6492,6 +9628,15 @@ const en = {
     'auditor.engagement.document.master_services': 'Master Services Agreement',
     'auditor.engagement.document.agreed_procedures': 'Agreed Procedures',
     'auditor.engagement.document_meta': 'Version {version} · SHA-256 {hash}…',
+    'auditor.engagement.open_document': 'Open the full {title}',
+    'auditor.engagement.platform_terms':
+        'These terms add to Rozine’s own documents, which you already agreed to:',
+    'auditor.engagement.platform.terms': 'Terms and Conditions',
+    'auditor.engagement.platform.privacy': 'Privacy Notice',
+    'auditor.engagement.platform.disclaimers': 'Disclaimers',
+    'auditor.engagement.print': 'Print or save as PDF',
+    'auditor.engagement.back': 'Back to the engagement terms',
+    'auditor.engagement.back_to_accept': 'Back to accept the terms',
     'auditor.engagement.acceptance_title': 'Your acceptance',
     'auditor.engagement.release_meta':
         'Version {version} · procedure {procedure}',
@@ -6526,10 +9671,14 @@ const en = {
         other: '{count} recovery codes remaining',
     },
     'business.audit_cosign.head_title': 'Co-sign audit report',
+    'business.audit_cosign.head_title_review': 'Review audit report',
     'business.audit_cosign.title': 'Co-sign the audit report',
+    'business.audit_cosign.title_review': 'Review the audit report',
     'business.audit_cosign.back': 'Back',
     'business.audit_cosign.lead':
         'Your CPA sealed this report after the on-site audit. Read the factual findings before you co-sign.',
+    'business.audit_cosign.lead_review':
+        "Your CPA sealed this report after the on-site audit. Read the factual findings. You don't need to sign it.",
     'business.audit_cosign.kind.monthly': 'Monthly audit report',
     'business.audit_cosign.kind.flash': 'Flash audit report',
     'business.audit_cosign.period': 'Period',
@@ -6554,6 +9703,7 @@ const en = {
     'business.audit_cosign.sealed_note':
         'This report is sealed. Nothing on this page changes it.',
     'business.audit_cosign.status.title': 'Co-signatures',
+    'business.audit_cosign.status.title_review': 'Review',
     'business.audit_cosign.status.count': '{signed} of {required} signatures',
     'business.audit_cosign.status.signers': 'Signatories',
     'business.audit_cosign.status.you': 'You',
@@ -6565,6 +9715,7 @@ const en = {
     'business.audit_cosign.overdue': 'Overdue — co-signing was due by {date}',
     'business.audit_cosign.published': 'Published {date}',
     'business.audit_cosign.yours.title': 'Your co-signature',
+    'business.audit_cosign.yours.title_review': 'Your response',
     'business.audit_cosign.yours.accept':
         'I have reviewed the audit findings and co-sign this report.',
     'business.audit_cosign.yours.note': 'Your recap (optional)',
@@ -6585,6 +9736,8 @@ const en = {
     'business.audit_cosign.yours.unavailable':
         "This report isn't open for co-signing right now.",
     'business.audit_cosign.yours.cannot': "You can't co-sign this report.",
+    'business.audit_cosign.yours.not_needed':
+        'Nothing to sign. If you agree, there is nothing to do: the report is published when the 24-hour window ends. If something is wrong, dispute it before then.',
     'business.audit_cosign.refused.with_code': '{reason} ({code})',
     'business.audit_cosign.refused.VERSION_CONFLICT':
         "This report's signatures changed while you were working on it. We've loaded the latest — check it and try again.",
@@ -6641,18 +9794,18 @@ const en = {
     'common.proof_file.download_short': 'Download',
     'business.audit_cosign.published_staff': 'Published by Rozine staff {date}',
     'business.audit_cosign.yours.published_auto':
-        'Published automatically after the 24-hour window: no one signed off or disputed it in time. No signature was recorded for it.',
+        'Published at the end of the 24-hour window with no dispute. No signature is needed.',
     'business.audit_cosign.yours.published_staff':
         'Rozine staff resolved the dispute and published the report. No signature was recorded for it.',
     'business.audit_cosign.window.title': '24-hour review window',
     'business.audit_cosign.window.left': '{time} left',
     'business.audit_cosign.window.body':
-        'Once the audit report is sealed in your app, you have 24 hours to sign off or submit a dispute with supporting proof.',
+        "Your CPA sealed this report. You don't sign it. If something is wrong, dispute it with supporting proof within 24 hours.",
     'business.audit_cosign.window.delivered': 'Arrived in your app {date}',
-    'business.audit_cosign.window.due': 'Sign off or dispute by {date}',
+    'business.audit_cosign.window.due': 'Dispute by {date}',
     'business.audit_cosign.window.ended': 'The 24-hour window has ended.',
     'business.audit_cosign.window.auto':
-        'Unsigned reports are automatically approved at the end of the window.',
+        'With no dispute, the report stands and is published when the window ends.',
     'business.audit_cosign.dispute.intro':
         'Show what you dispute in the findings and your proof. Your dispute does not change the sealed report, and it pauses the 24-hour window while the CPA reviews it.',
     'business.audit_cosign.dispute.proof_rule':
@@ -6725,9 +9878,9 @@ const en = {
     'business.audit_cosign.refused.REPORT_REVIEW_CLOSED':
         "This report is already disputed, with Rozine staff or published, so it can't be signed off or disputed again. We've loaded it as it stands now.",
     'auditor.sealed.body_published_auto':
-        'Published automatically after the 24-hour window, on {date}. The business did not co-sign it.',
+        'Published after the 24-hour window with no dispute, on {date}.',
     'auditor.sealed.body_published_staff':
-        'Published by Rozine staff on {date}. The business did not co-sign it.',
+        'Published by Rozine staff on {date}.',
     'auditor.sealed.cosign.not_signed': 'Not co-signed',
     'business.audit_cosign.head_title_read': 'Audit report',
     'business.audit_cosign.lead_read':
@@ -6845,7 +9998,7 @@ const en = {
     'investor.servicing.late_fees.total.collected': 'Collected',
     'investor.servicing.late_fees.total.outstanding': 'Not yet collected',
     'investor.servicing.late_fees.disclosure':
-        'Late charges and penalty fees are accrued daily upon default and are payable to note holders only as and when collected from the borrower. Rozine does not guarantee or advance late fee recoveries. Disclosure {version}.',
+        'Late charges of 5% of the unpaid amount are added at the due date, day 7 and day 30, up to 15% of the instalment. They are paid to note holders only as and when collected from the business. Rozine does not guarantee or advance late charge recoveries. Disclosure {version}.',
     'investor.servicing.payouts.title': 'Payouts',
     'investor.servicing.payouts.empty': 'No payouts yet.',
     'investor.servicing.payouts.row': 'Instalment {index} · credited {date}',
@@ -6892,8 +10045,7 @@ const en = {
     'admin.section.repayments.title': 'Repayments',
     'admin.section.repayments.subtitle':
         'Receipts against notes, reconciled at the policy tolerance and allocated by the core. Exceptions stay blocked.',
-    'admin.section.repayments.search':
-        'Search repayments by business, note or reference…',
+    'admin.section.repayments.search': 'Search business or note',
     'admin.repayments.title': 'Repayments',
     'admin.repayments.table': 'Repayments',
     'admin.repayments.older': 'Older repayments',
@@ -7033,8 +10185,12 @@ const en = {
     'admin.book.filtered_body': 'Choose All to see the whole book.',
     'admin.exceptions.title': 'Open exceptions',
     'admin.exceptions.caption':
-        'Every exception stays here, aged, until it is resolved. Assigning, escalating and remedies are not available yet.',
+        'Every exception stays here, aged, until it is resolved. Assign an owner, escalate with a reason, and resolve with a written resolution.',
     'admin.exceptions.table': 'Open exceptions',
+    'admin.exceptions.owner_filter': 'Filter by owner',
+    'admin.exceptions.owner.all': 'Everyone',
+    'admin.exceptions.owner.mine': 'Mine',
+    'admin.exceptions.owner.unassigned': 'Unassigned',
     'admin.exceptions.filter': 'Filter by kind',
     'admin.exceptions.count.open': {
         one: '{count} open',
@@ -7048,9 +10204,47 @@ const en = {
     'admin.exceptions.kind.arrears': 'Arrears',
     'admin.exceptions.kind.halt': 'Halt',
     'admin.exceptions.kind.variance': 'Variance',
-    'admin.exceptions.kind.audit': 'Overdue flash audit',
+    'admin.exceptions.kind.audit': 'Audit needs attention',
     'admin.exceptions.kind.complaint': 'Complaint',
     'admin.exceptions.kind.cart_release': 'Cart release',
+    'admin.exceptions.kind.disbursement': 'Raise not paid out',
+    'admin.exceptions.kind.screening': 'Screening match',
+    'admin.exceptions.handle': 'Handle',
+    'admin.exceptions.handle_named': 'Handle {reference}',
+    'admin.exceptions.due': 'Due {time}',
+    'admin.exceptions.overdue_since': 'Overdue since {time}',
+    'admin.exceptions.escalated': 'Escalated by {name}',
+    'admin.exceptions.assign.label': 'Owner',
+    'admin.exceptions.assign.choose': 'Choose an owner',
+    'admin.exceptions.assign.send': 'Assign',
+    'admin.exceptions.escalate.open': 'Escalate',
+    'admin.exceptions.escalate.title': 'Escalate {reference}',
+    'admin.exceptions.escalate.body':
+        'Say why it needs more senior attention. The reason is recorded with your name and shown on the row.',
+    'admin.exceptions.escalate.cta': 'Escalate',
+    'admin.exceptions.escalate.placeholder': 'Why it is escalated',
+    'admin.exceptions.resolve.open': 'Resolve',
+    'admin.exceptions.resolve.title': 'Resolve {reference}',
+    'admin.exceptions.resolve.body':
+        'Write what was found and what was done. The resolution is recorded with your name, and the exception closes for good.',
+    'admin.exceptions.resolve.cta': 'Resolve and close',
+    'admin.exceptions.resolve.placeholder': 'What was found and done',
+    'admin.exceptions.resolve.elsewhere.complaint':
+        'A complaint is resolved on Complaints.',
+    'admin.exceptions.resolve.elsewhere.cart_release':
+        'A cart release is resolved by retrying it.',
+    'admin.exceptions.clear.open': 'Clear as false positive',
+    'admin.exceptions.clear.title': 'Clear {reference} as a false positive',
+    'admin.exceptions.clear.body':
+        'Write why this person is not the listed entry, such as a different date of birth or nationality. The reason is recorded with your name, the match closes for good and the person may be approved.',
+    'admin.exceptions.clear.cta': 'Clear the match',
+    'admin.exceptions.clear.placeholder': 'Why this is not the listed person',
+    'admin.exceptions.confirm.open': 'Confirm match',
+    'admin.exceptions.confirm.title': 'Confirm {reference} as a true match',
+    'admin.exceptions.confirm.body':
+        'Write why this person is the listed entry. The reason is recorded with your name, the account is frozen and the identity approval stays held.',
+    'admin.exceptions.confirm.cta': 'Confirm and freeze',
+    'admin.exceptions.confirm.placeholder': 'Why this is the listed person',
     'admin.exceptions.retry': 'Retry release',
     'admin.exceptions.retry_named': 'Retry the release of {reference}',
     'admin.exceptions.retrying': 'Releasing…',
@@ -7084,7 +10278,18 @@ const en = {
     'admin.notes.state.funded': 'Funded',
     'admin.notes.state.repaying': 'Repaying',
     'admin.notes.state.failed': 'Failed',
+    'admin.notes.state.matured': 'Matured',
     'admin.notes.more': 'More notes',
+    'admin.notes.open_named': 'Open {business}',
+    'admin.notes.drawer_label': '{business} note holders',
+    'admin.notes.holders': 'Holders now',
+    'admin.notes.holders_none': 'No units issued yet.',
+    'admin.notes.holder_issued': 'Issued Holding',
+    'admin.notes.holder_bought': 'Bought on the market',
+    'admin.notes.holder_units': {
+        one: '{count} note',
+        other: '{count} notes',
+    },
     'admin.primary.title': 'Live raises',
     'admin.primary.caption':
         'Every raise still filling, newest first. Raises fill or fail on their own clock, so there is no moderation here.',
@@ -7142,11 +10347,322 @@ const en = {
     'admin.primary.lifecycle.closing_pending_settlement': 'Closing',
     'admin.primary.trend.last_14': 'Last 14 days',
     'admin.primary.more': 'More live raises',
+    'admin.adoption.title': 'Automatic investing adoption',
+    'admin.adoption.caption':
+        'How investors set up automatic investing, read live. Aggregates only: any group of fewer than {count} investors is hidden.',
+    'admin.adoption.groups': 'Investor group',
+    'admin.adoption.group.all': 'Everyone',
+    'admin.adoption.group.retail': 'Retail',
+    'admin.adoption.group.institution': 'Institutions',
+    'admin.adoption.hidden':
+        'Fewer than {count} investors in this group, so its figures are hidden.',
+    'admin.adoption.settings_hidden':
+        'Fewer than {count} investors have it on, so their settings are hidden.',
+    'admin.adoption.status_title': '{count} investors · {enabled} with it on',
+    'admin.adoption.status.on': 'On',
+    'admin.adoption.status.switched_off': 'Switched off',
+    'admin.adoption.status.opted_out': 'Never switched on',
+    'admin.adoption.styles_title': 'Investing style',
+    'admin.adoption.style.steady': 'Steady',
+    'admin.adoption.style.balanced': 'Balanced',
+    'admin.adoption.style.ambitious': 'Ambitious',
+    'admin.adoption.budgets_title': 'Monthly budget',
+    'admin.adoption.budget.under_50k': 'Under RWF 50,000',
+    'admin.adoption.budget.50k_200k': 'RWF 50,000 to 200,000',
+    'admin.adoption.budget.200k_1m': 'RWF 200,000 to 1M',
+    'admin.adoption.budget.1m_30m': 'RWF 1M to 30M',
+    'admin.adoption.budget.30m_up': 'RWF 30M and more',
+    'admin.adoption.excluded_title': 'Sectors excluded',
+    'admin.adoption.none': 'None yet.',
+    'admin.adoption.reinvest': '"Reinvest balance" is on for {pct}% of them.',
+    'admin.adoption.reached':
+        '{pct}% of investors with it on reached their monthly budget in {month}.',
+    'admin.adoption.reached_hidden':
+        'Too few investors had it on in {month} to show who reached their budget.',
+    'admin.adoption.weekly': 'Share with it on, by week',
+    'admin.adoption.monthly': 'Share with it on, by month',
     'admin.primary.empty_title': 'No live raises',
     'admin.primary.empty_body':
         'A raise appears here once its publication is rated and live.',
     'admin.nav.reconciliation': 'Reconciliation',
     'admin.nav.coverage': 'Partner coverage',
+    'admin.nav.users': 'Users',
+    'admin.section.users.title': 'Users',
+    'admin.section.users.subtitle':
+        'Every account on Rozine, with its roles and KYC',
+    'admin.section.users.search': 'Search users by name or email…',
+    'admin.users.stats.total_users': 'Total users',
+    'admin.users.stats.new_this_week': 'Signed up this week',
+    'admin.users.stats.kyc_verified': 'KYC verified',
+    'admin.users.stats.awaiting_kyc': 'Awaiting KYC review',
+    'admin.users.filter': 'Filter users by role',
+    'admin.users.tabs': 'Account status',
+    'admin.users.tab.active': 'Active accounts',
+    'admin.users.tab.deleted': 'Deleted accounts',
+    'admin.users.col.closed': 'Closed',
+    'admin.users.closed_on': 'Closed on {date}',
+    'admin.users.closed_reason': 'Reason given: {reason}',
+    'admin.users.closed_no_reason': 'No reason given.',
+    'admin.users.empty_deleted': 'No deleted accounts match these filters',
+    'admin.users.action.account.close': 'Closed their account',
+    'admin.users.action.account.two_factor_reset':
+        'Two-factor sign-in reset by staff',
+    'admin.users.action.account.email_change': 'Sign-in email changed by staff',
+    'admin.users.recover.title': 'Recover account',
+    'admin.users.recover.explain':
+        'For a person locked out of their account. Each change signs them out everywhere, emails them, and is recorded with your name and reason.',
+    'admin.users.recover.reset_open': 'Reset two-factor sign-in',
+    'admin.users.recover.reset_title': 'Reset two-factor sign-in',
+    'admin.users.recover.reset_body':
+        '{name} will be signed out everywhere and asked to set up two-factor sign-in again. Confirm who they are before you do this.',
+    'admin.users.recover.reset_cta': 'Reset two-factor',
+    'admin.users.recover.email_open': 'Change sign-in email',
+    'admin.users.recover.email_title': 'Change sign-in email',
+    'admin.users.recover.email_explain':
+        'The account signs in with {email} today. Enter the address the person can reach now.',
+    'admin.users.recover.email_label': 'New email address',
+    'admin.users.recover.email_body':
+        '{name} will sign in with {email} from now on and must confirm it with a code. Both addresses are emailed. Confirm who they are before you do this.',
+    'admin.users.recover.email_cta': 'Change email',
+    'admin.users.recover.placeholder':
+        'How did you confirm who they are? For example: called the number on file and matched their ID.',
+    'admin.users.recover.cancel': 'Cancel',
+    'admin.users.recover.continue': 'Continue',
+    'admin.users.chip.all': 'All',
+    'admin.users.chip.investor': 'Investors',
+    'admin.users.chip.business': 'Businesses',
+    'admin.users.chip.auditor': 'Auditors',
+    'admin.users.chip.staff': 'Staff',
+    'admin.users.chip.no_role': 'No role',
+    'admin.users.chip.institution': 'Institutions',
+    'admin.nav.institutions': 'Institutions',
+    'admin.section.institutions.title': 'Institutions',
+    'admin.section.institutions.subtitle':
+        'Pension funds, VCs and other institutions that invest through Rozine',
+    'admin.section.institutions.search': 'Search by name, RDB code or email…',
+    'admin.institutions.stats.approved_only': 'Approved institutions',
+    'admin.institutions.stats.institutions': 'Institutions',
+    'admin.institutions.stats.awaiting_review': 'Awaiting review',
+    'admin.institutions.stats.committed_monthly': 'Committed each month',
+    'admin.institutions.stats.invested': 'Invested',
+    'admin.institutions.filter': 'Filter institutions by status',
+    'admin.institutions.chip.all': 'All',
+    'admin.institutions.chip.approved': 'Approved',
+    'admin.institutions.chip.submitted': 'In review',
+    'admin.institutions.chip.changes_requested': 'Sent back',
+    'admin.institutions.chip.draft': 'Draft',
+    'admin.institutions.chip.rejected': 'Rejected',
+    'admin.institutions.status.approved': 'Approved',
+    'admin.institutions.status.submitted': 'In review',
+    'admin.institutions.status.changes_requested': 'Sent back',
+    'admin.institutions.status.draft': 'Draft',
+    'admin.institutions.status.rejected': 'Rejected',
+    'admin.institutions.showing': 'Showing {shown} of {total} institutions',
+    'admin.institutions.count': {
+        one: '{count} institution',
+        other: '{count} institutions',
+    },
+    'admin.institutions.table': 'Institutions',
+    'admin.institutions.empty': 'No institutions match these filters',
+    'admin.institutions.col.institution': 'Institution',
+    'admin.institutions.col.representative': 'Representative',
+    'admin.institutions.col.status': 'Status',
+    'admin.institutions.col.commitment': 'Monthly commitment',
+    'admin.institutions.col.invested': 'Invested',
+    'admin.institutions.col.wallet': 'Wallet',
+    'admin.institutions.name_pending': 'Name not given yet',
+    'admin.institutions.rdb': 'RDB {code}',
+    'admin.institutions.drawer_label': '{name}, institution',
+    'admin.institutions.review': 'Review application',
+    'admin.institutions.open_application': 'Open application',
+    'admin.institutions.open_user': 'User account →',
+    'admin.institutions.open_investor': 'Investor 360 →',
+    'admin.institutions.overview': 'Overview',
+    'admin.institutions.fact.commitment': 'Monthly commitment',
+    'admin.institutions.fact.invested': 'Invested',
+    'admin.institutions.fact.wallet': 'Wallet',
+    'admin.institutions.fact.committed': 'Committed, not issued',
+    'admin.institutions.fact.holdings': 'Holdings',
+    'admin.institutions.fact.cap': 'Cap per raise',
+    'admin.institutions.fact.submitted': 'Submitted',
+    'admin.institutions.fact.approved': 'Approved',
+    'admin.institutions.cap_value': '{percent}% of a raise',
+    'admin.institutions.not_yet': 'Not yet',
+    'admin.institutions.approved_by': '{date} by {name}',
+    'admin.institutions.auto_deploy': 'Auto-Deploy',
+    'admin.institutions.auto_deploy_on': 'Auto-Deploy is on',
+    'admin.institutions.auto_deploy_paused': 'Auto-Deploy is switched off',
+    'admin.institutions.auto_deploy_off': 'Auto-Deploy is not set up yet',
+    'admin.institutions.auto_deploy_body':
+        "The institution committed {amount} a month at KYB. Auto-Deploy places its main-wallet money by Rozine's published rules, the same for every investor.",
+    'admin.institutions.auto_deploy_settings':
+        'Budget {budget} a month · {style} · {reinvest} · Excluded: {excluded}',
+    'admin.institutions.auto_deploy_reinvest_on': 'reinvests payouts',
+    'admin.institutions.auto_deploy_reinvest_off':
+        'keeps payouts in the wallet',
+    'admin.institutions.raises': 'Share of each raise',
+    'admin.institutions.raises_empty':
+        'No commitments or holdings in any raise yet.',
+    'admin.institutions.share_of_cap': '{share}% of the raise · cap {cap}%',
+    'admin.institutions.raise_amounts': '{amount} of {total}',
+    'admin.institutions.investments': 'Investments',
+    'admin.institutions.holdings_empty': 'No issued holdings yet.',
+    'admin.institutions.holding': {
+        one: '{amount} · {count} note',
+        other: '{amount} · {count} notes',
+    },
+    'admin.institutions.company': 'Company and account',
+    'admin.institutions.company_empty':
+        'The applicant has not given the company details yet.',
+    'admin.institutions.fact.tin': 'TIN',
+    'admin.institutions.fact.sector': 'Sector',
+    'admin.institutions.fact.incorporated': 'Incorporated',
+    'admin.institutions.fact.address': 'Registered address',
+    'admin.institutions.fact.phone': 'Phone',
+    'admin.institutions.fact.bank': 'Bank account',
+    'admin.institutions.people': 'Directors and owners',
+    'admin.institutions.director': 'Director',
+    'admin.institutions.owner': 'Owner · {percent}%',
+    'admin.institutions.pep': 'Politically exposed',
+    'admin.institutions.people_empty': 'No people listed yet.',
+    'admin.institutions.representative': 'Representative',
+    'admin.institutions.fact.name': 'Name',
+    'admin.institutions.fact.email': 'Email',
+    'admin.institutions.fact.title': 'Title',
+    'admin.institutions.fact.kyc': 'Personal KYC',
+    'admin.institutions.fact.two_factor': 'Two-factor sign-in',
+    'admin.institutions.kyc.approved': 'Approved',
+    'admin.institutions.kyc.submitted': 'In review',
+    'admin.institutions.kyc.rejected': 'Sent back',
+    'admin.institutions.kyc.draft': 'In progress',
+    'admin.institutions.kyc.none': 'Not started',
+    'admin.institutions.documents': 'Documents',
+    'admin.institutions.documents_empty': 'No documents uploaded yet.',
+    'admin.institutions.history': 'History',
+    'admin.institutions.saves': {
+        one: '· {count} save',
+        other: '· {count} saves',
+    },
+    'admin.institutions.then_saves': {
+        one: '· then {count} save by the applicant',
+        other: '· then {count} saves by the applicant',
+    },
+    'admin.institutions.history_empty': 'No history yet.',
+    'admin.users.select.kyc': 'Filter by KYC',
+    'admin.users.select.sort': 'Sort users',
+    'admin.users.kyc_filter.any': 'KYC: Any',
+    'admin.users.kyc_filter.verified': 'KYC: Verified',
+    'admin.users.kyc_filter.in_review': 'KYC: In review',
+    'admin.users.kyc_filter.in_progress': 'KYC: In progress',
+    'admin.users.kyc_filter.rejected': 'KYC: Sent back',
+    'admin.users.kyc_filter.not_started': 'KYC: Not started',
+    'admin.users.sort.newest': 'Sort: Newest first',
+    'admin.users.sort.oldest': 'Sort: Oldest first',
+    'admin.users.sort.name': 'Sort: Name (A–Z)',
+    'admin.users.showing': 'Showing {shown} of {total} users',
+    'admin.users.count': '{count} users',
+    'admin.users.table': 'Users',
+    'admin.users.empty': 'No users match these filters',
+    'admin.users.col.user': 'User',
+    'admin.users.col.roles': 'Roles',
+    'admin.users.col.kyc': 'KYC',
+    'admin.users.col.signed_up': 'Signed up',
+    'admin.users.col.last_seen': 'Last seen',
+    'admin.users.role.investor': 'Investor',
+    'admin.users.role.business': 'Business',
+    'admin.users.role.auditor': 'Auditor',
+    'admin.users.role.staff': 'Staff',
+    'admin.users.role_with_status': '{role} · {status}',
+    'admin.users.membership.pending': 'Pending',
+    'admin.users.membership.active': 'Active',
+    'admin.users.membership.suspended': 'Suspended',
+    'admin.users.membership.revoked': 'Revoked',
+    'admin.users.staff_roles': 'Staff: {roles}',
+    'admin.users.institution_applying': 'Institution (applying)',
+    'admin.users.invests_for': 'Investor for {name}',
+    'admin.users.requested': '{role} requested',
+    'admin.users.no_role': 'No role yet',
+    'admin.users.kyc.verified': 'Verified',
+    'admin.users.kyc.in_review': 'In review',
+    'admin.users.kyc.in_progress': 'In progress',
+    'admin.users.kyc.rejected': 'Sent back',
+    'admin.users.kyc.not_started': 'Not started',
+    'admin.users.badge.restricted': 'Restricted',
+    'admin.users.email_unverified': 'Email not verified',
+    'admin.users.email_verified_on': 'Verified {date}',
+    'admin.users.never': 'Never',
+    'admin.users.drawer_label': '{name}, user account',
+    'admin.users.roles_title': 'Roles',
+    'admin.users.since': 'Since {date}',
+    'admin.users.staff_disabled': 'This staff account is disabled.',
+    'admin.users.account_title': 'Account',
+    'admin.users.fact.kyc': 'KYC',
+    'admin.users.fact.signed_up': 'Signed up',
+    'admin.users.fact.last_seen': 'Last seen',
+    'admin.users.fact.email': 'Email',
+    'admin.users.fact.two_factor': 'Two-factor sign-in',
+    'admin.users.fact.passkeys': 'Passkeys',
+    'admin.users.fact.kyc_submitted': 'KYC submitted',
+    'admin.users.fact.user_id': 'User ID',
+    'admin.users.on': 'On',
+    'admin.users.off': 'Off',
+    'admin.users.requests_title': 'Access requested',
+    'admin.users.open_title': 'Open in',
+    'admin.users.open.investor': 'Investor directory →',
+    'admin.users.open.business': 'Business directory →',
+    'admin.users.open.auditor': 'Auditor Network →',
+    'admin.users.open.staff': 'Staff & Roles →',
+    'admin.users.open.access_requests': 'Access requests →',
+    'admin.users.history_title': 'Identity history',
+    'admin.users.actor_system': 'System',
+    'admin.users.action.investor.self_grant': 'Took the Investor role',
+    'admin.users.action.membership.mandate_grant': 'Granted a role',
+    'admin.users.action.membership.change': 'Changed a role’s status',
+    'admin.users.action.role.select': 'Switched app',
+    'admin.users.action.staff.configure': 'Staff access changed',
+    'admin.users.action.staff.superadmin.request':
+        'Super-admin access requested',
+    'admin.users.action.staff.person.record': 'Staff identity recorded',
+    'admin.users.action.operator.configure': 'Operator access configured',
+    'admin.users.action.organization.resolve': 'Organisation verified',
+    'admin.users.action.signed_up': 'Signed up',
+    'admin.nav.access_requests': 'Access requests',
+    'admin.section.access_requests.title': 'Access requests',
+    'admin.section.access_requests.subtitle':
+        'Business and Auditor access asked for from the launcher',
+    'admin.section.access_requests.search': 'Search…',
+    'admin.access_requests.title': 'Access requests',
+    'admin.access_requests.caption':
+        'People who asked for Business or Auditor access, newest first. Grant the role with Onboard business or in the Auditor Network.',
+    'admin.access_requests.table': 'Access requests',
+    'admin.access_requests.empty_title': 'No open access requests',
+    'admin.access_requests.empty_body':
+        'Requests sent from the launcher appear here until the person holds the role.',
+    'admin.access_requests.col.person': 'Person',
+    'admin.access_requests.col.role': 'Access',
+    'admin.access_requests.col.details': 'Details',
+    'admin.access_requests.col.sent': 'Sent',
+    'admin.access_requests.col.action': 'Grant',
+    'admin.access_requests.col.outcome': 'Membership',
+    'admin.access_requests.handled_title': 'Handled',
+    'admin.access_requests.handled_caption':
+        'Requests whose person now holds a membership of that role, with its status.',
+    'admin.access_requests.handled_table': 'Handled access requests',
+    'admin.access_requests.outcome.pending': 'Pending',
+    'admin.access_requests.outcome.active': 'Active',
+    'admin.access_requests.outcome.suspended': 'Suspended',
+    'admin.access_requests.outcome.revoked': 'Revoked',
+    'admin.access_requests.reference.business': 'RDB code {reference}',
+    'admin.access_requests.reference.auditor': 'ICPAR licence {reference}',
+    'admin.access_requests.grant.business': 'Onboard this business →',
+    'admin.access_requests.grant.auditor': 'Grant Auditor access',
+    'admin.access_requests.identity.verified': 'Identity verified',
+    'admin.access_requests.identity.unverified': 'Identity not verified',
+    'admin.access_requests.time': '{time} CAT',
+    'admin.access_requests.handled_at': 'Role last updated {time} CAT',
+    'admin.access_requests.handled_empty_title': 'Nothing handled yet',
+    'admin.access_requests.handled_empty_body':
+        'Once the person holds the role they asked for, their request moves here with that membership’s status.',
     'admin.nav.reports': 'Reports',
     'admin.section.reconciliation.title': 'Reconciliation',
     'admin.section.reconciliation.subtitle':
@@ -7195,7 +10711,7 @@ const en = {
     'admin.reconciliation.feed.since': 'Since {time}',
     'admin.reconciliation.breaks.title': 'Open breaks',
     'admin.reconciliation.breaks.caption':
-        'Each break stays here, aged, until it is explained. Assigning and escalating are not available yet.',
+        'Each break stays here, aged, until it is explained. Assign, escalate and resolve it on Risk Center, under Variance.',
     'admin.reconciliation.breaks.table': 'Open breaks',
     'admin.reconciliation.breaks.empty_title': 'No open breaks',
     'admin.reconciliation.breaks.empty_body':
@@ -7228,13 +10744,13 @@ const en = {
     'admin.reports.empty_body': 'A pack appears here once its period starts.',
     'admin.coverage.title': 'Districts',
     'admin.coverage.caption':
-        'Active Audit Partners and open audits in each district, with the core’s coverage verdict.',
+        'A district is covered when at least one Audit Partner who accepts it can take an audit now: licence current, taking work, engagement terms accepted, fewer than 3 audits in progress and under their weekly limit.',
     'admin.coverage.table': 'District coverage',
     'admin.coverage.stats.districts': 'Districts',
     'admin.coverage.stats.uncovered': 'Uncovered',
     'admin.coverage.stats.audits_open': 'Audits open',
     'admin.coverage.col.district': 'District',
-    'admin.coverage.col.partners': 'Active Audit Partners',
+    'admin.coverage.col.partners': 'Ready partners',
     'admin.coverage.col.audits': 'Audits open',
     'admin.coverage.col.capacity': 'Coverage',
     'admin.coverage.col.open': 'Partners',
@@ -7242,6 +10758,130 @@ const en = {
     'admin.coverage.capacity.uncovered': 'Uncovered',
     'admin.coverage.open': 'View',
     'admin.coverage.open_named': 'Audit Partners in {district}',
+    'admin.coverage.accepting': 'Accepted by {count}',
+    'admin.coverage.detail.title': 'Audit Partners who accept {district}',
+    'admin.coverage.detail.caption':
+        'Everyone who lists this district, and whether an audit can be sent to them now.',
+    'admin.coverage.detail.close': 'Close',
+    'admin.coverage.detail.empty': 'No Audit Partner lists this district yet.',
+    'admin.coverage.detail.unnamed': 'Unnamed partner',
+    'admin.coverage.detail.open': 'Open',
+    'admin.coverage.detail.open_named': 'Open {name}',
+    'admin.coverage.status.ready': 'Can take an audit now',
+    'admin.coverage.status.paused': 'Not taking work',
+    'admin.coverage.status.terms': 'Hasn’t accepted the engagement terms',
+    'admin.coverage.status.full': 'Has 3 audits in progress',
+    'admin.coverage.status.weekly': 'Reached their weekly limit',
+    'admin.coverage.status.standing': 'Licence or standing not current',
+    'admin.servicing.title': 'Repaying notes',
+    'admin.nav.audits': 'Audit operations',
+    'admin.section.audits.title': 'Audit operations',
+    'admin.section.audits.subtitle':
+        'Every audit in play, from dispatch to co-sign. Open one to act on it from its business page.',
+    'admin.section.audits.search': 'Search…',
+    'admin.audits.caption':
+        'Late audits and audits no partner can take come first under Needs action. Every decision is taken on the business page.',
+    'admin.audits.reports_link': 'Report tracker',
+    'admin.audits.stats.needs_action': 'Needs action',
+    'admin.audits.stats.flash': 'Open Flash Audits',
+    'admin.audits.stats.dispatching': 'Waiting for a partner',
+    'admin.audits.stats.cosign': 'Sealed, not yet published',
+    'admin.audits.filter': 'Audit stage',
+    'admin.audits.tab.needs_action': 'Needs action',
+    'admin.audits.tab.flash': 'Flash 24h',
+    'admin.audits.tab.dispatching': 'Dispatching',
+    'admin.audits.tab.fieldwork': 'Fieldwork',
+    'admin.audits.tab.cosign': 'Co-sign',
+    'admin.audits.tab.sealed': 'Published',
+    'admin.audits.tab.all': 'All',
+    'admin.audits.table': 'Audits',
+    'admin.audits.col.business': 'Business',
+    'admin.audits.col.stage': 'Stage',
+    'admin.audits.col.partner': 'Audit Partner',
+    'admin.audits.col.clock': 'Clock',
+    'admin.audits.col.action': 'Action',
+    'admin.audits.stage.waiting': 'Waiting to be offered',
+    'admin.audits.stage.offered': 'Offered',
+    'admin.audits.stage.needs_partner': 'No partner can take it',
+    'admin.audits.accept_by': 'Must accept by {date}',
+    'admin.audits.late': 'Late',
+    'admin.audits.left': 'Work due in {time}',
+    'admin.audits.overdue_by': 'Work {time} overdue',
+    'admin.audits.statement_review': 'Statement review',
+    'admin.audits.open': 'Open',
+    'admin.audits.open_named': 'Open {business}',
+    'admin.audits.empty_title': 'Nothing here',
+    'admin.audits.empty_body': 'No audit is at this stage right now.',
+    'admin.nav.arrears': 'Arrears',
+    'admin.section.arrears.title': 'Arrears and defaults',
+    'admin.section.arrears.subtitle':
+        'Late notes with the collection step now due, PAR30 against its 1.5% threshold, and PD.',
+    'admin.section.arrears.search': 'Search business or note',
+    'admin.servicing.arrears.title': 'Late notes',
+    'admin.servicing.arrears.table': 'Late notes',
+    'admin.servicing.arrears.caption':
+        'Most days past due first. Late from the due date, escalation at day 7, legal demand at day 30, default at day 31 unless cured. Nothing here charges, escalates or defaults a note.',
+    'admin.servicing.arrears.empty_title': 'No note is late',
+    'admin.servicing.arrears.empty_body':
+        'Notes appear here from the first day an instalment is past due.',
+    'admin.servicing.arrears.stats.late': 'Notes past due',
+    'admin.servicing.arrears.stats.pd': 'PD: not calibrated',
+    'admin.servicing.arrears.stats.partial': 'At least {count}',
+    'admin.servicing.arrears.stats.unread': {
+        one: '{count} note can’t be read, so this is a partial count',
+        other: '{count} notes can’t be read, so this is a partial count',
+    },
+    'admin.servicing.table': 'Repaying notes',
+    'admin.servicing.caption':
+        'Latest first by days past due. Figures are read from servicing; nothing here collects, charges or escalates.',
+    'admin.servicing.caption_incomplete':
+        'Some notes could not be read, so the portfolio figures are unavailable rather than shown as zero.',
+    'admin.servicing.mode.simulation': 'Simulated on staging',
+    'admin.servicing.mode.unavailable': 'Servicing not connected',
+    'admin.servicing.unavailable': 'Unavailable',
+    'admin.servicing.untitled': 'Note {id}',
+    'admin.servicing.reason.outside_simulation_coverage':
+        'Outside the staging simulation',
+    'admin.servicing.reason.servicing_unavailable':
+        'Servicing could not be read',
+    'admin.servicing.state.current': 'Current',
+    'admin.servicing.state.due_today': 'Due today',
+    'admin.servicing.state.overdue': 'Overdue',
+    'admin.servicing.state.repaid': 'Repaid',
+    'admin.servicing.state.unavailable': 'Unavailable',
+    'admin.servicing.stage.late': 'Late',
+    'admin.servicing.stage.escalation': 'Escalation due',
+    'admin.servicing.stage.legal_demand': 'Legal demand due',
+    'admin.servicing.stage.default': 'Default',
+    'admin.servicing.paid_of': '{made} of {total} paid',
+    'admin.servicing.open': 'Business',
+    'admin.servicing.open_named': 'Open the business for {title}',
+    'admin.servicing.col.note': 'Note',
+    'admin.servicing.col.state': 'State',
+    'admin.servicing.col.dpd': 'DPD',
+    'admin.servicing.col.next': 'Next instalment',
+    'admin.servicing.col.outstanding': 'Principal owed',
+    'admin.servicing.col.payments': 'Payments',
+    'admin.servicing.col.stage': 'Policy stage',
+    'admin.servicing.col.open': 'Open',
+    'admin.servicing.stats.notes': 'Issued notes',
+    'admin.servicing.stats.par30': 'PAR30',
+    'admin.servicing.stats.outstanding': 'Principal outstanding',
+    'admin.servicing.stats.at_risk': 'More than 30 days late',
+    'admin.servicing.par30.threshold':
+        'Alert at {threshold}% · target below {target}%',
+    'admin.servicing.par30.none_owed': 'Nothing owed',
+    'admin.servicing.par30.exceeded':
+        'PAR30 has reached the {threshold}% internal alert. Every console user is e-mailed once a day until it falls below. The sandbox target is below {target}%.',
+    'admin.servicing.empty_title': 'No notes are repaying',
+    'admin.servicing.empty_body':
+        'Notes appear here once a raise is disbursed and repayments begin.',
+    'admin.servicing.footnote':
+        'PD is not calibrated yet. Late charges, collection actions and automatic collection are not available.',
+    'admin.servicing.stats.readable': {
+        one: '{count} readable',
+        other: '{count} readable',
+    },
     'admin.coverage.empty_title': 'No districts reported',
     'admin.coverage.empty_body':
         'Districts appear here once the core tracks Audit Partner coverage.',
@@ -7331,7 +10971,7 @@ const en = {
     'admin.health.frozen.action': 'Open Staff & Roles',
     'admin.complaints.title': 'Complaints',
     'admin.complaints.caption':
-        'Acknowledge within 4 hours and resolve within 48, or tell the customer why and when (BRS CMP-R03).',
+        'Acknowledge within 4 hours and resolve within 48, or tell the customer why and when. Escalate to the Compliance Officer, then the board (BRS CMP-R03).',
     'admin.complaints.table': 'Complaints',
     'admin.complaints.stats.unresolved': 'Unresolved',
     'admin.complaints.stats.awaiting': 'Awaiting acknowledgement',
@@ -7341,6 +10981,7 @@ const en = {
     'admin.complaints.col.clock': 'Next clock',
     'admin.complaints.col.open': 'Conversation',
     'admin.complaints.status.awaiting': 'Awaiting',
+    'admin.complaints.status.acknowledged': 'Acknowledged',
     'admin.complaints.status.answered': 'Answered',
     'admin.complaints.status.resolved': 'Resolved',
     'admin.complaints.late.acknowledge': 'Not acknowledged within 4 hours',
@@ -7365,6 +11006,23 @@ const en = {
     'admin.complaints.answer.send': 'Send answer',
     'admin.complaints.answer.hint':
         'The customer reads this in the app and gets a notice. A resolution closes the complaint.',
+    'admin.complaints.level.compliance_officer': 'Compliance Officer',
+    'admin.complaints.level.board': 'Board',
+    'admin.complaints.escalated_to': 'Escalated to {level}',
+    'admin.complaints.acknowledge.send': 'Acknowledge',
+    'admin.complaints.acknowledge.hint':
+        'Tells the customer it was received and stops the 4-hour clock.',
+    'admin.complaints.acknowledged_at': 'Acknowledged {time}',
+    'admin.complaints.escalate.title': 'Escalate',
+    'admin.complaints.escalate.level': 'Escalate to',
+    'admin.complaints.escalate.reason': 'Why',
+    'admin.complaints.escalate.placeholder':
+        'What needs their decision, and why now',
+    'admin.complaints.escalate.send': 'Send escalation',
+    'admin.complaints.escalate.hint':
+        'Recorded with your name. Complaint handlers are e-mailed.',
+    'admin.complaints.escalations': 'Escalations',
+    'admin.complaints.escalation': '{actor} escalated to {level} · {time}',
     'admin.complaints.closed':
         'This complaint is resolved. Nothing more can be added.',
     'auditor.academy.title': 'Auditor Academy',
@@ -7430,14 +11088,15 @@ const en = {
     'auditor.academy.lesson.independence.topic2.option3':
         'Yes, if the amount is small',
     'auditor.academy.lesson.dispatch.title': 'Assignments',
-    'auditor.academy.lesson.dispatch.sub': 'Nearest eligible CPA, within 30 km',
-    'auditor.academy.lesson.dispatch.topic1.title': 'Within 30 km',
+    'auditor.academy.lesson.dispatch.sub':
+        'An eligible CPA in the business’s district',
+    'auditor.academy.lesson.dispatch.topic1.title': 'Your districts',
     'auditor.academy.lesson.dispatch.topic1.body':
-        'Work goes to the nearest eligible CPA whose office is within 30 km of the business premises. Eligible means a current licence, no declared conflict and rotation allowing it.',
+        'Work goes to an eligible CPA who accepts the business’s district, up to their weekly limit. Eligible means a current licence, no declared conflict and rotation allowing it. You choose your districts under Availability & coverage.',
     'auditor.academy.lesson.dispatch.topic1.q':
-        'A business is 31 km from your office. What happens?',
+        'A business is in a district you don’t accept. What happens?',
     'auditor.academy.lesson.dispatch.topic1.option1':
-        'It is offered to you if no one is nearer',
+        'It is offered to you if no one else is free',
     'auditor.academy.lesson.dispatch.topic1.option2':
         'You are never offered it',
     'auditor.academy.lesson.dispatch.topic1.option3':
@@ -7464,7 +11123,7 @@ const en = {
     'auditor.academy.lesson.baseline.topic1.option3': 'Yes, for small raises',
     'auditor.academy.lesson.baseline.topic2.title': 'Evidence rules',
     'auditor.academy.lesson.baseline.topic2.body':
-        'Photos come only from the in-app camera with live location. Gallery uploads are blocked, and a photo taken outside the premises geofence is rejected.',
+        'Photos come only from the in-app camera with live location. Gallery uploads are blocked.',
     'auditor.academy.lesson.baseline.topic2.q':
         'You took a photo with your phone’s own camera yesterday. Can you upload it?',
     'auditor.academy.lesson.baseline.topic2.option1': 'Yes, from your gallery',
@@ -7699,6 +11358,208 @@ const en = {
         "The business's figures no longer reconcile with its statements. The business needs to save them again.",
     'auditor.verify.refused.STATEMENT_TRANSCRIPTION_STALE':
         'The business saved new figures since you opened the file. Reload it and review them.',
+    'business.prospectus.title': 'Listing Builder',
+    'business.prospectus.back': 'Back to Home',
+    'business.prospectus.draft': 'Draft · version {version}',
+    'business.prospectus.signed': 'Signed · version {version}',
+    'business.prospectus.locked':
+        'Signed on {date} and locked. Fingerprint {fingerprint}…',
+    'business.prospectus.unavailable':
+        'We can’t check your prospectus against your approved terms right now. Your drafts still save.',
+    'business.prospectus.unavailable.not_accepted':
+        'We check your prospectus against your approved terms once you have accepted your offer. Your drafts still save.',
+    'business.prospectus.unavailable.quote_stale':
+        'Your offer needs refreshing before we can check your prospectus against it. Your drafts still save.',
+    'business.prospectus.unavailable.terms_changed':
+        'Your approved terms changed. Review your offer again, then we check your prospectus. Your drafts still save.',
+    'business.prospectus.unavailable.authority_changed':
+        'Your business’s signatories changed. Once the new mandate is confirmed, we check your prospectus. Your drafts still save.',
+    'business.prospectus.unavailable.report':
+        'Your audit report isn’t current, so we can’t check your prospectus yet. Your drafts still save.',
+    'business.prospectus.unavailable.restricted':
+        'Raising is paused for your business, so we can’t check your prospectus now. Your drafts still save.',
+    'business.prospectus.facts.title': 'Your approved terms',
+    'business.prospectus.facts.note':
+        'These come from your accepted offer and verified statements. You can’t edit them here.',
+    'business.prospectus.facts.principal': 'Amount raised',
+    'business.prospectus.facts.fee': 'Platform fee (3%)',
+    'business.prospectus.facts.net': 'To spend on your plan',
+    'business.prospectus.facts.term': 'Term',
+    'business.prospectus.facts.instalment': 'Monthly instalment',
+    'business.prospectus.facts.revenue': 'Verified average monthly revenue',
+    'business.prospectus.checks.title': 'Checks · {passed} of {total} passed',
+    'business.prospectus.checks.passed': 'Passed',
+    'business.prospectus.purpose.title': 'Purpose and use of funds',
+    'business.prospectus.purpose.label': 'What the money is for',
+    'business.prospectus.funds.title': 'Use of funds',
+    'business.prospectus.funds.label': 'Item',
+    'business.prospectus.funds.amount': 'Amount (RWF)',
+    'business.prospectus.funds.quote': 'Quote or invoice (RWF)',
+    'business.prospectus.funds.add': 'Add a line',
+    'business.prospectus.remove': 'Remove',
+    'business.prospectus.funds.quote_document': 'Quote document',
+    'business.prospectus.evidence.title': 'Quotes and contracts',
+    'business.prospectus.evidence.note':
+        'Upload the supplier quote or invoice for each line of 20% or more of the principal, and the signed contract for any month more than 25% from your verified revenue. Then choose each document beside its line or month. PDF, PNG or JPEG, up to 10 MiB. An uploaded document cannot be changed.',
+    'business.prospectus.evidence.empty': 'No documents uploaded yet.',
+    'business.prospectus.evidence.none': 'No document',
+    'business.prospectus.evidence.kind': 'Document type',
+    'business.prospectus.evidence.kind_quote': 'Quote or invoice',
+    'business.prospectus.evidence.kind_contract': 'Signed contract',
+    'business.prospectus.evidence.file': 'File',
+    'business.prospectus.evidence.upload': 'Upload',
+    'business.prospectus.evidence.uploading': 'Uploading…',
+    'business.prospectus.forecast.title': 'Forecast',
+    'business.prospectus.forecast.revenue': 'Revenue in {month} (RWF)',
+    'business.prospectus.forecast.costs': 'Costs in {month} (RWF)',
+    'business.prospectus.forecast.contract': 'Signed contract for {month}',
+    'business.prospectus.forecast.assumptions': 'Assumptions',
+    'business.prospectus.forecast.downside': 'If sales fall short',
+    'business.prospectus.management.title': 'Management',
+    'business.prospectus.management.name': 'Name as registered',
+    'business.prospectus.management.role': 'Role',
+    'business.prospectus.management.text': 'About {name}',
+    'business.prospectus.management.add': 'Add a person',
+    'business.prospectus.management.roles.representative':
+        'Official representative',
+    'business.prospectus.management.roles.director': 'Director',
+    'business.prospectus.management.roles.owner': 'Owner (10% or more)',
+    'business.prospectus.risks.title': 'Risk factors',
+    'business.prospectus.risks.share':
+        'Largest customer’s share of revenue (%)',
+    'business.prospectus.risks.text': 'Risk {number}',
+    'business.prospectus.risks.concentration': 'Customer concentration',
+    'business.prospectus.risks.add': 'Add a risk',
+    'business.prospectus.save': 'Save draft',
+    'business.prospectus.saving': 'Saving…',
+    'business.prospectus.declaration.title': 'Declaration',
+    'business.prospectus.declaration.text':
+        'I confirm this prospectus is true and complete, and that investors may rely on it. Once signed it is locked and published as written.',
+    'business.prospectus.declaration.ready':
+        'Every check passes. The official representative can sign now.',
+    'business.prospectus.declaration.save_first':
+        'Save your changes before signing.',
+    'business.prospectus.declaration.waiting':
+        'Signing opens for the official representative once every check passes.',
+    'business.prospectus.sign': 'Sign and lock',
+    'business.prospectus.signing': 'Signing…',
+    'business.prospectus.facts.months': {
+        one: '{count} month',
+        other: '{count} months',
+    },
+    'auditor.jobs.district': 'District',
+    'auditor.coverage.count_one': '1 district',
+    'auditor.coverage.count_other': '{count} districts',
+    'auditor.jobs.coverage_title': 'Districts you accept',
+    'auditor.jobs.coverage_badge': '{districts} · {count} open',
+    'auditor.jobs.coverage_badge_page': '{districts} · {count} on this page',
+    'auditor.jobs.coverage_none':
+        "You haven't chosen any districts yet, so no audits can be offered to you. Choose them under Availability & coverage.",
+    'auditor.jobs.coverage_paused':
+        "You're paused, so no new audits are offered until you turn Accepting audits back on.",
+    'auditor.jobs.coverage_weekly': 'Up to {max} jobs a week',
+    'auditor.jobs.coverage_edit': 'Edit coverage',
+    'auditor.availability.weekly_title': 'Max jobs per week',
+    'auditor.availability.weekly_sub':
+        'The engine stops offering you work past this.',
+    'auditor.availability.weekly_less': 'One fewer job per week',
+    'auditor.availability.weekly_more': 'One more job per week',
+    'auditor.availability.districts_title': 'Districts you accept',
+    'auditor.availability.districts_count': '{count} of {total} districts',
+    'auditor.availability.saving': 'Saving…',
+    'auditor.availability.save_failed':
+        'Your coverage was not saved. Check your connection and try again.',
+    'auditor.availability.districts_none':
+        'Choose at least one district. Until you do, no audits can be offered to you.',
+    'auditor.profile.contact.add_address': 'Add your registered address',
+    'auditor.profile.contact.edit_address': 'Edit registered address',
+    'auditor.profile.contact.save': 'Save address',
+    'auditor.profile.contact.saving': 'Saving…',
+    'auditor.profile.contact.cancel': 'Cancel',
+    'role.apply.address.province': 'Province',
+    'role.apply.address.select_district': 'Select district',
+    'role.apply.address.sector': 'Sector',
+    'role.apply.address.sector_placeholder': 'Sector name',
+    'role.apply.address.cell': 'Cell',
+    'role.apply.address.cell_placeholder': 'Cell name',
+    'role.apply.address.street': 'Street',
+    'role.apply.address.street_placeholder': 'KG 5 Ave',
+    'role.apply.address.street_hint':
+        'No street name? Enter the nearest road or a landmark.',
+    'admin.parties.audit.reason.AUDIT_DISTRICT_MISSING':
+        'This business has no registered district on record, so dispatch can’t match it to a partner. Ask the business to complete its registered address. Dispatch attempts used: {attempts} of 3.',
+    'admin.parties.audit.reason.AUDIT_NO_PARTNER_IN_DISTRICT':
+        'No Audit Partner accepts audits in this business’s district. Approve a partner who covers it, or ask a partner to add it to their districts. Dispatch attempts used: {attempts} of 3.',
+    'admin.parties.coverage.title': 'Dispatch coverage',
+    'admin.independence.title': 'Independence declarations',
+    'admin.independence.hint':
+        'What this partner declared about each business they audit, every version, and compliance’s rulings. Block them at a business, lift a block, or flag a declaration as false.',
+    'admin.independence.empty':
+        'This partner has not declared at any business yet. They declare before their first job at each one.',
+    'admin.independence.question.financial_interest':
+        'Financial interest in the business',
+    'admin.independence.question.role_tie':
+        'A role at the business, now or in the last 24 months',
+    'admin.independence.question.family_or_business':
+        'Family or business ties to its owners or directors',
+    'admin.independence.question.other': 'Any other conflict',
+    'admin.independence.short.financial_interest': 'financial interest',
+    'admin.independence.short.role_tie': 'role',
+    'admin.independence.short.family_or_business': 'family or business tie',
+    'admin.independence.short.other': 'other conflict',
+    'admin.independence.yes': 'Yes',
+    'admin.independence.no': 'No',
+    'admin.independence.conflict': 'Conflict declared',
+    'admin.independence.clear': 'No conflict',
+    'admin.independence.stale': 'Owners or directors changed since',
+    'admin.independence.blocked': 'Blocked here',
+    'admin.independence.flagged': 'Flagged false',
+    'admin.independence.history': {
+        one: '{count} version',
+        other: '{count} versions',
+    },
+    'admin.independence.version': 'Version {revision}',
+    'admin.independence.none': 'No ties declared',
+    'admin.independence.kind.declared': 'Declared',
+    'admin.independence.kind.confirmed': 'Confirmed nothing changed',
+    'admin.independence.kind.conflict': 'Conflict declared on an offer',
+    'admin.independence.kind.reviewed': 'Staff review',
+    'admin.independence.ruling.block': 'Blocked',
+    'admin.independence.ruling.unblock': 'Block lifted',
+    'admin.independence.ruling.false_declaration': 'Flagged as false',
+    'admin.independence.audit_title': '{name}’s independence declaration',
+    'admin.independence.reason': 'Reason',
+    'admin.independence.unnamed_business': 'Business',
+    'admin.independence.not_declared':
+        'No declaration yet; only compliance rulings.',
+    'admin.independence.rule.block.form': 'Block from {business}',
+    'admin.independence.rule.block.body':
+        'They won’t be offered this business’s audits. An audit they hold here moves to the next partner.',
+    'admin.independence.rule.block.cta': 'Block',
+    'admin.independence.rule.block.open': 'Block at this business',
+    'admin.independence.rule.unblock.form': 'Lift the block at {business}',
+    'admin.independence.rule.unblock.body':
+        'They can be offered this business’s audits again.',
+    'admin.independence.rule.unblock.cta': 'Lift block',
+    'admin.independence.rule.unblock.open': 'Lift the block',
+    'admin.independence.rule.false_declaration.form':
+        'Flag the declaration at {business} as false',
+    'admin.independence.rule.false_declaration.body':
+        'This goes on their record and blocks them here. An audit they hold here moves to the next partner.',
+    'admin.independence.rule.false_declaration.cta': 'Flag as false',
+    'admin.independence.rule.false_declaration.open': 'Flag as false',
+    'admin.parties.coverage.status': 'Status',
+    'admin.parties.coverage.accepting': 'Accepting audits',
+    'admin.parties.coverage.paused': 'Paused',
+    'admin.parties.coverage.districts': 'Districts accepted',
+    'admin.parties.coverage.none': 'None chosen yet',
+    'admin.parties.coverage.weekly': 'Max jobs per week',
+    'admin.parties.coverage.address': 'Registered address',
+    'admin.parties.coverage.no_address': 'Not given yet',
+    'admin.workspace.breadcrumb': 'Breadcrumb',
+    'admin.workspace.quick_look':
+        'This is a quick look. Reviews, decisions and account controls are on the full page.',
+    'admin.workspace.open': 'Open full page',
 } as const;
 
 export default en;

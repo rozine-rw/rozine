@@ -11,6 +11,7 @@ use App\Http\Requests\Staff\DecideInvestorVerificationRequest;
 use App\Http\Requests\Staff\ListInvestorVerificationsRequest;
 use App\Http\Resources\OperationResource;
 use App\Http\Resources\StaffInvestorVerificationsResource;
+use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -32,10 +33,12 @@ class StaffInvestorVerificationController extends Controller
         'VERIFICATION_NOT_SUBMITTED' => 'This case is no longer waiting for review.',
         'VERIFICATION_NOT_FOUND' => 'This case no longer exists.',
         'IDENTITY_VERIFIED_FOR_ANOTHER_PERSON' => 'This ID number is already verified for another person, so it cannot be approved. Reject the case so the person can check the ID they gave.',
+        'SCREENING_MATCH' => 'A possible sanctions or PEP list match holds this case. Compliance clears it on Exceptions before it can be approved.',
         'IDENTITY_RECONCILIATION_REQUIRED' => 'This account needs an identity operator: it has several accounts, or its Party already holds roles or another identity. It cannot be approved here.',
         'VERIFIED_PARTICIPANT_ACCOUNT_REQUIRED' => 'The account needs a verified email and cannot be a staff or operator account.',
         'IDEMPOTENCY_CONFLICT' => 'That request was already used for different details. Try again.',
         'VERIFICATION_DOCUMENT_REQUIRED' => 'A document on this case is missing, so it cannot be approved. Reject it so the person can upload it again.',
+        'REVISION_ITEM_INVALID' => 'One of the ticked items is not on this case. Review it again.',
         'VERIFICATION_DOCUMENT_INTEGRITY_FAILED' => 'A document on this case no longer matches what was uploaded, so it cannot be approved. Reject it so the person can upload it again.',
     ];
 
@@ -76,12 +79,21 @@ class StaffInvestorVerificationController extends Controller
 
     public function approve(DecideInvestorVerificationRequest $request): RedirectResponse|OperationResource
     {
-        return $this->answer($request, $this->review->approve(...$this->command($request)));
+        return $this->answer($request, $this->review->approve(...$this->command($request)), fn (string $purpose): string => match ($purpose) {
+            'auditor' => 'Identity and ICPAR licence approved. :name is now an Auditor.',
+            'business' => 'Identity approved. :name can now ask for Business access.',
+            default => 'Identity approved. :name can now invest.',
+        });
     }
 
     public function reject(DecideInvestorVerificationRequest $request): RedirectResponse|OperationResource
     {
-        return $this->answer($request, $this->review->reject(...$this->command($request)));
+        /** @var list<array{key: string, note: string}> $items */
+        $items = array_values(array_map(fn (array $item): array => ['key' => (string) $item['key'], 'note' => (string) ($item['note'] ?? '')],
+            (array) $request->validated('items', [])));
+
+        return $this->answer($request, $this->review->reject(...[...$this->command($request), $items]),
+            'Sent back to :name. They have been emailed and see your reason and each item you ticked.');
     }
 
     /** @return array{int, string, int, string, string} */
@@ -91,8 +103,14 @@ class StaffInvestorVerificationController extends Controller
             (int) $request->validated('expected_revision'), (string) $request->validated('reason'), (string) $request->validated('request_id')];
     }
 
-    /** @param array<string, mixed> $result */
-    private function answer(Request $request, array $result): RedirectResponse|OperationResource
+    /**
+     * The recorded decision goes back to where it was taken, with a confirmation naming the person,
+     * so a reviewer working down a long queue sees that it went through and what it changed (#550).
+     *
+     * @param  array<string, mixed>  $result
+     * @param  string|Closure(string): string  $done  the confirmation, or how to word it for the case's purpose
+     */
+    private function answer(Request $request, array $result, string|Closure $done): RedirectResponse|OperationResource
     {
         if ($request->routeIs('api.*')) {
             return OperationResource::fromResult($result, 'engineering-2026-10-06.1');
@@ -101,9 +119,17 @@ class StaffInvestorVerificationController extends Controller
             throw ValidationException::withMessages(['form' => [self::MESSAGES[$result['code']] ?? 'We could not record this decision. Try again.']]);
         }
 
-        // A decision taken from the Investor directory returns to that person's 360 there.
+        $verification = (string) $request->route('verification');
+        $review = $this->review->show((int) $request->user()?->getAuthIdentifier(), $verification);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __(is_string($done) ? $done : $done($review['purpose']), ['name' => $review['account']['name']])]);
+
+        // A decision taken from the Users page returns to that account's drawer there; one taken from the
+        // Investor directory returns to that person's 360 there.
+        if ($request->input('return_to') === 'users' && $request->integer('return_user') > 0) {
+            return redirect()->route('staff.users.index', ['user' => $request->integer('return_user')]);
+        }
         $route = $request->input('return_to') === 'directory' ? 'staff.investors.index' : 'staff.investor-verifications.index';
 
-        return redirect()->route($route, ['verification' => (string) $request->route('verification')]);
+        return redirect()->route($route, ['verification' => $verification]);
     }
 }

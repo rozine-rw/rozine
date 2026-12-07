@@ -1,6 +1,7 @@
 import { Link, router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
+import { useRiskStatementsCleared } from '@/components/investor/risk-gate';
 import { POSITIVE_TEXT } from '@/components/investor/tokens';
 import { C3Notice } from '@/components/rozine/c3-notice';
 import { Icon } from '@/components/rozine/icon';
@@ -274,6 +275,43 @@ function depositBounds(
     return t('settlement.refusal.VALIDATION_FAILED');
 }
 
+/**
+ * What is wrong with an entered withdrawal amount, named against the limits and the available
+ * balance (BRS LED-R04), or null while it sits within them (QA #573).
+ */
+function withdrawalProblem(
+    amount: string,
+    terms: { minimum: Money; maximum: Money },
+    available: Money,
+    t: ReturnType<typeof useTranslation>['t'],
+): string | null {
+    if (amount === '') {
+        return null;
+    }
+
+    const value = BigInt(amount);
+
+    if (value < BigInt(terms.minimum.amount)) {
+        return t('investor.wallet.c3.withdraw_at_least', {
+            amount: formatRwf(terms.minimum),
+        });
+    }
+
+    if (value > BigInt(terms.maximum.amount)) {
+        return t('investor.wallet.c3.withdraw_at_most', {
+            amount: formatRwf(terms.maximum),
+        });
+    }
+
+    if (value > BigInt(available.amount)) {
+        return t('investor.wallet.c3.withdraw_over_available', {
+            amount: formatRwf(available),
+        });
+    }
+
+    return null;
+}
+
 /** What the panel says once a deposit or withdrawal is recorded (#461). */
 type FundingDone = {
     kind: 'deposit' | 'withdraw';
@@ -407,6 +445,7 @@ export function DepositPanel<Name extends string = 'wallet.deposit'>({
         onSettled: dropQuotedAmount,
     });
     const sending = command.busy || command.settling;
+    const risksCleared = useRiskStatementsCleared();
 
     useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -480,6 +519,19 @@ export function DepositPanel<Name extends string = 'wallet.deposit'>({
     const refusal = quote?.refusal ?? null;
     /* An amount outside the policy prices nothing, so nothing reads as credited. */
     const priced = quote !== null && refusal === null && amount !== '';
+    /** Only the limits: the policy's version id is for staff, not investors (#597). */
+    const limits = [
+        policy.minimum !== null &&
+            t('investor.wallet.c3.policy_minimum', {
+                amount: formatRwf(policy.minimum),
+            }),
+        policy.maximum !== null &&
+            t('investor.wallet.c3.policy_maximum', {
+                amount: formatRwf(policy.maximum),
+            }),
+    ]
+        .filter(Boolean)
+        .join(' · ');
     /* Only a quote for exactly the amount in the box can be sent, so a quick edit waits for its own. */
     const current =
         quote !== null &&
@@ -497,6 +549,11 @@ export function DepositPanel<Name extends string = 'wallet.deposit'>({
         event.preventDefault();
 
         if (!ready || quote === null) {
+            return;
+        }
+
+        /* Adding money waits for the risk statements, asked here rather than on every wallet visit (#663). */
+        if (!risksCleared()) {
             return;
         }
 
@@ -594,18 +651,11 @@ export function DepositPanel<Name extends string = 'wallet.deposit'>({
                     </dd>
                 </div>
             </dl>
-            <p className="mt-2 text-[10.5px] leading-[1.45] text-rz-secondary">
-                {t(
-                    policy.synthetic
-                        ? 'investor.wallet.c3.policy_synthetic'
-                        : 'investor.wallet.c3.policy',
-                    { version: policy.version },
-                )}
-                {policy.minimum !== null &&
-                    ` ${t('investor.wallet.c3.policy_minimum', { amount: formatRwf(policy.minimum) })}`}
-                {policy.maximum !== null &&
-                    ` ${t('investor.wallet.c3.policy_maximum', { amount: formatRwf(policy.maximum) })}`}
-            </p>
+            {limits !== '' && (
+                <p className="mt-2 text-[10.5px] leading-[1.45] text-rz-secondary">
+                    {limits}
+                </p>
+            )}
             {refusal !== null && (
                 <div
                     role="alert"
@@ -667,6 +717,12 @@ type WithdrawPanelProps<Name extends string> = {
     command?: Name;
     /** What the command carries beyond the amount and method, such as a Business wallet's owner. */
     payload?: Record<string, unknown>;
+    /** Where payout accounts are linked, offered while withdrawals are closed (QA #574). */
+    linkedAccounts?: RouteLink | null;
+    /** False where Rozine has not opened payout linking yet: the panel says so rather than pointing to Linked accounts (#592). */
+    linkingOpen?: boolean;
+    /** What each quote reload carries beyond the amount, such as the Sale proceeds source (LED-R07). */
+    quoteData?: Record<string, string>;
 };
 
 /**
@@ -688,6 +744,9 @@ export function WithdrawPanel<Name extends string = 'wallet.withdraw'>({
     wide,
     command: name = 'wallet.withdraw' as Name,
     payload = {},
+    linkedAccounts = null,
+    linkingOpen = true,
+    quoteData = {},
 }: WithdrawPanelProps<Name>) {
     const { t } = useTranslation();
     const terms = funding.withdrawal;
@@ -778,7 +837,32 @@ export function WithdrawPanel<Name extends string = 'wallet.withdraw'>({
                     className="mt-2 flex items-start gap-2.5 text-xs leading-[1.55] text-rz-secondary"
                 >
                     <Icon name="info" />
-                    <span>{t('investor.wallet.c3.withdraw_unavailable')}</span>
+                    <span>
+                        {funding.methods.length === 0
+                            ? linkingOpen
+                                ? t('investor.wallet.c3.withdraw_needs_account')
+                                : t(
+                                      'investor.wallet.c3.withdraw_linking_closed',
+                                  )
+                            : terms === null
+                              ? t('investor.wallet.c3.withdraw_not_cleared')
+                              : t('investor.wallet.c3.withdraw_not_allowed')}
+                        {funding.methods.length === 0 &&
+                            linkingOpen &&
+                            linkedAccounts !== null && (
+                                <>
+                                    {' '}
+                                    <Link
+                                        href={linkedAccounts}
+                                        className="font-semibold text-rz-accent-app-text underline underline-offset-2"
+                                    >
+                                        {t(
+                                            'investor.wallet.c3.withdraw_link_account',
+                                        )}
+                                    </Link>
+                                </>
+                            )}
+                    </span>
                 </p>
             </section>
         );
@@ -812,7 +896,7 @@ export function WithdrawPanel<Name extends string = 'wallet.withdraw'>({
 
             router.reload({
                 only: ['funding'],
-                data: { kind: 'withdraw', amount: digits },
+                data: { ...quoteData, kind: 'withdraw', amount: digits },
                 onCancelToken: (token) => {
                     if (!active || generation !== quoteGeneration.current) {
                         token.cancel();
@@ -858,8 +942,19 @@ export function WithdrawPanel<Name extends string = 'wallet.withdraw'>({
         }, FUNDING_DEBOUNCE_MS);
     };
 
-    const refusal = quote?.refusal ?? null;
+    const problem = withdrawalProblem(amount, terms, available, t);
+    const quotedRefusal = quote?.refusal ?? null;
+    /* An amount outside the limits is named under the field instead of in a generic banner. */
+    const refusal =
+        problem !== null &&
+        (quotedRefusal === 'VALIDATION_FAILED' ||
+            quotedRefusal === 'INSUFFICIENT_AVAILABLE_FUNDS')
+            ? null
+            : quotedRefusal;
+    const receivable =
+        quote !== null && quotedRefusal === null && problem === null;
     const ready =
+        problem === null &&
         quote !== null &&
         quote.amount.currency === 'RWF' &&
         quote.amount.amount === amount &&
@@ -927,9 +1022,22 @@ export function WithdrawPanel<Name extends string = 'wallet.withdraw'>({
                     onChange={(event) => setAmount(event.target.value)}
                     inputMode="numeric"
                     placeholder="0"
+                    aria-invalid={problem !== null || undefined}
+                    aria-describedby={
+                        problem !== null ? 'amount-withdraw-problem' : undefined
+                    }
                     className="min-w-0 flex-1 border-0 bg-transparent text-right text-xl font-semibold text-rz-ink outline-none placeholder:text-rz-ink"
                 />
             </div>
+            {problem !== null && (
+                <p
+                    id="amount-withdraw-problem"
+                    role="alert"
+                    className="mt-1.5 text-[11px] font-semibold text-rz-danger-text"
+                >
+                    {problem}
+                </p>
+            )}
             <div className="mt-2 flex gap-1.5">
                 {funding.picks.map((pick) => (
                     <button
@@ -975,10 +1083,12 @@ export function WithdrawPanel<Name extends string = 'wallet.withdraw'>({
                     <dd
                         className={cn(
                             'text-xs font-bold',
-                            quote === null ? 'text-rz-ink' : POSITIVE_TEXT,
+                            receivable ? POSITIVE_TEXT : 'text-rz-ink',
                         )}
                     >
-                        {quote === null ? '—' : formatRwf(quote.received)}
+                        {receivable && quote !== null
+                            ? formatRwf(quote.received)
+                            : '—'}
                     </dd>
                 </div>
             </dl>
@@ -1028,5 +1138,82 @@ export function WithdrawPanel<Name extends string = 'wallet.withdraw'>({
                 {t('investor.wallet.c3.withdraw_only_on_success')}
             </p>
         </form>
+    );
+}
+
+/**
+ * The Sale proceeds wallet (BRS v4.1 LED-R07): money from selling units on resale, kept apart so it
+ * is never reinvested without the Investor choosing to. It moves one way only, to the main wallet,
+ * or is withdrawn straight to the Investor's own account. Shown while it holds money.
+ */
+export function SaleProceedsCard({
+    amount,
+    action,
+    operation,
+    withdraw,
+    allowed_actions: allowed,
+    identity_context_revision: identityRevision,
+}: {
+    amount: Money;
+    action: RouteAction;
+    operation: RouteLink;
+    withdraw: RouteLink | null;
+    allowed_actions: readonly string[];
+    identity_context_revision: number;
+}) {
+    const { t } = useTranslation();
+    const command = useC3Command<'wallet.move_sale_proceeds'>({
+        actions: { 'wallet.move_sale_proceeds': action },
+        lookup: operation,
+        lookupQuery: { identity_context_revision: identityRevision },
+        allowed,
+        only: ['wallet', 'history', 'allowed_actions'],
+    });
+    const sending = command.busy || command.settling;
+    const movable = allowed.includes('wallet.move_sale_proceeds');
+
+    return (
+        <section
+            aria-label={t('investor.wallet.sale_proceeds.title')}
+            className="mt-3.5 rounded-2xl border border-[#e8c48a] bg-[#fff8ec] p-4 dark:border-rz-border dark:bg-rz-surface-muted"
+        >
+            <div className="flex items-baseline justify-between gap-3">
+                <h2 className="text-[13.5px] font-semibold text-rz-ink">
+                    {t('investor.wallet.sale_proceeds.title')}
+                </h2>
+                <span className="text-[17px] font-bold text-rz-ink tabular-nums">
+                    {formatRwf(amount)}
+                </span>
+            </div>
+            <p className="mt-1.5 text-xs leading-[1.55] text-rz-secondary">
+                {t('investor.wallet.sale_proceeds.body')}
+            </p>
+            <C3Notice command={command} className="mt-2" />
+            <div className="mt-3 flex flex-wrap gap-2">
+                <button
+                    type="button"
+                    disabled={!movable || sending}
+                    onClick={() =>
+                        command.send('wallet.move_sale_proceeds', {
+                            identity_context_revision: identityRevision,
+                            amount,
+                        })
+                    }
+                    className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-rz-accent-fill px-3 py-2.5 text-[12.5px] font-semibold text-white disabled:opacity-50"
+                >
+                    {sending && <Spinner className="size-3.5" />}
+                    {t('investor.wallet.sale_proceeds.move')}
+                </button>
+                {withdraw !== null && (
+                    <Link
+                        href={withdraw}
+                        preserveScroll
+                        className="flex flex-1 items-center justify-center rounded-xl border border-rz-border bg-rz-surface px-3 py-2.5 text-[12.5px] font-semibold text-rz-ink"
+                    >
+                        {t('investor.wallet.sale_proceeds.withdraw')}
+                    </Link>
+                )}
+            </div>
+        </section>
     );
 }

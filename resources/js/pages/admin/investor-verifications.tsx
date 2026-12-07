@@ -153,6 +153,13 @@ export default function AdminInvestorVerifications(
                                     <div className="truncate text-[11px] text-rz-faint">
                                         {entry.email}
                                     </div>
+                                    {entry.purpose !== 'investor' && (
+                                        <div className="truncate text-[11px] font-semibold text-rz-accent-text">
+                                            {t(
+                                                `admin.kyc.purpose.${entry.purpose}`,
+                                            )}
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                             <div role="cell" className="min-w-0">
@@ -166,11 +173,19 @@ export default function AdminInvestorVerifications(
                                 </div>
                             </div>
                             <div role="cell" className="min-w-0">
-                                <div className="truncate text-[12px] font-semibold text-[#157357] dark:text-[#3fcda0]">
-                                    {t('admin.kyc.checks.passed')}
-                                </div>
+                                {entry.blocked ? (
+                                    <div className="text-[12px] leading-[1.35] font-semibold break-words text-[#c2292e] dark:text-rz-danger-text">
+                                        {t(
+                                            `admin.kyc.checks.blocked.${entry.blocked}`,
+                                        )}
+                                    </div>
+                                ) : (
+                                    <div className="text-[12px] leading-[1.35] font-semibold break-words text-[#157357] dark:text-[#3fcda0]">
+                                        {t('admin.kyc.checks.passed')}
+                                    </div>
+                                )}
                                 <div
-                                    className="truncate text-[11px] text-rz-faint"
+                                    className="mt-0.5 text-[11px] leading-[1.35] break-words text-rz-faint"
                                     title={entry.checks
                                         .map((check) =>
                                             t(`admin.kyc.check.${check}`),
@@ -223,8 +238,8 @@ export default function AdminInvestorVerifications(
 }
 
 /**
- * The design's four compliance figures, from every case the server holds. AML alerts and sanctions
- * hits read "Not connected" until screening (KYC-R04) is built; no count is shown for them.
+ * The design's four compliance figures, from every case the server holds. Sanctions hits count the
+ * open sanctions or PEP matches (#817); AML alerts read "Not connected" until transaction monitoring is.
  */
 function KycStats({
     stats,
@@ -256,7 +271,7 @@ function KycStats({
                 stats.aml_alerts === null
                     ? t('admin.kyc.stats.not_connected')
                     : String(stats.aml_alerts),
-            sub: t('admin.kyc.stats.screening_sub'),
+            sub: t('admin.kyc.stats.aml_sub'),
         },
         {
             key: 'sanctions',
@@ -265,7 +280,7 @@ function KycStats({
                 stats.sanctions_hits === null
                     ? t('admin.kyc.stats.not_connected')
                     : String(stats.sanctions_hits),
-            sub: t('admin.kyc.stats.screening_sub'),
+            sub: t('admin.kyc.stats.sanctions_sub'),
         },
         {
             key: 'pending',
@@ -305,7 +320,11 @@ function ReviewDrawer({
     const { t } = useTranslation();
 
     return (
-        <Drawer label={t('admin.kyc.drawer')} close={review.links.close}>
+        <Drawer
+            label={t('admin.kyc.drawer')}
+            close={review.links.close}
+            variant="page"
+        >
             <div className="flex items-start gap-3 border-b border-rz-hairline px-[22px] py-[18px]">
                 <div className="min-w-0 flex-1">
                     <h2 className="truncate text-[17px] font-bold text-rz-ink">
@@ -314,6 +333,11 @@ function ReviewDrawer({
                     <p className="truncate text-[12.5px] text-rz-muted">
                         {review.account.email}
                     </p>
+                    {review.purpose !== 'investor' && (
+                        <p className="mt-1 text-[12px] font-semibold text-rz-accent-text">
+                            {t(`admin.kyc.purpose.${review.purpose}`)}
+                        </p>
+                    )}
                 </div>
                 <Chip tone={KYC_STATUS_TONE[review.status]}>
                     {t(`admin.kyc.status.${review.status}`)}

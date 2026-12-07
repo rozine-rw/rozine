@@ -19,13 +19,37 @@ it('installs the provider reference registry behind in-flight deposit writers wi
         DB::select("SELECT proname, pg_get_functiondef(oid) AS definition FROM pg_proc WHERE pronamespace = current_schema()::regnamespace
             AND proname IN ('ledger_entry_wallet_owner', 'ledger_account_wallet_owner') ORDER BY proname"),
     ];
+    // The secondary market rewrites the ledger's kind constraints, so it comes off first and goes back last. Earlier
+    // rollback tests in the same database can leave its tables without those kinds, so reinstall it before the baseline.
+    // Servicing payouts reference Business repayments and rebind the ledger kinds after the secondary market, so they come off before it and go back after it.
+    $servicingPayouts = require database_path('migrations/2026_11_14_120000_create_servicing_payouts.php');
+    $disbursementPayouts = require database_path('migrations/2026_11_19_180000_add_disbursement_payout_entries.php');
+    $concurrentReservations = require database_path('migrations/2026_11_19_200000_allow_concurrent_secondary_reservations.php');
+    // Ledger corrections rebind the ledger kinds last, so they come off first and go back last.
+    $ledgerCorrections = require database_path('migrations/2026_12_03_190000_add_ledger_corrections.php');
+    // The sale proceeds wallet rebinds the ledger kinds after ledger corrections, so it comes off first and goes back last.
+    $saleProceeds = require database_path('migrations/2026_12_05_040000_add_sale_proceeds_wallet.php');
+    $secondaryMarket = require database_path('migrations/2026_11_11_060000_create_secondary_market_tables.php');
+    $saleProceeds->down();
+    $ledgerCorrections->down();
+    $concurrentReservations->down();
+    $disbursementPayouts->down();
+    $servicingPayouts->down();
+    $secondaryMarket->down();
+    $secondaryMarket->up();
+    $servicingPayouts->up();
+    $disbursementPayouts->up();
+    $concurrentReservations->up();
+    $ledgerCorrections->up();
+    $saleProceeds->up();
     $installed = $shape();
     $businessDeposits = require database_path('migrations/2026_10_03_120000_create_business_deposit_records.php');
     $businessRepayments = require database_path('migrations/2026_10_04_100000_create_business_repayment_records.php');
     $businessWithdrawals = require database_path('migrations/2026_10_14_104058_create_business_wallet_withdrawals.php');
     $platformFee = require database_path('migrations/2026_10_16_161905_add_platform_fee_to_disbursements.php');
     $automaticDisbursement = require database_path('migrations/2026_10_16_180415_disburse_funded_campaigns_automatically.php');
-    $restore = function () use ($migration, $businessDeposits, $businessRepayments, $businessWithdrawals, $platformFee, $automaticDisbursement): void {
+    $restore = function () use ($migration, $businessDeposits, $businessRepayments, $businessWithdrawals, $platformFee, $automaticDisbursement,
+        $secondaryMarket, $servicingPayouts, $disbursementPayouts, $concurrentReservations, $ledgerCorrections, $saleProceeds): void {
         if (! Schema::hasTable('provider_references')) {
             $migration->up();
         }
@@ -34,7 +58,19 @@ it('installs the provider reference registry behind in-flight deposit writers wi
         $businessWithdrawals->up();
         $platformFee->up();
         $automaticDisbursement->up();
+        $secondaryMarket->up();
+        $servicingPayouts->up();
+        $disbursementPayouts->up();
+        $concurrentReservations->up();
+        $ledgerCorrections->up();
+        $saleProceeds->up();
     };
+    $saleProceeds->down();
+    $ledgerCorrections->down();
+    $concurrentReservations->down();
+    $disbursementPayouts->down();
+    $servicingPayouts->down();
+    $secondaryMarket->down();
     $automaticDisbursement->down();
     $platformFee->down();
     $businessWithdrawals->down();

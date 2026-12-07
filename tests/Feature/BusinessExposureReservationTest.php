@@ -158,6 +158,33 @@ it('does not silently backfill pre-C3 submissions when the reservation migration
     // The ledger-precision held release check rewrites check_primary_held_release, so it comes off first and goes back last.
     $heldReleasePrecision = require database_path('migrations/2026_10_30_190000_compare_held_release_cash_at_ledger_precision.php');
     $cartCheckouts = require database_path('migrations/2026_11_02_090000_create_investor_cart_checkouts.php');
+    // The secondary market rebinds the ledger entry sources, so it comes off first and goes back last.
+    // Servicing payouts reference Business repayments and rebind the ledger kinds after the secondary market, so they come off before it and go back after it.
+    $servicingPayouts = require database_path('migrations/2026_11_14_120000_create_servicing_payouts.php');
+    $disbursementPayouts = require database_path('migrations/2026_11_19_180000_add_disbursement_payout_entries.php');
+    $concurrentReservations = require database_path('migrations/2026_11_19_200000_allow_concurrent_secondary_reservations.php');
+    // Ledger corrections rebind the ledger kinds last, so they come off first and go back last.
+    $ledgerCorrections = require database_path('migrations/2026_12_03_190000_add_ledger_corrections.php');
+    $secondaryMarket = require database_path('migrations/2026_11_11_060000_create_secondary_market_tables.php');
+    // Scheduled raises reference business application releases.
+    $scheduledRaises = require database_path('migrations/2026_12_05_140000_create_scheduled_raises.php');
+    $scheduledRaises->down();
+    // The standby reserve references automatic investing settings and primary reservations.
+    $automaticStandby = require database_path('migrations/2026_12_05_160000_create_automatic_standby.php');
+    $automaticStandby->down();
+    // Ledger corrections rewrite ledger_entry_source, so the Sale proceeds branch comes off first and goes back on after.
+    $saleProceeds = require database_path('migrations/2026_12_05_040000_add_sale_proceeds_wallet.php');
+    $saleProceeds->down();
+    $automaticInvesting = require database_path('migrations/2026_12_05_030000_create_automatic_investing_tables.php');
+    $automaticInvesting->down();
+    $ledgerCorrections->down();
+    $concurrentReservations->down();
+    $disbursementPayouts->down();
+    $servicingPayouts->down();
+    $secondaryMarket->down();
+    // Recycling withdrawn commitment claims rewrites check_primary_held_release again, so it comes off before the precision check.
+    $withdrawnClaims = require database_path('migrations/2026_11_10_170000_recycle_withdrawn_commitment_claims.php');
+    $withdrawnClaims->down();
     $cartCheckouts->down();
     $heldReleasePrecision->down();
     $cartLines->down();
@@ -229,6 +256,16 @@ it('does not silently backfill pre-C3 submissions when the reservation migration
     $cartLines->up();
     $heldReleasePrecision->up();
     $cartCheckouts->up();
+    $withdrawnClaims->up();
+    $secondaryMarket->up();
+    $servicingPayouts->up();
+    $disbursementPayouts->up();
+    $concurrentReservations->up();
+    $ledgerCorrections->up();
+    $automaticInvesting->up();
+    $saleProceeds->up();
+    $automaticStandby->up();
+    $scheduledRaises->up();
     expect(DB::scalar("SELECT count(*) FROM pg_trigger WHERE tgname IN ('primary_issued_closing_complete', 'primary_funded_closing_complete')"))->toBe(2);
     expect(DB::select($primaryGuardQuery))->toEqual($primaryGuards)
         ->and(DB::select($functionQuery))->toEqual($functions)->and(DB::select($constraintQuery))->toEqual($constraints);

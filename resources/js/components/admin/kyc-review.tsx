@@ -1,4 +1,4 @@
-import { usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { formatTimestamp } from '@/components/admin/format';
 import { KycDocuments } from '@/components/admin/kyc-documents';
@@ -44,10 +44,12 @@ export function KycReview({
     review,
     viewer,
     returnTo,
+    returnUser,
 }: {
     review: InvestorVerificationReview;
     viewer: StaffViewer;
-    returnTo?: 'directory';
+    returnTo?: 'directory' | 'users';
+    returnUser?: string;
 }) {
     const { t } = useTranslation();
     const { errors } = usePage<{ errors: Record<string, string> }>().props;
@@ -57,6 +59,7 @@ export function KycReview({
     } | null>(null);
     const [requestId] = useState(() => crypto.randomUUID());
     const { approve, reject } = review.actions;
+    const screening = review.screening ?? [];
 
     return (
         <>
@@ -66,6 +69,14 @@ export function KycReview({
                         label={t('admin.kyc.fact.date_of_birth')}
                         value={review.date_of_birth}
                     />
+                    {review.age !== undefined && review.age !== null && (
+                        <Fact
+                            label={t('admin.kyc.fact.age')}
+                            value={t('admin.kyc.fact.age_value', {
+                                age: String(review.age),
+                            })}
+                        />
+                    )}
                     <Fact
                         label={t('admin.kyc.fact.id_type')}
                         value={t(`admin.kyc.id_type.${review.id_type}`)}
@@ -74,6 +85,12 @@ export function KycReview({
                         label={t('admin.kyc.fact.id_number')}
                         value={review.id_number}
                     />
+                    {review.licence && (
+                        <Fact
+                            label={t('admin.kyc.licence.title')}
+                            value={`${t('admin.kyc.licence.number', { number: review.licence.number })} · ${t('admin.kyc.licence.expires', { date: review.licence.expires_on })}`}
+                        />
+                    )}
                     {review.submitted_at && (
                         <Fact
                             label={t('admin.kyc.fact.submitted_at')}
@@ -82,6 +99,43 @@ export function KycReview({
                     )}
                 </dl>
             </section>
+            {review.checks && review.checks.length > 0 && (
+                <section
+                    aria-label={t('admin.kyc.checks.title')}
+                    className="mt-5"
+                >
+                    <h3
+                        className={cn(
+                            'text-[12px] font-bold tracking-[.05em] uppercase',
+                            LABEL,
+                        )}
+                    >
+                        {t('admin.kyc.checks.title')}
+                    </h3>
+                    <ul className="mt-2.5 overflow-hidden rounded-[13px] border border-rz-hairline bg-rz-surface">
+                        {review.checks.map((check) => (
+                            <li
+                                key={check.key}
+                                className="flex items-center gap-2 border-b border-[#eef2f8] px-[15px] py-2.5 text-[12.5px] last:border-b-0 dark:border-rz-divider"
+                            >
+                                <span className="flex-1 text-rz-ink">
+                                    {t(`admin.kyc.check.${check.key}`)}
+                                </span>
+                                <span
+                                    className={cn(
+                                        'rounded-md px-2 py-0.5 text-[10.5px] font-bold whitespace-nowrap',
+                                        check.outcome === 'passed'
+                                            ? 'bg-[rgba(29,158,117,.12)] text-[#17795a] dark:text-[#5fd3a5]'
+                                            : 'bg-[rgba(194,102,31,.12)] text-[#a3480a] dark:text-[#f0a060]',
+                                    )}
+                                >
+                                    {t(`admin.kyc.check.${check.outcome}`)}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
             <section aria-label={t('admin.kyc.documents')} className="mt-5">
                 <h3
                     className={cn(
@@ -151,13 +205,70 @@ export function KycReview({
                     ))}
                 </ol>
             </section>
-            {errors.form && (
+            {screening.length > 0 && (
+                <section
+                    aria-label={t('admin.kyc.screening.title')}
+                    className="mt-4 rounded-[11px] border border-[#e5484d] bg-[rgba(229,72,77,.06)] px-3.5 py-2.5"
+                >
+                    <h3 className="text-[12.5px] font-semibold text-[#c2292e] dark:text-rz-danger-text">
+                        {t('admin.kyc.screening.title')}
+                    </h3>
+                    <ul className="mt-1.5 space-y-1">
+                        {screening.map((match) => (
+                            <li
+                                key={match.reference}
+                                className="flex flex-wrap items-center gap-2 text-[12px] text-rz-body"
+                            >
+                                <span className="font-semibold text-rz-ink tabular-nums">
+                                    {match.reference}
+                                </span>
+                                <span className="flex-1">
+                                    {t('admin.kyc.screening.match', {
+                                        list: t(
+                                            `admin.kyc.screening.list.${match.list}`,
+                                        ),
+                                        entry: match.entry,
+                                    })}
+                                </span>
+                                <span className="rounded-full bg-[rgba(229,72,77,.12)] px-2 py-0.5 text-[11px] font-semibold text-[#c2292e] dark:text-rz-danger-text">
+                                    {t(
+                                        `admin.kyc.screening.status.${match.status}`,
+                                    )}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
+            {review.blocked && review.status === 'submitted' && (
                 <p
                     role="alert"
-                    className="mt-4 rounded-[11px] bg-[rgba(229,72,77,.1)] px-3.5 py-2.5 text-[12.5px] font-semibold text-[#c2292e]"
+                    className="mt-4 rounded-[11px] bg-[rgba(229,72,77,.1)] px-3.5 py-2.5 text-[12.5px] font-semibold text-[#c2292e] dark:text-rz-danger-text"
                 >
-                    {errors.form}
+                    {t(`admin.kyc.blocked.${review.blocked}`)}
                 </p>
+            )}
+            {errors.form &&
+                !(review.blocked && review.status === 'submitted') && (
+                    <p
+                        role="alert"
+                        className="mt-4 rounded-[11px] bg-[rgba(229,72,77,.1)] px-3.5 py-2.5 text-[12.5px] font-semibold text-[#c2292e] dark:text-rz-danger-text"
+                    >
+                        {errors.form}
+                    </p>
+                )}
+            {review.decide && review.status === 'submitted' && (
+                <div className="mt-5 flex flex-wrap items-center gap-3 rounded-[13px] border border-rz-hairline bg-rz-surface px-[15px] py-3 text-[12.5px] text-rz-body">
+                    <span className="flex-1">
+                        {t('admin.kyc.decide_in_users')}
+                    </span>
+                    <Link
+                        href={review.decide}
+                        className="font-bold text-rz-ink underline"
+                    >
+                        {t('admin.kyc.open_in_users')}
+                    </Link>
+                </div>
             )}
             {stage ? (
                 <ReasonStage
@@ -169,10 +280,26 @@ export function KycReview({
                     action={stage.action}
                     viewer={viewer}
                     onCancel={() => setStage(null)}
+                    revisable={
+                        stage.kind === 'reject' ? review.revisable : undefined
+                    }
+                    {...(stage.kind === 'reject' &&
+                        review.blocked ===
+                            'IDENTITY_VERIFIED_FOR_ANOTHER_PERSON' && {
+                            initialReason: t(
+                                `admin.kyc.blocked.${review.blocked}_reason`,
+                            ),
+                            initialItems: review.revisable?.id_number
+                                ? [{ key: 'id_number', note: '' }]
+                                : [],
+                        })}
                     payload={{
                         request_id: requestId,
                         expected_revision: review.revision,
                         ...(returnTo && { return_to: returnTo }),
+                        ...(returnUser !== undefined && {
+                            return_user: returnUser,
+                        }),
                     }}
                 />
             ) : (
@@ -187,7 +314,7 @@ export function KycReview({
                                         action: reject,
                                     })
                                 }
-                                className="h-[42px] flex-1 rounded-[11px] border border-[#e5484d] text-[13.5px] font-bold text-[#c2292e]"
+                                className="h-[42px] flex-1 rounded-[11px] border border-[#e5484d] text-[13.5px] font-bold text-[#c2292e] dark:text-rz-danger-text"
                             >
                                 {t('admin.kyc.reject')}
                             </button>

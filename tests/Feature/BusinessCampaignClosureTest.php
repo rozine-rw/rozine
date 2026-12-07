@@ -2,14 +2,17 @@
 
 declare(strict_types=1);
 
+use App\Application\Business\Contracts\BusinessApplicationStore;
 use App\Application\Business\Contracts\BusinessCampaignStore;
 use App\Application\Business\Contracts\BusinessExposureStore;
+use App\Application\Business\Contracts\RepeatRaiseHistory;
 use App\Application\Operations\Contracts\CanonicalJson;
 use App\Domain\Operations\CommandRejection;
 use App\Models\BusinessCampaign;
 use App\Models\BusinessCampaignClosure;
 use App\Models\BusinessExposureReservation;
 use App\Models\CommandOperation;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +25,7 @@ beforeEach(function (): void {
     $this->freezeSecond();
     $this->fixture = AuditSealingFixture::ready();
     AuditSealingFixture::seal($this->fixture);
-    AuditSealingFixture::cosign($this->fixture);
+    AuditSealingFixture::publish($this->fixture);
     $this->store = app(BusinessCampaignStore::class);
     $this->user = $this->fixture['audit']['authority']['users'][0];
     $this->business = $this->fixture['audit']['business'];
@@ -195,7 +198,7 @@ it('stops at the requested expiry batch size', function (): void {
     $other['user']->forceFill(['two_factor_secret' => encrypt($secret)])->save();
     $other['code'] = $totp->getCurrentOtp($secret);
     AuditSealingFixture::seal($other);
-    AuditSealingFixture::cosign($other);
+    AuditSealingFixture::publish($other);
     $this->store->release($other['audit']['staff']->id, $other['application']->id, 0, 'Reviewed.', (string) Str::uuid());
     $this->store->publish($other['audit']['authority']['users'][0]->id, 1, $other['audit']['business'], $other['application']->id,
         $other['application']->refresh()->revision, 'listing-fee-waiver-1', (string) Str::uuid());
@@ -218,4 +221,28 @@ it('refuses to record a closure receipt if its original exposure no longer match
     expect(fn () => ($this->cancel)())->toThrow(RuntimeException::class, 'CAMPAIGN_EXPOSURE_INTEGRITY_FAILED')
         ->and(BusinessCampaignClosure::query()->count())->toBe(0)
         ->and(CommandOperation::query()->where('command', 'campaign.cancel')->count())->toBe(0);
+});
+
+it('makes the next raise wait 60 days after a raise expires unfilled, but not after the business cancels one (BRS v4.1 REP-R06)', function (): void {
+    $create = fn (): array => app(BusinessApplicationStore::class)->create($this->user->id, 1, $this->business, 0, (string) Str::uuid());
+    $this->travelTo($this->campaign->expires_at->addMinute());
+    Artisan::call('campaigns:expire', ['--limit' => 1]);
+    $until = $this->campaign->expires_at->setTimezone('Africa/Kigali')->addDays(60)->toDateString();
+
+    expect(app(RepeatRaiseHistory::class)->forBusiness($this->business))
+        ->toBe(['notes' => [], 'failed_raises' => [$this->campaign->expires_at->setTimezone('Africa/Kigali')->toDateString()]])
+        ->and($create())->toMatchArray(['code' => 'REPEAT_WAIT_FAILED_RAISE', 'data' => ['until' => $until]])
+        ->and(app(BusinessApplicationStore::class)->home($this->user->id, 1, $this->business))
+        ->toMatchArray(['allowed_actions' => [], 'repeat_wait' => ['reason' => 'REPEAT_WAIT_FAILED_RAISE', 'until' => $until]]);
+
+    $this->travelTo(CarbonImmutable::parse($until.' 00:00', 'Africa/Kigali'));
+    expect(app(BusinessApplicationStore::class)->home($this->user->id, 1, $this->business))->toMatchArray(['allowed_actions' => ['application.create'], 'repeat_wait' => null])
+        ->and($create()['code'])->toBe('APPLICATION_CREATED');
+});
+
+it('lets a business that cancelled its raise apply again at once', function (): void {
+    ($this->cancel)(reason: 'Changed plans.');
+
+    expect(app(RepeatRaiseHistory::class)->forBusiness($this->business))->toBe(['notes' => [], 'failed_raises' => []])
+        ->and(app(BusinessApplicationStore::class)->create($this->user->id, 1, $this->business, 0, (string) Str::uuid())['code'])->toBe('APPLICATION_CREATED');
 });

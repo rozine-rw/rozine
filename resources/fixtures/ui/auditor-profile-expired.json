@@ -7,6 +7,7 @@
         "server_time": "2026-10-03T17:00:00Z",
         "allowed_actions": ["accreditation.renew", "availability.update"],
         "section": "accreditation",
+        "legal_documents": [],
         "auditor": {
             "name": "Diane Uwase, CPA",
             "firm": "Uwase & Co.",
@@ -34,7 +35,44 @@
         "contact": {
             "email": "diane.uwase@uwaseco.rw",
             "phone": null,
-            "address": null
+            "address": null,
+            "address_line": null,
+            "update": {
+                "url": "/auditor/address",
+                "method": "post"
+            }
+        },
+        "provinces": {
+            "Kigali City": ["Gasabo", "Kicukiro", "Nyarugenge"],
+            "Northern": ["Burera", "Gakenke", "Gicumbi", "Musanze", "Rulindo"],
+            "Southern": [
+                "Gisagara",
+                "Huye",
+                "Kamonyi",
+                "Muhanga",
+                "Nyamagabe",
+                "Nyanza",
+                "Nyaruguru",
+                "Ruhango"
+            ],
+            "Eastern": [
+                "Bugesera",
+                "Gatsibo",
+                "Kayonza",
+                "Kirehe",
+                "Ngoma",
+                "Nyagatare",
+                "Rwamagana"
+            ],
+            "Western": [
+                "Karongi",
+                "Ngororero",
+                "Nyabihu",
+                "Nyamasheke",
+                "Rubavu",
+                "Rusizi",
+                "Rutsiro"
+            ]
         },
         "security": {
             "two_factor": true
@@ -57,7 +95,9 @@
         },
         "availability": {
             "accepting": false,
-            "radius_km": 30,
+            "districts": ["Gasabo", "Kicukiro", "Nyarugenge"],
+            "max_jobs_per_week": 4,
+            "address": null,
             "max_active": 3,
             "revision": 5,
             "update": {
@@ -108,6 +148,10 @@
                     "url": "/preview/auditor-profile-availability",
                     "method": "get"
                 },
+                "independence": {
+                    "url": "/preview/auditor-profile-independence",
+                    "method": "get"
+                },
                 "telemetry": {
                     "url": "/preview/auditor-profile-telemetry",
                     "method": "get"
@@ -149,6 +193,7 @@
                 "url": "/preview/auditor-profile",
                 "method": "post"
             }
-        }
+        },
+        "independence": []
     }
 }

@@ -65,7 +65,7 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     $user = User::factory()->for($party)->create();
     RoleMembership::factory()->for($party)->active()->create();
     $accountAttributes = $user->refresh()->getAttributes();
-    unset($accountAttributes['party_id'], $accountAttributes['active_membership_id'], $accountAttributes['active_membership_revision'], $accountAttributes['context_revision'], $accountAttributes['login_alerts']);
+    unset($accountAttributes['party_id'], $accountAttributes['active_membership_id'], $accountAttributes['active_membership_revision'], $accountAttributes['context_revision'], $accountAttributes['login_alerts'], $accountAttributes['closed_email']);
 
     expect(Schema::hasIndex('users', ['party_id']))->toBeTrue();
 
@@ -73,6 +73,47 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
         FROM pg_constraint constraint_record JOIN pg_class source ON source.oid = constraint_record.conrelid
         WHERE constraint_record.contype = 'f' AND source.relnamespace = current_schema()::regnamespace ORDER BY source.relname, constraint_record.conname";
     $originalForeignKeys = DB::select($foreignKeyQuery);
+    // Application closures reference applications by their business key, so they come off first and go back last.
+    $applicationClosures = require database_path('migrations/2026_12_04_040000_create_business_application_closures.php');
+    // Screening cases reference Business profiles, so they come off first and go back last; their confirmations reference them, so those come off before them.
+    $screeningConfirmations = require database_path('migrations/2026_12_04_110000_create_screening_confirmations.php');
+    $screeningCases = require database_path('migrations/2026_12_04_060000_create_screening_cases.php');
+    // Staff freezes, broadcasts and Audit Partner pay holds reference parties, so they come off first, newest first, and go back last.
+    $broadcastToOne = require database_path('migrations/2026_12_04_090000_allow_broadcast_to_one_account.php');
+    $partnerPayHolds = require database_path('migrations/2026_12_04_080000_create_partner_pay_holds.php');
+    $broadcasts = require database_path('migrations/2026_12_03_220000_create_broadcasts.php');
+    $accountFreezes = require database_path('migrations/2026_12_03_160000_create_account_freezes.php');
+    // Verified business sites reference audit assignments, Business profiles and users, so they come off first and go back last.
+    // The Business waitlist references Business profiles.
+    $businessWaitlist = require database_path('migrations/2026_12_06_090000_create_business_waitlist.php');
+    $businessWaitlist->down();
+    // Map usage references users.
+    $mapUsage = require database_path('migrations/2026_12_05_190000_create_map_usage.php');
+    $mapUsage->down();
+    // Nearby alerts reference users and Business profiles.
+    $nearbyAlerts = require database_path('migrations/2026_12_05_180000_create_nearby_alerts.php');
+    $nearbyAlerts->down();
+    $perkClaims = require database_path('migrations/2026_12_05_080000_create_perk_claims_and_pauses.php');
+    $perkClaims->down();
+    // Scheduled raises reference business application releases and users.
+    $scheduledRaises = require database_path('migrations/2026_12_05_140000_create_scheduled_raises.php');
+    $scheduledRaises->down();
+    // The standby reserve references automatic investing settings.
+    $automaticStandby = require database_path('migrations/2026_12_05_160000_create_automatic_standby.php');
+    $automaticStandby->down();
+    $perkUses = require database_path('migrations/2026_12_05_070000_create_perk_counter_codes_and_uses.php');
+    $perkUses->down();
+    $investorPerks = require database_path('migrations/2026_12_05_060000_create_investor_perks.php');
+    $investorPerks->down();
+    $businessSites = require database_path('migrations/2026_12_05_050000_create_business_sites.php');
+    $businessSites->down();
+    $broadcastToOne->down();
+    $partnerPayHolds->down();
+    $broadcasts->down();
+    $accountFreezes->down();
+    $screeningConfirmations->down();
+    $screeningCases->down();
+    $applicationClosures->down();
     $permissionData->down();
     $permissionSchema->down();
     $sourceFactsMigration->down();
@@ -104,6 +145,10 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     $constraints = DB::select($constraintQuery);
     expect(array_column($primaryGuards, 'tgname'))->toContain('primary_reservation_wallet_bound', 'primary_reservation_outcome_bound',
         'primary_version_outcome_bound', 'primary_version_cash_bound', 'ledger_primary_terminal_bound', 'primary_expiry_outcome_bound');
+    // The Sale proceeds wallet references investor wallets and rewrites ledger checks, so it comes off before them (once the
+    // ledger guards are recorded with it in place) and goes back last.
+    $saleProceeds = require database_path('migrations/2026_12_05_040000_add_sale_proceeds_wallet.php');
+    $saleProceeds->down();
     $confirmationReceipts = require database_path('migrations/2026_09_28_195022_bind_primary_confirmation_receipts_to_commitments.php');
     $confirmationOperations = require database_path('migrations/2026_09_28_212446_bind_primary_confirmation_operations_to_purchases.php');
     $expiryFailures = require database_path('migrations/2026_09_29_112938_create_primary_expiry_failures_table.php');
@@ -170,7 +215,66 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     $repeatApplications = require database_path('migrations/2026_10_22_130000_allow_repeat_business_applications.php');
     // The ledger-precision held release check rewrites check_primary_held_release, so it comes off first and goes back last.
     $heldReleasePrecision = require database_path('migrations/2026_10_30_190000_compare_held_release_cash_at_ledger_precision.php');
+    // The secondary market rewrites the ledger's kind constraints and references command operations, so it comes off first and goes back last.
+    // Servicing payouts reference Business repayments and rebind the ledger kinds after the secondary market, so they come off before it and go back after it.
+    $servicingPayouts = require database_path('migrations/2026_11_14_120000_create_servicing_payouts.php');
+    $disbursementPayouts = require database_path('migrations/2026_11_19_180000_add_disbursement_payout_entries.php');
+    $concurrentReservations = require database_path('migrations/2026_11_19_200000_allow_concurrent_secondary_reservations.php');
+    // Ledger corrections rebind the ledger kinds last, so they come off first and go back last.
+    $ledgerCorrections = require database_path('migrations/2026_12_03_190000_add_ledger_corrections.php');
+    $secondaryMarket = require database_path('migrations/2026_11_11_060000_create_secondary_market_tables.php');
+    $automaticInvesting = require database_path('migrations/2026_12_05_030000_create_automatic_investing_tables.php');
+    $automaticInvesting->down();
+    $ledgerCorrections->down();
+    $concurrentReservations->down();
+    $disbursementPayouts->down();
+    $servicingPayouts->down();
+    $secondaryMarket->down();
+    // Institutional investors reference role applications and parties, so they come off before them and go back after them.
+    $institutionalInvestors = require database_path('migrations/2026_11_26_060000_add_institutional_investors.php');
+    $institutionalInvestors->down();
+    expect(Schema::hasTable('institutional_investors'))->toBeFalse();
+    // Role applications reference parties and Business profiles, which are rebuilt below, so they come off first and go back last.
+    $roleApplications = require database_path('migrations/2026_11_23_200000_create_role_applications.php');
+    $roleApplications->down();
+    expect(Schema::hasTable('role_applications'))->toBeFalse();
+    // Legal consents and released identities reference parties, which are rebuilt below, so they come off first and go back last.
+    $legalConsents = require database_path('migrations/2026_11_23_090000_create_legal_consents_table.php');
+    $legalConsents->down();
+    $releasedIdentities = require database_path('migrations/2026_11_23_060000_release_identifiers_of_closed_accounts.php');
+    $releasedIdentities->down();
+    expect(Schema::hasTable('legal_consents'))->toBeFalse()
+        ->and(Schema::hasTable('released_person_identities'))->toBeFalse();
+    // Role access requests reference parties, which are rebuilt below, so they come off first and go back last.
+    $roleAccessRequests = require database_path('migrations/2026_11_14_140000_create_role_access_requests_table.php');
+    $roleAccessRequests->down();
+    // The visit-ready ticks reference business profiles, which are rebuilt below, so they come off first and go back last.
+    $visitReadyTicks = require database_path('migrations/2026_11_12_100000_create_business_visit_ready_ticks_table.php');
+    $visitReadyTicks->down();
+    expect(Schema::hasTable('business_visit_ready_ticks'))->toBeFalse();
+    // The readiness tables reference business profiles, which are rebuilt below, so they come off first and go back last.
+    $academyAttempts = require database_path('migrations/2026_11_10_190000_create_business_academy_attempts.php');
+    $academyAttempts->down();
+    $monthlySubmissions = require database_path('migrations/2026_11_10_170000_create_business_monthly_submissions.php');
+    $monthlySubmissions->down();
+    $readinessRequirements = require database_path('migrations/2026_11_10_090000_create_business_readiness_requirements.php');
+    $readinessRequirements->down();
+    expect(Schema::hasTable('business_readiness_requirements'))->toBeFalse()
+        ->and(Schema::hasTable('business_monthly_submissions'))->toBeFalse()
+        ->and(Schema::hasTable('business_academy_attempts'))->toBeFalse();
+    // Prospectus versions reference business applications, which are rebuilt below, so they come off first and go back last.
+    $prospectusDocuments = require database_path('migrations/2026_11_11_060000_create_business_prospectus_documents_table.php');
+    $prospectusDocuments->down();
+    expect(Schema::hasTable('business_prospectus_documents'))->toBeFalse()
+        ->and(DB::scalar("SELECT to_regprocedure('reject_business_prospectus_document_mutation()') IS NULL"))->toBeTrue();
+    $prospectusVersions = require database_path('migrations/2026_11_10_090000_create_business_prospectus_versions_table.php');
+    $prospectusVersions->down();
+    expect(Schema::hasTable('business_prospectus_versions'))->toBeFalse()
+        ->and(DB::scalar("SELECT to_regprocedure('reject_business_prospectus_version_mutation()') IS NULL"))->toBeTrue();
     $cartCheckouts = require database_path('migrations/2026_11_02_090000_create_investor_cart_checkouts.php');
+    // Recycling withdrawn commitment claims rewrites check_primary_held_release again, so it comes off before the precision check.
+    $withdrawnClaims = require database_path('migrations/2026_11_10_170000_recycle_withdrawn_commitment_claims.php');
+    $withdrawnClaims->down();
     $cartCheckouts->down();
     $cartQuotes = require database_path('migrations/2026_11_01_050000_create_investor_cart_quotes_table.php');
     $cartQuotes->down();
@@ -192,6 +296,9 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     $automaticDisbursement->down();
     $platformFee->down();
     expect(Schema::hasTable('audit_partner_credits'))->toBeFalse();
+    // Complaint events reference complaints, so they come off just before them and go back last.
+    $complaintEvents = require database_path('migrations/2026_12_03_170000_create_complaint_events.php');
+    $complaintEvents->down();
     $complaints->down();
     $businessContacts->down();
     expect(Schema::hasTable('business_contact_versions'))->toBeFalse()
@@ -306,6 +413,15 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     $quoteMigration->down();
     $creditMigration->down();
     $verificationMigration->down();
+    // The once-only overdue alert marks reference assignments and read audit reports, so they come off just before assignments and go back last.
+    $overdueAlerts = require database_path('migrations/2026_12_04_100000_create_flash_audit_overdue_alerts.php');
+    $overdueAlerts->down();
+    // Flash audit visits reference assignments, so they come off after the alerts and go back before them.
+    // Independence rulings reuse the independence history guard, so they come off before it and go back last.
+    $independenceRulings = require database_path('migrations/2026_12_04_093000_create_auditor_independence_rulings.php');
+    $independenceRulings->down();
+    $flashVisits = require database_path('migrations/2026_12_04_090000_create_flash_audit_visits.php');
+    $flashVisits->down();
     $assignmentMigration->down();
     $independenceMigration->down();
     $locationMigration->down();
@@ -460,6 +576,52 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     $cartRoots->up();
     $cartQuotes->up();
     $cartCheckouts->up();
+    $withdrawnClaims->up();
+    $prospectusVersions->up();
+    expect(Schema::hasTable('business_prospectus_versions'))->toBeTrue();
+    $prospectusDocuments->up();
+    expect(Schema::hasTable('business_prospectus_documents'))->toBeTrue();
+    $readinessRequirements->up();
+    $monthlySubmissions->up();
+    $academyAttempts->up();
+    expect(Schema::hasTable('business_readiness_requirements'))->toBeTrue()
+        ->and(Schema::hasTable('business_monthly_submissions'))->toBeTrue()
+        ->and(Schema::hasTable('business_academy_attempts'))->toBeTrue();
+    $visitReadyTicks->up();
+    $roleAccessRequests->up();
+    $releasedIdentities->up();
+    $legalConsents->up();
+    $roleApplications->up();
+    $institutionalInvestors->up();
+    expect(Schema::hasTable('role_applications'))->toBeTrue();
+    expect(Schema::hasTable('business_visit_ready_ticks'))->toBeTrue();
+    $secondaryMarket->up();
+    $servicingPayouts->up();
+    $disbursementPayouts->up();
+    $concurrentReservations->up();
+    $ledgerCorrections->up();
+    $automaticInvesting->up();
+    $flashVisits->up();
+    $independenceRulings->up();
+    $overdueAlerts->up();
+    $complaintEvents->up();
+    $applicationClosures->up();
+    $screeningCases->up();
+    $screeningConfirmations->up();
+    $accountFreezes->up();
+    $broadcasts->up();
+    $partnerPayHolds->up();
+    $broadcastToOne->up();
+    $saleProceeds->up();
+    $businessSites->up();
+    $investorPerks->up();
+    $perkUses->up();
+    $perkClaims->up();
+    $scheduledRaises->up();
+    $automaticStandby->up();
+    $nearbyAlerts->up();
+    $mapUsage->up();
+    $businessWaitlist->up();
     expect(Schema::hasColumn('business_photos', 'url'))->toBeTrue();
     expect(Schema::hasTable('investor_cart_lines'))->toBeTrue()
         ->and(DB::scalar("SELECT count(*) FROM pg_constraint WHERE conname = 'investor_cart_line_units'"))->toBe(1);

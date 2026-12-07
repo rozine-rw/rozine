@@ -20,6 +20,13 @@ use Closure;
 interface PrimaryReservations
 {
     /**
+     * Every commitment, manual or automatic, may be withdrawn for a full refund for this long after it
+     * is confirmed, even once its raise is fully committed; money reaches the Business only after the
+     * last commitment's cooling-off ended (BRS v4.1 INV-R08, NOTE-R04).
+     */
+    public const int COOLING_OFF_HOURS = 12;
+
+    /**
      * Requires the caller's transaction and retained Business/current Investor/Party authority,
      * acquired before this call. Scopes the native target before decryption, then authenticates
      * the complete original root/revision history and confirmation binding under shared root
@@ -129,6 +136,17 @@ interface PrimaryReservations
     public function settleExpiredCampaign(string $campaignId, string $closureId): array;
 
     /**
+     * Requires the caller transaction. Refunds every confirmed commitment of an unfunded raise in
+     * full, whatever its fill, because the Business missed its current note's final instalment
+     * (BRS v4.1 REP-R03, REP-R06). Each Investor is told why. A live hold defers the cancellation
+     * (CAMPAIGN_SETTLEMENT_REQUIRED) until it expires; retained funding refuses. The caller records
+     * the guarded `missed_final` closure in the same transaction and flushes the returned subjects.
+     *
+     * @return list<array{party_id: string, reservation_id: string}>
+     */
+    public function settleMissedFinalCampaign(string $campaignId): array;
+
+    /**
      * Requires the caller transaction. The caller authorizes and retains its actor journal
      * command or bound system expiry cause; this primitive does not authenticate that cause.
      * Before retained full funding, returns exact confirmed principal fee-free under Business → campaign →
@@ -137,6 +155,17 @@ interface PrimaryReservations
      * This primitive neither closes the campaign nor releases exposure or recycles ordinals.
      */
     public function refund(string $campaignId, string $reservationId, string $partyId, int $expectedRevision): ReservationRefund;
+
+    /**
+     * The Investor's own withdrawal of a commitment before its raise fills (BRS v3.0 INV-R03,
+     * LED-R02). Requires the caller transaction, which authorizes the Investor and journals the
+     * command. Under the campaign's open lock, Business → campaign → all roots → commitments →
+     * wallet, it refuses `COMMITMENT_LOCKED` once the live confirmed units reach 100% of the raise
+     * (funded or not) and the commitment's own 12-hour cooling-off (INV-R08) has ended, and `CAMPAIGN_CLOSED` once the raise closed or its window elapsed. Otherwise
+     * it refunds the exact principal fee-free, as `refund`, and retires the commitment's claim so
+     * other Investors can take the withdrawn units. A replay returns the retained refund.
+     */
+    public function withdraw(string $campaignId, string $reservationId, string $partyId, int $expectedRevision): ReservationRefund;
 
     /**
      * Examines at most limit overdue, nonterminal candidates. Unfailed candidates go

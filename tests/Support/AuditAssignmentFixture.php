@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
-use App\Application\Auditor\RecordAuditorIndependence;
 use App\Application\Auditor\RequestAuditAssignment;
 use App\Application\Auditor\RespondToAuditAssignment;
 use App\Application\Auditor\SetAuditorAvailability;
@@ -31,22 +30,23 @@ use Illuminate\Support\Str;
 final class AuditAssignmentFixture
 {
     /** @return Fixture */
-    public static function make(int $count = 2, string $kind = 'person', int $signatories = 1, ?int $requiredSignatories = null): array
+    public static function make(int $count = 2, string $kind = 'person', int $signatories = 1, ?int $requiredSignatories = null, bool $declared = true): array
     {
         $authority = BusinessAuthorityFixture::make($kind, $signatories, requiredSignatories: $requiredSignatories);
         $business = BusinessAuthorityFixture::configure($authority)['data']['business']['id'];
         $staff = $authority['staff'];
         app(ConfigureStaffAccess::class)->handle($staff->id, true, 'Manage synthetic audit assignments.', (string) Str::uuid(), ['approver', 'compliance']);
         $partners = [];
-        self::location($staff, 'premises', $business);
         for ($index = 0; $index < $count; $index++) {
             $partner = AuditorFixture::make();
             $submitted = AuditorFixture::submit($partner['user']);
             AuditorFixture::review($partner['staff'], $partner['party']->id, 1, 'approve', $submitted['data']['submission_id']);
-            app(SetAuditorAvailability::class)->handle($partner['user']->id, 1, 2, true, (string) Str::uuid());
+            // The synthetic Business is registered in Gasabo, so each partner accepts audits there.
+            app(SetAuditorAvailability::class)->handle($partner['user']->id, 1, 2, true, (string) Str::uuid(), ['Gasabo', 'Kicukiro'], 10);
             AuditEngagementFixture::ready($partner['staff'], $partner['user']);
-            self::location($partner['staff'], 'office', $partner['party']->id);
-            self::independence($staff, $business, $partner['party']->id);
+            if ($declared) {
+                self::independence($staff, $business, $partner['party']->id);
+            }
             $partners[] = $partner;
         }
 
@@ -91,8 +91,7 @@ final class AuditAssignmentFixture
 
     public static function independence(User $staff, string $businessId, string $partyId, int $revision = 0): void
     {
-        app(RecordAuditorIndependence::class)->handle($staff->id, $businessId, $partyId, $revision, AuditorIndependenceFixture::facts(),
-            now('UTC')->format('Y-m-d\TH:i:s\Z'), 'synthetic:conflict-evidence', 'Reviewed current facts.', (string) Str::uuid());
+        AuditorIndependenceFixture::declare($businessId, $partyId, userId: $staff->id);
     }
 
     /** @param Fixture $fixture */
@@ -115,7 +114,8 @@ final class AuditAssignmentFixture
     /** @return array<string, mixed> */
     public static function respond(User $user, AuditAssignment $assignment, string $decision = 'accept', string $reason = '', ?string $kind = null, ?string $requestId = null): array
     {
-        return app(RespondToAuditAssignment::class)->handle($user->id, 1, $assignment->id, $assignment->revision, $decision, $kind, $reason, $requestId ?? (string) Str::uuid(), $decision === 'decline' ? 'other' : null);
+        return app(RespondToAuditAssignment::class)->handle($user->id, 1, $assignment->id, $assignment->revision, $decision, $kind, $reason, $requestId ?? (string) Str::uuid(), $decision === 'decline' ? 'other' : null,
+            $decision === 'accept' ? ['answers' => AuditorIndependenceFixture::answers()] : null);
     }
 
     public static function engagement(string $partyId, string $status = 'accepted', ?string $businessId = null): AuditAssignment

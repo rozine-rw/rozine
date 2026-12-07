@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace App\Infrastructure\Auditor;
 
 use App\Application\Auditor\Contracts\AuditReportRegisterStore;
+use App\Domain\Auditor\AuditEngagementState;
 use App\Domain\Auditor\AuditReportWindow;
 use App\Domain\Auditor\AuditVariance;
+use App\Domain\Auditor\FlashFieldVisit;
 use App\Domain\Auditor\MonthlyReportReview;
 use App\Models\AuditAssignment;
 use App\Models\AuditorProfile;
 use App\Models\AuditReport;
 use App\Models\AuditReportSeal;
+use App\Models\FlashAuditVisit;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Collection;
@@ -30,6 +33,7 @@ use Illuminate\Support\Facades\DB;
  * @phpstan-import-type RegisterRow from AuditReportRegisterStore
  * @phpstan-import-type RegisterStatus from AuditReportRegisterStore
  * @phpstan-import-type SealedReport from AuditReportRegisterStore
+ * @phpstan-import-type WaitingRow from AuditReportRegisterStore
  */
 final class EloquentAuditReportRegisterStore implements AuditReportRegisterStore
 {
@@ -43,6 +47,42 @@ final class EloquentAuditReportRegisterStore implements AuditReportRegisterStore
     public function register(DateTimeImmutable $now): array
     {
         return $this->rows(AuditAssignment::query()->whereIn('status', ['accepted', 'completed'])->whereNotNull('party_id')->get(), $now);
+    }
+
+    /** @return list<WaitingRow> */
+    public function waiting(DateTimeImmutable $now): array
+    {
+        $assignments = AuditAssignment::query()->whereIn('status', ['pending', 'offered', 'operations'])->get();
+        $businesses = DB::table('business_profiles')->whereIn('id', $assignments->pluck('business_id')->all())
+            ->selectRaw("id, profile->>'name' AS name")->pluck('name', 'id');
+        $partners = DB::table('users')->whereIn('party_id', $assignments->pluck('party_id')->filter()->all())->orderBy('id')
+            ->get(['party_id', 'name'])->unique('party_id')->pluck('name', 'party_id');
+        $time = fn (mixed $at): ?string => $at === null ? null : CarbonImmutable::parse($at)->utc()->format('Y-m-d\TH:i:s\Z');
+        $rows = [];
+        foreach ($assignments as $assignment) {
+            $state = $assignment->state;
+            $period = $state['kind'] === 'routine' ? AuditEngagementState::period($state) : null;
+            $offered = $assignment->status === 'offered' && $assignment->party_id !== null;
+            $rows[] = ['assignment_id' => $assignment->id, 'business_id' => $assignment->business_id, 'business' => (string) ($businesses[$assignment->business_id] ?? ''),
+                'kind' => $state['kind'] === 'routine' ? 'monthly' : 'flash', 'period' => $period,
+                'status' => match ($assignment->status) {
+                    'offered' => 'offered',
+                    'operations' => 'operations',
+                    default => 'pending',
+                },
+                'auditor' => $offered ? (string) ($partners[$assignment->party_id] ?? '') : null,
+                'accept_by' => $offered ? $time($assignment->accept_by) : null,
+                'due_at' => $time($period === null ? $state['complete_by'] : $this->window->dueAt($period)),
+                'statement_review' => AuditEngagementState::purpose($state) === AuditEngagementState::PURPOSE_STATEMENT_REVIEW,
+                'dispatched_at' => (string) $state['original_dispatch_at']];
+        }
+        usort($rows, fn (array $a, array $b): int => [$b['dispatched_at'], $b['assignment_id']] <=> [$a['dispatched_at'], $a['assignment_id']]);
+
+        return array_map(function (array $row): array {
+            unset($row['dispatched_at']);
+
+            return $row;
+        }, $rows);
     }
 
     /** @return RegisterRow|null */
@@ -92,6 +132,8 @@ final class EloquentAuditReportRegisterStore implements AuditReportRegisterStore
             ->whereIn('audit_reports.assignment_id', $assignments->modelKeys())->orderBy('audit_reports.created_at')->orderBy('audit_reports.id')
             ->get(['audit_reports.id', 'audit_reports.assignment_id', 'audit_reports.status', 'audit_reports.kind'])->keyBy('assignment_id');
         $seals = AuditReportSeal::query()->whereIn('audit_report_id', $reports->pluck('id')->all())->get()->keyBy('audit_report_id');
+        // A Flash audit worked as an on-site visit (no submitted application to bind a report to) reads from its visit.
+        $visits = FlashAuditVisit::query()->whereIn('assignment_id', $assignments->modelKeys())->get(['assignment_id', 'stage', 'outcome', 'sealed_at', 'seal_sha256'])->keyBy('assignment_id');
         $publications = DB::table('audit_report_publications')->whereIn('audit_report_id', $reports->pluck('id')->all())
             ->get(['audit_report_id', 'status', 'due_at'])->keyBy('audit_report_id');
         $businesses = DB::table('business_profiles')->whereIn('id', $assignments->pluck('business_id')->all())
@@ -106,8 +148,7 @@ final class EloquentAuditReportRegisterStore implements AuditReportRegisterStore
         $rows = [];
         foreach ($assignments as $assignment) {
             $state = $assignment->state;
-            $period = $state['kind'] === 'routine'
-                ? CarbonImmutable::parse($state['original_dispatch_at'])->setTimezone('Africa/Kigali')->startOfMonth()->subMonth()->format('Y-m') : null;
+            $period = $state['kind'] === 'routine' ? AuditEngagementState::period($state) : null;
             $due = $period === null ? $state['complete_by'] : $this->window->dueAt($period);
             $report = $reports->get($assignment->id);
             $seal = $report === null ? null : $seals->get($report->id);
@@ -115,7 +156,8 @@ final class EloquentAuditReportRegisterStore implements AuditReportRegisterStore
             $payload = $seal?->payload;
             $business = $businesses->get($assignment->business_id);
             $publication = $report === null ? null : $publications->get($report->id);
-            $status = self::status($report?->status, $publication?->status, $due, $now);
+            $visit = $report === null ? $visits->get($assignment->id) : null;
+            $status = $visit === null ? self::status($report?->status, $publication?->status, $due, $now) : self::visitStatus($visit, $due, $now);
             $owes = match ($status) {
                 'not_started', 'in_progress', 'overdue', 'returned' => 'auditor',
                 'awaiting_cosign' => $publication?->due_at !== null && $this->review->isOpen($publication->status, $publication->due_at, $now) ? 'business' : null,
@@ -129,13 +171,14 @@ final class EloquentAuditReportRegisterStore implements AuditReportRegisterStore
                 'auditor' => $assignment->party_id === null ? null : (string) ($partners[$assignment->party_id] ?? ''), 'auditor_party_id' => $assignment->party_id,
                 'licence' => $payload['report']['licence'] ?? $licences->get((string) $assignment->party_id), 'status' => $status,
                 'due_at' => $due === null ? null : CarbonImmutable::parse($due)->utc()->format('Y-m-d\TH:i:s\Z'),
-                'sealed_at' => $payload['sealed_at'] ?? null,
+                'sealed_at' => $payload['sealed_at'] ?? $visit?->sealed_at?->utc()->format('Y-m-d\TH:i:s\Z'),
                 'cosign_by' => $status === 'awaiting_cosign' && $publication?->due_at !== null ? CarbonImmutable::parse($publication->due_at)->utc()->format('Y-m-d\TH:i:s\Z') : null,
-                'digest' => $seal?->digest,
+                'digest' => $seal === null ? $visit?->seal_sha256 : $seal->digest,
                 'variance_pct' => $payload === null ? null : AuditVariance::weighted($payload['report']['findings'] ?? []),
                 'variance_flagged' => AuditVariance::hasMoneyDifference($payload['report']['findings'] ?? []),
                 'owes' => $owes,
                 'reminded_at' => $reminded === null ? null : CarbonImmutable::parse($reminded)->utc()->format('Y-m-d\TH:i:s\Z'),
+                'statement_review' => AuditEngagementState::purpose($state) === AuditEngagementState::PURPOSE_STATEMENT_REVIEW,
                 'dispatched_at' => (string) $state['original_dispatch_at']];
         }
         usort($rows, fn (array $a, array $b): int => [$b['dispatched_at'], $b['assignment_id']] <=> [$a['dispatched_at'], $a['assignment_id']]);
@@ -145,6 +188,22 @@ final class EloquentAuditReportRegisterStore implements AuditReportRegisterStore
 
             return $row;
         }, $rows);
+    }
+
+    /**
+     * A Flash on-site visit's place in the register: open work until it is sealed; a sealed visit is
+     * finished, except that a fail or a business the partner could not get into stays escalated so
+     * Audit Operations acts on it.
+     *
+     * @return RegisterStatus
+     */
+    private static function visitStatus(FlashAuditVisit $visit, ?string $due, DateTimeImmutable $now): string
+    {
+        if ($visit->stage === 'sealed') {
+            return in_array($visit->outcome, FlashFieldVisit::SERIOUS, true) ? 'escalated' : 'published';
+        }
+
+        return $due !== null && CarbonImmutable::parse($due)->lessThan($now) ? 'overdue' : 'in_progress';
     }
 
     /** @return RegisterStatus */

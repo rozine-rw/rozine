@@ -10,6 +10,7 @@ import type {
 } from '@/types/business';
 import expiredFixture from '../../../resources/fixtures/ui/business-profile-company-expired.json';
 import companyFixture from '../../../resources/fixtures/ui/business-profile-company.json';
+import disclaimersFixture from '../../../resources/fixtures/ui/business-profile-disclaimers.json';
 import linkedFixture from '../../../resources/fixtures/ui/business-profile-linked.json';
 import recordCompanyFixture from '../../../resources/fixtures/ui/business-profile-on-record-company.json';
 import recordFixture from '../../../resources/fixtures/ui/business-profile-on-record.json';
@@ -122,7 +123,7 @@ vi.mock('@inertiajs/react', async () => {
     };
 });
 
-/** The design's seven Profile rows (Business.dc.html L5022–5028), in its order. */
+/** The design's seven Profile rows (Business.dc.html L5022–5028), in its order, then the Disclaimers. */
 const MENU = [
     'Company information›',
     'Security center›',
@@ -131,6 +132,7 @@ const MENU = [
     'Support center›',
     'Terms & Conditions›',
     'Privacy Note›',
+    'Disclaimers›',
 ];
 
 const props = (fixture: { props: unknown }) =>
@@ -196,6 +198,13 @@ describe('Company information', () => {
         ).toBeDisabled();
 
         const phone = screen.getByRole('textbox', { name: 'Business phone' });
+
+        expect(phone).toHaveAttribute('placeholder', '07XX XXX XXX');
+        expect(
+            screen.getByRole('textbox', { name: 'Business email' }),
+        ).toHaveAccessibleDescription(
+            "Where Rozine sends the business's receipts, notices and statements.",
+        );
 
         await user.clear(phone);
         await user.type(phone, '0788-555 111');
@@ -414,7 +423,29 @@ describe('Linked accounts', () => {
         ).toBeInTheDocument();
     });
 
-    it('says so when no account is linked and none can be', () => {
+    it('says linking is not open yet, that nothing is needed, and where to ask, rather than leaving a dead end (#592)', () => {
+        const page = props(linkedFixture);
+
+        page.linked = { accounts: [], add: null, banks: [], open: false };
+        page.links.sections.support = {
+            url: '/business/profile/support',
+            method: 'get',
+        };
+        render(<BusinessProfile {...page} />);
+
+        expect(
+            screen.getByText(
+                /Rozine hasn't opened payout accounts for businesses yet, so there is nothing for you to do now\./u,
+            ),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByRole('link', {
+                name: 'Questions? Ask Rozine support.',
+            }),
+        ).toHaveAttribute('href', '/business/profile/support');
+    });
+
+    it('tells a holder who cannot withdraw that a signatory links the account', () => {
         const page = props(linkedFixture);
 
         page.linked = { accounts: [], add: null, banks: [] };
@@ -422,9 +453,14 @@ describe('Linked accounts', () => {
 
         expect(
             screen.getByText(
-                'No account linked yet. Linking opens once this account is cleared for money movement. Your payouts go to the verified account you link here.',
+                'No account linked yet. Only a signatory who can withdraw for this business can link a payout account. Ask one of them to link it here.',
             ),
         ).toBeInTheDocument();
+        expect(
+            screen.queryByRole('link', {
+                name: 'Questions? Ask Rozine support.',
+            }),
+        ).not.toBeInTheDocument();
     });
 
     it('shows nothing until the accounts arrive', () => {
@@ -438,32 +474,55 @@ describe('Linked accounts', () => {
 });
 
 describe('Legal documents', () => {
-    it('shows the Terms version the business accepted', () => {
+    it.each([
+        [
+            termsFixture,
+            'Terms & Conditions',
+            'Terms and Conditions',
+            '1. About Rozine',
+        ],
+        [
+            privacyFixture,
+            'Privacy Note',
+            'Privacy Notice',
+            '1. Who we are and the law we follow',
+        ],
+        [
+            disclaimersFixture,
+            'Disclaimers',
+            'Disclaimers',
+            '1. The CMA sandbox notice',
+        ],
+    ])(
+        'shows %#: the full current document in place, with its version and fingerprint',
+        (fixture, heading, title, section) => {
+            const page = props(fixture);
+
+            render(<BusinessProfile {...page} />);
+
+            expect(
+                screen.getByRole('heading', { name: heading }),
+            ).toBeInTheDocument();
+            const article = screen.getByRole('article', { name: title });
+            expect(
+                within(article).getByRole('heading', { name: section }),
+            ).toBeInTheDocument();
+            expect(
+                screen.getByText(
+                    `Version ${page.legal?.version} · Fingerprint (SHA-256) ${page.legal?.sha256}`,
+                ),
+            ).toBeInTheDocument();
+        },
+    );
+
+    it('keeps a link to another legal document inside the profile', () => {
         render(<BusinessProfile {...props(termsFixture)} />);
 
         expect(
-            screen.getByText('Last updated 4 August 2026 · Version 2.5'),
-        ).toBeInTheDocument();
-        expect(
-            screen.getByText(/Please read these Terms carefully/),
-        ).toBeInTheDocument();
-        expect(
-            screen.getByRole('heading', {
-                name: '1. Acceptance of these Terms',
-            }),
-        ).toBeInTheDocument();
-        expect(screen.getByText('legal@rozine.rw')).toBeInTheDocument();
-    });
-
-    it('shows the Privacy Note', () => {
-        render(<BusinessProfile {...props(privacyFixture)} />);
-
-        expect(
-            screen.getByText(
-                /This Privacy Note explains what information Rozine collects/,
-            ),
-        ).toBeInTheDocument();
-        expect(screen.getByText('privacy@rozine.rw')).toBeInTheDocument();
+            within(
+                screen.getByRole('article', { name: 'Terms and Conditions' }),
+            ).getAllByRole('link', { name: 'Privacy Notice' })[0],
+        ).toHaveAttribute('href', '/preview/business-profile-privacy');
     });
 
     it('shows nothing until the document arrives', () => {
@@ -472,7 +531,7 @@ describe('Legal documents', () => {
         page.legal = null;
         render(<BusinessProfile {...page} />);
 
-        expect(screen.queryByText(/Last updated/)).not.toBeInTheDocument();
+        expect(screen.queryByRole('article')).not.toBeInTheDocument();
     });
 });
 
@@ -595,7 +654,9 @@ describe('Business account sections', () => {
         expect(
             screen.getByRole('link', { name: /Change password/u }),
         ).toHaveAttribute('href', '/preview/business-profile-security');
-        expect(screen.queryByText(/Delete account/u)).not.toBeInTheDocument();
+        expect(
+            screen.getByRole('link', { name: /Delete account/u }),
+        ).toHaveAttribute('href', '/settings/profile#close-account');
         unmount();
 
         const off = props(securityFixture);
@@ -669,8 +730,6 @@ describe('Business account sections', () => {
 
     it.each([
         [linkedFixture, 'Linked accounts', 'No payout account yet', 'linked'],
-        [termsFixture, 'Terms & Conditions', 'Coming to the app soon', 'legal'],
-        [privacyFixture, 'Privacy Note', 'Coming to the app soon', 'legal'],
     ] as const)(
         'shows %#: the design section, empty until there is something to read',
         (fixture, heading, title, empty) => {
@@ -678,10 +737,6 @@ describe('Business account sections', () => {
 
             if (empty === 'linked') {
                 page.linked = null;
-            }
-
-            if (empty === 'legal') {
-                page.legal = null;
             }
 
             render(<BusinessProfile {...page} />);
@@ -718,6 +773,67 @@ describe('Business account sections', () => {
         ).toBeInTheDocument();
     });
 
+    it('answers pricing and fee questions with the BRS v4.1 model (#894)', async () => {
+        const user = userEvent.setup();
+        const answer = async (question: RegExp, name: string) => {
+            await user.click(screen.getByRole('button', { name: question }));
+            const sheet = screen.getByRole('dialog', { name });
+            const text = sheet.textContent ?? '';
+            await user.click(
+                within(sheet).getByRole('button', { name: 'Close' }),
+            );
+
+            return text;
+        };
+
+        render(<BusinessProfile {...props(supportFixture)} />);
+
+        const rate = await answer(
+            /What return will I pay\?/u,
+            'What return will I pay?',
+        );
+        const size = await answer(
+            /How is the size of my note decided\?/u,
+            'How is the size of my note decided?',
+        );
+        const fees = await answer(
+            /What fees does Rozine charge\?/u,
+            'What fees does Rozine charge?',
+        );
+        const more = await answer(
+            /Can I raise more than I am offered\?/u,
+            'Can I raise more than I am offered?',
+        );
+
+        expect(rate).toContain('13% to 16% of principal');
+        expect(rate).toContain("less Rozine's 2-point spread");
+        expect(size).toContain(
+            'you are offered the amount that keeps it at 1.5 times',
+        );
+        expect(size).not.toContain('1.25');
+        expect(fees).toContain('A 2% platform fee on the principal raised');
+        expect(more).toContain('final month of your current note');
+        const schedule = await answer(
+            /When do I know my repayment schedule\?/u,
+            'When do I know my repayment schedule?',
+        );
+        const rating = await answer(
+            /How is my Rozine rating set\?/u,
+            'How is my Rozine rating set?',
+        );
+        const eligible = await answer(
+            /Which businesses can raise\?/u,
+            'Which businesses can raise?',
+        );
+
+        expect(schedule).toContain('14.5%');
+        expect(schedule).toContain('2,290,000 a month');
+        expect(rating).toContain('Strong, Stable or Distressed');
+        expect(eligible).toContain('Every rating label may raise.');
+        expect(`${rating}${eligible}`).not.toMatch(/Weak|at least 2\.0/u);
+        expect(`${rate}${size}${fees}${more}`).not.toMatch(/10\.0% to 15\.0%/u);
+    });
+
     it('shows the support center answers, with the support chat over the Business complaints', async () => {
         const user = userEvent.setup();
 
@@ -732,6 +848,9 @@ describe('Business account sections', () => {
             screen.getByRole('button', { name: /CMP-00000003/u }),
         ).toHaveTextContent('Awaiting reply');
 
+        expect(screen.getByTestId('support-chat-clearance')).toHaveClass(
+            'h-20',
+        );
         await user.click(
             screen.getByRole('button', { name: 'Contact Rozine Support' }),
         );
@@ -753,5 +872,112 @@ describe('Business account sections', () => {
         expect(inertia.puts.at(-1)?.data).toMatchObject({
             body: 'The bank reference is FT123.',
         });
+    });
+});
+
+describe('Your business on the investor map (BRS v4.1 MAP-R01)', () => {
+    const map = (
+        visibility: 'exact' | 'district' | 'hidden' | null,
+        canSave = true,
+    ): NonNullable<BusinessProfileProps['map']> => ({
+        visibility,
+        sites: [
+            {
+                id: 's1',
+                label: 'Kimihurura café',
+                street: 'KG 7 Ave 12',
+                district: 'Gasabo',
+                sells_direct: true,
+                pinned_at: '2026-12-05T08:00:00Z',
+            },
+        ],
+        save: canSave
+            ? { url: '/business/b/profile/map', method: 'put' }
+            : null,
+    });
+
+    it('lists the pinned sites and saves the chosen visibility', async () => {
+        const user = userEvent.setup();
+        render(<BusinessProfile {...props(companyFixture)} map={map(null)} />);
+        const card = screen.getByRole('form', {
+            name: 'Your business on the investor map',
+        });
+
+        expect(within(card).getByText('Kimihurura café')).toBeInTheDocument();
+        const save = within(card).getByRole('button', {
+            name: 'Save map setting',
+        });
+        expect(save).toBeDisabled();
+        await user.click(
+            within(card).getByRole('radio', { name: /^Exact pin/u }),
+        );
+        expect(save).toBeEnabled();
+        await user.click(save);
+
+        expect(inertia.puts).toEqual([
+            {
+                url: '/business/b/profile/map',
+                data: { map_visibility: 'exact' },
+            },
+        ]);
+        expect(await within(card).findByRole('status')).toHaveTextContent(
+            'Map setting saved.',
+        );
+        // The confirmation stays until the owner picks another choice.
+        await user.click(
+            within(card).getByRole('radio', { name: /^District only/u }),
+        );
+        expect(within(card).getByRole('status')).toBeEmptyDOMElement();
+    });
+
+    it('is read-only without permission, and says when no site is pinned', () => {
+        render(
+            <BusinessProfile
+                {...props(companyFixture)}
+                map={{ ...map('district', false), sites: [] }}
+            />,
+        );
+        const card = screen.getByRole('form', {
+            name: 'Your business on the investor map',
+        });
+
+        expect(
+            within(card).getByText(
+                'No site is pinned yet. Your Audit Partner pins it at the next visit.',
+            ),
+        ).toBeInTheDocument();
+        expect(
+            within(card).getByRole('radio', { name: /^District only/u }),
+        ).toBeChecked();
+        expect(
+            within(card).getByRole('radio', { name: /^Hidden/u }),
+        ).toBeDisabled();
+        expect(
+            within(card).queryByRole('button', { name: 'Save map setting' }),
+        ).not.toBeInTheDocument();
+    });
+
+    it('shows saving and a refusal', () => {
+        inertia.processing = true;
+        inertia.errors = {
+            map_visibility:
+                'You do not have permission to change the map setting.',
+        };
+        render(
+            <BusinessProfile {...props(companyFixture)} map={map('hidden')} />,
+        );
+
+        const card = screen.getByRole('form', {
+            name: 'Your business on the investor map',
+        });
+
+        expect(
+            within(card).getByRole('button', { name: 'Saving…' }),
+        ).toBeDisabled();
+        expect(
+            within(card).getByText(
+                'You do not have permission to change the map setting.',
+            ),
+        ).toBeInTheDocument();
     });
 });

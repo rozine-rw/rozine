@@ -151,12 +151,10 @@ describe('Admin frame', () => {
         ).toHaveAttribute('href', '/preview/admin-disbursements');
 
         for (const group of [
-            'Accounts',
-            'Capital',
-            'Oversight',
-            'Treasury',
-            'Engagement',
-            'Console',
+            'Operations',
+            'People',
+            'Money & markets',
+            'Platform',
         ]) {
             expect(within(nav).getByText(group)).toBeInTheDocument();
         }
@@ -257,10 +255,133 @@ describe('Admin frame', () => {
         );
 
         await user.type(
-            screen.getByRole('searchbox', { name: 'Search this page' }),
+            screen.getByRole('searchbox', { name: 'Search this section' }),
             'kivu{Enter}',
         );
-        expect(inertia.reload).toEqual([{ data: { q: 'kivu' } }]);
+        expect(inertia.reload).toEqual([
+            { data: { q: 'kivu' }, onCancelToken: expect.any(Function) },
+        ]);
+    });
+
+    it('searches once typing pauses, without Enter, and not again for the same term', () => {
+        vi.useFakeTimers();
+
+        try {
+            render(<AdminToday {...props(todayFixture)} />);
+            const box = screen.getByRole('searchbox', {
+                name: 'Search this section',
+            });
+
+            fireEvent.change(box, { target: { value: 'ki' } });
+            fireEvent.change(box, { target: { value: 'kivu' } });
+            act(() => {
+                vi.advanceTimersByTime(399);
+            });
+            expect(inertia.reload).toEqual([]);
+            act(() => {
+                vi.advanceTimersByTime(1);
+            });
+            expect(inertia.reload).toEqual([
+                { data: { q: 'kivu' }, onCancelToken: expect.any(Function) },
+            ]);
+
+            fireEvent.change(box, { target: { value: 'kivu ' } });
+            act(() => {
+                vi.advanceTimersByTime(400);
+            });
+            expect(inertia.reload).toHaveLength(1);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it('sends a cleared box even while the previous search is still loading', () => {
+        vi.useFakeTimers();
+
+        try {
+            const { rerender } = render(
+                <AdminToday {...props(todayFixture)} />,
+            );
+            const box = screen.getByRole('searchbox', {
+                name: 'Search this section',
+            });
+
+            fireEvent.change(box, { target: { value: 'kivu' } });
+            act(() => {
+                vi.advanceTimersByTime(400);
+            });
+            // The 'kivu' response has not arrived: the server still applies no search.
+            fireEvent.change(box, { target: { value: '' } });
+            act(() => {
+                vi.advanceTimersByTime(400);
+            });
+            expect(inertia.reload).toEqual([
+                { data: { q: 'kivu' }, onCancelToken: expect.any(Function) },
+                { data: { q: '' }, onCancelToken: expect.any(Function) },
+            ]);
+
+            // Once the server applies a term, typing it again sends nothing.
+            rerender(<AdminToday {...props(todayFixture)} search="kivu" />);
+            fireEvent.change(box, { target: { value: 'kivu ' } });
+            act(() => {
+                vi.advanceTimersByTime(400);
+            });
+            expect(inertia.reload).toHaveLength(2);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it('cancels a search still in flight when the next one starts, so an older response cannot land last', () => {
+        vi.useFakeTimers();
+
+        try {
+            render(<AdminToday {...props(todayFixture)} />);
+            const box = screen.getByRole('searchbox', {
+                name: 'Search this section',
+            });
+            const first = { cancel: vi.fn() };
+
+            fireEvent.change(box, { target: { value: 'kivu' } });
+            act(() => {
+                vi.advanceTimersByTime(400);
+            });
+            (
+                inertia.reload[0] as {
+                    onCancelToken: (token: { cancel: () => void }) => void;
+                }
+            ).onCancelToken(first);
+            expect(first.cancel).not.toHaveBeenCalled();
+
+            fireEvent.change(box, { target: { value: '' } });
+            act(() => {
+                vi.advanceTimersByTime(400);
+            });
+            expect(first.cancel).toHaveBeenCalledTimes(1);
+            expect(inertia.reload).toHaveLength(2);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it('drops a pending search when the page goes away', () => {
+        vi.useFakeTimers();
+
+        try {
+            const { unmount } = render(<AdminToday {...props(todayFixture)} />);
+
+            fireEvent.change(
+                screen.getByRole('searchbox', { name: 'Search this section' }),
+                { target: { value: 'kivu' } },
+            );
+            unmount();
+            act(() => {
+                vi.advanceTimersByTime(400);
+            });
+            expect(inertia.reload).toEqual([]);
+        } finally {
+            vi.useRealTimers();
+        }
     });
 });
 
@@ -480,7 +601,7 @@ describe('Admin Today', () => {
         ).toHaveAttribute('href', '/preview/admin-ledger');
         expect(screen.getByText('Repaying')).toBeInTheDocument();
         expect(screen.getByText('Stable 3.8')).toBeInTheDocument();
-        expect(screen.getAllByText('Pending audit')).toHaveLength(1);
+        expect(screen.getAllByText('Not rated yet')).toHaveLength(1);
         expect(
             screen.getByRole('link', { name: 'Review Akabanga Foods' }),
         ).toHaveAttribute('href', '/preview/admin-applications-review');
@@ -712,6 +833,51 @@ describe('Admin Today, live', () => {
         expect(screen.getByText('Akabanga Foods')).toBeInTheDocument();
         expect(
             screen.queryByRole('link', { name: 'Review Akabanga Foods' }),
+        ).not.toBeInTheDocument();
+    });
+});
+
+describe('internal arrears alert (ADM-R08)', () => {
+    it('shows nothing while PAR30 is below the alert', () => {
+        render(<AdminToday {...props(todayFixture)} />);
+        expect(screen.queryByText(/internal alert/)).not.toBeInTheDocument();
+    });
+
+    it('leads the page with PAR30 and links to arrears for a payments viewer', () => {
+        const fixture = props(todayFixture);
+        fixture.par30_alert = {
+            percent: '3.000000',
+            threshold_percent: '3',
+            sandbox_target_percent: '5',
+            link: { url: '/admin/arrears', method: 'get' },
+        };
+        render(<AdminToday {...fixture} />);
+        const alert = screen
+            .getAllByRole('alert')
+            .find((node) => node.textContent?.includes('PAR30'));
+        expect(alert).toHaveTextContent(
+            'PAR30 is 3.00%, at or above the 3% internal alert.',
+        );
+        expect(alert).toHaveTextContent('The sandbox target is below 5%.');
+        expect(
+            within(alert as HTMLElement).getByRole('link', {
+                name: 'Open arrears and defaults',
+            }),
+        ).toHaveAttribute('href', '/admin/arrears');
+    });
+
+    it('shows the alert without a link to a viewer who may not view payments', () => {
+        const fixture = props(todayFixture);
+        fixture.par30_alert = {
+            percent: '4.25',
+            threshold_percent: '3',
+            sandbox_target_percent: '5',
+            link: null,
+        };
+        render(<AdminToday {...fixture} />);
+        expect(screen.getByText(/PAR30 is 4.25%/)).toBeInTheDocument();
+        expect(
+            screen.queryByRole('link', { name: 'Open arrears and defaults' }),
         ).not.toBeInTheDocument();
     });
 });

@@ -7,18 +7,21 @@ namespace App\Application\Identity\Contracts;
 use DateTimeImmutable;
 
 /**
- * Complaints (BRS v2.0 CMP-R03). An Investor, or a person acting for a Business, opens one in-app
- * and may add to it until it is resolved; staff holding `complaints.answer` acknowledge, answer and resolve it. Every write is
- * journaled and idempotent by its request id, and answers a recorded operation result.
+ * Complaints (BRS v4.1 CMP-R03). An Investor, or a person acting for a Business, opens one in-app
+ * and may add to it until it is resolved; staff holding `complaints.answer` acknowledge, answer,
+ * escalate and resolve it. Every write is journaled and idempotent by its request id, and answers a
+ * recorded operation result.
  *
  * @phpstan-type Message array{id: string, author: 'customer'|'staff', body: string, resolves: bool, at: string}
  * @phpstan-type Thread array{
  *     id: string, reference: string, status: 'awaiting'|'answered'|'resolved', opened_at: string, acknowledge_by: string, resolve_by: string,
- *     messages: list<Message>
+ *     acknowledged_at: string|null, messages: list<Message>
  * }
+ * @phpstan-type Escalation array{level: 'compliance_officer'|'board', reason: string, actor: string, at: string}
  * @phpstan-type StaffThread array{
  *     id: string, reference: string, status: 'awaiting'|'answered'|'resolved', opened_at: string, acknowledge_by: string, resolve_by: string,
- *     messages: list<Message>, party_id: string, role: 'investor'|'business', customer: string
+ *     acknowledged_at: string|null, messages: list<Message>, party_id: string, role: 'investor'|'business', customer: string,
+ *     escalations: list<Escalation>
  * }
  * @phpstan-type Overdue array{
  *     id: string, reference: string, party_id: string, role: 'investor'|'business', customer: string, stage: 'acknowledge'|'resolve', due_at: string
@@ -77,6 +80,29 @@ interface Complaints
     public function answer(int $staffId, string $requestId, string $complaintId, string $body, bool $resolves): array;
 
     /**
+     * Acknowledges a complaint that is neither acknowledged nor resolved; the customer is told.
+     *
+     * @return array<string, mixed>
+     */
+    public function acknowledge(int $staffId, string $requestId, string $complaintId): array;
+
+    /**
+     * Escalates a complaint that is not resolved to a level it has not reached yet, with the reason.
+     *
+     * @param  'compliance_officer'|'board'  $level
+     * @return array<string, mixed>
+     */
+    public function escalate(int $staffId, string $requestId, string $complaintId, string $level, string $reason): array;
+
+    /**
+     * Records each clock a complaint is past at this instant that was not recorded before, and
+     * answers only those, so staff are told of each breach once.
+     *
+     * @return list<Overdue>
+     */
+    public function recordBreaches(DateTimeImmutable $at): array;
+
+    /**
      * Every complaint, unresolved first and then newest first, each with its whole conversation.
      *
      * @return list<StaffThread>
@@ -84,8 +110,8 @@ interface Complaints
     public function all(): array;
 
     /**
-     * Each complaint past a clock at this instant: not acknowledged by its 4-hour mark, or
-     * acknowledged but not resolved by its 48-hour mark.
+     * Each complaint past a clock at this instant: not acknowledged by its 4-hour mark, or not
+     * resolved by its 48-hour mark.
      *
      * @return list<Overdue>
      */

@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Identity;
 
+use App\Application\Auditor\Contracts\AuditorProfileStore;
 use App\Application\Identity\AuthorizeStaffPermission;
 use App\Application\Identity\Contracts\InvestorVerificationReviewStore;
 use App\Application\Identity\Contracts\PartyNotices;
+use App\Application\Identity\Contracts\ScreeningCases;
 use App\Application\Identity\VerifyInvestorIdentity;
 use App\Application\Operations\Contracts\OperationJournal;
 use App\Domain\Identity\IdentityViolation;
 use App\Domain\Identity\InvestorVerificationCase;
 use App\Domain\Identity\PartyNoticeKind;
+use App\Domain\Identity\RevisionItems;
 use App\Domain\Operations\CommandRejection;
 use App\Domain\Operations\OperationResult;
 use App\Models\InvestorVerification;
@@ -19,6 +22,7 @@ use App\Models\InvestorVerificationDocument;
 use App\Models\InvestorVerificationVersion;
 use App\Models\Party;
 use App\Models\User;
+use App\Models\VerifiedPersonIdentity;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -37,6 +41,8 @@ final class EloquentInvestorVerificationReviewStore implements InvestorVerificat
         private AuthorizeStaffPermission $staff,
         private VerifyInvestorIdentity $verify,
         private PartyNotices $notices,
+        private AuditorProfileStore $auditors,
+        private ScreeningCases $screening,
     ) {}
 
     /** @return Queue */
@@ -66,7 +72,9 @@ final class EloquentInvestorVerificationReviewStore implements InvestorVerificat
                 'id' => $record->id, 'revision' => $record->revision, 'status' => $record->status,
                 'submitted_at' => $record->submitted_at?->toIso8601String() ?? '', 'decided_at' => $record->state['decision']['decided_at'] ?? null,
                 'name' => (string) $record->getAttribute('account_name'), 'email' => (string) $record->getAttribute('account_email'),
-                'id_type' => $record->state['id_type'],
+                'id_type' => $record->state['id_type'], 'purpose' => $record->purpose,
+                // The row must not say every check passed when approval is blocked (QA #794).
+                'blocked' => $this->approvalBlocked($record),
             ])->all()),
             'next_cursor' => $more ? $records->last()?->id : null,
             'counts' => ['submitted' => InvestorVerification::query()->where('status', 'submitted')->count(),
@@ -76,9 +84,10 @@ final class EloquentInvestorVerificationReviewStore implements InvestorVerificat
     /**
      * The compliance figures over every case: how many identities are verified of all started, and
      * over the last 30 days how many decisions went each way and how long a decision took from
-     * submission. A decision is the case's last update, so its time is `updated_at`.
+     * submission. A decision is the case's last update, so its time is `updated_at`. Sanctions hits
+     * are the possible sanctions or PEP matches Compliance has not cleared (#817).
      *
-     * @return array{completion_pct: string|null, verified: int, total: int, turnaround_hours: string|null, approved_30d: int, rejected_30d: int}
+     * @return array{completion_pct: string|null, verified: int, total: int, turnaround_hours: string|null, approved_30d: int, rejected_30d: int, sanctions_hits: int}
      */
     private function stats(): array
     {
@@ -93,7 +102,8 @@ final class EloquentInvestorVerificationReviewStore implements InvestorVerificat
 
         return ['completion_pct' => $total === 0 ? null : number_format($verified * 100 / $total, 1, '.', ''), 'verified' => $verified, 'total' => $total,
             'turnaround_hours' => $row?->turnaround === null ? null : number_format((float) $row->turnaround / 3600, 1, '.', ''),
-            'approved_30d' => (int) ($row->approved_recent ?? 0), 'rejected_30d' => (int) ($row->rejected_recent ?? 0)];
+            'approved_30d' => (int) ($row->approved_recent ?? 0), 'rejected_30d' => (int) ($row->rejected_recent ?? 0),
+            'sanctions_hits' => count($this->screening->open())];
     }
 
     /** @return Review */
@@ -103,7 +113,9 @@ final class EloquentInvestorVerificationReviewStore implements InvestorVerificat
         $record = $this->withAccount(InvestorVerification::query())->find($verificationId) ?? throw new CommandRejection('VERIFICATION_NOT_FOUND', 404);
         $current = array_filter($record->state['uploads']);
 
-        return ['id' => $record->id, 'revision' => $record->revision, 'status' => $record->status,
+        return ['id' => $record->id, 'revision' => $record->revision, 'status' => $record->status, 'purpose' => $record->purpose,
+            'licence' => $record->purpose === 'auditor' && ($record->state['licence_number'] ?? '') !== ''
+                ? ['number' => (string) $record->state['licence_number'], 'expires_on' => (string) ($record->state['licence_expires_on'] ?? '')] : null,
             'submitted_at' => $record->submitted_at?->toIso8601String(),
             'account' => ['name' => (string) $record->getAttribute('account_name'), 'email' => (string) $record->getAttribute('account_email')],
             'state' => $record->state,
@@ -119,7 +131,35 @@ final class EloquentInvestorVerificationReviewStore implements InvestorVerificat
                     'command' => (string) $version->getAttribute('command'), 'reason' => $version->getAttribute('reason'),
                     'at' => (string) $version->getAttribute('created_at')?->toIso8601String(),
                 ])->all()),
-            'allowed_actions' => $record->status === 'submitted' ? ['approve', 'reject'] : []];
+            'revisable' => $this->cases->revisable($record->state, $record->purpose),
+            // Open or confirmed sanctions and PEP matches on this person, so staff see them on the record (#817 QA).
+            'screening' => $this->screening->forParty($record->party_id),
+            'blocked' => $blocked = $this->approvalBlocked($record),
+            // An approval the writer would refuse is not offered (QA #765): only sending it back is.
+            'allowed_actions' => $record->status === 'submitted' ? ($blocked === null ? ['approve', 'reject'] : ['reject']) : []];
+    }
+
+    /**
+     * Why a waiting case cannot be approved, read before anyone tries: a possible sanctions or PEP
+     * match Compliance has not cleared (#817), or its ID number is already verified for another
+     * person. Approval still refuses both under its own lock.
+     *
+     * @return 'IDENTITY_VERIFIED_FOR_ANOTHER_PERSON'|'SCREENING_MATCH'|null
+     */
+    private function approvalBlocked(InvestorVerification $record): ?string
+    {
+        if ($record->status !== 'submitted') {
+            return null;
+        }
+        if ($this->screening->holds($record->party_id)) {
+            return 'SCREENING_MATCH';
+        }
+        if (($record->state['id_type'] ?? null) === null || ($record->state['id_number'] ?? '') === '') {
+            return null;
+        }
+        $identity = VerifiedPersonIdentity::query()->find(hash('sha256', $this->cases->identityReference($record->state)));
+
+        return $identity !== null && $identity->party_id !== $record->party_id ? 'IDENTITY_VERIFIED_FOR_ANOTHER_PERSON' : null;
     }
 
     /** @return array{filename: string, media_type: string, content: string} */
@@ -142,10 +182,18 @@ final class EloquentInvestorVerificationReviewStore implements InvestorVerificat
         return $this->command($actorId, $verificationId, $expectedRevision, $reason, $requestId, 'approve', function (?int $participant) use ($actorId, $verificationId, $expectedRevision, $reason, $requestId): OperationResult {
             $record = $this->decidable(InvestorVerification::query()->find($verificationId), $expectedRevision);
             $userId = $this->locked($record, $participant);
+            if ($this->screening->holds($record->party_id)) {
+                throw new CommandRejection('SCREENING_MATCH', 409);
+            }
             try {
                 $result = $this->verify->handle($actorId, $userId, $this->cases->identityReference($record->state),
                     'investor-verification:'.$record->id.'@'.$record->revision, $reason, $requestId,
-                    fn (): array => $this->decide($verificationId, $expectedRevision, 'approved', $reason, $actorId));
+                    fn (): array => $this->decide($verificationId, $expectedRevision, 'approved', $reason, $actorId),
+                    match ($record->purpose) {
+                        'investor' => 'investor',
+                        'auditor' => 'auditor',
+                        default => null,
+                    });
             } catch (IdentityViolation $violation) {
                 // The verified-person writer's refusal is this decision's outcome, kept like any other.
                 throw new CommandRejection($violation->reason, $violation->status);
@@ -157,13 +205,14 @@ final class EloquentInvestorVerificationReviewStore implements InvestorVerificat
     }
 
     /** @return array<string, mixed> */
-    public function reject(int $actorId, string $verificationId, int $expectedRevision, string $reason, string $requestId): array
+    public function reject(int $actorId, string $verificationId, int $expectedRevision, string $reason, string $requestId, array $items = []): array
     {
-        return $this->command($actorId, $verificationId, $expectedRevision, $reason, $requestId, 'reject', function (?int $participant) use ($actorId, $verificationId, $expectedRevision, $reason): OperationResult {
+        return $this->command($actorId, $verificationId, $expectedRevision, $reason, $requestId, 'reject', function (?int $participant) use ($actorId, $verificationId, $expectedRevision, $reason, $items): OperationResult {
             $record = $this->decidable(InvestorVerification::query()->find($verificationId), $expectedRevision);
             $this->locked($record, $participant);
             Party::query()->lockForUpdate()->findOrFail($record->party_id);
-            $decision = $this->decide($verificationId, $expectedRevision, 'rejected', $reason, $actorId);
+            $decision = $this->decide($verificationId, $expectedRevision, 'rejected', $reason, $actorId,
+                RevisionItems::pick($items, $this->cases->revisable($record->state, $record->purpose)));
 
             return new OperationResult('VERIFICATION_REJECTED', ['verification_id' => $verificationId, 'status' => 'rejected'],
                 $decision['revision'], [], self::POLICY_VERSION);
@@ -253,14 +302,15 @@ final class EloquentInvestorVerificationReviewStore implements InvestorVerificat
      * rechecks the whole submission and binds the hash-pinned uploads it verified.
      *
      * @param  'approved'|'rejected'  $outcome
+     * @param  list<array{key: string, label: string, note: string}>  $items
      * @return array{verification_id: string, revision: int, documents?: array<string, string>}
      */
-    private function decide(string $verificationId, int $expectedRevision, string $outcome, string $reason, int $actorId): array
+    private function decide(string $verificationId, int $expectedRevision, string $outcome, string $reason, int $actorId, array $items = []): array
     {
         $record = $this->decidable(InvestorVerification::query()->whereKey($verificationId)->lockForUpdate()->first(), $expectedRevision);
         $facts = ['verification_id' => $record->id];
         if ($outcome === 'approved') {
-            $this->cases->complete($record->state, now()->toDateTimeImmutable());
+            $this->cases->complete($record->state, now()->toDateTimeImmutable(), $record->purpose);
             $uploads = array_filter($record->state['uploads']);
             $documents = InvestorVerificationDocument::query()->where('investor_verification_id', $record->id)->whereIn('id', $uploads)->get()->keyBy('id');
             if ($documents->count() !== count($uploads)) {
@@ -273,14 +323,30 @@ final class EloquentInvestorVerificationReviewStore implements InvestorVerificat
                 }
             }
             $facts['documents'] = array_map(fn (string $id): string => (string) $documents[$id]->sha256, $uploads);
+            // One step for an Auditor (#622 follow-up): the ICPAR licence reviewed with the identity becomes their standing.
+            if ($record->purpose === 'auditor') {
+                // complete() above refuses a check with no certificate, and the count check refuses one whose upload is gone.
+                $certificate = $documents[$uploads['certificate'] ?? ''];
+                $this->auditors->accreditFromIdentityCheck($actorId, $record->party_id, $record->state['licence_number'] ?? '',
+                    $record->state['licence_expires_on'] ?? '', $certificate->filename, $certificate->content,
+                    'investor-verification:'.$record->id.'@'.$record->revision, $reason);
+            }
         }
-        $state = [...$record->state, 'decision' => ['outcome' => $outcome, 'reason' => $reason, 'decided_at' => now()->toIso8601String()]];
+        $state = [...$record->state, 'decision' => ['outcome' => $outcome, 'reason' => $reason, 'decided_at' => now()->toIso8601String(),
+            ...($items === [] ? [] : ['items' => $items])]];
+        // What a send-back asked for stays with the case while the person edits it, since each edit clears the decision.
+        if ($outcome === 'rejected') {
+            $state['revision'] = ['reason' => $reason, 'items' => $items, 'requested_at' => now()->toIso8601String()];
+        }
         $record->forceFill(['revision' => $expectedRevision + 1, 'status' => $outcome, 'state' => $state])->save();
         (new InvestorVerificationVersion)->forceFill(['investor_verification_id' => $record->id, 'revision' => $record->revision,
             'status' => $outcome, 'snapshot' => $state, 'actor_user_id' => $actorId, 'command' => 'verification.'.($outcome === 'approved' ? 'approve' : 'reject'),
             'reason' => $reason, 'policy_version' => self::POLICY_VERSION])->save();
         $this->notices->record($record->party_id, $outcome === 'approved' ? PartyNoticeKind::VerificationApproved : PartyNoticeKind::VerificationRejected,
-            $outcome === 'approved' ? [] : ['reason' => $reason], 'investor-verification:'.$record->id.'@'.$record->revision);
+            $outcome === 'approved' ? ($record->purpose === 'investor' ? [] : ['purpose' => $record->purpose])
+                : ['reason' => $reason],
+            'investor-verification:'.$record->id.'@'.$record->revision, null,
+            array_map(fn (array $item): array => ['label' => $item['label'], 'note' => $item['note']], $items));
 
         return [...$facts, 'revision' => $record->revision];
     }
