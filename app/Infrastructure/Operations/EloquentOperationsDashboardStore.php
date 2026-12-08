@@ -143,16 +143,32 @@ final class EloquentOperationsDashboardStore implements OperationsDashboardStore
     }
 
     /** @return list<Sector> */
-    public function sectorExposure(array $exceptCampaigns = []): array
+    public function sectorExposure(array $exceptCampaigns = [], array $committed = []): array
     {
-        return array_values(array_map(fn (object $row): array => ['sector' => (string) $row->sector, 'principal' => (string) $row->principal,
-            'notes' => (int) $row->notes, 'campaigns' => explode(',', (string) $row->campaigns)], DB::table('primary_holdings AS h')
-                ->join('business_campaigns AS c', 'c.id', '=', 'h.business_campaign_id')
-                ->join('business_profiles AS b', 'b.id', '=', 'c.business_id')
-                ->selectRaw("b.profile->>'industry' AS sector, sum(h.principal) AS principal, count(DISTINCT c.id) AS notes,
-                    string_agg(DISTINCT c.id, ',' ORDER BY c.id) AS campaigns")
-                ->when($exceptCampaigns !== [], fn ($query) => $query->whereNotIn('c.id', $exceptCampaigns))
-                ->groupBy('sector')->orderByDesc('principal')->orderBy('sector')->get()->all()));
+        $sectors = [];
+        foreach (DB::table('business_campaigns AS c')
+            ->join('business_profiles AS b', 'b.id', '=', 'c.business_id')
+            ->leftJoin('business_campaign_closures AS closure', 'closure.business_campaign_id', '=', 'c.id')
+            ->leftJoin('primary_campaign_fundings AS funding', 'funding.business_campaign_id', '=', 'c.id')
+            ->leftJoin('disbursements AS d', 'd.business_campaign_id', '=', 'c.id')
+            ->leftJoin('disbursement_closings AS closing', 'closing.disbursement_id', '=', 'd.id')
+            // The Open notes tile's set: live, funded and repaying; a failed raise holds no capital.
+            ->whereNull('closure.id')->where(fn ($query) => $query->whereNull('closing.id')->orWhere('closing.kind', 'issued'))
+            ->when($exceptCampaigns !== [], fn ($query) => $query->whereNotIn('c.id', $exceptCampaigns))
+            ->selectRaw("c.id, b.profile->>'industry' AS sector, CASE
+                WHEN closing.kind = 'issued' THEN (SELECT COALESCE(sum(h.principal), 0) FROM primary_holdings h WHERE h.business_campaign_id = c.id)::text
+                WHEN funding.id IS NOT NULL THEN funding.principal::text END AS principal")
+            ->orderBy('c.id')->get() as $row) {
+            // A live raise holds what investors have committed to it so far.
+            $principal = $row->principal ?? $committed[(string) $row->id] ?? '0';
+            $sector = $sectors[(string) $row->sector] ?? ['sector' => (string) $row->sector, 'principal' => '0', 'notes' => 0, 'campaigns' => []];
+            $sectors[(string) $row->sector] = ['sector' => $sector['sector'], 'principal' => (string) BigDecimal::of($sector['principal'])->plus((string) $principal)->toScale(0),
+                'notes' => $sector['notes'] + 1, 'campaigns' => [...$sector['campaigns'], (string) $row->id]];
+        }
+        $sectors = array_values($sectors);
+        usort($sectors, fn (array $a, array $b): int => BigDecimal::of($b['principal'])->compareTo($a['principal']) ?: strcmp($a['sector'], $b['sector']));
+
+        return $sectors;
     }
 
     /**

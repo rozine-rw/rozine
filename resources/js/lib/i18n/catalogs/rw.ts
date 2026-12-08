@@ -3808,7 +3808,7 @@ const rw: Catalog = {
     'admin.today.sectors.title': 'Imari muri buri rwego',
     'admin.today.sectors.about': 'Ibyerekeye imari muri buri rwego',
     'admin.today.sectors.tip':
-        'Imari itararangira muri buri rwego. Umutuku bivuze ko hari nibura inyandiko imwe ikurikiranwa cyangwa iri mu bibazo.',
+        'Imari iri mu nyandiko zifunguye muri buri rwego: ubukangurambaga burimo gukorwa (ayamaze kwemezwa), ubwuzuye n’inyandiko ziri kwishyurwa. Umutuku bivuze ko hari nibura inyandiko imwe ikurikiranwa cyangwa iri mu bibazo.',
     'admin.today.sectors.notes': 'Inyandiko {count}',
     'admin.today.sectors.empty': 'Nta nyandiko iri kwishyurwa ubu.',
     'admin.today.health.empty': 'Nta nyandiko iri kwishyurwa ubu.',
