@@ -1329,6 +1329,8 @@ const fr: Catalog = {
     'business.grow.headroom': 'Marge disponible',
     'business.grow.headroom_body':
         'Vous pouvez encore lever ce montant maintenant.',
+    'business.grow.headroom_body_waiting':
+        'Le maximum de votre prochaine levée, dès son ouverture.',
     'business.grow.apply': 'Demander une levée',
 
     'business.apply.head_title': 'Demander une levée',

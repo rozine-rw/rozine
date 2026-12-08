@@ -1325,6 +1325,8 @@ const rw: Catalog = {
     'business.grow.headroom': 'Ubushobozi busigaye',
     'business.grow.headroom_body':
         'Ushobora gushaka aya mafaranga yiyongera ubu.',
+    'business.grow.headroom_body_waiting':
+        'Ayo ushobora gushaka menshi mu gishoro gikurikira, nikimara gufungura.',
     'business.grow.apply': 'Saba igishoro',
 
     'business.apply.head_title': 'Saba igishoro',

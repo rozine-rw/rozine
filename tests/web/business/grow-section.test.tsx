@@ -122,6 +122,44 @@ describe('Home — starting a raise', () => {
         ).not.toBeInTheDocument();
     });
 
+    it('does not say the headroom can be raised now while the next raise must wait', () => {
+        const { rerender } = render(
+            <GrowSection
+                headroom={{ currency: 'RWF', amount: '9000000' }}
+                links={{ rating: link('/rating'), apply: null }}
+                createApplication={null}
+            />,
+        );
+
+        expect(
+            screen.getByText('You can raise this much more now.'),
+        ).toBeInTheDocument();
+
+        rerender(
+            <GrowSection
+                headroom={{ currency: 'RWF', amount: '9000000' }}
+                links={{ rating: link('/rating'), apply: null }}
+                createApplication={null}
+                repeatWait={{
+                    reason: 'REPEAT_NOTE_OUTSTANDING',
+                    until: '2027-04-19',
+                }}
+            />,
+        );
+
+        expect(
+            screen.queryByText('You can raise this much more now.'),
+        ).not.toBeInTheDocument();
+        expect(
+            screen.getByText(
+                'The most your next raise could be, once it opens.',
+            ),
+        ).toBeInTheDocument();
+        expect(screen.getByRole('status')).toHaveTextContent(
+            'You can apply from',
+        );
+    });
+
     it('resumes an open draft by link, without a command', () => {
         renderGrow(link('/business/apply'), entry);
 

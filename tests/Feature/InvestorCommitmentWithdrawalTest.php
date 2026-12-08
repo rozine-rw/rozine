@@ -14,6 +14,7 @@ use App\Domain\Wallet\WalletMoney;
 use App\Domain\Wallet\WalletViolation;
 use App\Infrastructure\Primary\RetainedHeldClaimRelease;
 use App\Infrastructure\Primary\RetainedPrimaryReservation;
+use App\Models\BusinessCampaignClosure;
 use App\Models\Disbursement;
 use App\Models\LedgerEntry;
 use App\Models\PartyNotice;
@@ -163,7 +164,9 @@ it('refuses a withdrawal once the raise window has closed, and its settlement st
     ($this->withdraw)()->assertConflict()->assertJsonPath('code', 'CAMPAIGN_CLOSED');
     expect(app(BusinessCampaignStore::class)->expireDue(10))->toBe(1)
         ->and(LedgerEntry::query()->where('kind', 'primary_refund')->count())->toBe(2)
-        ->and(PartyNotice::query()->where('kind', 'primary.refunded')->pluck('party_id')->all())->toBe([$other['user']->party_id]);
+        ->and(PartyNotice::query()->where('kind', 'primary.refunded')->pluck('party_id')->all())->toBe([$other['user']->party_id])
+        ->and(BusinessCampaignClosure::query()->where('business_campaign_id', $this->campaign->id)->sole()->payload)
+        ->toMatchArray(['committed_refunded' => ['currency' => 'RWF', 'amount' => '20000'], 'investors' => 1]);
 });
 
 it('does not offer a withdrawal once the raise window has elapsed', function (): void {
