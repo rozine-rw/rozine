@@ -142,7 +142,11 @@ export function GrowSection({
                             {formatRwf(headroom)}
                         </span>
                         <span className="mt-px block text-[11.5px] text-rz-secondary">
-                            {t('business.grow.headroom_body')}
+                            {t(
+                                repeatWait === null
+                                    ? 'business.grow.headroom_body'
+                                    : 'business.grow.headroom_body_waiting',
+                            )}
                         </span>
                     </span>
                     <span

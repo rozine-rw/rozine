@@ -1291,6 +1291,8 @@ const en = {
     'business.grow.subtitle': "Raise more when you're ready.",
     'business.grow.headroom': 'Headroom available',
     'business.grow.headroom_body': 'You can raise this much more now.',
+    'business.grow.headroom_body_waiting':
+        'The most your next raise could be, once it opens.',
     'business.grow.apply': 'Apply for a raise',
     'business.apply.head_title': 'Apply for a raise',
     'business.apply.label': 'Raise application',

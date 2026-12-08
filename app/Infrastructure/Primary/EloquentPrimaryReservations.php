@@ -605,6 +605,8 @@ final readonly class EloquentPrimaryReservations implements PrimaryReservations
             foreach ($roots->map(fn (PrimaryReservationRecord $root): string => $root->party_id)->unique()->sort()->values() as $partyId) {
                 $wallets[$partyId] = $this->wallets->lockForParty($partyId);
             }
+            // A commitment the Investor already withdrew (BRS v4.1 INV-R03) was refunded then, not by this closure.
+            $withdrawn = $this->claims->retired($campaignId, $campaign);
             $released = BigInteger::zero();
             $refunded = BigInteger::zero();
             $investors = [];
@@ -617,10 +619,10 @@ final readonly class EloquentPrimaryReservations implements PrimaryReservations
                 if ($cash->returnKind !== ($confirmed ? 'primary_refund' : 'primary_release') || ($cash->commitEntryId !== null) !== $confirmed) {
                     throw new RuntimeException('RESERVATION_INTEGRITY_FAILED');
                 }
-                if ($confirmed) {
+                if ($confirmed && ! in_array($root->id, $withdrawn, true)) {
                     $refunded = $refunded->plus($root->principal);
                     $investors[$root->party_id] = true;
-                } else {
+                } elseif (! $confirmed) {
                     $released = $released->plus($root->principal);
                 }
                 $returns[] = [...$purchase, 'cash' => $cash];
