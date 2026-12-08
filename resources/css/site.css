@@ -491,11 +491,10 @@ body:has(.rz-site) {
     display: contents;
 }
 
-/* Deliberate departure from the design: below 640px the design's single 72px row
-   wraps its tabs into three lines that spill above and below the bar, so Invest and
-   Businesses can't be reached on a phone. Here the logo and the waitlist button keep
-   the first row and the four tabs move to a second row of their own. */
-@media (max-width: 640px) {
+/* Below 760px (as in the v4 design) the logo and the waitlist button keep the
+   first row and the five tabs move to a scrolling row of their own, so every tab
+   can be reached on a phone. */
+@media (max-width: 760px) {
     .rz-site .rz-hdr {
         height: auto !important;
         flex-wrap: wrap;
