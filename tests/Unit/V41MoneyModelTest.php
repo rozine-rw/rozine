@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Domain\Disbursement\DisbursementViolation;
 use App\Domain\Disbursement\PlatformFee;
 use App\Domain\Disbursement\V41PlatformFee;
 use App\Domain\Primary\PrimaryViolation;
@@ -269,4 +270,21 @@ it('keeps the legacy fee receipt replay and prices new quotes from the v4.1 tabl
         ->and((string) PlatformFee::of('12000000')->fee)->toBe(V41PlatformFee::of('12000000')['fee'])
         ->and(BusinessProspectusResource::PLATFORM_FEE_BPS)->toBe(PlatformFee::FEE_BPS)
         ->and(InvestorProspectusResource::PLATFORM_FEE_BPS)->toBe(PlatformFee::FEE_BPS);
+});
+
+it('refuses malformed v4.1 fee, schedule, capacity and allocation inputs', function (): void {
+    expect(fn () => V41PlatformFee::of('0'))->toThrow(DisbursementViolation::class, 'PLATFORM_FEE_PRINCIPAL_INVALID');
+    expect(fn () => V41PlatformFee::of('12001'))->toThrow(DisbursementViolation::class, 'PLATFORM_FEE_PRINCIPAL_INVALID');
+    expect(fn () => V41NoteSchedule::build('4999', 'Strong', 6))->toThrow(UnderwritingViolation::class, 'INVALID_LOAN_TERMS');
+    expect(fn () => (new V41LoanCapacity)->evaluate('12000000', 'Strong', 6, BigRational::of('3200000'), BigRational::of('160000000'), [BigRational::of('1')]))
+        ->toThrow(UnderwritingViolation::class, 'UNDERWRITING_EVIDENCE_REQUIRED');
+    $plan = V41NoteSchedule::build('12000000', 'Strong', 6);
+    expect(fn () => V41RepaymentAllocation::allocate('1', $plan, [7]))->toThrow(PrimaryViolation::class, 'INVALID_V41_REPAYMENT_STATE');
+    expect(fn () => V41RepaymentAllocation::allocate('1', $plan, [1], [1 => ['holders' => '999999999', 'spread' => '0', 'late_charges' => '0']]))
+        ->toThrow(PrimaryViolation::class, 'INVALID_V41_REPAYMENT_STATE');
+});
+
+it('offers nothing when even the smallest raise fails coverage', function (): void {
+    $result = (new V41LoanCapacity)->evaluate('12000000', 'Strong', 6, BigRational::of('1'), BigRational::of('160000000'));
+    expect($result['eligible'])->toBeFalse()->and($result['code'])->toBe('CAPACITY_BELOW_MINIMUM')->and($result['offer'])->toBeNull();
 });

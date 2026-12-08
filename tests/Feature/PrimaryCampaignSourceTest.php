@@ -153,6 +153,17 @@ it('rejects altered accepted quote data even when the campaign digest remains va
     expect(fn () => $this->source->lock($this->campaign->id))->toThrow(RuntimeException::class, 'APPLICATION_QUOTE_INTEGRITY_FAILED');
 })->with([true, false]);
 
+it('rejects a retained quote whose investor rate is not two points under the business rate', function (string $investorRate): void {
+    $quote = BusinessApplicationQuote::query()->whereKey($this->campaign->payload['quote']['quote_id'])->firstOrFail();
+    $payload = $quote->payload;
+    $payload['result']['pricing']['investor_percent'] = $investorRate;
+    corruptPrimarySource($quote, $payload);
+    $publication = $this->campaign->payload;
+    $publication['binding']['application']['quote']['sha256'] = $quote->sha256;
+    corruptPrimarySource($this->campaign, $publication);
+    expect(fn () => $this->source->lock($this->campaign->id))->toThrow(RuntimeException::class, 'APPLICATION_QUOTE_INTEGRITY_FAILED');
+})->with(['9.0', '10.0']);
+
 it('does not return release reasons mandates evidence or operation receipts to Primary', function (): void {
     expect(array_keys($this->source->lock($this->campaign->id)))->toBe([
         'id', 'business_id', 'application_id', 'exposure_reservation_id', 'publication_sha256', 'principal', 'units',

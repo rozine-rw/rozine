@@ -274,6 +274,16 @@ it('refuses the whole cart when one line can no longer be admitted, naming it', 
         ->and(CommandOperation::query()->where('command', 'primary.confirm')->count())->toBe(0);
 });
 
+it('rolls back a requote when a line it reports as changed confirms instead of requoting', function (): void {
+    ['checkout' => $checkout, 'quote' => $quote] = ($this->held)();
+    ($this->capital)('990000');
+    ($this->reservations)(requotes: fn (bool $requotes): bool => true);
+
+    expect(fn () => ($this->confirm)($checkout->id, $quote))->toThrow(RuntimeException::class, 'CART_CHECKOUT_INTEGRITY_FAILED')
+        ->and(PrimaryCommitment::query()->count())->toBe(0)
+        ->and(InvestorCartCheckoutVersion::query()->count())->toBe(1);
+});
+
 it('rolls everything back when a line confirms other than it was admitted, or the cart no longer matches its checkout', function (): void {
     ['checkout' => $checkout, 'quote' => $quote] = ($this->held)();
 
