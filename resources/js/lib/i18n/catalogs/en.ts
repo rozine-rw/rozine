@@ -11643,6 +11643,139 @@ const en = {
     'admin.workspace.quick_look':
         'This is a quick look. Reviews, decisions and account controls are on the full page.',
     'admin.workspace.open': 'Open full page',
+    'admin.nav.personal_data': 'Personal data',
+    'admin.section.personal_data.title': 'Personal data',
+    'admin.section.personal_data.subtitle':
+        'Requests for a copy of personal data or for its deletion, and what Rozine holds',
+    'admin.section.personal_data.search':
+        'Search by reference, name or e-mail…',
+    'admin.permission.personal_data.handle': 'Answer personal-data requests',
+    'admin.permission_detail.personal_data.handle':
+        'Release a copy of a person’s data, delete it where retention allows, or refuse with a reason.',
+    'admin.personal_data.kind.export': 'Copy of data',
+    'admin.personal_data.kind.erasure': 'Deletion',
+    'admin.personal_data.status.received': 'Waiting',
+    'admin.personal_data.status.ready': 'Copy released',
+    'admin.personal_data.status.erased': 'Deleted',
+    'admin.personal_data.status.refused': 'Refused',
+    'admin.personal_data.due': 'Answer by {time}',
+    'admin.personal_data.overdue': 'Past due since {time}',
+    'admin.personal_data.answered': 'Answered',
+    'admin.personal_data.open': 'Open',
+    'admin.personal_data.open_named': 'Open request {reference}',
+    'admin.personal_data.log.title': 'Log a request made outside the app',
+    'admin.personal_data.log.hint':
+        'When a person asks by e-mail, phone or letter, log it here so its 30-day clock starts. Check who they are first.',
+    'admin.personal_data.log.email': 'E-mail they sign in with',
+    'admin.personal_data.log.kind': 'They ask for',
+    'admin.personal_data.log.note': 'Note (optional)',
+    'admin.personal_data.log.note_placeholder':
+        'How and when they asked, in their words…',
+    'admin.personal_data.log.send': 'Log request',
+    'admin.personal_data.release.start': 'Release the copy',
+    'admin.personal_data.release.title': 'Release this copy to the person?',
+    'admin.personal_data.release.body':
+        'Download it and check it first. Once released, the person can download it from their profile settings for 7 days, and we e-mail them.',
+    'admin.personal_data.release.confirm': 'Release copy',
+    'admin.personal_data.erase.start': 'Delete their data',
+    'admin.personal_data.erase.title': 'Delete this person’s data?',
+    'admin.personal_data.erase.body':
+        'This closes the account and erases their name, sign-in details, devices, preferences and waitlist entries. It cannot be undone. Identity, money, investment, consent and complaint records stay locked until their retention ends.',
+    'admin.personal_data.erase.confirm': 'Delete data',
+    'admin.personal_data.refuse.start': 'Refuse with a reason',
+    'admin.personal_data.refuse.title': 'Refuse this request',
+    'admin.personal_data.refuse.body':
+        'The person is e-mailed this reason, so write it to them.',
+    'admin.personal_data.refuse.placeholder':
+        'Why it cannot be done, and what they can do next…',
+    'admin.personal_data.refuse.confirm': 'Refuse request',
+    'admin.personal_data.outcome': 'Answer',
+    'admin.personal_data.answered_by': 'Answered by {actor} · {time}',
+    'admin.personal_data.erased_list': 'Erased: {categories}.',
+    'admin.personal_data.kept_list': 'Kept until {time}: {categories}.',
+    'admin.personal_data.drawer': 'Personal-data request {reference}',
+    'admin.personal_data.closed': 'Account closed',
+    'admin.personal_data.logged_by': 'Logged by {actor} · {time}',
+    'admin.personal_data.received_in_app': 'Asked in the app · {time}',
+    'admin.personal_data.copy': 'Download the copy (JSON)',
+    'admin.personal_data.blockers':
+        'Deletion waits until these are settled (as the person is told):',
+    'admin.personal_data.stats.open': 'Waiting',
+    'admin.personal_data.stats.overdue': 'Past 30 days',
+    'admin.personal_data.stats.answered': 'Answered',
+    'admin.personal_data.title': 'Requests',
+    'admin.personal_data.caption':
+        'Law N° 058/2021 gives people the right to a copy of their data and to its deletion. Answer each within {days} days.',
+    'admin.personal_data.table': 'Personal-data requests',
+    'admin.personal_data.empty_title': 'No requests',
+    'admin.personal_data.empty_body':
+        'Requests people send from their profile settings, and those you log, appear here.',
+    'admin.personal_data.col.reference': 'Reference',
+    'admin.personal_data.col.kind': 'Asks for',
+    'admin.personal_data.col.status': 'Status',
+    'admin.personal_data.col.clock': 'Clock',
+    'admin.personal_data.col.open': 'Request',
+    'admin.personal_data.inventory.title': 'Data inventory',
+    'admin.personal_data.inventory.caption':
+        'What Rozine holds about a person, where, why and how long. Kept records stay {years} years after the account closes (proposed; Compliance confirms with counsel).',
+    'admin.personal_data.inventory.what': 'What and where',
+    'admin.personal_data.inventory.why': 'Why we hold it',
+    'admin.personal_data.inventory.how_long': 'On deletion',
+    'admin.personal_data.retention.erase': 'Erased',
+    'admin.personal_data.retention.keep': 'Kept {years} years after closure',
+    'admin.personal_data.category.account': 'Account profile',
+    'admin.personal_data.category.security': 'Sign-in and devices',
+    'admin.personal_data.category.preferences': 'Preferences',
+    'admin.personal_data.category.waitlist': 'Waitlist sign-ups',
+    'admin.personal_data.category.identity': 'Identity checks',
+    'admin.personal_data.category.money': 'Wallet and payments',
+    'admin.personal_data.category.investments': 'Investments',
+    'admin.personal_data.category.roles': 'Roles and applications',
+    'admin.personal_data.category.consents': 'Consents and acknowledgements',
+    'admin.personal_data.category.messages': 'Complaints and notices',
+    'admin.personal_data.category.activity': 'Account activity',
+    'admin.personal_data.category_why.account':
+        'Name and e-mail to run the account and contact the person.',
+    'admin.personal_data.category_why.security':
+        'Sessions, devices, passkeys and tokens that keep sign-in safe.',
+    'admin.personal_data.category_why.preferences':
+        'Saved places in the app and the nearby-alert choice.',
+    'admin.personal_data.category_why.waitlist':
+        'Pre-launch interest the person registered.',
+    'admin.personal_data.category_why.identity':
+        'KYC answers, ID documents and list screening that anti-money-laundering rules require.',
+    'admin.personal_data.category_why.money':
+        'Wallet, payment methods, deposits and the ledger: financial records the law requires.',
+    'admin.personal_data.category_why.investments':
+        'Commitments, notes held and automatic investing: capital-market records.',
+    'admin.personal_data.category_why.roles':
+        'Investor, business and Audit Partner roles, applications and licences.',
+    'admin.personal_data.category_why.consents':
+        'Proof of the terms, risk warnings and alerts the person agreed to.',
+    'admin.personal_data.category_why.messages':
+        'Complaints and what we told the person, which the CMA may ask to see.',
+    'admin.personal_data.category_why.activity':
+        'The audit trail of changes to the account.',
+    'settings.personal_data.title': 'Your personal data',
+    'settings.personal_data.description':
+        'Ask for a copy of everything Rozine holds about you, or for it to be deleted. We answer within 30 days.',
+    'settings.personal_data.export': 'Request a copy of my data',
+    'settings.personal_data.download': 'Download my data',
+    'settings.personal_data.erasure': 'Ask to delete my data',
+    'settings.personal_data.erasure_title': 'Ask us to delete your data?',
+    'settings.personal_data.erasure_description':
+        'Compliance closes your account and deletes your name, sign-in details, devices and preferences once nothing is open on it. The law makes us keep identity, money and investment records, consents and complaints for 10 years after closure. Enter your password to send the request.',
+    'settings.personal_data.erasure_submit': 'Send deletion request',
+    'settings.personal_data.list': 'Your requests',
+    'settings.personal_data.kind.export': 'Copy of your data',
+    'settings.personal_data.kind.erasure': 'Deletion of your data',
+    'settings.personal_data.status.received':
+        'Received. We will answer by {date}.',
+    'settings.personal_data.status.ready': 'Ready. Download it until {date}.',
+    'settings.personal_data.status.erased':
+        'Done. Records the law requires are kept until {date}.',
+    'settings.personal_data.status.refused':
+        'We could not complete this request:',
 } as const;
 
 export default en;

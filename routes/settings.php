@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Settings\AccountClosureController;
+use App\Http\Controllers\Settings\PersonalDataController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use Illuminate\Auth\Middleware\RequirePassword;
@@ -20,6 +21,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('settings/close-account', [AccountClosureController::class, 'store'])
         ->middleware('throttle:6,1')
         ->name('account-closure.store');
+
+    Route::post('settings/personal-data', [PersonalDataController::class, 'store'])
+        ->middleware('throttle:6,1')
+        ->name('personal-data.store');
+
+    Route::get('settings/personal-data/copy', [PersonalDataController::class, 'copy'])
+        ->middleware(['throttle:6,1', 'cache.headers:private;no_store'])
+        ->name('personal-data.copy');
 
     Route::get('settings/security', [SecurityController::class, 'edit'])
         ->middleware(RequirePassword::class)

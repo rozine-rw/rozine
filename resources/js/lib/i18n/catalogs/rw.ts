@@ -12009,6 +12009,143 @@ const rw: Catalog = {
     'admin.workspace.quick_look':
         'Iri ni isuzuma ryihuse. Igenzura, ibyemezo n’ubugenzuzi bwa konti biri ku rupapuro rwuzuye.',
     'admin.workspace.open': 'Fungura urupapuro rwuzuye',
+    'admin.nav.personal_data': 'Amakuru bwite',
+    'admin.section.personal_data.title': 'Amakuru bwite',
+    'admin.section.personal_data.subtitle':
+        'Ibisabwa byo guhabwa kopi y’amakuru bwite cyangwa kuyasiba, n’ibyo Rozine ibika',
+    'admin.section.personal_data.search':
+        'Shakisha ukoresheje nimero, izina cyangwa imeyili…',
+    'admin.permission.personal_data.handle':
+        'Gusubiza ibisabwa ku makuru bwite',
+    'admin.permission_detail.personal_data.handle':
+        'Guha umuntu kopi y’amakuru ye, kuyasiba aho igihe cyo kuyabika kibyemera, cyangwa kwanga ugatanga impamvu.',
+    'admin.personal_data.kind.export': 'Kopi y’amakuru',
+    'admin.personal_data.kind.erasure': 'Gusiba',
+    'admin.personal_data.status.received': 'Birategereje',
+    'admin.personal_data.status.ready': 'Kopi yatanzwe',
+    'admin.personal_data.status.erased': 'Byasibwe',
+    'admin.personal_data.status.refused': 'Byanzwe',
+    'admin.personal_data.due': 'Subiza bitarenze {time}',
+    'admin.personal_data.overdue': 'Byarenze igihe kuva {time}',
+    'admin.personal_data.answered': 'Byasubijwe',
+    'admin.personal_data.open': 'Fungura',
+    'admin.personal_data.open_named': 'Fungura icyasabwe {reference}',
+    'admin.personal_data.log.title': 'Andika icyasabwe hanze ya porogaramu',
+    'admin.personal_data.log.hint':
+        'Iyo umuntu asabye akoresheje imeyili, telefoni cyangwa ibaruwa, cyandike hano kugira ngo iminsi 30 itangire kubarwa. Banza umenye neza uwo ari we.',
+    'admin.personal_data.log.email': 'Imeyili yinjiriramo',
+    'admin.personal_data.log.kind': 'Arasaba',
+    'admin.personal_data.log.note': 'Icyitonderwa (si ngombwa)',
+    'admin.personal_data.log.note_placeholder':
+        'Uko n’igihe yasabye, mu magambo ye…',
+    'admin.personal_data.log.send': 'Andika icyasabwe',
+    'admin.personal_data.release.start': 'Tanga kopi',
+    'admin.personal_data.release.title': 'Guha uyu muntu iyi kopi?',
+    'admin.personal_data.release.body':
+        'Banza uyimanure uyisuzume. Nimara gutangwa, umuntu ashobora kuyimanura mu igenamiterere rya porofayili ye mu minsi 7, kandi tumwoherereza imeyili.',
+    'admin.personal_data.release.confirm': 'Tanga kopi',
+    'admin.personal_data.erase.start': 'Siba amakuru ye',
+    'admin.personal_data.erase.title': 'Gusiba amakuru y’uyu muntu?',
+    'admin.personal_data.erase.body':
+        'Ibi bifunga konti bigasiba izina, ibyo yinjiriramo, ibikoresho, ibyo yahisemo n’iyandikwa ku rutonde rw’abategereje. Ntibisubirwamo. Inyandiko z’umwirondoro, amafaranga, ishoramari, ibyo yemeye n’ibirego bigumaho bifunze kugeza igihe cyo kubibika kirangiye.',
+    'admin.personal_data.erase.confirm': 'Siba amakuru',
+    'admin.personal_data.refuse.start': 'Yanga utanga impamvu',
+    'admin.personal_data.refuse.title': 'Kwanga iki cyasabwe',
+    'admin.personal_data.refuse.body':
+        'Umuntu yoherezwa iyi mpamvu kuri imeyili, bityo uyimwandikire.',
+    'admin.personal_data.refuse.placeholder':
+        'Impamvu bidashoboka, n’icyo yakora nyuma…',
+    'admin.personal_data.refuse.confirm': 'Yanga icyasabwe',
+    'admin.personal_data.outcome': 'Igisubizo',
+    'admin.personal_data.answered_by': 'Byasubijwe na {actor} · {time}',
+    'admin.personal_data.erased_list': 'Byasibwe: {categories}.',
+    'admin.personal_data.kept_list': 'Bibitswe kugeza {time}: {categories}.',
+    'admin.personal_data.drawer': 'Icyasabwe ku makuru bwite {reference}',
+    'admin.personal_data.closed': 'Konti yafunzwe',
+    'admin.personal_data.logged_by': 'Cyanditswe na {actor} · {time}',
+    'admin.personal_data.received_in_app': 'Cyasabiwe muri porogaramu · {time}',
+    'admin.personal_data.copy': 'Manura kopi (JSON)',
+    'admin.personal_data.blockers':
+        'Gusiba bitegereje ko ibi bikemuka (uko umuntu abibwirwa):',
+    'admin.personal_data.stats.open': 'Birategereje',
+    'admin.personal_data.stats.overdue': 'Byarenze iminsi 30',
+    'admin.personal_data.stats.answered': 'Byasubijwe',
+    'admin.personal_data.title': 'Ibisabwa',
+    'admin.personal_data.caption':
+        'Itegeko N° 058/2021 riha buri wese uburenganzira bwo guhabwa kopi y’amakuru ye no kuyasibisha. Subiza buri cyasabwe mu minsi {days}.',
+    'admin.personal_data.table': 'Ibisabwa ku makuru bwite',
+    'admin.personal_data.empty_title': 'Nta cyasabwe',
+    'admin.personal_data.empty_body':
+        'Ibisabwa abantu bohereza bavuye mu igenamiterere rya porofayili, n’ibyo wanditse, bigaragara hano.',
+    'admin.personal_data.col.reference': 'Nimero',
+    'admin.personal_data.col.kind': 'Arasaba',
+    'admin.personal_data.col.status': 'Uko bihagaze',
+    'admin.personal_data.col.clock': 'Igihe',
+    'admin.personal_data.col.open': 'Icyasabwe',
+    'admin.personal_data.inventory.title': 'Ibarura ry’amakuru',
+    'admin.personal_data.inventory.caption':
+        'Ibyo Rozine ibika ku muntu, aho, impamvu n’igihe. Inyandiko zibikwa zimara imyaka {years} nyuma y’uko konti ifunzwe (icyifuzo; Ishami ryubahiriza amategeko ribyemeza n’umujyanama mu by’amategeko).',
+    'admin.personal_data.inventory.what': 'Ibiki n’aho biri',
+    'admin.personal_data.inventory.why': 'Impamvu tubibika',
+    'admin.personal_data.inventory.how_long': 'Iyo bisibwe',
+    'admin.personal_data.retention.erase': 'Birasibwa',
+    'admin.personal_data.retention.keep':
+        'Bibikwa imyaka {years} nyuma yo gufunga',
+    'admin.personal_data.category.account': 'Porofayili ya konti',
+    'admin.personal_data.category.security': 'Kwinjira n’ibikoresho',
+    'admin.personal_data.category.preferences': 'Ibyo yahisemo',
+    'admin.personal_data.category.waitlist':
+        'Kwiyandikisha ku rutonde rw’abategereje',
+    'admin.personal_data.category.identity': 'Igenzura ry’umwirondoro',
+    'admin.personal_data.category.money': 'Ikofi n’ubwishyu',
+    'admin.personal_data.category.investments': 'Ishoramari',
+    'admin.personal_data.category.roles': 'Inshingano n’ubusabe',
+    'admin.personal_data.category.consents': 'Ibyemewe n’ibyamenyeshejwe',
+    'admin.personal_data.category.messages': 'Ibirego n’amatangazo',
+    'admin.personal_data.category.activity': 'Ibikorwa bya konti',
+    'admin.personal_data.category_why.account':
+        'Izina n’imeyili byo gucunga konti no kuvugana n’umuntu.',
+    'admin.personal_data.category_why.security':
+        'Sesiyo, ibikoresho, passkeys n’ibimenyetso bituma kwinjira bitekanye.',
+    'admin.personal_data.category_why.preferences':
+        'Aho yabitse muri porogaramu n’amahitamo y’imenyesha ry’aho hafi.',
+    'admin.personal_data.category_why.waitlist':
+        'Ubushake umuntu yagaragaje mbere yo gutangiza.',
+    'admin.personal_data.category_why.identity':
+        'Ibisubizo bya KYC, indangamuntu n’igenzura ry’intonde bisabwa n’amategeko arwanya iyezandonke.',
+    'admin.personal_data.category_why.money':
+        'Ikofi, uburyo bwo kwishyura, ibyabikijwe n’igitabo cy’imari: inyandiko z’imari zisabwa n’amategeko.',
+    'admin.personal_data.category_why.investments':
+        'Ibyemewe gushorwa, impapuro afite n’ishoramari ryikora: inyandiko z’isoko ry’imari n’imigabane.',
+    'admin.personal_data.category_why.roles':
+        'Inshingano z’umushoramari, iz’ubucuruzi n’iza Audit Partner, ubusabe n’impushya.',
+    'admin.personal_data.category_why.consents':
+        'Ibimenyetso by’amategeko, imiburo y’ingorane n’imenyesha umuntu yemeye.',
+    'admin.personal_data.category_why.messages':
+        'Ibirego n’ibyo twamubwiye, CMA ishobora gusaba kubona.',
+    'admin.personal_data.category_why.activity':
+        'Inyandiko z’igenzura z’impinduka kuri konti.',
+    'settings.personal_data.title': 'Amakuru yawe bwite',
+    'settings.personal_data.description':
+        'Saba kopi y’ibyo Rozine ikubikaho byose, cyangwa ko bisibwa. Tugusubiza mu minsi 30.',
+    'settings.personal_data.export': 'Saba kopi y’amakuru yanjye',
+    'settings.personal_data.download': 'Manura amakuru yanjye',
+    'settings.personal_data.erasure': 'Saba ko amakuru yanjye asibwa',
+    'settings.personal_data.erasure_title': 'Udusaba gusiba amakuru yawe?',
+    'settings.personal_data.erasure_description':
+        'Ishami ryubahiriza amategeko rifunga konti yawe rigasiba izina ryawe, ibyo winjiriramo, ibikoresho n’ibyo wahisemo, iyo nta kintu kikiri gukorwa kuri yo. Amategeko adutegeka kubika inyandiko z’umwirondoro, amafaranga n’ishoramari, ibyo wemeye n’ibirego mu myaka 10 nyuma yo gufunga. Andika ijambo ry’ibanga kugira ngo wohereze icyifuzo.',
+    'settings.personal_data.erasure_submit': 'Ohereza icyifuzo cyo gusiba',
+    'settings.personal_data.list': 'Ibyo wasabye',
+    'settings.personal_data.kind.export': 'Kopi y’amakuru yawe',
+    'settings.personal_data.kind.erasure': 'Gusiba amakuru yawe',
+    'settings.personal_data.status.received':
+        'Byakiriwe. Tuzagusubiza bitarenze {date}.',
+    'settings.personal_data.status.ready':
+        'Biteguye. Yimanure bitarenze {date}.',
+    'settings.personal_data.status.erased':
+        'Byakozwe. Inyandiko zisabwa n’amategeko zibikwa kugeza {date}.',
+    'settings.personal_data.status.refused':
+        'Ntitwashoboye gukora iki cyifuzo:',
 };
 
 export default rw;

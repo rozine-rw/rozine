@@ -6,9 +6,11 @@ namespace App\Http\Controllers\Settings;
 
 use App\Application\Identity\CloseAccount;
 use App\Application\Identity\EmailVerificationCode;
+use App\Application\Identity\HandlePersonalDataRequests;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
 use App\Http\Resources\AccountClosureResource;
+use App\Http\Resources\PersonalDataRequestsResource;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,14 +20,17 @@ use Inertia\Response;
 class ProfileController extends Controller
 {
     /**
-     * Show the user's profile settings page.
+     * Show the user's profile settings page, with the person's personal-data requests (BRS v4.2 OD-33).
      */
-    public function edit(Request $request, CloseAccount $closure): Response
+    public function edit(Request $request, CloseAccount $closure, HandlePersonalDataRequests $personalData): Response
     {
+        $userId = (int) $request->user()?->getAuthIdentifier();
+
         return Inertia::render('settings/profile', [
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
             'status' => $request->session()->get('status'),
-            'closure' => (new AccountClosureResource($closure->standing((int) $request->user()?->getAuthIdentifier())))->resolve($request),
+            'closure' => (new AccountClosureResource($closure->standing($userId)))->resolve($request),
+            'personalData' => (new PersonalDataRequestsResource($personalData->forPerson($userId)))->resolve($request),
         ]);
     }
 

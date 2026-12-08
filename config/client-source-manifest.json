@@ -105,6 +105,7 @@
         "resources/js/actions/App/Http/Controllers/RoleBookmarkController.ts",
         "resources/js/actions/App/Http/Controllers/RoleHomeController.ts",
         "resources/js/actions/App/Http/Controllers/Settings/AccountClosureController.ts",
+        "resources/js/actions/App/Http/Controllers/Settings/PersonalDataController.ts",
         "resources/js/actions/App/Http/Controllers/Settings/ProfileController.ts",
         "resources/js/actions/App/Http/Controllers/Settings/SecurityController.ts",
         "resources/js/actions/App/Http/Controllers/Settings/index.ts",
@@ -139,6 +140,7 @@
         "resources/js/actions/App/Http/Controllers/StaffNotesController.ts",
         "resources/js/actions/App/Http/Controllers/StaffPartnerPayController.ts",
         "resources/js/actions/App/Http/Controllers/StaffPaymentsController.ts",
+        "resources/js/actions/App/Http/Controllers/StaffPersonalDataController.ts",
         "resources/js/actions/App/Http/Controllers/StaffPlatformPauseController.ts",
         "resources/js/actions/App/Http/Controllers/StaffPolicyChangeController.ts",
         "resources/js/actions/App/Http/Controllers/StaffPrimaryMarketController.ts",
@@ -386,6 +388,7 @@
         "resources/js/routes/password/confirm/index.ts",
         "resources/js/routes/password/index.ts",
         "resources/js/routes/perks/index.ts",
+        "resources/js/routes/personal-data/index.ts",
         "resources/js/routes/profile/index.ts",
         "resources/js/routes/pulse/business/index.ts",
         "resources/js/routes/pulse/index.ts",
@@ -436,6 +439,7 @@
         "resources/js/routes/staff/notes/index.ts",
         "resources/js/routes/staff/partner-pay/index.ts",
         "resources/js/routes/staff/payments/index.ts",
+        "resources/js/routes/staff/personal-data/index.ts",
         "resources/js/routes/staff/platform/index.ts",
         "resources/js/routes/staff/policies/index.ts",
         "resources/js/routes/staff/primary-market/index.ts",
@@ -768,6 +772,7 @@
         "resources/js/components/passkey-register.tsx",
         "resources/js/components/passkey-verify.tsx",
         "resources/js/components/password-input.tsx",
+        "resources/js/components/personal-data-requests.tsx",
         "resources/js/components/pulse/business-modal.tsx",
         "resources/js/components/pulse/business-panel.tsx",
         "resources/js/components/pulse/icons.tsx",
@@ -913,6 +918,7 @@
         "resources/js/pages/admin/parties.tsx",
         "resources/js/pages/admin/party-workspace.tsx",
         "resources/js/pages/admin/payments.tsx",
+        "resources/js/pages/admin/personal-data.tsx",
         "resources/js/pages/admin/primary-market.tsx",
         "resources/js/pages/admin/raise-flow.tsx",
         "resources/js/pages/admin/reconciliation.tsx",
@@ -998,10 +1004,10 @@
         "resources/js/pages/welcome.tsx"
     ],
     "counts": {
-        "totalTrackedSources": 967,
-        "generated": 435,
+        "totalTrackedSources": 973,
+        "generated": 439,
         "declarationOnly": 24,
-        "authoredExecutable": 508
+        "authoredExecutable": 510
     },
-    "coverageSetSha256": "7613935bd6e47a456638128c29ed2c5c223e8c9056305eca4bcf903c86879a59"
+    "coverageSetSha256": "ec68ff1183b6161242bcbbae37322396a4d4b2eef94aa6dbce9dd34f7067a0ce"
 }

@@ -97,7 +97,7 @@ return [
         'FEE-R02' => ['title' => 'Audit Partner pay'],
         'FEE-R03' => ['title' => 'Rozine compensates its own mistakes'],
         'CMP-R01' => ['title' => 'AML monitoring'],
-        'CMP-R02' => ['title' => 'Data protection', 'gap' => 'Legal and hosting duty (NCSA registration, copy kept in Rwanda); data export and delete queue is OD-33.'],
+        'CMP-R02' => ['title' => 'Data protection'],
         'CMP-R03' => ['title' => 'Complaints'],
         'CMP-R04' => ['title' => 'Marketing', 'tests' => ['tests/Feature/SandboxNoticeTest.php', 'tests/Feature/SiteTest.php']],
         'CMP-R05' => ['title' => 'Tax on investor returns', 'gap' => 'Withholding tax handling is not built; the Terms carry the wording.'],

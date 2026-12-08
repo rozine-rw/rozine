@@ -17,6 +17,13 @@ import Security from '@/pages/settings/security';
 
 const NO_CLOSURE_BLOCKERS = { roles: [], blockers: [] };
 
+const NO_PERSONAL_DATA = {
+    requests: [],
+    may: { export: true, erasure: true },
+    store: { url: '/settings/personal-data', method: 'post' as const },
+    copy: null,
+};
+
 type FormState = {
     processing: boolean;
     errors: Record<string, string>;
@@ -83,6 +90,10 @@ vi.mock('@/components/appearance-tabs', () => ({
 
 vi.mock('@/components/delete-user', () => ({
     default: () => <div>Delete user controls</div>,
+}));
+
+vi.mock('@/components/personal-data-requests', () => ({
+    default: () => <div>Personal data controls</div>,
 }));
 
 vi.mock('@/components/heading', () => ({
@@ -208,6 +219,7 @@ describe('settings pages and layout', () => {
                 mustVerifyEmail
                 status="verification-link-sent"
                 closure={NO_CLOSURE_BLOCKERS}
+                personalData={NO_PERSONAL_DATA}
             />,
         );
 
@@ -234,6 +246,7 @@ describe('settings pages and layout', () => {
                 mustVerifyEmail
                 status="unrelated"
                 closure={NO_CLOSURE_BLOCKERS}
+                personalData={NO_PERSONAL_DATA}
             />,
         );
         expect(
@@ -249,12 +262,14 @@ describe('settings pages and layout', () => {
                 key="verification-disabled"
                 mustVerifyEmail={false}
                 closure={NO_CLOSURE_BLOCKERS}
+                personalData={NO_PERSONAL_DATA}
             />,
         );
         expect(
             screen.queryByText(/Your email address is unverified/),
         ).not.toBeInTheDocument();
         expect(screen.getByText('Delete user controls')).toBeInTheDocument();
+        expect(screen.getByText('Personal data controls')).toBeInTheDocument();
     });
 
     it('focuses invalid security fields and forwards management props', () => {
