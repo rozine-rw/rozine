@@ -764,15 +764,19 @@ describe('Admin Today, live', () => {
         expect(
             within(
                 screen.getByRole('region', { name: 'Portfolio health' }),
-            ).getByText('No notes have issued yet.'),
+            ).getByText('No open notes right now.'),
         ).toBeInTheDocument();
+        // Health counts open notes only, so it never claims none have issued (QA #1027).
+        expect(
+            screen.queryByText('No notes have issued yet.'),
+        ).not.toBeInTheDocument();
     });
 
-    it('says no notes have issued when the platform holds no sector exposure yet', () => {
+    it('says no notes are open when the platform holds no sector exposure', () => {
         render(<AdminToday {...live()} sector_exposure={[]} />);
 
         expect(
-            screen.getByText('No notes have issued yet.'),
+            screen.getByText('No open notes right now.'),
         ).toBeInTheDocument();
         expect(
             screen.getAllByText('Not tracked in the console yet.'),

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\Identity;
 
 use App\Application\Identity\Contracts\InvestorDirectoryStore;
+use App\Application\Wallet\Contracts\NoteRepayments;
 use App\Models\InvestorVerification;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\Crypt;
@@ -21,6 +22,14 @@ final class EloquentInvestorDirectoryStore implements InvestorDirectoryStore
     private const CASH = "coalesce((SELECT sum(CASE WHEN ll.direction = 'credit' THEN ll.amount ELSE -ll.amount END)
         FROM ledger_lines ll JOIN ledger_accounts la ON la.id = ll.account_id JOIN investor_wallets w ON w.id = la.wallet_id
         WHERE w.party_id = parties.id AND la.kind IN ";
+
+    /** A holding whose note is not repaid in full; the binding is the repaid notes as a Postgres text array. */
+    private const OPEN = 'NOT (h.business_campaign_id::text = ANY (?::text[]))';
+
+    /** @var list<string>|null */
+    private ?array $repaid = null;
+
+    public function __construct(private NoteRepayments $notes) {}
 
     /** @return Directory */
     public function directory(string $chip, string $sort, string $search, int $limit): array
@@ -67,7 +76,7 @@ final class EloquentInvestorDirectoryStore implements InvestorDirectoryStore
             ->get(['investor_verification_versions.id', 'investor_verification_versions.created_at', 'users.name', 'command', 'reason']);
 
         $holdings = DB::table('primary_holdings AS h')->join('business_campaigns AS c', 'c.id', '=', 'h.business_campaign_id')
-            ->join('business_profiles AS bp', 'bp.id', '=', 'c.business_id')->where('h.party_id', $partyId)
+            ->join('business_profiles AS bp', 'bp.id', '=', 'c.business_id')->where('h.party_id', $partyId)->whereRaw(self::OPEN, [$this->repaidNotes()])
             ->groupBy('bp.id')->orderByRaw('sum(h.principal) DESC')->orderByRaw("bp.profile->>'name'")
             ->selectRaw("bp.id AS business_id, bp.profile->>'name' AS name, sum(h.principal) AS principal, count(DISTINCT h.business_campaign_id) AS notes")->get();
 
@@ -112,13 +121,26 @@ final class EloquentInvestorDirectoryStore implements InvestorDirectoryStore
                 coalesce((SELECT u.email FROM users u WHERE u.party_id = parties.id ORDER BY u.id LIMIT 1), '') AS email,
                 CASE WHEN parties.verified_at IS NOT NULL THEN 'verified' WHEN iv.status = 'rejected' THEN 'rejected' ELSE 'pending' END AS kyc,
                 ".self::CASH."('investor_available', 'investor_held')), 0) AS wallet,
-                ".self::CASH."('investor_committed')), 0) + coalesce((SELECT sum(h.principal) FROM primary_holdings h WHERE h.party_id = parties.id), 0) AS portfolio,
-                (SELECT count(*) FROM primary_holdings h WHERE h.party_id = parties.id) AS holdings,
-                (SELECT count(DISTINCT c.business_id) FROM primary_holdings h JOIN business_campaigns c ON c.id = h.business_campaign_id WHERE h.party_id = parties.id) AS businesses,
+                ".self::CASH."('investor_committed')), 0) + coalesce((SELECT sum(h.principal) FROM primary_holdings h WHERE h.party_id = parties.id AND ".self::OPEN.'), 0) AS portfolio,
+                (SELECT count(*) FROM primary_holdings h WHERE h.party_id = parties.id AND '.self::OPEN.') AS holdings,
+                (SELECT count(DISTINCT c.business_id) FROM primary_holdings h JOIN business_campaigns c ON c.id = h.business_campaign_id WHERE h.party_id = parties.id AND '.self::OPEN.") AS businesses,
                 EXISTS (SELECT 1 FROM investor_account_restrictions r WHERE r.party_id = parties.id AND r.effective_at <= now()
                     AND (r.expires_at IS NULL OR r.expires_at > now())) AS restricted,
                 EXISTS (SELECT 1 FROM account_freezes f WHERE f.party_id = parties.id AND f.action = 'freeze' AND NOT EXISTS (SELECT 1 FROM account_freezes l
-                    WHERE l.party_id = f.party_id AND (l.created_at, l.id) > (f.created_at, f.id))) AS frozen");
+                    WHERE l.party_id = f.party_id AND (l.created_at, l.id) > (f.created_at, f.id))) AS frozen", array_fill(0, 3, $this->repaidNotes()));
+    }
+
+    /**
+     * The notes repaid in full, as a Postgres text array literal: a holding in one is no longer open, so it
+     * leaves the Investor's holdings and invested total (QA #1023).
+     */
+    private function repaidNotes(): string
+    {
+        $this->repaid ??= array_values(array_filter(DB::table('disbursements')->join('disbursement_closings', 'disbursement_closings.disbursement_id', '=', 'disbursements.id')
+            ->whereNotNull('disbursement_closings.due_dates')->distinct()->pluck('disbursements.business_campaign_id')->map(fn (mixed $id): string => is_scalar($id) ? (string) $id : '')->all(),
+            fn (string $note): bool => $this->notes->repaid($note)));
+
+        return '{'.implode(',', array_map(fn (string $note): string => '"'.$note.'"', $this->repaid)).'}';
     }
 
     /** @return DirectoryRow */
