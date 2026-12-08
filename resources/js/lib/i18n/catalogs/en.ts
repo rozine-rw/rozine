@@ -6253,6 +6253,13 @@ const en = {
     'investor.deals.notes_quantity': 'Number of notes',
     'investor.deals.notes_suffix': 'NOTES',
     'investor.deals.of_left': 'of {count} left',
+    'investor.cart.gone.title': 'There is no cart any more',
+    'investor.cart.gone.body':
+        'Invest in one note at a time from its Invest panel on Deals. To spread money across many notes, turn on automatic investing in your Profile.',
+    'investor.cart.gone.deals': 'Go to Deals',
+    'investor.deals.filled': '{pct}% filled',
+    'investor.deals.manual_window_left': 'Manual window: {time} left',
+    'investor.deals.read_prospectus': 'Read the prospectus',
     'investor.deals.up_to_you': ' · up to {count} for you',
     'investor.deals.term': 'TERM',
     'investor.deals.months_short': '{count} mo',
@@ -9596,7 +9603,7 @@ const en = {
     'investor.risk_gate.deposit':
         'Adding money to your wallet opens once you have confirmed these.',
     'investor.risk_gate.money_page':
-        'Adding money, your cart and checkout open once you have confirmed these.',
+        'Adding money and checkout open once you have confirmed these.',
     'investor.checkout.c3.reserve_after_risks':
         'Confirm the risk statements first to reserve.',
     'investor.checkout.c3.reserve_unavailable':

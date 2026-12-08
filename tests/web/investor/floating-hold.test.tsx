@@ -8,20 +8,19 @@ import {
     vi,
 } from 'vite-plus/test';
 import { FloatingHold } from '@/components/investor/floating-hold';
-import InvestorCart from '@/pages/investor/cart';
+import InvestorMarket from '@/pages/investor/market';
 import type {
-    C3InvestorCartProps,
+    InvestorMarketProps,
     SharedCheckoutHolds,
 } from '@/types/investor';
-import emptyCartFixture from '../../../resources/fixtures/ui/investor-cart-empty.json';
+import marketFixture from '../../../resources/fixtures/ui/investor-market.json';
 import { inertia, resetInertia, setWide } from './inertia-mock';
 
 vi.mock('@inertiajs/react', () => import('./inertia-mock'));
 
 const NOW = '2026-10-30T12:00:00Z';
 
-const page = () =>
-    structuredClone(emptyCartFixture.props) as C3InvestorCartProps;
+const page = () => structuredClone(marketFixture.props) as InvestorMarketProps;
 
 const hold = (
     id: string,
@@ -53,14 +52,14 @@ afterEach(() => {
 describe('Floating checkout hold', () => {
     it('draws nothing without a live hold', () => {
         inertia.shared = { checkout_holds: null };
-        const { unmount } = render(<InvestorCart {...page()} />);
+        const { unmount } = render(<InvestorMarket {...page()} />);
         expect(screen.queryByTestId('floating-hold')).not.toBeInTheDocument();
         unmount();
 
         inertia.shared = {
             checkout_holds: { server_time: NOW, holds: [] },
         };
-        render(<InvestorCart {...page()} />);
+        render(<InvestorMarket {...page()} />);
         expect(screen.queryByTestId('floating-hold')).not.toBeInTheDocument();
     });
 
@@ -74,7 +73,7 @@ describe('Floating checkout hold', () => {
                 ],
             },
         };
-        render(<InvestorCart {...page()} />);
+        render(<InvestorMarket {...page()} />);
 
         const pill = screen.getByRole('link', {
             name: 'Held for checkout, 04:32 left. Open checkout',
@@ -110,7 +109,7 @@ describe('Floating checkout hold', () => {
                 holds: [hold('r1', 'GreenLeaf Agro', '2026-10-30T12:00:45Z')],
             },
         };
-        render(<InvestorCart {...page()} />);
+        render(<InvestorMarket {...page()} />);
         const card = screen.getByTestId('floating-hold');
 
         fireEvent.focus(
@@ -164,7 +163,7 @@ describe('Floating checkout hold', () => {
                 ],
             },
         };
-        render(<InvestorCart {...page()} />);
+        render(<InvestorMarket {...page()} />);
         const card = screen.getByTestId('floating-hold');
 
         fireEvent.mouseEnter(card);
@@ -187,7 +186,7 @@ describe('Floating checkout hold', () => {
                 holds: [hold('r1', 'GreenLeaf Agro', '2026-10-30T12:00:02Z')],
             },
         };
-        render(<InvestorCart {...page()} />);
+        render(<InvestorMarket {...page()} />);
         expect(screen.getByTestId('floating-hold')).toBeInTheDocument();
         expect(screen.getByRole('timer')).toHaveClass('bg-[#b42318]');
 

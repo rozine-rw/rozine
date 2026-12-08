@@ -8,12 +8,12 @@ import type { InvestorRiskAcknowledgementDue } from '@/types/investor';
 
 /**
  * Pages that put money toward an investment stay closed until the statements are acknowledged:
- * the cart and a deal's checkout. Everything else only reads or returns the Investor's own money,
+ * a deal's checkout. Everything else only reads or returns the Investor's own money,
  * so a holder can see their balance, payouts and receipts and withdraw without them (#660).
  * Adding money is gated where it is used, on Deposit, since wide screens show the deposit form on
  * every wallet visit (#663).
  */
-const MONEY_PAGE = /^\/investor\/(?:cart|deals\/[^/?#]+\/checkout)(?:[/?#]|$)/;
+const MONEY_PAGE = /^\/investor\/deals\/[^/?#]+\/checkout(?:[/?#]|$)/;
 
 /**
  * The wallet never opens the statements by itself: wide screens put the deposit form on it, and
@@ -70,7 +70,7 @@ function putOff(version: string): void {
  * to do. Accepting reloads the page, which then carries no prop.
  *
  * "Not now" puts them off for this visit, so an Investor can still read their portfolio,
- * holdings, deals, market and wallet (#644, #660). The cart and checkout stay behind the
+ * holdings, deals, market and wallet (#644, #660). Checkout stays behind the
  * statements, where "Not now" goes to Portfolio instead; Deposit opens them again before it sends,
  * where "Not now" just closes them over the wallet (#663). They come back the next time the app opens.
  */

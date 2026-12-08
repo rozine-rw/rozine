@@ -80,7 +80,7 @@ describe('the waitlist form', () => {
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
 
-    it('sends an investor signup, shows a loader, then the place in the queue and the link', async () => {
+    it('sends an investor signup, shows a loader, then a thank-you and the link', async () => {
         let resolve: (value: unknown) => void = () => undefined;
         answerWith(
             (_options, controls) =>
@@ -116,10 +116,10 @@ describe('the waitlist form', () => {
         await act(async () => resolve(JOINED));
 
         const done = screen.getByRole('status');
-        expect(done).toHaveTextContent("YOU'RE IN");
-        expect(done).toHaveTextContent('#1,204');
+        expect(done).toHaveTextContent("YOU'RE ON THE LIST");
+        expect(done).toHaveTextContent("Thanks, Diane. That's all we need.");
         expect(done).toHaveTextContent(
-            'Every person who joins through it moves you up the list.',
+            "You'll get one message from us, on the day you can open an account.",
         );
         expect(done).toHaveTextContent('rozine.rw/join?ref=diane1204');
     });
@@ -179,12 +179,12 @@ describe('the waitlist form', () => {
         );
     });
 
-    it('signs a business up from the Businesses view, in its own words', async () => {
+    it('signs a business up from the Borrow view, in its own words', async () => {
         answerWith(() => Promise.resolve({ ...JOINED, position: 7 }));
         render(<Home />);
         fireEvent.click(
             within(screen.getByRole('banner')).getByRole('button', {
-                name: 'Businesses',
+                name: 'Borrow',
             }),
         );
 
@@ -200,9 +200,11 @@ describe('the waitlist form', () => {
         await act(async () => send());
 
         expect(landing.posts[0].data.role).toBe('business');
-        expect(screen.getByRole('status')).toHaveTextContent('#7');
         expect(screen.getByRole('status')).toHaveTextContent(
-            'confirm your business qualifies',
+            "Thanks. We'll call you soon.",
+        );
+        expect(screen.getByRole('status')).toHaveTextContent(
+            "We'll check your business qualifies",
         );
     });
 
@@ -219,9 +221,7 @@ describe('the waitlist form', () => {
             form().getByRole('button', { name: 'Join the business waitlist' }),
         ).toBeInTheDocument();
 
-        fireEvent.click(
-            form().getByRole('button', { name: 'I want to invest' }),
-        );
+        fireEvent.click(form().getByRole('button', { name: 'I want to lend' }));
         expect(
             form().getByRole('textbox', { name: 'Your name' }),
         ).toBeInTheDocument();

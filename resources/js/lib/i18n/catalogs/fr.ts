@@ -6490,6 +6490,13 @@ const fr: Catalog = {
     'investor.deals.notes_quantity': 'Nombre de titres',
     'investor.deals.notes_suffix': 'TITRES',
     'investor.deals.of_left': 'sur {count} restants',
+    'investor.cart.gone.title': "Il n'y a plus de panier",
+    'investor.cart.gone.body':
+        "Investissez dans une note à la fois depuis son panneau Investir dans Offres. Pour répartir votre argent sur plusieurs notes, activez l'investissement automatique dans votre Profil.",
+    'investor.cart.gone.deals': 'Aller aux offres',
+    'investor.deals.filled': '{pct} % rempli',
+    'investor.deals.manual_window_left': 'Fenêtre manuelle : {time} restantes',
+    'investor.deals.read_prospectus': 'Lire le prospectus',
     'investor.deals.up_to_you': ' · jusqu’à {count} pour vous',
     'investor.deals.term': 'DURÉE',
     'investor.deals.months_short': '{count} mois',
@@ -9990,7 +9997,7 @@ const fr: Catalog = {
     'investor.risk_gate.deposit':
         "L'ajout d'argent à votre portefeuille s'ouvre une fois ces déclarations confirmées.",
     'investor.risk_gate.money_page':
-        "L'ajout d'argent, votre panier et le paiement s'ouvrent une fois ces déclarations confirmées.",
+        "L'ajout d'argent et le paiement s'ouvrent une fois ces déclarations confirmées.",
     'investor.checkout.c3.reserve_after_risks':
         'Confirmez d’abord les déclarations de risque pour réserver.',
     'investor.checkout.c3.reserve_unavailable':

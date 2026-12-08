@@ -9,7 +9,7 @@ test('the home page renders SEO and social head metadata', function () {
 
     $response->assertOk()
         ->assertSee('name="description"', false)
-        ->assertSee('Earn up to 14% lending to profitable Rwandan businesses. Buy 3 to 6 month debt notes in audited private businesses, from just RWF 5,000.', false)
+        ->assertSee('Earn 11 to 14% in 3 to 6 months lending to Rwandan businesses. Start with RWF 5,000. An accountant visits every business before it can borrow, and again every month until you are repaid.', false)
         ->assertSee('name="author"', false)
         ->assertSee('rel="canonical"', false)
         ->assertSee('og:type', false)

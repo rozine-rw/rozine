@@ -135,13 +135,8 @@ export type DealCard = {
     };
 };
 
-/** `in_cart` narrows the deck to the deals already in the Investor's cart (BRS v2.0 INV-R02). */
-export type DealSortKey =
-    | 'all'
-    | 'top_interest'
-    | 'top_rated'
-    | 'top_picks'
-    | 'in_cart';
+/** The Deals sorts. There is no In cart sort: BRS v4.2 INV-R02 removed the cart. */
+export type DealSortKey = 'all' | 'top_interest' | 'top_rated' | 'top_picks';
 
 export type DealSort = {
     key: DealSortKey;

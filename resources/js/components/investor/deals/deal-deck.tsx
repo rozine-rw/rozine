@@ -17,8 +17,6 @@ type DeckProps = {
 };
 
 type PhoneDeckProps = DeckProps & {
-    /** The front card's Add to cart, or null where the Investor has no cart. */
-    cart?: ReactNode;
     /** A card dealt after the first deal, such as the Academy nudge; `index` then counts it too. */
     extra?: ReactNode;
 };
@@ -84,7 +82,6 @@ export function PhoneDeck({
     index,
     serverTime,
     onMove,
-    cart = null,
     extra = null,
 }: PhoneDeckProps) {
     const [drag, setDrag] = useState(0);
@@ -186,7 +183,6 @@ export function PhoneDeck({
                                     deal={deal}
                                     serverTime={serverTime}
                                     front={front}
-                                    cart={front ? cart : null}
                                 />
                             )}
                         </div>

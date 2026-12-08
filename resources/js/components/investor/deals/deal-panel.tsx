@@ -11,8 +11,6 @@ import {
     UseOfFundsChips,
 } from '@/components/investor/deals/deal-sections';
 import { DealStatusNotice } from '@/components/investor/deals/deal-status';
-import { CartToggle } from '@/components/investor/deals/invest-bar';
-import type { CartToggleState } from '@/components/investor/deals/invest-bar';
 import { RiskWarning } from '@/components/investor/deals/risk-warning';
 import { UpdateList, UpdateSheet } from '@/components/investor/monthly-updates';
 import { POSITIVE_TEXT, RATING_STYLE } from '@/components/investor/tokens';
@@ -30,24 +28,18 @@ const MICRO =
  * progress; then the details. The design leaves the Field Flash drawer out of this panel — a parity
  * gap against the phone deal page — so it is included here. The rating-factor bars are internal
  * score components (engineering contract §4), so only the engine's rationale is shown; the save
- * and follow controls are outside the MVP. Add to cart sits under the funding progress, as the
- * design's desktop has it, taking the notes chosen in the invest bar.
+ * and follow controls are outside the MVP. There is no Add to cart (BRS v4.2 INV-R02): the Invest
+ * panel under the deck is the only way to invest.
  */
 export function DealPanel({
     deal,
     serverTime,
-    cart = null,
-    units = 1,
     perk,
 }: {
     deal: C3DealDetail;
     serverTime: string;
     /** The raise's investor perk (PRK-R08); undefined where it was not read. */
     perk?: DealPerk | null;
-    /** Null where the Investor has no cart (before verification, while restricted). */
-    cart?: CartToggleState | null;
-    /** The notes chosen in the invest bar, which Add to cart puts in the cart. */
-    units?: number;
 }) {
     const { t } = useTranslation();
     const [update, setUpdate] = useState<MonthlyUpdateSummary | null>(null);
@@ -104,17 +96,6 @@ export function DealPanel({
                             variant="desk"
                         />
                     </div>
-
-                    {cart !== null && (
-                        <div className="mt-3.5">
-                            <CartToggle
-                                deal={deal}
-                                cart={cart}
-                                units={units}
-                                size="desk"
-                            />
-                        </div>
-                    )}
 
                     <RiskWarning className="mt-3.5" />
 
