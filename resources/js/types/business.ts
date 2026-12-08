@@ -709,10 +709,10 @@ export type ApplicationQuote =
           investor_return?: Money | null;
           /** Rozine's 2-point spread inside the instalments: `interest` less `investor_return`; null before v4.1. */
           spread?: Money | null;
-          /** The 2% platform fee deducted when the raise is paid out (BRS v4.1 FEE-R01). */
-          platform_fee?: Money;
-          /** What reaches the business: the principal less the platform fee. */
-          payout?: Money;
+          /** The 2% platform fee deducted when the raise is paid out (BRS v4.1 FEE-R01); null before v4.1. */
+          platform_fee?: Money | null;
+          /** What reaches the business: the principal less the platform fee; null before v4.1. */
+          payout?: Money | null;
           rate_basis: {
               band: RatingBand | null;
               /** The BRS v4.1 pricing label; the engine's Weak band prices as Distressed. */
