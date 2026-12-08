@@ -161,7 +161,9 @@ it('shows a business raising now with its deal facts, to an Investor who holds n
     expect($business)->toMatchArray(['id' => $campaign->business_id, 'visibility' => 'district', 'held' => null, 'campaign_id' => $campaign->id])
         ->and($business['raising'])->toMatchArray(['campaign_id' => $campaign->id, 'term_months' => 6,
             'link' => ['url' => '/investor/deals/'.$campaign->id, 'method' => 'get'],
-            'prospectus' => ['url' => '/investor/deals/'.$campaign->id.'/prospectus', 'method' => 'get']])
+            'prospectus' => ['url' => '/investor/deals/'.$campaign->id.'/prospectus', 'method' => 'get'],
+            'checkout' => ['url' => '/investor/deals/'.$campaign->id.'/checkout', 'method' => 'get'], 'lifecycle' => 'live', 'restriction' => null])
+        ->and($business['raising']['starts_at'])->toBeString()
         ->and($business['raising']['funded_pct'])->toBeString()
         ->and($business['raising']['units_available'])->toBeString();
 });

@@ -2316,9 +2316,15 @@ export type PortfolioMapBusiness = {
         term_months: number;
         unit_price: Money;
         units_available: string;
+        lifecycle: DealLifecycle;
+        restriction: CampaignRestriction;
+        /** When the raise listed; its manual window runs 12 hours from here (INV-R07). */
+        starts_at: string;
         expires_at: string;
         link: RouteLink;
         prospectus: RouteLink;
+        /** The single-note checkout Deals opens too (INV-R03). */
+        checkout: RouteLink;
     } | null;
     campaign_id: string;
 };
