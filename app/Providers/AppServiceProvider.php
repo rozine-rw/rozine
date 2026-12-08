@@ -736,7 +736,7 @@ class AppServiceProvider extends ServiceProvider
     protected function configureHead(): void
     {
         // Mirrors the headline and standfirst the marketing site actually shows.
-        $description = 'Earn up to 14% lending to profitable Rwandan businesses. Buy 3 to 6 month debt notes in audited private businesses, from just RWF 5,000.';
+        $description = 'Earn 11 to 14% in 3 to 6 months lending to Rwandan businesses. Start with RWF 5,000. An accountant visits every business before it can borrow, and again every month until you are repaid.';
 
         // Stable browser hints, rendered into the first HTML response and then left untouched.
         Head::inertiaGlobals(fn (HeadBuilder $head) => $head

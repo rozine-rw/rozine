@@ -14,7 +14,6 @@ import {
     BANDS,
     businessEstimate,
     contactProblem,
-    formatPosition,
     investorExample,
     pageFromHash,
     PAGE_HASH,
@@ -1080,8 +1079,8 @@ const H1: CSSProperties = {
 
 const BUSINESS_STANDARDS = [
     ['3 years', 'of bank records'],
-    ['RWF 30M+', 'in yearly revenue'],
-    ['Books checked in person', 'by an accountant'],
+    ['RWF 30M+', 'in sales a year'],
+    ['A profit', 'it can show in its records'],
 ] as const;
 
 const H2_BIG: CSSProperties = {
@@ -1110,7 +1109,7 @@ const BAND_COLORS: Record<Band, [string, string]> = {
     Distressed: ['#c0392b', '#fdecec'],
 };
 
-/** The investor hero's "What you could earn" calculator. */
+/** The investor hero's "Work out your return" calculator. */
 function EarnCard() {
     const [amount, setAmount] = useState(100000);
     const [term, setTerm] = useState(5);
@@ -1150,7 +1149,7 @@ function EarnCard() {
                         letterSpacing: '-.02em',
                     }}
                 >
-                    What you could earn
+                    Work out your return
                 </span>
                 <span
                     style={{
@@ -1347,14 +1346,14 @@ function EarnCard() {
                     textWrap: 'pretty',
                 }}
             >
-                Rates are for the whole term, not per year. No fee on what you
-                earn. Not guaranteed.
+                The rate is for the whole term, not per year. Rozine takes no
+                fee from you. Returns are not guaranteed.
             </span>
         </div>
     );
 }
 
-/** The business hero's "How much could you raise?" estimate. */
+/** The business hero's "How much could you borrow?" estimate. */
 function RaiseCard() {
     const [revenue, setRevenue] = useState(120000000);
     const estimate = businessEstimate(revenue);
@@ -1386,7 +1385,7 @@ function RaiseCard() {
                         letterSpacing: '-.02em',
                     }}
                 >
-                    How much could you raise?
+                    How much could you borrow?
                 </span>
                 <span
                     style={{
@@ -1420,7 +1419,7 @@ function RaiseCard() {
                             color: '#69748a',
                         }}
                     >
-                        Your yearly revenue
+                        Your sales in a year
                     </span>
                     <span
                         style={{
@@ -1434,7 +1433,7 @@ function RaiseCard() {
                 </div>
                 <input
                     type="range"
-                    aria-label="Your yearly revenue"
+                    aria-label="Your sales in a year"
                     min={30000000}
                     max={500000000}
                     step={5000000}
@@ -1461,7 +1460,7 @@ function RaiseCard() {
                         color: '#17795a',
                     }}
                 >
-                    YOU COULD RAISE UP TO
+                    YOU COULD BORROW UP TO
                 </span>
                 <span
                     data-testid="raise-max"
@@ -1486,15 +1485,15 @@ function RaiseCard() {
                     textWrap: 'pretty',
                 }}
             >
-                The final amount depends on your verified monthly cash: it must
-                cover each instalment at least 1.5 times.
+                The final amount depends on the cash the accountant verifies:
+                each month it must cover your instalment at least 1.5 times.
             </span>
         </div>
     );
 }
 
 const WAITLIST_ROLES: ReadonlyArray<[WaitlistRole, string, string]> = [
-    ['investor', 'I want to invest', '#1e3aff'],
+    ['investor', 'I want to lend', '#1e3aff'],
     ['business', 'I want to borrow', '#1d9e75'],
 ];
 
@@ -1624,17 +1623,19 @@ function Waitlist({
                         color: '#17795a',
                     }}
                 >
-                    YOU'RE IN
+                    YOU'RE ON THE LIST
                 </span>
                 <span
                     style={{
-                        fontSize: 'clamp(44px,5vw,60px)',
+                        fontSize: 'clamp(28px,3.4vw,38px)',
                         fontWeight: 900,
-                        letterSpacing: '-.05em',
-                        lineHeight: 1,
+                        letterSpacing: '-.04em',
+                        lineHeight: 1.05,
                     }}
                 >
-                    #{formatPosition(joined.position)}
+                    {isBusiness
+                        ? "Thanks. We'll call you soon."
+                        : `Thanks, ${http.data.name.trim().split(' ')[0]}. That's all we need.`}
                 </span>
                 <p
                     style={{
@@ -1645,8 +1646,8 @@ function Waitlist({
                     }}
                 >
                     {isBusiness
-                        ? "We'll be in touch to confirm your business qualifies. Know another business owner? Share your link."
-                        : 'Share your link. Every person who joins through it moves you up the list.'}
+                        ? "We'll check your business qualifies and tell you what the accountant will need. Know another business owner who could use a loan without collateral? Send them this link."
+                        : "You'll get one message from us, on the day you can open an account. Know someone who would want this? Send them this link."}
                 </p>
                 <div
                     style={{
@@ -1802,52 +1803,62 @@ function Waitlist({
                       : 'Join the investor waitlist'}
             </button>
             <span style={{ fontSize: '12px', color: '#8894a8' }}>
-                We'll only contact you about Rozine. No spam.
+                We use this only to tell you about Rozine.
             </span>
         </form>
     );
 }
 
 const SECTOR_TILES: ReadonlyArray<[string, string, string, string]> = [
-    ['restaurant-w.jpg', 'Food and drink', 'Food & drink', '50% 40%'],
-    ['minimart-w.jpg', 'Retail', 'Retail', '45% 50%'],
-    ['tea-w.jpg', 'Agriculture', 'Agriculture', '60% 40%'],
+    ['restaurant-w.jpg', 'Restaurants', 'Restaurants', '50% 40%'],
+    ['minimart-w.jpg', 'Shops', 'Shops', '45% 50%'],
+    ['tea-w.jpg', 'Farms', 'Farms', '60% 40%'],
     ['fleet-w.jpg', 'Transport', 'Transport', '60% 60%'],
-    ['lodge-w.jpg', 'Hospitality', 'Hospitality', '50% 60%'],
-    ['salon-owner-w.jpg', 'Services', 'Services', '50% 30%'],
+    ['lodge-w.jpg', 'Lodges', 'Lodges', '50% 60%'],
+    ['salon-owner-w.jpg', 'Salons', 'Salons', '50% 30%'],
 ];
 
 const FOUR_TAPS: ReadonlyArray<[string, string]> = [
     [
-        'Choose how you invest',
-        'Pick businesses yourself, or let automatic investing back the ones that match your settings.',
+        'Choose businesses, or let Rozine choose',
+        'Pick each business yourself, or set a monthly budget and Rozine spreads it across many businesses for you.',
     ],
     [
-        'Change your mind in 12 hours',
-        "Cancel any investment within 12 hours for a full refund. If a raise doesn't fill in 30 days, every franc comes back.",
+        'Cancel within 12 hours',
+        "Changed your mind? Cancel within 12 hours and get every franc back. If a business doesn't raise its full amount in 30 days, everyone is refunded.",
     ],
     [
-        'Paid every month',
-        "Part of your money plus your return, each month, with a sealed accountant's report.",
+        'Paid back monthly',
+        "Each month, part of your money and part of your return land in your wallet, after the accountant's report.",
     ],
     [
-        'Reinvest or cash out',
-        'Keep Reinvest balance on to put payouts back to work, withdraw to mobile money, or sell your note to another investor.',
+        'Reinvest, withdraw or sell',
+        'Payouts are reinvested unless you switch that off. Withdraw to mobile money or your bank, or sell to another investor before the term ends.',
     ],
 ];
 
 const WHY_ROWS: ReadonlyArray<[string, string]> = [
-    ['Verified in person before raising, and every month after', 'CPA'],
-    ['Cash that covers every repayment 1.5 times over', '1.5×'],
-    ['A sealed report on your business, every month', 'REPORT'],
-    ['Pay late, and the penalties are paid to you', 'YOURS'],
+    ['Checked in person before it borrows, and every month after', 'MONTHLY'],
+    ['It may borrow only what its cash covers 1.5 times over', '1.5×'],
+    ["Each month's report comes to you, sealed by the accountant", 'REPORT'],
+    ['If it pays late, the penalties are paid to you', 'YOURS'],
+];
+
+const NEIGHBOURHOOD_NOTES: readonly string[] = [
+    'The app puts every business you have lent to on a map. Come within about 500 metres of one and you get a short note: who they are, how they are doing and when your next payout is due. You get at most one of these a day.',
+    'Some businesses also give their investors a discount, set up with their accountant. Every investor gets the same discount, whether they lent RWF 5,000 or RWF 500,000, and it lasts as long as they hold the loan. It is never counted in your return.',
+];
+
+const WHY_EXISTS_NOTES: readonly string[] = [
+    'A bank usually asks for land or a building as security. Many profitable shops, farms and transport companies have neither to pledge, so they grow more slowly than their sales allow. Rozine lets them borrow from people in Rwanda on what an accountant can verify instead.',
+    'Every loan they repay on time goes on a public record and lets them borrow more the next time. Rozine Academy works with the strongest on the next step, up to preparing for the Rwanda Stock Exchange.',
 ];
 
 const BIZ_STATS: ReadonlyArray<[string, string]> = [
-    ['RWF 30M+', 'yearly revenue to qualify'],
-    ['0', 'collateral'],
-    ['13–16%', 'for the whole term'],
-    ['1.5×', 'bigger on your next raise'],
+    ['RWF 30M+', 'in sales a year to qualify'],
+    ['None', 'land or building needed'],
+    ['13–16%', 'of the amount, for the whole term'],
+    ['1.5×', 'your next loan, if you repay on time'],
 ];
 
 const QUALIFY_PHOTOS: ReadonlyArray<[string, string, string]> = [
@@ -1865,17 +1876,21 @@ const QUALIFY_CARDS: ReadonlyArray<[string, string, string]> = [
     [
         'RW',
         'Registered in Rwanda',
-        'An RDB-registered operating company with a tax record in good standing.',
+        'The company that runs the business, registered with RDB, with its taxes up to date.',
     ],
-    ['30M+', 'RWF 30M+ a year', 'Yearly revenue an accountant can verify.'],
+    [
+        '30M+',
+        'RWF 30M+ in sales a year',
+        'Shown in bank and mobile-money records an accountant can verify.',
+    ],
     [
         '+',
-        'Consistently profitable',
-        'A record of real profit, so repayments fit comfortably.',
+        'Profitable',
+        'A record of real profit, so each repayment fits inside what you earn.',
     ],
     [
         '✓',
-        'Records we can check',
+        'Records that agree',
         'Bank, mobile-money and cash records that match your books.',
     ],
 ];
@@ -1896,7 +1911,7 @@ const MONEY_TILES: ReadonlyArray<[string, string, string]> = [
 const LATE_DAYS: ReadonlyArray<[string, string, string]> = [
     [
         'Due date',
-        'Payment missed. A 5% penalty is added and daily reminders start.',
+        'Payment missed. A 5% penalty is added and the business gets a reminder every day.',
         '#8ea0ff',
     ],
     ['Day 7', 'Still unpaid. Another 5%.', '#8ea0ff'],
@@ -1911,22 +1926,22 @@ const LATE_DAYS: ReadonlyArray<[string, string, string]> = [
 const RAISE_FILLS: ReadonlyArray<[string, string, string]> = [
     [
         'Hour 0',
-        'The raise opens to everyone. Automatic investing can take up to 80% straight away.',
+        'The raise opens to everyone at once. Automatic investing can take up to 80% straight away.',
         '#1e3aff',
     ],
     [
         'Hours 0–12',
-        'The other 20% is held for investors choosing by hand.',
+        'The other 20% is held for investors who pick businesses themselves.',
         '#1e3aff',
     ],
     [
         'After 12 hours',
-        'Automatic investing fills what is left. Anything cancelled is refilled at once.',
+        'Automatic investing fills whatever is left. Any amount cancelled is refilled at once.',
         '#1e3aff',
     ],
     [
         'Funded',
-        'At 100%, once every investor’s 12 hours to change their mind have passed, the money goes to the business.',
+        "At 100%, once every investor's 12 hours to cancel have passed, the money goes to the business.",
         '#17795a',
     ],
 ];
@@ -1934,8 +1949,8 @@ const RAISE_FILLS: ReadonlyArray<[string, string, string]> = [
 const FEES: ReadonlyArray<[string, string]> = [
     ['To invest', 'Nothing'],
     ['On the return you earn', 'Nothing'],
-    ['Selling a note early', '2%, seller only'],
-    ['Buying a resale note', 'Nothing'],
+    ['Selling early to another investor', '2%, seller only'],
+    ['Buying from another investor', 'Nothing'],
 ];
 
 const RATING_CARDS: ReadonlyArray<[string, string, string, string]> = [
@@ -1955,7 +1970,67 @@ const RATING_CARDS: ReadonlyArray<[string, string, string, string]> = [
         'DISTRESSED',
         'rgba(229,72,77,.09)',
         '#c0392b',
-        'Still verified and still covering repayments 1.5 times, but a weaker record. You earn 12.5% to 14.0%, with the highest risk.',
+        'Checked and still covering repayments 1.5 times, but with a weaker record. You earn 12.5% to 14.0%. These are the most likely to pay late or fail, so automatic investing caps how much of your money goes to them.',
+    ],
+];
+
+/** The About view's three stages, in order. */
+const ROADMAP: ReadonlyArray<[string, string, string]> = [
+    [
+        'FIRST',
+        'Loans of 3 to 6 months',
+        'RWF 3M to RWF 100M for businesses an accountant has checked, lent by investors from RWF 5,000 each.',
+    ],
+    [
+        'THEN',
+        'Bigger loans, earned',
+        'Businesses that repay on time borrow up to 1.5 times more each round, with every repayment on a public record.',
+    ],
+    [
+        'IN TIME',
+        'Ready for the Rwanda Stock Exchange',
+        "Rozine Academy prepares the strongest businesses for the next step, up to the Rwanda Stock Exchange's Investment Clinic.",
+    ],
+];
+
+/** Who runs Rozine: initials, name, role and a short bio. */
+const TEAM: ReadonlyArray<[string, string, string, string]> = [
+    [
+        'RI',
+        'Robert Tumaini Ingabire',
+        'Co-Founder & CEO · Kigali',
+        "Runs Rozine and is its Compliance Officer. Previously Country Director for Africa's Talking in Rwanda, and ran deal flow and investor syndication for East Africa at GetEquity.",
+    ],
+    [
+        'EK',
+        'Erastus Cheruiyot Kirui',
+        'Co-Founder & CTO',
+        'Owns the ledger, security and systems. Previously built transaction and billing systems at Safaricom, cloud infrastructure at Amazon Web Services and credit-scoring engines at Superfluid Labs.',
+    ],
+    [
+        'KK',
+        'Kamau Kimani, CPA',
+        'Head of Finance & Auditor Network',
+        "Certified Public Accountant. Sets the standards for the accountants who visit every business, and signs off Rozine's daily reconciliation. Previously VP of Finance at Africa's Talking.",
+    ],
+    [
+        'AH',
+        'Aminu Hussain',
+        'Senior Software Engineer',
+        "Builds Rozine's apps for investors, businesses and accountants, and shares responsibility for information security.",
+    ],
+];
+
+const ABOUT_FACTS: ReadonlyArray<[string, string, string]> = [
+    [
+        'HOW ROZINE IS PAID',
+        'By the businesses that borrow.',
+        'A business pays a 2% fee when its raise is funded, plus 2 percentage points of its rate. Investors pay nothing to invest and nothing on what they earn. The only charge to an investor is 2% when selling early to another investor.',
+    ],
+    [
+        'WHERE THE MONEY IS',
+        'In a separate account at a licensed Rwandan bank.',
+        "Investors' money sits in a client account apart from Rozine's own. Each business owes its investors directly, under terms they can read before they lend.",
     ],
 ];
 
@@ -2051,12 +2126,12 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
 
     const joinTitle =
         page === 'biz'
-            ? 'Be among the first businesses to raise.'
-            : 'The first raises will fill fast.';
+            ? 'Be one of the first businesses to borrow on Rozine.'
+            : 'Be told the day Rozine opens.';
     const joinSub =
         page === 'biz'
-            ? "Join the waitlist and we'll reach out to book your accountant's visit."
-            : 'Join the waitlist and hear about them first, by SMS or email.';
+            ? "Leave your business name and a phone number or email. We'll call to check you qualify and tell you what the accountant will need."
+            : "Leave your name and a phone number or email. We'll send you one message when you can open an account, and the first businesses go live.";
 
     return (
         <>
@@ -2201,19 +2276,20 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                             'rgba(255,255,255,.22)',
                                         )}
                                     >
-                                        Invest in Rwandan Businesses
+                                        For investors in Rwanda
                                     </span>
                                     <h1 style={H1}>
-                                        Earn up to{' '}
+                                        Earn{' '}
                                         <span
                                             style={{
                                                 color: '#6fd7b1',
                                                 whiteSpace: 'nowrap',
                                             }}
                                         >
-                                            14%
+                                            11–14%
                                         </span>{' '}
-                                        lending to profitable businesses.
+                                        in 3 to 6 months lending to Rwandan
+                                        businesses.
                                     </h1>
                                     <p
                                         style={{
@@ -2225,8 +2301,7 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                             textWrap: 'pretty',
                                         }}
                                     >
-                                        Buy 3–6 month debt notes in audited
-                                        private businesses{' '}
+                                        Start with{' '}
                                         <strong
                                             style={{
                                                 color: '#6fd7b1',
@@ -2234,8 +2309,12 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                                 whiteSpace: 'nowrap',
                                             }}
                                         >
-                                            from just RWF 5,000.
-                                        </strong>
+                                            RWF 5,000.
+                                        </strong>{' '}
+                                        An accountant visits every business
+                                        before it can borrow, and again every
+                                        month until you are repaid. You are paid
+                                        back every month.
                                     </p>
                                     <div
                                         style={{
@@ -2259,7 +2338,8 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                                 fontWeight: 800,
                                             }}
                                         >
-                                            Join the waitlist <span>→</span>
+                                            Join the investor waitlist{' '}
+                                            <span>→</span>
                                         </a>
                                         <button
                                             type="button"
@@ -2278,7 +2358,7 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                                 cursor: 'pointer',
                                             }}
                                         >
-                                            See how it works
+                                            How your money is protected
                                         </button>
                                     </div>
                                 </div>
@@ -2300,6 +2380,208 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                             style={{
                                 ...WRAP,
                                 padding: `clamp(56px,8vw,104px) ${PAD_X} 0`,
+                                display: 'flex',
+                                flexWrap: 'wrap',
+                                gap: 'clamp(32px,5vw,72px)',
+                                alignItems: 'center',
+                            }}
+                        >
+                            <div
+                                style={{
+                                    flex: '1 1 400px',
+                                    minWidth: 0,
+                                    position: 'relative',
+                                    borderRadius: '28px',
+                                    overflow: 'hidden',
+                                    aspectRatio: '4/5',
+                                    maxHeight: '640px',
+                                    background: '#e7ecf4',
+                                }}
+                            >
+                                <img
+                                    src={IMG + 'photos/owner-w.jpg'}
+                                    alt="A shop owner standing in his clothing shop"
+                                    loading="lazy"
+                                    style={coverImg('48% center')}
+                                />
+                                <div
+                                    style={{
+                                        position: 'absolute',
+                                        left: '16px',
+                                        bottom: '16px',
+                                        right: '16px',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '12px',
+                                        background: 'rgba(255,255,255,.94)',
+                                        borderRadius: '18px',
+                                        padding: '12px 14px',
+                                    }}
+                                >
+                                    <span
+                                        style={{
+                                            width: '38px',
+                                            height: '38px',
+                                            flexShrink: 0,
+                                            borderRadius: '12px',
+                                            background: 'rgba(29,158,117,.14)',
+                                            color: '#17795a',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            fontSize: '18px',
+                                            fontWeight: 900,
+                                        }}
+                                    >
+                                        ✓
+                                    </span>
+                                    <div
+                                        style={{
+                                            display: 'flex',
+                                            flexDirection: 'column',
+                                            gap: '1px',
+                                            minWidth: 0,
+                                        }}
+                                    >
+                                        <span
+                                            style={{
+                                                fontSize: '14px',
+                                                fontWeight: 800,
+                                                color: '#0c1830',
+                                            }}
+                                        >
+                                            November report sealed by the
+                                            accountant
+                                        </span>
+                                        <span
+                                            style={{
+                                                fontSize: '12.5px',
+                                                color: '#69748a',
+                                            }}
+                                        >
+                                            Sales up 8% · instalment paid on
+                                            time
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div
+                                style={{
+                                    flex: '1.1 1 440px',
+                                    minWidth: 0,
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    gap: '18px',
+                                }}
+                            >
+                                <span style={kicker('#1e3aff')}>
+                                    WHAT ONLY ROZINE DOES
+                                </span>
+                                <h2
+                                    style={{
+                                        margin: 0,
+                                        fontSize: 'clamp(34px,4.6vw,60px)',
+                                        lineHeight: 0.96,
+                                        fontWeight: 900,
+                                        letterSpacing: '-.05em',
+                                        textWrap: 'balance',
+                                    }}
+                                >
+                                    Every month, an accountant visits the
+                                    business you lent to. You get the report.
+                                </h2>
+                                <p
+                                    style={{
+                                        margin: 0,
+                                        maxWidth: '520px',
+                                        fontSize: '16px',
+                                        lineHeight: 1.65,
+                                        color: '#69748a',
+                                        textWrap: 'pretty',
+                                    }}
+                                >
+                                    Before a business can borrow on Rozine, a
+                                    certified accountant registered with ICPAR
+                                    goes to its premises and checks its books
+                                    against its bank and mobile-money records.
+                                    The visits do not stop once you invest. The
+                                    accountant goes back every month, and the
+                                    sealed report reaches you before your payout
+                                    does.
+                                </p>
+                                <div
+                                    style={{
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                        marginTop: '6px',
+                                    }}
+                                >
+                                    {WHY_ROWS.map(([text, tag], index) => (
+                                        <div
+                                            key={tag}
+                                            style={{
+                                                display: 'grid',
+                                                gridTemplateColumns:
+                                                    'minmax(0,1fr) auto',
+                                                gap: '16px',
+                                                alignItems: 'baseline',
+                                                padding: '20px 0',
+                                                borderTop:
+                                                    index === 0
+                                                        ? '2px solid #0c1830'
+                                                        : '1px solid #e7ecf4',
+                                                borderBottom:
+                                                    index ===
+                                                    WHY_ROWS.length - 1
+                                                        ? '1px solid #e7ecf4'
+                                                        : undefined,
+                                            }}
+                                        >
+                                            <span
+                                                style={{
+                                                    fontSize:
+                                                        'clamp(18px,1.7vw,22px)',
+                                                    fontWeight: 700,
+                                                    letterSpacing: '-.02em',
+                                                }}
+                                            >
+                                                {text}
+                                            </span>
+                                            <span
+                                                style={{
+                                                    fontSize: '13px',
+                                                    fontWeight: 800,
+                                                    color: '#1e3aff',
+                                                }}
+                                            >
+                                                {tag}
+                                            </span>
+                                        </div>
+                                    ))}
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => go('how')}
+                                    style={{
+                                        alignSelf: 'flex-start',
+                                        background: 'none',
+                                        border: 'none',
+                                        padding: 0,
+                                        color: '#1e3aff',
+                                        fontSize: '15px',
+                                        fontWeight: 700,
+                                        cursor: 'pointer',
+                                    }}
+                                >
+                                    See every protection →
+                                </button>
+                            </div>
+                        </section>
+
+                        <section
+                            style={{
+                                ...WRAP,
+                                padding: `${SECTION_TOP} ${PAD_X} 0`,
                             }}
                         >
                             <div
@@ -2310,9 +2592,9 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                 }}
                             >
                                 <h2 style={{ ...H2_BIG, maxWidth: '760px' }}>
-                                    Businesses already{' '}
+                                    You lend to businesses{' '}
                                     <span style={{ color: '#1e3aff' }}>
-                                        making money.
+                                        you can walk into.
                                     </span>
                                 </h2>
                                 <div
@@ -2330,7 +2612,9 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                             color: '#69748a',
                                         }}
                                     >
-                                        Every business on Rozine has:
+                                        Restaurants, shops, farms, transport
+                                        companies, lodges and salons. Every one
+                                        of them has:
                                     </p>
                                     <ul
                                         style={{
@@ -2466,9 +2750,9 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                     textWrap: 'balance',
                                 }}
                             >
-                                Invest in verified businesses.{' '}
+                                You are paid every month,{' '}
                                 <span style={{ color: '#1e3aff' }}>
-                                    Get paid back monthly.
+                                    not at the end.
                                 </span>
                             </h2>
                             <div
@@ -2566,9 +2850,9 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                     maxWidth: '820px',
                                 }}
                             >
-                                Pick businesses yourself, or{' '}
+                                See each business before you lend,{' '}
                                 <span style={{ color: '#1e3aff' }}>
-                                    invest automatically.
+                                    or let Rozine invest for you.
                                 </span>
                             </h2>
                             <div
@@ -2583,24 +2867,24 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                 <AppCard
                                     dark={false}
                                     label="YOU CHOOSE"
-                                    title="Every listing shows CPA-verified financials, the rating and exactly what you'll get back."
+                                    title="Each listing shows the accountant's figures, the rating and the exact amount you get back."
                                     alt="The Rozine app showing a business raising"
                                     notes={[
                                         [
-                                            'Verified and rated.',
-                                            'An accountant has checked this business in person before you ever see it.',
+                                            'Checked and rated.',
+                                            'An accountant visited this business before it could list. The rating comes from a published formula.',
                                         ],
                                         [
-                                            'The raise, live.',
-                                            'How much is filled and how long the 20% kept for manual investors stays open.',
+                                            'How much is raised.',
+                                            'The amount filled so far, and the hours left on the 20% kept for people who choose by hand.',
                                         ],
                                         [
-                                            'Invest + return = get back.',
-                                            'Slide your amount and see the exact figure before you commit.',
+                                            'What you get back.',
+                                            'Move the slider and see the exact amount, in francs, before you commit.',
                                         ],
                                         [
                                             '12 hours to change your mind.',
-                                            'Cancel any investment within 12 hours for a full refund.',
+                                            'Cancel within 12 hours and the money returns to your wallet.',
                                         ],
                                     ]}
                                 >
@@ -2609,24 +2893,24 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                 <AppCard
                                     dark
                                     label="AUTOMATIC INVESTING"
-                                    title="Set up when you sign up. Change it or switch it off any time."
+                                    title="Set a monthly budget once. Rozine invests it and tells you where each franc went."
                                     alt="The Rozine app showing automatic investing settings"
                                     notes={[
                                         [
                                             'Monthly budget.',
-                                            "The least you plan to invest each month. Everything in your wallet is invested, and you're reminded if you're short.",
+                                            'The least you plan to add each month. Everything in your wallet gets invested, and the app reminds you if you fall short.',
                                         ],
                                         [
                                             'Investing style.',
-                                            'Steady, Balanced or Ambitious: how much of your money can go to higher-return businesses.',
+                                            'Steady, Balanced or Ambitious sets the most that can go to higher-return businesses: 10%, 25% or 40%.',
                                         ],
                                         [
                                             'Reinvest balance.',
-                                            'On from the start: payouts go back to work. Turn it off and your money comes back as notes end.',
+                                            'On from the start, so payouts are lent again. Switch it off and your money comes back as each loan ends.',
                                         ],
                                         [
                                             'Sectors to skip.',
-                                            'Optional. Rozine spreads the rest across many businesses and tells you about every investment.',
+                                            'Optional. You get a message for every investment made, and can cancel any one within 12 hours.',
                                         ],
                                     ]}
                                 >
@@ -2640,7 +2924,7 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                 ...WRAP,
                                 padding: `${SECTION_TOP} ${PAD_X} 0`,
                                 display: 'flex',
-                                flexWrap: 'wrap',
+                                flexWrap: 'wrap-reverse',
                                 gap: 'clamp(32px,5vw,72px)',
                                 alignItems: 'center',
                             }}
@@ -2658,21 +2942,104 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                 }}
                             >
                                 <img
-                                    src={IMG + 'photos/owner-w.jpg'}
-                                    alt="A smiling shop owner"
+                                    src={IMG + 'photos/grow-cafe.jpg'}
+                                    alt="A café owner handing a customer a coffee"
                                     loading="lazy"
-                                    style={coverImg('48% center')}
+                                    style={coverImg('30% 50%')}
                                 />
                                 <div
                                     style={{
                                         position: 'absolute',
                                         left: '16px',
-                                        bottom: '16px',
                                         right: '16px',
+                                        top: '16px',
                                         display: 'flex',
-                                        alignItems: 'center',
                                         gap: '12px',
-                                        background: 'rgba(255,255,255,.94)',
+                                        alignItems: 'flex-start',
+                                        background: 'rgba(255,255,255,.96)',
+                                        borderRadius: '18px',
+                                        padding: '12px 14px',
+                                        boxShadow:
+                                            '0 18px 40px -20px rgba(12,24,48,.6)',
+                                    }}
+                                >
+                                    <span
+                                        aria-hidden="true"
+                                        style={{
+                                            width: '38px',
+                                            height: '38px',
+                                            flexShrink: 0,
+                                            borderRadius: '12px',
+                                            background: '#1428a4',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                        }}
+                                    >
+                                        <svg
+                                            width="18"
+                                            height="18"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="#ffffff"
+                                            strokeWidth="2.2"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                        >
+                                            <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />
+                                            <circle cx="12" cy="9.5" r="2.5" />
+                                        </svg>
+                                    </span>
+                                    <div
+                                        style={{
+                                            display: 'flex',
+                                            flexDirection: 'column',
+                                            gap: '2px',
+                                            minWidth: 0,
+                                        }}
+                                    >
+                                        <span
+                                            style={{
+                                                fontSize: '11px',
+                                                fontWeight: 700,
+                                                letterSpacing: '.06em',
+                                                color: '#69748a',
+                                            }}
+                                        >
+                                            ROZINE · NOW
+                                        </span>
+                                        <span
+                                            style={{
+                                                fontSize: '14px',
+                                                fontWeight: 800,
+                                                color: '#0c1830',
+                                            }}
+                                        >
+                                            You are 300 m from Kawa Café
+                                        </span>
+                                        <span
+                                            style={{
+                                                fontSize: '12.5px',
+                                                lineHeight: 1.4,
+                                                color: '#69748a',
+                                            }}
+                                        >
+                                            You lent to it in October. Next
+                                            payout: 10 January.
+                                        </span>
+                                    </div>
+                                </div>
+                                <div
+                                    style={{
+                                        position: 'absolute',
+                                        left: '16px',
+                                        right: '16px',
+                                        bottom: '16px',
+                                        display: 'flex',
+                                        gap: '12px',
+                                        alignItems: 'center',
+                                        background: '#0c1830',
+                                        color: '#ffffff',
                                         borderRadius: '18px',
                                         padding: '12px 14px',
                                     }}
@@ -2683,22 +3050,22 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                             height: '38px',
                                             flexShrink: 0,
                                             borderRadius: '12px',
-                                            background: 'rgba(29,158,117,.14)',
-                                            color: '#17795a',
+                                            background: '#6fd7b1',
+                                            color: '#0c1830',
                                             display: 'flex',
                                             alignItems: 'center',
                                             justifyContent: 'center',
-                                            fontSize: '18px',
+                                            fontSize: '14px',
                                             fontWeight: 900,
                                         }}
                                     >
-                                        ✓
+                                        10%
                                     </span>
                                     <div
                                         style={{
                                             display: 'flex',
                                             flexDirection: 'column',
-                                            gap: '1px',
+                                            gap: '2px',
                                             minWidth: 0,
                                         }}
                                     >
@@ -2706,18 +3073,18 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                             style={{
                                                 fontSize: '14px',
                                                 fontWeight: 800,
-                                                color: '#0c1830',
                                             }}
                                         >
-                                            November report sealed
+                                            Investor perk: 10% off any coffee
                                         </span>
                                         <span
                                             style={{
                                                 fontSize: '12.5px',
-                                                color: '#69748a',
+                                                color: '#b9c2d6',
                                             }}
                                         >
-                                            Revenue up 8% · paid on time
+                                            For as long as you hold the loan.
+                                            Show your code at the counter.
                                         </span>
                                     </div>
                                 </div>
@@ -2732,7 +3099,7 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                 }}
                             >
                                 <span style={kicker('#1e3aff')}>
-                                    WHY ROZINE
+                                    IN YOUR NEIGHBOURHOOD
                                 </span>
                                 <h2
                                     style={{
@@ -2744,95 +3111,146 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                         textWrap: 'balance',
                                     }}
                                 >
-                                    Only proven businesses make the cut.
+                                    Walk past a business you lent to, and the
+                                    app tells you.
                                 </h2>
-                                <p
-                                    style={{
-                                        margin: 0,
-                                        maxWidth: '520px',
-                                        fontSize: '16px',
-                                        lineHeight: 1.65,
-                                        color: '#69748a',
-                                        textWrap: 'pretty',
-                                    }}
-                                >
-                                    Profitable, verified in person by a licensed
-                                    accountant, and borrowing only what their
-                                    cash comfortably covers. Then checked again,
-                                    every month you're invested.
-                                </p>
-                                <div
-                                    style={{
-                                        display: 'flex',
-                                        flexDirection: 'column',
-                                        marginTop: '6px',
-                                    }}
-                                >
-                                    {WHY_ROWS.map(([text, tag], index) => (
-                                        <div
-                                            key={tag}
-                                            style={{
-                                                display: 'grid',
-                                                gridTemplateColumns:
-                                                    'minmax(0,1fr) auto',
-                                                gap: '16px',
-                                                alignItems: 'baseline',
-                                                padding: '20px 0',
-                                                borderTop:
-                                                    index === 0
-                                                        ? '2px solid #0c1830'
-                                                        : '1px solid #e7ecf4',
-                                                borderBottom:
-                                                    index ===
-                                                    WHY_ROWS.length - 1
-                                                        ? '1px solid #e7ecf4'
-                                                        : undefined,
-                                            }}
-                                        >
-                                            <span
-                                                style={{
-                                                    fontSize:
-                                                        'clamp(18px,1.7vw,22px)',
-                                                    fontWeight: 700,
-                                                    letterSpacing: '-.02em',
-                                                }}
-                                            >
-                                                {text}
-                                            </span>
-                                            <span
-                                                style={{
-                                                    fontSize: '13px',
-                                                    fontWeight: 800,
-                                                    color: '#1e3aff',
-                                                }}
-                                            >
-                                                {tag}
-                                            </span>
-                                        </div>
-                                    ))}
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={() => go('how')}
-                                    style={{
-                                        alignSelf: 'flex-start',
-                                        background: 'none',
-                                        border: 'none',
-                                        padding: 0,
-                                        color: '#1e3aff',
-                                        fontSize: '15px',
-                                        fontWeight: 700,
-                                        cursor: 'pointer',
-                                    }}
-                                >
-                                    See how it all works →
-                                </button>
+                                {NEIGHBOURHOOD_NOTES.map((text) => (
+                                    <p
+                                        key={text}
+                                        style={{
+                                            margin: 0,
+                                            maxWidth: '520px',
+                                            fontSize: '16px',
+                                            lineHeight: 1.65,
+                                            color: '#69748a',
+                                            textWrap: 'pretty',
+                                        }}
+                                    >
+                                        {text}
+                                    </p>
+                                ))}
                             </div>
                         </section>
 
                         <section
                             style={{
                                 marginTop: SECTION_TOP,
+                                background: '#0c1830',
+                                color: '#ffffff',
+                            }}
+                        >
+                            <div
+                                style={{
+                                    ...WRAP,
+                                    padding: `clamp(56px,8vw,112px) ${PAD_X}`,
+                                    display: 'flex',
+                                    flexWrap: 'wrap',
+                                    gap: 'clamp(32px,5vw,72px)',
+                                    alignItems: 'center',
+                                }}
+                            >
+                                <div
+                                    style={{
+                                        flex: '1.2 1 460px',
+                                        minWidth: 0,
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                        gap: '20px',
+                                    }}
+                                >
+                                    <span style={kicker('#8ea0ff')}>
+                                        WHY ROZINE EXISTS
+                                    </span>
+                                    <h2
+                                        style={{
+                                            margin: 0,
+                                            fontSize: 'clamp(34px,4.8vw,64px)',
+                                            lineHeight: 0.96,
+                                            fontWeight: 900,
+                                            letterSpacing: '-.05em',
+                                            textWrap: 'balance',
+                                        }}
+                                    >
+                                        A good business should be able to borrow
+                                        on its record, not on land it owns.
+                                    </h2>
+                                    {WHY_EXISTS_NOTES.map((text) => (
+                                        <p
+                                            key={text}
+                                            style={{
+                                                margin: 0,
+                                                maxWidth: '560px',
+                                                fontSize: '16.5px',
+                                                lineHeight: 1.65,
+                                                color: '#b9c2d6',
+                                                textWrap: 'pretty',
+                                            }}
+                                        >
+                                            {text}
+                                        </p>
+                                    ))}
+                                    <button
+                                        type="button"
+                                        onClick={() => go('about')}
+                                        style={{
+                                            alignSelf: 'flex-start',
+                                            background: 'none',
+                                            border: 'none',
+                                            padding: 0,
+                                            color: '#ffffff',
+                                            fontSize: '15px',
+                                            fontWeight: 700,
+                                            cursor: 'pointer',
+                                            textDecoration: 'underline',
+                                            textUnderlineOffset: '4px',
+                                        }}
+                                    >
+                                        Who runs Rozine →
+                                    </button>
+                                </div>
+                                <div
+                                    style={{
+                                        flex: '1 1 360px',
+                                        minWidth: 0,
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                        gap: '10px',
+                                    }}
+                                >
+                                    <figure
+                                        style={{
+                                            position: 'relative',
+                                            margin: 0,
+                                            borderRadius: '24px',
+                                            overflow: 'hidden',
+                                            aspectRatio: '4/3',
+                                            background: '#17213b',
+                                        }}
+                                    >
+                                        <img
+                                            src={IMG + 'photos/m-orders.jpg'}
+                                            alt="Two men loading sacks of grain onto a truck"
+                                            loading="lazy"
+                                            style={coverImg('50% 45%')}
+                                        />
+                                    </figure>
+                                    <span
+                                        style={{
+                                            fontSize: '13px',
+                                            lineHeight: 1.55,
+                                            color: '#8894a8',
+                                        }}
+                                    >
+                                        A grain trader with a big order and no
+                                        land to pledge can still borrow on
+                                        Rozine, if its records show the sales.
+                                    </span>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section
+                            style={{
                                 background: '#1d9e75',
                                 color: '#ffffff',
                             }}
@@ -2860,8 +3278,8 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                         FOR BUSINESSES
                                     </span>
                                     <h2 style={H2_BIG}>
-                                        Raise RWF 3M to RWF 100M without
-                                        collateral.
+                                        Run a business? Borrow RWF 3M to RWF
+                                        100M with no collateral.
                                     </h2>
                                     <p
                                         style={{
@@ -2873,9 +3291,11 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                             textWrap: 'pretty',
                                         }}
                                     >
-                                        Rwandan investors fund you on your
-                                        verified numbers. Repay over 3 to 6
-                                        months, then raise again, bigger.
+                                        If you sell RWF 30M+ a year and make a
+                                        profit, investors can lend to you once
+                                        an accountant has checked your books.
+                                        Repay in equal monthly instalments over
+                                        3 to 6 months.
                                     </p>
                                     <button
                                         type="button"
@@ -2896,7 +3316,7 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                             cursor: 'pointer',
                                         }}
                                     >
-                                        See what you could raise →
+                                        See how much you could borrow →
                                     </button>
                                 </div>
                                 <div
@@ -3025,8 +3445,8 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                         For Rwandan businesses
                                     </span>
                                     <h1 style={H1}>
-                                        Raise up to RWF 100M. No collateral
-                                        needed.
+                                        Borrow up to RWF 100M with no
+                                        collateral.
                                     </h1>
                                     <p
                                         style={{
@@ -3038,12 +3458,13 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                             textWrap: 'pretty',
                                         }}
                                     >
-                                        Rwandan investors fund your growth on
-                                        your verified numbers, not your
-                                        collateral. Once your raise is fully
+                                        Investors in Rwanda lend to you on your
+                                        records, checked in person by an
+                                        accountant. Once your raise is fully
                                         funded and investors' 12 hours have
                                         passed, the money is sent to your
-                                        account. Repay over 3 to 6 months.
+                                        account. You repay in equal monthly
+                                        instalments over 3 to 6 months.
                                     </p>
                                     <a
                                         href="#join"
@@ -3093,8 +3514,8 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                     maxWidth: '820px',
                                 }}
                             >
-                                For Rwandan businesses with RWF 30M+ in revenue
-                                and a profitable record.
+                                You can borrow if you sell RWF 30M+ a year, make
+                                a profit and keep records we can check.
                             </h2>
                             <div
                                 style={{
@@ -3175,7 +3596,7 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                         <StepsSection
                             label="HOW IT WORKS"
                             labelColor="#17795a"
-                            title="From first visit to funded in weeks."
+                            title="From your first form to money in your account."
                             photo="photos/tailor-w.jpg"
                             photoAlt="A designer fitting a client in her studio"
                             photoPosition="40% 40%"
@@ -3211,7 +3632,7 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                     }}
                                 >
                                     <span style={kicker('#6fd7b1')}>
-                                        SIMPLE PRICING
+                                        WHAT IT COSTS
                                     </span>
                                     <h2
                                         style={{
@@ -3223,8 +3644,9 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                             textWrap: 'balance',
                                         }}
                                     >
-                                        Pay 13–16% for the whole term, plus a 2%
-                                        fee only if your raise succeeds.
+                                        13–16% of the amount for the whole term,
+                                        plus 2% when you are funded. Nothing
+                                        else.
                                     </h2>
                                     <p
                                         style={{
@@ -3236,11 +3658,11 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                         }}
                                     >
                                         Your rate comes from one published
-                                        table, by your verified rating and term:
-                                        13% to 16% of the amount, for the whole
-                                        term, never per year. Rozine charges a
-                                        one-time 2% platform fee when your raise
-                                        is funded. Stronger businesses pay less.
+                                        table, set by your rating and how long
+                                        you borrow. It is charged once for the
+                                        whole term, never per year, and it never
+                                        grows. The 2% fee is taken only if your
+                                        raise fills. Stronger records pay less.
                                     </p>
                                 </div>
                                 <div
@@ -3344,8 +3766,8 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                             color: '#8894a8',
                                         }}
                                     >
-                                        Six equal instalments. Nothing grows,
-                                        nothing compounds.
+                                        Six equal instalments. The total is
+                                        fixed the day you accept.
                                     </span>
                                 </div>
                             </div>
@@ -3367,17 +3789,17 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                         'grow-cafe.jpg',
                                         'A café owner serving a customer',
                                         '35% 40%',
-                                        'GROW WITH US',
-                                        'Repay on time and raise up to 1.5× more.',
-                                        'Pay every instalment on time and open your next raise in your final month, up to 1.5 times your current loan. The new money arrives once the current loan is repaid. Every loan you repay builds a public track record investors can see.',
+                                        'BORROW AGAIN',
+                                        'Repay on time and your next loan can be 1.5 times bigger.',
+                                        'Pay every instalment on time and you can open your next raise in your final month. The new money arrives as soon as the current loan is repaid. Every loan you repay goes on a record investors can see.',
                                     ],
                                     [
                                         'laptop-w.jpg',
                                         'Two business owners reviewing their numbers on a laptop',
                                         '50% 35%',
                                         'ROZINE ACADEMY',
-                                        'A readiness plan built from your own numbers, from first raise to the Rwanda Stock Exchange.',
-                                        'Every month, the app shows you what to fix next, based on your own verified numbers, with short lessons to help. Stronger books mean bigger raises.',
+                                        'Each month the app shows what to fix next, from your own checked numbers.',
+                                        "Rozine Academy turns the accountant's findings into a short list of fixes, with lessons for each. Stronger books mean bigger loans, and businesses that keep growing can move on to the Rwanda Stock Exchange's Investment Clinic.",
                                     ],
                                 ] as const
                             ).map(
@@ -3460,7 +3882,7 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                         letterSpacing: '-.05em',
                                     }}
                                 >
-                                    Questions businesses ask.
+                                    Questions business owners ask.
                                 </h2>
                                 <div
                                     style={photoBox({
@@ -3585,7 +4007,7 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                         'rgba(255,255,255,.2)',
                                     )}
                                 >
-                                    How it works &amp; protection
+                                    How Rozine protects your money
                                 </span>
                                 <h1
                                     style={{
@@ -3594,8 +4016,8 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                         fontSize: 'clamp(44px,7vw,96px)',
                                     }}
                                 >
-                                    Your money sits in a separate bank account,
-                                    never in Rozine's.
+                                    Your money is held in a separate bank
+                                    account, never in Rozine's.
                                 </h1>
                                 <p
                                     style={{
@@ -3607,9 +4029,10 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                         textWrap: 'pretty',
                                     }}
                                 >
-                                    What happens to your money, who checks what,
-                                    what you pay, and what happens if a business
-                                    pays late.
+                                    Below: where your money goes, who checks
+                                    each business, how a raise fills, what you
+                                    pay and what happens if a business pays
+                                    late.
                                 </p>
                             </div>
                         </section>
@@ -3650,7 +4073,8 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                             textWrap: 'balance',
                                         }}
                                     >
-                                        It buys what makes a business earn more.
+                                        Businesses use it to buy things that
+                                        earn them more.
                                     </h2>
                                 </div>
                                 <p
@@ -3663,8 +4087,9 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                         textWrap: 'pretty',
                                     }}
                                 >
-                                    Each business pays you back from what that
-                                    growth earns, in equal monthly instalments.
+                                    Stock, equipment, vehicles, big orders. Each
+                                    business repays you from what those earn, in
+                                    equal monthly instalments.
                                 </p>
                             </div>
                             <div
@@ -3758,9 +4183,9 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                         </section>
 
                         <StepsSection
-                            label="THE JOURNEY OF YOUR MONEY"
+                            label="YOUR MONEY, STEP BY STEP"
                             labelColor="#1e3aff"
-                            title="Six steps. You see every one."
+                            title="Six steps, each one shown in the app."
                             photo="photos/m-bar.jpg"
                             photoAlt="A bar owner leaning on her counter"
                             photoPosition="30% 50%"
@@ -3785,8 +4210,8 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                     fontSize: 'clamp(34px,5vw,62px)',
                                 }}
                             >
-                                Every raise keeps 20% for investors who pick by
-                                hand.
+                                20% of every raise is kept for 12 hours for
+                                people who choose by hand.
                             </h2>
                             <div
                                 style={{
@@ -3852,7 +4277,7 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                 }}
                             >
                                 Every business is rated Strong, Stable or
-                                Distressed, by a formula anyone can check.
+                                Distressed, by a published formula.
                             </h2>
                             <p
                                 style={{
@@ -3864,11 +4289,11 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                     textWrap: 'pretty',
                                 }}
                             >
-                                Each business gets a label from verified facts:
-                                how long it has traded, how profitable and how
-                                consistent it has been, and its size. The label
-                                and the term set the rate. Longer terms pay
-                                more.
+                                The rating comes from facts the accountant has
+                                checked: how long the business has traded, how
+                                profitable and how steady it has been, and how
+                                big it is. The rating and the term set the rate,
+                                and longer terms pay more.
                             </p>
                             <div
                                 style={{
@@ -3961,8 +4386,8 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                             textWrap: 'balance',
                                         }}
                                     >
-                                        Automatic, from the first day. Penalties
-                                        go to you.
+                                        If a business pays late, the penalties
+                                        are paid to you.
                                     </h2>
                                 </div>
                                 <div
@@ -4080,9 +4505,9 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                         textWrap: 'pretty',
                                     }}
                                 >
-                                    Rozine is paid by businesses: a 2% fee when
-                                    a raise is funded, and 2 points of their
-                                    rate.
+                                    Rozine is paid by the businesses: a 2% fee
+                                    when a raise is funded, and 2 percentage
+                                    points of the rate they pay.
                                 </p>
                             </div>
                             <div
@@ -4107,8 +4532,8 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                         letterSpacing: '-.035em',
                                     }}
                                 >
-                                    Sell your note to another investor before it
-                                    ends.
+                                    You can sell to another investor before the
+                                    term ends.
                                 </h3>
                                 <p
                                     style={{
@@ -4119,15 +4544,327 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                         textWrap: 'pretty',
                                     }}
                                 >
-                                    List your note at your price, while the
-                                    business is paying on time. It can never be
-                                    priced above what it still has to pay out.
-                                    Sale money goes to your Sale proceeds
-                                    wallet, to withdraw or move to your main
-                                    wallet. A sale needs a buyer, so it isn't
-                                    guaranteed.
+                                    While the business is paying on time, list
+                                    what you hold at your own price, up to what
+                                    it still has to pay out. The money from a
+                                    sale goes to your Sale proceeds wallet, to
+                                    withdraw or move to your main wallet. A sale
+                                    needs a buyer, so it isn't guaranteed.
                                 </p>
                             </div>
+                        </section>
+                    </>
+                )}
+
+                {page === 'about' && (
+                    <>
+                        <section
+                            style={{
+                                position: 'relative',
+                                overflow: 'hidden',
+                                background: '#0c1830',
+                                color: '#ffffff',
+                            }}
+                        >
+                            <div
+                                aria-hidden="true"
+                                style={{
+                                    position: 'absolute',
+                                    top: '-40%',
+                                    left: '40%',
+                                    width: 'min(900px,90vw)',
+                                    aspectRatio: '1',
+                                    borderRadius: '50%',
+                                    background:
+                                        'radial-gradient(circle, rgba(30,58,255,.55) 0%, rgba(30,58,255,0) 62%)',
+                                }}
+                            />
+                            <div
+                                style={{
+                                    ...WRAP,
+                                    position: 'relative',
+                                    padding: `clamp(40px,7vw,96px) ${PAD_X} clamp(56px,8vw,104px)`,
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    gap: '24px',
+                                    animation: 'rzb-up .7s ease both',
+                                }}
+                            >
+                                <span
+                                    style={HERO_BADGE(
+                                        'rgba(255,255,255,.1)',
+                                        'rgba(255,255,255,.2)',
+                                    )}
+                                >
+                                    About Rozine
+                                </span>
+                                <h1
+                                    style={{
+                                        ...H1,
+                                        maxWidth: '1000px',
+                                        fontSize: 'clamp(40px,6.4vw,88px)',
+                                        lineHeight: 0.94,
+                                    }}
+                                >
+                                    Rozine is a Kigali company that lets people
+                                    in Rwanda lend to Rwandan businesses.
+                                </h1>
+                                <p
+                                    style={{
+                                        margin: 0,
+                                        maxWidth: '640px',
+                                        fontSize: 'clamp(17px,1.5vw,20px)',
+                                        lineHeight: 1.55,
+                                        color: '#b9c2d6',
+                                        textWrap: 'pretty',
+                                    }}
+                                >
+                                    Rozine Technologies Ltd was founded in 2026
+                                    by Robert Tumaini Ingabire and Erastus
+                                    Cheruiyot Kirui. We make money from the
+                                    businesses that borrow, not from the people
+                                    who lend.
+                                </p>
+                            </div>
+                        </section>
+
+                        <section
+                            style={{
+                                ...WRAP,
+                                padding: `clamp(56px,8vw,104px) ${PAD_X} 0`,
+                            }}
+                        >
+                            <span style={kicker('#1e3aff')}>
+                                WHAT WE ARE BUILDING
+                            </span>
+                            <h2
+                                style={{
+                                    ...H2_BIG,
+                                    margin: '14px 0 0',
+                                    maxWidth: '860px',
+                                    fontSize: 'clamp(34px,5vw,62px)',
+                                }}
+                            >
+                                Short loans first. A path to the stock exchange
+                                for the businesses that earn it.
+                            </h2>
+                            <div
+                                style={{
+                                    marginTop: 'clamp(28px,4vw,48px)',
+                                    display: 'grid',
+                                    gridTemplateColumns:
+                                        'repeat(auto-fit,minmax(260px,1fr))',
+                                    gap: '16px',
+                                }}
+                            >
+                                {ROADMAP.map(([label, title, body], index) => (
+                                    <div
+                                        key={label}
+                                        style={{
+                                            background:
+                                                index === 0
+                                                    ? '#1e3aff'
+                                                    : '#f3f5ff',
+                                            color:
+                                                index === 0
+                                                    ? '#ffffff'
+                                                    : undefined,
+                                            borderRadius: '24px',
+                                            padding: '26px',
+                                            display: 'flex',
+                                            flexDirection: 'column',
+                                            gap: '10px',
+                                            minHeight: '220px',
+                                        }}
+                                    >
+                                        <span
+                                            style={kicker(
+                                                index === 0
+                                                    ? '#c9d1ff'
+                                                    : '#1e3aff',
+                                            )}
+                                        >
+                                            {label}
+                                        </span>
+                                        <h3
+                                            style={{
+                                                margin: 'auto 0 0',
+                                                fontSize: '22px',
+                                                fontWeight: 800,
+                                                letterSpacing: '-.03em',
+                                            }}
+                                        >
+                                            {title}
+                                        </h3>
+                                        <p
+                                            style={{
+                                                margin: 0,
+                                                fontSize: '15px',
+                                                lineHeight: 1.6,
+                                                color:
+                                                    index === 0
+                                                        ? '#dfe4ff'
+                                                        : '#3a465e',
+                                            }}
+                                        >
+                                            {body}
+                                        </p>
+                                    </div>
+                                ))}
+                            </div>
+                        </section>
+
+                        <section
+                            style={{
+                                ...WRAP,
+                                padding: `${SECTION_TOP} ${PAD_X} 0`,
+                            }}
+                        >
+                            <span style={kicker('#1e3aff')}>
+                                WHO RUNS ROZINE
+                            </span>
+                            <h2
+                                style={{
+                                    ...H2_BIG,
+                                    margin: '14px 0 0',
+                                    maxWidth: '860px',
+                                    fontSize: 'clamp(34px,5vw,62px)',
+                                }}
+                            >
+                                Four people from payments, banking systems and
+                                accounting.
+                            </h2>
+                            <div
+                                style={{
+                                    marginTop: 'clamp(28px,4vw,48px)',
+                                    display: 'grid',
+                                    gridTemplateColumns:
+                                        'repeat(auto-fit,minmax(260px,1fr))',
+                                    gap: '16px',
+                                }}
+                            >
+                                {TEAM.map(([initials, name, role, bio]) => (
+                                    <div
+                                        key={initials}
+                                        style={{
+                                            background: '#f3f5ff',
+                                            borderRadius: '24px',
+                                            padding: '26px',
+                                            display: 'flex',
+                                            flexDirection: 'column',
+                                            gap: '12px',
+                                        }}
+                                    >
+                                        <span
+                                            aria-hidden="true"
+                                            style={{
+                                                width: '52px',
+                                                height: '52px',
+                                                borderRadius: '16px',
+                                                background: '#1428a4',
+                                                color: '#ffffff',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                fontSize: '17px',
+                                                fontWeight: 900,
+                                                letterSpacing: '-.02em',
+                                            }}
+                                        >
+                                            {initials}
+                                        </span>
+                                        <div
+                                            style={{
+                                                display: 'flex',
+                                                flexDirection: 'column',
+                                                gap: '3px',
+                                            }}
+                                        >
+                                            <h3
+                                                style={{
+                                                    margin: 0,
+                                                    fontSize: '20px',
+                                                    fontWeight: 800,
+                                                    letterSpacing: '-.025em',
+                                                }}
+                                            >
+                                                {name}
+                                            </h3>
+                                            <span
+                                                style={{
+                                                    fontSize: '13.5px',
+                                                    fontWeight: 700,
+                                                    color: '#1e3aff',
+                                                }}
+                                            >
+                                                {role}
+                                            </span>
+                                        </div>
+                                        <p
+                                            style={{
+                                                margin: 0,
+                                                fontSize: '15px',
+                                                lineHeight: 1.6,
+                                                color: '#3a465e',
+                                                textWrap: 'pretty',
+                                            }}
+                                        >
+                                            {bio}
+                                        </p>
+                                    </div>
+                                ))}
+                            </div>
+                        </section>
+
+                        <section
+                            style={{
+                                ...WRAP,
+                                padding: `${SECTION_TOP} ${PAD_X} 0`,
+                                display: 'grid',
+                                gridTemplateColumns:
+                                    'repeat(auto-fit,minmax(min(320px,100%),1fr))',
+                                gap: '16px',
+                            }}
+                        >
+                            {ABOUT_FACTS.map(([label, title, body]) => (
+                                <div
+                                    key={label}
+                                    style={{
+                                        border: '1px solid #dbe2ee',
+                                        borderRadius: '24px',
+                                        padding: 'clamp(24px,3vw,34px)',
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                        gap: '12px',
+                                    }}
+                                >
+                                    <span style={kicker('#1e3aff')}>
+                                        {label}
+                                    </span>
+                                    <h3
+                                        style={{
+                                            margin: 0,
+                                            fontSize: 'clamp(22px,2.4vw,30px)',
+                                            lineHeight: 1.08,
+                                            fontWeight: 900,
+                                            letterSpacing: '-.035em',
+                                        }}
+                                    >
+                                        {title}
+                                    </h3>
+                                    <p
+                                        style={{
+                                            margin: 0,
+                                            fontSize: '15px',
+                                            lineHeight: 1.65,
+                                            color: '#3a465e',
+                                            textWrap: 'pretty',
+                                        }}
+                                    >
+                                        {body}
+                                    </p>
+                                </div>
+                            ))}
                         </section>
                     </>
                 )}
@@ -4160,7 +4897,7 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                         fontSize: 'clamp(44px,7vw,96px)',
                                     }}
                                 >
-                                    Every question, answered plainly.
+                                    Questions investors and business owners ask.
                                 </h1>
                                 <p
                                     style={{
@@ -4171,7 +4908,7 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                         color: '#dfe4ff',
                                     }}
                                 >
-                                    Still have a question? Email us at&nbsp;
+                                    Not answered here? Email&nbsp;
                                     <a
                                         href="mailto:info@rozine.rw"
                                         style={{
@@ -4181,8 +4918,8 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                         }}
                                     >
                                         info@rozine.rw
-                                    </a>
-                                    .
+                                    </a>{' '}
+                                    and a person replies.
                                 </p>
                                 <div
                                     role="tablist"
@@ -4259,7 +4996,7 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                 <section
                     id="join"
                     style={{
-                        marginTop: SECTION_TOP,
+                        marginTop: page === 'home' ? 0 : SECTION_TOP,
                         background: '#0c1830',
                         color: '#ffffff',
                         scrollMarginTop: '72px',
@@ -4370,8 +5107,8 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                 </span>
                             </div>
                             <span style={{ fontSize: '12px', lineHeight: 1.5 }}>
-                                Investing carries risk, including loss of
-                                capital. Returns are not guaranteed. Rozine is
+                                Lending to businesses carries risk: you can lose
+                                money, and returns are not guaranteed. Rozine is
                                 testing this service in the Capital Market
                                 Authority's Fintech Regulatory Sandbox, under
                                 limits set by the CMA. Admission to the sandbox

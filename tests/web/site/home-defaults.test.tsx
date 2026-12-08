@@ -28,7 +28,7 @@ describe('the landing page address', () => {
         render(<Home />);
 
         expect(h1()).toHaveTextContent(
-            'Your money sits in a separate bank account',
+            'Your money is held in a separate bank account',
         );
     });
 
@@ -36,7 +36,7 @@ describe('the landing page address', () => {
         window.history.replaceState(null, '', '/#investors');
         render(<Home />);
 
-        expect(h1()).toHaveTextContent('Earn up to 14%');
+        expect(h1()).toHaveTextContent('Earn 11–14%');
     });
 
     it('follows back and forward between views', () => {
@@ -46,13 +46,15 @@ describe('the landing page address', () => {
             window.history.replaceState(null, '', '/#help');
             window.dispatchEvent(new HashChangeEvent('hashchange'));
         });
-        expect(h1()).toHaveTextContent('Every question, answered plainly.');
+        expect(h1()).toHaveTextContent(
+            'Questions investors and business owners ask.',
+        );
 
         act(() => {
             window.history.replaceState(null, '', '/');
             window.dispatchEvent(new PopStateEvent('popstate'));
         });
-        expect(h1()).toHaveTextContent('Earn up to 14%');
+        expect(h1()).toHaveTextContent('Earn 11–14%');
     });
 
     it('stays on the current view when the waitlist anchor is followed', () => {
@@ -63,7 +65,7 @@ describe('the landing page address', () => {
             window.history.replaceState(null, '', '/#join');
             window.dispatchEvent(new HashChangeEvent('hashchange'));
         });
-        expect(h1()).toHaveTextContent('Raise up to RWF 100M');
+        expect(h1()).toHaveTextContent('Borrow up to RWF 100M');
     });
 
     it('stops listening once the page is left', () => {
