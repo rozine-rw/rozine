@@ -3821,7 +3821,7 @@ const fr: Catalog = {
     'admin.today.sectors.title': 'Exposition sectorielle',
     'admin.today.sectors.about': "À propos de l'exposition sectorielle",
     'admin.today.sectors.tip':
-        'Capital en cours par secteur. Le rouge signale au moins un titre sous surveillance ou en difficulté.',
+        'Capital des titres ouverts par secteur : levées en cours (montant engagé), levées financées et titres en remboursement. Le rouge signale au moins un titre sous surveillance ou en difficulté.',
     'admin.today.sectors.notes': '{count} titres',
     'admin.today.sectors.empty': 'Aucun titre en cours pour le moment.',
     'admin.today.health.empty':

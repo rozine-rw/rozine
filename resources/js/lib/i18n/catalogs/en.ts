@@ -3649,7 +3649,7 @@ const en = {
     'admin.today.sectors.title': 'Sector exposure',
     'admin.today.sectors.about': 'About sector exposure',
     'admin.today.sectors.tip':
-        'Outstanding capital by industry. Red means at least one note on watch or in distress.',
+        'Capital in the open notes by industry: live raises (committed so far), funded raises and notes being repaid. Red means at least one note on watch or in distress.',
     'admin.today.sectors.notes': '{count} notes',
     'admin.today.sectors.empty': 'No open notes right now.',
     'admin.today.health.empty': 'No notes are being repaid right now.',
