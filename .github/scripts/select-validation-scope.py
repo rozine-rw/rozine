@@ -34,6 +34,10 @@ MERGE_IDENTITY_STEPS = ["Record immutable PR merge identity", "Publish immutable
 IDENTITY_JOB = "Identify CI validation tree"
 IDENTITY_STEPS = ["Record immutable POC coordination identity", "Publish immutable POC coordination identity"]
 DECISION_STEPS = ["Reuse only original successful evidence for an identical dev/UAT tree", "Publish canonical validation decision"]
+# GitHub has listed finished jobs with step records missing or unsettled for
+# about a minute (8 Dec 2026), so re-read for up to a minute before refusing.
+STEP_SETTLE_READS = 7
+STEP_SETTLE_SECONDS = 10
 VALIDATION_JOBS = [*POC_JOBS[1:], "Reuse POC validation evidence"]
 SHA = r"[0-9a-f]{40}"
 MAX_EVIDENCE_BYTES = 1024 * 1024
@@ -151,6 +155,15 @@ class MissingEvidence(ValueError):
 
 class CoordinationRefusal(ValueError):
     """A bounded, public reason code; never contains API output or credentials."""
+
+
+class StepsUnsettled(CoordinationRefusal):
+    """A successful job lists a required step as missing or not yet concluded.
+
+    GitHub can mark a job completed before its step records appear or settle,
+    so the jobs list is re-read a bounded number of times before refusing. A
+    duplicate or explicitly unsuccessful step is never retried.
+    """
 
 
 class PublicationPending(CoordinationRefusal):
@@ -457,8 +470,8 @@ def refresh_recovery_source(repository, verification, tree):
             raise CoordinationRefusal("recovery_source_artifact_changed")
     jobs = run_jobs(repository, source)
     validate_proof(verification["proof"], source, jobs, verification["commit"], tree, repository, "poc")
-    successful_steps(jobs, IDENTITY_JOB, IDENTITY_STEPS)
-    successful_steps(jobs, "Select CI scope", DECISION_STEPS)
+    jobs = settled_steps(repository, source, IDENTITY_JOB, IDENTITY_STEPS, jobs)
+    settled_steps(repository, source, "Select CI scope", DECISION_STEPS, jobs)
     validate_recovery_failures(repository, source, verification["recovery"])
 
 
@@ -641,8 +654,25 @@ def successful_steps(jobs, name, steps, *, artifact_verified=False):
         if (artifact_verified and len(found) == 1 and found[0].get("conclusion") is None
                 and found[0].get("status") in ("queued", "pending", "waiting", "in_progress")):
             continue
+        if not found or (len(found) == 1 and found[0].get("conclusion") is None):
+            raise StepsUnsettled("identity_or_decision_step_not_successful")
         if len(found) != 1 or found[0].get("conclusion") != "success":
             raise CoordinationRefusal("identity_or_decision_step_not_successful")
+
+
+def settled_steps(repository, run, name, steps, jobs=None):
+    """Require a successful job's steps, re-reading the jobs list while GitHub's step records settle."""
+    for read in range(STEP_SETTLE_READS):
+        if jobs is None or read:
+            jobs = run_jobs(repository, run)
+        try:
+            successful_steps(jobs, name, steps)
+            return jobs
+        except StepsUnsettled:
+            if read == STEP_SETTLE_READS - 1:
+                raise
+            diagnostic("retrying_unsettled_step_records", run)
+            time.sleep(STEP_SETTLE_SECONDS)
 
 
 def coordination_identity(repository, run, *, reader=None, artifact=None, blocking_tree=None):
@@ -675,7 +705,9 @@ def coordination_identity(repository, run, *, reader=None, artifact=None, blocki
         # requests per peer, the bulk of the hourly token budget) are skipped.
         count_lookup("unrelated_peers_without_job_reads")
         return proof
-    for read in range(3):
+    status_reads = 0
+    step_reads = 0
+    while True:
         jobs = run_jobs(repository, run)
         try:
             successful_steps(jobs, IDENTITY_JOB, IDENTITY_STEPS, artifact_verified=True)
@@ -685,10 +717,18 @@ def coordination_identity(repository, run, *, reader=None, artifact=None, blocki
             contradictory = latest["status"] == "completed" or identity_jobs[0].get("conclusion") is not None
             if not contradictory:
                 raise PreflightPublicationPending("peer_preflight_identity_publication_in_progress") from None
-            if read == 2:
+            if status_reads == 2:
                 raise CoordinationRefusal("identity_job_status_inconsistent") from None
+            status_reads += 1
             diagnostic("retrying_inconsistent_identity_job_status", run)
             time.sleep(1)
+            continue
+        except StepsUnsettled:
+            if step_reads == STEP_SETTLE_READS - 1:
+                raise
+            step_reads += 1
+            diagnostic("retrying_unsettled_step_records", run)
+            time.sleep(STEP_SETTLE_SECONDS)
             continue
         same_attempt(repository, run)
         return proof
@@ -713,7 +753,7 @@ def coordination_decision(repository, run, identity, *, reader=None):
             or proof["mode"] == "await" and owner == own
             or proof["mode"] == "reuse" and source == own):
         raise CoordinationRefusal("coordination_decision_cycle_or_owner_mismatch")
-    successful_steps(run_jobs(repository, run), "Select CI scope", DECISION_STEPS)
+    settled_steps(repository, run, "Select CI scope", DECISION_STEPS)
     same_attempt(repository, run)
     return proof
 
