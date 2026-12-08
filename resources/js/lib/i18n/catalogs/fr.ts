@@ -12057,6 +12057,149 @@ const fr: Catalog = {
     'admin.workspace.quick_look':
         'Ceci est un aperçu. Les vérifications, décisions et contrôles du compte sont sur la page complète.',
     'admin.workspace.open': 'Ouvrir la page complète',
+    'admin.nav.personal_data': 'Données personnelles',
+    'admin.section.personal_data.title': 'Données personnelles',
+    'admin.section.personal_data.subtitle':
+        'Demandes de copie ou de suppression des données personnelles, et ce que Rozine conserve',
+    'admin.section.personal_data.search':
+        'Rechercher par référence, nom ou e-mail…',
+    'admin.permission.personal_data.handle':
+        'Traiter les demandes sur les données personnelles',
+    'admin.permission_detail.personal_data.handle':
+        'Remettre une copie des données d’une personne, les supprimer lorsque la conservation le permet, ou refuser avec un motif.',
+    'admin.personal_data.kind.export': 'Copie des données',
+    'admin.personal_data.kind.erasure': 'Suppression',
+    'admin.personal_data.status.received': 'En attente',
+    'admin.personal_data.status.ready': 'Copie remise',
+    'admin.personal_data.status.erased': 'Supprimées',
+    'admin.personal_data.status.refused': 'Refusée',
+    'admin.personal_data.due': 'Répondre avant le {time}',
+    'admin.personal_data.overdue': 'En retard depuis le {time}',
+    'admin.personal_data.answered': 'Traitée',
+    'admin.personal_data.open': 'Ouvrir',
+    'admin.personal_data.open_named': 'Ouvrir la demande {reference}',
+    'admin.personal_data.log.title':
+        'Enregistrer une demande faite hors de l’application',
+    'admin.personal_data.log.hint':
+        'Quand une personne demande par e-mail, téléphone ou courrier, enregistrez-la ici pour lancer le délai de 30 jours. Vérifiez d’abord son identité.',
+    'admin.personal_data.log.email': 'E-mail de connexion',
+    'admin.personal_data.log.kind': 'Elle demande',
+    'admin.personal_data.log.note': 'Note (facultatif)',
+    'admin.personal_data.log.note_placeholder':
+        'Comment et quand elle a demandé, avec ses mots…',
+    'admin.personal_data.log.send': 'Enregistrer la demande',
+    'admin.personal_data.release.start': 'Remettre la copie',
+    'admin.personal_data.release.title': 'Remettre cette copie à la personne ?',
+    'admin.personal_data.release.body':
+        'Téléchargez-la et vérifiez-la d’abord. Une fois remise, la personne peut la télécharger depuis ses paramètres de profil pendant 7 jours, et nous lui envoyons un e-mail.',
+    'admin.personal_data.release.confirm': 'Remettre la copie',
+    'admin.personal_data.erase.start': 'Supprimer ses données',
+    'admin.personal_data.erase.title':
+        'Supprimer les données de cette personne ?',
+    'admin.personal_data.erase.body':
+        'Le compte est fermé et son nom, ses identifiants de connexion, ses appareils, ses préférences et ses inscriptions à la liste d’attente sont effacés. C’est irréversible. Les dossiers d’identité, d’argent, d’investissement, de consentement et de réclamation restent verrouillés jusqu’à la fin de leur conservation.',
+    'admin.personal_data.erase.confirm': 'Supprimer les données',
+    'admin.personal_data.refuse.start': 'Refuser avec un motif',
+    'admin.personal_data.refuse.title': 'Refuser cette demande',
+    'admin.personal_data.refuse.body':
+        'Ce motif est envoyé par e-mail à la personne ; écrivez-le à son intention.',
+    'admin.personal_data.refuse.placeholder':
+        'Pourquoi ce n’est pas possible, et ce qu’elle peut faire ensuite…',
+    'admin.personal_data.refuse.confirm': 'Refuser la demande',
+    'admin.personal_data.outcome': 'Réponse',
+    'admin.personal_data.answered_by': 'Traitée par {actor} · {time}',
+    'admin.personal_data.erased_list': 'Effacé : {categories}.',
+    'admin.personal_data.kept_list': 'Conservé jusqu’au {time} : {categories}.',
+    'admin.personal_data.drawer':
+        'Demande sur les données personnelles {reference}',
+    'admin.personal_data.closed': 'Compte fermé',
+    'admin.personal_data.logged_by': 'Enregistrée par {actor} · {time}',
+    'admin.personal_data.received_in_app':
+        'Demandée dans l’application · {time}',
+    'admin.personal_data.copy': 'Télécharger la copie (JSON)',
+    'admin.personal_data.blockers':
+        'La suppression attend que ces points soient réglés (tels que la personne les voit) :',
+    'admin.personal_data.stats.open': 'En attente',
+    'admin.personal_data.stats.overdue': 'Au-delà de 30 jours',
+    'admin.personal_data.stats.answered': 'Traitées',
+    'admin.personal_data.title': 'Demandes',
+    'admin.personal_data.caption':
+        'La loi N° 058/2021 donne à chacun le droit d’obtenir une copie de ses données et leur suppression. Répondez à chaque demande sous {days} jours.',
+    'admin.personal_data.table': 'Demandes sur les données personnelles',
+    'admin.personal_data.empty_title': 'Aucune demande',
+    'admin.personal_data.empty_body':
+        'Les demandes envoyées depuis les paramètres de profil, et celles que vous enregistrez, apparaissent ici.',
+    'admin.personal_data.col.reference': 'Référence',
+    'admin.personal_data.col.kind': 'Demande',
+    'admin.personal_data.col.status': 'Statut',
+    'admin.personal_data.col.clock': 'Délai',
+    'admin.personal_data.col.open': 'Demande',
+    'admin.personal_data.inventory.title': 'Inventaire des données',
+    'admin.personal_data.inventory.caption':
+        'Ce que Rozine conserve sur une personne, où, pourquoi et combien de temps. Les dossiers conservés restent {years} ans après la fermeture du compte (proposition ; la Conformité confirme avec un juriste).',
+    'admin.personal_data.inventory.what': 'Quoi et où',
+    'admin.personal_data.inventory.why': 'Pourquoi nous les conservons',
+    'admin.personal_data.inventory.how_long': 'À la suppression',
+    'admin.personal_data.retention.erase': 'Effacé',
+    'admin.personal_data.retention.keep':
+        'Conservé {years} ans après la fermeture',
+    'admin.personal_data.category.account': 'Profil du compte',
+    'admin.personal_data.category.security': 'Connexion et appareils',
+    'admin.personal_data.category.preferences': 'Préférences',
+    'admin.personal_data.category.waitlist':
+        'Inscriptions à la liste d’attente',
+    'admin.personal_data.category.identity': 'Vérifications d’identité',
+    'admin.personal_data.category.money': 'Portefeuille et paiements',
+    'admin.personal_data.category.investments': 'Investissements',
+    'admin.personal_data.category.roles': 'Rôles et candidatures',
+    'admin.personal_data.category.consents': 'Consentements et accusés',
+    'admin.personal_data.category.messages': 'Réclamations et avis',
+    'admin.personal_data.category.activity': 'Activité du compte',
+    'admin.personal_data.category_why.account':
+        'Nom et e-mail pour gérer le compte et contacter la personne.',
+    'admin.personal_data.category_why.security':
+        'Sessions, appareils, clés d’accès et jetons qui sécurisent la connexion.',
+    'admin.personal_data.category_why.preferences':
+        'Pages enregistrées dans l’application et choix des alertes de proximité.',
+    'admin.personal_data.category_why.waitlist':
+        'Intérêt enregistré par la personne avant le lancement.',
+    'admin.personal_data.category_why.identity':
+        'Réponses KYC, pièces d’identité et filtrage des listes exigés par les règles anti-blanchiment.',
+    'admin.personal_data.category_why.money':
+        'Portefeuille, moyens de paiement, dépôts et grand livre : dossiers financiers exigés par la loi.',
+    'admin.personal_data.category_why.investments':
+        'Engagements, titres détenus et investissement automatique : dossiers du marché des capitaux.',
+    'admin.personal_data.category_why.roles':
+        'Rôles d’investisseur, d’entreprise et d’Audit Partner, candidatures et licences.',
+    'admin.personal_data.category_why.consents':
+        'Preuve des conditions, avertissements de risque et alertes acceptés.',
+    'admin.personal_data.category_why.messages':
+        'Réclamations et messages envoyés à la personne, que la CMA peut demander à voir.',
+    'admin.personal_data.category_why.activity':
+        'La piste d’audit des changements du compte.',
+    'settings.personal_data.title': 'Vos données personnelles',
+    'settings.personal_data.description':
+        'Demandez une copie de tout ce que Rozine conserve sur vous, ou sa suppression. Nous répondons sous 30 jours.',
+    'settings.personal_data.export': 'Demander une copie de mes données',
+    'settings.personal_data.download': 'Télécharger mes données',
+    'settings.personal_data.erasure': 'Demander la suppression de mes données',
+    'settings.personal_data.erasure_title':
+        'Nous demander de supprimer vos données ?',
+    'settings.personal_data.erasure_description':
+        'La Conformité ferme votre compte et supprime votre nom, vos identifiants, vos appareils et vos préférences dès que plus rien n’y est en cours. La loi nous oblige à conserver les dossiers d’identité, d’argent et d’investissement, les consentements et les réclamations 10 ans après la fermeture. Saisissez votre mot de passe pour envoyer la demande.',
+    'settings.personal_data.erasure_submit':
+        'Envoyer la demande de suppression',
+    'settings.personal_data.list': 'Vos demandes',
+    'settings.personal_data.kind.export': 'Copie de vos données',
+    'settings.personal_data.kind.erasure': 'Suppression de vos données',
+    'settings.personal_data.status.received':
+        'Reçue. Nous répondrons avant le {date}.',
+    'settings.personal_data.status.ready':
+        'Prête. Téléchargez-la jusqu’au {date}.',
+    'settings.personal_data.status.erased':
+        'Fait. Les dossiers exigés par la loi sont conservés jusqu’au {date}.',
+    'settings.personal_data.status.refused':
+        'Nous n’avons pas pu traiter cette demande :',
 };
 
 export default fr;

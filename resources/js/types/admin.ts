@@ -79,6 +79,7 @@ export type AdminOptionalSection =
     | 'map_perks'
     | 'raise_flow'
     | 'sandbox_measures'
+    | 'personal_data'
     | 'access_requests'
     | 'users'
     | 'institutions'
@@ -3366,6 +3367,88 @@ export type SandboxMeasure = {
     /** The span the value covers, shown under the measure's name. */
     window: 'weeks_12' | 'all_time' | 'now' | 'days_30';
     trend: { week_start: string; value: number | null }[];
+};
+
+/** What a personal-data request asks for (BRS v4.2 OD-33): a copy, or deletion. */
+export type PersonalDataKind = 'export' | 'erasure';
+
+/** Where a personal-data request stands: waiting, copy released, data deleted, or refused. */
+export type PersonalDataStatus = 'received' | 'ready' | 'erased' | 'refused';
+
+/** The categories of the personal-data inventory, as the server names them. */
+export type PersonalDataCategoryKey =
+    | 'account'
+    | 'security'
+    | 'preferences'
+    | 'waitlist'
+    | 'identity'
+    | 'money'
+    | 'investments'
+    | 'roles'
+    | 'consents'
+    | 'messages'
+    | 'activity';
+
+/** One inventory category: where it is kept, and whether a deletion erases it or the law keeps it. */
+export type PersonalDataCategory = {
+    key: PersonalDataCategoryKey;
+    where: string[];
+    on_erase: 'erase' | 'keep';
+    retention: 'until_erased' | 'after_closure';
+};
+
+export type PersonalDataRow = {
+    id: string;
+    reference: string;
+    kind: PersonalDataKind;
+    status: PersonalDataStatus;
+    person: string;
+    received_at: string;
+    due_at: string;
+    overdue: boolean;
+    link: RouteLink;
+};
+
+export type PersonalDataDetail = {
+    id: string;
+    reference: string;
+    kind: PersonalDataKind;
+    channel: 'in_app' | 'staff';
+    status: PersonalDataStatus;
+    person: { user_id: number; name: string; email: string; closed: boolean };
+    note: string | null;
+    logged_by: string | null;
+    received_at: string;
+    due_at: string;
+    overdue: boolean;
+    answered_at: string | null;
+    answered_by: string | null;
+    reason: string | null;
+    kept_until: string | null;
+    erased: PersonalDataCategoryKey[];
+    kept: PersonalDataCategoryKey[];
+    /** What still keeps a deletion from running, in the account-closure codes. */
+    blockers: { code: string; role: string }[];
+    close: RouteLink;
+    copy: RouteLink;
+    complete: RouteAction | null;
+    refuse: RouteAction | null;
+};
+
+/** Admin › Personal data (BRS v4.2 OD-33): requests for a copy or deletion, and the data inventory. */
+export type AdminPersonalDataProps = AdminFrameShellProps & {
+    contract_version: 'staff-personal-data-v1';
+    staff_access_version: 'staff-access-v1';
+    server_time: string;
+    allowed_actions: never[];
+    search: string;
+    stats: { key: 'open' | 'overdue' | 'answered'; value: StatValue }[];
+    requests: PersonalDataRow[];
+    request: PersonalDataDetail | null;
+    inventory: PersonalDataCategory[];
+    retention_years: number;
+    answer_days: number;
+    log: RouteAction;
 };
 
 /** Admin › Sandbox measures (BRS v4.1 ADM-R12); the CMA supervisor seat sees it read-only. */

@@ -53,6 +53,8 @@ class StaffNavigationResource extends JsonResource
         'audits' => ['permission' => 'audit.reports.view', 'route' => 'staff.audits.index'],
         'reports' => ['permission' => 'audit.reports.view', 'route' => 'staff.reports.index'],
         'complaints' => ['permission' => 'complaints.answer', 'route' => 'staff.complaints.index'],
+        // BRS v4.2 OD-33: personal-data copy and deletion requests, with the data inventory.
+        'personal_data' => ['permission' => 'personal_data.handle', 'route' => 'staff.personal-data.index'],
         'system_health' => ['permission' => 'health.view', 'route' => 'staff.system-health.index'],
         // BRS v4.1 ADM-R13: map, nearby alerts and perks, with the market's other figures.
         'map_perks' => ['permission' => 'primary.view', 'route' => 'staff.map-perks.index'],

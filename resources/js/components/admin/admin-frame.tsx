@@ -143,6 +143,13 @@ const GLYPHS: Record<AdminFrameSection, ReactNode> = {
             strokeLinejoin="round"
         />
     ),
+    personal_data: (
+        <>
+            <rect x="5" y="10" width="14" height="10" rx="2.2" />
+            <path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" strokeLinecap="round" />
+            <path d="M12 14v2.5" strokeLinecap="round" />
+        </>
+    ),
     sandbox_measures: (
         <>
             <path d="M4 20h16" strokeLinecap="round" />
@@ -360,7 +367,14 @@ const GROUPS: {
     { group: null, items: ['today'] },
     {
         group: 'operations',
-        items: ['applications', 'audits', 'reports', 'risk', 'compliance'],
+        items: [
+            'applications',
+            'audits',
+            'reports',
+            'risk',
+            'compliance',
+            'personal_data',
+        ],
     },
     {
         group: 'people',
