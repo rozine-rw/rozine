@@ -1001,10 +1001,10 @@
         "resources/js/pages/welcome.tsx"
     ],
     "counts": {
-        "totalTrackedSources": 971,
+        "totalTrackedSources": 970,
         "generated": 437,
         "declarationOnly": 24,
-        "authoredExecutable": 510
+        "authoredExecutable": 509
     },
-    "coverageSetSha256": "10c4816be493ea8de153d439edece360d429b468a540c833cbb7a90e84915e47"
+    "coverageSetSha256": "b9b969cb3982678fda7e0e3a0c810704158cdbac773e8ee3bc00543cb27bc9ec"
 }
