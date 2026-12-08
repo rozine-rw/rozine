@@ -150,6 +150,12 @@ describe('App Control pause switches (BRS v4.2 OD-30)', () => {
                                 method: 'post',
                             },
                         }),
+                        pauseOf({
+                            pause_id: '01jx5b3m2k4q6r8t0v2w4y6z8g',
+                            switch: 'business',
+                            business_id: '01jx5b3m2k4q6r8t0v2w4y6z8h',
+                            business_name: null,
+                        }),
                     ],
                     history: [
                         {
