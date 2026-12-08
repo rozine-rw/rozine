@@ -165,6 +165,8 @@ it('rejects a retained quote whose investor rate is not two points under the bus
     $retained = $release->payload;
     $retained['binding'] = $publication['binding'];
     corruptPrimarySource($release, $retained);
+    $reservation = BusinessExposureReservation::query()->whereKey($this->campaign->exposure_reservation_id)->firstOrFail();
+    corruptPrimarySource($reservation, [...$reservation->payload, 'quote_sha256' => $quote->sha256]);
     expect(fn () => $this->source->lock($this->campaign->id))->toThrow(RuntimeException::class, 'APPLICATION_QUOTE_INTEGRITY_FAILED');
 })->with(['9.0', '10.0']);
 
