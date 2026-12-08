@@ -197,7 +197,7 @@ it('refuses malformed, closed, staff and repeated requests without recording ano
         ->and(PersonalDataRequestOutcome::query()->count())->toBe(0);
 });
 
-it('writes the answer e-mail for each outcome', function (string $outcome, string $subject): void {
+it('writes the answer e-mail for each outcome', /** @param 'ready'|'erased'|'refused' $outcome */ function (string $outcome, string $subject): void {
     $mail = (new PersonalDataAnswered($outcome, 'PD-TEST', 'https://example.test/profile', now()->toImmutable()->addDays(7), $outcome === 'refused' ? 'Not enough detail.' : null))
         ->toMail(new AnonymousNotifiable);
 
