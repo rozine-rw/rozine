@@ -27,7 +27,7 @@ use Brick\Math\BigDecimal;
  */
 final class GetInvestorDeals
 {
-    public const array SORTS = ['all', 'top_interest', 'top_rated', 'top_picks', 'in_cart'];
+    public const array SORTS = ['all', 'top_interest', 'top_rated', 'top_picks'];
 
     public function __construct(private GetInvestorViewer $viewer, private InvestorDealCatalogue $catalogue, private PartyNotices $notices,
         private InvestorCart $cart, private BusinessProspectuses $prospectuses, private InvestorCheckoutFacts $facts) {}
@@ -45,9 +45,7 @@ final class GetInvestorDeals
         $names = array_values(array_unique(array_map(fn (array $deal): string => (string) $deal['industry'], $all)));
         sort($names, SORT_STRING);
         $industry = in_array($industry, $names, true) ? $industry : null;
-        $cart = $viewer['cart'] ?? [];
-        $deals = self::sorted(array_values(array_filter($all, fn (array $deal): bool => ($industry === null || $deal['industry'] === $industry)
-            && ($sort !== 'in_cart' || in_array($deal['campaign_id'], $cart, true)))), $sort);
+        $deals = self::sorted(array_values(array_filter($all, fn (array $deal): bool => $industry === null || $deal['industry'] === $industry)), $sort);
         $focusId = $query['deal'] ?? ($deals[0]['campaign_id'] ?? null);
 
         return [...$viewer, 'sort' => $sort, 'industry' => $industry,
@@ -117,15 +115,15 @@ final class GetInvestorDeals
 
     /**
      * Newest first unless asked otherwise: most filled, highest rated, or the design's Top Picks,
-     * the best rating weighted by the interest rate. Ties keep that order. In cart keeps the
-     * newest-first order of the deals already filtered to the cart.
+     * the best rating weighted by the interest rate. Ties keep that order. There is no In cart sort:
+     * BRS v4.2 INV-R02 removed the cart.
      *
      * @param  list<array<string, mixed>>  $deals
      * @return list<array<string, mixed>>
      */
     private static function sorted(array $deals, string $sort): array
     {
-        if ($sort === 'all' || $sort === 'in_cart') {
+        if ($sort === 'all') {
             return $deals;
         }
         $metric = match ($sort) {

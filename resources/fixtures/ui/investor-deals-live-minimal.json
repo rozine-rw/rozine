@@ -25,14 +25,6 @@
                     "url": "/investor/deals",
                     "method": "get"
                 }
-            },
-            {
-                "key": "in_cart",
-                "active": false,
-                "link": {
-                    "url": "/investor/deals",
-                    "method": "get"
-                }
             }
         ],
         "industries": [

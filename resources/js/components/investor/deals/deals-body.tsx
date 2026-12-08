@@ -17,12 +17,7 @@ import {
     DeskTopBar,
     PhoneTopBar,
 } from '@/components/investor/deals/deal-top-bar';
-import {
-    canReserve,
-    CartToggle,
-    InvestBar,
-} from '@/components/investor/deals/invest-bar';
-import type { CartToggleState } from '@/components/investor/deals/invest-bar';
+import { canReserve, InvestBar } from '@/components/investor/deals/invest-bar';
 import { useQuotedUnits } from '@/components/investor/deals/use-quote';
 import { useAcademyNudge } from '@/components/investor/profile/academy';
 import { Icon } from '@/components/rozine/icon';
@@ -141,7 +136,7 @@ export function DealsBody({ overlay, perk, ...props }: DealsBodyProps) {
     const academy = useAcademyNudge();
     const [nudgeFront, setNudgeFront] = useState(false);
     const [nudgeLater, setNudgeLater] = useState(false);
-    // A cart removal can shorten or reorder the deck while this component stays mounted.
+    // A refreshed deck can be shorter or reordered while this component stays mounted.
     const index = Math.max(
         0,
         props.deals.findIndex((deal) => deal.campaign_id === selected),
@@ -173,7 +168,7 @@ export function DealsBody({ overlay, perk, ...props }: DealsBodyProps) {
         setSelected(target.campaign_id);
         quoted.resetUnits();
         // The deck route honors ?deal; a detail or checkout route is bound to its path campaign.
-        // Refresh the complete contract together, including campaign-bound cart and checkout URLs.
+        // Refresh the complete contract together, including the campaign-bound checkout URL.
         router.visit(withQuery(destination, { deal: target.campaign_id }), {
             preserveState: true,
             preserveScroll: true,
@@ -228,25 +223,8 @@ export function DealsBody({ overlay, perk, ...props }: DealsBodyProps) {
               })
             : null;
 
-    /* Like checkout, the cart command is the focused deal's; another card in front waits for it. */
-    const inCart =
-        current !== null &&
-        props.cart !== null &&
-        props.cart.campaign_ids.includes(current.campaign_id);
     const focused =
         current !== null && props.focus?.campaign_id === current.campaign_id;
-    const cart: CartToggleState | null =
-        props.cart === null
-            ? null
-            : {
-                  inCart,
-                  action: !focused
-                      ? null
-                      : inCart
-                        ? props.cart.remove
-                        : props.cart.add,
-                  identityRevision: props.identity_context_revision,
-              };
 
     const bar = (size: 'phone' | 'desk') =>
         current !== null && (
@@ -259,6 +237,7 @@ export function DealsBody({ overlay, perk, ...props }: DealsBodyProps) {
                 quoting={quoted.quoting}
                 gate={props.gate}
                 checkout={checkout}
+                serverTime={props.server_time}
                 size={size}
             />
         );
@@ -297,16 +276,6 @@ export function DealsBody({ overlay, perk, ...props }: DealsBodyProps) {
                                             setNudgeLater(true);
                                             setNudgeFront(false);
                                         }}
-                                    />
-                                )
-                            }
-                            cart={
-                                cart !== null && (
-                                    <CartToggle
-                                        deal={current}
-                                        cart={cart}
-                                        units={quoted.units}
-                                        size="card"
                                     />
                                 )
                             }
@@ -378,8 +347,6 @@ export function DealsBody({ overlay, perk, ...props }: DealsBodyProps) {
                                     key={props.focus.campaign_id}
                                     deal={props.focus}
                                     serverTime={props.server_time}
-                                    cart={cart}
-                                    units={quoted.units}
                                     perk={
                                         perk?.campaignId ===
                                         props.focus.campaign_id
