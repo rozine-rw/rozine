@@ -128,8 +128,27 @@ export function unquotedGetBack(
     );
 }
 
+/**
+ * What the Invest panel reads of a note: the same on its Deals card, its deal page and its map pin
+ * card (BRS v4.2 INV-R02, MAP-R03).
+ */
+export type InvestPanelDeal = Pick<
+    C3DealCard,
+    | 'name'
+    | 'lifecycle'
+    | 'restriction'
+    | 'unit_price'
+    | 'rate_pct'
+    | 'term_months'
+    | 'funded_pct'
+> & {
+    units: Pick<C3DealCard['units'], 'available'>;
+    clock: Pick<C3DealCard['clock'], 'starts_at'>;
+    links: { prospectus?: RouteLink | null };
+};
+
 type InvestBarProps = {
-    deal: C3DealCard;
+    deal: InvestPanelDeal;
     /** The server's quote for this deal, or null while it is not the focused one. */
     quote: PrimaryQuote | null;
     /** The Investor's own limit in this raise, or null while unknown (QA #832). */
@@ -145,6 +164,8 @@ type InvestBarProps = {
     /** The server clock the manual-window countdown runs against. */
     serverTime: string;
     size: 'phone' | 'desk';
+    /** Called as Invest opens checkout, such as the map recording its use (ADM-R13). */
+    onInvest?: () => void;
 };
 
 /**
@@ -165,6 +186,7 @@ export function InvestBar({
     checkout,
     serverTime,
     size,
+    onInvest,
 }: InvestBarProps) {
     const { t } = useTranslation();
     const manual = useManualWindow(deal.clock.starts_at, serverTime);
@@ -446,7 +468,11 @@ export function InvestBar({
                         {investLabel}
                     </button>
                 ) : (
-                    <Link href={checkout} className={investClass}>
+                    <Link
+                        href={checkout}
+                        className={investClass}
+                        onClick={onInvest}
+                    >
                         {investLabel}
                     </Link>
                 )}

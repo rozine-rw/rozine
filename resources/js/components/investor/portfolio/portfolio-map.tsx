@@ -1,6 +1,7 @@
 import { Link, router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
-import { useTimeLeft } from '@/components/investor/deals/time-left';
+import { InvestBar } from '@/components/investor/deals/invest-bar';
+import type { InvestPanelDeal } from '@/components/investor/deals/invest-bar';
 import { RATING_STYLE } from '@/components/investor/tokens';
 import { useTranslation } from '@/hooks/use-translation';
 import {
@@ -16,6 +17,7 @@ import type {
     MapPinKind,
 } from '@/lib/investor/map-clusters';
 
+import { withQuery } from '@/lib/investor/links';
 import { recordMapUsage } from '@/lib/investor/nearby-alerts';
 import { formatDate, formatRwf } from '@/lib/rozine/format';
 import { cn } from '@/lib/utils';
@@ -171,71 +173,70 @@ function Cluster({ count, onOpen }: { count: number; onOpen: () => void }) {
     );
 }
 
-/** What the Investor raising card shows: rate, term, % filled and time left, then Invest (MAP-R03). */
+/**
+ * A raising business's pin card (BRS v4.2 MAP-R03): the same Invest panel as Deals (INV-R02) —
+ * units dial, amount, return %, get-back, term, % filled, time left in the manual window and Invest,
+ * then the prospectus link and the short risk warning — opening the same single-note checkout
+ * (INV-R03). A business the Investor already holds shows "Invest in the new raise" first, which
+ * opens the same panel.
+ */
 function RaisingPanel({
     raising,
+    name,
     held,
     serverTime,
 }: {
     raising: NonNullable<PortfolioMapBusiness['raising']>;
+    name: string;
     held: boolean;
     serverTime: string;
 }) {
     const { t } = useTranslation();
-    const left = useTimeLeft(raising.expires_at, serverTime);
+    const [open, setOpen] = useState(!held);
+    const [units, setUnits] = useState(1);
+    const deal: InvestPanelDeal = {
+        name,
+        lifecycle: raising.lifecycle,
+        restriction: raising.restriction,
+        unit_price: raising.unit_price,
+        rate_pct: raising.rate_pct,
+        term_months: raising.term_months,
+        funded_pct: raising.funded_pct,
+        units: { available: raising.units_available },
+        clock: { starts_at: raising.starts_at },
+        links: { prospectus: raising.prospectus },
+    };
+
+    if (!open) {
+        return (
+            <div className="mt-3 border-t border-rz-hairline pt-3">
+                <button
+                    type="button"
+                    onClick={() => setOpen(true)}
+                    className="w-full rounded-xl bg-rz-accent-fill px-5 py-2.5 text-[13.5px] font-semibold text-white"
+                >
+                    {t('investor.map.invest_again')}
+                </button>
+            </div>
+        );
+    }
 
     return (
-        <div className="mt-3 border-t border-rz-hairline pt-3">
-            <dl className="grid grid-cols-4 gap-2 text-center">
-                {[
-                    [t('investor.map.rate'), `${raising.rate_pct}%`],
-                    [
-                        t('investor.map.term'),
-                        t('investor.map.months', {
-                            count: raising.term_months,
-                        }),
-                    ],
-                    [t('investor.map.filled'), `${raising.funded_pct}%`],
-                    [t('investor.map.time_left'), left.label],
-                ].map(([label, value]) => (
-                    <div key={label}>
-                        <dt className="text-[10px] font-bold tracking-[.05em] text-rz-secondary uppercase">
-                            {label}
-                        </dt>
-                        <dd className="mt-0.5 text-[13.5px] font-semibold text-rz-ink">
-                            {value}
-                        </dd>
-                    </div>
-                ))}
-            </dl>
-            <div className="mt-3 flex items-center justify-between gap-3">
-                <Link
-                    href={raising.prospectus}
-                    className="text-[12.5px] font-semibold text-rz-accent-app-text underline-offset-2 hover:underline"
-                >
-                    {t('investor.map.prospectus')}
-                </Link>
-                <Link
-                    href={raising.link}
-                    onClick={() =>
-                        recordMapUsage(
-                            mapUsage.url(),
-                            'deal',
-                            raising.campaign_id,
-                        )
-                    }
-                    className="rounded-xl bg-rz-accent-fill px-5 py-2.5 text-[13.5px] font-semibold text-white"
-                >
-                    {t(
-                        held
-                            ? 'investor.map.invest_again'
-                            : 'investor.map.invest',
-                    )}
-                </Link>
-            </div>
-            <p className="mt-2 text-[11px] leading-snug text-rz-secondary">
-                {t('legal.risk_warning')}
-            </p>
+        <div className="-mx-2 mt-1">
+            <InvestBar
+                deal={deal}
+                quote={null}
+                units={units}
+                onUnits={setUnits}
+                quoting={false}
+                gate={{ status: 'eligible' }}
+                checkout={withQuery(raising.checkout, { units })}
+                serverTime={serverTime}
+                size="phone"
+                onInvest={() =>
+                    recordMapUsage(mapUsage.url(), 'deal', raising.campaign_id)
+                }
+            />
         </div>
     );
 }
@@ -351,6 +352,7 @@ function PinCard({
             {business.raising !== null && (
                 <RaisingPanel
                     raising={business.raising}
+                    name={business.name}
                     held={held !== null}
                     serverTime={serverTime}
                 />
