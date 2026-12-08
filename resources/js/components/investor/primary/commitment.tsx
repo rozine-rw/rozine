@@ -158,6 +158,12 @@ export function disclosureRow(
 export function CommitmentCard({ commitment }: { commitment: Commitment }) {
     const { t, locale } = useTranslation();
     const feeCharged = chargesEarningsFee(commitment.terms.earnings_fee);
+    // Within its 12-hour cooling-off a commitment can be withdrawn at any fill (QA #1055, INV-R08).
+    // The server sends its end only while it still runs.
+    const coolingUntil =
+        commitmentStatus(commitment) === 'confirmed'
+            ? (commitment.cooling_off_until ?? null)
+            : null;
     const rows: [string, string][] = [
         [
             t('investor.primary.units'),
@@ -198,14 +204,18 @@ export function CommitmentCard({ commitment }: { commitment: Commitment }) {
                 <CommitmentStatus commitment={commitment} />
             </div>
             <p className="mt-1 text-xs leading-[1.5] text-rz-secondary">
-                {t(
-                    `investor.primary.status_body.${commitmentStatus(commitment)}`,
-                    {
-                        by: t(
-                            `investor.primary.cancelled_by.${commitment.cancelled_by ?? 'none'}`,
-                        ),
-                    },
-                )}
+                {coolingUntil !== null
+                    ? t('investor.primary.status_body.confirmed_cooling', {
+                          until: formatDateTime(coolingUntil, locale),
+                      })
+                    : t(
+                          `investor.primary.status_body.${commitmentStatus(commitment)}`,
+                          {
+                              by: t(
+                                  `investor.primary.cancelled_by.${commitment.cancelled_by ?? 'none'}`,
+                              ),
+                          },
+                      )}
             </p>
             <dl className="mt-3 rounded-xl border border-rz-border bg-rz-surface px-3 py-1">
                 {rows.map(([label, value], index) => (

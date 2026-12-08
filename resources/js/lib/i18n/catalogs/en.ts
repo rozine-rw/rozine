@@ -9621,6 +9621,8 @@ const en = {
     'investor.primary.status.cancelled': 'Cancelled — refunded',
     'investor.primary.status.expired': "Didn't fill — refunded",
     'investor.primary.status.failed_closing': 'Closed — refunded',
+    'investor.primary.status_body.confirmed_cooling':
+        "The raise is still open. You can withdraw this commitment for a full refund until {until}, the end of its 12-hour cooling-off, and after that while the raise is below 100%. If the raise doesn't fill, your money comes back to your wallet.",
     'investor.primary.status_body.confirmed':
         "The raise is still open. You can withdraw this commitment for a full refund until the raise reaches 100%. If the raise doesn't fill, your money comes back to your wallet.",
     'investor.primary.status_body.awaiting_disbursement':

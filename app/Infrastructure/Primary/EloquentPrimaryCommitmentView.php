@@ -78,6 +78,8 @@ final readonly class EloquentPrimaryCommitmentView implements PrimaryCommitmentV
             default => 'confirmed',
         };
         $inFlight = $state === 'funded' ? $this->disbursements->inFlight($facts['campaign_id']) : null;
+        $coolingFrom = $this->standbyPlacedAt($facts['reservation_id']) ?? (string) $confirmation['confirmed_at'];
+        $coolingUntil = CarbonImmutable::parse($coolingFrom)->addHours(PrimaryReservations::COOLING_OFF_HOURS);
 
         return ['identity_context_revision' => $context, 'commitment' => ['id' => $commitmentId, 'revision' => $facts['revision'],
             'campaign_id' => $facts['campaign_id'], 'reservation_id' => $facts['reservation_id'], 'deal_name' => $campaign['business'],
@@ -93,8 +95,9 @@ final readonly class EloquentPrimaryCommitmentView implements PrimaryCommitmentV
             'refund' => $refund === null ? $returned : $this->receipt($refund, $refund['operation_id'], 'RZF-', $refund['recorded_at'],
                 ['currency' => 'RWF', 'amount' => $facts['principal']['amount']], $units, (string) $refund['result']['policy_version'], null),
             'holding' => $holding === null ? null : ['id' => $holding['id']],
-            'allowed_actions' => $state === 'confirmed' && $campaign['closure'] === null && $this->raising($facts['campaign_id'],
-                $this->standbyPlacedAt($facts['reservation_id']) ?? (string) $confirmation['confirmed_at']) ? ['primary.cancel'] : []]];
+            // Its 12-hour cooling-off (BRS v4.1 INV-R08), only while it runs: withdrawable until then at any fill.
+            'cooling_off_until' => $state === 'confirmed' && $coolingUntil->isFuture() ? $coolingUntil->utc()->toIso8601String() : null,
+            'allowed_actions' => $state === 'confirmed' && $campaign['closure'] === null && $this->raising($facts['campaign_id'], $coolingFrom) ? ['primary.cancel'] : []]];
     }
 
     /** When the standby this purchase used was placed: its cooling-off counts from then (BRS v4.1 INV-R08, INV-R11). */

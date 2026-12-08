@@ -9974,6 +9974,8 @@ const rw: Catalog = {
     'investor.primary.status.cancelled': 'Byahagaritswe — byasubijwe',
     'investor.primary.status.expired': 'Ntibyuzuye — byasubijwe',
     'investor.primary.status.failed_closing': 'Byafunzwe — byasubijwe',
+    'investor.primary.status_body.confirmed_cooling':
+        'Gukusanya amafaranga biracyakomeje. Ushobora gukuraho iki cyemezo ugasubizwa amafaranga yose kugeza {until}, igihe amasaha 12 yo kwisubiraho arangirira, na nyuma yaho mu gihe gukusanya bitarageza kuri 100%. Niba gukusanya bitageze ku ntego, amafaranga yawe asubira mu gikapu cyawe.',
     'investor.primary.status_body.confirmed':
         'Gukusanya amafaranga biracyakomeje. Ushobora gukuraho iki cyemezo ugasubizwa amafaranga yose kugeza igihe gukusanya bigeze kuri 100%. Niba gukusanya bitageze ku ntego, amafaranga yawe asubira mu gikapu cyawe.',
     'investor.primary.status_body.awaiting_disbursement':

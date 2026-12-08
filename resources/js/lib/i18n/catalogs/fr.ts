@@ -10015,6 +10015,8 @@ const fr: Catalog = {
     'investor.primary.status.cancelled': 'Annulé — remboursé',
     'investor.primary.status.expired': 'Non rempli — remboursé',
     'investor.primary.status.failed_closing': 'Clôturé — remboursé',
+    'investor.primary.status_body.confirmed_cooling':
+        'La levée est toujours ouverte. Vous pouvez retirer cet engagement avec un remboursement intégral jusqu’au {until}, fin de son délai de réflexion de 12 heures, puis tant que la levée n’a pas atteint 100 %. Si la levée n’aboutit pas, votre argent revient dans votre portefeuille.',
     'investor.primary.status_body.confirmed':
         'La levée est toujours ouverte. Vous pouvez retirer cet engagement avec un remboursement intégral tant que la levée n’a pas atteint 100 %. Si la levée n’aboutit pas, votre argent revient dans votre portefeuille.',
     'investor.primary.status_body.awaiting_disbursement':

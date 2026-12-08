@@ -120,6 +120,30 @@ describe('Commitment', () => {
         ).not.toBeInTheDocument();
     });
 
+    it('says when the 12-hour cooling-off ends while it runs (QA #1055, INV-R08)', () => {
+        const page = props();
+        const until = new Date(Date.now() + 6 * 3600 * 1000);
+
+        page.commitment!.cooling_off_until = until.toISOString();
+        render(<InvestorCommitment {...page} />);
+
+        expect(document.body).toHaveTextContent(
+            'the end of its 12-hour cooling-off',
+        );
+        expect(document.body).not.toHaveTextContent(
+            'for a full refund until the raise reaches 100%',
+        );
+    });
+
+    it('drops the cooling-off line once it has ended', () => {
+        const page = props();
+
+        page.commitment!.cooling_off_until = null;
+        render(<InvestorCommitment {...page} />);
+
+        expect(document.body).not.toHaveTextContent('cooling-off');
+    });
+
     it('names the disclosure by its date rather than its id (#593)', () => {
         const page = props();
 
