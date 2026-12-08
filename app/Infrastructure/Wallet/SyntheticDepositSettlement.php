@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Infrastructure\Wallet;
 
 use App\Application\Environment\EnvironmentIsolation;
+use App\Application\Payments\DeliberatePaymentFailures;
+use App\Application\Payments\PaymentMovement;
 use App\Application\Wallet\ApplyBusinessProviderOutcome;
 use App\Application\Wallet\ApplyBusinessWithdrawalOutcome;
 use App\Application\Wallet\ApplyProviderOutcome;
@@ -37,7 +39,8 @@ use Throwable;
  * The UAT settlement of synthetic deposits and withdrawals. Each event is derived from its record
  * alone (its id, reference, amount and recording time), so every attempt signs the same message: the
  * outcome stores apply it once and replay it after that. A deposit paid from, or a withdrawal paid
- * to, the Investor's declining test number fails; every other one, a Business's included, succeeds.
+ * to, the Investor's declining test number fails, and so does one the test payment provider fails on
+ * purpose (BRS v4.2 OD-34); every other one, a Business's included, succeeds.
  */
 final class SyntheticDepositSettlement implements SyntheticSettlement
 {
@@ -100,15 +103,20 @@ final class SyntheticDepositSettlement implements SyntheticSettlement
         if ($this->allowance !== null) {
             $this->allowance -= count($batch);
         }
+        $failures = $this->app->make(DeliberatePaymentFailures::class);
         foreach ($batch as $deposit) {
             try {
+                $intent = $deposit['intent'];
+                $movement = $intent instanceof WalletWithdrawal || $intent instanceof BusinessWithdrawal ? PaymentMovement::Withdrawal : PaymentMovement::Deposit;
+                $failsOnPurpose = $failures->fails($movement, $intent->amount);
                 match (true) {
-                    $deposit['intent'] instanceof WalletWithdrawal => $this->app->make(ApplyWithdrawalOutcome::class)
-                        ->handle($this->withdrawalMessage($deposit['intent'], $this->declines($deposit['intent']->method_id))),
-                    $deposit['intent'] instanceof BusinessWithdrawal => $this->app->make(ApplyBusinessWithdrawalOutcome::class)
-                        ->handle($this->withdrawalMessage($deposit['intent'], false)),
-                    $deposit['investor'] => $this->app->make(ApplyProviderOutcome::class)->handle($this->message($deposit['intent'], $this->declines($deposit['intent']->method_id))),
-                    default => $this->app->make(ApplyBusinessProviderOutcome::class)->handle($this->message($deposit['intent'], false)),
+                    $intent instanceof WalletWithdrawal => $this->app->make(ApplyWithdrawalOutcome::class)
+                        ->handle($this->withdrawalMessage($intent, $failsOnPurpose || $this->declines($intent->method_id))),
+                    $intent instanceof BusinessWithdrawal => $this->app->make(ApplyBusinessWithdrawalOutcome::class)
+                        ->handle($this->withdrawalMessage($intent, $failsOnPurpose)),
+                    $intent instanceof WalletDepositIntent => $this->app->make(ApplyProviderOutcome::class)
+                        ->handle($this->message($intent, $failsOnPurpose || $this->declines($intent->method_id))),
+                    default => $this->app->make(ApplyBusinessProviderOutcome::class)->handle($this->message($intent, $failsOnPurpose)),
                 };
                 $result['settled']++;
             } catch (Throwable $exception) {

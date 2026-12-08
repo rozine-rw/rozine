@@ -473,9 +473,9 @@ arch('the servicing port is reached only by the wallet adapter and its implement
     ->expect('App\Application\Business\Contracts\NoteServicing')
     ->toOnlyBeUsedIn(['App\Infrastructure\Wallet', 'App\Infrastructure\Business', 'App\Providers\AppServiceProvider']);
 
-arch('the deposit provider is reached only through the wallet actions and adapters')
+arch('the deposit provider is reached only through the wallet actions and adapters and the one payment-provider interface (OD-34)')
     ->expect('App\Application\Wallet\Contracts\DepositProvider')
-    ->toOnlyBeUsedIn(['App\Application\Wallet', 'App\Infrastructure\Wallet', 'App\Providers\AppServiceProvider']);
+    ->toOnlyBeUsedIn(['App\Application\Wallet', 'App\Application\Payments', 'App\Infrastructure\Wallet', 'App\Providers\AppServiceProvider']);
 
 arch('synthetic signing and fixtures stay inside the local and staging wallet hooks')
     ->expect(['App\Application\Wallet\Contracts\SyntheticEventSigner', 'App\Application\Wallet\Contracts\SyntheticWalletFixtures'])
@@ -556,9 +556,9 @@ arch('the destination source is reached only through the disbursement adapter')
     ->expect(['App\Application\Disbursement\Contracts\PayoutDestinations'])
     ->toOnlyBeUsedIn(['App\Infrastructure\Disbursement', 'App\Infrastructure\Wallet\EloquentBusinessPayoutDestinations', 'App\Providers\AppServiceProvider']);
 
-arch('the payout provider is reached only through the disbursement actions and adapters')
+arch('the payout provider is reached only through the disbursement actions and adapters and the one payment-provider interface (OD-34)')
     ->expect('App\Application\Disbursement\Contracts\PayoutProvider')
-    ->toOnlyBeUsedIn(['App\Application\Disbursement', 'App\Infrastructure\Disbursement', 'App\Providers\AppServiceProvider']);
+    ->toOnlyBeUsedIn(['App\Application\Disbursement', 'App\Application\Payments', 'App\Infrastructure\Disbursement', 'App\Providers\AppServiceProvider']);
 
 arch('synthetic disbursement fixtures stay inside the local disbursement hook')
     ->expect(['App\Application\Disbursement\Contracts\SyntheticDisbursementFixtures', 'App\Application\Disbursement\Contracts\SyntheticPayoutScripts'])

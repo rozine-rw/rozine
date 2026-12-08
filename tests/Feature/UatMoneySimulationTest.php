@@ -162,6 +162,22 @@ it('pays a fully funded raise on UAT to the Business\'s linked account, issues i
         ->and(DisbursementClosing::query()->count())->toBe(1)->and(DB::table('primary_holdings')->count())->toBe(2);
 });
 
+it('fails a UAT disbursement on purpose under the test payment provider, closing the raise and issuing no notes (BRS v4.2 OD-34)', function (): void {
+    ['campaign' => $publication] = PrimaryHoldingFixture::committed(units: ['1080', '1080'], requoted: [0]);
+    $businessId = (string) BusinessCampaign::query()->whereKey($publication->id)->value('business_id');
+    asUatProfile(strtoupper($businessId));
+    config(['app.payment_provider' => 'test', 'app.payment_test_failures' => ['movements' => ['disbursement'], 'amounts_ending_in' => ['*']]]);
+    BusinessFundingMethod::factory()->create(['business_id' => $businessId, 'kind' => 'bank', 'label' => 'Bank of Kigali',
+        'masked' => 'Account ····6789', 'reference' => 'bk:000123456789', 'verified_at' => now('UTC')->subMinute()]);
+
+    foreach (range(1, 3) as $run) {
+        expect(Artisan::call('disbursements:reconcile'))->toBe(0);
+    }
+    $intent = DisbursementIntent::query()->sole();
+    expect(DisbursementClosing::query()->where('intent_id', $intent->id)->sole()->kind)->toBe('failed_closing')
+        ->and(DB::table('primary_holdings')->where('business_campaign_id', $publication->id)->count())->toBe(0);
+});
+
 /**
  * A raise funded, its Business wallet funded and its notes issued on UAT under the simulation.
  *

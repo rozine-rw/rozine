@@ -144,6 +144,9 @@ use App\Application\Operations\Contracts\ReconciliationVariances;
 use App\Application\Operations\Contracts\SandboxMeasureStore;
 use App\Application\Operations\Contracts\StaffServicingStore;
 use App\Application\Operations\Contracts\UnpaidFundedRaises;
+use App\Application\Payments\ConfiguredPaymentProvider;
+use App\Application\Payments\Contracts\PaymentProvider;
+use App\Application\Payments\DeliberatePaymentFailures;
 use App\Application\Perks\Contracts\InvestorPerks;
 use App\Application\Perks\Contracts\PerkClaims;
 use App\Application\Perks\Contracts\PerkRedemptions;
@@ -417,6 +420,7 @@ use Laravel\Head\Enums\RobotsRule;
 use Laravel\Head\Enums\TwitterCard;
 use Laravel\Head\Facades\Head;
 use Laravel\Head\HeadBuilder;
+use LogicException;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -592,18 +596,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(HoldingSource::class, RetainedHoldingSource::class);
         $this->app->bind(IssuedHoldingEvidence::class, RetainedIssuedHoldings::class);
         $this->app->bind(RetainedNoteSchedules::class, TransactionalRetainedNoteSchedules::class);
-        // The synthetic provider exists only on local, testing and UAT with live money off; everywhere
-        // else nothing can be sent, verified or signed, because no live provider exists yet.
-        $synthetic = fn (): DepositProvider&SyntheticEventSigner => $this->app->make(SyntheticWalletGuard::class)->allowed()
-            ? $this->app->make(SyntheticDepositProvider::class) : $this->app->make(UnavailableDepositProvider::class);
-        $this->app->bind(DepositProvider::class, $synthetic);
-        $this->app->bind(SyntheticEventSigner::class, $synthetic);
-        $payouts = fn (): WithdrawalProvider&SyntheticWithdrawalSigner => $this->app->make(SyntheticWalletGuard::class)->allowed()
-            ? $this->app->make(SyntheticWithdrawalProvider::class) : $this->app->make(UnavailableWithdrawalProvider::class);
-        $this->app->bind(WithdrawalProvider::class, $payouts);
-        $this->app->bind(SyntheticWithdrawalSigner::class, $payouts);
-        $this->app->bind(PayoutAccountVerifier::class, fn (): PayoutAccountVerifier => $this->app->make(SyntheticWalletGuard::class)->allowed()
-            ? $this->app->make(SyntheticPayoutAccountVerifier::class) : $this->app->make(UnavailablePayoutAccountVerifier::class));
+        $this->registerPayments();
         $this->app->bind(PayoutAccounts::class, EloquentPayoutAccounts::class);
         $this->app->bind(BusinessPayoutAccounts::class, EloquentBusinessPayoutAccounts::class);
         $this->app->bind(SyntheticWalletFixtures::class, EloquentSyntheticWalletFixtures::class);
@@ -629,6 +622,46 @@ class AppServiceProvider extends ServiceProvider
                 $this->app->make(UatMoneySimulation::class)),
             default => $this->app->make(UnavailableSecondaryMarket::class),
         });
+    }
+
+    /**
+     * Every deposit, withdrawal, disbursement and payout-account check reaches its provider through
+     * the one payment-provider interface, and `app.payment_provider` alone picks the provider behind
+     * it (BRS v4.2 OD-34). The synthetic ports keep their own guards: they exist only on local,
+     * testing and UAT with live money off (disbursements: local, testing or the UAT money
+     * simulation), so `synthetic` or `test` anywhere else still leaves every port unavailable and
+     * nothing can be sent, verified or signed. An unknown provider is refused rather than guessed.
+     */
+    private function registerPayments(): void
+    {
+        $this->app->bind(DeliberatePaymentFailures::class, fn (): DeliberatePaymentFailures => config()->string('app.payment_provider') === 'test'
+            ? DeliberatePaymentFailures::fromConfig(config()->array('app.payment_test_failures')) : DeliberatePaymentFailures::none());
+        $this->app->bind(PaymentProvider::class, function (): PaymentProvider {
+            $provider = config()->string('app.payment_provider');
+            $wallet = fn (): bool => $this->app->make(SyntheticWalletGuard::class)->allowed();
+
+            return match ($provider) {
+                'synthetic', 'test' => new ConfiguredPaymentProvider($provider,
+                    fn (): DepositProvider => $wallet() ? $this->app->make(SyntheticDepositProvider::class) : $this->app->make(UnavailableDepositProvider::class),
+                    fn (): WithdrawalProvider => $wallet() ? $this->app->make(SyntheticWithdrawalProvider::class) : $this->app->make(UnavailableWithdrawalProvider::class),
+                    fn (): PayoutProvider => $this->app->make(SyntheticDisbursementGuard::class)->providerAllowed()
+                        ? $this->app->make(SyntheticPayoutProvider::class) : new UnavailablePayoutProvider,
+                    fn (): PayoutAccountVerifier => $wallet() ? $this->app->make(SyntheticPayoutAccountVerifier::class) : $this->app->make(UnavailablePayoutAccountVerifier::class),
+                    $this->app->make(DeliberatePaymentFailures::class)),
+                'unavailable' => new ConfiguredPaymentProvider('unavailable', fn (): DepositProvider => $this->app->make(UnavailableDepositProvider::class),
+                    fn (): WithdrawalProvider => $this->app->make(UnavailableWithdrawalProvider::class), fn (): PayoutProvider => new UnavailablePayoutProvider,
+                    fn (): PayoutAccountVerifier => $this->app->make(UnavailablePayoutAccountVerifier::class), DeliberatePaymentFailures::none()),
+                default => throw new LogicException('PAYMENT_PROVIDER_UNKNOWN: app.payment_provider must be synthetic, test or unavailable.'),
+            };
+        });
+        $this->app->bind(DepositProvider::class, fn (): DepositProvider => $this->app->make(PaymentProvider::class)->deposits());
+        $this->app->bind(WithdrawalProvider::class, fn (): WithdrawalProvider => $this->app->make(PaymentProvider::class)->withdrawals());
+        $this->app->bind(PayoutAccountVerifier::class, fn (): PayoutAccountVerifier => $this->app->make(PaymentProvider::class)->accountVerifier());
+        // Only the synthetic rails sign their own events; every other provider leaves nothing to sign.
+        $this->app->bind(SyntheticEventSigner::class, fn (): SyntheticEventSigner => ($deposits = $this->app->make(PaymentProvider::class)->deposits()) instanceof SyntheticEventSigner
+            ? $deposits : $this->app->make(UnavailableDepositProvider::class));
+        $this->app->bind(SyntheticWithdrawalSigner::class, fn (): SyntheticWithdrawalSigner => ($withdrawals = $this->app->make(PaymentProvider::class)->withdrawals()) instanceof SyntheticWithdrawalSigner
+            ? $withdrawals : $this->app->make(UnavailableWithdrawalProvider::class));
     }
 
     /**
@@ -664,7 +697,7 @@ class AppServiceProvider extends ServiceProvider
             default => new UnavailablePayoutDestinations,
         });
         $this->app->bind(SyntheticDisbursementFixtures::class, fn (): SyntheticDisbursementFixtures => $this->app->make(SyntheticDisbursementSources::class));
-        $this->app->bind(PayoutProvider::class, fn (): PayoutProvider => $synthetic() || $simulated() ? $this->app->make(SyntheticPayoutProvider::class) : new UnavailablePayoutProvider);
+        $this->app->bind(PayoutProvider::class, fn (): PayoutProvider => $this->app->make(PaymentProvider::class)->payouts());
         $this->app->bind(SyntheticPayoutScripts::class, SyntheticPayoutProvider::class);
     }
 
