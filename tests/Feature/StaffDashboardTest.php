@@ -14,6 +14,7 @@ use App\Application\Operations\Contracts\ReconciliationStore;
 use App\Models\Party;
 use App\Models\PrimaryHolding;
 use App\Models\User;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -202,7 +203,7 @@ test('the lifecycle places each published campaign where it sits now', function 
         ->and(array_sum(array_column(app(OperationsDashboardStore::class)->sectorExposure([], [(string) $live => '250000']), 'principal')))->toBe((int) $funded + 250000);
     // The dashboard names the live raise's committed amount from its deal card.
     $this->actingAs(boardStaff(['analyst']))->get(route('staff.dashboard'))->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->where('sector_exposure', fn ($rows): bool => collect($rows)->sum('notes') === 2));
+        ->assertInertia(fn (Assert $page) => $page->where('sector_exposure', fn (Collection $rows): bool => $rows->sum('notes') === 2));
 });
 
 test('the queues count applications waiting, submissions awaiting review and disbursements automatic payment has not queued', function (): void {
