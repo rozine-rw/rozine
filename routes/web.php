@@ -119,6 +119,7 @@ use App\Http\Controllers\StaffSystemHealthController;
 use App\Http\Controllers\StaffUserDirectoryController;
 use App\Http\Middleware\EnsureStagingMailTesterAccess;
 use App\Http\Middleware\RedirectBrowserVisit;
+use App\Http\Middleware\RefuseRetiredCart;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [SiteController::class, 'index'])->name('home');
@@ -213,13 +214,13 @@ Route::middleware(['auth', 'verified', 'throttle:60,1', 'cache.headers:private;n
     Route::post('market/listings/{listing}/settle', [InvestorSecondaryController::class, 'settle'])->whereUlid('listing')->name('market_settle');
     Route::post('market/listings/{listing}/withdraw', [InvestorSecondaryController::class, 'withdraw'])->whereUlid('listing')->name('market_withdraw');
     Route::get('cart', [InvestorMarketController::class, 'cart'])->name('cart');
-    Route::post('deals/{campaign}/cart', [InvestorMarketController::class, 'addToCart'])->whereUlid('campaign')->name('cart_add');
-    Route::post('cart/{campaign}/units', [InvestorMarketController::class, 'changeCartUnits'])->whereUlid('campaign')->name('cart_units');
+    Route::post('deals/{campaign}/cart', [InvestorMarketController::class, 'addToCart'])->whereUlid('campaign')->name('cart_add')->middleware(RefuseRetiredCart::class);
+    Route::post('cart/{campaign}/units', [InvestorMarketController::class, 'changeCartUnits'])->whereUlid('campaign')->name('cart_units')->middleware(RefuseRetiredCart::class);
     Route::post('cart/{campaign}/remove', [InvestorMarketController::class, 'removeFromCart'])->whereUlid('campaign')->name('cart_remove');
-    Route::post('cart/quote', [InvestorCartCheckoutController::class, 'quote'])->name('cart_quote');
-    Route::post('cart/reservations', [InvestorCartCheckoutController::class, 'reserve'])->name('cart_reserve');
+    Route::post('cart/quote', [InvestorCartCheckoutController::class, 'quote'])->name('cart_quote')->middleware(RefuseRetiredCart::class);
+    Route::post('cart/reservations', [InvestorCartCheckoutController::class, 'reserve'])->name('cart_reserve')->middleware(RefuseRetiredCart::class);
     Route::get('cart/reservations/{checkout}', [InvestorCartCheckoutController::class, 'reservation'])->whereUlid('checkout')->name('cart_reservation');
-    Route::post('cart/reservations/{checkout}/confirm', [InvestorCartCheckoutController::class, 'confirm'])->whereUlid('checkout')->name('cart_confirm');
+    Route::post('cart/reservations/{checkout}/confirm', [InvestorCartCheckoutController::class, 'confirm'])->whereUlid('checkout')->name('cart_confirm')->middleware(RefuseRetiredCart::class);
     Route::post('cart/reservations/{checkout}/release', [InvestorCartCheckoutController::class, 'release'])->whereUlid('checkout')->name('cart_release');
     Route::get('cart/operations/{request_id}', [InvestorCartCheckoutController::class, 'operation'])->whereUuid('request_id')->name('cart_operation');
     Route::get('deals/{campaign}', [InvestorDealsController::class, 'show'])->whereUlid('campaign')->name('deals.show');
