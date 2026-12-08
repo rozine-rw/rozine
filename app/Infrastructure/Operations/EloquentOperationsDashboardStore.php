@@ -143,7 +143,7 @@ final class EloquentOperationsDashboardStore implements OperationsDashboardStore
     }
 
     /** @return list<Sector> */
-    public function sectorExposure(): array
+    public function sectorExposure(array $exceptCampaigns = []): array
     {
         return array_values(array_map(fn (object $row): array => ['sector' => (string) $row->sector, 'principal' => (string) $row->principal,
             'notes' => (int) $row->notes, 'campaigns' => explode(',', (string) $row->campaigns)], DB::table('primary_holdings AS h')
@@ -151,6 +151,7 @@ final class EloquentOperationsDashboardStore implements OperationsDashboardStore
                 ->join('business_profiles AS b', 'b.id', '=', 'c.business_id')
                 ->selectRaw("b.profile->>'industry' AS sector, sum(h.principal) AS principal, count(DISTINCT c.id) AS notes,
                     string_agg(DISTINCT c.id, ',' ORDER BY c.id) AS campaigns")
+                ->when($exceptCampaigns !== [], fn ($query) => $query->whereNotIn('c.id', $exceptCampaigns))
                 ->groupBy('sector')->orderByDesc('principal')->orderBy('sector')->get()->all()));
     }
 

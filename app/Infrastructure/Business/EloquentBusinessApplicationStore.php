@@ -826,6 +826,9 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
         if (is_array($quote) && ($quote['status'] ?? null) === 'ready' && ($quote['repeat_growth_limit'] ?? null) === null) {
             $review['quote']['repeat_growth_limit'] = $this->repeatGrowthLimit($application->business_id, null, $quote['principal']['amount']);
         }
+        if (is_array($quote)) {
+            $review['quote'] = self::withReturnSplit($review['quote']);
+        }
 
         return $review;
     }
@@ -1090,6 +1093,25 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
             'rate_basis' => ['band' => strtolower($result['scorecard']['band']), 'label' => strtolower($result['pricing']['label'] ?? $result['scorecard']['band']),
                 'floor_pct' => FlatReturnPricing::MINIMUM_RETURN_PERCENT, 'cap_pct' => FlatReturnPricing::MAXIMUM_RETURN_PERCENT,
                 'spread_pct' => $result['pricing']['spread_percent'] ?? null]];
+    }
+
+    /**
+     * A v4.1 quote signed before the split was shown carries none, so it is derived from the signed principal,
+     * interest and investor rate (QA #1025). Any other quote is returned as it is.
+     *
+     * @param  array<string, mixed>  $quote
+     * @return array<string, mixed>
+     */
+    private static function withReturnSplit(array $quote): array
+    {
+        $principal = $quote['principal']['amount'] ?? null;
+        $interest = $quote['interest']['amount'] ?? null;
+        $rate = $quote['investor_rate_pct'] ?? null;
+        if (($quote['status'] ?? null) !== 'ready' || array_key_exists('investor_return', $quote) || ! is_string($rate) || ! is_string($principal) || ! is_string($interest)) {
+            return $quote;
+        }
+
+        return [...$quote, ...self::returnSplit($principal, $interest, $rate)];
     }
 
     /**

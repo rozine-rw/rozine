@@ -149,6 +149,10 @@ test('issued notes fill capital raised, outstanding notes, verified Investors an
             ->where('sector_exposure', [['sector' => (string) DB::table('business_profiles')->value('profile->industry'),
                 'outstanding' => ['currency' => 'RWF', 'amount' => $total], 'notes' => 1, 'at_risk' => false]])
             ->where('portfolio_health', ['total' => 1, 'healthy' => ['count' => 1, 'pct' => 100], 'watch' => ['count' => 0, 'pct' => 0], 'distressed' => null]));
+    // A note repaid in full leaves the sector exposure, as it leaves portfolio health (QA #1027).
+    $issued = (string) DB::table('primary_holdings')->value('business_campaign_id');
+    expect(app(OperationsDashboardStore::class)->sectorExposure([$issued]))->toBe([])
+        ->and(app(OperationsDashboardStore::class)->sectorExposure())->toHaveCount(1);
 
     // The Business's newest monthly report is on watch: so is its note, and its sector is at risk.
     $deals = $this->createMock(InvestorDealCatalogue::class);

@@ -197,7 +197,8 @@ export function PortfolioHealthPanel({
         return (
             <Panel label={t('admin.today.health.title')}>
                 <CardTitle>{t('admin.today.health.title')}</CardTitle>
-                <p className={QUIET}>{t('admin.today.sectors.empty')}</p>
+                {/* Health reads notes in repayment only; funded notes awaiting payout stay open (QA #1027). */}
+                <p className={QUIET}>{t('admin.today.health.empty')}</p>
             </Panel>
         );
     }
