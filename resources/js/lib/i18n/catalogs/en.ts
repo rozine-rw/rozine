@@ -3548,7 +3548,8 @@ const en = {
     'admin.today.command.audit_desk': 'Audit desk',
     'admin.today.command.policies': 'Policies',
     'admin.today.kpi.capital_raised': 'Capital Issued',
-    'admin.today.kpi.capital_raised_trend': 'Principal of issued notes',
+    'admin.today.kpi.capital_raised_trend':
+        'Paid-out notes only, not funded raises awaiting payout',
     'admin.today.kpi.active_businesses': 'Active Businesses',
     'admin.today.kpi.active_businesses_trend': 'On the platform',
     'admin.today.kpi.verified_investors': 'Verified Investors',
@@ -3650,7 +3651,10 @@ const en = {
     'admin.today.sectors.about': 'About sector exposure',
     'admin.today.sectors.tip':
         'Capital in the open notes by industry: live raises (committed so far), funded raises and notes being repaid. Red means at least one note on watch or in distress.',
-    'admin.today.sectors.notes': '{count} notes',
+    'admin.today.sectors.notes': {
+        one: '{count} note',
+        other: '{count} notes',
+    },
     'admin.today.sectors.empty': 'No open notes right now.',
     'admin.today.health.empty': 'No notes are being repaid right now.',
     'admin.today.treasury.title': 'Treasury snapshot',

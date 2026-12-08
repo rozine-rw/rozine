@@ -3703,7 +3703,8 @@ const rw: Catalog = {
     'admin.today.command.audit_desk': "Ibiro by'igenzura",
     'admin.today.command.policies': 'Amabwiriza',
     'admin.today.kpi.capital_raised': 'Imari yatanzwe mu nyandiko',
-    'admin.today.kpi.capital_raised_trend': "Igishoro cy'inyandiko zatanzwe",
+    'admin.today.kpi.capital_raised_trend':
+        'Inyandiko zishyuwe gusa, hatarimo ubukangurambaga bwuzuye butegereje kwishyurwa',
     'admin.today.kpi.active_businesses': 'Ibigo bikora',
     'admin.today.kpi.active_businesses_trend': 'Ku rubuga',
     'admin.today.kpi.verified_investors': 'Abashoramari bemejwe',
@@ -3809,7 +3810,10 @@ const rw: Catalog = {
     'admin.today.sectors.about': 'Ibyerekeye imari muri buri rwego',
     'admin.today.sectors.tip':
         'Imari iri mu nyandiko zifunguye muri buri rwego: ubukangurambaga burimo gukorwa (ayamaze kwemezwa), ubwuzuye n’inyandiko ziri kwishyurwa. Umutuku bivuze ko hari nibura inyandiko imwe ikurikiranwa cyangwa iri mu bibazo.',
-    'admin.today.sectors.notes': 'Inyandiko {count}',
+    'admin.today.sectors.notes': {
+        one: 'Inyandiko {count}',
+        other: 'Inyandiko {count}',
+    },
     'admin.today.sectors.empty': 'Nta nyandiko iri kwishyurwa ubu.',
     'admin.today.health.empty': 'Nta nyandiko iri kwishyurwa ubu.',
     'admin.today.treasury.title': "Incamake y'ububiko bw'imari",
