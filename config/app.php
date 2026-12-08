@@ -200,4 +200,17 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Investor cart (retired)
+    |--------------------------------------------------------------------------
+    |
+    | BRS v4.2 removed the cart: Investors invest in one note at a time. The
+    | cart's add, units, quote, reserve and confirm commands answer
+    | CART_RETIRED. Only the retiring cart code's own tests switch this on.
+    |
+    */
+
+    'investor_cart_open' => false,
+
 ];

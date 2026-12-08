@@ -84,6 +84,9 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     $broadcasts = require database_path('migrations/2026_12_03_220000_create_broadcasts.php');
     $accountFreezes = require database_path('migrations/2026_12_03_160000_create_account_freezes.php');
     // Verified business sites reference audit assignments, Business profiles and users, so they come off first and go back last.
+    // Platform pauses (BRS v4.2 OD-30) reference Business profiles and users, so they come off first and go back last.
+    $platformPauses = require database_path('migrations/2026_12_08_100000_create_platform_pauses.php');
+    $platformPauses->down();
     // The Business waitlist references Business profiles.
     $businessWaitlist = require database_path('migrations/2026_12_06_090000_create_business_waitlist.php');
     $businessWaitlist->down();
@@ -626,6 +629,7 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     $mapUsage->up();
     $businessWaitlist->up();
     $v41MoneyModel->up();
+    $platformPauses->up();
     expect(Schema::hasColumn('business_photos', 'url'))->toBeTrue();
     expect(Schema::hasTable('investor_cart_lines'))->toBeTrue()
         ->and(DB::scalar("SELECT count(*) FROM pg_constraint WHERE conname = 'investor_cart_line_units'"))->toBe(1);

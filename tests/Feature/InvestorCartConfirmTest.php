@@ -35,6 +35,8 @@ use Tests\Support\PrimaryReservationFixture;
  */
 
 beforeEach(function (): void {
+    // These tests keep the retiring cart code covered while it drains; BRS v4.2 closes the cart (RefuseRetiredCart).
+    config(['app.investor_cart_open' => true]);
     $this->withoutVite();
     $this->freezeSecond();
     InvestorWalletFixture::policy(maximum: null);
