@@ -70,7 +70,7 @@ class BusinessHomeResource extends JsonResource
         $paid = $statement === null ? [] : [strtolower((string) $statement['note']['id']) => array_column(array_filter($statement['schedule'],
             fn (array $row): bool => $row['status'] === 'paid'), 'index')];
         foreach ($issued as $schedule) {
-            $settled = $paid[strtolower((string) $schedule['note_id'])] ?? [];
+            $settled = [...$paid[strtolower((string) $schedule['note_id'])] ?? [], ...$data['paid_instalments'][$schedule['note_id']] ?? []];
             $next = array_find($schedule['instalments'], fn (array $row): bool => $row['due_on'] >= $today && ! in_array($row['index'], $settled, true));
             if ($next !== null) {
                 $due[] = ['kind' => 'repayment_due', 'amount' => $next['total'], 'note_title' => $schedule['title'], 'due_on' => $next['due_on'], 'link' => $repayments()];
