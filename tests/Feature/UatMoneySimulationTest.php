@@ -54,6 +54,7 @@ use App\Models\DisbursementIntent;
 use App\Models\SecondaryTransfer;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use DateTimeImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Artisan;
@@ -590,6 +591,36 @@ it('moves the raise on once its payout settles, and Home past a paid instalment'
     $this->actingAs($note['payer'])->get(route('business.show', $note['business']))
         ->assertInertia(fn (Assert $page): Assert => $page->where('today', fn (Collection $today): bool => $today->contains(fn (array $item): bool => $item['kind'] === 'repayment_due'
             && $item['due_on'] === $schedule->instalments[1]->dueDate))->etc());
+});
+
+it('does not show a repaid note\'s instalment as upcoming once the servicing statement follows another note (QA #1018)', function (): void {
+    $note = simulatedIssuedNote('20000000');
+    $schedule = app(RetainedNoteSchedules::class)->find($note['campaign']);
+    foreach ($schedule->instalments as $offset => $instalment) {
+        $this->actingAs($note['payer'])->postJson(route('business.repayments.pay', $note['business']),
+            ['request_id' => (string) Str::uuid(), 'identity_context_revision' => 1, 'note_id' => $note['campaign'], 'option' => 'next_instalment',
+                'expected_servicing_revision' => $offset + 1, 'quoted_total' => ['currency' => 'RWF', 'amount' => $instalment->businessGross]])->assertOk();
+    }
+    // The Business's current statement is for its newer note, so it says nothing about this one.
+    $real = app(ServicingStatements::class);
+    app()->instance(ServicingStatements::class, new readonly class($real) implements ServicingStatements
+    {
+        public function __construct(private ServicingStatements $real) {}
+
+        public function current(string $businessId): ?array
+        {
+            return null;
+        }
+
+        public function forNote(string $businessId, string $noteId, DateTimeImmutable $asOf): ?array
+        {
+            return $this->real->forNote($businessId, $noteId, $asOf);
+        }
+    });
+
+    $this->actingAs($note['payer'])->get(route('business.show', $note['business']))->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page->where('today', fn (Collection $today): bool => ! $today->contains('kind', 'repayment_due')
+            && ! $today->contains('kind', 'visit_ready'))->etc());
 });
 
 it('lists a repayment in the Business wallet with its receipt, opens it from Repayments, and notifies the Business (QA #643)', function (): void {
