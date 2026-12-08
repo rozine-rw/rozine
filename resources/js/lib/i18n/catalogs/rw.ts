@@ -3703,7 +3703,8 @@ const rw: Catalog = {
     'admin.today.command.audit_desk': "Ibiro by'igenzura",
     'admin.today.command.policies': 'Amabwiriza',
     'admin.today.kpi.capital_raised': 'Imari yatanzwe mu nyandiko',
-    'admin.today.kpi.capital_raised_trend': "Igishoro cy'inyandiko zatanzwe",
+    'admin.today.kpi.capital_raised_trend':
+        'Inyandiko zishyuwe gusa, hatarimo ubukangurambaga bwuzuye butegereje kwishyurwa',
     'admin.today.kpi.active_businesses': 'Ibigo bikora',
     'admin.today.kpi.active_businesses_trend': 'Ku rubuga',
     'admin.today.kpi.verified_investors': 'Abashoramari bemejwe',

@@ -3717,7 +3717,8 @@ const fr: Catalog = {
     'admin.today.command.audit_desk': "Bureau d'audit",
     'admin.today.command.policies': 'Politiques',
     'admin.today.kpi.capital_raised': 'Capital émis',
-    'admin.today.kpi.capital_raised_trend': 'Principal des titres émis',
+    'admin.today.kpi.capital_raised_trend':
+        'Titres versés uniquement, hors levées financées en attente de versement',
     'admin.today.kpi.active_businesses': 'Entreprises actives',
     'admin.today.kpi.active_businesses_trend': 'Sur la plateforme',
     'admin.today.kpi.verified_investors': 'Investisseurs vérifiés',
@@ -3822,7 +3823,10 @@ const fr: Catalog = {
     'admin.today.sectors.about': "À propos de l'exposition sectorielle",
     'admin.today.sectors.tip':
         'Capital des titres ouverts par secteur : levées en cours (montant engagé), levées financées et titres en remboursement. Le rouge signale au moins un titre sous surveillance ou en difficulté.',
-    'admin.today.sectors.notes': '{count} titres',
+    'admin.today.sectors.notes': {
+        one: '{count} titre',
+        other: '{count} titres',
+    },
     'admin.today.sectors.empty': 'Aucun titre en cours pour le moment.',
     'admin.today.health.empty':
         'Aucun titre en cours de remboursement pour le moment.',
