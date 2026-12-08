@@ -1,4 +1,3 @@
-import { mergeDataIntoQueryString } from '@inertiajs/core';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
@@ -31,14 +30,7 @@ import gatedFixture from '../../../resources/fixtures/ui/investor-deals-gated.js
 import minimalFixture from '../../../resources/fixtures/ui/investor-deals-live-minimal.json';
 import restrictedFixture from '../../../resources/fixtures/ui/investor-deals-restricted.json';
 import dealsFixture from '../../../resources/fixtures/ui/investor-deals.json';
-import {
-    answers,
-    fails,
-    inertia,
-    invalid,
-    resetInertia,
-    setWide,
-} from './inertia-mock';
+import { inertia, resetInertia, setWide } from './inertia-mock';
 
 vi.mock('@inertiajs/react', () => import('./inertia-mock'));
 
@@ -1570,45 +1562,66 @@ describe('A deck with nothing open to reserve', () => {
     });
 });
 
-describe('Add to cart', () => {
-    it.each(['pointerUp', 'pointerCancel'] as const)(
-        'honors the first cart tap after a drag ending with %s',
-        async (end) => {
-            const page = deals();
-            const next = page.deals[1];
-            inertia.queue.push(answers({ data: { in_cart: true } }));
-            const { rerender } = render(<InvestorDeals {...page} />);
-            const first = screen.getByRole('article', {
-                name: page.deals[0].name,
-            });
+describe('Deals Invest panel', () => {
+    it('shows % filled, the manual window countdown, the prospectus and the risk warning, and no cart (BRS v4.2 INV-R02)', () => {
+        const page = deals();
+        const front = page.deals[0];
+        const startedAt = Date.parse(page.server_time) - 2 * 3_600_000;
 
-            fireEvent.pointerDown(first, { clientX: 200 });
-            fireEvent.pointerMove(first, { clientX: 100 });
-            fireEvent[end](first);
+        front.lifecycle = 'live';
+        front.funded_pct = '41.5';
+        front.clock = {
+            ...front.clock,
+            starts_at: new Date(startedAt).toISOString(),
+        };
+        front.links = {
+            ...front.links,
+            prospectus: {
+                url: `/investor/deals/${front.campaign_id}/prospectus`,
+                method: 'get',
+            },
+        };
+        render(<InvestorDeals {...page} />);
 
-            const refreshed = structuredClone(page);
-            refreshed.focus = { ...refreshed.focus!, ...next };
-            refreshed.cart = {
-                campaign_ids: [],
-                add: {
-                    url: `/investor/deals/${next.campaign_id}/cart`,
-                    method: 'post',
-                },
-                remove: null,
-            };
-            rerender(<InvestorDeals {...refreshed} />);
-            await userEvent.click(
-                within(
-                    screen.getByRole('article', { name: next.name }),
-                ).getByRole('button', { name: 'Add to cart' }),
-            );
+        const bar = within(
+            screen.getByRole('region', { name: `Invest in ${front.name}` }),
+        );
+        expect(bar.getByText('41.5% filled')).toBeInTheDocument();
+        expect(
+            bar.getByText('Manual window: 10:00:00 left'),
+        ).toBeInTheDocument();
+        expect(
+            bar.getByRole('link', { name: 'Read the prospectus' }),
+        ).toHaveAttribute(
+            'href',
+            `/investor/deals/${front.campaign_id}/prospectus`,
+        );
+        expect(
+            bar.getByText(/Investing carries risk, including loss of capital/u),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByRole('button', { name: /cart/iu }),
+        ).not.toBeInTheDocument();
+        expect(
+            screen.queryByRole('link', { name: /cart/iu }),
+        ).not.toBeInTheDocument();
+    });
 
-            expect(inertia.calls).toHaveLength(1);
-            expect(inertia.calls[0].url).toBe(
-                `/investor/deals/${next.campaign_id}/cart`,
-            );
-        },
-    );
+    it('drops the manual window once its 12 hours have passed', () => {
+        const page = deals();
+        const front = page.deals[0];
+
+        front.lifecycle = 'live';
+        front.clock = {
+            ...front.clock,
+            starts_at: new Date(
+                Date.parse(page.server_time) - 13 * 3_600_000,
+            ).toISOString(),
+        };
+        render(<InvestorDeals {...page} />);
+
+        expect(screen.queryByText(/Manual window/u)).not.toBeInTheDocument();
+    });
 
     it('opens the selected deal by its detail link when no sort supplies a destination', async () => {
         const page = deals();
@@ -1636,18 +1649,13 @@ describe('Add to cart', () => {
         ).toBeInTheDocument();
     });
 
-    it('refreshes campaign-bound commands and checkout after moving, keeping the server filters', async () => {
+    it('refreshes the campaign-bound checkout after moving, keeping the server filters', async () => {
         const page = deals();
         const next = page.deals[1];
         page.quote = null;
         page.sorts[0].link = {
             url: '/investor/deals?industry=Agriculture',
             method: 'get',
-        };
-        page.cart = {
-            campaign_ids: [],
-            add: { url: '/investor/deals/first/cart', method: 'post' },
-            remove: null,
         };
         page.links.checkout = {
             url: '/investor/deals/first/checkout',
@@ -1672,10 +1680,6 @@ describe('Add to cart', () => {
             url: `/investor/deals/${next.campaign_id}/checkout`,
             method: 'get',
         };
-        refreshed.cart!.add = {
-            url: `/investor/deals/${next.campaign_id}/cart`,
-            method: 'post',
-        };
         rerender(<InvestorDeals {...refreshed} />);
         const bar = within(
             screen.getByRole('region', { name: `Invest in ${next.name}` }),
@@ -1683,16 +1687,6 @@ describe('Add to cart', () => {
         expect(bar.getByRole('link', { name: 'Invest' })).toHaveAttribute(
             'href',
             `/investor/deals/${next.campaign_id}/checkout?deal=${next.campaign_id}&units=1`,
-        );
-        inertia.queue.push(answers({ data: { in_cart: true } }));
-        await userEvent.click(
-            within(screen.getByRole('article', { name: next.name })).getByRole(
-                'button',
-                { name: 'Add to cart' },
-            ),
-        );
-        expect(inertia.calls[0].url).toBe(
-            `/investor/deals/${next.campaign_id}/cart`,
         );
     });
 
@@ -1705,191 +1699,7 @@ describe('Add to cart', () => {
         ).toBeInTheDocument();
     });
 
-    it('keeps a shortened In cart deck usable after its last selected card is removed', async () => {
-        const page = deals();
-        page.deals = page.deals.slice(0, 2);
-        page.focus = { ...page.focus!, ...page.deals[1] };
-        page.cart = {
-            campaign_ids: page.deals.map((entry) => entry.campaign_id),
-            add: null,
-            remove: { url: '/investor/cart/second/remove', method: 'post' },
-        };
-        inertia.shared = { cart_count: 2 };
-        inertia.queue.push(answers({ data: { removed: true } }));
-        const { rerender } = render(<InvestorDeals {...page} />);
-        await userEvent.click(
-            screen.getByRole('button', { name: 'In cart · Remove' }),
-        );
-
-        const reload = inertia.reload.mock.lastCall![0];
-        expect(reload).not.toHaveProperty('only');
-        expect(reload.data).toEqual({ deal: undefined });
-        expect(
-            mergeDataIntoQueryString(
-                'get',
-                '/investor/deals?sort=in_cart&deal=removed',
-                reload.data,
-            )[0],
-        ).toBe('/investor/deals?sort=in_cart');
-        const refreshed = structuredClone(page);
-        refreshed.deals = refreshed.deals.slice(0, 1);
-        refreshed.focus = { ...refreshed.focus!, ...refreshed.deals[0] };
-        refreshed.cart!.campaign_ids = [refreshed.deals[0].campaign_id];
-        refreshed.cart!.remove = {
-            url: '/investor/cart/first/remove',
-            method: 'post',
-        };
-        inertia.shared = { cart_count: 1 };
-        rerender(<InvestorDeals {...refreshed} />);
-        await act(async () => reload.onFinish());
-
-        expect(
-            screen.getByRole('region', { name: 'Invest in GreenLeaf Agro' }),
-        ).toBeInTheDocument();
-        expect(
-            screen.getAllByRole('link', { name: /^Cart\s*\(1\)$/u }),
-        ).toHaveLength(2);
-        expect(
-            screen.getByRole('button', { name: 'In cart · Remove' }),
-        ).toBeEnabled();
-    });
-
-    it('refreshes the nested home and badge after a desktop detail cart change', async () => {
-        setWide(true);
-        const page = deal();
-        page.home.cart = {
-            campaign_ids: [page.deal.campaign_id],
-            add: null,
-            remove: { url: '/investor/cart/first/remove', method: 'post' },
-        };
-        inertia.shared = { cart_count: 1 };
-        inertia.queue.push(answers({ data: { removed: true } }));
-        const { rerender } = render(<InvestorDeal {...page} />);
-        await userEvent.click(
-            screen.getByRole('button', { name: 'In cart · Remove' }),
-        );
-        const reload = inertia.reload.mock.lastCall![0];
-        expect(reload).not.toHaveProperty('only');
-
-        const refreshed = structuredClone(page);
-        refreshed.home.cart = {
-            campaign_ids: [],
-            add: { url: '/investor/deals/first/cart', method: 'post' },
-            remove: null,
-        };
-        inertia.shared = { cart_count: 0 };
-        rerender(<InvestorDeal {...refreshed} />);
-        await act(async () => reload.onFinish());
-        expect(
-            screen.getByRole('button', { name: 'Add to cart' }),
-        ).toBeEnabled();
-        expect(
-            screen.queryByRole('button', { name: 'In cart · Remove' }),
-        ).not.toBeInTheDocument();
-        expect(screen.getAllByRole('link', { name: 'Cart' })).toHaveLength(1);
-
-        await userEvent.click(
-            screen.getByRole('button', { name: 'Next deal' }),
-        );
-        expect(inertia.visit).toHaveBeenLastCalledWith(
-            expect.objectContaining({
-                url: expect.stringContaining(
-                    `deal=${page.home.deals[1].campaign_id}`,
-                ),
-            }),
-            { preserveState: true, preserveScroll: true, replace: true },
-        );
-    });
-
-    it('reads In cart · Remove on the phone card for a deal already in the cart and takes it out', async () => {
-        inertia.queue.push(
-            answers({ data: { removed: true, in_cart: false } }),
-        );
-        render(<InvestorDeals {...deals()} />);
-
-        expect(
-            within(
-                screen.getByRole('navigation', { name: 'Sort deals' }),
-            ).getByRole('link', { name: 'In cart' }),
-        ).toHaveAttribute('href', '/preview/investor-deals');
-
-        const bar = screen.getByRole('article', { name: 'GreenLeaf Agro' });
-        const toggle = within(bar).getByRole('button', {
-            name: 'In cart · Remove',
-        });
-
-        expect(toggle).toHaveAttribute('aria-pressed', 'true');
-
-        await userEvent.click(toggle);
-
-        expect(inertia.calls).toEqual([
-            {
-                url: '/preview/investor-cart',
-                method: 'post',
-                body: { identity_context_revision: 5 },
-            },
-        ]);
-        expect(inertia.reload).toHaveBeenCalledWith(
-            expect.objectContaining({
-                data: { deal: undefined },
-            }),
-        );
-    });
-
-    it('adds the chosen notes, and says when the cart could not be changed', async () => {
-        const page = deals();
-
-        page.cart = {
-            campaign_ids: [],
-            add: { url: '/preview/investor-cart-add', method: 'post' },
-            remove: null,
-        };
-        inertia.queue.push(
-            answers(undefined),
-            answers({ data: { units: 1, in_cart: true } }),
-            fails(409, { code: 'DEAL_FULLY_FUNDED' }),
-        );
-        render(<InvestorDeals {...page} />);
-
-        const bar = screen.getByRole('article', { name: 'GreenLeaf Agro' });
-        const toggle = within(bar).getByRole('button', {
-            name: 'Add to cart',
-        });
-
-        expect(toggle).toHaveAttribute('aria-pressed', 'false');
-
-        await userEvent.click(toggle);
-
-        expect(inertia.calls[0]).toEqual({
-            url: '/preview/investor-cart-add',
-            method: 'post',
-            body: { identity_context_revision: 5, units: 1 },
-        });
-        expect(within(bar).getByRole('alert')).toHaveTextContent(
-            "We couldn't update your cart. Refresh and try again.",
-        );
-        expect(inertia.reload).not.toHaveBeenCalled();
-
-        await userEvent.click(toggle);
-
-        expect(within(bar).queryByRole('alert')).not.toBeInTheDocument();
-        expect(inertia.reload).toHaveBeenCalledTimes(1);
-        // Until the reload brings the new cart, the toggle cannot repeat the change.
-        expect(toggle).toBeDisabled();
-        act(() =>
-            (
-                inertia.reload.mock.calls[0][0] as { onFinish: () => void }
-            ).onFinish(),
-        );
-        expect(toggle).toBeEnabled();
-
-        await userEvent.click(toggle);
-
-        expect(within(bar).getByRole('alert')).toBeInTheDocument();
-        expect(inertia.calls).toHaveLength(3);
-    });
-
-    it('shows the server’s reason when an add goes over the Investor’s limit, and stops the notes at it (QA #832)', async () => {
+    it('stops the notes at the Investor’s limit and says why (QA #832)', () => {
         const page = deals();
         const focus = page.focus as NonNullable<typeof page.focus>;
 
@@ -1901,27 +1711,8 @@ describe('Add to cart', () => {
         };
         /* The server sends Deals no quote; the limit alone bounds the choice. */
         page.quote = null;
-        page.cart = {
-            campaign_ids: [],
-            add: { url: '/preview/investor-cart-add', method: 'post' },
-            remove: null,
-        };
-        inertia.queue.push(
-            invalid({
-                units: 'The most you may take in this raise is 100 notes.',
-            }),
-        );
         render(<InvestorDeals {...page} />);
 
-        const bar = screen.getByRole('article', { name: 'GreenLeaf Agro' });
-
-        await userEvent.click(
-            within(bar).getByRole('button', { name: 'Add to cart' }),
-        );
-
-        expect(within(bar).getByRole('alert')).toHaveTextContent(
-            'The most you may take in this raise is 100 notes.',
-        );
         expect(screen.getAllByRole('slider')[0]).toHaveAttribute('max', '100');
         expect(
             screen.getAllByText(/up to 100 for you/u).length,
@@ -1949,64 +1740,6 @@ describe('Add to cart', () => {
         ).toBeGreaterThan(0);
     });
 
-    it('cannot add a fully funded deal', () => {
-        const page = deals();
-
-        page.deals[0].units.available = '0';
-        page.cart = {
-            campaign_ids: [],
-            add: { url: '/preview/investor-cart-add', method: 'post' },
-            remove: null,
-        };
-        render(<InvestorDeals {...page} />);
-
-        expect(
-            screen.getByRole('button', { name: 'Fully funded' }),
-        ).toBeDisabled();
-        expect(
-            screen.queryByRole('button', { name: 'Add to cart' }),
-        ).not.toBeInTheDocument();
-    });
-
-    it('waits for the server’s command and offers no cart where the Investor has none', () => {
-        const page = deals();
-
-        page.cart = { campaign_ids: [], add: null, remove: null };
-        const { unmount } = render(<InvestorDeals {...page} />);
-
-        expect(
-            screen.getByRole('button', { name: 'Add to cart' }),
-        ).toBeDisabled();
-        unmount();
-
-        render(<InvestorDeals {...deals(restrictedFixture)} />);
-
-        expect(
-            screen.queryByRole('button', { name: /cart/u }),
-        ).not.toBeInTheDocument();
-    });
-
-    it('says when the cart could not be changed from the wide panel', async () => {
-        setWide(true);
-        const page = deals();
-
-        page.cart = {
-            campaign_ids: [],
-            add: { url: '/preview/investor-cart-add', method: 'post' },
-            remove: null,
-        };
-        inertia.queue.push(fails(409, { code: 'DEAL_FULLY_FUNDED' }));
-        render(<InvestorDeals {...page} />);
-
-        await userEvent.click(
-            screen.getAllByRole('button', { name: 'Add to cart' })[0],
-        );
-
-        expect(screen.getByRole('alert')).toHaveTextContent(
-            "We couldn't update your cart. Refresh and try again.",
-        );
-    });
-
     it('counts a single investor in the singular, on a phone and a wide screen', () => {
         const page = deals();
 
@@ -2028,26 +1761,5 @@ describe('Add to cart', () => {
         page.deal.investors = 1;
         render(<InvestorDeal {...page} />);
         expect(screen.getAllByText(/^investor$/u).length).toBeGreaterThan(0);
-    });
-
-    it('puts the toggle in the focused deal’s panel on a wide screen', async () => {
-        setWide(true);
-        inertia.queue.push(answers({ data: { removed: true } }));
-        render(<InvestorDeals {...deals()} />);
-
-        const toggles = screen.getAllByRole('button', {
-            name: 'In cart · Remove',
-        });
-
-        expect(toggles).toHaveLength(1);
-
-        await userEvent.click(toggles[0]);
-
-        expect(inertia.calls).toHaveLength(1);
-        expect(inertia.reload).toHaveBeenCalledWith(
-            expect.objectContaining({
-                data: { deal: undefined },
-            }),
-        );
     });
 });

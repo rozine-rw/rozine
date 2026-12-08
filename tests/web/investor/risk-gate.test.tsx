@@ -137,7 +137,7 @@ describe('The once-only risk acknowledgement (BRS v3.0 KYC-R05)', () => {
 
             expect(
                 screen.queryByText(
-                    'Adding money, your cart and checkout open once you have confirmed these.',
+                    'Adding money and checkout open once you have confirmed these.',
                 ),
             ).not.toBeInTheDocument();
             await user.click(screen.getByRole('button', { name: 'Not now' }));
@@ -245,7 +245,7 @@ describe('The once-only risk acknowledgement (BRS v3.0 KYC-R05)', () => {
             expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
         });
 
-        it.each(['/investor/cart', '/investor/deals/01hzcampaign/checkout'])(
+        it.each(['/investor/deals/01hzcampaign/checkout'])(
             'keeps %s behind the statements and offers Portfolio instead',
             async (url) => {
                 const user = userEvent.setup();
@@ -258,7 +258,7 @@ describe('The once-only risk acknowledgement (BRS v3.0 KYC-R05)', () => {
                 render(<RiskGate />);
 
                 expect(screen.getByRole('dialog')).toHaveTextContent(
-                    'Adding money, your cart and checkout open once you have confirmed these.',
+                    'Adding money and checkout open once you have confirmed these.',
                 );
                 await user.click(
                     screen.getByRole('button', {

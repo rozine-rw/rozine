@@ -1,6 +1,9 @@
-import { Link, router, useHttp, usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
-import { raiseOpen } from '@/components/investor/deals/time-left';
+import {
+    raiseOpen,
+    useManualWindow,
+} from '@/components/investor/deals/time-left';
 import { POSITIVE_TEXT } from '@/components/investor/tokens';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatAmount, formatCount } from '@/lib/rozine/format';
@@ -14,7 +17,6 @@ import type {
     InvestorAllowedAction,
     PrimaryQuote,
 } from '@/types/investor';
-import type { RouteAction } from '@/types/routing';
 
 /** The design's `.rz-qty` range: a 4px track and a 22px accent thumb ringed in white. */
 export const RANGE_CLASS =
@@ -49,7 +51,7 @@ export function canReserve({
 
 /**
  * Words for what bounds an Investor's units. An institution's raise cap is its
- * own limit, not a single person's (QA #832), on the deal panel and the Cart alike.
+ * own limit, not a single person's (QA #832), on the Invest panel and at checkout alike.
  */
 export function useCapReason(): (binding: CapacityBinding) => string {
     const { t } = useTranslation();
@@ -110,162 +112,6 @@ export function CapNote({
     );
 }
 
-/** The focused deal's place in the Investor's cart, as Deals hands it to the toggle. */
-export type CartToggleState = {
-    /** The deal is already in the cart. */
-    inCart: boolean;
-    /** Add (with the chosen units) or remove; null while the deal in front is not the focused one. */
-    action: RouteAction | null;
-    identityRevision: number;
-};
-
-/** A deal is fully funded for the cart once its raise is no longer live or no note is left. */
-const fullyFunded = (deal: Pick<C3DealCard, 'lifecycle' | 'units'>) =>
-    deal.lifecycle !== 'live' || Number(deal.units.available) <= 0;
-
-/**
- * Add to cart (BRS v2.0 INV-R02, design desktop L393–398): adds the deal at the chosen number of
- * notes, or, once it is in the cart, reads "In cart · Remove" and takes it out. A fully funded
- * deal cannot be added, so the button is disabled and says so. On a phone it is the swipe card's
- * square cart button (SwipeCard.dc.html L133), named by its label, with a plus, tick or stroke for
- * its state. The server decides; the cart is reloaded for the deal in front after each change.
- */
-export function CartToggle({
-    deal,
-    cart,
-    units,
-    size,
-}: {
-    deal: C3DealCard;
-    cart: CartToggleState;
-    units: number;
-    size: 'card' | 'desk';
-}) {
-    const { t } = useTranslation();
-    const http = useHttp<Record<string, never>, unknown>();
-    const [busy, setBusy] = useState(false);
-    const [failed, setFailed] = useState(false);
-    /* The server's own reason, such as the most this Investor may take in the raise (QA #832). */
-    const [reason, setReason] = useState<string | null>(null);
-    const full = !cart.inCart && fullyFunded(deal);
-    const action = cart.action;
-    const label = cart.inCart
-        ? t('investor.cart.in_cart_remove')
-        : full
-          ? t('investor.deals.fully_funded')
-          : t('investor.cart.add');
-    const card = size === 'card';
-
-    const toggle = async (target: RouteAction) => {
-        setBusy(true);
-        setFailed(false);
-        setReason(null);
-        http.transform(() =>
-            cart.inCart
-                ? { identity_context_revision: cart.identityRevision }
-                : { identity_context_revision: cart.identityRevision, units },
-        );
-
-        /* The toggle stays busy until the reload brings the new cart state, so a second tap cannot repeat the change. */
-        try {
-            const answer = await http.submit(target, {
-                onError: (errors: Record<string, string | undefined>) =>
-                    setReason(Object.values(errors).find(Boolean) ?? null),
-            });
-
-            if (answer === undefined) {
-                setFailed(true);
-                setBusy(false);
-            } else {
-                router.reload({
-                    // Refresh nested home and the shared badge too. A removed card may no longer
-                    // belong to the filtered deck, so let its server read choose the next focus.
-                    data: { deal: cart.inCart ? undefined : deal.campaign_id },
-                    onFinish: () => setBusy(false),
-                });
-            }
-        } catch {
-            setFailed(true);
-            setBusy(false);
-        }
-    };
-
-    return (
-        <div className={cn(card && 'relative -mt-1 -mb-1 shrink-0')}>
-            <button
-                type="button"
-                /* On the card, a press on the button is not the start of a swipe. */
-                onPointerDown={
-                    card ? (event) => event.stopPropagation() : undefined
-                }
-                onClick={() => action !== null && toggle(action)}
-                disabled={full || action === null || busy}
-                aria-pressed={cart.inCart}
-                aria-label={card ? label : undefined}
-                title={card ? label : undefined}
-                className={cn(
-                    'flex items-center justify-center gap-2 border font-semibold transition-colors',
-                    card
-                        ? 'size-[34px] rounded-[10px]'
-                        : 'h-[42px] w-full rounded-xl text-[13.5px]',
-                    cart.inCart
-                        ? 'border-rz-accent-fill/30 bg-rz-accent-soft text-rz-accent-text'
-                        : full
-                          ? 'cursor-not-allowed border-rz-border bg-rz-surface-sunken text-rz-faint'
-                          : 'border-rz-border bg-rz-surface text-rz-ink disabled:opacity-60',
-                )}
-            >
-                <svg
-                    width={card ? 16 : 17}
-                    height={card ? 16 : 17}
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    aria-hidden
-                >
-                    <path
-                        d="M2.8 4h2.3l2.2 10.3a1.6 1.6 0 0 0 1.6 1.3h8.3a1.6 1.6 0 0 0 1.56-1.22L20.6 8H6"
-                        stroke="currentColor"
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                    />
-                    <circle cx="9.6" cy="19.6" r="1.35" fill="currentColor" />
-                    <circle cx="17" cy="19.6" r="1.35" fill="currentColor" />
-                    {card && (
-                        <path
-                            d={
-                                cart.inCart
-                                    ? 'M10.4 10.9l1.7 1.7 3.3-3.4'
-                                    : full
-                                      ? 'M11 9.4l3.8 3.2'
-                                      : 'M12.9 9v3.6M11.1 10.8h3.6'
-                            }
-                            stroke="currentColor"
-                            strokeWidth="1.8"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                        />
-                    )}
-                </svg>
-                {!card && <span>{label}</span>}
-            </button>
-            {failed && (
-                <p
-                    role="alert"
-                    className={cn(
-                        'text-[11px] text-rz-secondary',
-                        card
-                            ? 'absolute right-0 bottom-full mb-1.5 w-max max-w-56 rounded-lg bg-rz-surface px-2 py-1 text-right shadow-sm'
-                            : 'mt-1.5 text-center',
-                    )}
-                >
-                    {reason ?? t('investor.cart.update_failed')}
-                </p>
-            )}
-        </div>
-    );
-}
-
 /**
  * What one note returns at maturity before the earnings fee, while no quote is in hand: its price
  * plus the flat return, rounded half up per note as the cart and checkout compute it
@@ -296,14 +142,17 @@ type InvestBarProps = {
     gate: InvestGate;
     /** Checkout for this deal and quantity, or null while the deal cannot be bought. */
     checkout: RouteLink | null;
+    /** The server clock the manual-window countdown runs against. */
+    serverTime: string;
     size: 'phone' | 'desk';
 };
 
 /**
- * The persistent invest bar (phone L650–690, desk L335–372): how many notes, of how many left,
- * the term; then what the ticket costs, its flat return and what comes back — all from the
- * server's quote for exactly that quantity — then the slider and Invest. Add to cart is on the
- * phone's swipe card and in the desk's detail panel.
+ * The Invest panel (BRS v4.2 INV-R02; phone L650–690, desk L335–372): how many notes, of how many
+ * left, the term; % filled and the time left in the manual window (INV-R07); then what the ticket
+ * costs, its return and what comes back — all from the server's quote for exactly that quantity —
+ * then the units dial and Invest, which opens checkout for this note alone (INV-R03). There is no
+ * cart.
  */
 export function InvestBar({
     deal,
@@ -314,9 +163,11 @@ export function InvestBar({
     quoting,
     gate,
     checkout,
+    serverTime,
     size,
 }: InvestBarProps) {
     const { t } = useTranslation();
+    const manual = useManualWindow(deal.clock.starts_at, serverTime);
     const [draft, setDraft] = useState<string | null>(null);
     const current = quote;
     /* Unquoted, the Investor's own limit bounds the choice, else the notes still open. */
@@ -473,6 +324,28 @@ export function InvestBar({
                 </div>
             </div>
 
+            {raiseOpen(deal.lifecycle) && (
+                <p
+                    className={cn(
+                        'flex items-center justify-between gap-3 text-[#636e86] tabular-nums dark:text-rz-faint',
+                        phone ? 'mt-2 text-[11px]' : 'mt-2.5 text-[11.5px]',
+                    )}
+                >
+                    <span className="whitespace-nowrap">
+                        {t('investor.deals.filled', {
+                            pct: deal.funded_pct,
+                        })}
+                    </span>
+                    {manual !== null && (
+                        <span className="truncate whitespace-nowrap">
+                            {t('investor.deals.manual_window_left', {
+                                time: manual,
+                            })}
+                        </span>
+                    )}
+                </p>
+            )}
+
             <div
                 aria-busy={quoting || undefined}
                 className={cn(
@@ -595,6 +468,25 @@ export function InvestBar({
                     />
                 )
             )}
+            <p
+                className={cn(
+                    'mt-2 border-t border-[#eef2f8] pt-2 text-[10.5px] leading-[1.4] text-rz-secondary dark:border-rz-divider',
+                    !phone && 'text-[11px]',
+                )}
+            >
+                {deal.links.prospectus != null && (
+                    <>
+                        <Link
+                            href={deal.links.prospectus}
+                            className="font-semibold text-rz-accent-app-text underline-offset-2 hover:underline"
+                        >
+                            {t('investor.deals.read_prospectus')}
+                        </Link>
+                        {' · '}
+                    </>
+                )}
+                {t('legal.risk_warning')}
+            </p>
         </section>
     );
 }
