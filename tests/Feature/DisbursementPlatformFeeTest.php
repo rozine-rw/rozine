@@ -189,7 +189,7 @@ it('refuses closing evidence for a disbursement read back without the fee its au
     $evidence = app(DisbursementClosingEvidence::class);
     expect(DB::transaction(fn () => $evidence->find($closing->id))->kind)->toBe('issued');
 
-    Disbursement::retrieved(function (Disbursement $read): void {
+    Disbursement::retrieved(function (Disbursement $read) use ($feeVersion): void {
         $read->setRawAttributes([...$read->getAttributes(), 'platform_fee' => '0', 'audit_partner_fee' => '0', 'fee_version' => $feeVersion], true);
     });
     try {
