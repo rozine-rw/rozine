@@ -109,7 +109,7 @@ it('pays exactly the holders at collection when a resale of the note settles at 
         fn () => app(EloquentSecondaryMarket::class)->settle($buyer['user']->id, 1, $listing['listing_id'], $reservation['reservation_id'], (string) Str::uuid())['code'] === 'SECONDARY_SETTLED'
             ?: throw new RuntimeException('Resale did not settle.'),
         fn () => app(PayBusinessRepayment::class)->handle($payer->id, 1, $businessId, (string) Str::uuid(), strtolower($campaignId), 'next_instalment', 1,
-            ['currency' => 'RWF', 'amount' => $first->gross])['code'] === 'REPAYMENT_RECEIVED' ?: throw new RuntimeException('Repayment was not received.'),
+            ['currency' => 'RWF', 'amount' => $first->businessGross])['code'] === 'REPAYMENT_RECEIVED' ?: throw new RuntimeException('Repayment was not received.'),
     ))->toBe([0, 0]);
 
     $transfer = DB::table('secondary_transfers')->sole();
