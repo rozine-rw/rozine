@@ -11,6 +11,7 @@ use App\Application\Primary\ManageInvestorCart;
 use App\Application\Primary\QuoteInvestorCart;
 use App\Application\Primary\ReserveInvestorCart;
 use App\Domain\Operations\CommandRejection;
+use App\Domain\Operations\PlatformSwitch;
 use App\Domain\Primary\RiskStatements;
 use App\Infrastructure\Primary\EloquentCartCheckouts;
 use App\Models\BusinessCampaignClosure;
@@ -30,6 +31,7 @@ use Illuminate\Support\Str;
 use PragmaRX\Google2FA\Google2FA;
 use Tests\Support\AccountFreezeFixture;
 use Tests\Support\InvestorWalletFixture;
+use Tests\Support\PlatformPauseFixture;
 use Tests\Support\PrimaryReservationFixture;
 
 /*
@@ -314,6 +316,13 @@ it('gives a frozen account no cart hold (#812)', function (): void {
     AccountFreezeFixture::freeze($this->party);
 
     expect(($this->refusal)(fn () => ($this->reserve)($quote)))->reason->toBe('RESTRICTION_ACTIVE');
+});
+
+it('gives no cart hold in a business staff have paused (OD-30)', function (): void {
+    $quote = ($this->cart)();
+    PlatformPauseFixture::pause(PlatformSwitch::Business, $this->campaign->business_id);
+
+    expect(($this->reserve)($quote))->toMatchArray(['status' => 'rejected', 'code' => 'BUSINESS_PAUSED']);
 });
 
 it('gives a restricted account no cart hold', function (): void {

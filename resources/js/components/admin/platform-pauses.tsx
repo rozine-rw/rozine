@@ -1,0 +1,423 @@
+import { useState } from 'react';
+import { formatTimestamp } from '@/components/admin/format';
+import { ReasonStage } from '@/components/admin/reason-stage';
+import {
+    CARD,
+    CARD_SHADOW,
+    CardTitle,
+    EmptyState,
+    EXPLAIN,
+    HeadCell,
+    ROW_RULE,
+    TABLE_HEAD,
+    TableCard,
+} from '@/components/admin/ui';
+import { useTranslation } from '@/hooks/use-translation';
+import { cn } from '@/lib/utils';
+import type { RouteAction } from '@/types';
+import type {
+    PlatformPause,
+    PlatformPauses as Board,
+    PlatformSwitchKey,
+    StaffViewer,
+} from '@/types/admin';
+
+const DANGER_BUTTON =
+    'h-[32px] rounded-[9px] border border-[#e5484d] px-3 text-[12.5px] font-bold whitespace-nowrap text-[#c2292e] disabled:opacity-50 dark:text-rz-danger-text';
+
+const QUIET_BUTTON =
+    'h-[32px] rounded-[9px] border border-rz-hairline px-3 text-[12.5px] font-semibold whitespace-nowrap text-rz-slate';
+
+const FIELD =
+    'w-full rounded-[11px] border border-rz-hairline bg-[#f7f9fd] px-[13px] py-[8px] text-[13px] text-rz-ink outline-none focus:border-rz-focus-border focus:shadow-[0_0_0_3.5px_var(--rz-focus-ring)] dark:bg-rz-field';
+
+const HISTORY_GRID =
+    'grid grid-cols-[minmax(0,1.2fr)_minmax(0,1.6fr)_minmax(0,1.6fr)_minmax(0,1fr)] gap-3 px-5';
+
+/** The command waiting for its written reason. */
+type Stage =
+    | {
+          kind: 'pause';
+          key: PlatformSwitchKey;
+          action: RouteAction;
+          business: { business_id: string; name: string } | null;
+      }
+    | { kind: 'resume'; pause: PlatformPause & { resume: RouteAction } };
+
+/**
+ * App Control's finer halts (BRS v4.2 OD-30 under ADM-R02), beside the Secondary Market's halts:
+ * pause new raises, new sign-ups or withdrawals across Rozine, or one business, and resume it.
+ * Every command goes through the reason stage; the server records the reason with the staff
+ * member's name and refuses what no longer applies. A pause only stops new work: a paused raise
+ * keeps its commitments and its 30-day clock, and requested withdrawals are still paid.
+ */
+export function PlatformPauses({
+    board,
+    viewer,
+}: {
+    board: Board;
+    viewer: StaffViewer;
+}) {
+    const { t } = useTranslation();
+    const [stage, setStage] = useState<Stage | null>(null);
+    const [requestId, setRequestId] = useState(() => crypto.randomUUID());
+    const [business, setBusiness] = useState('');
+
+    const open = (next: Stage) => {
+        setRequestId(crypto.randomUUID());
+        setStage(next);
+    };
+
+    const chosen =
+        board.pausable.find((row) => row.business_id === business) ?? null;
+    const staged = stage === null ? null : stageOf(stage);
+
+    function stageOf(current: Stage): {
+        title: string;
+        body: string;
+        cta: string;
+        action: RouteAction;
+        payload: Record<string, string>;
+    } {
+        if (current.kind === 'resume') {
+            const scope =
+                current.pause.business_name ??
+                t(`admin.pauses.switch.${current.pause.switch}`);
+
+            return {
+                title: t('admin.pauses.stage.resume.title', { scope }),
+                body: t('admin.pauses.stage.resume.body'),
+                cta: t('admin.pauses.stage.resume.cta'),
+                action: current.pause.resume,
+                payload: {},
+            };
+        }
+
+        return {
+            title:
+                current.business === null
+                    ? t('admin.pauses.stage.pause.title', {
+                          scope: t(`admin.pauses.switch.${current.key}`),
+                      })
+                    : t('admin.pauses.stage.pause.title', {
+                          scope: current.business.name,
+                      }),
+            body: t(`admin.pauses.effect.${current.key}`),
+            cta: t('admin.pauses.stage.pause.cta'),
+            action: current.action,
+            payload:
+                current.business === null
+                    ? { switch: current.key }
+                    : {
+                          switch: 'business',
+                          business_id: current.business.business_id,
+                      },
+        };
+    }
+
+    return (
+        <section
+            aria-label={t('admin.pauses.title')}
+            className="mb-[18px] flex flex-col gap-[18px]"
+        >
+            <div className={cn(CARD, CARD_SHADOW, 'rounded-[20px] p-5')}>
+                <CardTitle>{t('admin.pauses.title')}</CardTitle>
+                <p className={cn('mt-1 text-[12.5px] leading-[1.55]', EXPLAIN)}>
+                    {t('admin.pauses.explain')}
+                </p>
+                <ul className="mt-3 flex flex-col">
+                    {board.switches.map((row) => (
+                        <li
+                            key={row.key}
+                            className={cn(
+                                'flex flex-wrap items-start justify-between gap-3 py-3',
+                                ROW_RULE,
+                            )}
+                        >
+                            <div className="min-w-0 flex-1">
+                                <p className="text-[13px] font-semibold text-rz-ink">
+                                    {t(`admin.pauses.switch.${row.key}`)}
+                                    <span
+                                        className={cn(
+                                            'ml-2 rounded-full px-2 py-0.5 text-[11px] font-bold',
+                                            row.pause === null
+                                                ? 'bg-[rgba(29,158,117,.12)] text-[#137a5a] dark:text-rz-positive'
+                                                : 'bg-[rgba(229,72,77,.12)] text-[#c2292e] dark:text-rz-danger-text',
+                                        )}
+                                    >
+                                        {t(
+                                            row.pause === null
+                                                ? 'admin.pauses.state.running'
+                                                : 'admin.pauses.state.paused',
+                                        )}
+                                    </span>
+                                </p>
+                                <p
+                                    className={cn(
+                                        'mt-0.5 text-[12px] leading-[1.5]',
+                                        EXPLAIN,
+                                    )}
+                                >
+                                    {row.pause === null
+                                        ? t(`admin.pauses.effect.${row.key}`)
+                                        : t('admin.pauses.paused_by', {
+                                              name: row.pause.paused_by,
+                                              date: formatTimestamp(
+                                                  row.pause.paused_at,
+                                              ),
+                                              reason: row.pause.reason,
+                                          })}
+                                </p>
+                            </div>
+                            {row.pause_action !== null && (
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        open({
+                                            kind: 'pause',
+                                            key: row.key,
+                                            action: row.pause_action as RouteAction,
+                                            business: null,
+                                        })
+                                    }
+                                    aria-label={t('admin.pauses.pause_label', {
+                                        scope: t(
+                                            `admin.pauses.switch.${row.key}`,
+                                        ),
+                                    })}
+                                    className={DANGER_BUTTON}
+                                >
+                                    {t('admin.pauses.pause')}
+                                </button>
+                            )}
+                            {row.pause !== null && (
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        open({
+                                            kind: 'resume',
+                                            pause: row.pause as PlatformPause & {
+                                                resume: RouteAction;
+                                            },
+                                        })
+                                    }
+                                    aria-label={t('admin.pauses.resume_label', {
+                                        scope: t(
+                                            `admin.pauses.switch.${row.key}`,
+                                        ),
+                                    })}
+                                    className={QUIET_BUTTON}
+                                >
+                                    {t('admin.pauses.resume')}
+                                </button>
+                            )}
+                        </li>
+                    ))}
+                </ul>
+                <div className="mt-3 flex flex-wrap items-end gap-3">
+                    <label className="min-w-[220px] flex-1 text-[12px] font-semibold text-rz-ink">
+                        {t('admin.pauses.business.choose')}
+                        <select
+                            value={business}
+                            onChange={(event) =>
+                                setBusiness(event.target.value)
+                            }
+                            className={cn('mt-1.5', FIELD)}
+                        >
+                            <option value="">
+                                {t('admin.pauses.business.placeholder')}
+                            </option>
+                            {board.pausable.map((row) => (
+                                <option
+                                    key={row.business_id}
+                                    value={row.business_id}
+                                >
+                                    {row.name}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                    <button
+                        type="button"
+                        disabled={chosen === null}
+                        onClick={() =>
+                            chosen !== null &&
+                            open({
+                                kind: 'pause',
+                                key: 'business',
+                                action: board.pause_business,
+                                business: chosen,
+                            })
+                        }
+                        className={DANGER_BUTTON}
+                    >
+                        {t('admin.pauses.business.pause')}
+                    </button>
+                </div>
+                {staged !== null && stage !== null && (
+                    <ReasonStage
+                        key={requestId}
+                        title={staged.title}
+                        body={staged.body}
+                        cta={staged.cta}
+                        placeholder={t('admin.pauses.stage.placeholder')}
+                        tone={stage.kind === 'resume' ? 'green' : 'red'}
+                        action={staged.action}
+                        viewer={viewer}
+                        onCancel={() => setStage(null)}
+                        payload={{ request_id: requestId, ...staged.payload }}
+                    />
+                )}
+            </div>
+            <TableCard
+                label={t('admin.pauses.businesses.table')}
+                minWidth="min-w-[560px]"
+                header={
+                    <div className="px-5 pt-4 pb-2">
+                        <CardTitle>
+                            {t('admin.pauses.businesses.title')}
+                        </CardTitle>
+                    </div>
+                }
+                empty={
+                    board.businesses.length === 0 && (
+                        <EmptyState
+                            title={t('admin.pauses.businesses.empty')}
+                        />
+                    )
+                }
+            >
+                {board.businesses.length > 0 && (
+                    <div
+                        role="row"
+                        className={cn(
+                            'grid grid-cols-[minmax(0,1.4fr)_minmax(0,2fr)_minmax(0,1fr)_auto] gap-3 px-5',
+                            TABLE_HEAD,
+                        )}
+                    >
+                        <HeadCell>{t('admin.pauses.col.business')}</HeadCell>
+                        <HeadCell>{t('admin.pauses.col.reason')}</HeadCell>
+                        <HeadCell>{t('admin.pauses.col.paused_at')}</HeadCell>
+                        <HeadCell>
+                            <span className="sr-only">
+                                {t('admin.pauses.col.actions')}
+                            </span>
+                        </HeadCell>
+                    </div>
+                )}
+                {board.businesses.map((pause) => (
+                    <div
+                        key={pause.pause_id}
+                        role="row"
+                        className={cn(
+                            'grid grid-cols-[minmax(0,1.4fr)_minmax(0,2fr)_minmax(0,1fr)_auto] gap-3 px-5',
+                            ROW_RULE,
+                            'items-center py-3',
+                        )}
+                    >
+                        <div
+                            role="cell"
+                            className="truncate text-[13px] font-semibold text-rz-ink"
+                        >
+                            {pause.business_name}
+                        </div>
+                        <div
+                            role="cell"
+                            className="text-[12.5px] break-words text-rz-body"
+                        >
+                            {pause.reason}
+                        </div>
+                        <div
+                            role="cell"
+                            className="text-[12px] text-rz-muted tabular-nums"
+                        >
+                            <time dateTime={pause.paused_at}>
+                                {formatTimestamp(pause.paused_at)}
+                            </time>
+                        </div>
+                        <div role="cell">
+                            <button
+                                type="button"
+                                onClick={() => open({ kind: 'resume', pause })}
+                                aria-label={t('admin.pauses.resume_label', {
+                                    scope: pause.business_name ?? '',
+                                })}
+                                className={QUIET_BUTTON}
+                            >
+                                {t('admin.pauses.resume')}
+                            </button>
+                        </div>
+                    </div>
+                ))}
+            </TableCard>
+            <TableCard
+                label={t('admin.pauses.history.table')}
+                minWidth="min-w-[640px]"
+                header={
+                    <div className="px-5 pt-4 pb-2">
+                        <CardTitle>{t('admin.pauses.history.title')}</CardTitle>
+                    </div>
+                }
+                empty={
+                    board.history.length === 0 && (
+                        <EmptyState title={t('admin.pauses.history.empty')} />
+                    )
+                }
+            >
+                {board.history.length > 0 && (
+                    <div role="row" className={cn(HISTORY_GRID, TABLE_HEAD)}>
+                        <HeadCell>{t('admin.pauses.col.scope')}</HeadCell>
+                        <HeadCell>{t('admin.pauses.col.reason')}</HeadCell>
+                        <HeadCell>
+                            {t('admin.pauses.col.resume_reason')}
+                        </HeadCell>
+                        <HeadCell>{t('admin.pauses.col.resumed_at')}</HeadCell>
+                    </div>
+                )}
+                {board.history.map((pause) => (
+                    <div
+                        key={pause.pause_id}
+                        role="row"
+                        className={cn(HISTORY_GRID, ROW_RULE, 'py-3')}
+                    >
+                        <div
+                            role="cell"
+                            className="truncate text-[13px] font-semibold text-rz-ink"
+                        >
+                            {pause.business_name ??
+                                t(`admin.pauses.switch.${pause.switch}`)}
+                        </div>
+                        <div
+                            role="cell"
+                            className="text-[12.5px] break-words text-rz-body"
+                        >
+                            {pause.reason}
+                            <span className="block text-[11.5px] text-rz-muted">
+                                {pause.paused_by}
+                            </span>
+                        </div>
+                        <div
+                            role="cell"
+                            className="text-[12.5px] break-words text-rz-body"
+                        >
+                            {pause.resume_reason}
+                            <span className="block text-[11.5px] text-rz-muted">
+                                {pause.resumed_by}
+                            </span>
+                        </div>
+                        <div
+                            role="cell"
+                            className="text-[12px] text-rz-muted tabular-nums"
+                        >
+                            {pause.resumed_at !== null && (
+                                <time dateTime={pause.resumed_at}>
+                                    {formatTimestamp(pause.resumed_at)}
+                                </time>
+                            )}
+                        </div>
+                    </div>
+                ))}
+            </TableCard>
+        </section>
+    );
+}

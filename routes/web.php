@@ -101,6 +101,7 @@ use App\Http\Controllers\StaffMessagingController;
 use App\Http\Controllers\StaffNotesController;
 use App\Http\Controllers\StaffPartnerPayController;
 use App\Http\Controllers\StaffPaymentsController;
+use App\Http\Controllers\StaffPlatformPauseController;
 use App\Http\Controllers\StaffPolicyChangeController;
 use App\Http\Controllers\StaffPrimaryMarketController;
 use App\Http\Controllers\StaffRaiseFlowController;
@@ -528,6 +529,9 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
     Route::post('admin/secondary-market/lift', [StaffSecondaryMarketController::class, 'lift'])->name('staff.secondary.lift');
     Route::post('admin/secondary-market/listings/{listing}/cancel', [StaffSecondaryMarketController::class, 'cancel'])->where('listing', '[0-9A-Za-z]{26}')
         ->name('staff.secondary.listings.cancel');
+    Route::post('admin/app-control/pauses', [StaffPlatformPauseController::class, 'pause'])->name('staff.platform.pause');
+    Route::post('admin/app-control/pauses/{pause}/resume', [StaffPlatformPauseController::class, 'resume'])->whereUlid('pause')
+        ->name('staff.platform.resume');
     Route::get('admin/primary-market', StaffPrimaryMarketController::class)->name('staff.primary-market.index');
     Route::get('admin/market-balance', StaffMarketBalanceController::class)->name('staff.market-balance.index');
     Route::get('admin/payments', StaffPaymentsController::class)->name('staff.payments.index');

@@ -12,6 +12,7 @@ use App\Application\Primary\RemindAutomaticInvestingBudgets;
 use App\Application\Primary\RunAutomaticInvesting;
 use App\Application\Wallet\Contracts\WalletStore;
 use App\Domain\Operations\CommandRejection;
+use App\Domain\Operations\PlatformSwitch;
 use App\Domain\Primary\AutomaticAllocation;
 use App\Domain\Primary\InvestingStyle;
 use App\Domain\Primary\RiskStatements;
@@ -31,6 +32,7 @@ use Illuminate\Testing\PendingCommand;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\AccountFreezeFixture;
 use Tests\Support\InvestorWalletFixture;
+use Tests\Support\PlatformPauseFixture;
 use Tests\Support\PrimaryReservationFixture;
 use Tests\TestCase;
 
@@ -206,6 +208,11 @@ it('leaves out an investor who is off, excludes the sector, has no risk acknowle
         ($test->acknowledge)();
         ($test->settings)();
         AccountFreezeFixture::freeze($test->party);
+    }],
+    'business paused by staff (OD-30)' => [function ($test): void {
+        ($test->acknowledge)();
+        ($test->settings)();
+        PlatformPauseFixture::pause(PlatformSwitch::Business, $test->campaign->business_id);
     }],
     'Distressed under ten businesses' => [function ($test): void {
         ($test->acknowledge)();

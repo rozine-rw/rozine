@@ -5,20 +5,23 @@ declare(strict_types=1);
 namespace App\Actions\Fortify;
 
 use App\Application\Identity\RegisterIdentity;
+use App\Application\Operations\Contracts\PlatformPauses;
 use App\Concerns\LegalConsentValidationRules;
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use App\Domain\Identity\SandboxNotice;
+use App\Domain\Operations\PlatformSwitch;
 use App\Models\User;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 
 class CreateNewUser implements CreatesNewUsers
 {
     use LegalConsentValidationRules, PasswordValidationRules, ProfileValidationRules;
 
-    public function __construct(private RegisterIdentity $registerIdentity) {}
+    public function __construct(private RegisterIdentity $registerIdentity, private PlatformPauses $pauses) {}
 
     /**
      * Validate and create a newly registered user.
@@ -27,6 +30,10 @@ class CreateNewUser implements CreatesNewUsers
      */
     public function create(array $input): User
     {
+        // OD-30: while staff pause new sign-ups nobody new can create an account.
+        if ($this->pauses->paused(PlatformSwitch::SignUps)) {
+            throw ValidationException::withMessages(['email' => [__('New sign-ups are paused for now. Please try again later.')]]);
+        }
         Validator::make($input, [
             ...$this->profileRules(),
             'password' => $this->passwordRules(),

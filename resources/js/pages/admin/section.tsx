@@ -8,6 +8,7 @@ import {
     TradeActivity,
 } from '@/components/admin/market-oversight';
 import { PartnerPay } from '@/components/admin/partner-pay';
+import { PlatformPauses } from '@/components/admin/platform-pauses';
 import { PolicyChanges } from '@/components/admin/policy-changes';
 import { SECTION_DESIGNS } from '@/components/admin/section-designs';
 import type {
@@ -126,6 +127,12 @@ function DesignedSection(props: AdminPendingSectionProps) {
                 {props.market_oversight !== undefined && (
                     <MarketOversight
                         oversight={props.market_oversight}
+                        viewer={props.viewer}
+                    />
+                )}
+                {props.platform_pauses !== undefined && (
+                    <PlatformPauses
+                        board={props.platform_pauses}
                         viewer={props.viewer}
                     />
                 )}

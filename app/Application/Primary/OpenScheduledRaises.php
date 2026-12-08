@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Application\Primary;
 
 use App\Application\Business\Contracts\ScheduledRaises;
+use App\Application\Operations\Contracts\PlatformPauses;
 use App\Application\Operations\Contracts\PolicySettings;
 use App\Application\Primary\Contracts\AutomaticInvestingStore;
 use App\Domain\Operations\PolicyChange;
@@ -39,7 +40,7 @@ final readonly class OpenScheduledRaises
     public const int REFRESH_AFTER_DAYS = 14;
 
     public function __construct(private ScheduledRaises $raises, private AutomaticInvestingStore $store, private ReadyAutomaticMoney $ready,
-        private PolicySettings $policies) {}
+        private PolicySettings $policies, private PlatformPauses $pauses) {}
 
     /** @return array{waiting: int, opened: int, refresh_requested: int} */
     public function handle(?CarbonImmutable $now = null): array
@@ -73,7 +74,8 @@ final readonly class OpenScheduledRaises
             foreach ($taken as $partyId => $units) {
                 $pools[$partyId] -= $units;
             }
-            if ($opens && $this->raises->open($raise['id']) !== null) {
+            // OD-30: while staff pause new raises, or this business, the raise keeps its place and opens once resumed.
+            if ($opens && $this->pauses->newRaiseRefusal($raise['business_id']) === null && $this->raises->open($raise['id']) !== null) {
                 $result['opened']++;
 
                 continue;
