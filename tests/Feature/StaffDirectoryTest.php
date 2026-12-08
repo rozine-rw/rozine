@@ -127,7 +127,7 @@ test('the permission matrix lists what each role may do from the role definition
         ->assertInertia(fn (Assert $page) => $page->where('permission_matrix', function (Collection $matrix): bool {
             $roles = $matrix->pluck('roles', 'key');
 
-            return $matrix->count() === 37 && $matrix->pluck('key')->unique()->count() === 37
+            return $matrix->count() === 38 && $matrix->pluck('key')->unique()->count() === 38
                 && $matrix->whereNotNull('withheld')->pluck('withheld', 'key')->all() === [
                     'capacity.adjust' => 'not_built', 'records.edit' => 'not_built', 'records.delete' => 'by_rule']
                 && $matrix->whereNotNull('withheld')->every(fn (array $row): bool => $row['roles'] === [])
@@ -141,6 +141,7 @@ test('the permission matrix lists what each role may do from the role definition
                 && $roles['investors.verify'] === ['superadmin', 'compliance']
                 && $roles['accounts.freeze'] === ['superadmin', 'compliance']
                 && $roles['screening.clear'] === ['compliance']
+                && $roles['personal_data.handle'] === ['compliance']
                 && $roles['disbursements.hold'] === ['compliance', 'approver', 'treasury']
                 && $roles['disbursements.requery'] === ['treasury']
                 && $roles['cart.releases.resolve'] === ['superadmin', 'compliance', 'treasury']

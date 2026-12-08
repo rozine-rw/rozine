@@ -5,6 +5,8 @@ import DeleteUser from '@/components/delete-user';
 import type { AccountClosure } from '@/components/delete-user';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
+import PersonalDataRequestsSection from '@/components/personal-data-requests';
+import type { PersonalDataRequests } from '@/components/personal-data-requests';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -20,10 +22,12 @@ export default function Profile({
     mustVerifyEmail,
     status,
     closure,
+    personalData,
 }: {
     mustVerifyEmail: boolean;
     status?: string;
     closure: AccountClosure;
+    personalData: PersonalDataRequests;
 }) {
     const { auth } = usePage<PageProps>().props;
 
@@ -125,6 +129,8 @@ export default function Profile({
                     )}
                 </Form>
             </div>
+
+            <PersonalDataRequestsSection personalData={personalData} />
 
             <DeleteUser closure={closure} />
         </>
