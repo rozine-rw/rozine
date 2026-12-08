@@ -861,3 +861,41 @@ it('leaves the third resale buyer alone when it is not a verified person or no i
     'operator disabled' => [true, false, true],
     'operator refused for want of an authenticator' => [true, true, false],
 ]);
+
+it('fails on purpose, under the test payment provider, each UAT deposit and withdrawal whose amount ends in the chosen digits (BRS v4.2 OD-34)', function (): void {
+    asStaging();
+    config(['app.payment_provider' => 'test', 'app.payment_test_failures' => ['movements' => ['deposit', 'withdrawal'], 'amounts_ending_in' => ['13']]]);
+    $tester = stagingTester();
+    foreach (['200000', '10013'] as $amount) {
+        app(RecordDepositIntent::class)->handle($tester['user']->id, 1, (string) Str::uuid(), ['currency' => 'RWF', 'amount' => $amount], $tester['method']->id);
+    }
+    expect(Artisan::call('wallet:dispatch-deposits'))->toBe(0)
+        ->and(WalletProviderEvent::query()->orderBy('amount')->get()->map->only(['state', 'amount'])->all())
+        ->toBe([['state' => 'failed', 'amount' => '10013'], ['state' => 'succeeded', 'amount' => '200000']])
+        ->and(WalletDepositCredit::query()->count())->toBe(1);
+
+    foreach (['50000', '30013'] as $amount) {
+        app(RecordWithdrawal::class)->handle($tester['user']->id, 1, (string) Str::uuid(), ['currency' => 'RWF', 'amount' => $amount], $tester['method']->id);
+    }
+    expect(Artisan::call('wallet:dispatch-deposits'))->toBe(0)
+        ->and(WalletWithdrawalEvent::query()->orderBy('amount')->get()->map->only(['state', 'amount'])->all())
+        ->toBe([['state' => 'failed', 'amount' => '30013'], ['state' => 'succeeded', 'amount' => '50000']])
+        ->and(app(GetInvestorWallet::class)->handle($tester['user']->id, 1, [])['wallet']['breakdown']['available'])->toBe(['currency' => 'RWF', 'amount' => '150000']);
+
+    $business = stagingBusiness();
+    config(['app.uat_money_simulation' => true, 'app.uat_money_simulation_businesses' => [$business['business']->id]]);
+    $this->actingAs($business['user'])->postJson(route('business.wallet.deposit', $business['business']->id), stagingDeposit($business['method'], '40013'))->assertOk();
+    expect(Artisan::call('wallet:dispatch-deposits'))->toBe(0)
+        ->and(BusinessProviderEvent::query()->sole()->only(['state', 'amount']))->toBe(['state' => 'failed', 'amount' => '40013'])
+        ->and(BusinessDepositCredit::query()->count())->toBe(0);
+});
+
+it('settles every UAT deposit under the synthetic payment provider, whatever its amount', function (): void {
+    asStaging();
+    config(['app.payment_provider' => 'synthetic', 'app.payment_test_failures' => ['movements' => ['deposit'], 'amounts_ending_in' => ['*']]]);
+    $tester = stagingTester();
+    app(RecordDepositIntent::class)->handle($tester['user']->id, 1, (string) Str::uuid(), ['currency' => 'RWF', 'amount' => '10013'], $tester['method']->id);
+
+    expect(Artisan::call('wallet:dispatch-deposits'))->toBe(0)
+        ->and(WalletProviderEvent::query()->sole()->only(['state', 'amount']))->toBe(['state' => 'succeeded', 'amount' => '10013']);
+});

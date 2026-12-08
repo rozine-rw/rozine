@@ -6,11 +6,13 @@ namespace App\Application\Primary;
 
 use App\Application\Business\Contracts\InvestorDealCatalogue;
 use App\Application\Identity\Contracts\PartyNotices;
+use App\Application\Operations\Contracts\PlatformPauses;
 use App\Application\Primary\Contracts\AutomaticInvestingStore;
 use App\Application\Primary\Contracts\InvestorCheckoutFacts;
 use App\Application\Primary\Contracts\PrimaryAdmission;
 use App\Application\Primary\Contracts\PrimaryCheckout;
 use App\Domain\Identity\PartyNoticeKind;
+use App\Domain\Operations\PlatformSwitch;
 use App\Domain\Operations\PolicyChange;
 use App\Domain\Primary\AutomaticAllocation;
 use Carbon\CarbonImmutable;
@@ -42,7 +44,8 @@ use Throwable;
 final readonly class RunAutomaticInvesting
 {
     public function __construct(private AutomaticInvestingStore $store, private InvestorDealCatalogue $catalogue, private PrimaryCheckout $checkout,
-        private PrimaryAdmission $admission, private InvestorCheckoutFacts $facts, private ReadyAutomaticMoney $ready, private PartyNotices $notices) {}
+        private PrimaryAdmission $admission, private InvestorCheckoutFacts $facts, private ReadyAutomaticMoney $ready, private PartyNotices $notices,
+        private PlatformPauses $pauses) {}
 
     /** @return array{raises: int, commitments: int, units: int, failures: int, standby: int} */
     public function handle(): array
@@ -59,6 +62,10 @@ final readonly class RunAutomaticInvesting
         $bands = [];
         foreach ($deals as $deal) {
             $campaignId = (string) $deal['campaign_id'];
+            // OD-30: a paused business takes no new investments; its commitments and its clock are kept.
+            if ($this->pauses->paused(PlatformSwitch::Business, $this->store->businessOf($campaignId))) {
+                continue;
+            }
             if ($deal['lifecycle'] === 'sold_out_pending_settlement' && ! $this->store->standbyPlaced($campaignId)) {
                 $result['standby'] += $this->placeStandby($deal, $investors, $places, $wallets, $exposure, $bands);
 

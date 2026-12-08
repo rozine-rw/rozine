@@ -10,6 +10,7 @@ use App\Application\Primary\OpenScheduledRaises;
 use App\Application\Primary\RunAutomaticInvesting;
 use App\Domain\Identity\IdentityViolation;
 use App\Domain\Operations\CommandRejection;
+use App\Domain\Operations\PlatformSwitch;
 use App\Domain\Primary\RiskStatements;
 use App\Models\BusinessCampaign;
 use App\Models\PartyNotice;
@@ -22,6 +23,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 use PragmaRX\Google2FA\Google2FA;
 use Tests\Support\AuditSealingFixture;
 use Tests\Support\InvestorWalletFixture;
+use Tests\Support\PlatformPauseFixture;
 use Tests\Support\PrimaryReservationFixture;
 use Tests\TestCase;
 
@@ -224,6 +226,32 @@ it('opens the raise once the automatic money ready reaches the opening share, fo
         ->assertJsonPath('data.notices.0.link', ['url' => "/business/{$this->business}/campaigns/{$campaign->id}", 'method' => 'get']);
     $this->actingAs($this->owner)->get($this->page)->assertOk()->assertInertia(fn (Assert $page): Assert => $page->where('scheduled', null)
         ->where('listing.campaign.url', "/business/{$this->business}/campaigns/{$campaign->id}"));
+});
+
+it('publishes no new raise while staff pause new raises or the business, and opens nothing waiting until they resume (OD-30)', function (): void {
+    $pause = PlatformPauseFixture::pause(PlatformSwitch::NewRaises);
+    expect(($this->publish)()['code'])->toBe('RAISES_PAUSED');
+    PlatformPauseFixture::resume($pause);
+    $business = PlatformPauseFixture::pause(PlatformSwitch::Business, $this->business);
+    expect(($this->publish)()['code'])->toBe('BUSINESS_PAUSED')->and(DB::table('scheduled_raises')->count())->toBe(0);
+    PlatformPauseFixture::resume($business);
+
+    setOpenPercent(80);
+    ($this->publish)();
+    $units = (int) ($this->raise)()->units;
+    $ready = min(100, intdiv($units * 10, 100));
+    ($this->automaticInvestor)('5000000');
+    setOpenPercent(max(1, intdiv($ready * 100, $units)));
+    strongScheduledRaises();
+    $pause = PlatformPauseFixture::pause(PlatformSwitch::NewRaises);
+
+    // The money covers it, but it keeps its place while paused.
+    schedulingCommand($this, 'raises:open-scheduled')->expectsOutputToContain('Opened 0 scheduled raises; 1 still waiting')->assertSuccessful();
+    expect(BusinessCampaign::query()->count())->toBe(0)->and((array) ($this->check)())->toMatchArray(['position' => 1]);
+
+    PlatformPauseFixture::resume($pause);
+    schedulingCommand($this, 'raises:open-scheduled')->expectsOutputToContain('Opened 1 scheduled raises; 0 still waiting')->assertSuccessful();
+    expect(BusinessCampaign::query()->count())->toBe(1);
 });
 
 it('keeps a raise the money does not cover yet, expects it next month when the budgets would, and keeps that money for it', function (): void {

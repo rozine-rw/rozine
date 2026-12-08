@@ -22,6 +22,8 @@ type Props = {
     /** The Terms, Privacy Notice and Disclaimers: each must be ticked before the account is created. */
     legalDocuments: LegalDocumentLink[];
     audience?: AuthAudience;
+    /** Staff have paused new sign-ups (BRS v4.2 OD-30): the page says so instead of opening the form. */
+    signUpsPaused?: boolean;
 };
 
 export default function Register({
@@ -29,6 +31,7 @@ export default function Register({
     sandboxNotice,
     legalDocuments,
     audience = null,
+    signUpsPaused = false,
 }: Props) {
     const { t } = useTranslation();
     const brand = authBranding(audience, 'register');
@@ -46,6 +49,32 @@ export default function Register({
         eyebrow: brand.eyebrow ?? '',
         audience,
     });
+
+    if (signUpsPaused) {
+        return (
+            <>
+                <Head title={t('auth.register.head_title')} />
+                <section
+                    role="status"
+                    aria-labelledby="sign-ups-paused-title"
+                    className="flex flex-col gap-3 rounded-xl border p-4"
+                >
+                    <h2
+                        id="sign-ups-paused-title"
+                        className="text-base font-semibold"
+                    >
+                        {t('auth.register.paused.title')}
+                    </h2>
+                    <p className="text-sm text-muted-foreground">
+                        {t('auth.register.paused.body')}
+                    </p>
+                    <TextLink href={login(audienceQuery(audience))}>
+                        {t('auth.register.paused.login')}
+                    </TextLink>
+                </section>
+            </>
+        );
+    }
 
     if (!acknowledged) {
         return (

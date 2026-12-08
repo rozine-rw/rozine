@@ -289,6 +289,29 @@ describe('authentication pages', () => {
         ).toHaveAttribute('href', '/register');
     });
 
+    it('says sign-ups are paused instead of opening the form (OD-30)', () => {
+        render(
+            <Register
+                legalDocuments={legalDocuments}
+                sandboxNotice={sandboxNotice}
+                passwordRules="minlength:12"
+                signUpsPaused
+            />,
+        );
+
+        expect(
+            screen.getByRole('heading', { name: 'Sign-ups are paused' }),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByRole('heading', { name: 'Before you sign up' }),
+        ).not.toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Log in' })).toHaveAttribute(
+            'href',
+            '/login',
+        );
+        expect(inertia.forms).toHaveLength(0);
+    });
+
     it('shows the sandbox notice before the sign-up form and sends the version it showed', () => {
         render(
             <Register

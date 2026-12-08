@@ -20,6 +20,7 @@ use App\Application\Identity\Contracts\PartyNotices;
 use App\Application\Operations\Contracts\CanonicalJson;
 use App\Application\Operations\Contracts\ChangeFeed;
 use App\Application\Operations\Contracts\OperationJournal;
+use App\Application\Operations\Contracts\PlatformPauses;
 use App\Application\Operations\Contracts\PolicySettings;
 use App\Application\Primary\Contracts\CampaignFundingEvidence;
 use App\Application\Primary\Contracts\PrimaryReservations;
@@ -59,7 +60,7 @@ final class EloquentBusinessCampaignStore implements BusinessCampaignStore, Sche
         private OperationJournal $journal, private CanonicalJson $json, private CampaignClosureEvidence $closures, private BusinessExposureStore $exposures, private PublishedCampaignEvidence $publications, private PrimaryReservations $primary, private CampaignProgress $progress, private CampaignFundingEvidence $fundings,
         private ChangeFeed $changes, private PartyNotices $notices, private BusinessNoticeAudience $audience,
         private RetainedStaffUnderwritingBasis $underwriting, private BusinessScoreView $scores, private ServicingRecord $servicing,
-        private NoteUnitHolders $unitHolders, private PolicySettings $policies) {}
+        private NoteUnitHolders $unitHolders, private PolicySettings $policies, private PlatformPauses $pauses) {}
 
     /** @return array<string, mixed> */
     public function release(int $userId, string $applicationId, int $expectedRevision, string $reason, string $requestId): array
@@ -138,6 +139,11 @@ final class EloquentBusinessCampaignStore implements BusinessCampaignStore, Sche
                         if (BusinessCampaign::query()->where('business_application_id', $application->id)->exists()
                             || DB::table('scheduled_raises')->where('business_application_id', $application->id)->exists()) {
                             throw new CommandRejection('LISTING_ALREADY_PUBLISHED', revision: $application->revision);
+                        }
+                        // OD-30: while staff pause new raises, or this business, no new raise is published.
+                        $paused = $this->pauses->newRaiseRefusal($application->business_id);
+                        if ($paused !== null) {
+                            throw new CommandRejection($paused, revision: $application->revision);
                         }
 
                         return $this->accepted->withReleaseInput($application->business_id, $application->id,

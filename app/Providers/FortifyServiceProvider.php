@@ -7,7 +7,9 @@ namespace App\Providers;
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Application\Identity\LegalDocuments;
+use App\Application\Operations\Contracts\PlatformPauses;
 use App\Domain\Identity\SandboxNotice;
+use App\Domain\Operations\PlatformSwitch;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
@@ -108,6 +110,8 @@ class FortifyServiceProvider extends ServiceProvider
             'sandboxNotice' => SandboxNotice::toArray(),
             'legalDocuments' => self::legalDocuments(),
             'audience' => self::audience($request),
+            // OD-30: while staff pause new sign-ups the page says so before anyone fills it in.
+            'signUpsPaused' => app(PlatformPauses::class)->paused(PlatformSwitch::SignUps),
         ]));
 
         Fortify::twoFactorChallengeView(fn () => Inertia::render('auth/two-factor-challenge'));

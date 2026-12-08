@@ -29,14 +29,16 @@ describe('the landing page views', () => {
     it('opens on Invest with its calculator', () => {
         render(<Home />);
 
-        expect(heading(/Earn up to 14% lending/)).toBeInTheDocument();
+        expect(
+            heading(/Earn 11–14% in 3 to 6 months lending/),
+        ).toBeInTheDocument();
         expect(tab('Invest')).toHaveAttribute('aria-current', 'page');
         expect(screen.getByTestId('earn-back')).toHaveTextContent(
             'RWF 112,500',
         );
         expect(
             screen.getByRole('heading', {
-                name: 'The first raises will fill fast.',
+                name: 'Be told the day Rozine opens.',
             }),
         ).toBeInTheDocument();
     });
@@ -44,9 +46,7 @@ describe('the landing page views', () => {
     it('lists what every business on Rozine has', () => {
         render(<Home />);
 
-        expect(
-            screen.getByText('Every business on Rozine has:'),
-        ).toBeInTheDocument();
+        expect(screen.getByText(/Every one of them has:/u)).toBeInTheDocument();
         const standards = screen
             .getAllByRole('listitem')
             .map((item) => item.textContent);
@@ -54,8 +54,8 @@ describe('the landing page views', () => {
         expect(standards).toEqual(
             expect.arrayContaining([
                 '3 years of bank records',
-                'RWF 30M+ in yearly revenue',
-                'Books checked in person by an accountant',
+                'RWF 30M+ in sales a year',
+                'A profit it can show in its records',
             ]),
         );
     });
@@ -63,62 +63,78 @@ describe('the landing page views', () => {
     it('switches to every tab from the header and gives each its own address', () => {
         render(<Home />);
 
-        fireEvent.click(tab('Businesses'));
+        fireEvent.click(tab('Borrow'));
         expect(
-            heading('Raise up to RWF 100M. No collateral needed.'),
+            heading('Borrow up to RWF 100M with no collateral.'),
         ).toBeInTheDocument();
         expect(window.location.hash).toBe('#businesses');
         expect(
             screen.getByRole('heading', {
-                name: 'Be among the first businesses to raise.',
+                name: 'Be one of the first businesses to borrow on Rozine.',
             }),
         ).toBeInTheDocument();
 
-        fireEvent.click(tab('How it works'));
+        fireEvent.click(tab('Protection'));
         expect(
             heading(
-                "Your money sits in a separate bank account, never in Rozine's.",
+                "Your money is held in a separate bank account, never in Rozine's.",
             ),
         ).toBeInTheDocument();
         expect(window.location.hash).toBe('#how-it-works');
 
-        fireEvent.click(tab('Help'));
+        fireEvent.click(tab('About'));
         expect(
-            heading('Every question, answered plainly.'),
+            heading(
+                'Rozine is a Kigali company that lets people in Rwanda lend to Rwandan businesses.',
+            ),
+        ).toBeInTheDocument();
+        expect(window.location.hash).toBe('#about');
+
+        fireEvent.click(tab('Questions'));
+        expect(
+            heading('Questions investors and business owners ask.'),
         ).toBeInTheDocument();
         expect(window.location.hash).toBe('#help');
 
         fireEvent.click(tab('Invest'));
-        expect(heading(/Earn up to 14%/)).toBeInTheDocument();
+        expect(heading(/Earn 11–14%/)).toBeInTheDocument();
         expect(window.location.hash).toBe('');
         expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
     });
 
-    it('takes the logo, "See how it works" and "See what you could raise" to their views', () => {
+    it('takes the logo and the home page links to their views', () => {
         render(<Home />);
 
         fireEvent.click(
-            screen.getByRole('button', { name: 'See how it works' }),
+            screen.getByRole('button', { name: 'How your money is protected' }),
         );
         expect(
-            heading(/Your money sits in a separate bank account/),
+            heading(/Your money is held in a separate bank account/),
         ).toBeInTheDocument();
 
         fireEvent.click(screen.getByRole('button', { name: 'Rozine home' }));
-        expect(heading(/Earn up to/)).toBeInTheDocument();
+        expect(heading(/Earn 11–14%/)).toBeInTheDocument();
 
         fireEvent.click(
-            screen.getByRole('button', { name: 'See how it all works →' }),
+            screen.getByRole('button', { name: 'See every protection →' }),
         );
         expect(
-            heading(/Your money sits in a separate bank account/),
+            heading(/Your money is held in a separate bank account/),
         ).toBeInTheDocument();
 
         fireEvent.click(tab('Invest'));
         fireEvent.click(
-            screen.getByRole('button', { name: 'See what you could raise →' }),
+            screen.getByRole('button', {
+                name: 'See how much you could borrow →',
+            }),
         );
-        expect(heading(/Raise up to RWF 100M/)).toBeInTheDocument();
+        expect(heading(/Borrow up to RWF 100M/)).toBeInTheDocument();
+
+        fireEvent.click(tab('Invest'));
+        fireEvent.click(
+            screen.getByRole('button', { name: 'Who runs Rozine →' }),
+        );
+        expect(heading(/Rozine is a Kigali company/)).toBeInTheDocument();
     });
 
     it('points every waitlist call to action at the form', () => {
@@ -130,7 +146,7 @@ describe('the landing page views', () => {
             expect(link).toHaveAttribute('href', '#join');
         }
 
-        fireEvent.click(tab('Businesses'));
+        fireEvent.click(tab('Borrow'));
         expect(
             screen.getByRole('link', { name: 'Join the business waitlist →' }),
         ).toHaveAttribute('href', '#join');
@@ -139,9 +155,9 @@ describe('the landing page views', () => {
     it('keeps the address when the open tab is chosen again', () => {
         render(<Home />);
 
-        fireEvent.click(tab('Help'));
+        fireEvent.click(tab('Questions'));
         const before = window.history.length;
-        fireEvent.click(tab('Help'));
+        fireEvent.click(tab('Questions'));
 
         expect(window.location.hash).toBe('#help');
         expect(window.history.length).toBe(before);
@@ -207,13 +223,13 @@ describe('the app tour on Invest', () => {
         expect(automatic).toHaveTextContent('Sectors to skip');
         expect(
             screen.getByText(
-                'Cancel any investment within 12 hours for a full refund.',
+                'Cancel within 12 hours and the money returns to your wallet.',
             ),
         ).toBeInTheDocument();
     });
 });
 
-describe('the Businesses view', () => {
+describe('the Borrow view', () => {
     it.each(['tab', 'shared link'])(
         'explains offer pricing with one consistent range via the %s',
         (entry) => {
@@ -224,23 +240,23 @@ describe('the Businesses view', () => {
             render(<Home />);
 
             if (entry === 'tab') {
-                fireEvent.click(tab('Businesses'));
+                fireEvent.click(tab('Borrow'));
             }
 
             expect(
                 screen.getByRole('heading', {
                     level: 2,
-                    name: 'Pay 13–16% for the whole term, plus a 2% fee only if your raise succeeds.',
+                    name: '13–16% of the amount for the whole term, plus 2% when you are funded. Nothing else.',
                 }),
             ).toBeInTheDocument();
             const explanation = screen.getByText(
-                /Your rate comes from one published table, by your verified rating and term/u,
+                /Your rate comes from one published table, set by your rating and how long you borrow/u,
             );
             expect(explanation).toHaveTextContent(
-                '13% to 16% of the amount, for the whole term, never per year.',
+                'It is charged once for the whole term, never per year, and it never grows.',
             );
             expect(explanation).toHaveTextContent(
-                'one-time 2% platform fee when your raise is funded.',
+                'The 2% fee is taken only if your raise fills.',
             );
             expect(explanation).not.toHaveTextContent(/10\s*[–-]\s*15%/u);
             expect(
@@ -251,22 +267,24 @@ describe('the Businesses view', () => {
 
     it('promises the money only once the raise is funded and the 12 hours have passed', () => {
         render(<Home />);
-        fireEvent.click(tab('Businesses'));
+        fireEvent.click(tab('Borrow'));
 
-        const hero = screen.getByText(/Rwandan investors fund your growth/u);
+        const hero = screen.getByText(
+            /Investors in Rwanda lend to you on your records/u,
+        );
         expect(hero).toHaveTextContent(
             "Once your raise is fully funded and investors' 12 hours have passed, the money is sent to your account.",
         );
         expect(hero).not.toHaveTextContent(/about a day/u);
     });
 
-    it('estimates the raise from yearly revenue', () => {
+    it('estimates the loan from a year of sales', () => {
         render(<Home />);
-        fireEvent.click(tab('Businesses'));
+        fireEvent.click(tab('Borrow'));
 
         expect(screen.getByTestId('raise-max')).toHaveTextContent('RWF 42M');
         fireEvent.change(
-            screen.getByRole('slider', { name: 'Your yearly revenue' }),
+            screen.getByRole('slider', { name: 'Your sales in a year' }),
             {
                 target: { value: '400000000' },
             },
@@ -279,7 +297,7 @@ describe('the Businesses view', () => {
 
     it('opens one business question at a time and can close it', () => {
         render(<Home />);
-        fireEvent.click(tab('Businesses'));
+        fireEvent.click(tab('Borrow'));
 
         const first = screen.getByRole('button', {
             name: /Do I need collateral\?/,
@@ -303,10 +321,10 @@ describe('the Businesses view', () => {
     });
 });
 
-describe('the How it works view', () => {
+describe('the Protection view', () => {
     it('shows the money strip once to readers and the journey of six steps', () => {
         render(<Home />);
-        fireEvent.click(tab('How it works'));
+        fireEvent.click(tab('Protection'));
 
         expect(screen.getAllByRole('img', { name: 'Livestock' })).toHaveLength(
             1,
@@ -318,22 +336,22 @@ describe('the How it works view', () => {
         expect(screen.getByText('Due date')).toBeInTheDocument();
         expect(
             screen.getByRole('heading', {
-                name: 'Every raise keeps 20% for investors who pick by hand.',
+                name: '20% of every raise is kept for 12 hours for people who choose by hand.',
             }),
         ).toBeInTheDocument();
         expect(screen.getByText('After 12 hours')).toBeInTheDocument();
         expect(
             screen.getByText(
-                'Rozine is paid by businesses: a 2% fee when a raise is funded, and 2 points of their rate.',
+                'Rozine is paid by the businesses: a 2% fee when a raise is funded, and 2 percentage points of the rate they pay.',
             ),
         ).toBeInTheDocument();
     });
 });
 
-describe('the Help view', () => {
+describe('the Questions view', () => {
     it('switches topics and opens the first question of each', () => {
         render(<Home />);
-        fireEvent.click(tab('Help'));
+        fireEvent.click(tab('Questions'));
 
         const topics = within(
             screen.getByRole('tablist', { name: 'Help topics' }),
@@ -347,7 +365,7 @@ describe('the Help view', () => {
         ).toHaveAttribute('aria-expanded', 'true');
 
         fireEvent.click(
-            screen.getByRole('button', { name: /Is 14% per year\?/ }),
+            screen.getByRole('button', { name: /Is 14% a yearly rate\?/ }),
         );
         fireEvent.click(topics.getByRole('tab', { name: 'Account' }));
         expect(topics.getByRole('tab', { name: 'Account' })).toHaveAttribute(
@@ -376,5 +394,63 @@ describe('the Help view', () => {
         expect(
             screen.getByRole('button', { name: /Do I need collateral\?/ }),
         ).toBeInTheDocument();
+    });
+});
+
+describe('the v4 sections', () => {
+    it('shows the monthly visit, the neighbourhood and why Rozine exists on Invest', () => {
+        render(<Home />);
+
+        expect(
+            screen.getByRole('heading', {
+                level: 2,
+                name: 'Every month, an accountant visits the business you lent to. You get the report.',
+            }),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText(
+                "Each month's report comes to you, sealed by the accountant",
+            ),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByRole('heading', {
+                level: 2,
+                name: 'Walk past a business you lent to, and the app tells you.',
+            }),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText('You are 300 m from Kawa Café'),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText(/It is never counted in your return\./u),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByRole('heading', {
+                level: 2,
+                name: 'A good business should be able to borrow on its record, not on land it owns.',
+            }),
+        ).toBeInTheDocument();
+    });
+
+    it('introduces the team, the plan and how Rozine is paid on About', () => {
+        window.history.replaceState(null, '', '/#about');
+        render(<Home />);
+
+        expect(
+            screen
+                .getAllByRole('heading', { level: 3 })
+                .map((h) => h.textContent),
+        ).toEqual(
+            expect.arrayContaining([
+                'Loans of 3 to 6 months',
+                'Robert Tumaini Ingabire',
+                'Erastus Cheruiyot Kirui',
+                'Kamau Kimani, CPA',
+                'Aminu Hussain',
+                'By the businesses that borrow.',
+                'In a separate account at a licensed Rwandan bank.',
+            ]),
+        );
+        expect(tab('About')).toHaveAttribute('aria-current', 'page');
     });
 });

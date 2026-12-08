@@ -13,7 +13,7 @@ describe('the landing page stylesheet', () => {
     });
 
     it('moves the tabs to a row of their own on phones so every tab stays reachable', () => {
-        expect(css).toContain('@media (max-width: 640px)');
+        expect(css).toContain('@media (max-width: 760px)');
         expect(css).toContain(
             '.rz-site .rz-hdr { height: auto !important; flex-wrap: wrap;',
         );

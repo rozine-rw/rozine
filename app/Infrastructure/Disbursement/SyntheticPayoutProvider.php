@@ -10,6 +10,8 @@ use App\Application\Disbursement\PayoutInstruction;
 use App\Application\Disbursement\SyntheticDisbursementGuard;
 use App\Application\Disbursement\VerifiedPayoutEvent;
 use App\Application\Operations\Contracts\CanonicalJson;
+use App\Application\Payments\DeliberatePaymentFailures;
+use App\Application\Payments\PaymentMovement;
 use App\Domain\Operations\CommandRejection;
 use App\Models\DisbursementIntent;
 use Carbon\CarbonImmutable;
@@ -25,7 +27,8 @@ use Throwable;
  * HMAC-signed over their canonical JSON with a key derived from the application key, so an
  * observation cannot be forged or altered. On local and testing what a send acknowledges and what a
  * query answers are scripted; under the UAT simulation (where nothing can be scripted) every send is
- * acknowledged and a query reports the payout succeeded. It contacts nothing and holds no real
+ * acknowledged and a query reports the payout succeeded, unless the test payment provider fails it on
+ * purpose (BRS v4.2 OD-34), when it reports the payout failed. It contacts nothing and holds no real
  * account or PSP arrangement. It refuses to be called inside a transaction.
  */
 final class SyntheticPayoutProvider implements PayoutProvider, SyntheticPayoutScripts
@@ -35,7 +38,8 @@ final class SyntheticPayoutProvider implements PayoutProvider, SyntheticPayoutSc
 
     private const string PREFIX = 'synthetic-payout:';
 
-    public function __construct(private SyntheticDisbursementGuard $guard, private CanonicalJson $json, private Repository $config, private CacheFactory $cache) {}
+    public function __construct(private SyntheticDisbursementGuard $guard, private CanonicalJson $json, private Repository $config, private CacheFactory $cache,
+        private DeliberatePaymentFailures $failures) {}
 
     public function name(): string
     {
@@ -67,8 +71,9 @@ final class SyntheticPayoutProvider implements PayoutProvider, SyntheticPayoutSc
             return null;
         }
         $intent = DisbursementIntent::query()->findOrFail($instruction->intentId);
+        $state = $this->guard->simulating() && $this->failures->fails(PaymentMovement::Disbursement, $intent->amount) ? 'failed' : $script['state'];
 
-        return $this->verify($this->sign([...self::observation($intent, $script['state']), ...$script['overrides']]));
+        return $this->verify($this->sign([...self::observation($intent, $state), ...$script['overrides']]));
     }
 
     /** @param array<string, mixed> $message */

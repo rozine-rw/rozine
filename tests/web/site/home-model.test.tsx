@@ -31,11 +31,11 @@ describe('the landing page arithmetic', () => {
         });
     });
 
-    it('caps a raise at 35% of yearly revenue and RWF 100M', () => {
+    it('caps a raise at 35% of a year of sales and RWF 100M', () => {
         expect(businessEstimate(120000000)).toEqual({
             revenue: 'RWF 120M',
             max: 'RWF 42M',
-            cap: '35% of your yearly revenue',
+            cap: '35% of your sales in a year',
         });
         expect(businessEstimate(305000000).max).toBe('RWF 100M');
         expect(businessEstimate(305000000).cap).toBe(
@@ -56,6 +56,7 @@ describe('the landing page addresses', () => {
         expect(pageFromHash('#')).toBe('home');
         expect(pageFromHash('#businesses')).toBe('biz');
         expect(pageFromHash('#how-it-works')).toBe('how');
+        expect(pageFromHash('#about')).toBe('about');
         expect(pageFromHash('#help')).toBe('help');
     });
 
@@ -67,12 +68,13 @@ describe('the landing page addresses', () => {
         expect(pageFromHash('#join')).toBeNull();
     });
 
-    it('lists the four tabs in the order of the design', () => {
+    it('lists the five tabs in the order of the design', () => {
         expect(LANDING_PAGES.map(([, label]) => label)).toEqual([
             'Invest',
-            'Businesses',
-            'How it works',
-            'Help',
+            'Borrow',
+            'Protection',
+            'About',
+            'Questions',
         ]);
     });
 });
@@ -124,10 +126,10 @@ describe('the Help answers', () => {
         );
 
         expect(reinvest?.[1]).toContain(
-            'If you turn off both Reinvest balance and automatic investing, all your money comes back as your notes end',
+            'If you switch off both Reinvest balance and automatic investing, all your money comes back as your loans end',
         );
         expect(reinvest?.[1]).not.toContain(
-            'Turn it and automatic investing off',
+            'Switch it and automatic investing off',
         );
     });
 });

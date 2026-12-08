@@ -1,9 +1,9 @@
 /**
  * Content and arithmetic for the rozine.rw landing page (resources/js/pages/home.tsx),
- * taken from the "Rozine.rw v3" design. The figures are illustrations, worked on the client.
+ * taken from the "Rozine.rw v4" design. The figures are illustrations, worked on the client.
  */
 
-export type LandingPage = 'home' | 'biz' | 'how' | 'help';
+export type LandingPage = 'home' | 'biz' | 'how' | 'about' | 'help';
 export type Band = 'Strong' | 'Stable' | 'Distressed';
 export type HelpTab = 'investing' | 'money' | 'business' | 'account';
 export type WaitlistRole = 'investor' | 'business';
@@ -12,9 +12,10 @@ type Faq = readonly [string, string];
 /** Each view, its label in the header, and the header colour it wears. */
 export const LANDING_PAGES: ReadonlyArray<[LandingPage, string, string]> = [
     ['home', 'Invest', '#1428a4'],
-    ['biz', 'Businesses', '#17795a'],
-    ['how', 'How it works', '#0c1830'],
-    ['help', 'Help', '#1428a4'],
+    ['biz', 'Borrow', '#17795a'],
+    ['how', 'Protection', '#0c1830'],
+    ['about', 'About', '#0c1830'],
+    ['help', 'Questions', '#1428a4'],
 ];
 
 /** Each view has its own address, so back, reload and shared links land on it. */
@@ -22,6 +23,7 @@ export const PAGE_HASH: Record<LandingPage, string> = {
     home: '',
     biz: '#businesses',
     how: '#how-it-works',
+    about: '#about',
     help: '#help',
 };
 
@@ -67,7 +69,7 @@ export function rateFor(band: Band, term: number): number {
     return BAND_RATE[band] + (term - 3) * 0.5;
 }
 
-/** The "What you could earn" example, formatted for display. */
+/** The "Work out your return" example, formatted for display. */
 export function investorExample(amount: number, term: number, band: Band) {
     const rate = rateFor(band, term);
     const earn = (amount * rate) / 100;
@@ -82,7 +84,7 @@ export function investorExample(amount: number, term: number, band: Band) {
     };
 }
 
-/** The "How much could you raise?" estimate: 35% of yearly revenue, up to RWF 100M. */
+/** The "How much could you borrow?" estimate: 35% of a year's sales, up to RWF 100M. */
 export function businessEstimate(revenue: number) {
     const cap = Math.min(
         100000000,
@@ -95,7 +97,7 @@ export function businessEstimate(revenue: number) {
         cap:
             cap >= 100000000
                 ? 'The RWF 100M maximum per raise'
-                : '35% of your yearly revenue',
+                : '35% of your sales in a year',
     };
 }
 
@@ -130,93 +132,93 @@ const step = (pairs: ReadonlyArray<Faq>): ReadonlyArray<Faq> => pairs;
 export const BIZ_STEPS = step([
     [
         'Join the waitlist',
-        "Tell us about your business. We'll confirm whether you meet the basics.",
+        'Tell us about your business. We call to check you meet the basics.',
     ],
     [
         'An accountant visits',
-        'A licensed CPA checks your books, statements, cash records and premises in person. The app tells you exactly what to have ready.',
+        'A certified accountant checks your books, bank and mobile-money statements, cash records and premises in person. The app lists exactly what to have ready.',
     ],
     [
-        'Get your offer',
-        'Your rating, amount, rate and repayments, in writing. Accept only if it works for you.',
+        'Get your offer in writing',
+        'Your rating, amount, rate and monthly repayment. Accept only if it works for you.',
     ],
     [
-        'Go live with a prospectus',
-        'Your listing and a full prospectus are built from your verified numbers. The raise has up to 30 days to fill.',
+        'Go live',
+        "Your listing and prospectus are built from the accountant's figures. The raise has up to 30 days to fill.",
     ],
     [
         'Get the money',
-        'Investors can fill your raise within hours. Once it is 100% funded and their 12 hours to change their mind have passed, the money is sent to your account.',
+        'Investors can fill a raise within hours. Once it is 100% funded and their 12 hours to cancel have passed, the money is sent to your account.',
     ],
     [
         'Repay monthly',
-        'Top up your Rozine wallet before each repayment day and the instalment is collected automatically. Reminders start 14 days ahead.',
+        'Top up your Rozine wallet before each repayment day and the instalment is taken automatically. Reminders start 14 days ahead.',
     ],
     [
-        'Raise again, bigger',
-        'Pay on time and open your next raise in your final month, up to 1.5 times your current loan. Every repaid note builds your track record.',
+        'Borrow again, more',
+        'Pay on time and open your next raise in your final month, up to 1.5 times your current loan.',
     ],
 ]);
 
 export const JOURNEY = step([
     [
         'You add money',
-        'It goes into a separate client account at a licensed Rwandan bank and shows in your wallet.',
+        'It goes into a separate client account at a licensed Rwandan bank, and shows in your Rozine wallet.',
     ],
     [
         'A business is checked',
-        'A licensed accountant verifies its records in person. Only then can it raise.',
+        'A certified accountant checks its records in person. Only then can it ask to borrow.',
     ],
     [
-        'You invest, or automatic investing does',
-        'The amount leaves your available balance right away. Cancel within 12 hours, or any time before the raise fills, for a full refund.',
+        'You lend, or automatic investing does',
+        'The amount is set aside from your balance at once. Cancel within 12 hours, or any time before the raise fills, for a full refund.',
     ],
     [
         'The raise fills, or refunds',
         "At 100%, once every 12-hour window has passed, the money goes to the business. If it doesn't fill in 30 days, it all comes back to you.",
     ],
     [
-        "You're paid monthly",
+        'You are paid monthly',
         'Each month the accountant checks the business again and seals a report for you. Then your payout lands.',
     ],
     [
         'Your money is back',
-        'Within 3 to 6 months. Reinvest balance puts it back to work, or withdraw it, or sell a note early to another investor.',
+        'Within 3 to 6 months. Lend it again, withdraw it, or sell early to another investor.',
     ],
 ]);
 
 const INVESTING: ReadonlyArray<Faq> = [
     [
         'Is my money guaranteed?',
-        "No. You're lending to real businesses, so returns are not guaranteed and you could lose money. We check every business in person, size every loan to what it can repay, report to you monthly, pass late penalties to you and start legal recovery from day 31.",
+        'No. You are lending to real businesses, so returns are not guaranteed and you can lose money. To lower that risk, an accountant checks every business in person, each loan is sized to what the business can repay, you get a report every month, late penalties are paid to you, and legal recovery starts on day 31.',
     ],
     [
         'How much do I need to start?',
-        'RWF 5,000. Every raise is split into RWF 5,000 units, so you can spread RWF 100,000 across twenty businesses.',
+        'RWF 5,000. Every raise is split into RWF 5,000 parts, so RWF 100,000 can be spread across twenty businesses.',
     ],
     [
-        'Is 14% per year?',
-        'No. Each note pays its rate once, over its whole term of 3 to 6 months. A 12.0% note over 5 months pays 12.0% of what you put in.',
+        'Is 14% a yearly rate?',
+        'No. It is the rate for the whole term of 3 to 6 months. Lend RWF 100,000 at 12.0% for 5 months and you get RWF 112,000 back, in 5 monthly payments.',
     ],
     [
         'What does Rozine charge me?',
-        'Nothing to invest and nothing on what you earn: the rate you see is the rate you get. If you sell a note early, the seller pays 2%. Rozine is paid by businesses.',
+        'Nothing to invest and nothing on what you earn: the rate you see is the rate you get. If you sell early to another investor, you pay 2%. Rozine is paid by the businesses.',
     ],
     [
         'What is automatic investing?',
-        'You set it up when you sign up: a monthly budget and an investing style. Rozine invests the money in your wallet across many businesses, by the same published rules for everyone, and tells you about each investment. You can cancel any one within 12 hours. Change it, switch it off or opt out whenever you like.',
+        'You set a monthly budget and an investing style when you sign up. Rozine then lends the money in your wallet across many businesses, by the same published rules for everyone, and tells you about each one. You can cancel any of them within 12 hours, and change or switch off automatic investing whenever you like.',
     ],
     [
         'What do Steady, Balanced and Ambitious mean?',
-        'They set the most of your money that can go to businesses rated Distressed, which pay more because they are more likely to pay late or fail: 10%, 25% or 40%. Strong and Stable businesses are open to every style. No Distressed business is added until you hold 10 businesses.',
+        'They set the most of your money that can go to businesses rated Distressed: 10%, 25% or 40%. Those pay more because they are more likely to pay late or fail. Every style can lend to Strong and Stable businesses, and no Distressed business is added until you have lent to 10 businesses.',
     ],
     [
         'What does Reinvest balance do?',
-        'When it is on, your monthly payouts go back to work automatically. It starts on. If you turn off both Reinvest balance and automatic investing, all your money comes back as your notes end, within 6 months at most.',
+        'When it is on, your monthly payouts are lent again automatically. It starts on. If you switch off both Reinvest balance and automatic investing, all your money comes back as your loans end, within 6 months at most.',
     ],
     [
         'How do I get paid?',
-        'Every month, part of your money and part of your return land in your Rozine wallet. Reinvest it or withdraw it to mobile money or your bank.',
+        'Every month, part of your money and part of your return land in your Rozine wallet. Lend it again, or withdraw it to mobile money or your bank.',
     ],
 ];
 
@@ -235,7 +237,7 @@ const MONEY: ReadonlyArray<Faq> = [
     ],
     [
         'Can I get my money out early?',
-        "Sell your note to another investor on Rozine while the business is paying on time. You set the price, up to what the note still has to pay out. The seller pays 2%; the buyer pays nothing. A sale needs a buyer, so it isn't guaranteed.",
+        "Sell to another investor on Rozine while the business is paying on time. You set the price, up to what the loan still has to pay out. The seller pays 2% and the buyer pays nothing. A sale needs a buyer, so it isn't guaranteed.",
     ],
     [
         'Where does money from a sale go?',
@@ -243,18 +245,18 @@ const MONEY: ReadonlyArray<Faq> = [
     ],
     [
         'What happens if a business pays late?',
-        'A 5% penalty on the missed instalment on the due date, day 7 and day 30, capped at 15%, all paid to investors. Reminders run daily. From day 31, legal recovery begins.',
+        'A 5% penalty on the missed instalment on the due date, again on day 7 and again on day 30, up to 15% in all. All of it is paid to investors. The business is reminded every day, and from day 31 legal recovery begins.',
     ],
 ];
 
 export const BIZ_FAQS: ReadonlyArray<Faq> = [
     [
         'Do I need collateral?',
-        'No. Your verified records are the security. A licensed accountant checks them in person.',
+        'No land or building is needed. Your records are what investors rely on, so a certified accountant checks them in person.',
     ],
     [
         'How much can I raise?',
-        'From RWF 3M to RWF 100M, up to 35% of your yearly revenue. Your verified monthly cash must cover each instalment at least 1.5 times.',
+        'From RWF 3M to RWF 100M, and no more than 35% of your sales in a year. Your monthly cash, as the accountant verifies it, must cover each instalment at least 1.5 times.',
     ],
     [
         'How fast do I get the money?',
@@ -262,11 +264,11 @@ export const BIZ_FAQS: ReadonlyArray<Faq> = [
     ],
     [
         'What does it cost?',
-        'A rate of 13% to 16% of the amount for the whole term, from your rating and term, plus a one-time 2% platform fee. Investors receive your rate less 2 points, which Rozine keeps. Everything is shown before you accept.',
+        'A rate of 13% to 16% of the amount for the whole term, set by your rating and term, plus a one-time 2% fee when you are funded. Investors receive your rate less 2 percentage points, which Rozine keeps. You see every figure before you accept.',
     ],
     [
         'What if I pay late?',
-        'Penalties of 5% of the missed instalment on the due date, day 7 and day 30, capped at 15%, go to your investors. From day 31, legal recovery begins. You get reminders from 14 days before each repayment.',
+        'A 5% penalty on the missed instalment on the due date, day 7 and day 30, up to 15% in all, paid to your investors. From day 31, legal recovery begins. Reminders start 14 days before each repayment, so it rarely comes to that.',
     ],
     [
         'Who cannot raise?',
@@ -281,15 +283,15 @@ export const BIZ_FAQS: ReadonlyArray<Faq> = [
 const ACCOUNT: ReadonlyArray<Faq> = [
     [
         'Who can invest?',
-        'Any adult with a valid Rwandan ID or passport and a mobile-money or bank account, after a quick identity check. Companies can invest too, after a business check.',
+        'Any adult with a valid Rwandan ID or a passport, and a mobile-money or bank account, after a short identity check. Companies can invest too, after a business check.',
     ],
     [
         'How do I join?',
-        "Join the waitlist. We'll message you by SMS or email the moment you can open your account.",
+        "Join the waitlist. We'll send you one message, by SMS or email, when you can open an account.",
     ],
     [
         'Is there a limit on how much I invest?',
-        'In each raise, a person can invest up to 10% and a company up to 25%, so every business is backed by many investors.',
+        'In each raise, a person can lend up to 10% of the amount and a company up to 25%, so every business is backed by many investors.',
     ],
     ['How do I contact Rozine?', 'Email info@rozine.rw. A person answers.'],
 ];

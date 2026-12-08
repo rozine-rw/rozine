@@ -82,6 +82,31 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Payment Provider
+    |--------------------------------------------------------------------------
+    |
+    | Every deposit, withdrawal and disbursement goes through one internal
+    | payment-provider interface, and this picks the provider behind it (BRS
+    | v4.2 OD-34): `synthetic` (the offline provider; it only runs on local,
+    | testing and UAT with live money off), `test` (the synthetic provider
+    | with deliberate failures for the CMA demo) or `unavailable`. A live
+    | provider is added as another driver. Anything else is refused.
+    |
+    | Under `test`, a movement of one of PAYMENT_TEST_FAIL_MOVEMENTS whose
+    | whole-RWF amount ends in one of PAYMENT_TEST_FAIL_AMOUNTS_ENDING_IN
+    | fails (`*` fails every amount), e.g. a deposit of RWF 10,013.
+    |
+    */
+
+    'payment_provider' => (string) env('PAYMENT_PROVIDER', 'synthetic'),
+
+    'payment_test_failures' => [
+        'movements' => array_values(array_filter(array_map('trim', explode(',', (string) env('PAYMENT_TEST_FAIL_MOVEMENTS', 'deposit,withdrawal,disbursement'))))),
+        'amounts_ending_in' => array_values(array_filter(array_map('trim', explode(',', (string) env('PAYMENT_TEST_FAIL_AMOUNTS_ENDING_IN', '13'))))),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Debug Mode
     |--------------------------------------------------------------------------
     |
