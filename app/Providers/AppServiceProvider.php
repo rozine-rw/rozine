@@ -658,9 +658,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(WithdrawalProvider::class, fn (): WithdrawalProvider => $this->app->make(PaymentProvider::class)->withdrawals());
         $this->app->bind(PayoutAccountVerifier::class, fn (): PayoutAccountVerifier => $this->app->make(PaymentProvider::class)->accountVerifier());
         // Only the synthetic rails sign their own events; every other provider leaves nothing to sign.
-        $this->app->bind(SyntheticEventSigner::class, fn (): SyntheticEventSigner => ($deposits = $this->app->make(DepositProvider::class)) instanceof SyntheticEventSigner
+        $this->app->bind(SyntheticEventSigner::class, fn (): SyntheticEventSigner => ($deposits = $this->app->make(PaymentProvider::class)->deposits()) instanceof SyntheticEventSigner
             ? $deposits : $this->app->make(UnavailableDepositProvider::class));
-        $this->app->bind(SyntheticWithdrawalSigner::class, fn (): SyntheticWithdrawalSigner => ($withdrawals = $this->app->make(WithdrawalProvider::class)) instanceof SyntheticWithdrawalSigner
+        $this->app->bind(SyntheticWithdrawalSigner::class, fn (): SyntheticWithdrawalSigner => ($withdrawals = $this->app->make(PaymentProvider::class)->withdrawals()) instanceof SyntheticWithdrawalSigner
             ? $withdrawals : $this->app->make(UnavailableWithdrawalProvider::class));
     }
 
