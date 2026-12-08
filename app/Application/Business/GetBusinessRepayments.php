@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Application\Business;
 
 use App\Application\Business\Contracts\HeldVisitDocuments;
+use App\Application\Business\Contracts\NoteInstalmentPayments;
 use App\Application\Business\Contracts\ServicingStatements;
 use App\Application\Business\Contracts\VisitReadyTicks;
 use App\Application\Primary\Contracts\RetainedNoteSchedules;
@@ -33,7 +34,7 @@ use Carbon\CarbonImmutable;
 final readonly class GetBusinessRepayments
 {
     public function __construct(private GetBusinessHome $home, private RetainedNoteSchedules $schedules, private VisitReadyChecklist $checklist, private VisitReadyTicks $ticks,
-        private HeldVisitDocuments $held, private ServicingStatements $statements) {}
+        private HeldVisitDocuments $held, private ServicingStatements $statements, private NoteInstalmentPayments $payments) {}
 
     /** @return array<string, mixed> */
     public function handle(int $userId, int $contextRevision, string $businessId): array
@@ -51,8 +52,13 @@ final readonly class GetBusinessRepayments
                     'principal' => self::money($row->principal), 'return' => self::money($row->businessReturn), 'total' => self::money($row->businessGross)], $schedule->instalments)];
         }
 
+        $paid = [];
+        foreach ($issued as $schedule) {
+            $paid[$schedule['note_id']] = array_keys($this->payments->paidOn($schedule['note_id']));
+        }
         $today = CarbonImmutable::now('Africa/Kigali')->toDateString();
-        $upcoming = array_filter(array_merge([], ...array_map(fn (array $schedule): array => array_column($schedule['instalments'], 'due_on'), $issued)),
+        $upcoming = array_filter(array_merge([], ...array_map(fn (array $schedule): array => array_column(array_filter($schedule['instalments'],
+            fn (array $row): bool => ! in_array($row['index'], $paid[$schedule['note_id']], true)), 'due_on'), $issued)),
             fn (string $dueOn): bool => $dueOn >= $today);
         $business = (string) $home['entry']['business_id'];
         $visitReady = $upcoming === [] ? null : $this->checklist->forInstalment(min($upcoming), $today,
@@ -61,7 +67,7 @@ final readonly class GetBusinessRepayments
             $visitReady['ticked'] = $this->ticks->ticked($business, $visitReady['due_on']);
         }
 
-        return [...$home, 'issued' => $issued, 'visit_ready' => $visitReady, 'statement' => $this->statements->current($business)];
+        return [...$home, 'issued' => $issued, 'paid_instalments' => $paid, 'visit_ready' => $visitReady, 'statement' => $this->statements->current($business)];
     }
 
     /** @return array{currency: 'RWF', amount: string} */
