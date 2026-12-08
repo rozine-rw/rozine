@@ -41,7 +41,7 @@ function Shares<K extends string>({
                             <span className="text-rz-ink">
                                 {label(share.key)}
                             </span>
-                            <div className="bg-rz-line mt-1 h-1.5 rounded-full">
+                            <div className="mt-1 h-1.5 rounded-full bg-rz-divider">
                                 <div
                                     className="h-1.5 rounded-full bg-[#1e3aff] dark:bg-[#3d57ff]"
                                     style={{ width: `${share.pct}%` }}
@@ -204,7 +204,7 @@ export function AutomaticAdoptionPanel({
                             'rounded-full border px-3 py-1 text-[12px] font-semibold',
                             index === selected
                                 ? 'border-[#1e3aff] bg-[#1e3aff] text-white'
-                                : 'border-rz-line text-rz-ink',
+                                : 'border-rz-border text-rz-ink',
                         )}
                     >
                         {t(`admin.adoption.group.${each.key}`)}

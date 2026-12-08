@@ -108,6 +108,14 @@ export function MapVisibilityCard({
                                 name="map_visibility"
                                 value={choice}
                                 checked={form.data.map_visibility === choice}
+                                aria-invalid={
+                                    form.errors.map_visibility !== undefined
+                                }
+                                aria-describedby={
+                                    form.errors.map_visibility
+                                        ? 'map-visibility-error'
+                                        : undefined
+                                }
                                 onChange={() => {
                                     setSaved(false);
                                     form.setData('map_visibility', choice);

@@ -212,7 +212,7 @@ export default function InvestorPerkScan({
     }, [scanning]);
 
     return (
-        <main className="bg-rz-canvas mx-auto flex min-h-dvh max-w-[480px] flex-col gap-4 px-5 pt-[calc(env(safe-area-inset-top)+16px)] pb-8">
+        <main className="mx-auto flex min-h-dvh max-w-[480px] flex-col gap-4 bg-rz-page px-5 pt-[calc(env(safe-area-inset-top)+16px)] pb-8">
             <Link
                 href={links.back}
                 className="text-[13px] font-semibold text-rz-accent"
