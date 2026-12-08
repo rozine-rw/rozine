@@ -168,21 +168,18 @@ it('shows a closed deal in the cart from its card, marked filled', function (): 
     expect(($this->cart)()['cart']['lines'][0])->toMatchArray(['campaign_id' => $this->campaign->id, 'filled' => true, 'checkout' => null]);
 });
 
-it('offers Add to cart on the focused live deal, then Remove, and filters Deals to the cart', function (): void {
+it('offers Add to cart on the focused live deal, then Remove, with no In cart sort (BRS v4.2 INV-R02)', function (): void {
     $campaign = $this->campaign->id;
     $props = ($this->deals)();
 
     expect($props['cart'])->toBe(['campaign_ids' => [], 'add' => ['url' => "/investor/deals/{$campaign}/cart", 'method' => 'post'], 'remove' => null])
-        ->and(array_column($props['sorts'], 'key'))->toContain('in_cart')
-        ->and($props['sorts'][4]['link'])->toBe(['url' => '/investor/deals?sort=in_cart', 'method' => 'get'])
-        ->and(($this->deals)(['sort' => 'in_cart'])['deals'])->toBe([]);
+        ->and(array_column($props['sorts'], 'key'))->not->toContain('in_cart');
 
     ($this->add)('2')->assertOk();
-    $props = ($this->deals)(['sort' => 'in_cart']);
+    $props = ($this->deals)();
 
     expect($props['cart'])->toBe(['campaign_ids' => [$campaign], 'add' => null, 'remove' => ['url' => "/investor/cart/{$campaign}/remove", 'method' => 'post']])
-        ->and(array_column($props['deals'], 'campaign_id'))->toBe([$campaign])
-        ->and($props['sorts'][4]['active'])->toBeTrue();
+        ->and(array_column($props['deals'], 'campaign_id'))->toBe([$campaign]);
 });
 
 it('gives a person still being verified no cart and refuses their commands', function (): void {
