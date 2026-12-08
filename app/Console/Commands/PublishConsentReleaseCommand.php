@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Application\Identity\Contracts\ConsentCatalog;
 use App\Application\Identity\RecordConsentRelease;
 use App\Domain\Identity\IdentityViolation;
 use App\Domain\Operations\CommandRejection;
-use App\Models\ConsentRelease;
 use Illuminate\Console\Command;
 use Ramsey\Uuid\Uuid;
 use RuntimeException;
@@ -40,27 +40,41 @@ class PublishConsentReleaseCommand extends Command
 
     protected $description = "Publish Rozine's Terms, Privacy Notice and raise risk disclosures as the current consent release";
 
-    public function handle(RecordConsentRelease $action): int
+    public function handle(RecordConsentRelease $action, ConsentCatalog $catalog): int
     {
         $documents = [self::document('terms'), self::document('privacy')];
         $disclosures = array_map(fn (string $key, string $text): array => ['key' => $key, 'version' => self::DISCLOSURES_VERSION, 'text' => $text],
             array_keys(self::DISCLOSURES), array_values(self::DISCLOSURES));
-        $current = ConsentRelease::query()->orderByDesc('revision')->first();
+        /** @var array{revision: int, documents: list<array{kind: string, version: string}>, disclosures: list<array{key: string, version: string}>, synthetic: bool}|null $current */
+        $current = $catalog->withCurrent(fn (?array $release): ?array => $release);
         if ($current !== null && self::isCurrent($current, $documents)) {
             $this->components->info('CONSENT_RELEASE_ALREADY_PUBLISHED: '.self::DISCLOSURES_VERSION);
 
             return self::SUCCESS;
         }
-        $revision = (int) ($current->revision ?? 0);
-        $requestId = Uuid::uuid5(Uuid::NAMESPACE_URL, 'rozine:consent-release:'.self::DISCLOSURES_VERSION.':'.$revision)->toString();
+        // A withdrawn release is not current, so its revision comes back with the conflict; publish once more on it.
+        $revision = $current['revision'] ?? 0;
+        for ($attempt = 0; ; $attempt++) {
+            $requestId = Uuid::uuid5(Uuid::NAMESPACE_URL, 'rozine:consent-release:'.self::DISCLOSURES_VERSION.':'.$revision)->toString();
+            try {
+                $result = $action->handle((int) $this->argument('actor'), $revision, 'active', $documents, $disclosures, false,
+                    (string) $this->option('approval-reference'), (string) $this->option('reason'), $requestId);
+            } catch (IdentityViolation|CommandRejection $exception) {
+                if ($attempt === 0 && $exception instanceof CommandRejection && $exception->reason === 'VERSION_CONFLICT' && $exception->revision !== null) {
+                    $revision = $exception->revision;
 
-        try {
-            $result = $action->handle((int) $this->argument('actor'), $revision, 'active', $documents, $disclosures, false,
-                (string) $this->option('approval-reference'), (string) $this->option('reason'), $requestId);
-        } catch (IdentityViolation|CommandRejection $exception) {
-            $this->components->error($exception->reason);
+                    continue;
+                }
+                $this->components->error($exception->reason);
 
-            return self::FAILURE;
+                return self::FAILURE;
+            }
+            if ($attempt === 0 && $result['status'] !== 'completed' && $result['code'] === 'VERSION_CONFLICT' && is_int($result['revision'] ?? null)) {
+                $revision = $result['revision'];
+
+                continue;
+            }
+            break;
         }
 
         if ($result['status'] !== 'completed') {
@@ -99,16 +113,17 @@ class PublishConsentReleaseCommand extends Command
         return ['kind' => $kind, 'version' => $version[1], 'body' => $body, 'summary' => $summary];
     }
 
-    /** @param list<array{kind: string, version: string, body: string, summary: list<array{heading: string, body: string}>}> $documents */
-    private static function isCurrent(ConsentRelease $release, array $documents): bool
+    /**
+     * @param  array{documents: list<array{kind: string, version: string}>, disclosures: list<array{key: string, version: string}>, synthetic: bool}  $release
+     * @param  list<array{kind: string, version: string, body: string, summary: list<array{heading: string, body: string}>}>  $documents
+     */
+    private static function isCurrent(array $release, array $documents): bool
     {
-        if ($release->status !== 'active' || $release->synthetic) {
+        if ($release['synthetic']) {
             return false;
         }
-        /** @var list<array{kind: string, version: string}> $published */
-        $published = $release->documents;
-        /** @var list<array{key: string, version: string}> $disclosures */
-        $disclosures = $release->disclosures;
+        $published = $release['documents'];
+        $disclosures = $release['disclosures'];
         $versions = array_column($published, 'version', 'kind');
         foreach ($documents as $document) {
             if (($versions[$document['kind']] ?? null) !== $document['version']) {

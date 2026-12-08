@@ -29,7 +29,7 @@ use App\Domain\Business\ApplicationAcceptance;
 use App\Domain\Business\ApplicationDraft;
 use App\Domain\Business\ApplicationEvidence;
 use App\Domain\Business\RepeatRaiseWait;
-use App\Domain\Disbursement\V41PlatformFee;
+use App\Domain\Disbursement\PlatformFee;
 use App\Domain\Identity\ConsentDocuments;
 use App\Domain\Identity\IdentityViolation;
 use App\Domain\Operations\ChangeScope;
@@ -1102,7 +1102,7 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
      */
     private static function returnSplit(string $principal, string $interest, ?string $investorPercent): array
     {
-        $fee = V41PlatformFee::of($principal);
+        $fee = PlatformFee::of($principal)->toArray();
         $money = fn (string $amount): array => ['currency' => 'RWF', 'amount' => $amount];
         if ($investorPercent === null) {
             return ['investor_return' => null, 'spread' => null, 'platform_fee' => $money($fee['fee']), 'payout' => $money($fee['payout'])];
