@@ -1,7 +1,9 @@
 import { Link } from '@inertiajs/react';
 import {
+    chargesEarningsFee,
     EarningsFeeNote,
     earningsFeeLabel,
+    NoEarningsFeeNote,
 } from '@/components/investor/primary/earnings-fee';
 import {
     formatOrdinals,
@@ -155,6 +157,7 @@ export function disclosureRow(
  */
 export function CommitmentCard({ commitment }: { commitment: Commitment }) {
     const { t, locale } = useTranslation();
+    const feeCharged = chargesEarningsFee(commitment.terms.earnings_fee);
     const rows: [string, string][] = [
         [
             t('investor.primary.units'),
@@ -171,10 +174,14 @@ export function CommitmentCard({ commitment }: { commitment: Commitment }) {
                 count: commitment.terms.term_months,
             }),
         ],
-        [
-            earningsFeeLabel(t, commitment.terms.earnings_fee),
-            formatRwf(commitment.terms.payout_fee),
-        ],
+        ...(feeCharged
+            ? [
+                  [
+                      earningsFeeLabel(t, commitment.terms.earnings_fee),
+                      formatRwf(commitment.terms.payout_fee),
+                  ] as [string, string],
+              ]
+            : []),
         [
             t('investor.primary.maturity'),
             t('investor.primary.maturity_at_issue'),
@@ -217,7 +224,14 @@ export function CommitmentCard({ commitment }: { commitment: Commitment }) {
                     </div>
                 ))}
             </dl>
-            <EarningsFeeNote className="mt-1.5" />
+            {feeCharged ? (
+                <EarningsFeeNote className="mt-1.5" />
+            ) : (
+                <NoEarningsFeeNote
+                    rate={commitment.terms.rate_pct}
+                    className="mt-1.5"
+                />
+            )}
             <RightsTable rights={commitment.rights} className="mt-3" />
             <ReceiptRows
                 title={t('investor.primary.receipt.confirmation')}

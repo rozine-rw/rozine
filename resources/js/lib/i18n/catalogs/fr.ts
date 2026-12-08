@@ -6388,8 +6388,6 @@ const fr: Catalog = {
     'investor.cart.checkout': 'Payer',
     'investor.cart.checkout_note':
         'Payez tout le panier en une fois ci-dessous, ou ouvrez une offre pour la payer seule.',
-    'investor.cart.before_charge':
-        'Le montant récupéré est avant les frais sur les gains. Chaque paiement indique le montant exact.',
     'investor.cart.whole.band_title': 'FRAIS SUR LES GAINS',
     'investor.cart.whole.band_next': '{amount} de plus débloque {rate}',
     'investor.cart.whole.band_top': 'Vous êtes au palier de frais le plus bas.',
@@ -6633,7 +6631,7 @@ const fr: Catalog = {
     'investor.deal.unit_times_other': '{price} × {count} titres',
     'investor.deal.expected_return': 'Rendement attendu',
     'investor.deal.fee_at_checkout': 'Indiqués au paiement',
-    'investor.deal.get_back_before_fee': 'Montant récupéré, avant les frais',
+    'investor.deal.get_back': 'Montant récupéré',
     'investor.deal.total_at_maturity': "Total remboursé à l'échéance",
     'investor.deal.fewer_notes': 'Un titre de moins',
     'investor.deal.more_notes': 'Un titre de plus',
@@ -6650,6 +6648,8 @@ const fr: Catalog = {
     'investor.plus.fee_rate': '{rate} % ({tier})',
     'investor.plus.fee_note':
         'Prélevés uniquement sur votre rendement, jamais sur votre capital. Ce taux est fixé pour ce titre.',
+    'investor.plus.no_fee':
+        'Aucun frais sur vos gains : vous recevez la totalité des {rate} %.',
     'investor.plus.tier.none': 'Sans frais',
     'investor.plus.tier.standard': 'Standard',
     'investor.plus.tier.bronze': 'Bronze',

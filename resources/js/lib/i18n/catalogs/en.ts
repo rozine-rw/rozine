@@ -6152,8 +6152,6 @@ const en = {
     'investor.cart.checkout': 'Check out',
     'investor.cart.checkout_note':
         'Check out the whole cart at once below, or open one deal to buy it on its own.',
-    'investor.cart.before_charge':
-        'Get back is before the charge on earnings. Each checkout shows the exact amount.',
     'investor.cart.whole.band_title': 'FEE ON EARNINGS',
     'investor.cart.whole.band_next': '{amount} more unlocks {rate}',
     'investor.cart.whole.band_top': "You're on the lowest fee band.",
@@ -6392,7 +6390,7 @@ const en = {
     'investor.deal.unit_times_other': '{price} × {count} notes',
     'investor.deal.expected_return': 'Expected return',
     'investor.deal.fee_at_checkout': 'Shown at checkout',
-    'investor.deal.get_back_before_fee': 'Get back, before the fee',
+    'investor.deal.get_back': 'You get back',
     'investor.deal.total_at_maturity': 'Total repaid at maturity',
     'investor.deal.fewer_notes': 'One note fewer',
     'investor.deal.more_notes': 'One note more',
@@ -6409,6 +6407,8 @@ const en = {
     'investor.plus.fee_rate': '{rate}% ({tier})',
     'investor.plus.fee_note':
         'Charged on your return only, never on your principal. This rate is fixed for this note.',
+    'investor.plus.no_fee':
+        'No fee on your earnings: you receive the full {rate}%.',
     'investor.plus.tier.none': 'No fee',
     'investor.plus.tier.standard': 'Standard',
     'investor.plus.tier.bronze': 'Bronze',

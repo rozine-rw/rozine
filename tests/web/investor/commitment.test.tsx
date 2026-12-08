@@ -42,6 +42,33 @@ afterEach(() => {
 });
 
 describe('Commitment', () => {
+    it('shows no fee row on a commitment priced without an earnings fee (QA #1055)', () => {
+        const base = props();
+        const commitment = base.commitment;
+
+        if (commitment === null) {
+            throw new Error('The confirmed fixture has a commitment.');
+        }
+
+        commitment.terms = {
+            ...commitment.terms,
+            earnings_fee: {
+                ...commitment.terms.earnings_fee,
+                tier: 'none',
+                rate_bps: 0,
+            },
+        };
+        render(<InvestorCommitment {...base} />);
+
+        expect(document.body).not.toHaveTextContent('Fee on earnings');
+        expect(document.body).not.toHaveTextContent(
+            'Charged on your return only',
+        );
+        expect(document.body).toHaveTextContent(
+            'No fee on your earnings: you receive the full 13.5%.',
+        );
+    });
+
     it('shows a confirmed commitment with its units, undated rights, terms and receipt', () => {
         render(<InvestorCommitment {...props()} />);
 

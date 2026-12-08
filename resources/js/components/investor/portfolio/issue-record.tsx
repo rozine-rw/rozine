@@ -1,5 +1,8 @@
 import { disclosureRow } from '@/components/investor/primary/commitment';
-import { earningsFeeRate } from '@/components/investor/primary/earnings-fee';
+import {
+    chargesEarningsFee,
+    earningsFeeRate,
+} from '@/components/investor/primary/earnings-fee';
 import { formatOrdinals } from '@/components/investor/primary/rights';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatDate, formatDateTime, formatRwf } from '@/lib/rozine/format';
@@ -75,7 +78,12 @@ export function IssueRecord({
             t('investor.primary.rights.total_return'),
             formatRwf(issue.terms.total_return),
         ],
-        [t('investor.plus.fee'), earningsFeeRate(t, issue.terms.earnings_fee)],
+        [
+            t('investor.plus.fee'),
+            chargesEarningsFee(issue.terms.earnings_fee)
+                ? earningsFeeRate(t, issue.terms.earnings_fee)
+                : t('investor.plus.tier.none'),
+        ],
         ...disclosureRow(t, locale, issue.terms.disclosure_version),
         [
             t('investor.primary.receipt.reference'),

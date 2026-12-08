@@ -24,7 +24,10 @@ import {
 import { RiskWarning } from '@/components/investor/deals/risk-warning';
 import { useQuotedUnits } from '@/components/investor/deals/use-quote';
 import { UpdateList, UpdateSheet } from '@/components/investor/monthly-updates';
-import { earningsFeeLabel } from '@/components/investor/primary/earnings-fee';
+import {
+    chargesEarningsFee,
+    earningsFeeLabel,
+} from '@/components/investor/primary/earnings-fee';
 import {
     ACCENT_FILL,
     accentBanner,
@@ -484,24 +487,24 @@ export function DealDetailPage({
                                       : '—'}
                             </span>
                         </div>
-                        <div className="mt-[7px] flex items-center justify-between">
-                            <span className="text-xs text-rz-slate">
-                                {current === null
-                                    ? t('investor.plus.fee')
-                                    : earningsFeeLabel(t, current.earnings_fee)}
-                            </span>
-                            <span className="text-xs font-semibold text-rz-ink tabular-nums">
-                                {current !== null
-                                    ? formatRwf(current.payout_fee)
-                                    : unquoted !== null
-                                      ? t('investor.deal.fee_at_checkout')
-                                      : '—'}
-                            </span>
-                        </div>
+                        {current !== null &&
+                            chargesEarningsFee(current.earnings_fee) && (
+                                <div className="mt-[7px] flex items-center justify-between">
+                                    <span className="text-xs text-rz-slate">
+                                        {earningsFeeLabel(
+                                            t,
+                                            current.earnings_fee,
+                                        )}
+                                    </span>
+                                    <span className="text-xs font-semibold text-rz-ink tabular-nums">
+                                        {formatRwf(current.payout_fee)}
+                                    </span>
+                                </div>
+                            )}
                         <div className="mt-2 flex items-center justify-between border-t border-rz-border pt-2">
                             <span className="text-[12.5px] font-semibold text-rz-ink">
                                 {unquoted !== null
-                                    ? t('investor.deal.get_back_before_fee')
+                                    ? t('investor.deal.get_back')
                                     : t('investor.deal.total_at_maturity')}
                             </span>
                             <span className="text-[15px] font-bold text-rz-accent-app-text tabular-nums">
@@ -512,11 +515,6 @@ export function DealDetailPage({
                                       : '—'}
                             </span>
                         </div>
-                        {unquoted !== null && (
-                            <p className="mt-1.5 text-[11px] leading-[1.45] text-rz-secondary">
-                                {t('investor.cart.before_charge')}
-                            </p>
-                        )}
                     </div>
                     <div className="mt-2.5 flex items-center gap-2">
                         <div className="flex shrink-0 items-center rounded-xl border border-rz-border bg-rz-surface p-1">
