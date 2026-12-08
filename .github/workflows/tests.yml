@@ -405,6 +405,23 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      # BRS v4.2 OD-36: every BRS rule linked to the tests that try to break it, with this run's
+      # results, kept for each release. Runs even when a shard failed so the report shows which rule.
+      - name: Build the BRS rule-to-test report
+        if: ${{ !cancelled() }}
+        run: |
+          shopt -s nullglob
+          php scripts/quality/brs-rule-report.php "$PWD" coverage/brs coverage/php/shard-*/junit.xml
+
+      - name: Upload the BRS rule-to-test report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: brs-rule-test-report-${{ github.sha }}-${{ github.run_attempt }}
+          path: coverage/brs
+          if-no-files-found: error
+          retention-days: 400
+
   web:
     needs: plan
     if: ${{ needs.plan.outputs.full == 'true' }}
