@@ -55,14 +55,46 @@ function OfferSummary({ quote }: { quote: ReadyQuote }) {
                   }),
         ],
         [
-            t('business.apply.offer.return'),
+            t('business.apply.offer.interest'),
             t('business.apply.offer.return_value', {
                 amount: formatRwf(quote.interest),
                 rate: quote.rate_pct,
             }),
         ],
-        [t('business.apply.offer.total'), formatRwf(quote.total)],
     ];
+
+    // Investors earn the rate less Rozine's 2-point spread (BRS v4.1 UW-R05, QA #1025).
+    if (
+        quote.investor_return &&
+        quote.spread &&
+        quote.investor_rate_pct !== null
+    ) {
+        rows.push(
+            [
+                t('business.apply.offer.return'),
+                t('business.apply.offer.return_value', {
+                    amount: formatRwf(quote.investor_return),
+                    rate: quote.investor_rate_pct,
+                }),
+            ],
+            [
+                t('business.apply.offer.spread'),
+                t('business.apply.offer.spread_value', {
+                    amount: formatRwf(quote.spread),
+                    points: Number(quote.rate_basis.spread_pct ?? 2),
+                }),
+            ],
+        );
+    }
+
+    rows.push([t('business.apply.offer.total'), formatRwf(quote.total)]);
+
+    if (quote.platform_fee && quote.payout) {
+        rows.push(
+            [t('business.apply.offer.fee'), formatRwf(quote.platform_fee)],
+            [t('business.apply.offer.payout'), formatRwf(quote.payout)],
+        );
+    }
 
     return (
         <section

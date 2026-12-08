@@ -91,7 +91,10 @@ it('prices from the server\'s BRS v4.1 table whatever quote policy fields the cl
         'money_model' => 'legacy', 'policy_version' => 'brs-2.0-uw-r05', 'pricing_label' => 'Distressed',
         'business_rate' => '10.0', 'investor_return_rate' => '10.0', 'platform_fee_percent' => '3', 'investor_earnings_fee_percent' => '15'];
     $first = $this->postJson($path.'/evaluate', $body)->assertOk()->assertJsonPath('code', 'APPLICATION_EVALUATED')
-        ->assertJsonPath('data.quote.rate_pct', '14.5')->assertJsonPath('data.quote.investor_rate_pct', '12.5')->assertJsonPath('data.quote.total.amount', '12366000')->json();
+        ->assertJsonPath('data.quote.rate_pct', '14.5')->assertJsonPath('data.quote.investor_rate_pct', '12.5')->assertJsonPath('data.quote.total.amount', '12366000')
+        // Investors earn the rate less the 2-point spread; the Business sees the payout after the 2% fee (QA #1025).
+        ->assertJsonPath('data.quote.interest.amount', '1566000')->assertJsonPath('data.quote.investor_return.amount', '1350000')->assertJsonPath('data.quote.spread.amount', '216000')
+        ->assertJsonPath('data.quote.platform_fee.amount', '216000')->assertJsonPath('data.quote.payout.amount', '10584000')->json();
     $quote = BusinessApplicationQuote::query()->sole();
     expect($quote->payload['result']['policy_version'])->toBe(FlatReturnPricing::POLICY_VERSION)
         ->and($quote->payload['result']['calculation_version'])->toBe(ApplicationUnderwriting::VERSION)

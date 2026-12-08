@@ -18,6 +18,7 @@ use App\Application\Disbursement\FundedCampaignRef;
 use App\Application\Disbursement\SyntheticDisbursementGuard;
 use App\Application\Environment\EnvironmentIsolation;
 use App\Application\Environment\UatMoneySimulation;
+use App\Application\Identity\Contracts\InvestorDirectoryStore;
 use App\Application\Primary\Contracts\CampaignFundingEvidence;
 use App\Application\Primary\Contracts\HeldNoteCapital;
 use App\Application\Primary\Contracts\PrimaryFunding;
@@ -621,6 +622,41 @@ it('does not show a repaid note\'s instalment as upcoming once the servicing sta
     $this->actingAs($note['payer'])->get(route('business.show', $note['business']))->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page->where('today', fn (Collection $today): bool => ! $today->contains('kind', 'repayment_due')
             && ! $today->contains('kind', 'visit_ready'))->etc());
+});
+
+it('lets the Business apply again on the Repayments page once its last instalment is paid early (QA #1024)', function (): void {
+    $note = simulatedIssuedNote('20000000');
+    $schedule = app(RetainedNoteSchedules::class)->find($note['campaign']);
+    foreach ($schedule->instalments as $offset => $instalment) {
+        $this->actingAs($note['payer'])->postJson(route('business.repayments.pay', $note['business']),
+            ['request_id' => (string) Str::uuid(), 'identity_context_revision' => 1, 'note_id' => $note['campaign'], 'option' => 'next_instalment',
+                'expected_servicing_revision' => $offset + 1, 'quoted_total' => ['currency' => 'RWF', 'amount' => $instalment->businessGross]])->assertOk();
+    }
+
+    $this->actingAs($note['payer'])->get(route('business.repayments.show', $note['business']))->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page->where('servicing.state', 'repaid')->where('ladder', null)
+            ->where('home.repeat_wait', null)->etc());
+});
+
+it('drops a fully repaid note from the Investor\'s open holdings in the staff directory (QA #1023)', function (): void {
+    $note = simulatedIssuedNote('20000000');
+    $schedule = app(RetainedNoteSchedules::class)->find($note['campaign']);
+    $holder = $schedule->holdings[0]->partyId;
+    $directory = fn (): array => app(InvestorDirectoryStore::class)->party($holder) ?? [];
+    expect($directory()['row']['holdings'])->toBe(1)->and($directory()['holdings'])->toHaveCount(1)
+        ->and($directory()['row']['portfolio'])->not->toBe('0');
+
+    foreach ($schedule->instalments as $offset => $instalment) {
+        $this->actingAs($note['payer'])->postJson(route('business.repayments.pay', $note['business']),
+            ['request_id' => (string) Str::uuid(), 'identity_context_revision' => 1, 'note_id' => $note['campaign'], 'option' => 'next_instalment',
+                'expected_servicing_revision' => $offset + 1, 'quoted_total' => ['currency' => 'RWF', 'amount' => $instalment->businessGross]])->assertOk();
+    }
+
+    $party = $directory();
+    expect($party['row']['holdings'])->toBe(0)->and($party['row']['businesses'])->toBe(0)
+        ->and($party['row']['portfolio'])->toBe((string) $party['committed'])->and($party['holdings'])->toBe([]);
+    $listed = collect(app(InvestorDirectoryStore::class)->directory('all', 'portfolio', '', 100)['rows'])->firstWhere('party_id', $holder);
+    expect($listed['holdings'])->toBe(0);
 });
 
 it('lists a repayment in the Business wallet with its receipt, opens it from Repayments, and notifies the Business (QA #643)', function (): void {

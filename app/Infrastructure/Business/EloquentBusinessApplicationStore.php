@@ -29,6 +29,7 @@ use App\Domain\Business\ApplicationAcceptance;
 use App\Domain\Business\ApplicationDraft;
 use App\Domain\Business\ApplicationEvidence;
 use App\Domain\Business\RepeatRaiseWait;
+use App\Domain\Disbursement\V41PlatformFee;
 use App\Domain\Identity\ConsentDocuments;
 use App\Domain\Identity\IdentityViolation;
 use App\Domain\Operations\ChangeScope;
@@ -50,6 +51,7 @@ use App\Models\BusinessApplicationVersion;
 use App\Models\BusinessCampaign;
 use App\Models\BusinessExposureReservation;
 use App\Models\BusinessProfile;
+use Brick\Math\BigRational;
 use Closure;
 use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -1084,9 +1086,31 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
             'reason_codes' => $result['capacity']['reason_codes'],
             'repeat_growth_limit' => $growthLimit,
             'investor_rate_pct' => $result['pricing']['investor_percent'] ?? null,
+            ...self::returnSplit($offer['principal']['amount'], $offer['contractual_return']['amount'], $result['pricing']['investor_percent'] ?? null),
             'rate_basis' => ['band' => strtolower($result['scorecard']['band']), 'label' => strtolower($result['pricing']['label'] ?? $result['scorecard']['band']),
                 'floor_pct' => FlatReturnPricing::MINIMUM_RETURN_PERCENT, 'cap_pct' => FlatReturnPricing::MAXIMUM_RETURN_PERCENT,
                 'spread_pct' => $result['pricing']['spread_percent'] ?? null]];
+    }
+
+    /**
+     * What the interest the Business pays splits into (BRS v4.1 UW-R05): Investors earn the rate less Rozine's
+     * 2-point spread, and the spread is the rest. And the 2% platform fee deducted from the payout (FEE-R01), so
+     * the Business sees what it receives. A quote priced before v4.1 has no investor rate, so no split.
+     *
+     * @return array{investor_return: array{currency: 'RWF', amount: string}|null, spread: array{currency: 'RWF', amount: string}|null,
+     *     platform_fee: array{currency: 'RWF', amount: string}, payout: array{currency: 'RWF', amount: string}}
+     */
+    private static function returnSplit(string $principal, string $interest, ?string $investorPercent): array
+    {
+        $fee = V41PlatformFee::of($principal);
+        $money = fn (string $amount): array => ['currency' => 'RWF', 'amount' => $amount];
+        if ($investorPercent === null) {
+            return ['investor_return' => null, 'spread' => null, 'platform_fee' => $money($fee['fee']), 'payout' => $money($fee['payout'])];
+        }
+        $investor = ExactFinancialValue::floor(ExactFinancialValue::amount($principal)->toBigRational()->multipliedBy(BigRational::of($investorPercent))->dividedBy(100));
+
+        return ['investor_return' => $money((string) $investor), 'spread' => $money((string) ExactFinancialValue::amount($interest)->minus($investor)),
+            'platform_fee' => $money($fee['fee']), 'payout' => $money($fee['payout'])];
     }
 
     /**

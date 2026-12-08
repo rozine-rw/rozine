@@ -705,6 +705,14 @@ export type ApplicationQuote =
           repeat_growth_limit: Money | null;
           /** What investors earn: the business rate less the 2-point spread (BRS v4.1 UW-R05); null on a quote priced before v4.1. */
           investor_rate_pct: string | null;
+          /** The interest that reaches investors: the principal at `investor_rate_pct`; null before v4.1. */
+          investor_return?: Money | null;
+          /** Rozine's 2-point spread inside the instalments: `interest` less `investor_return`; null before v4.1. */
+          spread?: Money | null;
+          /** The 2% platform fee deducted when the raise is paid out (BRS v4.1 FEE-R01). */
+          platform_fee?: Money;
+          /** What reaches the business: the principal less the platform fee. */
+          payout?: Money;
           rate_basis: {
               band: RatingBand | null;
               /** The BRS v4.1 pricing label; the engine's Weak band prices as Distressed. */

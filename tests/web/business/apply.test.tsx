@@ -2734,6 +2734,39 @@ describe('Apply — the amount raised and the platform fee', () => {
     );
 });
 
+describe('Apply — what the business pays and receives (QA #1025)', () => {
+    it('shows the payout after the 2% fee and the investors’ share of the interest on the raise', () => {
+        const rwf = (amount: string) => ({ currency: 'RWF' as const, amount });
+        const page = props(raiseStep);
+        const quote = page.quote as Extract<
+            NonNullable<typeof page.quote>,
+            { status: 'ready' }
+        >;
+
+        page.quote = {
+            ...quote,
+            investor_rate_pct: '12.5',
+            investor_return: rwf('375000'),
+            spread: rwf('60000'),
+            platform_fee: rwf('60000'),
+            payout: rwf('2940000'),
+            rate_basis: { ...quote.rate_basis, spread_pct: '2.0' },
+        };
+        render(<BusinessApply {...page} />);
+
+        expect(
+            screen.getByText(
+                'A 2% platform fee of RWF 60,000 is deducted when this is paid out, so you receive RWF 2,940,000. You repay the full amount raised.',
+            ),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText(
+                'Investors earn RWF 375,000. Rozine’s 2-point spread of RWF 60,000 is inside each instalment.',
+            ),
+        ).toBeInTheDocument();
+    });
+});
+
 describe('Apply — submitted', () => {
     it('confirms the submission with its application ID and live review timeline', () => {
         render(<BusinessApply {...props(submittedStep)} />);
@@ -2775,6 +2808,42 @@ describe('Apply — submitted', () => {
         expect(
             screen.queryByRole('button', { name: 'Continue' }),
         ).not.toBeInTheDocument();
+    });
+
+    it('splits the interest into the investor return and Rozine’s spread, and shows the payout after the fee (QA #1025)', () => {
+        const rwf = (amount: string) => ({ currency: 'RWF' as const, amount });
+        const page = props(submittedStep);
+        const quote = page.quote as Extract<
+            NonNullable<typeof page.quote>,
+            { status: 'ready' }
+        >;
+
+        page.quote = {
+            ...quote,
+            principal: rwf('3000000'),
+            rate_pct: '14.5',
+            interest: rwf('435000'),
+            total: rwf('3435000'),
+            investor_rate_pct: '12.5',
+            investor_return: rwf('375000'),
+            spread: rwf('60000'),
+            platform_fee: rwf('60000'),
+            payout: rwf('2940000'),
+            rate_basis: { ...quote.rate_basis, spread_pct: '2.0' },
+        };
+        render(<BusinessApply {...page} />);
+
+        const offer = screen.getByRole('region', { name: 'Your offer' });
+        expect(offer).toHaveTextContent(
+            'Interest you payRWF 435,000 (14.5% flat)',
+        );
+        expect(offer).toHaveTextContent(
+            'Investor returnRWF 375,000 (12.5% flat)',
+        );
+        expect(offer).toHaveTextContent('Rozine’s spreadRWF 60,000 (2 points)');
+        expect(offer).toHaveTextContent('2% platform feeRWF 60,000');
+        expect(offer).toHaveTextContent('You receiveRWF 2,940,000');
+        expect(offer).not.toHaveTextContent('Investor returnRWF 435,000');
     });
 
     it('names the 1.5× last-repaid-note limit when it sized a repeat raise', () => {
