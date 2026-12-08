@@ -642,7 +642,7 @@ it('drops a fully repaid note from the Investor\'s open holdings in the staff di
     $note = simulatedIssuedNote('20000000');
     $schedule = app(RetainedNoteSchedules::class)->find($note['campaign']);
     $holder = $schedule->holdings[0]->partyId;
-    $directory = fn (): array => app(InvestorDirectoryStore::class)->party($holder) ?? [];
+    $directory = fn (): array => app(InvestorDirectoryStore::class)->party($holder) ?? throw new LogicException('The holder is not listed.');
     expect($directory()['row']['holdings'])->toBe(1)->and($directory()['holdings'])->toHaveCount(1)
         ->and($directory()['row']['portfolio'])->not->toBe('0');
 
