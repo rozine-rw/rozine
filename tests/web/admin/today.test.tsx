@@ -409,7 +409,9 @@ describe('Admin Today', () => {
         expect(screen.getByText('Fees in, minus payouts')).toBeInTheDocument();
         expect(screen.getByText('Capital Issued')).toBeInTheDocument();
         expect(
-            screen.getByText('Principal of issued notes'),
+            screen.getByText(
+                'Paid-out notes only, not funded raises awaiting payout',
+            ),
         ).toBeInTheDocument();
         expect(screen.getByText('Open Notes')).toBeInTheDocument();
         expect(screen.getByText('9 of 165 notes')).toBeInTheDocument();
@@ -781,6 +783,25 @@ describe('Admin Today, live', () => {
         expect(
             screen.getAllByText('Not tracked in the console yet.'),
         ).toHaveLength(3);
+    });
+
+    it('counts a sector holding one note in the singular', () => {
+        render(
+            <AdminToday
+                {...live()}
+                sector_exposure={[
+                    {
+                        sector: 'Agriculture',
+                        outstanding: { currency: 'RWF', amount: '3000000' },
+                        notes: 1,
+                        at_risk: false,
+                    },
+                ]}
+            />,
+        );
+
+        expect(screen.getByText('1 note')).toBeInTheDocument();
+        expect(screen.queryByText('1 notes')).not.toBeInTheDocument();
     });
 
     it("offers the design's quick commands that open a page, in its order, and only those the server links", () => {
