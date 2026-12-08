@@ -8,7 +8,6 @@ use App\Application\Identity\AuthorizeStaffPermission;
 use App\Application\Identity\Contracts\AccountClosures;
 use App\Application\Identity\Contracts\PersonalDataRequests;
 use App\Domain\Identity\PersonalDataInventory;
-use App\Models\AuditorProfile;
 use App\Models\ComplaintMessage;
 use App\Models\InvestorVerification;
 use App\Models\PersonalDataRequest;
@@ -19,6 +18,7 @@ use App\Notifications\Account\PersonalDataAnswered;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
@@ -318,7 +318,7 @@ final class EloquentPersonalDataRequests implements PersonalDataRequests
                 'automatic_investing' => self::byParty($party, 'automatic_investing_settings', ['revision', 'enabled', 'monthly_budget', 'style', 'reinvest', 'created_at'])],
             'roles' => ['memberships' => self::byParty($party, 'role_memberships', ['role', 'status']),
                 'applications' => self::models(RoleApplication::class, 'party_id', $party, ['state']),
-                'auditor_profile' => self::models(AuditorProfile::class, 'party_id', $party, ['state']),
+                'auditor_profile' => self::auditorProfiles($party),
                 'institutions' => self::byParty($party, 'institutional_investors', ['legal_name', 'rdb_code', 'institution_type', 'monthly_commitment', 'approved_at'])],
             'consents' => ['legal' => self::byParty($party, 'legal_consents', ['document', 'version', 'source', 'accepted_at']),
                 'risk_acknowledgements' => self::byParty($party, 'investor_risk_acknowledgements', ['version', 'acknowledged_at']),
@@ -373,6 +373,19 @@ final class EloquentPersonalDataRequests implements PersonalDataRequests
     {
         return $value === null ? [] : array_values(array_map(fn (Model $row): array => $row->makeVisible($show)->toArray(),
             $model::query()->where($column, $value)->get()->all()));
+    }
+
+    /**
+     * The auditor accreditation profile, read from its table: its model belongs to the auditor
+     * adapter alone (architecture rule), so the encrypted state is opened here as its cast would.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function auditorProfiles(?string $party): array
+    {
+        $rows = $party === null ? [] : self::rows(DB::table('auditor_profiles')->where('party_id', $party)->get());
+
+        return array_map(fn (array $row): array => ['state' => json_decode(Crypt::decryptString((string) $row['state']), true)] + $row, $rows);
     }
 
     /**
