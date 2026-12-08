@@ -25,7 +25,7 @@ use Carbon\CarbonImmutable;
  * @phpstan-type Money array{currency: string, amount: string}
  * @phpstan-type Pin array{id: string, label: string, latitude: float, longitude: float}
  * @phpstan-type Held array{amount: Money, holdings: list<string>, next_payout: array{due_on: string, amount: Money}|null}
- * @phpstan-type Raising array{campaign_id: string, funded_pct: string, rate_pct: string, term_months: int, unit_price: Money, units_available: string, expires_at: string}
+ * @phpstan-type Raising array{campaign_id: string, funded_pct: string, rate_pct: string, term_months: int, unit_price: Money, units_available: string, lifecycle: string, restriction: mixed, starts_at: string, expires_at: string}
  * @phpstan-type MapBusiness array{id: string, name: string, industry: string, district: string, rating: string, accent: string,
  *     visibility: 'exact'|'district', sites: list<Pin>, district_centre: array{latitude: float, longitude: float}|null,
  *     held: Held|null, raising: Raising|null, campaign_id: string}
@@ -73,7 +73,8 @@ final readonly class GetPortfolioMap
                 $deal = $raising[$campaignId];
                 $entry['raising'] = ['campaign_id' => $campaignId, 'funded_pct' => (string) $deal['funded_pct'], 'rate_pct' => (string) $deal['rate_pct'],
                     'term_months' => (int) $deal['term_months'], 'unit_price' => $deal['unit_price'], 'units_available' => (string) $deal['units']['available'],
-                    'expires_at' => (string) $deal['clock']['expires_at']];
+                    'lifecycle' => (string) $deal['lifecycle'], 'restriction' => $deal['restriction'],
+                    'starts_at' => (string) $deal['clock']['starts_at'], 'expires_at' => (string) $deal['clock']['expires_at']];
                 $entry['campaign_id'] = $campaignId;
             }
             $businesses[$businessId] = $entry;

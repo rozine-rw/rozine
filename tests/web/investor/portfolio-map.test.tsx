@@ -84,12 +84,17 @@ const raising = {
     term_months: 6,
     unit_price: { currency: 'RWF' as const, amount: '10000' },
     units_available: '120',
+    lifecycle: 'live' as const,
+    restriction: null,
+    /** Listed two hours before SERVER_TIME, so ten hours of the manual window are left. */
+    starts_at: '2026-12-05T06:00:00Z',
     expires_at: '2026-12-15T08:00:00Z',
     link: { url: '/investor/deals/c2', method: 'get' as const },
     prospectus: {
         url: '/investor/deals/c2/prospectus',
         method: 'get' as const,
     },
+    checkout: { url: '/investor/deals/c2/checkout', method: 'get' as const },
 };
 
 const lake = business({
@@ -187,15 +192,18 @@ describe('Portfolio map', () => {
         );
 
         const card = screen.getByRole('region', { name: 'Lake Bakery' });
-        expect(card).toHaveTextContent('13.5%');
-        expect(card).toHaveTextContent('6 mo');
-        expect(card).toHaveTextContent('62.5%');
-        expect(card).toHaveTextContent('10 days');
+        const panel = within(card).getByRole('region', {
+            name: 'Invest in Lake Bakery',
+        });
+        expect(panel).toHaveTextContent('13.5%');
+        expect(panel).toHaveTextContent('62.5% filled');
+        expect(panel).toHaveTextContent('Manual window: 10:00:00 left');
+        expect(panel).toHaveTextContent('Investing carries risk');
+        expect(within(panel).getAllByRole('slider').length).toBeGreaterThan(0);
         expect(card).toHaveTextContent('This business shows its district only');
-        expect(card).toHaveTextContent('Investing carries risk');
         expect(
             within(card).getByRole('link', { name: 'Invest' }),
-        ).toHaveAttribute('href', '/investor/deals/c2');
+        ).toHaveAttribute('href', '/investor/deals/c2/checkout?units=1');
         expect(
             within(card).getByRole('link', { name: 'Read the prospectus' }),
         ).toHaveAttribute('href', '/investor/deals/c2/prospectus');
@@ -260,8 +268,16 @@ describe('Portfolio map', () => {
             await screen.findByRole('button', { name: 'Kivu Harvest' }),
         );
         expect(
-            screen.getByRole('link', { name: 'Invest in the new raise' }),
-        ).toHaveAttribute('href', '/investor/deals/c2');
+            screen.queryByRole('region', { name: 'Invest in Kivu Harvest' }),
+        ).not.toBeInTheDocument();
+        await user.click(
+            screen.getByRole('button', { name: 'Invest in the new raise' }),
+        );
+        expect(
+            within(
+                screen.getByRole('region', { name: 'Invest in Kivu Harvest' }),
+            ).getByRole('link', { name: 'Invest' }),
+        ).toHaveAttribute('href', '/investor/deals/c2/checkout?units=1');
 
         render(<PortfolioMapView map={map([lake])} serverTime={SERVER_TIME} />);
         expect(
