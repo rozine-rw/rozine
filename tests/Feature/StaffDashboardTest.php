@@ -181,7 +181,8 @@ test('issued notes fill capital raised, outstanding notes, verified Investors an
 });
 
 test('the lifecycle places each published campaign where it sits now', function (): void {
-    PrimaryHoldingFixture::committed(fund: false);
+    // Half of the live raise is committed: it stays live, partly funded.
+    PrimaryHoldingFixture::committed(['1080'], fund: false);
     PrimaryHoldingFixture::committed();
     ['campaign' => $failed] = PrimaryHoldingFixture::committed();
     PrimaryHoldingFixture::issuedClosing($failed, [], 'failed_closing');
@@ -201,9 +202,13 @@ test('the lifecycle places each published campaign where it sits now', function 
         ->and(array_merge(...array_column($sectors, 'campaigns')))->not->toContain($failed)->toContain($live)
         ->and(array_sum(array_column($sectors, 'principal')))->toBe((int) $funded)
         ->and(array_sum(array_column(app(OperationsDashboardStore::class)->sectorExposure([], [(string) $live => '250000']), 'principal')))->toBe((int) $funded + 250000);
-    // The dashboard names the live raise's committed amount from its deal card.
+    // Over HTTP the panel counts the tile's notes, with the funded raise's principal and what the live raise's deal card shows committed.
+    $raised = app(InvestorDealCatalogue::class)->card((string) $live)['raised']['amount'] ?? null;
+    expect($raised)->toBeString()->and((int) $raised)->toBeGreaterThan(0)->toBeLessThan((int) $funded);
     $this->actingAs(boardStaff(['analyst']))->get(route('staff.dashboard'))->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->where('sector_exposure', fn (Collection $rows): bool => $rows->sum('notes') === 2));
+        ->assertInertia(fn (Assert $page) => $page->where('kpis.3.value.value', 2)
+            ->where('sector_exposure', fn (Collection $rows): bool => $rows->sum('notes') === 2
+                && $rows->sum(fn (array $row): int => (int) $row['outstanding']['amount']) === (int) $funded + (int) $raised));
 });
 
 test('the queues count applications waiting, submissions awaiting review and disbursements automatic payment has not queued', function (): void {
