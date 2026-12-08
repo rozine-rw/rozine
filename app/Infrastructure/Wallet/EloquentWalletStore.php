@@ -12,6 +12,7 @@ use App\Application\Operations\Contracts\CanonicalJson;
 use App\Application\Operations\Contracts\ChangeFeed;
 use App\Application\Operations\Contracts\OperationJournal;
 use App\Application\Operations\Contracts\OperationRecords;
+use App\Application\Operations\Contracts\PlatformPauses;
 use App\Application\Primary\Contracts\PrimaryPurchaseIndex;
 use App\Application\Wallet\Contracts\DepositProvider;
 use App\Application\Wallet\Contracts\WalletStore;
@@ -26,6 +27,7 @@ use App\Domain\Identity\PartyNoticeKind;
 use App\Domain\Operations\ChangeScope;
 use App\Domain\Operations\CommandRejection;
 use App\Domain\Operations\OperationResult;
+use App\Domain\Operations\PlatformSwitch;
 use App\Domain\Wallet\AccountRestriction;
 use App\Domain\Wallet\DepositOutcome;
 use App\Domain\Wallet\DepositPolicyTerms;
@@ -77,7 +79,8 @@ final class EloquentWalletStore implements WalletStore
     public function __construct(private AuthorizeActiveRole $authority, private OperationJournal $journal, private CanonicalJson $json,
         private DepositProvider $provider, private SyntheticWalletGuard $guard, private ChangeFeed $changes, private SyntheticDepositAdmission $admission,
         private PartyNotices $notices, private PrimaryPurchaseIndex $purchases, private OperationRecords $operations,
-        private WithdrawalProvider $payouts, private CampaignTitles $titles, private AccountFreezes $freezes) {}
+        private WithdrawalProvider $payouts, private CampaignTitles $titles, private AccountFreezes $freezes,
+        private PlatformPauses $pauses) {}
 
     /**
      * @param  array{currency: string, amount: string}  $amount
@@ -636,6 +639,10 @@ final class EloquentWalletStore implements WalletStore
                         if ($this->withdrawalBlocked($partyId)) {
                             throw new CommandRejection('RESTRICTION_ACTIVE', data: $data);
                         }
+                        // OD-30: while staff pause withdrawals no new one is requested; those already requested are still paid.
+                        if ($this->pauses->paused(PlatformSwitch::Withdrawals)) {
+                            throw new CommandRejection('WITHDRAWALS_PAUSED', data: $data);
+                        }
                         $money = $amount['currency'] === 'RWF' ? WalletMoney::fromInput($amount['amount']) : null;
                         $error = $money === null ? 'Enter a whole RWF amount of at most 12 digits.' : $terms->boundsError($money, $this->available($wallet->id, self::bucketOf($source)));
                         if ($money === null || $error !== null) {
@@ -1146,6 +1153,7 @@ final class EloquentWalletStore implements WalletStore
         }
         $available = $wallet === null ? WalletMoney::zero() : $this->available($wallet->id, $bucket);
         $refusal = match (true) {
+            $this->pauses->paused(PlatformSwitch::Withdrawals) => 'WITHDRAWALS_PAUSED',
             ! $hasMethod => 'WITHDRAWAL_METHOD_UNVERIFIED',
             $terms->boundsError($money, $available) === null => null,
             $money->compareTo($available) > 0 && $money->compareTo($terms->maximum()) <= 0 && $money->compareTo($terms->minimum()) >= 0 => 'INSUFFICIENT_AVAILABLE_FUNDS',

@@ -129,6 +129,10 @@ const en = {
     'auth.register.confirm_label': 'Confirm password',
     'auth.register.confirm_placeholder': 'Confirm password',
     'auth.register.submit': 'Create account',
+    'auth.register.paused.title': 'Sign-ups are paused',
+    'auth.register.paused.body':
+        'Rozine has paused new sign-ups for now. Please try again later. If you already have an account, you can log in as usual.',
+    'auth.register.paused.login': 'Log in',
     'auth.register.sandbox.title': 'Before you sign up',
     'auth.register.sandbox.acknowledge': 'I understand, continue',
     'auth.register.have_account': 'Already have an account?',
@@ -4095,6 +4099,55 @@ const en = {
     'admin.permission.staff.manage': 'Manage operators',
     'admin.permission_detail.staff.manage':
         "Add an operator, or suspend or reactivate another operator's access, with a reason.",
+    'admin.permission.platform.pause':
+        'Pause raises, sign-ups, withdrawals or a business',
+    'admin.permission_detail.platform.pause':
+        'Pause new raises, new sign-ups, withdrawals or one business on App Control, with a written reason.',
+    'admin.pauses.title': 'Pause switches',
+    'admin.pauses.explain':
+        'Pause one part of Rozine without halting everything. A pause only stops new work: a paused raise keeps its commitments and its 30-day clock, and withdrawals already requested are still paid. Each pause and resume is recorded with your name and reason.',
+    'admin.pauses.switch.new_raises': 'New raises',
+    'admin.pauses.switch.sign_ups': 'New sign-ups',
+    'admin.pauses.switch.withdrawals': 'Withdrawals',
+    'admin.pauses.switch.business': 'One business',
+    'admin.pauses.effect.new_raises':
+        'No business can publish a new raise, and raises waiting in line don’t open. Open raises carry on.',
+    'admin.pauses.effect.sign_ups':
+        'Nobody new can create an account. People who already have one keep using Rozine.',
+    'admin.pauses.effect.withdrawals':
+        'No investor or business can request a new withdrawal. Withdrawals already requested are still paid.',
+    'admin.pauses.effect.business':
+        'This business can’t publish or open a new raise, and nobody can make a new investment in its open raise. Commitments already made and the raise’s 30-day clock are kept.',
+    'admin.pauses.state.running': 'Running',
+    'admin.pauses.state.paused': 'Paused',
+    'admin.pauses.paused_by': 'Paused by {name} on {date}: {reason}',
+    'admin.pauses.pause': 'Pause',
+    'admin.pauses.resume': 'Resume',
+    'admin.pauses.pause_label': 'Pause {scope}',
+    'admin.pauses.resume_label': 'Resume {scope}',
+    'admin.pauses.business.choose': 'Pause one business',
+    'admin.pauses.business.placeholder': 'Choose a business',
+    'admin.pauses.business.pause': 'Pause business',
+    'admin.pauses.businesses.title': 'Paused businesses',
+    'admin.pauses.businesses.table': 'Paused businesses',
+    'admin.pauses.businesses.empty': 'No business is paused.',
+    'admin.pauses.history.title': 'Recently resumed',
+    'admin.pauses.history.table': 'Recently resumed pauses',
+    'admin.pauses.history.empty': 'Nothing has been resumed yet.',
+    'admin.pauses.col.business': 'Business',
+    'admin.pauses.col.scope': 'Switch or business',
+    'admin.pauses.col.reason': 'Reason',
+    'admin.pauses.col.resume_reason': 'Why it resumed',
+    'admin.pauses.col.paused_at': 'Paused on',
+    'admin.pauses.col.resumed_at': 'Resumed',
+    'admin.pauses.col.actions': 'Actions',
+    'admin.pauses.stage.pause.title': 'Pause {scope}?',
+    'admin.pauses.stage.pause.cta': 'Pause',
+    'admin.pauses.stage.resume.title': 'Resume {scope}?',
+    'admin.pauses.stage.resume.body':
+        'Everything this pause stopped works again straight away.',
+    'admin.pauses.stage.resume.cta': 'Resume',
+    'admin.pauses.stage.placeholder': 'Why? This is recorded with your name.',
     'admin.permission.accounts.freeze': 'Freeze / suspend',
     'admin.permission_detail.accounts.freeze':
         'Pause an account’s access to either app.',
@@ -8646,6 +8699,12 @@ const en = {
         'A deal in your cart is no longer open. Remove it to check out.',
     'settlement.refusal.CART_UNITS_ABOVE_LIMIT':
         'Some deals are above what you can take now. Adjust them and try again.',
+    'settlement.refusal.WITHDRAWALS_PAUSED':
+        'Withdrawals are paused across Rozine for now. Your money stays safe in your wallet. Please try again later.',
+    'settlement.refusal.RAISES_PAUSED':
+        'New raises are paused across Rozine for now. Your approved application keeps its place. Publish once raises reopen.',
+    'settlement.refusal.BUSINESS_PAUSED':
+        'New investments in this business are paused for now. Commitments already made are kept.',
     'settlement.refusal.CART_EMPTY': 'Your cart is empty.',
     'settlement.refusal.RISK_ACKNOWLEDGEMENT_REQUIRED':
         'Confirm the risk statements before your first investment.',

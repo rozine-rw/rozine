@@ -10,6 +10,7 @@ use App\Application\Identity\AuthorizeStaffPermission;
 use App\Application\Operations\Contracts\CanonicalJson;
 use App\Application\Operations\Contracts\ChangeFeed;
 use App\Application\Operations\Contracts\OperationJournal;
+use App\Application\Operations\Contracts\PlatformPauses;
 use App\Application\Primary\CartQuoteDisclosure;
 use App\Application\Primary\Contracts\CartCheckouts;
 use App\Application\Primary\Contracts\CartSettlementAlerts;
@@ -19,6 +20,7 @@ use App\Application\Primary\Contracts\PrimaryReservations;
 use App\Domain\Operations\ChangeScope;
 use App\Domain\Operations\CommandRejection;
 use App\Domain\Operations\OperationResult;
+use App\Domain\Operations\PlatformSwitch;
 use App\Domain\Primary\PrimaryDisclosure;
 use App\Domain\Primary\PrimaryTerms;
 use App\Domain\Primary\UnitRights;
@@ -79,7 +81,8 @@ final readonly class EloquentCartCheckouts implements CartCheckouts
 
     public function __construct(private AuthorizeActiveRole $authority, private PrimaryCampaignSource $campaigns, private OperationJournal $journal,
         private PrimaryReservations $reservations, private InvestorCart $cart, private InvestorCartQuotes $quotes, private ChangeFeed $changes,
-        private CanonicalJson $json, private AuthorizeStaffPermission $staff, private CartSettlementAlerts $alerts) {}
+        private CanonicalJson $json, private AuthorizeStaffPermission $staff, private CartSettlementAlerts $alerts,
+        private PlatformPauses $pauses) {}
 
     public function reserve(int $userId, int $contextRevision, int $expectedCartRevision, string $quoteId, int $expectedQuoteRevision,
         string $quoteDisclosureSha256, string $requestId, Closure $price): array
@@ -508,6 +511,10 @@ final readonly class EloquentCartCheckouts implements CartCheckouts
         }
         foreach ($inputs as $input) {
             $this->campaigns->rejectKnownConnections($input['business_id'], [$partyId]);
+            // OD-30: a paused business takes no new investments.
+            if ($this->pauses->paused(PlatformSwitch::Business, $input['business_id'])) {
+                throw new CommandRejection('BUSINESS_PAUSED', 409, $root->revision);
+            }
         }
         $standalone = $this->standaloneHolds($partyId, array_keys($inputs));
         if ($standalone !== []) {

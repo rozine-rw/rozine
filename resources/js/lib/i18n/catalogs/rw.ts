@@ -129,6 +129,10 @@ const rw: Catalog = {
     'auth.register.confirm_label': 'Emeza ijambobanga',
     'auth.register.confirm_placeholder': 'Emeza ijambobanga',
     'auth.register.submit': 'Fungura konti',
+    'auth.register.paused.title': 'Kwiyandikisha byahagaritswe by’agateganyo',
+    'auth.register.paused.body':
+        'Rozine yahagaritse kwiyandikisha gushya by’agateganyo. Ongera ugerageze nyuma. Niba usanzwe ufite konti, injira nk’uko bisanzwe.',
+    'auth.register.paused.login': 'Injira',
     'auth.register.sandbox.title': 'Mbere yo kwiyandikisha',
     'auth.register.sandbox.acknowledge': 'Ndabyumvise, komeza',
     'auth.register.have_account': 'Usanzwe ufite konti?',
@@ -4260,6 +4264,55 @@ const rw: Catalog = {
     'admin.permission.staff.manage': 'Gucunga abakozi',
     'admin.permission_detail.staff.manage':
         "Kongeramo umukozi, cyangwa guhagarika cyangwa gusubizaho uburenganzira bw'undi mukozi, hatanzwe impamvu.",
+    'admin.permission.platform.pause':
+        'Guhagarika gukusanya imari, kwiyandikisha, kubikuza cyangwa ikigo',
+    'admin.permission_detail.platform.pause':
+        'Guhagarika gukusanya imari gushya, kwiyandikisha gushya, kubikuza cyangwa ikigo kimwe kuri App Control, ufite impamvu yanditse.',
+    'admin.pauses.title': 'Uburyo bwo guhagarika',
+    'admin.pauses.explain':
+        'Hagarika igice kimwe cya Rozine utahagaritse byose. Guhagarika bihagarika ibishya gusa: gukusanya imari kwahagaritswe kugumana ibyo abantu biyemeje n’iminsi 30 yako, kandi kubikuza kwamaze gusabwa kurishyurwa. Buri guhagarika no kongera gufungura byandikwa n’izina ryawe n’impamvu.',
+    'admin.pauses.switch.new_raises': 'Gukusanya imari gushya',
+    'admin.pauses.switch.sign_ups': 'Kwiyandikisha gushya',
+    'admin.pauses.switch.withdrawals': 'Kubikuza',
+    'admin.pauses.switch.business': 'Ikigo kimwe',
+    'admin.pauses.effect.new_raises':
+        'Nta kigo gishobora gutangaza gukusanya imari gushya, kandi ibitegereje ntibifungurwa. Ibifunguye birakomeza.',
+    'admin.pauses.effect.sign_ups':
+        'Nta muntu mushya ushobora gufungura konti. Abasanzwe bazifite bakomeza gukoresha Rozine.',
+    'admin.pauses.effect.withdrawals':
+        'Nta mushoramari cyangwa ikigo gishobora gusaba kubikuza gushya. Ibyamaze gusabwa birishyurwa.',
+    'admin.pauses.effect.business':
+        'Iki kigo ntigishobora gutangaza cyangwa gufungura gukusanya imari gushya, kandi nta muntu ushobora gushora imari nshya mu cyo gifite gifunguye. Ibyo abantu biyemeje n’iminsi 30 biragumaho.',
+    'admin.pauses.state.running': 'Birakora',
+    'admin.pauses.state.paused': 'Byahagaritswe',
+    'admin.pauses.paused_by': 'Byahagaritswe na {name} ku wa {date}: {reason}',
+    'admin.pauses.pause': 'Hagarika',
+    'admin.pauses.resume': 'Ongera ufungure',
+    'admin.pauses.pause_label': 'Hagarika: {scope}',
+    'admin.pauses.resume_label': 'Ongera ufungure: {scope}',
+    'admin.pauses.business.choose': 'Hagarika ikigo kimwe',
+    'admin.pauses.business.placeholder': 'Hitamo ikigo',
+    'admin.pauses.business.pause': 'Hagarika ikigo',
+    'admin.pauses.businesses.title': 'Ibigo byahagaritswe',
+    'admin.pauses.businesses.table': 'Ibigo byahagaritswe',
+    'admin.pauses.businesses.empty': 'Nta kigo cyahagaritswe.',
+    'admin.pauses.history.title': 'Ibyongeye gufungurwa vuba',
+    'admin.pauses.history.table': 'Ibyahagaritswe byongeye gufungurwa vuba',
+    'admin.pauses.history.empty': 'Nta na kimwe kirongera gufungurwa.',
+    'admin.pauses.col.business': 'Ikigo',
+    'admin.pauses.col.scope': 'Uburyo cyangwa ikigo',
+    'admin.pauses.col.reason': 'Impamvu',
+    'admin.pauses.col.resume_reason': 'Impamvu byongeye gufungurwa',
+    'admin.pauses.col.paused_at': 'Byahagaritswe ku wa',
+    'admin.pauses.col.resumed_at': 'Byongeye gufungurwa ku wa',
+    'admin.pauses.col.actions': 'Ibikorwa',
+    'admin.pauses.stage.pause.title': 'Guhagarika {scope}?',
+    'admin.pauses.stage.pause.cta': 'Hagarika',
+    'admin.pauses.stage.resume.title': 'Kongera gufungura {scope}?',
+    'admin.pauses.stage.resume.body':
+        'Ibyo byose byari byahagaritswe birongera gukora ako kanya.',
+    'admin.pauses.stage.resume.cta': 'Ongera ufungure',
+    'admin.pauses.stage.placeholder': 'Kubera iki? Byandikwa n’izina ryawe.',
     'admin.permission.accounts.freeze': 'Guhagarika konti',
     'admin.permission_detail.accounts.freeze':
         "Guhagarika by'agateganyo uburenganzira bw'umushoramari cyangwa ubucuruzi kuri porogaramu yabo.",
@@ -8986,6 +9039,12 @@ const rw: Catalog = {
         'A deal in your cart is no longer open. Remove it to check out.',
     'settlement.refusal.CART_UNITS_ABOVE_LIMIT':
         'Some deals are above what you can take now. Adjust them and try again.',
+    'settlement.refusal.WITHDRAWALS_PAUSED':
+        'Kubikuza amafaranga byahagaritswe kuri Rozine by’agateganyo. Amafaranga yawe aguma mu gikapu cyawe amahoro. Ongera ugerageze nyuma.',
+    'settlement.refusal.RAISES_PAUSED':
+        'Gukusanya imari gushya byahagaritswe kuri Rozine by’agateganyo. Ubusabe bwawe bwemejwe bugumana umwanya wabwo. Buhanike nibyongera gufungurwa.',
+    'settlement.refusal.BUSINESS_PAUSED':
+        'Gushora imari nshya muri iki kigo byahagaritswe by’agateganyo. Ibyo abantu bamaze kwiyemeza biragumaho.',
     'settlement.refusal.CART_EMPTY': 'Your cart is empty.',
     'settlement.refusal.RISK_ACKNOWLEDGEMENT_REQUIRED':
         'Confirm the risk statements before your first investment.',

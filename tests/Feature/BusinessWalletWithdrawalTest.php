@@ -12,6 +12,7 @@ use App\Application\Wallet\DispatchBusinessWithdrawals;
 use App\Application\Wallet\RecordBusinessDeposit;
 use App\Application\Wallet\RecordBusinessWithdrawal;
 use App\Domain\Operations\CommandRejection;
+use App\Domain\Operations\PlatformSwitch;
 use App\Models\BusinessDepositCredit;
 use App\Models\BusinessDepositIntent;
 use App\Models\BusinessFundingMethod;
@@ -32,6 +33,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Tests\Support\BusinessAuthorityFixture;
+use Tests\Support\PlatformPauseFixture;
 
 /**
  * A funded Business with two mandate holders: the first holds every permission, the second may only view.
@@ -130,6 +132,15 @@ it('records a Business withdrawal with its hold, receipt and dispatch, moving th
         ->and(LedgerEntry::query()->where('source_type', 'business_withdrawal')->pluck('kind')->all())->toBe(['business_withdrawal_hold'])
         ->and(BusinessWithdrawalDispatch::query()->where('withdrawal_id', $withdrawal->id)->orderBy('id')->pluck('phase')->all())
         ->toBe(['queued', 'claimed', 'acknowledged']);
+});
+
+it('refuses a new Business withdrawal while staff pause withdrawals, and records it once they resume (OD-30)', function (): void {
+    $fixture = businessWithdrawalFixture();
+    $pause = PlatformPauseFixture::pause(PlatformSwitch::Withdrawals);
+
+    expect(businessWithdraw($fixture)['code'])->toBe('WITHDRAWALS_PAUSED')->and(BusinessWithdrawal::query()->count())->toBe(0);
+    PlatformPauseFixture::resume($pause);
+    expect(businessWithdraw($fixture)['code'])->toBe('WITHDRAWAL_RECORDED');
 });
 
 it('refuses amounts outside the limits or above the available balance, and accounts not the Business\'s own', function (): void {

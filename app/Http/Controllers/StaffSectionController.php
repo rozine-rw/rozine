@@ -10,6 +10,7 @@ use App\Application\Identity\GetStaffAccess;
 use App\Application\Operations\BrowseLedger;
 use App\Application\Operations\ChangePlatformPolicies;
 use App\Application\Operations\EngineSettings;
+use App\Application\Operations\PausePlatform;
 use App\Application\Operations\PlatformPolicies;
 use App\Application\Operations\ReadSandboxUsage;
 use App\Application\Secondary\Contracts\SecondaryOversight;
@@ -68,7 +69,7 @@ class StaffSectionController extends Controller
      * sent to that queue, and whoever may read message history to Messaging & Automations.
      */
     public function show(Request $request, GetStaffAccess $access, BrowseLedger $ledger, BrowseBusinessDirectory $businesses, ReadSandboxUsage $sandbox,
-        ChangePlatformPolicies $policies, SecondaryOversight $oversight, PartnerPay $pay, string $section): Response|RedirectResponse
+        ChangePlatformPolicies $policies, SecondaryOversight $oversight, PartnerPay $pay, PausePlatform $pauses, string $section): Response|RedirectResponse
     {
         $staff = $access->handle((int) $request->user()?->getAuthIdentifier(), true);
         /** @var list<string> $roles */
@@ -110,6 +111,8 @@ class StaffSectionController extends Controller
             'rules' => $section === 'policies' ? PlatformPolicies::rules($policies->values()) : [], ...$finance, ...$book, ...$market,
             ...($section === 'policies' ? ['policy_changes' => self::changes($policies->board((int) $request->user()?->getAuthIdentifier()))] : []),
             ...($section === 'app-control' ? ['sandbox' => $sandbox->handle((int) $request->user()?->getAuthIdentifier()), 'apps' => self::APPS, 'content' => $content] : []),
+            ...($section === 'app-control' && in_array('platform.pause', $permissions, true)
+                ? ['platform_pauses' => self::pauses($pauses->board((int) $request->user()?->getAuthIdentifier()))] : []),
             'engine' => match (true) {
                 ! $underwriter => [],
                 $section === 'engines' => EngineSettings::engines(),
@@ -147,6 +150,32 @@ class StaffSectionController extends Controller
                 'halt' => in_array(null, $halted, true) || in_array($note['note_id'], $halted, true) ? null : $route('staff.secondary.halt')], $overview['notes']),
             'trades' => $overview['trades'], 'trade_count' => $overview['trade_count'], 'fees_collected' => $overview['fees_collected'],
             'activity' => $overview['activity']];
+    }
+
+    /**
+     * App Control's finer halts (BRS v4.2 OD-30 under ADM-R02) for whoever holds `platform.pause`:
+     * each platform-wide switch with the pause in force on it, if any, the businesses paused one by
+     * one, the latest resumed pauses, and the businesses that can be paused. A switch offers its pause
+     * route while it is running and every pause in force offers its resume.
+     *
+     * @param  array{in_force: list<array<string, mixed>>, history: list<array<string, mixed>>, businesses: list<array{business_id: string, name: string}>}  $board
+     * @return array<string, mixed>
+     */
+    private static function pauses(array $board): array
+    {
+        $route = fn (string $name, array $parameters = []): array => ['url' => route($name, $parameters, false), 'method' => 'post'];
+        $withResume = fn (array $pause): array => [...$pause, 'resume' => $route('staff.platform.resume', ['pause' => $pause['pause_id']])];
+        $switches = [];
+        foreach (['new_raises', 'sign_ups', 'withdrawals'] as $key) {
+            $current = current(array_filter($board['in_force'], fn (array $pause): bool => $pause['switch'] === $key)) ?: null;
+            $switches[] = ['key' => $key, 'pause' => $current === null ? null : $withResume($current), 'pause_action' => $current === null ? $route('staff.platform.pause') : null];
+        }
+        $paused = array_values(array_filter($board['in_force'], fn (array $pause): bool => $pause['switch'] === 'business'));
+        $pausedIds = array_column($paused, 'business_id');
+
+        return ['switches' => $switches, 'businesses' => array_map($withResume, $paused),
+            'pausable' => array_values(array_filter($board['businesses'], fn (array $business): bool => ! in_array($business['business_id'], $pausedIds, true))),
+            'pause_business' => $route('staff.platform.pause'), 'history' => $board['history']];
     }
 
     /**

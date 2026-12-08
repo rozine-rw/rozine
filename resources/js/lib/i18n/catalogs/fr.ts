@@ -129,6 +129,10 @@ const fr: Catalog = {
     'auth.register.confirm_label': 'Confirmez le mot de passe',
     'auth.register.confirm_placeholder': 'Confirmez le mot de passe',
     'auth.register.submit': 'Créer un compte',
+    'auth.register.paused.title': 'Les inscriptions sont suspendues',
+    'auth.register.paused.body':
+        'Rozine a suspendu les nouvelles inscriptions pour le moment. Réessayez plus tard. Si vous avez déjà un compte, vous pouvez vous connecter comme d’habitude.',
+    'auth.register.paused.login': 'Se connecter',
     'auth.register.sandbox.title': 'Avant de vous inscrire',
     'auth.register.sandbox.acknowledge': 'J’ai compris, continuer',
     'auth.register.have_account': 'Vous avez déjà un compte ?',
@@ -4280,6 +4284,56 @@ const fr: Catalog = {
     'admin.permission.staff.manage': 'Gérer les opérateurs',
     'admin.permission_detail.staff.manage':
         "Ajouter un opérateur, ou suspendre ou réactiver l'accès d'un autre opérateur, avec un motif.",
+    'admin.permission.platform.pause':
+        'Suspendre levées, inscriptions, retraits ou une entreprise',
+    'admin.permission_detail.platform.pause':
+        'Suspendre les nouvelles levées, les inscriptions, les retraits ou une entreprise depuis App Control, avec un motif écrit.',
+    'admin.pauses.title': 'Interrupteurs de pause',
+    'admin.pauses.explain':
+        'Suspendez une partie de Rozine sans tout arrêter. Une pause n’arrête que le nouveau travail : une levée suspendue garde ses engagements et son délai de 30 jours, et les retraits déjà demandés sont payés. Chaque pause et reprise est enregistrée avec votre nom et votre motif.',
+    'admin.pauses.switch.new_raises': 'Nouvelles levées',
+    'admin.pauses.switch.sign_ups': 'Nouvelles inscriptions',
+    'admin.pauses.switch.withdrawals': 'Retraits',
+    'admin.pauses.switch.business': 'Une entreprise',
+    'admin.pauses.effect.new_raises':
+        'Aucune entreprise ne peut publier de nouvelle levée, et les levées en attente ne s’ouvrent pas. Les levées ouvertes continuent.',
+    'admin.pauses.effect.sign_ups':
+        'Personne ne peut créer de nouveau compte. Ceux qui en ont déjà un continuent d’utiliser Rozine.',
+    'admin.pauses.effect.withdrawals':
+        'Aucun investisseur ni aucune entreprise ne peut demander de nouveau retrait. Les retraits déjà demandés sont payés.',
+    'admin.pauses.effect.business':
+        'Cette entreprise ne peut ni publier ni ouvrir de nouvelle levée, et personne ne peut investir de nouveau dans sa levée ouverte. Les engagements pris et le délai de 30 jours sont conservés.',
+    'admin.pauses.state.running': 'En service',
+    'admin.pauses.state.paused': 'Suspendu',
+    'admin.pauses.paused_by': 'Suspendu par {name} le {date} : {reason}',
+    'admin.pauses.pause': 'Suspendre',
+    'admin.pauses.resume': 'Reprendre',
+    'admin.pauses.pause_label': 'Suspendre : {scope}',
+    'admin.pauses.resume_label': 'Reprendre : {scope}',
+    'admin.pauses.business.choose': 'Suspendre une entreprise',
+    'admin.pauses.business.placeholder': 'Choisir une entreprise',
+    'admin.pauses.business.pause': 'Suspendre l’entreprise',
+    'admin.pauses.businesses.title': 'Entreprises suspendues',
+    'admin.pauses.businesses.table': 'Entreprises suspendues',
+    'admin.pauses.businesses.empty': 'Aucune entreprise n’est suspendue.',
+    'admin.pauses.history.title': 'Reprises récentes',
+    'admin.pauses.history.table': 'Pauses reprises récemment',
+    'admin.pauses.history.empty': 'Rien n’a encore été repris.',
+    'admin.pauses.col.business': 'Entreprise',
+    'admin.pauses.col.scope': 'Interrupteur ou entreprise',
+    'admin.pauses.col.reason': 'Motif',
+    'admin.pauses.col.resume_reason': 'Motif de reprise',
+    'admin.pauses.col.paused_at': 'Suspendu le',
+    'admin.pauses.col.resumed_at': 'Repris le',
+    'admin.pauses.col.actions': 'Actions',
+    'admin.pauses.stage.pause.title': 'Suspendre {scope} ?',
+    'admin.pauses.stage.pause.cta': 'Suspendre',
+    'admin.pauses.stage.resume.title': 'Reprendre {scope} ?',
+    'admin.pauses.stage.resume.body':
+        'Tout ce que cette pause arrêtait refonctionne immédiatement.',
+    'admin.pauses.stage.resume.cta': 'Reprendre',
+    'admin.pauses.stage.placeholder':
+        'Pourquoi ? C’est enregistré avec votre nom.',
     'admin.permission.accounts.freeze': 'Geler / suspendre',
     'admin.permission_detail.accounts.freeze':
         "Suspendre l'accès d'un investisseur ou d'une entreprise à son application.",
@@ -9021,6 +9075,12 @@ const fr: Catalog = {
         'A deal in your cart is no longer open. Remove it to check out.',
     'settlement.refusal.CART_UNITS_ABOVE_LIMIT':
         'Some deals are above what you can take now. Adjust them and try again.',
+    'settlement.refusal.WITHDRAWALS_PAUSED':
+        'Les retraits sont suspendus sur Rozine pour le moment. Votre argent reste en sécurité dans votre portefeuille. Réessayez plus tard.',
+    'settlement.refusal.RAISES_PAUSED':
+        'Les nouvelles levées sont suspendues sur Rozine pour le moment. Votre demande approuvée garde sa place. Publiez-la à la réouverture.',
+    'settlement.refusal.BUSINESS_PAUSED':
+        'Les nouveaux investissements dans cette entreprise sont suspendus pour le moment. Les engagements déjà pris sont conservés.',
     'settlement.refusal.CART_EMPTY': 'Your cart is empty.',
     'settlement.refusal.RISK_ACKNOWLEDGEMENT_REQUIRED':
         'Confirm the risk statements before your first investment.',
