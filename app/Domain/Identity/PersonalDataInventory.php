@@ -60,13 +60,13 @@ final class PersonalDataInventory
     /** @return list<string> */
     public static function erased(): array
     {
-        return array_values(array_column(array_filter(self::CATEGORIES, fn (array $category): bool => $category['on_erase'] === 'erase'), 'key'));
+        return array_column(array_filter(self::CATEGORIES, fn (array $category): bool => $category['on_erase'] === 'erase'), 'key');
     }
 
     /** @return list<string> */
     public static function kept(): array
     {
-        return array_values(array_column(array_filter(self::CATEGORIES, fn (array $category): bool => $category['on_erase'] === 'keep'), 'key'));
+        return array_column(array_filter(self::CATEGORIES, fn (array $category): bool => $category['on_erase'] === 'keep'), 'key');
     }
 
     /** The day a kept record may be erased, for an account closed at this instant. */

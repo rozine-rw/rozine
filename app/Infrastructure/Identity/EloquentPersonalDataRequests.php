@@ -53,14 +53,14 @@ final class EloquentPersonalDataRequests implements PersonalDataRequests
 
     public function forPerson(int $userId): array
     {
-        return array_map(function (PersonalDataRequest $request): array {
+        return array_values(array_map(function (PersonalDataRequest $request): array {
             $outcome = $request->outcome;
 
             return ['id' => $request->id, 'reference' => PersonalDataInventory::reference($request->id), 'kind' => $request->kind,
                 'status' => self::status($request), 'received_at' => $request->created_at->toIso8601String(), 'due_at' => $request->due_at->toIso8601String(),
                 'answered_at' => $outcome?->created_at->toIso8601String(), 'reason' => $outcome?->reason,
                 'copy_until' => self::copyUntil($request)?->toIso8601String(), 'kept_until' => self::keptUntil($outcome)];
-        }, PersonalDataRequest::query()->with('outcome')->where('user_id', $userId)->orderByDesc('created_at')->orderByDesc('id')->get()->all());
+        }, PersonalDataRequest::query()->with('outcome')->where('user_id', $userId)->orderByDesc('created_at')->orderByDesc('id')->get()->all()));
     }
 
     public function open(int $userId, string $kind, string $requestId): array
@@ -110,7 +110,7 @@ final class EloquentPersonalDataRequests implements PersonalDataRequests
             $status = self::status($request);
             $user = $request->user;
             /** @var array{erased?: list<string>, kept?: list<string>} $facts */
-            $facts = $outcome?->facts ?? [];
+            $facts = $outcome->facts ?? [];
 
             return ['id' => $request->id, 'reference' => PersonalDataInventory::reference($request->id), 'kind' => $request->kind, 'channel' => $request->channel,
                 'status' => $status, 'person' => ['user_id' => $user->id, 'name' => $user->name, 'email' => $user->closed_email ?? $user->email, 'closed' => $user->isClosed()],
@@ -119,7 +119,7 @@ final class EloquentPersonalDataRequests implements PersonalDataRequests
                 'overdue' => $status === 'received' && $request->due_at->lessThanOrEqualTo($now),
                 'answered_at' => $outcome?->created_at->toIso8601String(), 'answered_by' => $outcome === null ? null : ($names[$outcome->actor_user_id] ?? null),
                 'reason' => $outcome?->reason, 'kept_until' => self::keptUntil($outcome), 'erased' => $facts['erased'] ?? [], 'kept' => $facts['kept'] ?? [],
-                'blockers' => $status === 'received' && $request->kind === 'erasure' ? array_values($this->closures->standing($user->id)['blockers']) : []];
+                'blockers' => $status === 'received' && $request->kind === 'erasure' ? $this->closures->standing($user->id)['blockers'] : []];
         }, $requests->all());
         usort($rows, fn (array $a, array $b): int => [$a['status'] !== 'received', $a['status'] === 'received' ? $a['due_at'] : ''] <=> [$b['status'] !== 'received',
             $b['status'] === 'received' ? $b['due_at'] : '']);
