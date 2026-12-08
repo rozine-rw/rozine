@@ -3824,6 +3824,8 @@ const fr: Catalog = {
         'Capital en cours par secteur. Le rouge signale au moins un titre sous surveillance ou en difficulté.',
     'admin.today.sectors.notes': '{count} titres',
     'admin.today.sectors.empty': 'Aucun titre en cours pour le moment.',
+    'admin.today.health.empty':
+        'Aucun titre en cours de remboursement pour le moment.',
     'admin.today.treasury.title': 'Aperçu de la trésorerie',
     'admin.today.treasury.invested': 'Capital investi (primaire)',
     'admin.today.treasury.disbursed': 'Versé aux entreprises',

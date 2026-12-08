@@ -99,10 +99,10 @@ interface OperationsDashboardStore
 
     /**
      * Issued Holding principal per Business industry, largest first, with the notes (campaigns) it
-     * spans.
-     * The platform records no repayment yet, so issued principal is what stays outstanding.
+     * spans, leaving out the notes named (those repaid in full).
      *
+     * @param  list<string>  $exceptCampaigns
      * @return list<Sector>
      */
-    public function sectorExposure(): array;
+    public function sectorExposure(array $exceptCampaigns = []): array;
 }

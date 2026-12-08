@@ -117,7 +117,8 @@ final class BrowseOperationsDashboard
         $watch = array_keys(array_filter($issued, fn (string $business): bool => array_key_exists($business, $watched)));
 
         return ['sectors' => array_map(fn (array $sector): array => [...$sector, 'at_risk' => array_intersect($sector['campaigns'], $watch) !== []],
-            $this->store->sectorExposure()),
+            // A note repaid in full is no longer outstanding capital (QA #1027).
+            $this->store->sectorExposure($repaid)),
             'health' => ['total' => count($issued), 'healthy' => count($issued) - count($watch), 'watch' => count($watch), 'distressed' => null]];
     }
 
