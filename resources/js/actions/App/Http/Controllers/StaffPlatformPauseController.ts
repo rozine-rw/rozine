@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\StaffPlatformPauseController::pause
-* @see app/Http/Controllers/StaffPlatformPauseController.php:38
+* @see app/Http/Controllers/StaffPlatformPauseController.php:37
 * @route '/admin/app-control/pauses'
 */
 export const pause = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ pause.definition = {
 
 /**
 * @see \App\Http\Controllers\StaffPlatformPauseController::pause
-* @see app/Http/Controllers/StaffPlatformPauseController.php:38
+* @see app/Http/Controllers/StaffPlatformPauseController.php:37
 * @route '/admin/app-control/pauses'
 */
 pause.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ pause.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\StaffPlatformPauseController::pause
-* @see app/Http/Controllers/StaffPlatformPauseController.php:38
+* @see app/Http/Controllers/StaffPlatformPauseController.php:37
 * @route '/admin/app-control/pauses'
 */
 pause.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ pause.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\StaffPlatformPauseController::pause
-* @see app/Http/Controllers/StaffPlatformPauseController.php:38
+* @see app/Http/Controllers/StaffPlatformPauseController.php:37
 * @route '/admin/app-control/pauses'
 */
 const pauseForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const pauseForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 
 /**
 * @see \App\Http\Controllers\StaffPlatformPauseController::pause
-* @see app/Http/Controllers/StaffPlatformPauseController.php:38
+* @see app/Http/Controllers/StaffPlatformPauseController.php:37
 * @route '/admin/app-control/pauses'
 */
 pauseForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -57,7 +57,7 @@ pause.form = pauseForm
 
 /**
 * @see \App\Http\Controllers\StaffPlatformPauseController::resume
-* @see app/Http/Controllers/StaffPlatformPauseController.php:48
+* @see app/Http/Controllers/StaffPlatformPauseController.php:45
 * @route '/admin/app-control/pauses/{pause}/resume'
 */
 export const resume = (args: { pause: string | number } | [pause: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -72,7 +72,7 @@ resume.definition = {
 
 /**
 * @see \App\Http\Controllers\StaffPlatformPauseController::resume
-* @see app/Http/Controllers/StaffPlatformPauseController.php:48
+* @see app/Http/Controllers/StaffPlatformPauseController.php:45
 * @route '/admin/app-control/pauses/{pause}/resume'
 */
 resume.url = (args: { pause: string | number } | [pause: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -99,7 +99,7 @@ resume.url = (args: { pause: string | number } | [pause: string | number ] | str
 
 /**
 * @see \App\Http\Controllers\StaffPlatformPauseController::resume
-* @see app/Http/Controllers/StaffPlatformPauseController.php:48
+* @see app/Http/Controllers/StaffPlatformPauseController.php:45
 * @route '/admin/app-control/pauses/{pause}/resume'
 */
 resume.post = (args: { pause: string | number } | [pause: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -109,7 +109,7 @@ resume.post = (args: { pause: string | number } | [pause: string | number ] | st
 
 /**
 * @see \App\Http\Controllers\StaffPlatformPauseController::resume
-* @see app/Http/Controllers/StaffPlatformPauseController.php:48
+* @see app/Http/Controllers/StaffPlatformPauseController.php:45
 * @route '/admin/app-control/pauses/{pause}/resume'
 */
 const resumeForm = (args: { pause: string | number } | [pause: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -119,7 +119,7 @@ const resumeForm = (args: { pause: string | number } | [pause: string | number ]
 
 /**
 * @see \App\Http\Controllers\StaffPlatformPauseController::resume
-* @see app/Http/Controllers/StaffPlatformPauseController.php:48
+* @see app/Http/Controllers/StaffPlatformPauseController.php:45
 * @route '/admin/app-control/pauses/{pause}/resume'
 */
 resumeForm.post = (args: { pause: string | number } | [pause: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
