@@ -1139,7 +1139,8 @@ export type WithdrawalTerms = {
 export type WithdrawalRefusal =
     | 'VALIDATION_FAILED'
     | 'INSUFFICIENT_AVAILABLE_FUNDS'
-    | 'WITHDRAWAL_METHOD_UNVERIFIED';
+    | 'WITHDRAWAL_METHOD_UNVERIFIED'
+    | 'WITHDRAWALS_PAUSED';
 
 export type WithdrawalQuote = {
     amount: Money;

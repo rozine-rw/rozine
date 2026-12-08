@@ -127,7 +127,7 @@ test('the permission matrix lists what each role may do from the role definition
         ->assertInertia(fn (Assert $page) => $page->where('permission_matrix', function (Collection $matrix): bool {
             $roles = $matrix->pluck('roles', 'key');
 
-            return $matrix->count() === 38 && $matrix->pluck('key')->unique()->count() === 38
+            return $matrix->count() === 39 && $matrix->pluck('key')->unique()->count() === 39
                 && $matrix->whereNotNull('withheld')->pluck('withheld', 'key')->all() === [
                     'capacity.adjust' => 'not_built', 'records.edit' => 'not_built', 'records.delete' => 'by_rule']
                 && $matrix->whereNotNull('withheld')->every(fn (array $row): bool => $row['roles'] === [])
@@ -140,6 +140,7 @@ test('the permission matrix lists what each role may do from the role definition
                 && $roles['primary.view'] === ['superadmin', 'compliance', 'approver', 'treasury', 'analyst', 'supervisor']
                 && $roles['investors.verify'] === ['superadmin', 'compliance']
                 && $roles['accounts.freeze'] === ['superadmin', 'compliance']
+                && $roles['platform.pause'] === ['superadmin', 'compliance']
                 && $roles['screening.clear'] === ['compliance']
                 && $roles['personal_data.handle'] === ['compliance']
                 && $roles['disbursements.hold'] === ['compliance', 'approver', 'treasury']
@@ -216,8 +217,8 @@ test('a superadmin adds an operator by email with one role and a reason, and the
     $this->actingAs($superadmin)->get(route('staff.staff.index'))->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('grant', ['url' => '/admin/staff', 'method' => 'post']));
     $this->actingAs($analyst)->get(route('staff.staff.index'))->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->where('grant', null)->where('access', ['granted' => 4, 'total' => 35]));
-    $this->actingAs($superadmin)->get(route('staff.staff.index'))->assertInertia(fn (Assert $page) => $page->where('access', ['granted' => 28, 'total' => 35]));
+        ->assertInertia(fn (Assert $page) => $page->where('grant', null)->where('access', ['granted' => 4, 'total' => 36]));
+    $this->actingAs($superadmin)->get(route('staff.staff.index'))->assertInertia(fn (Assert $page) => $page->where('access', ['granted' => 29, 'total' => 36]));
     $this->actingAs($superadmin)->getJson(route('api.v1.staff.staff.index'))->assertOk()->assertJsonPath('data.grant', null);
 
     $this->actingAs($superadmin)->post(route('staff.staff.grant'), ['request_id' => (string) Str::uuid(), 'email' => 'nope', 'role' => 'owner', 'reason' => ''])

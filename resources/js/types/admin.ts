@@ -145,6 +145,42 @@ export type AdminPendingSectionProps = AdminFrameShellProps & {
     content?: AppContentRow[];
     /** Secondary Market only, for Compliance: halts in force and open listings (SEC-R08, SEC-R09). */
     market_oversight?: MarketOversight;
+    /** App Control only, for whoever holds `platform.pause`: the finer halts (BRS v4.2 OD-30). */
+    platform_pauses?: PlatformPauses;
+};
+
+/** A switch staff can pause across Rozine, or one business (BRS v4.2 OD-30). */
+export type PlatformSwitchKey =
+    | 'new_raises'
+    | 'sign_ups'
+    | 'withdrawals'
+    | 'business';
+
+/** One pause, in force while `resumed_at` is null. */
+export type PlatformPause = {
+    pause_id: string;
+    switch: PlatformSwitchKey;
+    business_id: string | null;
+    business_name: string | null;
+    reason: string;
+    paused_by: string;
+    paused_at: string;
+    resume_reason: string | null;
+    resumed_by: string | null;
+    resumed_at: string | null;
+};
+
+/** App Control's finer halts with the route each command posts to. */
+export type PlatformPauses = {
+    switches: {
+        key: Exclude<PlatformSwitchKey, 'business'>;
+        pause: (PlatformPause & { resume: RouteAction }) | null;
+        pause_action: RouteAction | null;
+    }[];
+    businesses: (PlatformPause & { resume: RouteAction })[];
+    pausable: { business_id: string; name: string }[];
+    pause_business: RouteAction;
+    history: PlatformPause[];
 };
 
 /** A halt in force: the whole market when `note_id` is null, else one note. */
@@ -1032,6 +1068,7 @@ export type StaffPermissionKey =
     | 'secondary.listings.cancel'
     | 'staff.manage'
     | 'accounts.freeze'
+    | 'platform.pause'
     | 'accounts.recover'
     | 'activity.view'
     | 'messaging.broadcast'

@@ -64,6 +64,9 @@ export const C3_REFUSAL_CODES = [
     'CART_EMPTY',
     'RISK_ACKNOWLEDGEMENT_REQUIRED',
     'COMMITMENT_WITHDRAWN',
+    'WITHDRAWALS_PAUSED',
+    'RAISES_PAUSED',
+    'BUSINESS_PAUSED',
 ] as const;
 
 export type C3RefusalCode = (typeof C3_REFUSAL_CODES)[number];

@@ -9,6 +9,7 @@ use App\Application\Business\WithBusinessAuthority;
 use App\Application\Identity\Contracts\PartyNotices;
 use App\Application\Operations\Contracts\CanonicalJson;
 use App\Application\Operations\Contracts\OperationJournal;
+use App\Application\Operations\Contracts\PlatformPauses;
 use App\Application\Wallet\Contracts\BusinessWithdrawals;
 use App\Application\Wallet\Contracts\WithdrawalProvider;
 use App\Application\Wallet\SyntheticDepositAdmission;
@@ -18,6 +19,7 @@ use App\Application\Wallet\WithdrawalInstruction;
 use App\Domain\Identity\PartyNoticeKind;
 use App\Domain\Operations\CommandRejection;
 use App\Domain\Operations\OperationResult;
+use App\Domain\Operations\PlatformSwitch;
 use App\Domain\Wallet\DepositOutcome;
 use App\Domain\Wallet\JournalEntry;
 use App\Domain\Wallet\WalletBalance;
@@ -47,7 +49,7 @@ final class EloquentBusinessWithdrawals implements BusinessWithdrawals
 {
     public function __construct(private WithBusinessAuthority $authority, private OperationJournal $journal, private CanonicalJson $json,
         private WithdrawalProvider $payouts, private SyntheticWalletGuard $guard, private SyntheticDepositAdmission $admission,
-        private PartyNotices $notices, private BusinessNoticeAudience $audience) {}
+        private PartyNotices $notices, private BusinessNoticeAudience $audience, private PlatformPauses $pauses) {}
 
     /**
      * @param  array{currency: string, amount: string}  $amount
@@ -70,6 +72,10 @@ final class EloquentBusinessWithdrawals implements BusinessWithdrawals
                         $terms = $this->terms() ?? throw new CommandRejection('POLICY_INPUT_REQUIRED', data: $data);
                         if (! $this->admission->admitsBusiness($wallet->business_id)) {
                             throw new CommandRejection('SYNTHETIC_BUSINESS_FUNDING_OFF', 403, data: $data);
+                        }
+                        // OD-30: while staff pause withdrawals no new one is requested; those already requested are still paid.
+                        if ($this->pauses->paused(PlatformSwitch::Withdrawals)) {
+                            throw new CommandRejection('WITHDRAWALS_PAUSED', data: $data);
                         }
                         $method = BusinessFundingMethod::query()->where('business_id', $wallet->business_id)->whereKey(strtolower($methodId))
                             ->whereNotNull('verified_at')->where('verified_at', '<=', now())->whereNull('revoked_at')->first()

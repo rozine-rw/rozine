@@ -141,6 +141,7 @@
         "resources/js/actions/App/Http/Controllers/StaffPartnerPayController.ts",
         "resources/js/actions/App/Http/Controllers/StaffPaymentsController.ts",
         "resources/js/actions/App/Http/Controllers/StaffPersonalDataController.ts",
+        "resources/js/actions/App/Http/Controllers/StaffPlatformPauseController.ts",
         "resources/js/actions/App/Http/Controllers/StaffPolicyChangeController.ts",
         "resources/js/actions/App/Http/Controllers/StaffPrimaryMarketController.ts",
         "resources/js/actions/App/Http/Controllers/StaffRaiseFlowController.ts",
@@ -439,6 +440,7 @@
         "resources/js/routes/staff/partner-pay/index.ts",
         "resources/js/routes/staff/payments/index.ts",
         "resources/js/routes/staff/personal-data/index.ts",
+        "resources/js/routes/staff/platform/index.ts",
         "resources/js/routes/staff/policies/index.ts",
         "resources/js/routes/staff/primary-market/index.ts",
         "resources/js/routes/staff/raise-flow/index.ts",
@@ -529,6 +531,7 @@
         "resources/js/components/admin/parties/user-drawer.tsx",
         "resources/js/components/admin/parties/user-roles.tsx",
         "resources/js/components/admin/partner-pay.tsx",
+        "resources/js/components/admin/platform-pauses.tsx",
         "resources/js/components/admin/policy-changes.tsx",
         "resources/js/components/admin/reason-stage.tsx",
         "resources/js/components/admin/repayments/panels.tsx",
@@ -1001,10 +1004,10 @@
         "resources/js/pages/welcome.tsx"
     ],
     "counts": {
-        "totalTrackedSources": 970,
-        "generated": 437,
+        "totalTrackedSources": 973,
+        "generated": 439,
         "declarationOnly": 24,
-        "authoredExecutable": 509
+        "authoredExecutable": 510
     },
-    "coverageSetSha256": "b9b969cb3982678fda7e0e3a0c810704158cdbac773e8ee3bc00543cb27bc9ec"
+    "coverageSetSha256": "ec68ff1183b6161242bcbbae37322396a4d4b2eef94aa6dbce9dd34f7067a0ce"
 }
