@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Application\Operations\PausePlatform;
-use App\Domain\Operations\PlatformSwitch;
 use App\Http\Requests\Staff\PausePlatformRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\ValidationException;
@@ -37,12 +36,10 @@ class StaffPlatformPauseController extends Controller
 
     public function pause(PausePlatformRequest $request, PausePlatform $pauses): RedirectResponse
     {
-        $switch = PlatformSwitch::from((string) $request->validated('switch'));
         $business = $request->validated('business_id');
 
-        return $this->answer($pauses->pause((int) $request->user()?->getAuthIdentifier(), $switch,
-            $switch === PlatformSwitch::Business && is_string($business) ? $business : null,
-            (string) $request->validated('reason'), (string) $request->validated('request_id')));
+        return $this->answer($pauses->pause((int) $request->user()?->getAuthIdentifier(), (string) $request->validated('switch'),
+            is_string($business) ? $business : null, (string) $request->validated('reason'), (string) $request->validated('request_id')));
     }
 
     public function resume(PausePlatformRequest $request, PausePlatform $pauses, string $pause): RedirectResponse

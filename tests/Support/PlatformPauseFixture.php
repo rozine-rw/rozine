@@ -17,7 +17,7 @@ final class PlatformPauseFixture
     public static function pause(PlatformSwitch $switch, ?string $businessId = null, ?User $officer = null, string $reason = 'Provider outage INC-88 under review.'): string
     {
         $officer ??= AccountFreezeFixture::officer();
-        $result = app(PausePlatform::class)->pause($officer->id, $switch, $businessId, $reason, (string) Str::uuid());
+        $result = app(PausePlatform::class)->pause($officer->id, $switch->value, $businessId, $reason, (string) Str::uuid());
         if ($result['status'] !== 'completed') {
             throw new RuntimeException($result['code']);
         }

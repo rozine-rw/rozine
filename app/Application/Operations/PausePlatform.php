@@ -18,10 +18,17 @@ final readonly class PausePlatform
 {
     public function __construct(private PlatformPauses $pauses) {}
 
-    /** @return PauseResult */
-    public function pause(int $staffUserId, PlatformSwitch $switch, ?string $businessId, string $reason, string $requestId): array
+    /**
+     * The switch comes as its validated key (new_raises, sign_ups, withdrawals, business); a business
+     * id only counts for the one-business switch.
+     *
+     * @return PauseResult
+     */
+    public function pause(int $staffUserId, string $switchKey, ?string $businessId, string $reason, string $requestId): array
     {
-        return $this->pauses->pause($staffUserId, $switch, $businessId, $reason, $requestId);
+        $switch = PlatformSwitch::from($switchKey);
+
+        return $this->pauses->pause($staffUserId, $switch, $switch === PlatformSwitch::Business ? $businessId : null, $reason, $requestId);
     }
 
     /** @return PauseResult */
