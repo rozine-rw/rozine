@@ -6419,6 +6419,14 @@ const rw: Catalog = {
     'investor.deals.notes_quantity': "Umubare w'impapuro",
     'investor.deals.notes_suffix': 'IMPAPURO',
     'investor.deals.of_left': 'kuri {count} zisigaye',
+    'investor.cart.gone.title': 'Nta gitebo kikiriho',
+    'investor.cart.gone.body':
+        'Shora mu nyandiko imwe imwe ukoresheje akanyuguti Shora kari kuri Amahirwe. Kugira ngo ugabanye amafaranga mu nyandiko nyinshi, fungura gushora byikora muri Profili yawe.',
+    'investor.cart.gone.deals': 'Jya ku mahirwe',
+    'investor.deals.filled': '{pct}% byuzuye',
+    'investor.deals.manual_window_left':
+        "Igihe cy'abashora intoki: {time} gisigaye",
+    'investor.deals.read_prospectus': 'Soma prospectus',
     'investor.deals.up_to_you': ' · kugeza kuri {count} kuri wowe',
     'investor.deals.term': 'IGIHE',
     'investor.deals.months_short': 'Amezi {count}',
@@ -9890,7 +9898,7 @@ const rw: Catalog = {
     'investor.risk_gate.deposit':
         'Kongera amafaranga mu gikapu bifunguka umaze kwemeza ibi.',
     'investor.risk_gate.money_page':
-        "Kongeramo amafaranga, igitebo n'iyishyura bifunguka umaze kwemeza ibi.",
+        "Kongeramo amafaranga n'iyishyura bifunguka umaze kwemeza ibi.",
     'investor.checkout.c3.reserve_after_risks':
         "Banza wemeze amagambo y'ingaruka kugira ngo ubike.",
     'investor.checkout.c3.reserve_unavailable': 'Gufata ntibishoboka ubu.',

@@ -712,7 +712,6 @@
         "resources/js/components/investor/auth/auth-forms.tsx",
         "resources/js/components/investor/auth/auth-frame.tsx",
         "resources/js/components/investor/auth/step-rail.tsx",
-        "resources/js/components/investor/cart/whole-cart.tsx",
         "resources/js/components/investor/deals/checkout-sheet.tsx",
         "resources/js/components/investor/deals/deal-bits.tsx",
         "resources/js/components/investor/deals/deal-deck.tsx",

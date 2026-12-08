@@ -1,5 +1,4 @@
 import { Link } from '@inertiajs/react';
-import type { ReactNode } from 'react';
 import {
     AuditedBadge,
     JustListedBadge,
@@ -24,8 +23,6 @@ type SwipeCardProps = {
     serverTime: string;
     /** Only the front card is interactive; the fanned cards behind are decoration. */
     front: boolean;
-    /** The front card's Add to cart, beside what is left to fill; none on the cards behind. */
-    cart?: ReactNode;
 };
 
 /**
@@ -33,14 +30,9 @@ type SwipeCardProps = {
  * and rating badges and the business identity; then raised against target, average monthly
  * revenue, funding, time left, investors, the pitch and what is left to fill. The design's
  * investor face avatars (random stock portraits) and save button (the watchlist, outside the MVP)
- * are left out. The front card carries the cart button its deck hands it.
+ * are left out. There is no cart button (BRS v4.2 INV-R02): the Invest panel below the deck invests.
  */
-export function SwipeCard({
-    deal,
-    serverTime,
-    front,
-    cart = null,
-}: SwipeCardProps) {
+export function SwipeCard({ deal, serverTime, front }: SwipeCardProps) {
     const { t } = useTranslation();
     const clock = useTimeLeft(deal.clock.expires_at, serverTime);
 
@@ -204,7 +196,6 @@ export function SwipeCard({
                             </span>
                         </p>
                     </div>
-                    {cart}
                 </div>
             </div>
         </article>

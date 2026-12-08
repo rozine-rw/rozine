@@ -54,3 +54,28 @@ export function useTimeLeft(
 
     return { label, tone: timeTone(left), clock: left.kind === 'clock' };
 }
+
+/**
+ * The manual window (BRS v4.2 INV-R07): for its first 12 hours a raise keeps the part automatic
+ * investing may not take for investors who invest by hand. Mirrors
+ * `AutomaticAllocation::MANUAL_WINDOW_HOURS` on the server.
+ */
+export const MANUAL_WINDOW_HOURS = 12;
+
+/**
+ * Time left in a raise's manual window against the server clock, as a live HH:MM:SS countdown;
+ * null once the window has closed.
+ */
+export function useManualWindow(
+    startsAt: string,
+    serverTime: string,
+): string | null {
+    const endsAt = new Date(
+        Date.parse(startsAt) + MANUAL_WINDOW_HOURS * 3_600_000,
+    ).toISOString();
+    const first = timeLeft(endsAt, Date.parse(serverTime));
+    const now = useServerNow(serverTime, first.kind !== 'closed');
+    const left = timeLeft(endsAt, now);
+
+    return left.kind === 'clock' ? left.label : null;
+}
