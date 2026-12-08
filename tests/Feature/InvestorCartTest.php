@@ -16,6 +16,7 @@ use App\Models\PrimaryReservationVersion;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Sanctum\Sanctum;
 use PragmaRX\Google2FA\Google2FA;
@@ -30,6 +31,8 @@ use Tests\Support\PrimaryReservationFixture;
  */
 
 beforeEach(function (): void {
+    // These tests keep the retiring cart code covered while it drains; BRS v4.2 closes the cart (RefuseRetiredCart).
+    config(['app.investor_cart_open' => true]);
     $this->withoutVite();
     $this->freezeSecond();
     InvestorWalletFixture::policy(maximum: null);
@@ -327,4 +330,30 @@ it('gives a cart that already had lines its root at revision 1 with the same sna
     $root = InvestorCartRoot::query()->where('party_id', (string) $this->investor['user']->party_id)->sole();
     expect($root->revision)->toBe(1)->and($root->sha256)->toBe($sha256)
         ->and(($this->cart)()['cart'])->toMatchArray(['id' => $root->id, 'revision' => 1, 'sha256' => $sha256]);
+});
+
+it('refuses every cart command once BRS v4.2 retired the cart, on the web session and API v1, and keeps release open', function (): void {
+    // INV-R01–R03 (BRS v4.2): one note at a time from its Invest panel, never a cart.
+    config(['app.investor_cart_open' => false]);
+    $campaign = $this->campaign->id;
+    $checkout = (string) Str::ulid();
+    $refused = fn (TestResponse $response): TestResponse => $response->assertStatus(410)->assertJsonPath('code', 'CART_RETIRED');
+
+    foreach (['investor.', 'api.v1.investor.'] as $prefix) {
+        if ($prefix === 'api.v1.investor.') {
+            Sanctum::actingAs($this->investor['user'], ['investor:read', 'investor:command']);
+        } else {
+            ($this->as)();
+        }
+
+        $refused($this->postJson(route($prefix.'cart_add', ['campaign' => $campaign]), ['identity_context_revision' => 1, 'units' => '1']));
+        $refused($this->postJson(route($prefix.'cart_units', ['campaign' => $campaign]), ['identity_context_revision' => 1, 'units' => '2']));
+        $refused($this->postJson(route($prefix.'cart_quote'), ['identity_context_revision' => 1, 'expected_cart_revision' => 1]));
+        $refused($this->postJson(route($prefix.'cart_reserve'), ['identity_context_revision' => 1]));
+        $refused($this->postJson(route($prefix.'cart_confirm', ['checkout' => $checkout]), ['identity_context_revision' => 1]));
+        // Releasing a hold made before the change is never refused as retired.
+        expect($this->postJson(route($prefix.'cart_release', ['checkout' => $checkout]), ['identity_context_revision' => 1])->status())->not->toBe(410);
+    }
+
+    expect(InvestorCartLine::query()->count())->toBe(0);
 });

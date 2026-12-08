@@ -247,6 +247,10 @@
             "reason_codes": ["PRINCIPAL_CAPPED_AT_CAPACITY"],
             "repeat_growth_limit": null,
             "investor_rate_pct": "8.9",
+            "investor_return": null,
+            "spread": null,
+            "platform_fee": null,
+            "payout": null,
             "rate_basis": {
                 "band": "strong",
                 "label": "strong",
