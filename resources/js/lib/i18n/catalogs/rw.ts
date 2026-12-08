@@ -3811,6 +3811,7 @@ const rw: Catalog = {
         'Imari itararangira muri buri rwego. Umutuku bivuze ko hari nibura inyandiko imwe ikurikiranwa cyangwa iri mu bibazo.',
     'admin.today.sectors.notes': 'Inyandiko {count}',
     'admin.today.sectors.empty': 'Nta nyandiko iri kwishyurwa ubu.',
+    'admin.today.health.empty': 'Nta nyandiko iri kwishyurwa ubu.',
     'admin.today.treasury.title': "Incamake y'ububiko bw'imari",
     'admin.today.treasury.invested': 'Imari yashowe (isoko rya mbere)',
     'admin.today.treasury.disbursed': 'Yishyuwe ibigo',

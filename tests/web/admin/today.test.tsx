@@ -764,9 +764,9 @@ describe('Admin Today, live', () => {
         expect(
             within(
                 screen.getByRole('region', { name: 'Portfolio health' }),
-            ).getByText('No open notes right now.'),
+            ).getByText('No notes are being repaid right now.'),
         ).toBeInTheDocument();
-        // Health counts open notes only, so it never claims none have issued (QA #1027).
+        // Health counts notes in repayment only, so it never claims none have issued (QA #1027).
         expect(
             screen.queryByText('No notes have issued yet.'),
         ).not.toBeInTheDocument();
