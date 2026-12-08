@@ -110,15 +110,24 @@ final class BrowseOperationsDashboard
     private function health(): array
     {
         $repaid = $this->repaid();
-        $issued = array_column(array_filter($this->store->noteStates(), fn (array $note): bool => $note['state'] === 'repaying'
+        $notes = $this->store->noteStates();
+        // A live raise counts what investors have committed to it so far, as its deal card shows it.
+        $committed = [];
+        foreach (array_filter($notes, fn (array $note): bool => $note['state'] === 'live') as $note) {
+            $raised = $this->deals->card($note['campaign_id'])['raised']['amount'] ?? null;
+            if (is_string($raised)) {
+                $committed[$note['campaign_id']] = $raised;
+            }
+        }
+        $issued = array_column(array_filter($notes, fn (array $note): bool => $note['state'] === 'repaying'
             && ! in_array($note['campaign_id'], $repaid, true)), 'business_id', 'campaign_id');
         // Reports belong to the Business, so each Business's newest report is read once, whatever number of notes it issued.
         $watched = array_filter(array_flip($issued), fn (string $campaign): bool => ($this->deals->updates($campaign)[0]['status'] ?? null) === 'watch');
         $watch = array_keys(array_filter($issued, fn (string $business): bool => array_key_exists($business, $watched)));
 
         return ['sectors' => array_map(fn (array $sector): array => [...$sector, 'at_risk' => array_intersect($sector['campaigns'], $watch) !== []],
-            // A note repaid in full is no longer outstanding capital (QA #1027).
-            $this->store->sectorExposure($repaid)),
+            // The Open notes tile's set; a note repaid in full is no longer outstanding capital (QA #1027).
+            $this->store->sectorExposure($repaid, $committed)),
             'health' => ['total' => count($issued), 'healthy' => count($issued) - count($watch), 'watch' => count($watch), 'distressed' => null]];
     }
 

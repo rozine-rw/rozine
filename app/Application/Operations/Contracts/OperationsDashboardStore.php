@@ -98,11 +98,14 @@ interface OperationsDashboardStore
     public function payoutsInFlight(): array;
 
     /**
-     * Issued Holding principal per Business industry, largest first, with the notes (campaigns) it
-     * spans, leaving out the notes named (those repaid in full).
+     * Capital in the open notes per Business industry, largest first, with the notes (campaigns) it
+     * spans: the Open notes tile's set (live, funded, repaying), leaving out the notes named (those
+     * repaid in full). An issued note counts its Holdings, a funded raise its funding, and a live
+     * raise what is committed to it so far, as named by campaign (nothing when it is not named).
      *
      * @param  list<string>  $exceptCampaigns
+     * @param  array<string, string>  $committed
      * @return list<Sector>
      */
-    public function sectorExposure(array $exceptCampaigns = []): array;
+    public function sectorExposure(array $exceptCampaigns = [], array $committed = []): array;
 }

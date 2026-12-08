@@ -14,6 +14,7 @@ use App\Application\Operations\Contracts\ReconciliationStore;
 use App\Models\Party;
 use App\Models\PrimaryHolding;
 use App\Models\User;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -180,7 +181,8 @@ test('issued notes fill capital raised, outstanding notes, verified Investors an
 });
 
 test('the lifecycle places each published campaign where it sits now', function (): void {
-    PrimaryHoldingFixture::committed(fund: false);
+    // Half of the live raise is committed: it stays live, partly funded.
+    PrimaryHoldingFixture::committed(['1080'], fund: false);
     PrimaryHoldingFixture::committed();
     ['campaign' => $failed] = PrimaryHoldingFixture::committed();
     PrimaryHoldingFixture::issuedClosing($failed, [], 'failed_closing');
@@ -191,6 +193,22 @@ test('the lifecycle places each published campaign where it sits now', function 
             ->where('funnel', [['stage' => 'submitted', 'count' => null, 'width_pct' => 0], ['stage' => 'live', 'count' => 1, 'width_pct' => 100],
                 ['stage' => 'funded', 'count' => 1, 'width_pct' => 100], ['stage' => 'repaying', 'count' => 0, 'width_pct' => 0],
                 ['stage' => 'matured', 'count' => null, 'width_pct' => 0], ['stage' => 'failed', 'count' => 1, 'width_pct' => 100]]));
+    // Sector exposure reads the Open notes tile's set: the live and the funded raise, never the failed one (QA #1027).
+    $sectors = app(OperationsDashboardStore::class)->sectorExposure();
+    $funded = (string) DB::table('primary_campaign_fundings')->value('principal');
+    $live = DB::table('business_campaigns')->whereNotExists(fn ($query) => $query->from('primary_campaign_fundings')
+        ->whereColumn('primary_campaign_fundings.business_campaign_id', 'business_campaigns.id'))->value('id');
+    expect(array_sum(array_column($sectors, 'notes')))->toBe(2)
+        ->and(array_merge(...array_column($sectors, 'campaigns')))->not->toContain($failed)->toContain($live)
+        ->and(array_sum(array_column($sectors, 'principal')))->toBe((int) $funded)
+        ->and(array_sum(array_column(app(OperationsDashboardStore::class)->sectorExposure([], [(string) $live => '250000']), 'principal')))->toBe((int) $funded + 250000);
+    // Over HTTP the panel counts the tile's notes, with the funded raise's principal and what the live raise's deal card shows committed.
+    $raised = app(InvestorDealCatalogue::class)->card((string) $live)['raised']['amount'] ?? null;
+    expect($raised)->toBeString()->and((int) $raised)->toBeGreaterThan(0)->toBeLessThan((int) $funded);
+    $this->actingAs(boardStaff(['analyst']))->get(route('staff.dashboard'))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('kpis.3.value.value', 2)
+            ->where('sector_exposure', fn (Collection $rows): bool => $rows->sum('notes') === 2
+                && $rows->sum(fn (array $row): int => (int) $row['outstanding']['amount']) === (int) $funded + (int) $raised));
 });
 
 test('the queues count applications waiting, submissions awaiting review and disbursements automatic payment has not queued', function (): void {
