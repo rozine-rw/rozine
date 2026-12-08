@@ -1370,6 +1370,10 @@ const en = {
         'A 2% platform fee is deducted when this is paid out to you. You repay the full amount raised.',
     'business.apply.raise.interest': '+ Interest',
     'business.apply.raise.interest_basis': '({rate}% flat · {months} months)',
+    'business.apply.raise.fee_at_payout_amount':
+        'A 2% platform fee of {fee} is deducted when this is paid out, so you receive {payout}. You repay the full amount raised.',
+    'business.apply.raise.interest_split':
+        'Investors earn {investors}. Rozine’s {points}-point spread of {spread} is inside each instalment.',
     'business.apply.raise.you_repay': 'You repay',
     'business.apply.raise.per_month': '{amount} / month',
     'business.apply.raise.first_payment': 'Starting 1 month after funding',
@@ -1446,6 +1450,11 @@ const en = {
     'business.apply.offer.instalment_value': '{amount} × {count} months',
     'business.apply.offer.return': 'Investor return',
     'business.apply.offer.return_value': '{amount} ({rate}% flat)',
+    'business.apply.offer.interest': 'Interest you pay',
+    'business.apply.offer.spread': 'Rozine’s spread',
+    'business.apply.offer.spread_value': '{amount} ({points} points)',
+    'business.apply.offer.fee': '2% platform fee',
+    'business.apply.offer.payout': 'You receive',
     'business.apply.offer.total': 'Total to repay',
     'business.apply.offer.sized.requested':
         'You are raising the full {requested} you asked for: it fits your cash flow, 35% of your yearly revenue less what you already owe, and the RWF 100M maximum.',
@@ -3642,7 +3651,7 @@ const en = {
     'admin.today.sectors.tip':
         'Outstanding capital by industry. Red means at least one note on watch or in distress.',
     'admin.today.sectors.notes': '{count} notes',
-    'admin.today.sectors.empty': 'No notes have issued yet.',
+    'admin.today.sectors.empty': 'No open notes right now.',
     'admin.today.treasury.title': 'Treasury snapshot',
     'admin.today.treasury.invested': 'Capital invested (primary)',
     'admin.today.treasury.disbursed': 'Disbursed to businesses',

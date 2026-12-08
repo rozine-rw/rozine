@@ -1412,6 +1412,10 @@ const fr: Catalog = {
     'business.apply.raise.interest': '+ Intérêts',
     'business.apply.raise.interest_basis':
         '({rate} % forfaitaire · {months} mois)',
+    'business.apply.raise.fee_at_payout_amount':
+        'Des frais de plateforme de 2 % ({fee}) sont déduits au versement : vous recevez {payout}. Vous remboursez la totalité du montant levé.',
+    'business.apply.raise.interest_split':
+        'Les investisseurs gagnent {investors}. La marge de {points} points de Rozine, {spread}, est incluse dans chaque échéance.',
     'business.apply.raise.you_repay': 'Vous remboursez',
     'business.apply.raise.per_month': '{amount} / mois',
     'business.apply.raise.first_payment':
@@ -1489,6 +1493,11 @@ const fr: Catalog = {
     'business.apply.offer.instalment_value': '{amount} × {count} mois',
     'business.apply.offer.return': 'Rendement des investisseurs',
     'business.apply.offer.return_value': '{amount} ({rate} % fixe)',
+    'business.apply.offer.interest': 'Intérêts que vous payez',
+    'business.apply.offer.spread': 'Marge de Rozine',
+    'business.apply.offer.spread_value': '{amount} ({points} points)',
+    'business.apply.offer.fee': 'Frais de plateforme de 2 %',
+    'business.apply.offer.payout': 'Vous recevez',
     'business.apply.offer.total': 'Total à rembourser',
     'business.apply.offer.sized.requested':
         'Vous levez la totalité des {requested} demandés : ils respectent votre trésorerie, 35 % de votre chiffre d’affaires annuel moins ce que vous devez déjà, et le maximum de 100 M RWF.',
@@ -3814,7 +3823,7 @@ const fr: Catalog = {
     'admin.today.sectors.tip':
         'Capital en cours par secteur. Le rouge signale au moins un titre sous surveillance ou en difficulté.',
     'admin.today.sectors.notes': '{count} titres',
-    'admin.today.sectors.empty': 'Aucun titre n’a encore été émis.',
+    'admin.today.sectors.empty': 'Aucun titre en cours pour le moment.',
     'admin.today.treasury.title': 'Aperçu de la trésorerie',
     'admin.today.treasury.invested': 'Capital investi (primaire)',
     'admin.today.treasury.disbursed': 'Versé aux entreprises',

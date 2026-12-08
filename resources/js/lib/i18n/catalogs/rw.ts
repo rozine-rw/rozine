@@ -1407,6 +1407,10 @@ const rw: Catalog = {
         'Amafaranga ya serivisi ya 3% akurwaho iyo amafaranga akugezeho. Wishyura igishoro cyose cyabonetse.',
     'business.apply.raise.interest': '+ Inyungu',
     'business.apply.raise.interest_basis': '({rate}% · amezi {months})',
+    'business.apply.raise.fee_at_payout_amount':
+        'Amafaranga ya serivisi 2% angana na {fee} akurwaho igihe amafaranga akugezeho, bityo uhabwa {payout}. Wishyura amafaranga yose yakusanyijwe.',
+    'business.apply.raise.interest_split':
+        'Abashoramari babona {investors}. Inyungu ya Rozine y’amanota {points}, ingana na {spread}, iri muri buri cyiciro cyo kwishyura.',
     'business.apply.raise.you_repay': 'Wishyura',
     'business.apply.raise.per_month': '{amount} / ukwezi',
     'business.apply.raise.first_payment':
@@ -1484,6 +1488,11 @@ const rw: Catalog = {
     'business.apply.offer.instalment_value': '{amount} × amezi {count}',
     'business.apply.offer.return': 'Inyungu y’abashoramari',
     'business.apply.offer.return_value': '{amount} ({rate}% idahinduka)',
+    'business.apply.offer.interest': 'Inyungu wishyura',
+    'business.apply.offer.spread': 'Inyungu ya Rozine',
+    'business.apply.offer.spread_value': '{amount} (amanota {points})',
+    'business.apply.offer.fee': 'Amafaranga ya serivisi 2%',
+    'business.apply.offer.payout': 'Uhabwa',
     'business.apply.offer.total': 'Igiteranyo cyo kwishyura',
     'business.apply.offer.sized.requested':
         'Urimo gukusanya {requested} yose wasabye: ihuye n’amafaranga yinjira, 35% by’ibyo winjiza ku mwaka ukuyemo ibyo ugifitiye Rozine, n’ntarengwa ya RWF 100M.',
@@ -3801,7 +3810,7 @@ const rw: Catalog = {
     'admin.today.sectors.tip':
         'Imari itararangira muri buri rwego. Umutuku bivuze ko hari nibura inyandiko imwe ikurikiranwa cyangwa iri mu bibazo.',
     'admin.today.sectors.notes': 'Inyandiko {count}',
-    'admin.today.sectors.empty': 'Nta nyandiko irasohoka.',
+    'admin.today.sectors.empty': 'Nta nyandiko iri kwishyurwa ubu.',
     'admin.today.treasury.title': "Incamake y'ububiko bw'imari",
     'admin.today.treasury.invested': 'Imari yashowe (isoko rya mbere)',
     'admin.today.treasury.disbursed': 'Yishyuwe ibigo',

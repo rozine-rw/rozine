@@ -674,7 +674,15 @@ function Economics({
                         )}
                     {quote && (
                         <p className="mt-[3px] text-right text-[10.5px] leading-normal text-rz-secondary">
-                            {t('business.apply.raise.fee_at_payout')}
+                            {quote.platform_fee && quote.payout
+                                ? t(
+                                      'business.apply.raise.fee_at_payout_amount',
+                                      {
+                                          fee: formatRwf(quote.platform_fee),
+                                          payout: formatRwf(quote.payout),
+                                      },
+                                  )
+                                : t('business.apply.raise.fee_at_payout')}
                         </p>
                     )}
                 </div>
@@ -694,6 +702,15 @@ function Economics({
                         {quote ? formatRwf(quote.interest) : dash}
                     </span>
                 </div>
+                {quote?.investor_return && quote.spread && (
+                    <p className="-mt-2 text-right text-[10.5px] leading-normal text-rz-secondary">
+                        {t('business.apply.raise.interest_split', {
+                            investors: formatRwf(quote.investor_return),
+                            spread: formatRwf(quote.spread),
+                            points: Number(quote.rate_basis.spread_pct ?? 2),
+                        })}
+                    </p>
+                )}
                 <div className="my-0.5 h-px bg-[#dbe7ff] dark:bg-rz-divider" />
                 <div className="flex items-baseline justify-between gap-2.5 whitespace-nowrap">
                     <span className="text-sm font-bold text-rz-ink">

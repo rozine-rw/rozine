@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { BusinessShell } from '@/components/business/business-shell';
 import { DetailSheet } from '@/components/business/detail-sheet';
@@ -18,6 +19,7 @@ import { C3Notice, PollStopped } from '@/components/rozine/c3-notice';
 import { Icon } from '@/components/rozine/icon';
 import { useBoundedPoll } from '@/hooks/use-bounded-poll';
 import { useC3Command } from '@/hooks/use-c3-command';
+import { reloadPreservingState } from '@/hooks/use-operation-command';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import type {
@@ -176,6 +178,15 @@ function ServicingSheet(props: BusinessRepaymentsProps) {
         props.schedule.some((row) => row.status === 'processing');
     const poll = useBoundedPoll(allocating, RELOADS);
     const offered = actions.pay !== null && allowed.includes('repayment.pay');
+    // The payment that repays the note also opens the next raise: read Home behind the sheet again (QA #1024).
+    const wasRepaid = useRef(servicing.state === 'repaid');
+    useEffect(() => {
+        if (servicing.state === 'repaid' && !wasRepaid.current) {
+            void reloadPreservingState({ only: ['home'] });
+        }
+
+        wasRepaid.current = servicing.state === 'repaid';
+    }, [servicing.state]);
 
     const pay = (option: RepaymentPayOption) => {
         command.send('repayment.pay', {
@@ -235,7 +246,8 @@ function ServicingSheet(props: BusinessRepaymentsProps) {
                     onPay={pay}
                 />
                 <ScheduleList schedule={props.schedule} />
-                {servicing.state !== 'repaid' && (
+                {/* A repaid note can't be late (QA #642); with no published ladder there is nothing to show (QA #1024). */}
+                {servicing.state !== 'repaid' && props.ladder !== null && (
                     <LatePolicy ladder={props.ladder} />
                 )}
                 <RecentRepayments recent={props.recent} />

@@ -422,16 +422,34 @@ describe('Business repayments (business-servicing-v1)', () => {
         ).not.toBeInTheDocument();
     });
 
-    it('shows no ladder when the late-fee policy is unavailable', () => {
+    it('reads Home again once a payment repays the note, so the next raise opens beside it (QA #1024)', () => {
+        const view = render(<BusinessRepayments {...props()} />);
+
+        expect(inertia.reloads).toHaveLength(0);
+
+        view.rerender(<BusinessRepayments {...props(repaidFixture)} />);
+
+        expect(inertia.reloads).toHaveLength(1);
+        expect(inertia.reloads[0]).toMatchObject({ only: ['home'] });
+
+        view.rerender(<BusinessRepayments {...props(repaidFixture)} />);
+
+        expect(inertia.reloads).toHaveLength(1);
+    });
+
+    it('leaves the late-fee panel out when no late-fee policy is published (QA #1024)', () => {
         render(<BusinessRepayments {...props(missingFixture)} />);
 
         expect(
-            within(sheet()).getByRole('region', {
+            within(sheet()).queryByRole('region', {
                 name: 'If a payment is late',
             }),
-        ).toHaveTextContent(
-            "The late-fee policy isn't available right now, so no late fee is shown.",
-        );
+        ).not.toBeInTheDocument();
+        expect(
+            screen.queryByText(
+                "The late-fee policy isn't available right now, so no late fee is shown.",
+            ),
+        ).not.toBeInTheDocument();
     });
 
     it('asks to confirm the amount before paying, and Cancel sends nothing (QA #659)', () => {
@@ -563,8 +581,8 @@ describe('Business repayments (business-servicing-v1)', () => {
             view.queryByRole('link', { name: 'RWF 20,430,000' }),
         ).not.toBeInTheDocument();
         expect(
-            view.getByRole('region', { name: 'If a payment is late' }),
-        ).toHaveTextContent("The late-fee policy isn't available right now");
+            view.queryByRole('region', { name: 'If a payment is late' }),
+        ).not.toBeInTheDocument();
     });
 
     it('says there is nothing to repay while no note is servicing, offering no Pay', () => {
