@@ -480,7 +480,8 @@ final class EloquentStatementStore implements StatementStore
     /** @return AuditFile */
     public function audit(int $userId, int $contextRevision, string $assignmentId): array
     {
-        return $this->assignments->handle($userId, $contextRevision, $assignmentId, fn (array $assignment): array => [
+        // A read: the partner keeps the statements they checked once the job is sealed (QA #929).
+        return $this->assignments->read($userId, $contextRevision, $assignmentId, fn (array $assignment): array => [
             'assignment' => $assignment,
             'evidence' => $this->manifest(StatementEvidence::query()->where('business_id', $assignment['business_id'])->first()),
             'transcription' => $this->storedTranscription($assignment['business_id'], null),
@@ -490,7 +491,7 @@ final class EloquentStatementStore implements StatementStore
     /** @return Original */
     public function auditRead(int $userId, int $contextRevision, string $assignmentId, string $documentId): array
     {
-        return $this->assignments->handle($userId, $contextRevision, $assignmentId, function (array $assignment) use ($documentId): array {
+        return $this->assignments->read($userId, $contextRevision, $assignmentId, function (array $assignment) use ($documentId): array {
             $original = $this->original($assignment['business_id'], $documentId);
 
             return [...$original, 'filename' => $this->displayName($documentId, $original['media_type'])];
