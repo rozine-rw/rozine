@@ -8,6 +8,7 @@ use App\Application\Business\Contracts\ServicingRecord;
 use App\Application\Business\Contracts\StaffApplicationQueue;
 use App\Application\Operations\Contracts\CanonicalJson;
 use App\Domain\Operations\CommandRejection;
+use App\Domain\Underwriting\QuoteReturnSplit;
 use App\Models\BusinessApplication;
 use App\Models\BusinessApplicationClosure;
 use App\Models\BusinessApplicationQuote;
@@ -181,7 +182,7 @@ final class EloquentStaffApplicationQueue implements StaffApplicationQueue
      */
     private static function split(array $quote): ?array
     {
-        $split = EloquentBusinessApplicationStore::withReturnSplit($quote);
+        $split = QuoteReturnSplit::withSplit($quote);
         if (! is_string($split['investor_rate_pct'] ?? null) || ! is_array($split['investor_return'] ?? null) || ! is_array($split['spread'] ?? null)
             || ! is_array($split['platform_fee'] ?? null) || ! is_array($split['payout'] ?? null) || ! is_array($split['interest'] ?? null)) {
             return null;
