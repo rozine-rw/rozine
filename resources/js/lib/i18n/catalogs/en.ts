@@ -10488,6 +10488,11 @@ const en = {
     'admin.adoption.reached_hidden':
         'Too few investors had it on in {month} to show who reached their budget.',
     'admin.adoption.weekly': 'Share with it on, by week',
+    'admin.adoption.to_date': '{month} (to date)',
+    'admin.adoption.dash': '— fewer than {count} investors then, so hidden.',
+    'admin.adoption.trend_hidden':
+        'Fewer than {count} investors so far, so there is no trend to show yet.',
+    'admin.adoption.trend_empty': 'No one has turned it on yet.',
     'admin.adoption.monthly': 'Share with it on, by month',
     'admin.primary.empty_title': 'No live raises',
     'admin.primary.empty_body':

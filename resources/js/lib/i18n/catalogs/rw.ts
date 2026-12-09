@@ -10809,6 +10809,12 @@ const rw: Catalog = {
     'admin.adoption.reached_hidden':
         "Abashoramari babikoreshaga muri {month} ni bake cyane ku buryo hatagaragazwa abageze ku ngengo y'imari yabo.",
     'admin.adoption.weekly': 'Igice kibikoresha, buri cyumweru',
+    'admin.adoption.to_date': '{month} (kugeza ubu)',
+    'admin.adoption.dash':
+        '— icyo gihe abashoramari bari munsi ya {count}, bityo birahishwe.',
+    'admin.adoption.trend_hidden':
+        'Abashoramari baracyari munsi ya {count}, nta cyerekezo cyo kwerekana kiraboneka.',
+    'admin.adoption.trend_empty': 'Nta muntu urarifungura.',
     'admin.adoption.monthly': 'Igice kibikoresha, buri kwezi',
     'admin.primary.empty_title': 'Nta bukusanyamari buri gukorwa',
     'admin.primary.empty_body':

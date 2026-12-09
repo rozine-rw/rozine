@@ -10853,6 +10853,12 @@ const fr: Catalog = {
     'admin.adoption.reached_hidden':
         "Trop peu d'investisseurs l'avaient activé en {month} pour indiquer qui a atteint son budget.",
     'admin.adoption.weekly': "Part l'ayant activé, par semaine",
+    'admin.adoption.to_date': '{month} (à ce jour)',
+    'admin.adoption.dash':
+        '— moins de {count} investisseurs à ce moment, donc masqué.',
+    'admin.adoption.trend_hidden':
+        "Moins de {count} investisseurs pour l'instant, donc pas encore de tendance à afficher.",
+    'admin.adoption.trend_empty': "Personne ne l'a encore activé.",
     'admin.adoption.monthly': "Part l'ayant activé, par mois",
     'admin.primary.empty_title': 'Aucune levée en cours',
     'admin.primary.empty_body':
