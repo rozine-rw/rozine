@@ -76,6 +76,8 @@ class StaffDashboardResource extends JsonResource
         $funnel = ['submitted' => $board['applications_pending'], 'live' => $notes['live'], 'funded' => $notes['funded'],
             'repaying' => $notes['repaying'], 'matured' => $board['matured'], 'failed' => $notes['failed']];
         $widest = max([0, ...array_filter($funnel, fn (?int $stage): bool => $stage !== null)]);
+        $stageLinks = ['submitted' => $nav['applications'], 'live' => $nav['primary_market'], 'funded' => $nav['exceptions'] ?? $nav['raise_flow'],
+            'repaying' => $nav['notes'] ?? $nav['primary_market'], 'matured' => $nav['notes'] ?? $nav['primary_market'], 'failed' => $nav['primary_market']];
 
         return ['contract_version' => 'staff-dashboard-v1', 'server_time' => now()->toIso8601String(),
             'viewer' => (new StaffViewerResource($page['roles']))->resolve($request), 'nav' => $nav,
@@ -100,8 +102,10 @@ class StaffDashboardResource extends JsonResource
             'portfolio_health' => ['total' => $health['total'], 'healthy' => ['count' => $health['healthy'], 'pct' => $healthyPct],
                 'watch' => ['count' => $health['watch'], 'pct' => $health['total'] === 0 ? 0 : 100 - $healthyPct], 'distressed' => null],
             'activity' => self::activity($page['activity'], $prefix),
+            // Each stage with notes in it opens the list behind its count (QA #1033): a funded raise waits for its payout in the Risk Center, which says why and since when.
             'funnel' => array_map(fn (string $stage, ?int $value): array => ['stage' => $stage, 'count' => $value,
-                'width_pct' => $value === null || $widest === 0 ? 0 : intdiv($value * 100, $widest)], array_keys($funnel), $funnel),
+                'width_pct' => $value === null || $widest === 0 ? 0 : intdiv($value * 100, $widest),
+                'link' => $value === null || $value === 0 ? null : $stageLinks[$stage]], array_keys($funnel), $funnel),
             'pending_applications' => array_map(fn (array $entry): array => ['id' => (string) $entry['id'], 'business' => (string) $entry['business'],
                 'requested' => $entry['requested'], 'rating' => $entry['rating'],
                 'link' => $reviews ? ['url' => route($prefix.'staff.applications.index', ['application' => $entry['id']], false), 'method' => 'get'] : null],

@@ -906,3 +906,19 @@ describe('internal arrears alert (ADM-R08)', () => {
         ).not.toBeInTheDocument();
     });
 });
+
+describe('Note lifecycle', () => {
+    it('opens the Risk Center from Funded, where a waiting raise says why (QA #1033)', () => {
+        render(<AdminToday {...props(todayFixture)} />);
+
+        const lifecycle = screen.getByRole('region', {
+            name: 'Note lifecycle',
+        });
+        expect(
+            within(lifecycle).getByRole('link', { name: 'Funded' }),
+        ).toHaveAttribute('href', '/admin/exceptions');
+        expect(
+            within(lifecycle).queryByRole('link', { name: 'Live' }),
+        ).not.toBeInTheDocument();
+    });
+});
