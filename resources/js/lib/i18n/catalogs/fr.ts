@@ -4997,8 +4997,8 @@ const fr: Catalog = {
     'auditor.availability.home_paused':
         'Touchez pour accepter à nouveau les audits flash',
     'auditor.availability.toggle': 'Accepter des audits',
-    'auditor.home.nearby_one': '1 audit flash dans vos districts',
-    'auditor.home.nearby_other': '{count} audits flash dans vos districts',
+    'auditor.home.nearby_one': '1 audit dans vos districts',
+    'auditor.home.nearby_other': '{count} audits dans vos districts',
     'auditor.home.nearby_sub':
         'À {districts} · le premier à accepter verrouille le dossier',
     'auditor.home.in_progress': 'En cours',
@@ -5037,6 +5037,9 @@ const fr: Catalog = {
     'auditor.jobs.sector_unavailable': 'Secteur indisponible',
     'auditor.jobs.kind_monthly': 'Visite mensuelle',
     'auditor.jobs.kind_flash': 'Audit flash',
+    'auditor.jobs.kind_statement_review': 'Revue des relevés',
+    'auditor.jobs.statement_review_sub':
+        'Vérifiez les relevés de l’entreprise par rapport à ses registres. Aucune visite sur place.',
     'auditor.jobs.show_more': 'Afficher plus',
     'auditor.jobs.conflicts_link': 'Vos conflits déclarés →',
     'auditor.jobs.page_empty':
@@ -5202,6 +5205,8 @@ const fr: Catalog = {
         "L'entreprise n'est pas à cette adresse",
     'auditor.visit.no_access.note': "Ce qui s'est passé (obligatoire)",
     'auditor.sites.title': 'Sites de l’entreprise sur la carte',
+    'auditor.sites.desk_note':
+        'Il s’agit d’une revue sur pièces. N’épinglez un site que si vous vous y rendez : l’épingle utilise la position du téléphone.',
     'auditor.sites.intro':
         'Épinglez chaque site sur place. L’épingle utilise le GPS en direct de ce téléphone et ne peut plus être déplacée ; les investisseurs ne voient que ce que l’entreprise choisit.',
     'auditor.sites.none':
@@ -5713,7 +5718,7 @@ const fr: Catalog = {
         'Vous déclarez votre indépendance en acceptant votre première mission dans une entreprise. Vos déclarations s’affichent ici.',
     'auditor.independence.title': 'Indépendance vis-à-vis de {business}',
     'auditor.independence.lead':
-        'Avant votre première mission dans une entreprise, indiquez vos éventuels liens avec elle. Cela prend une minute et tient dans le délai Flash.',
+        'Avant votre première mission auprès d’une entreprise, déclarez tout lien avec elle. Cela prend une minute.',
     'auditor.independence.confirm_title_lead':
         'Vous avez déjà déclaré votre indépendance ici.',
     'auditor.independence.confirm_lead':

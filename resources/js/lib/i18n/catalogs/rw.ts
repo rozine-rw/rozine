@@ -4971,8 +4971,8 @@ const rw: Catalog = {
     'auditor.availability.home_paused':
         'Kanda wongere wakire amagenzura yihuse',
     'auditor.availability.toggle': 'Kwakira amagenzura',
-    'auditor.home.nearby_one': 'Igenzura ryihuse 1 mu turere twawe',
-    'auditor.home.nearby_other': 'Amagenzura yihuse {count} mu turere twawe',
+    'auditor.home.nearby_one': 'Igenzura 1 mu turere twawe',
+    'auditor.home.nearby_other': 'Amagenzura {count} mu turere twawe',
     'auditor.home.nearby_sub': 'Muri {districts} · uwemeye mbere afata dosiye',
     'auditor.home.in_progress': 'Birakorwa',
     'auditor.job.step_of': 'Intambwe {step} kuri {steps}',
@@ -5010,6 +5010,9 @@ const rw: Catalog = {
     'auditor.jobs.sector_unavailable': 'Urwego ntirubonetse',
     'auditor.jobs.kind_monthly': 'Isura rya buri kwezi',
     'auditor.jobs.kind_flash': 'Igenzura ryihuse',
+    'auditor.jobs.kind_statement_review': 'Isuzuma ry’inyandiko',
+    'auditor.jobs.statement_review_sub':
+        'Gereranya inyandiko z’ubucuruzi n’ibitabo byabwo. Nta gusura aho bukorera.',
     'auditor.jobs.show_more': 'Erekana ibindi',
     'auditor.jobs.conflicts_link': 'Inyungu wagaragaje →',
     'auditor.jobs.page_empty':
@@ -5171,6 +5174,8 @@ const rw: Catalog = {
     'auditor.visit.no_access.not_found': 'Ubucuruzi ntibuba kuri iyi aderesi',
     'auditor.visit.no_access.note': 'Ibyabaye (birakenewe)',
     'auditor.sites.title': 'Aho ubucuruzi buherereye ku ikarita',
+    'auditor.sites.desk_note':
+        'Iri ni isuzuma ry’inyandiko. Shyira ahantu ku ikarita gusa niba ugiyeyo: bikoresha aho telefone iri.',
     'auditor.sites.intro':
         'Shyira ikimenyetso kuri buri hantu uhari. Gikoresha GPS ya telefoni iyi ako kanya kandi nticyimurwa nyuma; abashoramari babona gusa ibyo ubucuruzi buhisemo.',
     'auditor.sites.none':

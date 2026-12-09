@@ -4792,8 +4792,8 @@ const en = {
     'auditor.availability.home_paused':
         'Tap to start accepting flash audits again',
     'auditor.availability.toggle': 'Accepting audits',
-    'auditor.home.nearby_one': '1 Flash Audit in your districts',
-    'auditor.home.nearby_other': '{count} Flash Audits in your districts',
+    'auditor.home.nearby_one': '1 audit in your districts',
+    'auditor.home.nearby_other': '{count} audits in your districts',
     'auditor.home.nearby_sub':
         'In {districts} · first to accept locks the file',
     'auditor.home.in_progress': 'In progress',
@@ -4827,11 +4827,14 @@ const en = {
     'auditor.jobs.head_title': 'Jobs',
     'auditor.jobs.title': 'Audit jobs',
     'auditor.jobs.lead':
-        "Open field checks in the districts you accept. First to accept locks the file. Each flash audit is due {hours} hours after it's sent out.",
+        "Open audits in the districts you accept. First to accept locks the file. A Flash audit is due {hours} hours after it's sent out.",
     'auditor.jobs.assigned': 'In progress',
     'auditor.jobs.sector_unavailable': 'Sector unavailable',
     'auditor.jobs.kind_monthly': 'Monthly visit',
     'auditor.jobs.kind_flash': 'Flash audit',
+    'auditor.jobs.kind_statement_review': 'Statement review',
+    'auditor.jobs.statement_review_sub':
+        "Check the business's statements against its records. There is no site visit.",
     'auditor.jobs.show_more': 'Show more',
     'auditor.jobs.conflicts_link': 'Your declared conflicts →',
     'auditor.jobs.page_empty':
@@ -4991,6 +4994,8 @@ const en = {
     'auditor.visit.no_access.not_found': "The business isn't at this address",
     'auditor.visit.no_access.note': 'What happened (required)',
     'auditor.sites.title': 'Business sites on the map',
+    'auditor.sites.desk_note':
+        "This is a desk review. Pin a site only if you go there: the pin uses the phone's live position.",
     'auditor.sites.intro':
         "Pin each site while you stand there. The pin uses this phone's live GPS and cannot be moved later; investors see only what the business chooses.",
     'auditor.sites.none': 'No site is pinned yet. Pin the site on this visit.',
@@ -5498,7 +5503,7 @@ const en = {
         'You declare your independence when you accept your first job at a business. Your declarations show here.',
     'auditor.independence.title': 'Independence at {business}',
     'auditor.independence.lead':
-        'Before your first job at a business, tell us about any ties to it. It takes a minute and fits inside the Flash window.',
+        'Before your first job at a business, tell us about any ties to it. It takes a minute.',
     'auditor.independence.confirm_title_lead':
         'You declared your independence here before.',
     'auditor.independence.confirm_lead':

@@ -364,6 +364,8 @@ export type AssignedJob = {
     /** Accepted work; the server splits each Jobs page on this. */
     state: 'assigned';
     kind: 'flash' | 'monthly';
+    /** What the engagement is for; a routine `statement_review` is a desk review, not a visit (QA #1001). */
+    purpose?: 'monthly' | 'statement_review' | 'arrears' | null;
     business: string;
     district: string;
     deadline: Deadline;
@@ -523,6 +525,8 @@ export type EligibleJob = {
     state: 'offered';
     /** A Flash Audit, or a monthly (routine) visit whose deadline the report calendar owns. */
     kind: 'flash' | 'monthly';
+    /** What the engagement is for; a routine `statement_review` is a desk review, not a visit (QA #1001). */
+    purpose?: 'monthly' | 'statement_review' | 'arrears' | null;
     business: string;
     /** Null when the Business industry matches no sector. */
     sector: SectorCode | null;
