@@ -246,11 +246,18 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
         $signing = $draft !== null && BusinessApplicationSignature::query()->where('business_application_id', $draft->id)
             ->where('business_application_quote_id', $draft->current_quote_id)->exists();
 
-        $blocked = $draft === null || $signing ? null : $this->page($userId, $contextRevision, $businessId, $draft->id)['evidence']['eligibility'];
+        $evidence = $draft === null || $signing ? null : $this->page($userId, $contextRevision, $businessId, $draft->id)['evidence'];
+        $blocked = $evidence['eligibility'] ?? null;
+        $code = ($blocked['status'] ?? null) === 'ineligible' ? $blocked['code'] : null;
+        // Once some statements are verified, what still holds the draft is the length of verified history, not
+        // verification itself: say so, rather than ask for a verification that has happened (QA #1001).
+        if ($code === 'UNDERWRITING_EVIDENCE_REQUIRED' && ($evidence['period']['months'] ?? 0) > 0) {
+            $code = 'VERIFIED_HISTORY_INSUFFICIENT';
+        }
 
         return [...$home, 'draft_signatures' => $signing
             ? $this->outstandingSignatures($this->review($userId, $contextRevision, $businessId, $draft->id)['acceptance']['signers'], $party) : null,
-            'draft_blocked' => ($blocked['status'] ?? null) === 'ineligible' ? $blocked['code'] : null];
+            'draft_blocked' => $code];
     }
 
     /**
