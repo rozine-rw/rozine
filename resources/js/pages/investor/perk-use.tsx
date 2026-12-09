@@ -53,7 +53,7 @@ function ClaimForm({
 
     return (
         <form
-            className="mt-6 w-full rounded-2xl bg-white/95 p-4 text-left text-rz-ink"
+            className="mt-6 w-full rounded-2xl bg-rz-surface/95 p-4 text-left text-rz-ink"
             onSubmit={(event) => {
                 event.preventDefault();
                 setSending(true);
@@ -140,7 +140,7 @@ export default function InvestorPerkUse({
         <main
             className={
                 !live
-                    ? 'bg-rz-canvas flex min-h-dvh flex-col items-center px-5 pt-[calc(env(safe-area-inset-top)+24px)] pb-8 text-center'
+                    ? 'flex min-h-dvh flex-col items-center bg-rz-page px-5 pt-[calc(env(safe-area-inset-top)+24px)] pb-8 text-center'
                     : 'rz-perk-live relative flex min-h-dvh flex-col items-center overflow-hidden bg-[#13844b] px-5 pt-[calc(env(safe-area-inset-top)+24px)] pb-8 text-center text-white'
             }
         >
