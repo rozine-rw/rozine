@@ -57,8 +57,22 @@ final class InvestorVerificationCase
         if ($step === 'personal') {
             $state['date_of_birth'] = $this->dateOfBirth((string) ($input['date_of_birth'] ?? ''), $now);
         } elseif ($step === 'document') {
-            [$state['id_type'], $state['id_number']] = $this->document((string) ($input['id_type'] ?? ''), (string) ($input['id_number'] ?? ''));
-            $this->documentsUploaded($state);
+            // QA #747: the number and the photos are checked together, so every missing item shows at once.
+            $refused = null;
+            $errors = [];
+            try {
+                [$state['id_type'], $state['id_number']] = $this->document((string) ($input['id_type'] ?? ''), (string) ($input['id_number'] ?? ''));
+            } catch (CommandRejection $rejection) {
+                [$refused, $errors] = [$rejection, $rejection->fieldErrors];
+            }
+            try {
+                $this->documentsUploaded($state, (string) ($input['id_type'] ?? ''));
+            } catch (CommandRejection $rejection) {
+                [$refused, $errors] = [$refused ?? $rejection, [...$errors, ...$rejection->fieldErrors]];
+            }
+            if ($refused !== null) {
+                throw new CommandRejection($refused->reason, $refused->status, fieldErrors: $errors);
+            }
             if ($purpose === 'auditor') {
                 [$state['licence_number'], $state['licence_expires_on']] = $this->licence((string) ($input['licence_number'] ?? ''), (string) ($input['licence_expires_on'] ?? ''), $now);
                 $this->certificateUploaded($state);
@@ -211,7 +225,9 @@ final class InvestorVerificationCase
         $parts = [];
         if (preg_match('/^\s*([0-9]{1,2})\s*[\/.-]\s*([0-9]{1,2})\s*[\/.-]\s*([0-9]{4})\s*$/D', $value, $parts) !== 1
             || ! checkdate((int) $parts[2], (int) $parts[1], (int) $parts[3]) || (int) $parts[3] < 1900) {
-            throw new CommandRejection('VERIFICATION_DATE_OF_BIRTH_INVALID', 422, fieldErrors: ['date_of_birth' => ['Enter your date of birth as DD / MM / YYYY.']]);
+            // QA #747: the page uses a date picker, so the message names no typed format.
+            throw new CommandRejection('VERIFICATION_DATE_OF_BIRTH_INVALID', 422, fieldErrors: ['date_of_birth' => [trim($value) === ''
+                ? 'Enter your date of birth.' : 'Enter a real date of birth.']]);
         }
         $date = new DateTimeImmutable(sprintf('%04d-%02d-%02d', $parts[3], $parts[2], $parts[1]));
         if ($date->modify('+'.self::MINIMUM_AGE.' years') > $now) {
@@ -244,10 +260,13 @@ final class InvestorVerificationCase
         return [$type, $number];
     }
 
-    /** @param State $state */
-    private function documentsUploaded(array $state): void
+    /**
+     * @param  State  $state
+     * @param  string|null  $type  the document type asked for, when it is not yet the saved one
+     */
+    private function documentsUploaded(array $state, ?string $type = null): void
     {
-        if ($state['uploads']['front'] === null || ($state['id_type'] !== 'passport' && $state['uploads']['back'] === null)) {
+        if ($state['uploads']['front'] === null || (($type ?? $state['id_type']) !== 'passport' && $state['uploads']['back'] === null)) {
             throw new CommandRejection('VERIFICATION_DOCUMENT_REQUIRED', 422, fieldErrors: ['id_front' => ['Upload both sides of your ID, or the passport photo page.']]);
         }
     }
