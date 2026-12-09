@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Application\Identity\Contracts\PersonalDataRequests;
 use App\Domain\Identity\PersonalDataInventory;
 use App\Models\PersonalDataRequest;
 use App\Models\PersonalDataRequestOutcome;
@@ -172,3 +173,42 @@ it('is for Compliance only, and keeps every request and outcome unchanged', func
     expect(fn () => DB::table('personal_data_requests')->update(['kind' => 'erasure']))->toThrow(QueryException::class)
         ->and(fn () => DB::table('personal_data_request_outcomes')->delete())->toThrow(QueryException::class);
 });
+
+it('refuses malformed, closed, staff and repeated requests without recording another', function (): void {
+    $store = app(PersonalDataRequests::class);
+    $user = InvestorWalletFixture::ready()['user'];
+    $requestId = (string) Str::uuid();
+
+    $first = $store->open($user->id, 'export', $requestId);
+    expect($store->open($user->id, 'export', $requestId))->toBe($first)
+        ->and($store->open($user->id, 'erasure', $requestId))->toMatchArray(['status' => 'rejected', 'code' => 'IDEMPOTENCY_CONFLICT'])
+        ->and($store->open(User::factory()->create(['closed_at' => now()])->id, 'export', (string) Str::uuid()))->toMatchArray(['code' => 'ACCOUNT_CLOSED'])
+        ->and($store->log($this->officer->id, $user->email, 'export', str_repeat('n', 5000), (string) Str::uuid()))->toMatchArray(['code' => 'NOTE_TOO_LONG'])
+        ->and($store->refuse($this->officer->id, PersonalDataRequest::query()->sole()->id, '   ', (string) Str::uuid()))->toMatchArray(['code' => 'REASON_REQUIRED'])
+        ->and($store->refuse($this->officer->id, PersonalDataRequest::query()->sole()->id, str_repeat('r', 5000), (string) Str::uuid()))->toMatchArray(['code' => 'REASON_TOO_LONG'])
+        ->and($store->complete($this->officer->id, strtolower((string) Str::ulid()), (string) Str::uuid()))->toMatchArray(['code' => 'REQUEST_NOT_FOUND']);
+
+    $staff = AccountFreezeFixture::officer();
+    $erasure = $store->open($staff->id, 'erasure', (string) Str::uuid());
+    expect($erasure['status'])->toBe('completed')
+        ->and($store->complete($this->officer->id, PersonalDataRequest::query()->where('user_id', $staff->id)->sole()->id, (string) Str::uuid()))
+        ->toMatchArray(['status' => 'rejected', 'code' => 'PERSON_IS_STAFF'])
+        ->and(PersonalDataRequest::query()->count())->toBe(2)
+        ->and(PersonalDataRequestOutcome::query()->count())->toBe(0);
+});
+
+it('writes the answer e-mail for each outcome', function (string $outcome, string $subject): void {
+    $outcome = match ($outcome) {
+        'ready' => 'ready',
+        'erased' => 'erased',
+        default => 'refused',
+    };
+    $mail = (new PersonalDataAnswered($outcome, 'PD-TEST', 'https://example.test/profile', now()->toImmutable()->addDays(7), $outcome === 'refused' ? 'Not enough detail.' : null))
+        ->toMail(new AnonymousNotifiable);
+
+    expect($mail->subject)->toBe($subject)->and($mail->viewData)->toMatchArray(['outcome' => $outcome, 'reference' => 'PD-TEST', 'url' => 'https://example.test/profile']);
+})->with([
+    ['ready', 'Your Rozine data copy is ready'],
+    ['erased', 'Your Rozine personal data was deleted'],
+    ['refused', 'About your Rozine personal-data request'],
+]);

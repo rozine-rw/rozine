@@ -182,22 +182,22 @@ it('shows a disbursement opened before the fee rule with no fee, and refuses a f
         ->toBe('60000');
 });
 
-it('refuses closing evidence for a disbursement read back without the fee its authenticated record carries', function (): void {
+it('refuses closing evidence for a disbursement read back without the fee its authenticated record carries', function (?string $feeVersion): void {
     ['campaign' => $campaign] = PrimaryIssuanceFixture::close('2026-10-09T22:30:00+00:00');
     $disbursement = Disbursement::query()->where('business_campaign_id', $campaign->campaignId)->sole();
     $closing = DisbursementClosing::query()->where('disbursement_id', $disbursement->id)->sole();
     $evidence = app(DisbursementClosingEvidence::class);
     expect(DB::transaction(fn () => $evidence->find($closing->id))->kind)->toBe('issued');
 
-    Disbursement::retrieved(function (Disbursement $read): void {
-        $read->setRawAttributes([...$read->getAttributes(), 'platform_fee' => '0', 'audit_partner_fee' => '0', 'fee_version' => null], true);
+    Disbursement::retrieved(function (Disbursement $read) use ($feeVersion): void {
+        $read->setRawAttributes([...$read->getAttributes(), 'platform_fee' => '0', 'audit_partner_fee' => '0', 'fee_version' => $feeVersion], true);
     });
     try {
         expect(fn () => DB::transaction(fn () => $evidence->find($closing->id)))->toThrow(DisbursementViolation::class, 'DISBURSEMENT_CLOSING_INTEGRITY_FAILED');
     } finally {
         Event::forget('eloquent.retrieved: '.Disbursement::class);
     }
-});
+})->with(['no fee version' => [null], 'unknown fee version' => ['brs-9.9-unknown-fee']]);
 
 it('refuses an Audit Partner credit that does not repeat its fee, and a fee entry without its credit', function (): void {
     ['campaign' => $campaign] = PrimaryIssuanceFixture::close('2026-10-09T22:30:00+00:00');

@@ -23,6 +23,8 @@ use App\Application\Primary\Contracts\CampaignFundingEvidence;
 use App\Application\Primary\Contracts\HeldNoteCapital;
 use App\Application\Primary\Contracts\PrimaryFunding;
 use App\Application\Primary\Contracts\RetainedNoteSchedules;
+use App\Application\Primary\RetainedNoteInstalment;
+use App\Application\Primary\RetainedNoteSchedule;
 use App\Application\Secondary\Contracts\NoteUnitHolders;
 use App\Application\Secondary\Contracts\SecondaryMarket;
 use App\Application\Secondary\Contracts\SecondaryNotes;
@@ -210,6 +212,34 @@ function investorAvailable(string $partyId): string
         JOIN ledger_accounts account ON account.id = line.account_id JOIN investor_wallets wallet ON wallet.id = account.wallet_id
         WHERE account.kind = 'investor_available' AND wallet.party_id = ?", [$partyId]);
 }
+
+it('posts no spread when a note priced before BRS v4.1 is repaid', function (): void {
+    $note = simulatedIssuedNote();
+    app()->instance(RetainedNoteSchedules::class, new readonly class(app(RetainedNoteSchedules::class)) implements RetainedNoteSchedules
+    {
+        public function __construct(private RetainedNoteSchedules $live) {}
+
+        public function find(string $campaignId): ?RetainedNoteSchedule
+        {
+            $schedule = $this->live->find($campaignId);
+
+            return $schedule === null ? null : new RetainedNoteSchedule($schedule->campaignId, $schedule->businessId, $schedule->fundingId,
+                $schedule->closing, $schedule->issuedAt, $schedule->principal, $schedule->contractualReturn, $schedule->gross, $schedule->holdings,
+                array_map(fn (RetainedNoteInstalment $row): RetainedNoteInstalment => new RetainedNoteInstalment($row->index, $row->dueDate,
+                    $row->principal, $row->contractualReturn, $row->gross), $schedule->instalments));
+        }
+    });
+    $first = app(RetainedNoteSchedules::class)->find($note['campaign'])->instalments[0];
+
+    $this->actingAs($note['payer'])->postJson(route('business.repayments.pay', $note['business']),
+        ['request_id' => (string) Str::uuid(), 'identity_context_revision' => 1, 'note_id' => $note['campaign'], 'option' => 'next_instalment',
+            'expected_servicing_revision' => 1, 'quoted_total' => ['currency' => 'RWF', 'amount' => $first->gross]])
+        ->assertOk()->assertJsonPath('code', 'REPAYMENT_RECEIVED');
+
+    expect(DB::table('servicing_payouts')->count())->toBe(2)
+        ->and(DB::table('servicing_spreads')->count())->toBe(0)
+        ->and(DB::table('ledger_entries')->where('kind', 'servicing_spread')->count())->toBe(0);
+});
 
 it('lets the Business repay its note on UAT at the full rate, pays each holder its share and posts the spread', function (): void {
     $note = simulatedIssuedNote();

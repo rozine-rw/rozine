@@ -219,6 +219,17 @@ it('defensively rejects inconsistent adapter bindings and nonconserved component
     }
 });
 
+it('gives a note priced before BRS v4.1 no spread on any instalment', function (): void {
+    ['campaign' => $campaign] = PrimaryIssuanceFixture::close();
+    $bundle = DB::transaction(fn () => app(IssuedHoldingEvidence::class)->find($campaign->campaignId));
+    foreach (array_keys($bundle['issued_holdings']) as $offset) {
+        $bundle['issued_holdings'][$offset]['terms']['policy_version'] = 'pre-v4.1-policy';
+    }
+    $snapshot = noteScheduleBrokenSource($bundle)->find($campaign->campaignId);
+
+    expect($snapshot->spread)->toBe('0')->and(array_values(array_unique(array_column($snapshot->instalments, 'spread'))))->toBe(['0']);
+});
+
 it('retains authenticated leap year and month end dates without shifting the original anchor', function (string $effectiveAt, array $firstDates): void {
     $this->travelTo('2028-02-01T12:00:00+00:00');
     ['campaign' => $campaign, 'instruction' => $instruction] = PrimaryIssuanceFixture::close(effectiveAt: $effectiveAt);
