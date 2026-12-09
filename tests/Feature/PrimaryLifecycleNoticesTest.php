@@ -90,3 +90,11 @@ it('opens the Business\'s raise-funded and funds-sent notices on the campaign', 
     expect(array_column($links, 'kind'))->toBe(['business.disbursement_sent', 'business.raise_funded'])
         ->and(array_unique(array_column(array_column($links, 'link'), 'url')))->toBe(["/business/{$campaign->businessId}/campaigns/{$campaign->campaignId}"]);
 });
+
+it('opens the Business\'s waitlist notices on its home page', function (string $kind): void {
+    $business = '01m6dz3t0wemrqac36j094k19b';
+    $inbox = ['unread' => 0, 'business_id' => $business, 'notices' => [['id' => 'notice-1', 'kind' => $kind, 'read' => true, 'facts' => []]]];
+
+    expect((new BusinessNoticesResource($inbox))->toArray(request())['notices'][0]['link']['url'])
+        ->toBe(route('business.show', ['business' => $business], false));
+})->with(['business.waitlist_joined', 'business.waitlist_rescheduled', 'business.waitlist_released']);

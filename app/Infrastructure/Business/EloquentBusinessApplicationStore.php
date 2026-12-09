@@ -74,6 +74,20 @@ use RuntimeException;
  */
 final class EloquentBusinessApplicationStore implements AcceptedApplicationStore, BusinessApplicationStore
 {
+    /**
+     * What a Business is told when its quote is refused. DSCR_BELOW_CUTOFF is no longer evaluated under
+     * BRS v4.1 (capacity refusals say CAPACITY_BELOW_MINIMUM) but quotes stored before it still carry it.
+     *
+     * @var array<string, string>
+     */
+    private const array REFUSAL_MESSAGES = [
+        'RESTRICTION_ACTIVE' => 'A current restriction prevents this offer.',
+        'POLICY_INPUT_REQUIRED' => 'Required credit history is unavailable.',
+        'DSCR_BELOW_CUTOFF' => 'Your verified cash flow does not cover the repayments on this amount. Try a smaller amount or a longer term.',
+        'CAPACITY_BELOW_MINIMUM' => 'The available borrowing capacity is below the minimum offer.',
+        'EXPOSURE_LIMIT' => 'The available borrowing capacity is below the minimum offer.',
+    ];
+
     public function __construct(
         private WithBusinessAuthority $authority,
         private IdentityRepository $identities,
@@ -1069,13 +1083,8 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
         $payload = $quote->payload;
         $result = $payload['result'];
         if (! $result['eligible']) {
-            return ['status' => 'refused', 'code' => $result['code'], 'message' => match ($result['code']) {
-                'RESTRICTION_ACTIVE' => 'A current restriction prevents this offer.',
-                'POLICY_INPUT_REQUIRED' => 'Required credit history is unavailable.',
-                'DSCR_BELOW_CUTOFF' => 'Your verified cash flow does not cover the repayments on this amount. Try a smaller amount or a longer term.',
-                'CAPACITY_BELOW_MINIMUM', 'EXPOSURE_LIMIT' => 'The available borrowing capacity is below the minimum offer.',
-                default => 'Current verified evidence is required before an offer can be calculated.',
-            }];
+            return ['status' => 'refused', 'code' => $result['code'],
+                'message' => self::REFUSAL_MESSAGES[$result['code']] ?? 'Current verified evidence is required before an offer can be calculated.'];
         }
         $offer = $result['capacity']['offer'];
         $instalments = array_values($offer['instalments']);
