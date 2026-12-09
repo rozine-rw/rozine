@@ -29,7 +29,6 @@ use App\Domain\Business\ApplicationAcceptance;
 use App\Domain\Business\ApplicationDraft;
 use App\Domain\Business\ApplicationEvidence;
 use App\Domain\Business\RepeatRaiseWait;
-use App\Domain\Disbursement\PlatformFee;
 use App\Domain\Identity\ConsentDocuments;
 use App\Domain\Identity\IdentityViolation;
 use App\Domain\Operations\ChangeScope;
@@ -39,6 +38,7 @@ use App\Domain\Underwriting\ApplicationUnderwriting;
 use App\Domain\Underwriting\ExactFinancialValue;
 use App\Domain\Underwriting\FlatReturnPricing;
 use App\Domain\Underwriting\LoanCapacity;
+use App\Domain\Underwriting\QuoteReturnSplit;
 use App\Domain\Underwriting\UnderwritingObservationWindow;
 use App\Domain\Underwriting\UnderwritingViolation;
 use App\Models\BusinessApplication;
@@ -51,7 +51,6 @@ use App\Models\BusinessApplicationVersion;
 use App\Models\BusinessCampaign;
 use App\Models\BusinessExposureReservation;
 use App\Models\BusinessProfile;
-use Brick\Math\BigRational;
 use Closure;
 use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -246,11 +245,18 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
         $signing = $draft !== null && BusinessApplicationSignature::query()->where('business_application_id', $draft->id)
             ->where('business_application_quote_id', $draft->current_quote_id)->exists();
 
-        $blocked = $draft === null || $signing ? null : $this->page($userId, $contextRevision, $businessId, $draft->id)['evidence']['eligibility'];
+        $evidence = $draft === null || $signing ? null : $this->page($userId, $contextRevision, $businessId, $draft->id)['evidence'];
+        $blocked = $evidence['eligibility'] ?? null;
+        $code = ($blocked['status'] ?? null) === 'ineligible' ? $blocked['code'] : null;
+        // Once some statements are verified, what still holds the draft is the length of verified history, not
+        // verification itself: say so, rather than ask for a verification that has happened (QA #1001).
+        if ($code === 'UNDERWRITING_EVIDENCE_REQUIRED' && ($evidence['period']['months'] ?? 0) > 0) {
+            $code = 'VERIFIED_HISTORY_INSUFFICIENT';
+        }
 
         return [...$home, 'draft_signatures' => $signing
             ? $this->outstandingSignatures($this->review($userId, $contextRevision, $businessId, $draft->id)['acceptance']['signers'], $party) : null,
-            'draft_blocked' => ($blocked['status'] ?? null) === 'ineligible' ? $blocked['code'] : null];
+            'draft_blocked' => $code];
     }
 
     /**
@@ -827,7 +833,7 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
             $review['quote']['repeat_growth_limit'] = $this->repeatGrowthLimit($application->business_id, null, $quote['principal']['amount']);
         }
         if (is_array($quote)) {
-            $review['quote'] = self::withReturnSplit($review['quote']);
+            $review['quote'] = QuoteReturnSplit::withSplit($review['quote']);
         }
 
         return $review;
@@ -1089,51 +1095,10 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
             'reason_codes' => $result['capacity']['reason_codes'],
             'repeat_growth_limit' => $growthLimit,
             'investor_rate_pct' => $result['pricing']['investor_percent'] ?? null,
-            ...self::returnSplit($offer['principal']['amount'], $offer['contractual_return']['amount'], $result['pricing']['investor_percent'] ?? null),
+            ...QuoteReturnSplit::of($offer['principal']['amount'], $offer['contractual_return']['amount'], $result['pricing']['investor_percent'] ?? null),
             'rate_basis' => ['band' => strtolower($result['scorecard']['band']), 'label' => strtolower($result['pricing']['label'] ?? $result['scorecard']['band']),
                 'floor_pct' => FlatReturnPricing::MINIMUM_RETURN_PERCENT, 'cap_pct' => FlatReturnPricing::MAXIMUM_RETURN_PERCENT,
                 'spread_pct' => $result['pricing']['spread_percent'] ?? null]];
-    }
-
-    /**
-     * A v4.1 quote signed before the split was shown carries none, so it is derived from the signed principal,
-     * interest and investor rate (QA #1025). Any other quote is returned as it is.
-     *
-     * @param  array<string, mixed>  $quote
-     * @return array<string, mixed>
-     */
-    private static function withReturnSplit(array $quote): array
-    {
-        $principal = $quote['principal']['amount'] ?? null;
-        $interest = $quote['interest']['amount'] ?? null;
-        $rate = $quote['investor_rate_pct'] ?? null;
-        if (($quote['status'] ?? null) !== 'ready' || array_key_exists('investor_return', $quote) || ! is_string($rate) || ! is_string($principal) || ! is_string($interest)) {
-            return $quote;
-        }
-
-        return [...$quote, ...self::returnSplit($principal, $interest, $rate)];
-    }
-
-    /**
-     * What the interest the Business pays splits into (BRS v4.1 UW-R05): Investors earn the rate less Rozine's
-     * 2-point spread, and the spread is the rest. And the 2% platform fee deducted from the payout (FEE-R01), so
-     * the Business sees what it receives. A quote priced before v4.1 has no investor rate and was offered under
-     * the fee of its own version, so it carries neither the split nor a fee figure.
-     *
-     * @return array{investor_return: array{currency: 'RWF', amount: string}|null, spread: array{currency: 'RWF', amount: string}|null,
-     *     platform_fee: array{currency: 'RWF', amount: string}|null, payout: array{currency: 'RWF', amount: string}|null}
-     */
-    private static function returnSplit(string $principal, string $interest, ?string $investorPercent): array
-    {
-        if ($investorPercent === null) {
-            return ['investor_return' => null, 'spread' => null, 'platform_fee' => null, 'payout' => null];
-        }
-        $fee = PlatformFee::of($principal)->toArray();
-        $money = fn (string $amount): array => ['currency' => 'RWF', 'amount' => $amount];
-        $investor = ExactFinancialValue::floor(ExactFinancialValue::amount($principal)->toBigRational()->multipliedBy(BigRational::of($investorPercent))->dividedBy(100));
-
-        return ['investor_return' => $money((string) $investor), 'spread' => $money((string) ExactFinancialValue::amount($interest)->minus($investor)),
-            'platform_fee' => $money($fee['fee']), 'payout' => $money($fee['payout'])];
     }
 
     /**

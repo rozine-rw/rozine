@@ -667,7 +667,11 @@ final class EloquentAuditAssignmentStore implements AuditAssignmentStore
             $opened = $period !== null && AuditAssignment::query()->where('business_id', $businessId)->where('status', '!=', 'withdrawn')->get(['id', 'state'])
                 ->contains(fn (AuditAssignment $record): bool => AuditEngagementState::purpose($record->state) === AuditEngagementState::PURPOSE_MONTHLY
                     && AuditEngagementState::period($record->state) === $period);
-            if (($existing !== null && ! self::finished($existing)) || ($dispatched && $period === null) || $opened) {
+            // A month opened early (staging) waits after staff withdraw this month's latest engagement, so the Flash audit
+            // or statement review the withdraw panel offers can be requested in its place (QA #1040).
+            $staffWithdrew = $period !== null && $existing !== null && $existing->status === 'withdrawn'
+                && $existing->updated_at !== null && ! $existing->updated_at->lt($month->utc());
+            if (($existing !== null && ! self::finished($existing)) || ($dispatched && $period === null) || $opened || $staffWithdrew) {
                 return null;
             }
             $record = new AuditAssignment;

@@ -158,7 +158,7 @@ test('the role page waits for the person\'s own KYC to be sent, then offers both
         ->where('catalog.districts', fn (Collection $districts): bool => $districts->contains('Rubavu')));
     $this->get(route('role-application.show', ['for' => 'auditor']))->assertInertia(fn (Assert $page): Assert => $page->where('role', 'auditor'));
     $this->get(route('dashboard'))->assertInertia(fn (Assert $page): Assert => $page
-        ->where('role_application', ['kyc' => 'submitted', 'status' => 'none', 'role' => null]));
+        ->where('role_application', ['kyc' => 'submitted', 'status' => 'none', 'role' => null, 'held' => null]));
 });
 
 test('a business application is filled in step by step, checked, and sent before the KYC is approved', function (): void {
@@ -189,7 +189,7 @@ test('a business application is filled in step by step, checked, and sent before
     $this->post(route('role-application.save'), [...roleEnvelope($this->person), 'role' => 'business', 'step' => 'company', 'answers' => companyAnswers()])
         ->assertSessionHasErrors(['form' => 'Your application is with our Compliance team, so it can no longer be changed.']);
     $this->get(route('dashboard'))->assertInertia(fn (Assert $page): Assert => $page
-        ->where('role_application', ['kyc' => 'submitted', 'status' => 'submitted', 'role' => 'business']));
+        ->where('role_application', ['kyc' => 'submitted', 'status' => 'submitted', 'role' => 'business', 'held' => null]));
 });
 
 test('compliance reviews business KYB on the Businesses page and approves it only once the KYC is approved', function (): void {
@@ -228,7 +228,10 @@ test('compliance reviews business KYB on the Businesses page and approves it onl
         ->toMatchArray(['province' => 'Western', 'district' => 'Rubavu', 'sector' => 'Gisenyi', 'cell' => 'Amahoro', 'street' => 'KN 4 Ave', 'phone' => '0788000111']);
 
     // Exactly one role now: the launcher no longer offers a switch and the page sends them home.
-    $this->actingAs($this->person->refresh())->get(route('role-application.show'))->assertRedirect(route('dashboard'));
+    $this->actingAs($this->person->refresh())->get(route('role-application.show', ['for' => 'auditor']))->assertRedirect(route('dashboard'));
+    // It says why on the way back (QA #956), and the dashboard knows the role is held.
+    $this->get(route('dashboard'))->assertInertia(fn (Assert $page): Assert => $page->where('role_application.held', 'business')
+        ->hasFlash('toast', ['type' => 'info', 'message' => 'You are a Business representative. An account holds one role at a time, so it can\'t apply for another. Contact support@rozine.rw to change roles.']));
     // A retried approval replays without onboarding twice.
     expect(BusinessProfile::query()->count())->toBe(1);
 });

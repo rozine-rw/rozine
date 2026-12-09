@@ -669,6 +669,35 @@ describe('Notices behind the bell (BRS NTF-R01)', () => {
             "Withdrawal returnedThe payout of RWF 50,000 to Bank of Kigali ···· 4417 didn't go through. It's back in your wallet.",
         );
     });
+    it('words a failed deposit with what to do next (QA #1057)', async () => {
+        const user = userEvent.setup();
+        const inbox = notices();
+        const [first] = inbox.notices;
+
+        inbox.notices = [
+            {
+                ...first,
+                id: 'failed',
+                kind: 'wallet.deposit_failed',
+                facts: { amount: '30000', currency: 'RWF' },
+            },
+        ] as InvestorNotices['notices'];
+        render(<InvestorDeals {...deals()} />);
+        const panel = await openBell(user);
+
+        inertia.queue.push(answers({ data: inbox }));
+        await user.click(
+            screen.getByRole('button', { name: 'Notifications, 2 unread' }),
+        );
+
+        const item = await within(panel).findByRole('button', {
+            name: /Deposit didn't go through/u,
+        });
+
+        expect(item).toHaveTextContent(
+            "Deposit didn't go throughYour deposit of RWF 30,000 didn't go through, so nothing was credited and nothing was taken. Try again, or use another method. If it keeps failing, contact support@rozine.rw.",
+        );
+    });
     it('words a funds-sent notice with the platform fee taken, and one sent before the fee without it', async () => {
         const user = userEvent.setup();
         const inbox = notices();

@@ -65,8 +65,9 @@ final readonly class ReadAutomaticInvestingAdoption
             $weekly[] = $this->point($investors, $history, $now->subWeeks($week));
         }
         $monthly = [];
+        // One point per month (QA #957): each past month read at its end, the current one to date.
         for ($back = 5; $back >= 1; $back--) {
-            $monthly[] = $this->point($investors, $history, $month->subMonths($back - 1));
+            $monthly[] = $this->point($investors, $history, $month->subMonths($back - 1), $month->subMonths($back));
         }
         $monthly[] = $this->point($investors, $history, $now);
 
@@ -135,17 +136,18 @@ final readonly class ReadAutomaticInvestingAdoption
 
     /**
      * The share of investors with it on at a moment, hidden while fewer than ten were investors then.
+     * A month point is read at the month's end and dated by its first day (`$label`).
      *
      * @param  list<AdoptionInvestor>  $investors
      * @param  array<string, list<Revision>>  $history
      * @return Point
      */
-    private function point(array $investors, array $history, CarbonImmutable $at): array
+    private function point(array $investors, array $history, CarbonImmutable $at, ?CarbonImmutable $label = null): array
     {
         $then = array_filter($investors, fn (array $investor): bool => CarbonImmutable::parse($investor['since']) <= $at);
         $on = array_filter($then, fn (array $investor): bool => self::asOf($history[$investor['party_id']] ?? [], $at)['enabled'] ?? false);
 
-        return ['at' => $at->toIso8601String(), 'on_pct' => count($then) >= self::MIN_GROUP ? self::pct(count($on), count($then)) : null];
+        return ['at' => ($label ?? $at)->toIso8601String(), 'on_pct' => count($then) >= self::MIN_GROUP ? self::pct(count($on), count($then)) : null];
     }
 
     /**

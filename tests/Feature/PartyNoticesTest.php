@@ -30,16 +30,24 @@ beforeEach(function (): void {
     };
 });
 
-it('notices a credited deposit once, with its in-app receipt, and never a failed one', function (): void {
+it('notices a credited deposit once, with its in-app receipt, and a failed one once as failed (QA #1057)', function (): void {
     $intent = ($this->credit)('50000', 'synthetic-event-once');
     InvestorWalletFixture::settle($intent, eventId: 'synthetic-event-once');
-    InvestorWalletFixture::settle(InvestorWalletFixture::deposit($this->investor, '7000')['data']['intent_id'], 'failed');
 
     $notice = PartyNotice::query()->sole();
     expect([$notice->party_id, $notice->kind, $notice->facts, $notice->event_key])
         ->toBe([$this->investor['party']->id, 'wallet.deposit_received', ['amount' => '50000', 'currency' => 'RWF'], 'wallet-deposit:'.$intent])
         ->and(PartyNoticeDelivery::query()->sole()->only(['party_notice_id', 'channel', 'status', 'user_id']))
         ->toBe(['party_notice_id' => $notice->id, 'channel' => 'in_app', 'status' => 'delivered', 'user_id' => null]);
+
+    $failed = InvestorWalletFixture::deposit($this->investor, '7000')['data']['intent_id'];
+    InvestorWalletFixture::settle($failed, 'failed', eventId: 'synthetic-event-failed');
+    InvestorWalletFixture::settle($failed, 'failed', eventId: 'synthetic-event-failed');
+
+    $notice = PartyNotice::query()->where('kind', 'wallet.deposit_failed')->sole();
+    expect([$notice->party_id, $notice->facts, $notice->event_key])
+        ->toBe([$this->investor['party']->id, ['amount' => '7000', 'currency' => 'RWF'], 'wallet-deposit-failed:'.$failed])
+        ->and(PartyNotice::query()->count())->toBe(2);
 });
 
 it('lists the account\'s notices newest first and marks one, then all, read', function (): void {

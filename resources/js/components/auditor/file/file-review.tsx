@@ -78,6 +78,8 @@ type FileReviewProps = {
     reassignedFrom: string | null;
     /** A Flash audit worked as an on-site visit: the file is headed as the visit it prepares. */
     onSite?: boolean;
+    /** A sealed visit is read back: what it had to clear on site no longer applies (QA #929). */
+    sealed?: boolean;
 };
 
 /**
@@ -92,12 +94,13 @@ export function FileReview({
     file,
     reassignedFrom,
     onSite = false,
+    sealed = false,
 }: FileReviewProps) {
     const { t, locale } = useTranslation();
     const { raise, history } = file;
     const { brief } = file;
     const hasReason = brief !== null;
-    const hasMandate = brief !== null;
+    const hasMandate = brief !== null && !sealed;
     /* A statement review is checked from the statements, not on site, so its headings say so (#511). */
     const review = brief === 'statement_review';
     /*

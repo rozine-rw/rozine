@@ -1850,6 +1850,7 @@ export type InvestorNotice = {
     read_action: RouteAction | null;
 } & (
     | { kind: 'wallet.deposit_received'; facts: Money }
+    | { kind: 'wallet.deposit_failed'; facts: Money }
     | {
           kind: 'wallet.payout_received';
           facts: Money & {
