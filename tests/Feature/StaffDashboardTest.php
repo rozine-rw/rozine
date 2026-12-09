@@ -94,7 +94,7 @@ test('an empty platform shows zero figures, empty queues and every untracked fig
                 ['key' => 'frozen_accounts', 'count' => 0, 'link' => null], ['key' => 'complaints_late', 'count' => null, 'link' => null]])
             ->where('breaks', null)->where('portfolio_health', ['total' => 0, 'healthy' => ['count' => 0, 'pct' => 0], 'watch' => ['count' => 0, 'pct' => 0], 'distressed' => null])->missing('activity')->where('sector_exposure', [])->where('collections', null)
             ->where('capital_raised', ['from' => null, 'to' => null, 'grain' => 'year', 'bars' => []])
-            ->where('funnel', array_map(fn (string $stage): array => ['stage' => $stage, 'count' => in_array($stage, ['submitted', 'matured'], true) ? null : 0, 'width_pct' => 0],
+            ->where('funnel', array_map(fn (string $stage): array => ['stage' => $stage, 'count' => in_array($stage, ['submitted', 'matured'], true) ? null : 0, 'width_pct' => 0, 'link' => null],
                 ['submitted', 'live', 'funded', 'repaying', 'matured', 'failed']))
             ->where('pending_applications', [])
             ->where('treasury', ['invested' => ['currency' => 'RWF', 'amount' => '0'], 'disbursed' => ['currency' => 'RWF', 'amount' => '0'],
@@ -140,7 +140,7 @@ test('issued notes fill capital raised, outstanding notes, verified Investors an
     $this->actingAs($viewer)->get(route('staff.dashboard'))->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->where('kpis.0.value.value.amount', $total)->where('kpis.1.value.value', 1)->where('kpis.2.value.value', 2)->where('kpis.3.value.value', 1)
-            ->where('funnel.3', ['stage' => 'repaying', 'count' => 1, 'width_pct' => 100])->where('funnel.1', ['stage' => 'live', 'count' => 0, 'width_pct' => 0])
+            ->where('funnel.3', ['stage' => 'repaying', 'count' => 1, 'width_pct' => 100, 'link' => ['url' => '/admin/notes', 'method' => 'get']])->where('funnel.1', ['stage' => 'live', 'count' => 0, 'width_pct' => 0, 'link' => null])
             ->where('treasury.invested.amount', $total)->where('treasury.disbursed.amount', $total)
             ->where('capital_raised', ['from' => null, 'to' => null, 'grain' => 'year',
                 'bars' => [['label' => '2027', 'amount' => ['currency' => 'RWF', 'amount' => $total], 'height_pct' => 100]]])
@@ -190,9 +190,15 @@ test('the lifecycle places each published campaign where it sits now', function 
 
     $this->actingAs(boardStaff(['analyst']))->get(route('staff.dashboard'))->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('kpis.3.value.value', 2)
-            ->where('funnel', [['stage' => 'submitted', 'count' => null, 'width_pct' => 0], ['stage' => 'live', 'count' => 1, 'width_pct' => 100],
-                ['stage' => 'funded', 'count' => 1, 'width_pct' => 100], ['stage' => 'repaying', 'count' => 0, 'width_pct' => 0],
-                ['stage' => 'matured', 'count' => null, 'width_pct' => 0], ['stage' => 'failed', 'count' => 1, 'width_pct' => 100]]));
+            // Each stage with notes in it opens its list; an analyst, who cannot see the Risk Center, reaches a funded raise in Raise flow (QA #1033).
+            ->where('funnel', [['stage' => 'submitted', 'count' => null, 'width_pct' => 0, 'link' => null],
+                ['stage' => 'live', 'count' => 1, 'width_pct' => 100, 'link' => ['url' => '/admin/primary-market', 'method' => 'get']],
+                ['stage' => 'funded', 'count' => 1, 'width_pct' => 100, 'link' => ['url' => '/admin/raise-flow', 'method' => 'get']],
+                ['stage' => 'repaying', 'count' => 0, 'width_pct' => 0, 'link' => null], ['stage' => 'matured', 'count' => null, 'width_pct' => 0, 'link' => null],
+                ['stage' => 'failed', 'count' => 1, 'width_pct' => 100, 'link' => ['url' => '/admin/primary-market', 'method' => 'get']]]));
+    // Treasury sees the Risk Center, where a funded raise waiting for its payout says why and since when.
+    $this->actingAs(boardStaff(['treasury']))->get(route('staff.dashboard'))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('funnel.2.link', ['url' => '/admin/exceptions', 'method' => 'get']));
     // Sector exposure reads the Open notes tile's set: the live and the funded raise, never the failed one (QA #1027).
     $sectors = app(OperationsDashboardStore::class)->sectorExposure();
     $funded = (string) DB::table('primary_campaign_fundings')->value('principal');
@@ -223,7 +229,7 @@ test('the queues count applications waiting, submissions awaiting review and dis
         ->assertInertia(fn (Assert $page) => $page->where('badges', ['applications' => 1, 'disbursements' => 1])
             ->where('attention.0', ['key' => 'applications_pending', 'count' => 1, 'link' => ['url' => '/admin/applications', 'method' => 'get']])
             ->where('attention.1', ['key' => 'kyc_awaiting', 'count' => 1, 'link' => null])
-            ->where('funnel.0', ['stage' => 'submitted', 'count' => 1, 'width_pct' => 100])
+            ->where('funnel.0', ['stage' => 'submitted', 'count' => 1, 'width_pct' => 100, 'link' => ['url' => '/admin/applications', 'method' => 'get']])
             ->has('pending_applications', 1)->where('pending_applications.0.id', $application->id)
             ->where('pending_applications.0.requested', ['currency' => 'RWF', 'amount' => '12000000'])
             ->where('pending_applications.0.link', ['url' => '/admin/applications?application='.$application->id, 'method' => 'get'])
@@ -233,7 +239,7 @@ test('the queues count applications waiting, submissions awaiting review and dis
         $this->actingAs(boardStaff([$role]))->get(route('staff.dashboard'))->assertOk()
             ->assertInertia(fn (Assert $page) => $page->where('badges.applications', null)
                 ->where('attention.0', ['key' => 'applications_pending', 'count' => null, 'link' => null])
-                ->where('funnel.0', ['stage' => 'submitted', 'count' => null, 'width_pct' => 0])
+                ->where('funnel.0', ['stage' => 'submitted', 'count' => null, 'width_pct' => 0, 'link' => null])
                 ->where('pending_applications', []));
     }
     $this->actingAs(boardStaff(['compliance']))->get(route('staff.dashboard'))->assertOk()
