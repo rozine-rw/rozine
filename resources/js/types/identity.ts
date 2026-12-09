@@ -161,6 +161,8 @@ export type RoleApplicationOffer = {
         | 'approved'
         | 'rejected';
     role: 'business' | 'auditor' | 'institution' | null;
+    /** A Business or Auditor role the person already holds, however it was granted (QA #956). */
+    held?: 'business' | 'auditor' | null;
 };
 
 /** One answer or document Compliance asked to change (24 Nov 2026), with its optional word on what to fix. */

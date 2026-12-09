@@ -606,6 +606,20 @@ function RoleSwitchCard({
         application.role !== null &&
         application.role !== role &&
         ['submitted', 'approved'].includes(application.status);
+    const held = application.held ?? null;
+
+    // A role held already, however it was granted, leaves no switch to offer (QA #956).
+    if (held !== null && held !== role) {
+        return (
+            <div className={CARD}>
+                <AppCardBody
+                    role={role}
+                    summary={`suite.app.switch.held_${held}`}
+                    action="suite.app.unavailable"
+                />
+            </div>
+        );
+    }
 
     if (
         !['submitted', 'approved'].includes(application.kyc) &&
@@ -703,6 +717,7 @@ function InstitutionLink({
 
     if (
         !['submitted', 'approved'].includes(application.kyc) ||
+        (application.held ?? null) !== null ||
         (application.role !== null &&
             !mine &&
             ['submitted', 'approved'].includes(application.status)) ||
