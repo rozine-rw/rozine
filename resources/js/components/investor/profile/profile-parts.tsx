@@ -486,6 +486,10 @@ const STYLES: InvestingStyle[] = ['steady', 'balanced', 'ambitious'];
 const rwf = (amount: number): string =>
     formatRwf({ currency: 'RWF', amount: String(amount) });
 
+/** Shows typed budget digits with thousands separators, as every other amount reads. */
+const groupDigits = (digits: string): string =>
+    digits === '' ? '' : Number(digits).toLocaleString('en-US');
+
 /**
  * Automatic investing (BRS v4.1 INV-R04), Auto-Deploy for an institution: one screen with the
  * on/off switch, the monthly budget, the investing style (INV-R09), "Reinvest balance" and the
@@ -595,12 +599,21 @@ export function AutomaticInvestingSettings({
                 <input
                     id="automation-budget"
                     inputMode="numeric"
-                    value={form.data.monthly_budget}
+                    value={groupDigits(form.data.monthly_budget)}
                     onChange={(event) =>
-                        form.setData('monthly_budget', event.target.value)
+                        form.setData(
+                            'monthly_budget',
+                            event.target.value.replace(/[^0-9]/gu, ''),
+                        )
                     }
                     className="mt-2 h-11 w-full rounded-xl border border-rz-border bg-rz-page px-3 text-sm text-rz-ink"
                 />
+                {/* A zero budget still invests the whole wallet; it only turns the reminder off (QA #953). */}
+                {Number(form.data.monthly_budget || '0') === 0 && (
+                    <p className="mt-1.5 text-xs text-rz-muted">
+                        {t('investor.profile.automation.budget_zero')}
+                    </p>
+                )}
                 {institution !== null && (
                     <p className="mt-1.5 text-xs text-rz-muted">
                         {t('investor.profile.automation.institution_minimum', {
@@ -736,7 +749,8 @@ export function AutomaticInvestingSettings({
                 </p>
             )}
 
-            {back !== null && (
+            {/* "If you switch off now" only means something while it is on (QA #953). */}
+            {back !== null && settings.enabled && (
                 <section className="rounded-2xl border border-rz-border bg-rz-surface p-4">
                     <h3 className="text-sm font-semibold text-rz-ink">
                         {t('investor.profile.automation.money_back')}

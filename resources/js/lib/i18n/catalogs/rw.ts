@@ -7968,6 +7968,8 @@ const rw: Catalog = {
     'investor.profile.automation.budget': "Ingengo y'imari ya buri kwezi (RWF)",
     'investor.profile.automation.budget_help':
         'Amafaranga make uteganya gushora buri kwezi. Ntabwo bigabanya ishoramari: ibiri mu ikofi nkuru byose birashorwa. Guhera ku itariki {day} turakwibutsa niba atageze.',
+    'investor.profile.automation.budget_zero':
+        'Ingengo y’imari ya 0 bivuze ko tutazakwibutsa. Amafaranga yose ari mu gikapu cyawe cy’ibanze akomeza gushorwa igihe ishoramari ryikora rifunguye.',
     'investor.profile.automation.institution_minimum':
         'Ikigo gitanga nibura {amount} buri kwezi igihe Auto-Deploy ikora. Wiyemeje {committed} wiyandikisha.',
     'investor.profile.automation.style': 'Uburyo bwo gushora',

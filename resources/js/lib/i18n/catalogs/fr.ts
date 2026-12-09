@@ -7994,6 +7994,8 @@ const fr: Catalog = {
     'investor.profile.automation.budget': 'Budget mensuel (RWF)',
     'investor.profile.automation.budget_help':
         "Le minimum que vous prévoyez d'investir chaque mois. Il ne limite jamais l'investissement : tout votre portefeuille principal est investi. À partir du {day}, nous vous le rappelons s'il manque.",
+    'investor.profile.automation.budget_zero':
+        "Avec un budget de 0, nous ne vous rappelons jamais rien. Tout l'argent de votre portefeuille principal reste investi tant que l'investissement automatique est activé.",
     'investor.profile.automation.institution_minimum':
         "Une institution distribue au moins {amount} par mois tant qu'Auto-Deploy est activé. Vous vous êtes engagé à {committed} à l'inscription.",
     'investor.profile.automation.style': "Style d'investissement",

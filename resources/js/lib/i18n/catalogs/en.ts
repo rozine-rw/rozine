@@ -7713,6 +7713,8 @@ const en = {
     'investor.profile.automation.budget': 'Monthly budget (RWF)',
     'investor.profile.automation.budget_help':
         'The least you plan to put to work each month. It never limits investing: everything in your main wallet is invested. From day {day} we remind you if you are short of it.',
+    'investor.profile.automation.budget_zero':
+        'With a budget of 0 we never remind you. Everything in your main wallet is still invested while automatic investing is on.',
     'investor.profile.automation.institution_minimum':
         'An institution distributes at least {amount} a month while Auto-Deploy is on. You committed {committed} at sign-up.',
     'investor.profile.automation.style': 'Investing style',
