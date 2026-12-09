@@ -1044,7 +1044,13 @@ const en = {
     'business.academy.sending': 'Sending…',
     'business.academy.result.passed': 'Passed with {score} of {total}.',
     'business.academy.result.waiting':
-        'Not passed: {score} of {total}. The test reopens on {date} with new questions.',
+        'Not passed: {score} of {total}. The test reopens on {date} CAT with new questions.',
+    'business.academy.missed.title': {
+        one: 'You missed {count} question. Revise it before your next try:',
+        other: 'You missed {count} questions. Revise them before your next try:',
+    },
+    'business.academy.missed.help':
+        'The answers are in the cards below. The next test draws its questions again.',
     'business.academy.result.open':
         'Not passed: {score} of {total}. Your next test is ready below.',
     'business.academy.note.passed':

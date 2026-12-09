@@ -1073,7 +1073,13 @@ const rw: Catalog = {
     'business.academy.result.passed':
         'Watsinze n’amanota {score} kuri {total}.',
     'business.academy.result.waiting':
-        'Ntiwatsinze: {score} kuri {total}. Ikizamini kizongera gufunguka ku wa {date} gifite ibibazo bishya.',
+        'Ntiwatsinze: {score} kuri {total}. Ikizamini kizongera gufunguka ku wa {date} CAT gifite ibibazo bishya.',
+    'business.academy.missed.title': {
+        one: 'Wibeshye ku kibazo {count}. Gisubiremo mbere yo kongera kugerageza:',
+        other: 'Wibeshye ku bibazo {count}. Bisubiremo mbere yo kongera kugerageza:',
+    },
+    'business.academy.missed.help':
+        'Ibisubizo biri mu makarita ari hasi. Ikizamini gikurikira kizongera gutoranya ibibazo.',
     'business.academy.result.open':
         'Ntiwatsinze: {score} kuri {total}. Ikizamini gikurikira kiri hepfo.',
     'business.academy.note.passed':

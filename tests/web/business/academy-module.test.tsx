@@ -400,14 +400,26 @@ describe('Academy module', () => {
                         score: 6,
                         passed: false,
                         submitted_at: '2026-11-10T08:00:00Z',
+                        missed: [
+                            'Which record proves a sale?',
+                            'When is RSSB paid?',
+                        ],
                     },
                 })}
             />,
         );
 
         expect(screen.getByRole('status')).toHaveTextContent(
-            /^Not passed: 6 of 10\. The test reopens on .+ with new questions\.$/u,
+            /^Not passed: 6 of 10\. The test reopens on .+ CAT with new questions\.$/u,
         );
+        const missed = screen.getByRole('heading', {
+            name: 'You missed 2 questions. Revise them before your next try:',
+        }).parentElement as HTMLElement;
+        expect(
+            within(missed)
+                .getAllByRole('listitem')
+                .map((item) => item.textContent),
+        ).toEqual(['Which record proves a sale?', 'When is RSSB paid?']);
         expect(
             screen.queryByRole('button', { name: 'Skip to the test' }),
         ).not.toBeInTheDocument();

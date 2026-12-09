@@ -799,6 +799,26 @@ export default function BusinessAcademyModule({
                         {t('business.academy.note.preview')}
                     </p>
                 )}
+                {/* A failed test names what to revise; the answer key stays on the server (QA #638). */}
+                {last !== null &&
+                    !last.passed &&
+                    (last.missed?.length ?? 0) > 0 && (
+                        <section className="mt-3 rounded-2xl border border-rz-border bg-rz-surface px-3.5 py-3">
+                            <h2 className="text-[13px] font-semibold text-rz-ink">
+                                {t('business.academy.missed.title', {
+                                    count: last.missed?.length ?? 0,
+                                })}
+                            </h2>
+                            <ul className="mt-1.5 list-disc space-y-1 pl-5 text-[12.5px] leading-[1.5] text-rz-secondary">
+                                {last.missed?.map((question) => (
+                                    <li key={question}>{question}</li>
+                                ))}
+                            </ul>
+                            <p className="mt-2 text-[12px] text-rz-muted">
+                                {t('business.academy.missed.help')}
+                            </p>
+                        </section>
+                    )}
                 {status?.state === 'passed' && (
                     <p className="mt-3 text-[12.5px] text-rz-secondary">
                         {t('business.academy.note.passed')}

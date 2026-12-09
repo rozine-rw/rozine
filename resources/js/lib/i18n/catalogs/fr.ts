@@ -1077,7 +1077,13 @@ const fr: Catalog = {
     'business.academy.sending': 'Envoi…',
     'business.academy.result.passed': 'Réussi avec {score} sur {total}.',
     'business.academy.result.waiting':
-        'Non réussi : {score} sur {total}. Le test rouvre le {date} avec de nouvelles questions.',
+        'Non réussi : {score} sur {total}. Le test rouvre le {date} CAT avec de nouvelles questions.',
+    'business.academy.missed.title': {
+        one: 'Vous avez manqué {count} question. Révisez-la avant votre prochain essai :',
+        other: 'Vous avez manqué {count} questions. Révisez-les avant votre prochain essai :',
+    },
+    'business.academy.missed.help':
+        'Les réponses se trouvent dans les fiches ci-dessous. Le prochain test tire à nouveau ses questions.',
     'business.academy.result.open':
         'Non réussi : {score} sur {total}. Votre prochain test est prêt ci-dessous.',
     'business.academy.note.passed':
