@@ -13,6 +13,9 @@ use App\Models\BusinessApplicationSubmission;
 use App\Models\BusinessProfile;
 use App\Models\StaffAccount;
 use App\Models\User;
+use Brick\Math\BigInteger;
+use Brick\Math\BigRational;
+use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -56,6 +59,16 @@ it('projects the same retained queue and current release gates through web and A
             ->where('review.links.business', ['url' => '/admin/businesses?business='.$fixture['application']->business_id, 'method' => 'get'])->where('review.audit.state', null)->where('review.factors', [])
             ->missing('review.acceptance')->missing('review.actor_user_id')->missing('review.application.draft')->missing('roles'));
     $props = $web->inertiaPage()['props'];
+    // The review splits the business rate as the Business sees it: investors earn the rate less the spread (QA #1038).
+    $quote = BusinessApplicationSubmission::query()->where('business_application_id', $id)->firstOrFail()->payload['review']['quote'];
+    $investorReturn = (string) BigRational::of($quote['principal']['amount'])->multipliedBy($quote['investor_rate_pct'])->dividedBy(100)->toScale(0, RoundingMode::Down);
+    expect($quote['investor_rate_pct'])->toBeString()->not->toBe($quote['rate_pct'])
+        ->and($props['review']['split'])->toBe(['interest' => $quote['interest'], 'investor_rate_pct' => $quote['investor_rate_pct'],
+            'investor_return' => ['currency' => 'RWF', 'amount' => $investorReturn],
+            'spread' => ['currency' => 'RWF', 'amount' => (string) BigInteger::of($quote['interest']['amount'])->minus($investorReturn)],
+            'spread_pct' => $quote['rate_basis']['spread_pct'], 'platform_fee' => ['currency' => 'RWF', 'amount' => (string) BigInteger::of($quote['principal']['amount'])->multipliedBy(2)->dividedBy(100)],
+            'payout' => ['currency' => 'RWF', 'amount' => (string) BigInteger::of($quote['principal']['amount'])->multipliedBy(98)->dividedBy(100)]])
+        ->and($props['applications'][0])->not->toHaveKey('split');
     $this->get(route('staff.applications.index'), ['X-Inertia' => 'true', 'X-Inertia-Version' => $web->inertiaPage()['version']])
         ->assertOk()->assertHeader('X-Inertia', 'true')->assertJsonPath('component', 'admin/applications')->assertJsonPath('props.review', null);
     Sanctum::actingAs($staff, ['staff:applications:read', 'staff:applications:review']);

@@ -1102,7 +1102,7 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
      * @param  array<string, mixed>  $quote
      * @return array<string, mixed>
      */
-    private static function withReturnSplit(array $quote): array
+    public static function withReturnSplit(array $quote): array
     {
         $principal = $quote['principal']['amount'] ?? null;
         $interest = $quote['interest']['amount'] ?? null;

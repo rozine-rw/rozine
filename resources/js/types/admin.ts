@@ -863,7 +863,21 @@ export type ApplicationReview = {
     requested: Money;
     rating: Rating | null;
     term_months: number;
+    /** The business rate: the flat return the Business pays over the term. */
     rate_pct: string;
+    /**
+     * How the business rate splits, as the Business sees it on its offer (BRS v4.1 UW-R05, FEE-R01):
+     * investors earn the rate less Rozine's spread, and 2% comes off the payout. Null before v4.1.
+     */
+    split?: {
+        interest: Money;
+        investor_rate_pct: string;
+        investor_return: Money;
+        spread: Money;
+        spread_pct: string | null;
+        platform_fee: Money;
+        payout: Money;
+    } | null;
     /** Only `approved` is always sourced; the others are null until the server projects them. */
     capacity: {
         used_pct: number | null;

@@ -348,6 +348,54 @@ describe('Underwriting review', () => {
         ).toBeInTheDocument();
     });
 
+    it('labels the rate as the business rate and splits it as the business sees it (QA #1038)', () => {
+        const page = props(reviewFixture);
+        page.review = {
+            ...page.review!,
+            rate_pct: '14.5',
+            split: {
+                interest: { currency: 'RWF', amount: '435000' },
+                investor_rate_pct: '12.5',
+                investor_return: { currency: 'RWF', amount: '375000' },
+                spread: { currency: 'RWF', amount: '60000' },
+                spread_pct: '2.0',
+                platform_fee: { currency: 'RWF', amount: '60000' },
+                payout: { currency: 'RWF', amount: '2940000' },
+            },
+        };
+        render(<AdminApplications {...page} />);
+
+        const drawer = screen.getByRole('dialog', {
+            name: 'Underwriting review, Kigali Motors',
+        });
+        expect(within(drawer).getByText('Business rate')).toBeInTheDocument();
+        expect(
+            within(drawer).queryByText('Investor yield'),
+        ).not.toBeInTheDocument();
+        const split = within(drawer).getByRole('region', {
+            name: 'How the rate splits',
+        });
+        const value = (label: string) =>
+            within(split).getByText(label).nextElementSibling?.textContent;
+        expect(value('Interest the business pays')).toMatch(
+            /RWF\s?435,000 \(14\.5% flat\)/,
+        );
+        expect(value('Investor return')).toMatch(
+            /RWF\s?375,000 \(12\.5% flat\)/,
+        );
+        expect(value('Rozine’s spread')).toMatch(/RWF\s?60,000 \(2 points\)/);
+        expect(value('2% platform fee')).toMatch(/RWF\s?60,000/);
+        expect(value('Business receives')).toMatch(/RWF\s?2,940,000/);
+    });
+
+    it('shows no split for a quote priced before v4.1', () => {
+        render(<AdminApplications {...props(reviewFixture)} />);
+
+        expect(
+            screen.queryByRole('region', { name: 'How the rate splits' }),
+        ).not.toBeInTheDocument();
+    });
+
     it('shows the engine decision and evidence read-only, with no score input', () => {
         render(<AdminApplications {...props(reviewFixture)} />);
 
