@@ -283,7 +283,10 @@ function FileSheet({
             footer={
                 <>
                     {primary}
-                    {blocked === null && commands.links}
+                    {/* A sealed visit is finished work: nothing is left to declare a conflict on (QA #929). */}
+                    {blocked === null &&
+                        !(slots?.sealed ?? false) &&
+                        commands.links}
                 </>
             }
             nested={
@@ -366,6 +369,7 @@ function FileSheet({
                                 file={props.file as BusinessFile}
                                 reassignedFrom={job.reassigned_from}
                                 onSite
+                                sealed={slots?.sealed ?? false}
                             />
                         </details>
                     )}
