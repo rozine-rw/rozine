@@ -6389,8 +6389,6 @@ const rw: Catalog = {
     'investor.cart.checkout': 'Ishyura',
     'investor.cart.checkout_note':
         'Ishyura igitebo cyose icyarimwe hepfo, cyangwa ufungure amahirwe imwe uyishyure yonyine.',
-    'investor.cart.before_charge':
-        'Amafaranga usubizwa ni mbere yo gukuraho igiciro ku nyungu. Buri kwishyura kwerekana amafaranga nyayo.',
     'investor.cart.whole.band_title': 'IGICIRO KU NYUNGU',
     'investor.cart.whole.band_next': '{amount} yiyongereye ifungura {rate}',
     'investor.cart.whole.band_top':
@@ -6636,7 +6634,7 @@ const rw: Catalog = {
     'investor.deal.unit_times_other': '{price} × impapuro {count}',
     'investor.deal.expected_return': 'Inyungu iteganyijwe',
     'investor.deal.fee_at_checkout': 'Bigaragazwa mu kwishyura',
-    'investor.deal.get_back_before_fee': 'Ayo usubizwa, mbere y’ikiguzi',
+    'investor.deal.get_back': 'Ayo usubizwa',
     'investor.deal.total_at_maturity': 'Byose byishyurwa ku iherezo',
     'investor.deal.fewer_notes': 'Urupapuro rumwe ruke',
     'investor.deal.more_notes': 'Urupapuro rumwe rwiyongereye',
@@ -6655,6 +6653,8 @@ const rw: Catalog = {
     'investor.plus.fee_rate': '{rate}% ({tier})',
     'investor.plus.fee_note':
         'Akatwa ku nyungu zawe gusa, ntabwo akatwa ku gishoro cyawe. Iki gipimo ntigihinduka kuri uru rupapuro.',
+    'investor.plus.no_fee':
+        'Nta mafaranga akurwa ku nyungu zawe: uhabwa {rate}% yose.',
     'investor.plus.tier.none': 'Nta mafaranga',
     'investor.plus.tier.standard': 'Isanzwe',
     'investor.plus.tier.bronze': 'Umuringa',
@@ -10003,6 +10003,8 @@ const rw: Catalog = {
     'investor.primary.status.cancelled': 'Byahagaritswe — byasubijwe',
     'investor.primary.status.expired': 'Ntibyuzuye — byasubijwe',
     'investor.primary.status.failed_closing': 'Byafunzwe — byasubijwe',
+    'investor.primary.status_body.confirmed_cooling':
+        'Gukusanya amafaranga biracyakomeje. Ushobora gukuraho iki cyemezo ugasubizwa amafaranga yose kugeza {until}, igihe amasaha 12 yo kwisubiraho arangirira, na nyuma yaho mu gihe gukusanya bitarageza kuri 100%. Niba gukusanya bitageze ku ntego, amafaranga yawe asubira mu gikapu cyawe.',
     'investor.primary.status_body.confirmed':
         'Gukusanya amafaranga biracyakomeje. Ushobora gukuraho iki cyemezo ugasubizwa amafaranga yose kugeza igihe gukusanya bigeze kuri 100%. Niba gukusanya bitageze ku ntego, amafaranga yawe asubira mu gikapu cyawe.',
     'investor.primary.status_body.awaiting_disbursement':

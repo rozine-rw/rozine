@@ -48,6 +48,8 @@ it('quotes one unit with no earnings fee and asks for the risk statements before
         ->and($props['wallet'])->toBe(['available' => ['currency' => 'RWF', 'amount' => '10000000'], 'sufficient' => true, 'revision' => 1])
         ->and($props['disclosure']['version'])->toBe(PrimaryDisclosure::VERSION)->and($props['disclosure']['sha256'])->toBe('')
         ->and($props['disclosure']['points'])->toHaveCount(4)
+        // A no-fee quote is disclosed as no-fee (QA #1055).
+        ->and($props['disclosure']['points'][2])->toStartWith('There is no fee on your earnings')
         ->and($props['risks'])->toMatchArray(['version' => RiskStatements::VERSION, 'statements_sha256' => RiskStatements::sha256(), 'acknowledged' => false,
             'action' => ['url' => '/investor/risk-statements/acknowledgements', 'method' => 'post']])
         ->and($props['risks']['statements'])->toHaveCount(6)

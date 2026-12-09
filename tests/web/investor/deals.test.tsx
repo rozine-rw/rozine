@@ -687,11 +687,10 @@ describe('Deal detail on a phone', () => {
 
         expect(card).toHaveTextContent('RWF 5,000 × 1 note');
         expect(card).toHaveTextContent('+RWF 675');
-        expect(card).toHaveTextContent('Fee on earningsShown at checkout');
-        expect(card).toHaveTextContent('Get back, before the feeRWF 5,675');
-        expect(card).toHaveTextContent(
-            'Get back is before the charge on earnings. Each checkout shows the exact amount.',
-        );
+        // BRS v4.1: a deal carries no earnings fee, so there is no fee row or caveat (QA #1055).
+        expect(card).not.toHaveTextContent('Fee on earnings');
+        expect(card).toHaveTextContent('You get backRWF 5,675');
+        expect(card).not.toHaveTextContent('before the charge on earnings');
         expect(card).not.toHaveTextContent('—');
     });
 
@@ -853,7 +852,7 @@ describe('Deal detail on a phone', () => {
         const card = screen.getByRole('region', { name: 'YOUR INVESTMENT' });
 
         expect(card).toHaveTextContent('—');
-        expect(card).toHaveTextContent('Fee on earnings—');
+        expect(card).not.toHaveTextContent('Fee on earnings');
     });
 
     it('handles a deal with no audit, record, photos, reports, and an overdue report', async () => {

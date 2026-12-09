@@ -146,6 +146,29 @@ describe('Checkout with the risk acknowledgement still due (BRS v3.0 KYC-R05)', 
 });
 
 describe('Checkout: the indicative step', () => {
+    it('drops the fee row and its notes on a note priced without an earnings fee (QA #1055)', () => {
+        const base = props();
+
+        base.quote = {
+            ...base.quote,
+            earnings_fee: {
+                ...base.quote.earnings_fee,
+                tier: 'none',
+                rate_bps: 0,
+            },
+        };
+        render(<InvestorCheckout {...base} />);
+
+        const sheet = screen.getByRole('dialog', { name: 'Checkout' });
+
+        expect(sheet).not.toHaveTextContent('Fee on earnings');
+        expect(sheet).not.toHaveTextContent('Charged on your return only');
+        expect(sheet).not.toHaveTextContent('The exact fee is worked out');
+        expect(sheet).toHaveTextContent(
+            'No fee on your earnings: you receive the full 13.5%.',
+        );
+    });
+
     it('shows the Plus tier and locked rate the server quoted, with its fee as a server fact', () => {
         render(<InvestorCheckout {...props(silverFixture)} />);
 
