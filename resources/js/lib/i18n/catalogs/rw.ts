@@ -2804,6 +2804,7 @@ const rw: Catalog = {
         'Serivisi yishyura nyir’impapuro umugabane we w’ubwishyu',
     'admin.messaging.trigger.wallet.deposit_received':
         'Utanga serivisi yemeje kubitsa',
+    'admin.messaging.trigger.wallet.deposit_failed': 'Kubitsa ntibigenze',
     'admin.messaging.trigger.wallet.withdrawal_sent':
         'Amafaranga yabikujwe yoherejwe',
     'admin.messaging.trigger.wallet.withdrawal_returned':
@@ -9118,6 +9119,8 @@ const rw: Catalog = {
     'investor.wallet.c3.intent.succeeded': 'Byashyizwe kuri konti',
     'investor.wallet.c3.intent.failed':
         'Ntibyakunze — nta cyashyizwe kuri konti',
+    'investor.wallet.c3.intent.failed_next':
+        'Uwatanze serivisi yabyanze kandi nta kintu cyakuweho. Ongera ugerageze, cyangwa ukoreshe ubundi buryo. Niba bikomeje, andikira support@rozine.rw.',
     'investor.wallet.c3.entry.deposit_in': 'Kubitsa · {counterparty}',
     'investor.wallet.c3.entry.deposit_out': 'Kohereza kuri {counterparty}',
     'investor.wallet.c3.entry.hold': 'Afashwe kuri {name}',
@@ -9171,6 +9174,8 @@ const rw: Catalog = {
     'investor.wallet.c3.withdrawal.succeeded': 'Byoherejwe',
     'investor.wallet.c3.withdrawal.failed':
         'Ntibyakunze — byagarutse mu gikapu cyawe',
+    'investor.wallet.c3.withdrawal.failed_next':
+        'Uwatanze serivisi ntiyashoboye kuyohereza, none yagarutse mu mafaranga ushobora gukoresha. Reba konti yawe yo kwakiriraho wongere ugerageze, cyangwa andikira support@rozine.rw.',
     'investor.wallet.c3.withdrawal_waiting':
         'Byabikiwe uku kubikuza kugeza utanga serivisi abyemeje. Hagati aho ntibiba mu yo ushobora gukoresha.',
     'investor.wallet.c3.settled_receipt.WITHDRAWAL_PAID':
@@ -9827,6 +9832,9 @@ const rw: Catalog = {
         'Amafaranga yashyizwe kuri konti',
     'investor.notices.wallet.deposit_received.body':
         '{amount} ubu ari mu gikapu cyawe.',
+    'investor.notices.wallet.deposit_failed.title': 'Kubitsa ntibyagenze',
+    'investor.notices.wallet.deposit_failed.body':
+        'Kubitsa {amount} ntibyagenze: nta mafaranga yongewe cyangwa yakuweho. Ongera ugerageze, cyangwa ukoreshe ubundi buryo. Niba bikomeje kunanirana, andikira support@rozine.rw.',
     'investor.notices.wallet.withdrawal_sent.title': 'Ibyabikujwe byoherejwe',
     'investor.notices.wallet.withdrawal_sent.body':
         '{amount} byoherejwe kuri {account}.',

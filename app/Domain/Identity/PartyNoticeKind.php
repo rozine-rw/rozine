@@ -27,6 +27,7 @@ enum PartyNoticeKind: string
     case RoleApplicationApproved = 'role.application_approved';
     case RoleApplicationRejected = 'role.application_rejected';
     case DepositReceived = 'wallet.deposit_received';
+    case DepositFailed = 'wallet.deposit_failed';
     case WithdrawalSent = 'wallet.withdrawal_sent';
     case PayoutReceived = 'wallet.payout_received';
     case UnitsBought = 'market.units_bought';
@@ -119,7 +120,7 @@ enum PartyNoticeKind: string
         return match ($this) {
             self::VerificationApproved, self::VerificationRejected, self::VerificationSubmitted, self::RoleApplicationSubmitted,
             self::RoleApplicationReturned, self::RoleApplicationApproved, self::RoleApplicationRejected => 'onboarding',
-            self::DepositReceived, self::WithdrawalSent, self::WithdrawalReturned, self::PayoutReceived, self::BudgetReminder, self::BusinessDepositReceived, self::BusinessWithdrawalSent,
+            self::DepositReceived, self::DepositFailed, self::WithdrawalSent, self::WithdrawalReturned, self::PayoutReceived, self::BudgetReminder, self::BusinessDepositReceived, self::BusinessWithdrawalSent,
             self::BusinessWithdrawalReturned => 'wallet',
             self::RaiseRefunded, self::RaiseFunded, self::BusinessRaiseExpired, self::BusinessRaiseFunded, self::BusinessRaiseOpened, self::BusinessRaiseRefreshDue,
             self::BusinessRaiseCancelledMissedFinal, self::BusinessWaitlistJoined, self::BusinessWaitlistRescheduled, self::BusinessWaitlistReleased => 'fundraising',

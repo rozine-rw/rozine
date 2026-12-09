@@ -70,6 +70,11 @@ const TONES: Record<InvestorNotice['kind'], Tone> = {
         tile: 'bg-[rgba(12,24,48,.08)] text-[#0c1830] dark:text-rz-ink',
         icon: <path d="M12 19V5M5 12l7-7 7 7" {...stroke} />,
     },
+    'wallet.deposit_failed': {
+        bar: 'bg-[#b07a12]',
+        tile: 'bg-[rgba(194,102,31,.10)] text-[#a55418] dark:text-rz-warning-text',
+        icon: <path d="M12 8v5M12 16.5v.01M12 3l9.5 17h-19z" {...stroke} />,
+    },
     'wallet.withdrawal_returned': {
         bar: 'bg-[#b07a12]',
         tile: 'bg-[rgba(194,102,31,.10)] text-[#a55418] dark:text-rz-warning-text',
@@ -916,6 +921,10 @@ function body(
                     amount: notice.facts.received,
                 }),
                 account: notice.facts.account,
+            });
+        case 'wallet.deposit_failed':
+            return t('investor.notices.wallet.deposit_failed.body', {
+                amount: formatRwf(notice.facts),
             });
         case 'wallet.withdrawal_returned':
             return t('investor.notices.wallet.withdrawal_returned.body', {

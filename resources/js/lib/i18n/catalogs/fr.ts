@@ -2817,6 +2817,7 @@ const fr: Catalog = {
         'Le service verse à un détenteur sa part d’un remboursement',
     'admin.messaging.trigger.wallet.deposit_received':
         'Le prestataire confirme un dépôt',
+    'admin.messaging.trigger.wallet.deposit_failed': 'Un dépôt n’aboutit pas',
     'admin.messaging.trigger.wallet.withdrawal_sent': 'Un retrait est versé',
     'admin.messaging.trigger.wallet.withdrawal_returned':
         'Un retrait revient dans le portefeuille',
@@ -9151,6 +9152,8 @@ const fr: Catalog = {
         'Pas encore confirmé — nous vérifions auprès du prestataire',
     'investor.wallet.c3.intent.succeeded': 'Crédité',
     'investor.wallet.c3.intent.failed': "Non abouti — rien n'a été crédité",
+    'investor.wallet.c3.intent.failed_next':
+        "Le prestataire l'a refusé et rien n'a été prélevé. Réessayez ou utilisez un autre moyen. Si l'échec persiste, contactez support@rozine.rw.",
     'investor.wallet.c3.entry.deposit_in': 'Dépôt · {counterparty}',
     'investor.wallet.c3.entry.deposit_out': 'Virement vers {counterparty}',
     'investor.wallet.c3.entry.hold': 'Réservé pour {name}',
@@ -9204,6 +9207,8 @@ const fr: Catalog = {
     'investor.wallet.c3.withdrawal.succeeded': 'Versé',
     'investor.wallet.c3.withdrawal.failed':
         "N'a pas abouti — remboursé dans votre portefeuille",
+    'investor.wallet.c3.withdrawal.failed_next':
+        "Le prestataire n'a pas pu le verser : le montant est de nouveau disponible. Vérifiez votre compte de versement et réessayez, ou contactez support@rozine.rw.",
     'investor.wallet.c3.withdrawal_waiting':
         "Réservé pour ce retrait jusqu'à la confirmation du prestataire. Il reste hors de votre solde disponible en attendant.",
     'investor.wallet.c3.settled_receipt.WITHDRAWAL_PAID': 'Reçu de versement',
@@ -9867,6 +9872,9 @@ const fr: Catalog = {
     'investor.notices.wallet.deposit_received.title': 'Dépôt reçu',
     'investor.notices.wallet.deposit_received.body':
         '{amount} est maintenant dans votre portefeuille.',
+    'investor.notices.wallet.deposit_failed.title': "Le dépôt n'a pas abouti",
+    'investor.notices.wallet.deposit_failed.body':
+        "Votre dépôt de {amount} n'a pas abouti : rien n'a été crédité ni prélevé. Réessayez ou utilisez un autre moyen. Si l'échec persiste, contactez support@rozine.rw.",
     'investor.notices.wallet.withdrawal_sent.title': 'Retrait envoyé',
     'investor.notices.wallet.withdrawal_sent.body':
         '{amount} a été envoyé vers {account}.',

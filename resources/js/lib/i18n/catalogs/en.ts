@@ -2698,6 +2698,8 @@ const en = {
         'Servicing pays a holder its share of a repayment',
     'admin.messaging.trigger.wallet.deposit_received':
         'The provider confirms a deposit',
+    'admin.messaging.trigger.wallet.deposit_failed':
+        'A deposit does not go through',
     'admin.messaging.trigger.wallet.withdrawal_sent':
         'A withdrawal is paid out',
     'admin.messaging.trigger.wallet.withdrawal_returned':
@@ -8775,6 +8777,8 @@ const en = {
         "Not yet confirmed — we're checking with the provider",
     'investor.wallet.c3.intent.succeeded': 'Credited',
     'investor.wallet.c3.intent.failed': "Didn't go through — nothing credited",
+    'investor.wallet.c3.intent.failed_next':
+        'The provider declined it and nothing was taken. Try again, or use another method. If it keeps failing, contact support@rozine.rw.',
     'investor.wallet.c3.entry.deposit_in': 'Deposit · {counterparty}',
     'investor.wallet.c3.entry.deposit_out': 'Transfer to {counterparty}',
     'investor.wallet.c3.entry.hold': 'Held for {name}',
@@ -8827,6 +8831,8 @@ const en = {
     'investor.wallet.c3.withdrawal.succeeded': 'Paid out',
     'investor.wallet.c3.withdrawal.failed':
         "Didn't go through — returned to your wallet",
+    'investor.wallet.c3.withdrawal.failed_next':
+        "The provider couldn't pay it out, so it's back in your available balance. Check your payout account and try again, or contact support@rozine.rw.",
     'investor.wallet.c3.withdrawal_waiting':
         'Held for this withdrawal until the provider confirms. It stays out of your available balance meanwhile.',
     'investor.wallet.c3.settled_receipt.WITHDRAWAL_PAID': 'Payout receipt',
@@ -9475,6 +9481,9 @@ const en = {
     'investor.notices.wallet.deposit_received.title': 'Deposit received',
     'investor.notices.wallet.deposit_received.body':
         '{amount} is now in your wallet.',
+    'investor.notices.wallet.deposit_failed.title': "Deposit didn't go through",
+    'investor.notices.wallet.deposit_failed.body':
+        "Your deposit of {amount} didn't go through, so nothing was credited and nothing was taken. Try again, or use another method. If it keeps failing, contact support@rozine.rw.",
     'investor.notices.wallet.withdrawal_sent.title': 'Withdrawal sent',
     'investor.notices.wallet.withdrawal_sent.body':
         '{amount} was sent to {account}.',
