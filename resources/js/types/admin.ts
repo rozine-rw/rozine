@@ -757,8 +757,13 @@ export type AdminTodayProps = AdminFrameShellProps & {
     } | null;
     /** Omitted while loading; null when this viewer cannot see the ledger. */
     activity?: ActivityItem[] | null;
-    /** A stage the platform does not record yet has a null count. */
-    funnel: { stage: FunnelStage; count: number | null; width_pct: number }[];
+    /** A stage the platform does not record yet has a null count. A stage with notes in it links to the list behind its count, for whoever may open it. */
+    funnel: {
+        stage: FunnelStage;
+        count: number | null;
+        width_pct: number;
+        link: RouteLink | null;
+    }[];
     pending_applications: {
         id: string;
         business: string;
