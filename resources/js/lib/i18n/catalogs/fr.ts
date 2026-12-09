@@ -8030,7 +8030,7 @@ const fr: Catalog = {
         "Enregistré. Vos réglages s'appliquent au prochain engagement.",
     'investor.profile.automation.money_back': 'Récupérer mon argent',
     'investor.profile.automation.money_back_help':
-        'Si vous désactivez maintenant, voici ce qui revient dans votre portefeuille.',
+        "Si vous désactivez maintenant, plus rien n'est investi pour vous. Voici ce qui revient dans votre portefeuille à mesure que vos titres paient, y compris ceux que vous avez choisis vous-même.",
     'investor.profile.automation.money_back_committed':
         'Engagé dans des levées pas encore versées',
     'investor.profile.automation.money_back_notes': {

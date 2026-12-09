@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Application\Business\Contracts\InvestorDealCatalogue;
 use App\Application\Primary\Contracts\AutomaticInvestingStore;
+use App\Application\Primary\Contracts\HoldingPayouts;
 use App\Application\Primary\Contracts\InvestorHoldings;
 use App\Application\Primary\Contracts\PrimaryCheckout;
 use App\Application\Primary\ManageAutomaticInvesting;
@@ -291,14 +292,21 @@ it('counts the payouts still to come for Get my money back and the budget remind
     Notification::fake();
     ($this->settings)(['monthly_budget' => 5000000])->assertSessionHasNoErrors();
     $day = CarbonImmutable::now('Africa/Kigali')->addMonthNoOverflow()->setDay(25)->setTime(9, 0);
-    $instalment = fn (CarbonImmutable $on, string $principal, string $return): array => ['index' => 1, 'due_on' => $on->toDateString(),
+    $instalment = fn (CarbonImmutable $on, string $principal, string $return, int $index = 1): array => ['index' => $index, 'due_on' => $on->toDateString(),
         'principal' => ['currency' => 'RWF', 'amount' => $principal], 'return' => ['currency' => 'RWF', 'amount' => $return]];
     app()->instance(InvestorHoldings::class, Mockery::mock(InvestorHoldings::class, function ($holdings) use ($day, $instalment): void {
         $holdings->shouldReceive('awaitingIssue')->andReturn([]);
         $holdings->shouldReceive('forInvestor')->andReturn([
-            ['schedule' => [$instalment($day->subMonths(3), '1000', '100')]],
-            ['schedule' => [$instalment($day, '2000', '200'), $instalment($day->addMonthNoOverflow(), '3000', '300')]],
+            ['id' => 'past', 'schedule' => [$instalment($day->subMonths(3), '1000', '100')]],
+            ['id' => 'open', 'schedule' => [$instalment($day, '2000', '200'), $instalment($day->addMonthNoOverflow(), '3000', '300', 2)]],
+            // Repaid early (QA #953): its later instalments are already paid, so nothing of it is still to come.
+            ['id' => 'repaid', 'schedule' => [$instalment($day->addMonthsNoOverflow(2), '9000', '900')]],
         ]);
+    }));
+    app()->instance(HoldingPayouts::class, Mockery::mock(HoldingPayouts::class, function ($payouts): void {
+        $payouts->shouldReceive('forHoldings')->andReturn(['repaid' => [['recorded_at' => '2026-12-08T09:00:00Z', 'instalments' => [1],
+            'principal' => '9000', 'return' => '900', 'net' => '9900']]]);
+        $payouts->shouldReceive('forLots')->andReturn([]);
     }));
 
     expect(app(ManageAutomaticInvesting::class)->show($this->user->id)['money_back'])
