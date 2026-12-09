@@ -15,6 +15,7 @@ use App\Models\PrimaryReservationRecord;
 use App\Models\PrimaryReservationVersion;
 use App\Models\User;
 use App\Notifications\Investor\PurchaseConfirmed;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
@@ -69,6 +70,9 @@ it('renders a confirmed commitment from its retained facts and recorded confirma
             'cancelled_by' => null, 'closing' => null, 'refund' => null, 'holding' => null, 'allowed_actions' => ['primary.cancel'],
             'actions' => ['cancel' => ['url' => '/investor/commitments/'.$this->commitment.'/cancel', 'method' => 'post']], 'link' => $link])
         ->and($commitment)->not->toHaveKey('reservation_id')
+        // Its 12-hour cooling-off still runs, so the page says when it ends (QA #1055, INV-R08).
+        ->and(CarbonImmutable::parse($commitment['cooling_off_until'])->isFuture())->toBeTrue()
+        ->and(CarbonImmutable::parse($commitment['cooling_off_until'])->lte(now()->addHours(12)))->toBeTrue()
         ->and($commitment['confirmation'])->toMatchArray(['receipt_id' => $this->commitment, 'operation_id' => $this->confirmed['operation_id'],
             'request_id' => $this->confirmRequest, 'code' => 'RESERVATION_CONFIRMED', 'amount' => ['currency' => 'RWF', 'amount' => '15000'],
             'units' => '3', 'reference' => 'RZC-'.strtoupper(substr($this->commitment, -10)), 'revision' => 2, 'link' => $link])
@@ -138,7 +142,7 @@ it('shows a commitment whose raise expired with the refund the expiry settlement
 
     $commitment = $this->actingAs($this->investor['user'])->get(route('investor.commitments.show', $this->commitment))->assertOk()
         ->viewData('page')['props']['commitment'];
-    expect([$commitment['state'], $commitment['cancelled_by'], $commitment['closing'], $commitment['holding']])->toBe(['expired', null, null, null])
+    expect([$commitment['state'], $commitment['cancelled_by'], $commitment['closing'], $commitment['holding'], $commitment['cooling_off_until']])->toBe(['expired', null, null, null, null])
         ->and($commitment['refund'])->toMatchArray(['receipt_id' => $refund->id, 'operation_id' => $refund->origin_operation_id, 'code' => 'COMMITMENT_REFUNDED',
             'recorded_at' => $refund->payload['recorded_at'], 'amount' => ['currency' => 'RWF', 'amount' => '15000'], 'units' => '3',
             'reference' => 'RZW-'.strtoupper(substr($refund->id, -10)), 'disclosure_version' => null,

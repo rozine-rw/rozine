@@ -11,7 +11,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * `C3InvestorPortfolioProps` (investor-primary-v1) for the web page. It shapes the facts
  * `GetInvestorPortfolio` read and adds real routes only: each issued Holding opens its Holding
  * page. The totals, projected payouts, industries, risk bands and concentration are the server's.
- * Nothing has matured yet, so the Active tab lists every Holding and Matured opens empty;
+ * The Active tab lists the open Holdings and Matured those with every scheduled payment made (QA #1054);
  * Active and Secondary list the units bought on the market and still held, each opening its lot page; Saved
  * (the watchlist) has no read yet.
  * Each commitment awaiting issue opens its commitment page. A destination with no live route yet is null,
@@ -36,8 +36,12 @@ class InvestorPortfolioResource extends JsonResource
             'allowed_actions' => [], 'tab' => $data['tab'],
             'tabs' => array_map(fn (string $key): array => ['key' => $key, 'active' => $key === $data['tab'], 'link' => $portfolio(['tab' => $key])], self::TABS),
             'totals' => $data['totals'],
-            'holdings' => $data['tab'] === 'active' ? array_map(fn (array $holding): array => [...$holding,
-                'link' => self::link('investor.holdings.show', ['holding' => $holding['id']])], $data['holdings']) : [],
+            'holdings' => array_map(fn (array $holding): array => [...$holding,
+                'link' => self::link('investor.holdings.show', ['holding' => $holding['id']])], match ($data['tab']) {
+                    'active' => $data['holdings'],
+                    'matured' => $data['matured'],
+                    default => [],
+                }),
             'payouts' => $data['payouts'], 'industries' => $data['industries'], 'risk' => $data['risk'], 'concentration' => $data['concentration'],
             'idle' => $data['idle'],
             'bought' => in_array($data['tab'], ['active', 'secondary'], true) ? array_map(fn (array $lot): array => [...$lot, 'link' => self::link('investor.lots.show', ['lot' => $lot['lot_id']])], $data['bought']) : [],
