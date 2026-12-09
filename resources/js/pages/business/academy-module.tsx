@@ -803,8 +803,14 @@ export default function BusinessAcademyModule({
                 {last !== null &&
                     !last.passed &&
                     (last.missed?.length ?? 0) > 0 && (
-                        <section className="mt-3 rounded-2xl border border-rz-border bg-rz-surface px-3.5 py-3">
-                            <h2 className="text-[13px] font-semibold text-rz-ink">
+                        <section
+                            aria-labelledby="academy-missed"
+                            className="mt-3 rounded-2xl border border-rz-border bg-rz-surface px-3.5 py-3"
+                        >
+                            <h2
+                                id="academy-missed"
+                                className="text-[13px] font-semibold text-rz-ink"
+                            >
                                 {t('business.academy.missed.title', {
                                     count: last.missed?.length ?? 0,
                                 })}

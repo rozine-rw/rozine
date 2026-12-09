@@ -412,9 +412,9 @@ describe('Academy module', () => {
         expect(screen.getByRole('status')).toHaveTextContent(
             /^Not passed: 6 of 10\. The test reopens on .+ CAT with new questions\.$/u,
         );
-        const missed = screen.getByRole('heading', {
+        const missed = screen.getByRole('region', {
             name: 'You missed 2 questions. Revise them before your next try:',
-        }).parentElement as HTMLElement;
+        });
         expect(
             within(missed)
                 .getAllByRole('listitem')
