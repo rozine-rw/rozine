@@ -295,6 +295,13 @@ it('seals a visit the partner could not get into as a red flag and tells staff a
         ->and($window[0]['assignment_id'])->toBe($again->id)
         ->and($window[0]['visit']['outcome'])->toBeNull()
         ->and($visits->redFlagged($fixture['staff']->id, $fixture['business']))->toBeTrue();
+
+    // Once the later visit is sealed too, the earlier sealed visit's page lists no visit after it (QA #929).
+    $this->travel(1)->hours();
+    flashVisitStep($user, $again, 1, 'no_access', [...FLASH_VISIT_DOOR, 'reason' => 'closed', 'note' => 'The shop was shut with no notice on the door.'])->assertOk();
+    $this->actingAs($user)->get('/auditor/jobs/'.$assignment->id)->assertOk()->assertInertia(fn (Assert $page): Assert => $page
+        ->where('file.history.last_audit', null)->where('file.history.flags', []));
+    $this->actingAs($fixture['staff']);
 });
 
 it('records each way in which the partner could not get in, and a failed visit, as a red flag', function (string $reason, string $text): void {

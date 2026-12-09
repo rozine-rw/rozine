@@ -531,6 +531,8 @@ export type BusinessAcademyModuleProps = {
         score: number;
         passed: boolean;
         submitted_at: string;
+        /** The questions a failed attempt got wrong, to revise; empty when it passed. */
+        missed?: string[];
     } | null;
     pass_mark: number;
     links: BusinessAppLinks & { submit: RouteAction; close: RouteLink };

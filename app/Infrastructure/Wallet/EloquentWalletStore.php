@@ -286,6 +286,11 @@ final class EloquentWalletStore implements WalletStore
                 $this->notices->record($wallet->party_id, PartyNoticeKind::DepositReceived,
                     ['amount' => $intent->credited, 'currency' => $intent->currency], 'wallet-deposit:'.$intent->id);
             }
+            // A failed deposit is a status change too: the investor is told it credited nothing, and what to do (QA #1057).
+            if ($disposition === 'applied' && $outcome->state === 'failed' && $current !== 'failed') {
+                $this->notices->record($wallet->party_id, PartyNoticeKind::DepositFailed,
+                    ['amount' => $intent->amount, 'currency' => $intent->currency], 'wallet-deposit-failed:'.$intent->id);
+            }
             if ($disposition === 'applied') {
                 $this->changes->record(ChangeScope::party($wallet->party_id), 'wallet', $wallet->id);
             }

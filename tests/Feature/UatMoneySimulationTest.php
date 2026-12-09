@@ -356,7 +356,9 @@ it('shows a holder the repayment paid on in its wallet, statement, holding page 
     // Reading what was paid needs no simulation; off UAT, published audit seals verify against the test database.
     app()->forgetInstance(EnvironmentIsolation::class);
     config(['app.uat_money_simulation' => false]);
-    $return = (int) $payout->contractual_return;
+    // The gain is the return that reached the wallet, net of the fee on earnings (QA #1054).
+    $return = (int) $payout->net - (int) $payout->principal;
+    expect($return)->toBeLessThan((int) $payout->contractual_return);
     $this->actingAs($investor)->get(route('investor.holdings.show', $holding->holdingId))
         ->assertInertia(fn (Assert $page): Assert => $page->where('holding.received.amount', (string) $payout->net)
             ->where('holding.payments_made', 1)->where('holding.payments_total', count($schedule->instalments))
@@ -703,6 +705,34 @@ it('drops a fully repaid note from the Investor\'s open holdings in the staff di
         ->and($party['row']['portfolio'])->toBe((string) $party['committed'])->and($party['holdings'])->toBe([]);
     $listed = collect(app(InvestorDirectoryStore::class)->directory('all', 'portfolio', '', 100)['rows'])->firstWhere('party_id', $holder);
     expect($listed['holdings'])->toBe(0);
+});
+
+it('moves a fully repaid note to the Investor\'s Matured tab with the return that reached the wallet (QA #1054)', function (): void {
+    $note = simulatedIssuedNote('20000000');
+    $schedule = app(RetainedNoteSchedules::class)->find($note['campaign']);
+    $investor = User::query()->where('party_id', $schedule->holdings[0]->partyId)->orderBy('id')->firstOrFail();
+    $portfolio = fn (string $tab): array => $this->actingAs($investor)->get(route('investor.portfolio', ['tab' => $tab]))->assertOk()->viewData('page')['props'];
+
+    foreach ($schedule->instalments as $offset => $instalment) {
+        $this->actingAs($note['payer'])->postJson(route('business.repayments.pay', $note['business']),
+            ['request_id' => (string) Str::uuid(), 'identity_context_revision' => 1, 'note_id' => $note['campaign'], 'option' => 'next_instalment',
+                'expected_servicing_revision' => $offset + 1, 'quoted_total' => ['currency' => 'RWF', 'amount' => $instalment->businessGross]])->assertOk();
+    }
+
+    $paid = DB::table('servicing_payouts')->where('lot_type', 'primary_holding')->where('lot_id', $schedule->holdings[0]->holdingId)
+        ->selectRaw('sum(principal) AS principal, sum(net) AS net')->first();
+    $gain = (string) ((int) $paid->net - (int) $paid->principal);
+    // Reading what was paid needs no simulation; off UAT, published audit seals verify against the test database.
+    app()->forgetInstance(EnvironmentIsolation::class);
+    config(['app.uat_money_simulation' => false]);
+    $active = $portfolio('active');
+    $matured = $portfolio('matured');
+    expect($active['holdings'])->toBe([])->and($active['totals']['invested']['amount'])->toBe('0')
+        ->and($active['industries'])->toBe([])->and($active['concentration'])->toBeNull()
+        ->and($active['totals']['gain']['amount'])->toBe($gain)
+        ->and($matured['holdings'])->toHaveCount(1)->and($matured['holdings'][0]['health'])->toBe('matured')
+        ->and($matured['holdings'][0]['gain']['amount'])->toBe($gain)
+        ->and($matured['holdings'][0]['payments_made'])->toBe(count($schedule->instalments));
 });
 
 it('lists a repayment in the Business wallet with its receipt, opens it from Repayments, and notifies the Business (QA #643)', function (): void {

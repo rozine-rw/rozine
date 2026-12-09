@@ -113,8 +113,10 @@ it('lets a commitment be withdrawn in its 12-hour cooling-off even once the rais
     $this->travel(PrimaryReservations::COOLING_OFF_HOURS)->hours();
     $this->travel(-1)->seconds();
 
+    // At 100% the page names the cooling-off's end, the very second the withdrawal stops being offered (QA #1055).
     $this->actingAs($this->investor['user'])->get(route('investor.commitments.show', $this->commitment))->assertOk()
-        ->assertInertia(fn ($page) => $page->where('allowed_actions', ['primary.cancel']));
+        ->assertInertia(fn ($page) => $page->where('allowed_actions', ['primary.cancel'])
+            ->where('commitment.cooling_off_until', now()->addSecond()->utc()->toIso8601String()));
     ($this->withdraw)()->assertOk();
     expect(LedgerEntry::query()->where('kind', 'primary_refund')->count())->toBe(1);
 });
@@ -148,7 +150,8 @@ it('makes a commitment final once its cooling-off ended and the raise reaches 10
     $this->travel(1)->seconds();
 
     $this->actingAs($this->investor['user'])->get(route('investor.commitments.show', $this->commitment))->assertOk()
-        ->assertInertia(fn ($page) => $page->where('commitment.state', 'confirmed')->where('allowed_actions', [])->where('commitment.actions.cancel', null));
+        ->assertInertia(fn ($page) => $page->where('commitment.state', 'confirmed')->where('allowed_actions', [])->where('commitment.actions.cancel', null)
+            ->where('commitment.cooling_off_until', null));
     ($this->withdraw)()->assertConflict()->assertJsonPath('code', 'COMMITMENT_LOCKED');
     expect(LedgerEntry::query()->where('kind', 'primary_refund')->exists())->toBeFalse();
 });
@@ -173,7 +176,17 @@ it('does not offer a withdrawal once the raise window has elapsed', function ():
     $this->travelTo($this->campaign->expires_at);
 
     $this->actingAs($this->investor['user'])->get(route('investor.commitments.show', $this->commitment))->assertOk()
-        ->assertInertia(fn ($page) => $page->where('allowed_actions', [])->where('commitment.actions.cancel', null));
+        ->assertInertia(fn ($page) => $page->where('allowed_actions', [])->where('commitment.actions.cancel', null)->where('commitment.cooling_off_until', null));
+});
+
+it('names no cooling-off end that would outlast the raise window (QA #1055)', function (): void {
+    $this->travelTo($this->campaign->expires_at->subHour());
+    $late = PrimaryReservationFixture::investor();
+    ['commitment' => $commitment] = ($this->commit)($late, '2');
+
+    // Still withdrawable below 100% until the raise closes in an hour, but its 12 hours would end after that.
+    $this->actingAs($late['user'])->get(route('investor.commitments.show', $commitment))->assertOk()
+        ->assertInertia(fn ($page) => $page->where('allowed_actions', ['primary.cancel'])->where('commitment.cooling_off_until', null));
 });
 
 it('finds no commitment that is unknown or another Investor\'s, and needs a command token over the API', function (): void {

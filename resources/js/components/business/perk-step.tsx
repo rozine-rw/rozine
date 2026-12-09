@@ -200,6 +200,12 @@ export function PerkStep({ perk }: { perk: ListingPerk }) {
                                 <input
                                     inputMode="numeric"
                                     value={form.data.percent}
+                                    aria-invalid={errors.percent !== undefined}
+                                    aria-describedby={
+                                        errors.percent
+                                            ? 'perk-error-percent'
+                                            : undefined
+                                    }
                                     onChange={(event) =>
                                         form.setData(
                                             'percent',
@@ -217,6 +223,14 @@ export function PerkStep({ perk }: { perk: ListingPerk }) {
                                 <input
                                     inputMode="numeric"
                                     value={form.data.max_per_use}
+                                    aria-invalid={
+                                        errors.max_per_use !== undefined
+                                    }
+                                    aria-describedby={
+                                        errors.max_per_use
+                                            ? 'perk-error-max-per-use'
+                                            : undefined
+                                    }
                                     onChange={(event) =>
                                         form.setData(
                                             'max_per_use',
@@ -236,6 +250,12 @@ export function PerkStep({ perk }: { perk: ListingPerk }) {
                             <input
                                 inputMode="numeric"
                                 value={form.data.fixed_amount}
+                                aria-invalid={errors.fixed_amount !== undefined}
+                                aria-describedby={
+                                    errors.fixed_amount
+                                        ? 'perk-error-fixed-amount'
+                                        : undefined
+                                }
                                 onChange={(event) =>
                                     form.setData(
                                         'fixed_amount',
@@ -250,7 +270,11 @@ export function PerkStep({ perk }: { perk: ListingPerk }) {
                         </label>
                     )}
 
-                    <fieldset>
+                    <fieldset
+                        aria-describedby={
+                            errors.items ? 'perk-error-items' : undefined
+                        }
+                    >
                         <legend className="text-[12.5px] font-semibold text-rz-ink">
                             {t('perk.step.items')}
                         </legend>
@@ -268,6 +292,16 @@ export function PerkStep({ perk }: { perk: ListingPerk }) {
                                         })}
                                         <input
                                             value={item.name}
+                                            aria-invalid={
+                                                errors[
+                                                    `items.${index}.name`
+                                                ] !== undefined
+                                            }
+                                            aria-describedby={
+                                                errors[`items.${index}.name`]
+                                                    ? `perk-error-item-${index}-name`
+                                                    : undefined
+                                            }
                                             onChange={(event) =>
                                                 setItem(
                                                     index,
@@ -288,6 +322,16 @@ export function PerkStep({ perk }: { perk: ListingPerk }) {
                                         <input
                                             inputMode="numeric"
                                             value={item.price}
+                                            aria-invalid={
+                                                errors[
+                                                    `items.${index}.price`
+                                                ] !== undefined
+                                            }
+                                            aria-describedby={
+                                                errors[`items.${index}.price`]
+                                                    ? `perk-error-item-${index}-price`
+                                                    : undefined
+                                            }
                                             onChange={(event) =>
                                                 setItem(
                                                     index,
@@ -349,6 +393,12 @@ export function PerkStep({ perk }: { perk: ListingPerk }) {
                         {t('perk.step.uses')}
                         <select
                             value={form.data.uses_per_month}
+                            aria-invalid={errors.uses_per_month !== undefined}
+                            aria-describedby={
+                                errors.uses_per_month
+                                    ? 'perk-error-uses-per-month'
+                                    : undefined
+                            }
                             onChange={(event) =>
                                 form.setData(
                                     'uses_per_month',
@@ -420,6 +470,16 @@ export function PerkStep({ perk }: { perk: ListingPerk }) {
                         )}
                         <button
                             type="submit"
+                            aria-describedby={
+                                [
+                                    errors.affordability
+                                        ? 'perk-error-affordability'
+                                        : '',
+                                    errors.perk ? 'perk-error-perk' : '',
+                                ]
+                                    .filter(Boolean)
+                                    .join(' ') || undefined
+                            }
                             disabled={
                                 form.processing ||
                                 judged === null ||

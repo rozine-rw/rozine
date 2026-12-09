@@ -1044,7 +1044,13 @@ const en = {
     'business.academy.sending': 'Sending…',
     'business.academy.result.passed': 'Passed with {score} of {total}.',
     'business.academy.result.waiting':
-        'Not passed: {score} of {total}. The test reopens on {date} with new questions.',
+        'Not passed: {score} of {total}. The test reopens on {date} CAT with new questions.',
+    'business.academy.missed.title': {
+        one: 'You missed {count} question. Revise it before your next try:',
+        other: 'You missed {count} questions. Revise them before your next try:',
+    },
+    'business.academy.missed.help':
+        'The answers are in the cards below. The next test draws its questions again.',
     'business.academy.result.open':
         'Not passed: {score} of {total}. Your next test is ready below.',
     'business.academy.note.passed':
@@ -2698,6 +2704,8 @@ const en = {
         'Servicing pays a holder its share of a repayment',
     'admin.messaging.trigger.wallet.deposit_received':
         'The provider confirms a deposit',
+    'admin.messaging.trigger.wallet.deposit_failed':
+        'A deposit does not go through',
     'admin.messaging.trigger.wallet.withdrawal_sent':
         'A withdrawal is paid out',
     'admin.messaging.trigger.wallet.withdrawal_returned':
@@ -3745,8 +3753,16 @@ const en = {
     'admin.review.rating_score': '· {score} / 5',
     'admin.review.term': 'Term',
     'admin.review.term_months': '{count} months',
-    'admin.review.yield': 'Investor yield',
+    'admin.review.yield': 'Business rate',
     'admin.review.yield_value': '{rate}% flat',
+    'admin.review.split.title': 'How the rate splits',
+    'admin.review.split.interest': 'Interest the business pays',
+    'admin.review.split.investor_return': 'Investor return',
+    'admin.review.split.spread': 'Rozine’s spread',
+    'admin.review.split.platform_fee': '2% platform fee',
+    'admin.review.split.payout': 'Business receives',
+    'admin.review.split.rate_value': '{amount} ({rate}% flat)',
+    'admin.review.split.spread_value': '{amount} ({points} points)',
     'admin.review.capacity_title': 'Capacity used by this raise',
     'admin.review.capacity_approved': 'Approved capacity {amount}',
     'admin.review.capacity_other': '{amount} other loans',
@@ -4784,8 +4800,8 @@ const en = {
     'auditor.availability.home_paused':
         'Tap to start accepting flash audits again',
     'auditor.availability.toggle': 'Accepting audits',
-    'auditor.home.nearby_one': '1 Flash Audit in your districts',
-    'auditor.home.nearby_other': '{count} Flash Audits in your districts',
+    'auditor.home.nearby_one': '1 audit in your districts',
+    'auditor.home.nearby_other': '{count} audits in your districts',
     'auditor.home.nearby_sub':
         'In {districts} · first to accept locks the file',
     'auditor.home.in_progress': 'In progress',
@@ -4819,11 +4835,14 @@ const en = {
     'auditor.jobs.head_title': 'Jobs',
     'auditor.jobs.title': 'Audit jobs',
     'auditor.jobs.lead':
-        "Open field checks in the districts you accept. First to accept locks the file. Each flash audit is due {hours} hours after it's sent out.",
+        "Open audits in the districts you accept. First to accept locks the file. A Flash audit is due {hours} hours after it's sent out.",
     'auditor.jobs.assigned': 'In progress',
     'auditor.jobs.sector_unavailable': 'Sector unavailable',
     'auditor.jobs.kind_monthly': 'Monthly visit',
     'auditor.jobs.kind_flash': 'Flash audit',
+    'auditor.jobs.kind_statement_review': 'Statement review',
+    'auditor.jobs.statement_review_sub':
+        "Check the business's statements against its records. There is no site visit.",
     'auditor.jobs.show_more': 'Show more',
     'auditor.jobs.conflicts_link': 'Your declared conflicts →',
     'auditor.jobs.page_empty':
@@ -4983,6 +5002,8 @@ const en = {
     'auditor.visit.no_access.not_found': "The business isn't at this address",
     'auditor.visit.no_access.note': 'What happened (required)',
     'auditor.sites.title': 'Business sites on the map',
+    'auditor.sites.desk_note':
+        "This is a desk review. Pin a site only if you go there: the pin uses the phone's live position.",
     'auditor.sites.intro':
         "Pin each site while you stand there. The pin uses this phone's live GPS and cannot be moved later; investors see only what the business chooses.",
     'auditor.sites.none': 'No site is pinned yet. Pin the site on this visit.',
@@ -5490,7 +5511,7 @@ const en = {
         'You declare your independence when you accept your first job at a business. Your declarations show here.',
     'auditor.independence.title': 'Independence at {business}',
     'auditor.independence.lead':
-        'Before your first job at a business, tell us about any ties to it. It takes a minute and fits inside the Flash window.',
+        'Before your first job at a business, tell us about any ties to it. It takes a minute.',
     'auditor.independence.confirm_title_lead':
         'You declared your independence here before.',
     'auditor.independence.confirm_lead':
@@ -6152,8 +6173,6 @@ const en = {
     'investor.cart.checkout': 'Check out',
     'investor.cart.checkout_note':
         'Check out the whole cart at once below, or open one deal to buy it on its own.',
-    'investor.cart.before_charge':
-        'Get back is before the charge on earnings. Each checkout shows the exact amount.',
     'investor.cart.whole.band_title': 'FEE ON EARNINGS',
     'investor.cart.whole.band_next': '{amount} more unlocks {rate}',
     'investor.cart.whole.band_top': "You're on the lowest fee band.",
@@ -6392,7 +6411,7 @@ const en = {
     'investor.deal.unit_times_other': '{price} × {count} notes',
     'investor.deal.expected_return': 'Expected return',
     'investor.deal.fee_at_checkout': 'Shown at checkout',
-    'investor.deal.get_back_before_fee': 'Get back, before the fee',
+    'investor.deal.get_back': 'You get back',
     'investor.deal.total_at_maturity': 'Total repaid at maturity',
     'investor.deal.fewer_notes': 'One note fewer',
     'investor.deal.more_notes': 'One note more',
@@ -6409,6 +6428,8 @@ const en = {
     'investor.plus.fee_rate': '{rate}% ({tier})',
     'investor.plus.fee_note':
         'Charged on your return only, never on your principal. This rate is fixed for this note.',
+    'investor.plus.no_fee':
+        'No fee on your earnings: you receive the full {rate}%.',
     'investor.plus.tier.none': 'No fee',
     'investor.plus.tier.standard': 'Standard',
     'investor.plus.tier.bronze': 'Bronze',
@@ -7698,6 +7719,8 @@ const en = {
     'investor.profile.automation.budget': 'Monthly budget (RWF)',
     'investor.profile.automation.budget_help':
         'The least you plan to put to work each month. It never limits investing: everything in your main wallet is invested. From day {day} we remind you if you are short of it.',
+    'investor.profile.automation.budget_zero':
+        'With a budget of 0 we never remind you. Everything in your main wallet is still invested while automatic investing is on.',
     'investor.profile.automation.institution_minimum':
         'An institution distributes at least {amount} a month while Auto-Deploy is on. You committed {committed} at sign-up.',
     'investor.profile.automation.style': 'Investing style',
@@ -8762,6 +8785,8 @@ const en = {
         "Not yet confirmed — we're checking with the provider",
     'investor.wallet.c3.intent.succeeded': 'Credited',
     'investor.wallet.c3.intent.failed': "Didn't go through — nothing credited",
+    'investor.wallet.c3.intent.failed_next':
+        'The provider declined it and nothing was taken. Try again, or use another method. If it keeps failing, contact support@rozine.rw.',
     'investor.wallet.c3.entry.deposit_in': 'Deposit · {counterparty}',
     'investor.wallet.c3.entry.deposit_out': 'Transfer to {counterparty}',
     'investor.wallet.c3.entry.hold': 'Held for {name}',
@@ -8814,6 +8839,8 @@ const en = {
     'investor.wallet.c3.withdrawal.succeeded': 'Paid out',
     'investor.wallet.c3.withdrawal.failed':
         "Didn't go through — returned to your wallet",
+    'investor.wallet.c3.withdrawal.failed_next':
+        "The provider couldn't pay it out, so it's back in your available balance. Check your payout account and try again, or contact support@rozine.rw.",
     'investor.wallet.c3.withdrawal_waiting':
         'Held for this withdrawal until the provider confirms. It stays out of your available balance meanwhile.',
     'investor.wallet.c3.settled_receipt.WITHDRAWAL_PAID': 'Payout receipt',
@@ -9462,6 +9489,9 @@ const en = {
     'investor.notices.wallet.deposit_received.title': 'Deposit received',
     'investor.notices.wallet.deposit_received.body':
         '{amount} is now in your wallet.',
+    'investor.notices.wallet.deposit_failed.title': "Deposit didn't go through",
+    'investor.notices.wallet.deposit_failed.body':
+        "Your deposit of {amount} didn't go through, so nothing was credited and nothing was taken. Try again, or use another method. If it keeps failing, contact support@rozine.rw.",
     'investor.notices.wallet.withdrawal_sent.title': 'Withdrawal sent',
     'investor.notices.wallet.withdrawal_sent.body':
         '{amount} was sent to {account}.',
@@ -9621,6 +9651,8 @@ const en = {
     'investor.primary.status.cancelled': 'Cancelled — refunded',
     'investor.primary.status.expired': "Didn't fill — refunded",
     'investor.primary.status.failed_closing': 'Closed — refunded',
+    'investor.primary.status_body.confirmed_cooling':
+        "The raise is still open. You can withdraw this commitment for a full refund until {until}, the end of its 12-hour cooling-off, and after that while the raise is below 100%. If the raise doesn't fill, your money comes back to your wallet.",
     'investor.primary.status_body.confirmed':
         "The raise is still open. You can withdraw this commitment for a full refund until the raise reaches 100%. If the raise doesn't fill, your money comes back to your wallet.",
     'investor.primary.status_body.awaiting_disbursement':
@@ -10464,6 +10496,11 @@ const en = {
     'admin.adoption.reached_hidden':
         'Too few investors had it on in {month} to show who reached their budget.',
     'admin.adoption.weekly': 'Share with it on, by week',
+    'admin.adoption.to_date': '{month} (to date)',
+    'admin.adoption.dash': '— fewer than {count} investors then, so hidden.',
+    'admin.adoption.trend_hidden':
+        'Fewer than {count} investors so far, so there is no trend to show yet.',
+    'admin.adoption.trend_empty': 'No one has turned it on yet.',
     'admin.adoption.monthly': 'Share with it on, by month',
     'admin.primary.empty_title': 'No live raises',
     'admin.primary.empty_body':

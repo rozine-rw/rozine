@@ -1073,7 +1073,13 @@ const rw: Catalog = {
     'business.academy.result.passed':
         'Watsinze n’amanota {score} kuri {total}.',
     'business.academy.result.waiting':
-        'Ntiwatsinze: {score} kuri {total}. Ikizamini kizongera gufunguka ku wa {date} gifite ibibazo bishya.',
+        'Ntiwatsinze: {score} kuri {total}. Ikizamini kizongera gufunguka ku wa {date} CAT gifite ibibazo bishya.',
+    'business.academy.missed.title': {
+        one: 'Wibeshye ku kibazo {count}. Gisubiremo mbere yo kongera kugerageza:',
+        other: 'Wibeshye ku bibazo {count}. Bisubiremo mbere yo kongera kugerageza:',
+    },
+    'business.academy.missed.help':
+        'Ibisubizo biri mu makarita ari hasi. Ikizamini gikurikira kizongera gutoranya ibibazo.',
     'business.academy.result.open':
         'Ntiwatsinze: {score} kuri {total}. Ikizamini gikurikira kiri hepfo.',
     'business.academy.note.passed':
@@ -2804,6 +2810,7 @@ const rw: Catalog = {
         'Serivisi yishyura nyir’impapuro umugabane we w’ubwishyu',
     'admin.messaging.trigger.wallet.deposit_received':
         'Utanga serivisi yemeje kubitsa',
+    'admin.messaging.trigger.wallet.deposit_failed': 'Kubitsa ntibigenze',
     'admin.messaging.trigger.wallet.withdrawal_sent':
         'Amafaranga yabikujwe yoherejwe',
     'admin.messaging.trigger.wallet.withdrawal_returned':
@@ -3906,8 +3913,16 @@ const rw: Catalog = {
     'admin.review.rating_score': '· {score} / 5',
     'admin.review.term': 'Igihe',
     'admin.review.term_months': 'Amezi {count}',
-    'admin.review.yield': "Inyungu y'umushoramari",
+    'admin.review.yield': "Igipimo cy'ubucuruzi",
     'admin.review.yield_value': '{rate}% rimwe',
+    'admin.review.split.title': 'Uko igipimo kigabanywa',
+    'admin.review.split.interest': 'Inyungu ubucuruzi bwishyura',
+    'admin.review.split.investor_return': "Inyungu y'umushoramari",
+    'admin.review.split.spread': 'Inyungu ya Rozine',
+    'admin.review.split.platform_fee': 'Amafaranga ya serivisi 2%',
+    'admin.review.split.payout': 'Ubucuruzi buhabwa',
+    'admin.review.split.rate_value': '{amount} ({rate}% rimwe)',
+    'admin.review.split.spread_value': '{amount} (amanota {points})',
     'admin.review.capacity_title': "Ubushobozi bukoreshwa n'uku gukusanya",
     'admin.review.capacity_approved': 'Ubushobozi bwemejwe {amount}',
     'admin.review.capacity_other': '{amount} z’izindi nguzanyo',
@@ -4963,8 +4978,8 @@ const rw: Catalog = {
     'auditor.availability.home_paused':
         'Kanda wongere wakire amagenzura yihuse',
     'auditor.availability.toggle': 'Kwakira amagenzura',
-    'auditor.home.nearby_one': 'Igenzura ryihuse 1 mu turere twawe',
-    'auditor.home.nearby_other': 'Amagenzura yihuse {count} mu turere twawe',
+    'auditor.home.nearby_one': 'Igenzura 1 mu turere twawe',
+    'auditor.home.nearby_other': 'Amagenzura {count} mu turere twawe',
     'auditor.home.nearby_sub': 'Muri {districts} · uwemeye mbere afata dosiye',
     'auditor.home.in_progress': 'Birakorwa',
     'auditor.job.step_of': 'Intambwe {step} kuri {steps}',
@@ -5002,6 +5017,9 @@ const rw: Catalog = {
     'auditor.jobs.sector_unavailable': 'Urwego ntirubonetse',
     'auditor.jobs.kind_monthly': 'Isura rya buri kwezi',
     'auditor.jobs.kind_flash': 'Igenzura ryihuse',
+    'auditor.jobs.kind_statement_review': 'Isuzuma ry’inyandiko',
+    'auditor.jobs.statement_review_sub':
+        'Gereranya inyandiko z’ubucuruzi n’ibitabo byabwo. Nta gusura aho bukorera.',
     'auditor.jobs.show_more': 'Erekana ibindi',
     'auditor.jobs.conflicts_link': 'Inyungu wagaragaje →',
     'auditor.jobs.page_empty':
@@ -5163,6 +5181,8 @@ const rw: Catalog = {
     'auditor.visit.no_access.not_found': 'Ubucuruzi ntibuba kuri iyi aderesi',
     'auditor.visit.no_access.note': 'Ibyabaye (birakenewe)',
     'auditor.sites.title': 'Aho ubucuruzi buherereye ku ikarita',
+    'auditor.sites.desk_note':
+        'Iri ni isuzuma ry’inyandiko. Shyira ahantu ku ikarita gusa niba ugiyeyo: bikoresha aho telefone iri.',
     'auditor.sites.intro':
         'Shyira ikimenyetso kuri buri hantu uhari. Gikoresha GPS ya telefoni iyi ako kanya kandi nticyimurwa nyuma; abashoramari babona gusa ibyo ubucuruzi buhisemo.',
     'auditor.sites.none':
@@ -6369,8 +6389,6 @@ const rw: Catalog = {
     'investor.cart.checkout': 'Ishyura',
     'investor.cart.checkout_note':
         'Ishyura igitebo cyose icyarimwe hepfo, cyangwa ufungure amahirwe imwe uyishyure yonyine.',
-    'investor.cart.before_charge':
-        'Amafaranga usubizwa ni mbere yo gukuraho igiciro ku nyungu. Buri kwishyura kwerekana amafaranga nyayo.',
     'investor.cart.whole.band_title': 'IGICIRO KU NYUNGU',
     'investor.cart.whole.band_next': '{amount} yiyongereye ifungura {rate}',
     'investor.cart.whole.band_top':
@@ -6616,7 +6634,7 @@ const rw: Catalog = {
     'investor.deal.unit_times_other': '{price} × impapuro {count}',
     'investor.deal.expected_return': 'Inyungu iteganyijwe',
     'investor.deal.fee_at_checkout': 'Bigaragazwa mu kwishyura',
-    'investor.deal.get_back_before_fee': 'Ayo usubizwa, mbere y’ikiguzi',
+    'investor.deal.get_back': 'Ayo usubizwa',
     'investor.deal.total_at_maturity': 'Byose byishyurwa ku iherezo',
     'investor.deal.fewer_notes': 'Urupapuro rumwe ruke',
     'investor.deal.more_notes': 'Urupapuro rumwe rwiyongereye',
@@ -6635,6 +6653,8 @@ const rw: Catalog = {
     'investor.plus.fee_rate': '{rate}% ({tier})',
     'investor.plus.fee_note':
         'Akatwa ku nyungu zawe gusa, ntabwo akatwa ku gishoro cyawe. Iki gipimo ntigihinduka kuri uru rupapuro.',
+    'investor.plus.no_fee':
+        'Nta mafaranga akurwa ku nyungu zawe: uhabwa {rate}% yose.',
     'investor.plus.tier.none': 'Nta mafaranga',
     'investor.plus.tier.standard': 'Isanzwe',
     'investor.plus.tier.bronze': 'Umuringa',
@@ -7954,6 +7974,8 @@ const rw: Catalog = {
     'investor.profile.automation.budget': "Ingengo y'imari ya buri kwezi (RWF)",
     'investor.profile.automation.budget_help':
         'Amafaranga make uteganya gushora buri kwezi. Ntabwo bigabanya ishoramari: ibiri mu ikofi nkuru byose birashorwa. Guhera ku itariki {day} turakwibutsa niba atageze.',
+    'investor.profile.automation.budget_zero':
+        'Ingengo y’imari ya 0 bivuze ko tutazakwibutsa. Amafaranga yose ari mu gikapu cyawe cy’ibanze akomeza gushorwa igihe ishoramari ryikora rifunguye.',
     'investor.profile.automation.institution_minimum':
         'Ikigo gitanga nibura {amount} buri kwezi igihe Auto-Deploy ikora. Wiyemeje {committed} wiyandikisha.',
     'investor.profile.automation.style': 'Uburyo bwo gushora',
@@ -9105,6 +9127,8 @@ const rw: Catalog = {
     'investor.wallet.c3.intent.succeeded': 'Byashyizwe kuri konti',
     'investor.wallet.c3.intent.failed':
         'Ntibyakunze — nta cyashyizwe kuri konti',
+    'investor.wallet.c3.intent.failed_next':
+        'Uwatanze serivisi yabyanze kandi nta kintu cyakuweho. Ongera ugerageze, cyangwa ukoreshe ubundi buryo. Niba bikomeje, andikira support@rozine.rw.',
     'investor.wallet.c3.entry.deposit_in': 'Kubitsa · {counterparty}',
     'investor.wallet.c3.entry.deposit_out': 'Kohereza kuri {counterparty}',
     'investor.wallet.c3.entry.hold': 'Afashwe kuri {name}',
@@ -9158,6 +9182,8 @@ const rw: Catalog = {
     'investor.wallet.c3.withdrawal.succeeded': 'Byoherejwe',
     'investor.wallet.c3.withdrawal.failed':
         'Ntibyakunze — byagarutse mu gikapu cyawe',
+    'investor.wallet.c3.withdrawal.failed_next':
+        'Uwatanze serivisi ntiyashoboye kuyohereza, none yagarutse mu mafaranga ushobora gukoresha. Reba konti yawe yo kwakiriraho wongere ugerageze, cyangwa andikira support@rozine.rw.',
     'investor.wallet.c3.withdrawal_waiting':
         'Byabikiwe uku kubikuza kugeza utanga serivisi abyemeje. Hagati aho ntibiba mu yo ushobora gukoresha.',
     'investor.wallet.c3.settled_receipt.WITHDRAWAL_PAID':
@@ -9814,6 +9840,9 @@ const rw: Catalog = {
         'Amafaranga yashyizwe kuri konti',
     'investor.notices.wallet.deposit_received.body':
         '{amount} ubu ari mu gikapu cyawe.',
+    'investor.notices.wallet.deposit_failed.title': 'Kubitsa ntibyagenze',
+    'investor.notices.wallet.deposit_failed.body':
+        'Kubitsa {amount} ntibyagenze: nta mafaranga yongewe cyangwa yakuweho. Ongera ugerageze, cyangwa ukoreshe ubundi buryo. Niba bikomeje kunanirana, andikira support@rozine.rw.',
     'investor.notices.wallet.withdrawal_sent.title': 'Ibyabikujwe byoherejwe',
     'investor.notices.wallet.withdrawal_sent.body':
         '{amount} byoherejwe kuri {account}.',
@@ -9974,6 +10003,8 @@ const rw: Catalog = {
     'investor.primary.status.cancelled': 'Byahagaritswe — byasubijwe',
     'investor.primary.status.expired': 'Ntibyuzuye — byasubijwe',
     'investor.primary.status.failed_closing': 'Byafunzwe — byasubijwe',
+    'investor.primary.status_body.confirmed_cooling':
+        'Gukusanya amafaranga biracyakomeje. Ushobora gukuraho iki cyemezo ugasubizwa amafaranga yose kugeza {until}, igihe amasaha 12 yo kwisubiraho arangirira, na nyuma yaho mu gihe gukusanya bitarageza kuri 100%. Niba gukusanya bitageze ku ntego, amafaranga yawe asubira mu gikapu cyawe.',
     'investor.primary.status_body.confirmed':
         'Gukusanya amafaranga biracyakomeje. Ushobora gukuraho iki cyemezo ugasubizwa amafaranga yose kugeza igihe gukusanya bigeze kuri 100%. Niba gukusanya bitageze ku ntego, amafaranga yawe asubira mu gikapu cyawe.',
     'investor.primary.status_body.awaiting_disbursement':
@@ -10786,6 +10817,12 @@ const rw: Catalog = {
     'admin.adoption.reached_hidden':
         "Abashoramari babikoreshaga muri {month} ni bake cyane ku buryo hatagaragazwa abageze ku ngengo y'imari yabo.",
     'admin.adoption.weekly': 'Igice kibikoresha, buri cyumweru',
+    'admin.adoption.to_date': '{month} (kugeza ubu)',
+    'admin.adoption.dash':
+        '— icyo gihe abashoramari bari munsi ya {count}, bityo birahishwe.',
+    'admin.adoption.trend_hidden':
+        'Abashoramari baracyari munsi ya {count}, nta cyerekezo cyo kwerekana kiraboneka.',
+    'admin.adoption.trend_empty': 'Nta muntu urarifungura.',
     'admin.adoption.monthly': 'Igice kibikoresha, buri kwezi',
     'admin.primary.empty_title': 'Nta bukusanyamari buri gukorwa',
     'admin.primary.empty_body':

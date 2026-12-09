@@ -44,7 +44,14 @@ class RoleApplicationController extends Controller
         $userId = (int) $request->user()?->getAuthIdentifier();
         $standing = $applications->standing($userId);
         // An approved institution leaves the person an Investor, so the approval itself closes this page.
-        if (array_intersect(['business', 'auditor'], $standing['roles']) !== [] || $standing['status'] === 'approved') {
+        $held = array_values(array_intersect(['business', 'auditor'], $standing['roles']))[0] ?? null;
+        if ($held !== null || $standing['status'] === 'approved') {
+            // Never bounce back without a word (QA #956): say why this account can't apply for another role.
+            if ($held !== null) {
+                $label = ['business' => __('a Business representative'), 'auditor' => __('an Audit Partner')][$held];
+                Inertia::flash('toast', ['type' => 'info', 'message' => __('You are :role. An account holds one role at a time, so it can\'t apply for another. Contact support@rozine.rw to change roles.', ['role' => $label])]);
+            }
+
             return redirect()->route('dashboard');
         }
         if (! in_array($standing['kyc'], ['submitted', 'approved'], true)) {

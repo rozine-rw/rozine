@@ -42,6 +42,33 @@ afterEach(() => {
 });
 
 describe('Commitment', () => {
+    it('shows no fee row on a commitment priced without an earnings fee (QA #1055)', () => {
+        const base = props();
+        const commitment = base.commitment;
+
+        if (commitment === null) {
+            throw new Error('The confirmed fixture has a commitment.');
+        }
+
+        commitment.terms = {
+            ...commitment.terms,
+            earnings_fee: {
+                ...commitment.terms.earnings_fee,
+                tier: 'none',
+                rate_bps: 0,
+            },
+        };
+        render(<InvestorCommitment {...base} />);
+
+        expect(document.body).not.toHaveTextContent('Fee on earnings');
+        expect(document.body).not.toHaveTextContent(
+            'Charged on your return only',
+        );
+        expect(document.body).toHaveTextContent(
+            'No fee on your earnings: you receive the full 13.5%.',
+        );
+    });
+
     it('shows a confirmed commitment with its units, undated rights, terms and receipt', () => {
         render(<InvestorCommitment {...props()} />);
 
@@ -91,6 +118,30 @@ describe('Commitment', () => {
         expect(
             screen.queryByRole('link', { name: 'View holding' }),
         ).not.toBeInTheDocument();
+    });
+
+    it('says when the 12-hour cooling-off ends while it runs (QA #1055, INV-R08)', () => {
+        const page = props();
+        const until = new Date(Date.now() + 6 * 3600 * 1000);
+
+        page.commitment!.cooling_off_until = until.toISOString();
+        render(<InvestorCommitment {...page} />);
+
+        expect(document.body).toHaveTextContent(
+            'the end of its 12-hour cooling-off',
+        );
+        expect(document.body).not.toHaveTextContent(
+            'for a full refund until the raise reaches 100%',
+        );
+    });
+
+    it('drops the cooling-off line once it has ended', () => {
+        const page = props();
+
+        page.commitment!.cooling_off_until = null;
+        render(<InvestorCommitment {...page} />);
+
+        expect(document.body).not.toHaveTextContent('cooling-off');
     });
 
     it('names the disclosure by its date rather than its id (#593)', () => {

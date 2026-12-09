@@ -1077,7 +1077,13 @@ const fr: Catalog = {
     'business.academy.sending': 'Envoi…',
     'business.academy.result.passed': 'Réussi avec {score} sur {total}.',
     'business.academy.result.waiting':
-        'Non réussi : {score} sur {total}. Le test rouvre le {date} avec de nouvelles questions.',
+        'Non réussi : {score} sur {total}. Le test rouvre le {date} CAT avec de nouvelles questions.',
+    'business.academy.missed.title': {
+        one: 'Vous avez manqué {count} question. Révisez-la avant votre prochain essai :',
+        other: 'Vous avez manqué {count} questions. Révisez-les avant votre prochain essai :',
+    },
+    'business.academy.missed.help':
+        'Les réponses se trouvent dans les fiches ci-dessous. Le prochain test tire à nouveau ses questions.',
     'business.academy.result.open':
         'Non réussi : {score} sur {total}. Votre prochain test est prêt ci-dessous.',
     'business.academy.note.passed':
@@ -2817,6 +2823,7 @@ const fr: Catalog = {
         'Le service verse à un détenteur sa part d’un remboursement',
     'admin.messaging.trigger.wallet.deposit_received':
         'Le prestataire confirme un dépôt',
+    'admin.messaging.trigger.wallet.deposit_failed': 'Un dépôt n’aboutit pas',
     'admin.messaging.trigger.wallet.withdrawal_sent': 'Un retrait est versé',
     'admin.messaging.trigger.wallet.withdrawal_returned':
         'Un retrait revient dans le portefeuille',
@@ -3918,8 +3925,16 @@ const fr: Catalog = {
     'admin.review.rating_score': '· {score} / 5',
     'admin.review.term': 'Durée',
     'admin.review.term_months': '{count} mois',
-    'admin.review.yield': 'Rendement investisseur',
+    'admin.review.yield': 'Taux de l’entreprise',
     'admin.review.yield_value': '{rate} % fixe',
+    'admin.review.split.title': 'Répartition du taux',
+    'admin.review.split.interest': 'Intérêts payés par l’entreprise',
+    'admin.review.split.investor_return': 'Rendement investisseur',
+    'admin.review.split.spread': 'Marge de Rozine',
+    'admin.review.split.platform_fee': 'Frais de plateforme de 2 %',
+    'admin.review.split.payout': 'L’entreprise reçoit',
+    'admin.review.split.rate_value': '{amount} ({rate} % fixe)',
+    'admin.review.split.spread_value': '{amount} ({points} points)',
     'admin.review.capacity_title': 'Capacité utilisée par cette levée',
     'admin.review.capacity_approved': 'Capacité approuvée {amount}',
     'admin.review.capacity_other': '{amount} d’autres prêts',
@@ -4989,8 +5004,8 @@ const fr: Catalog = {
     'auditor.availability.home_paused':
         'Touchez pour accepter à nouveau les audits flash',
     'auditor.availability.toggle': 'Accepter des audits',
-    'auditor.home.nearby_one': '1 audit flash dans vos districts',
-    'auditor.home.nearby_other': '{count} audits flash dans vos districts',
+    'auditor.home.nearby_one': '1 audit dans vos districts',
+    'auditor.home.nearby_other': '{count} audits dans vos districts',
     'auditor.home.nearby_sub':
         'À {districts} · le premier à accepter verrouille le dossier',
     'auditor.home.in_progress': 'En cours',
@@ -5029,6 +5044,9 @@ const fr: Catalog = {
     'auditor.jobs.sector_unavailable': 'Secteur indisponible',
     'auditor.jobs.kind_monthly': 'Visite mensuelle',
     'auditor.jobs.kind_flash': 'Audit flash',
+    'auditor.jobs.kind_statement_review': 'Revue des relevés',
+    'auditor.jobs.statement_review_sub':
+        'Vérifiez les relevés de l’entreprise par rapport à ses registres. Aucune visite sur place.',
     'auditor.jobs.show_more': 'Afficher plus',
     'auditor.jobs.conflicts_link': 'Vos conflits déclarés →',
     'auditor.jobs.page_empty':
@@ -5194,6 +5212,8 @@ const fr: Catalog = {
         "L'entreprise n'est pas à cette adresse",
     'auditor.visit.no_access.note': "Ce qui s'est passé (obligatoire)",
     'auditor.sites.title': 'Sites de l’entreprise sur la carte',
+    'auditor.sites.desk_note':
+        'Il s’agit d’une revue sur pièces. N’épinglez un site que si vous vous y rendez : l’épingle utilise la position du téléphone.',
     'auditor.sites.intro':
         'Épinglez chaque site sur place. L’épingle utilise le GPS en direct de ce téléphone et ne peut plus être déplacée ; les investisseurs ne voient que ce que l’entreprise choisit.',
     'auditor.sites.none':
@@ -5705,7 +5725,7 @@ const fr: Catalog = {
         'Vous déclarez votre indépendance en acceptant votre première mission dans une entreprise. Vos déclarations s’affichent ici.',
     'auditor.independence.title': 'Indépendance vis-à-vis de {business}',
     'auditor.independence.lead':
-        'Avant votre première mission dans une entreprise, indiquez vos éventuels liens avec elle. Cela prend une minute et tient dans le délai Flash.',
+        'Avant votre première mission auprès d’une entreprise, déclarez tout lien avec elle. Cela prend une minute.',
     'auditor.independence.confirm_title_lead':
         'Vous avez déjà déclaré votre indépendance ici.',
     'auditor.independence.confirm_lead':
@@ -6388,8 +6408,6 @@ const fr: Catalog = {
     'investor.cart.checkout': 'Payer',
     'investor.cart.checkout_note':
         'Payez tout le panier en une fois ci-dessous, ou ouvrez une offre pour la payer seule.',
-    'investor.cart.before_charge':
-        'Le montant récupéré est avant les frais sur les gains. Chaque paiement indique le montant exact.',
     'investor.cart.whole.band_title': 'FRAIS SUR LES GAINS',
     'investor.cart.whole.band_next': '{amount} de plus débloque {rate}',
     'investor.cart.whole.band_top': 'Vous êtes au palier de frais le plus bas.',
@@ -6633,7 +6651,7 @@ const fr: Catalog = {
     'investor.deal.unit_times_other': '{price} × {count} titres',
     'investor.deal.expected_return': 'Rendement attendu',
     'investor.deal.fee_at_checkout': 'Indiqués au paiement',
-    'investor.deal.get_back_before_fee': 'Montant récupéré, avant les frais',
+    'investor.deal.get_back': 'Montant récupéré',
     'investor.deal.total_at_maturity': "Total remboursé à l'échéance",
     'investor.deal.fewer_notes': 'Un titre de moins',
     'investor.deal.more_notes': 'Un titre de plus',
@@ -6650,6 +6668,8 @@ const fr: Catalog = {
     'investor.plus.fee_rate': '{rate} % ({tier})',
     'investor.plus.fee_note':
         'Prélevés uniquement sur votre rendement, jamais sur votre capital. Ce taux est fixé pour ce titre.',
+    'investor.plus.no_fee':
+        'Aucun frais sur vos gains : vous recevez la totalité des {rate} %.',
     'investor.plus.tier.none': 'Sans frais',
     'investor.plus.tier.standard': 'Standard',
     'investor.plus.tier.bronze': 'Bronze',
@@ -7980,6 +8000,8 @@ const fr: Catalog = {
     'investor.profile.automation.budget': 'Budget mensuel (RWF)',
     'investor.profile.automation.budget_help':
         "Le minimum que vous prévoyez d'investir chaque mois. Il ne limite jamais l'investissement : tout votre portefeuille principal est investi. À partir du {day}, nous vous le rappelons s'il manque.",
+    'investor.profile.automation.budget_zero':
+        "Avec un budget de 0, nous ne vous rappelons jamais rien. Tout l'argent de votre portefeuille principal reste investi tant que l'investissement automatique est activé.",
     'investor.profile.automation.institution_minimum':
         "Une institution distribue au moins {amount} par mois tant qu'Auto-Deploy est activé. Vous vous êtes engagé à {committed} à l'inscription.",
     'investor.profile.automation.style': "Style d'investissement",
@@ -9138,6 +9160,8 @@ const fr: Catalog = {
         'Pas encore confirmé — nous vérifions auprès du prestataire',
     'investor.wallet.c3.intent.succeeded': 'Crédité',
     'investor.wallet.c3.intent.failed': "Non abouti — rien n'a été crédité",
+    'investor.wallet.c3.intent.failed_next':
+        "Le prestataire l'a refusé et rien n'a été prélevé. Réessayez ou utilisez un autre moyen. Si l'échec persiste, contactez support@rozine.rw.",
     'investor.wallet.c3.entry.deposit_in': 'Dépôt · {counterparty}',
     'investor.wallet.c3.entry.deposit_out': 'Virement vers {counterparty}',
     'investor.wallet.c3.entry.hold': 'Réservé pour {name}',
@@ -9191,6 +9215,8 @@ const fr: Catalog = {
     'investor.wallet.c3.withdrawal.succeeded': 'Versé',
     'investor.wallet.c3.withdrawal.failed':
         "N'a pas abouti — remboursé dans votre portefeuille",
+    'investor.wallet.c3.withdrawal.failed_next':
+        "Le prestataire n'a pas pu le verser : le montant est de nouveau disponible. Vérifiez votre compte de versement et réessayez, ou contactez support@rozine.rw.",
     'investor.wallet.c3.withdrawal_waiting':
         "Réservé pour ce retrait jusqu'à la confirmation du prestataire. Il reste hors de votre solde disponible en attendant.",
     'investor.wallet.c3.settled_receipt.WITHDRAWAL_PAID': 'Reçu de versement',
@@ -9854,6 +9880,9 @@ const fr: Catalog = {
     'investor.notices.wallet.deposit_received.title': 'Dépôt reçu',
     'investor.notices.wallet.deposit_received.body':
         '{amount} est maintenant dans votre portefeuille.',
+    'investor.notices.wallet.deposit_failed.title': "Le dépôt n'a pas abouti",
+    'investor.notices.wallet.deposit_failed.body':
+        "Votre dépôt de {amount} n'a pas abouti : rien n'a été crédité ni prélevé. Réessayez ou utilisez un autre moyen. Si l'échec persiste, contactez support@rozine.rw.",
     'investor.notices.wallet.withdrawal_sent.title': 'Retrait envoyé',
     'investor.notices.wallet.withdrawal_sent.body':
         '{amount} a été envoyé vers {account}.',
@@ -10015,6 +10044,8 @@ const fr: Catalog = {
     'investor.primary.status.cancelled': 'Annulé — remboursé',
     'investor.primary.status.expired': 'Non rempli — remboursé',
     'investor.primary.status.failed_closing': 'Clôturé — remboursé',
+    'investor.primary.status_body.confirmed_cooling':
+        'La levée est toujours ouverte. Vous pouvez retirer cet engagement avec un remboursement intégral jusqu’au {until}, fin de son délai de réflexion de 12 heures, puis tant que la levée n’a pas atteint 100 %. Si la levée n’aboutit pas, votre argent revient dans votre portefeuille.',
     'investor.primary.status_body.confirmed':
         'La levée est toujours ouverte. Vous pouvez retirer cet engagement avec un remboursement intégral tant que la levée n’a pas atteint 100 %. Si la levée n’aboutit pas, votre argent revient dans votre portefeuille.',
     'investor.primary.status_body.awaiting_disbursement':
@@ -10830,6 +10861,12 @@ const fr: Catalog = {
     'admin.adoption.reached_hidden':
         "Trop peu d'investisseurs l'avaient activé en {month} pour indiquer qui a atteint son budget.",
     'admin.adoption.weekly': "Part l'ayant activé, par semaine",
+    'admin.adoption.to_date': '{month} (à ce jour)',
+    'admin.adoption.dash':
+        '— moins de {count} investisseurs à ce moment, donc masqué.',
+    'admin.adoption.trend_hidden':
+        "Moins de {count} investisseurs pour l'instant, donc pas encore de tendance à afficher.",
+    'admin.adoption.trend_empty': "Personne ne l'a encore activé.",
     'admin.adoption.monthly': "Part l'ayant activé, par mois",
     'admin.primary.empty_title': 'Aucune levée en cours',
     'admin.primary.empty_body':

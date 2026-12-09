@@ -114,6 +114,16 @@ it('searches recipients, kinds and categories, and pages to older receipts and b
         ->and(app(PartyNotices::class)->deliveries(null, $history[1]['id'], 10))->toBe(array_slice($history, 2));
 });
 
+it('names the person, not a business that shares their party, on an in-app notice (QA #897)', function (): void {
+    $person = User::factory()->create(['name' => 'QA Investor', 'party_id' => Party::factory()]);
+    BusinessProfile::factory()->create(['entity_party_id' => $person->party_id, 'profile' => ['name' => 'QA Sole Trader Ltd', 'company_code' => null,
+        'industry' => 'retail', 'district' => 'Gasabo', 'established_year' => 2020]]);
+    DB::transaction(fn () => app(PartyNotices::class)->record((string) $person->party_id, PartyNoticeKind::PasswordChanged, [], 'messaging-sole-trader'));
+
+    $inApp = array_values(array_filter(app(PartyNotices::class)->deliveries('qa investor', null, 10), fn (array $row): bool => $row['channel'] === 'in_app'));
+    expect($inApp)->toHaveCount(1)->and($inApp[0])->toMatchArray(['recipient' => 'QA Investor', 'recipient_kind' => 'person']);
+});
+
 it('opens older receipts after fifty, keeping the search', function (): void {
     $notices = app(PartyNotices::class);
     foreach (range(1, 48) as $index) {

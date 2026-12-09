@@ -1641,6 +1641,25 @@ describe('Verification submission', () => {
         expect(screen.queryByText('Tap to replace')).not.toBeInTheDocument();
     });
 
+    it('shows every missing item at once, and drops an error once its answer changes (QA #747)', async () => {
+        const user = userEvent.setup();
+        inertia.errors = {
+            id_number: 'Enter the 16-digit number on the card.',
+            id_front:
+                'Upload both sides of your ID, or the passport photo page.',
+        };
+        render(<InvestorVerification {...live(documentFixture, {})} />);
+
+        expect(screen.getByRole('alert')).toHaveTextContent(
+            'Enter the 16-digit number on the card. Upload both sides of your ID, or the passport photo page.',
+        );
+
+        await user.click(screen.getByRole('radio', { name: 'Passport' }));
+
+        // The number's error goes with the type, and the front already on file answers a passport.
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+
     it('stops showing the missing-photo error once both sides are uploaded', () => {
         const missing =
             'Upload both sides of your ID, or the passport photo page.';

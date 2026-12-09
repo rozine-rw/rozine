@@ -1807,6 +1807,8 @@ export type Commitment = {
     confirmation: Receipt;
     refund: Receipt | null;
     holding: { id: string; link: RouteLink } | null;
+    /** The end of its 12-hour cooling-off (BRS v4.1 INV-R08); withdrawable until then at any fill. */
+    cooling_off_until?: string | null;
     allowed_actions: 'primary.cancel'[];
     actions: { cancel: RouteAction | null };
     link: RouteLink;
@@ -1848,6 +1850,7 @@ export type InvestorNotice = {
     read_action: RouteAction | null;
 } & (
     | { kind: 'wallet.deposit_received'; facts: Money }
+    | { kind: 'wallet.deposit_failed'; facts: Money }
     | {
           kind: 'wallet.payout_received';
           facts: Money & {

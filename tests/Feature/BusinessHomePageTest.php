@@ -245,6 +245,13 @@ it('starts a raise where the mandate allows it, and resumes an open draft', func
         ->and($fresh['today'])->toBe([]);
 });
 
+it('says a draft waits on more verified months once some are verified, not on verification (QA #1001)', function (): void {
+    $fixture = QuoteFixture::make(historyMonths: 1);
+
+    $today = ($this->props)($fixture['audit']['authority']['users'][0], $fixture['audit']['business'])['today'];
+    expect(array_column($today, 'code', 'kind'))->toMatchArray(['application_blocked' => 'VERIFIED_HISTORY_INSUFFICIENT']);
+});
+
 it('asks a signatory still to sign a half-signed draft, and tells the rest of the mandate who it waits for', function (): void {
     $fixture = QuoteFixture::ready(2);
     $business = $fixture['audit']['business'];

@@ -41,7 +41,7 @@ function Shares<K extends string>({
                             <span className="text-rz-ink">
                                 {label(share.key)}
                             </span>
-                            <div className="bg-rz-line mt-1 h-1.5 rounded-full">
+                            <div className="mt-1 h-1.5 rounded-full bg-rz-divider">
                                 <div
                                     className="h-1.5 rounded-full bg-[#1e3aff] dark:bg-[#3d57ff]"
                                     style={{ width: `${share.pct}%` }}
@@ -58,40 +58,82 @@ function Shares<K extends string>({
     );
 }
 
-/** The share with it on over time; a point hidden while too few investors existed shows a dash. */
-function Trend({ points, title }: { points: AdoptionPoint[]; title: string }) {
-    const { locale } = useTranslation();
-    const date = new Intl.DateTimeFormat(locale, {
-        day: 'numeric',
-        month: 'short',
-        timeZone: 'Africa/Kigali',
-    });
+/**
+ * The share with it on over time; a point hidden while too few investors existed shows a dash, and
+ * the chart says so. A month series names each month once, the current one "to date" (QA #957).
+ */
+function Trend({
+    points,
+    title,
+    monthly = false,
+    minGroup,
+}: {
+    points: AdoptionPoint[];
+    title: string;
+    monthly?: boolean;
+    minGroup: number;
+}) {
+    const { t, locale } = useTranslation();
+    const date = new Intl.DateTimeFormat(
+        locale,
+        monthly
+            ? { month: 'short', timeZone: 'Africa/Kigali' }
+            : { day: 'numeric', month: 'short', timeZone: 'Africa/Kigali' },
+    );
+    const label = (point: AdoptionPoint, index: number) => {
+        const when = date.format(new Date(point.at));
+
+        return monthly && index === points.length - 1
+            ? t('admin.adoption.to_date', { month: when })
+            : when;
+    };
+    const hidden = points.some((point) => point.on_pct === null);
+    const anyOn = points.some((point) => Number(point.on_pct ?? 0) > 0);
 
     return (
         <div>
             <h3 className="mb-2 text-[12px] font-semibold text-rz-muted">
                 {title}
             </h3>
-            <div className="flex h-[120px] items-end gap-2">
-                {points.map((point) => (
-                    <div
-                        key={point.at}
-                        data-testid="adoption-bar"
-                        className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1"
-                    >
-                        <span className="text-[9px] font-bold text-rz-ink">
-                            {point.on_pct === null ? '—' : `${point.on_pct}%`}
-                        </span>
-                        <div
-                            className="w-full rounded-t-md bg-[#1d9e75]"
-                            style={{ height: `${Number(point.on_pct ?? 0)}%` }}
-                        />
-                        <span className="text-[9.5px] whitespace-nowrap text-rz-muted">
-                            {date.format(new Date(point.at))}
-                        </span>
+            {anyOn ? (
+                <>
+                    <div className="flex h-[120px] items-end gap-2">
+                        {points.map((point, index) => (
+                            <div
+                                key={point.at}
+                                data-testid="adoption-bar"
+                                className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1"
+                            >
+                                <span className="text-[9px] font-bold text-rz-ink">
+                                    {point.on_pct === null
+                                        ? '—'
+                                        : `${point.on_pct}%`}
+                                </span>
+                                <div
+                                    className="w-full rounded-t-md bg-[#1d9e75]"
+                                    style={{
+                                        height: `${Number(point.on_pct ?? 0)}%`,
+                                    }}
+                                />
+                                <span className="text-[9.5px] whitespace-nowrap text-rz-muted">
+                                    {label(point, index)}
+                                </span>
+                            </div>
+                        ))}
                     </div>
-                ))}
-            </div>
+                    {hidden && (
+                        <p className="mt-2 text-[11px] text-rz-muted">
+                            {t('admin.adoption.dash', { count: minGroup })}
+                        </p>
+                    )}
+                </>
+            ) : (
+                <p className="border-rz-line rounded-xl border border-dashed px-3 py-4 text-[12px] text-rz-muted">
+                    {points.every((point) => point.on_pct === null)
+                        ? t('admin.adoption.trend_hidden', { count: minGroup })
+                        : t('admin.adoption.trend_empty')}
+                </p>
+            )}
         </div>
     );
 }
@@ -204,7 +246,7 @@ export function AutomaticAdoptionPanel({
                             'rounded-full border px-3 py-1 text-[12px] font-semibold',
                             index === selected
                                 ? 'border-[#1e3aff] bg-[#1e3aff] text-white'
-                                : 'border-rz-line text-rz-ink',
+                                : 'border-rz-border text-rz-ink',
                         )}
                     >
                         {t(`admin.adoption.group.${each.key}`)}
@@ -220,10 +262,13 @@ export function AutomaticAdoptionPanel({
                 <Trend
                     points={adoption.weekly}
                     title={t('admin.adoption.weekly')}
+                    minGroup={adoption.min_group}
                 />
                 <Trend
                     points={adoption.monthly}
                     title={t('admin.adoption.monthly')}
+                    monthly
+                    minGroup={adoption.min_group}
                 />
             </div>
         </Panel>

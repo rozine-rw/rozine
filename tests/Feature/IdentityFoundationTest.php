@@ -69,7 +69,7 @@ it('does not create a Party when registration validation fails', function (): vo
         'email' => 'not-an-email',
         'password' => 'password',
         'password_confirmation' => 'different',
-    ])->assertSessionHasErrors(['email', 'password']);
+    ])->assertSessionHasErrors(['email', 'password_confirmation' => "The passwords don't match."])->assertSessionDoesntHaveErrors('password');
 
     $this->assertDatabaseCount('parties', 0);
     $this->assertDatabaseCount('users', 0);

@@ -349,7 +349,7 @@ describe('Profile', () => {
         ).toBeInTheDocument();
         expect(screen.getByRole('switch')).toBeChecked();
         expect(screen.getByLabelText('Monthly budget (RWF)')).toHaveValue(
-            '100000',
+            '100,000',
         );
         expect(screen.getByRole('radio', { name: /Balanced/u })).toBeChecked();
         expect(
@@ -370,6 +370,9 @@ describe('Profile', () => {
             screen.getByLabelText('Monthly budget (RWF)'),
             '250,000',
         );
+        expect(screen.getByLabelText('Monthly budget (RWF)')).toHaveValue(
+            '250,000',
+        );
         await user.click(screen.getByRole('switch'));
         inertia.succeed = true;
         await user.click(screen.getByRole('button', { name: 'Save settings' }));
@@ -387,6 +390,27 @@ describe('Profile', () => {
         expect(screen.getByRole('status')).toHaveTextContent(
             'Your settings apply to the next commitment',
         );
+    });
+
+    it('shows no money-back view while switched off, and says what a zero budget means (QA #953)', async () => {
+        const user = userEvent.setup();
+        const off = structuredClone(automationFixture);
+        off.props.automation.settings.enabled = false;
+        render(<InvestorProfile {...profile(off)} />);
+
+        expect(screen.queryByText('Get my money back')).not.toBeInTheDocument();
+        expect(
+            screen.queryByText(/we never remind you/u),
+        ).not.toBeInTheDocument();
+
+        await user.clear(screen.getByLabelText('Monthly budget (RWF)'));
+        await user.type(screen.getByLabelText('Monthly budget (RWF)'), '0');
+
+        expect(
+            screen.getByText(
+                'With a budget of 0 we never remind you. Everything in your main wallet is still invested while automatic investing is on.',
+            ),
+        ).toBeInTheDocument();
     });
 
     it('lists standby places on full raises and cancels one without saving the settings', async () => {
