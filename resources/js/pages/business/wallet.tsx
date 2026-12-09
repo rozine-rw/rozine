@@ -39,12 +39,15 @@ function MovementButton({
     label,
     tone,
     arrow,
+    closed,
 }: {
     href: BusinessWalletProps['links']['deposit'];
     active: boolean;
     label: string;
     tone: 'deposit' | 'withdraw';
     arrow: string;
+    /** Not open to this Business: muted with a lock, still opening the panel that says why (QA #638). */
+    closed: boolean;
 }) {
     return (
         <Link
@@ -57,30 +60,59 @@ function MovementButton({
                     ? tone === 'deposit'
                         ? 'border-[#17795a] bg-[#17795a] text-white'
                         : 'border-[#7d420f] bg-[#7d420f] text-white'
-                    : 'border-rz-border bg-rz-surface text-rz-ink',
+                    : closed
+                      ? 'border-dashed border-rz-border bg-rz-page text-rz-muted shadow-none'
+                      : 'border-rz-border bg-rz-surface text-rz-ink',
             )}
         >
-            <svg
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden
-            >
-                <path
-                    d={arrow}
-                    stroke={
-                        active
-                            ? '#fff'
-                            : tone === 'deposit'
-                              ? '#17795a'
-                              : '#b05c1a'
-                    }
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                />
-            </svg>
+            {closed && !active ? (
+                <svg
+                    data-testid="movement-locked"
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    aria-hidden
+                >
+                    <rect
+                        x="5"
+                        y="11"
+                        width="14"
+                        height="9"
+                        rx="2"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                    />
+                    <path
+                        d="M8 11V8a4 4 0 0 1 8 0v3"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                    />
+                </svg>
+            ) : (
+                <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    aria-hidden
+                >
+                    <path
+                        d={arrow}
+                        stroke={
+                            active
+                                ? '#fff'
+                                : tone === 'deposit'
+                                  ? '#17795a'
+                                  : '#b05c1a'
+                        }
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                    />
+                </svg>
+            )}
             {label}
         </Link>
     );
@@ -165,6 +197,11 @@ export default function BusinessWallet(props: BusinessWalletProps) {
                         label={t('business.wallet.deposit.button')}
                         tone="deposit"
                         arrow="M12 4v10M8 11l4 4 4-4M5 20h14"
+                        closed={
+                            !props.allowed_actions.includes(
+                                'business.wallet.deposit',
+                            )
+                        }
                     />
                     <MovementButton
                         href={
@@ -176,6 +213,11 @@ export default function BusinessWallet(props: BusinessWalletProps) {
                         label={t('business.wallet.withdraw.button')}
                         tone="withdraw"
                         arrow="M12 20V10M8 13l4-4 4 4M5 4h14"
+                        closed={
+                            !props.allowed_actions.includes(
+                                'business.wallet.withdraw',
+                            )
+                        }
                     />
                 </div>
                 {kind === 'deposit' && (

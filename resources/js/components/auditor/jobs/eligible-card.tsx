@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { useState } from 'react';
+import { jobKindLabel } from '@/components/auditor/assigned-job-card';
 import { useAgo } from '@/components/auditor/clock';
 import { useAuditorCommands } from '@/components/auditor/commands';
 import { useJobCommands } from '@/components/auditor/job-commands';
@@ -96,14 +97,18 @@ export function EligibleCard({
                     tone={job.kind === 'monthly' ? 'blue' : 'amber'}
                     className="mt-2.5 inline-block"
                 >
-                    {t(`auditor.jobs.kind_${job.kind}`)}
+                    {t(jobKindLabel(job))}
                 </StatusPill>
                 {/* With no raise submitted there are no figures to show, so the card says so instead of three dashes. */}
                 {job.requested === null &&
                 job.dscr === null &&
                 job.term_months === null ? (
                     <p className="mt-3 text-[12px] leading-[1.5] text-rz-secondary">
-                        {t('auditor.file.no_raise')}
+                        {t(
+                            job.purpose === 'statement_review'
+                                ? 'auditor.jobs.statement_review_sub'
+                                : 'auditor.file.no_raise',
+                        )}
                     </p>
                 ) : (
                     <div className="mt-3 flex gap-2">

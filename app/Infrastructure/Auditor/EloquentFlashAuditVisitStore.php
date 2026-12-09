@@ -172,9 +172,12 @@ final readonly class EloquentFlashAuditVisitStore implements FlashAuditVisitStor
     public function earlierAtBusiness(int $userId, int $contextRevision, string $assignmentId): array
     {
         return $this->assignments->read($userId, $contextRevision, $assignmentId, function (array $assignment): array {
+            // A sealed visit's history holds only the visits sealed before it, never a later one (QA #929).
+            $own = FlashAuditVisit::query()->where('assignment_id', $assignment['id'])->value('sealed_at');
             /** @var list<FlashAuditVisit> $visits */
             $visits = FlashAuditVisit::query()->where('business_id', $assignment['business_id'])->where('assignment_id', '!=', $assignment['id'])
-                ->whereNotNull('sealed_at')->orderByDesc('sealed_at')->orderByDesc('id')->limit(10)->get()->all();
+                ->whereNotNull('sealed_at')->when($own !== null, fn ($query) => $query->where('sealed_at', '<', $own))
+                ->orderByDesc('sealed_at')->orderByDesc('id')->limit(10)->get()->all();
             $partners = DB::table('users')->whereIn('id', array_map(fn (FlashAuditVisit $visit): int => $visit->auditor_user_id, $visits))->pluck('name', 'id')->all();
 
             return array_map(fn (FlashAuditVisit $visit): array => ['sealed_at' => $visit->sealed_at?->utc()->format('Y-m-d\TH:i:s\Z') ?? '',

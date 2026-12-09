@@ -705,6 +705,19 @@ describe('Wallet (C3)', () => {
         );
     });
 
+    it('tells the investor what to do next beside a failed deposit (QA #1057)', () => {
+        const props = wallet(failedFixture);
+
+        props.receipt = null;
+        render(<InvestorWallet {...props} />);
+
+        const deposits = screen.getByRole('region', { name: 'Deposits' });
+
+        expect(deposits).toHaveTextContent(
+            'The provider declined it and nothing was taken. Try again, or use another method. If it keeps failing, contact support@rozine.rw.',
+        );
+    });
+
     it('shows a verified failure as not credited', () => {
         render(<InvestorWallet {...wallet(failedFixture)} />);
 

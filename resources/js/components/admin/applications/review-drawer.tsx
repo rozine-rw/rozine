@@ -19,7 +19,7 @@ import {
     capacityText,
 } from '@/components/admin/ui';
 import { useTranslation } from '@/hooks/use-translation';
-import { formatDate, formatRwfShort } from '@/lib/rozine/format';
+import { formatDate, formatRwf, formatRwfShort } from '@/lib/rozine/format';
 import { cn } from '@/lib/utils';
 import type { RouteAction, RouteLink } from '@/types';
 import type {
@@ -45,6 +45,74 @@ const STAGE_TONE: Record<ReviewAction, StageTone> = {
     info: 'purple',
     escalate: 'orange',
 };
+
+/**
+ * What the business rate pays for, in the same figures the Business sees on its offer (QA #1038):
+ * the interest it pays, the investor return at the investor rate, Rozine's spread, the 2% platform
+ * fee and what the Business receives. Staff approving a raise read the investor return here, never
+ * the business rate.
+ */
+function ReturnSplit({
+    split,
+    rate,
+}: {
+    split: NonNullable<C3ApplicationReview['split']>;
+    rate: string;
+}) {
+    const { t } = useTranslation();
+    const points =
+        split.spread_pct ??
+        String(Number(rate) - Number(split.investor_rate_pct));
+    const rows: [string, string][] = [
+        [
+            t('admin.review.split.interest'),
+            t('admin.review.split.rate_value', {
+                amount: formatRwf(split.interest),
+                rate,
+            }),
+        ],
+        [
+            t('admin.review.split.investor_return'),
+            t('admin.review.split.rate_value', {
+                amount: formatRwf(split.investor_return),
+                rate: split.investor_rate_pct,
+            }),
+        ],
+        [
+            t('admin.review.split.spread'),
+            t('admin.review.split.spread_value', {
+                amount: formatRwf(split.spread),
+                points: Number(points),
+            }),
+        ],
+        [t('admin.review.split.platform_fee'), formatRwf(split.platform_fee)],
+        [t('admin.review.split.payout'), formatRwf(split.payout)],
+    ];
+
+    return (
+        <section
+            aria-label={t('admin.review.split.title')}
+            className={cn(TILE, 'mt-3 px-4 py-3.5')}
+        >
+            <h3 className={cn('text-[11px] font-semibold', CAPTION)}>
+                {t('admin.review.split.title')}
+            </h3>
+            <dl className="mt-1.5 divide-y divide-rz-hairline">
+                {rows.map(([label, value]) => (
+                    <div
+                        key={label}
+                        className="flex items-baseline justify-between gap-3 py-1.5 text-[12.5px]"
+                    >
+                        <dt className="text-rz-slate">{label}</dt>
+                        <dd className="text-right font-bold text-rz-ink">
+                            {value}
+                        </dd>
+                    </div>
+                ))}
+            </dl>
+        </section>
+    );
+}
 
 const TILE =
     'rounded-[13px] border border-[#eaeef6] bg-rz-surface dark:border-rz-border';
@@ -286,6 +354,13 @@ export function ReviewDrawer({
                             </dd>
                         </div>
                     </dl>
+
+                    {review.split && (
+                        <ReturnSplit
+                            split={review.split}
+                            rate={review.rate_pct}
+                        />
+                    )}
 
                     <div className={cn(TILE, 'mt-4 px-[17px] py-[15px]')}>
                         <div className="flex items-center justify-between">

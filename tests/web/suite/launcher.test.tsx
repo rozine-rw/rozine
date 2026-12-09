@@ -852,6 +852,37 @@ describe('Asking for Business or Auditor access', () => {
         );
     });
 
+    it('offers no switch to a person who already holds Business, however it was granted (QA #956)', () => {
+        render(
+            <Launcher
+                identity={{
+                    ...ready,
+                    available_roles: ['investor', 'business'],
+                }}
+                role_application={{
+                    kyc: 'approved',
+                    status: 'none',
+                    role: null,
+                    held: 'business',
+                }}
+            />,
+        );
+
+        expect(
+            screen.queryByText(/Switch to this role/u),
+        ).not.toBeInTheDocument();
+        expect(
+            screen.getByText(
+                'An account holds one role at a time, and yours is Business.',
+            ),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByRole('link', {
+                name: 'Apply as an institutional investor →',
+            }),
+        ).not.toBeInTheDocument();
+    });
+
     it('offers the institutional investor application under the apps, and follows it through review (QA #800)', () => {
         const { rerender } = render(
             <Launcher

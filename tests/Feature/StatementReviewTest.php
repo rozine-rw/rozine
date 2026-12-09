@@ -107,6 +107,9 @@ it('takes a new Business through statement review, acceptance and verification w
         ->and($open['reasons'])->toBe([['code' => 'AUDIT_STATEMENT_REVIEW_OPEN', 'field' => 'assignment']])
         ->and(requestReview($fixture)['code'])->toBe('AUDIT_ASSIGNMENT_RESUMED');
 
+    // The partner's Jobs page names it a statement review, not a monthly visit (QA #1001).
+    $offer = $this->actingAs($partner['user'])->get(route('auditor.jobs.index'))->assertOk()->viewData('page')['props']['eligible'][0];
+    expect($offer)->toMatchArray(['id' => $assignment->id, 'kind' => 'monthly', 'purpose' => 'statement_review']);
     Fixture::respond($partner['user'], $assignment);
     $assignment->refresh();
     expect(app(AuditAssignmentStore::class)->get($partner['user']->id, 1, $assignment->id)['period'])->toBeNull()

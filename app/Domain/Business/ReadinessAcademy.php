@@ -23,7 +23,7 @@ use DateTimeImmutable;
  * @phpstan-type Text array{title: string, summary: string, cards: list<array{0: string, 1: string}>, questions: list<array{0: string, 1: list<string>, 2: int}>}
  * @phpstan-type Module array{stage: int, en: Text, rw?: Text, fr?: Text}
  * @phpstan-type Drawn list<array{id: int, question: string, options: list<array{id: int, text: string}>}>
- * @phpstan-type Attempt array{module: string, attempt: int, score: int, passed: bool, submitted_at: string}
+ * @phpstan-type Attempt array{module: string, attempt: int, score: int, passed: bool, submitted_at: string, answers: array<int, int>}
  * @phpstan-type Status array{state: 'passed'|'open'|'waiting', attempts: int, best: int|null, retake_at: string|null}
  */
 final class ReadinessAcademy
@@ -102,6 +102,27 @@ final class ReadinessAcademy
         }
 
         return $correct;
+    }
+
+    /**
+     * The questions an attempt got wrong, in the order answered, so a failed test says what to
+     * revise (QA #638). Only the questions: the answer key stays on the server, as the next test
+     * draws from the same bank.
+     *
+     * @param  Text  $text
+     * @param  array<int, int>  $answers  question id => option id
+     * @return list<string>
+     */
+    public static function missed(array $text, array $answers): array
+    {
+        $missed = [];
+        foreach ($answers as $question => $chosen) {
+            if (isset($text['questions'][$question]) && $text['questions'][$question][2] !== $chosen) {
+                $missed[] = $text['questions'][$question][0];
+            }
+        }
+
+        return $missed;
     }
 
     /** The seed of one attempt's draw. */
