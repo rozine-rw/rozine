@@ -60,10 +60,10 @@ class AuditorJobsController extends Controller
         $working = $record['work']['assignment']['status'] === 'accepted' && $engagement['status'] === 'current';
         $canStart = $working && ($record['application']['status'] ?? null) === 'submitted';
         $report = $canStart ? $reports->handle($userId, $revision, $record['work']['assignment']['id']) : null;
-        // The statements on file open to the partner once the work is theirs; an offer shows none of them.
-        $statementFile = $working ? $statements->handle($userId, $revision, $record['work']['assignment']['id']) : null;
-        // A Flash audit with no audit report to start (no submitted application to bind one to) is worked as an on-site visit.
         $sealed = $record['work']['assignment']['status'] === 'completed';
+        // The statements on file open to the partner once the work is theirs, and stay once it is sealed (QA #929); an offer shows none.
+        $statementFile = $working || $sealed ? $statements->handle($userId, $revision, $record['work']['assignment']['id']) : null;
+        // A Flash audit with no audit report to start (no submitted application to bind one to) is worked as an on-site visit.
         $visit = ($working || $sealed) && $record['work']['assignment']['kind'] === 'flash' && ! $canStart
             ? $visits->handle($userId, $revision, $record['work']['assignment']['id']) : null;
         // Only a sealed on-site visit reopens its completed job; a filed report has its own page.

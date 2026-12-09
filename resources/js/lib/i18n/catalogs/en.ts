@@ -7749,7 +7749,7 @@ const en = {
         'Saved. Your settings apply to the next commitment.',
     'investor.profile.automation.money_back': 'Get my money back',
     'investor.profile.automation.money_back_help':
-        'If you switch off now, this is what comes back to your wallet.',
+        'If you switch off now, nothing new is invested for you. This is what comes back to your wallet as your notes pay out, including notes you chose yourself.',
     'investor.profile.automation.money_back_committed':
         'Committed to raises not yet paid out',
     'investor.profile.automation.money_back_notes': {

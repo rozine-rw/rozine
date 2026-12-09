@@ -51,18 +51,19 @@ beforeEach(function (): void {
 /**
  * An accepted Flash audit of a business with no submitted application: the work is an on-site visit.
  *
- * @return array{fixture: array<string, mixed>, user: User, assignment: AuditAssignment}
+ * @return array{fixture: array<string, mixed>, user: User, assignment: AuditAssignment, document: string|null}
  */
-function flashVisitJob(bool $contact = true): array
+function flashVisitJob(bool $contact = true, bool $statements = false): array
 {
     $fixture = Fixture::make(1);
+    $document = $statements ? Fixture::statements($fixture)['document_id'] : null;
     $user = $fixture['partners'][0]['user'];
     $contact && app(BusinessContacts::class)->adopt($fixture['business'], $fixture['authority']['users'][0]->party_id, ['province' => 'Kigali City', 'district' => 'Gasabo',
         'sector' => 'Kimironko', 'cell' => 'Bibare', 'street' => 'KG 11 Ave', 'phone' => '0788123456', 'email' => 'shop@example.rw']);
     $assignment = Fixture::request($fixture);
     Fixture::respond($user, $assignment);
 
-    return ['fixture' => $fixture, 'user' => $user, 'assignment' => $assignment->refresh()];
+    return ['fixture' => $fixture, 'user' => $user, 'assignment' => $assignment->refresh(), 'document' => $document];
 }
 
 /** A second Flash audit of the same business, requested by the staff member who requested the first. */
@@ -301,6 +302,19 @@ it('seals a visit the partner could not get into as a red flag and tells staff a
     flashVisitStep($user, $again, 1, 'no_access', [...FLASH_VISIT_DOOR, 'reason' => 'closed', 'note' => 'The shop was shut with no notice on the door.'])->assertOk();
     $this->actingAs($user)->get('/auditor/jobs/'.$assignment->id)->assertOk()->assertInertia(fn (Assert $page): Assert => $page
         ->where('file.history.last_audit', null)->where('file.history.flags', []));
+    $this->actingAs($fixture['staff']);
+});
+
+it('keeps the statements the partner checked on a sealed visit, and lets them open each one (QA #929)', function (): void {
+    Notification::fake();
+    ['fixture' => $fixture, 'user' => $user, 'assignment' => $assignment, 'document' => $document] = flashVisitJob(statements: true);
+    flashVisitStep($user, $assignment, 0, 'check_in', FLASH_VISIT_DOOR)->assertOk();
+    flashVisitStep($user, $assignment, 1, 'no_access', [...FLASH_VISIT_DOOR, 'reason' => 'closed', 'note' => 'The shutters were down all day.'])->assertOk();
+
+    expect($assignment->refresh()->status)->toBe('completed');
+    $this->actingAs($user)->get('/auditor/jobs/'.$assignment->id)->assertOk()->assertInertia(fn (Assert $page): Assert => $page
+        ->where('visit.step', 'sealed')->where('file.documents.0.id', $document));
+    $this->actingAs($user)->get('/auditor/jobs/'.$assignment->id.'/statements/'.$document)->assertOk();
     $this->actingAs($fixture['staff']);
 });
 

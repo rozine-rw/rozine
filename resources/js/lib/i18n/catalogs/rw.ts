@@ -8004,7 +8004,7 @@ const rw: Catalog = {
         'Byabitswe. Igenamiterere ryawe rizakurikizwa ku ishoramari rikurikira.',
     'investor.profile.automation.money_back': 'Subizwa amafaranga yanjye',
     'investor.profile.automation.money_back_help':
-        'Uhagaritse ubu, ibi ni byo bizagaruka mu ikofi yawe.',
+        'Uhagaritse ubu, nta kindi gishorwa mu izina ryawe. Ibi ni byo bizagaruka mu ikofi yawe uko inyandiko zawe zishyurwa, harimo n’izo wahisemo ubwawe.',
     'investor.profile.automation.money_back_committed':
         'Ayashowe mu bikorwa bitarishyurwa',
     'investor.profile.automation.money_back_notes': {
