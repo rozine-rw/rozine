@@ -6388,8 +6388,6 @@ const fr: Catalog = {
     'investor.cart.checkout': 'Payer',
     'investor.cart.checkout_note':
         'Payez tout le panier en une fois ci-dessous, ou ouvrez une offre pour la payer seule.',
-    'investor.cart.before_charge':
-        'Le montant récupéré est avant les frais sur les gains. Chaque paiement indique le montant exact.',
     'investor.cart.whole.band_title': 'FRAIS SUR LES GAINS',
     'investor.cart.whole.band_next': '{amount} de plus débloque {rate}',
     'investor.cart.whole.band_top': 'Vous êtes au palier de frais le plus bas.',
@@ -6633,7 +6631,7 @@ const fr: Catalog = {
     'investor.deal.unit_times_other': '{price} × {count} titres',
     'investor.deal.expected_return': 'Rendement attendu',
     'investor.deal.fee_at_checkout': 'Indiqués au paiement',
-    'investor.deal.get_back_before_fee': 'Montant récupéré, avant les frais',
+    'investor.deal.get_back': 'Montant récupéré',
     'investor.deal.total_at_maturity': "Total remboursé à l'échéance",
     'investor.deal.fewer_notes': 'Un titre de moins',
     'investor.deal.more_notes': 'Un titre de plus',
@@ -6650,6 +6648,8 @@ const fr: Catalog = {
     'investor.plus.fee_rate': '{rate} % ({tier})',
     'investor.plus.fee_note':
         'Prélevés uniquement sur votre rendement, jamais sur votre capital. Ce taux est fixé pour ce titre.',
+    'investor.plus.no_fee':
+        'Aucun frais sur vos gains : vous recevez la totalité des {rate} %.',
     'investor.plus.tier.none': 'Sans frais',
     'investor.plus.tier.standard': 'Standard',
     'investor.plus.tier.bronze': 'Bronze',
@@ -10015,6 +10015,8 @@ const fr: Catalog = {
     'investor.primary.status.cancelled': 'Annulé — remboursé',
     'investor.primary.status.expired': 'Non rempli — remboursé',
     'investor.primary.status.failed_closing': 'Clôturé — remboursé',
+    'investor.primary.status_body.confirmed_cooling':
+        'La levée est toujours ouverte. Vous pouvez retirer cet engagement avec un remboursement intégral jusqu’au {until}, fin de son délai de réflexion de 12 heures, puis tant que la levée n’a pas atteint 100 %. Si la levée n’aboutit pas, votre argent revient dans votre portefeuille.',
     'investor.primary.status_body.confirmed':
         'La levée est toujours ouverte. Vous pouvez retirer cet engagement avec un remboursement intégral tant que la levée n’a pas atteint 100 %. Si la levée n’aboutit pas, votre argent revient dans votre portefeuille.',
     'investor.primary.status_body.awaiting_disbursement':
