@@ -10647,6 +10647,7 @@ const rw: Catalog = {
     'admin.exceptions.handle_named': 'Kurikirana {reference}',
     'admin.exceptions.due': 'Kigomba gukemurwa {time}',
     'admin.exceptions.overdue_since': 'Cyararenze kuva {time}',
+    'admin.exceptions.funded_on': 'Byakusanyijwe {time}',
     'admin.exceptions.escalated': 'Cyoherejwe hejuru na {name}',
     'admin.exceptions.assign.label': 'Ugishinzwe',
     'admin.exceptions.assign.choose': 'Hitamo ugishinzwe',
