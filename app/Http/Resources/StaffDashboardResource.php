@@ -76,7 +76,8 @@ class StaffDashboardResource extends JsonResource
         $funnel = ['submitted' => $board['applications_pending'], 'live' => $notes['live'], 'funded' => $notes['funded'],
             'repaying' => $notes['repaying'], 'matured' => $board['matured'], 'failed' => $notes['failed']];
         $widest = max([0, ...array_filter($funnel, fn (?int $stage): bool => $stage !== null)]);
-        $stageLinks = ['submitted' => $nav['applications'], 'live' => $nav['primary_market'], 'funded' => $nav['exceptions'] ?? $nav['raise_flow'],
+        $stageLinks = ['submitted' => $nav['applications'], 'live' => $nav['primary_market'], 'funded' => $nav['exceptions'] === null ? $nav['raise_flow']
+                : ['url' => route($prefix.'staff.exceptions.index', ['kind' => 'disbursement'], false), 'method' => 'get'],
             'repaying' => $nav['notes'] ?? $nav['primary_market'], 'matured' => $nav['notes'] ?? $nav['primary_market'], 'failed' => $nav['primary_market']];
 
         return ['contract_version' => 'staff-dashboard-v1', 'server_time' => now()->toIso8601String(),

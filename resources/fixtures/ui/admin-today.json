@@ -419,7 +419,7 @@
                 "count": 28,
                 "width_pct": 49,
                 "link": {
-                    "url": "/admin/exceptions",
+                    "url": "/admin/exceptions?kind=disbursement",
                     "method": "get"
                 }
             },

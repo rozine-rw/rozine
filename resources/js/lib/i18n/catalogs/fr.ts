@@ -10690,6 +10690,7 @@ const fr: Catalog = {
     'admin.exceptions.handle_named': 'Traiter {reference}',
     'admin.exceptions.due': 'Échéance {time}',
     'admin.exceptions.overdue_since': 'En retard depuis {time}',
+    'admin.exceptions.funded_on': 'Financé le {time}',
     'admin.exceptions.escalated': 'Escaladée par {name}',
     'admin.exceptions.assign.label': 'Responsable',
     'admin.exceptions.assign.choose': 'Choisir un responsable',
