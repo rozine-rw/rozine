@@ -306,12 +306,17 @@ describe('Exceptions', () => {
                 amount: { currency: 'RWF', amount: '25000000' },
                 dpd: null,
                 owner: null,
+                deadline: '2026-10-23T08:37:00Z',
                 link: { url: '/admin/disbursements', method: 'get' },
             },
         ];
         render(<AdminExceptions {...page} />);
 
         const row = rowOf('RSE-00ABCD');
+
+        // It says when it was funded, not that it is overdue (QA #1033).
+        expect(row).toHaveTextContent(/Funded 23 Oct 2026/);
+        expect(row).not.toHaveTextContent('Overdue since');
 
         expect(row).toHaveTextContent('Raise not paid out');
         expect(row).toHaveTextContent('Sebeya Logistics');

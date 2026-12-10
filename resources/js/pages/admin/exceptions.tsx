@@ -320,10 +320,13 @@ function Row({
                                 overdue ? TONE_TEXT.red : 'text-rz-muted',
                             )}
                         >
+                            {/* A raise waiting for its payout says when it was funded (QA #1033). */}
                             {t(
-                                overdue
-                                    ? 'admin.exceptions.overdue_since'
-                                    : 'admin.exceptions.due',
+                                item.kind === 'disbursement'
+                                    ? 'admin.exceptions.funded_on'
+                                    : overdue
+                                      ? 'admin.exceptions.overdue_since'
+                                      : 'admin.exceptions.due',
                                 { time: formatDateTime(item.deadline, locale) },
                             )}
                         </span>

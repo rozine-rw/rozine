@@ -916,7 +916,7 @@ describe('Note lifecycle', () => {
         });
         expect(
             within(lifecycle).getByRole('link', { name: 'Funded' }),
-        ).toHaveAttribute('href', '/admin/exceptions');
+        ).toHaveAttribute('href', '/admin/exceptions?kind=disbursement');
         expect(
             within(lifecycle).queryByRole('link', { name: 'Live' }),
         ).not.toBeInTheDocument();

@@ -10329,6 +10329,7 @@ const en = {
     'admin.exceptions.handle_named': 'Handle {reference}',
     'admin.exceptions.due': 'Due {time}',
     'admin.exceptions.overdue_since': 'Overdue since {time}',
+    'admin.exceptions.funded_on': 'Funded {time}',
     'admin.exceptions.escalated': 'Escalated by {name}',
     'admin.exceptions.assign.label': 'Owner',
     'admin.exceptions.assign.choose': 'Choose an owner',

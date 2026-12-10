@@ -198,7 +198,7 @@ test('the lifecycle places each published campaign where it sits now', function 
                 ['stage' => 'failed', 'count' => 1, 'width_pct' => 100, 'link' => ['url' => '/admin/primary-market', 'method' => 'get']]]));
     // Treasury sees the Risk Center, where a funded raise waiting for its payout says why and since when.
     $this->actingAs(boardStaff(['treasury']))->get(route('staff.dashboard'))->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->where('funnel.2.link', ['url' => '/admin/exceptions', 'method' => 'get']));
+        ->assertInertia(fn (Assert $page) => $page->where('funnel.2.link', ['url' => '/admin/exceptions?kind=disbursement', 'method' => 'get']));
     // Sector exposure reads the Open notes tile's set: the live and the funded raise, never the failed one (QA #1027).
     $sectors = app(OperationsDashboardStore::class)->sectorExposure();
     $funded = (string) DB::table('primary_campaign_fundings')->value('principal');
