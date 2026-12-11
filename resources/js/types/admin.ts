@@ -2405,6 +2405,16 @@ export type ReconciliationDayClose = { business_date: KigaliDate } & (
 export type ReconciliationBreakRecord = Omit<ReconciliationBreak, 'actions'> & {
     account_id: string;
     link: RouteLink | null;
+    /** Due within a day of opening, as reconciliation runs daily (BRS ADM-R04). */
+    deadline: string;
+    /** Its latest escalation, with the reason. */
+    escalation: Attribution | null;
+    /**
+     * Assign, Escalate and Resolve with a written resolution, the same commands Exceptions offers
+     * for a variance (#813; BRS LED-R05). Null for a viewer who does not work exceptions and over
+     * the API.
+     */
+    actions: ExceptionItem['actions'];
 };
 
 export type AdminReconciliationProps = AdminFrameShellProps &
