@@ -1810,9 +1810,9 @@ describe('Party 360', () => {
         unmount();
 
         fixture.party = { ...party(frozenFixture), monitors: null };
-        const again = renderWithUser(<AdminParties {...fixture} />);
+        const { user: next } = renderWithUser(<AdminParties {...fixture} />);
 
-        await again.user.click(screen.getByRole('tab', { name: 'Controls' }));
+        await next.click(screen.getByRole('tab', { name: 'Controls' }));
         expect(
             screen.queryByRole('region', {
                 name: "Why a raise is or isn't live",
