@@ -79,6 +79,7 @@ const props = (
                 not_measured: 'no_investor_3_months',
             }),
         ],
+        cma_alerts: [],
         ...overrides,
     } as AdminSandboxMeasuresProps;
 };
@@ -126,6 +127,61 @@ describe('Admin sandbox measures', () => {
         );
     });
 
+    it('lists the alerts raised to the CMA, in the outbox or delivered (ADM-R07)', () => {
+        render(
+            <AdminSandboxMeasures
+                {...props({
+                    cma_alerts: [
+                        {
+                            id: 'a3',
+                            trigger: 'market_halted',
+                            subject_id: 'halt1',
+                            summary:
+                                'Resale market halted at 2 Dec 2026 09:00 Kigali. Reason: Provider outage.',
+                            raised_at: '2026-12-02T09:05:00+02:00',
+                            delivered_at: null,
+                        },
+                        {
+                            id: 'a2',
+                            trigger: 'reconciliation_break',
+                            subject_id: 'brk1',
+                            summary:
+                                'Reconciliation break STM-1 on deposit collections: RWF 3,100 unexplained since 1 Dec 2026 08:00 Kigali.',
+                            raised_at: '2026-12-01T08:05:00+02:00',
+                            delivered_at: '2026-12-01T08:06:00+02:00',
+                        },
+                        {
+                            id: 'a1',
+                            trigger: 'cpa_deadline_missed',
+                            subject_id: 'aud1',
+                            summary:
+                                'Flash audit of Kivu Harvest not sealed by its 24-hour deadline.',
+                            raised_at: '2026-11-30T10:00:00+02:00',
+                            delivered_at: null,
+                        },
+                    ],
+                })}
+            />,
+        );
+
+        const table = screen.getByRole('table', { name: 'Alerts to the CMA' });
+        const [, halt, brk, audit] = within(table).getAllByRole('row');
+
+        expect(
+            screen.getByText(
+                /^Raised automatically when a CPA deadline is missed/,
+            ),
+        ).toBeVisible();
+        expect(halt).toHaveTextContent('Market halted');
+        expect(halt).toHaveTextContent('Reason: Provider outage.');
+        expect(halt).toHaveTextContent('2 Dec 2026');
+        expect(halt).toHaveTextContent('In the outbox');
+        expect(brk).toHaveTextContent('Reconciliation break');
+        expect(brk).toHaveTextContent('Delivered 1 Dec 2026');
+        expect(audit).toHaveTextContent('CPA deadline missed');
+        expect(audit).toHaveTextContent('Kivu Harvest');
+    });
+
     it('says when nothing has been measured yet', () => {
         render(
             <AdminSandboxMeasures
@@ -138,5 +194,6 @@ describe('Admin sandbox measures', () => {
                 'Not measured yet. The first run is at 06:00 Kigali.',
             ).length,
         ).toBeGreaterThan(0);
+        expect(screen.getByText('No alerts raised')).toBeInTheDocument();
     });
 });

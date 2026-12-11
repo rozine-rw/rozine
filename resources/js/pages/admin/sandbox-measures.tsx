@@ -9,14 +9,94 @@ import {
     TableCard,
 } from '@/components/admin/ui';
 import { useTranslation } from '@/hooks/use-translation';
-import { formatDate } from '@/lib/rozine/format';
+import { formatDate, formatDateTime } from '@/lib/rozine/format';
 import { cn } from '@/lib/utils';
-import type { AdminSandboxMeasuresProps, SandboxMeasure } from '@/types/admin';
+import type {
+    AdminSandboxMeasuresProps,
+    CmaAlert,
+    SandboxMeasure,
+    Tone,
+} from '@/types/admin';
 
 const GRID =
     'grid grid-cols-[minmax(0,2.4fr)_minmax(0,.9fr)_minmax(0,.9fr)_minmax(0,.8fr)_minmax(0,1.1fr)] gap-3 px-5';
 
 const CELL = 'text-[12.5px] text-rz-body';
+
+const ALERT_GRID =
+    'grid grid-cols-[minmax(0,1fr)_minmax(0,3fr)_minmax(0,1fr)_minmax(0,1fr)] gap-3 px-5';
+
+const TRIGGER_TONE: Record<CmaAlert['trigger'], Tone> = {
+    cpa_deadline_missed: 'amber',
+    reconciliation_break: 'red',
+    market_halted: 'purple',
+};
+
+/**
+ * The CMA alert outbox (BRS v4.2 ADM-R07): each alert raised automatically for a missed CPA
+ * deadline, a reconciliation break or a market halt, newest first, and whether it has been
+ * delivered.
+ */
+function CmaAlerts({ alerts }: { alerts: CmaAlert[] }) {
+    const { t, locale } = useTranslation();
+
+    return (
+        <TableCard
+            label={t('admin.cma_alerts.title')}
+            minWidth="min-w-[860px]"
+            className="mt-6"
+            header={
+                <div className="px-5 pt-4 pb-2">
+                    <CardTitle>{t('admin.cma_alerts.title')}</CardTitle>
+                    <p className="mt-[3px] text-[12px] text-rz-muted">
+                        {t('admin.cma_alerts.caption')}
+                    </p>
+                </div>
+            }
+            empty={
+                alerts.length === 0 ? (
+                    <EmptyState title={t('admin.cma_alerts.empty')} />
+                ) : undefined
+            }
+        >
+            <div role="row" className={cn(ALERT_GRID, TABLE_HEAD)}>
+                <HeadCell>{t('admin.cma_alerts.col.trigger')}</HeadCell>
+                <HeadCell>{t('admin.cma_alerts.col.summary')}</HeadCell>
+                <HeadCell>{t('admin.cma_alerts.col.raised')}</HeadCell>
+                <HeadCell end>{t('admin.cma_alerts.col.delivery')}</HeadCell>
+            </div>
+            {alerts.map((alert) => (
+                <div
+                    key={alert.id}
+                    role="row"
+                    className={cn(ALERT_GRID, ROW_RULE, 'items-center py-3')}
+                >
+                    <span role="cell">
+                        <Chip tone={TRIGGER_TONE[alert.trigger]}>
+                            {t(`admin.cma_alerts.trigger.${alert.trigger}`)}
+                        </Chip>
+                    </span>
+                    <span role="cell" className={CELL}>
+                        {alert.summary}
+                    </span>
+                    <span role="cell" className={CELL}>
+                        {formatDateTime(alert.raised_at, locale)}
+                    </span>
+                    <span role="cell" className={cn(CELL, 'text-right')}>
+                        {alert.delivered_at === null
+                            ? t('admin.cma_alerts.outbox')
+                            : t('admin.cma_alerts.delivered', {
+                                  time: formatDateTime(
+                                      alert.delivered_at,
+                                      locale,
+                                  ),
+                              })}
+                    </span>
+                </div>
+            ))}
+        </TableCard>
+    );
+}
 
 const COMPARE = {
     '<=': 'at_most',
@@ -211,6 +291,7 @@ export default function AdminSandboxMeasures(props: AdminSandboxMeasuresProps) {
                     );
                 })}
             </TableCard>
+            <CmaAlerts alerts={props.cma_alerts} />
         </AdminFrame>
     );
 }

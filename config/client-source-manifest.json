@@ -505,6 +505,7 @@
         "resources/js/components/admin/disbursements/disbursement-status.tsx",
         "resources/js/components/admin/disbursements/panels.tsx",
         "resources/js/components/admin/drawer.tsx",
+        "resources/js/components/admin/exception-handling.tsx",
         "resources/js/components/admin/format.ts",
         "resources/js/components/admin/kind-meta.ts",
         "resources/js/components/admin/kyc-documents.tsx",
@@ -1005,10 +1006,10 @@
         "resources/js/pages/welcome.tsx"
     ],
     "counts": {
-        "totalTrackedSources": 974,
+        "totalTrackedSources": 975,
         "generated": 439,
         "declarationOnly": 24,
-        "authoredExecutable": 511
+        "authoredExecutable": 512
     },
-    "coverageSetSha256": "1daad73c14c554b06d8555af102c9c71971f1dc2bc71c85c86e28d3d4a64439a"
+    "coverageSetSha256": "dc05b47170cfdbb4cb4e19b6401e01c8fbb46daaca77d9710638313184bee7fb"
 }

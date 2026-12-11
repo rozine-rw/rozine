@@ -1,5 +1,7 @@
 import { Link } from '@inertiajs/react';
+import { useState } from 'react';
 import { AdminFrame } from '@/components/admin/admin-frame';
+import { HandlePanel } from '@/components/admin/exception-handling';
 import { SearchEmpty } from '@/components/admin/search-empty';
 import {
     CardTitle,
@@ -20,6 +22,7 @@ import type {
     ReconciliationAccount,
     ReconciliationBreakRecord,
     ReconciliationDayClose,
+    StaffViewer,
     Tone,
 } from '@/types/admin';
 
@@ -133,69 +136,140 @@ function AccountRow({ account }: { account: ReconciliationAccount }) {
     );
 }
 
+/**
+ * One open break: its gap, age, owner, deadline and latest escalation. Handle opens the same panel
+ * Exceptions opens for a variance (#813; BRS LED-R05): assign, escalate, or resolve with a written
+ * resolution, which closes it.
+ */
 function BreakRow({
     item,
     account,
+    viewer,
+    now,
 }: {
     item: ReconciliationBreakRecord;
     account: string | undefined;
+    viewer: StaffViewer;
+    now: string;
 }) {
-    const { t } = useTranslation();
+    const { t, locale } = useTranslation();
+    const [handling, setHandling] = useState(false);
+    const overdue = Date.parse(item.deadline) < Date.parse(now);
 
     return (
-        <div
-            role="row"
-            className={cn(BREAK_GRID, ROW_RULE, 'items-center py-3.5')}
-        >
-            <span role="cell" className="font-mono text-[12px] text-rz-body">
-                {item.reference}
-            </span>
-            <span
-                role="cell"
-                className="text-[12.5px] font-semibold text-rz-ink"
+        <>
+            <div
+                role="row"
+                className={cn(BREAK_GRID, ROW_RULE, 'items-center py-3.5')}
             >
-                {item.description}
-                {account !== undefined && (
-                    <span className="mt-0.5 block text-[11px] font-medium text-rz-muted">
-                        {account}
-                    </span>
-                )}
-            </span>
-            <span
-                role="cell"
-                className={cn('text-[12.5px] font-bold', TONE_TEXT.red)}
-            >
-                {formatRwf(item.gap)}
-            </span>
-            <span role="cell" className="text-[12px] text-rz-body">
-                {t('admin.exceptions.age', { count: item.age_days })}
                 <span
-                    className={cn(
-                        'block text-[11px] font-semibold',
-                        item.owner === null ? TONE_TEXT.amber : 'text-rz-muted',
-                    )}
+                    role="cell"
+                    className="font-mono text-[12px] text-rz-body"
                 >
-                    {item.owner === null
-                        ? t('admin.today.breaks.unassigned')
-                        : t('admin.today.breaks.owner', {
-                              name: item.owner.actor,
-                          })}
+                    {item.reference}
                 </span>
-            </span>
-            <div role="cell" className="flex justify-end">
-                {item.link !== null && (
-                    <Link
-                        href={item.link}
-                        aria-label={t('admin.reconciliation.open_named', {
-                            reference: item.reference,
-                        })}
-                        className="shrink-0 rounded-lg border border-rz-hairline bg-rz-surface px-3 py-1.5 text-[11.5px] font-semibold text-rz-slate"
+                <span
+                    role="cell"
+                    className="text-[12.5px] font-semibold text-rz-ink"
+                >
+                    {item.description}
+                    {account !== undefined && (
+                        <span className="mt-0.5 block text-[11px] font-medium text-rz-muted">
+                            {account}
+                        </span>
+                    )}
+                </span>
+                <span
+                    role="cell"
+                    className={cn('text-[12.5px] font-bold', TONE_TEXT.red)}
+                >
+                    {formatRwf(item.gap)}
+                </span>
+                <span role="cell" className="text-[12px] text-rz-body">
+                    {t('admin.exceptions.age', { count: item.age_days })}
+                    <span
+                        className={cn(
+                            'block text-[11px] font-semibold',
+                            item.owner === null
+                                ? TONE_TEXT.amber
+                                : 'text-rz-muted',
+                        )}
                     >
-                        {t('admin.disbursements.action.open')}
-                    </Link>
-                )}
+                        {item.owner === null
+                            ? t('admin.today.breaks.unassigned')
+                            : t('admin.today.breaks.owner', {
+                                  name: item.owner.actor,
+                              })}
+                    </span>
+                    <span
+                        className={cn(
+                            'block text-[11px] font-semibold',
+                            overdue ? TONE_TEXT.red : 'text-rz-muted',
+                        )}
+                    >
+                        {t(
+                            overdue
+                                ? 'admin.exceptions.overdue_since'
+                                : 'admin.exceptions.due',
+                            { time: formatDateTime(item.deadline, locale) },
+                        )}
+                    </span>
+                    {item.escalation !== null && (
+                        <span
+                            className={cn(
+                                'block text-[11px] font-semibold',
+                                TONE_TEXT.red,
+                            )}
+                            title={item.escalation.reason ?? undefined}
+                        >
+                            {t('admin.exceptions.escalated', {
+                                name: item.escalation.actor,
+                            })}
+                        </span>
+                    )}
+                </span>
+                <div
+                    role="cell"
+                    className="flex flex-wrap items-start justify-end gap-2"
+                >
+                    {item.actions !== null && (
+                        <button
+                            type="button"
+                            onClick={() => setHandling((shown) => !shown)}
+                            aria-expanded={handling}
+                            aria-label={t('admin.exceptions.handle_named', {
+                                reference: item.reference,
+                            })}
+                            className="shrink-0 rounded-lg border border-rz-hairline bg-rz-surface px-3 py-1.5 text-[11.5px] font-semibold text-rz-slate"
+                        >
+                            {t('admin.exceptions.handle')}
+                        </button>
+                    )}
+                    {item.link !== null && (
+                        <Link
+                            href={item.link}
+                            aria-label={t('admin.reconciliation.open_named', {
+                                reference: item.reference,
+                            })}
+                            className="shrink-0 rounded-lg border border-rz-hairline bg-rz-surface px-3 py-1.5 text-[11.5px] font-semibold text-rz-slate"
+                        >
+                            {t('admin.disbursements.action.open')}
+                        </Link>
+                    )}
+                </div>
             </div>
-        </div>
+            {handling && item.actions !== null && (
+                <HandlePanel
+                    item={{
+                        id: item.id,
+                        kind: 'variance',
+                        reference: item.reference,
+                    }}
+                    actions={item.actions}
+                    viewer={viewer}
+                />
+            )}
+        </>
     );
 }
 
@@ -204,8 +278,8 @@ function BreakRow({
  * last business day, then each account's three balances side by side (ledger, statement and their
  * difference) as the server states them, and every open break, aged, linking to its record. The
  * account topology is undecided (D-21), so the page shows the server's account names and knows no
- * account kinds, reserve or float. Read-only: assigning, escalating and closing the day are not
- * offered.
+ * account kinds, reserve or float. A break is handled here or on Exceptions (#813): assign,
+ * escalate, or resolve with a written resolution. Closing the day is not offered.
  */
 export default function AdminReconciliation(props: AdminReconciliationProps) {
     const { t } = useTranslation();
@@ -297,6 +371,8 @@ export default function AdminReconciliation(props: AdminReconciliationProps) {
                         key={item.id}
                         item={item}
                         account={accountLabel.get(item.account_id)}
+                        viewer={props.viewer}
+                        now={props.server_time}
                     />
                 ))}
             </TableCard>

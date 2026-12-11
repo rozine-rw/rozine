@@ -28,6 +28,10 @@ final readonly class EloquentExceptionActions implements ExceptionActions
 
     public function record(int $staffId, string $requestId, string $kind, string $subjectId, string $action, ?int $ownerId, ?string $note, Closure $open): array
     {
+        // The CMA supervisor seat reads exceptions under `exceptions.view` but never works them (BRS ADM-R06).
+        if (in_array($staffId, $this->supervisors(), true)) {
+            return ['status' => 'rejected', 'code' => 'READ_ONLY_SEAT', 'field_errors' => [], 'http_status' => 403];
+        }
         $subjectId = strtolower($subjectId);
         try {
             return DB::transaction(fn (): array => $this->staff->handle($staffId, 'exceptions.view', fn (): array => $this->journal->execute('staff:'.$staffId, $staffId,
@@ -82,6 +86,19 @@ final readonly class EloquentExceptionActions implements ExceptionActions
 
     public function owners(): array
     {
-        return $this->directory->holders('exceptions.view');
+        $seats = $this->supervisors();
+
+        return array_values(array_filter($this->directory->holders('exceptions.view'), fn (array $owner): bool => ! in_array($owner['id'], $seats, true)));
+    }
+
+    /**
+     * Who holds the read-only CMA supervisor seat.
+     *
+     * @return list<int>
+     */
+    private function supervisors(): array
+    {
+        return array_values(array_map(fn (mixed $id): int => is_numeric($id) ? (int) $id : 0, DB::table('model_has_roles as grants')->join('roles', 'roles.id', 'grants.role_id')
+            ->where('roles.guard_name', 'staff')->where('roles.name', 'supervisor')->orderBy('grants.model_id')->pluck('grants.model_id')->all()));
     }
 }

@@ -207,6 +207,9 @@
                 "opened_at": "2027-01-22T08:15:00+02:00",
                 "age_days": 1,
                 "owner": null,
+                "deadline": "2027-01-23T08:15:00+02:00",
+                "escalation": null,
+                "actions": null,
                 "link": {
                     "url": "/preview/admin-ledger",
                     "method": "get"

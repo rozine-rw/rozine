@@ -2336,6 +2336,20 @@ const rw: Catalog = {
     'admin.section.sandbox_measures.subtitle':
         'Buri gipimo cyasezeranyijwe CMA, n’intego yacyo n’uko gihinduka',
     'admin.section.sandbox_measures.search': 'Shakisha',
+    'admin.cma_alerts.title': 'Imenyesha rijya kuri CMA',
+    'admin.cma_alerts.caption':
+        "Rizamurwa ubwaryo iyo igihe cy'umugenzuzi kirenze, habonetse icyuho mu ihuza ry'amafaranga cyangwa isoko rihagaritswe. Ibirarane bijya kuri CMA muri raporo za buri kwezi n'iza buri gihembwe.",
+    'admin.cma_alerts.empty': 'Nta menyesha ryazamuwe',
+    'admin.cma_alerts.col.trigger': 'Icyabiteye',
+    'admin.cma_alerts.col.summary': 'Ibyabaye',
+    'admin.cma_alerts.col.raised': 'Igihe ryazamuriwe',
+    'admin.cma_alerts.col.delivery': 'Kohereza',
+    'admin.cma_alerts.trigger.cpa_deadline_missed':
+        "Igihe cy'umugenzuzi cyarenze",
+    'admin.cma_alerts.trigger.reconciliation_break': 'Icyuho mu ihuza',
+    'admin.cma_alerts.trigger.market_halted': 'Isoko ryahagaritswe',
+    'admin.cma_alerts.outbox': 'Ritegereje koherezwa',
+    'admin.cma_alerts.delivered': 'Ryoherejwe {time}',
     'admin.sandbox_measures.week':
         'Icyumweru cyo ku wa {week}, bibarwa buri munsi saa 06:00 z’i Kigali. Buri gipimo kigaragaza igihe kireba. Raporo ya buri kwezi ya CMA ikoresha iyi mibare.',
     'admin.sandbox_measures.not_yet':
@@ -11200,7 +11214,7 @@ const rw: Catalog = {
     'admin.reconciliation.feed.since': 'Kuva {time}',
     'admin.reconciliation.breaks.title': 'Ibyuho bifunguye',
     'admin.reconciliation.breaks.caption':
-        "Buri cyuho kiguma hano, gifite igihe kimaze, kugeza gisobanuwe. Gena ugikurikirana, ukizamure kandi ugikemure mu Kigo cy'ingaruka, ahanditse Ikinyuranyo.",
+        "Buri cyuho kiguma hano, gifite igihe kimaze, kugeza gisobanuwe. Gikurikirane hano cyangwa mu Kigo cy'ingaruka, ahanditse Ikinyuranyo: gena ugikurikirana, ukizamure cyangwa ugikemure wanditse uko cyakemutse.",
     'admin.reconciliation.breaks.table': 'Ibyuho bifunguye',
     'admin.reconciliation.breaks.empty_title': 'Nta cyuho gifunguye',
     'admin.reconciliation.breaks.empty_body':

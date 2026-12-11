@@ -2443,6 +2443,16 @@ export type ReconciliationDayClose = { business_date: KigaliDate } & (
 export type ReconciliationBreakRecord = Omit<ReconciliationBreak, 'actions'> & {
     account_id: string;
     link: RouteLink | null;
+    /** Due within a day of opening, as reconciliation runs daily (BRS ADM-R04). */
+    deadline: string;
+    /** Its latest escalation, with the reason. */
+    escalation: Attribution | null;
+    /**
+     * Assign, Escalate and Resolve with a written resolution, the same commands Exceptions offers
+     * for a variance (#813; BRS LED-R05). Null for a viewer who does not work exceptions and over
+     * the API.
+     */
+    actions: ExceptionItem['actions'];
 };
 
 export type AdminReconciliationProps = AdminFrameShellProps &
@@ -3512,6 +3522,21 @@ export type AdminPersonalDataProps = AdminFrameShellProps & {
 export type AdminSandboxMeasuresProps = AdminFrameShellProps & {
     measured_at: string | null;
     measures: SandboxMeasure[];
+    /** The CMA alert outbox, newest first (BRS v4.2 ADM-R07). */
+    cma_alerts: CmaAlert[];
+};
+
+/**
+ * One alert to the CMA (BRS v4.2 ADM-R07), raised once for its trigger and subject. It waits in
+ * the outbox (`delivered_at` null) until the CMA names a delivery route.
+ */
+export type CmaAlert = {
+    id: string;
+    trigger: 'cpa_deadline_missed' | 'reconciliation_break' | 'market_halted';
+    subject_id: string;
+    summary: string;
+    raised_at: string;
+    delivered_at: string | null;
 };
 
 /** Admin › Map, alerts and perks (BRS v4.1 ADM-R13). No investor location appears anywhere. */
