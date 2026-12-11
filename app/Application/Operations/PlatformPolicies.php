@@ -24,7 +24,7 @@ use Brick\Math\BigRational;
  * domain enforces so no screen can drift from what the engine does. Each strip is the handful of
  * rules its queue is decided under; `rules()` is every one of them under the design's Policies tab,
  * naming the policy version it comes from where the rule carries one. A rule the engine does not
- * hold as a constant yet shows the value BRS v2.0 fixes for it (its rule ID is noted beside it); a
+ * hold as a constant yet shows the value BRS v4.2 fixes for it (its rule ID is noted beside it); a
  * rule the BRS leaves open shows `not_set`, and nothing is invented. Rozine Plus bands stay out
  * while deferred.
  *
@@ -42,14 +42,14 @@ use Brick\Math\BigRational;
  */
 final class PlatformPolicies
 {
+    /** The BRS release the rule IDs below are cited from. */
+    public const string BRS_VERSION = 'brs-4.2';
+
     /** UW-R01: verified annual revenue a Business needs to apply. */
     public const int MIN_ANNUAL_REVENUE = 30000000;
 
     /** UW-R03: an offer never exceeds this share of verified annual revenue. */
     public const int REVENUE_CAP_PERCENT = 35;
-
-    /** UW-R04: the lowest rating that may raise. */
-    public const string MIN_RATING = '2.0';
 
     /** NOTE-R03: how long a raise stays open. */
     public const int RAISE_DAYS = 30;
@@ -115,8 +115,8 @@ final class PlatformPolicies
 
     /**
      * Who may apply: the revenue floor (UW-R01), the audited history a first-time issuer needs in
-     * years, the RDB registration KYB requires (KYC-R03), and the concurrent-note limit the BRS
-     * leaves open (OD-20).
+     * years, the RDB registration KYB requires (KYC-R03), and one note with principal outstanding at a
+     * time (REP-R03: a business never has two loans running at once).
      *
      * @return list<PolicyItem>
      */
@@ -124,7 +124,7 @@ final class PlatformPolicies
     {
         return [['key' => 'min_revenue', 'value' => self::rwf(self::MIN_ANNUAL_REVENUE)],
             ['key' => 'min_statement_years', 'value' => (string) intdiv(UnderwritingObservationWindow::FIRST_ISSUE_MONTHS, 12)],
-            self::term('rdb_certificate', 'required'), self::term('max_notes', 'not_set')];
+            self::term('rdb_certificate', 'required'), ['key' => 'max_notes', 'value' => '1']];
     }
 
     private static function rwf(int|string $amount): string
@@ -156,13 +156,13 @@ final class PlatformPolicies
                 ['key' => 'min_term', 'value' => (string) min($tenors)], ['key' => 'max_term', 'value' => (string) max($tenors)],
                 ['key' => 'min_principal', 'value' => self::rwf(LoanCapacity::MINIMUM_PRINCIPAL)],
                 ['key' => 'max_principal', 'value' => self::rwf(LoanCapacity::MAXIMUM_PRINCIPAL)],
-                self::brs(['key' => 'min_rating', 'value' => self::MIN_RATING], 'UW-R04'),
+                self::brs(self::term('min_rating', 'none'), 'UW-R04'),
                 self::brs(['key' => 'revenue_cap', 'value' => self::REVENUE_CAP_PERCENT.'%'], 'UW-R03')]),
             ...self::tab('business', UnderwritingObservationWindow::VERSION, [self::brs(self::term('registration_countries', 'rwanda'), 'KYC-R03'),
                 ['key' => 'min_statement_years', 'value' => $business[1]['value']], self::brs($business[0], 'UW-R01'),
                 ['key' => 'first_issue_months', 'value' => (string) UnderwritingObservationWindow::FIRST_ISSUE_MONTHS],
                 ['key' => 'repeat_issue_months', 'value' => (string) UnderwritingObservationWindow::REPEAT_ISSUE_MONTHS],
-                self::brs($business[2], 'KYC-R03'), self::brs(['key' => 'bank_signatories', 'value' => '1'], 'KYC-R03'), self::brs($business[3], 'OD-20')]),
+                self::brs($business[2], 'KYC-R03'), self::brs(['key' => 'bank_signatories', 'value' => '1'], 'KYC-R03'), self::brs($business[3], 'REP-R03')]),
             ...self::tab('investor', null, [self::brs(self::term('residency', 'resident_rwanda'), 'KYC-R02'),
                 ['key' => 'minimum_age', 'value' => (string) InvestorVerificationCase::MINIMUM_AGE],
                 ['key' => 'min_investment', 'value' => self::rwf(UnitRights::UNIT_PRINCIPAL)],
@@ -193,15 +193,15 @@ final class PlatformPolicies
     }
 
     /**
-     * A rule whose value BRS v2.0 fixes rather than an engine constant, carrying its rule ID as its
-     * version (`brs-2.0-uw-r01`).
+     * A rule whose value the current BRS (v4.2, 8 Dec 2026) fixes rather than an engine constant,
+     * carrying its rule ID as its version (`brs-4.2-uw-r01`).
      *
      * @param  PolicyItem  $item
      * @return array{key: string, value: string, term?: string, version: string}
      */
     private static function brs(array $item, string $rule): array
     {
-        return [...$item, 'version' => 'brs-2.0-'.strtolower($rule)];
+        return [...$item, 'version' => self::BRS_VERSION.'-'.strtolower($rule)];
     }
 
     /**

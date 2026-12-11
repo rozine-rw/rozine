@@ -52,17 +52,18 @@ test('Policies lists the rules the domain enforces under the design tabs, and ot
         ->and($values)->not->toHaveKeys(['rate_band', 'tenors'])
         ->and(array_values(array_unique(array_column($rules, 'tab'))))->toBe(['fees', 'underwriting', 'business', 'investor', 'kyc', 'penalties', 'limits'])
         ->and(array_column($rules, 'value', 'key'))->toMatchArray(['earnings_fee' => '', 'resale_fee' => '2%',
-            'min_revenue' => 'RWF 30,000,000', 'min_rating' => '2.0', 'investor_cap_percent' => '10%', 'institution_cap_percent' => '25%',
+            'min_revenue' => 'RWF 30,000,000', 'min_rating' => '', 'max_notes' => '1', 'investor_cap_percent' => '10%', 'institution_cap_percent' => '25%',
             'institution_min_commitment' => 'RWF 30,000,000', 'institution_reminder_day' => '25', 'raise_open_percent' => '0%', 'resale_listing_days' => '7',
             'resale_reservation_minutes' => '5', 'cpa_weekly_limit' => '4 (from 1 to 20)', 'sandbox_principal' => 'RWF 5,000,000,000', 'min_investment' => 'RWF 5,000', 'risk_statements' => '6'])
         ->and(array_column(array_filter($rules, fn (array $rule): bool => isset($rule['term'])), 'term', 'key'))->toBe([
-            'earnings_fee' => 'none', 'withdrawal_fee' => 'none', 'loss_reserve' => 'none', 'listing_audit' => 'every_deal', 'registration_countries' => 'rwanda',
-            'rdb_certificate' => 'required', 'max_notes' => 'not_set', 'residency' => 'resident_rwanda', 'kyc_investor_id' => 'required',
+            'earnings_fee' => 'none', 'withdrawal_fee' => 'none', 'loss_reserve' => 'none', 'listing_audit' => 'every_deal', 'min_rating' => 'none', 'registration_countries' => 'rwanda',
+            'rdb_certificate' => 'required', 'residency' => 'resident_rwanda', 'kyc_investor_id' => 'required',
             'kyc_investor_selfie' => 'required', 'kyc_investor_dob' => 'required', 'kyc_investor_address' => 'not_collected', 'kyc_business_rdb' => 'required', 'kyc_reverify' => 'not_set', 'late_charge' => 'late_schedule', 'miss_grace' => 'late_from_due',
             'default_at' => 'day_31', 'recovery_rate' => 'pro_rata', 'auto_freeze' => 'not_set', 'withdrawal_daily_cap' => 'none', 'cpa_dispatch' => 'district_match'])
-        ->and(array_column($rules, 'version', 'key'))->toMatchArray(['min_revenue' => 'brs-2.0-uw-r01', 'max_notes' => 'brs-2.0-od-20',
+        ->and(array_column($rules, 'version', 'key'))->toMatchArray(['min_revenue' => 'brs-4.2-uw-r01', 'max_notes' => 'brs-4.2-rep-r03', 'min_rating' => 'brs-4.2-uw-r04',
             'earnings_fee' => 'brs-4.1-fee-r01', 'withdrawal_max' => 'LED-R04/2026-10', 'minimum_age' => null,
-            'bank_signatories' => 'brs-2.0-kyc-r03', 'recovery_rate' => 'brs-2.0-col-r06', 'withdrawal_daily_cap' => 'brs-2.0-led-r04']);
+            'bank_signatories' => 'brs-4.2-kyc-r03', 'recovery_rate' => 'brs-4.2-col-r06', 'withdrawal_daily_cap' => 'brs-4.2-led-r04'])
+        ->and(array_filter(array_column($rules, 'version'), fn (?string $version): bool => str_starts_with((string) $version, 'brs-2.0')))->toBe([]);
     $this->actingAs(sectionStaff(['analyst']))->get('/admin/risk')->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('rules', []));
 });
