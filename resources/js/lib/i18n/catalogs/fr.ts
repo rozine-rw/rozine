@@ -11249,7 +11249,7 @@ const fr: Catalog = {
     'admin.reconciliation.feed.since': 'Depuis le {time}',
     'admin.reconciliation.breaks.title': 'Écarts ouverts',
     'admin.reconciliation.breaks.caption':
-        'Chaque écart reste ici, daté, jusqu’à son explication. Attribuez-le, escaladez-le et résolvez-le dans le Centre des risques, sous Écart.',
+        'Chaque écart reste ici, daté, jusqu’à son explication. Traitez-le ici ou dans le Centre des risques, sous Écart : attribuez-le, escaladez-le ou résolvez-le avec une résolution écrite.',
     'admin.reconciliation.breaks.table': 'Écarts ouverts',
     'admin.reconciliation.breaks.empty_title': 'Aucun écart ouvert',
     'admin.reconciliation.breaks.empty_body':
