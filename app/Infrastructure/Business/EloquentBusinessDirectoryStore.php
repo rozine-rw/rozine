@@ -136,7 +136,7 @@ final class EloquentBusinessDirectoryStore implements BusinessDirectoryStore
                     in_array($campaign->id, $issued, true) => 'repaying',
                     in_array($campaign->id, $funded, true) => 'funded',
                     default => 'active',
-                }])->all()),
+                }, 'closes_at' => $campaign->expires_at->toIso8601String()])->all()),
             'history' => $history];
     }
 

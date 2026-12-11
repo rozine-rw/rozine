@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Application\Business\Contracts\BusinessProspectuses;
 use App\Application\Business\GetBusinessProspectus;
+use App\Application\Business\GetStaffBusinessMonitors;
 use App\Application\Business\SaveBusinessProspectus;
 use App\Application\Business\SignBusinessProspectus;
 use App\Application\Business\UploadProspectusDocument;
@@ -11,6 +13,7 @@ use App\Domain\Business\ProspectusGates;
 use App\Models\BusinessProspectusDocument;
 use App\Models\BusinessProspectusVersion;
 use App\Models\CommandOperation;
+use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -18,6 +21,7 @@ use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\AuditSealingFixture;
 use Tests\Support\BusinessQuoteFixture;
+use Tests\Support\StaffFixture;
 
 /*
  * The prospectus behind a listing (BRS v3.0 PRO-R02 to PRO-R04, settled on #524): the Business saves
@@ -177,6 +181,37 @@ it('has no prospectus to judge before the application is accepted, nor for anoth
         ->and(app(UploadProspectusDocument::class)->handle(($this->user)($fixture), 1, $fixture['audit']['business'], (string) Str::ulid(), 'quote',
             'cold-room-quote.pdf', "%PDF-1.7\nSupplier quote\n", (string) Str::uuid()))
         ->toMatchArray(['status' => 'rejected', 'code' => 'APPLICATION_NOT_FOUND']);
+});
+
+it('shows staff which gates pass and the fix for each that fails, read-only, then the signed version (APP-D01 monitor, #821)', function (): void {
+    $fixture = ($this->accepted)();
+    $staff = User::factory()->withTwoFactor()->create();
+    StaffFixture::provision($staff, ['analyst'], 'Business monitors.');
+    $monitors = fn (): array => app(GetStaffBusinessMonitors::class)->handle($staff->id, $fixture['audit']['business'], []);
+    $business = ($this->read)($fixture);
+
+    $blank = $monitors()['prospectus'];
+    expect($blank)->toMatchArray(['application_id' => $fixture['application']->id, 'version' => 0, 'signed' => false, 'unavailable' => null])
+        ->and($blank['gates'])->toBe($business['evaluation']['gates'])
+        ->and(collect($blank['gates'])->firstWhere('id', 'P-G04')['passed'])->toBeFalse();
+
+    $name = $business['inputs']['profiles'][0]['name'];
+    ($this->save)($fixture, 0, ($this->complete)($name, ($this->upload)($fixture)['data']['document_id']));
+    ($this->sign)($fixture, 1);
+    $signed = $monitors()['prospectus'];
+    expect($signed)->toMatchArray(['version' => 2, 'signed' => true])
+        ->and(collect($signed['gates'])->every(fn (array $gate): bool => $gate['passed']))->toBeTrue()
+        ->and(BusinessProspectusVersion::query()->count())->toBe(2);
+});
+
+it('tells staff why the gates cannot be judged, and shows none before an application is submitted', function (): void {
+    $staff = User::factory()->withTwoFactor()->create();
+    StaffFixture::provision($staff, ['analyst'], 'Business monitors.');
+    $unsealed = ($this->accepted)(sealed: false);
+
+    expect(app(GetStaffBusinessMonitors::class)->handle($staff->id, $unsealed['audit']['business'], [])['prospectus'])
+        ->toMatchArray(['unavailable' => 'REPORT_NOT_CURRENT', 'gates' => null, 'version' => 0, 'signed' => false]);
+    expect(app(BusinessProspectuses::class)->staffGates((string) Str::ulid()))->toBeNull();
 });
 
 it('serves the Listing Builder and answers its saves and signature over the web', function (): void {

@@ -15,8 +15,8 @@
         }
     },
     "nonCriticalApprovals": {},
-    "sourceManifestSha256": "f137c14f78cfe66a7c80b079b3c467f28390319fbd966a4a297a4cbf4be976c4",
-    "coverageSetSha256": "2a941cb32029a0c3a9295a067921307625b57e00e5138ce6894dce888913a082",
+    "sourceManifestSha256": "b45fadc44da31eee6d78aa2417509fad3638e88e99b98e037bf6f0cc17fe076d",
+    "coverageSetSha256": "dc05b47170cfdbb4cb4e19b6401e01c8fbb46daaca77d9710638313184bee7fb",
     "thresholds": {
         "critical": {
             "global": {
@@ -71,6 +71,7 @@
         "resources/js/components/admin/market-oversight.tsx",
         "resources/js/components/admin/parties/action-log.tsx",
         "resources/js/components/admin/parties/business-audit.tsx",
+        "resources/js/components/admin/parties/business-monitors.tsx",
         "resources/js/components/admin/parties/business-readiness.tsx",
         "resources/js/components/admin/parties/directory-table.tsx",
         "resources/js/components/admin/parties/independence.tsx",

@@ -18,6 +18,7 @@ namespace App\Application\Business\Contracts;
  *     signed: array{version: int, fingerprint: string, signed_at: string}|null, facts: Facts|null, unavailable: string|null,
  *     evaluation: array{policy_version: string, gates: list<Gate>, may_sign: bool, publishable: bool}|null,
  *     documents: list<array{id: string, kind: string, filename: string, media_type: string, size_bytes: int, uploaded_at: string}>, can_edit: bool, can_sign: bool}
+ * @phpstan-type StaffGates array{application_id: string, title: string, version: int, signed: bool, unavailable: string|null, gates: list<Gate>|null}
  * @phpstan-type SignedSummary array{version: int, fingerprint: string, signed_at: string, signed_by: string}
  * @phpstan-type PublishedInputs array{purpose: string, use_of_funds: list<array{label: string, amount: string}>,
  *     forecast: list<array{month: string, revenue: string, costs: string}>, assumptions: string, downside: string,
@@ -62,4 +63,15 @@ interface BusinessProspectuses
      * @return PublishedProspectus|null
      */
     public function published(string $campaignId): ?array;
+
+    /**
+     * The PRO-R03 gates of a Business's latest submitted application's prospectus, read-only for
+     * staff (APP-D01 prospectus monitor, #821): which gates pass now and the fix for each that does
+     * not, so staff can answer "why can't we sign?". No staff role can change a prospectus. Null
+     * when the Business has no submitted application; `gates` is null and `unavailable` names why
+     * when the terms it is judged against cannot be read.
+     *
+     * @return StaffGates|null
+     */
+    public function staffGates(string $businessId): ?array;
 }

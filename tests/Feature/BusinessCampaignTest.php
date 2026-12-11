@@ -93,3 +93,13 @@ it('refuses a first raise until the business has chosen its map visibility (BRS 
     $this->get($path)->assertInertia(fn (Assert $page): Assert => $page->where('allowed_actions', ['application.publish'])->where('map.visibility', 'hidden'));
     expect(($this->publish)()['code'])->toBe('LISTING_PUBLISHED');
 });
+
+it('refuses to open a raise that would push principal outstanding over the sandbox limit (SBX-R01)', function (): void {
+    ($this->release)();
+    DB::table('policy_settings')->updateOrInsert(['key' => 'sandbox_principal'], ['value' => 10799999, 'revision' => 2, 'updated_at' => now()]);
+    expect(($this->publish)()['code'])->toBe('SANDBOX_PRINCIPAL_LIMIT')
+        ->and(BusinessCampaign::query()->count())->toBe(0);
+
+    DB::table('policy_settings')->where('key', 'sandbox_principal')->update(['value' => 10800000]);
+    expect(($this->publish)()['code'])->toBe('LISTING_PUBLISHED');
+});

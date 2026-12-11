@@ -22,6 +22,7 @@ use App\Application\Operations\Contracts\ChangeFeed;
 use App\Application\Operations\Contracts\OperationJournal;
 use App\Application\Operations\Contracts\PlatformPauses;
 use App\Application\Operations\Contracts\PolicySettings;
+use App\Application\Operations\Contracts\SandboxLimits;
 use App\Application\Primary\Contracts\CampaignFundingEvidence;
 use App\Application\Primary\Contracts\PrimaryReservations;
 use App\Application\Secondary\Contracts\NoteUnitHolders;
@@ -60,7 +61,8 @@ final class EloquentBusinessCampaignStore implements BusinessCampaignStore, Sche
         private OperationJournal $journal, private CanonicalJson $json, private CampaignClosureEvidence $closures, private BusinessExposureStore $exposures, private PublishedCampaignEvidence $publications, private PrimaryReservations $primary, private CampaignProgress $progress, private CampaignFundingEvidence $fundings,
         private ChangeFeed $changes, private PartyNotices $notices, private BusinessNoticeAudience $audience,
         private RetainedStaffUnderwritingBasis $underwriting, private BusinessScoreView $scores, private ServicingRecord $servicing,
-        private NoteUnitHolders $unitHolders, private PolicySettings $policies, private PlatformPauses $pauses) {}
+        private NoteUnitHolders $unitHolders, private PolicySettings $policies, private PlatformPauses $pauses,
+        private SandboxLimits $sandbox) {}
 
     /** @return array<string, mixed> */
     public function release(int $userId, string $applicationId, int $expectedRevision, string $reason, string $requestId): array
@@ -174,6 +176,8 @@ final class EloquentBusinessCampaignStore implements BusinessCampaignStore, Sche
      */
     private function openListing(BusinessApplication $application, BusinessApplicationRelease $release, array $input, int $userId, string $partyId, string $operationId, string $requestId): OperationResult
     {
+        // SBX-R01: a raise that would push principal outstanding over the sandbox's limit cannot open.
+        $this->sandbox->admitRaise(is_scalar($input['principal']) ? (string) $input['principal'] : '0');
         $campaign = new BusinessCampaign;
         $campaign->id = (string) Str::ulid();
         $live = now('UTC')->toImmutable()->startOfSecond();
