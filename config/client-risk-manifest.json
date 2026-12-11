@@ -15,8 +15,8 @@
         }
     },
     "nonCriticalApprovals": {},
-    "sourceManifestSha256": "f6d5c8e6b9580d3b16edde6d37e033561a1ec68804a4d93f65b2d2f8c28fbe29",
-    "coverageSetSha256": "1daad73c14c554b06d8555af102c9c71971f1dc2bc71c85c86e28d3d4a64439a",
+    "sourceManifestSha256": "b45fadc44da31eee6d78aa2417509fad3638e88e99b98e037bf6f0cc17fe076d",
+    "coverageSetSha256": "dc05b47170cfdbb4cb4e19b6401e01c8fbb46daaca77d9710638313184bee7fb",
     "thresholds": {
         "critical": {
             "global": {
@@ -61,6 +61,7 @@
         "resources/js/components/admin/disbursements/disbursement-status.tsx",
         "resources/js/components/admin/disbursements/panels.tsx",
         "resources/js/components/admin/drawer.tsx",
+        "resources/js/components/admin/exception-handling.tsx",
         "resources/js/components/admin/format.ts",
         "resources/js/components/admin/kind-meta.ts",
         "resources/js/components/admin/kyc-documents.tsx",
