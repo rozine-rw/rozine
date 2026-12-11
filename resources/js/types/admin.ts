@@ -431,7 +431,10 @@ export type PolicySettingKey =
     | 'institution_cap_percent'
     | 'institution_min_commitment'
     | 'institution_reminder_day'
-    | 'raise_open_percent';
+    | 'raise_open_percent'
+    | 'sandbox_businesses'
+    | 'sandbox_investors'
+    | 'sandbox_principal';
 
 /** A proposed new value for a changeable policy, and where the founders' decision stands. */
 export type PolicyChange = {
@@ -454,7 +457,7 @@ export type PolicyChange = {
 /** A policy the console can change once both founders approve (26 Nov 2026). */
 export type PolicySetting = {
     key: PolicySettingKey;
-    unit: 'percent' | 'rwf' | 'day';
+    unit: 'percent' | 'rwf' | 'day' | 'count';
     value: number;
     min: number;
     max: number;

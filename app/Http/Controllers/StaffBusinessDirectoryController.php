@@ -80,6 +80,7 @@ class StaffBusinessDirectoryController extends Controller
         'BUSINESS_PROFILE_INVALID' => ['name', 'Check the name, sector, district and year.'],
         'REPRESENTATIVE_NOT_VERIFIED' => ['representative_email', 'No verified person on Rozine uses this email. They sign up and complete their identity check first.'],
         'PARTY_AUTHORITY_REQUIRED' => ['representative_email', "This person's identity isn't verified yet, so they can't represent a business."],
+        'SANDBOX_BUSINESS_LIMIT' => ['name', 'Rozine has reached the sandbox limit of active businesses, so no new business can be onboarded until a place frees up.'],
         'IDENTITY_EVIDENCE_REQUIRED' => ['evidence_reference', 'Say which documents you checked.'],
         'MANDATE_EVIDENCE_REQUIRED' => ['evidence_reference', 'Say which documents you checked, and why.'],
         'IDEMPOTENCY_CONFLICT' => ['reason', 'That request was already used for different details. Try again.'],

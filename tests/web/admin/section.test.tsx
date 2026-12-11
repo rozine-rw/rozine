@@ -914,6 +914,12 @@ describe('Policies the founders approve', () => {
                 value: 25,
                 max: 28,
             }),
+            setting({
+                key: 'sandbox_investors',
+                unit: 'count',
+                value: 10000,
+                max: 10000,
+            }),
         ],
         history: [
             change({
@@ -960,6 +966,7 @@ describe('Policies the founders approve', () => {
         expect(panel).toHaveTextContent('10%');
         expect(panel).toHaveTextContent('RWF 30,000,000');
         expect(panel).toHaveTextContent('Day 25');
+        expect(panel).toHaveTextContent('changes.10,000Propose change');
         expect(panel).toHaveTextContent('Waiting · 1 of 2 approvals');
         expect(panel).toHaveTextContent('25% → 30%, proposed by Erastus Kirui');
         expect(panel).toHaveTextContent('Approved by Erastus Kirui');
@@ -973,7 +980,7 @@ describe('Policies the founders approve', () => {
         // A setting with a change waiting cannot get a second one.
         expect(
             screen.getAllByRole('button', { name: 'Propose change' }),
-        ).toHaveLength(3);
+        ).toHaveLength(4);
     });
 
     it('proposes a new value in range with a reason, and refuses one out of range', () => {
