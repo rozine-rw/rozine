@@ -136,7 +136,7 @@ it('keeps an alert as raised: only marked delivered once, never edited or delete
     expect(DB::table('cma_alerts')->where('id', $id)->update(['delivered_at' => now()->addMinute()]))->toBe(1);
     expect(fn () => DB::table('cma_alerts')->where('id', $id)->update(['delivered_at' => now()->addMinutes(2)]))->toThrow(QueryException::class, 'only ever marked delivered once')
         ->and(fn () => DB::table('cma_alerts')->where('id', $id)->delete())->toThrow(QueryException::class, 'only ever marked delivered once')
-        ->and(fn () => DB::table('cma_alerts')->insert(['id' => 'par-1', 'trigger' => 'arrears', 'subject_id' => 'par-1', 'summary' => 'PAR30 above target.',
+        ->and(fn () => DB::table('cma_alerts')->insert(['id' => strtolower((string) Str::ulid()), 'trigger' => 'arrears', 'subject_id' => 'par-1', 'summary' => 'PAR30 above target.',
             'raised_at' => now()]))->toThrow(QueryException::class, 'cma_alert_facts');
     expect($alerts->latest(5)[0])->toMatchArray(['id' => $id, 'trigger' => 'market_halted', 'subject_id' => 'halt-1', 'summary' => 'Resale market halted.',
         'raised_at' => now()->toIso8601String(), 'delivered_at' => now()->addMinute()->toIso8601String()]);
