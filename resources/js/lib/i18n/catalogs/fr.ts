@@ -4766,6 +4766,40 @@ const fr: Catalog = {
     'admin.parties.licence_field.expires_on': 'Expire le',
     'admin.parties.licence_field.district': 'District',
     'admin.parties.account_state': 'État du compte',
+    'admin.parties.monitors.title': 'Pourquoi une levée est ouverte ou non',
+    'admin.parties.monitors.prospectus': 'Contrôles du prospectus',
+    'admin.parties.monitors.prospectus_none':
+        'Aucune demande soumise n’a encore de prospectus.',
+    'admin.parties.monitors.prospectus_unavailable':
+        '{title} : les contrôles ne peuvent pas encore être évalués ({code}).',
+    'admin.parties.monitors.prospectus_gates':
+        '{title}, version {version} : {passed} contrôles sur {total} réussis. Seule l’entreprise peut corriger un contrôle échoué.',
+    'admin.parties.monitors.prospectus_signed':
+        '{title}, version {version} : signé et verrouillé. {passed} contrôles sur {total} réussis.',
+    'admin.parties.monitors.gate_passed': 'Réussi',
+    'admin.parties.monitors.pass': 'Réussi',
+    'admin.parties.monitors.fail': 'À corriger',
+    'admin.parties.monitors.raise': 'Levées',
+    'admin.parties.monitors.raise_none': 'Aucune levée n’est ouverte.',
+    'admin.parties.monitors.raise_open': 'Ouverte',
+    'admin.parties.monitors.raise_paused':
+        'En pause : aucun nouvel investissement',
+    'admin.parties.monitors.closes': 'Fin du délai {time}',
+    'admin.parties.monitors.refusal.RAISES_PAUSED':
+        'Les nouvelles levées sont en pause sur Rozine : aucune nouvelle levée ne peut s’ouvrir.',
+    'admin.parties.monitors.refusal.BUSINESS_PAUSED':
+        'Cette entreprise est en pause : aucune nouvelle levée ne peut s’ouvrir.',
+    'admin.parties.monitors.repeat': 'Prochaine levée',
+    'admin.parties.monitors.repeat_none':
+        'Aucune attente : une nouvelle levée peut commencer aujourd’hui.',
+    'admin.parties.monitors.wait.REPEAT_NOTE_OUTSTANDING':
+        'Un titre est encore en remboursement. La prochaine levée peut commencer dans son dernier mois, à partir du {date}.',
+    'admin.parties.monitors.wait.REPEAT_WAIT_LATE_REPAYMENT':
+        'Le dernier titre a eu une échéance en retard. La prochaine levée peut commencer à partir du {date}.',
+    'admin.parties.monitors.wait.REPEAT_WAIT_FAILED_RAISE':
+        'La dernière levée n’a pas été complétée. La prochaine levée peut commencer à partir du {date}.',
+    'admin.parties.monitors.wait_open_ended':
+        'Un titre est encore en remboursement et une échéance a été payée en retard : la prochaine levée attend son remboursement complet.',
     'admin.parties.readiness.title': 'Exigences de préparation',
     'admin.parties.readiness.empty':
         'Aucune exigence de préparation déclenchée pour le moment.',

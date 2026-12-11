@@ -514,6 +514,7 @@
         "resources/js/components/admin/market-oversight.tsx",
         "resources/js/components/admin/parties/action-log.tsx",
         "resources/js/components/admin/parties/business-audit.tsx",
+        "resources/js/components/admin/parties/business-monitors.tsx",
         "resources/js/components/admin/parties/business-readiness.tsx",
         "resources/js/components/admin/parties/directory-table.tsx",
         "resources/js/components/admin/parties/independence.tsx",
@@ -1004,10 +1005,10 @@
         "resources/js/pages/welcome.tsx"
     ],
     "counts": {
-        "totalTrackedSources": 973,
+        "totalTrackedSources": 974,
         "generated": 439,
         "declarationOnly": 24,
-        "authoredExecutable": 510
+        "authoredExecutable": 511
     },
-    "coverageSetSha256": "ec68ff1183b6161242bcbbae37322396a4d4b2eef94aa6dbce9dd34f7067a0ce"
+    "coverageSetSha256": "1daad73c14c554b06d8555af102c9c71971f1dc2bc71c85c86e28d3d4a64439a"
 }
