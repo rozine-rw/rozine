@@ -156,3 +156,28 @@ test('a decision must approve or reject, give a reason, name a change that exist
         ->and($policies->decide($other->id, $change, 'reject', 'Far too high.', $requestId))->toMatchArray(['status' => 'rejected', 'code' => 'IDEMPOTENCY_CONFLICT', 'http_status' => 409])
         ->and(DB::table('policy_changes')->where('id', $change)->value('status'))->toBe('rejected');
 });
+
+test('the sandbox limits are versioned settings the founders may lower but never raise past SBX-R01, and App Control reads the limit in force (ADM-R05)', function (): void {
+    $erastus = policyStaff(['superadmin', 'founder'], 'Erastus Kirui');
+    $robert = policyStaff(['founder'], 'Robert Mugisha');
+
+    $this->actingAs($erastus)->get('/admin/policies')->assertInertia(fn (Assert $page) => $page
+        ->where('policy_changes.settings.5', fn (Collection $setting): bool => $setting->only(['key', 'unit', 'value', 'min', 'max'])->all()
+            === ['key' => 'sandbox_businesses', 'unit' => 'count', 'value' => 100, 'min' => 1, 'max' => 100])
+        ->where('policy_changes.settings.6.value', 10000)->where('policy_changes.settings.7.value', 5000000000)
+        ->where('rules', fn (Collection $rules): bool => $rules->firstWhere('key', 'sandbox_investors')['value'] === '10,000'));
+    $this->actingAs($erastus)->post('/admin/policies/changes', proposal('sandbox_investors', '10001'))->assertSessionHasErrors('value');
+    $this->actingAs($erastus)->post('/admin/policies/changes', proposal('sandbox_principal', '6000000000'))->assertSessionHasErrors('value');
+
+    $this->actingAs($erastus)->post('/admin/policies/changes', proposal('sandbox_investors', '5,000', 'The CMA agreed a smaller first cohort.'))->assertSessionHasNoErrors();
+    $change = DB::table('policy_changes')->sole();
+    $this->actingAs($erastus)->post("/admin/policies/changes/{$change->id}/approve", decision())->assertSessionHasNoErrors();
+    $this->actingAs($robert)->post("/admin/policies/changes/{$change->id}/approve", decision())->assertSessionHasNoErrors();
+
+    expect(app(PolicySettings::class)->value('sandbox_investors'))->toBe(5000);
+    $this->actingAs($robert)->get('/admin/policies')->assertInertia(fn (Assert $page) => $page
+        ->where('rules', fn (Collection $rules): bool => $rules->firstWhere('key', 'sandbox_investors')['value'] === '5,000'));
+    $this->actingAs($robert)->get('/admin/app-control')->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('sandbox.1.key', 'investors')->where('sandbox.1.cap', '5000')
+            ->where('sandbox.0.cap', '100')->where('sandbox.2.cap', '5000000000'));
+});

@@ -3636,11 +3636,11 @@ const fr: Catalog = {
     'admin.policy.hint.cpa_weekly_limit':
         "Nombre maximal d'audits proposés à un CPA chaque semaine, sauf s'il le modifie.",
     'admin.policy.hint.sandbox_businesses':
-        "Plafond d'entreprises actives pendant la sandbox CMA.",
+        "Nombre maximal d'entreprises actives dans la sandbox CMA. Les approbations au-delà restent en file. À baisser seulement avec l'accord de la CMA ; les fondateurs approuvent.",
     'admin.policy.hint.sandbox_investors':
-        "Plafond d'investisseurs vérifiés pendant la sandbox.",
+        "Nombre maximal d'investisseurs vérifiés dans la sandbox. Les approbations KYC au-delà restent en file. À baisser seulement avec l'accord de la CMA ; les fondateurs approuvent.",
     'admin.policy.hint.sandbox_principal':
-        'Plafond du capital total levé pendant la sandbox.',
+        "Principal en cours maximal dans la sandbox. Une levée qui le dépasserait ne peut pas ouvrir. À baisser seulement avec l'accord de la CMA ; les fondateurs approuvent.",
     'admin.policy.hint.rate_band':
         "Fourchette de taux fixe d'une note, tout compris.",
     'admin.policy.hint.dual_control_threshold':
@@ -9110,6 +9110,8 @@ const fr: Catalog = {
         'Les nouvelles levées sont suspendues sur Rozine pour le moment. Votre demande approuvée garde sa place. Publiez-la à la réouverture.',
     'settlement.refusal.BUSINESS_PAUSED':
         'Les nouveaux investissements dans cette entreprise sont suspendus pour le moment. Les engagements déjà pris sont conservés.',
+    'settlement.refusal.SANDBOX_PRINCIPAL_LIMIT':
+        'Rozine a atteint sa limite de bac à sable pour le principal en cours, donc cette levée ne peut pas encore ouvrir. Votre demande approuvée garde sa place.',
     'settlement.refusal.CART_EMPTY': 'Your cart is empty.',
     'settlement.refusal.RISK_ACKNOWLEDGEMENT_REQUIRED':
         'Confirm the risk statements before your first investment.',

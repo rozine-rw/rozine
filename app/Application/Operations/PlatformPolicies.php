@@ -57,9 +57,6 @@ final class PlatformPolicies
     /** FEE-R02: the Audit Partner's share of the earnings fee. */
     public const int CPA_EARNINGS_SHARE_PERCENT = 25;
 
-    /** SBX-R01: the sandbox's hard limits. */
-    public const array SANDBOX = ['businesses' => 100, 'investors' => 10000, 'principal' => 5000000000];
-
     /**
      * A worded rule the console translates.
      *
@@ -190,9 +187,9 @@ final class PlatformPolicies
                 ['key' => 'resale_reservation_minutes', 'value' => (string) intdiv(SecondaryTerms::RESERVATION_SECONDS, 60)],
                 self::brs(self::term('cpa_dispatch', 'district_match'), 'AUD-R02'),
                 ['key' => 'cpa_weekly_limit', 'value' => AuditorDispatch::DEFAULT_MAX_JOBS_PER_WEEK.' (from '.AuditorDispatch::MIN_JOBS_PER_WEEK.' to '.AuditorDispatch::MAX_JOBS_PER_WEEK.')'],
-                self::brs(['key' => 'sandbox_businesses', 'value' => number_format(self::SANDBOX['businesses'])], 'SBX-R01'),
-                self::brs(['key' => 'sandbox_investors', 'value' => number_format(self::SANDBOX['investors'])], 'SBX-R01'),
-                self::brs(['key' => 'sandbox_principal', 'value' => self::rwf(self::SANDBOX['principal'])], 'SBX-R01')])];
+                self::brs(['key' => 'sandbox_businesses', 'value' => number_format($setting('sandbox_businesses'))], 'SBX-R01'),
+                self::brs(['key' => 'sandbox_investors', 'value' => number_format($setting('sandbox_investors'))], 'SBX-R01'),
+                self::brs(['key' => 'sandbox_principal', 'value' => self::rwf($setting('sandbox_principal'))], 'SBX-R01')])];
     }
 
     /**

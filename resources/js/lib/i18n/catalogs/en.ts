@@ -3473,11 +3473,11 @@ const en = {
     'admin.policy.hint.cpa_weekly_limit':
         'Most audits a CPA is offered each week, unless they change it.',
     'admin.policy.hint.sandbox_businesses':
-        'Cap on active businesses while in the CMA sandbox.',
+        'Most active businesses in the CMA sandbox. Approvals past it wait in the queue. Lower only with the CMA’s agreement; founders approve changes.',
     'admin.policy.hint.sandbox_investors':
-        'Cap on verified investors while in the sandbox.',
+        'Most verified investors in the sandbox. KYC approvals past it wait in the queue. Lower only with the CMA’s agreement; founders approve changes.',
     'admin.policy.hint.sandbox_principal':
-        'Cap on total principal raised while in the sandbox.',
+        'Most principal outstanding in the sandbox. A raise that would pass it cannot open. Lower only with the CMA’s agreement; founders approve changes.',
     'admin.policy.hint.rate_band': 'Flat rate range a note can carry, all-in.',
     'admin.policy.hint.dual_control_threshold':
         'From this amount, a second approver is needed.',
@@ -8735,6 +8735,8 @@ const en = {
         'New raises are paused across Rozine for now. Your approved application keeps its place. Publish once raises reopen.',
     'settlement.refusal.BUSINESS_PAUSED':
         'New investments in this business are paused for now. Commitments already made are kept.',
+    'settlement.refusal.SANDBOX_PRINCIPAL_LIMIT':
+        'Rozine has reached its sandbox limit on principal outstanding, so this raise cannot open yet. Your approved application keeps its place.',
     'settlement.refusal.CART_EMPTY': 'Your cart is empty.',
     'settlement.refusal.RISK_ACKNOWLEDGEMENT_REQUIRED':
         'Confirm the risk statements before your first investment.',

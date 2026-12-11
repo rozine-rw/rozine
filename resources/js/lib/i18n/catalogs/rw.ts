@@ -3621,11 +3621,11 @@ const rw: Catalog = {
     'admin.policy.hint.cpa_weekly_limit':
         'Igenzura ryinshi CPA ihabwa buri cyumweru, keretse ayihinduye.',
     'admin.policy.hint.sandbox_businesses':
-        "Umubare ntarengwa w'ibigo bikora mu igerageza rya CMA.",
+        "Umubare ntarengwa w'ibigo bikora mu igerageza rya CMA. Ibyemezo birenze bitegereza ku murongo. Ugabanywa gusa CMA ibyemeye; abashinze barabyemeza.",
     'admin.policy.hint.sandbox_investors':
-        "Umubare ntarengwa w'abashoramari bemejwe mu igerageza.",
+        "Umubare ntarengwa w'abashoramari bemejwe mu igerageza. Ibyemezo bya KYC birenze bitegereza ku murongo. Ugabanywa gusa CMA ibyemeye; abashinze barabyemeza.",
     'admin.policy.hint.sandbox_principal':
-        "Igiteranyo ntarengwa cy'imari yakusanyijwe mu igerageza.",
+        "Igiteranyo ntarengwa cy'inguzanyo itarishyurwa mu igerageza. Gukusanya imari kwarenga ntigushobora gufungurwa. Kugabanywa gusa CMA ibyemeye; abashinze barabyemeza.",
     'admin.policy.hint.rate_band':
         "Urugero rw'inyungu ihamye y'inyandiko, byose hamwe.",
     'admin.policy.hint.dual_control_threshold':
@@ -9075,6 +9075,8 @@ const rw: Catalog = {
         'Gukusanya imari gushya byahagaritswe kuri Rozine by’agateganyo. Ubusabe bwawe bwemejwe bugumana umwanya wabwo. Buhanike nibyongera gufungurwa.',
     'settlement.refusal.BUSINESS_PAUSED':
         'Gushora imari nshya muri iki kigo byahagaritswe by’agateganyo. Ibyo abantu bamaze kwiyemeza biragumaho.',
+    'settlement.refusal.SANDBOX_PRINCIPAL_LIMIT':
+        'Rozine yageze ku rugero ntarengwa rw’igeragezwa ku mari y’inguzanyo itarishyurwa, bityo iyi gahunda yo gukusanya imari ntirashobora gufungurwa. Ubusabe bwawe bwemejwe bugumana umwanya wabwo.',
     'settlement.refusal.CART_EMPTY': 'Your cart is empty.',
     'settlement.refusal.RISK_ACKNOWLEDGEMENT_REQUIRED':
         'Confirm the risk statements before your first investment.',
