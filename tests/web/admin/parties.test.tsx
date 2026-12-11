@@ -1782,6 +1782,44 @@ describe('Party 360', () => {
         expect(within(readiness).getAllByRole('listitem')).toHaveLength(2);
     });
 
+    it("shows a Business's raise monitors on Controls, and none when the server sends none (#821)", async () => {
+        const fixture = props(frozenFixture);
+
+        fixture.party = {
+            ...party(frozenFixture),
+            monitors: {
+                prospectus: null,
+                raise: {
+                    open: [],
+                    business_paused: false,
+                    new_raise_refusal: 'RAISES_PAUSED',
+                },
+                repeat: null,
+            },
+        };
+        const { user, unmount } = renderWithUser(<AdminParties {...fixture} />);
+
+        await user.click(screen.getByRole('tab', { name: 'Controls' }));
+        expect(
+            screen.getByRole('region', {
+                name: "Why a raise is or isn't live",
+            }),
+        ).toHaveTextContent(
+            "New raises are paused across Rozine, so a new raise can't open.",
+        );
+        unmount();
+
+        fixture.party = { ...party(frozenFixture), monitors: null };
+        const again = renderWithUser(<AdminParties {...fixture} />);
+
+        await again.user.click(screen.getByRole('tab', { name: 'Controls' }));
+        expect(
+            screen.queryByRole('region', {
+                name: "Why a raise is or isn't live",
+            }),
+        ).not.toBeInTheDocument();
+    });
+
     it('says when a Business has triggered no readiness requirement yet', async () => {
         const fixture = props(frozenFixture);
 

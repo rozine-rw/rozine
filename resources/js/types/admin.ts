@@ -1,5 +1,5 @@
 import type { FlashVisit } from './auditor';
-import type { BusinessRating, NoteStatus } from './business';
+import type { BusinessRating, NoteStatus, ProspectusGate } from './business';
 import type { InvestorNotice } from './investor';
 import type { Money } from './money';
 import type {
@@ -1329,6 +1329,39 @@ export type ReadinessRequirementRow = {
     met_on: string | null;
 };
 
+/**
+ * The read-only APP-D01 monitors on a Business (#821): its prospectus gates (PRO-R03), its open
+ * raises with their 30-day clock and any pause (OD-30), and the automatic wait before its next
+ * raise (REP-R03, REP-R06). Staff read them; nothing here changes anything.
+ */
+export type BusinessMonitors = {
+    /** The latest submitted application's prospectus; null when none is submitted. */
+    prospectus: {
+        application_id: string;
+        title: string;
+        version: number;
+        signed: boolean;
+        /** Why the gates cannot be judged now; null when `gates` is set. */
+        unavailable: string | null;
+        gates: ProspectusGate[] | null;
+    } | null;
+    raise: {
+        open: { campaign_id: string; title: string; closes_at: string }[];
+        /** A pause of this business stops investing in its open raise; the clock keeps running. */
+        business_paused: boolean;
+        /** Why a new raise may not open now. */
+        new_raise_refusal: 'RAISES_PAUSED' | 'BUSINESS_PAUSED' | null;
+    };
+    /** The wait before the next raise; null when one may start today. */
+    repeat: {
+        reason:
+            | 'REPEAT_NOTE_OUTSTANDING'
+            | 'REPEAT_WAIT_LATE_REPAYMENT'
+            | 'REPEAT_WAIT_FAILED_RAISE';
+        until: string | null;
+    } | null;
+};
+
 export type PartyDetail = {
     id: string;
     kind: PartyKind;
@@ -1397,6 +1430,8 @@ export type PartyDetail = {
     audit?: BusinessAudit | null;
     /** A Business's readiness requirements triggered so far (RDY-R03); absent for other parties. */
     readiness?: ReadinessRequirementRow[];
+    /** A Business's read-only monitors (APP-D01, #821); absent for other parties. */
+    monitors?: BusinessMonitors | null;
     links: {
         close: RouteLink;
         /** A party managed on its own full page (a Business): the drawer becomes a quick look that opens it. */

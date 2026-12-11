@@ -6,6 +6,8 @@ use App\Application\Business\Contracts\BusinessDirectoryStore;
 use App\Application\Business\Contracts\BusinessExposureStore;
 use App\Application\Business\Contracts\ReadinessRequirementStore;
 use App\Application\Business\Contracts\ServicingRecord;
+use App\Application\Operations\Contracts\PlatformPauses;
+use App\Domain\Operations\PlatformSwitch;
 use App\Models\AuditAssignment;
 use App\Models\BusinessApplication;
 use App\Models\BusinessCampaign;
@@ -259,6 +261,28 @@ test("a Business's 360 lists the readiness requirements it has triggered, for st
             ->where('party.readiness.0.code', 'C1')->where('party.readiness.1.status', 'due'));
     $this->actingAs($this->analyst)->get(route('staff.businesses.index'))->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('party', null));
+});
+
+test("a Business's 360 monitors its open raise and clock, a pause that stops it and why no new raise may open (APP-D01, #821)", function (): void {
+    $live = businessDirectoryNote('Isoko Farms', 'Agriculture', ['title' => 'Seed stock']);
+    $monitors = function () use ($live): array {
+        $props = [];
+        $this->actingAs($this->analyst)->get(route('staff.businesses.index', ['business' => $live->business_id]))->assertOk()
+            ->assertInertia(function (Assert $page) use (&$props): void {
+                $props = $page->toArray()['props']['party']['monitors'];
+            });
+
+        return $props;
+    };
+
+    expect($monitors())->toBe(['prospectus' => null, 'raise' => ['open' => [['campaign_id' => $live->id, 'title' => 'Seed stock',
+        'closes_at' => $live->expires_at->toIso8601String()]], 'business_paused' => false, 'new_raise_refusal' => null], 'repeat' => null]);
+
+    $compliance = User::factory()->withTwoFactor()->create();
+    StaffFixture::provision($compliance, ['compliance'], 'Platform pauses.');
+    expect(app(PlatformPauses::class)->pause($compliance->id, PlatformSwitch::Business, $live->business_id, 'Director dispute under review.', (string) Str::uuid())['status'])
+        ->toBe('completed');
+    expect($monitors()['raise'])->toMatchArray(['business_paused' => true, 'new_raise_refusal' => 'BUSINESS_PAUSED']);
 });
 
 test('staff web and API history distinguish an authentic funded failure from unfunded expiry', function (string $cause): void {

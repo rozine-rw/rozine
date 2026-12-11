@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { formatTimestamp } from '@/components/admin/format';
 import { KycReview } from '@/components/admin/kyc-review';
 import { BusinessAuditSection } from '@/components/admin/parties/business-audit';
+import { BusinessMonitors } from '@/components/admin/parties/business-monitors';
 import { BusinessReadiness } from '@/components/admin/parties/business-readiness';
 import { KYC_TONE } from '@/components/admin/parties/directory-table';
 import { PartnerIndependence } from '@/components/admin/parties/independence';
@@ -480,6 +481,9 @@ export function PartyControls({
                     requirements={party.readiness}
                     section={SECTION}
                 />
+            )}
+            {party.monitors !== undefined && party.monitors !== null && (
+                <BusinessMonitors monitors={party.monitors} section={SECTION} />
             )}
             {party.audit && (
                 <BusinessAuditSection
