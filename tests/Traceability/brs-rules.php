@@ -108,7 +108,7 @@ return [
         'ADM-R04' => ['title' => 'Queues'],
         'ADM-R05' => ['title' => 'Policy changes', 'tests' => ['tests/Feature/PolicyChangeTest.php']],
         'ADM-R06' => ['title' => 'CMA supervisor seat'],
-        'ADM-R07' => ['title' => 'CMA alerts', 'gap' => 'No automatic CMA alert is built yet (missed CPA deadline, reconciliation break, market halt).'],
+        'ADM-R07' => ['title' => 'CMA alerts', 'tests' => ['tests/Feature/CmaAlertsTest.php']],
         'ADM-R08' => ['title' => 'Internal arrears alert'],
         'ADM-R09' => ['title' => 'Automatic investing adoption', 'tests' => ['tests/Feature/AutomaticInvestingAdoptionTest.php']],
         'ADM-R10' => ['title' => 'Market balance'],

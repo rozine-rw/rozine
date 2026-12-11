@@ -2260,6 +2260,19 @@ const en = {
     'admin.section.sandbox_measures.subtitle':
         'Every measure promised to the CMA, with its target and trend',
     'admin.section.sandbox_measures.search': 'Search',
+    'admin.cma_alerts.title': 'Alerts to the CMA',
+    'admin.cma_alerts.caption':
+        'Raised automatically when a CPA deadline is missed, reconciliation breaks or the market is halted. Arrears go to the CMA in the monthly and quarterly reports instead.',
+    'admin.cma_alerts.empty': 'No alerts raised',
+    'admin.cma_alerts.col.trigger': 'Trigger',
+    'admin.cma_alerts.col.summary': 'What happened',
+    'admin.cma_alerts.col.raised': 'Raised',
+    'admin.cma_alerts.col.delivery': 'Delivery',
+    'admin.cma_alerts.trigger.cpa_deadline_missed': 'CPA deadline missed',
+    'admin.cma_alerts.trigger.reconciliation_break': 'Reconciliation break',
+    'admin.cma_alerts.trigger.market_halted': 'Market halted',
+    'admin.cma_alerts.outbox': 'In the outbox',
+    'admin.cma_alerts.delivered': 'Delivered {time}',
     'admin.sandbox_measures.week':
         'Week of {week}, worked out every day at 06:00 Kigali. Each measure says the span it covers. The monthly CMA export uses these figures.',
     'admin.sandbox_measures.not_yet':

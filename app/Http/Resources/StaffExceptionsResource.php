@@ -74,13 +74,15 @@ class StaffExceptionsResource extends JsonResource
         $businesses = in_array('businesses.view', $resource['permissions'], true);
         $complaints = in_array('complaints.answer', $resource['permissions'], true);
         $resolve = $prefix === '' && in_array('cart.releases.resolve', $resource['permissions'], true);
+        // The CMA supervisor seat reads the queue but never works it (BRS ADM-R06).
+        $seat = in_array('supervisor', $resource['roles'], true);
         $command = fn (string $step, string $kind, string $id): array => ['url' => route('staff.exceptions.'.$step, ['kind' => $kind, 'subject' => $id], false), 'method' => 'post'];
         /** @param State $handling */
         $handled = fn (string $kind, string $id, ?string $deadline, array $handling): array => ['deadline' => $deadline,
             'owner' => $handling['owner'] === null ? null : ['actor' => $handling['owner']['name'], 'at' => $handling['owner']['at'], 'reason' => null],
             'owner_id' => $handling['owner']['id'] ?? null,
             'escalation' => $handling['escalation'],
-            'actions' => $prefix !== '' ? null : ['assign' => [...$command('assign', $kind, $id), 'owners' => $resource['owners'],
+            'actions' => $prefix !== '' || $seat ? null : ['assign' => [...$command('assign', $kind, $id), 'owners' => $resource['owners'],
                 'current' => $handling['owner']['id'] ?? null], 'escalate' => $command('escalate', $kind, $id),
                 'resolve' => in_array($kind, self::RESOLVABLE, true) ? $command('resolve', $kind, $id) : null,
                 // A sanctions or PEP match is cleared as a false positive by Resolve, or confirmed here (#817 QA).

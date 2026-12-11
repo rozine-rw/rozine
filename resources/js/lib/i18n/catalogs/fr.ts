@@ -2344,6 +2344,20 @@ const fr: Catalog = {
     'admin.section.sandbox_measures.subtitle':
         'Chaque mesure promise à la CMA, avec son objectif et sa tendance',
     'admin.section.sandbox_measures.search': 'Rechercher',
+    'admin.cma_alerts.title': 'Alertes à la CMA',
+    'admin.cma_alerts.caption':
+        'Émises automatiquement quand un délai de l’auditeur est manqué, qu’un écart de rapprochement apparaît ou que le marché est suspendu. Les arriérés sont transmis à la CMA dans les rapports mensuels et trimestriels.',
+    'admin.cma_alerts.empty': 'Aucune alerte émise',
+    'admin.cma_alerts.col.trigger': 'Déclencheur',
+    'admin.cma_alerts.col.summary': 'Ce qui s’est passé',
+    'admin.cma_alerts.col.raised': 'Émise',
+    'admin.cma_alerts.col.delivery': 'Envoi',
+    'admin.cma_alerts.trigger.cpa_deadline_missed':
+        'Délai de l’auditeur manqué',
+    'admin.cma_alerts.trigger.reconciliation_break': 'Écart de rapprochement',
+    'admin.cma_alerts.trigger.market_halted': 'Marché suspendu',
+    'admin.cma_alerts.outbox': 'En attente d’envoi',
+    'admin.cma_alerts.delivered': 'Envoyée {time}',
     'admin.sandbox_measures.week':
         'Semaine du {week}, calculée chaque jour à 06 h 00, heure de Kigali. Chaque mesure indique la période couverte. L’export mensuel pour la CMA reprend ces chiffres.',
     'admin.sandbox_measures.not_yet':
