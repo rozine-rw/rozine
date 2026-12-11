@@ -15,9 +15,9 @@ final readonly class EloquentCmaAlerts implements CmaAlerts
 {
     public function marketHalts(): array
     {
-        return DB::table('secondary_halts')->whereNull('business_campaign_id')->orderBy('halted_at')->orderBy('id')->get(['id', 'reason', 'halted_at'])
-            ->map(fn (object $halt): array => ['id' => (string) $halt->id, 'reason' => (string) $halt->reason,
-                'halted_at' => CarbonImmutable::parse((string) $halt->halted_at)->toIso8601String()])->values()->all();
+        return array_values(array_map(fn (object $halt): array => ['id' => (string) $halt->id, 'reason' => (string) $halt->reason,
+            'halted_at' => CarbonImmutable::parse((string) $halt->halted_at)->toIso8601String()],
+            DB::table('secondary_halts')->whereNull('business_campaign_id')->orderBy('halted_at')->orderBy('id')->get(['id', 'reason', 'halted_at'])->all()));
     }
 
     public function raise(string $trigger, string $subjectId, string $summary, DateTimeInterface $at): bool
@@ -28,10 +28,10 @@ final readonly class EloquentCmaAlerts implements CmaAlerts
 
     public function latest(int $limit): array
     {
-        return DB::table('cma_alerts')->orderByDesc('raised_at')->orderByDesc('id')->limit($limit)->get()
-            ->map(fn (object $alert): array => ['id' => (string) $alert->id, 'trigger' => match ((string) $alert->trigger) {
+        return array_values(array_map(fn (object $alert): array => ['id' => (string) $alert->id, 'trigger' => match ((string) $alert->trigger) {
                     'cpa_deadline_missed' => 'cpa_deadline_missed', 'reconciliation_break' => 'reconciliation_break', default => 'market_halted'}, 'subject_id' => (string) $alert->subject_id,
                 'summary' => (string) $alert->summary, 'raised_at' => CarbonImmutable::parse((string) $alert->raised_at)->toIso8601String(),
-                'delivered_at' => $alert->delivered_at === null ? null : CarbonImmutable::parse((string) $alert->delivered_at)->toIso8601String()])->values()->all();
+                'delivered_at' => $alert->delivered_at === null ? null : CarbonImmutable::parse((string) $alert->delivered_at)->toIso8601String()],
+            DB::table('cma_alerts')->orderByDesc('raised_at')->orderByDesc('id')->limit($limit)->get()->all()));
     }
 }

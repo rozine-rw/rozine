@@ -98,8 +98,7 @@ final readonly class EloquentExceptionActions implements ExceptionActions
      */
     private function supervisors(): array
     {
-        return DB::table('model_has_roles as grants')->join('roles', 'roles.id', 'grants.role_id')
-            ->where('roles.guard_name', 'staff')->where('roles.name', 'supervisor')->orderBy('grants.model_id')->pluck('grants.model_id')
-            ->map(fn (mixed $id): int => (int) $id)->values()->all();
+        return array_values(array_map(fn (mixed $id): int => is_numeric($id) ? (int) $id : 0, DB::table('model_has_roles as grants')->join('roles', 'roles.id', 'grants.role_id')
+            ->where('roles.guard_name', 'staff')->where('roles.name', 'supervisor')->orderBy('grants.model_id')->pluck('grants.model_id')->all()));
     }
 }
