@@ -36,7 +36,7 @@ use Illuminate\Support\Str;
  * @phpstan-type Page array{
  *     rows: list<DirectoryRow>, matching: int, counts: Counts, active_notes: int, raised: string, average_score: string|null,
  *     sectors: list<string>, chip: string, sort: string, sector: string, search: string, business: Detail|null,
- *     readiness?: list<array{code: string, status: string, triggered_on: string, due_on: string|null, met_on: string|null}>|null, audit?: array{engagement: Engagement|null, closed: bool, declaration?: Declaration|null, partners: PartnerSummary, statements: Readiness, visit?: array{assignment_id: string, visit: FlashVisit}|null, past_visits?: list<array{assignment_id: string, visit: FlashVisit}>, red_flag?: bool}|null,
+ *     readiness?: list<array{code: string, status: string, triggered_on: string, due_on: string|null, met_on: string|null}>|null, monitors?: array<string, mixed>|null, audit?: array{engagement: Engagement|null, closed: bool, declaration?: Declaration|null, partners: PartnerSummary, statements: Readiness, visit?: array{assignment_id: string, visit: FlashVisit}|null, past_visits?: list<array{assignment_id: string, visit: FlashVisit}>, red_flag?: bool}|null,
  *     roles: list<string>, permissions: list<string>, policy: list<array{key: string, value: string}>,
  *     onboarded?: array{business_id: string, representative: string, business_access: bool}|null, onboarding_sectors?: list<string>,
  *     onboarding_prefill?: array{name: string, rdb_code: string, representative_email: string}|null, onboarding_request_closed?: bool,
@@ -108,6 +108,9 @@ class StaffBusinessDirectoryResource extends JsonResource
             'party' => $page['business'] === null ? null : [...self::business($page['business'], $link($position), $prefix === ''),
                 ...(new StaffAccountFreezeResource(['party_id' => $page['business']['party_id'], 'fields' => $page['freeze'] ?? null, 'permissions' => $page['permissions']]))->resolve($request),
                 'readiness' => $page['readiness'] ?? [],
+                // APP-D01 monitors (#821): prospectus gates, open raises with their clock and pauses, and the repeat wait. Read-only.
+                // Shaped by GetStaffBusinessMonitors' Monitors type; kept loose here so the Page shape stays within PHPStan's array limits.
+                'monitors' => $page['monitors'] ?? null,
                 'audit' => ($page['audit'] ?? null) === null ? null : [...self::audit($page['audit']['engagement'], $page['audit']['closed'], $page['audit']['partners'], $page['audit']['statements'], $page['business']['row']['business_id'], $prefix === ''),
                     'declaration' => $page['audit']['declaration'] ?? null,
                     // The latest on-site Flash visit, its photos opening through the staff route.

@@ -4568,6 +4568,39 @@ const en = {
     'admin.parties.licence_field.expires_on': 'Expires',
     'admin.parties.licence_field.district': 'District',
     'admin.parties.account_state': 'Account state',
+    'admin.parties.monitors.title': "Why a raise is or isn't live",
+    'admin.parties.monitors.prospectus': 'Prospectus gates',
+    'admin.parties.monitors.prospectus_none':
+        'No submitted application has a prospectus yet.',
+    'admin.parties.monitors.prospectus_unavailable':
+        "{title}: the gates can't be judged yet ({code}).",
+    'admin.parties.monitors.prospectus_gates':
+        '{title}, version {version}: {passed} of {total} gates pass. Only the business can fix a failing gate.',
+    'admin.parties.monitors.prospectus_signed':
+        '{title}, version {version}: signed and locked. {passed} of {total} gates pass.',
+    'admin.parties.monitors.gate_passed': 'Passes',
+    'admin.parties.monitors.pass': 'Pass',
+    'admin.parties.monitors.fail': 'Fix needed',
+    'admin.parties.monitors.raise': 'Raises',
+    'admin.parties.monitors.raise_none': 'No raise is open.',
+    'admin.parties.monitors.raise_open': 'Open',
+    'admin.parties.monitors.raise_paused': 'Paused: no new investments',
+    'admin.parties.monitors.closes': 'Clock ends {time}',
+    'admin.parties.monitors.refusal.RAISES_PAUSED':
+        "New raises are paused across Rozine, so a new raise can't open.",
+    'admin.parties.monitors.refusal.BUSINESS_PAUSED':
+        "This business is paused, so a new raise can't open.",
+    'admin.parties.monitors.repeat': 'Next raise',
+    'admin.parties.monitors.repeat_none':
+        'No wait: a new raise may start today.',
+    'admin.parties.monitors.wait.REPEAT_NOTE_OUTSTANDING':
+        'A note is still being repaid. The next raise may start in its final month, from {date}.',
+    'admin.parties.monitors.wait.REPEAT_WAIT_LATE_REPAYMENT':
+        'The last note had a late instalment. The next raise may start from {date}.',
+    'admin.parties.monitors.wait.REPEAT_WAIT_FAILED_RAISE':
+        "The last raise didn't fill. The next raise may start from {date}.",
+    'admin.parties.monitors.wait_open_ended':
+        'A note is still being repaid and an instalment was late, so the next raise waits until it is repaid in full.',
     'admin.parties.readiness.title': 'Readiness requirements',
     'admin.parties.readiness.empty':
         'No readiness requirement has been triggered yet.',

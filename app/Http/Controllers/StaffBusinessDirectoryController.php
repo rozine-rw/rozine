@@ -8,6 +8,7 @@ use App\Application\Auditor\GetBusinessAuditEngagement;
 use App\Application\Auditor\GetFlashAuditVisit;
 use App\Application\Auditor\ManageBusinessAudit;
 use App\Application\Business\BrowseBusinessDirectory;
+use App\Application\Business\GetStaffBusinessMonitors;
 use App\Application\Business\GetStaffBusinessReadiness;
 use App\Application\Business\OnboardBusiness;
 use App\Application\Evidence\GetStaffStatementAuditReadiness;
@@ -85,7 +86,8 @@ class StaffBusinessDirectoryController extends Controller
         'IDEMPOTENCY_KEY_REUSED' => ['reason', 'That request was already used for different details. Try again.'],
     ];
 
-    public function __construct(private BrowseBusinessDirectory $directory, private AccountFreezes $freezes, private GetFlashAuditVisit $visits) {}
+    public function __construct(private BrowseBusinessDirectory $directory, private AccountFreezes $freezes, private GetFlashAuditVisit $visits,
+        private GetStaffBusinessMonitors $monitors) {}
 
     public function index(ListBusinessDirectoryRequest $request, GetStaffAccess $access, GetBusinessAuditEngagement $audits,
         GetStaffStatementAuditReadiness $statements, BrowseRoleAccessRequests $requests, ReviewRoleApplications $applications,
@@ -132,6 +134,7 @@ class StaffBusinessDirectoryController extends Controller
             'chip' => $chip, 'sort' => $sort, 'sector' => $sector, 'search' => $search,
             'business' => $business,
             'readiness' => $business === null ? null : $readiness->handle($actorId, $business['row']['business_id']),
+            'monitors' => $business === null ? null : $this->monitors->handle($actorId, $business['row']['business_id'], $business['notes']),
             'audit' => $business !== null && in_array('audit.assignments.manage', $staff['allowed_actions'], true)
                 ? ['engagement' => $engagement = $audits->handle($actorId, $business['row']['business_id']), 'closed' => $audits->closed($business['row']['business_id']),
                     'declaration' => $audits->declaration($engagement, $business['row']['business_id']),
