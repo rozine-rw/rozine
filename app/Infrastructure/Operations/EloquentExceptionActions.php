@@ -11,7 +11,6 @@ use App\Application\Operations\Contracts\OperationJournal;
 use App\Domain\Operations\CommandRejection;
 use App\Domain\Operations\OperationResult;
 use App\Models\ExceptionAction;
-use App\Models\StaffAccount;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -99,7 +98,7 @@ final readonly class EloquentExceptionActions implements ExceptionActions
      */
     private function supervisors(): array
     {
-        return DB::table('model_has_roles as grants')->join('roles', 'roles.id', 'grants.role_id')->where('grants.model_type', StaffAccount::class)
+        return DB::table('model_has_roles as grants')->join('roles', 'roles.id', 'grants.role_id')
             ->where('roles.guard_name', 'staff')->where('roles.name', 'supervisor')->orderBy('grants.model_id')->pluck('grants.model_id')
             ->map(fn (mixed $id): int => (int) $id)->values()->all();
     }
