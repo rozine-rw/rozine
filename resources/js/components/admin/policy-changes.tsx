@@ -60,7 +60,9 @@ export function PolicyChanges({
             ? `${formatCount(amount)}%`
             : setting.unit === 'rwf'
               ? `RWF ${formatCount(amount)}`
-              : t('admin.policy_changes.day', { day: amount });
+              : setting.unit === 'count'
+                ? formatCount(amount)
+                : t('admin.policy_changes.day', { day: amount });
     const unitOf = (key: PolicySettingKey) =>
         board.settings.find((setting) => setting.key === key) ?? {
             unit: 'percent' as const,

@@ -3486,11 +3486,11 @@ const en = {
     'admin.policy.hint.cpa_weekly_limit':
         'Most audits a CPA is offered each week, unless they change it.',
     'admin.policy.hint.sandbox_businesses':
-        'Cap on active businesses while in the CMA sandbox.',
+        'Most active businesses in the CMA sandbox. Approvals past it wait in the queue. Lower only with the CMA’s agreement; founders approve changes.',
     'admin.policy.hint.sandbox_investors':
-        'Cap on verified investors while in the sandbox.',
+        'Most verified investors in the sandbox. KYC approvals past it wait in the queue. Lower only with the CMA’s agreement; founders approve changes.',
     'admin.policy.hint.sandbox_principal':
-        'Cap on total principal raised while in the sandbox.',
+        'Most principal outstanding in the sandbox. A raise that would pass it cannot open. Lower only with the CMA’s agreement; founders approve changes.',
     'admin.policy.hint.rate_band': 'Flat rate range a note can carry, all-in.',
     'admin.policy.hint.dual_control_threshold':
         'From this amount, a second approver is needed.',
@@ -4581,6 +4581,39 @@ const en = {
     'admin.parties.licence_field.expires_on': 'Expires',
     'admin.parties.licence_field.district': 'District',
     'admin.parties.account_state': 'Account state',
+    'admin.parties.monitors.title': "Why a raise is or isn't live",
+    'admin.parties.monitors.prospectus': 'Prospectus gates',
+    'admin.parties.monitors.prospectus_none':
+        'No submitted application has a prospectus yet.',
+    'admin.parties.monitors.prospectus_unavailable':
+        "{title}: the gates can't be judged yet ({code}).",
+    'admin.parties.monitors.prospectus_gates':
+        '{title}, version {version}: {passed} of {total} gates pass. Only the business can fix a failing gate.',
+    'admin.parties.monitors.prospectus_signed':
+        '{title}, version {version}: signed and locked. {passed} of {total} gates pass.',
+    'admin.parties.monitors.gate_passed': 'Passes',
+    'admin.parties.monitors.pass': 'Pass',
+    'admin.parties.monitors.fail': 'Fix needed',
+    'admin.parties.monitors.raise': 'Raises',
+    'admin.parties.monitors.raise_none': 'No raise is open.',
+    'admin.parties.monitors.raise_open': 'Open',
+    'admin.parties.monitors.raise_paused': 'Paused: no new investments',
+    'admin.parties.monitors.closes': 'Clock ends {time}',
+    'admin.parties.monitors.refusal.RAISES_PAUSED':
+        "New raises are paused across Rozine, so a new raise can't open.",
+    'admin.parties.monitors.refusal.BUSINESS_PAUSED':
+        "This business is paused, so a new raise can't open.",
+    'admin.parties.monitors.repeat': 'Next raise',
+    'admin.parties.monitors.repeat_none':
+        'No wait: a new raise may start today.',
+    'admin.parties.monitors.wait.REPEAT_NOTE_OUTSTANDING':
+        'A note is still being repaid. The next raise may start in its final month, from {date}.',
+    'admin.parties.monitors.wait.REPEAT_WAIT_LATE_REPAYMENT':
+        'The last note had a late instalment. The next raise may start from {date}.',
+    'admin.parties.monitors.wait.REPEAT_WAIT_FAILED_RAISE':
+        "The last raise didn't fill. The next raise may start from {date}.",
+    'admin.parties.monitors.wait_open_ended':
+        'A note is still being repaid and an instalment was late, so the next raise waits until it is repaid in full.',
     'admin.parties.readiness.title': 'Readiness requirements',
     'admin.parties.readiness.empty':
         'No readiness requirement has been triggered yet.',
@@ -8748,6 +8781,8 @@ const en = {
         'New raises are paused across Rozine for now. Your approved application keeps its place. Publish once raises reopen.',
     'settlement.refusal.BUSINESS_PAUSED':
         'New investments in this business are paused for now. Commitments already made are kept.',
+    'settlement.refusal.SANDBOX_PRINCIPAL_LIMIT':
+        'Rozine has reached its sandbox limit on principal outstanding, so this raise cannot open yet. Your approved application keeps its place.',
     'settlement.refusal.CART_EMPTY': 'Your cart is empty.',
     'settlement.refusal.RISK_ACKNOWLEDGEMENT_REQUIRED':
         'Confirm the risk statements before your first investment.',

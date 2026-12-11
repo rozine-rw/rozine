@@ -115,7 +115,7 @@ return [
         'ADM-R11' => ['title' => 'Raise flow'],
         'ADM-R12' => ['title' => 'Sandbox measures'],
         'ADM-R13' => ['title' => 'Map, alerts and perks'],
-        'SBX-R01' => ['title' => 'Hard limits', 'gap' => 'The sandbox hard limits (100 businesses, 10,000 investors, RWF 5bn outstanding) are not enforced yet.'],
+        'SBX-R01' => ['title' => 'Hard limits', 'tests' => ['tests/Feature/SandboxLimitsTest.php', 'tests/Feature/InvestorVerificationReviewTest.php', 'tests/Feature/BusinessCampaignTest.php']],
         'SBX-R02' => ['title' => 'Wind-down'],
         'PRO-R01' => ['title' => 'Contents', 'tests' => ['tests/Unit/ProspectusGatesTest.php', 'tests/Feature/BusinessProspectusTest.php']],
         'PRO-R02' => ['title' => 'What the business provides'],

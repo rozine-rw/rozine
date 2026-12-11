@@ -11,6 +11,7 @@ use App\Application\Identity\Contracts\IdentityAccessStore;
 use App\Application\Identity\Contracts\IdentityRepository;
 use App\Application\Identity\WithVerifiedParties;
 use App\Application\Operations\Contracts\OperationJournal;
+use App\Application\Operations\Contracts\SandboxLimits;
 use App\Domain\Business\MandateAuthority;
 use App\Domain\Operations\CommandRejection;
 use App\Domain\Operations\OperationResult;
@@ -37,6 +38,7 @@ final class EloquentBusinessAuthorityStore implements BusinessAuthorityStore
         private WithVerifiedParties $verifiedParties,
         private MandateAuthority $authority,
         private OperationJournal $journal,
+        private SandboxLimits $sandbox,
     ) {}
 
     /** @return array{ids: list<string>, next_cursor: string|null} */
@@ -99,6 +101,10 @@ final class EloquentBusinessAuthorityStore implements BusinessAuthorityStore
                     }
                     if (($business === null && $terms['status'] === 'revoked') || ($business !== null && $business->entity_kind !== $entityKind)) {
                         throw new CommandRejection('MANDATE_REQUIRED', 403);
+                    }
+                    // SBX-R01: a Business that is not active yet may not become one past the sandbox's limit.
+                    if ($terms['status'] === 'active') {
+                        $this->sandbox->admitBusiness($business?->id);
                     }
                     $record = $business ?? new BusinessProfile;
                     $version = ($business->mandate_version ?? 0) + 1;

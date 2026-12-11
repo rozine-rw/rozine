@@ -3635,11 +3635,11 @@ const rw: Catalog = {
     'admin.policy.hint.cpa_weekly_limit':
         'Igenzura ryinshi CPA ihabwa buri cyumweru, keretse ayihinduye.',
     'admin.policy.hint.sandbox_businesses':
-        "Umubare ntarengwa w'ibigo bikora mu igerageza rya CMA.",
+        "Umubare ntarengwa w'ibigo bikora mu igerageza rya CMA. Ibyemezo birenze bitegereza ku murongo. Ugabanywa gusa CMA ibyemeye; abashinze barabyemeza.",
     'admin.policy.hint.sandbox_investors':
-        "Umubare ntarengwa w'abashoramari bemejwe mu igerageza.",
+        "Umubare ntarengwa w'abashoramari bemejwe mu igerageza. Ibyemezo bya KYC birenze bitegereza ku murongo. Ugabanywa gusa CMA ibyemeye; abashinze barabyemeza.",
     'admin.policy.hint.sandbox_principal':
-        "Igiteranyo ntarengwa cy'imari yakusanyijwe mu igerageza.",
+        "Igiteranyo ntarengwa cy'inguzanyo itarishyurwa mu igerageza. Gukusanya imari kwarenga ntigushobora gufungurwa. Kugabanywa gusa CMA ibyemeye; abashinze barabyemeza.",
     'admin.policy.hint.rate_band':
         "Urugero rw'inyungu ihamye y'inyandiko, byose hamwe.",
     'admin.policy.hint.dual_control_threshold':
@@ -4754,6 +4754,41 @@ const rw: Catalog = {
     'admin.parties.licence_field.expires_on': 'Rurangira',
     'admin.parties.licence_field.district': 'Akarere',
     'admin.parties.account_state': 'Uko konti imeze',
+    'admin.parties.monitors.title':
+        'Impamvu ikusanya rifunguye cyangwa ridafunguye',
+    'admin.parties.monitors.prospectus': "Igenzura ry'inyandiko y'ishoramari",
+    'admin.parties.monitors.prospectus_none':
+        "Nta busabe bwoherejwe bufite inyandiko y'ishoramari.",
+    'admin.parties.monitors.prospectus_unavailable':
+        '{title}: igenzura ntirirashoboka ({code}).',
+    'admin.parties.monitors.prospectus_gates':
+        '{title}, verisiyo {version}: igenzura {passed} kuri {total} ryatsinze. Ikigo ni cyo cyonyine gishobora gukosora igenzura ryatsinzwe.',
+    'admin.parties.monitors.prospectus_signed':
+        '{title}, verisiyo {version}: yasinywe kandi irafunze. Igenzura {passed} kuri {total} ryatsinze.',
+    'admin.parties.monitors.gate_passed': 'Byatsinze',
+    'admin.parties.monitors.pass': 'Byatsinze',
+    'admin.parties.monitors.fail': 'Bikeneye gukosorwa',
+    'admin.parties.monitors.raise': 'Ikusanya',
+    'admin.parties.monitors.raise_none': 'Nta kusanya rifunguye.',
+    'admin.parties.monitors.raise_open': 'Rirafunguye',
+    'admin.parties.monitors.raise_paused':
+        'Ryahagaritswe: nta shoramari rishya',
+    'admin.parties.monitors.closes': 'Igihe kirangira {time}',
+    'admin.parties.monitors.refusal.RAISES_PAUSED':
+        'Ikusanya rishya ryahagaritswe kuri Rozine, nta kusanya rishya rishobora gufungura.',
+    'admin.parties.monitors.refusal.BUSINESS_PAUSED':
+        'Iki kigo cyahagaritswe, nta kusanya rishya rishobora gufungura.',
+    'admin.parties.monitors.repeat': 'Ikusanya rikurikira',
+    'admin.parties.monitors.repeat_none':
+        'Nta gutegereza: ikusanya rishya rishobora gutangira uyu munsi.',
+    'admin.parties.monitors.wait.REPEAT_NOTE_OUTSTANDING':
+        'Inyandiko iracyishyurwa. Ikusanya rikurikira rishobora gutangira mu kwezi kwayo kwa nyuma, guhera ku wa {date}.',
+    'admin.parties.monitors.wait.REPEAT_WAIT_LATE_REPAYMENT':
+        'Inyandiko iheruka yagize igice cyishyuwe gitinze. Ikusanya rikurikira rishobora gutangira guhera ku wa {date}.',
+    'admin.parties.monitors.wait.REPEAT_WAIT_FAILED_RAISE':
+        'Ikusanya riheruka ntiryuzuye. Ikusanya rikurikira rishobora gutangira guhera ku wa {date}.',
+    'admin.parties.monitors.wait_open_ended':
+        'Inyandiko iracyishyurwa kandi hari igice cyishyuwe gitinze, ikusanya rikurikira rizategereza ko yishyurwa yose.',
     'admin.parties.readiness.title': 'Ibisabwa byo kwitegura',
     'admin.parties.readiness.empty': 'Nta gisabwa cyo kwitegura kiratangira.',
     'admin.parties.frozen_by': 'Yahagaritswe na {actor} · {at}',
@@ -9089,6 +9124,8 @@ const rw: Catalog = {
         'Gukusanya imari gushya byahagaritswe kuri Rozine by’agateganyo. Ubusabe bwawe bwemejwe bugumana umwanya wabwo. Buhanike nibyongera gufungurwa.',
     'settlement.refusal.BUSINESS_PAUSED':
         'Gushora imari nshya muri iki kigo byahagaritswe by’agateganyo. Ibyo abantu bamaze kwiyemeza biragumaho.',
+    'settlement.refusal.SANDBOX_PRINCIPAL_LIMIT':
+        'Rozine yageze ku rugero ntarengwa rw’igeragezwa ku mari y’inguzanyo itarishyurwa, bityo iyi gahunda yo gukusanya imari ntirashobora gufungurwa. Ubusabe bwawe bwemejwe bugumana umwanya wabwo.',
     'settlement.refusal.CART_EMPTY': 'Your cart is empty.',
     'settlement.refusal.RISK_ACKNOWLEDGEMENT_REQUIRED':
         'Confirm the risk statements before your first investment.',
