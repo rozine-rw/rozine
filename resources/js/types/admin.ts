@@ -3522,6 +3522,21 @@ export type AdminPersonalDataProps = AdminFrameShellProps & {
 export type AdminSandboxMeasuresProps = AdminFrameShellProps & {
     measured_at: string | null;
     measures: SandboxMeasure[];
+    /** The CMA alert outbox, newest first (BRS v4.2 ADM-R07). */
+    cma_alerts: CmaAlert[];
+};
+
+/**
+ * One alert to the CMA (BRS v4.2 ADM-R07), raised once for its trigger and subject. It waits in
+ * the outbox (`delivered_at` null) until the CMA names a delivery route.
+ */
+export type CmaAlert = {
+    id: string;
+    trigger: 'cpa_deadline_missed' | 'reconciliation_break' | 'market_halted';
+    subject_id: string;
+    summary: string;
+    raised_at: string;
+    delivered_at: string | null;
 };
 
 /** Admin › Map, alerts and perks (BRS v4.1 ADM-R13). No investor location appears anywhere. */

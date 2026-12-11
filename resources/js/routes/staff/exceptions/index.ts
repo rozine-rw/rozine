@@ -84,7 +84,7 @@ index.form = indexForm
 
 /**
 * @see \App\Http\Controllers\StaffExceptionActionController::assign
-* @see app/Http/Controllers/StaffExceptionActionController.php:28
+* @see app/Http/Controllers/StaffExceptionActionController.php:29
 * @route '/admin/exceptions/{kind}/{subject}/assign'
 */
 export const assign = (args: { kind: string | number, subject: string | number } | [kind: string | number, subject: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -99,7 +99,7 @@ assign.definition = {
 
 /**
 * @see \App\Http\Controllers\StaffExceptionActionController::assign
-* @see app/Http/Controllers/StaffExceptionActionController.php:28
+* @see app/Http/Controllers/StaffExceptionActionController.php:29
 * @route '/admin/exceptions/{kind}/{subject}/assign'
 */
 assign.url = (args: { kind: string | number, subject: string | number } | [kind: string | number, subject: string | number ], options?: RouteQueryOptions) => {
@@ -125,7 +125,7 @@ assign.url = (args: { kind: string | number, subject: string | number } | [kind:
 
 /**
 * @see \App\Http\Controllers\StaffExceptionActionController::assign
-* @see app/Http/Controllers/StaffExceptionActionController.php:28
+* @see app/Http/Controllers/StaffExceptionActionController.php:29
 * @route '/admin/exceptions/{kind}/{subject}/assign'
 */
 assign.post = (args: { kind: string | number, subject: string | number } | [kind: string | number, subject: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -135,7 +135,7 @@ assign.post = (args: { kind: string | number, subject: string | number } | [kind
 
 /**
 * @see \App\Http\Controllers\StaffExceptionActionController::assign
-* @see app/Http/Controllers/StaffExceptionActionController.php:28
+* @see app/Http/Controllers/StaffExceptionActionController.php:29
 * @route '/admin/exceptions/{kind}/{subject}/assign'
 */
 const assignForm = (args: { kind: string | number, subject: string | number } | [kind: string | number, subject: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -145,7 +145,7 @@ const assignForm = (args: { kind: string | number, subject: string | number } | 
 
 /**
 * @see \App\Http\Controllers\StaffExceptionActionController::assign
-* @see app/Http/Controllers/StaffExceptionActionController.php:28
+* @see app/Http/Controllers/StaffExceptionActionController.php:29
 * @route '/admin/exceptions/{kind}/{subject}/assign'
 */
 assignForm.post = (args: { kind: string | number, subject: string | number } | [kind: string | number, subject: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -157,7 +157,7 @@ assign.form = assignForm
 
 /**
 * @see \App\Http\Controllers\StaffExceptionActionController::escalate
-* @see app/Http/Controllers/StaffExceptionActionController.php:33
+* @see app/Http/Controllers/StaffExceptionActionController.php:34
 * @route '/admin/exceptions/{kind}/{subject}/escalate'
 */
 export const escalate = (args: { kind: string | number, subject: string | number } | [kind: string | number, subject: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -172,7 +172,7 @@ escalate.definition = {
 
 /**
 * @see \App\Http\Controllers\StaffExceptionActionController::escalate
-* @see app/Http/Controllers/StaffExceptionActionController.php:33
+* @see app/Http/Controllers/StaffExceptionActionController.php:34
 * @route '/admin/exceptions/{kind}/{subject}/escalate'
 */
 escalate.url = (args: { kind: string | number, subject: string | number } | [kind: string | number, subject: string | number ], options?: RouteQueryOptions) => {
@@ -198,7 +198,7 @@ escalate.url = (args: { kind: string | number, subject: string | number } | [kin
 
 /**
 * @see \App\Http\Controllers\StaffExceptionActionController::escalate
-* @see app/Http/Controllers/StaffExceptionActionController.php:33
+* @see app/Http/Controllers/StaffExceptionActionController.php:34
 * @route '/admin/exceptions/{kind}/{subject}/escalate'
 */
 escalate.post = (args: { kind: string | number, subject: string | number } | [kind: string | number, subject: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -208,7 +208,7 @@ escalate.post = (args: { kind: string | number, subject: string | number } | [ki
 
 /**
 * @see \App\Http\Controllers\StaffExceptionActionController::escalate
-* @see app/Http/Controllers/StaffExceptionActionController.php:33
+* @see app/Http/Controllers/StaffExceptionActionController.php:34
 * @route '/admin/exceptions/{kind}/{subject}/escalate'
 */
 const escalateForm = (args: { kind: string | number, subject: string | number } | [kind: string | number, subject: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -218,7 +218,7 @@ const escalateForm = (args: { kind: string | number, subject: string | number } 
 
 /**
 * @see \App\Http\Controllers\StaffExceptionActionController::escalate
-* @see app/Http/Controllers/StaffExceptionActionController.php:33
+* @see app/Http/Controllers/StaffExceptionActionController.php:34
 * @route '/admin/exceptions/{kind}/{subject}/escalate'
 */
 escalateForm.post = (args: { kind: string | number, subject: string | number } | [kind: string | number, subject: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -230,7 +230,7 @@ escalate.form = escalateForm
 
 /**
 * @see \App\Http\Controllers\StaffExceptionActionController::resolve
-* @see app/Http/Controllers/StaffExceptionActionController.php:38
+* @see app/Http/Controllers/StaffExceptionActionController.php:39
 * @route '/admin/exceptions/{kind}/{subject}/resolve'
 */
 export const resolve = (args: { kind: string | number, subject: string | number } | [kind: string | number, subject: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -245,7 +245,7 @@ resolve.definition = {
 
 /**
 * @see \App\Http\Controllers\StaffExceptionActionController::resolve
-* @see app/Http/Controllers/StaffExceptionActionController.php:38
+* @see app/Http/Controllers/StaffExceptionActionController.php:39
 * @route '/admin/exceptions/{kind}/{subject}/resolve'
 */
 resolve.url = (args: { kind: string | number, subject: string | number } | [kind: string | number, subject: string | number ], options?: RouteQueryOptions) => {
@@ -271,7 +271,7 @@ resolve.url = (args: { kind: string | number, subject: string | number } | [kind
 
 /**
 * @see \App\Http\Controllers\StaffExceptionActionController::resolve
-* @see app/Http/Controllers/StaffExceptionActionController.php:38
+* @see app/Http/Controllers/StaffExceptionActionController.php:39
 * @route '/admin/exceptions/{kind}/{subject}/resolve'
 */
 resolve.post = (args: { kind: string | number, subject: string | number } | [kind: string | number, subject: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -281,7 +281,7 @@ resolve.post = (args: { kind: string | number, subject: string | number } | [kin
 
 /**
 * @see \App\Http\Controllers\StaffExceptionActionController::resolve
-* @see app/Http/Controllers/StaffExceptionActionController.php:38
+* @see app/Http/Controllers/StaffExceptionActionController.php:39
 * @route '/admin/exceptions/{kind}/{subject}/resolve'
 */
 const resolveForm = (args: { kind: string | number, subject: string | number } | [kind: string | number, subject: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -291,7 +291,7 @@ const resolveForm = (args: { kind: string | number, subject: string | number } |
 
 /**
 * @see \App\Http\Controllers\StaffExceptionActionController::resolve
-* @see app/Http/Controllers/StaffExceptionActionController.php:38
+* @see app/Http/Controllers/StaffExceptionActionController.php:39
 * @route '/admin/exceptions/{kind}/{subject}/resolve'
 */
 resolveForm.post = (args: { kind: string | number, subject: string | number } | [kind: string | number, subject: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
