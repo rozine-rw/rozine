@@ -17,13 +17,15 @@ use Brick\Math\BigInteger;
  *   any mix of investors may fill a raise.
  * - `institution_min_commitment`: the least an institution commits to distribute each month, in RWF.
  * - `institution_reminder_day`: the day of the month top-up reminders for next month start.
+ * - `sandbox_businesses`, `sandbox_investors`, `sandbox_principal`: SBX-R01's limits on active Businesses,
+ *   verified Investors and principal outstanding (RWF), enforced by `SandboxLimits`.
  */
 final class PolicyChange
 {
     /** Founders who must each approve a change before it takes effect. */
     public const int FOUNDER_APPROVALS = 2;
 
-    /** @var array<string, array{unit: 'percent'|'rwf'|'day', min: int, max: int, default: int}> */
+    /** @var array<string, array{unit: 'percent'|'rwf'|'day'|'count', min: int, max: int, default: int}> */
     public const array SETTINGS = [
         'investor_cap_percent' => ['unit' => 'percent', 'min' => 1, 'max' => 100, 'default' => 10],
         'institution_cap_percent' => ['unit' => 'percent', 'min' => 1, 'max' => 100, 'default' => 25],
@@ -31,6 +33,10 @@ final class PolicyChange
         'institution_reminder_day' => ['unit' => 'day', 'min' => 1, 'max' => 28, 'default' => 25],
         // BRS v4.1 NOTE-R03: the share of a raise that automatic-investing money must be ready for before it opens. 0 opens every raise at once.
         'raise_open_percent' => ['unit' => 'percent', 'min' => 0, 'max' => 100, 'default' => 0],
+        // BRS v4.2 SBX-R01 and ADM-R05: the sandbox's hard limits. Each may be set lower (with the CMA's agreement), never above the BRS limit.
+        'sandbox_businesses' => ['unit' => 'count', 'min' => 1, 'max' => 100, 'default' => 100],
+        'sandbox_investors' => ['unit' => 'count', 'min' => 1, 'max' => 10000, 'default' => 10000],
+        'sandbox_principal' => ['unit' => 'rwf', 'min' => 1000000, 'max' => 5000000000, 'default' => 5000000000],
     ];
 
     /**
