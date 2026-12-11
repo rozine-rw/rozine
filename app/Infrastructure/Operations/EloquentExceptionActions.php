@@ -101,6 +101,6 @@ final readonly class EloquentExceptionActions implements ExceptionActions
     {
         return DB::table('model_has_roles as grants')->join('roles', 'roles.id', 'grants.role_id')->where('grants.model_type', StaffAccount::class)
             ->where('roles.guard_name', 'staff')->where('roles.name', 'supervisor')->orderBy('grants.model_id')->pluck('grants.model_id')
-            ->map(fn (mixed $id): int => (int) $id)->all();
+            ->map(fn (mixed $id): int => (int) $id)->values()->all();
     }
 }
