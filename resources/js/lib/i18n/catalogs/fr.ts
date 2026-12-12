@@ -11222,7 +11222,7 @@ const fr: Catalog = {
     'admin.access_requests.handled_empty_title':
         'Rien de traité pour l’instant',
     'admin.access_requests.handled_empty_body':
-        'Dès que la personne détient le rôle demandé, sa demande passe ici avec le statut de cette adhésion.',
+        'Dès que la personne détient le rôle demandé, ou que l’équipe refuse la demande, celle-ci passe ici avec le statut de cette adhésion ou le motif.',
     'admin.nav.reports': 'Rapports',
     'admin.section.reconciliation.title': 'Rapprochement',
     'admin.section.reconciliation.subtitle':
