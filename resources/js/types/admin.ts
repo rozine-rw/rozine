@@ -2971,15 +2971,23 @@ export type AccessRequestRow = {
     sent_at: string;
     /**
      * Null while the request is open. Once staff create the membership it asked for, that
-     * membership's status: the request is handled and leaves the open queue.
+     * membership's status; once staff decline it (#620), `declined`. Either way the request is
+     * handled and leaves the open queue.
      */
-    outcome: 'pending' | 'active' | 'suspended' | 'revoked' | null;
-    /** When that membership last changed (not when it was first granted); null while the request is open. */
+    outcome: 'pending' | 'active' | 'suspended' | 'revoked' | 'declined' | null;
+    /**
+     * When that membership last changed (not when it was first granted), or when the request was
+     * declined; null while the request is open.
+     */
     handled_at: string | null;
     /** Whether the requester's identity is verified, which granting the role needs. */
     identity_verified: boolean;
+    /** The reason the person was sent and who declined it (#620); null unless declined. */
+    declined: { reason: string; by: string } | null;
     /** Where staff grant this request: Onboard a business filled from it, or Auditor access granted in place. */
     grant: RouteLink | RouteAction;
+    /** Where staff decline this request with a reason (#620). */
+    decline: RouteAction;
 };
 
 export type AdminAccessRequestsProps = AdminFrameShellProps & {

@@ -252,6 +252,9 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     expect(Schema::hasTable('legal_consents'))->toBeFalse()
         ->and(Schema::hasTable('released_person_identities'))->toBeFalse();
     // Role access requests reference parties, which are rebuilt below, so they come off first and go back last.
+    // Their declines (#620) reference them and users, so they come off first and go back after them.
+    $roleAccessRequestDeclines = require database_path('migrations/2026_12_12_150000_create_role_access_request_declines.php');
+    $roleAccessRequestDeclines->down();
     $roleAccessRequests = require database_path('migrations/2026_11_14_140000_create_role_access_requests_table.php');
     $roleAccessRequests->down();
     // The visit-ready ticks reference business profiles, which are rebuilt below, so they come off first and go back last.
@@ -595,6 +598,7 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
         ->and(Schema::hasTable('business_academy_attempts'))->toBeTrue();
     $visitReadyTicks->up();
     $roleAccessRequests->up();
+    $roleAccessRequestDeclines->up();
     $releasedIdentities->up();
     $legalConsents->up();
     $roleApplications->up();

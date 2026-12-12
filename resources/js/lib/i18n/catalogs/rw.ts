@@ -11136,21 +11136,31 @@ const rw: Catalog = {
     'admin.access_requests.empty_title':
         'Nta busabe bw’uburenganzira butarakemurwa',
     'admin.access_requests.empty_body':
-        'Ubusabe bwoherejwe bivuye ku rupapuro rw’amaporogaramu buzagaragara hano kugeza umuntu ahawe uruhare.',
+        'Ubusabe bwoherejwe bivuye ku rupapuro rw’amaporogaramu buzagaragara hano kugeza umuntu ahawe uruhare cyangwa abakozi baguhakanye.',
     'admin.access_requests.col.person': 'Umuntu',
     'admin.access_requests.col.role': 'Uburenganzira',
     'admin.access_requests.col.details': 'Ibisobanuro',
     'admin.access_requests.col.sent': 'Byoherejwe',
-    'admin.access_requests.col.action': 'Tanga',
+    'admin.access_requests.col.action': 'Tanga cyangwa hakana',
     'admin.access_requests.col.outcome': 'Ubunyamuryango',
     'admin.access_requests.handled_title': 'Byakemuwe',
     'admin.access_requests.handled_caption':
-        'Ubusabe bw’abantu ubu bafite ubunyamuryango bw’urwo ruhare, n’uko buhagaze.',
+        'Ubusabe bw’abantu ubu bafite ubunyamuryango bw’urwo ruhare, n’uko buhagaze, n’ubusabe abakozi banze, n’impamvu.',
     'admin.access_requests.handled_table': 'Ubusabe bw’uburenganzira bwakemuwe',
     'admin.access_requests.outcome.pending': 'Birategereje',
     'admin.access_requests.outcome.active': 'Burakora',
     'admin.access_requests.outcome.suspended': 'Bwahagaritswe by’agateganyo',
     'admin.access_requests.outcome.revoked': 'Bwakuweho',
+    'admin.access_requests.outcome.declined': 'Bwanzwe',
+    'admin.access_requests.declined_at': 'Bwanzwe {time} CAT',
+    'admin.access_requests.declined_reason': 'Impamvu: {reason} ({name})',
+    'admin.access_requests.decline.start': 'Hakana',
+    'admin.access_requests.decline.title': 'Hakana ubusabe bwa {name}',
+    'admin.access_requests.decline.body':
+        'Mubwire impamvu. Iyi mpamvu ayibona muri porogaramu no kuri imeri, kandi ashobora gukosora amakuru ye agasaba bundi bushya avuye ku rupapuro rwe rw’ibanze.',
+    'admin.access_requests.decline.confirm': 'Hakana ubusabe',
+    'admin.access_requests.decline.placeholder':
+        'Urugero: kode ya RDB ntihuye n’isosiyete yanditswe.',
     'admin.access_requests.reference.business': 'Kode ya RDB {reference}',
     'admin.access_requests.reference.auditor':
         'Uruhushya rwa ICPAR {reference}',
@@ -11163,7 +11173,7 @@ const rw: Catalog = {
         'Uruhare ruheruka guhindurwa {time} CAT',
     'admin.access_requests.handled_empty_title': 'Nta busabe burakorwaho',
     'admin.access_requests.handled_empty_body':
-        'Iyo umuntu amaze guhabwa uruhare yasabye, ubusabe bwe buza hano n’uko ubunyamuryango bwe buhagaze.',
+        'Iyo umuntu amaze guhabwa uruhare yasabye, cyangwa abakozi banze ubusabe, buza hano n’uko ubunyamuryango bwe buhagaze cyangwa impamvu.',
     'admin.nav.reports': 'Raporo',
     'admin.section.reconciliation.title': 'Guhuza konti',
     'admin.section.reconciliation.subtitle':

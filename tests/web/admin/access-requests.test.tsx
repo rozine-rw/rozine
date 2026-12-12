@@ -1,9 +1,9 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import AdminAccessRequests from '@/pages/admin/access-requests';
 import type { AdminAccessRequestsProps } from '@/types/admin';
 import coverageFixture from '../../../resources/fixtures/ui/admin-coverage.json';
-import { resetInertia } from './inertia-mock';
+import { inertia, resetInertia } from './inertia-mock';
 
 vi.mock('@inertiajs/react', () => import('./inertia-mock'));
 
@@ -57,8 +57,13 @@ describe('Access requests', () => {
                         outcome: null,
                         handled_at: null,
                         identity_verified: true,
+                        declined: null,
                         grant: {
                             url: '/admin/access-requests/01JAUDITOR/grant',
+                            method: 'post',
+                        },
+                        decline: {
+                            url: '/admin/access-requests/01JAUDITOR/decline',
                             method: 'post',
                         },
                     },
@@ -75,9 +80,14 @@ describe('Access requests', () => {
                         outcome: null,
                         handled_at: null,
                         identity_verified: false,
+                        declined: null,
                         grant: {
                             url: '/admin/businesses?onboard_request=01JBUSINESS',
                             method: 'get',
+                        },
+                        decline: {
+                            url: '/admin/access-requests/01JBUSINESS/decline',
+                            method: 'post',
                         },
                     },
                 ])}
@@ -141,7 +151,12 @@ describe('Access requests', () => {
             sent_at: '2026-11-14T12:00:00+00:00',
             handled_at: '2026-11-15T09:30:00+00:00',
             identity_verified: true,
+            declined: null,
             grant: { url: '/admin/businesses', method: 'get' as const },
+            decline: {
+                url: '/admin/access-requests/1/decline',
+                method: 'post' as const,
+            },
         };
         render(
             <AdminAccessRequests
@@ -224,7 +239,12 @@ describe('Access requests', () => {
                         outcome: 'active',
                         handled_at: '2026-11-15T09:30:00+00:00',
                         identity_verified: true,
+                        declined: null,
                         grant: { url: '/admin/auditors', method: 'get' },
+                        decline: {
+                            url: '/admin/access-requests/1/decline',
+                            method: 'post',
+                        },
                     },
                 ])}
             />,
@@ -234,11 +254,118 @@ describe('Access requests', () => {
         expect(rowOf('Grace Uwase')).toHaveTextContent('Active');
     });
 
+    it('declines an open request with the reason the person is sent, and lists it as declined', () => {
+        const sent = {
+            role: 'business' as const,
+            email: 'person@example.test',
+            organization: 'Kivu Harvest Ltd',
+            reference: 'RDB-1',
+            phone: null,
+            note: null,
+            sent_at: '2026-11-14T12:00:00+00:00',
+            identity_verified: true,
+            grant: {
+                url: '/admin/businesses?onboard_request=open',
+                method: 'get' as const,
+            },
+        };
+        render(
+            <AdminAccessRequests
+                {...page([
+                    {
+                        ...sent,
+                        id: 'open',
+                        name: 'Open One',
+                        outcome: null,
+                        handled_at: null,
+                        declined: null,
+                        decline: {
+                            url: '/admin/access-requests/open/decline',
+                            method: 'post',
+                        },
+                    },
+                    {
+                        ...sent,
+                        id: 'gone',
+                        name: 'Declined One',
+                        outcome: 'declined',
+                        handled_at: '2026-11-15T09:30:00+00:00',
+                        declined: {
+                            reason: 'The RDB code is not registered.',
+                            by: 'Aline Compliance',
+                        },
+                        decline: {
+                            url: '/admin/access-requests/gone/decline',
+                            method: 'post',
+                        },
+                    },
+                ])}
+            />,
+        );
+
+        const declined = rowOf('Declined One');
+
+        expect(declined).toHaveTextContent('Declined');
+        expect(declined).toHaveTextContent('Declined 15 Nov 2026 · 11:30 CAT');
+        expect(declined).toHaveTextContent(
+            'Reason: The RDB code is not registered. (Aline Compliance)',
+        );
+        expect(
+            within(declined).queryByRole('button', { name: 'Decline' }),
+        ).not.toBeInTheDocument();
+        expect(
+            within(
+                screen.getByRole('table', { name: 'Handled access requests' }),
+            ).getByText('Declined One'),
+        ).toBeInTheDocument();
+
+        fireEvent.click(
+            within(rowOf('Open One')).getByRole('button', { name: 'Decline' }),
+        );
+        const stage = screen.getByRole('form', {
+            name: 'Decline Open One’s request',
+        });
+        expect(
+            within(rowOf('Open One')).queryByRole('button', {
+                name: 'Decline',
+            }),
+        ).not.toBeInTheDocument();
+        expect(
+            within(stage).getByRole('button', { name: 'Decline the request' }),
+        ).toBeDisabled();
+        fireEvent.change(within(stage).getByRole('textbox'), {
+            target: { value: 'The RDB code is not registered.' },
+        });
+        fireEvent.submit(stage);
+        expect(inertia.posts).toEqual([
+            {
+                url: '/admin/access-requests/open/decline',
+                data: {
+                    reason: 'The RDB code is not registered.',
+                    request_id: expect.any(String),
+                },
+            },
+        ]);
+
+        fireEvent.click(within(stage).getByRole('button', { name: 'Cancel' }));
+        expect(
+            screen.queryByRole('form', { name: 'Decline Open One’s request' }),
+        ).not.toBeInTheDocument();
+        expect(
+            within(rowOf('Open One')).getByRole('button', { name: 'Decline' }),
+        ).toBeInTheDocument();
+    });
+
     it('says when nothing has been asked for yet', () => {
         render(<AdminAccessRequests {...page([])} />);
 
         expect(screen.getByText('No open access requests')).toBeInTheDocument();
         expect(screen.getByText('Nothing handled yet')).toBeInTheDocument();
+        expect(
+            screen.getByText(
+                'Once the person holds the role they asked for, or staff decline the request, it moves here with that membership’s status or the reason.',
+            ),
+        ).toBeInTheDocument();
         expect(
             screen.queryByText('Swipe sideways to see every column.'),
         ).not.toBeInTheDocument();

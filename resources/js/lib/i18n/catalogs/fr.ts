@@ -11186,21 +11186,31 @@ const fr: Catalog = {
     'admin.access_requests.table': 'Demandes d’accès',
     'admin.access_requests.empty_title': 'Aucune demande d’accès ouverte',
     'admin.access_requests.empty_body':
-        'Les demandes envoyées depuis le lanceur apparaissent ici jusqu’à ce que la personne détienne le rôle.',
+        'Les demandes envoyées depuis le lanceur apparaissent ici jusqu’à ce que la personne détienne le rôle ou que l’équipe les refuse.',
     'admin.access_requests.col.person': 'Personne',
     'admin.access_requests.col.role': 'Accès',
     'admin.access_requests.col.details': 'Détails',
     'admin.access_requests.col.sent': 'Envoyée',
-    'admin.access_requests.col.action': 'Accorder',
+    'admin.access_requests.col.action': 'Accorder ou refuser',
     'admin.access_requests.col.outcome': 'Adhésion',
     'admin.access_requests.handled_title': 'Traitées',
     'admin.access_requests.handled_caption':
-        'Demandes dont la personne détient désormais une adhésion à ce rôle, avec son statut.',
+        'Demandes dont la personne détient désormais une adhésion à ce rôle, avec son statut, et demandes refusées par l’équipe, avec le motif.',
     'admin.access_requests.handled_table': 'Demandes d’accès traitées',
     'admin.access_requests.outcome.pending': 'En attente',
     'admin.access_requests.outcome.active': 'Active',
     'admin.access_requests.outcome.suspended': 'Suspendue',
     'admin.access_requests.outcome.revoked': 'Révoquée',
+    'admin.access_requests.outcome.declined': 'Refusée',
+    'admin.access_requests.declined_at': 'Refusée le {time} CAT',
+    'admin.access_requests.declined_reason': 'Motif : {reason} ({name})',
+    'admin.access_requests.decline.start': 'Refuser',
+    'admin.access_requests.decline.title': 'Refuser la demande de {name}',
+    'admin.access_requests.decline.body':
+        'Dites-lui pourquoi. Ce motif lui est envoyé dans l’application et par e-mail, et la personne peut corriger ses informations puis refaire sa demande depuis son tableau de bord.',
+    'admin.access_requests.decline.confirm': 'Refuser la demande',
+    'admin.access_requests.decline.placeholder':
+        'Par exemple : le code RDB ne correspond à aucune entreprise enregistrée.',
     'admin.access_requests.reference.business': 'Code RDB {reference}',
     'admin.access_requests.reference.auditor': 'Licence ICPAR {reference}',
     'admin.access_requests.grant.business': 'Intégrer cette entreprise →',
@@ -11212,7 +11222,7 @@ const fr: Catalog = {
     'admin.access_requests.handled_empty_title':
         'Rien de traité pour l’instant',
     'admin.access_requests.handled_empty_body':
-        'Dès que la personne détient le rôle demandé, sa demande passe ici avec le statut de cette adhésion.',
+        'Dès que la personne détient le rôle demandé, ou que l’équipe refuse la demande, celle-ci passe ici avec le statut de cette adhésion ou le motif.',
     'admin.nav.reports': 'Rapports',
     'admin.section.reconciliation.title': 'Rapprochement',
     'admin.section.reconciliation.subtitle':
