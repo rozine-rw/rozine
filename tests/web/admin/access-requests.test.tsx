@@ -362,6 +362,11 @@ describe('Access requests', () => {
         expect(screen.getByText('No open access requests')).toBeInTheDocument();
         expect(screen.getByText('Nothing handled yet')).toBeInTheDocument();
         expect(
+            screen.getByText(
+                'Once the person holds the role they asked for, or staff decline the request, it moves here with that membership’s status or the reason.',
+            ),
+        ).toBeInTheDocument();
+        expect(
             screen.queryByText('Swipe sideways to see every column.'),
         ).not.toBeInTheDocument();
         // With no rows the header fits the phone instead of scrolling sideways.

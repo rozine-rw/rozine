@@ -10842,7 +10842,7 @@ const en = {
     'admin.access_requests.handled_at': 'Role last updated {time} CAT',
     'admin.access_requests.handled_empty_title': 'Nothing handled yet',
     'admin.access_requests.handled_empty_body':
-        'Once the person holds the role they asked for, their request moves here with that membership’s status.',
+        'Once the person holds the role they asked for, or staff decline the request, it moves here with that membership’s status or the reason.',
     'admin.nav.reports': 'Reports',
     'admin.section.reconciliation.title': 'Reconciliation',
     'admin.section.reconciliation.subtitle':

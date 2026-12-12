@@ -11173,7 +11173,7 @@ const rw: Catalog = {
         'Uruhare ruheruka guhindurwa {time} CAT',
     'admin.access_requests.handled_empty_title': 'Nta busabe burakorwaho',
     'admin.access_requests.handled_empty_body':
-        'Iyo umuntu amaze guhabwa uruhare yasabye, ubusabe bwe buza hano n’uko ubunyamuryango bwe buhagaze.',
+        'Iyo umuntu amaze guhabwa uruhare yasabye, cyangwa abakozi banze ubusabe, buza hano n’uko ubunyamuryango bwe buhagaze cyangwa impamvu.',
     'admin.nav.reports': 'Raporo',
     'admin.section.reconciliation.title': 'Guhuza konti',
     'admin.section.reconciliation.subtitle':
