@@ -35,7 +35,7 @@ use Tests\Support\StaffFixture;
  * App Control switch per held-back feature the same day): the platform fee, resale, automatic
  * investing, more than one open raise at a time and a raise in a note's final month all start off.
  * Compliance and Super-admins turn each on or off with a written reason recorded with their name.
- * The suite keeps them on by default (`app.cma_held_features_on`); these tests start from off.
+ * The suite keeps them on by default (`app.cma_held_features_on`, set in Tests\TestCase); these tests start from off.
  */
 
 beforeEach(function (): void {
