@@ -78,7 +78,7 @@ final class EloquentInvestorDirectoryStore implements InvestorDirectoryStore
         $holdings = DB::table('primary_holdings AS h')->join('business_campaigns AS c', 'c.id', '=', 'h.business_campaign_id')
             ->join('business_profiles AS bp', 'bp.id', '=', 'c.business_id')->where('h.party_id', $partyId)->whereRaw(self::OPEN, [$this->repaidNotes()])
             ->groupBy('bp.id')->orderByRaw('sum(h.principal) DESC')->orderByRaw("bp.profile->>'name'")
-            ->selectRaw("bp.id AS business_id, bp.profile->>'name' AS name, sum(h.principal) AS principal, count(DISTINCT h.business_campaign_id) AS notes")->get();
+            ->selectRaw("bp.id AS business_id, bp.profile->>'name' AS name, sum(h.principal) AS principal, sum(h.units) AS notes")->get(); // Notes held are units, not raises (QA #1092).
 
         $committed = DB::table('parties')->where('id', $partyId)->selectRaw(self::CASH."('investor_committed')), 0)::text AS committed")->value('committed');
 

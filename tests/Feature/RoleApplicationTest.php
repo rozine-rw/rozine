@@ -802,7 +802,7 @@ test('an institution\'s 360 lists the notes its account holds, by business (27 N
 
     $this->actingAs($this->officer)->get(route('staff.institutions.index', ['institution' => $application->id]))->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page->where('rows.0.holdings', 1)
-            ->where('institution.holdings.0.principal.amount', (string) $holding->principal)->where('institution.holdings.0.notes', 1)
+            ->where('institution.holdings.0.principal.amount', (string) $holding->principal)->where('institution.holdings.0.notes', (int) $holding->units)
             ->where('institution.holdings.0.business_id', (string) $campaign->business_id));
 });
 
