@@ -132,7 +132,7 @@ describe('Business monitors in the staff view (#821)', () => {
             "This business is paused, so a new raise can't open.",
         );
         expect(region()).toHaveTextContent(
-            'A note is still being repaid and an instalment was late',
+            'A commercial paper is still being repaid and an instalment was late',
         );
     });
 

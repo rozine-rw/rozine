@@ -767,11 +767,11 @@ describe('Profile', () => {
 
         await user.click(
             screen.getByRole('button', {
-                name: /What is the Rozine rating\?/u,
+                name: /What is the Rozine internal score\?/u,
             }),
         );
         let sheet = screen.getByRole('dialog', {
-            name: 'What is the Rozine rating?',
+            name: 'What is the Rozine internal score?',
         });
 
         expect(

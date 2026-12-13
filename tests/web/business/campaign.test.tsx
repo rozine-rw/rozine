@@ -122,14 +122,14 @@ describe('A raising campaign', () => {
         expect(view.getByText('RWF 3,042,000')).toBeInTheDocument();
         expect(
             view.getByText(
-                '14,058 of 18,000 notes committed · 900 reserved · 3,042 available · 0 unavailable',
+                '14,058 of 18,000 minimum amounts committed · 900 reserved · 3,042 available · 0 unavailable',
             ),
         ).toBeInTheDocument();
         expect(sheet).not.toHaveTextContent(/aren't on sale/);
         expect(view.getByText('Closes 2 Oct 2026 · 09:00')).toBeInTheDocument();
         expect(
             view.getByText(
-                "Notes held in an investor's checkout. They aren't confirmed yet.",
+                "Amounts held in an investor's checkout. They aren't confirmed yet.",
             ),
         ).toBeInTheDocument();
         expect(sheet).not.toHaveTextContent(/released after 5 minutes/i);
@@ -213,7 +213,7 @@ describe('A raising campaign', () => {
 
         expect(view.getByText('Raising · fully reserved')).toBeInTheDocument();
         expect(view.getByRole('status')).toHaveTextContent(
-            "Every available note is currently held in a checkout. New investors can't reserve right now.",
+            "Everything still available is held in a checkout. New investors can't reserve right now.",
         );
         expect(campaignSheet()).not.toHaveTextContent(/back on sale/i);
         expect(campaignSheet()).not.toHaveTextContent(
@@ -222,7 +222,7 @@ describe('A raising campaign', () => {
         expect(campaignSheet()).not.toHaveTextContent(/5 minutes/i);
         expect(
             view.getByText(
-                '16,200 of 18,000 notes committed · 1,800 reserved · 0 available · 0 unavailable',
+                '16,200 of 18,000 minimum amounts committed · 1,800 reserved · 0 available · 0 unavailable',
             ),
         ).toBeInTheDocument();
     });
@@ -252,7 +252,7 @@ describe('A raise that is no longer simply live', () => {
             view.getByText('Fully committed · awaiting settlement'),
         ).toBeInTheDocument();
         expect(view.getByRole('status')).toHaveTextContent(
-            "Every note is committed, so new investors can't join. The raise isn't funded until Rozine completes settlement.",
+            "The full raise is committed, so new investors can't join. The raise isn't funded until Rozine completes settlement.",
         );
         expect(sheet).not.toHaveTextContent(/fully funded|\bFunded\b/);
         expect(view.queryByRole('timer')).not.toBeInTheDocument();
@@ -266,7 +266,7 @@ describe('A raise that is no longer simply live', () => {
         expect(view.getByText('RWF 18,000,000')).toBeInTheDocument();
         expect(
             view.getByText(
-                '18,000 of 18,000 notes committed · 0 reserved · 0 available · 0 unavailable',
+                '18,000 of 18,000 minimum amounts committed · 0 reserved · 0 available · 0 unavailable',
             ),
         ).toBeInTheDocument();
         expect(
@@ -281,21 +281,21 @@ describe('A raise that is no longer simply live', () => {
         const sheet = campaignSheet();
         const view = within(sheet);
 
-        expect(view.getByText('No notes available')).toBeInTheDocument();
+        expect(view.getByText('Nothing available')).toBeInTheDocument();
         expect(
-            view.getByText('Raising · no notes available'),
+            view.getByText('Raising · nothing available'),
         ).toBeInTheDocument();
         expect(view.getByRole('status')).toHaveTextContent(
-            "No notes are available to reserve and none are held in a checkout, so new investors can't commit right now.",
+            "Nothing is available to reserve and nothing is held in a checkout, so new investors can't commit right now.",
         );
         expect(
             view.getByText(
-                '16,200 of 18,000 notes committed · 0 reserved · 0 available · 1,800 unavailable',
+                '16,200 of 18,000 minimum amounts committed · 0 reserved · 0 available · 1,800 unavailable',
             ),
         ).toBeInTheDocument();
         expect(
             view.getByText(
-                "Unavailable notes were in a checkout or commitment that has ended. They aren't on sale.",
+                "Unavailable amounts were in a checkout or commitment that has ended. They aren't on sale.",
             ),
         ).toBeInTheDocument();
         expect(view.getByText('RWF 1,800,000')).toBeInTheDocument();
@@ -327,7 +327,7 @@ describe('A raise that is no longer simply live', () => {
         expect(sheet).not.toHaveTextContent(/Closes 25 Sept/);
         expect(
             view.getByText(
-                '14,058 of 18,000 notes committed · 0 reserved · 3,042 available · 900 unavailable',
+                '14,058 of 18,000 minimum amounts committed · 0 reserved · 3,042 available · 900 unavailable',
             ),
         ).toBeInTheDocument();
         expect(sheet).not.toHaveTextContent(/fully funded|\bFunded\b/);
@@ -1142,7 +1142,7 @@ describe('A repaying campaign (business-campaign-v2)', () => {
         renderWithUser(<BusinessCampaign {...v2Props(repayingFixture)} />);
         const view = within(campaignSheet());
 
-        expect(view.getByText('Notes issued')).toHaveClass(
+        expect(view.getByText('Commercial papers issued')).toHaveClass(
             'text-rz-accent-app-text',
         );
         expect(view.getByText('Repaying · on track')).toBeInTheDocument();
@@ -1186,7 +1186,7 @@ describe('A repaying campaign (business-campaign-v2)', () => {
         );
         expect(view.getByText('8 days past due')).toBeInTheDocument();
         expect(view.getByRole('alert')).toHaveTextContent(
-            'In arrears since 24 Dec 2026. Resale of this note is paused until the overdue payment is received and reconciled.',
+            'In arrears since 24 Dec 2026. Resale of this commercial paper is paused until the overdue payment is received and reconciled.',
         );
         expect(
             view.getByRole('region', { name: 'Next instalment' }),
@@ -1285,7 +1285,7 @@ describe('A funded campaign’s investors', () => {
         expect(section.getByText('58%')).toBeInTheDocument();
         expect(section.getByText('42%')).toBeInTheDocument();
         expect(section.getAllByRole('listitem')).toHaveLength(2 + 5);
-        expect(section.getByText('1000 notes')).toBeInTheDocument();
+        expect(section.getByText('1000 × minimum amount')).toBeInTheDocument();
         expect(section.getByText('RWF 5,000,000')).toBeInTheDocument();
         expect(section.getAllByText('Institutional investor')).toHaveLength(2);
         expect(

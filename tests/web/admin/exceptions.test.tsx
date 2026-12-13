@@ -34,7 +34,7 @@ describe('Exceptions', () => {
             within(nav()).getByRole('link', { name: 'Risk Center' }),
         ).toHaveAttribute('aria-current', 'page');
         expect(
-            within(nav()).getByRole('link', { name: 'Notes' }),
+            within(nav()).getByRole('link', { name: 'Commercial papers' }),
         ).not.toHaveAttribute('aria-current');
         expect(screen.getByText('6 open')).toBeInTheDocument();
         expect(screen.getByText('3 unassigned')).toBeInTheDocument();

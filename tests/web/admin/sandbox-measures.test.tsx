@@ -110,7 +110,7 @@ describe('Admin sandbox measures', () => {
         expect(small).toHaveTextContent('62.5%');
         expect(small).toHaveTextContent('On target');
         expect(payout).toHaveTextContent(
-            'Measured once investor payouts are recorded against completed notes.',
+            'Measured once investor payouts are recorded against completed commercial papers.',
         );
         expect(payout).toHaveTextContent('1 pt or less');
         expect(payout).toHaveTextContent('—');

@@ -282,7 +282,7 @@ describe('Portfolio map', () => {
         render(<PortfolioMapView map={map([lake])} serverTime={SERVER_TIME} />);
         expect(
             screen.getByText(
-                'You hold no notes in a business shown on the map yet.',
+                'You hold no commercial papers in a business shown on the map yet.',
             ),
         ).toBeInTheDocument();
     });

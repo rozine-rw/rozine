@@ -231,7 +231,7 @@ describe('The public legal documents and the review page', () => {
         render(<RiskWarning />);
 
         expect(screen.getByRole('note')).toHaveTextContent(
-            'Investing carries risk, including loss of capital. Returns are not guaranteed.',
+            'Investing carries risk, including loss of capital. Returns are not guaranteed, and Rozine does not guarantee repayment.',
         );
         expect(
             screen.getByRole('link', { name: 'Read the disclaimers' }),

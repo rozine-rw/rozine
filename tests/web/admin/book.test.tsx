@@ -32,14 +32,14 @@ describe('Book', () => {
 
         expect(screen.getByTestId('head')).toHaveTextContent('Book');
         expect(
-            within(nav()).getByRole('link', { name: 'Notes' }),
+            within(nav()).getByRole('link', { name: 'Commercial papers' }),
         ).toHaveAttribute('aria-current', 'page');
         expect(
             within(nav()).getByRole('link', { name: 'Risk Center' }),
         ).toHaveAttribute('href', '/preview/admin-section');
 
         expect(
-            screen.getByRole('heading', { name: 'Live notes' }),
+            screen.getByRole('heading', { name: 'Live commercial papers' }),
         ).toBeInTheDocument();
         expect(screen.getByText('RWF 46.2M')).toBeInTheDocument();
 
@@ -78,7 +78,7 @@ describe('Book', () => {
             }),
         ).toEqual([]);
         expect(
-            screen.queryByRole('link', { name: 'More notes' }),
+            screen.queryByRole('link', { name: 'More commercial papers' }),
         ).not.toBeInTheDocument();
     });
 
@@ -103,7 +103,7 @@ describe('Book', () => {
         render(<AdminBook {...fixture} />);
 
         expect(
-            within(nav()).getByRole('link', { name: 'Notes' }),
+            within(nav()).getByRole('link', { name: 'Commercial papers' }),
         ).toHaveAttribute('aria-current', 'page');
         expect(
             within(nav()).queryByRole('link', { name: /Applications/u }),
@@ -124,17 +124,19 @@ describe('Book', () => {
 
         expect(rowOf('note_0301')).toHaveTextContent('Nothing scheduled');
         expect(
-            screen.getByRole('link', { name: 'More notes' }),
+            screen.getByRole('link', { name: 'More commercial papers' }),
         ).toHaveAttribute('href', '/preview/admin-book');
     });
 
     it('shows none live when the book is empty', () => {
         render(<AdminBook {...props(emptyFixture)} />);
 
-        expect(screen.getByText('No live notes')).toBeInTheDocument();
+        expect(
+            screen.getByText('No live commercial papers'),
+        ).toBeInTheDocument();
         expect(screen.getByText('RWF 0')).toBeInTheDocument();
         expect(
-            screen.queryByText('No notes match this filter'),
+            screen.queryByText('No commercial papers match this filter'),
         ).not.toBeInTheDocument();
         expect(screen.queryByRole('status')).not.toBeInTheDocument();
     });
@@ -151,13 +153,15 @@ describe('Book', () => {
         const { rerender } = render(<AdminBook {...page} />);
 
         expect(
-            screen.getByText('No notes match this filter'),
+            screen.getByText('No commercial papers match this filter'),
         ).toBeInTheDocument();
         expect(screen.getByRole('status')).toHaveTextContent(/Kivu/);
 
         rerender(<AdminBook {...page} chips={[]} />);
 
-        expect(screen.getByText('No live notes')).toBeInTheDocument();
+        expect(
+            screen.getByText('No live commercial papers'),
+        ).toBeInTheDocument();
         expect(
             screen.queryByRole('navigation', {
                 name: 'Filter by servicing state',

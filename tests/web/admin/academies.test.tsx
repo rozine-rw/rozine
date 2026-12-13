@@ -50,7 +50,7 @@ describe('Academies', () => {
 
         expect(rows).toHaveLength(9);
         expect(cells(rows[1] as HTMLElement)).toEqual([
-            'LiveRozine notesWhat you buy and how it pays',
+            'LiveRozine commercial papersWhat you buy and how it pays',
             'Rozine basics',
             '2',
         ]);

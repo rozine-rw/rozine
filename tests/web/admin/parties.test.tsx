@@ -186,7 +186,7 @@ describe('Party directories', () => {
         ).toBeInTheDocument();
         expect(within(drawer).getByText('GreenLeaf Agro')).toBeInTheDocument();
         expect(
-            within(drawer).getByText('RWF 800,000 · 2 notes'),
+            within(drawer).getByText('RWF 800,000 · 2 × minimum amount'),
         ).toBeInTheDocument();
     });
 
@@ -208,12 +208,12 @@ describe('Party directories', () => {
             );
 
             const note = screen.queryByText(
-                /is committed to raises whose notes are not issued yet/u,
+                /is committed to raises whose commercial papers are not issued yet/u,
             );
 
             if (shown) {
                 expect(note).toHaveTextContent(
-                    'RWF 23.3M is committed to raises whose notes are not issued yet. The portfolio counts it; it joins Holdings once the notes issue.',
+                    'RWF 23.3M is committed to raises whose commercial papers are not issued yet. The portfolio counts it; it joins Holdings once the commercial papers issue.',
                 );
             } else {
                 expect(note).not.toBeInTheDocument();
