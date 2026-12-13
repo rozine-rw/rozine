@@ -4177,6 +4177,53 @@ const en = {
         'Everything this pause stopped works again straight away.',
     'admin.pauses.stage.resume.cta': 'Resume',
     'admin.pauses.stage.placeholder': 'Why? This is recorded with your name.',
+    'admin.features.title': 'Sandbox feature switches',
+    'admin.features.explain':
+        'The CMA held these features back from the first sandbox test. Each starts off. Turn one on only once the CMA allows it. Every change needs a reason, recorded with your name, and turning a feature off only stops new work.',
+    'admin.features.name.platform_fee': 'Platform fee',
+    'admin.features.name.resale_market': 'Resale market',
+    'admin.features.name.automatic_investing':
+        'Automatic investing and Auto-Deploy',
+    'admin.features.name.concurrent_raises':
+        'More than one open raise at a time',
+    'admin.features.name.final_month_raise':
+        "Next raise in a note's final month",
+    'admin.features.on.platform_fee':
+        'A raise disburses with the 2% platform fee, 40% of it to the Audit Partner.',
+    'admin.features.off.platform_fee':
+        'A raise disburses with no platform fee: the business receives the whole amount raised.',
+    'admin.features.on.resale_market':
+        'Investors can list and buy notes on the resale market.',
+    'admin.features.off.resale_market':
+        "No resale listings or purchases, including on staging's money simulation.",
+    'admin.features.on.automatic_investing':
+        'The automatic-investing engine places money and sends budget reminders, and new raises wait for it before opening to everyone.',
+    'admin.features.off.automatic_investing':
+        'The engine and its reminders stop, and new raises open straight to every investor.',
+    'admin.features.on.concurrent_raises':
+        'Any number of raises can be open on Rozine at the same time.',
+    'admin.features.off.concurrent_raises':
+        "A raise can't be published while another raise on Rozine is still taking investments.",
+    'admin.features.on.final_month_raise':
+        'A business that repaid on time can start its next raise in the final month of its note.',
+    'admin.features.off.final_month_raise':
+        'A business waits until its previous note is repaid in full before starting a new raise.',
+    'admin.features.state.on': 'On',
+    'admin.features.state.off': 'Off',
+    'admin.features.changed_by': 'Switched by {name} on {date}: {reason}',
+    'admin.features.turn_on': 'Turn on',
+    'admin.features.turn_off': 'Turn off',
+    'admin.features.turn_on_label': 'Turn on {name}',
+    'admin.features.turn_off_label': 'Turn off {name}',
+    'admin.features.stage.on.title': 'Turn on {name}?',
+    'admin.features.stage.off.title': 'Turn off {name}?',
+    'admin.features.history.title': 'Recent switch changes',
+    'admin.features.history.table': 'Recent feature switch changes',
+    'admin.features.history.empty':
+        'No switch has been changed yet. Every feature is off.',
+    'admin.features.col.feature': 'Feature',
+    'admin.features.col.change': 'Set to',
+    'admin.features.col.changed_at': 'Changed',
     'admin.permission.accounts.freeze': 'Freeze / suspend',
     'admin.permission_detail.accounts.freeze':
         'Pause an account’s access to either app.',
@@ -8783,6 +8830,8 @@ const en = {
         'New investments in this business are paused for now. Commitments already made are kept.',
     'settlement.refusal.SANDBOX_PRINCIPAL_LIMIT':
         'Rozine has reached its sandbox limit on principal outstanding, so this raise cannot open yet. Your approved application keeps its place.',
+    'settlement.refusal.ONE_OPEN_RAISE':
+        'During the CMA sandbox test only one raise can be open on Rozine at a time, and another raise is open now. Your approved application keeps its place. Publish once that raise closes.',
     'settlement.refusal.CART_EMPTY': 'Your cart is empty.',
     'settlement.refusal.RISK_ACKNOWLEDGEMENT_REQUIRED':
         'Confirm the risk statements before your first investment.',

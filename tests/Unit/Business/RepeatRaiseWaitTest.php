@@ -67,3 +67,11 @@ it('releases a filled raise\'s money only once every other note is repaid, and c
         ->and(RepeatRaiseWait::release([$new], 'new', '2027-03-11'))->toBe('release')
         ->and(RepeatRaiseWait::release([['campaign_id' => 'unscheduled', 'due_dates' => [], 'paid_on' => []]], 'new', '2027-03-11'))->toBe('release');
 });
+
+it('blocks a new raise until the note is repaid in full while the final-month raise is switched off (CMA, 13 Dec 2026)', function (): void {
+    $note = repeatNote([1 => '2027-01-10', 2 => '2027-02-09']);
+
+    expect(RepeatRaiseWait::judge([$note], [], '2027-02-10', false))->toBe(['reason' => 'REPEAT_NOTE_OUTSTANDING', 'until' => null])
+        ->and(RepeatRaiseWait::judge([$note], [], '2027-02-10', true))->toBeNull()
+        ->and(RepeatRaiseWait::judge([repeatNote([1 => '2027-01-10', 2 => '2027-02-09', 3 => '2027-03-01'])], [], '2027-03-02', false))->toBeNull();
+});

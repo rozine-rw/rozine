@@ -12,7 +12,8 @@ use Carbon\CarbonImmutable;
  *
  * - A note still being repaid blocks a new raise, except in its final month (from one month before
  *   the final instalment's due date) when every instalment so far was paid on or before its due date.
- *   So a Business never has two notes running at once.
+ *   So a Business never has two notes running at once. While staff keep that final-month raise
+ *   switched off for the CMA sandbox (13 Dec 2026), a note blocks a new raise until it is repaid in full.
  * - When the last note repaid in full had any late instalment, the next raise waits 30 days after
  *   full repayment.
  * - When a raise failed (did not reach 100% in time), the next one waits 60 days after it closed.
@@ -29,9 +30,10 @@ final class RepeatRaiseWait
     /**
      * @param  list<Note>  $notes  every issued note, `paid_on` keyed by instalment index (1-based)
      * @param  list<string>  $failedRaises  the Kigali day each failed raise closed
+     * @param  bool  $finalMonthRaise  whether a note repaid on time lets a new raise start in its final month
      * @return Wait|null null when a new raise may start today
      */
-    public static function judge(array $notes, array $failedRaises, string $today): ?array
+    public static function judge(array $notes, array $failedRaises, string $today, bool $finalMonthRaise = true): ?array
     {
         $lastRepaidOn = null;
         $lastRepaidLate = false;
@@ -50,6 +52,9 @@ final class RepeatRaiseWait
                 $repaidOn = max($repaidOn, $paid ?? '');
             }
             if (! $repaid) {
+                if (! $finalMonthRaise) {
+                    return ['reason' => 'REPEAT_NOTE_OUTSTANDING', 'until' => null];
+                }
                 $final = $dueDates[count($dueDates) - 1];
                 $finalMonthFrom = CarbonImmutable::parse($final)->subMonthNoOverflow()->toDateString();
                 if ($late || $today < $finalMonthFrom) {

@@ -16,6 +16,8 @@ import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import type { RouteAction } from '@/types';
 import type {
+    PlatformFeatureKey,
+    PlatformFeatures as FeatureBoard,
     PlatformPause,
     PlatformPauses as Board,
     PlatformSwitchKey,
@@ -414,6 +416,217 @@ export function PlatformPauses({
                                     {formatTimestamp(pause.resumed_at)}
                                 </time>
                             )}
+                        </div>
+                    </div>
+                ))}
+            </TableCard>
+        </section>
+    );
+}
+
+/**
+ * The CMA sandbox's feature switches on App Control (13 Dec 2026): each feature the CMA held back
+ * from the first test, with whether it is on, who last changed it and why. Turning one on or off
+ * goes through the reason stage; the server records the reason with the staff member's name.
+ * Turning a feature off only stops new work.
+ */
+export function PlatformFeatures({
+    board,
+    viewer,
+}: {
+    board: FeatureBoard;
+    viewer: StaffViewer;
+}) {
+    const { t } = useTranslation();
+    const [stage, setStage] = useState<{
+        feature: PlatformFeatureKey;
+        enabled: boolean;
+    } | null>(null);
+    const [requestId, setRequestId] = useState(() => crypto.randomUUID());
+
+    const open = (feature: PlatformFeatureKey, enabled: boolean) => {
+        setRequestId(crypto.randomUUID());
+        setStage({ feature, enabled });
+    };
+
+    return (
+        <section
+            aria-label={t('admin.features.title')}
+            className="mb-[18px] flex flex-col gap-[18px]"
+        >
+            <div className={cn(CARD, CARD_SHADOW, 'rounded-[20px] p-5')}>
+                <CardTitle>{t('admin.features.title')}</CardTitle>
+                <p className={cn('mt-1 text-[12.5px] leading-[1.55]', EXPLAIN)}>
+                    {t('admin.features.explain')}
+                </p>
+                <ul className="mt-3 flex flex-col">
+                    {board.features.map((row) => (
+                        <li
+                            key={row.feature}
+                            className={cn(
+                                'flex flex-wrap items-start justify-between gap-3 py-3',
+                                ROW_RULE,
+                            )}
+                        >
+                            <div className="min-w-0 flex-1">
+                                <p className="text-[13px] font-semibold text-rz-ink">
+                                    {t(`admin.features.name.${row.feature}`)}
+                                    <span
+                                        className={cn(
+                                            'ml-2 rounded-full px-2 py-0.5 text-[11px] font-bold',
+                                            row.enabled
+                                                ? 'bg-[rgba(29,158,117,.12)] text-[#137a5a] dark:text-rz-positive'
+                                                : 'bg-[rgba(100,116,139,.14)] text-rz-slate',
+                                        )}
+                                    >
+                                        {t(
+                                            row.enabled
+                                                ? 'admin.features.state.on'
+                                                : 'admin.features.state.off',
+                                        )}
+                                    </span>
+                                </p>
+                                <p
+                                    className={cn(
+                                        'mt-0.5 text-[12px] leading-[1.5]',
+                                        EXPLAIN,
+                                    )}
+                                >
+                                    {t(
+                                        `admin.features.${row.enabled ? 'on' : 'off'}.${row.feature}`,
+                                    )}
+                                </p>
+                                {row.change !== null && (
+                                    <p className="mt-0.5 text-[11.5px] leading-[1.5] text-rz-muted">
+                                        {t('admin.features.changed_by', {
+                                            name: row.change.changed_by,
+                                            date: formatTimestamp(
+                                                row.change.changed_at,
+                                            ),
+                                            reason: row.change.reason,
+                                        })}
+                                    </p>
+                                )}
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => open(row.feature, !row.enabled)}
+                                aria-label={t(
+                                    row.enabled
+                                        ? 'admin.features.turn_off_label'
+                                        : 'admin.features.turn_on_label',
+                                    {
+                                        name: t(
+                                            `admin.features.name.${row.feature}`,
+                                        ),
+                                    },
+                                )}
+                                className={
+                                    row.enabled ? DANGER_BUTTON : QUIET_BUTTON
+                                }
+                            >
+                                {t(
+                                    row.enabled
+                                        ? 'admin.features.turn_off'
+                                        : 'admin.features.turn_on',
+                                )}
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+                {stage !== null && (
+                    <ReasonStage
+                        key={requestId}
+                        title={t(
+                            stage.enabled
+                                ? 'admin.features.stage.on.title'
+                                : 'admin.features.stage.off.title',
+                            {
+                                name: t(`admin.features.name.${stage.feature}`),
+                            },
+                        )}
+                        body={t(
+                            `admin.features.${stage.enabled ? 'on' : 'off'}.${stage.feature}`,
+                        )}
+                        cta={t(
+                            stage.enabled
+                                ? 'admin.features.turn_on'
+                                : 'admin.features.turn_off',
+                        )}
+                        placeholder={t('admin.pauses.stage.placeholder')}
+                        tone={stage.enabled ? 'green' : 'red'}
+                        action={board.action}
+                        viewer={viewer}
+                        onCancel={() => setStage(null)}
+                        payload={{
+                            request_id: requestId,
+                            feature: stage.feature,
+                            enabled: stage.enabled ? '1' : '0',
+                        }}
+                    />
+                )}
+            </div>
+            <TableCard
+                label={t('admin.features.history.table')}
+                minWidth="min-w-[560px]"
+                header={
+                    <div className="px-5 pt-4 pb-2">
+                        <CardTitle>
+                            {t('admin.features.history.title')}
+                        </CardTitle>
+                    </div>
+                }
+                empty={
+                    board.history.length === 0 && (
+                        <EmptyState title={t('admin.features.history.empty')} />
+                    )
+                }
+            >
+                {board.history.length > 0 && (
+                    <div role="row" className={cn(HISTORY_GRID, TABLE_HEAD)}>
+                        <HeadCell>{t('admin.features.col.feature')}</HeadCell>
+                        <HeadCell>{t('admin.features.col.change')}</HeadCell>
+                        <HeadCell>{t('admin.pauses.col.reason')}</HeadCell>
+                        <HeadCell>
+                            {t('admin.features.col.changed_at')}
+                        </HeadCell>
+                    </div>
+                )}
+                {board.history.map((change) => (
+                    <div
+                        key={`${change.feature}-${change.changed_at}`}
+                        role="row"
+                        className={cn(HISTORY_GRID, ROW_RULE, 'py-3')}
+                    >
+                        <div
+                            role="cell"
+                            className="truncate text-[13px] font-semibold text-rz-ink"
+                        >
+                            {t(`admin.features.name.${change.feature}`)}
+                        </div>
+                        <div role="cell" className="text-[12.5px] text-rz-body">
+                            {t(
+                                change.enabled
+                                    ? 'admin.features.state.on'
+                                    : 'admin.features.state.off',
+                            )}
+                        </div>
+                        <div
+                            role="cell"
+                            className="text-[12.5px] break-words text-rz-body"
+                        >
+                            {change.reason}
+                            <span className="block text-[11.5px] text-rz-muted">
+                                {change.changed_by}
+                            </span>
+                        </div>
+                        <div
+                            role="cell"
+                            className="text-[12px] text-rz-muted tabular-nums"
+                        >
+                            <time dateTime={change.changed_at}>
+                                {formatTimestamp(change.changed_at)}
+                            </time>
                         </div>
                     </div>
                 ))}

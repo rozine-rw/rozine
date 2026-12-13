@@ -4363,6 +4363,54 @@ const fr: Catalog = {
     'admin.pauses.stage.resume.cta': 'Reprendre',
     'admin.pauses.stage.placeholder':
         'Pourquoi ? C’est enregistré avec votre nom.',
+    'admin.features.title': 'Interrupteurs de fonctions du bac à sable',
+    'admin.features.explain':
+        "La CMA a retiré ces fonctions du premier test du bac à sable. Chacune démarre désactivée. Activez-en une seulement quand la CMA l'autorise. Chaque changement exige un motif, enregistré avec votre nom, et désactiver une fonction n'arrête que le nouveau travail.",
+    'admin.features.name.platform_fee': 'Frais de plateforme',
+    'admin.features.name.resale_market': 'Marché de revente',
+    'admin.features.name.automatic_investing':
+        'Investissement automatique et Auto-Deploy',
+    'admin.features.name.concurrent_raises':
+        'Plusieurs levées ouvertes à la fois',
+    'admin.features.name.final_month_raise':
+        "Nouvelle levée pendant le dernier mois d'un titre",
+    'admin.features.on.platform_fee':
+        "Une levée est versée avec les frais de plateforme de 2 %, dont 40 % pour l'Audit Partner.",
+    'admin.features.off.platform_fee':
+        "Une levée est versée sans frais de plateforme : l'entreprise reçoit tout le montant levé.",
+    'admin.features.on.resale_market':
+        'Les investisseurs peuvent mettre en vente et acheter des titres sur le marché de revente.',
+    'admin.features.off.resale_market':
+        "Aucune mise en vente ni aucun achat en revente, y compris sur la simulation d'argent de l'environnement de test.",
+    'admin.features.on.automatic_investing':
+        "Le moteur d'investissement automatique place l'argent et envoie les rappels de budget, et les nouvelles levées l'attendent avant d'ouvrir à tous.",
+    'admin.features.off.automatic_investing':
+        "Le moteur et ses rappels s'arrêtent, et les nouvelles levées ouvrent directement à tous les investisseurs.",
+    'admin.features.on.concurrent_raises':
+        'Plusieurs levées peuvent être ouvertes en même temps sur Rozine.',
+    'admin.features.off.concurrent_raises':
+        "Une levée ne peut pas être publiée tant qu'une autre levée sur Rozine reçoit encore des investissements.",
+    'admin.features.on.final_month_raise':
+        'Une entreprise qui a remboursé à temps peut lancer sa levée suivante pendant le dernier mois de son titre.',
+    'admin.features.off.final_month_raise':
+        'Une entreprise attend que son titre précédent soit entièrement remboursé avant de lancer une nouvelle levée.',
+    'admin.features.state.on': 'Activée',
+    'admin.features.state.off': 'Désactivée',
+    'admin.features.changed_by': 'Modifié par {name} le {date} : {reason}',
+    'admin.features.turn_on': 'Activer',
+    'admin.features.turn_off': 'Désactiver',
+    'admin.features.turn_on_label': 'Activer {name}',
+    'admin.features.turn_off_label': 'Désactiver {name}',
+    'admin.features.stage.on.title': 'Activer {name} ?',
+    'admin.features.stage.off.title': 'Désactiver {name} ?',
+    'admin.features.history.title': 'Changements récents',
+    'admin.features.history.table':
+        'Changements récents des interrupteurs de fonctions',
+    'admin.features.history.empty':
+        "Aucun interrupteur n'a encore été modifié. Toutes les fonctions sont désactivées.",
+    'admin.features.col.feature': 'Fonction',
+    'admin.features.col.change': 'Réglée sur',
+    'admin.features.col.changed_at': 'Modifiée',
     'admin.permission.accounts.freeze': 'Geler / suspendre',
     'admin.permission_detail.accounts.freeze':
         "Suspendre l'accès d'un investisseur ou d'une entreprise à son application.",
@@ -9160,6 +9208,8 @@ const fr: Catalog = {
         'Les nouveaux investissements dans cette entreprise sont suspendus pour le moment. Les engagements déjà pris sont conservés.',
     'settlement.refusal.SANDBOX_PRINCIPAL_LIMIT':
         'Rozine a atteint sa limite de bac à sable pour le principal en cours, donc cette levée ne peut pas encore ouvrir. Votre demande approuvée garde sa place.',
+    'settlement.refusal.ONE_OPEN_RAISE':
+        'Pendant le test du bac à sable de la CMA, une seule levée peut être ouverte à la fois sur Rozine, et une autre levée est ouverte en ce moment. Votre demande approuvée garde sa place. Publiez-la dès que cette levée sera close.',
     'settlement.refusal.CART_EMPTY': 'Your cart is empty.',
     'settlement.refusal.RISK_ACKNOWLEDGEMENT_REQUIRED':
         'Confirm the risk statements before your first investment.',

@@ -13,6 +13,7 @@ use App\Application\Operations\EngineSettings;
 use App\Application\Operations\PausePlatform;
 use App\Application\Operations\PlatformPolicies;
 use App\Application\Operations\ReadSandboxUsage;
+use App\Application\Operations\SwitchPlatformFeatures;
 use App\Application\Secondary\Contracts\SecondaryOversight;
 use App\Http\Resources\StaffNavigationResource;
 use App\Http\Resources\StaffViewerResource;
@@ -69,7 +70,8 @@ class StaffSectionController extends Controller
      * sent to that queue, and whoever may read message history to Messaging & Automations.
      */
     public function show(Request $request, GetStaffAccess $access, BrowseLedger $ledger, BrowseBusinessDirectory $businesses, ReadSandboxUsage $sandbox,
-        ChangePlatformPolicies $policies, SecondaryOversight $oversight, PartnerPay $pay, PausePlatform $pauses, string $section): Response|RedirectResponse
+        ChangePlatformPolicies $policies, SecondaryOversight $oversight, PartnerPay $pay, PausePlatform $pauses,
+        SwitchPlatformFeatures $features, string $section): Response|RedirectResponse
     {
         $staff = $access->handle((int) $request->user()?->getAuthIdentifier(), true);
         /** @var list<string> $roles */
@@ -112,7 +114,9 @@ class StaffSectionController extends Controller
             ...($section === 'policies' ? ['policy_changes' => self::changes($policies->board((int) $request->user()?->getAuthIdentifier()))] : []),
             ...($section === 'app-control' ? ['sandbox' => $sandbox->handle((int) $request->user()?->getAuthIdentifier()), 'apps' => self::APPS, 'content' => $content] : []),
             ...($section === 'app-control' && in_array('platform.pause', $permissions, true)
-                ? ['platform_pauses' => self::pauses($pauses->board((int) $request->user()?->getAuthIdentifier()))] : []),
+                ? ['platform_pauses' => self::pauses($pauses->board((int) $request->user()?->getAuthIdentifier())),
+                    'platform_features' => [...$features->board((int) $request->user()?->getAuthIdentifier()),
+                        'action' => ['url' => route('staff.platform.feature', [], false), 'method' => 'post']]] : []),
             'engine' => match (true) {
                 ! $underwriter => [],
                 $section === 'engines' => EngineSettings::engines(),

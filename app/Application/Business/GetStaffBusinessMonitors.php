@@ -7,8 +7,10 @@ namespace App\Application\Business;
 use App\Application\Business\Contracts\BusinessProspectuses;
 use App\Application\Business\Contracts\RepeatRaiseHistory;
 use App\Application\Identity\AuthorizeStaffPermission;
+use App\Application\Operations\Contracts\PlatformFeatures;
 use App\Application\Operations\Contracts\PlatformPauses;
 use App\Domain\Business\RepeatRaiseWait;
+use App\Domain\Operations\PlatformFeature;
 use App\Domain\Operations\PlatformSwitch;
 use Carbon\CarbonImmutable;
 
@@ -35,7 +37,7 @@ use Carbon\CarbonImmutable;
 final readonly class GetStaffBusinessMonitors
 {
     public function __construct(private AuthorizeStaffPermission $staff, private BusinessProspectuses $prospectuses, private RepeatRaiseHistory $history,
-        private PlatformPauses $pauses) {}
+        private PlatformPauses $pauses, private PlatformFeatures $features) {}
 
     /**
      * @param  list<Note>  $notes  the Business's notes as the directory reads them
@@ -50,6 +52,7 @@ final readonly class GetStaffBusinessMonitors
         return ['prospectus' => $this->prospectuses->staffGates($businessId),
             'raise' => ['open' => array_map(fn (array $note): array => ['campaign_id' => $note['id'], 'title' => $note['title'], 'closes_at' => $note['closes_at']], $open),
                 'business_paused' => $this->pauses->paused(PlatformSwitch::Business, $businessId), 'new_raise_refusal' => $this->pauses->newRaiseRefusal($businessId)],
-            'repeat' => RepeatRaiseWait::judge($history['notes'], $history['failed_raises'], CarbonImmutable::now('Africa/Kigali')->toDateString())];
+            'repeat' => RepeatRaiseWait::judge($history['notes'], $history['failed_raises'], CarbonImmutable::now('Africa/Kigali')->toDateString(),
+                $this->features->enabled(PlatformFeature::FinalMonthRaise))];
     }
 }
