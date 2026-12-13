@@ -10652,7 +10652,7 @@ const en = {
     'admin.institutions.fact.invested': 'Invested',
     'admin.institutions.fact.wallet': 'Wallet',
     'admin.institutions.fact.committed': 'Committed, not issued',
-    'admin.institutions.fact.holdings': 'Holdings',
+    'admin.institutions.fact.holdings': 'Notes held',
     'admin.institutions.fact.cap': 'Cap per raise',
     'admin.institutions.fact.submitted': 'Submitted',
     'admin.institutions.fact.approved': 'Approved',
