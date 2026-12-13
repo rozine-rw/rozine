@@ -50,7 +50,7 @@ class InvestorCommitmentResource extends JsonResource
         $confirmation = $commitment['confirmation'];
         /** @var array<string, mixed>|null $refund */
         $refund = $commitment['refund'];
-        /** @var array{id: string}|null $holding */
+        /** @var array{id: string, maturity_on: string|null}|null $holding */
         $holding = $commitment['holding'];
         $shown = $commitment;
         unset($shown['reservation_id']);
@@ -59,7 +59,7 @@ class InvestorCommitmentResource extends JsonResource
             'refund' => $refund === null ? null : [...$refund, 'link' => $commitment['cancelled_by'] === 'investor'
                 ? self::lookup($request, $context, $commitment, (string) $refund['request_id'])
                 : self::link($request, 'investor.wallet', ['receipt' => (string) $refund['receipt_id']])],
-            'holding' => $holding === null ? null : ['id' => $holding['id'], 'link' => self::link($request, 'investor.holdings.show', ['holding' => $holding['id']])],
+            'holding' => $holding === null ? null : ['id' => $holding['id'], 'maturity_on' => $holding['maturity_on'], 'link' => self::link($request, 'investor.holdings.show', ['holding' => $holding['id']])],
             'actions' => ['cancel' => in_array('primary.cancel', (array) $commitment['allowed_actions'], true)
                 ? ['url' => route(self::prefix($request).'investor.primary.cancel', ['commitment' => (string) $commitment['id']], false), 'method' => 'post']
                 : null], 'link' => $link];

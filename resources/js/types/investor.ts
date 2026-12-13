@@ -1806,7 +1806,8 @@ export type Commitment = {
     /** PRIMARY_COMMITTED, immutable. */
     confirmation: Receipt;
     refund: Receipt | null;
-    holding: { id: string; link: RouteLink } | null;
+    /** `maturity_on` is the issued Holding's last due date (QA #1089). */
+    holding: { id: string; maturity_on: string | null; link: RouteLink } | null;
     /** The end of its 12-hour cooling-off (BRS v4.1 INV-R08); withdrawable until then at any fill. */
     cooling_off_until?: string | null;
     allowed_actions: 'primary.cancel'[];

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Application\Auditor\Contracts\PublishedMonthlyReports;
 use App\Application\Business\Contracts\PrimaryCampaignSource;
+use App\Application\Primary\Contracts\InvestorHoldings;
 use App\Application\Primary\GetInvestorPortfolio;
 use App\Models\BusinessCampaign;
 use App\Models\DisbursementIntent;
@@ -227,7 +228,9 @@ it('opens an issued commitment as issued, linked to its Holding, and leaves it o
 
     $this->actingAs($user)->get(route('investor.commitments.show', $holding->commitment_id))->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('commitment.state', 'issued')->where('commitment.closing', null)
-            ->where('commitment.holding', ['id' => $holding->id, 'link' => ['url' => '/investor/holdings/'.$holding->id, 'method' => 'get']]));
+            ->where('commitment.holding.id', $holding->id)->where('commitment.holding.link', ['url' => '/investor/holdings/'.$holding->id, 'method' => 'get'])
+            // Its maturity is the Holding's last due date, no longer "set when notes are issued" (QA #1089).
+            ->where('commitment.holding.maturity_on', last(app(InvestorHoldings::class)->ofCommitment($user->id, $holding->commitment_id)['schedule'] ?? [])['due_on'] ?? 'missing'));
     $this->get(route('investor.portfolio'))->assertOk()->assertInertia(fn (Assert $page) => $page->where('commitments', []));
 });
 

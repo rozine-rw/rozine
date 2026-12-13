@@ -373,6 +373,11 @@ describe('Commitment', () => {
         expect(
             screen.getByRole('link', { name: 'View holding' }),
         ).toHaveAttribute('href', '/preview/investor-holding-issued');
+        // Issued notes show their real maturity (QA #1089).
+        expect(document.body).toHaveTextContent('Maturity date13 Jun 2027');
+        expect(document.body).not.toHaveTextContent(
+            'Set when notes are issued',
+        );
     });
 
     it('shows only a scoped refusal once the investor may no longer read the commitment', () => {

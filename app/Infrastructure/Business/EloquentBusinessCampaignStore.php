@@ -409,6 +409,10 @@ final class EloquentBusinessCampaignStore implements BusinessCampaignStore, Sche
             }
         }
         $kinds = $this->identities->partyKinds(array_map(strval(...), array_keys($holders)));
+        // An approved institution invests through its representative's Party, so it counts as an institution, not an individual (QA #1088).
+        foreach (DB::table('institutional_investors')->whereIn('party_id', array_map(strval(...), array_keys($holders)))->pluck('party_id') as $institution) {
+            $kinds[(string) $institution] = 'organization';
+        }
         $total = BigInteger::of($funding['principal']);
         $rows = array_map(fn (string $party, array $holder): array => ['kind' => $kinds[$party],
             'units' => (string) $holder['units'], 'principal' => ['currency' => 'RWF', 'amount' => (string) $holder['principal']]], array_keys($holders), $holders);

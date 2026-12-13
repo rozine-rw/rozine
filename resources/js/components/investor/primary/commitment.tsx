@@ -190,7 +190,10 @@ export function CommitmentCard({ commitment }: { commitment: Commitment }) {
             : []),
         [
             t('investor.primary.maturity'),
-            t('investor.primary.maturity_at_issue'),
+            // Issued notes carry their real maturity (QA #1089).
+            commitment.holding?.maturity_on
+                ? formatDate(commitment.holding.maturity_on, locale)
+                : t('investor.primary.maturity_at_issue'),
         ],
         ...disclosureRow(t, locale, commitment.terms.disclosure_version),
     ];
