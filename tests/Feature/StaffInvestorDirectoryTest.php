@@ -139,10 +139,10 @@ test('rows carry real KYC states, ledger money and issued holdings, and the chip
 
     $this->actingAs($this->officer)->get(route('staff.investors.index', ['investor' => $holder->party_id]))->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('party.kind', 'investor')->where('party.health', 'active')
-            // Both purchases are in one note of one Business, so the 360 lists that Business once, holding one note.
+            // Both purchases are in one raise of one Business, so the 360 lists that Business once, with every note (unit) held (QA #1092).
             ->where('party.stats.2', ['key' => 'holdings', 'value' => ['kind' => 'count', 'value' => 2]])->has('party.list.rows', 1)
             ->where('party.list.key', 'holdings')->where('party.list.rows.0.tone', 'green')
-            ->where('party.list.rows.0.detail', ['kind' => 'holding', 'value' => ['currency' => 'RWF', 'amount' => $principal], 'notes' => 1])
+            ->where('party.list.rows.0.detail', ['kind' => 'holding', 'value' => ['currency' => 'RWF', 'amount' => $principal], 'notes' => intdiv((int) $principal, 5000)])
             ->where('party.verification', null)->where('party.history', [])->where('party.committed', ['currency' => 'RWF', 'amount' => '0']));
     expect($case->status)->toBe('submitted');
 });

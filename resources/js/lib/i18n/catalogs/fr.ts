@@ -11026,7 +11026,7 @@ const fr: Catalog = {
     'admin.institutions.fact.invested': 'Investi',
     'admin.institutions.fact.wallet': 'Portefeuille',
     'admin.institutions.fact.committed': 'Engagé, non émis',
-    'admin.institutions.fact.holdings': 'Positions',
+    'admin.institutions.fact.holdings': 'Titres détenus',
     'admin.institutions.fact.cap': 'Plafond par levée',
     'admin.institutions.fact.submitted': 'Soumise',
     'admin.institutions.fact.approved': 'Approuvée',
