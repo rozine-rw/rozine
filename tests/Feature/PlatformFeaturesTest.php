@@ -23,6 +23,7 @@ use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Testing\PendingCommand;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\AccountFreezeFixture;
 use Tests\Support\PrimaryIssuanceFixture;
@@ -74,7 +75,7 @@ it('starts every held-back feature off, switches one on and off again with a rea
     ($this->switchFeature)('resale_market', false, 'CMA asked us to stop resale.')->assertSessionHasNoErrors();
     expect(app(PlatformFeatures::class)->enabled(PlatformFeature::ResaleMarket))->toBeFalse();
     $board = ($this->features)();
-    $resale = collect($board['features'])->firstWhere('feature', 'resale_market');
+    $resale = array_find($board['features'], fn (array $feature): bool => $feature['feature'] === 'resale_market');
     expect($resale['enabled'])->toBeFalse()
         ->and($resale['change'])->toMatchArray(['feature' => 'resale_market', 'enabled' => false, 'reason' => 'CMA asked us to stop resale.',
             'changed_by' => $this->officer->name])
@@ -138,8 +139,12 @@ it('keeps resale closed everywhere while it is off, even on staging money simula
 });
 
 it('runs no automatic investing and sends no budget reminders while it is off', function (): void {
-    $this->artisan('primary:auto-invest')->expectsOutput('Automatic investing is switched off on App Control.')->assertSuccessful();
-    $this->artisan('primary:remind-budgets')->expectsOutput('Automatic investing is switched off on App Control.')->assertSuccessful();
+    foreach (['primary:auto-invest', 'primary:remind-budgets'] as $command) {
+        $pending = $this->artisan($command);
+        expect($pending)->toBeInstanceOf(PendingCommand::class);
+        assert($pending instanceof PendingCommand);
+        $pending->expectsOutput('Automatic investing is switched off on App Control.')->assertSuccessful();
+    }
 });
 
 it('opens one raise at a time while more than one open raise is off', function (): void {

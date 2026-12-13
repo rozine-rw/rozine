@@ -83,8 +83,11 @@ final readonly class EloquentPlatformFeatures implements PlatformFeatures
     }
 
     /** @return FeatureChange */
-    private static function row(object $row): array
+    private static function row(object $change): array
     {
+        /** @var object{feature: string, enabled: bool, reason: string, changed_by: string|null, changed_at: string} $row */
+        $row = $change;
+
         return ['feature' => (string) $row->feature, 'enabled' => (bool) $row->enabled, 'reason' => (string) $row->reason,
             'changed_by' => (string) ($row->changed_by ?? ''),
             'changed_at' => (new \DateTimeImmutable((string) $row->changed_at))->setTimezone(new \DateTimeZone('UTC'))->format(DateTimeInterface::ATOM)];
