@@ -130,7 +130,7 @@ resumeForm.post = (args: { pause: string | number } | [pause: string | number ] 
 resume.form = resumeForm
 
 /**
-* @see \App\Http\Controllers\StaffPlatformFeatureController::update
+* @see \App\Http\Controllers\StaffPlatformFeatureController::feature
 * @see app/Http/Controllers/StaffPlatformFeatureController.php:27
 * @route '/admin/app-control/features'
 */
@@ -145,7 +145,7 @@ feature.definition = {
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \App\Http\Controllers\StaffPlatformFeatureController::update
+* @see \App\Http\Controllers\StaffPlatformFeatureController::feature
 * @see app/Http/Controllers/StaffPlatformFeatureController.php:27
 * @route '/admin/app-control/features'
 */
@@ -154,7 +154,7 @@ feature.url = (options?: RouteQueryOptions) => {
 }
 
 /**
-* @see \App\Http\Controllers\StaffPlatformFeatureController::update
+* @see \App\Http\Controllers\StaffPlatformFeatureController::feature
 * @see app/Http/Controllers/StaffPlatformFeatureController.php:27
 * @route '/admin/app-control/features'
 */
@@ -164,7 +164,7 @@ feature.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 })
 
 /**
-* @see \App\Http\Controllers\StaffPlatformFeatureController::update
+* @see \App\Http\Controllers\StaffPlatformFeatureController::feature
 * @see app/Http/Controllers/StaffPlatformFeatureController.php:27
 * @route '/admin/app-control/features'
 */
@@ -174,7 +174,7 @@ const featureForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> =
 })
 
 /**
-* @see \App\Http\Controllers\StaffPlatformFeatureController::update
+* @see \App\Http\Controllers\StaffPlatformFeatureController::feature
 * @see app/Http/Controllers/StaffPlatformFeatureController.php:27
 * @route '/admin/app-control/features'
 */
