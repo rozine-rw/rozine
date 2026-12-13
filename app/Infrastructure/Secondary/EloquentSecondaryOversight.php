@@ -7,7 +7,9 @@ namespace App\Infrastructure\Secondary;
 use App\Application\Business\Contracts\CampaignTitles;
 use App\Application\Environment\UatMoneySimulation;
 use App\Application\Identity\AuthorizeStaffPermission;
+use App\Application\Operations\Contracts\PlatformFeatures;
 use App\Application\Secondary\Contracts\SecondaryOversight;
+use App\Domain\Operations\PlatformFeature;
 use App\Models\SecondaryHalt;
 use App\Models\SecondaryListingRecord;
 use App\Models\SecondaryTransfer;
@@ -38,7 +40,8 @@ final readonly class EloquentSecondaryOversight implements SecondaryOversight
     /** The most issued notes the page offers to halt, newest first. */
     private const int NOTE_LIMIT = 100;
 
-    public function __construct(private AuthorizeStaffPermission $staff, private CampaignTitles $titles, private UatMoneySimulation $simulation) {}
+    public function __construct(private AuthorizeStaffPermission $staff, private CampaignTitles $titles, private UatMoneySimulation $simulation,
+        private PlatformFeatures $features) {}
 
     public function overview(int $staffUserId): array
     {
@@ -81,6 +84,7 @@ final readonly class EloquentSecondaryOversight implements SecondaryOversight
                     'gross' => ['currency' => 'RWF', 'amount' => (string) $day->gross]])->values()->all();
 
             return ['mode' => match (true) {
+                ! $this->features->enabled(PlatformFeature::ResaleMarket) => 'off',
                 config('app.secondary_trading') === true => 'live',
                 $this->simulation->active() => 'simulated',
                 default => 'off',

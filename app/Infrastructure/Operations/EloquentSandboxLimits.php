@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Operations;
 
+use App\Application\Operations\Contracts\PlatformFeatures;
 use App\Application\Operations\Contracts\PolicySettings;
 use App\Application\Operations\Contracts\SandboxLimits;
 use App\Application\Wallet\Contracts\NoteRepayments;
 use App\Domain\Operations\CommandRejection;
+use App\Domain\Operations\PlatformFeature;
 use Brick\Math\BigInteger;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -19,7 +21,7 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class EloquentSandboxLimits implements SandboxLimits
 {
-    public function __construct(private PolicySettings $policies, private NoteRepayments $notes) {}
+    public function __construct(private PolicySettings $policies, private NoteRepayments $notes, private PlatformFeatures $features) {}
 
     public function admitInvestor(string $partyId): void
     {
@@ -54,6 +56,17 @@ final readonly class EloquentSandboxLimits implements SandboxLimits
     public function admitRaise(string $principal): void
     {
         $this->lock('principal');
+        // The CMA's first test runs one campaign at a time (13 Dec 2026): while staff keep more than one
+        // open raise switched off, a raise opens only once no other raise is still taking investments.
+        if (! $this->features->enabled(PlatformFeature::ConcurrentRaises) && DB::table('business_campaigns AS c')
+            ->where('c.expires_at', '>', now('UTC'))
+            ->whereNotExists(fn (Builder $closure) => $closure->selectRaw('1')->from('business_campaign_closures')
+                ->whereColumn('business_campaign_closures.business_campaign_id', 'c.id'))
+            ->whereNotExists(fn (Builder $funding) => $funding->selectRaw('1')->from('primary_campaign_fundings')
+                ->whereColumn('primary_campaign_fundings.business_campaign_id', 'c.id'))
+            ->exists()) {
+            throw new CommandRejection('ONE_OPEN_RAISE', 409);
+        }
         $outstanding = BigInteger::zero();
         $raises = DB::table('business_campaigns AS c')
             ->leftJoin('business_campaign_closures AS closure', 'closure.business_campaign_id', '=', 'c.id')

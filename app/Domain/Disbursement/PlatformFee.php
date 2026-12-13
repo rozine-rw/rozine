@@ -13,7 +13,8 @@ use Brick\Math\RoundingMode;
  * the rest is Rozine's. Each part is rounded half up to a whole franc and the parts always balance: the
  * Business receives the principal less the fee, and the return is still owed on the full principal.
  * A disbursement opened under the earlier 3% rule (BRS v2.0, `brs-2.0-fee-r01`) keeps its version and
- * replays at 3%.
+ * replays at 3%. One opened while staff keep the platform fee switched off for the CMA sandbox
+ * (`cma-sandbox-fee-waived`, 13 Dec 2026) carries no fee: the Business receives the whole principal.
  */
 final readonly class PlatformFee
 {
@@ -21,12 +22,15 @@ final readonly class PlatformFee
 
     public const string LEGACY_VERSION = 'brs-2.0-fee-r01';
 
+    /** The CMA sandbox's waived fee (Jerome Ndayambaje, 13 Dec 2026): no fee at all while the switch is off. */
+    public const string WAIVED_VERSION = 'cma-sandbox-fee-waived';
+
     public const int FEE_BPS = 200;
 
     public const int AUDIT_PARTNER_SHARE_BPS = 4000;
 
     /** The fee in basis points under each version a disbursement may carry. */
-    private const array RATES = [self::VERSION => self::FEE_BPS, self::LEGACY_VERSION => 300];
+    private const array RATES = [self::VERSION => self::FEE_BPS, self::LEGACY_VERSION => 300, self::WAIVED_VERSION => 0];
 
     private function __construct(
         public BigInteger $principal,

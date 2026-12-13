@@ -4342,6 +4342,55 @@ const rw: Catalog = {
         'Ibyo byose byari byahagaritswe birongera gukora ako kanya.',
     'admin.pauses.stage.resume.cta': 'Ongera ufungure',
     'admin.pauses.stage.placeholder': 'Kubera iki? Byandikwa n’izina ryawe.',
+    'admin.features.title':
+        'Uburyo bwo gufungura no gufunga serivisi mu igeragezwa',
+    'admin.features.explain':
+        "CMA yakuye izi serivisi mu igeragezwa rya mbere. Buri imwe itangira ifunze. Yifungure ari uko CMA ibyemeye gusa. Buri mpinduka isaba impamvu, yandikwa hamwe n'izina ryawe, kandi gufunga serivisi bihagarika imirimo mishya gusa.",
+    'admin.features.name.platform_fee': 'Amafaranga ya serivisi ya Rozine',
+    'admin.features.name.resale_market': 'Isoko ryo kongera kugurisha',
+    'admin.features.name.automatic_investing':
+        'Gushora mu buryo bwikora na Auto-Deploy',
+    'admin.features.name.concurrent_raises':
+        'Gahunda zirenze imwe zifunguye icyarimwe',
+    'admin.features.name.final_month_raise':
+        "Gahunda nshya mu kwezi kwa nyuma kw'inguzanyo",
+    'admin.features.on.platform_fee':
+        'Imari yakusanyijwe yoherezwa havuyemo amafaranga ya serivisi ya 2%, 40% byayo bihabwa Audit Partner.',
+    'admin.features.off.platform_fee':
+        'Imari yakusanyijwe yoherezwa nta mafaranga ya serivisi avuyemo: ikigo cyakira amafaranga yose yakusanyijwe.',
+    'admin.features.on.resale_market':
+        'Abashoramari bashobora gushyira ku isoko no kugura inguzanyo ku isoko ryo kongera kugurisha.',
+    'admin.features.off.resale_market':
+        "Nta kugurisha cyangwa kugura ku isoko ryo kongera kugurisha, harimo no mu igerageza ry'amafaranga kuri staging.",
+    'admin.features.on.automatic_investing':
+        'Uburyo bwikora bushora amafaranga kandi bwohereza ibyibutsa bya bije, kandi gahunda nshya ziyitegereza mbere yo gufungurirwa bose.',
+    'admin.features.off.automatic_investing':
+        "Uburyo bwikora n'ibyibutsa byabwo birahagarara, kandi gahunda nshya zifungurirwa abashoramari bose ako kanya.",
+    'admin.features.on.concurrent_raises':
+        'Gahunda nyinshi zishobora gufungurwa icyarimwe kuri Rozine.',
+    'admin.features.off.concurrent_raises':
+        'Gahunda ntishobora gushyirwa ahagaragara mu gihe indi kuri Rozine ikiri kwakira ishoramari.',
+    'admin.features.on.final_month_raise':
+        "Ikigo cyishyuye ku gihe gishobora gutangira gahunda ikurikira mu kwezi kwa nyuma kw'inguzanyo yacyo.",
+    'admin.features.off.final_month_raise':
+        'Ikigo gitegereza ko inguzanyo yabanje yishyurwa yose mbere yo gutangira gahunda nshya.',
+    'admin.features.state.on': 'Irafunguye',
+    'admin.features.state.off': 'Irafunze',
+    'admin.features.changed_by': 'Byahinduwe na {name} ku wa {date}: {reason}',
+    'admin.features.turn_on': 'Fungura',
+    'admin.features.turn_off': 'Funga',
+    'admin.features.turn_on_label': 'Fungura {name}',
+    'admin.features.turn_off_label': 'Funga {name}',
+    'admin.features.stage.on.title': 'Gufungura {name}?',
+    'admin.features.stage.off.title': 'Gufunga {name}?',
+    'admin.features.history.title': 'Impinduka ziheruka',
+    'admin.features.history.table':
+        "Impinduka ziheruka z'uburyo bwo gufungura no gufunga serivisi",
+    'admin.features.history.empty':
+        'Nta serivisi irahindurwa. Serivisi zose zirafunze.',
+    'admin.features.col.feature': 'Serivisi',
+    'admin.features.col.change': 'Yashyizwe kuri',
+    'admin.features.col.changed_at': 'Yahinduwe',
     'admin.permission.accounts.freeze': 'Guhagarika konti',
     'admin.permission_detail.accounts.freeze':
         "Guhagarika by'agateganyo uburenganzira bw'umushoramari cyangwa ubucuruzi kuri porogaramu yabo.",
@@ -9126,6 +9175,8 @@ const rw: Catalog = {
         'Gushora imari nshya muri iki kigo byahagaritswe by’agateganyo. Ibyo abantu bamaze kwiyemeza biragumaho.',
     'settlement.refusal.SANDBOX_PRINCIPAL_LIMIT':
         'Rozine yageze ku rugero ntarengwa rw’igeragezwa ku mari y’inguzanyo itarishyurwa, bityo iyi gahunda yo gukusanya imari ntirashobora gufungurwa. Ubusabe bwawe bwemejwe bugumana umwanya wabwo.',
+    'settlement.refusal.ONE_OPEN_RAISE':
+        'Mu igeragezwa rya CMA, kuri Rozine hashobora gufungurwa gahunda imwe gusa yo gukusanya imari icyarimwe, kandi indi irafunguye ubu. Ubusabe bwawe bwemejwe bugumana umwanya wabwo. Buhanike iyo gahunda imaze gufungwa.',
     'settlement.refusal.CART_EMPTY': 'Your cart is empty.',
     'settlement.refusal.RISK_ACKNOWLEDGEMENT_REQUIRED':
         'Confirm the risk statements before your first investment.',

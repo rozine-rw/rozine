@@ -141,6 +141,7 @@
         "resources/js/actions/App/Http/Controllers/StaffPartnerPayController.ts",
         "resources/js/actions/App/Http/Controllers/StaffPaymentsController.ts",
         "resources/js/actions/App/Http/Controllers/StaffPersonalDataController.ts",
+        "resources/js/actions/App/Http/Controllers/StaffPlatformFeatureController.ts",
         "resources/js/actions/App/Http/Controllers/StaffPlatformPauseController.ts",
         "resources/js/actions/App/Http/Controllers/StaffPolicyChangeController.ts",
         "resources/js/actions/App/Http/Controllers/StaffPrimaryMarketController.ts",
@@ -1006,8 +1007,8 @@
         "resources/js/pages/welcome.tsx"
     ],
     "counts": {
-        "totalTrackedSources": 975,
-        "generated": 439,
+        "totalTrackedSources": 976,
+        "generated": 440,
         "declarationOnly": 24,
         "authoredExecutable": 512
     },

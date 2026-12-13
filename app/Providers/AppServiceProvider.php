@@ -137,6 +137,7 @@ use App\Application\Operations\Contracts\OperationRecords;
 use App\Application\Operations\Contracts\OperationsDashboardStore;
 use App\Application\Operations\Contracts\OverdueAudits;
 use App\Application\Operations\Contracts\Par30Alerts;
+use App\Application\Operations\Contracts\PlatformFeatures;
 use App\Application\Operations\Contracts\PlatformPauses;
 use App\Application\Operations\Contracts\PolicyChangeStore;
 use App\Application\Operations\Contracts\PolicySettings;
@@ -207,6 +208,7 @@ use App\Application\Wallet\Contracts\WalletStore;
 use App\Application\Wallet\Contracts\WithdrawalProvider;
 use App\Application\Wallet\SyntheticWalletGuard;
 use App\Domain\Identity\RoleApplicationCase;
+use App\Domain\Operations\PlatformFeature;
 use App\Infrastructure\Auditor\EloquentAuditAssignmentStore;
 use App\Infrastructure\Auditor\EloquentAuditCoverage;
 use App\Infrastructure\Auditor\EloquentAuditEngagementStore;
@@ -332,6 +334,7 @@ use App\Infrastructure\Operations\EloquentLedgerJournal;
 use App\Infrastructure\Operations\EloquentOperationJournal;
 use App\Infrastructure\Operations\EloquentOperationRecords;
 use App\Infrastructure\Operations\EloquentOperationsDashboardStore;
+use App\Infrastructure\Operations\EloquentPlatformFeatures;
 use App\Infrastructure\Operations\EloquentPlatformPauses;
 use App\Infrastructure\Operations\EloquentPolicyChangeStore;
 use App\Infrastructure\Operations\EloquentPolicySettings;
@@ -506,6 +509,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(AccountFreezes::class, EloquentAccountFreezes::class);
         $this->app->bind(PersonalDataRequests::class, EloquentPersonalDataRequests::class);
         $this->app->bind(PlatformPauses::class, EloquentPlatformPauses::class);
+        $this->app->bind(PlatformFeatures::class, EloquentPlatformFeatures::class);
         $this->app->bind(PartnerPay::class, EloquentPartnerPay::class);
         $this->app->bind(InstitutionDirectoryStore::class, EloquentInstitutionDirectoryStore::class);
         $this->app->bind(UserDirectoryStore::class, EloquentUserDirectoryStore::class);
@@ -622,13 +626,17 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(SecondaryLedger::class, WalletSecondaryLedger::class);
         $this->app->bind(SecondaryMarketSweep::class, EloquentSecondaryMarket::class);
         $this->app->bind(SecondaryOversight::class, EloquentSecondaryOversight::class);
+        // The CMA held resale out of the first sandbox test (13 Dec 2026): while staff keep it switched off, nothing trades anywhere.
+        $resale = fn (): bool => $this->app->make(PlatformFeatures::class)->enabled(PlatformFeature::ResaleMarket);
         $this->app->bind(SecondaryMarket::class, fn (): SecondaryMarket => match (true) {
+            ! $resale() => $this->app->make(UnavailableSecondaryMarket::class),
             config('app.secondary_trading') === true => $this->app->make(EloquentSecondaryMarket::class),
             $this->app->make(UatMoneySimulation::class)->active() => new SimulatedSecondaryMarket($this->app->make(EloquentSecondaryMarket::class),
                 $this->app->make(UatMoneySimulation::class)),
             default => $this->app->make(UnavailableSecondaryMarket::class),
         });
         $this->app->bind(SecondaryBoard::class, fn (): SecondaryBoard => match (true) {
+            ! $resale() => $this->app->make(UnavailableSecondaryMarket::class),
             config('app.secondary_trading') === true => $this->app->make(EloquentSecondaryMarket::class),
             $this->app->make(UatMoneySimulation::class)->active() => new SimulatedSecondaryBoard($this->app->make(EloquentSecondaryMarket::class),
                 $this->app->make(UatMoneySimulation::class)),

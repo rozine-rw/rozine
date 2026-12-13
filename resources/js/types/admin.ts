@@ -147,6 +147,36 @@ export type AdminPendingSectionProps = AdminFrameShellProps & {
     market_oversight?: MarketOversight;
     /** App Control only, for whoever holds `platform.pause`: the finer halts (BRS v4.2 OD-30). */
     platform_pauses?: PlatformPauses;
+    /** App Control only, for whoever holds `platform.pause`: the CMA sandbox's feature switches (13 Dec 2026). */
+    platform_features?: PlatformFeatures;
+};
+
+/** A feature the CMA held back from the first sandbox test, switched on or off on App Control. */
+export type PlatformFeatureKey =
+    | 'platform_fee'
+    | 'resale_market'
+    | 'automatic_investing'
+    | 'concurrent_raises'
+    | 'final_month_raise';
+
+/** One change of a feature switch, with its reason and who made it. */
+export type PlatformFeatureChange = {
+    feature: PlatformFeatureKey;
+    enabled: boolean;
+    reason: string;
+    changed_by: string;
+    changed_at: string;
+};
+
+/** Every feature switch with whether it is on, the latest changes, and the route a change posts to. */
+export type PlatformFeatures = {
+    features: {
+        feature: PlatformFeatureKey;
+        enabled: boolean;
+        change: PlatformFeatureChange | null;
+    }[];
+    history: PlatformFeatureChange[];
+    action: RouteAction;
 };
 
 /** A switch staff can pause across Rozine, or one business (BRS v4.2 OD-30). */
