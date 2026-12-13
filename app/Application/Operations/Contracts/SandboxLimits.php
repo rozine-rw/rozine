@@ -19,6 +19,9 @@ interface SandboxLimits
     /** Refuses `SANDBOX_BUSINESS_LIMIT` when this Business would be one active Business too many; null for a new one. */
     public function admitBusiness(?string $businessId): void;
 
-    /** Refuses `SANDBOX_PRINCIPAL_LIMIT` when a raise of this principal (RWF) would push principal outstanding over the limit. */
+    /**
+     * Refuses `SANDBOX_PRINCIPAL_LIMIT` when a raise of this principal (RWF) would push principal outstanding over the limit,
+     * and `ONE_OPEN_RAISE` while another raise is still taking investments and more than one open raise is switched off.
+     */
     public function admitRaise(string $principal): void;
 }

@@ -129,9 +129,66 @@ resumeForm.post = (args: { pause: string | number } | [pause: string | number ] 
 
 resume.form = resumeForm
 
+/**
+* @see \App\Http\Controllers\StaffPlatformFeatureController::update
+* @see app/Http/Controllers/StaffPlatformFeatureController.php:27
+* @route '/admin/app-control/features'
+*/
+export const feature = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: feature.url(options),
+    method: 'post',
+})
+
+feature.definition = {
+    methods: ["post"],
+    url: '/admin/app-control/features',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\StaffPlatformFeatureController::update
+* @see app/Http/Controllers/StaffPlatformFeatureController.php:27
+* @route '/admin/app-control/features'
+*/
+feature.url = (options?: RouteQueryOptions) => {
+    return feature.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\StaffPlatformFeatureController::update
+* @see app/Http/Controllers/StaffPlatformFeatureController.php:27
+* @route '/admin/app-control/features'
+*/
+feature.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: feature.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\StaffPlatformFeatureController::update
+* @see app/Http/Controllers/StaffPlatformFeatureController.php:27
+* @route '/admin/app-control/features'
+*/
+const featureForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: feature.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\StaffPlatformFeatureController::update
+* @see app/Http/Controllers/StaffPlatformFeatureController.php:27
+* @route '/admin/app-control/features'
+*/
+featureForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: feature.url(options),
+    method: 'post',
+})
+
+feature.form = featureForm
+
 const platform = {
     pause: Object.assign(pause, pause),
     resume: Object.assign(resume, resume),
+    feature: Object.assign(feature, feature),
 }
 
 export default platform

@@ -68,6 +68,7 @@ export const C3_REFUSAL_CODES = [
     'RAISES_PAUSED',
     'BUSINESS_PAUSED',
     'SANDBOX_PRINCIPAL_LIMIT',
+    'ONE_OPEN_RAISE',
 ] as const;
 
 export type C3RefusalCode = (typeof C3_REFUSAL_CODES)[number];

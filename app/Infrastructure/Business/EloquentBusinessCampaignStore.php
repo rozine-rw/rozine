@@ -20,6 +20,7 @@ use App\Application\Identity\Contracts\PartyNotices;
 use App\Application\Operations\Contracts\CanonicalJson;
 use App\Application\Operations\Contracts\ChangeFeed;
 use App\Application\Operations\Contracts\OperationJournal;
+use App\Application\Operations\Contracts\PlatformFeatures;
 use App\Application\Operations\Contracts\PlatformPauses;
 use App\Application\Operations\Contracts\PolicySettings;
 use App\Application\Operations\Contracts\SandboxLimits;
@@ -31,6 +32,7 @@ use App\Domain\Identity\PartyNoticeKind;
 use App\Domain\Operations\ChangeScope;
 use App\Domain\Operations\CommandRejection;
 use App\Domain\Operations\OperationResult;
+use App\Domain\Operations\PlatformFeature;
 use App\Domain\Underwriting\BusinessScoreView;
 use App\Domain\Wallet\WalletViolation;
 use App\Models\BusinessApplication;
@@ -62,7 +64,7 @@ final class EloquentBusinessCampaignStore implements BusinessCampaignStore, Sche
         private ChangeFeed $changes, private PartyNotices $notices, private BusinessNoticeAudience $audience,
         private RetainedStaffUnderwritingBasis $underwriting, private BusinessScoreView $scores, private ServicingRecord $servicing,
         private NoteUnitHolders $unitHolders, private PolicySettings $policies, private PlatformPauses $pauses,
-        private SandboxLimits $sandbox) {}
+        private SandboxLimits $sandbox, private PlatformFeatures $features) {}
 
     /** @return array<string, mixed> */
     public function release(int $userId, string $applicationId, int $expectedRevision, string $reason, string $requestId): array
@@ -218,10 +220,14 @@ final class EloquentBusinessCampaignStore implements BusinessCampaignStore, Sche
             'scheduled_raise_id' => $id, 'receipt' => $this->receipt($id, $payload, 'LISTING_SCHEDULED')], $application->revision);
     }
 
-    /** Production keeps scheduling off while automatic investing is off there, so no raise waits for money that never comes. */
+    /**
+     * Production keeps scheduling off while automatic investing is off there, and so does every
+     * environment while staff keep it switched off on App Control, so no raise waits for money that never comes.
+     */
     public function openPercent(): int
     {
-        if (app()->environment('production') && config('app.automatic_investing_in_production') !== true) {
+        if ((app()->environment('production') && config('app.automatic_investing_in_production') !== true)
+            || ! $this->features->enabled(PlatformFeature::AutomaticInvesting)) {
             return 0;
         }
 

@@ -25,6 +25,7 @@ use App\Application\Identity\WithCurrentConsent;
 use App\Application\Operations\Contracts\CanonicalJson;
 use App\Application\Operations\Contracts\ChangeFeed;
 use App\Application\Operations\Contracts\OperationJournal;
+use App\Application\Operations\Contracts\PlatformFeatures;
 use App\Domain\Business\ApplicationAcceptance;
 use App\Domain\Business\ApplicationDraft;
 use App\Domain\Business\ApplicationEvidence;
@@ -34,6 +35,7 @@ use App\Domain\Identity\IdentityViolation;
 use App\Domain\Operations\ChangeScope;
 use App\Domain\Operations\CommandRejection;
 use App\Domain\Operations\OperationResult;
+use App\Domain\Operations\PlatformFeature;
 use App\Domain\Underwriting\ApplicationUnderwriting;
 use App\Domain\Underwriting\ExactFinancialValue;
 use App\Domain\Underwriting\FlatReturnPricing;
@@ -114,6 +116,7 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
         private ServicingRecord $servicing,
         private AccountFreezes $freezes,
         private RepeatRaiseHistory $repeatHistory,
+        private PlatformFeatures $features,
     ) {}
 
     /**
@@ -1175,7 +1178,8 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
     {
         $history = $this->repeatHistory->forBusiness($businessId);
 
-        return RepeatRaiseWait::judge($history['notes'], $history['failed_raises'], now('Africa/Kigali')->toDateString());
+        return RepeatRaiseWait::judge($history['notes'], $history['failed_raises'], now('Africa/Kigali')->toDateString(),
+            $this->features->enabled(PlatformFeature::FinalMonthRaise));
     }
 
     private function assertNoPendingApplication(string $businessId, ?string $exceptApplicationId, int $revision): void

@@ -73,6 +73,21 @@ return [
     'automatic_investing_in_production' => (bool) env('AUTOMATIC_INVESTING_IN_PRODUCTION', false),
 
     /*
+    |--------------------------------------------------------------------------
+    | CMA Sandbox Feature Switches
+    |--------------------------------------------------------------------------
+    |
+    | The CMA held the platform fee, resale, automatic investing, more than one
+    | open raise at a time and a raise in a note's final month back from the
+    | first sandbox test (13 Dec 2026). Staff turn each one on or off on App
+    | Control. One nobody has switched yet is off, unless this is true; the test
+    | suite sets it so every older test keeps the full model.
+    |
+    */
+
+    'cma_held_features_on' => (bool) env('CMA_HELD_FEATURES_ON', false),
+
+    /*
     | The synthetic test Businesses the simulation may act on, as a comma-separated list of Business
     | IDs. Only their funded raises disburse, only they can repay, and only their notes can be listed
     | for resale. Empty means none.
