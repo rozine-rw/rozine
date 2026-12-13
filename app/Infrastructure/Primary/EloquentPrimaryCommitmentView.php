@@ -95,7 +95,9 @@ final readonly class EloquentPrimaryCommitmentView implements PrimaryCommitmentV
                 $facts['terms']['policy_version'], $facts['terms']['disclosure_version']),
             'refund' => $refund === null ? $returned : $this->receipt($refund, $refund['operation_id'], 'RZF-', $refund['recorded_at'],
                 ['currency' => 'RWF', 'amount' => $facts['principal']['amount']], $units, (string) $refund['result']['policy_version'], null),
-            'holding' => $holding === null ? null : ['id' => $holding['id']],
+            // Once issued, the maturity is the Holding's last due date (QA #1089).
+            'holding' => $holding === null ? null : ['id' => $holding['id'],
+                'maturity_on' => $holding['schedule'] === [] ? null : $holding['schedule'][array_key_last($holding['schedule'])]['due_on']],
             // Its 12-hour cooling-off (BRS v4.1 INV-R08): only while the withdrawal is offered and the cooling-off
             // still runs and ends before the raise does, so the page never promises a withdrawal the raise won't allow.
             'cooling_off_until' => $cancellable && $coolingUntil->isFuture() && $coolingUntil->lte($this->campaigns->raise($facts['campaign_id'])['expires_at'])

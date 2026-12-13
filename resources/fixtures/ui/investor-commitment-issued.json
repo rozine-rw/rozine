@@ -138,6 +138,7 @@
             "refund": null,
             "holding": {
                 "id": "h-greenleaf-c3",
+                "maturity_on": "2027-06-13",
                 "link": {
                     "url": "/preview/investor-holding-issued",
                     "method": "get"
