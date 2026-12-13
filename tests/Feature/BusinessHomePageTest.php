@@ -173,6 +173,18 @@ it('shows the live raise, then funded capital, from retained publication and fun
         'average' => ['currency' => 'RWF', 'amount' => '5400000'],
         'mix' => [['kind' => 'person', 'holders' => 2, 'percent' => '100'], ['kind' => 'organization', 'holders' => 0, 'percent' => '0']],
         'list' => [$half, $half]]);
+    // An approved institution invests through its representative's Party and counts as an institution (QA #1088).
+    $party = (string) DB::table('primary_reservations')->where('business_campaign_id', $campaign->id)->orderBy('party_id')->value('party_id');
+    $application = (string) Str::ulid();
+    DB::table('role_applications')->insert(['id' => $application, 'party_id' => $party, 'role' => 'institution', 'revision' => 1, 'status' => 'approved',
+        'state' => encrypt([]), 'submitted_at' => now(), 'decided_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+    DB::table('institutional_investors')->insert(['id' => (string) Str::ulid(), 'party_id' => $party, 'role_application_id' => $application,
+        'legal_name' => 'Walk Pension Fund', 'rdb_code' => '123456789', 'institution_type' => 'pension_fund', 'monthly_commitment' => 30000000,
+        'approved_by_user_id' => $user->id, 'approved_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+    $investors = $this->actingAs($user)->get(route('business.campaigns.show', ['business' => $campaign->business_id, 'campaign' => $campaign->id]))
+        ->assertOk()->viewData('page')['props']['investors'];
+    expect($investors['mix'])->toBe([['kind' => 'person', 'holders' => 1, 'percent' => '50'], ['kind' => 'organization', 'holders' => 1, 'percent' => '50']])
+        ->and(array_column($investors['list'], 'kind'))->toEqualCanonicalizing(['person', 'organization']);
 
     // Headroom is the engine's capacity less the funded note, in whole issuance units.
     $approved = $this->actingAs($user)->get(route('business.rating', ['business' => $campaign->business_id]))->viewData('page')['props']['sizing']['approved']['amount'];
