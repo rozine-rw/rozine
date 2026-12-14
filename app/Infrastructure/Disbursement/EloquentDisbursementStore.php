@@ -25,6 +25,7 @@ use App\Application\Identity\Contracts\PartyNotices;
 use App\Application\Operations\Contracts\CanonicalJson;
 use App\Application\Operations\Contracts\OperationJournal;
 use App\Application\Operations\Contracts\PlatformFeatures;
+use App\Application\Operations\Contracts\PolicySettings;
 use App\Application\Primary\Contracts\FundedPurchaseChanges;
 use App\Domain\Disbursement\DisbursementReason;
 use App\Domain\Disbursement\DisbursementState;
@@ -82,7 +83,7 @@ final class EloquentDisbursementStore implements DisbursementStore
         private PayoutProvider $provider, private AuthorizeStaffPermission $staff, private OperationJournal $journal, private CanonicalJson $json,
         private EnvironmentIsolation $isolation, private FundedPurchaseChanges $purchases, private PartyNotices $notices,
         private BusinessNoticeAudience $audience, private PlatformFeeLedger $fees, private NoteAuditPartner $auditPartners,
-        private DisbursementPayoutLedger $payouts, private PlatformFeatures $features) {}
+        private DisbursementPayoutLedger $payouts, private PlatformFeatures $features, private PolicySettings $policies) {}
 
     public function page(int $userId, ?string $disbursementId, ?string $before, int $limit): array
     {
@@ -399,12 +400,14 @@ final class EloquentDisbursementStore implements DisbursementStore
 
     /**
      * Opens the disbursement of a locked funded campaign, under the platform fee rule in force: the
-     * 2% fee, or none while staff keep the platform fee switched off for the CMA sandbox.
+     * fee and Audit Partner share the founders keep (2% and 40% under the BRS), recorded in its version
+     * so a later change never touches it, or none while staff keep the platform fee switched off for
+     * the CMA sandbox.
      */
     private function open(FundedCampaign $campaign): Disbursement
     {
-        $fee = PlatformFee::of($campaign->principal,
-            $this->features->enabled(PlatformFeature::PlatformFee) ? PlatformFee::VERSION : PlatformFee::WAIVED_VERSION);
+        $fee = PlatformFee::of($campaign->principal, $this->features->enabled(PlatformFeature::PlatformFee)
+            ? PlatformFee::version($this->policies->value('platform_fee'), $this->policies->value('cpa_share')) : PlatformFee::WAIVED_VERSION);
         $payload = ['campaign_id' => $campaign->campaignId, 'business_id' => $campaign->businessId, 'business_name' => $campaign->businessName,
             'title' => $campaign->title, 'exposure_reservation_id' => $campaign->exposureReservationId, 'principal' => $campaign->principal,
             'funded_at' => $campaign->fundedAt, 'term_months' => $campaign->termMonths, 'commitments_digest' => $campaign->commitmentsDigest(),

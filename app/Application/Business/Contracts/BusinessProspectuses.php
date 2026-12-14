@@ -17,7 +17,8 @@ namespace App\Application\Business\Contracts;
  * @phpstan-type Prospectus array{application_id: string, business_id: string, title: string, sections: list<string>, version: int, inputs: Inputs,
  *     signed: array{version: int, fingerprint: string, signed_at: string}|null, facts: Facts|null, unavailable: string|null,
  *     evaluation: array{policy_version: string, gates: list<Gate>, may_sign: bool, publishable: bool}|null,
- *     documents: list<array{id: string, kind: string, filename: string, media_type: string, size_bytes: int, uploaded_at: string}>, can_edit: bool, can_sign: bool}
+ *     documents: list<array{id: string, kind: string, filename: string, media_type: string, size_bytes: int, uploaded_at: string}>, can_edit: bool, can_sign: bool,
+ *     platform_fee_bps?: int}
  * @phpstan-type StaffGates array{application_id: string, title: string, version: int, signed: bool, unavailable: string|null, gates: list<Gate>|null}
  * @phpstan-type SignedSummary array{version: int, fingerprint: string, signed_at: string, signed_by: string}
  * @phpstan-type PublishedInputs array{purpose: string, use_of_funds: list<array{label: string, amount: string}>,

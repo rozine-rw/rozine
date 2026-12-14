@@ -16,7 +16,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 class InvestorProspectusResource extends JsonResource
 {
-    /** The 2% platform fee (BRS v4.1 FEE-R01) in basis points; a test holds it equal to the domain's rate. */
+    /** The 2% platform fee (BRS v4.1 FEE-R01) in basis points, shown when the page carries none in force; a test holds it equal to the domain's rate. */
     public const int PLATFORM_FEE_BPS = 200;
 
     /** @return array<string, mixed> */
@@ -24,10 +24,10 @@ class InvestorProspectusResource extends JsonResource
     {
         /** @var array{campaign_id: string, business_name: string, summary: array<string, mixed>, inputs: array<string, mixed>,
          *     facts: array{principal: string, term_months: int, instalment: string, verified_monthly_revenue: string, latest_sealed_report_at: string|null},
-         *     quoted_lines: list<int>, contracted_months: list<string>, platform_fee_waived: bool} $data */
+         *     quoted_lines: list<int>, contracted_months: list<string>, platform_fee_waived: bool, platform_fee_bps?: int} $data */
         $data = $this->resource;
         $page = fn (string $name): ?array => $request->routeIs('api.*') ? null : self::link($request, $name);
-        $fee = $data['platform_fee_waived'] ? '0' : (string) intdiv((int) $data['facts']['principal'] * self::PLATFORM_FEE_BPS, 10000);
+        $fee = $data['platform_fee_waived'] ? '0' : (string) intdiv((int) $data['facts']['principal'] * ($data['platform_fee_bps'] ?? self::PLATFORM_FEE_BPS), 10000);
 
         return ['contract_version' => 'investor-prospectus-v1', 'server_time' => now()->toIso8601String(),
             'deal' => ['campaign_id' => $data['campaign_id'], 'name' => $data['business_name']], 'prospectus' => $data['summary'],

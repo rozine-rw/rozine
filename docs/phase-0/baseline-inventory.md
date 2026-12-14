@@ -3628,6 +3628,7 @@ Files present in `database/migrations`. Which of these have run is per-environme
 | 2026_12_11_090000_create_cma_alerts.php |
 | 2026_12_12_150000_create_role_access_request_declines.php |
 | 2026_12_13_110000_create_platform_feature_switches.php |
+| 2026_12_14_090000_allow_founder_platform_fee_rates.php |
 
 ## Routes
 

@@ -3318,6 +3318,12 @@ const rw: Catalog = {
         'Bikurikizwa ku bifatwa guhera ubu. Ibisanzwe bifashwe bigumana igihe birangirira.',
     'admin.policy.affects.cpa_weekly_limit':
         'Bikurikizwa ku bafatanyabikorwa b’igenzura binjira guhera ubu. Abasanzwe: {count}. Bagumana imbibi zabo.',
+    'admin.policy.affects.platform_fee':
+        'Bikurikizwa ku nguzanyo zishyurwa guhera ubu. Izamaze kwishyurwa: {count}. Buri imwe igumana amafaranga y’serivisi yishyuweho.',
+    'admin.policy.affects.cpa_share':
+        'Bikurikizwa ku nguzanyo zishyurwa guhera ubu. Izamaze kwishyurwa: {count}. Buri imwe igumana umugabane w’umugenzuzi yishyuweho.',
+    'admin.policy.affects.resale_fee':
+        'Bikurikizwa ku byamamazwa byo kongera kugurisha bishyirwaho guhera ubu. Ibifunguye ubu: {count}. Buri igurishwa ribikomokaho rigumana amafaranga yabyo.',
     'admin.policy_changes.history': 'Ibyemezo biheruka',
     'admin.policy_changes.history_row': '{name}: {from} → {to} · {by}',
     'admin.policy_changes.status.applied': 'Birakurikizwa',
