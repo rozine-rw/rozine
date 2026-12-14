@@ -73,7 +73,7 @@ it('prefills the people to introduce and saves each draft as an immutable versio
     $blank = ($this->read)($fixture);
     expect($blank['version'])->toBe(0)->and($blank['signed'])->toBeNull()->and($blank['can_edit'])->toBeTrue()->and($blank['can_sign'])->toBeFalse()
         ->and($blank['inputs']['profiles'])->toBe([['name' => $name, 'role' => 'representative', 'text' => '']])
-        ->and($blank['facts'])->toMatchArray(['principal' => '10800000', 'term_months' => 6, 'instalment' => '2061000',
+        ->and($blank['facts'])->toMatchArray(['principal' => '10800000', 'term_months' => 6, 'instalment' => '2025000',
             'verified_monthly_revenue' => '4092000', 'registered_names' => [$name], 'required_people' => [['name' => $name, 'role' => 'representative']],
             'evidence' => [], 'signed' => false])
         ->and($blank['documents'])->toBe([])

@@ -63,28 +63,30 @@ function OfferSummary({ quote }: { quote: ReadyQuote }) {
         ],
     ];
 
-    // Investors earn the rate less Rozine's 2-point spread (BRS v4.1 UW-R05, QA #1025).
+    // Investors earn the rate less the spread its pricing carries (BRS v4.1 UW-R05, QA #1025). A quote
+    // priced after the spread was removed (14 Dec 2026) has none, so no spread row shows.
     if (
         quote.investor_return &&
         quote.spread &&
         quote.investor_rate_pct !== null
     ) {
-        rows.push(
-            [
-                t('business.apply.offer.return'),
-                t('business.apply.offer.return_value', {
-                    amount: formatRwf(quote.investor_return),
-                    rate: quote.investor_rate_pct,
-                }),
-            ],
-            [
+        rows.push([
+            t('business.apply.offer.return'),
+            t('business.apply.offer.return_value', {
+                amount: formatRwf(quote.investor_return),
+                rate: quote.investor_rate_pct,
+            }),
+        ]);
+
+        if (quote.spread.amount !== '0') {
+            rows.push([
                 t('business.apply.offer.spread'),
                 t('business.apply.offer.spread_value', {
                     amount: formatRwf(quote.spread),
                     points: Number(quote.rate_basis.spread_pct ?? 2),
                 }),
-            ],
-        );
+            ]);
+        }
     }
 
     rows.push([t('business.apply.offer.total'), formatRwf(quote.total)]);

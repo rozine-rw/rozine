@@ -234,6 +234,26 @@ function holderRegister(TestCase $test, User $staff, string $noteId): array
     return array_map(fn (array $line): array => array_combine($columns, array_map('strval', $line)), $lines);
 }
 
+/** Reads every note as if priced under the v4.1 table, carrying `$perInstalment` francs of spread on each instalment. */
+function withLegacySpread(string $perInstalment): void
+{
+    app()->instance(RetainedNoteSchedules::class, new readonly class(app(RetainedNoteSchedules::class), $perInstalment) implements RetainedNoteSchedules
+    {
+        public function __construct(private RetainedNoteSchedules $live, private string $spread) {}
+
+        public function find(string $campaignId): ?RetainedNoteSchedule
+        {
+            $schedule = $this->live->find($campaignId);
+
+            return $schedule === null ? null : new RetainedNoteSchedule($schedule->campaignId, $schedule->businessId, $schedule->fundingId,
+                $schedule->closing, $schedule->issuedAt, $schedule->principal, $schedule->contractualReturn, $schedule->gross, $schedule->holdings,
+                array_map(fn (RetainedNoteInstalment $row): RetainedNoteInstalment => new RetainedNoteInstalment($row->index, $row->dueDate,
+                    $row->principal, $row->contractualReturn, $row->gross, $this->spread), $schedule->instalments),
+                (string) ((int) $this->spread * count($schedule->instalments)));
+        }
+    });
+}
+
 function investorAvailable(string $partyId): string
 {
     return (string) DB::scalar("SELECT coalesce(sum(CASE WHEN line.direction = 'credit' THEN line.amount ELSE -line.amount END), 0)::text FROM ledger_lines line
@@ -241,7 +261,7 @@ function investorAvailable(string $partyId): string
         WHERE account.kind = 'investor_available' AND wallet.party_id = ?", [$partyId]);
 }
 
-it('posts no spread when a note priced before BRS v4.1 is repaid', function (): void {
+it('posts no spread when a note with none is repaid', function (): void {
     $note = simulatedIssuedNote();
     app()->instance(RetainedNoteSchedules::class, new readonly class(app(RetainedNoteSchedules::class)) implements RetainedNoteSchedules
     {
@@ -269,8 +289,10 @@ it('posts no spread when a note priced before BRS v4.1 is repaid', function (): 
         ->and(DB::table('ledger_entries')->where('kind', 'servicing_spread')->count())->toBe(0);
 });
 
-it('lets the Business repay its note on UAT at the full rate, pays each holder its share and posts the spread', function (): void {
+it('lets the Business repay its note on UAT at the full rate, pays each holder its share and posts the spread of a note priced under the v4.1 table', function (): void {
     $note = simulatedIssuedNote();
+    // New notes carry no spread since 14 Dec 2026; one priced under the v4.1 table still does, on top of what its holders are owed.
+    withLegacySpread('10000');
     $schedule = app(RetainedNoteSchedules::class)->find($note['campaign']);
     $first = $schedule->instalments[0];
     $holders = collect($schedule->holdings)->mapWithKeys(fn ($holding) => [$holding->partyId => investorAvailable($holding->partyId)])->all();

@@ -53,16 +53,16 @@ it('projects the same retained queue and current release gates through web and A
             ->where('applications.0.rate_pct', BusinessApplicationSubmission::query()->where('business_application_id', $id)->firstOrFail()->payload['review']['quote']['rate_pct'])
             ->where('applications.0.state', 'submitted')->where('applications.0.capacity_used_pct', fn (int $used): bool => $used > 0 && $used <= 100)
             ->where('applications.0.approve_link', null)->where('tabs.0.count', 1)->where('tabs.1.count', 0)
-            ->where('nav.today.url', '/admin/dashboard')->where('nav.businesses.url', '/admin/businesses')->where('nav.ledger.url', '/admin/ledger')->where('policy', [['key' => 'target_dscr', 'value' => '1.50×'], ['key' => 'listing_audit', 'value' => '', 'term' => 'every_deal'], ['key' => 'rate_band', 'value' => '13.0–16.0%']])
+            ->where('nav.today.url', '/admin/dashboard')->where('nav.businesses.url', '/admin/businesses')->where('nav.ledger.url', '/admin/ledger')->where('policy', [['key' => 'target_dscr', 'value' => '1.50×'], ['key' => 'listing_audit', 'value' => '', 'term' => 'every_deal'], ['key' => 'rate_band', 'value' => '11.0–14.0%']])
             ->where('review.release.allowed_actions', ['application.release'])->where('review.capacity.outstanding', ['currency' => 'RWF', 'amount' => '0'])
             ->where('review.capacity.active_notes', 0)->where('review.decision.code', 'review')
             ->where('review.links.business', ['url' => '/admin/businesses?business='.$fixture['application']->business_id, 'method' => 'get'])->where('review.audit.state', null)->where('review.factors', [])
             ->missing('review.acceptance')->missing('review.actor_user_id')->missing('review.application.draft')->missing('roles'));
     $props = $web->inertiaPage()['props'];
-    // The review splits the business rate as the Business sees it: investors earn the rate less the spread (QA #1038).
+    // The review splits the business rate as the Business sees it (QA #1038). New papers carry no spread, so investors earn the business rate.
     $quote = BusinessApplicationSubmission::query()->where('business_application_id', $id)->firstOrFail()->payload['review']['quote'];
     $investorReturn = (string) BigRational::of($quote['principal']['amount'])->multipliedBy($quote['investor_rate_pct'])->dividedBy(100)->toScale(0, RoundingMode::Down);
-    expect($quote['investor_rate_pct'])->toBeString()->not->toBe($quote['rate_pct'])
+    expect($quote['investor_rate_pct'])->toBeString()->toBe($quote['rate_pct'])
         ->and($props['review']['split'])->toBe(['interest' => $quote['interest'], 'investor_rate_pct' => $quote['investor_rate_pct'],
             'investor_return' => ['currency' => 'RWF', 'amount' => $investorReturn],
             'spread' => ['currency' => 'RWF', 'amount' => (string) BigInteger::of($quote['interest']['amount'])->minus($investorReturn)],

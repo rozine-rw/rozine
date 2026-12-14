@@ -1369,6 +1369,8 @@ const en = {
     'business.apply.raise.rate_best_detail': 'Best rate on Rozine',
     'business.apply.raise.rate_term_detail':
         'Investors earn {rate}%, your rate less the 2-point spread',
+    'business.apply.raise.rate_term_detail_same':
+        'Investors earn the same {rate}%',
     'business.apply.raise.rate_cap': 'Never above {cap}%',
     'business.apply.raise.quote_pending':
         'Enter a target and a term to see your quote.',
@@ -1794,7 +1796,7 @@ const en = {
         'Rozine works out the cash your business has left each month after operating costs, owner drawings and other debt payments, and sizes the commercial paper so that this cash covers the monthly instalment at least 1.5 times. If the amount you ask for would be covered less than that, you are offered the amount that keeps it at 1.5 times, and you choose whether to accept.\n\nA commercial paper is never more than 35% of your verified annual revenue, and is between RWF 3,000,000 and 100,000,000.',
     'business.help.capacity.rate.q': 'What return will I pay?',
     'business.help.capacity.rate.a':
-        "A total return of 13% to 16% of principal for the whole term, set from your internal score and term in a published table. It is fixed when the raise opens.\n\nInvestors receive this rate less Rozine's 2-point spread. A later change in your rating never changes the terms of a commercial paper already issued.",
+        'A total return of 11% to 14% of principal for the whole term, set from your internal score and term in a published table. It is fixed when the raise opens.\n\nInvestors receive this same rate: there is no spread. A later change in your rating never changes the terms of a commercial paper already issued.',
     'business.help.capacity.more.q': 'Can I raise more than I am offered?',
     'business.help.capacity.more.a':
         'No. A raise cannot be larger than the size Rozine calculates from your verified figures, and a repeat raise is at most 1.5 times your current commercial paper.\n\nIf you paid every instalment on its due date, your next raise may open in the final month of your current commercial paper. If any instalment was late, it can open 30 days after full repayment.',
@@ -1830,7 +1832,7 @@ const en = {
         'You have 24 hours from delivery to dispute a sealed report, with supporting text or up to five proof files. While a dispute is open, your commercial paper pauses on the market.\n\nIf you do not dispute it in time, the report is published.',
     'business.help.fees.fees.q': 'What fees does Rozine charge?',
     'business.help.fees.fees.a':
-        "A 2% platform fee on the principal raised, taken from the money paid out to you. Rozine's 2-point spread is already inside your rate, so nothing else is added to your instalments. If a raise does not fill, you pay nothing.\n\nEvery amount is shown in RWF before you confirm. Withdrawals carry no Rozine fee; the provider's own charge is shown first.",
+        "A platform fee on the principal raised, taken from the money paid out to you (2% today, and waived during the CMA sandbox test). Nothing else is added to your instalments: every franc of interest goes to your investors. If a raise does not fill, you pay nothing.\n\nEvery amount is shown in RWF before you confirm. Withdrawals carry no Rozine fee; the provider's own charge is shown first.",
     'business.help.fees.funds.q': 'When do I receive the money raised?',
     'business.help.fees.funds.a':
         "Once your raise reaches 100% and every investor's 12-hour cooling-off has passed, the money, less the 2% platform fee, is paid out to your business and your repayment schedule starts.\n\nYou are notified when the money is sent, and can withdraw it to a verified account in your business's name.",
@@ -3483,9 +3485,9 @@ const en = {
     'admin.policy.hint.cpa_share_upcountry':
         'The same share on deals outside Kigali.',
     'admin.policy.hint.earnings_fee':
-        'Removed in BRS v4.1. Investors pay no fee; Rozine earns the 2-point spread between the business rate and the investor rate.',
+        'Removed in BRS v4.1. Investors pay no fee. Since 14 Dec 2026 new commercial papers carry no spread either: Rozine earns only the platform fee.',
     'admin.policy.hint.cpa_earnings_share':
-        'Share of the 2-point spread paid to the Audit Partner who verified the commercial paper, as each repayment is paid on.',
+        'Share of the 2-point spread paid to the Audit Partner who verified the commercial paper, as each repayment is paid on. Only commercial papers priced before 14 Dec 2026 carry a spread.',
     'admin.policy.hint.resale_fee':
         'Charged to the seller when a commercial paper is resold before maturity.',
     'admin.policy.hint.listing_fee': 'Charged to a business to list a raise.',
@@ -7820,7 +7822,7 @@ const en = {
         "The first instalment is due one month after the money is disbursed, and each later one on the same day of the following month. On each due date, the business's payment is shared among holders in proportion to what they hold, and credited to their wallets.\n\nThe full schedule is shown before you commit, and it never changes after the commercial paper is issued.",
     'investor.help.returns.yield.q': 'What return can I expect?',
     'investor.help.returns.yield.a':
-        "Each commercial paper pays investors a fixed total return of 11% to 14% of principal for the whole term of 3 to 6 months, set from the business's internal score and term when the raise opens. It is not a yearly rate.\n\nYou pay no fee on what you earn. Rozine is paid through a 2-point spread inside the business's instalment, taken only after investors are paid in full.",
+        "Each commercial paper pays investors a fixed total return of 11% to 14% of principal for the whole term of 3 to 6 months, set from the business's internal score and term when the raise opens. It is not a yearly rate.\n\nYou pay no fee on what you earn, and you earn the full rate the business pays. Rozine is paid only through the platform fee the business pays when its raise is paid out.",
     'investor.help.returns.guaranteed.q': 'Are my returns guaranteed?',
     'investor.help.returns.guaranteed.a':
         'No. The return shown is what the business has agreed to pay, not a guarantee, and Rozine does not guarantee repayment. You can lose some or all of the money you invest if a business does not repay.\n\nDiversifying across several commercial papers limits the effect of any one business.',
@@ -7865,7 +7867,7 @@ const en = {
         'Deposits come by mobile money or bank from a verified account in your own name. Withdrawals go only to your own verified account, between RWF 1,000 and RWF 2,000,000 each.\n\nManage your accounts under Profile > Linked accounts.',
     'investor.help.wallet.fees.q': 'What fees does Rozine charge investors?',
     'investor.help.wallet.fees.a':
-        "None to invest and none on what you earn. Rozine is paid through a 2-point spread inside the business's instalment, taken only after investors are paid in full.\n\nIf you sell units on resale, you pay 2% of the sale price. Withdrawals carry no Rozine fee; the provider's own charge is shown before you confirm.",
+        "None to invest and none on what you earn: you earn the full rate the business pays. Rozine is paid only through the platform fee the business pays when its raise is paid out.\n\nIf you sell units on resale, you pay 2% of the sale price. Withdrawals carry no Rozine fee; the provider's own charge is shown before you confirm.",
     'investor.help.wallet.speed.q': 'How quickly are withdrawals processed?',
     'investor.help.wallet.speed.a':
         'Once you confirm, the withdrawal is sent to your account through the payment provider. An unusual request may be held for review for up to 24 hours.\n\nYou can follow each withdrawal in your wallet history. Money committed to an open raise cannot be withdrawn.',
@@ -11617,7 +11619,7 @@ const en = {
     'auditor.academy.lesson.earnings.topic1.option3': 'RWF 80,000',
     'auditor.academy.lesson.earnings.topic2.title': '25% of the spread',
     'auditor.academy.lesson.earnings.topic2.body':
-        'Each monthly repayment carries a spread: the business pays its rate and investors earn 2% less, for example 14.5% and 12.5%. 25% of the spread is credited to you on each repayment of the commercial papers you verify; Rozine keeps the other 75%.',
+        'Commercial papers issued before 14 December 2026 carry a spread: the business pays its rate and investors earn 2% less, for example 14.5% and 12.5%. 25% of that spread is credited to you on each repayment of the commercial papers you verify; Rozine keeps the other 75%. Commercial papers issued since then carry no spread, so your pay on them comes from your share of the platform fee.',
     'auditor.academy.lesson.earnings.topic2.q':
         'When is your 25% share of the spread credited?',
     'auditor.academy.lesson.earnings.topic2.option1':

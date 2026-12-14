@@ -246,7 +246,7 @@ describe('the Borrow view', () => {
             expect(
                 screen.getByRole('heading', {
                     level: 2,
-                    name: '13–16% of the amount for the whole term, plus 2% when you are funded. Nothing else.',
+                    name: '11–14% of the amount for the whole term, plus 2% when you are funded. Nothing else.',
                 }),
             ).toBeInTheDocument();
             const explanation = screen.getByText(

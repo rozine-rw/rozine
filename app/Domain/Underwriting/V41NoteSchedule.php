@@ -27,9 +27,9 @@ final readonly class V41NoteSchedule
     private function __construct(public BigInteger $principal, public BigInteger $businessReturn, public BigInteger $investorReturn,
         public BigInteger $businessTotal, public BigInteger $holderTotal, public BigInteger $spreadTotal, public array $rates, public array $instalments) {}
 
-    public static function build(string $principal, string $label, int $months): self
+    public static function build(string $principal, string $label, int $months, string $pricingVersion = V41RateTable::VERSION): self
     {
-        $rates = V41RateTable::forLabel($label, $months);
+        $rates = V41RateTable::forLabel($label, $months, $pricingVersion);
         $amount = ExactFinancialValue::amount($principal);
         if ($amount->isLessThan(5000) || ! $amount->remainder(5000)->isZero()) {
             throw new UnderwritingViolation('INVALID_LOAN_TERMS');
@@ -68,7 +68,7 @@ final readonly class V41NoteSchedule
     /** @return array{version: string, pricing_version: string, label: string, months: int, business_rate: string, investor_return_rate: string, principal: string, business_return: string, investor_return: string, business_total: string, holder_total: string, spread_total: string, instalments: list<Instalment>} */
     public function toArray(): array
     {
-        return ['version' => self::VERSION, 'pricing_version' => V41RateTable::VERSION, 'label' => $this->rates['label'], 'months' => $this->rates['months'],
+        return ['version' => self::VERSION, 'pricing_version' => $this->rates['version'], 'label' => $this->rates['label'], 'months' => $this->rates['months'],
             'business_rate' => $this->rates['business_percent'], 'investor_return_rate' => $this->rates['investor_percent'],
             'principal' => (string) $this->principal, 'business_return' => (string) $this->businessReturn, 'investor_return' => (string) $this->investorReturn,
             'business_total' => (string) $this->businessTotal, 'holder_total' => (string) $this->holderTotal, 'spread_total' => (string) $this->spreadTotal,

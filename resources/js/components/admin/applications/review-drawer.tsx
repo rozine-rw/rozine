@@ -78,13 +78,18 @@ function ReturnSplit({
                 rate: split.investor_rate_pct,
             }),
         ],
-        [
-            t('admin.review.split.spread'),
-            t('admin.review.split.spread_value', {
-                amount: formatRwf(split.spread),
-                points: Number(points),
-            }),
-        ],
+        // A quote priced after the spread was removed (14 Dec 2026) has none to show.
+        ...(split.spread.amount === '0'
+            ? []
+            : ([
+                  [
+                      t('admin.review.split.spread'),
+                      t('admin.review.split.spread_value', {
+                          amount: formatRwf(split.spread),
+                          points: Number(points),
+                      }),
+                  ],
+              ] as [string, string][])),
         [t('admin.review.split.platform_fee'), formatRwf(split.platform_fee)],
         [t('admin.review.split.payout'), formatRwf(split.payout)],
     ];

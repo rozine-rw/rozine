@@ -388,6 +388,32 @@ describe('Underwriting review', () => {
         expect(value('Business receives')).toMatch(/RWF\s?2,940,000/);
     });
 
+    it('leaves the spread out of the split on a quote priced without one (CMA sandbox)', () => {
+        const page = props(reviewFixture);
+        page.review = {
+            ...page.review!,
+            rate_pct: '12.5',
+            split: {
+                interest: { currency: 'RWF', amount: '375000' },
+                investor_rate_pct: '12.5',
+                investor_return: { currency: 'RWF', amount: '375000' },
+                spread: { currency: 'RWF', amount: '0' },
+                spread_pct: '0.0',
+                platform_fee: { currency: 'RWF', amount: '60000' },
+                payout: { currency: 'RWF', amount: '2940000' },
+            },
+        };
+        render(<AdminApplications {...page} />);
+
+        const split = screen.getByRole('region', {
+            name: 'How the rate splits',
+        });
+        expect(within(split).getByText('Investor return')).toBeInTheDocument();
+        expect(
+            within(split).queryByText('Rozine’s spread'),
+        ).not.toBeInTheDocument();
+    });
+
     it('shows no split for a quote priced before v4.1', () => {
         render(<AdminApplications {...props(reviewFixture)} />);
 
