@@ -172,8 +172,12 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
                 }
                 $window = $this->observationWindow($verification, $credit, now('UTC')->toImmutable());
                 $principal = $quote->payload['result']['capacity']['offer']['principal']['amount'];
+                // Re-run under the policy values the quote was sized with, so a founders' change since never fails or re-sizes it.
                 $result = $this->calculate($business['id'], $application->draft['target'], $application->draft['term_months'], $verification, $credit,
-                    $quote->payload['accepted_principal'], $window, $quote->payload['accepted_commitments']);
+                    $quote->payload['accepted_principal'], $window, $quote->payload['accepted_commitments'], self::keptPolicy($quote->payload['result']['policy'] ?? []));
+                if (! array_key_exists('policy', $quote->payload['result'])) {
+                    unset($result['policy']);
+                }
                 if (! $result['eligible'] || $this->json->encode($result) !== $this->json->encode($quote->payload['result'])
                     || $principal !== $reservation->principal) {
                     throw new CommandRejection('ENGINE_GATE_FAILED', 422, $application->revision);
@@ -451,9 +455,10 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
                                 || $expectation['evidence_version'] !== $this->evidenceVersion($verification))) {
                                 throw new CommandRejection('QUOTE_STALE', 409, $application->revision);
                             }
-                            if ($draft['target'] === null || $draft['term_months'] === null || ExactFinancialValue::amount($draft['target'])->isLessThan(3000000)) {
+                            $minimum = $this->underwriting->policy()['min_principal'];
+                            if ($draft['target'] === null || $draft['term_months'] === null || ExactFinancialValue::amount($draft['target'])->isLessThan($minimum)) {
                                 throw new CommandRejection('APPLICATION_INPUT_INVALID', 422, $application->revision,
-                                    ['target' => ['Request at least RWF 3,000,000 and select a supported term.']]);
+                                    ['target' => ['Request at least RWF '.number_format($minimum).' and select a supported term.']]);
                             }
                             $now = now('UTC')->toImmutable();
                             $window = $this->observationWindow($verification, $credit, $now);
@@ -881,9 +886,10 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
      *                             A Business with a note repaid in full raises at most 1.5 times its last one (REP-R05); the key is
      *                             left out otherwise, so a first raise's replay record is unchanged.
      * @param  list<array{id: string, principal: string}>  $commitments
+     * @param  array{target_coverage?: string, min_principal?: int, max_principal?: int, revenue_cap_percent?: int}|null  $policy  a kept quote's policy values to size under (an empty list for a quote made before they were kept); null for the values in force
      * @return array<string, mixed>
      */
-    private function calculate(string $businessId, string $requestedPrincipal, int $tenorMonths, ?array $verification, ?array $credit, ?string $acceptedPrincipal, array $window, array $commitments): array
+    private function calculate(string $businessId, string $requestedPrincipal, int $tenorMonths, ?array $verification, ?array $credit, ?string $acceptedPrincipal, array $window, array $commitments, ?array $policy = null): array
     {
         if ($verification === null || ! $verification['current'] || ! $window['fresh']) {
             return ['eligible' => false, 'code' => 'UNDERWRITING_EVIDENCE_REQUIRED'];
@@ -899,7 +905,7 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
             $inputs['last_repaid_principal'] = $repaid[array_key_last($repaid)]['principal'];
         }
         try {
-            return $this->underwriting->evaluate($inputs);
+            return ($policy === null ? $this->underwriting : ApplicationUnderwriting::under($policy))->evaluate($inputs);
         } catch (UnderwritingViolation $failure) {
             throw new CommandRejection($failure->reasonCode, 422, fieldErrors: [
                 $acceptedPrincipal === null ? 'target' : 'accepted_principal' => ['Choose a permitted principal on the RWF 5,000 note grid.'],
@@ -1142,6 +1148,35 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
     private function observationWindow(?array $verification, ?array $credit, DateTimeImmutable $instant): array
     {
         return $this->windows->select($verification['payload']['observations'] ?? [], $instant, ($credit['facts']['history']['repeat_eligibility'] ?? null) !== null);
+    }
+
+    /**
+     * The policy values a kept quote recorded, read back with their types; none for a quote made before
+     * they were recorded.
+     *
+     * @return array{target_coverage?: string, min_principal?: int, max_principal?: int, revenue_cap_percent?: int}
+     */
+    private static function keptPolicy(mixed $policy): array
+    {
+        if (! is_array($policy)) {
+            return [];
+        }
+
+        $kept = [];
+        if (isset($policy['target_coverage']) && is_string($policy['target_coverage'])) {
+            $kept['target_coverage'] = $policy['target_coverage'];
+        }
+        if (isset($policy['min_principal']) && is_int($policy['min_principal'])) {
+            $kept['min_principal'] = $policy['min_principal'];
+        }
+        if (isset($policy['max_principal']) && is_int($policy['max_principal'])) {
+            $kept['max_principal'] = $policy['max_principal'];
+        }
+        if (isset($policy['revenue_cap_percent']) && is_int($policy['revenue_cap_percent'])) {
+            $kept['revenue_cap_percent'] = $policy['revenue_cap_percent'];
+        }
+
+        return $kept;
     }
 
     /**

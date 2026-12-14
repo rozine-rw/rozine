@@ -22,7 +22,8 @@ final class AccreditationProfile
     /** How many Kigali days before the licence lapses the partner is reminded to renew (design: "expires in 45 days"). */
     public const int RENEWAL_NOTICE_DAYS = 45;
 
-    public function __construct(private AuditorStanding $standing) {}
+    /** @param  int  $startingWeeklyLimit  the weekly job limit a new partner starts with: the Policies page's value in force */
+    public function __construct(private AuditorStanding $standing, private int $startingWeeklyLimit = AuditorDispatch::DEFAULT_MAX_JOBS_PER_WEEK) {}
 
     /**
      * Whether an active partner's licence lapses within the renewal notice, counted in Kigali
@@ -44,7 +45,7 @@ final class AccreditationProfile
     {
         return ['accepting' => false, 'standing' => ['status' => 'none', 'licence' => null, 'expires_on' => null,
             'checked_at' => null, 'check_reference' => null], 'certificate_id' => null, 'submission' => ['status' => 'none'],
-            'districts' => [], 'max_jobs_per_week' => AuditorDispatch::DEFAULT_MAX_JOBS_PER_WEEK, 'address' => null];
+            'districts' => [], 'max_jobs_per_week' => $this->startingWeeklyLimit, 'address' => null];
     }
 
     /**

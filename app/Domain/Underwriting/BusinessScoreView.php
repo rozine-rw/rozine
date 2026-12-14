@@ -77,11 +77,11 @@ final class BusinessScoreView
         $room = self::rational($cashFlow['remaining_room'])->plus($released);
         $limits = ['cash_flow' => BigInteger::max(0, ExactFinancialValue::halfUp(self::rational($rawCapacity))), 'exposure' => BigInteger::max(0, ExactFinancialValue::floor($room)),
             ...($lastRepaidPrincipal === null ? [] : ['repeat_growth' => ExactFinancialValue::floor(ExactFinancialValue::amount($lastRepaidPrincipal)->toBigRational()->multipliedBy(LoanCapacity::REPEAT_GROWTH))]),
-            'policy_max' => BigInteger::of(LoanCapacity::MAXIMUM_PRINCIPAL)];
+            'policy_max' => BigInteger::of($this->capacity->maximumPrincipal())];
         $ceiling = BigInteger::min(...array_values($limits));
         $binding = array_find_key($limits, fn (BigInteger $limit): bool => $limit->isEqualTo($ceiling));
         $approved = BigInteger::zero();
-        if ($ceiling->isGreaterThanOrEqualTo(LoanCapacity::MINIMUM_PRINCIPAL)) {
+        if ($ceiling->isGreaterThanOrEqualTo($this->capacity->minimumPrincipal())) {
             $offer = $this->capacity->evaluate((string) $ceiling, $termMonths, self::rational($pricing['fraction']), $cfads, $room,
                 array_map(fn (array $month): BigRational => self::rational($month['cfads']), $cashFlow['repeat_projections']), lastRepaidPrincipal: $lastRepaidPrincipal)['offer'];
             $approved = BigInteger::of($offer['principal']['amount'] ?? '0');
@@ -91,7 +91,7 @@ final class BusinessScoreView
         $headroom = BigInteger::max(0, $approved->minus($since))->quotient(LoanCapacity::ISSUANCE_UNIT)->multipliedBy(LoanCapacity::ISSUANCE_UNIT);
 
         return ['cash_per_month' => ExactFinancialValue::money(ExactFinancialValue::halfUp($cfads)),
-            'target_cover' => (string) BigRational::of(LoanCapacity::TARGET_COVERAGE)->toScale(2), 'term_months' => $termMonths, 'rate_percent' => $pricing['percent'],
+            'target_cover' => (string) BigRational::of($this->capacity->targetCoverage())->toScale(2), 'term_months' => $termMonths, 'rate_percent' => $pricing['percent'],
             'limits' => [
                 ['key' => 'cash_flow', 'value' => ExactFinancialValue::money($limits['cash_flow']), 'binding' => $binding === 'cash_flow'],
                 ['key' => 'exposure', 'value' => ExactFinancialValue::money($limits['exposure']), 'binding' => $binding === 'exposure',

@@ -15,7 +15,20 @@ use Brick\Math\BigRational;
  */
 final class CashFlowEvidence
 {
-    public function __construct(private AcceptedExposure $acceptedExposure = new AcceptedExposure) {}
+    /**
+     * @param  int  $revenueCapPercent  UW-R03: the share of verified annual (trailing twelve-month) revenue a Business's exposure may reach
+     * @param  int  $exposureCeiling  the most exposure any one Business may carry, in RWF: the largest note
+     */
+    public function __construct(
+        private AcceptedExposure $acceptedExposure = new AcceptedExposure,
+        private int $revenueCapPercent = 35,
+        private int $exposureCeiling = LoanCapacity::MAXIMUM_PRINCIPAL,
+    ) {}
+
+    public function revenueCapPercent(): int
+    {
+        return $this->revenueCapPercent;
+    }
 
     /**
      * @param  list<MonthInput>  $months
@@ -75,7 +88,7 @@ final class CashFlowEvidence
         $meanNocf = $inflow->minus($outflow)->dividedBy($required);
         $cfads = $meanNocf->minus($existingService)->minus($ownerDraw);
         $ttm = BigRational::sum(...array_slice($revenue, -12));
-        $exposureLimit = BigRational::min($ttm->multipliedBy('7/20'), 100000000);
+        $exposureLimit = BigRational::min($ttm->multipliedBy(BigRational::ofFraction($this->revenueCapPercent, 100)), $this->exposureCeiling);
         /** @var non-empty-list<BigRational> $nocf */
         $median = ExactFinancialValue::median($nocf);
         $deviations = array_map(fn (BigRational $value): BigRational => $value->minus($median)->abs(), $nocf);

@@ -33,6 +33,9 @@ final class InvestorVerificationCase
 
     public const MINIMUM_AGE = 18;
 
+    /** @param  int  $minimumAge  the youngest an Investor may verify at: the Policies page's value in force, MINIMUM_AGE by default */
+    public function __construct(private int $minimumAge = self::MINIMUM_AGE) {}
+
     /** @return State */
     public function empty(): array
     {
@@ -230,8 +233,8 @@ final class InvestorVerificationCase
                 ? 'Enter your date of birth.' : 'Enter a real date of birth.']]);
         }
         $date = new DateTimeImmutable(sprintf('%04d-%02d-%02d', $parts[3], $parts[2], $parts[1]));
-        if ($date->modify('+'.self::MINIMUM_AGE.' years') > $now) {
-            throw new CommandRejection('VERIFICATION_AGE_BELOW_MINIMUM', 422, fieldErrors: ['date_of_birth' => ['You must be at least 18 to invest.']]);
+        if ($date->modify('+'.$this->minimumAge.' years') > $now) {
+            throw new CommandRejection('VERIFICATION_AGE_BELOW_MINIMUM', 422, fieldErrors: ['date_of_birth' => ['You must be at least '.$this->minimumAge.' to invest.']]);
         }
 
         return $date->format('d / m / Y');

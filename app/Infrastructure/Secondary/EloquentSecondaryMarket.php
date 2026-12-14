@@ -306,7 +306,7 @@ final readonly class EloquentSecondaryMarket implements SecondaryBoard, Secondar
         $cap = $this->cap($note);
         $window = $this->window($note);
         $listing = $this->decide(fn (): SecondaryListing => SecondaryListing::open(strtolower((string) Str::ulid()), $partyId, $lotId, $units, $free, $price,
-            $cap, $window, $now), ['PRICE_ABOVE_CAP' => ['cap' => self::money((string) $cap)], 'UNITS_NOT_HELD' => ['free_units' => $free],
+            $cap, $window, $now, $this->policies->value('resale_listing_days') * 86400), ['PRICE_ABOVE_CAP' => ['cap' => self::money((string) $cap)], 'UNITS_NOT_HELD' => ['free_units' => $free],
                 'TRADING_PAUSED' => $this->paused($window, $now)]);
         $row = new SecondaryListingRecord;
         $row->forceFill(['id' => $listing->id, 'seller_party_id' => $partyId, 'business_campaign_id' => $noteId, 'lot_type' => $lotType, 'lot_id' => $lotId,
@@ -330,7 +330,7 @@ final readonly class EloquentSecondaryMarket implements SecondaryBoard, Secondar
         $cap = $this->cap($note);
         $before = $this->restore($row, $open)->at($now);
         $listing = $this->decide(fn (): SecondaryListing => $before->reserve($reservationId, $partyId, $units, $note['raise_units'], $held,
-            $cap, $window, $now, $capPercent), ['PRICE_ABOVE_CAP' => ['cap' => self::money((string) $cap)], 'HOLDING_LIMIT_EXCEEDED' => ['maximum_units' => (string) TradingWindow::buyerRoom($note['raise_units'], $held, $capPercent)],
+            $cap, $window, $now, $capPercent, $this->policies->value('resale_reservation_minutes') * 60), ['PRICE_ABOVE_CAP' => ['cap' => self::money((string) $cap)], 'HOLDING_LIMIT_EXCEEDED' => ['maximum_units' => (string) TradingWindow::buyerRoom($note['raise_units'], $held, $capPercent)],
                 'UNITS_NOT_LISTED' => ['listed_units' => $before->unreservedUnits()], 'TRADING_PAUSED' => $this->paused($window, $now),
                 'LISTING_RESERVED' => ['reserved_until' => $this->firstLapse($open)]]);
         $reservation = $listing->reservation($reservationId) ?? throw new SecondaryViolation('RESERVATION_NOT_OPEN');
