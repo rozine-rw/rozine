@@ -41,6 +41,10 @@ use Brick\Math\BigInteger;
  *   keeps the window it was sized under.
  * - `resale_fee` (basis points): SEC-R06's seller fee. A listing records it in its terms version
  *   (`SecondaryTerms`), so every sale from it settles at the fee it opened under.
+ * - `rate_strong`, `rate_stable`, `rate_distressed`, `rate_month_step` (basis points): UW-R05's rate table
+ *   (`FlatReturnPricing`). Each label's rate on the shortest note, and what each month longer adds; the
+ *   BRS table is 11.0%, 11.5% and 12.5% plus 0.5% a month. A quote keeps the rates it was priced at, and
+ *   every note issued keeps its rate for life.
  *
  * `tab` is the Policies tab the setting is listed under. `step`, when set, is what a value must be a
  * whole multiple of. `PAIRS` names settings that must stay below others.
@@ -64,7 +68,9 @@ final class PolicyChange
         'sandbox_principal' => ['tab' => 'limits', 'unit' => 'rwf', 'min' => 1000000, 'max' => 5000000000, 'default' => 5000000000],
         'target_dscr' => ['tab' => 'underwriting', 'unit' => 'ratio', 'min' => 100, 'max' => 300, 'default' => 150],
         'min_principal' => ['tab' => 'underwriting', 'unit' => 'rwf', 'min' => 1000000, 'max' => 1000000000, 'default' => 3000000, 'step' => 5000],
-        'max_principal' => ['tab' => 'underwriting', 'unit' => 'rwf', 'min' => 1000000, 'max' => 1000000000, 'default' => 100000000, 'step' => 5000],
+        // A raise is sold in at most 20,000 numbered units of RWF 5,000 (the ledger and its database checks are built on that), so
+        // the largest note may be lowered from the BRS's RWF 100,000,000 but not raised above it.
+        'max_principal' => ['tab' => 'underwriting', 'unit' => 'rwf', 'min' => 1000000, 'max' => 100000000, 'default' => 100000000, 'step' => 5000],
         'revenue_cap' => ['tab' => 'underwriting', 'unit' => 'percent', 'min' => 1, 'max' => 100, 'default' => 35],
         'minimum_age' => ['tab' => 'investor', 'unit' => 'years', 'min' => 18, 'max' => 30, 'default' => 18],
         'complaint_acknowledge' => ['tab' => 'penalties', 'unit' => 'hours', 'min' => 1, 'max' => 168, 'default' => 4],
@@ -80,6 +86,10 @@ final class PolicyChange
         'raise_days' => ['tab' => 'limits', 'unit' => 'days', 'min' => 7, 'max' => 90, 'default' => 30],
         'first_issue_months' => ['tab' => 'business', 'unit' => 'months', 'min' => 12, 'max' => 60, 'default' => 36],
         'repeat_issue_months' => ['tab' => 'business', 'unit' => 'months', 'min' => 12, 'max' => 36, 'default' => 12],
+        'rate_strong' => ['tab' => 'underwriting', 'unit' => 'bps', 'min' => 500, 'max' => 2500, 'default' => 1100, 'step' => 10],
+        'rate_stable' => ['tab' => 'underwriting', 'unit' => 'bps', 'min' => 500, 'max' => 2500, 'default' => 1150, 'step' => 10],
+        'rate_distressed' => ['tab' => 'underwriting', 'unit' => 'bps', 'min' => 500, 'max' => 2500, 'default' => 1250, 'step' => 10],
+        'rate_month_step' => ['tab' => 'underwriting', 'unit' => 'bps', 'min' => 0, 'max' => 100, 'default' => 50, 'step' => 10],
     ];
 
     /**
@@ -92,6 +102,8 @@ final class PolicyChange
         ['lower' => 'min_principal', 'upper' => 'max_principal', 'message' => 'The smallest note must stay below the largest note.'],
         ['lower' => 'withdrawal_min', 'upper' => 'withdrawal_max', 'message' => 'The smallest withdrawal must stay below the largest withdrawal.'],
         ['lower' => 'complaint_acknowledge', 'upper' => 'complaint_resolve', 'message' => 'A complaint must be acknowledged before it is due to be resolved.'],
+        ['lower' => 'rate_strong', 'upper' => 'rate_stable', 'message' => 'A Strong business must pay less than a Stable one.'],
+        ['lower' => 'rate_stable', 'upper' => 'rate_distressed', 'message' => 'A Stable business must pay less than a Distressed one.'],
     ];
 
     /**

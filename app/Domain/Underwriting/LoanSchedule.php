@@ -9,6 +9,9 @@ use Brick\Math\BigRational;
 
 final readonly class LoanSchedule
 {
+    /** The smallest note the founders may allow, in RWF. */
+    public const int SMALLEST_PRINCIPAL = 1000000;
+
     /** @param list<BigInteger> $instalments */
     private function __construct(
         public BigInteger $principal,
@@ -19,13 +22,16 @@ final readonly class LoanSchedule
 
     /**
      * Arithmetic for requested and offered schedules. LoanCapacity enforces the
-     * 5,000-franc grid before an offered or accepted schedule may be published.
+     * 5,000-franc grid before an offered or accepted schedule may be published. The bounds are the
+     * widest the founders may set (the smallest note and the rate table's range, 14 Dec 2026); the
+     * values in force are checked where a quote is sized.
      */
     public static function build(string $principal, int $tenor, BigRational $rate): self
     {
         FlatReturnPricing::validateTenor($tenor);
         $amount = ExactFinancialValue::amount($principal);
-        if ($amount->isLessThan(3000000) || $rate->isLessThan('1/10') || $rate->isGreaterThan('4/25')
+        if ($amount->isLessThan(self::SMALLEST_PRINCIPAL) || $rate->isLessThan(BigRational::ofFraction(FlatReturnPricing::LOWEST_BPS, 10000))
+            || $rate->isGreaterThan(BigRational::ofFraction(FlatReturnPricing::HIGHEST_BPS, 10000))
             || ! $rate->multipliedBy(1000)->getFractionalPart()->isZero()) {
             throw new UnderwritingViolation('INVALID_LOAN_TERMS');
         }

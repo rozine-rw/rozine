@@ -22,7 +22,12 @@ it('refuses a value off its step or one that would pass its pair, whichever of t
         ->and(PolicyChange::problems('complaint_acknowledge', '48', 4))->toBe(['value' => ['A complaint must be acknowledged before it is due to be resolved.']])
         ->and(PolicyChange::problems('complaint_resolve', '72', 48))->toBe([])
         ->and(PolicyChange::problems('minimum_age', '17', 18))->toBe(['value' => ['Enter a whole number from 18 to 30.']])
-        ->and(PolicyChange::problems('target_dscr', '175', 150))->toBe([]);
+        ->and(PolicyChange::problems('target_dscr', '175', 150))->toBe([])
+        ->and(PolicyChange::problems('rate_strong', '1150', 1100))->toBe(['value' => ['A Strong business must pay less than a Stable one.']])
+        ->and(PolicyChange::problems('rate_distressed', '1150', 1250))->toBe(['value' => ['A Stable business must pay less than a Distressed one.']])
+        ->and(PolicyChange::problems('rate_stable', '1205', 1150))->toBe(['value' => ['Enter a whole multiple of 10.']])
+        ->and(PolicyChange::problems('rate_month_step', '100', 50))->toBe([])
+        ->and(PolicyChange::problems('max_principal', '100005000', 100000000))->toBe(['value' => ['Enter a whole number from 1,000,000 to 100,000,000.']]);
 });
 
 it('runs the engine on the values passed in, the BRS values by default', function (): void {

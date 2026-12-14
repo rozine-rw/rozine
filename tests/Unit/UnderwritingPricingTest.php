@@ -64,8 +64,30 @@ it('rejects malformed money and out of policy schedule terms', function (): void
     }
     expect((string) ExactFinancialValue::amount('0'))->toBe('0')
         ->and((string) ExactFinancialValue::floor(BigRational::of('-7/2')))->toBe('-4');
-    foreach (['9/100', '161/1000', '1001/10000'] as $rate) {
+    // The widest the founders' rate table and smallest note may go (14 Dec 2026): 5.0% to 30.0%, from RWF 1,000,000.
+    foreach (['49/1000', '301/1000', '1001/10000'] as $rate) {
         expect(fn () => LoanSchedule::build('3000000', 3, BigRational::of($rate)))->toThrow(UnderwritingViolation::class, 'INVALID_LOAN_TERMS');
     }
-    expect(fn () => LoanSchedule::build('2999999', 3, BigRational::of('1/10')))->toThrow(UnderwritingViolation::class, 'INVALID_LOAN_TERMS');
+    expect(fn () => LoanSchedule::build('999999', 3, BigRational::of('1/10')))->toThrow(UnderwritingViolation::class, 'INVALID_LOAN_TERMS')
+        ->and((string) LoanSchedule::build('1000000', 3, BigRational::of('1/20'))->total)->toBe('1050000')
+        ->and((string) LoanSchedule::build('1000000', 3, BigRational::of('3/10'))->total)->toBe('1300000');
+});
+
+it('prices from the table the founders keep in force, and a kept quote reads back the table it was priced under (Erastus, 14 Dec 2026)', function (): void {
+    $founders = new FlatReturnPricing(1200, 1300, 1500, 100);
+    expect($founders->calculate('Strong', 3)['percent'])->toBe('12.0')
+        ->and($founders->calculate('Stable', 5)['percent'])->toBe('15.0')
+        ->and($founders->calculate('Weak', 6)['investor_percent'])->toBe('18.0')
+        ->and($founders->calculate('Distressed', 6)['fraction'])->toBe(['numerator' => '9', 'denominator' => '50'])
+        ->and($founders->calculate('Strong', 4)['spread_percent'])->toBe('0.0')
+        ->and([$founders->minimumPercent(), $founders->maximumPercent()])->toBe(['12.0', '18.0'])
+        ->and($founders->policy())->toBe(['rate_strong_bps' => 1200, 'rate_stable_bps' => 1300, 'rate_distressed_bps' => 1500, 'rate_month_step_bps' => 100])
+        ->and(FlatReturnPricing::under($founders->policy())->calculate('Stable', 4))->toBe($founders->calculate('Stable', 4))
+        // A quote made before the table was kept was priced under the BRS table.
+        ->and(FlatReturnPricing::under([])->calculate('Stable', 4))->toBe((new FlatReturnPricing)->calculate('Stable', 4))
+        ->and([(new FlatReturnPricing)->minimumPercent(), (new FlatReturnPricing)->maximumPercent()])
+        ->toBe([FlatReturnPricing::MINIMUM_RETURN_PERCENT, FlatReturnPricing::MAXIMUM_RETURN_PERCENT]);
+    foreach ([[1150, 1150, 1250, 50], [1100, 1250, 1250, 50], [400, 1150, 1250, 50], [1100, 1150, 2900, 50], [1105, 1150, 1250, 50], [1100, 1150, 1250, -10]] as $table) {
+        expect(fn () => new FlatReturnPricing(...$table))->toThrow(UnderwritingViolation::class, 'INVALID_RATE_TABLE');
+    }
 });

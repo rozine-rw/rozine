@@ -3348,6 +3348,14 @@ const fr: Catalog = {
         'S’applique aux levées ouvertes à partir de maintenant. Levées ouvertes : {count}. Chacune garde sa propre échéance.',
     'admin.policy.affects.first_issue_months':
         'S’applique aux offres calculées à partir de maintenant pour une première levée. Une offre déjà faite, et chaque titre émis, garde la période sous laquelle il a été calculé.',
+    'admin.policy.affects.rate_strong':
+        'S’applique aux offres faites à partir de maintenant. Une offre déjà faite, et chaque billet émis, garde le taux auquel il a été fixé.',
+    'admin.policy.affects.rate_stable':
+        'S’applique aux offres faites à partir de maintenant. Une offre déjà faite, et chaque billet émis, garde le taux auquel il a été fixé.',
+    'admin.policy.affects.rate_distressed':
+        'S’applique aux offres faites à partir de maintenant. Une offre déjà faite, et chaque billet émis, garde le taux auquel il a été fixé.',
+    'admin.policy.affects.rate_month_step':
+        'S’applique aux offres faites à partir de maintenant. Une offre déjà faite, et chaque billet émis, garde le taux auquel il a été fixé.',
     'admin.policy.affects.repeat_issue_months':
         'S’applique aux offres calculées à partir de maintenant pour une nouvelle levée. Une offre déjà faite, et chaque titre émis, garde la période sous laquelle il a été calculé.',
     'admin.policy_changes.history': 'Décisions récentes',
@@ -3693,6 +3701,14 @@ const fr: Catalog = {
         'Années consécutives de relevés bancaires/MoMo exigées.',
     'admin.policy.hint.min_revenue':
         "Chiffre d'affaires glissant minimum pour être admissible.",
+    'admin.policy.hint.rate_strong':
+        'Taux fixe qu’une entreprise Solide paie, et que ses investisseurs gagnent, sur le billet le plus court.',
+    'admin.policy.hint.rate_stable':
+        'Taux fixe qu’une entreprise Stable paie, et que ses investisseurs gagnent, sur le billet le plus court.',
+    'admin.policy.hint.rate_distressed':
+        'Taux fixe qu’une entreprise Faible ou En difficulté paie, et que ses investisseurs gagnent, sur le billet le plus court.',
+    'admin.policy.hint.rate_month_step':
+        'Ajouté au taux de chaque catégorie pour chaque mois au-delà de la durée la plus courte.',
     'admin.policy.hint.first_issue_months':
         'Mois de relevés audités avant une première levée.',
     'admin.policy.hint.repeat_issue_months':
@@ -3749,6 +3765,10 @@ const fr: Catalog = {
         "Fourchette de taux fixe d'un billet de trésorerie, tout compris.",
     'admin.policy.hint.dual_control_threshold':
         'À partir de ce montant, un second approbateur est requis.',
+    'admin.policy.rate_strong': 'Taux · Solide, 3 mois',
+    'admin.policy.rate_stable': 'Taux · Stable, 3 mois',
+    'admin.policy.rate_distressed': 'Taux · En difficulté, 3 mois',
+    'admin.policy.rate_month_step': 'Taux ajouté par mois supplémentaire',
     'admin.policy.min_rate': 'Taux minimum · fixe',
     'admin.policy.max_rate': 'Taux maximum · fixe',
     'admin.policy.note_unit_price': "Montant minimum d'investissement",
