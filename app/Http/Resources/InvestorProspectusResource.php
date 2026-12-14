@@ -9,7 +9,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * `InvestorProspectusProps` (investor-prospectus-v1): the signed prospectus behind one deal, with
- * its version, fingerprint and signer, the approved terms and the 2% platform fee, and which
+ * its version, fingerprint and signer, the approved terms and the 2% platform fee (none while App
+ * Control has it waived for the CMA sandbox), and which
  * use-of-funds lines and forecast months cite uploaded evidence. Back returns to the deal, and the
  * PDF link downloads the same signed version.
  */
@@ -23,14 +24,15 @@ class InvestorProspectusResource extends JsonResource
     {
         /** @var array{campaign_id: string, business_name: string, summary: array<string, mixed>, inputs: array<string, mixed>,
          *     facts: array{principal: string, term_months: int, instalment: string, verified_monthly_revenue: string, latest_sealed_report_at: string|null},
-         *     quoted_lines: list<int>, contracted_months: list<string>} $data */
+         *     quoted_lines: list<int>, contracted_months: list<string>, platform_fee_waived: bool} $data */
         $data = $this->resource;
         $page = fn (string $name): ?array => $request->routeIs('api.*') ? null : self::link($request, $name);
-        $fee = (string) intdiv((int) $data['facts']['principal'] * self::PLATFORM_FEE_BPS, 10000);
+        $fee = $data['platform_fee_waived'] ? '0' : (string) intdiv((int) $data['facts']['principal'] * self::PLATFORM_FEE_BPS, 10000);
 
         return ['contract_version' => 'investor-prospectus-v1', 'server_time' => now()->toIso8601String(),
             'deal' => ['campaign_id' => $data['campaign_id'], 'name' => $data['business_name']], 'prospectus' => $data['summary'],
-            'inputs' => $data['inputs'], 'facts' => [...$data['facts'], 'platform_fee' => $fee, 'net_of_fee' => (string) ((int) $data['facts']['principal'] - (int) $fee)],
+            'inputs' => $data['inputs'], 'facts' => [...$data['facts'], 'platform_fee' => $fee, 'net_of_fee' => (string) ((int) $data['facts']['principal'] - (int) $fee),
+                'platform_fee_waived' => $data['platform_fee_waived']],
             'quoted_lines' => $data['quoted_lines'], 'contracted_months' => $data['contracted_months'],
             'links' => ['deals' => self::link($request, 'investor.deals'), 'portfolio' => $page('investor.portfolio'), 'market' => $page('investor.market'),
                 'cart' => $page('investor.cart'), 'profile' => $page('investor.profile'), 'wallet' => null, 'notifications' => null,

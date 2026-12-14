@@ -6679,6 +6679,10 @@ const rw: Catalog = {
     'investor.prospectus.terms': 'Ibisabwa n’amafaranga ya serivisi',
     'investor.prospectus.principal': 'Amafaranga akusanywa',
     'investor.prospectus.fee': 'Amafaranga ya Rozine (2%)',
+    'investor.prospectus.fee_waived':
+        "Amafaranga ya Rozine (ntacibwa mu gihe cy'igerageza rya CMA)",
+    'investor.prospectus.risk_line':
+        "{name} ni yo itanga iyi nyandiko y'umwenda. Gushora imari bigira ingaruka, harimo no guhomba amafaranga washoye. Inyungu ntizemewe ku buryo budasubirwaho, kandi Rozine ntiyishingira ko amafaranga azishyurwa.",
     'investor.prospectus.net': 'Asigaye ikigo kizakoresha',
     'investor.prospectus.term': 'Igihe',
     'investor.prospectus.instalment': 'Ubwishyu bwa buri kwezi',

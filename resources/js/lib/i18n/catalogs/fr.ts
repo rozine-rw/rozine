@@ -6692,6 +6692,10 @@ const fr: Catalog = {
     'investor.prospectus.terms': 'Conditions et frais',
     'investor.prospectus.principal': 'Montant levé',
     'investor.prospectus.fee': 'Frais de plateforme Rozine (2 %)',
+    'investor.prospectus.fee_waived':
+        'Frais de plateforme Rozine (supprimés pendant le bac à sable de la CMA)',
+    'investor.prospectus.risk_line':
+        '{name} émet ce billet de trésorerie. Investir comporte des risques, y compris la perte du capital. Les rendements ne sont pas garantis, et Rozine ne garantit pas le remboursement.',
     'investor.prospectus.net': 'Montant restant à dépenser par l’entreprise',
     'investor.prospectus.term': 'Durée',
     'investor.prospectus.instalment': 'Mensualité',

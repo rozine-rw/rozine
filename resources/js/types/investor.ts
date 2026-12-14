@@ -2673,6 +2673,8 @@ export type InvestorProspectusProps = {
         latest_sealed_report_at: string | null;
         platform_fee: string;
         net_of_fee: string;
+        /** App Control has the platform fee off (CMA sandbox): the fee is 0 and says so. */
+        platform_fee_waived: boolean;
     };
     /** Indexes of the use-of-funds lines that cite an uploaded quote or invoice. */
     quoted_lines: number[];

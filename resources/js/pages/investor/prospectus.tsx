@@ -125,6 +125,14 @@ export default function InvestorProspectus({
                         </svg>
                         {t('investor.prospectus.download')}
                     </a>
+                    <p
+                        role="note"
+                        className="mt-3 rounded-xl bg-rz-warning-tint px-3 py-2 text-[12.5px] leading-snug text-rz-ink"
+                    >
+                        {t('investor.prospectus.risk_line', {
+                            name: deal.name,
+                        })}
+                    </p>
                 </header>
 
                 <Part id="purpose" title={t('investor.prospectus.purpose')}>
@@ -138,7 +146,11 @@ export default function InvestorProspectus({
                             value={formatRwf(rwf(facts.principal))}
                         />
                         <Row
-                            label={t('investor.prospectus.fee')}
+                            label={t(
+                                facts.platform_fee_waived
+                                    ? 'investor.prospectus.fee_waived'
+                                    : 'investor.prospectus.fee',
+                            )}
                             value={formatRwf(rwf(facts.platform_fee))}
                         />
                         <Row
