@@ -32,6 +32,11 @@ use Brick\Math\BigInteger;
  *   reservation holds (`SecondaryListing`).
  * - `cpa_weekly_limit`: the weekly job limit a new Audit Partner starts with (`AccreditationProfile`), within
  *   the 1 to 20 a partner may set for themselves.
+ * - `platform_fee`, `cpa_share` (basis points: 200 is 2%): FEE-R01/FEE-R02's platform fee and the Audit
+ *   Partner's share of it. A disbursement records both in its fee version (`PlatformFee`), so one already
+ *   opened keeps its rates.
+ * - `resale_fee` (basis points): SEC-R06's seller fee. A listing records it in its terms version
+ *   (`SecondaryTerms`), so every sale from it settles at the fee it opened under.
  *
  * `tab` is the Policies tab the setting is listed under. `step`, when set, is what a value must be a
  * whole multiple of. `PAIRS` names settings that must stay below others.
@@ -41,7 +46,7 @@ final class PolicyChange
     /** Founders who must each approve a change before it takes effect. */
     public const int FOUNDER_APPROVALS = 2;
 
-    /** @var array<string, array{tab: string, unit: 'percent'|'rwf'|'day'|'count'|'ratio'|'years'|'hours'|'days'|'minutes', min: int, max: int, default: int, step?: int}> */
+    /** @var array<string, array{tab: string, unit: 'percent'|'bps'|'rwf'|'day'|'count'|'ratio'|'years'|'hours'|'days'|'minutes', min: int, max: int, default: int, step?: int}> */
     public const array SETTINGS = [
         'investor_cap_percent' => ['tab' => 'investor', 'unit' => 'percent', 'min' => 1, 'max' => 100, 'default' => 10],
         'institution_cap_percent' => ['tab' => 'investor', 'unit' => 'percent', 'min' => 1, 'max' => 100, 'default' => 25],
@@ -65,6 +70,9 @@ final class PolicyChange
         'resale_listing_days' => ['tab' => 'limits', 'unit' => 'days', 'min' => 1, 'max' => 90, 'default' => 7],
         'resale_reservation_minutes' => ['tab' => 'limits', 'unit' => 'minutes', 'min' => 1, 'max' => 120, 'default' => 5],
         'cpa_weekly_limit' => ['tab' => 'limits', 'unit' => 'count', 'min' => 1, 'max' => 20, 'default' => 4],
+        'platform_fee' => ['tab' => 'fees', 'unit' => 'bps', 'min' => 10, 'max' => 1000, 'default' => 200],
+        'cpa_share' => ['tab' => 'fees', 'unit' => 'bps', 'min' => 100, 'max' => 9000, 'default' => 4000],
+        'resale_fee' => ['tab' => 'fees', 'unit' => 'bps', 'min' => 0, 'max' => 1000, 'default' => 200],
     ];
 
     /**

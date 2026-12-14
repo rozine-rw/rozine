@@ -1085,6 +1085,57 @@ describe('Policies the founders approve', () => {
         );
     });
 
+    it('takes a fee rate as a percent and keeps it in basis points, saying which raises keep their fee', () => {
+        render(
+            <AdminPendingSection
+                {...props({
+                    section: 'policies',
+                    policy_changes: board({
+                        settings: [
+                            setting({
+                                key: 'platform_fee',
+                                tab: 'fees',
+                                unit: 'bps',
+                                value: 200,
+                                min: 10,
+                                max: 1000,
+                                impact: 1,
+                            }),
+                        ],
+                        history: [],
+                    }),
+                })}
+            />,
+        );
+        const panel = screen.getByRole('region', {
+            name: 'Policies the founders approve',
+        });
+
+        expect(panel).toHaveTextContent('2%');
+        expect(panel).toHaveTextContent(
+            'Raises paid out so far: 1. Each keeps the fee it was paid out under.',
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: 'Propose change' }));
+        const fee = screen.getByLabelText('From 0.1% to 10%');
+        expect(fee).toHaveValue('2');
+        fireEvent.change(fee, { target: { value: '2.5%' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+        const stage = screen.getByRole('form', {
+            name: /from 2% to 2\.5%\?$/u,
+        });
+        fireEvent.change(within(stage).getByRole('textbox'), {
+            target: { value: 'The CMA agreed a higher fee.' },
+        });
+        fireEvent.click(
+            within(stage).getByRole('button', { name: 'Propose change' }),
+        );
+
+        expect(inertia.posts[0]?.data).toEqual(
+            expect.objectContaining({ key: 'platform_fee', value: '250' }),
+        );
+    });
+
     it('proposes a new value in range with a reason, and refuses one out of range', () => {
         render(
             <AdminPendingSection

@@ -11,7 +11,6 @@ use App\Domain\Operations\PolicyChange;
 use App\Domain\Primary\EarningsFeeBand;
 use App\Domain\Primary\RiskStatements;
 use App\Domain\Primary\UnitRights;
-use App\Domain\Secondary\SecondaryTerms;
 use App\Domain\Underwriting\FlatReturnPricing;
 use App\Domain\Underwriting\LoanCapacity;
 use App\Domain\Underwriting\UnderwritingObservationWindow;
@@ -93,19 +92,20 @@ final class PlatformPolicies
     /**
      * The fees the Payment Center collects: the platform fee, the Audit Partner's share of it (one
      * rate in Kigali and upcountry, FEE-R02), the listing and per-repayment fees the BRS leaves at
-     * zero, and the seller's resale fee.
+     * zero, and the seller's resale fee, each the rate the founders keep in force.
      *
+     * @param  array<string, int>  $values
      * @return list<PolicyItem>
      */
-    public static function fees(): array
+    public static function fees(array $values = []): array
     {
         $percent = fn (int $basisPoints): string => rtrim(rtrim(number_format($basisPoints / 100, 2, '.', ''), '0'), '.').'%';
 
-        return [['key' => 'platform_fee', 'value' => $percent(PlatformFee::FEE_BPS)],
-            ['key' => 'cpa_share', 'value' => $percent(PlatformFee::AUDIT_PARTNER_SHARE_BPS)],
-            ['key' => 'cpa_share_upcountry', 'value' => $percent(PlatformFee::AUDIT_PARTNER_SHARE_BPS)],
+        return [['key' => 'platform_fee', 'value' => $percent(self::setting($values, 'platform_fee'))],
+            ['key' => 'cpa_share', 'value' => $percent(self::setting($values, 'cpa_share'))],
+            ['key' => 'cpa_share_upcountry', 'value' => $percent(self::setting($values, 'cpa_share'))],
             ['key' => 'listing_fee', 'value' => '0%'], ['key' => 'repayment_fee', 'value' => '0%'],
-            ['key' => 'resale_fee', 'value' => $percent(SecondaryTerms::SELLER_FEE_BPS)]];
+            ['key' => 'resale_fee', 'value' => $percent(self::setting($values, 'resale_fee'))]];
     }
 
     /**
@@ -149,7 +149,7 @@ final class PlatformPolicies
     {
         $setting = fn (string $key): int => self::setting($values, $key);
         $tenors = FlatReturnPricing::TENORS;
-        [$platform, $share, $upcountry, $listing, $repayment, $resale] = self::fees();
+        [$platform, $share, $upcountry, $listing, $repayment, $resale] = self::fees($values);
         $business = self::businesses();
         $compliance = self::compliance($values);
 

@@ -2,21 +2,27 @@
 
 declare(strict_types=1);
 
+use App\Application\Disbursement\Contracts\DisbursementClosingEvidence;
 use App\Application\Operations\ChangePlatformPolicies;
 use App\Application\Operations\Contracts\PolicySettings;
 use App\Application\Primary\GetInvestorCheckout;
 use App\Domain\Auditor\AccreditationProfile;
+use App\Domain\Disbursement\PlatformFee;
 use App\Domain\Identity\InvestorVerificationCase;
 use App\Domain\Operations\CommandRejection;
 use App\Domain\Operations\PolicyChange;
 use App\Domain\Underwriting\ApplicationUnderwriting;
 use App\Domain\Underwriting\LoanCapacity;
+use App\Models\AuditPartnerCredit;
+use App\Models\Disbursement;
+use App\Models\DisbursementClosing;
 use App\Models\Party;
 use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Support\PrimaryIssuanceFixture;
 use Tests\Support\StaffFixture;
 use Tests\TestCase;
 
@@ -254,4 +260,31 @@ test('a change whose pair moved since it was proposed is refused at its last app
 
     expect(app(PolicySettings::class)->value('withdrawal_max'))->toBe(2000000)
         ->and(DB::table('policy_changes')->where('id', $waiting)->value('status'))->toBe('pending');
+});
+
+test('a raise paid out after the founders change the fee keeps the rates it was paid out under, and a later change leaves it alone (FEE-R01, FEE-R02)', function (): void {
+    applyPolicy($this, 'platform_fee', '250');
+    applyPolicy($this, 'cpa_share', '5000');
+    ['campaign' => $campaign] = PrimaryIssuanceFixture::close('2026-10-09T22:30:00+00:00');
+    $disbursement = Disbursement::query()->where('business_campaign_id', $campaign->campaignId)->sole();
+    $closing = DisbursementClosing::query()->where('disbursement_id', $disbursement->id)->sole();
+    $fee = (int) round((int) $disbursement->amount * 0.025);
+
+    expect($disbursement->fee_version)->toBe('policy-fee-250-5000')
+        ->and($disbursement->platform_fee)->toBe((string) $fee)
+        ->and($disbursement->audit_partner_fee)->toBe((string) (int) round($fee * 0.5))
+        ->and(AuditPartnerCredit::query()->sole()->fee_version)->toBe('policy-fee-250-5000')
+        ->and(DB::transaction(fn () => app(DisbursementClosingEvidence::class)->find($closing->id))->kind)->toBe('issued');
+
+    applyPolicy($this, 'platform_fee', '300');
+    $kept = PlatformFee::of($disbursement->amount, (string) $disbursement->fee_version);
+    expect((string) $kept->fee)->toBe($disbursement->platform_fee)
+        ->and(PlatformFee::version(300, 5000))->toBe('policy-fee-300-5000')
+        ->and(DB::table('disbursements')->where('id', $disbursement->id)->value('fee_version'))->toBe('policy-fee-250-5000');
+
+    $this->actingAs(policyStaff(['founder']))->get('/admin/policies')->assertInertia(fn (Assert $page) => $page
+        ->where('rules', fn (Collection $rules): bool => $rules->firstWhere('key', 'platform_fee')['value'] === '3%'
+            && $rules->firstWhere('key', 'cpa_share')['value'] === '50%' && $rules->firstWhere('key', 'cpa_share_upcountry')['value'] === '50%')
+        ->where('policy_changes.settings', fn (Collection $settings): bool => $settings->firstWhere('key', 'platform_fee')['impact'] === 1
+            && $settings->firstWhere('key', 'platform_fee')['unit'] === 'bps'));
 });

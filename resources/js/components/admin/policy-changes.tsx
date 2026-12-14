@@ -70,6 +70,8 @@ export function PolicyChanges({
                 return formatCount(amount);
             case 'ratio':
                 return `${(amount / 100).toFixed(2)}×`;
+            case 'bps':
+                return `${Number((amount / 100).toFixed(2))}%`;
             case 'day':
                 return t('admin.policy_changes.day', { day: amount });
             default:
@@ -96,13 +98,22 @@ export function PolicyChanges({
             ),
         },
     ].filter((section) => section.settings.length > 0);
-    /** A coverage ratio is typed as it reads (1.50) and kept in hundredths (150). */
+    /**
+     * A coverage ratio or a fee rate is typed as it reads (1.50, 2.5) and kept in hundredths (150, 250
+     * basis points).
+     */
+    const hundredths = (setting: Pick<PolicySetting, 'unit'>) =>
+        setting.unit === 'ratio' || setting.unit === 'bps';
     const shown = (setting: PolicySetting, amount: number) =>
-        setting.unit === 'ratio' ? (amount / 100).toFixed(2) : String(amount);
+        setting.unit === 'ratio'
+            ? (amount / 100).toFixed(2)
+            : setting.unit === 'bps'
+              ? String(Number((amount / 100).toFixed(2)))
+              : String(amount);
     const parse = (setting: PolicySetting) => {
-        const typed = draft.replace(/[\s,]/g, '');
+        const typed = draft.replace(/[\s,%]/g, '');
 
-        return setting.unit === 'ratio'
+        return hundredths(setting)
             ? Math.round(Number(typed) * 100)
             : Number(typed);
     };
@@ -354,7 +365,7 @@ export function PolicyChanges({
                                             <input
                                                 id={`policy-${setting.key}`}
                                                 inputMode={
-                                                    setting.unit === 'ratio'
+                                                    hundredths(setting)
                                                         ? 'decimal'
                                                         : 'numeric'
                                                 }

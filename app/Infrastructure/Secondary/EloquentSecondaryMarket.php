@@ -202,7 +202,7 @@ final readonly class EloquentSecondaryMarket implements SecondaryBoard, Secondar
         return array_values(SecondaryTransfer::query()->where(fn ($query) => $query->where('buyer_party_id', $partyId)->orWhere('seller_party_id', $partyId))
             ->orderByDesc('settled_at')->limit(20)->get()->map(function (SecondaryTransfer $transfer) use ($partyId, $name): array {
                 $buy = $transfer->buyer_party_id === $partyId;
-                $quote = SettlementQuote::of((string) $transfer->units, $transfer->price);
+                $quote = SettlementQuote::of((string) $transfer->units, $transfer->price, $transfer->terms_version);
 
                 return ['transfer_id' => $transfer->id, 'side' => $buy ? 'buy' : 'sell', 'deal_name' => $name($transfer->business_campaign_id),
                     'units' => (string) $transfer->units, 'price' => self::money($transfer->price),
@@ -311,7 +311,8 @@ final readonly class EloquentSecondaryMarket implements SecondaryBoard, Secondar
         $row = new SecondaryListingRecord;
         $row->forceFill(['id' => $listing->id, 'seller_party_id' => $partyId, 'business_campaign_id' => $noteId, 'lot_type' => $lotType, 'lot_id' => $lotId,
             'listed_units' => (int) $listing->listedUnits, 'remaining_units' => (int) $listing->remainingUnits, 'price' => $listing->price,
-            'listed_at' => $listing->listedAt, 'expires_at' => $listing->expiresAt, 'state' => 'open', 'terms_version' => SecondaryTerms::VERSION,
+            'listed_at' => $listing->listedAt, 'expires_at' => $listing->expiresAt, 'state' => 'open',
+            'terms_version' => SecondaryTerms::version($this->policies->value('resale_fee')),
             'operation_id' => $operationId, 'updated_at' => $now])->save();
 
         return new OperationResult('SECONDARY_LISTED', ['listing' => $this->present($row, $now), 'cap' => self::money((string) $cap)], 1);
@@ -356,7 +357,7 @@ final readonly class EloquentSecondaryMarket implements SecondaryBoard, Secondar
         $note = $this->note($row->business_campaign_id);
         $window = $this->window($note);
         $cap = $this->cap($note);
-        ['listing' => $after, 'quote' => $quote] = $this->decide(fn (): array => $this->restore($row, $this->liveReservations($row, $now))->settle($reservationId, $cap, $window, $now),
+        ['listing' => $after, 'quote' => $quote] = $this->decide(fn (): array => $this->restore($row, $this->liveReservations($row, $now))->settle($reservationId, $cap, $window, $now, $row->terms_version),
             ['TRADING_PAUSED' => $this->paused($window, $now), 'PRICE_ABOVE_CAP' => ['cap' => self::money((string) $cap)]]);
         $lot = $this->holders->lot($row->business_campaign_id, $row->lot_type, $row->lot_id);
         $moved = $this->decide(fn (): HoldingLot => HoldingLot::of($lot['ordinals'] ?? [])->split((string) $quote->units)['moved']);
@@ -370,7 +371,7 @@ final readonly class EloquentSecondaryMarket implements SecondaryBoard, Secondar
             'business_campaign_id' => $row->business_campaign_id, 'seller_party_id' => $row->seller_party_id, 'buyer_party_id' => $partyId,
             'source_lot_type' => $row->lot_type, 'source_lot_id' => $row->lot_id, 'units' => $quote->units->toInt(), 'ordinals' => $moved->ranges,
             'price' => (string) $quote->price, 'gross' => (string) $quote->gross, 'seller_fee' => (string) $quote->sellerFee,
-            'seller_receives' => (string) $quote->sellerReceives, 'terms_version' => SecondaryTerms::VERSION, 'operation_id' => $reservation->operation_id,
+            'seller_receives' => (string) $quote->sellerReceives, 'terms_version' => $quote->termsVersion, 'operation_id' => $reservation->operation_id,
             'settled_at' => $now])->save();
         $this->postings->sale($wallets[$row->seller_party_id], $quote->gross, $quote->sellerReceives, $quote->sellerFee, $reservationId, $reservation->operation_id);
         $reservation->forceFill(['ended' => 'settled', 'end_reason' => 'settled', 'ended_at' => $now])->save();
