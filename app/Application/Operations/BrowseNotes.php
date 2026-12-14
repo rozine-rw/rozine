@@ -96,6 +96,10 @@ final readonly class BrowseNotes
     public function register(int $actorId, string $noteId, string $now): array
     {
         $this->staff->check($actorId, 'primary.view');
+        $noteId = $this->register->noteId($noteId);
+        if ($noteId === null) {
+            return [];
+        }
         $events = $this->register->events($noteId);
         $unit = $this->register->unitPrincipal($noteId);
         $held = [];

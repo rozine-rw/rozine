@@ -24,4 +24,7 @@ interface HolderRegisterStore
 
     /** The principal of one unit (the minimum investment amount) the note was issued at, or null before it was issued. */
     public function unitPrincipal(string $noteId): ?string;
+
+    /** The note's id as the platform stores it, matched without regard to case, or null when there is no such note. */
+    public function noteId(string $noteId): ?string;
 }

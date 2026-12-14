@@ -581,6 +581,8 @@ it('shows a resale on both sides: the buyer\'s units in Portfolio and both walle
         ->and(array_column($register, 'at'))->each->toMatch('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/');
     $this->actingAs(User::factory()->withTwoFactor()->create())->get(route('staff.notes.index', ['register' => $note['campaign']]))->assertForbidden();
     $this->actingAs($analyst)->get(route('staff.notes.index', ['register' => 'not-a-note']))->assertSessionHasErrors('register');
+    expect(holderRegister($analyst, '01k0000000000000000000aaaa'))->toBe([])
+        ->and($rows('issued'))->toBe(array_values(array_filter(holderRegister($analyst, strtolower($note['campaign'])), fn (array $row): bool => $row['event'] === 'issued')));
 });
 
 it('shows an instalment paid early before a resale as the seller\'s on the bought lot, and a repaid note as repaid with nothing to sell (QA #663)', function (): void {
