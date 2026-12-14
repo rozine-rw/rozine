@@ -119,7 +119,7 @@ describe('Wallet (C3)', () => {
 
         const holds = screen.getByRole('region', { name: 'Held for checkout' });
 
-        expect(holds).toHaveTextContent('GreenLeaf Agro · 6 notes');
+        expect(holds).toHaveTextContent('GreenLeaf Agro · 6 × minimum amount');
         expect(holds).toHaveTextContent(
             'Released in 00:03:00 unless you confirm',
         );

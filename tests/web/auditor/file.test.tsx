@@ -639,7 +639,7 @@ describe('Auditor business file on the live S-C projection', () => {
         ).toBeInTheDocument();
         expect(
             within(sheet).getByText(
-                /^Every month while a note is outstanding/u,
+                /^Every month while a commercial paper is outstanding/u,
             ),
         ).toBeInTheDocument();
         expect(

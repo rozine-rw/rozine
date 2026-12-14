@@ -76,7 +76,7 @@ describe('Intro', () => {
         ).toBeInTheDocument();
         expect(
             screen.getByText(
-                'From RWF 5,000 a note, across as many businesses as you like.',
+                'From a minimum investment amount of RWF 5,000, across as many businesses as you like.',
             ),
         ).toBeInTheDocument();
 
@@ -177,7 +177,7 @@ describe('Log in and role choice', () => {
         ).toHaveAttribute('href', '/preview/investor-sign-up');
         expect(
             screen.getByRole('link', { name: /I am an individual/u }),
-        ).toHaveTextContent('from RWF 5,000 a note');
+        ).toHaveTextContent('from a minimum investment amount of RWF 5,000');
         expect(
             screen.getByRole('link', { name: /I am an institution/u }),
         ).toHaveAttribute('href', '/preview/investor-sign-up-institution');

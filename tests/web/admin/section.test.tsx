@@ -205,7 +205,9 @@ describe('A designed section that is not wired yet', () => {
             'aria-selected',
             'true',
         );
-        expect(screen.getByText('No notes to show yet.')).toBeVisible();
+        expect(
+            screen.getByText('No commercial papers to show yet.'),
+        ).toBeVisible();
     });
 
     it('lists Engines in the console group between App Control and Policies, and lights it', () => {

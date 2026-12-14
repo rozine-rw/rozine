@@ -118,7 +118,7 @@ describe('App Control sandbox feature switches (CMA, 13 Dec 2026)', () => {
         );
         expect(
             within(region).getByText(
-                'Investors can list and buy notes on the resale market.',
+                'Investors can list and buy commercial papers on the resale market.',
             ),
         ).toBeInTheDocument();
         expect(

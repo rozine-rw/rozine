@@ -88,17 +88,19 @@ describe('Commitment', () => {
 
         const page = document.body;
 
-        expect(page).toHaveTextContent('Units6 notes · #1201–#1206');
+        expect(page).toHaveTextContent(
+            'Amount6 × minimum amount · #1201–#1206',
+        );
         expect(page).toHaveTextContent('PrincipalRWF 30,000');
         expect(page).toHaveTextContent('Terms13.5% return · 6 months');
         expect(page).toHaveTextContent(
             'Fee on earnings · 15.0% (Standard)RWF 606',
         );
         expect(page).toHaveTextContent(
-            'Charged on your return only, never on your principal. This rate is fixed for this note.',
+            'Charged on your return only, never on your principal. This rate is fixed for this commercial paper.',
         );
         expect(page).toHaveTextContent(
-            'Maturity dateSet when notes are issued',
+            'Maturity dateSet when commercial papers are issued',
         );
         // No engineering policy ids on an investor screen (#593); this disclosure carries no date.
         expect(page).not.toHaveTextContent('synthetic-primary-policy-0');
@@ -373,10 +375,10 @@ describe('Commitment', () => {
         expect(
             screen.getByRole('link', { name: 'View holding' }),
         ).toHaveAttribute('href', '/preview/investor-holding-issued');
-        // Issued notes show their real maturity (QA #1089).
+        // Issued commercial papers show their real maturity (QA #1089).
         expect(document.body).toHaveTextContent('Maturity date13 Jun 2027');
         expect(document.body).not.toHaveTextContent(
-            'Set when notes are issued',
+            'Set when commercial papers are issued',
         );
     });
 

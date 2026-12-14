@@ -157,7 +157,7 @@ describe('Repayments board', () => {
         );
 
         expect(
-            screen.getByText('Note 01KNOTE0000000000000000002'),
+            screen.getByText('Commercial paper 01KNOTE0000000000000000002'),
         ).toBeInTheDocument();
         expect(
             screen.getByText('Outside the staging simulation'),
@@ -199,7 +199,9 @@ describe('Repayments board', () => {
         );
 
         expect(screen.getByText('Nothing owed')).toBeInTheDocument();
-        expect(screen.getByText('No notes are repaying')).toBeInTheDocument();
+        expect(
+            screen.getByText('No commercial papers are repaying'),
+        ).toBeInTheDocument();
     });
 
     it('says when a search matches no note', () => {
@@ -208,7 +210,7 @@ describe('Repayments board', () => {
         );
 
         expect(
-            screen.queryByText('No notes are repaying'),
+            screen.queryByText('No commercial papers are repaying'),
         ).not.toBeInTheDocument();
         expect(screen.getByRole('status')).toHaveTextContent('Atlantis');
         expect(
@@ -277,11 +279,15 @@ describe('Repayments board', () => {
         render(<AdminServicing {...props({ board: 'arrears' })} />);
 
         expect(
-            screen.getByRole('group', { name: 'Late notes' }),
+            screen.getByRole('group', { name: 'Late commercial papers' }),
         ).toBeInTheDocument();
-        expect(screen.getByText('Notes past due')).toBeInTheDocument();
+        expect(
+            screen.getByText('Commercial papers past due'),
+        ).toBeInTheDocument();
         expect(screen.getByText('PD: not calibrated')).toBeInTheDocument();
-        expect(screen.queryByText('Issued notes')).not.toBeInTheDocument();
+        expect(
+            screen.queryByText('Issued commercial papers'),
+        ).not.toBeInTheDocument();
     });
 
     it('marks the late-note count as partial when some notes cannot be read (#863 review)', () => {
@@ -302,7 +308,7 @@ describe('Repayments board', () => {
         expect(screen.getByText('At least 0')).toBeInTheDocument();
         expect(
             screen.getByText(
-                '2 notes can’t be read, so this is a partial count',
+                '2 commercial papers can’t be read, so this is a partial count',
             ),
         ).toBeInTheDocument();
         expect(
@@ -317,6 +323,8 @@ describe('Repayments board', () => {
             />,
         );
 
-        expect(screen.getByText('No note is late')).toBeInTheDocument();
+        expect(
+            screen.getByText('No commercial paper is late'),
+        ).toBeInTheDocument();
     });
 });
