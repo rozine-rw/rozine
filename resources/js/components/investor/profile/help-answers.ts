@@ -61,7 +61,22 @@ export const HELP_GROUPS: readonly HelpGroup[] = [
                 q: 'investor.help.risk.rating.q',
                 a: 'investor.help.risk.rating.a',
             },
+        ],
+    },
+    {
+        key: 'problems',
+        icon: '🧭',
+        heading: 'investor.help.group.problems',
+        questions: [
+            {
+                q: 'investor.help.problems.unfilled.q',
+                a: 'investor.help.problems.unfilled.a',
+            },
             { q: 'investor.help.risk.late.q', a: 'investor.help.risk.late.a' },
+            {
+                q: 'investor.help.account.complain.q',
+                a: 'investor.help.account.complain.a',
+            },
         ],
     },
     {
@@ -145,13 +160,9 @@ export const HELP_GROUPS: readonly HelpGroup[] = [
                 q: 'investor.help.account.secure.q',
                 a: 'investor.help.account.secure.a',
             },
-            {
-                q: 'investor.help.account.complain.q',
-                a: 'investor.help.account.complain.a',
-            },
         ],
     },
 ];
 
-/** When the answers were last checked against the BRS (v2.0). */
-export const HELP_UPDATED = '2026-12-04T12:00:00+02:00';
+/** When the answers were last checked against the BRS (v4.2) and the CMA's 13 December feedback. */
+export const HELP_UPDATED = '2026-12-14T12:00:00+02:00';

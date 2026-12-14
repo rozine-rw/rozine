@@ -834,6 +834,40 @@ describe('Business account sections', () => {
         expect(`${rate}${size}${fees}${more}`).not.toMatch(/10\.0% to 15\.0%/u);
     });
 
+    it('walks a business through a raise that does not fill, a missed instalment and a complaint, step by step (CMA, 13 Dec)', async () => {
+        const user = userEvent.setup();
+
+        render(<BusinessProfile {...props(supportFixture)} />);
+        expect(
+            screen.getByRole('heading', { name: 'If something goes wrong' }),
+        ).toBeInTheDocument();
+
+        const open = async (name: RegExp): Promise<string> => {
+            await user.click(screen.getByRole('button', { name }));
+            const sheet = screen.getByRole('dialog');
+            const text = sheet.textContent ?? '';
+
+            await user.click(
+                within(sheet).getByRole('button', { name: 'Close' }),
+            );
+
+            return text;
+        };
+
+        const unfilled = await open(/my raise does not fill\?/u);
+        const unpaid = await open(/can't pay an instalment\?/u);
+        const complaint = await open(/How does a complaint work/u);
+
+        expect(unfilled).toContain('Every commitment is released in full');
+        expect(unfilled).toContain('5. You can apply again after 60 days.');
+        expect(unpaid).toContain('1. Tell us as soon as you expect a problem');
+        expect(unpaid).toContain('7. Day 31: if arrears remain');
+        expect(unpaid).toContain('there is no rescheduling');
+        expect(complaint).toContain('3. We acknowledge it within 4 hours.');
+        expect(complaint).toContain('Compliance Officer');
+        expect(complaint).toContain('Capital Market Authority at any stage');
+    });
+
     it('shows the support center answers, with the support chat over the Business complaints', async () => {
         const user = userEvent.setup();
 
