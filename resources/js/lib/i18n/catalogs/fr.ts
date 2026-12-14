@@ -1110,7 +1110,7 @@ const fr: Catalog = {
     'business.readiness.milestones.condition.ready_12_months':
         'Prête pendant 12 mois consécutifs',
     'business.readiness.milestones.condition.notes_on_time':
-        '3 billets Rozine ou plus, chaque échéance encaissée à sa date',
+        '3 billets de trésorerie Rozine ou plus, chaque échéance encaissée à sa date',
     'business.readiness.milestones.condition.audited_statements':
         'États financiers annuels audités déposés',
     'business.readiness.milestones.condition.limited_company':
@@ -1184,7 +1184,7 @@ const fr: Catalog = {
         'Au moins un administrateur indépendant, un code de gouvernance et un registre des parties liées.',
     'business.market.title': 'Aperçu du marché',
     'business.market.subtitle':
-        'Comment vos notes se comportent sur le marché secondaire.',
+        'Comment vos billets de trésorerie se comportent sur le marché secondaire.',
     'business.market.tile.demand': 'DEMANDE',
     'business.market.tile.price': 'PRIX SECONDAIRE MOYEN',
     'business.market.tile.volume': 'VOLUME (7 J)',
@@ -1198,11 +1198,11 @@ const fr: Catalog = {
         'Aucune transaction secondaire pour le moment.',
     'business.market.high': 'PLUS HAUT',
     'business.market.low': 'PLUS BAS',
-    'business.market.notes': 'Vos notes sur le marché',
+    'business.market.notes': 'Vos billets de trésorerie sur le marché',
     'business.market.notes_empty_title':
-        "Aucune de vos notes ne s'échange encore",
+        "Aucun de vos billets de trésorerie ne s'échange encore",
     'business.market.notes_empty_body':
-        "Les notes revendues par les investisseurs avant l'échéance apparaîtront ici avec leur prix.",
+        "Les billets de trésorerie revendus par les investisseurs avant l'échéance apparaîtront ici avec leur prix.",
     'business.home.head_title': 'Accueil',
     'business.home.wallet_balance': 'Solde du portefeuille',
     'business.home.deposit': 'Déposer',
@@ -1210,11 +1210,11 @@ const fr: Catalog = {
     'business.home.notifications': 'Notifications',
     'business.home.notifications_unread': 'Notifications, {count} non lues',
     'business.home.company_code': 'RDB {code}',
-    'business.home.rozine_rating': 'Notation Rozine',
+    'business.home.rozine_rating': 'Note interne Rozine',
     'business.rating.pending': 'Audit en attente',
     'business.rating.pending_hint': 'Noté après votre premier mois audité',
     'business.rating.pending_next':
-        "Votre note apparaît dès que votre premier rapport mensuel est audité. Nous vous prévenons à l'ouverture de votre audit, pour que vous prépariez les pièces du mois.",
+        "Votre note interne apparaît dès que votre premier rapport mensuel est audité. Nous vous prévenons à l'ouverture de votre audit, pour que vous prépariez les pièces du mois.",
     'business.rating.band.strong': 'Solide',
     'business.rating.band.stable': 'Stable',
     'business.rating.band.weak': 'Faible',
@@ -1296,7 +1296,7 @@ const fr: Catalog = {
         'Aucun remboursement ni action en attente. Nous vous préviendrons dès que quelque chose vous concernera.',
     'business.capital.title': 'Votre capital',
     'business.capital.subtitle':
-        'Votre historique complet, sur toutes vos notes.',
+        'Votre historique complet, sur tous vos billets de trésorerie.',
     'business.capital.active_notes': '{count} active(s)',
     'business.capital.active_and_repaying':
         '{active} active(s) · {repaying} en remboursement',
@@ -1305,18 +1305,19 @@ const fr: Catalog = {
     'business.capital.close': 'Fermer',
     'business.capital.raised.label': 'Levé',
     'business.capital.raised.about':
-        'Capital total levé auprès des investisseurs sur toutes les notes que vous avez émises sur Rozine.',
+        'Capital total levé auprès des investisseurs sur tous les billets de trésorerie que vous avez émis sur Rozine.',
     'business.capital.investors.label': 'Investisseurs',
     'business.capital.investors.about':
-        'Investisseurs distincts qui soutiennent vos notes. Quiconque a investi dans plusieurs de vos notes est compté une fois.',
+        'Investisseurs distincts qui soutiennent vos billets de trésorerie. Quiconque a investi dans plusieurs de vos billets de trésorerie est compté une fois.',
     'business.capital.repaid.label': 'Remboursé',
     'business.capital.repaid.about':
-        'Capital et rendements remboursés aux investisseurs sur toutes vos notes à ce jour.',
+        'Capital et rendements remboursés aux investisseurs sur tous vos billets de trésorerie à ce jour.',
     'business.capital.on_time.label': 'À temps',
     'business.capital.on_time.about':
         "Part de vos remboursements prévus effectués à ou avant l'échéance, depuis le début.",
-    'business.note.title': 'Vos notes',
-    'business.note.filter_label': 'Filtrer les notes par statut',
+    'business.note.title': 'Vos billets de trésorerie',
+    'business.note.filter_label':
+        'Filtrer les billets de trésorerie par statut',
     'business.note.filter.draft': 'Brouillon',
     'business.note.filter.active': 'Active',
     'business.note.filter.repaying': 'En remboursement',
@@ -1331,7 +1332,7 @@ const fr: Catalog = {
     'business.note.funded': 'financé',
     'business.note.investors': '{count} investisseurs',
     'business.note.continue_application': 'Reprendre la demande',
-    'business.note.empty.title': 'Aucune note avec ce statut',
+    'business.note.empty.title': 'Aucun billet de trésorerie avec ce statut',
     'business.note.empty.body':
         'Lancez une levée pour financer votre entreprise.',
     'business.grow.title': 'Croître',
@@ -1389,7 +1390,8 @@ const fr: Catalog = {
     'business.apply.raise.subtitle':
         'Fixez vos conditions et présentez-vous aux investisseurs.',
     'business.apply.raise.fundraise': '1 · Levée',
-    'business.apply.raise.note_title': 'Titre de la note · objet de la levée',
+    'business.apply.raise.note_title':
+        'Titre du billet de trésorerie · objet de la levée',
     'business.apply.raise.note_title_placeholder':
         'ex. Entrepôt frigorifique, Extension de flotte…',
     'business.apply.raise.note_title_help':
@@ -1402,18 +1404,20 @@ const fr: Catalog = {
     'business.apply.raise.rate_how': 'Comment votre taux est fixé',
     'business.apply.raise.rate_one_charge':
         'Un seul coût forfaitaire sur ce que vous empruntez. La seule déduction est la commission de plateforme de 2 %, prélevée sur votre levée lors du versement — aucuns frais de dossier ni prélèvement en plus.',
-    'business.apply.raise.rate_yours': 'Votre notation',
+    'business.apply.raise.rate_yours': 'Votre note interne',
     'business.apply.raise.rate_rated': 'Notée {band}',
-    'business.apply.raise.rate_best': 'Meilleure notation, 3 mois',
+    'business.apply.raise.rate_best': 'Meilleure note, 3 mois',
     'business.apply.raise.rate_best_detail': 'Meilleur taux sur Rozine',
     'business.apply.raise.rate_term_detail':
         'Les investisseurs reçoivent {rate} %, votre taux moins l’écart de 2 points',
     'business.apply.raise.rate_cap': 'Jamais au-dessus de {cap} %',
     'business.apply.raise.quote_pending':
         'Saisissez un objectif et une durée pour voir votre offre.',
-    'business.apply.raise.notes': 'Notes',
-    'business.apply.raise.notes_info': 'À propos des notes Rozine',
-    'business.apply.raise.note_unit': 'Une note Rozine vaut {price}.',
+    'business.apply.raise.notes': 'Billets de trésorerie',
+    'business.apply.raise.notes_info':
+        'À propos des billets de trésorerie Rozine',
+    'business.apply.raise.note_unit':
+        "Le montant minimum d'investissement est de {price}.",
     'business.apply.raise.term_label': 'Durée · mois de remboursement',
     'business.apply.raise.term_any': '· de 3 à 6',
     'business.apply.raise.amount_raised': 'Montant levé',
@@ -1480,7 +1484,7 @@ const fr: Catalog = {
     'business.apply.review.application_fee_when':
         "Unique, facturés à l'approbation.",
     'business.apply.review.fee_note':
-        'Facturés une fois la note approuvée, avant sa mise en ligne. Lors du versement de votre levée, une commission de plateforme de 2 % en est déduite ; vous remboursez la totalité du montant levé.',
+        'Facturés une fois le billet de trésorerie approuvé, avant sa mise en ligne. Lors du versement de votre levée, une commission de plateforme de 2 % en est déduite ; vous remboursez la totalité du montant levé.',
     'business.apply.review.binding':
         "Votre signature engage légalement l'entreprise aux obligations divulguées. L'identifiant de la demande est attribué à la soumission.",
     'business.apply.approved.title': 'Votre demande est approuvée',
@@ -1493,7 +1497,7 @@ const fr: Catalog = {
     'business.apply.submitted.title': 'Votre demande a été soumise',
     'business.apply.submitted.body':
         "Votre demande est en cours d'examen. Vous serez notifié à chaque étape.",
-    'business.apply.submitted.note_id': 'ID de la note · {id}',
+    'business.apply.submitted.note_id': 'ID du billet de trésorerie · {id}',
     'business.apply.submitted.funded_title': 'Une fois entièrement financée',
     'business.apply.submitted.funded_body':
         "Les fonds arrivent sur le compte bancaire lié de l'entreprise dans les 24 heures suivant la clôture. Ce jour devient votre date d'échéance mensuelle, chaque mois jusqu'au remboursement total.",
@@ -1512,7 +1516,7 @@ const fr: Catalog = {
     'business.apply.offer.sized.requested':
         'Vous levez la totalité des {requested} demandés : ils respectent votre trésorerie, 35 % de votre chiffre d’affaires annuel moins ce que vous devez déjà, et le maximum de 100 M RWF.',
     'business.apply.offer.sized.requested_repeat':
-        'Vous levez la totalité des {requested} demandés : ils respectent votre trésorerie, 35 % de votre chiffre d’affaires annuel moins ce que vous devez déjà, {limit} (1,5 fois la dernière note remboursée en totalité), et le maximum de 100 M RWF.',
+        'Vous levez la totalité des {requested} demandés : ils respectent votre trésorerie, 35 % de votre chiffre d’affaires annuel moins ce que vous devez déjà, {limit} (1,5 fois le dernier billet de trésorerie remboursé en totalité), et le maximum de 100 M RWF.',
     'business.apply.offer.sized.capacity':
         'Calibré selon ce que votre entreprise peut supporter (vous avez demandé {requested}).',
     'business.apply.offer.sized.chosen':
@@ -1524,9 +1528,9 @@ const fr: Catalog = {
     'business.apply.offer.sized.REPEAT_MONTHLY_DSCR_SCALED':
         'Calibré pour que la trésorerie de chaque mois couvre ses remboursements (vous avez demandé {requested}).',
     'business.apply.offer.sized.REPEAT_GROWTH_CAPPED':
-        'Plafonné à 1,5 fois la dernière note remboursée en totalité (vous avez demandé {requested}).',
+        'Plafonné à 1,5 fois le dernier billet de trésorerie remboursé en totalité (vous avez demandé {requested}).',
     'business.apply.offer.sized.PRINCIPAL_MAX_CAPPED':
-        'Plafonné au maximum de 100 M RWF par note (vous avez demandé {requested}).',
+        'Plafonné au maximum de 100 M RWF par billet de trésorerie (vous avez demandé {requested}).',
     'business.apply.submitted.timeline': 'Avancement de la demande',
     'business.apply.submitted.stage.submitted': 'Soumise',
     'business.apply.submitted.stage.under_review': 'En examen',
@@ -1825,9 +1829,9 @@ const fr: Catalog = {
         'Les réponses aux questions que les entreprises posent le plus. Touchez une carte pour lire la réponse complète.',
     'business.help.group.start': 'Premiers pas',
     'business.help.group.capacity': 'Capacité et tarification',
-    'business.help.group.raise': 'Lever une note',
+    'business.help.group.raise': 'Lever un billet de trésorerie',
     'business.help.group.repay': 'Remboursements',
-    'business.help.group.reports': 'Rapports et votre note',
+    'business.help.group.reports': 'Rapports et votre note interne',
     'business.help.group.fees': 'Frais et fonds',
     'business.help.group.investors': 'Investisseurs et marché secondaire',
     'business.help.group.account': 'Compte et assistance',
@@ -1835,29 +1839,29 @@ const fr: Catalog = {
     'business.help.start.what.q':
         'Qu’est-ce que Rozine et comment aide-t-il mon entreprise ?',
     'business.help.start.what.a':
-        'Rozine permet aux entreprises rwandaises vérifiées d’emprunter auprès de nombreux investisseurs au moyen d’une note. Vous levez de 3 000 000 à 100 000 000 RWF sur 3 à 6 mois et remboursez par mensualités égales de principal et d’un rendement fixe.\n\nVous ne cédez aucune part de votre entreprise. Chaque investisseur est créancier au prorata de ses parts.',
+        'Rozine permet aux entreprises rwandaises vérifiées d’emprunter auprès de nombreux investisseurs au moyen d’un billet de trésorerie. Vous levez de 3 000 000 à 100 000 000 RWF sur 3 à 6 mois et remboursez par mensualités égales de principal et d’un rendement fixe.\n\nVous ne cédez aucune part de votre entreprise. Chaque investisseur est créancier au prorata de ce qu’il détient.',
     'business.help.start.eligible.q':
         'Quelles entreprises peuvent lever des fonds ?',
     'business.help.start.eligible.a':
-        'Une entreprise immatriculée au Rwanda avec un chiffre d’affaires annuel vérifié d’au moins 30 000 000 RWF et 36 mois de relevés bancaires et mobile money. Un émetteur récurrent ayant remboursé sa dernière note Rozine à temps a besoin de 12 mois.\n\nToutes les catégories de notation peuvent lever des fonds. Un Partenaire d’audit doit visiter vos locaux et sceller un rapport initial avant la publication de votre levée.',
+        'Une entreprise immatriculée au Rwanda avec un chiffre d’affaires annuel vérifié d’au moins 30 000 000 RWF et 36 mois de relevés bancaires et mobile money. Un émetteur récurrent ayant remboursé son dernier billet de trésorerie Rozine à temps a besoin de 12 mois.\n\nToutes les catégories de note interne peuvent lever des fonds. Un Partenaire d’audit doit visiter vos locaux et sceller un rapport initial avant la publication de votre levée.',
     'business.help.start.documents.q': 'De quoi ai-je besoin pour postuler ?',
     'business.help.start.documents.a':
         'Vos informations d’immatriculation et vos relevés bancaires et mobile money, téléversés dans l’application. L’application vous indique si autre chose est nécessaire.\n\nIl n’y a pas de frais de dossier pendant le bac à sable.',
     'business.help.capacity.how.q':
-        'Comment le montant de ma note est-il fixé ?',
+        'Comment le montant de mon billet de trésorerie est-il fixé ?',
     'business.help.capacity.how.a':
-        'Rozine calcule la trésorerie qui reste chaque mois à votre entreprise après les charges d’exploitation, les prélèvements du propriétaire et les autres remboursements de dettes, et dimensionne la note pour que cette trésorerie couvre au moins 1,5 fois la mensualité. Si le montant demandé serait couvert moins que cela, on vous propose le montant qui maintient la couverture à 1,5 fois, et vous choisissez de l’accepter ou non.\n\nUne note ne dépasse jamais 35 % de votre chiffre d’affaires annuel vérifié et se situe entre 3 000 000 et 100 000 000 RWF.',
+        'Rozine calcule la trésorerie qui reste chaque mois à votre entreprise après les charges d’exploitation, les prélèvements du propriétaire et les autres remboursements de dettes, et dimensionne le billet de trésorerie pour que cette trésorerie couvre au moins 1,5 fois la mensualité. Si le montant demandé serait couvert moins que cela, on vous propose le montant qui maintient la couverture à 1,5 fois, et vous choisissez de l’accepter ou non.\n\nUn billet de trésorerie ne dépasse jamais 35 % de votre chiffre d’affaires annuel vérifié et se situe entre 3 000 000 et 100 000 000 RWF.',
     'business.help.capacity.rate.q': 'Quel rendement vais-je payer ?',
     'business.help.capacity.rate.a':
-        'Un rendement total de 13 % à 16 % du principal pour toute la durée, fixé selon votre note et votre durée dans une grille publiée. Il est figé à l’ouverture de la levée.\n\nLes investisseurs reçoivent ce taux moins l’écart de 2 points de Rozine. Un changement ultérieur de votre note ne modifie jamais les conditions d’une note déjà émise.',
+        'Un rendement total de 13 % à 16 % du principal pour toute la durée, fixé selon votre note interne et votre durée dans une grille publiée. Il est figé à l’ouverture de la levée.\n\nLes investisseurs reçoivent ce taux moins l’écart de 2 points de Rozine. Un changement ultérieur de votre note interne ne modifie jamais les conditions d’un billet de trésorerie déjà émis.',
     'business.help.capacity.more.q':
         'Puis-je lever plus que ce qui m’est proposé ?',
     'business.help.capacity.more.a':
-        'Non. Une levée ne peut pas dépasser le montant que Rozine calcule à partir de vos chiffres vérifiés, et une nouvelle levée est au plus de 1,5 fois votre note en cours.\n\nSi vous avez payé chaque mensualité à son échéance, votre prochaine levée peut s’ouvrir pendant le dernier mois de votre note en cours. Si une mensualité a été en retard, elle peut s’ouvrir 30 jours après le remboursement complet.',
+        'Non. Une levée ne peut pas dépasser le montant que Rozine calcule à partir de vos chiffres vérifiés, et une nouvelle levée est au plus de 1,5 fois votre billet de trésorerie en cours.\n\nSi vous avez payé chaque mensualité à son échéance, votre prochaine levée peut s’ouvrir pendant le dernier mois de votre billet de trésorerie en cours. Si une mensualité a été en retard, elle peut s’ouvrir 30 jours après le remboursement complet.',
     'business.help.raise.time.q':
         'Combien de temps une levée reste-t-elle ouverte ?',
     'business.help.raise.time.a':
-        'Une levée est ouverte aux investisseurs pendant 30 jours, ou jusqu’à son financement complet. Les investisseurs achètent des parts de 5 000 RWF, et aucun ne peut détenir plus d’une part fixée de votre levée ; plusieurs investisseurs la remplissent donc.\n\nChaque investisseur dispose de 12 heures pour retirer un engagement. Vous pouvez suivre à tout moment le montant engagé dans l’application.',
+        'Une levée est ouverte aux investisseurs pendant 30 jours, ou jusqu’à son financement complet. Les investisseurs investissent à partir d’un montant minimum d’investissement de 5 000 RWF, et aucun ne peut détenir plus d’une proportion fixée de votre levée ; plusieurs investisseurs la remplissent donc.\n\nChaque investisseur dispose de 12 heures pour retirer un engagement. Vous pouvez suivre à tout moment le montant engagé dans l’application.',
     'business.help.raise.unfunded.q':
         'Que se passe-t-il, étape par étape, si ma levée n’est pas entièrement financée ?',
     'business.help.raise.unfunded.a':
@@ -1868,10 +1872,10 @@ const fr: Catalog = {
         'Avant tout engagement. La mensualité correspond au principal plus le rendement total, divisé par le nombre de mois. La première mensualité est due un mois après le versement des fonds, puis chaque mensualité le même jour du mois suivant.\n\nPar exemple, 12 000 000 RWF pour une entreprise Solide sur 6 mois sont au taux de 14,5 %, soit 13 740 000 au total, ou 2 290 000 par mois.',
     'business.help.repay.how.q': 'Comment effectuer un remboursement ?',
     'business.help.repay.how.a':
-        'Gardez le montant de la mensualité dans votre portefeuille Rozine d’entreprise. À 23 h 59 le jour de l’échéance, il est prélevé et réparti automatiquement entre les détenteurs de la note.\n\nAlimentez le portefeuille depuis un compte bancaire ou mobile money au nom de votre entreprise.',
+        'Gardez le montant de la mensualité dans votre portefeuille Rozine d’entreprise. À 23 h 59 le jour de l’échéance, il est prélevé et réparti automatiquement entre les détenteurs du billet de trésorerie.\n\nAlimentez le portefeuille depuis un compte bancaire ou mobile money au nom de votre entreprise.',
     'business.help.repay.early.q': 'Puis-je rembourser par anticipation ?',
     'business.help.repay.early.a':
-        'Oui. Vous pouvez rembourser tout le solde restant à tout moment, et la note prend alors fin.\n\nLe rendement convenu n’est pas réduit : les investisseurs reçoivent exactement les montants encore prévus.',
+        'Oui. Vous pouvez rembourser tout le solde restant à tout moment, et le billet de trésorerie prend alors fin.\n\nLe rendement convenu n’est pas réduit : les investisseurs reçoivent exactement les montants encore prévus.',
     'business.help.repay.late.q':
         'Que se passe-t-il, étape par étape, si je ne peux pas payer une échéance ?',
     'business.help.repay.late.a':
@@ -1879,13 +1883,14 @@ const fr: Catalog = {
     'business.help.reports.monthly.q':
         'Comment fonctionne la vérification mensuelle ?',
     'business.help.reports.monthly.a':
-        'Chaque mois tant que votre note court, vous fournissez les relevés et registres du mois, votre Partenaire d’audit les contrôle en personne dans vos locaux et scelle un rapport publié à vos investisseurs avant le jour de paiement.\n\nVous êtes averti lorsqu’un rapport scellé vous attend.',
-    'business.help.reports.rating.q': 'Comment ma note Rozine est-elle fixée ?',
+        'Chaque mois tant que votre billet de trésorerie court, vous fournissez les relevés et registres du mois, votre Partenaire d’audit les contrôle en personne dans vos locaux et scelle un rapport publié à vos investisseurs avant le jour de paiement.\n\nVous êtes averti lorsqu’un rapport scellé vous attend.',
+    'business.help.reports.rating.q':
+        'Comment ma note interne Rozine est-elle fixée ?',
     'business.help.reports.rating.a':
         'C’est la note interne propre à Rozine, et non une notation de crédit d’une agence de notation agréée. Votre entreprise porte l’une de trois catégories : Solide, Stable ou En difficulté. Elle découle d’une formule publiée appliquée à des faits vérifiés : ancienneté d’activité, rentabilité, régularité du bénéfice et taille. Elle est recalculée à chaque rapport mensuel scellé et publiée à vos détenteurs.\n\nToutes les catégories peuvent lever des fonds, et votre taux suit votre catégorie. Une nouvelle catégorie ne modifie jamais les conditions d’un billet de trésorerie déjà émis.',
     'business.help.reports.dispute.q': 'Et si je conteste un rapport ?',
     'business.help.reports.dispute.a':
-        'Vous disposez de 24 heures après la remise pour contester un rapport scellé, avec un texte justificatif ou jusqu’à cinq pièces. Tant qu’une contestation est ouverte, votre note est suspendue sur le marché.\n\nSi vous ne contestez pas à temps, le rapport est publié.',
+        'Vous disposez de 24 heures après la remise pour contester un rapport scellé, avec un texte justificatif ou jusqu’à cinq pièces. Tant qu’une contestation est ouverte, votre billet de trésorerie est suspendu sur le marché.\n\nSi vous ne contestez pas à temps, le rapport est publié.',
     'business.help.fees.fees.q': 'Quels frais Rozine facture-t-il ?',
     'business.help.fees.fees.a':
         'Des frais de plateforme de 2 % du principal levé, déduits des fonds qui vous sont versés. L’écart de 2 points de Rozine est déjà inclus dans votre taux ; rien d’autre n’est ajouté à vos mensualités. Si une levée n’est pas complète, vous ne payez rien.\n\nChaque montant est affiché en RWF avant votre confirmation. Les retraits ne comportent aucun frais Rozine ; les frais du prestataire sont affichés d’abord.',
@@ -1895,11 +1900,11 @@ const fr: Catalog = {
         'Dès que votre levée atteint 100 % et que le délai de réflexion de 12 heures de chaque investisseur est écoulé, les fonds, moins les frais de plateforme de 2 %, sont versés à votre entreprise et votre échéancier commence.\n\nVous êtes averti lorsque les fonds sont envoyés et pouvez les retirer vers un compte vérifié au nom de votre entreprise.',
     'business.help.investors.who.q': 'Qui finance ma levée ?',
     'business.help.investors.who.a':
-        'Des investisseurs vérifiés sur Rozine, chacun détenant des parts de 5 000 RWF de votre note.\n\nVous ne traitez pas avec eux un par un : Rozine répartit chaque paiement entre eux et leur publie vos rapports scellés.',
+        'Des investisseurs vérifiés sur Rozine, chacun détenant une partie de votre billet de trésorerie, à partir d’un montant minimum d’investissement de 5 000 RWF.\n\nVous ne traitez pas avec eux un par un : Rozine répartit chaque paiement entre eux et leur publie vos rapports scellés.',
     'business.help.investors.secondary.q':
         'Le marché secondaire me concerne-t-il ?',
     'business.help.investors.secondary.a':
-        'Les investisseurs peuvent se revendre des parts de votre note. Cela ne change jamais ce que vous devez ni quand.\n\nTant que votre note est en retard, en défaut ou contestée, ses parts ne peuvent pas être échangées.',
+        'Les investisseurs peuvent se revendre leurs avoirs dans votre billet de trésorerie. Cela ne change jamais ce que vous devez ni quand.\n\nTant que votre billet de trésorerie est en retard, en défaut ou contesté, il ne peut pas être échangé.',
     'business.help.account.team.q': 'Qui peut agir pour mon entreprise ?',
     'business.help.account.team.a':
         'Profil > Autorisations et rôles indique chaque personne de votre compte et ce qu’elle peut faire.\n\nAjoutez une application d’authentification dans le Centre de sécurité pour qu’un code soit demandé à chaque connexion.',
@@ -1994,7 +1999,7 @@ const fr: Catalog = {
     'admin.market.state.off':
         "La revente est désactivée. Suspensions et annulations sont refusées tant qu'elle n'est pas activée.",
     'admin.market.halt_market': 'Suspendre tout le marché',
-    'admin.market.halt_note': 'Suspendre la note',
+    'admin.market.halt_note': 'Suspendre le billet de trésorerie',
     'admin.market.halt_note_label': 'Suspendre la revente de {note}',
     'admin.market.lift': 'Lever la suspension',
     'admin.market.lift_label': 'Lever la suspension de {scope}',
@@ -2009,11 +2014,12 @@ const fr: Catalog = {
     'admin.market.listings.empty': 'Aucune annonce ouverte.',
     'admin.market.state.simulated':
         "La revente fonctionne dans la simulation monétaire de staging. Une suspension annule chaque annonce ouverte qu'elle couvre et libère les réservations. Les personnes concernées reçoivent le motif dans l'application et par e-mail.",
-    'admin.market.notes.title': 'Titres émis',
-    'admin.market.notes.table': 'Titres émis',
+    'admin.market.notes.title': 'Billets de trésorerie émis',
+    'admin.market.notes.table': 'Billets de trésorerie émis',
     'admin.market.notes.explain':
-        "Suspendre la revente d'un titre, qu'il ait ou non une annonce ouverte.",
-    'admin.market.notes.empty': "Aucun titre n'a encore été émis.",
+        "Suspendre la revente d'un billet de trésorerie, qu'il ait ou non une annonce ouverte.",
+    'admin.market.notes.empty':
+        "Aucun billet de trésorerie n'a encore été émis.",
     'admin.market.notes.halted': 'Suspendu',
     'admin.market.activity.label': 'Activité des échanges par jour',
     'admin.market.activity.day': {
@@ -2035,7 +2041,7 @@ const fr: Catalog = {
     'admin.market.col.scope': 'Couvre',
     'admin.market.col.reason': 'Motif',
     'admin.market.col.halted_at': 'Suspendu',
-    'admin.market.col.note': 'Note',
+    'admin.market.col.note': 'Billet de trésorerie',
     'admin.market.col.units': 'Unités restantes',
     'admin.market.col.price': 'Prix par unité',
     'admin.market.col.expires_at': 'Expire',
@@ -2049,8 +2055,8 @@ const fr: Catalog = {
     'admin.market.stage.halt_market.cta': 'Suspendre le marché',
     'admin.market.stage.halt_note.title': 'Suspendre la revente de {note}',
     'admin.market.stage.halt_note.body':
-        'Chaque annonce ouverte sur cette note est annulée définitivement et ses réservations libérées. Le reste du marché continue.',
-    'admin.market.stage.halt_note.cta': 'Suspendre la note',
+        'Chaque annonce ouverte sur ce billet de trésorerie est annulée définitivement et ses réservations libérées. Le reste du marché continue.',
+    'admin.market.stage.halt_note.cta': 'Suspendre le billet de trésorerie',
     'admin.market.stage.lift.title': 'Lever la suspension de {scope}',
     'admin.market.stage.lift.body':
         'Les échanges peuvent reprendre. Les annonces annulées par la suspension le restent.',
@@ -2066,11 +2072,12 @@ const fr: Catalog = {
     'admin.nav.group.people': 'Personnes',
     'admin.nav.group.money': 'Argent et marchés',
     'admin.nav.group.platform': 'Plateforme',
-    'admin.nav.notes': 'Notes',
-    'admin.section.notes.title': 'Notes',
-    'admin.section.notes.subtitle': 'Toutes les notes émises sur Rozine',
+    'admin.nav.notes': 'Billets de trésorerie',
+    'admin.section.notes.title': 'Billets de trésorerie',
+    'admin.section.notes.subtitle':
+        'Tous les billets de trésorerie émis sur Rozine',
     'admin.section.notes.search':
-        'Rechercher une note par entreprise ou identifiant…',
+        'Rechercher un billet de trésorerie par entreprise ou identifiant…',
     'admin.nav.market_balance': 'Équilibre du marché',
     'admin.section.market_balance.title': 'Équilibre du marché',
     'admin.section.market_balance.subtitle':
@@ -2185,17 +2192,17 @@ const fr: Catalog = {
     'admin.section.primary_market.title': 'Suivi du marché primaire',
     'admin.section.primary_market.subtitle': 'Supervision des levées en cours',
     'admin.section.primary_market.search':
-        'Rechercher une levée par entreprise ou note…',
+        'Rechercher une levée par entreprise ou billet de trésorerie…',
     'admin.nav.secondary_market': 'Marché secondaire',
     'admin.section.secondary_market.title': 'Suivi du marché secondaire',
     'admin.section.secondary_market.subtitle': 'Surveillance des négociations',
     'admin.section.secondary_market.search':
-        'Rechercher un ordre par note ou investisseur…',
+        'Rechercher un ordre par billet de trésorerie ou investisseur…',
     'admin.nav.risk': 'Centre des risques',
     'admin.section.risk.title': 'Centre des risques',
     'admin.section.risk.subtitle': 'Gestion des risques de toute la plateforme',
     'admin.section.risk.search':
-        'Rechercher une note en difficulté par entreprise…',
+        'Rechercher un billet de trésorerie en difficulté par entreprise…',
     'admin.nav.compliance': 'Conformité',
     'admin.section.compliance.title': 'Tableau de bord de conformité',
     'admin.section.compliance.subtitle':
@@ -2217,7 +2224,7 @@ const fr: Catalog = {
     'admin.section.deferrals.subtitle':
         "Demandes de report d'une date de remboursement",
     'admin.section.deferrals.search':
-        'Rechercher un report par entreprise ou note…',
+        'Rechercher un report par entreprise ou billet de trésorerie…',
     'admin.nav.plus': 'Rozine Plus',
     'admin.section.plus.title': 'Rozine Plus',
     'admin.section.plus.subtitle': 'Les abonnements et leurs ordres permanents',
@@ -2266,7 +2273,7 @@ const fr: Catalog = {
         'Avantages utilisés dans les 2 h suivant une alerte',
     'admin.map_perks.alerts_on': 'Investisseurs avec alertes activées',
     'admin.map_perks.alerts_on_sub':
-        '{on} sur {investors} investisseurs détenant une note',
+        '{on} sur {investors} investisseurs détenant un billet de trésorerie',
     'admin.map_perks.offering': 'Entreprises offrant un avantage',
     'admin.map_perks.paused': 'Avantages suspendus ce mois-ci',
     'admin.map_perks.ended': 'Avantages terminés',
@@ -2402,7 +2409,7 @@ const fr: Catalog = {
     'admin.sandbox_measures.measure.withdrawal_complaints_upheld':
         'Plaintes fondées : engagement non retirable à temps',
     'admin.sandbox_measures.measure.resale_fill':
-        'Délai médian de revente, notes Strong et Stable',
+        'Délai médian de revente, billets de trésorerie Strong et Stable',
     'admin.sandbox_measures.measure.prospectus_corrections':
         'Prospectus nécessitant une correction des chiffres d’origine',
     'admin.sandbox_measures.measure.retail_concentration':
@@ -2410,7 +2417,7 @@ const fr: Catalog = {
     'admin.sandbox_measures.measure.label_kept':
         'Entreprises qui gardent ou améliorent leur label',
     'admin.sandbox_measures.measure.above_capacity':
-        'Notes émises au-delà de la capacité vérifiée',
+        'Billets de trésorerie émis au-delà de la capacité vérifiée',
     'admin.sandbox_measures.measure.cpa_on_time':
         'Vérifications mensuelles CPA à temps',
     'admin.sandbox_measures.measure.reconciliation_variance':
@@ -2418,13 +2425,13 @@ const fr: Catalog = {
     'admin.sandbox_measures.measure.complaints_48h':
         'Plaintes résolues sous 48 heures',
     'admin.sandbox_measures.reason.no_completed_payouts':
-        'Mesuré dès que les versements aux investisseurs sont enregistrés sur des notes terminées.',
+        'Mesuré dès que les versements aux investisseurs sont enregistrés sur des billets de trésorerie terminés.',
     'admin.sandbox_measures.reason.complaints_have_no_topic':
         'Les plaintes n’enregistrent pas encore de sujet, elles ne peuvent donc pas être comptées.',
     'admin.sandbox_measures.reason.no_label_history':
         'Mesuré dès que les entreprises ont une deuxième notation à comparer.',
     'admin.sandbox_measures.reason.checked_at_signing':
-        'La signature refuse une note au-delà de la capacité vérifiée ; pas encore comptée à part.',
+        'La signature refuse un billet de trésorerie au-delà de la capacité vérifiée ; pas encore compté à part.',
     'admin.sandbox_measures.reason.no_monthly_due_dates':
         'Les échéances des vérifications mensuelles ne sont pas encore enregistrées.',
     'admin.sandbox_measures.trend_first': 'Première semaine',
@@ -2435,7 +2442,7 @@ const fr: Catalog = {
     'admin.sandbox_measures.reason.no_disbursement':
         'Aucune levée versée ces 12 dernières semaines.',
     'admin.sandbox_measures.reason.no_on_time_note':
-        'Aucune entreprise n’a encore remboursé un titre à temps.',
+        'Aucune entreprise n’a encore remboursé un billet de trésorerie à temps.',
     'admin.sandbox_measures.reason.no_investment':
         'Aucun investisseur n’a encore fait de premier investissement.',
     'admin.sandbox_measures.reason.no_commitment':
@@ -2443,13 +2450,13 @@ const fr: Catalog = {
     'admin.sandbox_measures.reason.no_investor_3_months':
         'Aucun investisseur n’a encore l’investissement automatique depuis 3 mois.',
     'admin.sandbox_measures.reason.no_loan_book':
-        'Aucun titre n’est encore en remboursement.',
+        'Aucun billet de trésorerie n’est encore en remboursement.',
     'admin.sandbox_measures.reason.no_resale':
         'Aucune annonce de revente Strong ou Stable vendue ces 12 dernières semaines.',
     'admin.sandbox_measures.reason.no_signed_prospectus':
         'Aucun prospectus n’a encore été signé.',
     'admin.sandbox_measures.reason.no_investor_6_months':
-        'Aucun investisseur particulier ne détient encore de titres depuis 6 mois.',
+        'Aucun investisseur particulier ne détient encore de billets de trésorerie depuis 6 mois.',
     'admin.sandbox_measures.reason.no_reconciled_day':
         'Aucune journée rapprochée : les comptes ne sont pas encore déclarés.',
     'admin.sandbox_measures.reason.no_complaint_due':
@@ -2466,7 +2473,7 @@ const fr: Catalog = {
         "Comment la plateforme décide : dimensionnement, refinancement, file d'attente, planchers partenaires, répartition CPA et courbes de pertes",
     'admin.section.engines.search': 'Rechercher un paramètre…',
     'admin.design.tabs': 'Vues : {section}',
-    'admin.design.col.note': 'Note',
+    'admin.design.col.note': 'Billet de trésorerie',
     'admin.design.col.issuer': 'Émetteur',
     'admin.design.col.state': 'État',
     'admin.design.col.yield': 'Rendement',
@@ -2560,7 +2567,7 @@ const fr: Catalog = {
     'admin.design.col.signal': 'Signal',
     'admin.design.col.reading': 'Mesure',
     'admin.design.col.recommendation': 'Recommandation',
-    'admin.design.notes.kpi.total': 'Total des notes',
+    'admin.design.notes.kpi.total': 'Total des billets de trésorerie',
     'admin.design.notes.kpi.live': 'Levées en cours',
     'admin.design.notes.kpi.repaying': 'En remboursement',
     'admin.design.notes.kpi.raised': 'Capital émis',
@@ -2569,8 +2576,9 @@ const fr: Catalog = {
     'admin.design.notes.tab.repaying': 'En remboursement',
     'admin.design.notes.tab.matured': 'Échues',
     'admin.design.notes.tab.failed': 'Échouées',
-    'admin.design.notes.notes.title': 'Notes',
-    'admin.design.notes.notes.empty': 'Aucune note à afficher pour le moment.',
+    'admin.design.notes.notes.title': 'Billets de trésorerie',
+    'admin.design.notes.notes.empty':
+        'Aucun billet de trésorerie à afficher pour le moment.',
     'admin.design.primary_market.kpi.active': 'Levées actives',
     'admin.design.primary_market.kpi.active.sub': 'En cours',
     'admin.design.primary_market.kpi.in_flight': 'Levé par les levées actives',
@@ -2591,25 +2599,26 @@ const fr: Catalog = {
     'admin.design.secondary_market.kpi.orders.sub': 'Dans le carnet',
     'admin.design.secondary_market.kpi.trades': 'Total des transactions',
     'admin.design.secondary_market.kpi.trades.sub': 'Depuis le début',
-    'admin.design.secondary_market.kpi.tradable': 'Notes émises',
+    'admin.design.secondary_market.kpi.tradable': 'Billets de trésorerie émis',
     'admin.design.secondary_market.kpi.tradable.sub':
         'Émises aux investisseurs, tout état',
     'admin.design.secondary_market.activity.title': 'Activité de négociation',
     'admin.design.secondary_market.activity.empty':
         'Aucune transaction à représenter pour le moment.',
-    'admin.design.secondary_market.market.title': 'Marché par note',
+    'admin.design.secondary_market.market.title':
+        'Marché par billet de trésorerie',
     'admin.design.secondary_market.market.sub':
         'Ordres de vente ouverts, prix moyen demandé par rapport au pair et volume sur 30 jours.',
     'admin.design.secondary_market.market.empty':
         'Aucun ordre ouvert à afficher pour le moment.',
     'admin.design.risk.kpi.exposure': 'Exposition au risque',
     'admin.design.risk.kpi.late': 'Retards de paiement',
-    'admin.design.risk.kpi.distressed': 'Notes en difficulté',
+    'admin.design.risk.kpi.distressed': 'Billets de trésorerie en difficulté',
     'admin.design.risk.kpi.default_probability': 'Prob. moyenne de défaut',
     'admin.design.risk.distressed.title':
-        'Notes en difficulté · alerte précoce',
+        'Billets de trésorerie en difficulté · alerte précoce',
     'admin.design.risk.distressed.empty':
-        'Aucune note en difficulté à afficher pour le moment.',
+        'Aucun billet de trésorerie en difficulté à afficher pour le moment.',
     'admin.design.reports.kpi.published': 'Audités et publiés',
     'admin.design.reports.kpi.awaiting': "En attente d'audit",
     'admin.design.reports.kpi.breached': 'SLA dépassé',
@@ -2735,7 +2744,7 @@ const fr: Catalog = {
     'admin.design.finance.partner_pay.title':
         'Rémunération des partenaires d’audit',
     'admin.design.finance.partner_pay.sub':
-        'Chaque partenaire gagne 40 % des frais de plateforme sur les notes qu’il vérifie. Les paiements ne fonctionnent pas encore, donc tout ce qui est crédité reste dû. Une suspension retient la rémunération d’un partenaire jusqu’à ce que la Trésorerie la lève.',
+        'Chaque partenaire gagne 40 % des frais de plateforme sur les billets de trésorerie qu’il vérifie. Les paiements ne fonctionnent pas encore, donc tout ce qui est crédité reste dû. Une suspension retient la rémunération d’un partenaire jusqu’à ce que la Trésorerie la lève.',
     'admin.design.finance.partner_pay.empty':
         'Aucun partenaire d’audit n’a encore été crédité.',
     'admin.design.messaging.tab.automations': 'Automatisations',
@@ -2861,7 +2870,7 @@ const fr: Catalog = {
     'admin.messaging.trigger.primary.commitment_confirmed':
         'L’investisseur confirme un achat',
     'admin.messaging.trigger.primary.holding_issued':
-        'Des titres sont émis pour l’investisseur',
+        'Des billets de trésorerie sont émis pour l’investisseur',
     'admin.messaging.trigger.security.password_changed':
         'Le mot de passe est modifié',
     'admin.messaging.trigger.security.payout_account_linked':
@@ -2873,7 +2882,7 @@ const fr: Catalog = {
     'admin.messaging.trigger.business.deposit_received':
         'Le prestataire confirme un dépôt de l’entreprise',
     'admin.messaging.trigger.business.application_approved':
-        'Une demande de note est approuvée',
+        'Une demande de billet de trésorerie est approuvée',
     'admin.messaging.trigger.business.application_closed':
         'Une demande soumise ne peut plus être approuvée et se clôture',
     'admin.messaging.trigger.business.raise_expired':
@@ -2905,7 +2914,7 @@ const fr: Catalog = {
     'admin.messaging.trigger.business.report_review_closing':
         'La fenêtre pour contester un rapport se ferme',
     'admin.messaging.trigger.business.reporting_window_open':
-        'Un audit mensuel s’ouvre pour une entreprise ayant une note active',
+        'Un audit mensuel s’ouvre pour une entreprise ayant un billet de trésorerie actif',
     'admin.messaging.trigger.business.readiness_stage_changed':
         'Une entreprise change d’étape de préparation',
     'admin.messaging.trigger.business.readiness_requirement_due':
@@ -3113,7 +3122,7 @@ const fr: Catalog = {
     'admin.section.today.subtitle':
         "La santé de la plateforme en un coup d'œil",
     'admin.section.today.search':
-        'Rechercher entreprises, titres, investisseurs…',
+        'Rechercher entreprises, billets de trésorerie, investisseurs…',
     'admin.section.applications.title': 'File des demandes',
     'admin.section.applications.subtitle':
         'Examiner et souscrire les nouvelles demandes de RNP',
@@ -3122,7 +3131,7 @@ const fr: Catalog = {
     'admin.section.disbursements.subtitle':
         'Levées approuvées en attente de versement. Au-delà du seuil, deux personnes différentes doivent approuver chaque versement.',
     'admin.section.disbursements.search':
-        'Rechercher par entreprise, titre ou référence…',
+        'Rechercher par entreprise, billet de trésorerie ou référence…',
     'admin.section.businesses.title': 'Annuaire des entreprises',
     'admin.section.businesses.subtitle':
         'Toutes les entreprises vérifiées de la plateforme',
@@ -3195,7 +3204,7 @@ const fr: Catalog = {
     'settings.close.blocker.INVESTOR_COMMITMENTS':
         'Vous avez de l’argent engagé dans une levée qui n’est pas encore clôturée.',
     'settings.close.blocker.INVESTOR_HOLDINGS':
-        'Vous détenez encore des titres en cours de remboursement. Vendez-les sur le marché ou attendez leur remboursement.',
+        'Vous détenez encore des billets de trésorerie en cours de remboursement. Vendez-les sur le marché ou attendez leur remboursement.',
     'settings.close.blocker.INVESTOR_MARKET_ORDERS':
         'Vous avez une annonce ou un achat ouvert sur le marché. Annulez-le ou terminez-le d’abord.',
     'settings.close.blocker.BUSINESS_LIVE_RAISE':
@@ -3562,7 +3571,7 @@ const fr: Catalog = {
     'admin.policy.min_revenue': "Chiffre d'affaires annuel min.",
     'admin.policy.min_statement_years': 'Années de relevés min.',
     'admin.policy.rdb_certificate': 'Certificat RDB',
-    'admin.policy.max_notes': 'Titres max. / entreprise',
+    'admin.policy.max_notes': 'Billets de trésorerie actifs max. / entreprise',
     'admin.policy.platform_fee': 'Frais de plateforme · au décaissement',
     'admin.policy.cpa_share': 'Part du CPA — Kigali',
     'admin.policy.listing_fee': 'Frais de mise en ligne',
@@ -3593,7 +3602,7 @@ const fr: Catalog = {
     'admin.policy.miss_grace': 'Délai de grâce',
     'admin.policy.default_at': 'Défaut',
     'admin.policy.auto_freeze': 'Gel automatique en cas de défaut',
-    'admin.policy.min_investment': 'Investissement minimal · une part',
+    'admin.policy.min_investment': "Montant minimum d'investissement",
     'admin.policy.raise_days': 'Durée de la levée · jours',
     'admin.policy.resale_listing_days':
         "Durée d'une annonce de revente · jours",
@@ -3629,9 +3638,9 @@ const fr: Catalog = {
     'admin.policy.hint.earnings_fee':
         "Supprimés par la BRS v4.1. Les investisseurs ne paient aucuns frais ; Rozine perçoit l'écart de 2 points entre le taux de l'entreprise et celui de l'investisseur.",
     'admin.policy.hint.cpa_earnings_share':
-        "Part de l'écart de 2 points versée au partenaire d'audit qui a vérifié la note, à chaque remboursement reversé.",
+        "Part de l'écart de 2 points versée au partenaire d'audit qui a vérifié le billet de trésorerie, à chaque remboursement reversé.",
     'admin.policy.hint.resale_fee':
-        "Facturés au vendeur quand une note est revendue avant l'échéance.",
+        "Facturés au vendeur quand un billet de trésorerie est revendu avant l'échéance.",
     'admin.policy.hint.listing_fee':
         "Facturés à l'entreprise pour publier une levée.",
     'admin.policy.hint.repayment_fee':
@@ -3649,18 +3658,21 @@ const fr: Catalog = {
     'admin.policy.hint.audit_routing':
         'DSCR le plus bas admis. En dessous, la demande est refusée.',
     'admin.policy.hint.min_rate':
-        "Taux fixe le plus bas d'une note, tout compris.",
+        "Taux fixe le plus bas d'un billet de trésorerie, tout compris.",
     'admin.policy.hint.max_rate':
-        "Taux fixe le plus haut d'une note, tout compris.",
-    'admin.policy.hint.note_unit_price': "Prix d'une seule note Rozine.",
-    'admin.policy.hint.min_term': "Durée la plus courte d'une note.",
-    'admin.policy.hint.max_term': "Durée la plus longue d'une note.",
+        "Taux fixe le plus haut d'un billet de trésorerie, tout compris.",
+    'admin.policy.hint.note_unit_price':
+        "Le plus petit montant qu'un investisseur peut placer dans un billet de trésorerie ; les montants supérieurs augmentent par paliers égaux.",
+    'admin.policy.hint.min_term':
+        "Durée la plus courte d'un billet de trésorerie.",
+    'admin.policy.hint.max_term':
+        "Durée la plus longue d'un billet de trésorerie.",
     'admin.policy.hint.min_principal':
         "Plus petite levée qu'une entreprise peut demander.",
     'admin.policy.hint.max_principal':
         "Plus grande levée qu'une entreprise peut demander.",
     'admin.policy.hint.min_rating':
-        'Note Rozine la plus basse autorisée à lever.',
+        'Note interne Rozine la plus basse autorisée à lever.',
     'admin.policy.hint.revenue_cap':
         "Plus grande levée, en part du chiffre d'affaires annuel vérifié.",
     'admin.policy.hint.registration_countries':
@@ -3676,7 +3688,7 @@ const fr: Catalog = {
     'admin.policy.hint.rdb_certificate':
         "L'entreprise doit fournir un certificat RDB valide.",
     'admin.policy.hint.max_notes':
-        "Notes en cours ou en remboursement qu'une entreprise peut avoir à la fois.",
+        "Billets de trésorerie en cours ou en remboursement qu'une entreprise peut avoir à la fois.",
     'admin.policy.hint.residency': "Où l'investisseur doit résider.",
     'admin.policy.hint.minimum_age': "Âge minimum d'un investisseur.",
     'admin.policy.hint.min_investment': 'Plus petit investissement autorisé.',
@@ -3722,12 +3734,12 @@ const fr: Catalog = {
     'admin.policy.hint.sandbox_principal':
         "Principal en cours maximal dans la sandbox. Une levée qui le dépasserait ne peut pas ouvrir. À baisser seulement avec l'accord de la CMA ; les fondateurs approuvent.",
     'admin.policy.hint.rate_band':
-        "Fourchette de taux fixe d'une note, tout compris.",
+        "Fourchette de taux fixe d'un billet de trésorerie, tout compris.",
     'admin.policy.hint.dual_control_threshold':
         'À partir de ce montant, un second approbateur est requis.',
     'admin.policy.min_rate': 'Taux minimum · fixe',
     'admin.policy.max_rate': 'Taux maximum · fixe',
-    'admin.policy.note_unit_price': 'Prix unitaire de la note',
+    'admin.policy.note_unit_price': "Montant minimum d'investissement",
     'admin.policy.min_term': 'Durée minimale · mois',
     'admin.policy.max_term': 'Durée maximale · mois',
     'admin.policy.registration_countries': "Pays d'immatriculation autorisés",
@@ -3809,12 +3821,12 @@ const fr: Catalog = {
     'admin.today.command.policies': 'Politiques',
     'admin.today.kpi.capital_raised': 'Capital émis',
     'admin.today.kpi.capital_raised_trend':
-        'Titres versés uniquement, hors levées financées en attente de versement',
+        'Billets de trésorerie versés uniquement, hors levées financées en attente de versement',
     'admin.today.kpi.active_businesses': 'Entreprises actives',
     'admin.today.kpi.active_businesses_trend': 'Sur la plateforme',
     'admin.today.kpi.verified_investors': 'Investisseurs vérifiés',
     'admin.today.kpi.verified_investors_trend': 'KYC validé',
-    'admin.today.kpi.outstanding_notes': 'Titres ouverts',
+    'admin.today.kpi.outstanding_notes': 'Billets de trésorerie ouverts',
     'admin.today.kpi.outstanding_notes_trend':
         'En ligne · financement · remboursement',
     'admin.today.kpi.treasury_position': 'Position de trésorerie',
@@ -3822,14 +3834,17 @@ const fr: Catalog = {
         'Frais encaissés, moins les versements',
     'admin.today.kpi.treasury_negative': "Plus versé qu'encaissé",
     'admin.today.kpi.default_rate': 'Taux de défaut',
-    'admin.today.kpi.default_rate_trend': '{failed} sur {total} titres',
+    'admin.today.kpi.default_rate_trend':
+        '{failed} sur {total} billets de trésorerie',
     'admin.today.kpi.secondary_volume': 'Volume secondaire du jour',
     'admin.today.kpi.secondary_volume_trend': "D'investisseur à investisseur",
     'admin.today.kpi.not_tracked': 'Pas encore suivi',
     'admin.today.attention.applications_pending': 'Demandes en attente',
     'admin.today.attention.kyc_awaiting': "KYC en attente d'examen",
-    'admin.today.attention.notes_late': 'Titres en retard de paiement',
-    'admin.today.attention.notes_default_risk': 'Titres à risque de défaut',
+    'admin.today.attention.notes_late':
+        'Billets de trésorerie en retard de paiement',
+    'admin.today.attention.notes_default_risk':
+        'Billets de trésorerie à risque de défaut',
     'admin.today.attention.frozen_accounts': 'Comptes gelés',
     'admin.today.par30_alert':
         'Le PAR30 est de {percent} %, au niveau ou au-dessus de l’alerte interne de {threshold} %. Chaque utilisateur de la console reçoit un e-mail par jour jusqu’à ce qu’il repasse en dessous. L’objectif du bac à sable est sous {target} %.',
@@ -3880,8 +3895,8 @@ const fr: Catalog = {
     'admin.today.capital.grain.hour': 'heure',
     'admin.today.health.title': 'Santé du portefeuille',
     'admin.today.health.caption':
-        '{count} titres émis, selon leur dernier rapport mensuel',
-    'admin.today.health.donut': '{pct} % des titres sains',
+        '{count} billets de trésorerie émis, selon leur dernier rapport mensuel',
+    'admin.today.health.donut': '{pct} % des billets de trésorerie sains',
     'admin.today.health.healthy_caption': 'sains',
     'admin.today.health.healthy': 'Sain',
     'admin.today.health.watch': 'Sous surveillance',
@@ -3896,8 +3911,9 @@ const fr: Catalog = {
     'admin.today.untracked': 'Pas encore suivi dans la console.',
     'admin.today.capital.empty': 'Aucun capital levé sur cette période.',
     'admin.today.activity.see_all': "Voir toute l'activité dans le grand livre",
-    'admin.today.lifecycle.title': 'Cycle de vie des titres',
-    'admin.today.lifecycle.caption': 'Où se trouve chaque titre en ce moment',
+    'admin.today.lifecycle.title': 'Cycle de vie des billets de trésorerie',
+    'admin.today.lifecycle.caption':
+        'Où se trouve chaque billet de trésorerie en ce moment',
     'admin.today.lifecycle.submitted': 'Soumis',
     'admin.today.lifecycle.live': 'En ligne',
     'admin.today.lifecycle.funded': 'Financé',
@@ -3913,21 +3929,23 @@ const fr: Catalog = {
     'admin.today.sectors.title': 'Exposition sectorielle',
     'admin.today.sectors.about': "À propos de l'exposition sectorielle",
     'admin.today.sectors.tip':
-        'Capital des titres ouverts par secteur : levées en cours (montant engagé), levées financées et titres en remboursement. Le rouge signale au moins un titre sous surveillance ou en difficulté.',
+        'Capital des billets de trésorerie ouverts par secteur : levées en cours (montant engagé), levées financées et billets de trésorerie en remboursement. Le rouge signale au moins un billet de trésorerie sous surveillance ou en difficulté.',
     'admin.today.sectors.notes': {
-        one: '{count} titre',
-        other: '{count} titres',
+        one: '{count} billet de trésorerie',
+        other: '{count} billets de trésorerie',
     },
-    'admin.today.sectors.empty': 'Aucun titre en cours pour le moment.',
+    'admin.today.sectors.empty':
+        'Aucun billet de trésorerie ouvert pour le moment.',
     'admin.today.health.empty':
-        'Aucun titre en cours de remboursement pour le moment.',
+        'Aucun billet de trésorerie en cours de remboursement pour le moment.',
     'admin.today.treasury.title': 'Aperçu de la trésorerie',
     'admin.today.treasury.invested': 'Capital investi (primaire)',
     'admin.today.treasury.disbursed': 'Versé aux entreprises',
     'admin.today.treasury.platform_net': 'Position nette de la plateforme',
     'admin.today.treasury.paid_to_investors': 'Versé aux investisseurs',
     'admin.today.collections.title': 'Recouvrements',
-    'admin.today.collections.caption': '{count} titres en remboursement',
+    'admin.today.collections.caption':
+        '{count} billets de trésorerie en remboursement',
     'admin.today.collections.outstanding': 'Encours',
     'admin.today.collections.next_due': 'Prochaines échéances',
     'admin.today.collections.on_track': 'Dans les temps',
@@ -3944,7 +3962,7 @@ const fr: Catalog = {
     'admin.applications.tab.rejected': 'Refusées',
     'admin.applications.tab.closed': 'Clôturées',
     'admin.applications.table': 'Demandes',
-    'admin.applications.col.business': 'Entreprise · Titre',
+    'admin.applications.col.business': 'Entreprise · Billet de trésorerie',
     'admin.applications.col.sector': 'Secteur',
     'admin.applications.col.requested': 'Demandé',
     'admin.applications.col.capacity': 'Capacité utilisée',
@@ -4001,7 +4019,7 @@ const fr: Catalog = {
     'admin.review.audit.pending_body':
         "L'approbation se débloque quand le partenaire d'audit scelle l'audit. Rien ne peut être admis avant.",
     'admin.review.requested': 'Demandé',
-    'admin.review.rating': 'Notation Rozine',
+    'admin.review.rating': 'Note interne Rozine',
     'admin.review.rating_score': '· {score} / 5',
     'admin.review.term': 'Durée',
     'admin.review.term_months': '{count} mois',
@@ -4019,7 +4037,7 @@ const fr: Catalog = {
     'admin.review.capacity_approved': 'Capacité approuvée {amount}',
     'admin.review.capacity_other': '{amount} d’autres prêts',
     'admin.review.capacity_existing':
-        '{count} titres actifs · {amount} en cours',
+        '{count} billets de trésorerie actifs · {amount} en cours',
     'admin.review.factors_title': 'Détail de la notation',
     'admin.review.factors_caption': 'Du moteur de souscription · lecture seule',
     'admin.review.factor.repayment_history': 'Historique de remboursement',
@@ -4035,14 +4053,15 @@ const fr: Catalog = {
     'admin.review.business_profile': "Voir le profil complet de l'entreprise →",
     'admin.review.trail': 'Historique des décisions',
     'admin.review.trail_empty': 'Aucune décision enregistrée.',
-    'admin.review.approve': 'Approuver et créer le titre',
+    'admin.review.approve': 'Approuver et créer le billet de trésorerie',
     'admin.review.reject': 'Refuser',
     'admin.review.take': 'Prendre en examen',
     'admin.review.info': 'Demander des informations',
     'admin.review.escalate': 'Escalader',
-    'admin.review.stage.approve.title': 'Approuver et créer le titre',
+    'admin.review.stage.approve.title':
+        'Approuver et créer le billet de trésorerie',
     'admin.review.stage.approve.body':
-        "Cela crée un titre de {amount} à {rate} % fixe sur {term} mois et le publie aux investisseurs. L'entreprise sera avertie.",
+        "Cela crée un billet de trésorerie de {amount} à {rate} % fixe sur {term} mois et le publie aux investisseurs. L'entreprise sera avertie.",
     'admin.review.stage.approve.cta': "Confirmer l'approbation",
     'admin.review.stage.approve.placeholder':
         'ex. Preuves complètes ; DSCR et capacité conformes à la politique.',
@@ -4075,7 +4094,7 @@ const fr: Catalog = {
     'admin.disbursements.title': 'Décaissements',
     'admin.disbursements.table': 'Décaissements',
     'admin.disbursements.col.reference': 'Réf. versement',
-    'admin.disbursements.col.note': 'Titre',
+    'admin.disbursements.col.note': 'Billet de trésorerie',
     'admin.disbursements.col.recipient': 'Bénéficiaire',
     'admin.disbursements.col.amount': 'Montant',
     'admin.disbursements.net': '{amount} versés à l’entreprise',
@@ -4237,7 +4256,7 @@ const fr: Catalog = {
     'admin.parties.select.sort': 'Trier',
     'admin.parties.stats.total_businesses': 'Entreprises au total',
     'admin.parties.stats.avg_rating': 'Notation moyenne',
-    'admin.parties.stats.active_notes': 'Titres actifs',
+    'admin.parties.stats.active_notes': 'Billets de trésorerie actifs',
     'admin.parties.stats.capital_raised': 'Capital financé',
     'admin.parties.stats.total_investors': 'Investisseurs au total',
     'admin.parties.stats.kyc_verified': 'KYC vérifié',
@@ -4275,7 +4294,7 @@ const fr: Catalog = {
     'admin.parties.col.business': 'Entreprise',
     'admin.parties.col.rating': 'Notation',
     'admin.parties.name_pending': 'Nom en attente',
-    'admin.parties.col.active_notes': 'Titres actifs',
+    'admin.parties.col.active_notes': 'Billets de trésorerie actifs',
     'admin.parties.col.investors': 'Financeurs initiaux',
     'admin.parties.col.raised': 'Financé',
     'admin.parties.col.capacity': 'Capacité utilisée',
@@ -4439,13 +4458,13 @@ const fr: Catalog = {
     'admin.features.name.concurrent_raises':
         'Plusieurs levées ouvertes à la fois',
     'admin.features.name.final_month_raise':
-        "Nouvelle levée pendant le dernier mois d'un titre",
+        "Nouvelle levée pendant le dernier mois d'un billet de trésorerie",
     'admin.features.on.platform_fee':
         "Une levée est versée avec les frais de plateforme de 2 %, dont 40 % pour l'Audit Partner.",
     'admin.features.off.platform_fee':
         "Une levée est versée sans frais de plateforme : l'entreprise reçoit tout le montant levé.",
     'admin.features.on.resale_market':
-        'Les investisseurs peuvent mettre en vente et acheter des titres sur le marché de revente.',
+        'Les investisseurs peuvent mettre en vente et acheter des billets de trésorerie sur le marché de revente.',
     'admin.features.off.resale_market':
         "Aucune mise en vente ni aucun achat en revente, y compris sur la simulation d'argent de l'environnement de test.",
     'admin.features.on.automatic_investing':
@@ -4457,9 +4476,9 @@ const fr: Catalog = {
     'admin.features.off.concurrent_raises':
         "Une levée ne peut pas être publiée tant qu'une autre levée sur Rozine reçoit encore des investissements.",
     'admin.features.on.final_month_raise':
-        'Une entreprise qui a remboursé à temps peut lancer sa levée suivante pendant le dernier mois de son titre.',
+        'Une entreprise qui a remboursé à temps peut lancer sa levée suivante pendant le dernier mois de son billet de trésorerie.',
     'admin.features.off.final_month_raise':
-        'Une entreprise attend que son titre précédent soit entièrement remboursé avant de lancer une nouvelle levée.',
+        'Une entreprise attend que son billet de trésorerie précédent soit entièrement remboursé avant de lancer une nouvelle levée.',
     'admin.features.state.on': 'Activée',
     'admin.features.state.off': 'Désactivée',
     'admin.features.changed_by': 'Modifié par {name} le {date} : {reason}',
@@ -4606,7 +4625,7 @@ const fr: Catalog = {
         "Consulter l'historique de la messagerie.",
     'admin.permission.primary.view': 'Voir le marché primaire',
     'admin.permission_detail.primary.view':
-        'Suivre les levées en cours et le registre des notes.',
+        'Suivre les levées en cours et le registre des billets de trésorerie.',
     'admin.permission.payments.view': 'Voir les paiements',
     'admin.permission_detail.payments.view': 'Ouvrir le Centre des paiements.',
     'admin.permission.complaints.answer': 'Répondre aux réclamations',
@@ -4621,7 +4640,7 @@ const fr: Catalog = {
         "Libérer une réservation de panier dont l'expiration a échoué, toutes les lignes ensemble.",
     'admin.permission.secondary.halt': 'Suspendre le marché secondaire',
     'admin.permission_detail.secondary.halt':
-        'Suspendre ou rouvrir le marché secondaire ou une note, avec un motif enregistré.',
+        'Suspendre ou rouvrir le marché secondaire ou un billet de trésorerie, avec un motif enregistré.',
     'admin.permission.secondary.listings.cancel':
         'Annuler des annonces de revente',
     'admin.permission_detail.secondary.listings.cancel':
@@ -4647,10 +4666,10 @@ const fr: Catalog = {
         'Gelé par {actor} le {at}. Voir Contrôles pour le motif et la levée.',
     'admin.parties.kyc_overdue_note':
         'Revérification KYC en retard depuis le {date}.',
-    'admin.parties.stat.active_notes': 'Titres actifs',
+    'admin.parties.stat.active_notes': 'Billets de trésorerie actifs',
     'admin.parties.stat.investors': 'Financeurs initiaux',
     'admin.parties.stat.raised': 'Financé',
-    'admin.parties.stat.rating': 'Notation Rozine',
+    'admin.parties.stat.rating': 'Note interne Rozine',
     'admin.parties.stat.capacity': 'Capacité',
     'admin.parties.stat.capacity_used': 'Capacité utilisée',
     'admin.parties.stat.portfolio': 'Investi + engagé',
@@ -4663,15 +4682,15 @@ const fr: Catalog = {
     'admin.parties.stat.share_mtd': 'Part du mois',
     'admin.parties.stat.role': 'Rôle',
     'admin.parties.stat.last_sign_in': 'Dernière connexion',
-    'admin.parties.list.active_notes': 'Titres actifs',
+    'admin.parties.list.active_notes': 'Billets de trésorerie actifs',
     'admin.parties.list.holdings': 'Positions',
     'admin.parties.list.engagements': 'Missions',
     'admin.parties.committed_note':
-        "{amount} sont engagés dans des levées dont les titres ne sont pas encore émis. Le portefeuille les compte ; ils rejoignent les Positions à l'émission des titres.",
+        "{amount} sont engagés dans des levées dont les billets de trésorerie ne sont pas encore émis. Le portefeuille les compte ; ils rejoignent les Positions à l'émission des billets de trésorerie.",
     'admin.parties.list_empty': "Rien pour l'instant.",
     'admin.parties.holding_detail': {
-        one: '{amount} · {count} note',
-        other: '{amount} · {count} notes',
+        one: '{amount} · {count} × montant minimum',
+        other: '{amount} · {count} × montant minimum',
     },
     'admin.parties.note_status.draft': 'Brouillon',
     'admin.parties.note_status.active': 'En ligne',
@@ -4921,13 +4940,13 @@ const fr: Catalog = {
     'admin.parties.monitors.repeat_none':
         'Aucune attente : une nouvelle levée peut commencer aujourd’hui.',
     'admin.parties.monitors.wait.REPEAT_NOTE_OUTSTANDING':
-        'Un titre est encore en remboursement. La prochaine levée peut commencer dans son dernier mois, à partir du {date}.',
+        'Un billet de trésorerie est encore en remboursement. La prochaine levée peut commencer dans son dernier mois, à partir du {date}.',
     'admin.parties.monitors.wait.REPEAT_WAIT_LATE_REPAYMENT':
-        'Le dernier titre a eu une échéance en retard. La prochaine levée peut commencer à partir du {date}.',
+        'Le dernier billet de trésorerie a eu une échéance en retard. La prochaine levée peut commencer à partir du {date}.',
     'admin.parties.monitors.wait.REPEAT_WAIT_FAILED_RAISE':
         'La dernière levée n’a pas été complétée. La prochaine levée peut commencer à partir du {date}.',
     'admin.parties.monitors.wait_open_ended':
-        'Un titre est encore en remboursement et une échéance a été payée en retard : la prochaine levée attend son remboursement complet.',
+        'Un billet de trésorerie est encore en remboursement et une échéance a été payée en retard : la prochaine levée attend son remboursement complet.',
     'admin.parties.readiness.title': 'Exigences de préparation',
     'admin.parties.readiness.empty':
         'Aucune exigence de préparation déclenchée pour le moment.',
@@ -4941,7 +4960,7 @@ const fr: Catalog = {
     'admin.table.scroll_hint':
         'Faites défiler sur le côté pour voir toutes les colonnes.',
     'admin.parties.freeze_caption':
-        "Le gel arrête aussitôt les dépôts, investissements, échanges, retraits et nouvelles levées dans l'application {app}. Les remboursements et versements sur les titres émis continuent. Réversible à tout moment ; le gel et la levée portent un motif et un nom.",
+        "Le gel arrête aussitôt les dépôts, investissements, échanges, retraits et nouvelles levées dans l'application {app}. Les remboursements et versements sur les billets de trésorerie émis continuent. Réversible à tout moment ; le gel et la levée portent un motif et un nom.",
     'admin.parties.restrictions': 'Historique des gels',
     'admin.parties.restrictions_empty': "Ce compte n'a jamais été gelé.",
     'admin.parties.stage.freeze.title': 'Geler {name}',
@@ -5422,7 +5441,7 @@ const fr: Catalog = {
     'business.map.question': 'Ce que voient les investisseurs sur la carte',
     'business.map.choice.exact': 'Repère exact',
     'business.map.choice.exact.hint':
-        'Un repère sur chaque site. Les investisseurs qui détiennent vos titres peuvent obtenir l’itinéraire et des alertes de proximité.',
+        'Un repère sur chaque site. Les investisseurs qui détiennent vos billets de trésorerie peuvent obtenir l’itinéraire et des alertes de proximité.',
     'business.map.choice.district': 'District seulement',
     'business.map.choice.district.hint':
         'Un cercle sur votre district avec votre nom. Vos sites ne sont jamais montrés.',
@@ -5542,7 +5561,7 @@ const fr: Catalog = {
     'auditor.file.brief.flash.step_4':
         'Rapprochez les registres papier et les reçus des relevés vérifiés, selon les procédures convenues de la norme ISRS 4400.',
     'auditor.file.brief.monthly.reason':
-        'Chaque mois tant qu’une note est en cours, un Audit Partner contrôle sur place les registres de l’entreprise. Dans l’application actuelle, scellez le rapport du mois audité au plus tard à la fin du 7 du mois suivant (heure de Kigali). L’entreprise dispose ensuite de 24 heures pour approuver ou contester.',
+        'Chaque mois tant qu’un billet de trésorerie est en cours, un Audit Partner contrôle sur place les registres de l’entreprise. Dans l’application actuelle, scellez le rapport du mois audité au plus tard à la fin du 7 du mois suivant (heure de Kigali). L’entreprise dispose ensuite de 24 heures pour approuver ou contester.',
     'auditor.file.brief.monthly.step_1':
         "Examinez les relevés du mois téléversés par l'entreprise.",
     'auditor.file.brief.monthly.step_2':
@@ -5948,9 +5967,10 @@ const fr: Catalog = {
     'auditor.profile.telemetry.defended': 'Litiges défendus',
     'auditor.profile.telemetry.defended_sub':
         'La revue a confirmé votre travail',
-    'auditor.profile.telemetry.first_note': 'Défauts à la première note',
+    'auditor.profile.telemetry.first_note':
+        'Défauts au premier billet de trésorerie',
     'auditor.profile.telemetry.first_note_sub':
-        'Opérations en défaut dès la note 1',
+        'Opérations en défaut dès le premier billet de trésorerie',
     'auditor.profile.telemetry.note':
         "Rozine suit la performance des partenaires pour protéger le capital des investisseurs. Une mesure affiche un tiret tant qu'elle n'est pas mesurée.",
     'auditor.profile.security.title': 'Sécurité et appareils',
@@ -6031,7 +6051,7 @@ const fr: Catalog = {
     'business.rating.page_title': 'Santé financière',
     'business.rating.page_subtitle':
         'Votre note, votre capacité et vos chiffres vérifiés.',
-    'business.rating.title': 'Note Rozine',
+    'business.rating.title': 'Note interne Rozine',
     'business.rating.out_of': 'sur 5',
     'business.rating.explainer':
         'Chaque rapport mensuel audité la met à jour. Une meilleure note débloque plus de capacité et de meilleurs taux pour votre prochaine levée. C’est la note interne propre à Rozine, et non une notation de crédit d’une agence de notation agréée.',
@@ -6068,9 +6088,10 @@ const fr: Catalog = {
         '{limit} (35 % du chiffre d’affaires annuel) moins {committed} déjà dus, dont {other} d’autres prêts sur vos relevés vérifiés',
     'business.rating.limit.exposure_lift':
         'Augmentez votre chiffre d’affaires, ou remboursez ce que vous devez',
-    'business.rating.limit.repeat_growth': 'Croissance sur votre dernière note',
+    'business.rating.limit.repeat_growth':
+        'Croissance sur votre dernier billet de trésorerie',
     'business.rating.limit.repeat_growth_detail':
-        '1,5 × la note de {last} remboursée en dernier en totalité',
+        '1,5 × le billet de trésorerie de {last} remboursé en dernier en totalité',
     'business.rating.limit.repeat_growth_lift':
         'Remboursez cette levée en totalité pour faire grandir la suivante',
     'business.rating.limit.policy_max': 'Plafond réglementaire',
@@ -6197,7 +6218,7 @@ const fr: Catalog = {
         other: '{count} échéances restantes',
     },
     'business.servicing.repay.repaid':
-        'Ce titre est entièrement remboursé. Merci.',
+        'Ce billet de trésorerie est entièrement remboursé. Merci.',
     'business.servicing.repay.due_title': 'À payer maintenant',
     'business.servicing.repay.due_today': "Dû aujourd'hui",
     'business.servicing.repay.dpd': {
@@ -6213,7 +6234,7 @@ const fr: Catalog = {
     'business.servicing.repay.autocollect_off':
         'Le prélèvement automatique sur votre portefeuille est désactivé.',
     'business.servicing.repay.restriction.ARREARS':
-        "En arriéré depuis le {date}. Vos titres ne peuvent pas être échangés tant qu'il n'est pas payé.",
+        "En arriéré depuis le {date}. Vos billets de trésorerie ne peuvent pas être échangés tant qu'il n'est pas payé.",
     'business.servicing.repay.restriction.RESTRICTION_ACTIVE':
         'Restreint depuis le {date}. Vous pouvez toujours rembourser.',
     'business.servicing.repay.part.principal': 'Capital',
@@ -6414,7 +6435,7 @@ const fr: Catalog = {
     'investor.nav.cart': 'Panier',
     'investor.market.title': 'Marché',
     'investor.market.subtitle':
-        'Échangez des Rozine Notes actives avant leur échéance.',
+        'Échangez des billets de trésorerie Rozine actifs avant leur échéance.',
     'investor.market.sandbox_closed.title':
         'La revente est fermée pendant le test du bac à sable',
     'investor.market.sandbox_closed.body':
@@ -6449,11 +6470,11 @@ const fr: Catalog = {
     'investor.market.orders.filled': 'Ordres exécutés',
     'investor.market.orders.empty': 'Aucun ordre dans cet onglet.',
     'investor.market.browse_none.empty_title':
-        "Aucun titre n'est encore en vente",
+        "Aucun billet de trésorerie n'est encore en vente",
     'investor.market.browse_none.empty_body':
-        'Les titres apparaissent ici quand des investisseurs les mettent en revente.',
+        'Les billets de trésorerie apparaissent ici quand des investisseurs les mettent en revente.',
     'investor.market.browse.empty_title':
-        'Aucune note ne correspond à ces filtres',
+        'Aucun billet de trésorerie ne correspond à ces filtres',
     'investor.market.browse.empty_body':
         'Essayez de modifier les filtres ci-dessus.',
     'investor.market.resale.listings': 'Annonces de revente',
@@ -6525,11 +6546,11 @@ const fr: Catalog = {
     'investor.market.resale.see_cancelled': 'Voir dans Annulées',
     'investor.market.resale.trade_sell': 'Vendu · {name}',
     'investor.market.resale.refusal.holding_limit': {
-        one: 'Un investisseur ne peut détenir qu’une part fixée d’une levée. Vous pouvez encore acheter jusqu’à {count} part de cette note.',
-        other: 'Un investisseur ne peut détenir qu’une part fixée d’une levée. Vous pouvez encore acheter jusqu’à {count} parts de cette note.',
+        one: 'Un investisseur ne peut détenir qu’une proportion fixée d’une levée. Vous pouvez encore acheter jusqu’à {count} × le montant minimum de ce billet de trésorerie.',
+        other: 'Un investisseur ne peut détenir qu’une proportion fixée d’une levée. Vous pouvez encore acheter jusqu’à {count} × le montant minimum de ce billet de trésorerie.',
     },
     'investor.market.resale.refusal.holding_full':
-        'Un investisseur ne peut détenir qu’une part fixée d’une levée, et vous avez déjà atteint cette limite pour cette note.',
+        'Un investisseur ne peut détenir qu’une proportion fixée d’une levée, et vous avez déjà atteint cette limite pour ce billet de trésorerie.',
     'investor.market.resale.refusal.price_cap':
         'Le prix dépasse le plafond de {cap} par part.',
     'investor.market.resale.refusal.not_held':
@@ -6544,13 +6565,13 @@ const fr: Catalog = {
     'investor.market.resale.refusal.reservation_ended':
         'Votre réservation a pris fin. Réservez à nouveau les parts pour les acheter.',
     'investor.market.resale.refusal.paused':
-        'Les échanges sur cette note sont suspendus pour le moment. Réessayez plus tard.',
+        'Les échanges sur ce billet de trésorerie sont suspendus pour le moment. Réessayez plus tard.',
     'investor.market.resale.refused':
         'Cela n’a pas abouti ({code}). Vérifiez et réessayez.',
     'investor.market.saved.empty_title':
-        'Aucune note enregistrée pour le moment',
+        'Aucun billet de trésorerie enregistré pour le moment',
     'investor.market.saved.empty_body':
-        "Faites glisser une note vers le haut pour l'enregistrer ici.",
+        "Faites glisser un billet de trésorerie vers le haut pour l'enregistrer ici.",
     'investor.cart.title': 'Panier',
     'investor.cart.empty_title': 'Votre panier est vide',
     'investor.cart.empty_body':
@@ -6658,7 +6679,7 @@ const fr: Catalog = {
     'investor.deals.investors_one': 'investisseur',
     'investor.deals.investors': 'investisseurs',
     'investor.deals.left_to_fill': 'RESTE À LEVER',
-    'investor.deals.notes': 'TITRES',
+    'investor.deals.notes': 'FINANCÉ',
     'investor.deals.taken': 'pris',
     'investor.deals.fully_funded': 'Entièrement financé',
     'investor.deals.days_left': '{count} jours',
@@ -6671,8 +6692,9 @@ const fr: Catalog = {
     'investor.deals.all_closed':
         "Toutes les levées ouvertes sont entièrement réservées ou clôturées pour l'instant. Les nouvelles levées apparaissent ici dès leur ouverture.",
     'investor.deals.invest_bar': 'Investir dans {name}',
-    'investor.deals.notes_quantity': 'Nombre de titres',
-    'investor.deals.notes_suffix': 'TITRES',
+    'investor.deals.notes_quantity':
+        "Nombre de montants minimums d'investissement",
+    'investor.deals.notes_suffix': '× MIN',
     'investor.deals.of_left': 'sur {count} restants',
     'investor.cart.gone.title': "Il n'y a plus de panier",
     'investor.cart.gone.body':
@@ -6702,7 +6724,7 @@ const fr: Catalog = {
     'investor.deal.notice.sold_out.title':
         'Cette levée est entièrement financée',
     'investor.deal.notice.sold_out.body':
-        "Tous les titres ont été pris ; il n'y a plus rien à acheter ici.",
+        "Toute la levée a été prise ; il n'y a plus rien à acheter ici.",
     'investor.deal.notice.frozen.title': 'Cette levée est suspendue',
     'investor.deal.notice.frozen.body':
         "Rozine a suspendu les nouveaux investissements le temps d'un examen. Vos avoirs ne sont pas affectés.",
@@ -6714,8 +6736,8 @@ const fr: Catalog = {
     'investor.deal.raised': 'LEVÉ',
     'investor.deal.target': 'OBJECTIF',
     'investor.deal.time_left': 'TEMPS RESTANT',
-    'investor.deal.notes_sold_of': '{sold} sur {total} titres vendus',
-    'investor.deal.notes_of': '{sold} sur {total} titres',
+    'investor.deal.notes_sold_of': '{sold} sur {total} montants minimums pris',
+    'investor.deal.notes_of': '{sold} sur {total} pris',
     'investor.deal.details': 'DÉTAILS',
     'investor.deal.photos': 'Photos',
     'investor.deal.prospectus.title': 'Prospectus · version {version}',
@@ -6733,6 +6755,10 @@ const fr: Catalog = {
     'investor.prospectus.terms': 'Conditions et frais',
     'investor.prospectus.principal': 'Montant levé',
     'investor.prospectus.fee': 'Frais de plateforme Rozine (2 %)',
+    'investor.prospectus.fee_waived':
+        'Frais de plateforme Rozine (supprimés pendant le bac à sable de la CMA)',
+    'investor.prospectus.risk_line':
+        '{name} émet ce billet de trésorerie. Investir comporte des risques, y compris la perte du capital. Les rendements ne sont pas garantis, et Rozine ne garantit pas le remboursement.',
     'investor.prospectus.net': 'Montant restant à dépenser par l’entreprise',
     'investor.prospectus.term': 'Durée',
     'investor.prospectus.instalment': 'Mensualité',
@@ -6780,7 +6806,7 @@ const fr: Catalog = {
     'investor.deal.assessment': 'Évaluation Rozine',
     'investor.deal.rozine_analysis': 'Analyse Rozine',
     'investor.deal.assessed_by_rozine': 'Évalué par Rozine',
-    'investor.deal.rozine_rating': 'Note Rozine',
+    'investor.deal.rozine_rating': 'Note interne Rozine',
     'investor.deal.out_of_five': '{score} / 5',
     'investor.deal.total_return': 'Rendement total',
     'investor.deal.repayment': 'Remboursement',
@@ -6803,7 +6829,7 @@ const fr: Catalog = {
     'investor.deal.address': 'Adresse',
     'investor.deal.monthly_updates': 'Rapports mensuels',
     'investor.deal.audited': 'Audité',
-    'investor.deal.rating': 'NOTE',
+    'investor.deal.rating': 'NOTE INTERNE',
     'investor.deal.interest': 'INTÉRÊT',
     'investor.deal.return': 'RENDEMENT',
     'investor.deal.verified_pill': '✓ Vérifié',
@@ -6813,27 +6839,31 @@ const fr: Catalog = {
         "Le rapport vérifié n'a pas été audité avant le 7. L'équipe conformité de Rozine assure le suivi avec l'auditeur de l'entreprise.",
     'investor.deal.your_investment': 'VOTRE INVESTISSEMENT',
     'investor.deal.repaid_monthly': 'Remboursé chaque mois · {count} mois',
-    'investor.deal.unit_times_one': '{price} × {count} titre',
-    'investor.deal.unit_times_other': '{price} × {count} titres',
+    'investor.deal.unit_times_one':
+        "{count} × {price} montant minimum d'investissement",
+    'investor.deal.unit_times_other':
+        "{count} × {price} montant minimum d'investissement",
     'investor.deal.expected_return': 'Rendement attendu',
     'investor.deal.fee_at_checkout': 'Indiqués au paiement',
     'investor.deal.get_back': 'Montant récupéré',
     'investor.deal.total_at_maturity': "Total remboursé à l'échéance",
-    'investor.deal.fewer_notes': 'Un titre de moins',
-    'investor.deal.more_notes': 'Un titre de plus',
+    'investor.deal.fewer_notes': 'Un montant minimum de moins',
+    'investor.deal.more_notes': 'Un montant minimum de plus',
     'investor.checkout.title': 'Paiement',
     'investor.checkout.done': 'Terminé',
     'investor.checkout.deal_line': '{rate} % de rendement · {count} mois',
     'investor.checkout.closes_in': 'CLÔTURE DANS',
     'investor.checkout.amount': 'MONTANT INVESTI',
-    'investor.checkout.units_each_one': "{count} titre · {price} l'unité",
-    'investor.checkout.units_each_other': "{count} titres · {price} l'unité",
+    'investor.checkout.units_each_one':
+        "{count} × montant minimum d'investissement de {price}",
+    'investor.checkout.units_each_other':
+        "{count} × montant minimum d'investissement de {price}",
     'investor.checkout.expected_return': 'Rendement attendu ({rate} %)',
     'investor.plus.fee': 'Frais sur les gains',
     'investor.plus.fee_label': 'Frais sur les gains · {rate}',
     'investor.plus.fee_rate': '{rate} % ({tier})',
     'investor.plus.fee_note':
-        'Prélevés uniquement sur votre rendement, jamais sur votre capital. Ce taux est fixé pour ce titre.',
+        'Prélevés uniquement sur votre rendement, jamais sur votre capital. Ce taux est fixé pour ce billet de trésorerie.',
     'investor.plus.no_fee':
         'Aucun frais sur vos gains : vous recevez la totalité des {rate} %.',
     'investor.plus.tier.none': 'Sans frais',
@@ -6853,9 +6883,9 @@ const fr: Catalog = {
     'investor.checkout.deposit': 'Déposer',
     'investor.checkout.disclosure': 'COÛTS ET RISQUES',
     'investor.checkout.acknowledge':
-        'Payer confirme que vous avez lu le prospectus de ce titre ({version}).',
+        'Payer confirme que vous avez lu le prospectus de ce billet de trésorerie ({version}).',
     'investor.checkout.refusal.TRADE_BELOW_MINIMUM':
-        'Investissez au moins un titre.',
+        "Investissez au moins le montant minimum d'investissement.",
     'investor.checkout.refusal.INSUFFICIENT_AVAILABLE_FUNDS':
         'Le montant dépasse votre solde. Déposez sur votre portefeuille ou réduisez le montant.',
     'investor.checkout.refusal.EXPOSURE_LIMIT':
@@ -6863,7 +6893,7 @@ const fr: Catalog = {
     'investor.checkout.refusal.NOTE_INELIGIBLE':
         'Cette levée ne peut plus être achetée.',
     'investor.checkout.refusal.RESERVATION_EXPIRED':
-        'Vos titres réservés ont été libérés. Vérifiez le montant et confirmez à nouveau.',
+        'Votre montant réservé a été libéré. Vérifiez le montant et confirmez à nouveau.',
     'investor.checkout.refusal.RESTRICTION_ACTIVE':
         "L'investissement est suspendu sur ce compte. Contactez le support.",
     'investor.checkout.refusal.VERSION_CONFLICT':
@@ -6965,7 +6995,7 @@ const fr: Catalog = {
     'investor.auth.role.individual': 'Je suis un particulier',
     'investor.auth.role.institution': 'Je suis une institution',
     'investor.auth.role.individual_body':
-        'Investir en votre nom, à partir de {price} le titre.',
+        "Investir en votre nom, à partir d'un montant minimum d'investissement de {price}.",
     'investor.auth.role.institution_body':
         "Un fonds, une SACCO, un assureur ou une trésorerie d'entreprise investissant ses propres fonds.",
     'investor.auth.register_head_title': 'Commencer',
@@ -7008,12 +7038,12 @@ const fr: Catalog = {
     'investor.intro.rate.point_1':
         'Les durées vont de {term_min} à {term_max} mois, remboursées chaque mois.',
     'investor.intro.rate.point_2':
-        "Le taux dépend de la note et de la durée de l'entreprise, et ne change jamais.",
+        "Le taux dépend de la note interne et de la durée de l'entreprise, et ne change jamais.",
     'investor.intro.rate.point_3':
-        "À partir de {price} le titre, dans autant d'entreprises que vous voulez.",
+        "À partir d'un montant minimum d'investissement de {price}, dans autant d'entreprises que vous voulez.",
     'investor.intro.exit.title': 'Besoin de votre argent plus tôt ? Revendez.',
     'investor.intro.exit.body':
-        "Vendez vos titres à d'autres investisseurs sur le marché — appariés en quelques secondes à un juste prix, ou fixez votre prix.",
+        "Vendez vos billets de trésorerie à d'autres investisseurs sur le marché — appariés en quelques secondes à un juste prix, ou fixez votre prix.",
     'investor.intro.exit.point_1':
         'Apparié aux offres existantes et payé sur votre portefeuille.',
     'investor.intro.exit.point_2':
@@ -7192,7 +7222,7 @@ const fr: Catalog = {
     'investor.kyc.aml':
         "Je confirme que les bénéficiaires effectifs de l'entité ont été déclarés et que les fonds ne proviennent pas d'un crime.",
     'investor.kyc.target':
-        "Je comprends que le rendement Rozine Plus est un objectif, pas une garantie, que les titres sont détenus au nom de l'entité et que Rozine ne détient pas de capital à son bilan.",
+        "Je comprends que le rendement Rozine Plus est un objectif, pas une garantie, que les billets de trésorerie sont détenus au nom de l'entité et que Rozine ne détient pas de capital à son bilan.",
     'investor.kyc.check.title': 'Vérifiez vos informations',
     'investor.kyc.check.subtitle':
         'Voici tout ce que vous envoyez pour vérification. Corrigez ce qui ne va pas, puis soumettez.',
@@ -7246,7 +7276,7 @@ const fr: Catalog = {
     'perk.deal.ended': 'Cet avantage a pris fin.',
     'perk.step.title': 'Avantage investisseur (facultatif)',
     'perk.step.intro':
-        'Offrez à vos investisseurs une réduction client sur 5 articles au plus. Chaque détenteur a le même avantage. Votre CPA le confirme lors de sa visite ; il est ensuite fixé pour toute la durée de la note.',
+        'Offrez à vos investisseurs une réduction client sur 5 articles au plus. Chaque détenteur a le même avantage. Votre CPA le confirme lors de sa visite ; il est ensuite fixé pour toute la durée du billet de trésorerie.',
     'perk.step.no_direct_site':
         'Seule une entreprise dont le CPA a confirmé qu’elle vend directement aux particuliers sur un site vérifié peut offrir un avantage.',
     'perk.step.barred':
@@ -7324,7 +7354,7 @@ const fr: Catalog = {
     'perk.scan.title': 'Utiliser un avantage',
     'perk.scan.back': 'Retour',
     'perk.scan.none':
-        'Vous ne détenez aucune obligation avec un avantage pour le moment.',
+        'Vous ne détenez aucun billet de trésorerie avec un avantage pour le moment.',
     'perk.scan.left': '{left} sur {count} utilisations restantes ce mois-ci',
     'perk.scan.camera': 'Vue de la caméra pour le code de caisse',
     'perk.scan.start': 'Scanner le code de caisse',
@@ -7336,7 +7366,7 @@ const fr: Catalog = {
     'perk.scan.refused.far':
         "Vous devez être sur place pour utiliser l'avantage. Rapprochez-vous et réessayez.",
     'perk.scan.refused.not_held':
-        'Vous ne détenez aucune obligation avec un avantage dans cette entreprise.',
+        'Vous ne détenez aucun billet de trésorerie avec un avantage dans cette entreprise.',
     'perk.scan.refused.no_uses':
         'Vous avez utilisé toutes vos utilisations ce mois-ci. Elles reviennent le 1er.',
     'perk.scan.refused.paused': 'Cet avantage est suspendu pour le moment.',
@@ -7421,16 +7451,16 @@ const fr: Catalog = {
         'Les utilisations reprennent le 1er du mois prochain.',
     'auditor.perk_check.failed': "Cela n'a pas abouti. Réessayez.",
     'business.grow.wait.REPEAT_NOTE_OUTSTANDING':
-        "Votre prochaine levée s'ouvre une fois votre note actuelle remboursée. Une entreprise qui paie chaque échéance à temps peut l'ouvrir pendant le dernier mois de la note.",
+        "Votre prochaine levée s'ouvre une fois votre billet de trésorerie actuel remboursé. Une entreprise qui paie chaque échéance à temps peut l'ouvrir pendant le dernier mois du billet de trésorerie.",
     'business.grow.wait.REPEAT_WAIT_LATE_REPAYMENT':
-        'Une échéance de votre dernière note a été payée en retard : votre prochaine levée attend 30 jours après le remboursement complet.',
+        'Une échéance de votre dernier billet de trésorerie a été payée en retard : votre prochaine levée attend 30 jours après le remboursement complet.',
     'business.grow.wait.REPEAT_WAIT_FAILED_RAISE':
         "Votre dernière levée n'a pas été complétée à temps : votre prochaine levée attend 60 jours.",
     'business.grow.wait.from': 'Vous pourrez postuler à partir du {date}.',
     'business.apply.outcome.refused.REPEAT_NOTE_OUTSTANDING':
-        "Votre prochaine levée s'ouvre une fois votre note actuelle remboursée, ou pendant son dernier mois si chaque échéance a été payée à temps.",
+        "Votre prochaine levée s'ouvre une fois votre billet de trésorerie actuel remboursé, ou pendant son dernier mois si chaque échéance a été payée à temps.",
     'business.apply.outcome.refused.REPEAT_WAIT_LATE_REPAYMENT':
-        'Une échéance de votre dernière note a été payée en retard : votre prochaine levée attend 30 jours après le remboursement complet.',
+        'Une échéance de votre dernier billet de trésorerie a été payée en retard : votre prochaine levée attend 30 jours après le remboursement complet.',
     'business.apply.outcome.refused.REPEAT_WAIT_FAILED_RAISE':
         "Votre dernière levée n'a pas été complétée à temps : votre prochaine levée attend 60 jours.",
     'investor.portfolio.title': 'Portefeuille',
@@ -7444,7 +7474,7 @@ const fr: Catalog = {
     'investor.map.filter.raising': 'En levée',
     'investor.map.loading': 'Chargement de la carte…',
     'investor.map.empty.mine':
-        'Vous ne détenez encore aucune note d’une entreprise visible sur la carte.',
+        'Vous ne détenez encore aucun billet de trésorerie d’une entreprise visible sur la carte.',
     'investor.map.empty.raising':
         'Aucune entreprise visible sur la carte ne lève de fonds en ce moment.',
     'investor.map.empty.all': 'Aucune entreprise n’est encore sur la carte.',
@@ -7475,8 +7505,8 @@ const fr: Catalog = {
         'Échéance {date} · {made}/{total} versements',
     'investor.portfolio.details': 'Détails',
     'investor.lot.price_paid': 'PRIX PAYÉ',
-    'investor.lot.per_unit': '{price} par part',
-    'investor.lot.units_held': 'PARTS DÉTENUES',
+    'investor.lot.per_unit': '{price} par montant minimum',
+    'investor.lot.units_held': 'MONTANTS MIN. DÉTENUS',
     'investor.lot.bought_on': 'Acheté le {date}',
     'investor.lot.received': 'REÇU À CE JOUR',
     'investor.lot.payments': '{made}/{total} paiements',
@@ -7498,9 +7528,9 @@ const fr: Catalog = {
     'investor.portfolio.see_all': 'Voir les {count} autres ›',
     'investor.portfolio.empty.active.title': "Aucun avoir pour l'instant",
     'investor.portfolio.empty.active.body':
-        'Les titres achetés apparaissent ici avec leurs versements et rapports.',
+        'Les billets de trésorerie achetés apparaissent ici avec leurs versements et rapports.',
     'investor.portfolio.empty.active.awaiting':
-        'Vos titres apparaîtront ici dans vos avoirs une fois émis, après le décaissement.',
+        'Vos billets de trésorerie apparaîtront ici dans vos avoirs une fois émis, après le décaissement.',
     'investor.portfolio.empty.matured.title': "Rien pour l'instant",
     'investor.portfolio.empty.matured.body':
         'Les avoirs de cette catégorie apparaîtront ici.',
@@ -7523,7 +7553,7 @@ const fr: Catalog = {
     'investor.portfolio.pays_one': '{count} entreprise paie ce mois-ci',
     'investor.portfolio.pays_other': '{count} entreprises paient ce mois-ci',
     'investor.portfolio.upcoming_note':
-        'Touchez un mois pour voir quelles entreprises vous paient. Le total baisse à mesure que les titres arrivent à échéance.',
+        'Touchez un mois pour voir quelles entreprises vous paient. Le total baisse à mesure que les billets de trésorerie arrivent à échéance.',
     'investor.portfolio.diversification': 'DIVERSIFICATION PAR SECTEUR',
     'investor.portfolio.risk_balance': 'ÉQUILIBRE DES RISQUES',
     'investor.portfolio.concentrated': 'Position concentrée',
@@ -7536,11 +7566,12 @@ const fr: Catalog = {
     'investor.portfolio.balanced_count':
         'Votre capital est réparti sur {count} entreprises sans position dominante. Continuez ainsi.',
     'investor.portfolio.idle': 'INUTILISÉ SUR LE PORTEFEUILLE',
-    'investor.portfolio.idle_body': 'Investissez-le dans un nouveau titre.',
+    'investor.portfolio.idle_body':
+        'Investissez-le dans un nouveau billet de trésorerie.',
     'investor.portfolio.reinvest': 'Réinvestir ›',
-    'investor.holding.frozen_title': 'Ce titre est gelé',
+    'investor.holding.frozen_title': 'Ce billet de trésorerie est gelé',
     'investor.holding.frozen_body':
-        "Rozine a gelé ce titre le temps d'un examen. Les versements reprennent à sa levée ; votre créance reste inchangée.",
+        "Rozine a gelé ce billet de trésorerie le temps d'un examen. Les versements reprennent à sa levée ; votre créance reste inchangée.",
     'investor.holding.latest_report': 'Dernier rapport',
     'investor.holding.latest_report_month': 'Rapport de {month}',
     'investor.holding.on_watch': 'Sous surveillance · en cours d’examen',
@@ -7562,12 +7593,12 @@ const fr: Catalog = {
     'investor.holding.all_on_time': 'Tous à temps',
     'investor.holding.late_one': '{count} versement en retard',
     'investor.holding.late_other': '{count} versements en retard',
-    'investor.holding.rating': 'NOTE',
+    'investor.holding.rating': 'NOTE INTERNE',
     'investor.holding.out_of_five': 'sur 5',
     'investor.holding.repaid': 'REMBOURSÉ',
     'investor.holding.month_left_one': '{count} mois restant',
     'investor.holding.month_left_other': '{count} mois restants',
-    'investor.holding.rating_changed': 'La note a changé',
+    'investor.holding.rating_changed': 'La note interne a changé',
     'investor.holding.rating_changed_body':
         'Noté {from} lors de votre investissement · maintenant {to}',
     'investor.holding.rating_changed_note':
@@ -7576,7 +7607,7 @@ const fr: Catalog = {
     'investor.holding.plan_state.on_track': 'En bonne voie',
     'investor.holding.plan_state.off_track': 'En retard sur le plan',
     'investor.holding.plan_body':
-        "{name} nous a prévenus avant l'échéance. Vérifié par rapport aux chiffres audités, approuvé, et sa note a baissé d'un cran.",
+        "{name} nous a prévenus avant l'échéance. Vérifié par rapport aux chiffres audités, approuvé, et sa note interne a baissé d'un cran.",
     'investor.holding.plan_reason': 'Motif invoqué',
     'investor.holding.plan_arrives': 'Arrivée des fonds',
     'investor.holding.plan_deferred': 'Reporté',
@@ -7585,7 +7616,7 @@ const fr: Catalog = {
     'investor.holding.days_overdue': '{count} jours de retard',
     'investor.holding.in_recovery': 'EN RECOUVREMENT',
     'investor.holding.arrears_body':
-        'Le dernier versement mensuel de {name} est en retard. Sa note Rozine a été ajustée et notre équipe de recouvrement est mobilisée.',
+        'Le dernier versement mensuel de {name} est en retard. Sa note interne Rozine a été ajustée et notre équipe de recouvrement est mobilisée.',
     'investor.holding.step.missed.title': 'Paiement manqué',
     'investor.holding.step.missed.body':
         'Les systèmes automatiques ont signalé un retard.',
@@ -7820,13 +7851,13 @@ const fr: Catalog = {
     'investor.academy.title': 'Académie de l’investisseur',
     'investor.academy.learning': 'Apprendre',
     'investor.academy.summary_start':
-        'Découvrez le fonctionnement des notes Rozine',
+        'Découvrez le fonctionnement des billets de trésorerie Rozine',
     'investor.academy.summary_resume': 'Reprenez là où vous vous êtes arrêté',
     'investor.academy.summary_done': 'Toutes les leçons sont terminées',
     'investor.academy.done_count': '{done} leçons sur {total} terminées',
     'investor.academy.tracks': '{count} parcours',
     'investor.academy.intro':
-        'De courtes leçons sur le fonctionnement des notes, des notations et des remboursements. Votre progression est enregistrée sur cet appareil uniquement.',
+        'De courtes leçons sur le fonctionnement des billets de trésorerie, des notes internes et des remboursements. Votre progression est enregistrée sur cet appareil uniquement.',
     'investor.academy.group.basics': 'Les bases de Rozine',
     'investor.academy.group.mission': 'Notre mission',
     'investor.academy.group.investing': 'Investir : les bases',
@@ -7854,13 +7885,15 @@ const fr: Catalog = {
         'Vous avez réussi {passed} des {total} vérifications rapides de {lesson}. Reprenez la leçon pour la terminer.',
     'investor.academy.partial_retry': 'Reprendre la leçon',
     'investor.academy.done_cta': 'Retour à l’Académie',
-    'investor.academy.lesson.notes.title': 'Les notes Rozine',
+    'investor.academy.lesson.notes.title': 'Les billets de trésorerie Rozine',
     'investor.academy.lesson.notes.sub':
         'Ce que vous achetez et comment il rapporte',
-    'investor.academy.lesson.notes.topic1.title': 'Qu’est-ce qu’une note ?',
+    'investor.academy.lesson.notes.topic1.title':
+        'Qu’est-ce qu’un billet de trésorerie ?',
     'investor.academy.lesson.notes.topic1.body':
-        'Une note est un prêt court à une entreprise rwandaise vérifiée, vendu par parts de 5 000 RWF. L’entreprise rembourse votre principal et un rendement fixe sur 3 à 6 mois.',
-    'investor.academy.lesson.notes.topic1.q': 'Acheter une note, c’est…',
+        'Un billet de trésorerie est un prêt court à une entreprise rwandaise vérifiée, avec un montant minimum d’investissement de 5 000 RWF. L’entreprise rembourse votre principal et un rendement fixe sur 3 à 6 mois.',
+    'investor.academy.lesson.notes.topic1.q':
+        'Acheter un billet de trésorerie, c’est…',
     'investor.academy.lesson.notes.topic1.option1':
         'Prêter à une entreprise vérifiée contre un rendement fixe',
     'investor.academy.lesson.notes.topic1.option2':
@@ -7874,7 +7907,7 @@ const fr: Catalog = {
     'investor.academy.lesson.notes.topic2.option1':
         'En une seule fois après un an',
     'investor.academy.lesson.notes.topic2.option2':
-        'Chaque mois, pendant la durée de la note',
+        'Chaque mois, pendant la durée du billet de trésorerie',
     'investor.academy.lesson.notes.topic2.option3':
         'Seulement si vous le demandez',
     'investor.academy.lesson.wallet.title': 'Votre portefeuille Rozine',
@@ -7899,11 +7932,11 @@ const fr: Catalog = {
     'investor.academy.lesson.wallet.topic2.option2':
         'Doit être réclamé dans la journée',
     'investor.academy.lesson.wallet.topic2.option3':
-        'Va directement dans une nouvelle note',
-    'investor.academy.lesson.rating.title': 'Lire la notation Rozine',
+        'Va directement dans un nouveau billet de trésorerie',
+    'investor.academy.lesson.rating.title': 'Lire la note interne Rozine',
     'investor.academy.lesson.rating.sub': 'Une catégorie simple',
     'investor.academy.lesson.rating.topic1.title':
-        'Ce que signifie la notation',
+        'Ce que signifie la note interne',
     'investor.academy.lesson.rating.topic1.body':
         'Chaque entreprise porte une catégorie simple : Solide, Stable ou En difficulté, issue d’une formule publiée appliquée à des faits vérifiés. Toutes les catégories peuvent lever des fonds, et une catégorie plus risquée paie un taux légèrement plus élevé.',
     'investor.academy.lesson.rating.topic1.q':
@@ -7915,11 +7948,12 @@ const fr: Catalog = {
     'investor.academy.lesson.rating.topic1.option3': 'Est sûre de rembourser',
     'investor.academy.lesson.rating.topic2.title': 'Bien s’en servir',
     'investor.academy.lesson.rating.topic2.body':
-        'La note est recalculée à chaque rapport mensuel scellé. Une note plus élevée signifie un risque plus faible, pas l’absence de risque : répartissez donc votre argent sur plusieurs notes.',
-    'investor.academy.lesson.rating.topic2.q': 'La notation sert surtout de…',
+        'La note interne est recalculée à chaque rapport mensuel scellé. Une note plus élevée signifie un risque plus faible, pas l’absence de risque : répartissez donc votre argent sur plusieurs billets de trésorerie.',
+    'investor.academy.lesson.rating.topic2.q':
+        'La note interne sert surtout de…',
     'investor.academy.lesson.rating.topic2.option1': 'Promesse de profit',
     'investor.academy.lesson.rating.topic2.option2':
-        'Raison de tout placer dans une seule note',
+        'Raison de tout placer dans un seul billet de trésorerie',
     'investor.academy.lesson.rating.topic2.option3':
         'Repère, en plus de la répartition de votre argent',
     'investor.academy.lesson.mission.title': 'Pourquoi Rozine existe',
@@ -7960,7 +7994,7 @@ const fr: Catalog = {
     'investor.academy.lesson.fundamentals.topic2.title':
         'Investir avec un plan',
     'investor.academy.lesson.fundamentals.topic2.body':
-        'Les notes ne peuvent pas être encaissées avant leur terme : n’investissez que l’argent dont vous n’aurez pas besoin pendant la durée, et décidez à l’avance du montant à placer.',
+        'Les billets de trésorerie ne peuvent pas être encaissés avant leur terme : n’investissez que l’argent dont vous n’aurez pas besoin pendant la durée, et décidez à l’avance du montant à placer.',
     'investor.academy.lesson.fundamentals.topic2.q':
         'Avant d’investir, il faut…',
     'investor.academy.lesson.fundamentals.topic2.option1':
@@ -7976,7 +8010,7 @@ const fr: Catalog = {
         'Répartir votre argent entre plusieurs entreprises réduit l’effet sur votre total d’une entreprise qui paie en retard.',
     'investor.academy.lesson.diversify.topic1.q': 'Diversifier sert surtout à…',
     'investor.academy.lesson.diversify.topic1.option1':
-        'Faire rapporter plus chaque note',
+        'Faire rapporter plus chaque billet de trésorerie',
     'investor.academy.lesson.diversify.topic1.option2':
         'Réduire l’effet d’une seule entreprise',
     'investor.academy.lesson.diversify.topic1.option3': 'Supprimer tout risque',
@@ -7995,27 +8029,28 @@ const fr: Catalog = {
     'investor.academy.lesson.deals.sub': 'Lire la page de l’offre',
     'investor.academy.lesson.deals.topic1.title': 'Ce qu’il faut vérifier',
     'investor.academy.lesson.deals.topic1.body':
-        'Sur chaque page d’offre, regardez la notation, le rendement, la durée, ce qui reste à financer, les chiffres vérifiés et les rapports mensuels scellés avant de vous engager.',
+        'Sur chaque page d’offre, regardez la note interne, le rendement, la durée, ce qui reste à financer, les chiffres vérifiés et les rapports mensuels scellés avant de vous engager.',
     'investor.academy.lesson.deals.topic1.q': 'Avant d’investir, examinez…',
     'investor.academy.lesson.deals.topic1.option1':
         'Seulement le nom de l’entreprise',
     'investor.academy.lesson.deals.topic1.option2':
         'Le nombre de personnes qui l’ont aimée',
     'investor.academy.lesson.deals.topic1.option3':
-        'La notation, le rendement, la durée et les chiffres vérifiés',
+        'La note interne, le rendement, la durée et les chiffres vérifiés',
     'investor.academy.lesson.deals.topic2.title': 'Combien vous pouvez placer',
     'investor.academy.lesson.deals.topic2.body':
-        'Les notes sont vendues par parts de 5 000 RWF : vous pouvez commencer avec une seule part. Un investissement ne peut jamais dépasser ce qui reste à financer.',
+        'Les billets de trésorerie sont proposés à partir d’un montant minimum d’investissement de 5 000 RWF : vous pouvez donc commencer avec 5 000 RWF. Un investissement ne peut jamais dépasser ce qui reste à financer.',
     'investor.academy.lesson.deals.topic2.q':
         'Le plus petit investissement est…',
     'investor.academy.lesson.deals.topic2.option1': '1 000 000 RWF',
-    'investor.academy.lesson.deals.topic2.option2': 'Une part de 5 000 RWF',
+    'investor.academy.lesson.deals.topic2.option2':
+        'Le montant minimum d’investissement de 5 000 RWF',
     'investor.academy.lesson.deals.topic2.option3': 'La moitié de la levée',
     'investor.academy.lesson.repayments.title': 'Remboursements et versements',
     'investor.academy.lesson.repayments.sub': 'Comment vous êtes remboursé',
     'investor.academy.lesson.repayments.topic1.title': 'Payé pendant la durée',
     'investor.academy.lesson.repayments.topic1.body':
-        'Avant de vous engager, vous voyez les montants des remboursements et la durée. La première mensualité est due un mois complet après le versement effectif des fonds à l’entreprise, puis chaque mois le même jour (ou le dernier jour du mois si nécessaire). Les dates exactes sont fixées et affichées à l’émission des notes.',
+        'Avant de vous engager, vous voyez les montants des remboursements et la durée. La première mensualité est due un mois complet après le versement effectif des fonds à l’entreprise, puis chaque mois le même jour (ou le dernier jour du mois si nécessaire). Les dates exactes sont fixées et affichées à l’émission des billets de trésorerie.',
     'investor.academy.lesson.repayments.topic1.q':
         'Les remboursements Rozine sont…',
     'investor.academy.lesson.repayments.topic1.option1':
@@ -8030,7 +8065,7 @@ const fr: Catalog = {
     'investor.academy.lesson.repayments.topic2.q':
         'Quand vous recevez un versement, vous pouvez…',
     'investor.academy.lesson.repayments.topic2.option1':
-        'Seulement le laisser dans la note',
+        'Seulement le laisser dans le billet de trésorerie',
     'investor.academy.lesson.repayments.topic2.option2':
         'Seulement l’utiliser pour des frais',
     'investor.academy.lesson.repayments.topic2.option3':
@@ -8048,31 +8083,31 @@ const fr: Catalog = {
     'investor.help.start.what.q':
         'Qu’est-ce que Rozine et comment fonctionne l’investissement ?',
     'investor.help.start.what.a':
-        'Rozine vous permet de prêter à des entreprises rwandaises vérifiées au moyen de notes. Vous achetez des parts dans la levée d’une entreprise ; une fois la levée entièrement financée, l’entreprise rembourse par mensualités égales, et votre part du principal et du rendement est créditée sur votre portefeuille Rozine.\n\nRozine opère dans le bac à sable réglementaire de l’Autorité des marchés de capitaux ; certaines limites s’appliquent donc pendant sa durée.',
+        'Rozine vous permet de prêter à des entreprises rwandaises vérifiées au moyen de billets de trésorerie. Vous investissez dans la levée d’une entreprise ; une fois la levée entièrement financée, l’entreprise rembourse par mensualités égales, et votre part du principal et du rendement est créditée sur votre portefeuille Rozine.\n\nRozine opère dans le bac à sable réglementaire de l’Autorité des marchés de capitaux ; certaines limites s’appliquent donc pendant sa durée.',
     'investor.help.start.first.q': 'Comment faire mon premier investissement ?',
     'investor.help.start.first.a':
-        'Vérifiez votre identité, puis alimentez votre portefeuille depuis un compte mobile money ou bancaire à votre nom. Ouvrez une offre dans Marché pour voir sa note, son rendement, sa durée, son échéancier et les chiffres vérifiés de l’entreprise, choisissez le nombre de parts et confirmez.\n\nAvant de confirmer, vous voyez le montant et exactement ce que vous recevrez. Vous pouvez retirer un engagement contre un remboursement intégral dans les 12 heures, et à tout moment avant que la levée atteigne 100 %.',
+        'Vérifiez votre identité, puis alimentez votre portefeuille depuis un compte mobile money ou bancaire à votre nom. Ouvrez une offre dans Marché pour voir sa note interne, son rendement, sa durée, son échéancier et les chiffres vérifiés de l’entreprise, choisissez le montant à investir et confirmez.\n\nAvant de confirmer, vous voyez le montant et exactement ce que vous recevrez. Vous pouvez retirer un engagement contre un remboursement intégral dans les 12 heures, et à tout moment avant que la levée atteigne 100 %.',
     'investor.help.start.minimum.q': 'Y a-t-il un investissement minimum ?',
     'investor.help.start.minimum.a':
-        'Les notes sont vendues par parts de 5 000 RWF ; vous pouvez donc commencer avec une seule part.\n\nDans une même levée, vous pouvez engager au plus 10 % de l’objectif, ou 25 % pour un investisseur institutionnel, et un investissement ne peut jamais dépasser ce qui reste à financer. Les parts achetées en revente ne comptent pas dans ces limites.',
+        'Les billets de trésorerie sont proposés à partir d’un montant minimum d’investissement de 5 000 RWF ; vous pouvez donc commencer avec 5 000 RWF.\n\nDans une même levée, vous pouvez engager au plus 10 % de l’objectif, ou 25 % pour un investisseur institutionnel, et un investissement ne peut jamais dépasser ce qui reste à financer. Les montants achetés en revente ne comptent pas dans ces limites.',
     'investor.help.returns.when.q':
         'Comment et quand mes rendements sont-ils versés ?',
     'investor.help.returns.when.a':
-        'La première mensualité est due un mois après le décaissement, puis chaque mensualité le même jour du mois suivant. À chaque échéance, le paiement de l’entreprise est réparti entre les détenteurs au prorata de leurs parts et crédité sur leurs portefeuilles.\n\nL’échéancier complet est affiché avant votre engagement et ne change jamais après l’émission de la note.',
+        'La première mensualité est due un mois après le décaissement, puis chaque mensualité le même jour du mois suivant. À chaque échéance, le paiement de l’entreprise est réparti entre les détenteurs au prorata de ce qu’ils détiennent et crédité sur leurs portefeuilles.\n\nL’échéancier complet est affiché avant votre engagement et ne change jamais après l’émission du billet de trésorerie.',
     'investor.help.returns.yield.q': 'Quel rendement puis-je attendre ?',
     'investor.help.returns.yield.a':
-        'Chaque note verse aux investisseurs un rendement total fixe de 11 % à 14 % du principal pour toute sa durée de 3 à 6 mois, fixé selon la note et la durée de l’entreprise à l’ouverture de la levée. Ce n’est pas un taux annuel.\n\nVous ne payez aucun frais sur vos gains. Rozine est rémunérée par un écart de 2 points inclus dans la mensualité de l’entreprise, prélevé seulement après que les investisseurs ont été payés en totalité.',
+        'Chaque billet de trésorerie verse aux investisseurs un rendement total fixe de 11 % à 14 % du principal pour toute sa durée de 3 à 6 mois, fixé selon la note interne et la durée de l’entreprise à l’ouverture de la levée. Ce n’est pas un taux annuel.\n\nVous ne payez aucun frais sur vos gains. Rozine est rémunérée par un écart de 2 points inclus dans la mensualité de l’entreprise, prélevé seulement après que les investisseurs ont été payés en totalité.',
     'investor.help.returns.guaranteed.q': 'Mes rendements sont-ils garantis ?',
     'investor.help.returns.guaranteed.a':
         'Non. Le rendement affiché est ce que l’entreprise s’est engagée à payer, pas une garantie, et Rozine ne garantit pas le remboursement. Vous pouvez perdre tout ou partie de votre investissement si une entreprise ne rembourse pas.\n\nDiversifier sur plusieurs billets de trésorerie limite l’effet d’une seule entreprise.',
     'investor.help.risk.protected.q': 'Mon capital est-il protégé ?',
     'investor.help.risk.protected.a':
-        'Non. Votre capital est exposé au risque. Chaque entreprise est contrôlée à partir de ses relevés et visitée par un expert-comptable agréé indépendant avant de pouvoir lever des fonds, puis chaque mois tant que sa note court. Cela réduit le risque sans le supprimer.\n\nVous ne pouvez vendre des parts avant le terme qu’en revente, si un autre investisseur achète à votre prix ; n’investissez donc que l’argent dont vous n’aurez pas besoin pendant la durée.',
+        'Non. Votre capital est exposé au risque. Chaque entreprise est contrôlée à partir de ses relevés et visitée par un expert-comptable agréé indépendant avant de pouvoir lever des fonds, puis chaque mois tant que son billet de trésorerie court. Cela réduit le risque sans le supprimer.\n\nVous ne pouvez vendre avant le terme qu’en revente, si un autre investisseur achète à votre prix ; n’investissez donc que l’argent dont vous n’aurez pas besoin pendant la durée.',
     'investor.help.risk.vetting.q':
         'Comment les entreprises sont-elles vérifiées avant une levée ?',
     'investor.help.risk.vetting.a':
-        'Une entreprise doit justifier d’un chiffre d’affaires annuel vérifié d’au moins 30 000 000 RWF et de 36 mois de relevés bancaires et mobile money (12 pour un émetteur récurrent ayant payé à temps). Rozine dimensionne chaque note pour que l’entreprise gagne au moins 1,5 fois sa mensualité.\n\nAucune note n’est publiée avant qu’un Partenaire d’audit n’ait visité les locaux et scellé un rapport initial.',
-    'investor.help.risk.rating.q': 'Qu’est-ce que la note Rozine ?',
+        'Une entreprise doit justifier d’un chiffre d’affaires annuel vérifié d’au moins 30 000 000 RWF et de 36 mois de relevés bancaires et mobile money (12 pour un émetteur récurrent ayant payé à temps). Rozine dimensionne chaque billet de trésorerie pour que l’entreprise gagne au moins 1,5 fois sa mensualité.\n\nAucun billet de trésorerie n’est publié avant qu’un Partenaire d’audit n’ait visité les locaux et scellé un rapport initial.',
+    'investor.help.risk.rating.q': 'Qu’est-ce que la note interne Rozine ?',
     'investor.help.risk.rating.a':
         'C’est la note interne propre à Rozine, et non une notation de crédit d’une agence de notation agréée. Chaque entreprise porte l’une de trois catégories : Solide, Stable ou En difficulté. C’est une information vérifiée issue d’une formule publiée appliquée à l’ancienneté d’activité, la rentabilité, la régularité du bénéfice et la taille, et non une recommandation. Toutes les catégories peuvent lever des fonds, et le taux suit la catégorie.\n\nLa catégorie est recalculée à chaque rapport mensuel scellé et montrée aux détenteurs. Une nouvelle catégorie ne modifie jamais les conditions d’un billet de trésorerie déjà émis.',
     'investor.help.problems.unfilled.q':
@@ -8085,7 +8120,7 @@ const fr: Catalog = {
         '1. Échéance : ce qui se trouve dans le portefeuille de l’entreprise est prélevé et réparti entre les détenteurs. Le reste est en arriéré, une pénalité de retard de 5 % du montant impayé s’ajoute, et vous êtes prévenu.\n2. À partir du jour 1 : l’entreprise reçoit des rappels quotidiens, et tout ce qu’elle verse est prélevé aussitôt et réparti entre les détenteurs.\n3. Jour 7 : Rozine contacte directement l’entreprise et son Audit Partner se rend sur place. Une deuxième pénalité de 5 % s’ajoute.\n4. Jour 30 : une mise en demeure formelle est envoyée à l’entreprise, et une troisième pénalité de 5 % s’ajoute. Les pénalités sont plafonnées à 15 % de l’échéance, reviennent toutes aux détenteurs et ne sont versées qu’une fois recouvrées. Rozine n’en garde rien.\n5. Si l’entreprise paie tout ce qu’elle doit avant le jour 31, le billet de trésorerie redevient courant aussitôt.\n6. Jour 31 : s’il reste un arriéré, le billet de trésorerie est en défaut. Vous êtes prévenu dans l’application, par SMS et par e-mail, et un recouvrement judiciaire est engagé selon le droit commercial rwandais. Le prélèvement sur le portefeuille de l’entreprise continue.\n7. Tout ce qui est recouvré est réparti entre les détenteurs au prorata de ce qu’ils détiennent.\n\nLe recouvrement peut ne pas restituer la totalité. Rozine ne garantit pas le remboursement, ne couvre pas les pertes et ne gagne rien sur un défaut.',
     'investor.help.portfolio.diversify.q': 'Comment diversifier ?',
     'investor.help.portfolio.diversify.a':
-        'Répartissez votre argent entre plusieurs entreprises, secteurs et durées plutôt qu’une seule note. Si une entreprise paie en retard, les autres en atténuent l’effet.\n\nBeaucoup d’investisseurs fixent une limite par note et ajoutent de la variété au fil du temps.',
+        'Répartissez votre argent entre plusieurs entreprises, secteurs et durées plutôt qu’un seul billet de trésorerie. Si une entreprise paie en retard, les autres en atténuent l’effet.\n\nBeaucoup d’investisseurs fixent une limite par billet de trésorerie et ajoutent de la variété au fil du temps.',
     'investor.help.portfolio.track.q': 'Comment suivre mes investissements ?',
     'investor.help.portfolio.track.a':
         'Portefeuille affiche chaque détention avec son principal, ce qui a été payé et ce qui reste dû. Le rapport mensuel scellé de chaque entreprise apparaît sur la détention.\n\nChaque versement figure dans l’historique de votre portefeuille, et Profil > Relevés et impôts contient vos relevés.',
@@ -8095,7 +8130,7 @@ const fr: Catalog = {
     'investor.help.secondary.exit.q':
         'Puis-je sortir d’un investissement plus tôt ?',
     'investor.help.secondary.exit.a':
-        'Oui, par la revente, lorsqu’elle est ouverte. Vous pouvez mettre en vente des parts d’une note à jour pour qu’un autre investisseur les achète ; l’argent, moins les frais vendeur de 2 %, arrive sur votre portefeuille Produits de vente.\n\nLes notes en retard, en défaut ou contestées ne peuvent pas être échangées, et les échanges d’une note sont suspendus autour de chaque échéance jusqu’à la publication des versements du mois.',
+        'Oui, par la revente, lorsqu’elle est ouverte. Vous pouvez mettre en vente votre avoir dans un billet de trésorerie à jour pour qu’un autre investisseur l’achète ; l’argent, moins les frais vendeur de 2 %, arrive sur votre portefeuille Produits de vente.\n\nLes billets de trésorerie en retard, en défaut ou contestés ne peuvent pas être échangés, et les échanges d’un billet de trésorerie sont suspendus autour de chaque échéance jusqu’à la publication des versements du mois.',
     'investor.help.secondary.price.q':
         'Comment le prix de revente sera-t-il fixé ?',
     'investor.help.secondary.price.a':
@@ -8120,7 +8155,7 @@ const fr: Catalog = {
     'investor.help.safety.stop.q':
         'Que se passe-t-il si Rozine doit cesser son activité ?',
     'investor.help.safety.stop.a':
-        'Les nouvelles opérations cessent le jour même, chaque engagement dans une levée non financée est intégralement remboursé, et chaque note émise continue d’être servie jusqu’à son terme grâce à une réserve de liquidation dédiée.\n\nLes retraits des soldes de portefeuille sont gratuits pendant la liquidation.',
+        'Les nouvelles opérations cessent le jour même, chaque engagement dans une levée non financée est intégralement remboursé, et chaque billet de trésorerie émis continue d’être servie jusqu’à son terme grâce à une réserve de liquidation dédiée.\n\nLes retraits des soldes de portefeuille sont gratuits pendant la liquidation.',
     'investor.help.account.secure.q': 'Comment mon compte est-il sécurisé ?',
     'investor.help.account.secure.a':
         'Ajoutez une application d’authentification dans Profil > Centre de sécurité pour un code à chaque connexion, et activez les alertes de connexion pour être prévenu de tout nouvel appareil.\n\nRozine ne vous demande jamais votre mot de passe ni vos codes par téléphone, SMS ou e-mail.',
@@ -8179,15 +8214,15 @@ const fr: Catalog = {
     'investor.profile.automation.style': "Style d'investissement",
     'investor.profile.automation.style_steady': 'Prudent',
     'investor.profile.automation.style_steady_line':
-        'Au plus 10 % de votre argent en titres Distressed.',
+        'Au plus 10 % de votre argent en billets de trésorerie Distressed.',
     'investor.profile.automation.style_balanced': 'Équilibré',
     'investor.profile.automation.style_balanced_line':
-        'Au plus 25 % de votre argent en titres Distressed. Par défaut.',
+        'Au plus 25 % de votre argent en billets de trésorerie Distressed. Par défaut.',
     'investor.profile.automation.style_ambitious': 'Ambitieux',
     'investor.profile.automation.style_ambitious_line':
-        'Au plus 40 % de votre argent en titres Distressed.',
+        'Au plus 40 % de votre argent en billets de trésorerie Distressed.',
     'investor.profile.automation.style_ten_businesses':
-        "Aucun titre Distressed n'est acheté avant que vous déteniez 10 entreprises. Les levées Strong et Stable sont ouvertes à tous les styles. Aucun style ne promet de rendement.",
+        "Aucun billet de trésorerie Distressed n'est acheté avant que vous déteniez 10 entreprises. Les levées Strong et Stable sont ouvertes à tous les styles. Aucun style ne promet de rendement.",
     'investor.profile.automation.reinvest': 'Réinvestir le solde',
     'investor.profile.automation.reinvest_help':
         "Les versements et le capital remboursé arrivant dans votre portefeuille principal sont investis selon les mêmes règles. Le produit des ventes ne l'est jamais.",
@@ -8202,15 +8237,15 @@ const fr: Catalog = {
         "Enregistré. Vos réglages s'appliquent au prochain engagement.",
     'investor.profile.automation.money_back': 'Récupérer mon argent',
     'investor.profile.automation.money_back_help':
-        "Si vous désactivez maintenant, plus rien n'est investi pour vous. Voici ce qui revient dans votre portefeuille à mesure que vos titres paient, y compris ceux que vous avez choisis vous-même.",
+        "Si vous désactivez maintenant, plus rien n'est investi pour vous. Voici ce qui revient dans votre portefeuille à mesure que vos billets de trésorerie paient, y compris ceux que vous avez choisis vous-même.",
     'investor.profile.automation.money_back_committed':
         'Engagé dans des levées pas encore versées',
     'investor.profile.automation.money_back_notes': {
-        one: 'Encore dû sur {count} titre',
-        other: 'Encore dû sur {count} titres',
+        one: 'Encore dû sur {count} billet de trésorerie',
+        other: 'Encore dû sur {count} billets de trésorerie',
     },
     'investor.profile.automation.money_back_by':
-        "Tout revient d'ici le {date}, à l'échéance des titres.",
+        "Tout revient d'ici le {date}, à l'échéance des billets de trésorerie.",
     'investor.profile.automation.recent': 'Engagements automatiques',
     'investor.profile.automation.recent_empty':
         "Aucun pour l'instant. Ils s'affichent dès que de l'argent est placé pour vous.",
@@ -8456,7 +8491,7 @@ const fr: Catalog = {
     'business.apply.review.reduce.open': 'Prendre un montant inférieur',
     'business.apply.review.reduce.label': 'Montant souhaité (RWF)',
     'business.apply.review.reduce.help':
-        "Jusqu'à l'offre, par billets entiers de {unit}. Nous recalculons l'offre pour ce montant et vous l'acceptez à nouveau.",
+        "Jusqu'à l'offre, par multiples du montant minimum d'investissement de {unit}. Nous recalculons l'offre pour ce montant et vous l'acceptez à nouveau.",
     'business.apply.review.reduce.submit': 'Recalculer',
     'business.apply.review.reduce.cancel': "Garder l'offre",
     'business.apply.review.reduced':
@@ -9177,10 +9212,10 @@ const fr: Catalog = {
     'settlement.refusal.IDEMPOTENCY_CONFLICT':
         'Cette demande a déjà servi à autre chose. Recommencez à partir des informations actuelles.',
     'settlement.refusal.RESERVATION_EXPIRED':
-        'Votre réservation de 5 minutes a expiré et ses titres ont été libérés. Réservez de nouveau pour continuer.',
+        'Votre réservation de 5 minutes a expiré et le montant a été libéré. Réservez de nouveau pour continuer.',
     'settlement.refusal.CAMPAIGN_CLOSED': "Cette levée n'est plus ouverte.",
     'settlement.refusal.UNITS_UNAVAILABLE':
-        'Ces titres ne sont plus disponibles. Choisissez-en moins ou réessayez plus tard.',
+        "Ce montant n'est plus disponible. Choisissez un montant plus petit ou réessayez plus tard.",
     'settlement.refusal.COMMITMENT_LOCKED':
         'La levée est entièrement financée : cela ne peut plus être annulé.',
     'settlement.refusal.CAMPAIGN_SETTLEMENT_REQUIRED':
@@ -9190,7 +9225,7 @@ const fr: Catalog = {
     'settlement.refusal.COMMITMENT_WITHDRAWN':
         'Vous avez déjà retiré cet engagement. Son montant est de nouveau disponible.',
     'settlement.refusal.NOTE_INELIGIBLE':
-        "Ce titre n'est pas éligible pour le moment.",
+        "Ce billet de trésorerie n'est pas éligible pour le moment.",
     'settlement.refusal.DISCLOSURE_STALE':
         "L'information a changé. Lisez la version actuelle et confirmez-la de nouveau.",
     'settlement.refusal.POLICY_INPUT_REQUIRED':
@@ -9215,9 +9250,9 @@ const fr: Catalog = {
     'settlement.refusal.LISTING_ALREADY_PUBLISHED':
         'Cette offre est déjà publiée.',
     'settlement.refusal.NOTHING_DUE':
-        "Rien n'est dû sur ce titre pour le moment. La page a été actualisée.",
+        "Rien n'est dû sur ce billet de trésorerie pour le moment. La page a été actualisée.",
     'settlement.refusal.NOTE_NOT_SERVICING':
-        "Ce titre n'est pas en cours de remboursement ; il n'y a rien à payer.",
+        "Ce billet de trésorerie n'est pas en cours de remboursement ; il n'y a rien à payer.",
     'settlement.refusal.APPLICATION_NOT_RELEASED':
         "Cette demande n'a pas encore été autorisée à la publication.",
     'settlement.refusal.DISBURSEMENT_IN_FLIGHT':
@@ -9265,7 +9300,7 @@ const fr: Catalog = {
     'settlement.refusal.CART_CHECKOUT_ACTIVE':
         'Your cart is held for checkout. Confirm or release it first.',
     'settlement.refusal.CART_EXISTING_RESERVATION':
-        'You already hold notes in one of these deals. Confirm or release that hold first.',
+        "Vous détenez déjà un montant dans l'une de ces offres. Confirmez ou libérez d'abord cette réservation.",
     'settlement.refusal.CART_RESERVATION_EXPIRED':
         'Your hold ended before you confirmed. Check out again.',
     'settlement.refusal.CART_RESERVATION_NOT_HELD':
@@ -9318,8 +9353,8 @@ const fr: Catalog = {
         "Cela enregistre votre demande de dépôt. Rien n'est crédité avant la confirmation du paiement.",
     'investor.wallet.c3.holds': 'Réservé pour un paiement',
     'investor.wallet.c3.hold_line': {
-        one: '{name} · {count} titre',
-        other: '{name} · {count} titres',
+        one: '{name} · {count} × montant minimum',
+        other: '{name} · {count} × montant minimum',
     },
     'investor.wallet.c3.hold_expires': 'Libéré dans {time} sauf confirmation',
     'investor.hold_float.label':
@@ -9491,8 +9526,8 @@ const fr: Catalog = {
     'business.campaign.investors.kind.organization':
         'Investisseur institutionnel',
     'business.campaign.investors.notes': {
-        one: '{count} titre',
-        other: '{count} titres',
+        one: '{count} × montant minimum',
+        other: '{count} × montant minimum',
     },
     'business.campaign.investors.privacy':
         'Les investisseurs ne sont pas nommés ici : leur identité est protégée par la politique de confidentialité de Rozine.',
@@ -9502,13 +9537,13 @@ const fr: Catalog = {
     'business.campaign.state.funded_pending_disbursement':
         'Financée · décaissement en attente',
     'business.campaign.state.disbursing': 'Versement en cours',
-    'business.campaign.state.issued': 'Titres émis',
+    'business.campaign.state.issued': 'Billets de trésorerie émis',
     'business.campaign.state.expired': 'Non remplie',
     'business.campaign.state.cancelled': 'Annulée',
     'business.campaign.state.failed_closing': 'Clôturée et remboursée',
     'business.campaign.state.sold_out_pending_settlement':
         'Entièrement engagée',
-    'business.campaign.state.inventory_unavailable': 'Aucune note disponible',
+    'business.campaign.state.inventory_unavailable': 'Rien de disponible',
     'business.campaign.state.closing_pending_settlement': 'Clôture en cours',
     'business.campaign.state.repaid': 'Entièrement remboursé',
     'business.campaign.state.unavailable': 'Statut indisponible',
@@ -9518,7 +9553,7 @@ const fr: Catalog = {
     'business.campaign.lifecycle.sold_out_pending_settlement':
         'Entièrement engagée · règlement en attente',
     'business.campaign.lifecycle.inventory_unavailable':
-        'Levée · aucune note disponible',
+        'Levée · rien de disponible',
     'business.campaign.lifecycle.closing_pending_settlement':
         'Échéance passée · clôture en cours',
     'business.campaign.restriction.RESTRICTION_ACTIVE':
@@ -9535,18 +9570,18 @@ const fr: Catalog = {
     'business.campaign.committed': 'Engagé',
     'business.campaign.reserved': 'Réservé',
     'business.campaign.reserved_note':
-        "Notes bloquées dans le paiement d'un investisseur. Elles ne sont pas encore confirmées.",
+        "Montants bloqués dans le paiement d'un investisseur. Ils ne sont pas encore confirmés.",
     'business.campaign.units':
-        '{committed} notes engagées sur {total} · {reserved} réservées · {available} disponibles · {unavailable} indisponibles',
+        '{committed} montants minimums engagés sur {total} · {reserved} réservés · {available} disponibles · {unavailable} indisponibles',
     'business.campaign.closes': 'Clôture le {date}',
     'business.campaign.fully_reserved':
-        'Chaque note disponible est actuellement bloquée dans un paiement. Les nouveaux investisseurs ne peuvent pas réserver pour le moment.',
+        'Tout ce qui reste disponible est bloqué dans un paiement. Les nouveaux investisseurs ne peuvent pas réserver pour le moment.',
     'business.campaign.unavailable_note':
-        'Les notes indisponibles étaient dans un paiement ou un engagement qui a pris fin. Elles ne sont pas en vente.',
+        'Les montants indisponibles étaient dans un paiement ou un engagement qui a pris fin. Ils ne sont pas en vente.',
     'business.campaign.sold_out':
-        "Toutes les notes sont engagées : aucun nouvel investisseur ne peut participer. La levée n'est pas financée tant que Rozine n'a pas terminé le règlement.",
+        "Toute la levée est engagée : aucun nouvel investisseur ne peut participer. La levée n'est pas financée tant que Rozine n'a pas terminé le règlement.",
     'business.campaign.inventory_unavailable':
-        "Aucune note n'est disponible à la réservation et aucune n'est bloquée dans un paiement : les nouveaux investisseurs ne peuvent pas s'engager pour le moment.",
+        "Rien n'est disponible à la réservation et rien n'est bloqué dans un paiement : les nouveaux investisseurs ne peuvent pas s'engager pour le moment.",
     'business.campaign.closing':
         "L'échéance est passée : les nouveaux investisseurs ne peuvent plus s'engager. Rozine clôture la levée et en affichera le résultat ici.",
     'business.campaign.progress_unavailable':
@@ -9736,7 +9771,7 @@ const fr: Catalog = {
     'admin.applications.release.blocked_next':
         "L'entreprise voit le même motif sur sa page Publier. Une fois corrigé, les contrôles sont relancés et Libérer apparaît ici.",
     'admin.applications.release.next.ENGINE_GATE_FAILED':
-        "Les derniers chiffres de l'entreprise ne justifient plus ce billet. L'entreprise obtient un nouveau devis et signe à nouveau.",
+        "Les derniers chiffres de l'entreprise ne justifient plus ce billet de trésorerie. L'entreprise obtient un nouveau devis et signe à nouveau.",
     'admin.applications.release.next.AUTHORITY_CHANGED':
         "L'entreprise signe à nouveau selon son mandat de signature actuel.",
     'admin.applications.release.next.MANDATE_UNVERIFIED':
@@ -9778,7 +9813,7 @@ const fr: Catalog = {
     'investor.deal.photos_none': "L'entreprise n'a publié aucune photo.",
     'investor.deal.photo_unavailable': 'Image indisponible',
     'investor.deal.restriction.NOTE_INELIGIBLE':
-        "Investissement suspendu : ce titre n'est pas éligible pour le moment",
+        "Investissement suspendu : ce billet de trésorerie n'est pas éligible pour le moment",
     'investor.deal.restriction.RESTRICTION_ACTIVE':
         "Investissement suspendu : une restriction s'applique",
     'investor.deal.restriction.body':
@@ -9787,40 +9822,40 @@ const fr: Catalog = {
     'investor.deal.lifecycle.fully_reserved': 'Entièrement réservé',
     'investor.deal.lifecycle.sold_out_pending_settlement':
         'Entièrement engagée',
-    'investor.deal.lifecycle.inventory_unavailable': 'Aucun titre disponible',
+    'investor.deal.lifecycle.inventory_unavailable': 'Rien de disponible',
     'investor.deal.lifecycle.closing_pending_settlement': 'Clôture en cours',
     'investor.deal.lifecycle.funded': 'Entièrement financé',
     'investor.deal.lifecycle.disbursing': 'Versement en cours',
-    'investor.deal.lifecycle.issued': 'Titres émis',
+    'investor.deal.lifecycle.issued': 'Billets de trésorerie émis',
     'investor.deal.lifecycle.expired': 'Non rempli',
     'investor.deal.lifecycle.cancelled': 'Annulé',
     'investor.deal.lifecycle.failed_closing': 'Clôturé et remboursé',
     'investor.deal.notice.fully_reserved.title':
-        'Tous les titres sont réservés pour le moment',
+        'Tout est réservé pour le moment',
     'investor.deal.notice.fully_reserved.body':
-        "Tous les titres disponibles sont actuellement réservés dans les paiements d'autres investisseurs. Revenez plus tard.",
+        "Tout ce qui reste disponible est réservé dans les paiements d'autres investisseurs. Revenez plus tard.",
     'investor.deal.notice.sold_out_pending_settlement.title':
-        'Tous les titres sont engagés',
+        'La levée est entièrement engagée',
     'investor.deal.notice.sold_out_pending_settlement.body':
-        "Les investisseurs se sont engagés sur tous les titres. Le règlement n'est pas encore enregistré ; les titres ne sont émis qu'après le versement des fonds à l'entreprise.",
+        "Les investisseurs se sont engagés sur toute la levée. Le règlement n'est pas encore enregistré ; les billets de trésorerie ne sont émis qu'après le versement des fonds à l'entreprise.",
     'investor.deal.notice.inventory_unavailable.title':
-        "Aucun titre n'est disponible pour le moment",
+        "Rien n'est disponible pour le moment",
     'investor.deal.notice.inventory_unavailable.body':
-        'Aucun titre ne peut être réservé pour le moment. Revenez plus tard.',
+        'Rien ne peut être réservé pour le moment. Revenez plus tard.',
     'investor.deal.notice.closing_pending_settlement.title':
         'Cette levée est close',
     'investor.deal.notice.closing_pending_settlement.body':
         "L'échéance est passée et la levée est en cours de clôture. Tout remboursement dû apparaît dans votre portefeuille dès qu'il est enregistré.",
     'investor.deal.notice.funded.title': 'Entièrement financé',
     'investor.deal.notice.funded.body':
-        "Les engagements sont verrouillés pendant le versement à l'entreprise. Les titres sont émis une fois ce paiement confirmé.",
+        "Les engagements sont verrouillés pendant le versement à l'entreprise. Les billets de trésorerie sont émis une fois ce paiement confirmé.",
     'investor.deal.notice.disbursing.title':
         "Versement à l'entreprise en cours",
     'investor.deal.notice.disbursing.body':
-        "Le paiement à l'entreprise n'est pas encore confirmé. Les titres ne sont émis qu'après confirmation.",
+        "Le paiement à l'entreprise n'est pas encore confirmé. Les billets de trésorerie ne sont émis qu'après confirmation.",
     'investor.deal.notice.issued.title': 'Cette levée est clôturée',
     'investor.deal.notice.issued.body':
-        "L'entreprise a été payée et les titres ont été émis à ses investisseurs.",
+        "L'entreprise a été payée et les billets de trésorerie ont été émis à ses investisseurs.",
     'investor.deal.notice.expired.title':
         "Cette levée n'a pas été remplie à temps",
     'investor.deal.notice.expired.body':
@@ -9834,33 +9869,32 @@ const fr: Catalog = {
         "Le versement à l'entreprise n'a pas eu lieu : chaque engagement a été remboursé intégralement.",
     'investor.deals.paused': 'Suspendu',
     'investor.deal.cap.max': {
-        one: "Jusqu'à {count} titre : {reason}.",
-        other: "Jusqu'à {count} titres : {reason}.",
+        one: "Jusqu'à {count} × le montant minimum d'investissement : {reason}.",
+        other: "Jusqu'à {count} × le montant minimum d'investissement : {reason}.",
     },
-    'investor.deal.cap.none':
-        'Vous ne pouvez plus prendre de titres ici : {reason}.',
+    'investor.deal.cap.none': 'Vous ne pouvez plus investir ici : {reason}.',
     'investor.deal.cap.reason.raise_cap':
         'votre plafond par investisseur pour cette levée',
     'investor.deal.cap.reason.raise_cap_institution':
         'la limite de votre institution pour cette levée',
     'investor.deal.cap.reason.availability':
-        'ce sont tous les titres encore disponibles',
+        "c'est tout ce qui reste disponible",
     'investor.deal.cap.reason.restriction': "une restriction s'applique",
     'investor.deal.cap.reason.connected_party':
         'vous êtes lié à cette entreprise',
     'investor.updates.published_photos': 'PHOTOS PUBLIÉES',
     'investor.checkout.c3.processing': 'Envoi…',
     'investor.checkout.c3.hold_ended':
-        'Votre réservation est terminée — ces titres ont peut-être été libérés',
+        'Votre réservation est terminée — ce montant a peut-être été libéré',
     'investor.checkout.c3.hold_left':
         'Réservé pour vous · {time} pour confirmer',
     'investor.checkout.c3.committed': 'Engagé',
     'investor.checkout.c3.committed_body':
-        "Engagé — vos titres sont émis après le paiement de l'entreprise. D'ici là, c'est un engagement, pas une détention.",
+        "Engagé — vos billets de trésorerie sont émis après le paiement de l'entreprise. D'ici là, c'est un engagement, pas une détention.",
     'investor.checkout.c3.view_awaiting': "Voir dans « En attente d'émission »",
-    'investor.checkout.c3.reserved_title': 'Confirmez vos titres',
+    'investor.checkout.c3.reserved_title': 'Confirmez votre investissement',
     'investor.checkout.c3.held_amount': 'Réservé sur le disponible',
-    'investor.checkout.c3.release': 'Libérer ces titres',
+    'investor.checkout.c3.release': 'Libérer ce montant',
     'investor.checkout.c3.confirm_fine_print':
         "Payer engage le montant réservé. Vous pouvez vous retirer, avec un remboursement complet, tant que la levée n'a pas atteint 100 %. Si la levée n'est pas complète, votre argent revient dans votre portefeuille.",
     'investor.checkout.c3.at_maturity': {
@@ -9868,7 +9902,7 @@ const fr: Catalog = {
         other: 'Retour sur {count} mois',
     },
     'investor.checkout.c3.indicative':
-        "Indicatif jusqu'à la réservation : les droits exacts de vos titres sont fixés à la réservation.",
+        "Indicatif jusqu'à la réservation : les droits exacts de vos billets de trésorerie sont fixés à la réservation.",
     'investor.checkout.c3.reserve': 'Réserver · {amount}',
     'investor.notices.title': 'Notifications',
     'investor.notices.unread_count': '{count} non lues',
@@ -10015,35 +10049,35 @@ const fr: Catalog = {
         "{title} s'est clôturée à son échéance avec {committed} engagés sur {target}. Les investisseurs ont été remboursés et aucun frais n'a été prélevé.",
     'investor.notices.market.units_bought.title': 'Parts achetées',
     'investor.notices.market.units_bought.body': {
-        one: 'Vous avez acheté {count} part de {title} sur le marché pour {amount}.',
-        other: 'Vous avez acheté {count} parts de {title} sur le marché pour {amount}.',
+        one: 'Vous avez acheté {count} × le montant minimum de {title} sur le marché pour {amount}.',
+        other: 'Vous avez acheté {count} × le montant minimum de {title} sur le marché pour {amount}.',
     },
     'investor.notices.market.units_sold.title': 'Parts vendues',
     'investor.notices.market.units_sold.body': {
-        one: 'Votre {count} part de {title} est vendue. {amount} a été crédité sur votre portefeuille après {fee} de frais de revente.',
-        other: 'Vos {count} parts de {title} sont vendues. {amount} a été crédité sur votre portefeuille après {fee} de frais de revente.',
+        one: 'Vos {count} × montant minimum de {title} sont vendus. {amount} a été crédité sur votre portefeuille après {fee} de frais de revente.',
+        other: 'Vos {count} × montant minimum de {title} sont vendus. {amount} a été crédité sur votre portefeuille après {fee} de frais de revente.',
     },
     'investor.notices.market.listing_cancelled.title': 'Annonce annulée',
     'investor.notices.market.listing_cancelled.body': {
-        one: 'Rozine a annulé votre annonce de {count} part de {title}. Motif : {reason}',
-        other: 'Rozine a annulé votre annonce de {count} parts de {title}. Motif : {reason}',
+        one: 'Rozine a annulé votre annonce de {count} × montant minimum de {title}. Motif : {reason}',
+        other: 'Rozine a annulé votre annonce de {count} × montant minimum de {title}. Motif : {reason}',
     },
     'investor.notices.market.listing_cancelled.body_halt': {
-        one: 'La revente de {title} est suspendue, votre annonce de {count} part a donc été annulée. Motif : {reason}',
-        other: 'La revente de {title} est suspendue, votre annonce de {count} parts a donc été annulée. Motif : {reason}',
+        one: 'La revente de {title} est suspendue, votre annonce de {count} × montant minimum a donc été annulée. Motif : {reason}',
+        other: 'La revente de {title} est suspendue, votre annonce de {count} × montant minimum a donc été annulée. Motif : {reason}',
     },
     'investor.notices.market.listing_cancelled.body_halt_market': {
-        one: 'Le marché de revente est suspendu, votre annonce de {count} part de {title} a donc été annulée. Motif : {reason}',
-        other: 'Le marché de revente est suspendu, votre annonce de {count} parts de {title} a donc été annulée. Motif : {reason}',
+        one: 'Le marché de revente est suspendu, votre annonce de {count} × montant minimum de {title} a donc été annulée. Motif : {reason}',
+        other: 'Le marché de revente est suspendu, votre annonce de {count} × montant minimum de {title} a donc été annulée. Motif : {reason}',
     },
     'investor.notices.market.reservation_released.title': 'Réservation libérée',
     'investor.notices.market.reservation_released.body': {
-        one: 'La revente de {title} est suspendue, votre réservation de {count} part a donc pris fin. Les fonds sont de retour dans votre portefeuille. Motif : {reason}',
-        other: 'La revente de {title} est suspendue, votre réservation de {count} parts a donc pris fin. Les fonds sont de retour dans votre portefeuille. Motif : {reason}',
+        one: 'La revente de {title} est suspendue, votre réservation de {count} × montant minimum a donc pris fin. Les fonds sont de retour dans votre portefeuille. Motif : {reason}',
+        other: 'La revente de {title} est suspendue, votre réservation de {count} × montant minimum a donc pris fin. Les fonds sont de retour dans votre portefeuille. Motif : {reason}',
     },
     'investor.notices.market.reservation_released.body_market': {
-        one: 'Le marché de revente est suspendu, votre réservation de {count} part de {title} a donc pris fin. Les fonds sont de retour dans votre portefeuille. Motif : {reason}',
-        other: 'Le marché de revente est suspendu, votre réservation de {count} parts de {title} a donc pris fin. Les fonds sont de retour dans votre portefeuille. Motif : {reason}',
+        one: 'Le marché de revente est suspendu, votre réservation de {count} × montant minimum de {title} a donc pris fin. Les fonds sont de retour dans votre portefeuille. Motif : {reason}',
+        other: 'Le marché de revente est suspendu, votre réservation de {count} × montant minimum de {title} a donc pris fin. Les fonds sont de retour dans votre portefeuille. Motif : {reason}',
     },
     'investor.notices.market.resale_reopened.title': 'Revente rouverte',
     'investor.notices.market.resale_reopened.body':
@@ -10070,32 +10104,32 @@ const fr: Catalog = {
         "La levée de {business} s'est terminée sans atteindre son objectif. {amount} est de retour dans votre portefeuille, sans frais.",
     'investor.notices.primary.raise_funded.title': 'Levée financée',
     'investor.notices.primary.raise_funded.body': {
-        one: "La levée de {business} est entièrement financée. Vos {amount} pour {count} titre sont réservés jusqu'à l'envoi des fonds.",
-        other: "La levée de {business} est entièrement financée. Vos {amount} pour {count} titres sont réservés jusqu'à l'envoi des fonds.",
+        one: "La levée de {business} est entièrement financée. Vos {amount} ({count} × montant minimum d'investissement) sont réservés jusqu'à l'envoi des fonds.",
+        other: "La levée de {business} est entièrement financée. Vos {amount} ({count} × montant minimum d'investissement) sont réservés jusqu'à l'envoi des fonds.",
     },
     'investor.notices.primary.commitment_confirmed.title': 'Achat confirmé',
     'investor.notices.primary.commitment_confirmed.body': {
-        one: 'Vous avez engagé {amount} dans {business} pour {count} titre, avec des frais sur gains de {rate} %. Référence {reference}.',
-        other: 'Vous avez engagé {amount} dans {business} pour {count} titres, avec des frais sur gains de {rate} %. Référence {reference}.',
+        one: "Vous avez engagé {amount} dans {business} ({count} × montant minimum d'investissement), avec des frais sur gains de {rate} %. Référence {reference}.",
+        other: "Vous avez engagé {amount} dans {business} ({count} × montant minimum d'investissement), avec des frais sur gains de {rate} %. Référence {reference}.",
     },
     'investor.notices.primary.automatic_commitment.title':
         'Engagement automatique',
     'investor.notices.primary.automatic_commitment.body': {
-        one: "L'investissement automatique a engagé {amount} dans {business} ({label}, {term} mois, {rate} %) pour {count} titre. Vous pouvez le retirer sous 12 heures.",
-        other: "L'investissement automatique a engagé {amount} dans {business} ({label}, {term} mois, {rate} %) pour {count} titres. Vous pouvez le retirer sous 12 heures.",
+        one: "L'investissement automatique a engagé {amount} dans {business} ({label}, {term} mois, {rate} %) pour {count} × le montant minimum d'investissement. Vous pouvez le retirer sous 12 heures.",
+        other: "L'investissement automatique a engagé {amount} dans {business} ({label}, {term} mois, {rate} %) pour {count} × le montant minimum d'investissement. Vous pouvez le retirer sous 12 heures.",
     },
     'investor.notices.primary.automatic_standby.title': 'En attente',
     'investor.notices.primary.automatic_standby.body': {
-        one: "{business} est complète. L'investissement automatique a mis {amount} en attente pour {count} titre, utilisé seulement si un autre investisseur se retire. Vous pouvez l'annuler dans Investissement automatique.",
-        other: "{business} est complète. L'investissement automatique a mis {amount} en attente pour {count} titres, utilisé seulement si un autre investisseur se retire. Vous pouvez l'annuler dans Investissement automatique.",
+        one: "{business} est complète. L'investissement automatique a mis {amount} en attente ({count} × montant minimum d'investissement), utilisé seulement si un autre investisseur se retire. Vous pouvez l'annuler dans Investissement automatique.",
+        other: "{business} est complète. L'investissement automatique a mis {amount} en attente ({count} × montant minimum d'investissement), utilisé seulement si un autre investisseur se retire. Vous pouvez l'annuler dans Investissement automatique.",
     },
     'investor.notices.wallet.budget_reminder.title': 'Complétez votre budget',
     'investor.notices.wallet.budget_reminder.body':
         'Ajoutez {gap} pour atteindre votre budget mensuel de {budget}.',
     'investor.notices.primary.holding_issued.title': 'Investissement confirmé',
     'investor.notices.primary.holding_issued.body': {
-        one: "Votre {count} titre de {business} est émis : {amount} investis, {maturity} attendus à l'échéance le {date}.",
-        other: "Vos {count} titres de {business} sont émis : {amount} investis, {maturity} attendus à l'échéance le {date}.",
+        one: "Votre billet de trésorerie de {business} est émis ({count} × montant minimum d'investissement) : {amount} investis, {maturity} attendus à l'échéance le {date}.",
+        other: "Votre billet de trésorerie de {business} est émis ({count} × montant minimum d'investissement) : {amount} investis, {maturity} attendus à l'échéance le {date}.",
     },
     'investor.notices.business.raise_funded.title':
         'Levée entièrement financée',
@@ -10115,7 +10149,7 @@ const fr: Catalog = {
     'investor.notices.business.waitlist_released.body':
         'Vous avez quitté la liste d’attente le {date}. La revue de vos relevés par votre partenaire d’audit est en cours de réservation.',
     'investor.notices.business.raise_cancelled_missed_final.body':
-        '{title} a été annulée car la dernière échéance de votre note en cours n’a pas été payée à sa date. Les investisseurs ont été remboursés de {committed} en totalité.',
+        '{title} a été annulée car la dernière échéance de votre billet de trésorerie en cours n’a pas été payée à sa date. Les investisseurs ont été remboursés de {committed} en totalité.',
     'investor.notices.business.raise_opened.title': 'Votre levée est ouverte',
     'investor.notices.business.raise_opened.body':
         '{title} est maintenant ouverte aux investisseurs pendant 30 jours. L’argent de l’investissement automatique était prêt.',
@@ -10208,7 +10242,7 @@ const fr: Catalog = {
     'investor.checkout.c3.reserve_unavailable':
         "La réservation n'est pas disponible pour le moment.",
     'investor.checkout.c3.reserve_fine_print':
-        'Réserver bloque les titres et le montant pendant 5 minutes, le temps de confirmer.',
+        'Réserver bloque le montant pendant 5 minutes, le temps de confirmer.',
     'investor.primary.status.confirmed': 'Engagé — émis après le versement',
     'investor.primary.status.awaiting_disbursement':
         'Entièrement financé — versement en attente',
@@ -10225,13 +10259,13 @@ const fr: Catalog = {
     'investor.primary.status_body.confirmed':
         'La levée est toujours ouverte. Vous pouvez retirer cet engagement avec un remboursement intégral tant que la levée n’a pas atteint 100 %. Si la levée n’aboutit pas, votre argent revient dans votre portefeuille.',
     'investor.primary.status_body.awaiting_disbursement':
-        "La levée est entièrement financée : l'annulation est verrouillée. Les titres sont émis une fois le versement confirmé.",
+        "La levée est entièrement financée : l'annulation est verrouillée. Les billets de trésorerie sont émis une fois le versement confirmé.",
     'investor.primary.status_body.in_flight_pending':
         "Le versement à l'entreprise a été envoyé et n'est pas encore confirmé. Rien n'est émis avant.",
     'investor.primary.status_body.in_flight_unknown':
         "Nous ne savons pas encore si le versement à l'entreprise a abouti et nous vérifions. Il n'est ni payé, ni échoué, ni remboursé ; rien n'est émis avant confirmation.",
     'investor.primary.status_body.issued':
-        "L'entreprise a été payée et vos titres ont été émis.",
+        "L'entreprise a été payée et vos billets de trésorerie ont été émis.",
     'investor.primary.status_body.cancelled':
         'Annulé par {by}. Votre capital a été remboursé intégralement, sans frais.',
     'investor.primary.status_body.expired':
@@ -10246,38 +10280,39 @@ const fr: Catalog = {
     'investor.primary.receipt.reference': 'Référence',
     'investor.primary.receipt.confirmation': 'REÇU DE CONFIRMATION',
     'investor.primary.receipt.refund': 'REÇU DE REMBOURSEMENT',
-    'investor.primary.units': 'Titres',
+    'investor.primary.units': 'Montant',
     'investor.primary.units_value': {
-        one: '{count} titre · {ordinals}',
-        other: '{count} titres · {ordinals}',
+        one: '{count} × montant minimum · {ordinals}',
+        other: '{count} × montant minimum · {ordinals}',
     },
     'investor.primary.units_short': {
-        one: '{count} titre',
-        other: '{count} titres',
+        one: '{count} × montant minimum',
+        other: '{count} × montant minimum',
     },
     'investor.primary.principal': 'Capital',
     'investor.primary.terms': 'Conditions',
     'investor.primary.maturity': "Date d'échéance",
-    'investor.primary.maturity_at_issue': "Fixée à l'émission des titres",
+    'investor.primary.maturity_at_issue':
+        "Fixée à l'émission des billets de trésorerie",
     'investor.primary.disclosure': 'Document d’information',
     'investor.primary.disclosure_value': 'Version du {date}',
     'investor.primary.view_holding': 'Voir la détention',
     'investor.primary.awaiting_issue': "En attente d'émission",
     'investor.primary.awaiting_issue_note':
         'Engagements, pas encore des détentions',
-    'investor.primary.rights.title': 'Droits de vos titres',
+    'investor.primary.rights.title': 'Droits de vos billets de trésorerie',
     'investor.primary.rights.instalment': 'Échéance',
     'investor.primary.rights.principal': 'Capital',
     'investor.primary.rights.return': 'Rendement',
     'investor.primary.rights.nth': 'N° {n}',
     'investor.primary.rights.total_return': 'Rendement total',
     'investor.primary.rights.undated':
-        "Les échéances sont fixées à l'émission : la première tombe un mois après la date d'effet du versement.",
+        "Les échéances sont fixées à l'émission des billets de trésorerie : la première tombe un mois après la date d'effet du versement.",
     'investor.primary.commitment_title': 'Engagement',
     'investor.primary.back_to_portfolio': 'Retour au portefeuille',
     'investor.checkout.fee_about': 'environ {amount}',
     'investor.checkout.fee_estimate_note':
-        'Le montant exact des frais est calculé à chaque remboursement une fois vos titres réservés ; il peut différer de quelques francs.',
+        'Le montant exact des frais est calculé à chaque remboursement une fois vos billets de trésorerie réservés ; il peut différer de quelques francs.',
     'investor.primary.cancel': "Retirer l'engagement",
     'investor.primary.cancel_title': 'Retirer cet engagement ?',
     'investor.primary.cancel_body':
@@ -10289,8 +10324,8 @@ const fr: Catalog = {
     'investor.holding.issue.effective_at': 'Versement effectif',
     'investor.holding.issue.resold': 'Vendues sur le marché',
     'investor.holding.issue.resold_value': {
-        one: '{count} note · {held} encore détenues',
-        other: '{count} notes · {held} encore détenues',
+        one: '{count} × montant minimum · {held} encore détenus',
+        other: '{count} × montant minimum · {held} encore détenus',
     },
     'investor.holding.issue.effective_date': "Date d'effet (Kigali)",
     'investor.holding.issue.paid_on': 'Payé le {date}',
@@ -10559,7 +10594,7 @@ const fr: Catalog = {
         other: '{count} jours de retard',
     },
     'business.campaign.servicing.restriction.ARREARS':
-        "En arriéré depuis le {date}. La revente de ce titre est suspendue jusqu'à ce que le paiement en retard soit reçu et rapproché.",
+        "En arriéré depuis le {date}. La revente de ce billet de trésorerie est suspendue jusqu'à ce que le paiement en retard soit reçu et rapproché.",
     'business.campaign.servicing.restriction.RESTRICTION_ACTIVE':
         "Une restriction s'applique depuis le {date}. Les remboursements restent acceptés.",
     'business.campaign.servicing.payments': '{made} sur {total}',
@@ -10592,7 +10627,7 @@ const fr: Catalog = {
     'investor.servicing.restriction.RESTRICTION_ACTIVE':
         'Restreint depuis le {date}',
     'investor.servicing.restriction.NOTE_INELIGIBLE':
-        'Titre inéligible depuis le {date}',
+        'Billet de trésorerie inéligible depuis le {date}',
     'investor.servicing.received.principal': 'Capital reçu',
     'investor.servicing.received.return': 'Rendement reçu',
     'investor.servicing.received.late_fees': 'Pénalités de retard reçues',
@@ -10644,7 +10679,7 @@ const fr: Catalog = {
     'investor.servicing.late_fees.total.collected': 'Encaissé',
     'investor.servicing.late_fees.total.outstanding': 'Pas encore encaissé',
     'investor.servicing.late_fees.disclosure':
-        'Des pénalités de retard de 5 % du montant impayé s’ajoutent à l’échéance, au jour 7 et au jour 30, dans la limite de 15 % de l’échéance. Elles ne sont versées aux détenteurs de notes que lorsqu’elles sont effectivement recouvrées auprès de l’entreprise. Rozine ne garantit ni n’avance leur recouvrement. Mention {version}.',
+        'Des pénalités de retard de 5 % du montant impayé s’ajoutent à l’échéance, au jour 7 et au jour 30, dans la limite de 15 % de l’échéance. Elles ne sont versées aux détenteurs de billets de trésorerie que lorsqu’elles sont effectivement recouvrées auprès de l’entreprise. Rozine ne garantit ni n’avance leur recouvrement. Mention {version}.',
     'investor.servicing.payouts.title': 'Versements',
     'investor.servicing.payouts.empty': 'Aucun versement pour le moment.',
     'investor.servicing.payouts.row': 'Échéance {index} · crédité le {date}',
@@ -10662,11 +10697,14 @@ const fr: Catalog = {
     'investor.servicing.exit.cause.FEATURE_DISABLED':
         "La revente n'est pas encore ouverte",
     'investor.servicing.exit.cause.MARKET_HALTED': 'Le marché est suspendu',
-    'investor.servicing.exit.cause.NOTE_HALTED': 'Ce titre est suspendu',
+    'investor.servicing.exit.cause.NOTE_HALTED':
+        'Ce billet de trésorerie est suspendu',
     'investor.servicing.exit.cause.ARREARS':
         "L'entreprise est en retard de paiement",
-    'investor.servicing.exit.cause.DEFAULT': 'Le titre est en défaut',
-    'investor.servicing.exit.cause.DISPUTED': 'Le titre est contesté',
+    'investor.servicing.exit.cause.DEFAULT':
+        'Le billet de trésorerie est en défaut',
+    'investor.servicing.exit.cause.DISPUTED':
+        'Le billet de trésorerie est contesté',
     'investor.servicing.exit.cause.RESTRICTION_ACTIVE':
         "Une restriction s'applique",
     'investor.servicing.exit.cause.REPORT_STALE':
@@ -10674,7 +10712,7 @@ const fr: Catalog = {
     'investor.servicing.exit.cause.NO_AVAILABLE_UNITS':
         'Aucune unité disponible à la vente',
     'investor.servicing.exit.cause.NOTE_INELIGIBLE':
-        "Le titre n'est pas éligible",
+        "Le billet de trésorerie n'est pas éligible",
     'investor.servicing.exit.record_date':
         "Prochaine date d'enregistrement {date}",
     'investor.earnings.title': 'Gains',
@@ -10695,14 +10733,15 @@ const fr: Catalog = {
     'admin.nav.repayments': 'Remboursements',
     'admin.section.repayments.title': 'Remboursements',
     'admin.section.repayments.subtitle':
-        'Encaissements sur les titres, rapprochés selon la tolérance de la politique et répartis par le système central. Les exceptions restent bloquées.',
-    'admin.section.repayments.search': 'Rechercher entreprise ou note',
+        'Encaissements sur les billets de trésorerie, rapprochés selon la tolérance de la politique et répartis par le système central. Les exceptions restent bloquées.',
+    'admin.section.repayments.search':
+        'Rechercher entreprise ou billet de trésorerie',
     'admin.repayments.title': 'Remboursements',
     'admin.repayments.table': 'Remboursements',
     'admin.repayments.older': 'Remboursements plus anciens',
     'admin.repayments.empty_title': 'Aucun remboursement pour le moment',
     'admin.repayments.empty_body':
-        "Les encaissements apparaissent ici dès qu'une entreprise paie.",
+        "Les encaissements sur les billets de trésorerie apparaissent ici dès qu'une entreprise paie.",
     'admin.repayments.count.due_today': {
         one: "{count} dû aujourd'hui",
         other: "{count} dus aujourd'hui",
@@ -10749,7 +10788,7 @@ const fr: Catalog = {
     'admin.repayments.reconciliation.policy': 'Politique',
     'admin.repayments.reconciliation.blocked':
         "Ce remboursement est bloqué : le rapprochement a relevé une exception. Rien n'est comptabilisé ni affiché comme rapproché, et sa résolution n'est pas encore disponible.",
-    'admin.repayments.servicing.title': 'Service du titre',
+    'admin.repayments.servicing.title': 'Service du billet de trésorerie',
     'admin.repayments.servicing.before': 'Avant cet encaissement',
     'admin.repayments.servicing.after': 'Après répartition',
     'admin.repayments.servicing.not_posted': 'Pas encore comptabilisé.',
@@ -10804,36 +10843,38 @@ const fr: Catalog = {
     'admin.nav.exceptions': 'Exceptions',
     'admin.section.book.title': 'Portefeuille',
     'admin.section.book.subtitle':
-        'Chaque titre en cours et sa santé, tels que le système central enregistre leur service. Lecture seule.',
-    'admin.section.book.search': 'Rechercher par entreprise ou titre…',
+        'Chaque billet de trésorerie en cours et sa santé, tels que le système central enregistre leur service. Lecture seule.',
+    'admin.section.book.search':
+        'Rechercher par entreprise ou billet de trésorerie…',
     'admin.section.exceptions.title': 'Centre des risques',
     'admin.section.exceptions.subtitle':
         "Arriérés, suspensions et écarts, chacun daté et attribué jusqu'à sa résolution. Lecture seule.",
     'admin.section.exceptions.search':
         'Rechercher par entreprise ou référence…',
-    'admin.book.title': 'Titres en cours',
+    'admin.book.title': 'Billets de trésorerie en cours',
     'admin.book.caption':
-        'État du service et jours de retard tels que le système central les enregistre. Rien ici ne modifie un titre.',
-    'admin.book.table': 'Titres en cours',
+        'État du service et jours de retard tels que le système central les enregistre. Rien ici ne modifie un billet de trésorerie.',
+    'admin.book.table': 'Billets de trésorerie en cours',
     'admin.book.filter': 'Filtrer par état du service',
-    'admin.book.stats.live_notes': 'Titres en cours',
+    'admin.book.stats.live_notes': 'Billets de trésorerie en cours',
     'admin.book.stats.principal_outstanding': 'Capital restant dû',
     'admin.book.stats.due_today': "Dus aujourd'hui",
     'admin.book.stats.overdue': 'En retard',
     'admin.book.chip.all': 'Tous',
-    'admin.book.col.note_id': 'ID du titre',
-    'admin.book.col.note': 'Entreprise · titre',
+    'admin.book.col.note_id': 'ID du billet de trésorerie',
+    'admin.book.col.note': 'Entreprise · billet de trésorerie',
     'admin.book.col.principal': 'Capital restant dû',
     'admin.book.col.next_due': 'Prochaine échéance',
     'admin.book.col.dpd': 'Jours de retard',
     'admin.book.col.health': 'Santé',
     'admin.book.nothing_due': 'Aucune échéance',
     'admin.book.open_named': 'Ouvrir {note}',
-    'admin.book.more': 'Plus de titres',
-    'admin.book.empty_title': 'Aucun titre en cours',
+    'admin.book.more': 'Plus de billets de trésorerie',
+    'admin.book.empty_title': 'Aucun billet de trésorerie en cours',
     'admin.book.empty_body':
-        'Un titre apparaît ici dès que sa levée est versée et que le service commence.',
-    'admin.book.filtered_title': 'Aucun titre ne correspond à ce filtre',
+        'Un billet de trésorerie apparaît ici dès que sa levée est versée et que le service commence.',
+    'admin.book.filtered_title':
+        'Aucun billet de trésorerie ne correspond à ce filtre',
     'admin.book.filtered_body':
         'Choisissez Tous pour voir tout le portefeuille.',
     'admin.exceptions.title': 'Exceptions ouvertes',
@@ -10923,8 +10964,8 @@ const fr: Catalog = {
     'admin.exceptions.filtered_title': 'Aucune exception de ce type',
     'admin.exceptions.filtered_body':
         'Choisissez Toutes pour voir chaque exception ouverte.',
-    'admin.notes.tabs': 'Notes par état',
-    'admin.notes.sort_label': 'Trier les notes',
+    'admin.notes.tabs': 'Billets de trésorerie par état',
+    'admin.notes.sort_label': 'Trier les billets de trésorerie',
     'admin.notes.sort.newest': 'Tri : plus récentes',
     'admin.notes.sort.raised': 'Tri : capital levé',
     'admin.notes.sort.yield': 'Tri : rendement',
@@ -10936,16 +10977,16 @@ const fr: Catalog = {
     'admin.notes.state.repaying': 'En remboursement',
     'admin.notes.state.failed': 'Échouée',
     'admin.notes.state.matured': 'Échue',
-    'admin.notes.more': 'Plus de notes',
+    'admin.notes.more': 'Plus de billets de trésorerie',
     'admin.notes.open_named': 'Ouvrir {business}',
-    'admin.notes.drawer_label': 'Détenteurs de la note {business}',
+    'admin.notes.drawer_label': 'Détenteurs du billet de trésorerie {business}',
     'admin.notes.holders': 'Détenteurs actuels',
-    'admin.notes.holders_none': 'Aucune unité émise pour le moment.',
+    'admin.notes.holders_none': "Rien d'émis pour le moment.",
     'admin.notes.holder_issued': 'Détention émise',
     'admin.notes.holder_bought': 'Achetée sur le marché',
     'admin.notes.holder_units': {
-        one: '{count} note',
-        other: '{count} notes',
+        one: '{count} × montant minimum',
+        other: '{count} × montant minimum',
     },
     'admin.primary.title': 'Levées en cours',
     'admin.primary.caption':
@@ -11152,7 +11193,7 @@ const fr: Catalog = {
     'admin.institutions.fact.invested': 'Investi',
     'admin.institutions.fact.wallet': 'Portefeuille',
     'admin.institutions.fact.committed': 'Engagé, non émis',
-    'admin.institutions.fact.holdings': 'Titres détenus',
+    'admin.institutions.fact.holdings': 'Billets de trésorerie détenus',
     'admin.institutions.fact.cap': 'Plafond par levée',
     'admin.institutions.fact.submitted': 'Soumise',
     'admin.institutions.fact.approved': 'Approuvée',
@@ -11181,8 +11222,8 @@ const fr: Catalog = {
     'admin.institutions.holdings_empty':
         'Aucune position émise pour l’instant.',
     'admin.institutions.holding': {
-        one: '{amount} · {count} note',
-        other: '{amount} · {count} notes',
+        one: '{amount} · {count} × montant minimum',
+        other: '{amount} · {count} × montant minimum',
     },
     'admin.institutions.company': 'Société et compte',
     'admin.institutions.company_empty':
@@ -11465,7 +11506,7 @@ const fr: Catalog = {
     'admin.coverage.status.full': 'A 3 audits en cours',
     'admin.coverage.status.weekly': 'A atteint sa limite hebdomadaire',
     'admin.coverage.status.standing': 'Licence ou statut non à jour',
-    'admin.servicing.title': 'Notes en remboursement',
+    'admin.servicing.title': 'Billets de trésorerie en remboursement',
     'admin.nav.audits': 'Opérations d’audit',
     'admin.section.audits.title': 'Opérations d’audit',
     'admin.section.audits.subtitle':
@@ -11508,31 +11549,33 @@ const fr: Catalog = {
     'admin.nav.arrears': 'Impayés',
     'admin.section.arrears.title': 'Impayés et défauts',
     'admin.section.arrears.subtitle':
-        'Les notes en retard avec l’étape de recouvrement due, le PAR30 face à son seuil de 1,5 % et la PD.',
-    'admin.section.arrears.search': 'Rechercher entreprise ou note',
-    'admin.servicing.arrears.title': 'Notes en retard',
-    'admin.servicing.arrears.table': 'Notes en retard',
+        'Les billets de trésorerie en retard avec l’étape de recouvrement due, le PAR30 face à son seuil de 1,5 % et la PD.',
+    'admin.section.arrears.search':
+        'Rechercher entreprise ou billet de trésorerie',
+    'admin.servicing.arrears.title': 'Billets de trésorerie en retard',
+    'admin.servicing.arrears.table': 'Billets de trésorerie en retard',
     'admin.servicing.arrears.caption':
-        'Les plus en retard d’abord. En retard dès l’échéance, escalade au jour 7, mise en demeure au jour 30, défaut au jour 31 sauf régularisation. Rien ici ne facture, n’escalade ni ne met une note en défaut.',
-    'admin.servicing.arrears.empty_title': 'Aucune note en retard',
+        'Les plus en retard d’abord. En retard dès l’échéance, escalade au jour 7, mise en demeure au jour 30, défaut au jour 31 sauf régularisation. Rien ici ne facture, n’escalade ni ne met un billet de trésorerie en défaut.',
+    'admin.servicing.arrears.empty_title':
+        'Aucun billet de trésorerie en retard',
     'admin.servicing.arrears.empty_body':
-        'Une note apparaît ici dès le premier jour de retard d’une échéance.',
-    'admin.servicing.arrears.stats.late': 'Notes en retard',
+        'Un billet de trésorerie apparaît ici dès le premier jour de retard d’une échéance.',
+    'admin.servicing.arrears.stats.late': 'Billets de trésorerie en retard',
     'admin.servicing.arrears.stats.pd': 'PD : non calibrée',
     'admin.servicing.arrears.stats.partial': 'Au moins {count}',
     'admin.servicing.arrears.stats.unread': {
-        one: '{count} note illisible : décompte partiel',
-        other: '{count} notes illisibles : décompte partiel',
+        one: '{count} billet de trésorerie illisible : décompte partiel',
+        other: '{count} billets de trésorerie illisibles : décompte partiel',
     },
-    'admin.servicing.table': 'Notes en remboursement',
+    'admin.servicing.table': 'Billets de trésorerie en remboursement',
     'admin.servicing.caption':
         'Les plus en retard d’abord. Les chiffres viennent du suivi des remboursements ; rien ici ne prélève, ne facture ni n’escalade.',
     'admin.servicing.caption_incomplete':
-        'Certaines notes n’ont pas pu être lues : les chiffres du portefeuille sont donc indisponibles plutôt qu’à zéro.',
+        'Certains billets de trésorerie n’ont pas pu être lus : les chiffres du portefeuille sont donc indisponibles plutôt qu’à zéro.',
     'admin.servicing.mode.simulation': 'Simulé en préproduction',
     'admin.servicing.mode.unavailable': 'Suivi non connecté',
     'admin.servicing.unavailable': 'Indisponible',
-    'admin.servicing.untitled': 'Note {id}',
+    'admin.servicing.untitled': 'Billet de trésorerie {id}',
     'admin.servicing.reason.outside_simulation_coverage':
         'Hors de la simulation de préproduction',
     'admin.servicing.reason.servicing_unavailable':
@@ -11549,7 +11592,7 @@ const fr: Catalog = {
     'admin.servicing.paid_of': '{made} sur {total} payées',
     'admin.servicing.open': 'Entreprise',
     'admin.servicing.open_named': 'Ouvrir l’entreprise de {title}',
-    'admin.servicing.col.note': 'Note',
+    'admin.servicing.col.note': 'Billet de trésorerie',
     'admin.servicing.col.state': 'État',
     'admin.servicing.col.dpd': 'JDR',
     'admin.servicing.col.next': 'Prochaine échéance',
@@ -11557,7 +11600,7 @@ const fr: Catalog = {
     'admin.servicing.col.payments': 'Paiements',
     'admin.servicing.col.stage': 'Étape de la politique',
     'admin.servicing.col.open': 'Ouvrir',
-    'admin.servicing.stats.notes': 'Notes émises',
+    'admin.servicing.stats.notes': 'Billets de trésorerie émis',
     'admin.servicing.stats.par30': 'PAR30',
     'admin.servicing.stats.outstanding': 'Capital restant dû',
     'admin.servicing.stats.at_risk': 'Plus de 30 jours de retard',
@@ -11566,9 +11609,10 @@ const fr: Catalog = {
     'admin.servicing.par30.none_owed': 'Rien de dû',
     'admin.servicing.par30.exceeded':
         'Le PAR30 a atteint l’alerte interne de {threshold} %. Chaque utilisateur de la console reçoit un e-mail par jour jusqu’à ce qu’il repasse en dessous. L’objectif du bac à sable est sous {target} %.',
-    'admin.servicing.empty_title': 'Aucune note en remboursement',
+    'admin.servicing.empty_title':
+        'Aucun billet de trésorerie en remboursement',
     'admin.servicing.empty_body':
-        'Les notes apparaissent ici dès qu’une levée est décaissée et que les remboursements commencent.',
+        'Les billets de trésorerie apparaissent ici dès qu’une levée est décaissée et que les remboursements commencent.',
     'admin.servicing.footnote':
         'La PD n’est pas encore calibrée. Pénalités de retard, actions de recouvrement et prélèvement automatique ne sont pas disponibles.',
     'admin.servicing.stats.readable': {
@@ -11742,7 +11786,7 @@ const fr: Catalog = {
     'auditor.academy.lesson.role.topic1.title':
         'Un expert-comptable indépendant',
     'auditor.academy.lesson.role.topic1.body':
-        'Vous êtes un Partenaire d’audit : un expert-comptable certifié indépendant, agréé par l’ICPAR et sous contrat avec Rozine. Vous vérifiez sur place ce que les relevés seuls ne peuvent prouver, avant qu’une entreprise ne lève des fonds et chaque mois tant que sa note est en cours.',
+        'Vous êtes un Partenaire d’audit : un expert-comptable certifié indépendant, agréé par l’ICPAR et sous contrat avec Rozine. Vous vérifiez sur place ce que les relevés seuls ne peuvent prouver, avant qu’une entreprise ne lève des fonds et chaque mois tant que son billet de trésorerie est en cours.',
     'auditor.academy.lesson.role.topic1.q':
         'Qui peut vérifier les entreprises sur Rozine ?',
     'auditor.academy.lesson.role.topic1.option1':
@@ -11780,9 +11824,9 @@ const fr: Catalog = {
     'auditor.academy.lesson.independence.topic2.title':
         'Ne négociez jamais sur ce que vous savez',
     'auditor.academy.lesson.independence.topic2.body':
-        'Un rapport, une notation ou des arriérés ne sont publics qu’une fois publiés par Rozine. Acheter une note que vous vérifiez entre le scellement de son rapport et sa publication ouvre un dossier de surveillance.',
+        'Un rapport, une note interne ou des arriérés ne sont publics qu’une fois publiés par Rozine. Acheter un billet de trésorerie que vous vérifiez entre le scellement de son rapport et sa publication ouvre un dossier de surveillance.',
     'auditor.academy.lesson.independence.topic2.q':
-        'Vous avez scellé un bon rapport aujourd’hui, publié demain. Pouvez-vous acheter la note aujourd’hui ?',
+        'Vous avez scellé un bon rapport aujourd’hui, publié demain. Pouvez-vous acheter le billet de trésorerie aujourd’hui ?',
     'auditor.academy.lesson.independence.topic2.option1':
         'Non, cela ouvre un dossier de surveillance',
     'auditor.academy.lesson.independence.topic2.option2':
@@ -11815,10 +11859,11 @@ const fr: Catalog = {
     'auditor.academy.lesson.dispatch.topic2.option3':
         'Pour qu’aucun expert ne vérifie indéfiniment la même entreprise',
     'auditor.academy.lesson.baseline.title': 'Le rapport initial',
-    'auditor.academy.lesson.baseline.sub': 'Aucune note n’est publiée sans lui',
+    'auditor.academy.lesson.baseline.sub':
+        'Aucun billet de trésorerie n’est publié sans lui',
     'auditor.academy.lesson.baseline.topic1.title': 'Avant toute publication',
     'auditor.academy.lesson.baseline.topic1.body':
-        'Aucune note n’est publiée avant que vous ayez visité l’entreprise et scellé un rapport initial. Vous appliquez sur place des procédures convenues selon la norme ISRS 4400, et le rapport scellé est publié avec l’offre.',
+        'Aucun billet de trésorerie n’est publié avant que vous ayez visité l’entreprise et scellé un rapport initial. Vous appliquez sur place des procédures convenues selon la norme ISRS 4400, et le rapport scellé est publié avec l’offre.',
     'auditor.academy.lesson.baseline.topic1.q':
         'Une levée peut-elle s’ouvrir avant le scellement de son rapport initial ?',
     'auditor.academy.lesson.baseline.topic1.option1': 'Non, jamais',
@@ -11861,7 +11906,7 @@ const fr: Catalog = {
     'auditor.academy.lesson.differences.topic2.option2':
         'Seulement le nom de l’entreprise',
     'auditor.academy.lesson.differences.topic2.option3':
-        'Les investisseurs qui détiennent la note',
+        'Les investisseurs qui détiennent le billet de trésorerie',
     'auditor.academy.lesson.numbers.title': 'Les chiffres derrière une offre',
     'auditor.academy.lesson.numbers.sub': 'Ce que vos contrôles confirment',
     'auditor.academy.lesson.numbers.topic1.title': 'CFADS',
@@ -11885,7 +11930,7 @@ const fr: Catalog = {
     'auditor.academy.lesson.cycle.topic1.title':
         'Au plus tard le 7, heure de Kigali',
     'auditor.academy.lesson.cycle.topic1.body':
-        'Dans l’application actuelle, scellez le rapport de chaque mois audité au plus tard à la fin du 7 du mois suivant (heure de Kigali). Suivez l’échéance affichée sur le rapport ; elle ne se déplace pas avec le jour de paiement d’une note.',
+        'Dans l’application actuelle, scellez le rapport de chaque mois audité au plus tard à la fin du 7 du mois suivant (heure de Kigali). Suivez l’échéance affichée sur le rapport ; elle ne se déplace pas avec le jour de paiement d’un billet de trésorerie.',
     'auditor.academy.lesson.cycle.topic1.q':
         'Dans l’application actuelle, avant quelle date faut-il sceller l’audit mensuel de septembre ?',
     'auditor.academy.lesson.cycle.topic1.option1': 'Le 7 octobre',
@@ -11893,11 +11938,11 @@ const fr: Catalog = {
     'auditor.academy.lesson.cycle.topic1.option3': 'Le 18 octobre',
     'auditor.academy.lesson.cycle.topic2.title': 'Quand un audit est en retard',
     'auditor.academy.lesson.cycle.topic2.body':
-        'L’application actuelle marque un audit mensuel non scellé en retard après la fermeture de cette fenêtre et utilise la même échéance pour votre taux de ponctualité. Un rapport manquant ne met pas à lui seul la note en défaut.',
+        'L’application actuelle marque un audit mensuel non scellé en retard après la fermeture de cette fenêtre et utilise la même échéance pour votre taux de ponctualité. Un rapport manquant ne met pas à lui seul le billet de trésorerie en défaut.',
     'auditor.academy.lesson.cycle.topic2.q':
         'L’échéance mensuelle de scellement passe avant que vous scelliez. Qu’est-ce qui change ?',
     'auditor.academy.lesson.cycle.topic2.option1':
-        'La note est automatiquement en défaut',
+        'Le billet de trésorerie est automatiquement en défaut',
     'auditor.academy.lesson.cycle.topic2.option2':
         'L’audit est en retard et un scellement ultérieur compte comme tardif',
     'auditor.academy.lesson.cycle.topic2.option3':
@@ -11915,9 +11960,9 @@ const fr: Catalog = {
     'auditor.academy.lesson.disputes.topic1.option3': '24 heures',
     'auditor.academy.lesson.disputes.topic2.title': 'Revue documentaire',
     'auditor.academy.lesson.disputes.topic2.body':
-        'Une contestation envoie le rapport en revue documentaire auprès du responsable Finance et réseau d’auditeurs. Pendant la contestation, la note ne peut pas être négociée ; la décision et son motif sont publiés avec le rapport.',
+        'Une contestation envoie le rapport en revue documentaire auprès du responsable Finance et réseau d’auditeurs. Pendant la contestation, le billet de trésorerie ne peut pas être négocié ; la décision et son motif sont publiés avec le rapport.',
     'auditor.academy.lesson.disputes.topic2.q':
-        'Qu’advient-il de la note pendant la contestation de son rapport ?',
+        'Qu’advient-il du billet de trésorerie pendant la contestation de son rapport ?',
     'auditor.academy.lesson.disputes.topic2.option1':
         'Elle ne peut pas être négociée',
     'auditor.academy.lesson.disputes.topic2.option2': 'Elle est en défaut',
@@ -11969,11 +12014,11 @@ const fr: Catalog = {
         'Rien, Rozine écrit aux détenteurs',
     'auditor.academy.lesson.earnings.title': 'Vos revenus',
     'auditor.academy.lesson.earnings.sub':
-        'Une part de ce que Rozine gagne sur vos notes',
+        'Une part de ce que Rozine gagne sur vos billets de trésorerie',
     'auditor.academy.lesson.earnings.topic1.title':
         '40 % des frais de plateforme',
     'auditor.academy.lesson.earnings.topic1.body':
-        'L’entreprise paie des frais de plateforme de 2 % du principal au décaissement. 40 % de ces frais vous sont crédités, en tant que Partenaire d’audit ayant vérifié la note, au décaissement. Sur une levée de 12 000 000 RWF, les frais sont de 240 000 et votre part de 96 000.',
+        'L’entreprise paie des frais de plateforme de 2 % du principal au décaissement. 40 % de ces frais vous sont crédités, en tant que Partenaire d’audit ayant vérifié le billet de trésorerie, au décaissement. Sur une levée de 12 000 000 RWF, les frais sont de 240 000 et votre part de 96 000.',
     'auditor.academy.lesson.earnings.topic1.q':
         'Une levée de 10 000 000 RWF est décaissée. Quelle est votre part des frais de plateforme ?',
     'auditor.academy.lesson.earnings.topic1.option1': '200 000 RWF',
@@ -11981,15 +12026,15 @@ const fr: Catalog = {
     'auditor.academy.lesson.earnings.topic1.option3': '80 000 RWF',
     'auditor.academy.lesson.earnings.topic2.title': '25 % de l’écart',
     'auditor.academy.lesson.earnings.topic2.body':
-        'Chaque remboursement mensuel comporte un écart : l’entreprise paie son taux et les investisseurs perçoivent 2 % de moins, par exemple 14,5 % et 12,5 %. 25 % de l’écart vous sont crédités à chaque remboursement des notes que vous vérifiez ; Rozine garde les 75 % restants.',
+        'Chaque remboursement mensuel comporte un écart : l’entreprise paie son taux et les investisseurs perçoivent 2 % de moins, par exemple 14,5 % et 12,5 %. 25 % de l’écart vous sont crédités à chaque remboursement des billets de trésorerie que vous vérifiez ; Rozine garde les 75 % restants.',
     'auditor.academy.lesson.earnings.topic2.q':
         'Quand votre part de 25 % de l’écart est-elle créditée ?',
     'auditor.academy.lesson.earnings.topic2.option1':
-        'À chaque remboursement mensuel des notes que vous vérifiez',
+        'À chaque remboursement mensuel des billets de trésorerie que vous vérifiez',
     'auditor.academy.lesson.earnings.topic2.option2':
         'Une fois par audit terminé',
     'auditor.academy.lesson.earnings.topic2.option3':
-        'Seulement à l’échéance de la note',
+        'Seulement à l’échéance du billet de trésorerie',
     'auditor.outcome.verified.title': 'Relevés vérifiés',
     'auditor.outcome.verified.body':
         'Les relevés et les chiffres mensuels de {business} sont maintenant enregistrés comme vérifiés. Ils comptent pour sa demande une fois toutes les autres conditions remplies.',
@@ -12392,7 +12437,7 @@ const fr: Catalog = {
     'admin.personal_data.category_why.money':
         'Portefeuille, moyens de paiement, dépôts et grand livre : dossiers financiers exigés par la loi.',
     'admin.personal_data.category_why.investments':
-        'Engagements, titres détenus et investissement automatique : dossiers du marché des capitaux.',
+        'Engagements, billets de trésorerie détenus et investissement automatique : dossiers du marché des capitaux.',
     'admin.personal_data.category_why.roles':
         'Rôles d’investisseur, d’entreprise et d’Audit Partner, candidatures et licences.',
     'admin.personal_data.category_why.consents':
