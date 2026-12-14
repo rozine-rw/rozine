@@ -11,6 +11,7 @@ use App\Application\Identity\Contracts\ComplaintAlerts;
 use App\Application\Identity\Contracts\Complaints;
 use App\Application\Identity\Contracts\PartyNotices;
 use App\Application\Operations\Contracts\OperationJournal;
+use App\Application\Operations\Contracts\PolicySettings;
 use App\Domain\Identity\Complaint as ComplaintRules;
 use App\Domain\Identity\PartyNoticeKind;
 use App\Domain\Operations\CommandRejection;
@@ -43,7 +44,7 @@ use Illuminate\Support\Str;
 final class EloquentComplaints implements Complaints
 {
     public function __construct(private AuthorizeActiveRole $authority, private WithBusinessAuthority $business, private AuthorizeStaffPermission $staff,
-        private OperationJournal $journal, private PartyNotices $notices, private ComplaintAlerts $alerts) {}
+        private OperationJournal $journal, private PartyNotices $notices, private ComplaintAlerts $alerts, private PolicySettings $policies) {}
 
     public function open(int $userId, string $requestId, string $body): array
     {
@@ -267,7 +268,7 @@ final class EloquentComplaints implements Complaints
                 $complaint = new Complaint;
                 $id = $complaint->newUniqueId();
                 $complaint->forceFill(['id' => $id, 'reference' => ComplaintRules::reference($id), 'party_id' => $partyId, 'role' => $role,
-                    'channel' => 'in_app', 'opened_by_user_id' => $userId, 'operation_id' => $operationId, ...ComplaintRules::clocks($at),
+                    'channel' => 'in_app', 'opened_by_user_id' => $userId, 'operation_id' => $operationId, ...ComplaintRules::clocks($at, $this->policies->value('complaint_acknowledge'), $this->policies->value('complaint_resolve')),
                     'created_at' => $at])->save();
                 $this->message($complaint, 'customer', $userId, false, $body, $operationId, $at);
 

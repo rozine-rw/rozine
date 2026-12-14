@@ -61,12 +61,13 @@ final class EloquentPolicyChangeStore implements PolicyChangeStore
                     $made->all())),
                 'viewer_decided' => $made->contains(fn (stdClass $decision): bool => (int) $decision->user_id === $actorId)];
         };
+        $impact = self::impact();
         $rows = [];
         foreach (PolicyChange::SETTINGS as $key => $setting) {
             $stored = $settings[$key] ?? null;
-            $rows[] = ['key' => $key, 'unit' => $setting['unit'], 'value' => $stored === null ? $setting['default'] : (int) $stored->value,
-                'min' => $setting['min'], 'max' => $setting['max'], 'revision' => $stored === null ? 0 : (int) $stored->revision,
-                'updated_at' => $stored === null ? '' : self::time($stored->updated_at),
+            $rows[] = ['key' => $key, 'tab' => $setting['tab'], 'unit' => $setting['unit'], 'value' => $stored === null ? $setting['default'] : (int) $stored->value,
+                'min' => $setting['min'], 'max' => $setting['max'], 'step' => $setting['step'] ?? 1, 'revision' => $stored === null ? 0 : (int) $stored->revision,
+                'updated_at' => $stored === null ? '' : self::time($stored->updated_at), 'impact' => $impact[$key] ?? null,
                 'pending' => isset($pending[$key]) ? $change($pending[$key]) : null];
         }
 
@@ -82,7 +83,9 @@ final class EloquentPolicyChangeStore implements PolicyChangeStore
                     DB::table('policy_settings')->insertOrIgnore(['key' => $key, 'value' => PolicyChange::SETTINGS[$key]['default'], 'revision' => 1, 'updated_at' => now()]);
                 }
                 $setting = DB::table('policy_settings')->where('key', $key)->lockForUpdate()->first();
-                $problems = $setting === null ? ['key' => ['Choose a policy to change.']] : PolicyChange::problems($key, $value, (int) $setting->value);
+                /** @var array<string, int> $inForce */
+                $inForce = array_map(intval(...), DB::table('policy_settings')->pluck('value', 'key')->all());
+                $problems = $setting === null ? ['key' => ['Choose a policy to change.']] : PolicyChange::problems($key, $value, (int) $setting->value, $inForce);
                 if ($problems !== []) {
                     throw new CommandRejection('POLICY_VALUE_INVALID', 422, fieldErrors: $problems);
                 }
@@ -113,6 +116,10 @@ final class EloquentPolicyChangeStore implements PolicyChangeStore
                 }
                 if (DB::table('policy_change_decisions')->where('policy_change_id', $changeId)->where('user_id', $actorId)->exists()) {
                     throw new CommandRejection('POLICY_ALREADY_DECIDED', 409);
+                }
+                if ($decision === 'approve' && PolicyChange::outcome([...array_values(DB::table('policy_change_decisions')->where('policy_change_id', $changeId)
+                    ->pluck('decision')->all()), 'approve']) === 'applied' && self::conflicts((string) $key, (int) $change->to_value)) {
+                    throw new CommandRejection('POLICY_VALUE_CONFLICT', 409);
                 }
                 DB::table('policy_change_decisions')->insert(['policy_change_id' => $changeId, 'user_id' => $actorId, 'decision' => $decision,
                     'reason' => $reason, 'created_at' => now()]);
@@ -162,6 +169,35 @@ final class EloquentPolicyChangeStore implements PolicyChangeStore
         } catch (IdentityViolation $exception) {
             return ['status' => 'rejected', 'code' => $exception->reason, 'field_errors' => [], 'http_status' => $exception->status];
         }
+    }
+
+    /**
+     * How many records already made keep the value they were made under when a setting changes, for
+     * the settings whose records carry it: open complaints keep their deadlines, open resale listings
+     * their end time, and Audit Partners their own weekly limit. Every other setting shows what it
+     * affects in words only.
+     *
+     * @return array<string, int>
+     */
+    private static function impact(): array
+    {
+        $complaints = DB::table('complaints')->whereNotIn('id', DB::table('complaint_messages')->select('complaint_id')->where('resolves', true))->count();
+        $listings = DB::table('secondary_listings')->where('state', 'open')->count();
+
+        return ['complaint_acknowledge' => $complaints, 'complaint_resolve' => $complaints, 'resale_listing_days' => $listings,
+            'cpa_weekly_limit' => DB::table('auditor_profiles')->count()];
+    }
+
+    /**
+     * Whether applying this value now would break a pair that must stay ordered, because the other
+     * setting of the pair changed since the proposal.
+     */
+    private static function conflicts(string $key, int $value): bool
+    {
+        /** @var array<string, int> $inForce */
+        $inForce = array_map(intval(...), DB::table('policy_settings')->pluck('value', 'key')->all());
+
+        return PolicyChange::problems($key, (string) $value, -1, $inForce) !== [];
     }
 
     /** @return Decision */

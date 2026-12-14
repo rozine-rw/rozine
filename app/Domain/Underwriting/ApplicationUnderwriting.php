@@ -30,6 +30,31 @@ final class ApplicationUnderwriting
     ) {}
 
     /**
+     * The changeable policy values this calculator sizes under, as a quote keeps them.
+     *
+     * @return array{target_coverage: string, min_principal: int, max_principal: int, revenue_cap_percent: int}
+     */
+    public function policy(): array
+    {
+        return ['target_coverage' => $this->capacity->targetCoverage(), 'min_principal' => $this->capacity->minimumPrincipal(),
+            'max_principal' => $this->capacity->maximumPrincipal(), 'revenue_cap_percent' => $this->evidence->revenueCapPercent()];
+    }
+
+    /**
+     * The calculator a kept quote was sized under: its recorded policy values, and the BRS values for a
+     * quote made before they were recorded (14 Dec 2026), when those were the only values.
+     *
+     * @param  array{target_coverage?: string, min_principal?: int, max_principal?: int, revenue_cap_percent?: int}  $policy
+     */
+    public static function under(array $policy): self
+    {
+        $maximum = $policy['max_principal'] ?? LoanCapacity::MAXIMUM_PRINCIPAL;
+
+        return new self(new CashFlowEvidence(new AcceptedExposure, $policy['revenue_cap_percent'] ?? 35, $maximum), new EngineScorecard, new FlatReturnPricing,
+            new LoanCapacity($policy['target_coverage'] ?? LoanCapacity::TARGET_COVERAGE, $policy['min_principal'] ?? LoanCapacity::MINIMUM_PRINCIPAL, $maximum));
+    }
+
+    /**
      * Private replay record, including exact ratios and internal score components. Public quote
      * Resources must explicitly select their permitted facts rather than serialize this record.
      *
@@ -40,9 +65,11 @@ final class ApplicationUnderwriting
     {
         $result = ['calculation_version' => self::VERSION, 'policy_version' => FlatReturnPricing::POLICY_VERSION,
             'inputs' => $inputs, 'eligible' => false, 'code' => 'POLICY_INPUT_REQUIRED',
-            'cash_flow' => null, 'scorecard' => null, 'pricing' => null, 'maximum_capacity' => null, 'capacity' => null];
+            'cash_flow' => null, 'scorecard' => null, 'pricing' => null, 'maximum_capacity' => null, 'capacity' => null,
+            // The Policies page's values this quote was sized under, kept with it so a later change never re-sizes it (Erastus, 14 Dec 2026).
+            'policy' => $this->policy()];
         FlatReturnPricing::validateTenor($inputs['tenor_months']);
-        if (ExactFinancialValue::amount($inputs['requested_principal'])->isLessThan(3000000)) {
+        if (ExactFinancialValue::amount($inputs['requested_principal'])->isLessThan($this->capacity->minimumPrincipal())) {
             throw new UnderwritingViolation('INVALID_LOAN_TERMS');
         }
         if ($inputs['restriction_active']) {

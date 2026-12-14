@@ -14,7 +14,6 @@ use App\Application\Operations\Contracts\OperationJournal;
 use App\Domain\Auditor\AccreditationCertificate;
 use App\Domain\Auditor\AccreditationProfile;
 use App\Domain\Auditor\AccreditationView;
-use App\Domain\Auditor\AuditorDispatch;
 use App\Domain\Identity\IdentityViolation;
 use App\Domain\Identity\PartyNoticeKind;
 use App\Domain\Identity\RwandaAddress;
@@ -160,7 +159,8 @@ final class EloquentAuditorProfileStore implements AuditorProfileStore
         $certificateId = strtolower((string) Str::ulid());
         $source = $this->certificates->describe($filename, $content);
         $now = now()->toDateTimeImmutable();
-        $state = $this->profiles->coverage($this->profiles->empty(), $districts, AuditorDispatch::DEFAULT_MAX_JOBS_PER_WEEK, self::allDistricts());
+        $empty = $this->profiles->empty();
+        $state = $this->profiles->coverage($empty, $districts, $empty['max_jobs_per_week'], self::allDistricts());
         $state['address'] = $address;
         $state = $this->profiles->submit($state, $certificateId, $licence, $expiresOn, $now);
         $state = $this->profiles->review($state, 'approve', $certificateId, now()->utc()->format('Y-m-d\TH:i:s\Z'), $reference, $reason, $now);

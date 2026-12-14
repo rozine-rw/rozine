@@ -3266,6 +3266,63 @@ const fr: Catalog = {
     'admin.policy_changes.next': 'Suivant',
     'admin.policy_changes.cancel': 'Annuler',
     'admin.policy_changes.day': 'Jour {day}',
+    'admin.policy_changes.unit.years': {
+        one: '{count} an',
+        other: '{count} ans',
+    },
+    'admin.policy_changes.unit.hours': {
+        one: '{count} heure',
+        other: '{count} heures',
+    },
+    'admin.policy_changes.unit.days': {
+        one: '{count} jour',
+        other: '{count} jours',
+    },
+    'admin.policy_changes.unit.minutes': {
+        one: '{count} minute',
+        other: '{count} minutes',
+    },
+    'admin.policy_changes.step': 'Par paliers de {step}',
+    'admin.policy.affects.investor_cap_percent':
+        'S’applique aux achats et à l’investissement automatique à partir de maintenant. Les parts déjà détenues sont conservées.',
+    'admin.policy.affects.institution_cap_percent':
+        'S’applique aux achats des institutions à partir de maintenant. Les parts déjà détenues sont conservées.',
+    'admin.policy.affects.institution_min_commitment':
+        'S’applique aux institutions qui postulent ou modifient leur engagement à partir de maintenant. Les engagements existants gardent leur montant.',
+    'admin.policy.affects.institution_reminder_day':
+        'S’applique à la prochaine série de rappels. Les rappels déjà envoyés ne changent pas.',
+    'admin.policy.affects.raise_open_percent':
+        'S’applique aux levées pas encore ouvertes. Les levées déjà ouvertes restent ouvertes.',
+    'admin.policy.affects.sandbox_businesses':
+        'S’applique aux approbations à partir de maintenant. Aucune entreprise déjà active n’est retirée.',
+    'admin.policy.affects.sandbox_investors':
+        'S’applique aux approbations d’identité à partir de maintenant. Aucun investisseur déjà vérifié n’est retiré.',
+    'admin.policy.affects.sandbox_principal':
+        'S’applique aux levées qui ouvrent à partir de maintenant. Les billets déjà levés gardent leur principal.',
+    'admin.policy.affects.target_dscr':
+        'Dimensionne les nouvelles offres. Les offres déjà faites, les offres signées et les billets en cours gardent la couverture utilisée.',
+    'admin.policy.affects.min_principal':
+        'S’applique aux nouvelles offres. Les offres déjà faites et les billets en cours gardent leurs bornes.',
+    'admin.policy.affects.max_principal':
+        'S’applique aux nouvelles offres et à l’exposition maximale d’une entreprise. Les offres déjà faites et les billets en cours gardent les leurs.',
+    'admin.policy.affects.revenue_cap':
+        'S’applique aux nouvelles offres. Les offres déjà faites et les billets en cours gardent leur plafond.',
+    'admin.policy.affects.minimum_age':
+        'S’applique aux vérifications d’identité soumises à partir de maintenant. Les investisseurs déjà vérifiés le restent.',
+    'admin.policy.affects.complaint_acknowledge':
+        'S’applique aux plaintes ouvertes à partir de maintenant. Plaintes ouvertes : {count}. Elles gardent leurs délais.',
+    'admin.policy.affects.complaint_resolve':
+        'S’applique aux plaintes ouvertes à partir de maintenant. Plaintes ouvertes : {count}. Elles gardent leurs délais.',
+    'admin.policy.affects.withdrawal_min':
+        'S’applique aux retraits demandés à partir de maintenant. Chaque retrait passé garde ses bornes.',
+    'admin.policy.affects.withdrawal_max':
+        'S’applique aux retraits demandés à partir de maintenant. Chaque retrait passé garde ses bornes.',
+    'admin.policy.affects.resale_listing_days':
+        'S’applique aux annonces de revente créées à partir de maintenant. Annonces ouvertes : {count}. Elles gardent leur date de fin.',
+    'admin.policy.affects.resale_reservation_minutes':
+        'S’applique aux réservations faites à partir de maintenant. Les réservations en cours gardent leur fin.',
+    'admin.policy.affects.cpa_weekly_limit':
+        'S’applique aux partenaires d’audit qui rejoignent à partir de maintenant. Partenaires inscrits : {count}. Ils gardent leur propre limite.',
     'admin.policy_changes.history': 'Décisions récentes',
     'admin.policy_changes.history_row': '{name} : {from} → {to} · {by}',
     'admin.policy_changes.status.applied': 'En vigueur',

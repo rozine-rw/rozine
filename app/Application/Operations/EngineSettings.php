@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Application\Operations;
 
 use App\Domain\Disbursement\PlatformFee;
+use App\Domain\Operations\PolicyChange;
 use App\Domain\Underwriting\EngineScorecard;
 use App\Domain\Underwriting\FlatReturnPricing;
 use App\Domain\Underwriting\LoanCapacity;
@@ -22,9 +23,13 @@ use Brick\Math\BigRational;
  */
 final class EngineSettings
 {
-    /** @return list<EngineRow> */
-    public static function engines(): array
+    /**
+     * @param  array<string, int>  $values  the Policies page's settings in force (coverage and principal bounds), their defaults when left out
+     * @return list<EngineRow>
+     */
+    public static function engines(array $values = []): array
     {
+        $setting = fn (string $key): int => $values[$key] ?? PolicyChange::SETTINGS[$key]['default'];
         $coverage = fn (string $ratio): string => BigRational::of($ratio)->toScale(2).'×';
         $rwf = fn (int $amount): string => 'RWF '.number_format($amount);
         $percent = fn (int $basisPoints): string => rtrim(rtrim(number_format($basisPoints / 100, 2, '.', ''), '0'), '.').'%';
@@ -34,10 +39,12 @@ final class EngineSettings
         $pricing = fn (string $key, string $value): array => ['tab' => 'sizing', 'key' => $key, 'value' => $value, 'source' => FlatReturnPricing::POLICY_VERSION];
         $split = fn (string $key, string $value): array => ['tab' => 'cpa', 'key' => $key, 'value' => $value, 'source' => PlatformFee::VERSION];
 
-        return [$sizing('target_dscr', $coverage(LoanCapacity::TARGET_COVERAGE)),
-            $sizing('repeat_monthly_dscr', $coverage(LoanCapacity::REPEAT_MONTHLY_COVERAGE)),
-            $sizing('min_principal', $rwf(LoanCapacity::MINIMUM_PRINCIPAL)),
-            $sizing('max_principal', $rwf(LoanCapacity::MAXIMUM_PRINCIPAL)),
+        $target = LoanCapacity::coverage($setting('target_dscr'));
+
+        return [$sizing('target_dscr', $coverage($target)),
+            $sizing('repeat_monthly_dscr', $coverage($target)),
+            $sizing('min_principal', $rwf($setting('min_principal'))),
+            $sizing('max_principal', $rwf($setting('max_principal'))),
             $sizing('issuance_unit', $rwf(LoanCapacity::ISSUANCE_UNIT)),
             $window('first_issue_months', (string) UnderwritingObservationWindow::FIRST_ISSUE_MONTHS),
             $window('repeat_issue_months', (string) UnderwritingObservationWindow::REPEAT_ISSUE_MONTHS),
