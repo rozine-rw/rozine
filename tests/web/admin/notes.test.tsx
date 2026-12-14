@@ -259,6 +259,14 @@ describe('Admin Commercial papers', () => {
         expect(holders[1]).toHaveTextContent('Grace Uwase');
         expect(holders[1]).toHaveTextContent('Bought on the market');
         expect(holders[1]).toHaveTextContent('2 × minimum amount');
+        expect(
+            screen.getByRole('link', {
+                name: 'Download holder register (CSV)',
+            }),
+        ).toHaveAttribute(
+            'href',
+            '/admin/notes?register=01k0000000000000000000aaaa',
+        );
     });
 
     it('says when a note has no units issued yet', () => {

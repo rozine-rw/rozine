@@ -68,6 +68,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\InvestorWalletFixture;
 use Tests\Support\PrimaryHoldingFixture;
 use Tests\Support\StaffFixture;
+use Tests\TestCase;
 
 /*
  * Staging's simulated money after funding (Erastus, 14 Nov 2026): on UAT with live money off, a raise
@@ -178,6 +179,16 @@ it('fails a UAT disbursement on purpose under the test payment provider, closing
     $intent = DisbursementIntent::query()->sole();
     expect(DisbursementClosing::query()->where('intent_id', $intent->id)->sole()->kind)->toBe('failed_closing')
         ->and(DB::table('primary_holdings')->where('business_campaign_id', $publication->id)->count())->toBe(0);
+
+    // The holder register lists each Investor's refund and no holder, since nothing was issued (CMA sandbox point 15).
+    app()->forgetInstance(EnvironmentIsolation::class);
+    config(['app.uat_money_simulation' => false]);
+    $analyst = User::factory()->withTwoFactor()->create();
+    StaffFixture::provision($analyst, ['analyst'], 'Holder register review.');
+    $register = holderRegister($this, $analyst, $publication->id);
+    expect(array_unique(array_column($register, 'event')))->toBe(['refunded'])
+        ->and($register)->toHaveCount(DB::table('ledger_entries')->where('kind', 'primary_refund')->count())
+        ->and(array_column($register, 'amount_rwf'))->each->toMatch('/^[1-9]\d*$/');
 });
 
 /**
@@ -204,6 +215,23 @@ function simulatedIssuedNote(string $deposit = '5000000'): array
     expect(app(RetainedNoteSchedules::class)->find($publication->id))->not->toBeNull();
 
     return ['campaign' => $publication->id, 'business' => $businessId, 'payer' => $payer];
+}
+
+/**
+ * A note's holder register as staff download it, one keyed row per CSV line.
+ *
+ * @return list<array<string, string>>
+ */
+function holderRegister(TestCase $test, User $staff, string $noteId): array
+{
+    $response = $test->actingAs($staff)->get(route('staff.notes.index', ['register' => $noteId]))->assertOk()
+        ->assertHeader('Content-Type', 'text/csv; charset=UTF-8');
+    expect((string) $response->headers->get('Content-Disposition'))->toContain('rozine-holder-register-'.strtoupper($noteId));
+    $lines = array_map(fn (string $line): array => str_getcsv($line, escape: ''), array_values(array_filter(explode("\n", (string) $response->streamedContent()))));
+    $columns = array_shift($lines);
+    expect($columns)->toBe(['at', 'event', 'holder', 'party_id', 'units', 'principal_rwf', 'return_rwf', 'fee_rwf', 'amount_rwf', 'reference']);
+
+    return array_map(fn (array $line): array => array_combine($columns, array_map('strval', $line)), $lines);
 }
 
 function investorAvailable(string $partyId): string
@@ -534,6 +562,28 @@ it('shows a resale on both sides: the buyer\'s units in Portfolio and both walle
             ->where('holding.issue.principal.amount', $holding->principal)->etc());
     $this->actingAs($seller)->get(route('investor.portfolio'))
         ->assertInertia(fn (Assert $page): Assert => $page->where('holdings.0.invested.amount', (string) intdiv((int) $holding->principal * ($holding->units - 2), $holding->units))->etc());
+
+    // The holder register: who holds it now, then every issue, both sides of the resale and each repayment, with dates and RWF (CMA sandbox point 15).
+    $register = holderRegister($this, $analyst, $note['campaign']);
+    $rows = fn (string $event): array => array_values(array_filter($register, fn (array $row): bool => $row['event'] === $event));
+    $unit = intdiv((int) $holding->principal, $holding->units);
+    expect(array_column($rows('held'), 'units', 'holder'))->toMatchArray([$buyer->name => '2', $seller->name => (string) ($holding->units - 2)])
+        ->and(collect($rows('held'))->firstWhere('holder', $buyer->name)['amount_rwf'])->toBe((string) (2 * $unit))
+        ->and($rows('issued'))->toHaveCount(count($schedule->holdings))
+        ->and(collect($rows('issued'))->firstWhere('reference', strtoupper($holding->holdingId)))->toMatchArray(['holder' => $seller->name, 'units' => (string) $holding->units,
+            'principal_rwf' => $holding->principal, 'amount_rwf' => $holding->principal, 'reference' => strtoupper($holding->holdingId)])
+        ->and($rows('sold'))->toHaveCount(1)->and($rows('sold')[0])->toMatchArray(['holder' => $seller->name, 'units' => '2',
+            'fee_rwf' => (string) $transfer->seller_fee, 'amount_rwf' => (string) $transfer->seller_receives, 'reference' => strtoupper($transfer->id)])
+        ->and($rows('bought'))->toHaveCount(1)->and($rows('bought')[0])->toMatchArray(['holder' => $buyer->name, 'units' => '2', 'amount_rwf' => $paid])
+        ->and(collect($rows('repaid'))->firstWhere('reference', strtoupper($lotPayout->id)))->toMatchArray(['holder' => $buyer->name, 'units' => '2',
+            'principal_rwf' => (string) $lotPayout->principal, 'return_rwf' => (string) $lotPayout->contractual_return, 'fee_rwf' => (string) $lotPayout->fee,
+            'amount_rwf' => (string) $lotPayout->net])
+        ->and($rows('repaid'))->toHaveCount(DB::table('servicing_payouts')->where('note_id', strtolower($note['campaign']))->count())
+        ->and(array_column($register, 'at'))->each->toMatch('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/');
+    $this->actingAs(User::factory()->withTwoFactor()->create())->get(route('staff.notes.index', ['register' => $note['campaign']]))->assertForbidden();
+    $this->actingAs($analyst)->get(route('staff.notes.index', ['register' => 'not-a-note']))->assertSessionHasErrors('register');
+    expect(holderRegister($this, $analyst, '01k0000000000000000000aaaa'))->toBe([])
+        ->and($rows('issued'))->toBe(array_values(array_filter(holderRegister($this, $analyst, strtolower($note['campaign'])), fn (array $row): bool => $row['event'] === 'issued')));
 });
 
 it('shows an instalment paid early before a resale as the seller\'s on the bought lot, and a repaid note as repaid with nothing to sell (QA #663)', function (): void {
