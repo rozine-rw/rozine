@@ -10628,6 +10628,9 @@ const en = {
     'admin.notes.drawer_label': '{business} commercial paper holders',
     'admin.notes.holders': 'Holders now',
     'admin.notes.holders_none': 'Nothing issued yet.',
+    'admin.notes.register_download': 'Download holder register (CSV)',
+    'admin.notes.register_hint':
+        'Every holder now and every change: issued, refunded, resold and repaid, with dates and RWF amounts.',
     'admin.notes.holder_issued': 'Issued Holding',
     'admin.notes.holder_bought': 'Bought on the market',
     'admin.notes.holder_units': {

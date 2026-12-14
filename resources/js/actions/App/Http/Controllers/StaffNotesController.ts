@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\StaffNotesController::__invoke
-* @see app/Http/Controllers/StaffNotesController.php:20
+* @see app/Http/Controllers/StaffNotesController.php:25
 * @route '/admin/notes'
 */
 const StaffNotesController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ StaffNotesController.definition = {
 
 /**
 * @see \App\Http\Controllers\StaffNotesController::__invoke
-* @see app/Http/Controllers/StaffNotesController.php:20
+* @see app/Http/Controllers/StaffNotesController.php:25
 * @route '/admin/notes'
 */
 StaffNotesController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ StaffNotesController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\StaffNotesController::__invoke
-* @see app/Http/Controllers/StaffNotesController.php:20
+* @see app/Http/Controllers/StaffNotesController.php:25
 * @route '/admin/notes'
 */
 StaffNotesController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ StaffNotesController.get = (options?: RouteQueryOptions): RouteDefinition<'get'>
 
 /**
 * @see \App\Http\Controllers\StaffNotesController::__invoke
-* @see app/Http/Controllers/StaffNotesController.php:20
+* @see app/Http/Controllers/StaffNotesController.php:25
 * @route '/admin/notes'
 */
 StaffNotesController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ StaffNotesController.head = (options?: RouteQueryOptions): RouteDefinition<'head
 
 /**
 * @see \App\Http\Controllers\StaffNotesController::__invoke
-* @see app/Http/Controllers/StaffNotesController.php:20
+* @see app/Http/Controllers/StaffNotesController.php:25
 * @route '/admin/notes'
 */
 const StaffNotesControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const StaffNotesControllerForm = (options?: RouteQueryOptions): RouteFormDefinit
 
 /**
 * @see \App\Http\Controllers\StaffNotesController::__invoke
-* @see app/Http/Controllers/StaffNotesController.php:20
+* @see app/Http/Controllers/StaffNotesController.php:25
 * @route '/admin/notes'
 */
 StaffNotesControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ StaffNotesControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinitio
 
 /**
 * @see \App\Http\Controllers\StaffNotesController::__invoke
-* @see app/Http/Controllers/StaffNotesController.php:20
+* @see app/Http/Controllers/StaffNotesController.php:25
 * @route '/admin/notes'
 */
 StaffNotesControllerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

@@ -10946,6 +10946,10 @@ const rw: Catalog = {
     'admin.notes.drawer_label': "Abafite inyandiko z'umwenda za {business}",
     'admin.notes.holders': 'Abazifite ubu',
     'admin.notes.holders_none': 'Nta kintu cyatanzwe kugeza ubu.',
+    'admin.notes.register_download':
+        "Kuramo urutonde rw'abafite inyandiko (CSV)",
+    'admin.notes.register_hint':
+        "Buri wese uyifite ubu n'impinduka zose: itangwa, gusubizwa amafaranga, kugurisha no kwishyurwa, n'amatariki n'amafaranga mu RWF.",
     'admin.notes.holder_issued': 'Byatanzwe',
     'admin.notes.holder_bought': 'Byaguzwe ku isoko',
     'admin.notes.holder_units': {
