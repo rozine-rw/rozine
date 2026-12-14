@@ -759,8 +759,11 @@ describe('Profile', () => {
 
         render(<InvestorProfile {...profile(helpFixture)} />);
 
-        expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(9);
-        expect(screen.getByText('4 answers')).toBeInTheDocument();
+        expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(10);
+        expect(screen.getByText('1 answer')).toBeInTheDocument();
+        expect(
+            screen.getByRole('heading', { name: 'If something goes wrong' }),
+        ).toBeInTheDocument();
         expect(
             screen.queryByText(/Academy|points|referral/iu),
         ).not.toBeInTheDocument();
@@ -782,7 +785,7 @@ describe('Profile', () => {
         );
         expect(sheet).toHaveTextContent('Every label may raise');
         expect(sheet).not.toHaveTextContent(/Weak|2\.0/u);
-        expect(sheet).toHaveTextContent('Last updated 4 December 2026');
+        expect(sheet).toHaveTextContent('Last updated 14 December 2026');
 
         await user.click(within(sheet).getByRole('button', { name: 'Close' }));
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -868,6 +871,39 @@ describe('Profile', () => {
                 /earnings fee|10% to 15%|Nothing is reinvested|not open yet/iu,
             );
         }
+    });
+
+    it('walks an investor through a raise that does not fill, a business that does not pay and a complaint, step by step (CMA, 13 Dec)', async () => {
+        const user = userEvent.setup();
+
+        render(<InvestorProfile {...profile(helpFixture)} />);
+
+        const open = async (name: RegExp): Promise<string> => {
+            await user.click(screen.getByRole('button', { name }));
+            const sheet = screen.getByRole('dialog');
+            const text = sheet.textContent ?? '';
+
+            expect(sheet).toHaveTextContent('If something goes wrong');
+            await user.click(
+                within(sheet).getByRole('button', { name: 'Close' }),
+            );
+
+            return text;
+        };
+
+        const unfilled = await open(/I invested in does not fill\?/u);
+        const unpaid = await open(/if a business does not pay\?/u);
+        const complaint = await open(/How does a complaint work/u);
+
+        expect(unfilled).toContain('The hold is released at once');
+        expect(unfilled).toContain('Nothing is charged.');
+        expect(unpaid).toContain('3. Day 7: Rozine contacts the business');
+        expect(unpaid).toContain('6. Day 31: if arrears remain');
+        expect(unpaid).toContain('Rozine does not guarantee repayment');
+        expect(complaint).toContain(
+            '2. Your complaint gets a reference number',
+        );
+        expect(complaint).toContain('Capital Market Authority at any stage');
     });
 
     it('shows the Help center answers, with the support chat over real complaints', async () => {

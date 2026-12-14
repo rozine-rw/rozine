@@ -24,7 +24,7 @@ const fr: Catalog = {
     'legal.consent.privacy_before': 'J’ai lu et j’accepte le',
     'legal.consent.disclaimers_before': 'J’ai lu et je comprends les',
     'legal.risk_warning':
-        'Investir comporte des risques, y compris la perte du capital. Les rendements ne sont pas garantis.',
+        'Investir comporte des risques, y compris la perte du capital. Les rendements ne sont pas garantis, et Rozine ne garantit pas le remboursement.',
     'legal.risk_warning_link': 'Lire les avertissements',
     'suite.sign_out': 'Se déconnecter',
     'site.app_entry.label': 'Applications Rozine',
@@ -1831,6 +1831,7 @@ const fr: Catalog = {
     'business.help.group.fees': 'Frais et fonds',
     'business.help.group.investors': 'Investisseurs et marché secondaire',
     'business.help.group.account': 'Compte et assistance',
+    'business.help.group.problems': 'En cas de problème',
     'business.help.start.what.q':
         'Qu’est-ce que Rozine et comment aide-t-il mon entreprise ?',
     'business.help.start.what.a':
@@ -1858,9 +1859,9 @@ const fr: Catalog = {
     'business.help.raise.time.a':
         'Une levée est ouverte aux investisseurs pendant 30 jours, ou jusqu’à son financement complet. Les investisseurs achètent des parts de 5 000 RWF, et aucun ne peut détenir plus d’une part fixée de votre levée ; plusieurs investisseurs la remplissent donc.\n\nChaque investisseur dispose de 12 heures pour retirer un engagement. Vous pouvez suivre à tout moment le montant engagé dans l’application.',
     'business.help.raise.unfunded.q':
-        'Que se passe-t-il si ma levée n’est pas entièrement financée ?',
+        'Que se passe-t-il, étape par étape, si ma levée n’est pas entièrement financée ?',
     'business.help.raise.unfunded.a':
-        'Si la levée n’atteint pas 100 % en 30 jours, elle expire et chaque investisseur est intégralement remboursé. Rien n’est versé, rien n’est dû et aucun frais n’est prélevé.\n\nVous pourrez postuler de nouveau après 60 jours.',
+        '1. Votre levée est ouverte aux investisseurs pendant 30 jours, et vous suivez le montant engagé dans l’application.\n2. Si elle n’a pas atteint 100 % au jour 30, elle se clôture. Rien ne vous est versé et vous ne devez rien.\n3. L’argent des investisseurs n’était que bloqué dans leur propre portefeuille, jamais envoyé à vous. Chaque engagement est libéré en totalité, et aucuns frais ne sont facturés, ni à vous ni à eux.\n4. Vous êtes prévenu de la clôture de la levée.\n5. Vous pouvez déposer une nouvelle demande après 60 jours.',
     'business.help.raise.schedule.q':
         'Quand est-ce que je connais mon échéancier ?',
     'business.help.raise.schedule.a':
@@ -1871,16 +1872,17 @@ const fr: Catalog = {
     'business.help.repay.early.q': 'Puis-je rembourser par anticipation ?',
     'business.help.repay.early.a':
         'Oui. Vous pouvez rembourser tout le solde restant à tout moment, et la note prend alors fin.\n\nLe rendement convenu n’est pas réduit : les investisseurs reçoivent exactement les montants encore prévus.',
-    'business.help.repay.late.q': 'Que se passe-t-il si je paie en retard ?',
+    'business.help.repay.late.q':
+        'Que se passe-t-il, étape par étape, si je ne peux pas payer une échéance ?',
     'business.help.repay.late.a':
-        'Ce qui se trouve dans votre portefeuille à l’échéance est prélevé, et tout ce qui arrive ensuite est prélevé immédiatement. Une pénalité de 5 % du montant impayé s’applique à l’échéance, au jour 7 et au jour 30, plafonnée à 15 % de la mensualité ; tout revient à vos investisseurs.\n\nSi l’arriéré n’est pas réglé au jour 31, la note est en défaut et le recouvrement commence. Parlez-nous tôt si vous prévoyez une difficulté.',
+        '1. Prévenez-nous dès que vous prévoyez une difficulté, depuis ce centre d’assistance.\n2. Échéance : à 23 h 59, ce qui se trouve dans votre portefeuille est prélevé. Le reste est en arriéré, une pénalité de retard de 5 % du montant impayé s’ajoute, et vos investisseurs sont prévenus.\n3. À partir du jour 1 : vous recevez des rappels quotidiens, et tout argent ajouté est prélevé aussitôt.\n4. Jour 7 : Rozine vous contacte directement et votre Audit Partner se rend sur place. Une deuxième pénalité de 5 % s’ajoute.\n5. Jour 30 : une mise en demeure formelle vous est envoyée, et une troisième pénalité de 5 % s’ajoute. Les pénalités sont plafonnées à 15 % de l’échéance et reviennent toutes à vos investisseurs.\n6. Si vous payez tout ce que vous devez avant le jour 31, votre billet de trésorerie redevient normal aussitôt.\n7. Jour 31 : s’il reste un arriéré, votre billet de trésorerie est en défaut, vos investisseurs sont prévenus et un recouvrement judiciaire est engagé selon le droit commercial rwandais. Le prélèvement sur votre portefeuille continue.\n\nLes dates et les montants ne changent jamais : il n’y a pas de rééchelonnement.',
     'business.help.reports.monthly.q':
         'Comment fonctionne la vérification mensuelle ?',
     'business.help.reports.monthly.a':
         'Chaque mois tant que votre note court, vous fournissez les relevés et registres du mois, votre Partenaire d’audit les contrôle en personne dans vos locaux et scelle un rapport publié à vos investisseurs avant le jour de paiement.\n\nVous êtes averti lorsqu’un rapport scellé vous attend.',
     'business.help.reports.rating.q': 'Comment ma note Rozine est-elle fixée ?',
     'business.help.reports.rating.a':
-        'Votre entreprise porte l’une de trois catégories : Solide, Stable ou En difficulté. Elle découle d’une formule publiée appliquée à des faits vérifiés : ancienneté d’activité, rentabilité, régularité du bénéfice et taille. Elle est recalculée à chaque rapport mensuel scellé et publiée à vos détenteurs.\n\nToutes les catégories peuvent lever des fonds, et votre taux suit votre catégorie. Une nouvelle catégorie ne modifie jamais les conditions d’une note déjà émise.',
+        'C’est la note interne propre à Rozine, et non une notation de crédit d’une agence de notation agréée. Votre entreprise porte l’une de trois catégories : Solide, Stable ou En difficulté. Elle découle d’une formule publiée appliquée à des faits vérifiés : ancienneté d’activité, rentabilité, régularité du bénéfice et taille. Elle est recalculée à chaque rapport mensuel scellé et publiée à vos détenteurs.\n\nToutes les catégories peuvent lever des fonds, et votre taux suit votre catégorie. Une nouvelle catégorie ne modifie jamais les conditions d’un billet de trésorerie déjà émis.',
     'business.help.reports.dispute.q': 'Et si je conteste un rapport ?',
     'business.help.reports.dispute.a':
         'Vous disposez de 24 heures après la remise pour contester un rapport scellé, avec un texte justificatif ou jusqu’à cinq pièces. Tant qu’une contestation est ouverte, votre note est suspendue sur le marché.\n\nSi vous ne contestez pas à temps, le rapport est publié.',
@@ -1901,9 +1903,10 @@ const fr: Catalog = {
     'business.help.account.team.q': 'Qui peut agir pour mon entreprise ?',
     'business.help.account.team.a':
         'Profil > Autorisations et rôles indique chaque personne de votre compte et ce qu’elle peut faire.\n\nAjoutez une application d’authentification dans le Centre de sécurité pour qu’un code soit demandé à chaque connexion.',
-    'business.help.account.complain.q': 'Comment déposer une réclamation ?',
+    'business.help.account.complain.q':
+        'Comment se déroule une réclamation, étape par étape ?',
     'business.help.account.complain.a':
-        'Écrivez-nous depuis ce centre d’assistance. Votre réclamation reçoit un numéro de référence ; nous en accusons réception sous 4 heures et visons à la résoudre sous 48 heures.\n\nVous pouvez saisir l’Autorité des marchés de capitaux à tout moment.',
+        '1. Écrivez-nous depuis ce centre d’assistance. Dites ce qui s’est passé et, si cela aide, quel billet de trésorerie, rapport ou paiement est concerné.\n2. Votre réclamation reçoit aussitôt un numéro de référence, et vous pouvez la suivre ici.\n3. Nous en accusons réception sous 4 heures.\n4. Nous visons à la résoudre sous 48 heures. Sinon, nous vous disons pourquoi et quand vous aurez une réponse.\n5. Si notre réponse ne vous satisfait pas, demandez que la réclamation soit transmise à notre responsable de la conformité, puis au conseil d’administration de Rozine.\n6. Vous pouvez saisir l’Autorité des marchés de capitaux (CMA) à tout moment.',
     'business.profile.pending.terms_title': "Bientôt dans l'application",
     'business.profile.pending.terms_body':
         'Les Conditions générales pourront être consultées ici dès leur publication.',
@@ -5968,7 +5971,7 @@ const fr: Catalog = {
     'business.rating.title': 'Note Rozine',
     'business.rating.out_of': 'sur 5',
     'business.rating.explainer':
-        'Chaque rapport mensuel audité la met à jour. Une meilleure note débloque plus de capacité et de meilleurs taux pour votre prochaine levée.',
+        'Chaque rapport mensuel audité la met à jour. Une meilleure note débloque plus de capacité et de meilleurs taux pour votre prochaine levée. C’est la note interne propre à Rozine, et non une notation de crédit d’une agence de notation agréée.',
     'business.rating.drift': "Noté {audited} à l'audit — désormais {now}",
     'business.rating.refused':
         'Le moteur de notation ne peut pas encore noter cette entreprise',
@@ -7978,6 +7981,7 @@ const fr: Catalog = {
     'investor.help.group.wallet': 'Portefeuille, dépôts et frais',
     'investor.help.group.safety': 'La sécurité de votre argent',
     'investor.help.group.account': 'Compte et assistance',
+    'investor.help.group.problems': 'En cas de problème',
     'investor.help.start.what.q':
         'Qu’est-ce que Rozine et comment fonctionne l’investissement ?',
     'investor.help.start.what.a':
@@ -7997,7 +8001,7 @@ const fr: Catalog = {
         'Chaque note verse aux investisseurs un rendement total fixe de 11 % à 14 % du principal pour toute sa durée de 3 à 6 mois, fixé selon la note et la durée de l’entreprise à l’ouverture de la levée. Ce n’est pas un taux annuel.\n\nVous ne payez aucun frais sur vos gains. Rozine est rémunérée par un écart de 2 points inclus dans la mensualité de l’entreprise, prélevé seulement après que les investisseurs ont été payés en totalité.',
     'investor.help.returns.guaranteed.q': 'Mes rendements sont-ils garantis ?',
     'investor.help.returns.guaranteed.a':
-        'Non. Le rendement affiché est ce que l’entreprise s’est engagée à payer, pas une garantie. Vous pouvez perdre tout ou partie de votre investissement si une entreprise ne rembourse pas.\n\nDiversifier sur plusieurs notes limite l’effet d’une seule entreprise.',
+        'Non. Le rendement affiché est ce que l’entreprise s’est engagée à payer, pas une garantie, et Rozine ne garantit pas le remboursement. Vous pouvez perdre tout ou partie de votre investissement si une entreprise ne rembourse pas.\n\nDiversifier sur plusieurs billets de trésorerie limite l’effet d’une seule entreprise.',
     'investor.help.risk.protected.q': 'Mon capital est-il protégé ?',
     'investor.help.risk.protected.a':
         'Non. Votre capital est exposé au risque. Chaque entreprise est contrôlée à partir de ses relevés et visitée par un expert-comptable agréé indépendant avant de pouvoir lever des fonds, puis chaque mois tant que sa note court. Cela réduit le risque sans le supprimer.\n\nVous ne pouvez vendre des parts avant le terme qu’en revente, si un autre investisseur achète à votre prix ; n’investissez donc que l’argent dont vous n’aurez pas besoin pendant la durée.',
@@ -8007,11 +8011,15 @@ const fr: Catalog = {
         'Une entreprise doit justifier d’un chiffre d’affaires annuel vérifié d’au moins 30 000 000 RWF et de 36 mois de relevés bancaires et mobile money (12 pour un émetteur récurrent ayant payé à temps). Rozine dimensionne chaque note pour que l’entreprise gagne au moins 1,5 fois sa mensualité.\n\nAucune note n’est publiée avant qu’un Partenaire d’audit n’ait visité les locaux et scellé un rapport initial.',
     'investor.help.risk.rating.q': 'Qu’est-ce que la note Rozine ?',
     'investor.help.risk.rating.a':
-        'Chaque entreprise porte l’une de trois catégories : Solide, Stable ou En difficulté. C’est une information vérifiée issue d’une formule publiée appliquée à l’ancienneté d’activité, la rentabilité, la régularité du bénéfice et la taille, et non une recommandation. Toutes les catégories peuvent lever des fonds, et le taux suit la catégorie.\n\nLa catégorie est recalculée à chaque rapport mensuel scellé et montrée aux détenteurs. Une nouvelle catégorie ne modifie jamais les conditions d’une note déjà émise.',
+        'C’est la note interne propre à Rozine, et non une notation de crédit d’une agence de notation agréée. Chaque entreprise porte l’une de trois catégories : Solide, Stable ou En difficulté. C’est une information vérifiée issue d’une formule publiée appliquée à l’ancienneté d’activité, la rentabilité, la régularité du bénéfice et la taille, et non une recommandation. Toutes les catégories peuvent lever des fonds, et le taux suit la catégorie.\n\nLa catégorie est recalculée à chaque rapport mensuel scellé et montrée aux détenteurs. Une nouvelle catégorie ne modifie jamais les conditions d’un billet de trésorerie déjà émis.',
+    'investor.help.problems.unfilled.q':
+        'Que se passe-t-il si une levée dans laquelle j’ai investi n’est pas entièrement financée ?',
+    'investor.help.problems.unfilled.a':
+        '1. Une levée est ouverte 30 jours. Si elle n’a pas atteint 100 % à cette date, elle se clôture et rien n’est versé à l’entreprise.\n2. L’argent que vous avez engagé n’était que bloqué dans votre propre portefeuille. Le blocage est levé aussitôt, et votre solde disponible remonte du montant total.\n3. Vous êtes prévenu de la clôture de la levée. Rien n’est facturé.\n4. L’argent est à vous : investissez-le dans une autre levée ou retirez-le vers votre compte vérifié.\n\nIl en va de même si vous retirez vous-même un engagement, ou si une levée est annulée.',
     'investor.help.risk.late.q':
-        'Que se passe-t-il si une entreprise paie en retard ou fait défaut ?',
+        'Que se passe-t-il, étape par étape, si une entreprise ne paie pas ?',
     'investor.help.risk.late.a':
-        'À l’échéance, ce qui se trouve dans le portefeuille de l’entreprise est prélevé et versé, et tout ce qui arrive ensuite est prélevé immédiatement. Des pénalités de retard de 5 % du montant impayé à l’échéance, au jour 7 et au jour 30 reviennent toutes aux détenteurs. Rozine n’en garde rien.\n\nLes pénalités de retard sont plafonnées à 15 % de l’échéance et ne sont versées aux détenteurs que lorsqu’elles sont effectivement recouvrées auprès de l’entreprise. Rozine ne les garantit ni ne les avance.\n\nSi l’arriéré n’est pas réglé au jour 31, la note est en défaut. Un recouvrement est engagé mais peut ne pas restituer la totalité.',
+        '1. Échéance : ce qui se trouve dans le portefeuille de l’entreprise est prélevé et réparti entre les détenteurs. Le reste est en arriéré, une pénalité de retard de 5 % du montant impayé s’ajoute, et vous êtes prévenu.\n2. À partir du jour 1 : l’entreprise reçoit des rappels quotidiens, et tout ce qu’elle verse est prélevé aussitôt et réparti entre les détenteurs.\n3. Jour 7 : Rozine contacte directement l’entreprise et son Audit Partner se rend sur place. Une deuxième pénalité de 5 % s’ajoute.\n4. Jour 30 : une mise en demeure formelle est envoyée à l’entreprise, et une troisième pénalité de 5 % s’ajoute. Les pénalités sont plafonnées à 15 % de l’échéance, reviennent toutes aux détenteurs et ne sont versées qu’une fois recouvrées. Rozine n’en garde rien.\n5. Si l’entreprise paie tout ce qu’elle doit avant le jour 31, le billet de trésorerie redevient courant aussitôt.\n6. Jour 31 : s’il reste un arriéré, le billet de trésorerie est en défaut. Vous êtes prévenu dans l’application, par SMS et par e-mail, et un recouvrement judiciaire est engagé selon le droit commercial rwandais. Le prélèvement sur le portefeuille de l’entreprise continue.\n7. Tout ce qui est recouvré est réparti entre les détenteurs au prorata de ce qu’ils détiennent.\n\nLe recouvrement peut ne pas restituer la totalité. Rozine ne garantit pas le remboursement, ne couvre pas les pertes et ne gagne rien sur un défaut.',
     'investor.help.portfolio.diversify.q': 'Comment diversifier ?',
     'investor.help.portfolio.diversify.a':
         'Répartissez votre argent entre plusieurs entreprises, secteurs et durées plutôt qu’une seule note. Si une entreprise paie en retard, les autres en atténuent l’effet.\n\nBeaucoup d’investisseurs fixent une limite par note et ajoutent de la variété au fil du temps.',
@@ -8053,9 +8061,10 @@ const fr: Catalog = {
     'investor.help.account.secure.q': 'Comment mon compte est-il sécurisé ?',
     'investor.help.account.secure.a':
         'Ajoutez une application d’authentification dans Profil > Centre de sécurité pour un code à chaque connexion, et activez les alertes de connexion pour être prévenu de tout nouvel appareil.\n\nRozine ne vous demande jamais votre mot de passe ni vos codes par téléphone, SMS ou e-mail.',
-    'investor.help.account.complain.q': 'Comment déposer une réclamation ?',
+    'investor.help.account.complain.q':
+        'Comment se déroule une réclamation, étape par étape ?',
     'investor.help.account.complain.a':
-        'Écrivez-nous depuis ce centre d’aide. Votre réclamation reçoit un numéro de référence ; nous en accusons réception sous 4 heures et visons à la résoudre sous 48 heures.\n\nVous pouvez saisir l’Autorité des marchés de capitaux à tout moment.',
+        "1. Écrivez-nous depuis ce centre d’aide avec Contacter l'assistance Rozine. Dites ce qui s’est passé et, si cela aide, quel billet de trésorerie ou quel paiement est concerné.\n2. Votre réclamation reçoit aussitôt un numéro de référence, et vous pouvez la suivre ici.\n3. Nous en accusons réception sous 4 heures.\n4. Nous visons à la résoudre sous 48 heures. Sinon, nous vous disons pourquoi et quand vous aurez une réponse.\n5. Si notre réponse ne vous satisfait pas, demandez que la réclamation soit transmise à notre responsable de la conformité, puis au conseil d’administration de Rozine.\n6. Vous pouvez saisir l’Autorité des marchés de capitaux (CMA) à tout moment.",
     'investor.profile.pending.terms_title': "Bientôt dans l'application",
     'investor.profile.pending.terms_body':
         'Les Conditions générales pourront être consultées ici dès leur publication.',
