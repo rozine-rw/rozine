@@ -13,8 +13,8 @@ use App\Application\Business\Contracts\ServicingRecord;
 use App\Application\Operations\Contracts\CanonicalJson;
 use App\Application\Primary\Contracts\CampaignFundingEvidence;
 use App\Domain\Operations\CommandRejection;
+use App\Domain\Underwriting\FlatReturnPricing;
 use App\Domain\Underwriting\LoanSchedule;
-use App\Domain\Underwriting\V41RateTable;
 use App\Models\BusinessApplicationQuote;
 use App\Models\BusinessApplicationRelease;
 use App\Models\BusinessCampaign;
@@ -190,7 +190,7 @@ final class EloquentPrimaryCampaignSource implements PrimaryCampaignSource
         $investorRate = $payload['result']['pricing']['investor_percent'] ?? null;
         $holderPayments = $payments;
         if ($investorRate !== null) {
-            $spread = V41RateTable::spreadPoints($policy);
+            $spread = FlatReturnPricing::spreadPoints($policy);
             if (! is_string($investorRate) || ! preg_match('/^(1[0-4]\.[0-9])$/D', $investorRate) || $spread === null
                 || ! BigRational::of($rate)->minus($investorRate)->isEqualTo($spread)) {
                 throw new RuntimeException('APPLICATION_QUOTE_INTEGRITY_FAILED');

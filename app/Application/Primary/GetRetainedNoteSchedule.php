@@ -6,8 +6,8 @@ namespace App\Application\Primary;
 
 use App\Application\Disbursement\ClosingEvidence;
 use App\Application\Primary\Contracts\IssuedHoldingEvidence;
+use App\Domain\Underwriting\FlatReturnPricing;
 use App\Domain\Underwriting\LoanSchedule;
-use App\Domain\Underwriting\V41RateTable;
 use App\Domain\Wallet\WalletMoney;
 use Brick\Math\BigInteger;
 use Brick\Math\BigRational;
@@ -101,7 +101,7 @@ final readonly class GetRetainedNoteSchedule
     {
         /** @var list<array{rate_pct?: mixed, policy_version?: mixed}> $terms */
         $terms = array_map(fn (RetainedHoldingSchedule $holding): array => $holding->terms, $holdings);
-        $points = array_values(array_unique(array_map(fn (array $term): ?int => V41RateTable::spreadPoints(is_string($version = $term['policy_version'] ?? null) ? $version : null),
+        $points = array_values(array_unique(array_map(fn (array $term): ?int => FlatReturnPricing::spreadPoints(is_string($version = $term['policy_version'] ?? null) ? $version : null),
             $terms), SORT_REGULAR));
         if ($points === [null] || $points === [0]) {
             return array_fill(0, $termMonths, '0');

@@ -23,6 +23,15 @@ final class FlatReturnPricing
     /** Rozine's spread on new notes: none. Investors receive the business rate (CMA sandbox, 14 Dec 2026). */
     public const int SPREAD_PERCENTAGE_POINTS = V41RateTable::SPREAD_BPS / 100;
 
+    /**
+     * The spread, in percentage points, that a pricing version carries: two under the v4.1 table,
+     * none since 14 Dec 2026, null for a version this platform never priced.
+     */
+    public static function spreadPoints(?string $version): ?int
+    {
+        return V41RateTable::spreadPoints($version);
+    }
+
     /** The terms a note may run, in months. */
     public const array TENORS = [3, 4, 5, 6];
 
