@@ -25,9 +25,9 @@ final class V41LoanCapacity
      * @return array<string, mixed>
      */
     public function evaluate(string $request, string $label, int $months, BigRational $cfads, BigRational $annualRevenue,
-        array $monthlyCfads = [], ?string $currentNotePrincipal = null): array
+        array $monthlyCfads = [], ?string $currentNotePrincipal = null, string $pricingVersion = V41RateTable::VERSION): array
     {
-        V41RateTable::forLabel($label, $months);
+        V41RateTable::forLabel($label, $months, $pricingVersion);
         $requested = ExactFinancialValue::amount($request)->quotient(self::UNIT)->multipliedBy(self::UNIT);
         if ($monthlyCfads !== [] && count($monthlyCfads) !== $months) {
             throw new UnderwritingViolation('UNDERWRITING_EVIDENCE_REQUIRED');
@@ -37,7 +37,7 @@ final class V41LoanCapacity
         if ($requested->isLessThan(3000000) || $cfads->isLessThanOrEqualTo(0) || $annualRevenue->isLessThanOrEqualTo(0)) {
             return $result;
         }
-        $original = V41NoteSchedule::build((string) $requested, $label, $months);
+        $original = V41NoteSchedule::build((string) $requested, $label, $months, $pricingVersion);
         $coverage = $cfads->multipliedBy($months)->dividedBy($original->businessTotal);
         $result['original_coverage'] = ExactFinancialValue::ratio($coverage);
         $result['display_coverage'] = (string) $coverage->toScale(2, RoundingMode::HalfUp);
@@ -46,20 +46,20 @@ final class V41LoanCapacity
             $caps[] = ExactFinancialValue::floor(ExactFinancialValue::amount($currentNotePrincipal)->toBigRational()->multipliedBy('3/2'));
         }
         $maximum = BigInteger::min(...$caps)->quotient(self::UNIT)->toInt();
-        if ($maximum < 600 || ! $this->passes(V41NoteSchedule::build('3000000', $label, $months), $cfads, $monthlyCfads)) {
+        if ($maximum < 600 || ! $this->passes(V41NoteSchedule::build('3000000', $label, $months, $pricingVersion), $cfads, $monthlyCfads)) {
             return $result;
         }
         $low = 600;
         $high = $maximum;
         while ($low < $high) {
             $middle = intdiv($low + $high + 1, 2);
-            if ($this->passes(V41NoteSchedule::build((string) ($middle * self::UNIT), $label, $months), $cfads, $monthlyCfads)) {
+            if ($this->passes(V41NoteSchedule::build((string) ($middle * self::UNIT), $label, $months, $pricingVersion), $cfads, $monthlyCfads)) {
                 $low = $middle;
             } else {
                 $high = $middle - 1;
             }
         }
-        $offered = V41NoteSchedule::build((string) ($low * self::UNIT), $label, $months);
+        $offered = V41NoteSchedule::build((string) ($low * self::UNIT), $label, $months, $pricingVersion);
         $result['monthly_coverage'] = array_map(fn (array $row): array => ExactFinancialValue::ratio(
             ($monthlyCfads === [] ? $cfads : $monthlyCfads[$row['index'] - 1])->dividedBy($row['business'])), $offered->instalments);
 

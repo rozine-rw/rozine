@@ -14,6 +14,7 @@ use App\Application\Operations\Contracts\CanonicalJson;
 use App\Application\Primary\Contracts\CampaignFundingEvidence;
 use App\Domain\Operations\CommandRejection;
 use App\Domain\Underwriting\LoanSchedule;
+use App\Domain\Underwriting\V41RateTable;
 use App\Models\BusinessApplicationQuote;
 use App\Models\BusinessApplicationRelease;
 use App\Models\BusinessCampaign;
@@ -182,14 +183,16 @@ final class EloquentPrimaryCampaignSource implements PrimaryCampaignSource
             throw new RuntimeException('APPLICATION_QUOTE_INTEGRITY_FAILED');
         }
 
-        // BRS v4.1 (UW-R05, FEE-R01): the business pays the quoted rate, holders are issued rights at the
-        // investor rate, and the difference is Rozine's 2-point spread. A quote priced before v4.1 has no
-        // investor rate, so its holders keep the full rate.
+        // UW-R05, FEE-R01: the business pays the quoted rate, holders are issued rights at the investor
+        // rate, and the difference is the spread its pricing version carries: two points under the v4.1
+        // table, none since 14 Dec 2026. A quote priced before v4.1 has no investor rate, so its holders
+        // keep the full rate.
         $investorRate = $payload['result']['pricing']['investor_percent'] ?? null;
         $holderPayments = $payments;
         if ($investorRate !== null) {
-            if (! is_string($investorRate) || ! preg_match('/^(1[0-4]\.[0-9])$/D', $investorRate)
-                || ! BigRational::of($rate)->minus($investorRate)->isEqualTo(2)) {
+            $spread = V41RateTable::spreadPoints($policy);
+            if (! is_string($investorRate) || ! preg_match('/^(1[0-4]\.[0-9])$/D', $investorRate) || $spread === null
+                || ! BigRational::of($rate)->minus($investorRate)->isEqualTo($spread)) {
                 throw new RuntimeException('APPLICATION_QUOTE_INTEGRITY_FAILED');
             }
             $holderPayments = array_map(strval(...), LoanSchedule::build($principal, $tenor, BigRational::of($investorRate)->dividedBy(100))->instalments);
