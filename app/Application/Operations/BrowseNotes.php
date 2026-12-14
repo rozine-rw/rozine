@@ -7,6 +7,7 @@ namespace App\Application\Operations;
 use App\Application\Business\Contracts\InvestorDealCatalogue;
 use App\Application\Business\Contracts\ServicingRecord;
 use App\Application\Identity\AuthorizeStaffPermission;
+use App\Application\Operations\Contracts\HolderRegisterStore;
 use App\Application\Operations\Contracts\OperationsDashboardStore;
 use App\Application\Secondary\Contracts\NoteUnitHolders;
 
@@ -15,16 +16,19 @@ use App\Application\Secondary\Contracts\NoteUnitHolders;
  * same rule the dashboard counts), with the economics the Investors saw: business, rate, term, fill
  * and what was raised. Capital raised is the dashboard's figure, the principal of every issued
  * Holding. A repaying note whose servicing record shows it repaid in full is matured. Read-only.
+ * Each note's holder register (CMA sandbox point 15) is its holders now and every recorded change.
  *
  * @phpstan-type NoteRow array{
  *     campaign_id: string, state: 'live'|'funded'|'repaying'|'matured'|'failed', name: string, industry: string, rate_pct: string, term_months: int,
  *     funded_pct: string, raised: array{currency: string, amount: string}, target: array{currency: string, amount: string}, investors: int, live_at: string
  * }
+ * @phpstan-type RegisterRow array{at: string, event: 'held'|'issued'|'refunded'|'bought'|'sold'|'repaid', holder: string, party_id: string, units: string,
+ *     principal: string, return: string, fee: string, amount: string, reference: string}
  */
 final readonly class BrowseNotes
 {
     public function __construct(private OperationsDashboardStore $dashboard, private InvestorDealCatalogue $deals, private AuthorizeStaffPermission $staff,
-        private NoteUnitHolders $lots, private ServicingRecord $servicing) {}
+        private NoteUnitHolders $lots, private ServicingRecord $servicing, private HolderRegisterStore $register) {}
 
     /** @return array{notes: list<NoteRow>, capital_raised: string} */
     public function handle(int $actorId): array
@@ -80,5 +84,37 @@ final readonly class BrowseNotes
         usort($holders, fn (array $left, array $right): int => (int) $right['units'] <=> (int) $left['units']);
 
         return array_map(fn (array $row): array => ['name' => $row['name'], 'units' => $row['units'], 'bought' => $row['bought']], $holders);
+    }
+
+    /**
+     * The note's holder register: one `held` row per holder with what they hold at `$now`, then every
+     * recorded change, oldest first. Amounts are whole RWF; a held row's amount is its units at the
+     * minimum investment amount the note was issued at.
+     *
+     * @return list<RegisterRow>
+     */
+    public function register(int $actorId, string $noteId, string $now): array
+    {
+        $this->staff->check($actorId, 'primary.view');
+        $events = $this->register->events($noteId);
+        $unit = $this->register->unitPrincipal($noteId);
+        $held = [];
+        foreach ($this->lots->lots($noteId) as $lot) {
+            $held[$lot['party_id']] = (int) ($held[$lot['party_id']] ?? 0) + (int) $lot['units'];
+        }
+        arsort($held);
+        $names = $this->dashboard->partyNames(array_values(array_unique([...array_map('strval', array_keys($held)), ...array_column($events, 'party_id')])));
+        $rows = [];
+        foreach ($held as $party => $units) {
+            $party = (string) $party;
+            $rows[] = ['at' => $now, 'event' => 'held', 'holder' => $names[$party] ?? '—', 'party_id' => $party, 'units' => (string) $units,
+                'principal' => $unit === null ? '' : (string) ($units * (int) $unit), 'return' => '', 'fee' => '',
+                'amount' => $unit === null ? '' : (string) ($units * (int) $unit), 'reference' => ''];
+        }
+        foreach ($events as $event) {
+            $rows[] = [...$event, 'holder' => $names[$event['party_id']] ?? '—'];
+        }
+
+        return $rows;
     }
 }
