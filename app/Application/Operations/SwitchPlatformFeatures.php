@@ -29,6 +29,12 @@ final readonly class SwitchPlatformFeatures
         return $this->features->set($staffUserId, PlatformFeature::from($featureKey), $enabled, $reason, $requestId);
     }
 
+    /** Whether the feature with this key (as `set` takes it) is switched on now. */
+    public function isOn(string $featureKey): bool
+    {
+        return $this->features->enabled(PlatformFeature::from($featureKey));
+    }
+
     /** @return FeatureBoard */
     public function board(int $staffUserId): array
     {

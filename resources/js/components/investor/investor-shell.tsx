@@ -60,7 +60,8 @@ type InvestorShellProps = {
 /**
  * The Investor app frame, with four tabs: Deals, Portfolio, Market and Profile. There is no cart:
  * investors invest in one note at a time from its Invest panel (BRS v4.2 INV-R02, APP-I01). A tab whose destination the server does not link (null) is left out. A live checkout hold floats
- * its countdown over every page.
+ * its countdown over every page. While resale is switched off in App Control (`resale_open` false, CMA
+ * sandbox) the Market tab is left out too.
  */
 export function InvestorShell({
     title,
@@ -71,13 +72,14 @@ export function InvestorShell({
     children,
 }: InvestorShellProps) {
     const { t } = useTranslation();
-    const { investing_for: investingFor } = usePage().props;
+    const { investing_for: investingFor, resale_open: resaleOpen } =
+        usePage().props;
     useChangeBeacon(beacon);
     const nav = (['deals', 'portfolio', 'market', 'profile'] as const).flatMap(
         (key) => {
             const href = links[key];
 
-            return href === null
+            return href === null || (key === 'market' && resaleOpen === false)
                 ? []
                 : [
                       {

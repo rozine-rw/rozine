@@ -6332,6 +6332,10 @@ const rw: Catalog = {
     'investor.market.title': 'Isoko',
     'investor.market.subtitle':
         "Gura cyangwa ugurishe Rozine Notes zigikora mbere y'uko zigera ku gihe cyazo.",
+    'investor.market.sandbox_closed.title':
+        "Kugurisha bundi bushya birafunze mu gihe cy'igerageza",
+    'investor.market.sandbox_closed.body':
+        "Mu gihe igerageza rya CMA rikomeje, ntushobora gushyira ku isoko cyangwa kugura impapuro ku bandi bashoramari. Ushobora gukomeza gushora mu makusanya mashya kuri Amahirwe, kandi ibyo ufite bikomeza kukwishyura nk'uko byateganyijwe.",
     'investor.market.view.browse': 'Reba',
     'investor.market.view.orders': 'Amabwiriza',
     'investor.market.view.saved': 'Izabitswe',
