@@ -774,7 +774,7 @@ describe('Business Home', () => {
 
         await user.click(screen.getByRole('button', { name: 'Failed' }));
         expect(
-            screen.getByText('No notes with this status'),
+            screen.getByText('No commercial papers with this status'),
         ).toBeInTheDocument();
     });
 
@@ -794,7 +794,7 @@ describe('Business Home', () => {
             screen.getByRole('button', { name: 'Repaying' }),
         ).toHaveAttribute('aria-pressed', 'true');
         expect(
-            screen.queryByText('No notes with this status'),
+            screen.queryByText('No commercial papers with this status'),
         ).not.toBeInTheDocument();
         expect(screen.getByText('1 repaying')).toBeInTheDocument();
         unmount();

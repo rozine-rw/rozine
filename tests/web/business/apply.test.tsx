@@ -692,7 +692,9 @@ describe('Apply — step 2, the quote', () => {
         render(<BusinessApply {...props(raiseStep)} />);
 
         expect(
-            screen.getByLabelText('Note title · what this raise is for'),
+            screen.getByLabelText(
+                'Commercial paper title · what this raise is for',
+            ),
         ).toHaveValue('Cold-Chain Hub');
         expect(screen.getByText('14/40')).toBeInTheDocument();
         expect(screen.getByLabelText('Fundraising target (RWF)')).toHaveValue(
@@ -1188,7 +1190,9 @@ describe('Apply — step 2, the quote', () => {
         render(<BusinessApply {...props(raiseStep)} />);
 
         expect(
-            screen.getByLabelText('Note title · what this raise is for'),
+            screen.getByLabelText(
+                'Commercial paper title · what this raise is for',
+            ),
         ).toHaveAttribute('aria-invalid', 'true');
         expect(screen.getByText('Pick a term')).toBeInTheDocument();
         expect(screen.getByText('Too long')).toBeInTheDocument();
@@ -1381,7 +1385,9 @@ describe('Apply — step 2, the quote', () => {
         render(<BusinessApply {...props(raiseStep)} />);
 
         await user.clear(
-            screen.getByLabelText('Note title · what this raise is for'),
+            screen.getByLabelText(
+                'Commercial paper title · what this raise is for',
+            ),
         );
         await user.click(screen.getByRole('button', { name: 'Continue' }));
 
@@ -1439,14 +1445,18 @@ describe('Apply — step 2, the quote', () => {
 
         await user.click(within(rate).getByRole('button', { name: 'Close' }));
         await user.click(
-            screen.getByRole('button', { name: 'About Rozine notes' }),
+            screen.getByRole('button', {
+                name: 'About Rozine commercial papers',
+            }),
         );
         expect(screen.getByRole('tooltip')).toHaveTextContent(
-            'A Rozine note is RWF 5,000.',
+            'The minimum investment amount is RWF 5,000.',
         );
 
         await user.click(
-            screen.getByRole('button', { name: 'About Rozine notes' }),
+            screen.getByRole('button', {
+                name: 'About Rozine commercial papers',
+            }),
         );
         expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
     });
@@ -1494,7 +1504,9 @@ describe('Apply — step 2, the quote', () => {
             }),
         );
         await user.click(
-            screen.getByRole('button', { name: 'About Rozine notes' }),
+            screen.getByRole('button', {
+                name: 'About Rozine commercial papers',
+            }),
         );
         expect(screen.getByRole('tooltip')).toHaveTextContent(
             'Enter a target and a term to see your quote.',
@@ -1527,7 +1539,7 @@ describe('Apply — step 2, the quote', () => {
         );
 
         const title = screen.getByLabelText(
-            'Note title · what this raise is for',
+            'Commercial paper title · what this raise is for',
         );
 
         await user.clear(title);
@@ -1550,7 +1562,9 @@ describe('Apply — step 2, the quote', () => {
         expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
 
         await user.click(
-            screen.getByRole('button', { name: 'About Rozine notes' }),
+            screen.getByRole('button', {
+                name: 'About Rozine commercial papers',
+            }),
         );
         await user.click(screen.getAllByRole('button', { name: 'Close' })[0]);
         expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
@@ -2471,7 +2485,9 @@ describe('Apply — step 3, review & sign', () => {
 
         expect(recalculate).toBeDisabled();
         expect(
-            screen.getByText(/^Up to the offer, in whole notes of RWF 5,000/u),
+            screen.getByText(
+                /^Up to the offer, in multiples of the minimum investment amount of RWF 5,000/u,
+            ),
         ).toBeInTheDocument();
 
         const amount = screen.getByLabelText('Amount you want (RWF)');
@@ -2637,7 +2653,7 @@ describe('Apply — step 3, review & sign', () => {
 
         expect(
             screen.getByText(
-                'Charged once your note is approved, before it goes live. When your raise is paid out, a 2% platform fee is deducted from it; you repay the full amount raised.',
+                'Charged once your commercial paper is approved, before it goes live. When your raise is paid out, a 2% platform fee is deducted from it; you repay the full amount raised.',
             ),
         ).toBeInTheDocument();
         expect(
@@ -2782,7 +2798,9 @@ describe('Apply — submitted', () => {
         expect(
             screen.getByText('Application ID · 01k6p4c8s3d0f4g9h2j6k1m7n3'),
         ).toBeInTheDocument();
-        expect(screen.queryByText(/^Note ID/u)).not.toBeInTheDocument();
+        expect(
+            screen.queryByText(/^Commercial paper ID/u),
+        ).not.toBeInTheDocument();
 
         // What was signed, in francs, and the limit that sized it (QA #673).
         const offer = screen.getByRole('region', { name: 'Your offer' });
@@ -2862,7 +2880,7 @@ describe('Apply — submitted', () => {
         expect(
             screen.getByRole('region', { name: 'Your offer' }),
         ).toHaveTextContent(
-            'Capped at 1.5 times the last note you repaid in full (you asked for RWF 35,000,000).',
+            'Capped at 1.5 times the last commercial paper you repaid in full (you asked for RWF 35,000,000).',
         );
     });
 
@@ -2885,7 +2903,7 @@ describe('Apply — submitted', () => {
         expect(
             screen.getByRole('region', { name: 'Your offer' }),
         ).toHaveTextContent(
-            'You are raising the full RWF 35,000,000 you asked for: it fits your cash flow, 35% of your yearly revenue less what you already owe, RWF 52,500,000 (1.5 times the last note you repaid in full), and the RWF 100M maximum.',
+            'You are raising the full RWF 35,000,000 you asked for: it fits your cash flow, 35% of your yearly revenue less what you already owe, RWF 52,500,000 (1.5 times the last commercial paper you repaid in full), and the RWF 100M maximum.',
         );
     });
 
@@ -2935,7 +2953,9 @@ describe('Apply — submitted', () => {
         };
         render(<BusinessApply {...page} />);
 
-        expect(screen.getByText('Note ID · RNP-2026-0412')).toBeInTheDocument();
+        expect(
+            screen.getByText('Commercial paper ID · RNP-2026-0412'),
+        ).toBeInTheDocument();
     });
 
     it('says an approved application is ready to publish and links its publish page', () => {

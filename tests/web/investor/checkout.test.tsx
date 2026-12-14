@@ -179,7 +179,7 @@ describe('Checkout: the indicative step', () => {
         );
         expect(sheet).toHaveTextContent('Back over 6 monthsRWF 5,607');
         expect(sheet).toHaveTextContent(
-            'Charged on your return only, never on your principal. This rate is fixed for this note.',
+            'Charged on your return only, never on your principal. This rate is fixed for this commercial paper.',
         );
     });
 
@@ -205,13 +205,15 @@ describe('Checkout: the indicative step', () => {
             within(sheet).getByText('13.5% return · 6 months'),
         ).toBeInTheDocument();
         expect(
-            within(sheet).getByText('1 note · RWF 5,000 each'),
+            within(sheet).getByText(
+                '1 × minimum investment amount of RWF 5,000',
+            ),
         ).toBeInTheDocument();
         expect(
             within(sheet).getByLabelText('INVESTMENT AMOUNT'),
         ).toHaveTextContent('5,000');
         expect(sheet).toHaveTextContent(
-            'Indicative until you reserve: the exact rights of your notes are fixed when they are reserved.',
+            'Indicative until you reserve: the exact rights of your commercial papers are fixed when they are reserved.',
         );
         expect(within(sheet).getByText('+RWF 675')).toBeInTheDocument();
         expect(sheet).toHaveTextContent(
@@ -219,17 +221,17 @@ describe('Checkout: the indicative step', () => {
         );
         // An indicative fee is an estimate until the notes are reserved (#593).
         expect(sheet).toHaveTextContent(
-            'The exact fee is worked out on each repayment once your notes are reserved, so it can differ by a few francs.',
+            'The exact fee is worked out on each repayment once your commercial papers are reserved, so it can differ by a few francs.',
         );
         expect(sheet).toHaveTextContent('Back over 6 monthsRWF 5,574');
         expect(
             within(sheet).getByText(
-                'Charged on your return only, never on your principal. This rate is fixed for this note.',
+                'Charged on your return only, never on your principal. This rate is fixed for this commercial paper.',
             ),
         ).toBeInTheDocument();
         expect(sheet).not.toHaveTextContent('Repayment fee');
         expect(sheet).toHaveTextContent(
-            'Maturity dateSet when notes are issued',
+            'Maturity dateSet when commercial papers are issued',
         );
         expect(within(sheet).getByText('Pay with')).toBeInTheDocument();
         expect(sheet).toHaveTextContent(
@@ -241,12 +243,14 @@ describe('Checkout: the indicative step', () => {
             within(sheet).getByRole('button', { name: 'Reserve · RWF 5,000' }),
         ).toBeEnabled();
         expect(sheet).toHaveTextContent(
-            'Reserving holds the notes and the amount for 5 minutes while you confirm.',
+            'Reserving holds the amount for 5 minutes while you confirm.',
         );
         expect(sheet).not.toHaveTextContent(/lapse/i);
         expect(sheet).not.toHaveTextContent(/back (on sale|to this raise)/i);
         expect(
-            within(sheet).getByRole('button', { name: 'One note fewer' }),
+            within(sheet).getByRole('button', {
+                name: 'One minimum amount less',
+            }),
         ).toBeDisabled();
         expect(
             screen.getByRole('article', { name: 'GreenLeaf Agro' }),
@@ -261,7 +265,9 @@ describe('Checkout: the indicative step', () => {
         const sheet = screen.getByRole('dialog', { name: 'Checkout' });
 
         await user.click(
-            within(sheet).getByRole('button', { name: 'One note more' }),
+            within(sheet).getByRole('button', {
+                name: 'One minimum amount more',
+            }),
         );
         await vi.waitFor(() =>
             expect(inertia.reload).toHaveBeenLastCalledWith(
@@ -272,7 +278,9 @@ describe('Checkout: the indicative step', () => {
             ),
         );
         await user.click(
-            within(sheet).getByRole('button', { name: 'One note fewer' }),
+            within(sheet).getByRole('button', {
+                name: 'One minimum amount less',
+            }),
         );
         await user.click(within(sheet).getByRole('button', { name: '25K' }));
         await vi.waitFor(() =>
@@ -377,7 +385,7 @@ describe('Checkout: the indicative step', () => {
             quote_revision: 7,
         });
         expect(
-            await screen.findByText(/Those notes are no longer available/u),
+            await screen.findByText(/That amount is no longer available/u),
         ).toBeInTheDocument();
     });
 
@@ -406,14 +414,16 @@ describe('Checkout: the indicative step', () => {
         expect(
             screen.queryByText(/limit for this raise/u),
         ).not.toBeInTheDocument();
-        await user.click(screen.getByRole('button', { name: 'One note more' }));
+        await user.click(
+            screen.getByRole('button', { name: 'One minimum amount more' }),
+        );
         expect(
             screen.getByText(
-                'Up to 2 notes: your single-investor limit for this raise.',
+                'Up to 2 × the minimum investment amount: your single-investor limit for this raise.',
             ),
         ).toBeInTheDocument();
         expect(
-            screen.getByRole('button', { name: 'One note more' }),
+            screen.getByRole('button', { name: 'One minimum amount more' }),
         ).toBeDisabled();
         expect(screen.getByRole('button', { name: '25K' })).toBeDisabled();
         unmount();
@@ -421,7 +431,7 @@ describe('Checkout: the indicative step', () => {
         render(<InvestorCheckout {...props(capHitFixture)} />);
         expect(
             screen.getByText(
-                "You can't take any more notes here: your single-investor limit for this raise.",
+                "You can't invest any more here: your single-investor limit for this raise.",
             ),
         ).toBeInTheDocument();
         expect(
@@ -436,7 +446,7 @@ describe('Checkout: the indicative step', () => {
 
         expect(
             screen.getByText(
-                'Those notes are no longer available. Choose fewer notes or try again later.',
+                'That amount is no longer available. Choose a smaller amount or try again later.',
             ),
         ).toBeInTheDocument();
         unmount();
@@ -454,7 +464,7 @@ describe('Checkout: the indicative step', () => {
         render(<InvestorCheckout {...props(expiredFixture)} />);
 
         expect(screen.getByRole('alert')).toHaveTextContent(
-            'Your 5-minute hold ended and its notes were released. Reserve again to continue.',
+            'Your 5-minute hold ended and the amount was released. Reserve again to continue.',
         );
         expect(
             screen.getByRole('button', { name: 'Reserve · RWF 5,000' }),
@@ -491,7 +501,7 @@ describe('Checkout: quantities and ordinals', () => {
         const { unmount } = render(<InvestorCheckout {...indicative} />);
 
         expect(
-            screen.getByText('2 notes · RWF 5,000 each'),
+            screen.getByText('2 × minimum investment amount of RWF 5,000'),
         ).toBeInTheDocument();
         unmount();
 
@@ -506,7 +516,7 @@ describe('Checkout: quantities and ordinals', () => {
         ];
         render(<InvestorCheckout {...held} />);
         expect(
-            screen.getByText('6 notes · #1201–#1205, #1300'),
+            screen.getByText('6 × minimum amount · #1201–#1205, #1300'),
         ).toBeInTheDocument();
     });
 });
@@ -517,7 +527,7 @@ describe('Checkout: the reserved step', () => {
         render(<InvestorCheckout {...props(reservedFixture)} />);
 
         const sheet = screen.getByRole('dialog', {
-            name: 'Confirm your notes',
+            name: 'Confirm your investment',
         });
 
         expect(within(sheet).getByRole('timer')).toHaveTextContent(
@@ -525,7 +535,9 @@ describe('Checkout: the reserved step', () => {
         );
         act(() => vi.advanceTimersByTime(60_000));
         expect(within(sheet).getByRole('timer')).toHaveTextContent('03:50');
-        expect(sheet).toHaveTextContent('Units6 notes · #1201–#1206');
+        expect(sheet).toHaveTextContent(
+            'Amount6 × minimum amount · #1201–#1206',
+        );
         expect(sheet).toHaveTextContent('Held from AvailableRWF 30,000');
 
         const rights = within(sheet).getByRole('table');
@@ -534,15 +546,15 @@ describe('Checkout: the reserved step', () => {
         expect(rights).toHaveTextContent('No. 1RWF 5,000RWF 675');
         expect(sheet).toHaveTextContent('Total returnRWF 4,050');
         expect(sheet).toHaveTextContent(
-            'Due dates are set when the notes are issued',
+            'Due dates are set when the commercial papers are issued',
         );
         expect(sheet).toHaveTextContent(
-            'Maturity dateSet when notes are issued',
+            'Maturity dateSet when commercial papers are issued',
         );
 
         act(() => vi.advanceTimersByTime(240_000));
         expect(within(sheet).getByRole('timer')).toHaveTextContent(
-            'Your hold has ended — these notes may have been released',
+            'Your hold has ended — this amount may have been released',
         );
     });
 
@@ -559,7 +571,7 @@ describe('Checkout: the reserved step', () => {
         expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
         expect(
             screen.getByText(
-                'Paying confirms you have read the prospectus for this note (disclosure-2026-09.1).',
+                'Paying confirms you have read the prospectus for this commercial paper (disclosure-2026-09.1).',
             ),
         ).toBeInTheDocument();
         await user.click(confirm);
@@ -584,7 +596,7 @@ describe('Checkout: the reserved step', () => {
 
         render(<InvestorCheckout {...props(reservedFixture)} />);
         await user.click(
-            screen.getByRole('button', { name: 'Release these notes' }),
+            screen.getByRole('button', { name: 'Release this amount' }),
         );
 
         expect(inertia.calls[0]).toMatchObject({
@@ -609,7 +621,7 @@ describe('Checkout: the reserved step', () => {
             }),
         ).toBeDisabled();
         expect(
-            screen.getByRole('button', { name: 'Release these notes' }),
+            screen.getByRole('button', { name: 'Release this amount' }),
         ).toBeDisabled();
 
         await user.click(screen.getByRole('button', { name: 'Check again' }));
@@ -635,7 +647,7 @@ describe('Checkout: the reserved step', () => {
             screen.queryByRole('button', { name: /Confirm/u }),
         ).not.toBeInTheDocument();
         expect(
-            screen.queryByRole('button', { name: 'Release these notes' }),
+            screen.queryByRole('button', { name: 'Release this amount' }),
         ).not.toBeInTheDocument();
     });
 });
@@ -647,10 +659,12 @@ describe('Checkout: committed', () => {
         const done = screen.getByRole('dialog', { name: 'Committed' });
 
         expect(done).toHaveTextContent(
-            'Committed — your notes are issued after the business is paid. Until then this is a commitment, not a holding.',
+            'Committed — your commercial papers are issued after the business is paid. Until then this is a commitment, not a holding.',
         );
         expect(done).toHaveTextContent('Committed — issued after disbursement');
-        expect(done).toHaveTextContent('Units6 notes · #1201–#1206');
+        expect(done).toHaveTextContent(
+            'Amount6 × minimum amount · #1201–#1206',
+        );
         expect(done).toHaveTextContent('PrincipalRWF 30,000');
         expect(done).toHaveTextContent('RZ-CMT-CMT1');
         expect(done).not.toHaveTextContent(
@@ -733,7 +747,9 @@ describe('Checkout: refusals the server records', () => {
             expect(inertia.reload).toHaveBeenCalledTimes(refreshes);
             expect(inertia.visit).not.toHaveBeenCalled();
             expect(
-                screen.queryByRole('dialog', { name: 'Confirm your notes' }),
+                screen.queryByRole('dialog', {
+                    name: 'Confirm your investment',
+                }),
             ).not.toBeInTheDocument();
         },
     );
@@ -783,7 +799,7 @@ describe('Checkout: refusals the server records', () => {
 
         act(() => vi.advanceTimersByTime(290_000));
         expect(screen.getByRole('timer')).toHaveTextContent(
-            'Your hold has ended — these notes may have been released',
+            'Your hold has ended — this amount may have been released',
         );
 
         inertia.queue.push(fails(409, { code: 'RESERVATION_EXPIRED' }));
@@ -796,7 +812,7 @@ describe('Checkout: refusals the server records', () => {
 
         expect(
             screen.getByText(
-                'Your 5-minute hold ended and its notes were released. Reserve again to continue.',
+                'Your 5-minute hold ended and the amount was released. Reserve again to continue.',
             ),
         ).toBeInTheDocument();
         expect(inertia.reload).toHaveBeenCalledTimes(1);
@@ -833,7 +849,7 @@ describe('Checkout: refusals the server records', () => {
 
         expect(
             screen.getByText(
-                'Paying confirms you have read the prospectus for this note (disclosure-2026-10.1).',
+                'Paying confirms you have read the prospectus for this commercial paper (disclosure-2026-10.1).',
             ),
         ).toBeInTheDocument();
 
@@ -911,7 +927,7 @@ describe('Checkout: Hussain’s contract answers (#96)', () => {
 
         rerender(<InvestorCheckout {...refreshedDisclosure()} />);
         expect(
-            screen.getByRole('dialog', { name: 'Confirm your notes' }),
+            screen.getByRole('dialog', { name: 'Confirm your investment' }),
         ).toHaveTextContent('Fee on earnings · 6.5% (Silver)');
 
         await user.click(
@@ -998,7 +1014,7 @@ describe('Checkout: Hussain’s contract answers (#96)', () => {
 
         expect(
             await screen.findByText(
-                'Your 5-minute hold ended and its notes were released. Reserve again to continue.',
+                'Your 5-minute hold ended and the amount was released. Reserve again to continue.',
             ),
         ).toBeInTheDocument();
         expect(inertia.calls.map(({ method }) => method)).toEqual([
@@ -1035,7 +1051,7 @@ describe('Checkout: Hussain’s contract answers (#96)', () => {
             }),
         );
         await screen.findByText(
-            'Your 5-minute hold ended and its notes were released. Reserve again to continue.',
+            'Your 5-minute hold ended and the amount was released. Reserve again to continue.',
         );
         expect(inertia.calls).toHaveLength(1);
 
@@ -1083,7 +1099,7 @@ describe('Checkout: Hussain’s contract answers (#96)', () => {
         });
         expect(
             screen.queryByText(
-                'Your 5-minute hold ended and its notes were released. Reserve again to continue.',
+                'Your 5-minute hold ended and the amount was released. Reserve again to continue.',
             ),
         ).not.toBeInTheDocument();
         expect(inertia.calls[1].body).toEqual({
@@ -1230,7 +1246,7 @@ describe('Checkout: the server clock and lost answers', () => {
             screen.queryByRole('dialog', { name: 'Committed' }),
         ).not.toBeInTheDocument();
         expect(
-            screen.getByRole('dialog', { name: 'Confirm your notes' }),
+            screen.getByRole('dialog', { name: 'Confirm your investment' }),
         ).toHaveTextContent('Held from AvailableRWF 30,000');
     });
 
@@ -1242,7 +1258,7 @@ describe('Checkout: the server clock and lost answers', () => {
         inertia.queue.push(fails(503, { code: 'RETRYABLE_CONTENTION' }));
         inertia.queue.push(fails(404, { code: 'OPERATION_NOT_FOUND' }));
         await user.click(
-            screen.getByRole('button', { name: 'Release these notes' }),
+            screen.getByRole('button', { name: 'Release this amount' }),
         );
 
         expect(

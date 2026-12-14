@@ -133,7 +133,7 @@ describe('Market resale (BRS v3.0 §12)', () => {
             body: { reservation_id: '01kc00000000000000000000r1' },
         });
         expect(screen.getByRole('alert')).toHaveTextContent(
-            'Trading on this note is paused right now. Try again later.',
+            'Trading on this commercial paper is paused right now. Try again later.',
         );
         expect(inertia.reload).not.toHaveBeenCalled();
     });
@@ -377,12 +377,12 @@ describe('Market resale (BRS v3.0 §12)', () => {
 
         await user.click(reserve);
         expect(within(sheet).getByRole('alert')).toHaveTextContent(
-            'One investor can hold only a set share of a raise. You can buy up to 12 more units of this note.',
+            'One investor can hold only a set share of a raise. You can buy up to 12 more × minimum amount of this commercial paper.',
         );
 
         await user.click(reserve);
         expect(within(sheet).getByRole('alert')).toHaveTextContent(
-            'One investor can hold only a set share of a raise, and you already hold that much of this note.',
+            'One investor can hold only a set share of a raise, and you already hold that much of this commercial paper.',
         );
 
         await user.click(reserve);
@@ -442,15 +442,15 @@ describe('Market resale (BRS v3.0 §12)', () => {
             ],
             [
                 { code: 'TRADING_PAUSED' },
-                'Trading on this note is paused right now. Try again later.',
+                'Trading on this commercial paper is paused right now. Try again later.',
             ],
             [
                 { code: 'MARKET_HALTED' },
-                'Trading on this note is paused right now. Try again later.',
+                'Trading on this commercial paper is paused right now. Try again later.',
             ],
             [
                 { code: 'NOTE_HALTED' },
-                'Trading on this note is paused right now. Try again later.',
+                'Trading on this commercial paper is paused right now. Try again later.',
             ],
         ];
 

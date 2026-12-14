@@ -72,7 +72,9 @@ describe('Market', () => {
             'text-2xl',
         );
         expect(
-            screen.getByText('Trade active Rozine Notes before maturity.'),
+            screen.getByText(
+                'Trade active Rozine Commercial Papers before maturity.',
+            ),
         ).toBeInTheDocument();
         expect(screen.getByRole('tab', { name: 'Browse' })).toHaveAttribute(
             'aria-selected',
@@ -84,15 +86,15 @@ describe('Market', () => {
         }
 
         expect(
-            screen.getByText('No notes are for sale yet'),
+            screen.getByText('No commercial papers are for sale yet'),
         ).toBeInTheDocument();
         expect(
             screen.getByText(
-                'Notes appear here when investors list them for resale.',
+                'Commercial papers appear here when investors list them for resale.',
             ),
         ).toBeInTheDocument();
         expect(
-            screen.queryByText('No notes match these filters'),
+            screen.queryByText('No commercial papers match these filters'),
         ).not.toBeInTheDocument();
         expect(screen.getByText('🗂')).toBeInTheDocument();
     });
@@ -107,7 +109,9 @@ describe('Market', () => {
             'text-[19px]',
         );
         expect(
-            screen.queryByText('Trade active Rozine Notes before maturity.'),
+            screen.queryByText(
+                'Trade active Rozine Commercial Papers before maturity.',
+            ),
         ).not.toBeInTheDocument();
         expect(screen.getByRole('tab', { name: 'Orders' })).toHaveClass(
             'text-xs',
@@ -132,9 +136,13 @@ describe('Market', () => {
 
         await user.click(screen.getByRole('tab', { name: 'Saved' }));
 
-        expect(screen.getByText('No saved notes yet')).toBeInTheDocument();
         expect(
-            screen.getByText('Swipe a note up to save it here for later.'),
+            screen.getByText('No saved commercial papers yet'),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText(
+                'Swipe a commercial paper up to save it here for later.',
+            ),
         ).toBeInTheDocument();
         expect(screen.getByText('🔖')).toBeInTheDocument();
 
@@ -233,7 +241,7 @@ describe('Market', () => {
             screen.getByRole('button', { name: /Highest Yield/ }),
         ).toBeInTheDocument();
         expect(
-            screen.getByText('No notes match these filters'),
+            screen.getByText('No commercial papers match these filters'),
         ).toBeInTheDocument();
     });
 });

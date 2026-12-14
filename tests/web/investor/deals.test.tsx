@@ -144,7 +144,9 @@ describe('Deals on a phone', () => {
         const bar = screen.getByRole('region', {
             name: 'Invest in GreenLeaf Agro',
         });
-        const [box, slider] = within(bar).getAllByLabelText('Number of notes');
+        const [box, slider] = within(bar).getAllByLabelText(
+            'Number of minimum investment amounts',
+        );
 
         fireEvent.focus(box);
         fireEvent.change(box, { target: { value: '3x' } });
@@ -582,7 +584,7 @@ describe('Deals on a wide screen', () => {
 
         expect(within(panel).getByText('Strong 4.2')).toBeInTheDocument();
         expect(
-            within(panel).getByText('6,560 of 8,400 notes'),
+            within(panel).getByText('6,560 of 8,400 taken'),
         ).toBeInTheDocument();
         expect(within(panel).getByText('RWF 96M')).toBeInTheDocument();
         expect(within(panel).queryByText('103847291')).not.toBeInTheDocument();
@@ -685,7 +687,9 @@ describe('Deal detail on a phone', () => {
 
         const card = screen.getByRole('region', { name: 'YOUR INVESTMENT' });
 
-        expect(card).toHaveTextContent('RWF 5,000 × 1 note');
+        expect(card).toHaveTextContent(
+            '1 × RWF 5,000 minimum investment amount',
+        );
         expect(card).toHaveTextContent('+RWF 675');
         // BRS v4.1: a deal carries no earnings fee, so there is no fee row or caveat (QA #1055).
         expect(card).not.toHaveTextContent('Fee on earnings');
@@ -721,7 +725,7 @@ describe('Deal detail on a phone', () => {
             '/preview/investor-deals',
         );
         expect(
-            screen.getByText('6,560 of 8,400 notes sold'),
+            screen.getByText('6,560 of 8,400 minimum amounts taken'),
         ).toBeInTheDocument();
         expect(screen.getAllByText('Reported by business')).toHaveLength(3);
         expect(screen.getByText('RWF 96M')).toBeInTheDocument();
@@ -740,7 +744,9 @@ describe('Deal detail on a phone', () => {
 
         const card = screen.getByRole('region', { name: 'YOUR INVESTMENT' });
 
-        expect(card).toHaveTextContent('RWF 5,000 × 1 note');
+        expect(card).toHaveTextContent(
+            '1 × RWF 5,000 minimum investment amount',
+        );
         expect(card).toHaveTextContent('+RWF 675');
         expect(card).toHaveTextContent(
             'Fee on earnings · 15.0% (Standard)RWF 101',
@@ -748,11 +754,15 @@ describe('Deal detail on a phone', () => {
         expect(card).toHaveTextContent('RWF 5,574');
         expect(card).not.toHaveTextContent('1%');
         expect(
-            within(card).getByRole('button', { name: 'One note fewer' }),
+            within(card).getByRole('button', {
+                name: 'One minimum amount less',
+            }),
         ).toBeDisabled();
 
         await user.click(
-            within(card).getByRole('button', { name: 'One note more' }),
+            within(card).getByRole('button', {
+                name: 'One minimum amount more',
+            }),
         );
         await vi.waitFor(() =>
             expect(inertia.reload).toHaveBeenLastCalledWith(
@@ -768,7 +778,9 @@ describe('Deal detail on a phone', () => {
             '/preview/investor-checkout?deal=cmp_greenleaf&units=2',
         );
         await user.click(
-            within(card).getByRole('button', { name: 'One note fewer' }),
+            within(card).getByRole('button', {
+                name: 'One minimum amount less',
+            }),
         );
         expect(within(card).getByText('1')).toBeInTheDocument();
 
@@ -839,10 +851,10 @@ describe('Deal detail on a phone', () => {
         render(<InvestorDeal {...deal(fullyReservedFixture)} />);
 
         expect(screen.getByRole('status')).toHaveTextContent(
-            'Every note is reserved right now',
+            'Everything is reserved right now',
         );
         expect(screen.getByRole('status')).toHaveTextContent(
-            "Every available note is currently held in other investors' checkouts. Check back later.",
+            "Everything still available is held in other investors' checkouts. Check back later.",
         );
         expect(document.body).not.toHaveTextContent(/lapse/i);
         expect(document.body).not.toHaveTextContent(/come back to this raise/i);
@@ -891,7 +903,7 @@ describe('Deal detail on a phone', () => {
         ).toBeInTheDocument();
         expect(
             screen.getByText(
-                "Investing is paused: this note isn't eligible right now",
+                "Investing is paused: this commercial paper isn't eligible right now",
             ),
         ).toBeInTheDocument();
         expect(screen.getByText(/Since 20 Sept 2026/u)).toBeInTheDocument();
@@ -1050,8 +1062,10 @@ describe('Deal edge states', () => {
 
         expect(
             screen.getByRole('region', { name: 'YOUR INVESTMENT' }),
-        ).toHaveTextContent('RWF 5,000 × 2 notes');
-        await user.click(screen.getByRole('button', { name: 'One note more' }));
+        ).toHaveTextContent('2 × RWF 5,000 minimum investment amount');
+        await user.click(
+            screen.getByRole('button', { name: 'One minimum amount more' }),
+        );
         await vi.waitFor(() => expect(inertia.reload).toHaveBeenCalled());
         const reload = inertia.reload.mock.lastCall?.[0] as {
             onStart: () => void;
@@ -1212,9 +1226,15 @@ describe('Deals in C3 states', () => {
         props.allowed_actions = [];
         render(<InvestorDeal {...props} />);
 
-        expect(screen.getByText('RWF 5,000 × 1 note')).toBeInTheDocument();
-        await user.click(screen.getByRole('button', { name: 'One note more' }));
-        expect(screen.getByText('RWF 5,000 × 2 notes')).toBeInTheDocument();
+        expect(
+            screen.getByText('1 × RWF 5,000 minimum investment amount'),
+        ).toBeInTheDocument();
+        await user.click(
+            screen.getByRole('button', { name: 'One minimum amount more' }),
+        );
+        expect(
+            screen.getByText('2 × RWF 5,000 minimum investment amount'),
+        ).toBeInTheDocument();
         expect(screen.getByRole('link', { name: 'Invest' })).toHaveAttribute(
             'href',
             '/preview/investor-checkout?deal=cmp_greenleaf&units=2',
@@ -1242,7 +1262,7 @@ describe('Deals in C3 states', () => {
 
         expect(
             screen.getByText(
-                'Up to 1 note: your single-investor limit for this raise.',
+                'Up to 1 × the minimum investment amount: your single-investor limit for this raise.',
             ),
         ).toBeInTheDocument();
         unmount();
@@ -1257,7 +1277,7 @@ describe('Deals in C3 states', () => {
         render(<InvestorDeal {...none} />);
         expect(
             screen.getByText(
-                "You can't take any more notes here: you're connected to this business.",
+                "You can't invest any more here: you're connected to this business.",
             ),
         ).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Invest' })).toBeDisabled();
@@ -1316,7 +1336,12 @@ describe('Deals in C3 states', () => {
 describe('Deals in every closed lifecycle', () => {
     it.each([
         ['funded', fundedFixture, 'Fully funded', 'Fully funded'],
-        ['issued', issuedFixture, 'This raise has closed', 'Notes issued'],
+        [
+            'issued',
+            issuedFixture,
+            'This raise has closed',
+            'Commercial papers issued',
+        ],
         [
             'expired',
             expiredFixture,
@@ -1407,14 +1432,14 @@ describe('An open raise awaiting settlement', () => {
     it.each([
         [
             'sold_out_pending_settlement',
-            'Every note is committed',
+            'The raise is fully committed',
             'Fully committed',
             false,
         ],
         [
             'inventory_unavailable',
-            'No notes are available right now',
-            'No notes available',
+            'Nothing is available right now',
+            'Nothing available',
             true,
         ],
         [
@@ -1511,7 +1536,7 @@ describe('A deck with nothing open to reserve', () => {
             screen.getByRole('status', { name: 'Loading deal details' }),
         ).toHaveAttribute('aria-busy', 'true');
         expect(
-            screen.queryByText('Every note is reserved right now'),
+            screen.queryByText('Everything is reserved right now'),
         ).not.toBeInTheDocument();
     });
 
@@ -1734,7 +1759,7 @@ describe('Deals Invest panel', () => {
 
         expect(
             screen.getAllByText(
-                "Up to 1 note: your institution's limit for this raise.",
+                "Up to 1 × the minimum investment amount: your institution's limit for this raise.",
             ).length,
         ).toBeGreaterThan(0);
     });

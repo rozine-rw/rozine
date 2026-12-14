@@ -341,7 +341,7 @@ describe('Underwriting review', () => {
         expect(drawer).toHaveAttribute('data-variant', 'page');
 
         expect(
-            within(drawer).getByText('0 active notes · RWF 0 out'),
+            within(drawer).getByText('0 active commercial papers · RWF 0 out'),
         ).toBeInTheDocument();
         expect(
             within(drawer).getByText('RWF 3M other loans'),
@@ -413,7 +413,9 @@ describe('Underwriting review', () => {
             within(drawer).getByText('Approved capacity RWF 80M'),
         ).toBeInTheDocument();
         expect(
-            within(drawer).getByText('3 active notes · RWF 79.3M out'),
+            within(drawer).getByText(
+                '3 active commercial papers · RWF 79.3M out',
+            ),
         ).toBeInTheDocument();
         expect(
             within(drawer).getByText('Statement record'),
@@ -445,8 +447,8 @@ describe('Underwriting review', () => {
         ['Escalate', 'Escalate to Credit Committee', 'Escalate', 'escalate'],
         ['Take for review', 'Take for review', 'Take for review', 'take'],
         [
-            'Approve & create note',
-            'Approve & create note',
+            'Approve & create commercial paper',
+            'Approve & create commercial paper',
             'Confirm approval',
             'approve',
         ],
@@ -498,7 +500,7 @@ describe('Underwriting review', () => {
 
         expect(
             screen.getByText(
-                'This creates a live RWF 50M note at 12.9% flat over 6 months and publishes it to investors. The business will be notified.',
+                'This creates a live RWF 50M commercial paper at 12.9% flat over 6 months and publishes it to investors. The business will be notified.',
             ),
         ).toBeInTheDocument();
     });
@@ -509,7 +511,9 @@ describe('Underwriting review', () => {
         render(<AdminApplications {...fixture} stage="approve" />);
 
         expect(
-            screen.queryByRole('form', { name: 'Approve & create note' }),
+            screen.queryByRole('form', {
+                name: 'Approve & create commercial paper',
+            }),
         ).not.toBeInTheDocument();
     });
 
@@ -518,7 +522,7 @@ describe('Underwriting review', () => {
 
         expect(screen.getByText('Listing audit missing')).toBeInTheDocument();
         const approve = screen.getByRole('button', {
-            name: 'Approve & create note',
+            name: 'Approve & create commercial paper',
         });
 
         expect(approve).toBeDisabled();
@@ -542,7 +546,7 @@ describe('Underwriting review', () => {
         render(<AdminApplications {...fixture} />);
 
         const approve = screen.getByRole('button', {
-            name: 'Approve & create note',
+            name: 'Approve & create commercial paper',
         });
 
         expect(approve).toBeDisabled();
@@ -579,7 +583,9 @@ describe('Underwriting review', () => {
             screen.getByText('No decisions recorded yet.'),
         ).toBeInTheDocument();
         expect(
-            screen.queryByRole('button', { name: 'Approve & create note' }),
+            screen.queryByRole('button', {
+                name: 'Approve & create commercial paper',
+            }),
         ).not.toBeInTheDocument();
     });
 
@@ -775,7 +781,7 @@ describe('Staff release', () => {
 
         expect(
             within(panel).getByText(
-                "The business's latest figures no longer support this note. The business gets a new quote and signs again.",
+                "The business's latest figures no longer support this commercial paper. The business gets a new quote and signs again.",
             ),
         ).toBeInTheDocument();
         expect(

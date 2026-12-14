@@ -91,7 +91,7 @@ describe('Floating checkout hold', () => {
 
         fireEvent.mouseEnter(screen.getByTestId('floating-hold'));
         const card = screen.getByTestId('floating-hold');
-        expect(card).toHaveTextContent('GreenLeaf Agro · 6 notes');
+        expect(card).toHaveTextContent('GreenLeaf Agro · 6 × minimum amount');
         expect(card).toHaveTextContent('Continue to checkout');
         expect(card).toHaveTextContent('Released in 04:30 unless you confirm');
         expect(

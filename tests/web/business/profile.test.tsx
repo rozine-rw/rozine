@@ -793,8 +793,8 @@ describe('Business account sections', () => {
             'What return will I pay?',
         );
         const size = await answer(
-            /How is the size of my note decided\?/u,
-            'How is the size of my note decided?',
+            /How is the size of my commercial paper decided\?/u,
+            'How is the size of my commercial paper decided?',
         );
         const fees = await answer(
             /What fees does Rozine charge\?/u,
@@ -812,14 +812,14 @@ describe('Business account sections', () => {
         );
         expect(size).not.toContain('1.25');
         expect(fees).toContain('A 2% platform fee on the principal raised');
-        expect(more).toContain('final month of your current note');
+        expect(more).toContain('final month of your current commercial paper');
         const schedule = await answer(
             /When do I know my repayment schedule\?/u,
             'When do I know my repayment schedule?',
         );
         const rating = await answer(
-            /How is my Rozine rating set\?/u,
-            'How is my Rozine rating set?',
+            /How is my Rozine internal score set\?/u,
+            'How is my Rozine internal score set?',
         );
         const eligible = await answer(
             /Which businesses can raise\?/u,

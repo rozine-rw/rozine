@@ -32,7 +32,7 @@ describe('Business Market', () => {
         ).toBeInTheDocument();
         expect(
             screen.getByText(
-                'How your notes are performing on the secondary market.',
+                'How your commercial papers are performing on the secondary market.',
             ),
         ).toBeInTheDocument();
         expect(
@@ -55,10 +55,12 @@ describe('Business Market', () => {
             screen.getByText('No secondary trades yet.'),
         ).toBeInTheDocument();
         expect(
-            screen.getByRole('heading', { name: 'Your notes on the market' }),
+            screen.getByRole('heading', {
+                name: 'Your commercial papers on the market',
+            }),
         ).toBeInTheDocument();
         expect(
-            screen.getByText('None of your notes trade yet'),
+            screen.getByText('None of your commercial papers trade yet'),
         ).toBeInTheDocument();
         expect(screen.queryByText(/RWF/u)).not.toBeInTheDocument();
     });

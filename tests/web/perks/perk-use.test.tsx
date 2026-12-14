@@ -169,7 +169,9 @@ describe('use perk', () => {
         render(<InvestorPerkScan {...scanProps({ held: [] })} />);
 
         expect(
-            screen.getByText('You hold no note with a perk right now.'),
+            screen.getByText(
+                'You hold no commercial paper with a perk right now.',
+            ),
         ).toBeInTheDocument();
     });
 

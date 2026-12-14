@@ -109,7 +109,9 @@ describe('Secondary Market resale controls (SEC-R08, SEC-R09)', () => {
             target: { value: 'Business under review.' },
         });
         fireEvent.click(
-            within(stage).getByRole('button', { name: 'Halt note' }),
+            within(stage).getByRole('button', {
+                name: 'Halt commercial paper',
+            }),
         );
 
         expect(inertia.posts[0]).toEqual({
@@ -291,7 +293,9 @@ describe('Secondary Market resale controls (SEC-R08, SEC-R09)', () => {
             ),
         );
 
-        const notes = screen.getByRole('group', { name: 'Issued notes' });
+        const notes = screen.getByRole('group', {
+            name: 'Issued commercial papers',
+        });
         expect(within(notes).getByText('Halted')).toBeInTheDocument();
         expect(
             within(notes).queryByRole('button', {
@@ -311,7 +315,9 @@ describe('Secondary Market resale controls (SEC-R08, SEC-R09)', () => {
             target: { value: 'Business under review.' },
         });
         fireEvent.click(
-            within(stage).getByRole('button', { name: 'Halt note' }),
+            within(stage).getByRole('button', {
+                name: 'Halt commercial paper',
+            }),
         );
 
         expect(inertia.posts[0]).toEqual({
@@ -379,8 +385,12 @@ describe('Secondary Market resale controls (SEC-R08, SEC-R09)', () => {
         expect(screen.getByText('13')).toBeInTheDocument();
         expect(screen.getByText('7')).toBeInTheDocument();
         expect(screen.getByText('5')).toBeInTheDocument();
-        expect(screen.getByText('Issued Notes')).toBeInTheDocument();
-        expect(screen.queryByText('Tradable Notes')).not.toBeInTheDocument();
+        expect(
+            screen.getByText('Issued Commercial Papers'),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByText('Tradable Commercial papers'),
+        ).not.toBeInTheDocument();
         expect(
             screen.queryByText('No trades to chart yet.'),
         ).not.toBeInTheDocument();

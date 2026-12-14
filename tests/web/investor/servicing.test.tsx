@@ -205,7 +205,7 @@ describe('A servicing holding (investor-servicing-v1)', () => {
 
         expect(fees).toHaveTextContent('Your share, all linesRWF 568');
         expect(fees).toHaveTextContent(
-            'Late charges of 5% of the unpaid amount are added at the due date, day 7 and day 30, up to 15% of the instalment. They are paid to note holders only as and when collected from the business. Rozine does not guarantee or advance late charge recoveries. Disclosure late-fee-disclosure-draft-0.',
+            'Late charges of 5% of the unpaid amount are added at the due date, day 7 and day 30, up to 15% of the instalment. They are paid to commercial paper holders only as and when collected from the business. Rozine does not guarantee or advance late charge recoveries. Disclosure late-fee-disclosure-draft-0.',
         );
 
         const exit = region('Exit options');
@@ -284,7 +284,7 @@ describe('A servicing holding (investor-servicing-v1)', () => {
             expect(summary).toHaveTextContent('Disputed since 6 Feb 2027');
             expect(summary).toHaveTextContent('Restricted since 7 Feb 2027');
             expect(summary).toHaveTextContent(
-                'Note ineligible since 8 Feb 2027',
+                'Commercial paper ineligible since 8 Feb 2027',
             );
 
             if (late === null) {

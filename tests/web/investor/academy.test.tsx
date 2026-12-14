@@ -46,7 +46,7 @@ describe('Investor Academy', () => {
             'The first instalment is due one full month after the actual payout to the business',
         );
         expect(lesson).toHaveTextContent(
-            'Exact due dates are fixed and shown when the notes are issued.',
+            'Exact due dates are fixed and shown when the commercial papers are issued.',
         );
         expect(lesson).not.toHaveTextContent(
             'The schedule is shown before you commit and never changes.',
@@ -64,7 +64,9 @@ describe('Investor Academy', () => {
             name: /Investor Academy/u,
         });
 
-        expect(card).toHaveTextContent('Learn how Rozine notes work');
+        expect(card).toHaveTextContent(
+            'Learn how Rozine commercial papers work',
+        );
         expect(card).toHaveTextContent('0 of 8 lessons done');
         expect(card).toHaveTextContent('4 tracks');
     });
@@ -98,7 +100,9 @@ describe('Investor Academy', () => {
 
         expect(basics).toHaveTextContent('0/3 done');
         expect(
-            within(basics).getByRole('button', { name: /Rozine notes/u }),
+            within(basics).getByRole('button', {
+                name: /Rozine commercial papers/u,
+            }),
         ).toHaveTextContent('Start');
 
         await user.click(screen.getByRole('button', { name: 'Back' }));
@@ -114,12 +118,16 @@ describe('Investor Academy', () => {
         await user.click(
             screen.getByRole('button', { name: /Investor Academy/u }),
         );
-        await user.click(screen.getByRole('button', { name: /Rozine notes/u }));
+        await user.click(
+            screen.getByRole('button', { name: /Rozine commercial papers/u }),
+        );
 
-        const lesson = screen.getByRole('region', { name: 'Rozine notes' });
+        const lesson = screen.getByRole('region', {
+            name: 'Rozine commercial papers',
+        });
 
         expect(lesson).toHaveTextContent('1 of 2');
-        expect(lesson).toHaveTextContent('What is a note?');
+        expect(lesson).toHaveTextContent('What is a commercial paper?');
         await user.click(screen.getByRole('button', { name: 'Got it' }));
         expect(lesson).toHaveTextContent('Quick check');
         await user.click(
@@ -157,14 +165,14 @@ describe('Investor Academy', () => {
         expect(lesson).not.toHaveTextContent('Lesson complete');
         expect(lesson).toHaveTextContent('Not quite yet');
         expect(lesson).toHaveTextContent(
-            'You passed 1 of 2 quick checks in Rozine notes. Try the lesson again to finish it.',
+            'You passed 1 of 2 quick checks in Rozine commercial papers. Try the lesson again to finish it.',
         );
         expect(screen.getByRole('progressbar')).toHaveValue(3);
         await user.click(
             screen.getByRole('button', { name: 'Try the lesson again' }),
         );
         expect(lesson).toHaveTextContent('1 of 2');
-        expect(lesson).toHaveTextContent('What is a note?');
+        expect(lesson).toHaveTextContent('What is a commercial paper?');
         await user.click(screen.getByRole('button', { name: 'Got it' }));
         await user.click(
             screen.getByRole('button', {
@@ -175,18 +183,20 @@ describe('Investor Academy', () => {
         await user.click(screen.getByRole('button', { name: 'Got it' }));
         await user.click(
             screen.getByRole('button', {
-                name: 'Monthly, over the term of the note',
+                name: 'Monthly, over the term of the commercial paper',
             }),
         );
         await user.click(screen.getByRole('button', { name: 'Finish' }));
         expect(lesson).toHaveTextContent('Lesson complete');
-        expect(lesson).toHaveTextContent('You finished Rozine notes.');
+        expect(lesson).toHaveTextContent(
+            'You finished Rozine commercial papers.',
+        );
         await user.click(
             screen.getByRole('button', { name: 'Back to the Academy' }),
         );
 
         expect(
-            screen.getByRole('button', { name: /Rozine notes/u }),
+            screen.getByRole('button', { name: /Rozine commercial papers/u }),
         ).toHaveTextContent('Done ✓');
     });
 
@@ -212,11 +222,13 @@ describe('Investor Academy', () => {
 
         expect(
             screen.getByRole('button', { name: /Investor Academy/u }),
-        ).toHaveTextContent('Learn how Rozine notes work');
+        ).toHaveTextContent('Learn how Rozine commercial papers work');
         await user.click(
             screen.getByRole('button', { name: /Investor Academy/u }),
         );
-        await user.click(screen.getByRole('button', { name: /Rozine notes/u }));
+        await user.click(
+            screen.getByRole('button', { name: /Rozine commercial papers/u }),
+        );
         await user.click(screen.getByRole('button', { name: 'Got it' }));
         await user.click(
             screen.getByRole('button', {

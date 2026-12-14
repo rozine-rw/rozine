@@ -239,7 +239,7 @@ describe('Business repayments (business-servicing-v1)', () => {
         const due = view.getByRole('region', { name: 'Due now' });
 
         expect(due).toHaveTextContent(
-            "In arrears since 24 Dec 2026. Your notes can't be traded until it is paid.",
+            "In arrears since 24 Dec 2026. Your commercial papers can't be traded until it is paid.",
         );
         expect(
             within(due).getByRole('link', { name: 'RWF 3,745,500' }),
@@ -408,7 +408,7 @@ describe('Business repayments (business-servicing-v1)', () => {
         const view = within(sheet());
 
         expect(
-            view.getByText('This note is fully repaid. Thank you.'),
+            view.getByText('This commercial paper is fully repaid. Thank you.'),
         ).toBeInTheDocument();
         expect(
             view.queryByRole('region', { name: 'Pay from your wallet' }),
