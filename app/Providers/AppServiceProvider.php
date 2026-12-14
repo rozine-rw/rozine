@@ -517,7 +517,8 @@ class AppServiceProvider extends ServiceProvider
             LoanCapacity::coverage($app->make(PolicySettings::class)->value('target_dscr')),
             $app->make(PolicySettings::class)->value('min_principal'), $app->make(PolicySettings::class)->value('max_principal')));
         $this->app->bind(CashFlowEvidence::class, fn ($app): CashFlowEvidence => new CashFlowEvidence(new AcceptedExposure,
-            $app->make(PolicySettings::class)->value('revenue_cap'), $app->make(PolicySettings::class)->value('max_principal')));
+            $app->make(PolicySettings::class)->value('revenue_cap'), $app->make(PolicySettings::class)->value('max_principal'),
+            $app->make(PolicySettings::class)->value('first_issue_months'), $app->make(PolicySettings::class)->value('repeat_issue_months')));
         $this->app->bind(InvestorVerificationCase::class, fn ($app): InvestorVerificationCase => new InvestorVerificationCase(
             $app->make(PolicySettings::class)->value('minimum_age')));
         $this->app->bind(AccreditationProfile::class, fn ($app): AccreditationProfile => new AccreditationProfile($app->make(AuditorStanding::class),

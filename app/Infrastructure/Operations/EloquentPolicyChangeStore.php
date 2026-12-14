@@ -175,7 +175,7 @@ final class EloquentPolicyChangeStore implements PolicyChangeStore
      * How many records already made keep the value they were made under when a setting changes, for
      * the settings whose records carry it: open complaints keep their deadlines, open resale listings
      * their end time and seller fee, Audit Partners their own weekly limit, and disbursements their
-     * platform fee and Audit Partner share. Every other setting shows what it
+     * platform fee and Audit Partner share, and raises not yet past their deadline keep it. Every other setting shows what it
      * affects in words only.
      *
      * @return array<string, int>
@@ -188,7 +188,8 @@ final class EloquentPolicyChangeStore implements PolicyChangeStore
         $disbursed = DB::table('disbursements')->count();
 
         return ['complaint_acknowledge' => $complaints, 'complaint_resolve' => $complaints, 'resale_listing_days' => $listings,
-            'cpa_weekly_limit' => DB::table('auditor_profiles')->count(), 'platform_fee' => $disbursed, 'cpa_share' => $disbursed, 'resale_fee' => $listings];
+            'cpa_weekly_limit' => DB::table('auditor_profiles')->count(), 'platform_fee' => $disbursed, 'cpa_share' => $disbursed, 'resale_fee' => $listings,
+            'raise_days' => DB::table('business_campaigns')->where('expires_at', '>', now())->count()];
     }
 
     /**

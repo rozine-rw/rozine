@@ -126,12 +126,16 @@ it('keeps the policy values a quote was sized under, and sizes again under them 
     $stricter = ApplicationUnderwriting::under(['target_coverage' => '200/100', 'min_principal' => 3000000, 'max_principal' => 100000000, 'revenue_cap_percent' => 35]);
 
     expect($result['policy'])->toBe(['target_coverage' => LoanCapacity::TARGET_COVERAGE, 'min_principal' => LoanCapacity::MINIMUM_PRINCIPAL,
-        'max_principal' => LoanCapacity::MAXIMUM_PRINCIPAL, 'revenue_cap_percent' => 35])
+        'max_principal' => LoanCapacity::MAXIMUM_PRINCIPAL, 'revenue_cap_percent' => 35, 'first_issue_months' => 36, 'repeat_issue_months' => 12])
         // A quote made before the values were kept was sized under the BRS values, which `under([])` restores.
         ->and(ApplicationUnderwriting::under([])->evaluate($inputs))->toBe($result)
         ->and(ApplicationUnderwriting::under($result['policy'])->evaluate($inputs))->toBe($result)
         ->and($stricter->evaluate($inputs)['policy']['target_coverage'])->toBe('200/100')
         ->and((int) $stricter->evaluate($inputs)['maximum_capacity']['offer']['principal']['amount'])->toBeLessThan(10480000)
         ->and(ApplicationUnderwriting::under(['min_principal' => 11000000])->evaluate($inputs)['code'])->toBe('CAPACITY_BELOW_MINIMUM')
-        ->and(fn () => ApplicationUnderwriting::under(['min_principal' => 13000000])->evaluate($inputs))->toThrow(UnderwritingViolation::class, 'INVALID_LOAN_TERMS');
+        ->and(fn () => ApplicationUnderwriting::under(['min_principal' => 13000000])->evaluate($inputs))->toThrow(UnderwritingViolation::class, 'INVALID_LOAN_TERMS')
+        // A first issue sized under a 24-month window needs exactly 24 verified months, so 36 no longer fit.
+        ->and(ApplicationUnderwriting::under(['first_issue_months' => 24])->evaluate($inputs)['code'])->toBe('UNDERWRITING_EVIDENCE_REQUIRED')
+        ->and(ApplicationUnderwriting::under(['first_issue_months' => 24])->evaluate([...$inputs, 'months' => array_slice($inputs['months'], -24)])['code'])
+        ->not->toBe('UNDERWRITING_EVIDENCE_REQUIRED');
 });

@@ -57,7 +57,7 @@ final class PlatformPolicies
     /** UW-R01: verified annual revenue a Business needs to apply. */
     public const int MIN_ANNUAL_REVENUE = 30000000;
 
-    /** NOTE-R03: how long a raise stays open. */
+    /** NOTE-R03: how long a raise stays open under the BRS; the founders may change it (`raise_days`). */
     public const int RAISE_DAYS = 30;
 
     /** FEE-R02: the Audit Partner's share of the earnings fee. */
@@ -127,12 +127,15 @@ final class PlatformPolicies
      * years, the RDB registration KYB requires (KYC-R03), and one note with principal outstanding at a
      * time (REP-R03: a business never has two loans running at once).
      *
+     * @param  array<string, int>  $values  the changeable settings in force, their defaults when left out
      * @return list<PolicyItem>
      */
-    public static function businesses(): array
+    public static function businesses(array $values = []): array
     {
+        $years = rtrim(rtrim(number_format(self::setting($values, 'first_issue_months') / 12, 1, '.', ''), '0'), '.');
+
         return [['key' => 'min_revenue', 'value' => self::rwf(self::MIN_ANNUAL_REVENUE)],
-            ['key' => 'min_statement_years', 'value' => (string) intdiv(UnderwritingObservationWindow::FIRST_ISSUE_MONTHS, 12)],
+            ['key' => 'min_statement_years', 'value' => $years],
             self::term('rdb_certificate', 'required'), ['key' => 'max_notes', 'value' => '1']];
     }
 
@@ -150,7 +153,7 @@ final class PlatformPolicies
         $setting = fn (string $key): int => self::setting($values, $key);
         $tenors = FlatReturnPricing::TENORS;
         [$platform, $share, $upcountry, $listing, $repayment, $resale] = self::fees($values);
-        $business = self::businesses();
+        $business = self::businesses($values);
         $compliance = self::compliance($values);
 
         return [...self::tab('fees', PlatformFee::VERSION, [$platform, $share, $upcountry]),
@@ -169,8 +172,8 @@ final class PlatformPolicies
                 self::brs(['key' => 'revenue_cap', 'value' => $setting('revenue_cap').'%'], 'UW-R03')]),
             ...self::tab('business', UnderwritingObservationWindow::VERSION, [self::brs(self::term('registration_countries', 'rwanda'), 'KYC-R03'),
                 ['key' => 'min_statement_years', 'value' => $business[1]['value']], self::brs($business[0], 'UW-R01'),
-                ['key' => 'first_issue_months', 'value' => (string) UnderwritingObservationWindow::FIRST_ISSUE_MONTHS],
-                ['key' => 'repeat_issue_months', 'value' => (string) UnderwritingObservationWindow::REPEAT_ISSUE_MONTHS],
+                ['key' => 'first_issue_months', 'value' => (string) $setting('first_issue_months')],
+                ['key' => 'repeat_issue_months', 'value' => (string) $setting('repeat_issue_months')],
                 self::brs($business[2], 'KYC-R03'), self::brs(['key' => 'bank_signatories', 'value' => '1'], 'KYC-R03'), self::brs($business[3], 'REP-R03')]),
             ...self::tab('investor', null, [self::brs(self::term('residency', 'resident_rwanda'), 'KYC-R02'),
                 ['key' => 'minimum_age', 'value' => (string) $setting('minimum_age')],
@@ -188,7 +191,7 @@ final class PlatformPolicies
                 self::brs($compliance[1], 'COL-R06'), self::brs(self::term('recovery_rate', 'pro_rata'), 'COL-R06'), self::brs($compliance[3], 'COL-R06'),
                 ['key' => 'complaint_acknowledge', 'value' => $setting('complaint_acknowledge').' h'],
                 ['key' => 'complaint_resolve', 'value' => $setting('complaint_resolve').' h']]),
-            ...self::tab('limits', null, [self::brs(['key' => 'raise_days', 'value' => (string) self::RAISE_DAYS], 'NOTE-R03')]),
+            ...self::tab('limits', null, [self::brs(['key' => 'raise_days', 'value' => (string) $setting('raise_days')], 'NOTE-R03')]),
             ...self::tab('limits', WithdrawalTerms::VERSION, [['key' => 'withdrawal_min', 'value' => self::rwf($setting('withdrawal_min'))],
                 ['key' => 'withdrawal_max', 'value' => self::rwf($setting('withdrawal_max'))]]),
             ...self::tab('limits', null, [self::brs(self::term('withdrawal_daily_cap', 'none'), 'LED-R04')]),

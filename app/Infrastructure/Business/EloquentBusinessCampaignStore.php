@@ -172,7 +172,8 @@ final class EloquentBusinessCampaignStore implements BusinessCampaignStore, Sche
     }
 
     /**
-     * Lists the raise from now for 30 days, as an immediate publish and an opened scheduled raise both do.
+     * Lists the raise from now for the raise length in force (30 days under NOTE-R03; the founders may change it,
+     * 14 Dec 2026), as an immediate publish and an opened scheduled raise both do. The raise keeps its own deadline.
      *
      * @param  array<string, mixed>  $input
      */
@@ -183,15 +184,16 @@ final class EloquentBusinessCampaignStore implements BusinessCampaignStore, Sche
         $campaign = new BusinessCampaign;
         $campaign->id = (string) Str::ulid();
         $live = now('UTC')->toImmutable()->startOfSecond();
+        $expires = $live->addDays($this->policies->value('raise_days'));
         $payload = ['campaign_id' => $campaign->id, 'business_id' => $application->business_id, 'application_id' => $application->id,
             'release_id' => $release->id, 'exposure_reservation_id' => $input['reservation_id'], 'principal' => $input['principal'],
             'binding' => $this->binding($input), 'actor_user_id' => $userId, 'actor_party_id' => $partyId,
-            'operation_id' => $operationId, 'request_id' => $requestId, 'recorded_at' => $live->toIso8601String(), 'expires_at' => $live->addDays(30)->toIso8601String(),
+            'operation_id' => $operationId, 'request_id' => $requestId, 'recorded_at' => $live->toIso8601String(), 'expires_at' => $expires->toIso8601String(),
             'listing_fee' => ['currency' => 'RWF', 'amount' => '0'], 'fee_disclosure_version' => self::FEE_VERSION,
             'title' => $application->draft['title'], 'quote' => $input['quote'], 'public_evidence' => $input['public_evidence']];
         $campaign->forceFill(['business_id' => $application->business_id, 'business_application_id' => $application->id,
             'business_application_release_id' => $release->id, 'exposure_reservation_id' => $input['reservation_id'], 'actor_user_id' => $userId,
-            'principal' => $input['principal'], 'live_at' => $live, 'expires_at' => $live->addDays(30),
+            'principal' => $input['principal'], 'live_at' => $live, 'expires_at' => $expires,
             'payload' => $payload, 'sha256' => $this->hash($payload)])->save();
 
         return new OperationResult('LISTING_PUBLISHED', ['application_id' => $application->id, 'business_id' => $application->business_id,
