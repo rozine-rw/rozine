@@ -105,6 +105,7 @@ const reader = (
         latest_sealed_report_at: '2026-11-01T10:00:00+00:00',
         platform_fee: '324000',
         net_of_fee: '10476000',
+        platform_fee_waived: false,
     },
     quoted_lines: [0],
     contracted_months: ['2027-02'],
@@ -245,6 +246,40 @@ describe('Prospectus reader', () => {
             risks.getByText('The largest customer brings 30% of revenue.'),
         ).toBeInTheDocument();
         expect(risks.getAllByText('Customer concentration')).toHaveLength(1);
+    });
+
+    it('carries the risk line, and says the fee is waived while App Control has it off (CMA, 13 Dec)', () => {
+        const props = reader();
+        const { unmount } = render(<InvestorProspectus {...props} />);
+
+        expect(screen.getByRole('note')).toHaveTextContent(
+            'Rugali Textiles issues this commercial paper. Investing carries risk, including loss of capital. Returns are not guaranteed, and Rozine does not guarantee repayment.',
+        );
+        expect(
+            screen.getByText('Rozine platform fee (2%)'),
+        ).toBeInTheDocument();
+        unmount();
+
+        render(
+            <InvestorProspectus
+                {...props}
+                facts={{
+                    ...props.facts,
+                    platform_fee: '0',
+                    net_of_fee: props.facts.principal,
+                    platform_fee_waived: true,
+                }}
+            />,
+        );
+
+        expect(
+            screen.getByText(
+                'Rozine platform fee (waived during the CMA sandbox)',
+            ),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByText('Rozine platform fee (2%)'),
+        ).not.toBeInTheDocument();
     });
 
     it('marks a missing sealed report and leaves out an unknown customer share', () => {
