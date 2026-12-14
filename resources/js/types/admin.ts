@@ -479,7 +479,10 @@ export type PolicySettingKey =
     | 'cpa_weekly_limit'
     | 'platform_fee'
     | 'cpa_share'
-    | 'resale_fee';
+    | 'resale_fee'
+    | 'raise_days'
+    | 'first_issue_months'
+    | 'repeat_issue_months';
 
 /** A proposed new value for a changeable policy, and where the founders' decision stands. */
 export type PolicyChange = {
@@ -518,7 +521,8 @@ export type PolicySetting = {
         | 'years'
         | 'hours'
         | 'days'
-        | 'minutes';
+        | 'minutes'
+        | 'months';
     value: number;
     min: number;
     max: number;

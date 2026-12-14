@@ -23,11 +23,25 @@ final class CashFlowEvidence
         private AcceptedExposure $acceptedExposure = new AcceptedExposure,
         private int $revenueCapPercent = 35,
         private int $exposureCeiling = LoanCapacity::MAXIMUM_PRINCIPAL,
+        private int $firstIssueMonths = UnderwritingObservationWindow::FIRST_ISSUE_MONTHS,
+        private int $repeatIssueMonths = UnderwritingObservationWindow::REPEAT_ISSUE_MONTHS,
     ) {}
 
     public function revenueCapPercent(): int
     {
         return $this->revenueCapPercent;
+    }
+
+    /** Months of verified statements a first-time issuer needs (36 under the BRS; never fewer than 12). */
+    public function firstIssueMonths(): int
+    {
+        return $this->firstIssueMonths;
+    }
+
+    /** Months of verified statements an on-time repeat issuer needs (12 under the BRS; never fewer than 12). */
+    public function repeatIssueMonths(): int
+    {
+        return $this->repeatIssueMonths;
     }
 
     /**
@@ -50,7 +64,10 @@ final class CashFlowEvidence
         FlatReturnPricing::validateTenor($tenor);
         $last = $this->monthIndex($lastCompleteMonth);
         $firstRepayment = $this->monthIndex($firstRepaymentMonth);
-        $required = $repeatEligibility === null ? 36 : 12;
+        $required = $repeatEligibility === null ? $this->firstIssueMonths : $this->repeatIssueMonths;
+        if ($required < 12) {
+            throw new UnderwritingViolation('UNDERWRITING_EVIDENCE_REQUIRED');
+        }
         if (count($months) !== $required || $firstRepayment <= $last) {
             throw new UnderwritingViolation('UNDERWRITING_EVIDENCE_REQUIRED');
         }
@@ -99,8 +116,10 @@ final class CashFlowEvidence
         if ($repeatEligibility !== null) {
             /** @var non-empty-list<BigRational> $revenue */
             $projectionCap = ExactFinancialValue::median($revenue)->multipliedBy('6/5');
+            // Each repayment month projects from the same calendar month of the latest twelve.
+            $latestYear = $required - 12;
             foreach ($repaymentMonths as $label) {
-                $corresponding = ($this->monthIndex($label) - ($last - 11)) % 12;
+                $corresponding = $latestYear + ($this->monthIndex($label) - ($last - 11)) % 12;
                 $projectedNocf = BigRational::min($nocf[$corresponding], $projectionCap);
                 $projectedDebt = BigRational::max($meanDebt, $contractualDebt[$label]);
                 $projections[] = [

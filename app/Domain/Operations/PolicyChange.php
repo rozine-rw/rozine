@@ -35,6 +35,10 @@ use Brick\Math\BigInteger;
  * - `platform_fee`, `cpa_share` (basis points: 200 is 2%): FEE-R01/FEE-R02's platform fee and the Audit
  *   Partner's share of it. A disbursement records both in its fee version (`PlatformFee`), so one already
  *   opened keeps its rates.
+ * - `raise_days`: NOTE-R03's raise length; each raise keeps the deadline it opened with.
+ * - `first_issue_months`, `repeat_issue_months`: UW-R01's statement windows (`CashFlowEvidence`,
+ *   `UnderwritingObservationWindow`), never under the twelve months annual revenue is read from. A quote
+ *   keeps the window it was sized under.
  * - `resale_fee` (basis points): SEC-R06's seller fee. A listing records it in its terms version
  *   (`SecondaryTerms`), so every sale from it settles at the fee it opened under.
  *
@@ -46,7 +50,7 @@ final class PolicyChange
     /** Founders who must each approve a change before it takes effect. */
     public const int FOUNDER_APPROVALS = 2;
 
-    /** @var array<string, array{tab: string, unit: 'percent'|'bps'|'rwf'|'day'|'count'|'ratio'|'years'|'hours'|'days'|'minutes', min: int, max: int, default: int, step?: int}> */
+    /** @var array<string, array{tab: string, unit: 'percent'|'bps'|'rwf'|'day'|'count'|'ratio'|'years'|'hours'|'days'|'minutes'|'months', min: int, max: int, default: int, step?: int}> */
     public const array SETTINGS = [
         'investor_cap_percent' => ['tab' => 'investor', 'unit' => 'percent', 'min' => 1, 'max' => 100, 'default' => 10],
         'institution_cap_percent' => ['tab' => 'investor', 'unit' => 'percent', 'min' => 1, 'max' => 100, 'default' => 25],
@@ -73,6 +77,9 @@ final class PolicyChange
         'platform_fee' => ['tab' => 'fees', 'unit' => 'bps', 'min' => 10, 'max' => 1000, 'default' => 200],
         'cpa_share' => ['tab' => 'fees', 'unit' => 'bps', 'min' => 100, 'max' => 9000, 'default' => 4000],
         'resale_fee' => ['tab' => 'fees', 'unit' => 'bps', 'min' => 0, 'max' => 1000, 'default' => 200],
+        'raise_days' => ['tab' => 'limits', 'unit' => 'days', 'min' => 7, 'max' => 90, 'default' => 30],
+        'first_issue_months' => ['tab' => 'business', 'unit' => 'months', 'min' => 12, 'max' => 60, 'default' => 36],
+        'repeat_issue_months' => ['tab' => 'business', 'unit' => 'months', 'min' => 12, 'max' => 36, 'default' => 12],
     ];
 
     /**

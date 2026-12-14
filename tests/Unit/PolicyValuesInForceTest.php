@@ -9,6 +9,7 @@ use App\Domain\Operations\PolicyChange;
 use App\Domain\Secondary\SecondaryTerms;
 use App\Domain\Secondary\SettlementQuote;
 use App\Domain\Underwriting\LoanCapacity;
+use App\Domain\Underwriting\UnderwritingObservationWindow;
 use App\Domain\Wallet\WalletMoney;
 use App\Domain\Wallet\WithdrawalTerms;
 
@@ -58,4 +59,16 @@ it('records the founders\' fee rates in the version a raise or a listing keeps, 
         ->and(SettlementQuote::of('4', '2700', 'SEC-R/2026-10;fee-300')->toArray())->toMatchArray(['seller_fee' => '324', 'seller_receives' => '10476',
             'terms_version' => 'SEC-R/2026-10;fee-300'])
         ->and(SettlementQuote::of('4', '2700')->toArray())->toMatchArray(['seller_fee' => '216', 'terms_version' => SecondaryTerms::VERSION]);
+});
+
+it('selects the statement window a quote was sized under, the BRS 36 or 12 months by default', function (): void {
+    $months = array_map(fn (int $index): array => ['month' => sprintf('%04d-%02d', 2023 + intdiv($index, 12), $index % 12 + 1), 'operating_inflow' => '100',
+        'operating_outflow' => '50', 'owner_draw' => '0', 'debt_service' => '0', 'verified' => true], range(0, 47));
+    $window = new UnderwritingObservationWindow;
+    $at = new DateTimeImmutable('2027-01-15T08:00:00Z');
+
+    expect(count($window->select($months, $at, false)['months']))->toBe(36)
+        ->and(count($window->select($months, $at, true)['months']))->toBe(12)
+        ->and(count($window->select($months, $at, false, 24)['months']))->toBe(24)
+        ->and($window->select($months, $at, false, 24)['months'][0]['month'])->toBe('2025-01');
 });

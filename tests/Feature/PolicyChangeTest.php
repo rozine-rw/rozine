@@ -14,6 +14,7 @@ use App\Domain\Operations\PolicyChange;
 use App\Domain\Underwriting\ApplicationUnderwriting;
 use App\Domain\Underwriting\LoanCapacity;
 use App\Models\AuditPartnerCredit;
+use App\Models\BusinessCampaign;
 use App\Models\Disbursement;
 use App\Models\DisbursementClosing;
 use App\Models\Party;
@@ -22,6 +23,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Support\AuditSealingFixture;
 use Tests\Support\PrimaryIssuanceFixture;
 use Tests\Support\StaffFixture;
 use Tests\TestCase;
@@ -226,7 +228,8 @@ test('once both founders approve, the engine runs on the new value, and the Poli
     applyPolicy($this, 'cpa_weekly_limit', '6');
 
     $underwriting = app(ApplicationUnderwriting::class);
-    expect($underwriting->policy())->toBe(['target_coverage' => '175/100', 'min_principal' => 5000000, 'max_principal' => 100000000, 'revenue_cap_percent' => 30])
+    expect($underwriting->policy())->toBe(['target_coverage' => '175/100', 'min_principal' => 5000000, 'max_principal' => 100000000, 'revenue_cap_percent' => 30,
+        'first_issue_months' => 36, 'repeat_issue_months' => 12])
         ->and(app(LoanCapacity::class)->minimumPrincipal())->toBe(5000000)
         ->and(app(AccreditationProfile::class)->empty()['max_jobs_per_week'])->toBe(6)
         ->and(app(InvestorVerificationCase::class)->save(app(InvestorVerificationCase::class)->empty(), 'draft', 'personal',
@@ -287,4 +290,29 @@ test('a raise paid out after the founders change the fee keeps the rates it was 
             && $rules->firstWhere('key', 'cpa_share')['value'] === '50%' && $rules->firstWhere('key', 'cpa_share_upcountry')['value'] === '50%')
         ->where('policy_changes.settings', fn (Collection $settings): bool => $settings->firstWhere('key', 'platform_fee')['impact'] === 1
             && $settings->firstWhere('key', 'platform_fee')['unit'] === 'bps'));
+});
+
+test('a raise opens for the raise length in force and keeps its deadline after a later change, and quotes read the statement window in force (NOTE-R03, UW-R01)', function (): void {
+    applyPolicy($this, 'raise_days', '45');
+    $fixture = AuditSealingFixture::ready();
+    AuditSealingFixture::seal($fixture);
+    AuditSealingFixture::publish($fixture);
+    $parameters = ['business' => $fixture['audit']['business'], 'application' => $fixture['application']->id];
+    $this->actingAs($fixture['audit']['staff'])->postJson(route('staff.applications.release', $parameters), ['application_id' => $fixture['application']->id,
+        'request_id' => (string) Str::uuid(), 'expected_revision' => 0, 'reason' => 'Current review completed.'])->assertOk();
+    $this->actingAs($fixture['audit']['authority']['users'][0])->postJson(route('business.applications.publish', $parameters), ['request_id' => (string) Str::uuid(),
+        'identity_context_revision' => 1, 'application_id' => $fixture['application']->id,
+        'expected_application_revision' => $fixture['application']->refresh()->revision, 'fee_disclosure_version' => 'listing-fee-waiver-1'])
+        ->assertOk()->assertJsonPath('code', 'LISTING_PUBLISHED');
+    $campaign = BusinessCampaign::query()->sole();
+    expect($campaign->expires_at->toIso8601String())->toBe($campaign->live_at->addDays(45)->toIso8601String());
+
+    applyPolicy($this, 'raise_days', '30');
+    applyPolicy($this, 'first_issue_months', '24');
+    expect($campaign->refresh()->expires_at->toIso8601String())->toBe($campaign->live_at->addDays(45)->toIso8601String())
+        ->and(app(ApplicationUnderwriting::class)->policy())->toMatchArray(['first_issue_months' => 24, 'repeat_issue_months' => 12]);
+
+    $this->actingAs(policyStaff(['founder']))->get('/admin/policies')->assertInertia(fn (Assert $page) => $page
+        ->where('rules', fn (Collection $rules): bool => $rules->firstWhere('key', 'raise_days')['value'] === '30'
+            && $rules->firstWhere('key', 'first_issue_months')['value'] === '24' && $rules->firstWhere('key', 'min_statement_years')['value'] === '2'));
 });

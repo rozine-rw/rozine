@@ -3287,6 +3287,10 @@ const fr: Catalog = {
         one: '{count} jour',
         other: '{count} jours',
     },
+    'admin.policy_changes.unit.months': {
+        one: '{count} mois',
+        other: '{count} mois',
+    },
     'admin.policy_changes.unit.minutes': {
         one: '{count} minute',
         other: '{count} minutes',
@@ -3338,6 +3342,12 @@ const fr: Catalog = {
         'S’applique aux levées versées à partir de maintenant. Levées déjà versées : {count}. Chacune garde la part du partenaire d’audit sous laquelle elle a été versée.',
     'admin.policy.affects.resale_fee':
         'S’applique aux annonces de revente créées à partir de maintenant. Annonces ouvertes : {count}. Chaque vente qui en découle garde leurs frais.',
+    'admin.policy.affects.raise_days':
+        'S’applique aux levées ouvertes à partir de maintenant. Levées ouvertes : {count}. Chacune garde sa propre échéance.',
+    'admin.policy.affects.first_issue_months':
+        'S’applique aux offres calculées à partir de maintenant pour une première levée. Une offre déjà faite, et chaque titre émis, garde la période sous laquelle il a été calculé.',
+    'admin.policy.affects.repeat_issue_months':
+        'S’applique aux offres calculées à partir de maintenant pour une nouvelle levée. Une offre déjà faite, et chaque titre émis, garde la période sous laquelle il a été calculé.',
     'admin.policy_changes.history': 'Décisions récentes',
     'admin.policy_changes.history_row': '{name} : {from} → {to} · {by}',
     'admin.policy_changes.status.applied': 'En vigueur',

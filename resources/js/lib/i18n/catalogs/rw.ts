@@ -3273,6 +3273,10 @@ const rw: Catalog = {
         one: 'Umunsi {count}',
         other: 'Iminsi {count}',
     },
+    'admin.policy_changes.unit.months': {
+        one: 'Ukwezi {count}',
+        other: 'Amezi {count}',
+    },
     'admin.policy_changes.unit.minutes': {
         one: 'Umunota {count}',
         other: 'Iminota {count}',
@@ -3324,6 +3328,12 @@ const rw: Catalog = {
         'Bikurikizwa ku nguzanyo zishyurwa guhera ubu. Izamaze kwishyurwa: {count}. Buri imwe igumana umugabane w’umugenzuzi yishyuweho.',
     'admin.policy.affects.resale_fee':
         'Bikurikizwa ku byamamazwa byo kongera kugurisha bishyirwaho guhera ubu. Ibifunguye ubu: {count}. Buri igurishwa ribikomokaho rigumana amafaranga yabyo.',
+    'admin.policy.affects.raise_days':
+        'Bikurikizwa ku bukangurambaga bufungurwa guhera ubu. Ubufunguye ubu: {count}. Buri bumwe bugumana itariki yabwo ntarengwa.',
+    'admin.policy.affects.first_issue_months':
+        'Bikurikizwa ku bipimo bikozwe guhera ubu ku bukangurambaga bwa mbere. Igipimo cyamaze gukorwa, n’impapuro zose zatanzwe, bigumana igihe byapimiweho.',
+    'admin.policy.affects.repeat_issue_months':
+        'Bikurikizwa ku bipimo bikozwe guhera ubu ku bukangurambaga busubiwemo. Igipimo cyamaze gukorwa, n’impapuro zose zatanzwe, bigumana igihe byapimiweho.',
     'admin.policy_changes.history': 'Ibyemezo biheruka',
     'admin.policy_changes.history_row': '{name}: {from} → {to} · {by}',
     'admin.policy_changes.status.applied': 'Birakurikizwa',
