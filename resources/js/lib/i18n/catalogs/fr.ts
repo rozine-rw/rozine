@@ -1410,6 +1410,8 @@ const fr: Catalog = {
     'business.apply.raise.rate_best_detail': 'Meilleur taux sur Rozine',
     'business.apply.raise.rate_term_detail':
         'Les investisseurs reçoivent {rate} %, votre taux moins l’écart de 2 points',
+    'business.apply.raise.rate_term_detail_same':
+        'Les investisseurs reçoivent le même taux de {rate} %',
     'business.apply.raise.rate_cap': 'Jamais au-dessus de {cap} %',
     'business.apply.raise.quote_pending':
         'Saisissez un objectif et une durée pour voir votre offre.',
@@ -1853,7 +1855,7 @@ const fr: Catalog = {
         'Rozine calcule la trésorerie qui reste chaque mois à votre entreprise après les charges d’exploitation, les prélèvements du propriétaire et les autres remboursements de dettes, et dimensionne le billet de trésorerie pour que cette trésorerie couvre au moins 1,5 fois la mensualité. Si le montant demandé serait couvert moins que cela, on vous propose le montant qui maintient la couverture à 1,5 fois, et vous choisissez de l’accepter ou non.\n\nUn billet de trésorerie ne dépasse jamais 35 % de votre chiffre d’affaires annuel vérifié et se situe entre 3 000 000 et 100 000 000 RWF.',
     'business.help.capacity.rate.q': 'Quel rendement vais-je payer ?',
     'business.help.capacity.rate.a':
-        'Un rendement total de 13 % à 16 % du principal pour toute la durée, fixé selon votre note interne et votre durée dans une grille publiée. Il est figé à l’ouverture de la levée.\n\nLes investisseurs reçoivent ce taux moins l’écart de 2 points de Rozine. Un changement ultérieur de votre note interne ne modifie jamais les conditions d’un billet de trésorerie déjà émis.',
+        'Un rendement total de 11 % à 14 % du principal pour toute la durée, fixé selon votre note interne et votre durée dans une grille publiée. Il est figé à l’ouverture de la levée.\n\nLes investisseurs reçoivent ce même taux : il n’y a pas d’écart. Un changement ultérieur de votre note interne ne modifie jamais les conditions d’un billet de trésorerie déjà émis.',
     'business.help.capacity.more.q':
         'Puis-je lever plus que ce qui m’est proposé ?',
     'business.help.capacity.more.a':
@@ -1893,7 +1895,7 @@ const fr: Catalog = {
         'Vous disposez de 24 heures après la remise pour contester un rapport scellé, avec un texte justificatif ou jusqu’à cinq pièces. Tant qu’une contestation est ouverte, votre billet de trésorerie est suspendu sur le marché.\n\nSi vous ne contestez pas à temps, le rapport est publié.',
     'business.help.fees.fees.q': 'Quels frais Rozine facture-t-il ?',
     'business.help.fees.fees.a':
-        'Des frais de plateforme de 2 % du principal levé, déduits des fonds qui vous sont versés. L’écart de 2 points de Rozine est déjà inclus dans votre taux ; rien d’autre n’est ajouté à vos mensualités. Si une levée n’est pas complète, vous ne payez rien.\n\nChaque montant est affiché en RWF avant votre confirmation. Les retraits ne comportent aucun frais Rozine ; les frais du prestataire sont affichés d’abord.',
+        'Des frais de plateforme sur le principal levé, déduits des fonds qui vous sont versés (2 % aujourd’hui, supprimés pendant le test du bac à sable de la CMA). Rien d’autre n’est ajouté à vos mensualités : chaque franc d’intérêt revient à vos investisseurs. Si une levée n’est pas complète, vous ne payez rien.\n\nChaque montant est affiché en RWF avant votre confirmation. Les retraits ne comportent aucun frais Rozine ; les frais du prestataire sont affichés d’abord.',
     'business.help.fees.funds.q':
         'Quand est-ce que je reçois les fonds levés ?',
     'business.help.fees.funds.a':
@@ -3646,9 +3648,9 @@ const fr: Catalog = {
     'admin.policy.hint.cpa_share_upcountry':
         'La même part pour les dossiers hors de Kigali.',
     'admin.policy.hint.earnings_fee':
-        "Supprimés par la BRS v4.1. Les investisseurs ne paient aucuns frais ; Rozine perçoit l'écart de 2 points entre le taux de l'entreprise et celui de l'investisseur.",
+        "Supprimés par la BRS v4.1. Les investisseurs ne paient aucuns frais. Depuis le 14 déc. 2026, les nouveaux billets de trésorerie ne comportent plus d'écart : Rozine perçoit seulement les frais de plateforme.",
     'admin.policy.hint.cpa_earnings_share':
-        "Part de l'écart de 2 points versée au partenaire d'audit qui a vérifié le billet de trésorerie, à chaque remboursement reversé.",
+        "Part de l'écart de 2 points versée au partenaire d'audit qui a vérifié le billet de trésorerie, à chaque remboursement reversé. Seuls les billets de trésorerie tarifés avant le 14 déc. 2026 comportent un écart.",
     'admin.policy.hint.resale_fee':
         "Facturés au vendeur quand un billet de trésorerie est revendu avant l'échéance.",
     'admin.policy.hint.listing_fee':
@@ -8106,7 +8108,7 @@ const fr: Catalog = {
         'La première mensualité est due un mois après le décaissement, puis chaque mensualité le même jour du mois suivant. À chaque échéance, le paiement de l’entreprise est réparti entre les détenteurs au prorata de ce qu’ils détiennent et crédité sur leurs portefeuilles.\n\nL’échéancier complet est affiché avant votre engagement et ne change jamais après l’émission du billet de trésorerie.',
     'investor.help.returns.yield.q': 'Quel rendement puis-je attendre ?',
     'investor.help.returns.yield.a':
-        'Chaque billet de trésorerie verse aux investisseurs un rendement total fixe de 11 % à 14 % du principal pour toute sa durée de 3 à 6 mois, fixé selon la note interne et la durée de l’entreprise à l’ouverture de la levée. Ce n’est pas un taux annuel.\n\nVous ne payez aucun frais sur vos gains. Rozine est rémunérée par un écart de 2 points inclus dans la mensualité de l’entreprise, prélevé seulement après que les investisseurs ont été payés en totalité.',
+        'Chaque billet de trésorerie verse aux investisseurs un rendement total fixe de 11 % à 14 % du principal pour toute sa durée de 3 à 6 mois, fixé selon la note interne et la durée de l’entreprise à l’ouverture de la levée. Ce n’est pas un taux annuel.\n\nVous ne payez aucun frais sur vos gains et vous percevez le taux complet payé par l’entreprise. Rozine est rémunérée seulement par les frais de plateforme que l’entreprise paie quand sa levée lui est versée.',
     'investor.help.returns.guaranteed.q': 'Mes rendements sont-ils garantis ?',
     'investor.help.returns.guaranteed.a':
         'Non. Le rendement affiché est ce que l’entreprise s’est engagée à payer, pas une garantie, et Rozine ne garantit pas le remboursement. Vous pouvez perdre tout ou partie de votre investissement si une entreprise ne rembourse pas.\n\nDiversifier sur plusieurs billets de trésorerie limite l’effet d’une seule entreprise.',
@@ -8154,7 +8156,7 @@ const fr: Catalog = {
     'investor.help.wallet.fees.q':
         'Quels frais Rozine facture-t-il aux investisseurs ?',
     'investor.help.wallet.fees.a':
-        'Aucun pour investir et aucun sur vos gains. Rozine est rémunérée par un écart de 2 points inclus dans la mensualité de l’entreprise, prélevé seulement après que les investisseurs ont été payés en totalité.\n\nSi vous vendez des parts en revente, vous payez 2 % du prix de vente. Les retraits ne comportent aucun frais Rozine ; les frais propres du prestataire sont affichés avant confirmation.',
+        'Aucun pour investir et aucun sur vos gains : vous percevez le taux complet payé par l’entreprise. Rozine est rémunérée seulement par les frais de plateforme que l’entreprise paie quand sa levée lui est versée.\n\nSi vous vendez des parts en revente, vous payez 2 % du prix de vente. Les retraits ne comportent aucun frais Rozine ; les frais propres du prestataire sont affichés avant confirmation.',
     'investor.help.wallet.speed.q':
         'En combien de temps les retraits sont-ils traités ?',
     'investor.help.wallet.speed.a':
@@ -12040,7 +12042,7 @@ const fr: Catalog = {
     'auditor.academy.lesson.earnings.topic1.option3': '80 000 RWF',
     'auditor.academy.lesson.earnings.topic2.title': '25 % de l’écart',
     'auditor.academy.lesson.earnings.topic2.body':
-        'Chaque remboursement mensuel comporte un écart : l’entreprise paie son taux et les investisseurs perçoivent 2 % de moins, par exemple 14,5 % et 12,5 %. 25 % de l’écart vous sont crédités à chaque remboursement des billets de trésorerie que vous vérifiez ; Rozine garde les 75 % restants.',
+        'Les billets de trésorerie émis avant le 14 décembre 2026 comportent un écart : l’entreprise paie son taux et les investisseurs perçoivent 2 % de moins, par exemple 14,5 % et 12,5 %. 25 % de cet écart vous sont crédités à chaque remboursement des billets de trésorerie que vous vérifiez ; Rozine garde les 75 % restants. Ceux émis depuis ne comportent pas d’écart : votre rémunération sur eux vient de votre part des frais de plateforme.',
     'auditor.academy.lesson.earnings.topic2.q':
         'Quand votre part de 25 % de l’écart est-elle créditée ?',
     'auditor.academy.lesson.earnings.topic2.option1':

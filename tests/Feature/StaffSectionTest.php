@@ -46,7 +46,7 @@ test('Policies lists the rules the domain enforces under the design tabs, and ot
     $values = array_column($rules, 'value', 'key');
 
     expect($values)->toMatchArray([
-        'target_dscr' => '1.50×', 'min_rate' => '13.0%', 'max_rate' => '16.0%', 'note_unit_price' => 'RWF 5,000', 'min_principal' => 'RWF 3,000,000',
+        'target_dscr' => '1.50×', 'min_rate' => '11.0%', 'max_rate' => '14.0%', 'note_unit_price' => 'RWF 5,000', 'min_principal' => 'RWF 3,000,000',
         'max_principal' => 'RWF 100,000,000', 'min_term' => '3', 'max_term' => '6', 'first_issue_months' => '36', 'repeat_issue_months' => '12',
         'minimum_age' => '18', 'complaint_resolve' => '48 h', 'withdrawal_max' => 'RWF 2,000,000', 'bank_signatories' => '1'])
         ->and($values)->not->toHaveKeys(['rate_band', 'tenors'])
@@ -122,7 +122,7 @@ test('Engines and Ratings show underwriters the engine settings and the scorecar
     $scorecard = array_column(EngineSettings::scorecard(), 'value', 'key');
     expect($engines)->toBe(['target_dscr' => '1.50×', 'repeat_monthly_dscr' => '1.50×',
         'min_principal' => 'RWF 3,000,000', 'max_principal' => 'RWF 100,000,000', 'issuance_unit' => 'RWF 5,000',
-        'first_issue_months' => '36', 'repeat_issue_months' => '12', 'tenors' => '3–6', 'rate_band' => '13.0–16.0%',
+        'first_issue_months' => '36', 'repeat_issue_months' => '12', 'tenors' => '3–6', 'rate_band' => '11.0–14.0%',
         'platform_fee' => '2%', 'cpa_share' => '40%'])
         ->and($scorecard)->toBe(['coverage' => '30% · 1.00×–1.50×', 'cfads_margin' => '20% · 5%–25%', 'nocf_stability' => '20% · 10%–60%',
             'positive_months' => '10% · 50%–100%', 'history_depth' => '5% · 6–18', 'conduct' => '15%', 'new_issuer_conduct' => '50', 'instalment_conduct' => '70%', 'report_conduct' => '30%', 'adverse_conduct_cap' => '2.9',

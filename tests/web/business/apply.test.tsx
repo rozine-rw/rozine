@@ -2781,6 +2781,42 @@ describe('Apply — what the business pays and receives (QA #1025)', () => {
             ),
         ).toBeInTheDocument();
     });
+
+    it('shows no spread on a quote priced without one, and says investors earn the same rate (CMA sandbox)', async () => {
+        const user = userEvent.setup();
+        const rwf = (amount: string) => ({ currency: 'RWF' as const, amount });
+        const page = props(raiseStep);
+        const quote = page.quote as Extract<
+            NonNullable<typeof page.quote>,
+            { status: 'ready' }
+        >;
+
+        page.quote = {
+            ...quote,
+            rate_pct: '12.5',
+            investor_rate_pct: '12.5',
+            investor_return: rwf('375000'),
+            spread: rwf('0'),
+            rate_basis: {
+                ...quote.rate_basis,
+                floor_pct: '11.0',
+                cap_pct: '14.0',
+                spread_pct: '0.0',
+            },
+        };
+        render(<BusinessApply {...page} />);
+
+        expect(screen.queryByText(/spread of/u)).not.toBeInTheDocument();
+        await user.click(
+            screen.getByRole('button', {
+                name: 'How this yield is calculated',
+            }),
+        );
+        expect(screen.getByRole('tooltip')).toHaveTextContent(
+            'Investors earn the same 12.5%',
+        );
+        expect(screen.getByRole('tooltip')).not.toHaveTextContent('spread');
+    });
 });
 
 describe('Apply — submitted', () => {
@@ -2862,6 +2898,34 @@ describe('Apply — submitted', () => {
         expect(offer).toHaveTextContent('2% platform feeRWF 60,000');
         expect(offer).toHaveTextContent('You receiveRWF 2,940,000');
         expect(offer).not.toHaveTextContent('Investor returnRWF 435,000');
+    });
+
+    it('lists no spread row on an offer priced without one (CMA sandbox)', () => {
+        const rwf = (amount: string) => ({ currency: 'RWF' as const, amount });
+        const page = props(submittedStep);
+        const quote = page.quote as Extract<
+            NonNullable<typeof page.quote>,
+            { status: 'ready' }
+        >;
+
+        page.quote = {
+            ...quote,
+            principal: rwf('3000000'),
+            rate_pct: '12.5',
+            interest: rwf('375000'),
+            total: rwf('3375000'),
+            investor_rate_pct: '12.5',
+            investor_return: rwf('375000'),
+            spread: rwf('0'),
+            rate_basis: { ...quote.rate_basis, spread_pct: '0.0' },
+        };
+        render(<BusinessApply {...page} />);
+
+        const offer = screen.getByRole('region', { name: 'Your offer' });
+        expect(offer).toHaveTextContent(
+            'Investor returnRWF 375,000 (12.5% flat)',
+        );
+        expect(offer).not.toHaveTextContent('Rozine’s spread');
     });
 
     it('names the 1.5× last-repaid-note limit when it sized a repeat raise', () => {

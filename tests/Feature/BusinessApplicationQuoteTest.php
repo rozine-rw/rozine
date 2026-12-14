@@ -38,12 +38,12 @@ it('publishes one immutable replayable quote with a minimal public offer and exa
     $result = BusinessQuoteFixture::evaluate($fixture, request: $request);
     expect($result['code'])->toBe('APPLICATION_EVALUATED')->and($result['revision'])->toBe(3)
         ->and($result['data']['quote']['status'])->toBe('ready')
-        ->and($result['data']['quote']['principal']['amount'])->toBe('10800000')
-        ->and($result['data']['quote']['offered_principal']['amount'])->toBe('10800000')
+        ->and($result['data']['quote']['principal']['amount'])->toBe('10990000')
+        ->and($result['data']['quote']['offered_principal']['amount'])->toBe('10990000')
         ->and($result['data']['quote']['requested_principal']['amount'])->toBe('12000000')
-        ->and($result['data']['quote']['rate_pct'])->toBe('14.5')
+        ->and($result['data']['quote']['rate_pct'])->toBe('12.5')
         ->and($result['data']['quote']['investor_rate_pct'])->toBe('12.5')
-        ->and($result['data']['quote']['total']['amount'])->toBe('12366000')
+        ->and($result['data']['quote']['total']['amount'])->toBe('12363750')
         ->and($result['data']['quote']['schedule'])->toHaveCount(6)
         ->and($result['data']['quote']['schedule'][5]['instalment'])->toBe(6)
         ->and(BusinessQuoteFixture::evaluate($fixture, request: $request))->toBe($result)
@@ -125,13 +125,13 @@ it('keeps the original request and maximum offer when publishing a lower accepte
     $lower = BusinessQuoteFixture::evaluate($fixture, 3, '5000000');
     expect($lower['revision'])->toBe(4)->and($lower['data']['quote']['quote_revision'])->toBe(2)
         ->and($lower['data']['quote']['principal']['amount'])->toBe('5000000')
-        ->and($lower['data']['quote']['offered_principal']['amount'])->toBe('10800000')
+        ->and($lower['data']['quote']['offered_principal']['amount'])->toBe('10990000')
         ->and($lower['data']['quote']['requested_principal']['amount'])->toBe('12000000')
         ->and($lower['data']['quote']['repeat_growth_limit'])->toBeNull()
-        ->and($lower['data']['quote']['interest']['amount'])->toBe('725000')
+        ->and($lower['data']['quote']['interest']['amount'])->toBe('625000')
         ->and($lower['data']['quote']['quote_id'])->not->toBe($first['data']['quote']['quote_id'])
         ->and(BusinessQuoteFixture::quote($fixture))->toEqual($lower['data']['quote']);
-    expect(BusinessApplicationQuote::query()->where('revision', 1)->firstOrFail()->payload['result']['capacity']['offer']['principal']['amount'])->toBe('10800000');
+    expect(BusinessApplicationQuote::query()->where('revision', 1)->firstOrFail()->payload['result']['capacity']['offer']['principal']['amount'])->toBe('10990000');
     expect(BusinessApplicationQuote::query()->where('revision', 2)->firstOrFail()->payload['accepted_principal'])->toBe('5000000');
 });
 
@@ -310,7 +310,7 @@ it('counter-offers a request below 1.50 coverage and preserves exposure refusals
     if ($case === 'affordability') {
         expect($result['data']['quote']['status'])->toBe('ready')
             ->and($result['data']['quote']['requested_principal']['amount'])->toBe('20000000')
-            ->and($result['data']['quote']['offered_principal']['amount'])->toBe('10800000')
+            ->and($result['data']['quote']['offered_principal']['amount'])->toBe('10990000')
             ->and($result['data']['quote']['principal']['amount'])->toBe('3000000')
             ->and($result['data']['quote']['reason_codes'])->toContain('DSCR_SCALED');
 

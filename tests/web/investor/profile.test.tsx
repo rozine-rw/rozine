@@ -855,7 +855,10 @@ describe('Profile', () => {
         ];
 
         expect(answers[0]).toContain('11% to 14% of principal');
-        expect(answers[0]).toContain('You pay no fee on what you earn.');
+        expect(answers[0]).toContain(
+            'You pay no fee on what you earn, and you earn the full rate the business pays.',
+        );
+        expect(answers[0]).not.toContain('spread');
         expect(answers[1]).toContain('Reinvest balance is on by default');
         expect(answers[1]).toContain(
             'Sale proceeds wallet is never invested automatically',
