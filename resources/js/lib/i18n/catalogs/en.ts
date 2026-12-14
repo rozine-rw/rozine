@@ -6513,6 +6513,10 @@ const en = {
     'investor.prospectus.terms': 'Terms and fees',
     'investor.prospectus.principal': 'Amount raised',
     'investor.prospectus.fee': 'Rozine platform fee (2%)',
+    'investor.prospectus.fee_waived':
+        'Rozine platform fee (waived during the CMA sandbox)',
+    'investor.prospectus.risk_line':
+        '{name} issues this commercial paper. Investing carries risk, including loss of capital. Returns are not guaranteed, and Rozine does not guarantee repayment.',
     'investor.prospectus.net': 'Left for the business to spend',
     'investor.prospectus.term': 'Term',
     'investor.prospectus.instalment': 'Monthly instalment',

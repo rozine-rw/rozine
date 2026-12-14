@@ -74,7 +74,8 @@ it('leads the deal\'s details with the signed prospectus and opens it in the app
         ->where('prospectus.version', 2)->where('prospectus.fingerprint', $signed->fingerprint)
         ->where('inputs.use_of_funds.0.label', 'Solar cold room')->where('quoted_lines', [0])->where('contracted_months', ['2027-02'])
         ->where('facts', ['principal' => '10800000', 'term_months' => 6, 'instalment' => '2061000', 'verified_monthly_revenue' => '4092000',
-            'latest_sealed_report_at' => $signed->payload['document']['facts']['latest_sealed_report_at'] ?? null, 'platform_fee' => '216000', 'net_of_fee' => '10584000'])
+            'latest_sealed_report_at' => $signed->payload['document']['facts']['latest_sealed_report_at'] ?? null, 'platform_fee' => '216000', 'net_of_fee' => '10584000',
+            'platform_fee_waived' => false])
         ->where('links.back', ['url' => route('investor.deals.show', $route, false), 'method' => 'get'])->where('links.wallet', null)
         ->where('links.pdf', ['url' => route('investor.deals.prospectus_pdf', $route, false), 'method' => 'get']));
     $api = $this->getJson(route('api.v1.investor.deals.prospectus', $route))->assertOk()
@@ -122,4 +123,19 @@ it('downloads the signed version as a private PDF that keeps the evidence docume
             ->not->toContain($this->evidence[0])->not->toContain($this->evidence[1]);
     }
     $this->getJson(route('api.v1.investor.deals.prospectus_pdf', ['campaign' => (string) Str::ulid()]))->assertNotFound()->assertJsonPath('code', 'DEAL_NOT_FOUND');
+});
+
+it('says the platform fee is waived, and prints the risk line, while App Control has the fee off (CMA sandbox, 13 Dec 2026)', function (): void {
+    $campaign = PrimaryReservationFixture::campaign(beforeRelease: $this->signed);
+    $investor = PrimaryReservationFixture::investor();
+    $route = ['campaign' => $campaign->id];
+    config(['app.cma_held_features_on' => false]);
+
+    $this->actingAs($investor['user'])->get(route('investor.deals.prospectus', $route))->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page->component('investor/prospectus')
+            ->where('facts.platform_fee', '0')->where('facts.net_of_fee', '10800000')->where('facts.platform_fee_waived', true));
+    $text = preg_replace('/\s+/u', ' ', (new Parser)->parseContent((string) $this->get(route('investor.deals.prospectus_pdf', $route))->assertOk()->getContent())->getText());
+
+    expect($text)->toContain('Rozine platform fee (waived during the CMA sandbox) RWF 0')->not->toContain('Rozine platform fee (2%)')
+        ->toContain('issues this commercial paper.')->toContain('Rozine does not guarantee repayment.');
 });

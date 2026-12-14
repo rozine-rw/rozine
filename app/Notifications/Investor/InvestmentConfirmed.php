@@ -31,7 +31,7 @@ class InvestmentConfirmed extends RozineMail
                 'amount' => $this->francs($this->amount),
                 'details' => [
                     __('Amount invested') => $this->francs($this->amount),
-                    __('Notes') => trans_choice('{1} :count note|[2,*] :count notes', $this->notes, ['count' => $this->notes]),
+                    __('Minimum investment amounts') => __(':count × minimum investment amount', ['count' => $this->notes]),
                     __('Expected return') => $this->francs($this->expectedReturn),
                     __('Maturity value') => $this->francs($this->maturityValue),
                     __('Maturity date') => $this->day($this->maturityDate),
