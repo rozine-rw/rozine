@@ -773,7 +773,7 @@ describe('Business account sections', () => {
         ).toBeInTheDocument();
     });
 
-    it('answers pricing and fee questions with the BRS v4.1 model (#894)', async () => {
+    it('answers pricing and fee questions with the no-spread model (#894, CMA sandbox)', async () => {
         const user = userEvent.setup();
         const answer = async (question: RegExp, name: string) => {
             await user.click(screen.getByRole('button', { name: question }));
@@ -805,13 +805,18 @@ describe('Business account sections', () => {
             'Can I raise more than I am offered?',
         );
 
-        expect(rate).toContain('13% to 16% of principal');
-        expect(rate).toContain("less Rozine's 2-point spread");
+        expect(rate).toContain('11% to 14% of principal');
+        expect(rate).toContain(
+            'Investors receive this same rate: there is no spread.',
+        );
         expect(size).toContain(
             'you are offered the amount that keeps it at 1.5 times',
         );
         expect(size).not.toContain('1.25');
-        expect(fees).toContain('A 2% platform fee on the principal raised');
+        expect(fees).toContain('A platform fee on the principal raised');
+        expect(fees).toContain(
+            'every franc of interest goes to your investors',
+        );
         expect(more).toContain('final month of your current commercial paper');
         const schedule = await answer(
             /When do I know my repayment schedule\?/u,

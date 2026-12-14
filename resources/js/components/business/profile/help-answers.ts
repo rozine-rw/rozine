@@ -2,7 +2,7 @@ import type { HelpGroup } from '@/components/rozine/help-center';
 
 /**
  * The Business support center's answers, in the design's groups (Business `faqData`). Each
- * answer restates a BRS v4.1 rule: 13% to 16% for the whole term, the 2% platform fee, the
+ * answer restates a BRS v4.1 rule: 11% to 14% for the whole term (no spread since 14 Dec 2026), the 2% platform fee, the
  * 1.5 coverage counter-offer, the 12-hour cooling-off and the repeat-raise timing.
  */
 export const HELP_GROUPS: readonly HelpGroup[] = [

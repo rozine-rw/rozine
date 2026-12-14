@@ -7,8 +7,8 @@ namespace App\Domain\Underwriting;
 use Brick\Math\BigRational;
 
 /**
- * The BRS v4.1 rate table (UW-R05). The label sets the business rate for the term, investors receive
- * that rate less the 2-point spread, and both stay fixed for the life of the note. The engine's four
+ * The rate table (UW-R05, no spread since 14 Dec 2026). The label sets the rate for the term, the business
+ * pays it and investors receive it, and it stays fixed for the life of the note. The engine's four
  * bands map onto the three BRS labels: Weak prices as Distressed until OD-04 publishes its formula.
  */
 final class FlatReturnPricing
@@ -16,12 +16,21 @@ final class FlatReturnPricing
     public const POLICY_VERSION = V41RateTable::VERSION;
 
     /** The business rate table's lowest and highest rate, in percent. */
-    public const string MINIMUM_RETURN_PERCENT = '13.0';
+    public const string MINIMUM_RETURN_PERCENT = '11.0';
 
-    public const string MAXIMUM_RETURN_PERCENT = '16.0';
+    public const string MAXIMUM_RETURN_PERCENT = '14.0';
 
-    /** Rozine's spread: investors receive the business rate less these points (UW-R05, FEE-R01). */
+    /** Rozine's spread on new notes: none. Investors receive the business rate (CMA sandbox, 14 Dec 2026). */
     public const int SPREAD_PERCENTAGE_POINTS = V41RateTable::SPREAD_BPS / 100;
+
+    /**
+     * The spread, in percentage points, that a pricing version carries: two under the v4.1 table,
+     * none since 14 Dec 2026, null for a version this platform never priced.
+     */
+    public static function spreadPoints(?string $version): ?int
+    {
+        return V41RateTable::spreadPoints($version);
+    }
 
     /** The terms a note may run, in months. */
     public const array TENORS = [3, 4, 5, 6];

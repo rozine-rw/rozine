@@ -105,7 +105,9 @@ final class BusinessQuoteFixture
         if ($recordConsent) {
             ConsentFixture::record($fixture['audit']['staff']);
         }
-        self::evaluate($fixture);
+        // The business accepts RWF 10.8M of its 10.99M offer: the size the issuance fixtures fill
+        // exactly with two 1,080-unit buyers.
+        self::evaluate($fixture, accepted: '10800000');
         app(SaveBusinessApplication::class)->handle($fixture['audit']['authority']['users'][0]->id, 1, $fixture['audit']['business'],
             $fixture['application']->id, 3, BusinessApplicationFixture::fields('12000000'), 'review', (string) Str::uuid());
         $fixture['application']->refresh();

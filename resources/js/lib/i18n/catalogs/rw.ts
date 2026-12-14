@@ -1406,6 +1406,8 @@ const rw: Catalog = {
     'business.apply.raise.rate_best_detail': 'Igipimo cyiza kuri Rozine',
     'business.apply.raise.rate_term_detail':
         'Abashoramari babona {rate}%, igipimo cyawe gukuyemo amanota 2',
+    'business.apply.raise.rate_term_detail_same':
+        'Abashoramari babona igipimo kimwe cya {rate}%',
     'business.apply.raise.rate_cap': 'Ntirenga {cap}%',
     'business.apply.raise.quote_pending':
         "Andika intego n'igihe kugira ngo ubone ibiciro.",
@@ -1850,7 +1852,7 @@ const rw: Catalog = {
         "Rozine ibara amafaranga ubucuruzi bwawe busigarana buri kwezi nyuma y'ibikorwa, ibyo nyirabwo afata n'indi myenda yishyurwa, ikagena ingano y'inyandiko y'umwenda ku buryo ayo mafaranga angana nibura n'inshuro 1.5 z'icyiciro cya buri kwezi. Niba amafaranga usabye yaba munsi y'izo nshuro, uhabwa ingano ituma bigumaho inshuro 1.5, ukihitiramo kubyemera cyangwa kutabyemera.\n\nInyandiko y'umwenda ntirenga 35% by'amafaranga yinjiye ku mwaka yagenzuwe, kandi iri hagati ya RWF 3,000,000 na 100,000,000.",
     'business.help.capacity.rate.q': 'Nzishyura inyungu ingana iki?',
     'business.help.capacity.rate.a':
-        "Inyungu yose iri hagati ya 13% na 16% by'igishoro mu gihe cyose, igenwa n'amanota yawe y'imbere n'igihe mu mbonerahamwe yatangajwe. Igenwa igihe ikusanya rifunguwe.\n\nAbashoramari babona icyo gipimo havuyemo ikinyuranyo cy'amanota 2 cya Rozine. Ihinduka ry'amanota yawe nyuma ntirihindura amasezerano y'inyandiko y'umwenda yamaze gutangwa.",
+        "Inyungu yose iri hagati ya 11% na 14% by'igishoro mu gihe cyose, igenwa n'amanota yawe y'imbere n'igihe mu mbonerahamwe yatangajwe. Igenwa igihe ikusanya rifunguwe.\n\nAbashoramari babona icyo gipimo nyine: nta kinyuranyo gihari. Ihinduka ry'amanota yawe nyuma ntirihindura amasezerano y'inyandiko y'umwenda yamaze gutangwa.",
     'business.help.capacity.more.q':
         'Nashobora gukusanya ibirenze ibyo nahawe?',
     'business.help.capacity.more.a':
@@ -1890,7 +1892,7 @@ const rw: Catalog = {
     'business.help.fees.fees.q':
         'Ni ayahe mafaranga ya serivisi Rozine yishyuza?',
     'business.help.fees.fees.a':
-        "Amafaranga ya serivisi ya 2% by'igishoro cyakusanyijwe, akurwa ku mafaranga uhabwa. Ikinyuranyo cy'amanota 2 cya Rozine kiri mu gipimo cyawe, bityo nta kindi cyongerwa ku byiciro byawe. Iyo ikusanya rituzuye, nta cyo wishyura.\n\nBuri mafaranga agaragazwa mu RWF mbere yo kwemeza. Kubikuza nta mafaranga ya Rozine bisaba; ikiguzi cy'utanga serivisi kigaragazwa mbere.",
+        "Amafaranga ya serivisi ku gishoro cyakusanyijwe, akurwa ku mafaranga uhabwa (2% ubu, kandi ntiyishyurwa mu gihe cy'igerageza rya CMA). Nta kindi cyongerwa ku byiciro byawe: buri faranga ry'inyungu rijya ku bashoramari bawe. Iyo ikusanya rituzuye, nta cyo wishyura.\n\nBuri mafaranga agaragazwa mu RWF mbere yo kwemeza. Kubikuza nta mafaranga ya Rozine bisaba; ikiguzi cy'utanga serivisi kigaragazwa mbere.",
     'business.help.fees.funds.q': 'Mbona ryari amafaranga yakusanyijwe?',
     'business.help.fees.funds.a':
         "Iyo ikusanya ryawe rigeze ku 100% kandi amasaha 12 yo kwisubiraho ya buri mushoramari yarangiye, amafaranga, havuyemo 2% ya serivisi, yoherezwa ku bucuruzi bwawe kandi ingengabihe yawe y'ubwishyu igatangira.\n\nUmenyeshwa igihe amafaranga yoherejwe, kandi ushobora kuyabikuza kuri konti yagenzuwe iri mu izina ry'ubucuruzi bwawe.",
@@ -3623,9 +3625,9 @@ const rw: Catalog = {
     'admin.policy.hint.cpa_share_upcountry':
         'Umugabane umwe ku masezerano yo hanze ya Kigali.',
     'admin.policy.hint.earnings_fee':
-        "Byavanyweho na BRS v4.1. Abashoramari ntibishyura amafaranga; Rozine ibona ikinyuranyo cy'amanota 2 hagati y'igipimo cy'ubucuruzi n'icy'umushoramari.",
+        "Byavanyweho na BRS v4.1. Abashoramari ntibishyura amafaranga. Kuva ku wa 14 Ukuboza 2026, inyandiko z'umwenda nshya nta kinyuranyo zifite: Rozine ibona amafaranga ya serivisi gusa.",
     'admin.policy.hint.cpa_earnings_share':
-        "Umugabane w'ikinyuranyo cy'amanota 2 uhabwa umugenzuzi wagenzuye inyandiko y'umwenda, uko buri kwishyura kugeze ku bashoramari.",
+        "Umugabane w'ikinyuranyo cy'amanota 2 uhabwa umugenzuzi wagenzuye inyandiko y'umwenda, uko buri kwishyura kugeze ku bashoramari. Inyandiko z'umwenda zashyizweho igiciro mbere ya 14 Ukuboza 2026 ni zo zonyine zifite ikinyuranyo.",
     'admin.policy.hint.resale_fee':
         "Yishyurwa n'ugurisha iyo inyandiko y'umwenda igurishijwe mbere y'igihe cyayo.",
     'admin.policy.hint.listing_fee':
@@ -8069,7 +8071,7 @@ const rw: Catalog = {
         "Icyiciro cya mbere kigomba kwishyurwa ukwezi kumwe nyuma yo gutanga amafaranga, ibindi bikishyurwa ku munsi nk'uwo w'ukwezi gukurikiyeho. Kuri buri tariki y'ubwishyu, ubwishyu bw'ubucuruzi bugabanywa abafite inyandiko hakurikijwe ibyo bafite, bugashyirwa mu dusanduku twabo.\n\nIngengabihe yose igaragazwa mbere y'uko wiyemeza, kandi ntihinduka nyuma y'uko inyandiko y'umwenda itangwa.",
     'investor.help.returns.yield.q': 'Nakwitega inyungu ingana iki?',
     'investor.help.returns.yield.a':
-        "Buri nyandiko y'umwenda iha abashoramari inyungu yose idahinduka iri hagati ya 11% na 14% by'igishoro mu gihe cyayo cyose cy'amezi 3 kugeza kuri 6, igenwa n'amanota y'imbere y'ubucuruzi n'igihe igihe ikusanya rifunguwe. Si igipimo cy'umwaka.\n\nNta mafaranga wishyura ku nyungu ubona. Rozine yishyurwa binyuze ku ikinyuranyo cy'amanota 2 kiri mu cyiciro cy'ubucuruzi, gifatwa gusa nyuma y'uko abashoramari bishyuwe byose.",
+        "Buri nyandiko y'umwenda iha abashoramari inyungu yose idahinduka iri hagati ya 11% na 14% by'igishoro mu gihe cyayo cyose cy'amezi 3 kugeza kuri 6, igenwa n'amanota y'imbere y'ubucuruzi n'igihe igihe ikusanya rifunguwe. Si igipimo cy'umwaka.\n\nNta mafaranga wishyura ku nyungu ubona, kandi ubona igipimo cyose ubucuruzi bwishyura. Rozine yishyurwa gusa binyuze ku mafaranga ya serivisi ubucuruzi bwishyura iyo bwakiriye ayo bwakusanyije.",
     'investor.help.returns.guaranteed.q':
         'Inyungu zanjye zirizewe ijana ku ijana?',
     'investor.help.returns.guaranteed.a':
@@ -8119,7 +8121,7 @@ const rw: Catalog = {
     'investor.help.wallet.fees.q':
         'Ni ayahe mafaranga ya serivisi Rozine yishyuza abashoramari?',
     'investor.help.wallet.fees.a':
-        "Nta na kimwe cyo gushora kandi nta na kimwe ku nyungu ubona. Rozine yishyurwa binyuze ku ikinyuranyo cy'amanota 2 kiri mu cyiciro cy'ubucuruzi, gifatwa gusa nyuma y'uko abashoramari bishyuwe byose.\n\nNiba ugurishije imigabane ku isoko ryo kongera kugurisha, wishyura 2% by'igiciro cyo kugurisha. Kubikuza nta mafaranga ya Rozine bisaba; ikiguzi cy'utanga serivisi kigaragazwa mbere yo kwemeza.",
+        "Nta na kimwe cyo gushora kandi nta na kimwe ku nyungu ubona: ubona igipimo cyose ubucuruzi bwishyura. Rozine yishyurwa gusa binyuze ku mafaranga ya serivisi ubucuruzi bwishyura iyo bwakiriye ayo bwakusanyije.\n\nNiba ugurishije imigabane ku isoko ryo kongera kugurisha, wishyura 2% by'igiciro cyo kugurisha. Kubikuza nta mafaranga ya Rozine bisaba; ikiguzi cy'utanga serivisi kigaragazwa mbere yo kwemeza.",
     'investor.help.wallet.speed.q': 'Kubikuza bifata igihe kingana iki?',
     'investor.help.wallet.speed.a':
         "Iyo umaze kwemeza, amafaranga yoherezwa kuri konti yawe binyuze ku utanga serivisi yo kwishyura. Ubusabe budasanzwe bushobora gufatwa bugasuzumwa mu gihe kigera ku masaha 24.\n\nUshobora gukurikirana buri bubikuza mu mateka y'agasanduku kawe. Amafaranga wiyemeje mu ikusanya rifunguye ntashobora kubikuzwa.",
@@ -11973,7 +11975,7 @@ const rw: Catalog = {
     'auditor.academy.lesson.earnings.topic1.option3': 'RWF 80,000',
     'auditor.academy.lesson.earnings.topic2.title': '25% by’ikinyuranyo',
     'auditor.academy.lesson.earnings.topic2.body':
-        "Buri bwishyu bwa buri kwezi burimo ikinyuranyo: ubucuruzi bwishyura igipimo cyabwo, abashoramari bakabona 2% munsi yacyo, urugero 14.5% na 12.5%. 25% by’icyo kinyuranyo bishyirwa kuri konti yawe kuri buri bwishyu bw’inyandiko z'umwenda ugenzura; Rozine igumana 75% bisigaye.",
+        "Inyandiko z'umwenda zatanzwe mbere ya 14 Ukuboza 2026 zirimo ikinyuranyo: ubucuruzi bwishyura igipimo cyabwo, abashoramari bakabona 2% munsi yacyo, urugero 14.5% na 12.5%. 25% by’icyo kinyuranyo bishyirwa kuri konti yawe kuri buri bwishyu bw’inyandiko z'umwenda ugenzura; Rozine igumana 75% bisigaye. Izatanzwe nyuma yaho nta kinyuranyo zifite, bityo igihembo cyawe kuri zo kiva ku mugabane wawe w'amafaranga ya serivisi.",
     'auditor.academy.lesson.earnings.topic2.q':
         'Umugabane wawe wa 25% w’ikinyuranyo ushyirwa kuri konti ryari?',
     'auditor.academy.lesson.earnings.topic2.option1':

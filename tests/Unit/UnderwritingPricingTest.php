@@ -8,25 +8,27 @@ use App\Domain\Underwriting\LoanSchedule;
 use App\Domain\Underwriting\UnderwritingViolation;
 use Brick\Math\BigRational;
 
-it('prices every BRS v4.1 label and term from the UW-R05 table with a fixed 2-point spread', function (string $band, string $label, array $business, array $investor): void {
+it('prices every label and term from the UW-R05 table with no spread: the business pays what investors earn (CMA sandbox)', function (string $band, string $label, array $rates): void {
     foreach ([3, 4, 5, 6] as $position => $tenor) {
         $result = (new FlatReturnPricing)->calculate($band, $tenor);
-        expect($result['policy_version'])->toBe('brs-4.1-uw-r05')
+        expect($result['policy_version'])->toBe('cma-2026-12-uw-no-spread')
             ->and($result['label'])->toBe($label)->and($result['band'])->toBe($band)
-            ->and($result['percent'])->toBe($business[$position])
-            ->and($result['investor_percent'])->toBe($investor[$position])
-            ->and($result['spread_percent'])->toBe('2.0');
+            ->and($result['percent'])->toBe($rates[$position])
+            ->and($result['investor_percent'])->toBe($rates[$position])
+            ->and($result['spread_percent'])->toBe('0.0');
     }
+    expect(FlatReturnPricing::MINIMUM_RETURN_PERCENT)->toBe('11.0')->and(FlatReturnPricing::MAXIMUM_RETURN_PERCENT)->toBe('14.0')
+        ->and(FlatReturnPricing::SPREAD_PERCENTAGE_POINTS)->toBe(0);
 })->with([
-    ['Strong', 'Strong', ['13.0', '13.5', '14.0', '14.5'], ['11.0', '11.5', '12.0', '12.5']],
-    ['Stable', 'Stable', ['13.5', '14.0', '14.5', '15.0'], ['11.5', '12.0', '12.5', '13.0']],
-    ['Weak', 'Distressed', ['14.5', '15.0', '15.5', '16.0'], ['12.5', '13.0', '13.5', '14.0']],
-    ['Distressed', 'Distressed', ['14.5', '15.0', '15.5', '16.0'], ['12.5', '13.0', '13.5', '14.0']],
+    ['Strong', 'Strong', ['11.0', '11.5', '12.0', '12.5']],
+    ['Stable', 'Stable', ['11.5', '12.0', '12.5', '13.0']],
+    ['Weak', 'Distressed', ['12.5', '13.0', '13.5', '14.0']],
+    ['Distressed', 'Distressed', ['12.5', '13.0', '13.5', '14.0']],
 ]);
 
 it('keeps the business and investor rates as exact fractions', function (): void {
     $result = (new FlatReturnPricing)->calculate('Strong', 6);
-    expect($result['fraction'])->toBe(['numerator' => '29', 'denominator' => '200'])
+    expect($result['fraction'])->toBe(['numerator' => '1', 'denominator' => '8'])
         ->and($result['investor_fraction'])->toBe(['numerator' => '1', 'denominator' => '8']);
 });
 
