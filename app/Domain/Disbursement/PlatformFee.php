@@ -15,6 +15,9 @@ use Brick\Math\RoundingMode;
  * A disbursement opened under the earlier 3% rule (BRS v2.0, `brs-2.0-fee-r01`) keeps its version and
  * replays at 3%. One opened while staff keep the platform fee switched off for the CMA sandbox
  * (`cma-sandbox-fee-waived`, 13 Dec 2026) carries no fee: the Business receives the whole principal.
+ * Once both founders change the fee or the Audit Partner's share (Erastus, 14 Dec 2026), a new
+ * disbursement carries `policy-fee-{fee bps}-{share bps}` and replays at exactly those rates, so a
+ * later change never touches one already opened.
  */
 final readonly class PlatformFee
 {
@@ -28,6 +31,9 @@ final readonly class PlatformFee
     public const int FEE_BPS = 200;
 
     public const int AUDIT_PARTNER_SHARE_BPS = 4000;
+
+    /** A version the founders' rates write: `policy-fee-{fee bps}-{Audit Partner share bps}`. */
+    private const string POLICY_PATTERN = '/^policy-fee-([1-9][0-9]{0,3})-([1-9][0-9]{0,3})$/D';
 
     /** The fee in basis points under each version a disbursement may carry. */
     private const array RATES = [self::VERSION => self::FEE_BPS, self::LEGACY_VERSION => 300, self::WAIVED_VERSION => 0];
@@ -46,12 +52,50 @@ final readonly class PlatformFee
         if (preg_match('/^[1-9][0-9]{0,14}$/D', $principal) !== 1) {
             throw new DisbursementViolation('PLATFORM_FEE_PRINCIPAL_INVALID');
         }
-        $rate = self::RATES[$version] ?? throw new DisbursementViolation('PLATFORM_FEE_VERSION_UNKNOWN');
+        [$rate, $shareRate] = self::rates($version);
         $gross = BigInteger::of($principal);
         $fee = $gross->multipliedBy($rate)->dividedBy(10000, RoundingMode::HalfUp);
-        $auditPartnerShare = $fee->multipliedBy(self::AUDIT_PARTNER_SHARE_BPS)->dividedBy(10000, RoundingMode::HalfUp);
+        $auditPartnerShare = $fee->multipliedBy($shareRate)->dividedBy(10000, RoundingMode::HalfUp);
 
         return new self($gross, $fee, $auditPartnerShare, $fee->minus($auditPartnerShare), $gross->minus($fee), $version);
+    }
+
+    /**
+     * The version a new disbursement carries under the rates in force: the BRS version while both
+     * rates are the BRS's, otherwise one that records the founders' rates.
+     */
+    public static function version(int $feeBps = self::FEE_BPS, int $auditPartnerShareBps = self::AUDIT_PARTNER_SHARE_BPS): string
+    {
+        if ($feeBps === self::FEE_BPS && $auditPartnerShareBps === self::AUDIT_PARTNER_SHARE_BPS) {
+            return self::VERSION;
+        }
+        $version = sprintf('policy-fee-%d-%d', $feeBps, $auditPartnerShareBps);
+        self::rates($version);
+
+        return $version;
+    }
+
+    /** Whether a disbursement may carry this version. */
+    public static function known(string $version): bool
+    {
+        return isset(self::RATES[$version]) || (preg_match(self::POLICY_PATTERN, $version, $rates) === 1);
+    }
+
+    /**
+     * The fee and the Audit Partner's share of it, in basis points, under a version.
+     *
+     * @return array{int, int}
+     */
+    public static function rates(string $version): array
+    {
+        if (isset(self::RATES[$version])) {
+            return [self::RATES[$version], self::AUDIT_PARTNER_SHARE_BPS];
+        }
+        if (preg_match(self::POLICY_PATTERN, $version, $rates) !== 1) {
+            throw new DisbursementViolation('PLATFORM_FEE_VERSION_UNKNOWN');
+        }
+
+        return [(int) $rates[1], (int) $rates[2]];
     }
 
     /** @return array{principal: string, fee: string, audit_partner_share: string, rozine_share: string, payout: string, version: string} */

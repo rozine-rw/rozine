@@ -476,7 +476,10 @@ export type PolicySettingKey =
     | 'withdrawal_max'
     | 'resale_listing_days'
     | 'resale_reservation_minutes'
-    | 'cpa_weekly_limit';
+    | 'cpa_weekly_limit'
+    | 'platform_fee'
+    | 'cpa_share'
+    | 'resale_fee';
 
 /** A proposed new value for a changeable policy, and where the founders' decision stands. */
 export type PolicyChange = {
@@ -498,7 +501,8 @@ export type PolicyChange = {
 
 /**
  * A policy the console can change once both founders approve (26 Nov 2026; every number the engine
- * enforces since 14 Dec 2026). A `ratio` is kept in hundredths: 150 is 1.50×.
+ * enforces since 14 Dec 2026). A `ratio` is kept in hundredths: 150 is 1.50×. A `bps` rate is kept
+ * in basis points: 250 is 2.5%.
  */
 export type PolicySetting = {
     key: PolicySettingKey;
@@ -506,6 +510,7 @@ export type PolicySetting = {
     tab: string;
     unit:
         | 'percent'
+        | 'bps'
         | 'rwf'
         | 'day'
         | 'count'

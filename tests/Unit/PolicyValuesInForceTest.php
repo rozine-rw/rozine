@@ -2,8 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Domain\Disbursement\DisbursementViolation;
+use App\Domain\Disbursement\PlatformFee;
 use App\Domain\Identity\Complaint;
 use App\Domain\Operations\PolicyChange;
+use App\Domain\Secondary\SecondaryTerms;
+use App\Domain\Secondary\SettlementQuote;
 use App\Domain\Underwriting\LoanCapacity;
 use App\Domain\Wallet\WalletMoney;
 use App\Domain\Wallet\WithdrawalTerms;
@@ -35,4 +39,23 @@ it('runs the engine on the values passed in, the BRS values by default', functio
         ->and($terms->boundsError(WalletMoney::of('3000001'), WalletMoney::of('10000000')))->toBe('Withdraw at most RWF 3000000.')
         ->and((new LoanCapacity)->targetCoverage())->toBe('3/2')
         ->and(LoanCapacity::coverage(175))->toBe('175/100');
+});
+
+it('records the founders\' fee rates in the version a raise or a listing keeps, and replays exactly those rates from it', function (): void {
+    expect(PlatformFee::version())->toBe(PlatformFee::VERSION)
+        ->and(PlatformFee::version(250, 5000))->toBe('policy-fee-250-5000')
+        ->and(PlatformFee::of('12000000', 'policy-fee-250-5000')->toArray())->toBe(['principal' => '12000000', 'fee' => '300000',
+            'audit_partner_share' => '150000', 'rozine_share' => '150000', 'payout' => '11700000', 'version' => 'policy-fee-250-5000'])
+        ->and(PlatformFee::rates(PlatformFee::LEGACY_VERSION))->toBe([300, 4000])
+        ->and(PlatformFee::known('policy-fee-250-5000'))->toBeTrue()
+        ->and(PlatformFee::known('policy-fee-0-5000'))->toBeFalse()
+        ->and(PlatformFee::known(PlatformFee::WAIVED_VERSION))->toBeTrue()
+        ->and(fn () => PlatformFee::of('12000000', 'policy-fee-250-10000'))->toThrow(DisbursementViolation::class, 'PLATFORM_FEE_VERSION_UNKNOWN')
+        ->and(SecondaryTerms::version())->toBe(SecondaryTerms::VERSION)
+        ->and(SecondaryTerms::version(300))->toBe('SEC-R/2026-10;fee-300')
+        ->and(SecondaryTerms::sellerFeeBps('SEC-R/2026-10;fee-0'))->toBe(0)
+        ->and(SecondaryTerms::sellerFeeBps(SecondaryTerms::VERSION))->toBe(200)
+        ->and(SettlementQuote::of('4', '2700', 'SEC-R/2026-10;fee-300')->toArray())->toMatchArray(['seller_fee' => '324', 'seller_receives' => '10476',
+            'terms_version' => 'SEC-R/2026-10;fee-300'])
+        ->and(SettlementQuote::of('4', '2700')->toArray())->toMatchArray(['seller_fee' => '216', 'terms_version' => SecondaryTerms::VERSION]);
 });

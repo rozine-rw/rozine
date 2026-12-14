@@ -140,17 +140,18 @@ final readonly class SecondaryListing
     /**
      * Settles one open reservation in one step, returning the listing that remains and what the
      * settlement moves. A lapsed reservation can no longer settle, and nor can one whose price a
-     * payout has since put above the note's current cap.
+     * payout has since put above the note's current cap. The seller fee is the one the listing's
+     * terms version recorded when it opened.
      *
      * @return array{listing: self, quote: SettlementQuote}
      */
-    public function settle(string $reservationId, BigInteger $cap, TradingWindow $window, DateTimeImmutable $at): array
+    public function settle(string $reservationId, BigInteger $cap, TradingWindow $window, DateTimeImmutable $at, string $termsVersion = SecondaryTerms::VERSION): array
     {
         $current = $this->at($at);
         $reservation = $current->reservation($reservationId) ?? throw new SecondaryViolation('RESERVATION_NOT_OPEN');
         $window->requireOpen($at);
         PriceCap::requireWithin($current->price, $cap);
-        $quote = SettlementQuote::of($reservation['units'], $current->price);
+        $quote = SettlementQuote::of($reservation['units'], $current->price, $termsVersion);
         $remaining = BigInteger::of($current->remainingUnits)->minus($quote->units);
         $others = array_values(array_filter($current->reservations, fn (array $open): bool => $open['id'] !== $reservationId));
 
