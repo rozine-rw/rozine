@@ -119,7 +119,7 @@ class StaffSectionController extends Controller
                         'action' => ['url' => route('staff.platform.feature', [], false), 'method' => 'post']]] : []),
             'engine' => match (true) {
                 ! $underwriter => [],
-                $section === 'engines' => EngineSettings::engines(),
+                $section === 'engines' => EngineSettings::engines($policies->values()),
                 $section === 'ratings' => EngineSettings::scorecard(),
                 default => [],
             }]);

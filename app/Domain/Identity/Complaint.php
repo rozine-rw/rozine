@@ -58,11 +58,15 @@ final class Complaint
         return 'CMP-'.strtoupper(substr($id, -8));
     }
 
-    /** @return array{acknowledge_by: DateTimeImmutable, resolve_by: DateTimeImmutable} */
-    public static function clocks(DateTimeImmutable $openedAt): array
+    /**
+     * The deadlines a complaint opened now is held to, under the hours in force on the Policies page.
+     *
+     * @return array{acknowledge_by: DateTimeImmutable, resolve_by: DateTimeImmutable}
+     */
+    public static function clocks(DateTimeImmutable $openedAt, int $acknowledgeHours = self::ACKNOWLEDGE_HOURS, int $resolveHours = self::RESOLVE_HOURS): array
     {
-        return ['acknowledge_by' => $openedAt->modify('+'.self::ACKNOWLEDGE_HOURS.' hours'),
-            'resolve_by' => $openedAt->modify('+'.self::RESOLVE_HOURS.' hours')];
+        return ['acknowledge_by' => $openedAt->modify('+'.$acknowledgeHours.' hours'),
+            'resolve_by' => $openedAt->modify('+'.$resolveHours.' hours')];
     }
 
     /**

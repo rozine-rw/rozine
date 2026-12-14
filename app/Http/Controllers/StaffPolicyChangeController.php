@@ -23,6 +23,7 @@ class StaffPolicyChangeController extends Controller
         'POLICY_CHANGE_PENDING' => 'A change to this policy is already waiting for the founders. Decide that one first.',
         'POLICY_CHANGE_CLOSED' => 'This change was already decided.',
         'POLICY_CHANGE_NOT_FOUND' => 'This change no longer exists.',
+        'POLICY_VALUE_CONFLICT' => 'Another change since this one was proposed means it can no longer apply (for example, a smallest value would pass its largest). Refuse it and propose again.',
         'POLICY_ALREADY_DECIDED' => 'You already decided this change. The other founder decides next.',
         'STAFF_PERMISSION_REQUIRED' => 'Your role cannot do this.',
         'IDEMPOTENCY_CONFLICT' => 'That request was already used for different details. Try again.',

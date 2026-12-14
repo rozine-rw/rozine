@@ -855,10 +855,13 @@ describe('Policies the founders approve', () => {
         overrides: Partial<PolicySetting> = {},
     ): PolicySetting => ({
         key: 'investor_cap_percent',
+        tab: 'investor',
         unit: 'percent',
         value: 10,
         min: 1,
         max: 100,
+        step: 1,
+        impact: null,
         revision: 1,
         updated_at: '2026-11-26T06:00:00+00:00',
         pending: null,
@@ -918,6 +921,7 @@ describe('Policies the founders approve', () => {
             }),
             setting({
                 key: 'sandbox_investors',
+                tab: 'limits',
                 unit: 'count',
                 value: 10000,
                 max: 10000,
@@ -968,7 +972,7 @@ describe('Policies the founders approve', () => {
         expect(panel).toHaveTextContent('10%');
         expect(panel).toHaveTextContent('RWF 30,000,000');
         expect(panel).toHaveTextContent('Day 25');
-        expect(panel).toHaveTextContent('changes.10,000Propose change');
+        expect(panel).toHaveTextContent('is removed.10,000Propose change');
         expect(panel).toHaveTextContent('Waiting · 1 of 2 approvals');
         expect(panel).toHaveTextContent('25% → 30%, proposed by Erastus Kirui');
         expect(panel).toHaveTextContent('Approved by Erastus Kirui');
@@ -983,6 +987,102 @@ describe('Policies the founders approve', () => {
         expect(
             screen.getAllByRole('button', { name: 'Propose change' }),
         ).toHaveLength(4);
+    });
+
+    it('lists every engine value under its group, with what a change affects, and takes a coverage as it reads', () => {
+        render(
+            <AdminPendingSection
+                {...props({
+                    section: 'policies',
+                    policy_changes: board({
+                        settings: [
+                            setting({
+                                key: 'target_dscr',
+                                tab: 'underwriting',
+                                unit: 'ratio',
+                                value: 150,
+                                min: 100,
+                                max: 300,
+                            }),
+                            setting({
+                                key: 'min_principal',
+                                tab: 'underwriting',
+                                unit: 'rwf',
+                                value: 3000000,
+                                min: 1000000,
+                                max: 1000000000,
+                                step: 5000,
+                            }),
+                            setting({
+                                key: 'sandbox_businesses',
+                                tab: 'elsewhere',
+                                unit: 'count',
+                                value: 100,
+                                max: 100,
+                            }),
+                            setting({
+                                key: 'complaint_resolve',
+                                tab: 'penalties',
+                                unit: 'hours',
+                                value: 48,
+                                max: 720,
+                                impact: 3,
+                            }),
+                        ],
+                        history: [],
+                    }),
+                })}
+            />,
+        );
+        const panel = screen.getByRole('region', {
+            name: 'Policies the founders approve',
+        });
+
+        expect(panel).toHaveTextContent('1.50×');
+        expect(panel).toHaveTextContent('48 hours');
+        expect(panel).toHaveTextContent(
+            'Open complaints now: 3. They keep their deadlines.',
+        );
+        // A value in no listed group still shows, last and without a heading.
+        expect(
+            within(panel)
+                .getAllByRole('heading', { level: 3 })
+                .map((heading) => heading.textContent),
+        ).toEqual(['Underwriting', 'Compliance & penalties']);
+        expect(panel).toHaveTextContent(
+            'No business already active is removed.',
+        );
+
+        fireEvent.click(
+            screen.getAllByRole('button', { name: 'Propose change' })[1],
+        );
+        const principal = screen.getByLabelText(
+            'From RWF 1,000,000 to RWF 1,000,000,000 · In steps of 5,000',
+        );
+        fireEvent.change(principal, { target: { value: '3,002,000' } });
+        expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+        fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+        fireEvent.click(
+            screen.getAllByRole('button', { name: 'Propose change' })[0],
+        );
+        const coverage = screen.getByLabelText('From 1.00× to 3.00×');
+        expect(coverage).toHaveValue('1.50');
+        fireEvent.change(coverage, { target: { value: '1.75' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+        const stage = screen.getByRole('form', {
+            name: /from 1\.50× to 1\.75×\?$/u,
+        });
+        fireEvent.change(within(stage).getByRole('textbox'), {
+            target: { value: 'More headroom for steady businesses.' },
+        });
+        fireEvent.click(
+            within(stage).getByRole('button', { name: 'Propose change' }),
+        );
+
+        expect(inertia.posts[0]?.data).toEqual(
+            expect.objectContaining({ key: 'target_dscr', value: '175' }),
+        );
     });
 
     it('proposes a new value in range with a reason, and refuses one out of range', () => {

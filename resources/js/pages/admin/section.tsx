@@ -13,7 +13,10 @@ import {
     PlatformPauses,
 } from '@/components/admin/platform-pauses';
 import { PolicyChanges } from '@/components/admin/policy-changes';
-import { SECTION_DESIGNS } from '@/components/admin/section-designs';
+import {
+    POLICY_TABS,
+    SECTION_DESIGNS,
+} from '@/components/admin/section-designs';
 import type {
     DesignBlock,
     FINANCE_GROUPS,
@@ -149,6 +152,7 @@ function DesignedSection(props: AdminPendingSectionProps) {
                     <PolicyChanges
                         board={props.policy_changes}
                         viewer={props.viewer}
+                        groups={POLICY_TABS}
                     />
                 )}
                 {design.tabs !== undefined && (
@@ -398,8 +402,18 @@ function rowsOf(
     t: ReturnType<typeof useTranslation>['t'],
 ): BlockRow[] {
     if (props.section === 'policies') {
+        /* A value the founders may change is listed, with its change, in the card above the tables. */
+        const changeable = new Set<string>(
+            (props.policy_changes?.settings ?? []).map(
+                (setting) => setting.key,
+            ),
+        );
+
         return (props.rules ?? [])
-            .filter((rule: PolicyRule) => rule.tab === block.tab)
+            .filter(
+                (rule: PolicyRule) =>
+                    rule.tab === block.tab && !changeable.has(rule.key),
+            )
             .map((rule) => ({
                 key: rule.key,
                 hint: t(`admin.policy.hint.${rule.key}`),

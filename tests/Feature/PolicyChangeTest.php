@@ -5,7 +5,12 @@ declare(strict_types=1);
 use App\Application\Operations\ChangePlatformPolicies;
 use App\Application\Operations\Contracts\PolicySettings;
 use App\Application\Primary\GetInvestorCheckout;
+use App\Domain\Auditor\AccreditationProfile;
+use App\Domain\Identity\InvestorVerificationCase;
+use App\Domain\Operations\CommandRejection;
 use App\Domain\Operations\PolicyChange;
+use App\Domain\Underwriting\ApplicationUnderwriting;
+use App\Domain\Underwriting\LoanCapacity;
 use App\Models\Party;
 use App\Models\User;
 use Illuminate\Support\Collection;
@@ -13,6 +18,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\StaffFixture;
+use Tests\TestCase;
 
 beforeEach(function (): void {
     $this->withoutVite();
@@ -44,7 +50,7 @@ test('the Policies page shows the changeable settings in force, and only founder
     $this->actingAs(policyStaff(['analyst']))->get('/admin/policies')->assertOk()
         ->assertInertia(fn (Assert $page) => $page->component('admin/section')
             ->where('policy_changes.settings.0', fn (Collection $setting): bool => $setting->except('updated_at')->all() === ['key' => 'investor_cap_percent',
-                'unit' => 'percent', 'value' => 10, 'min' => 1, 'max' => 100, 'revision' => 1, 'pending' => null])
+                'tab' => 'investor', 'unit' => 'percent', 'value' => 10, 'min' => 1, 'max' => 100, 'step' => 1, 'revision' => 1, 'impact' => null, 'pending' => null])
             ->where('policy_changes.settings.1.value', 25)->where('policy_changes.settings.2.value', 30000000)->where('policy_changes.settings.3.value', 25)
             ->where('policy_changes.propose', null)->where('policy_changes.can_approve', false)->where('policy_changes.approvals_needed', 2)
             ->where('policy_changes.history', []));
@@ -180,4 +186,72 @@ test('the sandbox limits are versioned settings the founders may lower but never
     $this->actingAs($robert)->get('/admin/app-control')->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('sandbox.1.key', 'investors')->where('sandbox.1.cap', '5000')
             ->where('sandbox.0.cap', '100')->where('sandbox.2.cap', '5000000000'));
+});
+
+/** Both founders approve a change to one setting, so its new value is in force. */
+function applyPolicy(TestCase $test, string $key, string $value): void
+{
+    $first = policyStaff(['superadmin', 'founder']);
+    $test->actingAs($first)->post('/admin/policies/changes', proposal($key, $value))->assertSessionHasNoErrors();
+    $change = (string) DB::table('policy_changes')->where('setting_key', $key)->where('status', 'pending')->value('id');
+    $test->actingAs($first)->post("/admin/policies/changes/{$change}/approve", decision())->assertSessionHasNoErrors();
+    $test->actingAs(policyStaff(['founder']))->post("/admin/policies/changes/{$change}/approve", decision())->assertSessionHasNoErrors();
+}
+
+test('every number the engine enforces is a founder-approved setting, listed with its group and what a change leaves alone (Erastus, 14 Dec 2026)', function (): void {
+    $this->actingAs(policyStaff(['founder']))->get('/admin/policies')->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('policy_changes.settings', fn (Collection $settings): bool => $settings->pluck('key')->all() === array_keys(PolicyChange::SETTINGS))
+            ->where('policy_changes.settings', fn (Collection $settings): bool => $settings->firstWhere('key', 'target_dscr')['unit'] === 'ratio'
+                && $settings->firstWhere('key', 'target_dscr')['value'] === 150 && $settings->firstWhere('key', 'min_principal')['step'] === 5000
+                && $settings->firstWhere('key', 'complaint_resolve')['tab'] === 'penalties' && $settings->firstWhere('key', 'complaint_resolve')['impact'] === 0
+                && $settings->firstWhere('key', 'cpa_weekly_limit')['impact'] === 0 && $settings->firstWhere('key', 'withdrawal_max')['impact'] === null)
+            ->where('rules', fn (Collection $rules): bool => $rules->firstWhere('key', 'target_dscr')['value'] === '1.50×'
+                && $rules->firstWhere('key', 'withdrawal_max')['value'] === 'RWF 2,000,000'));
+});
+
+test('once both founders approve, the engine runs on the new value, and the Policies page and Engines read it', function (): void {
+    applyPolicy($this, 'target_dscr', '175');
+    applyPolicy($this, 'min_principal', '5,000,000');
+    applyPolicy($this, 'revenue_cap', '30');
+    applyPolicy($this, 'minimum_age', '21');
+    applyPolicy($this, 'complaint_resolve', '72');
+    applyPolicy($this, 'withdrawal_max', '3,000,000');
+    applyPolicy($this, 'cpa_weekly_limit', '6');
+
+    $underwriting = app(ApplicationUnderwriting::class);
+    expect($underwriting->policy())->toBe(['target_coverage' => '175/100', 'min_principal' => 5000000, 'max_principal' => 100000000, 'revenue_cap_percent' => 30])
+        ->and(app(LoanCapacity::class)->minimumPrincipal())->toBe(5000000)
+        ->and(app(AccreditationProfile::class)->empty()['max_jobs_per_week'])->toBe(6)
+        ->and(app(InvestorVerificationCase::class)->save(app(InvestorVerificationCase::class)->empty(), 'draft', 'personal',
+            ['date_of_birth' => now()->subYears(22)->format('d/m/Y')], now()->toDateTimeImmutable())['date_of_birth'])->not->toBe('');
+
+    $refusal = null;
+    try {
+        app(InvestorVerificationCase::class)->save(app(InvestorVerificationCase::class)->empty(), 'draft', 'personal',
+            ['date_of_birth' => now()->subYears(20)->format('d/m/Y')], now()->toDateTimeImmutable());
+    } catch (CommandRejection $rejection) {
+        $refusal = $rejection;
+    }
+    expect($refusal?->fieldErrors)->toBe(['date_of_birth' => ['You must be at least 21 to invest.']]);
+
+    $this->actingAs(policyStaff(['founder']))->get('/admin/policies')->assertInertia(fn (Assert $page) => $page
+        ->where('rules', fn (Collection $rules): bool => $rules->firstWhere('key', 'target_dscr')['value'] === '1.75×'
+            && $rules->firstWhere('key', 'min_principal')['value'] === 'RWF 5,000,000' && $rules->firstWhere('key', 'revenue_cap')['value'] === '30%'
+            && $rules->firstWhere('key', 'minimum_age')['value'] === '21' && $rules->firstWhere('key', 'complaint_resolve')['value'] === '72 h'
+            && $rules->firstWhere('key', 'withdrawal_max')['value'] === 'RWF 3,000,000' && str_starts_with($rules->firstWhere('key', 'cpa_weekly_limit')['value'], '6 ')));
+});
+
+test('a change whose pair moved since it was proposed is refused at its last approval, and the value in force stays', function (): void {
+    $erastus = policyStaff(['superadmin', 'founder']);
+    $robert = policyStaff(['founder']);
+    $this->actingAs($erastus)->post('/admin/policies/changes', proposal('withdrawal_max', '1,000,000'))->assertSessionHasNoErrors();
+    $waiting = (string) DB::table('policy_changes')->value('id');
+    applyPolicy($this, 'withdrawal_min', '1,500,000');
+
+    $this->actingAs($erastus)->post("/admin/policies/changes/{$waiting}/approve", decision())->assertSessionHasNoErrors();
+    $this->actingAs($robert)->post("/admin/policies/changes/{$waiting}/approve", decision())->assertSessionHasErrors('form');
+
+    expect(app(PolicySettings::class)->value('withdrawal_max'))->toBe(2000000)
+        ->and(DB::table('policy_changes')->where('id', $waiting)->value('status'))->toBe('pending');
 });

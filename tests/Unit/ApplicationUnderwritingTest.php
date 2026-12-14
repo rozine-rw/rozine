@@ -119,3 +119,19 @@ it('rejects invalid original or accepted monetary terms', function (string $fiel
     ['accepted_principal', '5000001', 'INVALID_ACCEPTED_PRINCIPAL'],
     ['accepted_principal', '12000000', 'INVALID_ACCEPTED_PRINCIPAL'],
 ]);
+
+it('keeps the policy values a quote was sized under, and sizes again under them after the founders change them (Erastus, 14 Dec 2026)', function (): void {
+    $inputs = UnderwritingEvidenceFixture::application();
+    $result = applicationCalculator()->evaluate($inputs);
+    $stricter = ApplicationUnderwriting::under(['target_coverage' => '200/100', 'min_principal' => 3000000, 'max_principal' => 100000000, 'revenue_cap_percent' => 35]);
+
+    expect($result['policy'])->toBe(['target_coverage' => LoanCapacity::TARGET_COVERAGE, 'min_principal' => LoanCapacity::MINIMUM_PRINCIPAL,
+        'max_principal' => LoanCapacity::MAXIMUM_PRINCIPAL, 'revenue_cap_percent' => 35])
+        // A quote made before the values were kept was sized under the BRS values, which `under([])` restores.
+        ->and(ApplicationUnderwriting::under([])->evaluate($inputs))->toBe($result)
+        ->and(ApplicationUnderwriting::under($result['policy'])->evaluate($inputs))->toBe($result)
+        ->and($stricter->evaluate($inputs)['policy']['target_coverage'])->toBe('200/100')
+        ->and((int) $stricter->evaluate($inputs)['maximum_capacity']['offer']['principal']['amount'])->toBeLessThan(10480000)
+        ->and(ApplicationUnderwriting::under(['min_principal' => 11000000])->evaluate($inputs)['code'])->toBe('CAPACITY_BELOW_MINIMUM')
+        ->and(fn () => ApplicationUnderwriting::under(['min_principal' => 13000000])->evaluate($inputs))->toThrow(UnderwritingViolation::class, 'INVALID_LOAN_TERMS');
+});

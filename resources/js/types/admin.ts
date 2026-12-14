@@ -464,7 +464,19 @@ export type PolicySettingKey =
     | 'raise_open_percent'
     | 'sandbox_businesses'
     | 'sandbox_investors'
-    | 'sandbox_principal';
+    | 'sandbox_principal'
+    | 'target_dscr'
+    | 'min_principal'
+    | 'max_principal'
+    | 'revenue_cap'
+    | 'minimum_age'
+    | 'complaint_acknowledge'
+    | 'complaint_resolve'
+    | 'withdrawal_min'
+    | 'withdrawal_max'
+    | 'resale_listing_days'
+    | 'resale_reservation_minutes'
+    | 'cpa_weekly_limit';
 
 /** A proposed new value for a changeable policy, and where the founders' decision stands. */
 export type PolicyChange = {
@@ -484,13 +496,31 @@ export type PolicyChange = {
     reject?: RouteAction | null;
 };
 
-/** A policy the console can change once both founders approve (26 Nov 2026). */
+/**
+ * A policy the console can change once both founders approve (26 Nov 2026; every number the engine
+ * enforces since 14 Dec 2026). A `ratio` is kept in hundredths: 150 is 1.50×.
+ */
 export type PolicySetting = {
     key: PolicySettingKey;
-    unit: 'percent' | 'rwf' | 'day' | 'count';
+    /** The Policies group it is listed under. */
+    tab: string;
+    unit:
+        | 'percent'
+        | 'rwf'
+        | 'day'
+        | 'count'
+        | 'ratio'
+        | 'years'
+        | 'hours'
+        | 'days'
+        | 'minutes';
     value: number;
     min: number;
     max: number;
+    /** A new value must be a whole multiple of this. */
+    step: number;
+    /** How many records already made keep their value, where the setting's records carry it. */
+    impact: number | null;
     revision: number;
     updated_at: string;
     pending: PolicyChange | null;

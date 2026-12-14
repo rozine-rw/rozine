@@ -3261,6 +3261,63 @@ const rw: Catalog = {
     'admin.policy_changes.next': 'Komeza',
     'admin.policy_changes.cancel': 'Reka',
     'admin.policy_changes.day': 'Umunsi wa {day}',
+    'admin.policy_changes.unit.years': {
+        one: 'Umwaka {count}',
+        other: 'Imyaka {count}',
+    },
+    'admin.policy_changes.unit.hours': {
+        one: 'Isaha {count}',
+        other: 'Amasaha {count}',
+    },
+    'admin.policy_changes.unit.days': {
+        one: 'Umunsi {count}',
+        other: 'Iminsi {count}',
+    },
+    'admin.policy_changes.unit.minutes': {
+        one: 'Umunota {count}',
+        other: 'Iminota {count}',
+    },
+    'admin.policy_changes.step': 'Ku ntambwe za {step}',
+    'admin.policy.affects.investor_cap_percent':
+        'Bikurikizwa ku bigurwa no gushora byikora guhera ubu. Imigabane abashoramari basanganywe iragumaho.',
+    'admin.policy.affects.institution_cap_percent':
+        'Bikurikizwa ku bigurwa n’ibigo guhera ubu. Imigabane basanganywe iragumaho.',
+    'admin.policy.affects.institution_min_commitment':
+        'Bikurikizwa ku bigo bisaba cyangwa bihindura ubwitange guhera ubu. Ubwitange bwari busanzweho bugumana amafaranga yabwo.',
+    'admin.policy.affects.institution_reminder_day':
+        'Bikurikizwa ku bibutsa bikurikira. Ibyibutsa byoherejwe ntibihinduka.',
+    'admin.policy.affects.raise_open_percent':
+        'Bikurikizwa ku bukusanyirizo butarafungurwa. Ubwafunguwe bukomeza gufunguye.',
+    'admin.policy.affects.sandbox_businesses':
+        'Bikurikizwa ku byemezo guhera ubu. Nta bucuruzi busanzwe bukora bukurwamo.',
+    'admin.policy.affects.sandbox_investors':
+        'Bikurikizwa ku byemezo by’umwirondoro guhera ubu. Nta mushoramari wemejwe ukurwamo.',
+    'admin.policy.affects.sandbox_principal':
+        'Bikurikizwa ku bukusanyirizo bufungurwa guhera ubu. Impapuro zamaze gukusanywa zigumana igishoro cyazo.',
+    'admin.policy.affects.target_dscr':
+        'Bigena ingano y’ibitekerezo bishya. Ibyamaze gukorwa, ibyasinywe n’impapuro zikora bigumana ubwishingizi byagenweho.',
+    'admin.policy.affects.min_principal':
+        'Bikurikizwa ku bitekerezo bishya. Ibyamaze gukorwa n’impapuro zikora bigumana imbibi byagenweho.',
+    'admin.policy.affects.max_principal':
+        'Bikurikizwa ku bitekerezo bishya no ku nguzanyo nini ubucuruzi bumwe bwemerewe. Ibyamaze gukorwa n’impapuro zikora bigumana ibyabyo.',
+    'admin.policy.affects.revenue_cap':
+        'Bikurikizwa ku bitekerezo bishya. Ibyamaze gukorwa n’impapuro zikora bigumana igipimo byagenweho.',
+    'admin.policy.affects.minimum_age':
+        'Bikurikizwa ku igenzura ry’umwirondoro ritanzwe guhera ubu. Abashoramari bemejwe bakomeza kwemezwa.',
+    'admin.policy.affects.complaint_acknowledge':
+        'Bikurikizwa ku bibazo bitanzwe guhera ubu. Ibibazo bifunguye ubu: {count}. Bigumana igihe ntarengwa cyabyo.',
+    'admin.policy.affects.complaint_resolve':
+        'Bikurikizwa ku bibazo bitanzwe guhera ubu. Ibibazo bifunguye ubu: {count}. Bigumana igihe ntarengwa cyabyo.',
+    'admin.policy.affects.withdrawal_min':
+        'Bikurikizwa ku bikurwa bisabwe guhera ubu. Buri kubikuza kwabaye kugumana imbibi kwakozweho.',
+    'admin.policy.affects.withdrawal_max':
+        'Bikurikizwa ku bikurwa bisabwe guhera ubu. Buri kubikuza kwabaye kugumana imbibi kwakozweho.',
+    'admin.policy.affects.resale_listing_days':
+        'Bikurikizwa ku bicuruzwa byongera kugurishwa bishyizweho guhera ubu. Ibifunguye ubu: {count}. Bigumana igihe birangirira.',
+    'admin.policy.affects.resale_reservation_minutes':
+        'Bikurikizwa ku bifatwa guhera ubu. Ibisanzwe bifashwe bigumana igihe birangirira.',
+    'admin.policy.affects.cpa_weekly_limit':
+        'Bikurikizwa ku bafatanyabikorwa b’igenzura binjira guhera ubu. Abasanzwe: {count}. Bagumana imbibi zabo.',
     'admin.policy_changes.history': 'Ibyemezo biheruka',
     'admin.policy_changes.history_row': '{name}: {from} → {to} · {by}',
     'admin.policy_changes.status.applied': 'Birakurikizwa',

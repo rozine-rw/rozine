@@ -13,6 +13,7 @@ use App\Application\Operations\Contracts\ChangeFeed;
 use App\Application\Operations\Contracts\OperationJournal;
 use App\Application\Operations\Contracts\OperationRecords;
 use App\Application\Operations\Contracts\PlatformPauses;
+use App\Application\Operations\Contracts\PolicySettings;
 use App\Application\Primary\Contracts\PrimaryPurchaseIndex;
 use App\Application\Wallet\Contracts\DepositProvider;
 use App\Application\Wallet\Contracts\WalletStore;
@@ -80,7 +81,7 @@ final class EloquentWalletStore implements WalletStore
         private DepositProvider $provider, private SyntheticWalletGuard $guard, private ChangeFeed $changes, private SyntheticDepositAdmission $admission,
         private PartyNotices $notices, private PrimaryPurchaseIndex $purchases, private OperationRecords $operations,
         private WithdrawalProvider $payouts, private CampaignTitles $titles, private AccountFreezes $freezes,
-        private PlatformPauses $pauses) {}
+        private PlatformPauses $pauses, private PolicySettings $policies) {}
 
     /**
      * @param  array{currency: string, amount: string}  $amount
@@ -155,7 +156,7 @@ final class EloquentWalletStore implements WalletStore
                     'minimum' => $policy['terms']->minimum?->money(), 'maximum' => $policy['terms']->maximum?->money()],
                     'methods' => $methods->map(fn (InvestorFundingMethod $method): array => $this->method($method))->values()->all(), 'picks' => [],
                     'quote' => $this->quote($policy, $methods->isNotEmpty(), $kind, $query['amount'] ?? null),
-                    'withdrawal' => $terms === null ? null : ['version' => WithdrawalTerms::VERSION, 'minimum' => $terms->minimum()->money(),
+                    'withdrawal' => $terms === null ? null : ['version' => $terms->version(), 'minimum' => $terms->minimum()->money(),
                         'maximum' => $terms->maximum()->money(), 'charge' => $terms->providerCharge->money(), 'source' => $source,
                         'quote' => $kind === 'withdraw' ? $this->withdrawalQuote($terms, $wallet, $methods->isNotEmpty(), $query['amount'] ?? null, self::bucketOf($source)) : null]],
                 'holds' => $this->purchases->activeHolds($partyId), 'deposits' => $deposits,
@@ -657,7 +658,7 @@ final class EloquentWalletStore implements WalletStore
                         $this->changes->record(ChangeScope::party($partyId), 'wallet', $wallet->id);
 
                         return new OperationResult('WITHDRAWAL_RECORDED', [...$data, 'withdrawal_id' => $withdrawal->id,
-                            'receipt' => $this->withdrawalReceipt($withdrawal)], 1, policyVersion: WithdrawalTerms::VERSION);
+                            'receipt' => $this->withdrawalReceipt($withdrawal)], 1, policyVersion: $terms->version());
                     });
             });
     }
@@ -843,7 +844,8 @@ final class EloquentWalletStore implements WalletStore
      */
     private function withdrawalTerms(): ?WithdrawalTerms
     {
-        return $this->guard->allowed() ? new WithdrawalTerms(WalletMoney::of($this->payouts->charge())) : null;
+        return $this->guard->allowed() ? new WithdrawalTerms(WalletMoney::of($this->payouts->charge()),
+            (string) $this->policies->value('withdrawal_min'), (string) $this->policies->value('withdrawal_max')) : null;
     }
 
     /** Whether a staff freeze (#812) or any current case's recorded scope covers withdrawals. The 11.4 hold always does. */
@@ -880,14 +882,14 @@ final class EloquentWalletStore implements WalletStore
         $withdrawal->id = strtolower((string) Str::ulid());
         $recordedAt = now('UTC')->toImmutable()->startOfSecond();
         $payload = ['withdrawal_id' => $withdrawal->id, 'wallet_id' => $wallet->id, 'party_id' => $wallet->party_id, 'operation_id' => $operationId,
-            'request_id' => strtolower($requestId), 'method_id' => $method->id, 'terms_version' => WithdrawalTerms::VERSION,
+            'request_id' => strtolower($requestId), 'method_id' => $method->id, 'terms_version' => $terms->version(),
             'amount' => $amount->amount(), 'provider_charge' => $terms->providerCharge->amount(), 'received' => $terms->received($amount)->amount(),
             'currency' => 'RWF', 'provider' => $this->payouts->name(), 'actor_user_id' => $userId, 'recorded_at' => $recordedAt->toIso8601String()];
         if ($bucket !== 'investor_available') {
             $payload['source_bucket'] = $bucket;
         }
         $withdrawal->forceFill(['wallet_id' => $wallet->id, 'party_id' => $wallet->party_id, 'method_id' => $method->id, 'operation_id' => $operationId,
-            'request_id' => $payload['request_id'], 'terms_version' => WithdrawalTerms::VERSION, 'amount' => $payload['amount'],
+            'request_id' => $payload['request_id'], 'terms_version' => $terms->version(), 'amount' => $payload['amount'],
             'provider_charge' => $payload['provider_charge'], 'received' => $payload['received'], 'currency' => 'RWF', 'provider' => $payload['provider'],
             'provider_reference' => $reference, 'provider_reference_sha256' => hash('sha256', $reference), 'payload' => $payload, 'source_bucket' => $bucket,
             'sha256' => hash('sha256', $this->json->encode($payload)), 'created_at' => $recordedAt])->save();
