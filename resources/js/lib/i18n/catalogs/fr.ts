@@ -6349,6 +6349,10 @@ const fr: Catalog = {
     'investor.market.title': 'Marché',
     'investor.market.subtitle':
         'Échangez des Rozine Notes actives avant leur échéance.',
+    'investor.market.sandbox_closed.title':
+        'La revente est fermée pendant le test du bac à sable',
+    'investor.market.sandbox_closed.body':
+        'Pendant le test du bac à sable de la CMA, les billets de trésorerie ne peuvent pas être mis en vente ni achetés auprès d’autres investisseurs. Vous pouvez toujours investir dans de nouvelles levées depuis Offres, et vos placements continuent de vous verser leurs paiements comme prévu.',
     'investor.market.view.browse': 'Parcourir',
     'investor.market.view.orders': 'Ordres',
     'investor.market.view.saved': 'Enregistrées',

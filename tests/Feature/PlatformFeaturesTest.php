@@ -26,6 +26,7 @@ use Illuminate\Support\Str;
 use Illuminate\Testing\PendingCommand;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\AccountFreezeFixture;
+use Tests\Support\InvestorWalletFixture;
 use Tests\Support\PrimaryIssuanceFixture;
 use Tests\Support\PrimaryReservationFixture;
 use Tests\Support\StaffFixture;
@@ -136,6 +137,17 @@ it('keeps resale closed everywhere while it is off, even on staging money simula
     ($this->switchFeature)('resale_market', true)->assertSessionHasNoErrors();
     expect(app(SecondaryMarket::class))->not->toBeInstanceOf(UnavailableSecondaryMarket::class)
         ->and(app(SecondaryBoard::class))->not->toBeInstanceOf(UnavailableSecondaryMarket::class);
+});
+
+it('tells the Investor app whether resale is open, so it can hide the Market tab', function (): void {
+    $investor = InvestorWalletFixture::funded('100000')['user'];
+
+    $this->actingAs($investor)->get(route('investor.market'))
+        ->assertInertia(fn (Assert $page): Assert => $page->where('resale_open', false)->etc());
+
+    ($this->switchFeature)('resale_market', true, 'CMA allowed resale.')->assertSessionHasNoErrors();
+    $this->actingAs($investor)->get(route('investor.market'))
+        ->assertInertia(fn (Assert $page): Assert => $page->where('resale_open', true)->etc());
 });
 
 it('runs no automatic investing and sends no budget reminders while it is off', function (): void {
