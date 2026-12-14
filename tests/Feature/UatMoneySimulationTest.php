@@ -68,6 +68,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\InvestorWalletFixture;
 use Tests\Support\PrimaryHoldingFixture;
 use Tests\Support\StaffFixture;
+use Tests\TestCase;
 
 /*
  * Staging's simulated money after funding (Erastus, 14 Nov 2026): on UAT with live money off, a raise
@@ -223,7 +224,9 @@ function simulatedIssuedNote(string $deposit = '5000000'): array
  */
 function holderRegister(User $staff, string $noteId): array
 {
-    $response = test()->actingAs($staff)->get(route('staff.notes.index', ['register' => $noteId]))->assertOk()
+    /** @var TestCase $test */
+    $test = test();
+    $response = $test->actingAs($staff)->get(route('staff.notes.index', ['register' => $noteId]))->assertOk()
         ->assertHeader('Content-Type', 'text/csv; charset=UTF-8');
     expect((string) $response->headers->get('Content-Disposition'))->toContain('rozine-holder-register-'.strtoupper($noteId));
     $lines = array_map(fn (string $line): array => str_getcsv($line, escape: ''), array_values(array_filter(explode("\n", (string) $response->streamedContent()))));
