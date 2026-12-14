@@ -266,6 +266,8 @@ test('a change whose pair moved since it was proposed is refused at its last app
 });
 
 test('a raise paid out after the founders change the fee keeps the rates it was paid out under, and a later change leaves it alone (FEE-R01, FEE-R02)', function (): void {
+    // The fixture's two buyers each take half the raise; this file's beforeEach holds the cap at 10%.
+    twoInvestorRaiseCap(50);
     applyPolicy($this, 'platform_fee', '250');
     applyPolicy($this, 'cpa_share', '5000');
     ['campaign' => $campaign] = PrimaryIssuanceFixture::close('2026-10-09T22:30:00+00:00');

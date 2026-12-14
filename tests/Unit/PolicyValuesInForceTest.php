@@ -62,8 +62,8 @@ it('records the founders\' fee rates in the version a raise or a listing keeps, 
 });
 
 it('selects the statement window a quote was sized under, the BRS 36 or 12 months by default', function (): void {
-    $months = array_map(fn (int $index): array => ['month' => sprintf('%04d-%02d', 2023 + intdiv($index, 12), $index % 12 + 1), 'operating_inflow' => '100',
-        'operating_outflow' => '50', 'owner_draw' => '0', 'debt_service' => '0', 'verified' => true], range(0, 47));
+    $months = array_values(array_map(fn (int $index): array => ['month' => sprintf('%04d-%02d', 2023 + intdiv($index, 12), $index % 12 + 1), 'operating_inflow' => '100',
+        'operating_outflow' => '50', 'owner_draw' => '0', 'debt_service' => '0', 'verified' => true], range(0, 47)));
     $window = new UnderwritingObservationWindow;
     $at = new DateTimeImmutable('2027-01-15T08:00:00Z');
 
