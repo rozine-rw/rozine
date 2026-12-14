@@ -6139,6 +6139,10 @@ const en = {
     'investor.market.title': 'Market',
     'investor.market.subtitle':
         'Trade active Rozine Commercial Papers before maturity.',
+    'investor.market.sandbox_closed.title':
+        'Resale is closed during the sandbox test',
+    'investor.market.sandbox_closed.body':
+        "While the CMA sandbox test runs, commercial papers can't be listed or bought from other investors. You can still invest in new raises on Deals, and your holdings keep paying out as scheduled.",
     'investor.market.view.browse': 'Browse',
     'investor.market.view.orders': 'Orders',
     'investor.market.view.saved': 'Saved',

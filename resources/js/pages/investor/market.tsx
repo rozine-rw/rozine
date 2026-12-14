@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { InvestorShell } from '@/components/investor/investor-shell';
 import { LocalSheet, SheetClose } from '@/components/investor/local-sheet';
@@ -61,6 +61,7 @@ export default function InvestorMarket({
     identity_context_revision: identityRevision,
 }: InvestorMarketProps) {
     const { t } = useTranslation();
+    const { resale_open: resaleOpen } = usePage().props;
     const wide = useWide();
     const [view, setView] = useState<View>('browse');
     const [performance, setPerformance] =
@@ -466,6 +467,34 @@ export default function InvestorMarket({
             )}
         </>
     );
+
+    if (resaleOpen === false) {
+        return (
+            <InvestorShell
+                title={t('investor.market.title')}
+                tab="market"
+                links={links}
+            >
+                <div
+                    role="status"
+                    className="flex flex-1 flex-col items-center justify-center px-[22px] py-16 text-center"
+                >
+                    <span
+                        aria-hidden
+                        className="flex size-[72px] items-center justify-center rounded-[20px] bg-[rgba(194,102,31,.10)] text-[26px]"
+                    >
+                        🔒
+                    </span>
+                    <p className="mt-4 text-[17px] font-semibold text-rz-ink">
+                        {t('investor.market.sandbox_closed.title')}
+                    </p>
+                    <p className="mt-1.5 max-w-[320px] text-[13px] leading-normal text-rz-secondary">
+                        {t('investor.market.sandbox_closed.body')}
+                    </p>
+                </div>
+            </InvestorShell>
+        );
+    }
 
     return (
         <InvestorShell

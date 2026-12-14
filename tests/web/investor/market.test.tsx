@@ -24,6 +24,25 @@ beforeEach(() => {
 });
 
 describe('Investor tabs', () => {
+    it('hides the Market tab and says resale is closed while App Control has it off', () => {
+        inertia.shared = { resale_open: false };
+        render(<InvestorMarket {...props(marketFixture)} />);
+
+        const nav = screen.getAllByRole('navigation')[0];
+
+        expect(
+            within(nav)
+                .getAllByRole('link')
+                .map((link) => link.textContent),
+        ).toEqual(['Deals', 'Portfolio', 'Profile']);
+        expect(screen.getByRole('status')).toHaveTextContent(
+            'Resale is closed during the sandbox test',
+        );
+        expect(
+            screen.queryByRole('button', { name: 'Browse' }),
+        ).not.toBeInTheDocument();
+    });
+
     it('lists the four tabs in order, with Market current on Market', () => {
         render(<InvestorMarket {...props(marketFixture)} />);
 
