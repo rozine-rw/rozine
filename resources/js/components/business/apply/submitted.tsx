@@ -77,6 +77,7 @@ function OfferSummary({ quote }: { quote: ReadyQuote }) {
                 rate: quote.investor_rate_pct,
             }),
         ]);
+
         if (quote.spread.amount !== '0') {
             rows.push([
                 t('business.apply.offer.spread'),
