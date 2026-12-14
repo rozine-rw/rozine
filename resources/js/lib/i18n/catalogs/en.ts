@@ -3133,6 +3133,63 @@ const en = {
     'admin.policy_changes.next': 'Next',
     'admin.policy_changes.cancel': 'Cancel',
     'admin.policy_changes.day': 'Day {day}',
+    'admin.policy_changes.unit.years': {
+        one: '{count} year',
+        other: '{count} years',
+    },
+    'admin.policy_changes.unit.hours': {
+        one: '{count} hour',
+        other: '{count} hours',
+    },
+    'admin.policy_changes.unit.days': {
+        one: '{count} day',
+        other: '{count} days',
+    },
+    'admin.policy_changes.unit.minutes': {
+        one: '{count} minute',
+        other: '{count} minutes',
+    },
+    'admin.policy_changes.step': 'In steps of {step}',
+    'admin.policy.affects.investor_cap_percent':
+        'Applies to purchases and automatic investing from now on. Units investors already hold are kept.',
+    'admin.policy.affects.institution_cap_percent':
+        'Applies to institutions’ purchases from now on. Units already held are kept.',
+    'admin.policy.affects.institution_min_commitment':
+        'Applies to institutions applying or changing their commitment from now on. Commitments already set keep their amount.',
+    'admin.policy.affects.institution_reminder_day':
+        'Applies to the next round of top-up reminders. Reminders already sent are unchanged.',
+    'admin.policy.affects.raise_open_percent':
+        'Applies to raises that have not opened yet. Raises already open stay open.',
+    'admin.policy.affects.sandbox_businesses':
+        'Applies to approvals from now on. No business already active is removed.',
+    'admin.policy.affects.sandbox_investors':
+        'Applies to identity approvals from now on. No investor already verified is removed.',
+    'admin.policy.affects.sandbox_principal':
+        'Applies to raises that open from now on. Notes already raised keep their principal.',
+    'admin.policy.affects.target_dscr':
+        'Sizes new quotes from now on. Quotes already made, signed offers and live notes keep the coverage they were sized under.',
+    'admin.policy.affects.min_principal':
+        'Applies to new quotes. Quotes already made and live notes keep the bounds they were sized under.',
+    'admin.policy.affects.max_principal':
+        'Applies to new quotes and to the most exposure one business may carry. Quotes already made and live notes keep theirs.',
+    'admin.policy.affects.revenue_cap':
+        'Applies to new quotes. Quotes already made and live notes keep the cap they were sized under.',
+    'admin.policy.affects.minimum_age':
+        'Applies to identity checks submitted from now on. Investors already verified stay verified.',
+    'admin.policy.affects.complaint_acknowledge':
+        'Applies to complaints opened from now on. Open complaints now: {count}. They keep their deadlines.',
+    'admin.policy.affects.complaint_resolve':
+        'Applies to complaints opened from now on. Open complaints now: {count}. They keep their deadlines.',
+    'admin.policy.affects.withdrawal_min':
+        'Applies to withdrawals requested from now on. Each past withdrawal keeps the bounds it was made under.',
+    'admin.policy.affects.withdrawal_max':
+        'Applies to withdrawals requested from now on. Each past withdrawal keeps the bounds it was made under.',
+    'admin.policy.affects.resale_listing_days':
+        'Applies to resale listings made from now on. Open listings now: {count}. They keep their end time.',
+    'admin.policy.affects.resale_reservation_minutes':
+        'Applies to reservations made from now on. Reservations already held keep their end time.',
+    'admin.policy.affects.cpa_weekly_limit':
+        'Applies to Audit Partners who join from now on. Partners set up now: {count}. They keep their own limit.',
     'admin.policy_changes.history': 'Recent decisions',
     'admin.policy_changes.history_row': '{name}: {from} → {to} · {by}',
     'admin.policy_changes.status.applied': 'In force',

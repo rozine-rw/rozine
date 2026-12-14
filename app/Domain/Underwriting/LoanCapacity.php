@@ -35,6 +35,39 @@ final class LoanCapacity
     public const string REPEAT_GROWTH = '3/2';
 
     /**
+     * The constants above are UW-R03's values; the founders may change the coverage and the smallest and
+     * largest principal on the Policies page, and the values in force are passed in here.
+     *
+     * @param  string  $targetCoverage  the coverage offers are sized to, as an exact ratio ("3/2" is 1.50×)
+     */
+    public function __construct(
+        private string $targetCoverage = self::TARGET_COVERAGE,
+        private int $minimumPrincipal = self::MINIMUM_PRINCIPAL,
+        private int $maximumPrincipal = self::MAXIMUM_PRINCIPAL,
+    ) {}
+
+    /** The policy settings' coverage, kept in hundredths (150 is 1.50×), as the exact ratio this calculator uses. */
+    public static function coverage(int $hundredths): string
+    {
+        return $hundredths.'/100';
+    }
+
+    public function targetCoverage(): string
+    {
+        return $this->targetCoverage;
+    }
+
+    public function minimumPrincipal(): int
+    {
+        return $this->minimumPrincipal;
+    }
+
+    public function maximumPrincipal(): int
+    {
+        return $this->maximumPrincipal;
+    }
+
+    /**
      * @param  list<BigRational>  $repeatMonthlyCfads  The authorized corresponding-month projection, or [] for first-time.
      * @param  string|null  $lastRepaidPrincipal  The principal of the Business's last note repaid in full, or null when none is.
      * @return array<string, mixed>
@@ -72,21 +105,21 @@ final class LoanCapacity
             'repeat_monthly_dscr' => [],
             'reason_codes' => [],
         ];
-        $rawCapacity = $cfads->dividedBy(self::TARGET_COVERAGE)->multipliedBy($tenor)->dividedBy($rate->plus(1));
+        $rawCapacity = $cfads->dividedBy($this->targetCoverage)->multipliedBy($tenor)->dividedBy($rate->plus(1));
         $result['raw_capacity'] = ExactFinancialValue::ratio($rawCapacity);
-        if (BigRational::min($rawCapacity, $remainingRoom, $requested)->isLessThan(self::MINIMUM_PRINCIPAL)) {
+        if (BigRational::min($rawCapacity, $remainingRoom, $requested)->isLessThan($this->minimumPrincipal)) {
             return $result;
         }
 
         $growthCap = $lastRepaidPrincipal === null ? null
             : ExactFinancialValue::floor(ExactFinancialValue::amount($lastRepaidPrincipal)->toBigRational()->multipliedBy(self::REPEAT_GROWTH));
         $candidate = BigInteger::min(
-            ExactFinancialValue::halfUp($rawCapacity), $requested, self::MAXIMUM_PRINCIPAL,
+            ExactFinancialValue::halfUp($rawCapacity), $requested, $this->maximumPrincipal,
             ExactFinancialValue::floor($remainingRoom), ...($growthCap === null ? [] : [$growthCap]),
         );
         $result['rounded_candidate'] = ExactFinancialValue::money($candidate);
         $schedule = LoanSchedule::build((string) $candidate, $tenor, $rate);
-        while ($schedule->dscr($cfads)->isLessThan(self::TARGET_COVERAGE)) {
+        while ($schedule->dscr($cfads)->isLessThan($this->targetCoverage)) {
             $candidate = $candidate->minus(1);
             $schedule = LoanSchedule::build((string) $candidate, $tenor, $rate);
         }
@@ -97,13 +130,13 @@ final class LoanCapacity
         if ($rawCapacity->isLessThan($requested)) {
             $reasons[] = 'DSCR_SCALED';
         }
-        if ($remainingRoom->isLessThan(BigRational::min($rawCapacity, $requested, self::MAXIMUM_PRINCIPAL))) {
+        if ($remainingRoom->isLessThan(BigRational::min($rawCapacity, $requested, $this->maximumPrincipal))) {
             $reasons[] = 'EXPOSURE_CAPPED';
         }
-        if ($original->principal->isGreaterThan(self::MAXIMUM_PRINCIPAL)) {
+        if ($original->principal->isGreaterThan($this->maximumPrincipal)) {
             $reasons[] = 'PRINCIPAL_MAX_CAPPED';
         }
-        if ($growthCap !== null && $growthCap->toBigRational()->isLessThan(BigRational::min($rawCapacity, $requested, self::MAXIMUM_PRINCIPAL, $remainingRoom))) {
+        if ($growthCap !== null && $growthCap->toBigRational()->isLessThan(BigRational::min($rawCapacity, $requested, $this->maximumPrincipal, $remainingRoom))) {
             $reasons[] = 'REPEAT_GROWTH_CAPPED';
         }
         if (! $guard->isZero()) {
@@ -121,7 +154,7 @@ final class LoanCapacity
             $quantized = $repeatPrincipal;
         }
         $result['reason_codes'] = $reasons;
-        if ($quantized->isLessThan(self::MINIMUM_PRINCIPAL)) {
+        if ($quantized->isLessThan($this->minimumPrincipal)) {
             $result['code'] = 'CAPACITY_BELOW_MINIMUM';
 
             return $result;
@@ -129,7 +162,7 @@ final class LoanCapacity
 
         if ($acceptedPrincipal !== null) {
             $accepted = ExactFinancialValue::amount($acceptedPrincipal);
-            if ($accepted->isLessThan(self::MINIMUM_PRINCIPAL) || $accepted->isGreaterThan($quantized) || ! $accepted->remainder(self::ISSUANCE_UNIT)->isZero()) {
+            if ($accepted->isLessThan($this->minimumPrincipal) || $accepted->isGreaterThan($quantized) || ! $accepted->remainder(self::ISSUANCE_UNIT)->isZero()) {
                 throw new UnderwritingViolation('INVALID_ACCEPTED_PRINCIPAL');
             }
             $quantized = $accepted;
@@ -150,10 +183,10 @@ final class LoanCapacity
     /** @param list<BigRational> $monthlyCfads */
     private function repeatPrincipal(BigInteger $maximum, int $tenor, BigRational $rate, array $monthlyCfads): BigInteger
     {
-        if (! $this->passesMonthly(LoanSchedule::build((string) self::MINIMUM_PRINCIPAL, $tenor, $rate), $monthlyCfads)) {
+        if (! $this->passesMonthly(LoanSchedule::build((string) $this->minimumPrincipal, $tenor, $rate), $monthlyCfads)) {
             return BigInteger::zero();
         }
-        $low = 600;
+        $low = intdiv($this->minimumPrincipal + self::ISSUANCE_UNIT - 1, self::ISSUANCE_UNIT);
         $high = $maximum->quotient(self::ISSUANCE_UNIT)->toInt();
         while ($low < $high) {
             $middle = intdiv($low + $high + 1, 2);
@@ -172,7 +205,7 @@ final class LoanCapacity
     private function passesMonthly(LoanSchedule $schedule, array $monthlyCfads): bool
     {
         foreach ($monthlyCfads as $index => $monthly) {
-            if ($monthly->dividedBy($schedule->instalments[$index])->isLessThan(self::REPEAT_MONTHLY_COVERAGE)) {
+            if ($monthly->dividedBy($schedule->instalments[$index])->isLessThan($this->targetCoverage)) {
                 return false;
             }
         }

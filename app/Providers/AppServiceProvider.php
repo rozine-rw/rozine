@@ -207,8 +207,14 @@ use App\Application\Wallet\Contracts\WalletPostings;
 use App\Application\Wallet\Contracts\WalletStore;
 use App\Application\Wallet\Contracts\WithdrawalProvider;
 use App\Application\Wallet\SyntheticWalletGuard;
+use App\Domain\Auditor\AccreditationProfile;
+use App\Domain\Auditor\AuditorStanding;
+use App\Domain\Identity\InvestorVerificationCase;
 use App\Domain\Identity\RoleApplicationCase;
 use App\Domain\Operations\PlatformFeature;
+use App\Domain\Underwriting\AcceptedExposure;
+use App\Domain\Underwriting\CashFlowEvidence;
+use App\Domain\Underwriting\LoanCapacity;
 use App\Infrastructure\Auditor\EloquentAuditAssignmentStore;
 use App\Infrastructure\Auditor\EloquentAuditCoverage;
 use App\Infrastructure\Auditor\EloquentAuditEngagementStore;
@@ -504,6 +510,16 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(PolicyChangeStore::class, EloquentPolicyChangeStore::class);
         $this->app->bind(RoleApplicationCase::class, fn ($app): RoleApplicationCase => new RoleApplicationCase(
             $app->make(PolicySettings::class)->value('institution_min_commitment')));
+        // The engine rules the founders may change on the Policies page (14 Dec 2026), built with the values in force.
+        $this->app->bind(LoanCapacity::class, fn ($app): LoanCapacity => new LoanCapacity(
+            LoanCapacity::coverage($app->make(PolicySettings::class)->value('target_dscr')),
+            $app->make(PolicySettings::class)->value('min_principal'), $app->make(PolicySettings::class)->value('max_principal')));
+        $this->app->bind(CashFlowEvidence::class, fn ($app): CashFlowEvidence => new CashFlowEvidence(new AcceptedExposure,
+            $app->make(PolicySettings::class)->value('revenue_cap'), $app->make(PolicySettings::class)->value('max_principal')));
+        $this->app->bind(InvestorVerificationCase::class, fn ($app): InvestorVerificationCase => new InvestorVerificationCase(
+            $app->make(PolicySettings::class)->value('minimum_age')));
+        $this->app->bind(AccreditationProfile::class, fn ($app): AccreditationProfile => new AccreditationProfile($app->make(AuditorStanding::class),
+            $app->make(PolicySettings::class)->value('cpa_weekly_limit')));
         $this->app->bind(InvestorVerificationReviewStore::class, EloquentInvestorVerificationReviewStore::class);
         $this->app->bind(InvestorDirectoryStore::class, EloquentInvestorDirectoryStore::class);
         $this->app->bind(AccountFreezes::class, EloquentAccountFreezes::class);

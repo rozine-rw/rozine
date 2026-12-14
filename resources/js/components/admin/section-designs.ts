@@ -93,7 +93,8 @@ export const FINANCE_GROUPS = [
 ] as const;
 
 /** Policies' groups, in the design's order: each lists its rules under its title and what the rules decide. */
-const POLICY_TABS = [
+/** The Policies page's groups, in the order its tables and its founders' card list them. */
+export const POLICY_TABS = [
     'fees',
     'underwriting',
     'business',
@@ -102,6 +103,8 @@ const POLICY_TABS = [
     'penalties',
     'limits',
 ] as const;
+
+export type PolicyGroup = (typeof POLICY_TABS)[number];
 
 export const SECTION_DESIGNS: Record<
     AdminPendingSectionProps['section'],

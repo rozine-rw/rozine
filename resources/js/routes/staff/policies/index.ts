@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\StaffPolicyChangeController::propose
-* @see app/Http/Controllers/StaffPolicyChangeController.php:33
+* @see app/Http/Controllers/StaffPolicyChangeController.php:34
 * @route '/admin/policies/changes'
 */
 export const propose = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ propose.definition = {
 
 /**
 * @see \App\Http\Controllers\StaffPolicyChangeController::propose
-* @see app/Http/Controllers/StaffPolicyChangeController.php:33
+* @see app/Http/Controllers/StaffPolicyChangeController.php:34
 * @route '/admin/policies/changes'
 */
 propose.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ propose.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\StaffPolicyChangeController::propose
-* @see app/Http/Controllers/StaffPolicyChangeController.php:33
+* @see app/Http/Controllers/StaffPolicyChangeController.php:34
 * @route '/admin/policies/changes'
 */
 propose.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ propose.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\StaffPolicyChangeController::propose
-* @see app/Http/Controllers/StaffPolicyChangeController.php:33
+* @see app/Http/Controllers/StaffPolicyChangeController.php:34
 * @route '/admin/policies/changes'
 */
 const proposeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const proposeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> =
 
 /**
 * @see \App\Http\Controllers\StaffPolicyChangeController::propose
-* @see app/Http/Controllers/StaffPolicyChangeController.php:33
+* @see app/Http/Controllers/StaffPolicyChangeController.php:34
 * @route '/admin/policies/changes'
 */
 proposeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -57,7 +57,7 @@ propose.form = proposeForm
 
 /**
 * @see \App\Http\Controllers\StaffPolicyChangeController::approve
-* @see app/Http/Controllers/StaffPolicyChangeController.php:39
+* @see app/Http/Controllers/StaffPolicyChangeController.php:40
 * @route '/admin/policies/changes/{change}/approve'
 */
 export const approve = (args: { change: string | number } | [change: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -72,7 +72,7 @@ approve.definition = {
 
 /**
 * @see \App\Http\Controllers\StaffPolicyChangeController::approve
-* @see app/Http/Controllers/StaffPolicyChangeController.php:39
+* @see app/Http/Controllers/StaffPolicyChangeController.php:40
 * @route '/admin/policies/changes/{change}/approve'
 */
 approve.url = (args: { change: string | number } | [change: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -99,7 +99,7 @@ approve.url = (args: { change: string | number } | [change: string | number ] | 
 
 /**
 * @see \App\Http\Controllers\StaffPolicyChangeController::approve
-* @see app/Http/Controllers/StaffPolicyChangeController.php:39
+* @see app/Http/Controllers/StaffPolicyChangeController.php:40
 * @route '/admin/policies/changes/{change}/approve'
 */
 approve.post = (args: { change: string | number } | [change: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -109,7 +109,7 @@ approve.post = (args: { change: string | number } | [change: string | number ] |
 
 /**
 * @see \App\Http\Controllers\StaffPolicyChangeController::approve
-* @see app/Http/Controllers/StaffPolicyChangeController.php:39
+* @see app/Http/Controllers/StaffPolicyChangeController.php:40
 * @route '/admin/policies/changes/{change}/approve'
 */
 const approveForm = (args: { change: string | number } | [change: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -119,7 +119,7 @@ const approveForm = (args: { change: string | number } | [change: string | numbe
 
 /**
 * @see \App\Http\Controllers\StaffPolicyChangeController::approve
-* @see app/Http/Controllers/StaffPolicyChangeController.php:39
+* @see app/Http/Controllers/StaffPolicyChangeController.php:40
 * @route '/admin/policies/changes/{change}/approve'
 */
 approveForm.post = (args: { change: string | number } | [change: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -131,7 +131,7 @@ approve.form = approveForm
 
 /**
 * @see \App\Http\Controllers\StaffPolicyChangeController::reject
-* @see app/Http/Controllers/StaffPolicyChangeController.php:44
+* @see app/Http/Controllers/StaffPolicyChangeController.php:45
 * @route '/admin/policies/changes/{change}/reject'
 */
 export const reject = (args: { change: string | number } | [change: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -146,7 +146,7 @@ reject.definition = {
 
 /**
 * @see \App\Http\Controllers\StaffPolicyChangeController::reject
-* @see app/Http/Controllers/StaffPolicyChangeController.php:44
+* @see app/Http/Controllers/StaffPolicyChangeController.php:45
 * @route '/admin/policies/changes/{change}/reject'
 */
 reject.url = (args: { change: string | number } | [change: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -173,7 +173,7 @@ reject.url = (args: { change: string | number } | [change: string | number ] | s
 
 /**
 * @see \App\Http\Controllers\StaffPolicyChangeController::reject
-* @see app/Http/Controllers/StaffPolicyChangeController.php:44
+* @see app/Http/Controllers/StaffPolicyChangeController.php:45
 * @route '/admin/policies/changes/{change}/reject'
 */
 reject.post = (args: { change: string | number } | [change: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -183,7 +183,7 @@ reject.post = (args: { change: string | number } | [change: string | number ] | 
 
 /**
 * @see \App\Http\Controllers\StaffPolicyChangeController::reject
-* @see app/Http/Controllers/StaffPolicyChangeController.php:44
+* @see app/Http/Controllers/StaffPolicyChangeController.php:45
 * @route '/admin/policies/changes/{change}/reject'
 */
 const rejectForm = (args: { change: string | number } | [change: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -193,7 +193,7 @@ const rejectForm = (args: { change: string | number } | [change: string | number
 
 /**
 * @see \App\Http\Controllers\StaffPolicyChangeController::reject
-* @see app/Http/Controllers/StaffPolicyChangeController.php:44
+* @see app/Http/Controllers/StaffPolicyChangeController.php:45
 * @route '/admin/policies/changes/{change}/reject'
 */
 rejectForm.post = (args: { change: string | number } | [change: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

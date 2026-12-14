@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Application\Identity\GetStaffAccess;
 use App\Application\Identity\ReviewInvestorVerifications;
+use App\Application\Operations\ChangePlatformPolicies;
 use App\Application\Operations\PlatformPolicies;
 use App\Http\Requests\Staff\DecideInvestorVerificationRequest;
 use App\Http\Requests\Staff\ListInvestorVerificationsRequest;
@@ -45,7 +46,7 @@ class StaffInvestorVerificationController extends Controller
 
     public function __construct(private ReviewInvestorVerifications $review) {}
 
-    public function index(ListInvestorVerificationsRequest $request, GetStaffAccess $access): Response|StaffInvestorVerificationsResource
+    public function index(ListInvestorVerificationsRequest $request, GetStaffAccess $access, ChangePlatformPolicies $policies): Response|StaffInvestorVerificationsResource
     {
         $actorId = (int) $request->user()?->getAuthIdentifier();
         $queue = $this->review->queue($actorId, (string) $request->validated('tab', 'submitted'), trim((string) $request->validated('search', '')),
@@ -53,7 +54,7 @@ class StaffInvestorVerificationController extends Controller
         $selected = $request->validated('verification');
         $staff = $access->handle($actorId);
 
-        $resource = new StaffInvestorVerificationsResource([...$queue, 'policy' => PlatformPolicies::compliance(),
+        $resource = new StaffInvestorVerificationsResource([...$queue, 'policy' => PlatformPolicies::compliance($policies->values()),
             'review' => $selected === null ? null : $this->review->show($actorId, (string) $selected),
             'roles' => $staff['roles'], 'permissions' => $staff['allowed_actions']]);
 

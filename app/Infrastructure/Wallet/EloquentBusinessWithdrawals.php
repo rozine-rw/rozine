@@ -10,6 +10,7 @@ use App\Application\Identity\Contracts\PartyNotices;
 use App\Application\Operations\Contracts\CanonicalJson;
 use App\Application\Operations\Contracts\OperationJournal;
 use App\Application\Operations\Contracts\PlatformPauses;
+use App\Application\Operations\Contracts\PolicySettings;
 use App\Application\Wallet\Contracts\BusinessWithdrawals;
 use App\Application\Wallet\Contracts\WithdrawalProvider;
 use App\Application\Wallet\SyntheticDepositAdmission;
@@ -49,7 +50,7 @@ final class EloquentBusinessWithdrawals implements BusinessWithdrawals
 {
     public function __construct(private WithBusinessAuthority $authority, private OperationJournal $journal, private CanonicalJson $json,
         private WithdrawalProvider $payouts, private SyntheticWalletGuard $guard, private SyntheticDepositAdmission $admission,
-        private PartyNotices $notices, private BusinessNoticeAudience $audience, private PlatformPauses $pauses) {}
+        private PartyNotices $notices, private BusinessNoticeAudience $audience, private PlatformPauses $pauses, private PolicySettings $policies) {}
 
     /**
      * @param  array{currency: string, amount: string}  $amount
@@ -88,7 +89,7 @@ final class EloquentBusinessWithdrawals implements BusinessWithdrawals
                         $withdrawal = $this->record($wallet, $partyId, $method, $terms, $money, $operationId, $requestId, $userId);
 
                         return new OperationResult('WITHDRAWAL_RECORDED', [...$data, 'withdrawal_id' => $withdrawal->id,
-                            'receipt' => $this->requestReceipt($withdrawal)], 1, policyVersion: WithdrawalTerms::VERSION);
+                            'receipt' => $this->requestReceipt($withdrawal)], 1, policyVersion: $terms->version());
                     });
             });
     }
@@ -112,7 +113,7 @@ final class EloquentBusinessWithdrawals implements BusinessWithdrawals
         $terms = $this->terms();
         $opened = $walletId === null || $receipt === null ? [] : $this->withdrawals($walletId, strtolower($receipt));
 
-        return ['withdrawal' => $terms === null ? null : ['version' => WithdrawalTerms::VERSION, 'minimum' => $terms->minimum()->money(),
+        return ['withdrawal' => $terms === null ? null : ['version' => $terms->version(), 'minimum' => $terms->minimum()->money(),
             'maximum' => $terms->maximum()->money(), 'charge' => $terms->providerCharge->money(),
             'quote' => $quoting ? $this->quote($terms, $walletId, $hasMethod, $amount) : null],
             'withdrawals' => $walletId === null ? [] : $this->withdrawals($walletId),
@@ -239,7 +240,8 @@ final class EloquentBusinessWithdrawals implements BusinessWithdrawals
     /** The withdrawal terms, while a payout provider is available here; with none, withdrawals are not offered. */
     private function terms(): ?WithdrawalTerms
     {
-        return $this->guard->allowed() ? new WithdrawalTerms(WalletMoney::of($this->payouts->charge())) : null;
+        return $this->guard->allowed() ? new WithdrawalTerms(WalletMoney::of($this->payouts->charge()),
+            (string) $this->policies->value('withdrawal_min'), (string) $this->policies->value('withdrawal_max')) : null;
     }
 
     /** The Business wallet, created on first use, locked for the rest of the transaction. */
@@ -271,11 +273,11 @@ final class EloquentBusinessWithdrawals implements BusinessWithdrawals
         $withdrawal->id = strtolower((string) Str::ulid());
         $recordedAt = now('UTC')->toImmutable()->startOfSecond();
         $payload = ['withdrawal_id' => $withdrawal->id, 'wallet_id' => $wallet->id, 'business_id' => $wallet->business_id, 'party_id' => $partyId,
-            'operation_id' => $operationId, 'request_id' => strtolower($requestId), 'method_id' => $method->id, 'terms_version' => WithdrawalTerms::VERSION,
+            'operation_id' => $operationId, 'request_id' => strtolower($requestId), 'method_id' => $method->id, 'terms_version' => $terms->version(),
             'amount' => $amount->amount(), 'provider_charge' => $terms->providerCharge->amount(), 'received' => $terms->received($amount)->amount(),
             'currency' => 'RWF', 'provider' => $this->payouts->name(), 'actor_user_id' => $userId, 'recorded_at' => $recordedAt->toIso8601String()];
         $withdrawal->forceFill(['wallet_id' => $wallet->id, 'business_id' => $wallet->business_id, 'party_id' => $partyId, 'method_id' => $method->id,
-            'operation_id' => $operationId, 'request_id' => $payload['request_id'], 'terms_version' => WithdrawalTerms::VERSION, 'amount' => $payload['amount'],
+            'operation_id' => $operationId, 'request_id' => $payload['request_id'], 'terms_version' => $terms->version(), 'amount' => $payload['amount'],
             'provider_charge' => $payload['provider_charge'], 'received' => $payload['received'], 'currency' => 'RWF', 'provider' => $payload['provider'],
             'provider_reference' => $reference, 'provider_reference_sha256' => hash('sha256', $reference), 'payload' => $payload,
             'sha256' => hash('sha256', $this->json->encode($payload)), 'created_at' => $recordedAt])->save();
