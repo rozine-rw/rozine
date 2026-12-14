@@ -10982,6 +10982,10 @@ const fr: Catalog = {
     'admin.notes.drawer_label': 'Détenteurs du billet de trésorerie {business}',
     'admin.notes.holders': 'Détenteurs actuels',
     'admin.notes.holders_none': "Rien d'émis pour le moment.",
+    'admin.notes.register_download':
+        'Télécharger le registre des détenteurs (CSV)',
+    'admin.notes.register_hint':
+        "Chaque détenteur actuel et chaque changement : émission, remboursement d'une levée échouée, revente et paiements, avec dates et montants en RWF.",
     'admin.notes.holder_issued': 'Détention émise',
     'admin.notes.holder_bought': 'Achetée sur le marché',
     'admin.notes.holder_units': {

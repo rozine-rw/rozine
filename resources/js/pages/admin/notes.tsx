@@ -16,6 +16,7 @@ import {
 import { useTranslation } from '@/hooks/use-translation';
 import { formatRwf } from '@/lib/rozine/format';
 import { cn } from '@/lib/utils';
+import { index as notesIndex } from '@/routes/staff/notes';
 import type {
     AdminNotesProps,
     NoteHoldersDrawer,
@@ -120,7 +121,10 @@ function Row({ note }: { note: NoteRegisterRow }) {
     );
 }
 
-/** Who holds a note's units now, largest first, with the lots bought on the market marked. */
+/**
+ * Who holds a note's units now, largest first, with the lots bought on the market marked, and the
+ * note's full holder register as a CSV download (CMA sandbox point 15).
+ */
 function HoldersDrawer({ drawer }: { drawer: NoteHoldersDrawer }) {
     const { t } = useTranslation();
 
@@ -185,6 +189,16 @@ function HoldersDrawer({ drawer }: { drawer: NoteHoldersDrawer }) {
                         ))}
                     </ul>
                 )}
+                <a
+                    href={notesIndex.url({ query: { register: drawer.id } })}
+                    download
+                    className="mt-4 inline-flex min-h-10 items-center rounded-lg border border-rz-hairline bg-rz-surface px-3.5 text-[12.5px] font-semibold text-rz-ink hover:bg-rz-surface-muted"
+                >
+                    {t('admin.notes.register_download')}
+                </a>
+                <p className="mt-1.5 text-[11px] text-rz-muted">
+                    {t('admin.notes.register_hint')}
+                </p>
             </div>
         </Drawer>
     );
