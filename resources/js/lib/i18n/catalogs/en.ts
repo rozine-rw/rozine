@@ -3190,6 +3190,12 @@ const en = {
         'Applies to reservations made from now on. Reservations already held keep their end time.',
     'admin.policy.affects.cpa_weekly_limit':
         'Applies to Audit Partners who join from now on. Partners set up now: {count}. They keep their own limit.',
+    'admin.policy.affects.platform_fee':
+        'Applies to raises paid out from now on. Raises paid out so far: {count}. Each keeps the fee it was paid out under.',
+    'admin.policy.affects.cpa_share':
+        'Applies to raises paid out from now on. Raises paid out so far: {count}. Each keeps the Audit Partner share it was paid out under.',
+    'admin.policy.affects.resale_fee':
+        'Applies to resale listings made from now on. Open listings now: {count}. Every sale from them keeps their fee.',
     'admin.policy_changes.history': 'Recent decisions',
     'admin.policy_changes.history_row': '{name}: {from} → {to} · {by}',
     'admin.policy_changes.status.applied': 'In force',

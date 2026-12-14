@@ -3332,6 +3332,12 @@ const fr: Catalog = {
         'S’applique aux réservations faites à partir de maintenant. Les réservations en cours gardent leur fin.',
     'admin.policy.affects.cpa_weekly_limit':
         'S’applique aux partenaires d’audit qui rejoignent à partir de maintenant. Partenaires inscrits : {count}. Ils gardent leur propre limite.',
+    'admin.policy.affects.platform_fee':
+        'S’applique aux levées versées à partir de maintenant. Levées déjà versées : {count}. Chacune garde les frais sous lesquels elle a été versée.',
+    'admin.policy.affects.cpa_share':
+        'S’applique aux levées versées à partir de maintenant. Levées déjà versées : {count}. Chacune garde la part du partenaire d’audit sous laquelle elle a été versée.',
+    'admin.policy.affects.resale_fee':
+        'S’applique aux annonces de revente créées à partir de maintenant. Annonces ouvertes : {count}. Chaque vente qui en découle garde leurs frais.',
     'admin.policy_changes.history': 'Décisions récentes',
     'admin.policy_changes.history_row': '{name} : {from} → {to} · {by}',
     'admin.policy_changes.status.applied': 'En vigueur',
