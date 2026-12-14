@@ -1162,10 +1162,21 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
             return [];
         }
 
-        return [...(isset($policy['target_coverage']) && is_string($policy['target_coverage']) ? ['target_coverage' => $policy['target_coverage']] : []),
-            ...(isset($policy['min_principal']) && is_int($policy['min_principal']) ? ['min_principal' => $policy['min_principal']] : []),
-            ...(isset($policy['max_principal']) && is_int($policy['max_principal']) ? ['max_principal' => $policy['max_principal']] : []),
-            ...(isset($policy['revenue_cap_percent']) && is_int($policy['revenue_cap_percent']) ? ['revenue_cap_percent' => $policy['revenue_cap_percent']] : [])];
+        $kept = [];
+        if (isset($policy['target_coverage']) && is_string($policy['target_coverage'])) {
+            $kept['target_coverage'] = $policy['target_coverage'];
+        }
+        if (isset($policy['min_principal']) && is_int($policy['min_principal'])) {
+            $kept['min_principal'] = $policy['min_principal'];
+        }
+        if (isset($policy['max_principal']) && is_int($policy['max_principal'])) {
+            $kept['max_principal'] = $policy['max_principal'];
+        }
+        if (isset($policy['revenue_cap_percent']) && is_int($policy['revenue_cap_percent'])) {
+            $kept['revenue_cap_percent'] = $policy['revenue_cap_percent'];
+        }
+
+        return $kept;
     }
 
     /**

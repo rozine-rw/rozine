@@ -71,12 +71,12 @@ final class PolicyChange
      * Settings that must stay below another: each lower setting's value must be less than the upper's,
      * whichever of the two is changed.
      *
-     * @var list<array{lower: string, upper: string, strict: bool, message: string}>
+     * @var list<array{lower: string, upper: string, message: string}>
      */
     public const array PAIRS = [
-        ['lower' => 'min_principal', 'upper' => 'max_principal', 'strict' => true, 'message' => 'The smallest note must stay below the largest note.'],
-        ['lower' => 'withdrawal_min', 'upper' => 'withdrawal_max', 'strict' => true, 'message' => 'The smallest withdrawal must stay below the largest withdrawal.'],
-        ['lower' => 'complaint_acknowledge', 'upper' => 'complaint_resolve', 'strict' => true, 'message' => 'A complaint must be acknowledged before it is due to be resolved.'],
+        ['lower' => 'min_principal', 'upper' => 'max_principal', 'message' => 'The smallest note must stay below the largest note.'],
+        ['lower' => 'withdrawal_min', 'upper' => 'withdrawal_max', 'message' => 'The smallest withdrawal must stay below the largest withdrawal.'],
+        ['lower' => 'complaint_acknowledge', 'upper' => 'complaint_resolve', 'message' => 'A complaint must be acknowledged before it is due to be resolved.'],
     ];
 
     /**
@@ -104,7 +104,7 @@ final class PolicyChange
         foreach (self::PAIRS as $pair) {
             $lower = $key === $pair['lower'] ? (int) $value : ($inForce[$pair['lower']] ?? self::SETTINGS[$pair['lower']]['default']);
             $upper = $key === $pair['upper'] ? (int) $value : ($inForce[$pair['upper']] ?? self::SETTINGS[$pair['upper']]['default']);
-            if (in_array($key, [$pair['lower'], $pair['upper']], true) && ($pair['strict'] ? $lower >= $upper : $lower > $upper)) {
+            if (in_array($key, [$pair['lower'], $pair['upper']], true) && $lower >= $upper) {
                 return ['value' => [$pair['message']]];
             }
         }

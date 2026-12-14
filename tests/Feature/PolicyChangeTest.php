@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\StaffFixture;
+use Tests\TestCase;
 
 beforeEach(function (): void {
     $this->withoutVite();
@@ -188,7 +189,7 @@ test('the sandbox limits are versioned settings the founders may lower but never
 });
 
 /** Both founders approve a change to one setting, so its new value is in force. */
-function applyPolicy(object $test, string $key, string $value): void
+function applyPolicy(TestCase $test, string $key, string $value): void
 {
     $first = policyStaff(['superadmin', 'founder']);
     $test->actingAs($first)->post('/admin/policies/changes', proposal($key, $value))->assertSessionHasNoErrors();
@@ -222,11 +223,17 @@ test('once both founders approve, the engine runs on the new value, and the Poli
     expect($underwriting->policy())->toBe(['target_coverage' => '175/100', 'min_principal' => 5000000, 'max_principal' => 100000000, 'revenue_cap_percent' => 30])
         ->and(app(LoanCapacity::class)->minimumPrincipal())->toBe(5000000)
         ->and(app(AccreditationProfile::class)->empty()['max_jobs_per_week'])->toBe(6)
-        ->and(fn () => app(InvestorVerificationCase::class)->save(app(InvestorVerificationCase::class)->empty(), 'draft', 'personal',
-            ['date_of_birth' => now()->subYears(20)->format('d/m/Y')], now()->toDateTimeImmutable()))
-        ->toThrow(fn (CommandRejection $refusal) => expect($refusal->fieldErrors)->toBe(['date_of_birth' => ['You must be at least 21 to invest.']]))
         ->and(app(InvestorVerificationCase::class)->save(app(InvestorVerificationCase::class)->empty(), 'draft', 'personal',
             ['date_of_birth' => now()->subYears(22)->format('d/m/Y')], now()->toDateTimeImmutable())['date_of_birth'])->not->toBe('');
+
+    $refusal = null;
+    try {
+        app(InvestorVerificationCase::class)->save(app(InvestorVerificationCase::class)->empty(), 'draft', 'personal',
+            ['date_of_birth' => now()->subYears(20)->format('d/m/Y')], now()->toDateTimeImmutable());
+    } catch (CommandRejection $rejection) {
+        $refusal = $rejection;
+    }
+    expect($refusal?->fieldErrors)->toBe(['date_of_birth' => ['You must be at least 21 to invest.']]);
 
     $this->actingAs(policyStaff(['founder']))->get('/admin/policies')->assertInertia(fn (Assert $page) => $page
         ->where('rules', fn (Collection $rules): bool => $rules->firstWhere('key', 'target_dscr')['value'] === '1.75×'
