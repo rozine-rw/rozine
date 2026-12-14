@@ -185,7 +185,7 @@ it('fails a UAT disbursement on purpose under the test payment provider, closing
     config(['app.uat_money_simulation' => false]);
     $analyst = User::factory()->withTwoFactor()->create();
     StaffFixture::provision($analyst, ['analyst'], 'Holder register review.');
-    $register = holderRegister($analyst, $publication->id);
+    $register = holderRegister($this, $analyst, $publication->id);
     expect(array_unique(array_column($register, 'event')))->toBe(['refunded'])
         ->and($register)->toHaveCount(DB::table('ledger_entries')->where('kind', 'primary_refund')->count())
         ->and(array_column($register, 'amount_rwf'))->each->toMatch('/^[1-9]\d*$/');
@@ -222,10 +222,8 @@ function simulatedIssuedNote(string $deposit = '5000000'): array
  *
  * @return list<array<string, string>>
  */
-function holderRegister(User $staff, string $noteId): array
+function holderRegister(TestCase $test, User $staff, string $noteId): array
 {
-    /** @var TestCase $test */
-    $test = test();
     $response = $test->actingAs($staff)->get(route('staff.notes.index', ['register' => $noteId]))->assertOk()
         ->assertHeader('Content-Type', 'text/csv; charset=UTF-8');
     expect((string) $response->headers->get('Content-Disposition'))->toContain('rozine-holder-register-'.strtoupper($noteId));
@@ -566,7 +564,7 @@ it('shows a resale on both sides: the buyer\'s units in Portfolio and both walle
         ->assertInertia(fn (Assert $page): Assert => $page->where('holdings.0.invested.amount', (string) intdiv((int) $holding->principal * ($holding->units - 2), $holding->units))->etc());
 
     // The holder register: who holds it now, then every issue, both sides of the resale and each repayment, with dates and RWF (CMA sandbox point 15).
-    $register = holderRegister($analyst, $note['campaign']);
+    $register = holderRegister($this, $analyst, $note['campaign']);
     $rows = fn (string $event): array => array_values(array_filter($register, fn (array $row): bool => $row['event'] === $event));
     $unit = intdiv((int) $holding->principal, $holding->units);
     expect(array_column($rows('held'), 'units', 'holder'))->toMatchArray([$buyer->name => '2', $seller->name => (string) ($holding->units - 2)])
@@ -584,8 +582,8 @@ it('shows a resale on both sides: the buyer\'s units in Portfolio and both walle
         ->and(array_column($register, 'at'))->each->toMatch('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/');
     $this->actingAs(User::factory()->withTwoFactor()->create())->get(route('staff.notes.index', ['register' => $note['campaign']]))->assertForbidden();
     $this->actingAs($analyst)->get(route('staff.notes.index', ['register' => 'not-a-note']))->assertSessionHasErrors('register');
-    expect(holderRegister($analyst, '01k0000000000000000000aaaa'))->toBe([])
-        ->and($rows('issued'))->toBe(array_values(array_filter(holderRegister($analyst, strtolower($note['campaign'])), fn (array $row): bool => $row['event'] === 'issued')));
+    expect(holderRegister($this, $analyst, '01k0000000000000000000aaaa'))->toBe([])
+        ->and($rows('issued'))->toBe(array_values(array_filter(holderRegister($this, $analyst, strtolower($note['campaign'])), fn (array $row): bool => $row['event'] === 'issued')));
 });
 
 it('shows an instalment paid early before a resale as the seller\'s on the bought lot, and a repaid note as repaid with nothing to sell (QA #663)', function (): void {
