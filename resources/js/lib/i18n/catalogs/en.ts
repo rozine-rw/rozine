@@ -1777,6 +1777,7 @@ const en = {
     'business.help.group.fees': 'Fees & funds',
     'business.help.group.investors': 'Investors & secondary market',
     'business.help.group.account': 'Account & support',
+    'business.help.group.problems': 'If something goes wrong',
     'business.help.start.what.q':
         'What is Rozine and how does it help my business?',
     'business.help.start.what.a':
@@ -1801,9 +1802,9 @@ const en = {
     'business.help.raise.time.a':
         'A raise is open to investors for 30 days, or until it is fully funded. Investors invest from a minimum investment amount of RWF 5,000, and no single investor can hold more than a set share of your raise, so it is filled by several investors.\n\nEach investor has 12 hours to withdraw a commitment. You can follow how much is committed in the app at any time.',
     'business.help.raise.unfunded.q':
-        'What happens if my raise is not fully funded?',
+        'What happens step by step if my raise does not fill?',
     'business.help.raise.unfunded.a':
-        'If the raise does not reach 100% within 30 days, it expires and every investor is refunded in full. Nothing is paid out and nothing is owed, and no fee is charged.\n\nYou can apply again after 60 days.',
+        "1. Your raise is open to investors for 30 days, and you can follow how much is committed in the app.\n2. If it has not reached 100% by day 30, it closes. Nothing is paid out to you, and you owe nothing.\n3. Investors' money was only held in their own wallets, never sent to you. Every commitment is released in full, and no fee is charged to you or to them.\n4. You are told that the raise has closed.\n5. You can apply again after 60 days.",
     'business.help.raise.schedule.q': 'When do I know my repayment schedule?',
     'business.help.raise.schedule.a':
         'Before anyone commits. The instalment is the principal plus the total return, divided by the number of months. The first instalment is due one month after the money is paid out, and each later one on the same day of the following month.\n\nFor example, RWF 12,000,000 for a Strong business over 6 months is priced at 14.5%, so 13,740,000 in total, or 2,290,000 a month.',
@@ -1813,9 +1814,10 @@ const en = {
     'business.help.repay.early.q': 'Can I repay early?',
     'business.help.repay.early.a':
         'Yes. You can repay the whole remaining balance at any time, and the commercial paper then ends.\n\nThe return you agreed is not reduced: investors receive exactly the scheduled amounts still owed.',
-    'business.help.repay.late.q': 'What happens if I pay late?',
+    'business.help.repay.late.q':
+        "What happens step by step if I can't pay an instalment?",
     'business.help.repay.late.a':
-        'Whatever is in your wallet at the due date is collected, and anything that arrives later is collected straight away. A late charge of 5% of the unpaid amount is added at the due date, day 7 and day 30, capped at 15% of the instalment; all of it goes to your investors.\n\nIf the arrears are not cleared by day 31, the commercial paper is in default and recovery begins. Talk to us early if you expect a problem.',
+        '1. Tell us as soon as you expect a problem, from this support center.\n2. Due date: at 23:59 whatever is in your wallet is collected. Anything unpaid is in arrears, a late charge of 5% of the unpaid amount is added, and your investors are told.\n3. From day 1: you get daily reminders, and any money you add is collected straight away.\n4. Day 7: Rozine contacts you directly and your Audit Partner visits. A second 5% late charge is added.\n5. Day 30: a formal legal demand is sent to you, and a third 5% late charge is added. Late charges are capped at 15% of the instalment, and all of them go to your investors.\n6. If you pay everything you owe before day 31, your commercial paper is back to normal at once.\n7. Day 31: if arrears remain, your commercial paper is in default, your investors are told, and legal recovery begins under Rwandan commercial law. Collection from your wallet continues.\n\nDue dates and amounts are never changed: there is no rescheduling.',
     'business.help.reports.monthly.q':
         'How does the monthly verification work?',
     'business.help.reports.monthly.a':
@@ -1842,9 +1844,10 @@ const en = {
     'business.help.account.team.q': 'Who can act for my business?',
     'business.help.account.team.a':
         'Profile > Permissions & roles shows each person on your account and what they may do.\n\nAdd an authenticator app under Security center so every sign-in needs a code.',
-    'business.help.account.complain.q': 'How do I make a complaint?',
+    'business.help.account.complain.q':
+        'How does a complaint work, step by step?',
     'business.help.account.complain.a':
-        'Message us from this support center. Your complaint gets a reference number; we acknowledge it within 4 hours and aim to resolve it within 48 hours.\n\nYou can take a complaint to the Capital Market Authority at any stage.',
+        "1. Message us from this support center. Say what happened and, if it helps, which commercial paper, report or payment it is about.\n2. Your complaint gets a reference number straight away, and you can follow it here.\n3. We acknowledge it within 4 hours.\n4. We aim to resolve it within 48 hours. If we can't, we tell you why and when you will hear from us.\n5. If you are not satisfied with our answer, ask for the complaint to go to our Compliance Officer, and then to Rozine's board.\n6. You can take a complaint to the Capital Market Authority at any stage.",
     'business.profile.pending.terms_title': 'Coming to the app soon',
     'business.profile.pending.terms_body':
         'The Terms & Conditions will be readable here once they are published.',
@@ -7735,6 +7738,7 @@ const en = {
     'investor.help.group.wallet': 'Wallet, deposits & fees',
     'investor.help.group.safety': "Your money's safety",
     'investor.help.group.account': 'Account & support',
+    'investor.help.group.problems': 'If something goes wrong',
     'investor.help.start.what.q': 'What is Rozine and how does investing work?',
     'investor.help.start.what.a':
         "Rozine lets you lend to verified Rwandan businesses through commercial papers. You invest in a business's raise; once the raise is fully funded, the business repays in equal monthly instalments, and your share of principal and return is credited to your Rozine wallet.\n\nRozine runs inside the Capital Market Authority's regulatory sandbox, so some limits apply while the sandbox lasts.",
@@ -7763,10 +7767,14 @@ const en = {
     'investor.help.risk.rating.q': 'What is the Rozine internal score?',
     'investor.help.risk.rating.a':
         "It is Rozine's own internal score, not a credit rating from a licensed credit rating agency. Each business carries one of three labels: Strong, Stable or Distressed. It is a verified disclosure from a published formula using time trading, profitability, consistency of profit and size, not a recommendation. Every label may raise, and the rate follows the label.\n\nThe label is recomputed with every sealed monthly report and shown to holders. A new label never changes the terms of a commercial paper already issued.",
+    'investor.help.problems.unfilled.q':
+        'What happens if a raise I invested in does not fill?',
+    'investor.help.problems.unfilled.a':
+        '1. A raise is open for 30 days. If it has not reached 100% by then, it closes and nothing is paid out to the business.\n2. The money you committed was only held in your own wallet. The hold is released at once, and your Available balance goes back up by the full amount.\n3. You are told that the raise has closed. Nothing is charged.\n4. The money is yours to invest in another raise or to withdraw to your verified account.\n\nThe same happens if you withdraw a commitment yourself, or if a raise is cancelled.',
     'investor.help.risk.late.q':
-        'What happens if a business pays late or defaults?',
+        'What happens step by step if a business does not pay?',
     'investor.help.risk.late.a':
-        "On the due date, whatever is in the business's wallet is collected and paid out, and anything that arrives later is collected straight away. Late charges of 5% of the unpaid amount at the due date, day 7 and day 30 all go to holders. Rozine takes none of it.\n\nLate charges are capped at 15% of the instalment and are paid to holders only as and when collected from the business. Rozine does not guarantee or advance them.\n\nIf the arrears are not cleared by day 31, the commercial paper is in default. Recovery is pursued but may not return the full amount.",
+        "1. Due date: whatever is in the business's wallet is collected and shared among holders. Anything unpaid is in arrears, a late charge of 5% of the unpaid amount is added, and you are told.\n2. From day 1: the business gets daily reminders, and anything it pays in is collected straight away and shared among holders.\n3. Day 7: Rozine contacts the business directly and its Audit Partner visits. A second 5% late charge is added.\n4. Day 30: a formal legal demand is sent to the business, and a third 5% late charge is added. Late charges are capped at 15% of the instalment, all go to holders, and are paid only as they are collected. Rozine takes none of it.\n5. If the business pays everything it owes before day 31, the commercial paper is current again at once.\n6. Day 31: if arrears remain, the commercial paper is in default. You are told in the app, by SMS and by e-mail, and legal recovery begins under Rwandan commercial law. Collection from the business's wallet continues.\n7. Everything recovered is shared among holders in proportion to what they hold.\n\nRecovery may not return the full amount. Rozine does not guarantee repayment, does not cover shortfalls and earns nothing from a default.",
     'investor.help.portfolio.diversify.q': 'How should I diversify?',
     'investor.help.portfolio.diversify.a':
         'Spread your money across several businesses, industries and terms rather than one commercial paper. If one business pays late, the others soften the effect.\n\nMany investors set a limit for any single commercial paper and add variety over time.',
@@ -7803,9 +7811,10 @@ const en = {
     'investor.help.account.secure.q': 'How is my account kept secure?',
     'investor.help.account.secure.a':
         'Add an authenticator app under Profile > Security center for a code at every sign-in, and turn on login alerts to hear about any new device.\n\nRozine never asks for your password or codes by phone, SMS or e-mail.',
-    'investor.help.account.complain.q': 'How do I make a complaint?',
+    'investor.help.account.complain.q':
+        'How does a complaint work, step by step?',
     'investor.help.account.complain.a':
-        'Message us from this help center. Your complaint gets a reference number; we acknowledge it within 4 hours and aim to resolve it within 48 hours.\n\nYou can take a complaint to the Capital Market Authority at any stage.',
+        "1. Message us from this help center with Contact Rozine Support. Say what happened and, if it helps, which commercial paper or payment it is about.\n2. Your complaint gets a reference number straight away, and you can follow it here.\n3. We acknowledge it within 4 hours.\n4. We aim to resolve it within 48 hours. If we can't, we tell you why and when you will hear from us.\n5. If you are not satisfied with our answer, ask for the complaint to go to our Compliance Officer, and then to Rozine's board.\n6. You can take a complaint to the Capital Market Authority at any stage.",
     'investor.profile.pending.terms_title': 'Coming to the app soon',
     'investor.profile.pending.terms_body':
         'The Terms & Conditions will be readable here once they are published.',
