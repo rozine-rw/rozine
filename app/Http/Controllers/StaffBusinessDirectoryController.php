@@ -17,6 +17,7 @@ use App\Application\Identity\BrowseRoleAccessRequests;
 use App\Application\Identity\Contracts\AccountFreezes;
 use App\Application\Identity\GetStaffAccess;
 use App\Application\Identity\ReviewRoleApplications;
+use App\Application\Operations\ChangePlatformPolicies;
 use App\Application\Operations\PlatformPolicies;
 use App\Http\Requests\Auditor\ResolveAuditAssignmentRequest;
 use App\Http\Requests\Staff\ListBusinessDirectoryRequest;
@@ -88,7 +89,7 @@ class StaffBusinessDirectoryController extends Controller
     ];
 
     public function __construct(private BrowseBusinessDirectory $directory, private AccountFreezes $freezes, private GetFlashAuditVisit $visits,
-        private GetStaffBusinessMonitors $monitors) {}
+        private GetStaffBusinessMonitors $monitors, private ChangePlatformPolicies $policies) {}
 
     public function index(ListBusinessDirectoryRequest $request, GetStaffAccess $access, GetBusinessAuditEngagement $audits,
         GetStaffStatementAuditReadiness $statements, BrowseRoleAccessRequests $requests, ReviewRoleApplications $applications,
@@ -131,7 +132,7 @@ class StaffBusinessDirectoryController extends Controller
 
         $onboard = $request->validated('onboard_request');
         $prefill = $onboard === null ? null : $requests->onboardingPrefill($actorId, (string) $onboard);
-        $resource = new StaffBusinessDirectoryResource([...$this->directory->directory($actorId, $chip, $sort, $sector, $search, self::LIMIT), 'policy' => PlatformPolicies::businesses(),
+        $resource = new StaffBusinessDirectoryResource([...$this->directory->directory($actorId, $chip, $sort, $sector, $search, self::LIMIT), 'policy' => PlatformPolicies::businesses($this->policies->values()),
             'chip' => $chip, 'sort' => $sort, 'sector' => $sector, 'search' => $search,
             'business' => $business,
             'readiness' => $business === null ? null : $readiness->handle($actorId, $business['row']['business_id']),

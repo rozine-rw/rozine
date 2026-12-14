@@ -3147,6 +3147,10 @@ const en = {
         one: '{count} day',
         other: '{count} days',
     },
+    'admin.policy_changes.unit.months': {
+        one: '{count} month',
+        other: '{count} months',
+    },
     'admin.policy_changes.unit.minutes': {
         one: '{count} minute',
         other: '{count} minutes',
@@ -3198,6 +3202,12 @@ const en = {
         'Applies to raises paid out from now on. Raises paid out so far: {count}. Each keeps the Audit Partner share it was paid out under.',
     'admin.policy.affects.resale_fee':
         'Applies to resale listings made from now on. Open listings now: {count}. Every sale from them keeps their fee.',
+    'admin.policy.affects.raise_days':
+        'Applies to raises that open from now on. Raises open now: {count}. Each keeps its own deadline.',
+    'admin.policy.affects.first_issue_months':
+        'Applies to quotes made from now on for a first raise. A quote already made, and every note issued, keeps the window it was sized under.',
+    'admin.policy.affects.repeat_issue_months':
+        'Applies to quotes made from now on for a repeat raise. A quote already made, and every note issued, keeps the window it was sized under.',
     'admin.policy_changes.history': 'Recent decisions',
     'admin.policy_changes.history_row': '{name}: {from} → {to} · {by}',
     'admin.policy_changes.status.applied': 'In force',

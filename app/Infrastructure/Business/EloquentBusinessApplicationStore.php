@@ -170,13 +170,17 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
                     || array_column($signatures, 'actor_party_id') !== $business['mandate']['required_signatories']) {
                     throw new CommandRejection('SIGNATURES_REQUIRED', revision: $application->revision);
                 }
-                $window = $this->observationWindow($verification, $credit, now('UTC')->toImmutable());
+                $kept = self::keptPolicy($quote->payload['result']['policy'] ?? []);
+                $window = $this->observationWindow($verification, $credit, now('UTC')->toImmutable(), $kept);
                 $principal = $quote->payload['result']['capacity']['offer']['principal']['amount'];
                 // Re-run under the policy values the quote was sized with, so a founders' change since never fails or re-sizes it.
                 $result = $this->calculate($business['id'], $application->draft['target'], $application->draft['term_months'], $verification, $credit,
-                    $quote->payload['accepted_principal'], $window, $quote->payload['accepted_commitments'], self::keptPolicy($quote->payload['result']['policy'] ?? []));
+                    $quote->payload['accepted_principal'], $window, $quote->payload['accepted_commitments'], $kept);
+                // A quote keeps only the policy values recorded when it was made.
                 if (! array_key_exists('policy', $quote->payload['result'])) {
                     unset($result['policy']);
+                } elseif (is_array($quote->payload['result']['policy'])) {
+                    $result['policy'] = array_intersect_key($result['policy'], $quote->payload['result']['policy']);
                 }
                 if (! $result['eligible'] || $this->json->encode($result) !== $this->json->encode($quote->payload['result'])
                     || $principal !== $reservation->principal) {
@@ -886,7 +890,7 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
      *                             A Business with a note repaid in full raises at most 1.5 times its last one (REP-R05); the key is
      *                             left out otherwise, so a first raise's replay record is unchanged.
      * @param  list<array{id: string, principal: string}>  $commitments
-     * @param  array{target_coverage?: string, min_principal?: int, max_principal?: int, revenue_cap_percent?: int}|null  $policy  a kept quote's policy values to size under (an empty list for a quote made before they were kept); null for the values in force
+     * @param  array{target_coverage?: string, min_principal?: int, max_principal?: int, revenue_cap_percent?: int, first_issue_months?: int, repeat_issue_months?: int}|null  $policy  a kept quote's policy values to size under (an empty list for a quote made before they were kept); null for the values in force
      * @return array<string, mixed>
      */
     private function calculate(string $businessId, string $requestedPrincipal, int $tenorMonths, ?array $verification, ?array $credit, ?string $acceptedPrincipal, array $window, array $commitments, ?array $policy = null): array
@@ -1143,18 +1147,24 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
     /**
      * @param  Verification|null  $verification
      * @param  CreditSnapshot|null  $credit
+     * @param  array{target_coverage?: string, min_principal?: int, max_principal?: int, revenue_cap_percent?: int, first_issue_months?: int, repeat_issue_months?: int}|null  $keptPolicy  the policy a kept quote was sized under; the one in force when null
      * @return Selection
      */
-    private function observationWindow(?array $verification, ?array $credit, DateTimeImmutable $instant): array
+    private function observationWindow(?array $verification, ?array $credit, DateTimeImmutable $instant, ?array $keptPolicy = null): array
     {
-        return $this->windows->select($verification['payload']['observations'] ?? [], $instant, ($credit['facts']['history']['repeat_eligibility'] ?? null) !== null);
+        $repeat = ($credit['facts']['history']['repeat_eligibility'] ?? null) !== null;
+        $policy = $keptPolicy ?? $this->underwriting->policy();
+        $months = $repeat ? ($policy['repeat_issue_months'] ?? UnderwritingObservationWindow::REPEAT_ISSUE_MONTHS)
+            : ($policy['first_issue_months'] ?? UnderwritingObservationWindow::FIRST_ISSUE_MONTHS);
+
+        return $this->windows->select($verification['payload']['observations'] ?? [], $instant, $repeat, $months);
     }
 
     /**
      * The policy values a kept quote recorded, read back with their types; none for a quote made before
      * they were recorded.
      *
-     * @return array{target_coverage?: string, min_principal?: int, max_principal?: int, revenue_cap_percent?: int}
+     * @return array{target_coverage?: string, min_principal?: int, max_principal?: int, revenue_cap_percent?: int, first_issue_months?: int, repeat_issue_months?: int}
      */
     private static function keptPolicy(mixed $policy): array
     {
@@ -1174,6 +1184,12 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
         }
         if (isset($policy['revenue_cap_percent']) && is_int($policy['revenue_cap_percent'])) {
             $kept['revenue_cap_percent'] = $policy['revenue_cap_percent'];
+        }
+        if (isset($policy['first_issue_months']) && is_int($policy['first_issue_months'])) {
+            $kept['first_issue_months'] = $policy['first_issue_months'];
+        }
+        if (isset($policy['repeat_issue_months']) && is_int($policy['repeat_issue_months'])) {
+            $kept['repeat_issue_months'] = $policy['repeat_issue_months'];
         }
 
         return $kept;
