@@ -49,7 +49,7 @@ final class EngineSettings
             $window('first_issue_months', (string) $setting('first_issue_months')),
             $window('repeat_issue_months', (string) $setting('repeat_issue_months')),
             $pricing('tenors', min($tenors).'–'.max($tenors)),
-            $pricing('rate_band', FlatReturnPricing::MINIMUM_RETURN_PERCENT.'–'.FlatReturnPricing::MAXIMUM_RETURN_PERCENT.'%'),
+            $pricing('rate_band', PlatformPolicies::rateTable($values)->minimumPercent().'–'.PlatformPolicies::rateTable($values)->maximumPercent().'%'),
             $split('platform_fee', $percent(PlatformFee::FEE_BPS)),
             $split('cpa_share', $percent(PlatformFee::AUDIT_PARTNER_SHARE_BPS))];
     }

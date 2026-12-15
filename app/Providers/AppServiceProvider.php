@@ -215,6 +215,7 @@ use App\Domain\Identity\RoleApplicationCase;
 use App\Domain\Operations\PlatformFeature;
 use App\Domain\Underwriting\AcceptedExposure;
 use App\Domain\Underwriting\CashFlowEvidence;
+use App\Domain\Underwriting\FlatReturnPricing;
 use App\Domain\Underwriting\LoanCapacity;
 use App\Infrastructure\Auditor\EloquentAuditAssignmentStore;
 use App\Infrastructure\Auditor\EloquentAuditCoverage;
@@ -519,6 +520,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(CashFlowEvidence::class, fn ($app): CashFlowEvidence => new CashFlowEvidence(new AcceptedExposure,
             $app->make(PolicySettings::class)->value('revenue_cap'), $app->make(PolicySettings::class)->value('max_principal'),
             $app->make(PolicySettings::class)->value('first_issue_months'), $app->make(PolicySettings::class)->value('repeat_issue_months')));
+        $this->app->bind(FlatReturnPricing::class, fn ($app): FlatReturnPricing => new FlatReturnPricing(
+            $app->make(PolicySettings::class)->value('rate_strong'), $app->make(PolicySettings::class)->value('rate_stable'),
+            $app->make(PolicySettings::class)->value('rate_distressed'), $app->make(PolicySettings::class)->value('rate_month_step')));
         $this->app->bind(InvestorVerificationCase::class, fn ($app): InvestorVerificationCase => new InvestorVerificationCase(
             $app->make(PolicySettings::class)->value('minimum_age')));
         $this->app->bind(AccreditationProfile::class, fn ($app): AccreditationProfile => new AccreditationProfile($app->make(AuditorStanding::class),
