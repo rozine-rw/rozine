@@ -46,7 +46,9 @@ it('presents an honest empty draft over web and API without creating financial f
                 ->where('quote', null)->where('home.links.home.url', '/business/'.$fixture['business']->id)->where('acceptance.documents', [])->where('evidence.business.company_code', null)
                 ->where('evidence.verified.registry', false)->where('evidence.verified.statements', false)->where('evidence.period', null)
                 ->where('evidence.totals.revenue', null)->where('evidence.existing_debt', null)->where('evidence.capacity', null)
-                ->where('evidence.rating', null)->where('allowed_actions', ['application.save', 'application.evaluate']);
+                ->where('evidence.rating', null)->where('allowed_actions', ['application.save', 'application.evaluate'])
+                // The raise step offers the terms a new note may run under the founders' table in force (UW-R05).
+                ->where('terms', [3, 4, 5, 6]);
         });
     Sanctum::actingAs($user, ['business:read']);
     $api = $this->getJson('/api/v1'.$path)->assertOk()->assertHeader('Cache-Control', 'no-store, private')

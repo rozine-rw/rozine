@@ -1379,7 +1379,7 @@ const en = {
     'business.apply.raise.note_unit':
         'The minimum investment amount is {price}.',
     'business.apply.raise.term_label': 'Term · months to repay',
-    'business.apply.raise.term_any': '· any 3–6',
+    'business.apply.raise.term_any': '· any {min}–{max}',
     'business.apply.raise.amount_raised': 'Amount raised',
     'business.apply.raise.fee_at_payout':
         'A 2% platform fee is deducted when this is paid out to you. You repay the full amount raised.',
@@ -3214,6 +3214,10 @@ const en = {
         'Applies to quotes made from now on. A quote already made, and every note issued, keeps the rate it was priced at.',
     'admin.policy.affects.rate_month_step':
         'Applies to quotes made from now on. A quote already made, and every note issued, keeps the rate it was priced at.',
+    'admin.policy.affects.min_term':
+        'Applies to quotes made from now on, and to the terms a business may choose. A quote already made, and every note issued, keeps its term and rate.',
+    'admin.policy.affects.max_term':
+        'Applies to quotes made from now on, and to the terms a business may choose. A quote already made, and every note issued, keeps its term and rate.',
     'admin.policy.affects.repeat_issue_months':
         'Applies to quotes made from now on for a repeat raise. A quote already made, and every note issued, keeps the window it was sized under.',
     'admin.policy_changes.history': 'Recent decisions',

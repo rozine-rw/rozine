@@ -687,6 +687,33 @@ describe('Apply — step 1, business & finances', () => {
 });
 
 describe('Apply — step 2, the quote', () => {
+    it('offers the terms the founders keep in force, and the BRS 3 to 6 months when none are sent', () => {
+        const { unmount } = render(
+            <BusinessApply
+                {...props(raiseStep)}
+                terms={[2, 3, 4, 5, 6, 7, 8]}
+            />,
+        );
+        const group = screen.getByRole('group', { name: 'Term' });
+
+        expect(
+            within(group)
+                .getAllByRole('button')
+                .map((button) => button.textContent),
+        ).toEqual(['2', '3', '4', '5', '6', '7', '8']);
+        expect(group).toHaveClass('grid-cols-6');
+        expect(screen.getByText('· any 2–8')).toBeInTheDocument();
+        unmount();
+
+        // A page served before the founders' terms were sent offers the BRS terms.
+        render(<BusinessApply {...props(raiseStep)} terms={undefined} />);
+        const brs = screen.getByRole('group', { name: 'Term' });
+
+        expect(within(brs).getAllByRole('button')).toHaveLength(4);
+        expect(brs).toHaveClass('grid-cols-4');
+        expect(screen.getByText('· any 3–6')).toBeInTheDocument();
+    });
+
     it('reads the server quote on load — offer, schedule and residual — without evaluating', () => {
         vi.useFakeTimers({ shouldAdvanceTime: true });
         render(<BusinessApply {...props(raiseStep)} />);

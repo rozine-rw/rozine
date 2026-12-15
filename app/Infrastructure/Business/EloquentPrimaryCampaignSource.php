@@ -164,7 +164,7 @@ final class EloquentPrimaryCampaignSource implements PrimaryCampaignSource
         if (! hash_equals($quote->sha256, hash('sha256', $this->json->encode($payload)))
             || ($binding['id'] ?? null) !== $quote->id || ($binding['revision'] ?? null) !== $quote->revision || ($binding['sha256'] ?? null) !== $quote->sha256
             || ($payload['result']['eligible'] ?? null) !== true || ($disclosed['status'] ?? null) !== 'ready'
-            || ! is_int($tenor) || ! in_array($tenor, [3, 4, 5, 6], true) || ! is_string($rate) || ! preg_match(PrimaryTerms::RATE_PATTERN, $rate)
+            || ! is_int($tenor) || $tenor < PrimaryTerms::SHORTEST_TERM_MONTHS || $tenor > PrimaryTerms::LONGEST_TERM_MONTHS || ! is_string($rate) || ! preg_match(PrimaryTerms::RATE_PATTERN, $rate)
             || ! is_string($policy) || trim($policy) === '' || ! preg_match('/^[1-9][0-9]{6,8}$/D', $principal)
             || BigInteger::of($principal)->isLessThan(LoanSchedule::SMALLEST_PRINCIPAL) || BigInteger::of($principal)->isGreaterThan(PolicyChange::SETTINGS['max_principal']['max']) || ! BigInteger::of($principal)->mod(5000)->isZero()) {
             throw new RuntimeException('APPLICATION_QUOTE_INTEGRITY_FAILED');

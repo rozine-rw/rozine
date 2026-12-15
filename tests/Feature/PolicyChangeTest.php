@@ -231,7 +231,7 @@ test('once both founders approve, the engine runs on the new value, and the Poli
     $underwriting = app(ApplicationUnderwriting::class);
     expect($underwriting->policy())->toBe(['target_coverage' => '175/100', 'min_principal' => 5000000, 'max_principal' => 100000000, 'revenue_cap_percent' => 30,
         'first_issue_months' => 36, 'repeat_issue_months' => 12, 'rate_strong_bps' => 1100, 'rate_stable_bps' => 1150, 'rate_distressed_bps' => 1250,
-        'rate_month_step_bps' => 50])
+        'rate_month_step_bps' => 50, 'min_term_months' => 3, 'max_term_months' => 6])
         ->and(app(LoanCapacity::class)->minimumPrincipal())->toBe(5000000)
         ->and(app(AccreditationProfile::class)->empty()['max_jobs_per_week'])->toBe(6)
         ->and(app(InvestorVerificationCase::class)->save(app(InvestorVerificationCase::class)->empty(), 'draft', 'personal',
@@ -341,4 +341,18 @@ test('new quotes price from the rate table in force, a quote keeps the table it 
             && $settings->firstWhere('key', 'rate_month_step')['unit'] === 'bps'));
     $this->actingAs(policyStaff(['superadmin', 'founder']))->post('/admin/policies/changes', proposal('rate_stable', '1500'))
         ->assertSessionHasErrors('value');
+});
+
+test('the founders\' terms are what a new quote and the apply screen offer, and the Policies page lists them (UW-R05)', function (): void {
+    applyPolicy($this, 'max_term', '9');
+    applyPolicy($this, 'min_term', '2');
+
+    expect(app(FlatReturnPricing::class)->terms())->toBe([2, 3, 4, 5, 6, 7, 8, 9])
+        ->and(app(FlatReturnPricing::class)->calculate('Distressed', 9)['percent'])->toBe('15.5')
+        ->and(app(ApplicationUnderwriting::class)->policy())->toMatchArray(['min_term_months' => 2, 'max_term_months' => 9]);
+    $this->actingAs(policyStaff(['founder']))->get('/admin/policies')->assertInertia(fn (Assert $page) => $page
+        ->where('rules', fn (Collection $rules): bool => $rules->firstWhere('key', 'min_term')['value'] === '2'
+            && $rules->firstWhere('key', 'max_term')['value'] === '9' && $rules->firstWhere('key', 'min_rate')['value'] === '10.5%'
+            && $rules->firstWhere('key', 'max_rate')['value'] === '15.5%'));
+    $this->actingAs(policyStaff(['superadmin', 'founder']))->post('/admin/policies/changes', proposal('min_term', '9'))->assertSessionHasErrors('value');
 });
