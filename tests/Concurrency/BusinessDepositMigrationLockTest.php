@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Tests\Support\MoneyModelMigrations;
 
 /**
  * Table modes reproduce each prefix of an in-flight Investor posting after its wallet lock: entry, account, line.
@@ -33,7 +34,7 @@ it('installs Business deposit records behind an in-flight Investor posting witho
     // The sale proceeds wallet rebinds the ledger kinds after ledger corrections, so it comes off first and goes back last.
     $saleProceeds = require database_path('migrations/2026_12_05_040000_add_sale_proceeds_wallet.php');
     // The BRS v4.1 money model rebinds the fee and ledger checks last, so it comes off first and goes back last.
-    $v41MoneyModel = require database_path('migrations/2026_12_07_120000_add_brs_v41_money_model.php');
+    $v41MoneyModel = new MoneyModelMigrations;
     $secondaryMarket = require database_path('migrations/2026_11_11_060000_create_secondary_market_tables.php');
     $restore = function () use ($migration, $businessRepayments, $businessWithdrawals, $platformFee, $automaticDisbursement, $secondaryMarket, $servicingPayouts, $disbursementPayouts, $concurrentReservations, $ledgerCorrections, $saleProceeds, $v41MoneyModel): void {
         if (! Schema::hasTable('business_deposit_intents')) {
