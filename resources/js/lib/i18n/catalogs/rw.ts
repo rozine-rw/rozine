@@ -3334,6 +3334,14 @@ const rw: Catalog = {
         'Bikurikizwa ku bukangurambaga bufungurwa guhera ubu. Ubufunguye ubu: {count}. Buri bumwe bugumana itariki yabwo ntarengwa.',
     'admin.policy.affects.first_issue_months':
         'Bikurikizwa ku bipimo bikozwe guhera ubu ku bukangurambaga bwa mbere. Igipimo cyamaze gukorwa, n’impapuro zose zatanzwe, bigumana igihe byapimiweho.',
+    'admin.policy.affects.rate_strong':
+        'Bikurikizwa ku bipimo bikozwe guhera ubu. Igipimo cyamaze gukorwa, n’impapuro zose zatanzwe, bigumana inyungu byagenwe.',
+    'admin.policy.affects.rate_stable':
+        'Bikurikizwa ku bipimo bikozwe guhera ubu. Igipimo cyamaze gukorwa, n’impapuro zose zatanzwe, bigumana inyungu byagenwe.',
+    'admin.policy.affects.rate_distressed':
+        'Bikurikizwa ku bipimo bikozwe guhera ubu. Igipimo cyamaze gukorwa, n’impapuro zose zatanzwe, bigumana inyungu byagenwe.',
+    'admin.policy.affects.rate_month_step':
+        'Bikurikizwa ku bipimo bikozwe guhera ubu. Igipimo cyamaze gukorwa, n’impapuro zose zatanzwe, bigumana inyungu byagenwe.',
     'admin.policy.affects.repeat_issue_months':
         'Bikurikizwa ku bipimo bikozwe guhera ubu ku bukangurambaga busubiwemo. Igipimo cyamaze gukorwa, n’impapuro zose zatanzwe, bigumana igihe byapimiweho.',
     'admin.policy_changes.history': 'Ibyemezo biheruka',
@@ -3678,6 +3686,14 @@ const rw: Catalog = {
         "Imyaka ikurikiranye y'inyandiko za banki/MoMo isabwa.",
     'admin.policy.hint.min_revenue':
         'Amafaranga make yinjiye mu gihe gishize kugira ngo cyemererwe.',
+    'admin.policy.hint.rate_strong':
+        'Inyungu idahinduka ubucuruzi Bukomeye bwishyura, n’abashoramari babwo babona, ku mpapuro ngufi.',
+    'admin.policy.hint.rate_stable':
+        'Inyungu idahinduka ubucuruzi Buhamye bwishyura, n’abashoramari babwo babona, ku mpapuro ngufi.',
+    'admin.policy.hint.rate_distressed':
+        'Inyungu idahinduka ubucuruzi Bufite intege nke cyangwa Buri mu bibazo bwishyura, n’abashoramari babwo babona, ku mpapuro ngufi.',
+    'admin.policy.hint.rate_month_step':
+        'Yongerwa ku nyungu ya buri cyiciro kuri buri kwezi impapuro zirenza igihe gito.',
     'admin.policy.hint.first_issue_months':
         "Amezi y'inyandiko agenzurwa mbere y'ishakishwa rya mbere.",
     'admin.policy.hint.repeat_issue_months':
@@ -3736,6 +3752,10 @@ const rw: Catalog = {
         "Urugero rw'inyungu ihamye y'inyandiko y'umwenda, byose hamwe.",
     'admin.policy.hint.dual_control_threshold':
         'Guhera kuri aya mafaranga, hakenewe undi wemeza.',
+    'admin.policy.rate_strong': 'Inyungu · Bikomeye, amezi 3',
+    'admin.policy.rate_stable': 'Inyungu · Bihamye, amezi 3',
+    'admin.policy.rate_distressed': 'Inyungu · Biri mu bibazo, amezi 3',
+    'admin.policy.rate_month_step': 'Inyungu yongerwa buri kwezi',
     'admin.policy.min_rate': 'Inyungu nto · ihamye',
     'admin.policy.max_rate': 'Inyungu nini · ihamye',
     'admin.policy.note_unit_price': 'Amafaranga make ashobora gushorwa',

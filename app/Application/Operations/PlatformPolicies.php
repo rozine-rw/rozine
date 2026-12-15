@@ -54,6 +54,17 @@ final class PlatformPolicies
         return $values[$key] ?? PolicyChange::SETTINGS[$key]['default'];
     }
 
+    /**
+     * UW-R05's rate table as the founders keep it in force.
+     *
+     * @param  array<string, int>  $values
+     */
+    public static function rateTable(array $values = []): FlatReturnPricing
+    {
+        return new FlatReturnPricing(self::setting($values, 'rate_strong'), self::setting($values, 'rate_stable'),
+            self::setting($values, 'rate_distressed'), self::setting($values, 'rate_month_step'));
+    }
+
     /** UW-R01: verified annual revenue a Business needs to apply. */
     public const int MIN_ANNUAL_REVENUE = 30000000;
 
@@ -84,9 +95,10 @@ final class PlatformPolicies
     public static function underwriting(array $values = []): array
     {
         $coverage = fn (int $hundredths): string => BigRational::of(LoanCapacity::coverage($hundredths))->toScale(2).'×';
+        $rates = self::rateTable($values);
 
         return [['key' => 'target_dscr', 'value' => $coverage(self::setting($values, 'target_dscr'))], self::term('listing_audit', 'every_deal'),
-            ['key' => 'rate_band', 'value' => FlatReturnPricing::MINIMUM_RETURN_PERCENT.'–'.FlatReturnPricing::MAXIMUM_RETURN_PERCENT.'%']];
+            ['key' => 'rate_band', 'value' => $rates->minimumPercent().'–'.$rates->maximumPercent().'%']];
     }
 
     /**
@@ -163,7 +175,7 @@ final class PlatformPolicies
                 self::brs(['key' => 'application_fee', 'value' => self::rwf(0)], 'FEE-R01'),
                 self::brs(self::term('withdrawal_fee', 'none'), 'LED-R04'), self::brs(self::term('loss_reserve', 'none'), 'GEN-R01')]),
             ...self::tab('underwriting', FlatReturnPricing::POLICY_VERSION, [...array_values(array_filter(self::underwriting($values), fn (array $item): bool => $item['key'] !== 'rate_band')),
-                ['key' => 'min_rate', 'value' => FlatReturnPricing::MINIMUM_RETURN_PERCENT.'%'], ['key' => 'max_rate', 'value' => FlatReturnPricing::MAXIMUM_RETURN_PERCENT.'%'],
+                ['key' => 'min_rate', 'value' => self::rateTable($values)->minimumPercent().'%'], ['key' => 'max_rate', 'value' => self::rateTable($values)->maximumPercent().'%'],
                 ['key' => 'note_unit_price', 'value' => self::rwf(UnitRights::UNIT_PRINCIPAL)],
                 ['key' => 'min_term', 'value' => (string) min($tenors)], ['key' => 'max_term', 'value' => (string) max($tenors)],
                 ['key' => 'min_principal', 'value' => self::rwf($setting('min_principal'))],

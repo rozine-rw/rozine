@@ -482,7 +482,11 @@ export type PolicySettingKey =
     | 'resale_fee'
     | 'raise_days'
     | 'first_issue_months'
-    | 'repeat_issue_months';
+    | 'repeat_issue_months'
+    | 'rate_strong'
+    | 'rate_stable'
+    | 'rate_distressed'
+    | 'rate_month_step';
 
 /** A proposed new value for a changeable policy, and where the founders' decision stands. */
 export type PolicyChange = {

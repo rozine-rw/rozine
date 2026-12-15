@@ -13,6 +13,8 @@ use App\Application\Business\Contracts\ServicingRecord;
 use App\Application\Operations\Contracts\CanonicalJson;
 use App\Application\Primary\Contracts\CampaignFundingEvidence;
 use App\Domain\Operations\CommandRejection;
+use App\Domain\Operations\PolicyChange;
+use App\Domain\Primary\PrimaryTerms;
 use App\Domain\Underwriting\FlatReturnPricing;
 use App\Domain\Underwriting\LoanSchedule;
 use App\Models\BusinessApplicationQuote;
@@ -162,9 +164,9 @@ final class EloquentPrimaryCampaignSource implements PrimaryCampaignSource
         if (! hash_equals($quote->sha256, hash('sha256', $this->json->encode($payload)))
             || ($binding['id'] ?? null) !== $quote->id || ($binding['revision'] ?? null) !== $quote->revision || ($binding['sha256'] ?? null) !== $quote->sha256
             || ($payload['result']['eligible'] ?? null) !== true || ($disclosed['status'] ?? null) !== 'ready'
-            || ! is_int($tenor) || ! in_array($tenor, [3, 4, 5, 6], true) || ! is_string($rate) || ! preg_match('/^(1[0-5]\.[0-9]|16\.0)$/D', $rate)
+            || ! is_int($tenor) || ! in_array($tenor, [3, 4, 5, 6], true) || ! is_string($rate) || ! preg_match(PrimaryTerms::RATE_PATTERN, $rate)
             || ! is_string($policy) || trim($policy) === '' || ! preg_match('/^[1-9][0-9]{6,8}$/D', $principal)
-            || BigInteger::of($principal)->isLessThan(3000000) || BigInteger::of($principal)->isGreaterThan(100000000) || ! BigInteger::of($principal)->mod(5000)->isZero()) {
+            || BigInteger::of($principal)->isLessThan(LoanSchedule::SMALLEST_PRINCIPAL) || BigInteger::of($principal)->isGreaterThan(PolicyChange::SETTINGS['max_principal']['max']) || ! BigInteger::of($principal)->mod(5000)->isZero()) {
             throw new RuntimeException('APPLICATION_QUOTE_INTEGRITY_FAILED');
         }
         $schedule = LoanSchedule::build($principal, $tenor, BigRational::of($rate)->dividedBy(100));
@@ -191,7 +193,7 @@ final class EloquentPrimaryCampaignSource implements PrimaryCampaignSource
         $holderPayments = $payments;
         if ($investorRate !== null) {
             $spread = FlatReturnPricing::spreadPoints($policy);
-            if (! is_string($investorRate) || ! preg_match('/^(1[0-4]\.[0-9])$/D', $investorRate) || $spread === null
+            if (! is_string($investorRate) || ! preg_match(PrimaryTerms::RATE_PATTERN, $investorRate) || $spread === null
                 || ! BigRational::of($rate)->minus($investorRate)->isEqualTo($spread)) {
                 throw new RuntimeException('APPLICATION_QUOTE_INTEGRITY_FAILED');
             }
