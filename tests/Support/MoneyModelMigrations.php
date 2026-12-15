@@ -28,7 +28,8 @@ final class MoneyModelMigrations implements NumberingMigration
         $this->founderFeeRates()->up();
     }
 
-    private function moneyModel(): NumberingMigration
+    /** @return NumberingMigration */
+    private function moneyModel(): object
     {
         /** @var NumberingMigration $migration */
         $migration = require database_path('migrations/2026_12_07_120000_add_brs_v41_money_model.php');
@@ -36,7 +37,8 @@ final class MoneyModelMigrations implements NumberingMigration
         return $migration;
     }
 
-    private function founderFeeRates(): NumberingMigration
+    /** @return NumberingMigration */
+    private function founderFeeRates(): object
     {
         /** @var NumberingMigration $migration */
         $migration = require database_path('migrations/2026_12_14_090000_allow_founder_platform_fee_rates.php');
