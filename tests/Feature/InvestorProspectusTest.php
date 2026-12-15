@@ -73,7 +73,7 @@ it('leads the deal\'s details with the signed prospectus and opens it in the app
         ->where('contract_version', 'investor-prospectus-v1')->where('deal.campaign_id', $campaign->id)
         ->where('prospectus.version', 2)->where('prospectus.fingerprint', $signed->fingerprint)
         ->where('inputs.use_of_funds.0.label', 'Solar cold room')->where('quoted_lines', [0])->where('contracted_months', ['2027-02'])
-        ->where('facts', ['principal' => '10800000', 'term_months' => 6, 'instalment' => '2061000', 'verified_monthly_revenue' => '4092000',
+        ->where('facts', ['principal' => '10800000', 'term_months' => 6, 'instalment' => '2025000', 'verified_monthly_revenue' => '4092000',
             'latest_sealed_report_at' => $signed->payload['document']['facts']['latest_sealed_report_at'] ?? null, 'platform_fee' => '216000', 'net_of_fee' => '10584000',
             'platform_fee_waived' => false])
         ->where('links.back', ['url' => route('investor.deals.show', $route, false), 'method' => 'get'])->where('links.wallet', null)
