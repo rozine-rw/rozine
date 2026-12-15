@@ -3206,6 +3206,14 @@ const en = {
         'Applies to raises that open from now on. Raises open now: {count}. Each keeps its own deadline.',
     'admin.policy.affects.first_issue_months':
         'Applies to quotes made from now on for a first raise. A quote already made, and every note issued, keeps the window it was sized under.',
+    'admin.policy.affects.rate_strong':
+        'Applies to quotes made from now on. A quote already made, and every note issued, keeps the rate it was priced at.',
+    'admin.policy.affects.rate_stable':
+        'Applies to quotes made from now on. A quote already made, and every note issued, keeps the rate it was priced at.',
+    'admin.policy.affects.rate_distressed':
+        'Applies to quotes made from now on. A quote already made, and every note issued, keeps the rate it was priced at.',
+    'admin.policy.affects.rate_month_step':
+        'Applies to quotes made from now on. A quote already made, and every note issued, keeps the rate it was priced at.',
     'admin.policy.affects.repeat_issue_months':
         'Applies to quotes made from now on for a repeat raise. A quote already made, and every note issued, keeps the window it was sized under.',
     'admin.policy_changes.history': 'Recent decisions',
@@ -3532,6 +3540,14 @@ const en = {
     'admin.policy.hint.min_statement_years':
         'Consecutive years of bank/MoMo statements required.',
     'admin.policy.hint.min_revenue': 'Minimum trailing revenue to qualify.',
+    'admin.policy.hint.rate_strong':
+        'Flat rate a Strong business pays, and its investors earn, on the shortest note.',
+    'admin.policy.hint.rate_stable':
+        'Flat rate a Stable business pays, and its investors earn, on the shortest note.',
+    'admin.policy.hint.rate_distressed':
+        'Flat rate a Weak or Distressed business pays, and its investors earn, on the shortest note.',
+    'admin.policy.hint.rate_month_step':
+        'Added to every label’s rate for each month a note runs past the shortest term.',
     'admin.policy.hint.first_issue_months':
         'Months of statements audited before a first raise.',
     'admin.policy.hint.repeat_issue_months':
@@ -3587,6 +3603,10 @@ const en = {
         'Flat rate range a commercial paper can carry, all-in.',
     'admin.policy.hint.dual_control_threshold':
         'From this amount, a second approver is needed.',
+    'admin.policy.rate_strong': 'Rate · Strong, 3 months',
+    'admin.policy.rate_stable': 'Rate · Stable, 3 months',
+    'admin.policy.rate_distressed': 'Rate · Distressed, 3 months',
+    'admin.policy.rate_month_step': 'Rate added per extra month',
     'admin.policy.min_rate': 'Minimum rate · flat',
     'admin.policy.max_rate': 'Maximum rate · flat',
     'admin.policy.note_unit_price': 'Minimum investment amount',
