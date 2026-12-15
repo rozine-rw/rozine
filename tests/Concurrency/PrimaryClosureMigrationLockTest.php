@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Tests\Support\InvestorWalletFixture;
+use Tests\Support\MoneyModelMigrations;
 use Tests\Support\PrimaryReservationFixture;
 
 /** @return array<string, array<int, stdClass>> */
@@ -47,11 +48,8 @@ beforeEach(function (): void {
     // The platform fee and automatic disbursement migrations rebind the primary closing authority, so they come off first and go back last.
     // The secondary market rebinds the ledger entry sources, so it comes off before them.
     $this->closureDependants = [
-        // The founders' fee rates and the CMA fee waiver each rewrite the disbursement and Audit Partner credit fee checks, after the BRS v4.1 money model.
-        require database_path('migrations/2026_12_14_090000_allow_founder_platform_fee_rates.php'),
-        require database_path('migrations/2026_12_13_110000_create_platform_feature_switches.php'),
-        // The BRS v4.1 money model rebinds the fee and ledger checks last, after them.
-        require database_path('migrations/2026_12_07_120000_add_brs_v41_money_model.php'),
+        // The BRS v4.1 money model and the founders' fee rates rebind the fee and ledger checks last.
+        new MoneyModelMigrations,
         // Missed-final raise closures rebind the closure actor and deadline checks the closure migration rewrites.
         require database_path('migrations/2026_12_06_080000_allow_missed_final_raise_closures.php'),
         require database_path('migrations/2026_12_05_040000_add_sale_proceeds_wallet.php'),

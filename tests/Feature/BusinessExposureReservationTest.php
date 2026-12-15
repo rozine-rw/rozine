@@ -112,7 +112,7 @@ it('enforces the principal grid and parent ownership even for direct database in
     $attributes = ['business_id' => $fixture['audit']['business'], 'business_application_id' => $fixture['application']->id,
         'business_application_submission_id' => $submission->id];
     $attributes = [...$attributes, ...match ($change) {
-        'floor' => ['principal' => '2995000'], 'ceiling' => ['principal' => '100005000'], 'grid' => ['principal' => '3000001'],
+        'floor' => ['principal' => '995000'], 'ceiling' => ['principal' => '100005000'], 'grid' => ['principal' => '3000001'],
         'business' => ['business_id' => BusinessProfile::factory()->create()->id],
         'submission' => ['business_application_submission_id' => BusinessApplicationSubmission::factory()->create()->id],
         default => throw new LogicException('Unknown reservation constraint.'),
