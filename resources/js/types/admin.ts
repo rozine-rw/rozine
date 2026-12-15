@@ -486,7 +486,9 @@ export type PolicySettingKey =
     | 'rate_strong'
     | 'rate_stable'
     | 'rate_distressed'
-    | 'rate_month_step';
+    | 'rate_month_step'
+    | 'min_term'
+    | 'max_term';
 
 /** A proposed new value for a changeable policy, and where the founders' decision stands. */
 export type PolicyChange = {

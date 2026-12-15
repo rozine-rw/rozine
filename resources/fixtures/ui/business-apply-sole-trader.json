@@ -1,6 +1,7 @@
 {
     "component": "business/apply",
     "props": {
+        "terms": [3, 4, 5, 6],
         "contract_version": "business-application-v1",
         "business_id": "01k6p5t2w8x4y7z9a3b6c1d5e0",
         "statements": {

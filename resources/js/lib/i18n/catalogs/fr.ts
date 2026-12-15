@@ -1421,7 +1421,7 @@ const fr: Catalog = {
     'business.apply.raise.note_unit':
         "Le montant minimum d'investissement est de {price}.",
     'business.apply.raise.term_label': 'Durée · mois de remboursement',
-    'business.apply.raise.term_any': '· de 3 à 6',
+    'business.apply.raise.term_any': '· de {min} à {max}',
     'business.apply.raise.amount_raised': 'Montant levé',
     'business.apply.raise.fee_at_payout':
         'Des frais de plateforme de 2 % sont déduits lors du versement. Vous remboursez la totalité du montant levé.',
@@ -3356,6 +3356,10 @@ const fr: Catalog = {
         'S’applique aux offres faites à partir de maintenant. Une offre déjà faite, et chaque billet émis, garde le taux auquel il a été fixé.',
     'admin.policy.affects.rate_month_step':
         'S’applique aux offres faites à partir de maintenant. Une offre déjà faite, et chaque billet émis, garde le taux auquel il a été fixé.',
+    'admin.policy.affects.min_term':
+        'S’applique aux offres faites à partir de maintenant et aux durées qu’une entreprise peut choisir. Une offre déjà faite, et chaque billet émis, garde sa durée et son taux.',
+    'admin.policy.affects.max_term':
+        'S’applique aux offres faites à partir de maintenant et aux durées qu’une entreprise peut choisir. Une offre déjà faite, et chaque billet émis, garde sa durée et son taux.',
     'admin.policy.affects.repeat_issue_months':
         'S’applique aux offres calculées à partir de maintenant pour une nouvelle levée. Une offre déjà faite, et chaque titre émis, garde la période sous laquelle il a été calculé.',
     'admin.policy_changes.history': 'Décisions récentes',

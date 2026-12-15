@@ -33,7 +33,7 @@ final class EngineSettings
         $coverage = fn (string $ratio): string => BigRational::of($ratio)->toScale(2).'×';
         $rwf = fn (int $amount): string => 'RWF '.number_format($amount);
         $percent = fn (int $basisPoints): string => rtrim(rtrim(number_format($basisPoints / 100, 2, '.', ''), '0'), '.').'%';
-        $tenors = FlatReturnPricing::TENORS;
+        $tenors = PlatformPolicies::terms($values);
         $sizing = fn (string $key, string $value): array => ['tab' => 'sizing', 'key' => $key, 'value' => $value, 'source' => LoanCapacity::CALCULATOR_VERSION];
         $window = fn (string $key, string $value): array => ['tab' => 'sizing', 'key' => $key, 'value' => $value, 'source' => UnderwritingObservationWindow::VERSION];
         $pricing = fn (string $key, string $value): array => ['tab' => 'sizing', 'key' => $key, 'value' => $value, 'source' => FlatReturnPricing::POLICY_VERSION];

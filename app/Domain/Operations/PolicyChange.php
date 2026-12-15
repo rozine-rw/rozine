@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Operations;
 
+use App\Domain\Underwriting\FlatReturnPricing;
+use App\Domain\Underwriting\UnderwritingViolation;
 use Brick\Math\BigInteger;
 
 /**
@@ -45,6 +47,9 @@ use Brick\Math\BigInteger;
  *   (`FlatReturnPricing`). Each label's rate on the shortest note, and what each month longer adds; the
  *   BRS table is 11.0%, 11.5% and 12.5% plus 0.5% a month. A quote keeps the rates it was priced at, and
  *   every note issued keeps its rate for life.
+ * - `min_term`, `max_term`: the shortest and longest term a new note may run (UW-R05's 3 to 6 months),
+ *   within 1 to 12. A quote keeps the terms it was offered under, and a note its term. Every rate the
+ *   table gives on those terms must stay from 5% to 30% (`FlatReturnPricing`).
  *
  * `tab` is the Policies tab the setting is listed under. `step`, when set, is what a value must be a
  * whole multiple of. `PAIRS` names settings that must stay below others.
@@ -90,7 +95,12 @@ final class PolicyChange
         'rate_stable' => ['tab' => 'underwriting', 'unit' => 'bps', 'min' => 500, 'max' => 2500, 'default' => 1150, 'step' => 10],
         'rate_distressed' => ['tab' => 'underwriting', 'unit' => 'bps', 'min' => 500, 'max' => 2500, 'default' => 1250, 'step' => 10],
         'rate_month_step' => ['tab' => 'underwriting', 'unit' => 'bps', 'min' => 0, 'max' => 100, 'default' => 50, 'step' => 10],
+        'min_term' => ['tab' => 'underwriting', 'unit' => 'months', 'min' => 1, 'max' => 12, 'default' => 3],
+        'max_term' => ['tab' => 'underwriting', 'unit' => 'months', 'min' => 1, 'max' => 12, 'default' => 6],
     ];
+
+    /** The settings the rate table is built from, in the order `FlatReturnPricing` takes them. */
+    public const array RATE_TABLE = ['rate_strong', 'rate_stable', 'rate_distressed', 'rate_month_step', 'min_term', 'max_term'];
 
     /**
      * Settings that must stay below another: each lower setting's value must be less than the upper's,
@@ -104,6 +114,7 @@ final class PolicyChange
         ['lower' => 'complaint_acknowledge', 'upper' => 'complaint_resolve', 'message' => 'A complaint must be acknowledged before it is due to be resolved.'],
         ['lower' => 'rate_strong', 'upper' => 'rate_stable', 'message' => 'A Strong business must pay less than a Stable one.'],
         ['lower' => 'rate_stable', 'upper' => 'rate_distressed', 'message' => 'A Stable business must pay less than a Distressed one.'],
+        ['lower' => 'min_term', 'upper' => 'max_term', 'message' => 'The shortest term must stay below the longest term.'],
     ];
 
     /**
@@ -133,6 +144,14 @@ final class PolicyChange
             $upper = $key === $pair['upper'] ? (int) $value : ($inForce[$pair['upper']] ?? self::SETTINGS[$pair['upper']]['default']);
             if (in_array($key, [$pair['lower'], $pair['upper']], true) && $lower >= $upper) {
                 return ['value' => [$pair['message']]];
+            }
+        }
+        if (in_array($key, self::RATE_TABLE, true)) {
+            $table = array_map(fn (string $setting): int => $setting === $key ? (int) $value : ($inForce[$setting] ?? self::SETTINGS[$setting]['default']), self::RATE_TABLE);
+            try {
+                new FlatReturnPricing(...$table);
+            } catch (UnderwritingViolation) {
+                return ['value' => ['Every rate on every term must stay from 5% to 30%: the shortest note at the lowest rate, the longest at the highest.']];
             }
         }
 

@@ -120,7 +120,7 @@ it('rejects invalid terms before creating a reservation', function (array $chang
 })->with([
     [['ratePercent' => '30.1']],
     [['ratePercent' => '4.9']],
-    [['termMonths' => 2]],
+    [['termMonths' => 13]],
     [['disclosureVersion' => '']],
     [['disclosureVersion' => "invalid-\xFF"]],
     [['payoutFee' => '-1']],

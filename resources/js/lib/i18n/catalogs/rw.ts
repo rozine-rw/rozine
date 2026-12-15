@@ -1417,7 +1417,7 @@ const rw: Catalog = {
     'business.apply.raise.note_unit':
         'Amafaranga make ashobora gushorwa ni {price}.',
     'business.apply.raise.term_label': 'Igihe · amezi yo kwishyura',
-    'business.apply.raise.term_any': '· hagati ya 3 na 6',
+    'business.apply.raise.term_any': '· hagati ya {min} na {max}',
     'business.apply.raise.amount_raised': 'Igishoro gishakwa',
     'business.apply.raise.fee_at_payout':
         'Amafaranga ya serivisi ya 3% akurwaho iyo amafaranga akugezeho. Wishyura igishoro cyose cyabonetse.',
@@ -3342,6 +3342,10 @@ const rw: Catalog = {
         'Bikurikizwa ku bipimo bikozwe guhera ubu. Igipimo cyamaze gukorwa, n’impapuro zose zatanzwe, bigumana inyungu byagenwe.',
     'admin.policy.affects.rate_month_step':
         'Bikurikizwa ku bipimo bikozwe guhera ubu. Igipimo cyamaze gukorwa, n’impapuro zose zatanzwe, bigumana inyungu byagenwe.',
+    'admin.policy.affects.min_term':
+        'Bikurikizwa ku bipimo bikozwe guhera ubu no ku gihe ubucuruzi bushobora guhitamo. Igipimo cyamaze gukorwa, n’impapuro zose zatanzwe, bigumana igihe n’inyungu byabyo.',
+    'admin.policy.affects.max_term':
+        'Bikurikizwa ku bipimo bikozwe guhera ubu no ku gihe ubucuruzi bushobora guhitamo. Igipimo cyamaze gukorwa, n’impapuro zose zatanzwe, bigumana igihe n’inyungu byabyo.',
     'admin.policy.affects.repeat_issue_months':
         'Bikurikizwa ku bipimo bikozwe guhera ubu ku bukangurambaga busubiwemo. Igipimo cyamaze gukorwa, n’impapuro zose zatanzwe, bigumana igihe byapimiweho.',
     'admin.policy_changes.history': 'Ibyemezo biheruka',

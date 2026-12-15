@@ -34,8 +34,9 @@ final class ApplicationDraft
         if ($fields['target'] !== null && ! preg_match('/^(0|[1-9][0-9]{0,17})$/D', $fields['target'])) {
             $errors['target'] = ['Enter a whole RWF amount using decimal digits.'];
         }
-        if ($fields['term_months'] !== null && ! in_array($fields['term_months'], [3, 4, 5, 6], true)) {
-            $errors['term_months'] = ['Select a term of 3, 4, 5 or 6 months.'];
+        // The terms the founders keep in force are checked when the raise is quoted; a draft only holds a term a note may run.
+        if ($fields['term_months'] !== null && ($fields['term_months'] < 1 || $fields['term_months'] > 12)) {
+            $errors['term_months'] = ['Select a term of 1 to 12 months.'];
         }
         if (count($fields['use_of_funds']) > 6 || array_diff($fields['use_of_funds'], ['inventory', 'expansion', 'equipment', 'hiring', 'working_capital', 'other']) !== []
             || count(array_unique($fields['use_of_funds'])) !== count($fields['use_of_funds'])) {
