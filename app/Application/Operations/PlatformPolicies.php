@@ -68,7 +68,7 @@ final class PlatformPolicies
      * The terms a new note may run under the table in force, in months.
      *
      * @param  array<string, int>  $values
-     * @return list<int>
+     * @return non-empty-list<int>
      */
     public static function terms(array $values = []): array
     {

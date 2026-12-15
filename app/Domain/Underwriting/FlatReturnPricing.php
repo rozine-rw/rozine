@@ -108,7 +108,7 @@ final class FlatReturnPricing
     /**
      * The terms a new note may run under this table, in months.
      *
-     * @return list<int>
+     * @return non-empty-list<int>
      */
     public function terms(): array
     {
