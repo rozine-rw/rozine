@@ -918,6 +918,11 @@ it('files a note repaid in full as repaid on Home and the staff screens, scores 
 
     $analyst = User::factory()->withTwoFactor()->create();
     StaffFixture::provision($analyst, ['analyst'], 'Repaid note review.');
+    // Staging runs on its own dedicated database. The staff Business view's raise gates (#821) and the register's sealed
+    // reports both check that, which the shared test database is not, so stand in for that one check and keep UAT on.
+    $isolation = Mockery::mock(EnvironmentIsolation::class.'[profile,assertSafeConfiguration]', [app(), app('config')]);
+    $isolation->allows(['profile' => 'uat', 'assertSafeConfiguration' => null]);
+    app()->instance(EnvironmentIsolation::class, $isolation);
     $this->actingAs($analyst)->get(route('staff.businesses.index', ['business' => $note['business']]))->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page->where('party.stats.0.value.value', 0)->where('party.list.rows.0.detail.value', 'completed')
             ->where('party.list.rows.0.tone', 'grey')
@@ -928,10 +933,6 @@ it('files a note repaid in full as repaid on Home and the staff screens, scores 
     $this->actingAs($note['payer'])->get(route('business.campaigns.show', ['business' => $note['business'], 'campaign' => $note['campaign']]))
         ->assertInertia(fn (Assert $page): Assert => $page->where('campaign.lifecycle', 'repaid')->where('note.progress.phase', 'disbursed')
             ->where('note.progress.platform_fee.amount', fn (string $fee): bool => (int) $fee > 0)->has('note.progress.gross')->etc());
-    // The register reads each deal's sealed reports, which checks this test database is a dedicated one.
-    $isolation = Mockery::mock(EnvironmentIsolation::class.'[profile,assertSafeConfiguration]', [app(), app('config')]);
-    $isolation->allows(['profile' => 'uat', 'assertSafeConfiguration' => null]);
-    app()->instance(EnvironmentIsolation::class, $isolation);
     $this->actingAs($analyst)->get(route('staff.notes.index', ['tab' => 'matured']))->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page->where('notes.0.id', $note['campaign'])->where('notes.0.state', 'matured')->etc());
     $this->actingAs($analyst)->get('/admin/dashboard')->assertOk()

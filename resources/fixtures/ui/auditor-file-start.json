@@ -21,7 +21,8 @@
             "report_state": null,
             "kind": "flash",
             "allowed_actions": ["audit.start", "conflict.declare"],
-            "independence": null
+            "independence": null,
+            "purpose": "monthly"
         },
         "file": {
             "raise": {
@@ -174,7 +175,8 @@
                     ],
                     "deadline": null,
                     "reassigned_from": null,
-                    "independence": null
+                    "independence": null,
+                    "purpose": "monthly"
                 }
             ],
             "assigned": [],
