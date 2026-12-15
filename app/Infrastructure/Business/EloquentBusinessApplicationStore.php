@@ -890,7 +890,7 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
      *                             A Business with a note repaid in full raises at most 1.5 times its last one (REP-R05); the key is
      *                             left out otherwise, so a first raise's replay record is unchanged.
      * @param  list<array{id: string, principal: string}>  $commitments
-     * @param  array{target_coverage?: string, min_principal?: int, max_principal?: int, revenue_cap_percent?: int, first_issue_months?: int, repeat_issue_months?: int, rate_strong_bps?: int, rate_stable_bps?: int, rate_distressed_bps?: int, rate_month_step_bps?: int}|null  $policy  a kept quote's policy values to size under (an empty list for a quote made before they were kept); null for the values in force
+     * @param  array{target_coverage?: string, min_principal?: int, max_principal?: int, revenue_cap_percent?: int, first_issue_months?: int, repeat_issue_months?: int, rate_strong_bps?: int, rate_stable_bps?: int, rate_distressed_bps?: int, rate_month_step_bps?: int, min_term_months?: int, max_term_months?: int}|null  $policy  a kept quote's policy values to size under (an empty list for a quote made before they were kept); null for the values in force
      * @return array<string, mixed>
      */
     private function calculate(string $businessId, string $requestedPrincipal, int $tenorMonths, ?array $verification, ?array $credit, ?string $acceptedPrincipal, array $window, array $commitments, ?array $policy = null): array
@@ -1149,7 +1149,7 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
     /**
      * @param  Verification|null  $verification
      * @param  CreditSnapshot|null  $credit
-     * @param  array{target_coverage?: string, min_principal?: int, max_principal?: int, revenue_cap_percent?: int, first_issue_months?: int, repeat_issue_months?: int, rate_strong_bps?: int, rate_stable_bps?: int, rate_distressed_bps?: int, rate_month_step_bps?: int}|null  $keptPolicy  the policy a kept quote was sized under; the one in force when null
+     * @param  array{target_coverage?: string, min_principal?: int, max_principal?: int, revenue_cap_percent?: int, first_issue_months?: int, repeat_issue_months?: int, rate_strong_bps?: int, rate_stable_bps?: int, rate_distressed_bps?: int, rate_month_step_bps?: int, min_term_months?: int, max_term_months?: int}|null  $keptPolicy  the policy a kept quote was sized under; the one in force when null
      * @return Selection
      */
     private function observationWindow(?array $verification, ?array $credit, DateTimeImmutable $instant, ?array $keptPolicy = null): array
@@ -1166,7 +1166,7 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
      * The policy values a kept quote recorded, read back with their types; none for a quote made before
      * they were recorded.
      *
-     * @return array{target_coverage?: string, min_principal?: int, max_principal?: int, revenue_cap_percent?: int, first_issue_months?: int, repeat_issue_months?: int, rate_strong_bps?: int, rate_stable_bps?: int, rate_distressed_bps?: int, rate_month_step_bps?: int}
+     * @return array{target_coverage?: string, min_principal?: int, max_principal?: int, revenue_cap_percent?: int, first_issue_months?: int, repeat_issue_months?: int, rate_strong_bps?: int, rate_stable_bps?: int, rate_distressed_bps?: int, rate_month_step_bps?: int, min_term_months?: int, max_term_months?: int}
      */
     private static function keptPolicy(mixed $policy): array
     {
@@ -1193,7 +1193,7 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
         if (isset($policy['repeat_issue_months']) && is_int($policy['repeat_issue_months'])) {
             $kept['repeat_issue_months'] = $policy['repeat_issue_months'];
         }
-        foreach (['rate_strong_bps', 'rate_stable_bps', 'rate_distressed_bps', 'rate_month_step_bps'] as $rate) {
+        foreach (['rate_strong_bps', 'rate_stable_bps', 'rate_distressed_bps', 'rate_month_step_bps', 'min_term_months', 'max_term_months'] as $rate) {
             if (isset($policy[$rate]) && is_int($policy[$rate])) {
                 $kept[$rate] = $policy[$rate];
             }

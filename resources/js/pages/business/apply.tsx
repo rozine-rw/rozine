@@ -651,6 +651,7 @@ export default function BusinessApply(props: BusinessApplyProps) {
                         errors={errors}
                         quote={quote}
                         quoting={command.busy || key !== evaluatedKey}
+                        terms={props.terms}
                         onChange={(field, value) =>
                             setRaise((fields) => ({
                                 ...fields,

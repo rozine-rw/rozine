@@ -8,7 +8,7 @@ import applications from './applications'
 import campaigns from './campaigns'
 /**
 * @see \App\Http\Controllers\Api\V1\BusinessApplicationController::index
-* @see app/Http/Controllers/Api/V1/BusinessApplicationController.php:38
+* @see app/Http/Controllers/Api/V1/BusinessApplicationController.php:40
 * @route '/api/v1/business'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -23,7 +23,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\V1\BusinessApplicationController::index
-* @see app/Http/Controllers/Api/V1/BusinessApplicationController.php:38
+* @see app/Http/Controllers/Api/V1/BusinessApplicationController.php:40
 * @route '/api/v1/business'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -32,7 +32,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Api\V1\BusinessApplicationController::index
-* @see app/Http/Controllers/Api/V1/BusinessApplicationController.php:38
+* @see app/Http/Controllers/Api/V1/BusinessApplicationController.php:40
 * @route '/api/v1/business'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -42,7 +42,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\V1\BusinessApplicationController::index
-* @see app/Http/Controllers/Api/V1/BusinessApplicationController.php:38
+* @see app/Http/Controllers/Api/V1/BusinessApplicationController.php:40
 * @route '/api/v1/business'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -52,7 +52,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\V1\BusinessApplicationController::index
-* @see app/Http/Controllers/Api/V1/BusinessApplicationController.php:38
+* @see app/Http/Controllers/Api/V1/BusinessApplicationController.php:40
 * @route '/api/v1/business'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -62,7 +62,7 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\Api\V1\BusinessApplicationController::index
-* @see app/Http/Controllers/Api/V1/BusinessApplicationController.php:38
+* @see app/Http/Controllers/Api/V1/BusinessApplicationController.php:40
 * @route '/api/v1/business'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -72,7 +72,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\V1\BusinessApplicationController::index
-* @see app/Http/Controllers/Api/V1/BusinessApplicationController.php:38
+* @see app/Http/Controllers/Api/V1/BusinessApplicationController.php:40
 * @route '/api/v1/business'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

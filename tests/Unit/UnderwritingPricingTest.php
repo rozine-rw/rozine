@@ -81,13 +81,31 @@ it('prices from the table the founders keep in force, and a kept quote reads bac
         ->and($founders->calculate('Distressed', 6)['fraction'])->toBe(['numerator' => '9', 'denominator' => '50'])
         ->and($founders->calculate('Strong', 4)['spread_percent'])->toBe('0.0')
         ->and([$founders->minimumPercent(), $founders->maximumPercent()])->toBe(['12.0', '18.0'])
-        ->and($founders->policy())->toBe(['rate_strong_bps' => 1200, 'rate_stable_bps' => 1300, 'rate_distressed_bps' => 1500, 'rate_month_step_bps' => 100])
+        ->and($founders->policy())->toBe(['rate_strong_bps' => 1200, 'rate_stable_bps' => 1300, 'rate_distressed_bps' => 1500, 'rate_month_step_bps' => 100,
+            'min_term_months' => 3, 'max_term_months' => 6])
         ->and(FlatReturnPricing::under($founders->policy())->calculate('Stable', 4))->toBe($founders->calculate('Stable', 4))
         // A quote made before the table was kept was priced under the BRS table.
         ->and(FlatReturnPricing::under([])->calculate('Stable', 4))->toBe((new FlatReturnPricing)->calculate('Stable', 4))
         ->and([(new FlatReturnPricing)->minimumPercent(), (new FlatReturnPricing)->maximumPercent()])
         ->toBe([FlatReturnPricing::MINIMUM_RETURN_PERCENT, FlatReturnPricing::MAXIMUM_RETURN_PERCENT]);
     foreach ([[1150, 1150, 1250, 50], [1100, 1250, 1250, 50], [400, 1150, 1250, 50], [1100, 1150, 2900, 50], [1105, 1150, 1250, 50], [1100, 1150, 1250, -10]] as $table) {
+        expect(fn () => new FlatReturnPricing(...$table))->toThrow(UnderwritingViolation::class, 'INVALID_RATE_TABLE');
+    }
+});
+
+it('offers the terms the founders keep in force, prices each from the three-month rate, and keeps a note\'s term valid after they change (UW-R05)', function (): void {
+    $longer = new FlatReturnPricing(1100, 1150, 1250, 50, 2, 9);
+    expect($longer->terms())->toBe([2, 3, 4, 5, 6, 7, 8, 9])
+        ->and($longer->calculate('Strong', 2)['percent'])->toBe('10.5')
+        ->and($longer->calculate('Distressed', 9)['percent'])->toBe('15.5')
+        ->and([$longer->minimumPercent(), $longer->maximumPercent()])->toBe(['10.5', '15.5'])
+        ->and(FlatReturnPricing::under($longer->policy())->terms())->toBe($longer->terms())
+        ->and((new FlatReturnPricing)->terms())->toBe(FlatReturnPricing::TENORS)
+        ->and((string) LoanSchedule::build('3000000', 12, BigRational::of('1/10'))->total)->toBe('3300000');
+    expect(fn () => (new FlatReturnPricing)->calculate('Strong', 9))->toThrow(UnderwritingViolation::class, 'INVALID_TENOR')
+        ->and(fn () => LoanSchedule::build('3000000', 13, BigRational::of('1/10')))->toThrow(UnderwritingViolation::class, 'INVALID_TENOR');
+    // Every rate on every term stays from 5% to 30%.
+    foreach ([[500, 1150, 1250, 100, 1, 6], [1100, 1150, 2500, 100, 3, 12], [1100, 1150, 1250, 50, 6, 6], [1100, 1150, 1250, 50, 0, 6], [1100, 1150, 1250, 50, 3, 13]] as $table) {
         expect(fn () => new FlatReturnPricing(...$table))->toThrow(UnderwritingViolation::class, 'INVALID_RATE_TABLE');
     }
 });

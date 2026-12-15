@@ -27,7 +27,13 @@ it('refuses a value off its step or one that would pass its pair, whichever of t
         ->and(PolicyChange::problems('rate_distressed', '1150', 1250))->toBe(['value' => ['A Stable business must pay less than a Distressed one.']])
         ->and(PolicyChange::problems('rate_stable', '1205', 1150))->toBe(['value' => ['Enter a whole multiple of 10.']])
         ->and(PolicyChange::problems('rate_month_step', '100', 50))->toBe([])
-        ->and(PolicyChange::problems('max_principal', '100005000', 100000000))->toBe(['value' => ['Enter a whole number from 1,000,000 to 100,000,000.']]);
+        ->and(PolicyChange::problems('max_principal', '100005000', 100000000))->toBe(['value' => ['Enter a whole number from 1,000,000 to 100,000,000.']])
+        ->and(PolicyChange::problems('min_term', '6', 3))->toBe(['value' => ['The shortest term must stay below the longest term.']])
+        ->and(PolicyChange::problems('max_term', '12', 6))->toBe([])
+        ->and(PolicyChange::problems('max_term', '12', 6, ['rate_distressed' => 2500, 'rate_month_step' => 100]))
+        ->toBe(['value' => ['Every rate on every term must stay from 5% to 30%: the shortest note at the lowest rate, the longest at the highest.']])
+        ->and(PolicyChange::problems('rate_month_step', '100', 50, ['min_term' => 1, 'rate_strong' => 600]))
+        ->toBe(['value' => ['Every rate on every term must stay from 5% to 30%: the shortest note at the lowest rate, the longest at the highest.']]);
 });
 
 it('runs the engine on the values passed in, the BRS values by default', function (): void {

@@ -61,8 +61,18 @@ final class PlatformPolicies
      */
     public static function rateTable(array $values = []): FlatReturnPricing
     {
-        return new FlatReturnPricing(self::setting($values, 'rate_strong'), self::setting($values, 'rate_stable'),
-            self::setting($values, 'rate_distressed'), self::setting($values, 'rate_month_step'));
+        return new FlatReturnPricing(...array_map(fn (string $key): int => self::setting($values, $key), PolicyChange::RATE_TABLE));
+    }
+
+    /**
+     * The terms a new note may run under the table in force, in months.
+     *
+     * @param  array<string, int>  $values
+     * @return non-empty-list<int>
+     */
+    public static function terms(array $values = []): array
+    {
+        return self::rateTable($values)->terms();
     }
 
     /** UW-R01: verified annual revenue a Business needs to apply. */
@@ -163,7 +173,6 @@ final class PlatformPolicies
     public static function rules(array $values = []): array
     {
         $setting = fn (string $key): int => self::setting($values, $key);
-        $tenors = FlatReturnPricing::TENORS;
         [$platform, $share, $upcountry, $listing, $repayment, $resale] = self::fees($values);
         $business = self::businesses($values);
         $compliance = self::compliance($values);
@@ -177,7 +186,7 @@ final class PlatformPolicies
             ...self::tab('underwriting', FlatReturnPricing::POLICY_VERSION, [...array_values(array_filter(self::underwriting($values), fn (array $item): bool => $item['key'] !== 'rate_band')),
                 ['key' => 'min_rate', 'value' => self::rateTable($values)->minimumPercent().'%'], ['key' => 'max_rate', 'value' => self::rateTable($values)->maximumPercent().'%'],
                 ['key' => 'note_unit_price', 'value' => self::rwf(UnitRights::UNIT_PRINCIPAL)],
-                ['key' => 'min_term', 'value' => (string) min($tenors)], ['key' => 'max_term', 'value' => (string) max($tenors)],
+                ['key' => 'min_term', 'value' => (string) $setting('min_term')], ['key' => 'max_term', 'value' => (string) $setting('max_term')],
                 ['key' => 'min_principal', 'value' => self::rwf($setting('min_principal'))],
                 ['key' => 'max_principal', 'value' => self::rwf($setting('max_principal'))],
                 self::brs(self::term('min_rating', 'none'), 'UW-R04'),

@@ -128,7 +128,7 @@ function Trend({
                     )}
                 </>
             ) : (
-                <p className="border-rz-line rounded-xl border border-dashed px-3 py-4 text-[12px] text-rz-muted">
+                <p className="rounded-xl border border-dashed border-rz-hairline px-3 py-4 text-[12px] text-rz-muted">
                     {points.every((point) => point.on_pct === null)
                         ? t('admin.adoption.trend_hidden', { count: minGroup })
                         : t('admin.adoption.trend_empty')}

@@ -21,7 +21,8 @@
             "report_state": null,
             "kind": "flash",
             "allowed_actions": [],
-            "independence": null
+            "independence": null,
+            "purpose": "monthly"
         },
         "file": null,
         "actions": {
@@ -117,7 +118,8 @@
                     ],
                     "deadline": null,
                     "reassigned_from": null,
-                    "independence": null
+                    "independence": null,
+                    "purpose": "monthly"
                 }
             ],
             "assigned": [],

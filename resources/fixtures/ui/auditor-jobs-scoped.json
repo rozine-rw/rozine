@@ -63,7 +63,8 @@
                 ],
                 "deadline": null,
                 "reassigned_from": null,
-                "independence": null
+                "independence": null,
+                "purpose": "monthly"
             },
             {
                 "id": "fa_isoko",
@@ -107,7 +108,8 @@
                 "allowed_actions": ["conflict.declare"],
                 "deadline": null,
                 "reassigned_from": null,
-                "independence": null
+                "independence": null,
+                "purpose": "monthly"
             }
         ],
         "assigned": [],

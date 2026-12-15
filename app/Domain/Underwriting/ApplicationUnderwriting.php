@@ -33,7 +33,7 @@ final class ApplicationUnderwriting
      * The changeable policy values this calculator sizes under, as a quote keeps them.
      *
      * @return array{target_coverage: string, min_principal: int, max_principal: int, revenue_cap_percent: int, first_issue_months: int, repeat_issue_months: int,
-     *     rate_strong_bps: int, rate_stable_bps: int, rate_distressed_bps: int, rate_month_step_bps: int}
+     *     rate_strong_bps: int, rate_stable_bps: int, rate_distressed_bps: int, rate_month_step_bps: int, min_term_months: int, max_term_months: int}
      */
     public function policy(): array
     {
@@ -48,7 +48,7 @@ final class ApplicationUnderwriting
      * quote made before they were recorded (14 Dec 2026), when those were the only values.
      *
      * @param  array{target_coverage?: string, min_principal?: int, max_principal?: int, revenue_cap_percent?: int, first_issue_months?: int, repeat_issue_months?: int,
-     *     rate_strong_bps?: int, rate_stable_bps?: int, rate_distressed_bps?: int, rate_month_step_bps?: int}  $policy
+     *     rate_strong_bps?: int, rate_stable_bps?: int, rate_distressed_bps?: int, rate_month_step_bps?: int, min_term_months?: int, max_term_months?: int}  $policy
      */
     public static function under(array $policy): self
     {
@@ -75,7 +75,7 @@ final class ApplicationUnderwriting
             'cash_flow' => null, 'scorecard' => null, 'pricing' => null, 'maximum_capacity' => null, 'capacity' => null,
             // The Policies page's values this quote was sized under, kept with it so a later change never re-sizes it (Erastus, 14 Dec 2026).
             'policy' => $this->policy()];
-        FlatReturnPricing::validateTenor($inputs['tenor_months']);
+        $this->pricing->validateTerm($inputs['tenor_months']);
         if (ExactFinancialValue::amount($inputs['requested_principal'])->isLessThan($this->capacity->minimumPrincipal())) {
             throw new UnderwritingViolation('INVALID_LOAN_TERMS');
         }

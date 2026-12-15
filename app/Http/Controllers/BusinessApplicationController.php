@@ -15,6 +15,8 @@ use App\Application\Business\SaveBusinessApplication;
 use App\Application\Business\SubmitBusinessApplication;
 use App\Application\Evidence\GetStatementEvidence;
 use App\Application\Identity\AuthorizeActiveRole;
+use App\Application\Operations\ChangePlatformPolicies;
+use App\Application\Operations\PlatformPolicies;
 use App\Http\Requests\Business\CreateApplicationRequest;
 use App\Http\Requests\Business\EvaluateApplicationRequest;
 use App\Http\Requests\Business\ListApplicationsRequest;
@@ -47,9 +49,11 @@ class BusinessApplicationController extends Controller
 
     /**
      * The web page draws the wizard over the business's real Home, as the design does, with the business's statements
-     * so step 1 can take the next upload; the bearer read stays Home-free and reads statements from their own route.
+     * so step 1 can take the next upload; the bearer read stays Home-free and reads statements from their own route. The raise
+     * step offers the terms a new note may run under the founders' table in force.
      */
-    public function show(ShowApplicationRequest $request, GetBusinessApplicationPage $page, GetBusinessHome $home, GetStatementEvidence $statements): Response|BusinessApplicationResource
+    public function show(ShowApplicationRequest $request, GetBusinessApplicationPage $page, GetBusinessHome $home, GetStatementEvidence $statements,
+        ChangePlatformPolicies $policies): Response|BusinessApplicationResource
     {
         $userId = (int) $request->user()?->getAuthIdentifier();
         $revision = (int) ($request->validated('identity_context_revision') ?? $this->identity->context($userId, 'business')['context_revision']);
@@ -61,7 +65,8 @@ class BusinessApplicationController extends Controller
 
         return Inertia::render('business/apply', [...$resource->resolve($request),
             'statements' => (new BusinessStatementsResource(['business_id' => $business, 'manifest' => $statements->handle($userId, $revision, $business)]))->toArray($request),
-            'home' => (new BusinessHomeResource($home->handle($userId, $revision, $business)))->toArray($request)]);
+            'home' => (new BusinessHomeResource($home->handle($userId, $revision, $business)))->toArray($request),
+            'terms' => PlatformPolicies::terms($policies->values())]);
     }
 
     public function create(CreateApplicationRequest $request, CreateBusinessApplication $action): OperationResource

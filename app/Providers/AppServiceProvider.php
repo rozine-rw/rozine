@@ -522,7 +522,8 @@ class AppServiceProvider extends ServiceProvider
             $app->make(PolicySettings::class)->value('first_issue_months'), $app->make(PolicySettings::class)->value('repeat_issue_months')));
         $this->app->bind(FlatReturnPricing::class, fn ($app): FlatReturnPricing => new FlatReturnPricing(
             $app->make(PolicySettings::class)->value('rate_strong'), $app->make(PolicySettings::class)->value('rate_stable'),
-            $app->make(PolicySettings::class)->value('rate_distressed'), $app->make(PolicySettings::class)->value('rate_month_step')));
+            $app->make(PolicySettings::class)->value('rate_distressed'), $app->make(PolicySettings::class)->value('rate_month_step'),
+            $app->make(PolicySettings::class)->value('min_term'), $app->make(PolicySettings::class)->value('max_term')));
         $this->app->bind(InvestorVerificationCase::class, fn ($app): InvestorVerificationCase => new InvestorVerificationCase(
             $app->make(PolicySettings::class)->value('minimum_age')));
         $this->app->bind(AccreditationProfile::class, fn ($app): AccreditationProfile => new AccreditationProfile($app->make(AuditorStanding::class),
