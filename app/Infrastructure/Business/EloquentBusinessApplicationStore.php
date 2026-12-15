@@ -1170,10 +1170,7 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
      */
     private static function keptPolicy(mixed $policy): array
     {
-        if (! is_array($policy)) {
-            return [];
-        }
-
+        $policy = is_array($policy) ? $policy : [];
         $kept = [];
         if (isset($policy['target_coverage']) && is_string($policy['target_coverage'])) {
             $kept['target_coverage'] = $policy['target_coverage'];
