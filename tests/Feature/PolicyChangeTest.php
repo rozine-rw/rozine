@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Application\Disbursement\Contracts\DisbursementClosingEvidence;
 use App\Application\Operations\ChangePlatformPolicies;
+use App\Application\Operations\Contracts\CanonicalJson;
 use App\Application\Operations\Contracts\PolicySettings;
 use App\Application\Primary\GetInvestorCheckout;
 use App\Domain\Auditor\AccreditationProfile;
@@ -15,6 +16,7 @@ use App\Domain\Underwriting\ApplicationUnderwriting;
 use App\Domain\Underwriting\FlatReturnPricing;
 use App\Domain\Underwriting\LoanCapacity;
 use App\Models\AuditPartnerCredit;
+use App\Models\BusinessApplicationQuote;
 use App\Models\BusinessCampaign;
 use App\Models\Disbursement;
 use App\Models\DisbursementClosing;
@@ -22,6 +24,7 @@ use App\Models\Party;
 use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\AuditSealingFixture;
@@ -355,4 +358,23 @@ test('the founders\' terms are what a new quote and the apply screen offer, and 
             && $rules->firstWhere('key', 'max_term')['value'] === '9' && $rules->firstWhere('key', 'min_rate')['value'] === '10.5%'
             && $rules->firstWhere('key', 'max_rate')['value'] === '15.5%'));
     $this->actingAs(policyStaff(['superadmin', 'founder']))->post('/admin/policies/changes', proposal('min_term', '9'))->assertSessionHasErrors('value');
+});
+
+test('a quote made before policy values were recorded is released under the values it was sized with (UW-R05)', function (): void {
+    $event = 'eloquent.retrieved: '.BusinessApplicationQuote::class;
+    Event::listen($event, function (BusinessApplicationQuote $quote): void {
+        $payload = $quote->payload;
+        unset($payload['result']['policy']);
+        $quote->forceFill(['payload' => $payload, 'sha256' => hash('sha256', app(CanonicalJson::class)->encode($payload))]);
+    });
+    try {
+        $fixture = AuditSealingFixture::ready();
+        AuditSealingFixture::seal($fixture);
+        AuditSealingFixture::publish($fixture);
+        $parameters = ['business' => $fixture['audit']['business'], 'application' => $fixture['application']->id];
+        $this->actingAs($fixture['audit']['staff'])->postJson(route('staff.applications.release', $parameters), ['application_id' => $fixture['application']->id,
+            'request_id' => (string) Str::uuid(), 'expected_revision' => 0, 'reason' => 'Current review completed.'])->assertOk();
+    } finally {
+        Event::forget($event);
+    }
 });
