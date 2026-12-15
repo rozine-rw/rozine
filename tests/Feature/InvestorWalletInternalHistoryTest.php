@@ -173,6 +173,7 @@ it('keeps multi-page history reads bounded for both movements', function (): voi
         ($this->reserve)('1', (string) Str::uuid());
     }
     $this->actingAs($this->investor['user']);
+    // 70 since the Investor shell also reads whether resale is switched on (CMA sandbox, 13 Dec 2026).
     foreach (['external', 'internal'] as $movement) {
         DB::flushQueryLog();
         DB::enableQueryLog();
@@ -183,7 +184,7 @@ it('keeps multi-page history reads bounded for both movements', function (): voi
         $second = internalWalletPage($this->get($url));
         expect($first['history']['items'])->toHaveCount(20)
             ->and($second['history']['items'])->toHaveCount($movement === 'external' ? 5 : 4)
-            ->and(count($queries))->toBeLessThan(70);
+            ->and(count($queries))->toBeLessThan(71);
         $this->get($url.'&identity_context_revision=0')->assertStatus(409);
     }
 });

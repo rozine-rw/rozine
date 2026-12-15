@@ -54,7 +54,8 @@
                 "allowed_actions": ["assignment.decline", "conflict.declare"],
                 "deadline": null,
                 "reassigned_from": null,
-                "independence": null
+                "independence": null,
+                "purpose": "monthly"
             }
         ],
         "assigned": [],
