@@ -9,7 +9,7 @@ use App\Models\BusinessCampaign;
 use App\Models\BusinessProfile;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\BusinessAuthorityFixture;
-use Tests\Support\DisbursementFixture;
+use Tests\Support\PrimaryHoldingFixture;
 
 /** Sets one of SBX-R01's limits in force, as an applied founders' change would. */
 function sandboxLimit(string $key, int $value): void
@@ -33,7 +33,9 @@ it('refuses a new active business past the sandbox limit, and never one already 
 });
 
 it('counts every live, funded or repaying raise as principal outstanding, less notes repaid in full (SBX-R01)', function (): void {
-    DisbursementFixture::issuedClosing();
+    // A real funded raise with its issued closing: the limit reads business_campaigns, which the synthetic disbursement sources never write.
+    ['campaign' => $campaign] = PrimaryHoldingFixture::committed();
+    PrimaryHoldingFixture::issuedClosing($campaign);
     $principal = (int) BusinessCampaign::query()->sole()->principal;
     $limits = fn (): SandboxLimits => app(SandboxLimits::class);
     sandboxLimit('sandbox_principal', $principal + 1000000);
