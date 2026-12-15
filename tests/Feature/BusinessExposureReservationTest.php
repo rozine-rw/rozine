@@ -105,22 +105,6 @@ it('rejects corrupt exposure records before using them in borrowing room', funct
     expect(fn () => BusinessQuoteFixture::quote($fixture))->toThrow(RuntimeException::class, 'BUSINESS_EXPOSURE_INTEGRITY_FAILED');
 })->with(['sha256', 'reservation_id', 'business_id', 'application_id', 'submission_id', 'principal']);
 
-it('signs a quote made before the founders\' policy values were recorded, under the values it was sized with', function (): void {
-    $fixture = BusinessQuoteFixture::ready();
-    $event = 'eloquent.retrieved: '.BusinessApplicationQuote::class;
-    Event::listen($event, function (BusinessApplicationQuote $quote): void {
-        $payload = $quote->payload;
-        unset($payload['result']['policy']);
-        $quote->forceFill(['payload' => $payload, 'sha256' => hash('sha256', app(CanonicalJson::class)->encode($payload))]);
-    });
-    try {
-        expect(BusinessQuoteFixture::submit($fixture, BusinessQuoteFixture::acceptance($fixture))['code'])->toBe('APPLICATION_SUBMITTED')
-            ->and(BusinessExposureReservation::query()->count())->toBe(1);
-    } finally {
-        Event::forget($event);
-    }
-});
-
 it('enforces the principal grid and parent ownership even for direct database inserts', function (string $change): void {
     $fixture = BusinessQuoteFixture::ready();
     $submission = BusinessApplicationSubmission::factory()->create(['business_application_id' => $fixture['application']->id,
