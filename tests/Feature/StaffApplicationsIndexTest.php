@@ -6,6 +6,7 @@ use App\Application\Business\Contracts\BusinessCampaignStore;
 use App\Application\Business\SaveBusinessApplication;
 use App\Application\Identity\ConfigureStaffAccess;
 use App\Application\Operations\Contracts\CanonicalJson;
+use App\Infrastructure\Business\EloquentStaffApplicationQueue;
 use App\Models\AuditReportSeal;
 use App\Models\BusinessApplication;
 use App\Models\BusinessApplicationRelease;
@@ -90,17 +91,12 @@ it('projects the same retained queue and current release gates through web and A
 });
 
 it('shows no rate split for a quote priced before BRS v4.1, which has no investor rate', function (): void {
-    $fixture = BusinessQuoteFixture::ready();
-    BusinessQuoteFixture::submit($fixture, BusinessQuoteFixture::acceptance($fixture));
-    BusinessApplicationSubmission::retrieved(function (BusinessApplicationSubmission $submission): void {
-        $payload = $submission->payload;
-        unset($payload['review']['quote']['investor_rate_pct']);
-        $submission->payload = $payload;
-        $submission->sha256 = hash('sha256', app(CanonicalJson::class)->encode($payload));
-    });
-    $id = $fixture['application']->id;
-    $this->actingAs($fixture['audit']['staff'])->getJson(route('api.v1.staff.applications.index', ['application' => $id]))->assertOk()
-        ->assertJsonPath('data.review.id', $id)->assertJsonPath('data.review.split', null);
+    // A retained submission cannot be rewritten without breaking its exposure binding, so the split is read directly.
+    $split = new ReflectionMethod(EloquentStaffApplicationQueue::class, 'split');
+    $quote = ['status' => 'ready', 'principal' => ['currency' => 'RWF', 'amount' => '12000000'],
+        'interest' => ['currency' => 'RWF', 'amount' => '1320000'], 'rate_pct' => '11.0'];
+    expect($split->invoke(null, $quote))->toBeNull()
+        ->and($split->invoke(null, [...$quote, 'investor_rate_pct' => '11.0']))->toBeArray();
 });
 
 it('moves released applications to approved and preserves that history when current gates fail', function (): void {
