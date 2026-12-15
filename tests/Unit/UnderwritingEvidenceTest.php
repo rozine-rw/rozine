@@ -116,3 +116,8 @@ it('retains verified seasonal highs weak and negative months in the cash-flow me
         ->and($result['mean_nocf']->isEqualTo(BigRational::of('73000000/36')))->toBeTrue()
         ->and($result['cfads']->isEqualTo($result['mean_nocf']))->toBeTrue();
 });
+
+it('refuses a statement window shorter than a year, whatever window it is built with (UW-R01)', function (): void {
+    expect(fn () => (new CashFlowEvidence(firstIssueMonths: 11))->analyze(UnderwritingEvidenceFixture::months(11), '2026-08', '2026-09', 6, '0', []))
+        ->toThrow(UnderwritingViolation::class, 'UNDERWRITING_EVIDENCE_REQUIRED');
+});
