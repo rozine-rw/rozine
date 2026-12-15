@@ -27,7 +27,8 @@
                 "assignment.decline",
                 "conflict.declare"
             ],
-            "independence": null
+            "independence": null,
+            "purpose": "monthly"
         },
         "file": {
             "raise": {
@@ -177,7 +178,8 @@
                     ],
                     "deadline": null,
                     "reassigned_from": null,
-                    "independence": null
+                    "independence": null,
+                    "purpose": "monthly"
                 }
             ],
             "assigned": [],
