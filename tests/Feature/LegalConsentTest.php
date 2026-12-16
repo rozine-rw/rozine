@@ -22,9 +22,9 @@ use Inertia\Testing\AssertableInertia as Assert;
  * here, so nobody's recorded consent ever points at wording other than what they agreed to.
  */
 const ISSUED_LEGAL_DOCUMENTS = [
-    'terms' => ['terms-2026-11-30', '0df8698f863c78cfc231e94347455ef0eca5e12aac13e675be9a28607366e441'],
+    'terms' => ['terms-2026-12-16', '0062b13c1f13d7f49313c432736dec1a3f355b10f1558b7cce2e772f55dd0881'],
     'privacy' => ['privacy-2026-11-23', '268c15329d9fd92ebe20e34ae19cb37481dd3e4db41bac7edfdcb1ee8943f250'],
-    'disclaimers' => ['disclaimers-2026-11-30-r2', '7fd74520facf3447ba8d24b728e289308149ed943300e023f4d96d177cc73f06'],
+    'disclaimers' => ['disclaimers-2026-12-16', 'e405b05ab9ee1cbec4d793c1cb6360820d61e0fbd81597105827b8a84b237c30'],
 ];
 
 function personWithoutLegalConsent(): User
@@ -94,7 +94,7 @@ it('points a signed-in person who has not agreed yet to the review page from a d
 it('gives the sign-up form each document with its digest and link', function (): void {
     $this->get(route('register'))->assertOk()->assertInertia(fn (Assert $page) => $page->component('auth/register')
         ->has('legalDocuments', 3)
-        ->where('legalDocuments.0', ['key' => 'terms', 'title' => 'Terms and Conditions', 'version' => 'terms-2026-11-30',
+        ->where('legalDocuments.0', ['key' => 'terms', 'title' => 'Terms and Conditions', 'version' => 'terms-2026-12-16',
             'sha256' => ISSUED_LEGAL_DOCUMENTS['terms'][1], 'url' => '/terms'])
         ->where('legalDocuments.2.url', '/disclaimers'));
 });
