@@ -845,9 +845,15 @@ final class EloquentWalletStore implements WalletStore
      */
     private function withdrawalTerms(): ?WithdrawalTerms
     {
-        return $this->guard->allowed() ? new WithdrawalTerms(WalletMoney::of($this->payouts->charge()),
-            (string) $this->policies->value('withdrawal_min'), (string) $this->policies->value('withdrawal_max'),
-            (string) $this->policies->value('withdrawal_daily_cap')) : null;
+        // One read for the three limits keeps the wallet page's queries flat.
+        return $this->guard->allowed() ? self::terms($this->payouts->charge(), $this->policies->values()) : null;
+    }
+
+    /** @param  array<string, int>  $policy */
+    private static function terms(string $charge, array $policy): WithdrawalTerms
+    {
+        return new WithdrawalTerms(WalletMoney::of($charge), (string) $policy['withdrawal_min'], (string) $policy['withdrawal_max'],
+            (string) $policy['withdrawal_daily_cap']);
     }
 
     /** What the wallet has asked to withdraw this Kigali day, failed withdrawals left out, for the daily cap (LED-R04). */

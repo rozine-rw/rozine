@@ -241,9 +241,18 @@ final class EloquentBusinessWithdrawals implements BusinessWithdrawals
     /** The withdrawal terms, while a payout provider is available here; with none, withdrawals are not offered. */
     private function terms(): ?WithdrawalTerms
     {
-        return $this->guard->allowed() ? new WithdrawalTerms(WalletMoney::of($this->payouts->charge()),
-            (string) $this->policies->value('withdrawal_min'), (string) $this->policies->value('withdrawal_max'),
-            (string) $this->policies->value('withdrawal_daily_cap')) : null;
+        return $this->guard->allowed() ? $this->limits($this->policies->values()) : null;
+    }
+
+    /**
+     * The terms under the limits in force, read in one query.
+     *
+     * @param  array<string, int>  $policy
+     */
+    private function limits(array $policy): WithdrawalTerms
+    {
+        return new WithdrawalTerms(WalletMoney::of($this->payouts->charge()), (string) $policy['withdrawal_min'], (string) $policy['withdrawal_max'],
+            (string) $policy['withdrawal_daily_cap']);
     }
 
     /** What the wallet has asked to withdraw this Kigali day, failed withdrawals left out, for the daily cap (LED-R04). */
