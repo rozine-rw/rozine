@@ -62,7 +62,8 @@ test('the Policies page shows the changeable settings in force, and only founder
     $this->actingAs(policyStaff(['analyst']))->get('/admin/policies')->assertOk()
         ->assertInertia(fn (Assert $page) => $page->component('admin/section')
             ->where('policy_changes.settings.0', fn (Collection $setting): bool => $setting->except('updated_at')->all() === ['key' => 'investor_cap_percent',
-                'tab' => 'investor', 'unit' => 'percent', 'value' => 10, 'min' => 1, 'max' => 100, 'step' => 1, 'revision' => 1, 'impact' => null, 'pending' => null])
+                'tab' => 'investor', 'unit' => 'percent', 'value' => 10, 'min' => 1, 'max' => 100, 'step' => 1,
+                'options' => null, 'zero' => null, 'revision' => 1, 'impact' => null, 'pending' => null])
             ->where('policy_changes.settings.1.value', 25)->where('policy_changes.settings.2.value', 30000000)->where('policy_changes.settings.3.value', 25)
             ->where('policy_changes.propose', null)->where('policy_changes.can_approve', false)->where('policy_changes.approvals_needed', 2)
             ->where('policy_changes.history', []));
