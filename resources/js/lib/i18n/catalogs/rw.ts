@@ -3332,6 +3332,22 @@ const rw: Catalog = {
         'Bikurikizwa ku byamamazwa byo kongera kugurisha bishyirwaho guhera ubu. Ibifunguye ubu: {count}. Buri igurishwa ribikomokaho rigumana amafaranga yabyo.',
     'admin.policy.affects.cooling_off_hours':
         'Bikurikizwa ku mashoramari akozwe guhera ubu. Ubukangurambaga bufunguye ubu: {count}. Buri shoramari rigumana igihe cyo kwisubiraho ryakoreweho.',
+    'admin.policy.option.min_rating.none':
+        'Nta na kimwe · amanota yose yemerewe gushaka igishoro',
+    'admin.policy.option.min_rating.distressed': 'Ufite ibibazo cyangwa hejuru',
+    'admin.policy.option.min_rating.stable': 'Uhamye cyangwa hejuru',
+    'admin.policy.option.min_rating.strong': 'Ukomeye gusa',
+    'admin.policy.term.distressed': 'Ufite ibibazo cyangwa hejuru',
+    'admin.policy.term.stable': 'Uhamye cyangwa hejuru',
+    'admin.policy.term.strong': 'Ukomeye gusa',
+    'admin.policy.affects.min_revenue':
+        'Bikurikizwa ku biciro bikozwe guhera ubu. Ibiciro byakozwe: {count}. Buri giciro kigumana urugero fatizo cyabazweho.',
+    'admin.policy.affects.min_rating':
+        'Bikurikizwa ku biciro bikozwe guhera ubu. Ibiciro byakozwe: {count}. Buri giciro kigumana amanota make cyabazweho.',
+    'admin.policy.affects.max_notes':
+        'Bikurikizwa ku bukangurambaga bufunguwe guhera ubu. Ubukangurambaga butarafungwa: {count}. Buri bukangurambaga bugumana umubare wemewe igihe bwafungurwaga.',
+    'admin.policy.affects.withdrawal_daily_cap':
+        'Bikurikizwa ku kubikuza gusabwe guhera ubu. Ibikuzwa byakozwe: {count}. Buri kimwe kigumana igisenge cyagenzuweho.',
     'admin.policy.affects.raise_days':
         'Bikurikizwa ku bukangurambaga bufungurwa guhera ubu. Ubufunguye ubu: {count}. Buri bumwe bugumana itariki yabwo ntarengwa.',
     'admin.policy.affects.first_issue_months':
@@ -3602,9 +3618,10 @@ const rw: Catalog = {
     'admin.policy.withdrawal_max': 'Kubikuza kunini',
     'admin.policy.cpa_share_upcountry': 'Umugabane wa CPA — mu ntara',
     'admin.policy.resale_fee': 'Amafaranga yo kugurisha · ugurisha',
-    'admin.policy.earnings_fee': "Amafaranga ku nyungu z'abashoramari",
+    'admin.policy.earnings_fee':
+        "Amafaranga ku nyungu z'abashoramari · yavanyweho",
     'admin.policy.cpa_earnings_share':
-        "Umugabane wa CPA ku kinyuranyo cy'amanota 2",
+        'Umugabane wa CPA ku kinyuranyo · ibya kera',
     'admin.policy.application_fee': 'Amafaranga yo gusaba · sandbox',
     'admin.policy.withdrawal_fee': 'Amafaranga yo kubikuza',
     'admin.policy.loss_reserve': "Ikigega cy'igihombo",
@@ -3635,11 +3652,11 @@ const rw: Catalog = {
     'admin.policy.withdrawal_daily_cap':
         'Igipimo ntarengwa cyo kubikuza ku munsi',
     'admin.policy.hint.bank_signatories':
-        'Uhagarariye ikigo umwe ni we ugikorera. Nta wundi usinya usabwa.',
+        "Uhagarariye ubucuruzi umwe ni we usinya. Gusaba abarenze umwe bikenera intambwe yo gusinyira hamwe porogaramu y'ubucuruzi itarabona; kugeza icyo gihe, umubare munini wabuza ubucuruzi bwose gusaba.",
     'admin.policy.hint.recovery_rate':
         "Umugabane w'ideni usigaye uhabwa abafite inyandiko z'umwenda iyo hatishyuwe.",
     'admin.policy.hint.withdrawal_daily_cap':
-        'Amafaranga menshi konti ishobora kubikuza ku munsi.',
+        'Amafaranga menshi konti imwe ishobora kubikuza ku munsi, ibikuzwa byose hamwe. 0 bivuga ko nta gisenge.',
     'admin.policy.term.pro_rata':
         "Byose, bigabanywa abafite inyandiko z'umwenda ku kigereranyo",
     'admin.policy.term.district_match': "Akarere k'ubucuruzi gahuye",
@@ -3648,11 +3665,11 @@ const rw: Catalog = {
     'admin.policy.hint.cpa_share':
         "Umugabane w'amafaranga y'urubuga uhabwa umugenzuzi ku masezerano y'i Kigali.",
     'admin.policy.hint.cpa_share_upcountry':
-        'Umugabane umwe ku masezerano yo hanze ya Kigali.',
+        'Bikurikira “Umugabane wa CPA — Kigali” hejuru: FEE-R02 ishyiraho umugabane umwe hose.',
     'admin.policy.hint.earnings_fee':
         "Byavanyweho na BRS v4.1. Abashoramari ntibishyura amafaranga. Kuva ku wa 14 Ukuboza 2026, inyandiko z'umwenda nshya nta kinyuranyo zifite: Rozine ibona amafaranga ya serivisi gusa.",
     'admin.policy.hint.cpa_earnings_share':
-        "Umugabane w'ikinyuranyo cy'amanota 2 uhabwa umugenzuzi wagenzuye inyandiko y'umwenda, uko buri kwishyura kugeze ku bashoramari. Inyandiko z'umwenda zashyizweho igiciro mbere ya 14 Ukuboza 2026 ni zo zonyine zifite ikinyuranyo.",
+        "Ibya kera: bireba gusa inyandiko z'umwenda zashyizweho igiciro mbere ya 14 Ukuboza 2026, zigifite ikinyuranyo cy'amanota 2. Inshya nta kinyuranyo zifite, nta cyo guhindura.",
     'admin.policy.hint.resale_fee':
         "Yishyurwa n'ugurisha iyo inyandiko y'umwenda igurishijwe mbere y'igihe cyayo.",
     'admin.policy.hint.listing_fee':
@@ -3667,15 +3684,15 @@ const rw: Catalog = {
     'admin.policy.hint.target_dscr':
         'Ishakishwa rinini rigarukira aho amafaranga yinjira yishyura ku kigero iki.',
     'admin.policy.hint.listing_audit':
-        "Umugenzuzi agenzura buri shakishwa ry'imari mbere y'uko rijya ahagaragara.",
+        "CPA agenzura buri bukangurambaga mbere y'uko bushyirwa ahagaragara. Ntibihinduka: buri giciro, amanota n'inyandiko isobanura bikorwa hashingiwe ku igenzura ryashyizweho umukono (AUD-R03), bityo ubukangurambaga ntibushobora gushyirwa ahagaragara ritabayeho.",
     'admin.policy.hint.audit_routing':
         'DSCR ntoya yemewe. Munsi yayo, ubusabe buranswe.',
     'admin.policy.hint.min_rate':
-        "Inyungu ihamye ntoya inyandiko y'umwenda ishobora kugira, byose hamwe.",
+        "Inyungu ntoya inyandiko y'umwenda ishobora kugira, byose hamwe. Igenwa n'imbonerahamwe y'inyungu iri hejuru.",
     'admin.policy.hint.max_rate':
-        "Inyungu ihamye nini inyandiko y'umwenda ishobora kugira, byose hamwe.",
+        "Inyungu nini inyandiko y'umwenda ishobora kugira, byose hamwe. Igenwa n'imbonerahamwe y'inyungu iri hejuru.",
     'admin.policy.hint.note_unit_price':
-        "Amafaranga make umushoramari ashobora gushyira mu nyandiko y'umwenda; amafaranga menshi yiyongera mu ntambwe zingana.",
+        "Ni RWF 5,000 idahinduka. Buri gice cyagurishijwe, igitabo cy'imari n'igitabo cy'abafite inyandiko bibara mu bice bya RWF 5,000; kuyihindura byahindura igiciro cy'inyandiko abashoramari basanganywe.",
     'admin.policy.hint.min_term': "Igihe gito cyemewe cy'inyandiko y'umwenda.",
     'admin.policy.hint.max_term':
         "Igihe kinini cyemewe cy'inyandiko y'umwenda.",
@@ -3683,16 +3700,15 @@ const rw: Catalog = {
         'Ishakishwa rito ikigo gishobora gusaba.',
     'admin.policy.hint.max_principal':
         'Ishakishwa rinini ikigo gishobora gusaba.',
-    'admin.policy.hint.min_rating':
-        "Amanota y'imbere ya Rozine make yemerera gushaka imari.",
+    'admin.policy.hint.min_rating': 'Amanota make yemerewe gushaka igishoro.',
     'admin.policy.hint.revenue_cap':
         "Ishakishwa rinini, nk'umugabane w'amafaranga ikigo cyinjiza.",
     'admin.policy.hint.registration_countries':
         'Aho ikigo kigomba kuba cyanditswe.',
     'admin.policy.hint.min_statement_years':
-        "Imyaka ikurikiranye y'inyandiko za banki/MoMo isabwa.",
+        'Bigenwa na “Amezi agenzurwa · bwa mbere” hejuru.',
     'admin.policy.hint.min_revenue':
-        'Amafaranga make yinjiye mu gihe gishize kugira ngo cyemererwe.',
+        'Amafaranga yinjiye yagenzuwe mu mezi 12 ashize, ubucuruzi bukeneye ngo buhabwe icyifuzo. 0 bivuga ko nta rugero fatizo.',
     'admin.policy.hint.rate_strong':
         'Inyungu idahinduka ubucuruzi Bukomeye bwishyura, n’abashoramari babwo babona, ku mpapuro ngufi.',
     'admin.policy.hint.rate_stable':
@@ -3712,9 +3728,10 @@ const rw: Catalog = {
     'admin.policy.hint.residency': 'Aho umushoramari agomba gutura.',
     'admin.policy.hint.minimum_age':
         'Imyaka mike umushoramari ashobora kugira.',
-    'admin.policy.hint.min_investment': 'Ishoramari rito ryemewe.',
+    'admin.policy.hint.min_investment':
+        "Igice kimwe: bikurikira igiciro cy'igice, kidahinduka.",
     'admin.policy.hint.risk_statements':
-        "Amatangazo umushoramari yemera mbere y'ishoramari rya mbere.",
+        'Ibyo umushoramari yemera mbere yo gushora bwa mbere. Bikurikira uko byanditse, bihinduka mu isohoka rishya.',
     'admin.policy.hint.kyc_investor_id': "Imbere n'inyuma by'inyandiko.",
     'admin.policy.hint.kyc_investor_selfie':
         "Ifoto ifashwe ako kanya igereranywa n'inyandiko.",
@@ -3724,7 +3741,7 @@ const rw: Catalog = {
     'admin.policy.hint.kyc_business_rdb':
         "Bigenzurwa mbere y'uko ikigo gisaba.",
     'admin.policy.hint.identity_evidence':
-        'Amafoto muri buri dosiye: imbere, inyuma na selfie.',
+        "Amafoto ya buri dosiye y'umwirondoro: imbere, inyuma na selfie. Bikurikira inyandiko KYC y'umushoramari isaba.",
     'admin.policy.hint.kyc_reverify':
         "Amezi mbere y'uko umukoresha yongera kugenzura KYC ye.",
     'admin.policy.hint.late_charge': 'Yongerwa ku bwishyu bwakererewe.',
@@ -3748,7 +3765,7 @@ const rw: Catalog = {
     'admin.policy.hint.resale_reservation_minutes':
         'Igihe umuguzi afata igice mbere yo kwishyura.',
     'admin.policy.hint.cpa_dispatch':
-        "Akarere k'ubucuruzi kari mu two CPA yemera; nta ntera ntarengwa.",
+        "Ntibihinduka: itegeko rya km 30 ryavanyweho ku wa 24 Ugushyingo 2026, akarere k'ubucuruzi ni ko konyine gakoreshwa mu guhitamo CPA.",
     'admin.policy.hint.cpa_weekly_limit':
         'Igenzura ryinshi CPA ihabwa buri cyumweru, keretse ayihinduye.',
     'admin.policy.hint.sandbox_businesses':

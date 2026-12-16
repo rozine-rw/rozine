@@ -60,7 +60,8 @@ final readonly class SimulatedCommittedRaiseFunding implements SimulatedRaiseFun
             });
             $today = now('Africa/Kigali')->toDateString();
             if ($cooling !== []
-                || RepeatRaiseWait::release($this->history->forBusiness($campaign->business_id)['notes'], $campaign->id, $today) !== 'release') {
+                || RepeatRaiseWait::release($this->history->forBusiness($campaign->business_id)['notes'], $campaign->id, $today,
+                    $this->policies->valueAt('max_notes', $campaign->live_at)) !== 'release') {
                 $result['waiting']++;
 
                 continue;

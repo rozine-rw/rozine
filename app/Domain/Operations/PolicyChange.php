@@ -51,15 +51,21 @@ use Brick\Math\BigInteger;
  *   within 1 to 12. A quote keeps the terms it was offered under, and a note its term. Every rate the
  *   table gives on those terms must stay from 5% to 30% (`FlatReturnPricing`).
  *
+ * - `min_revenue`, `min_rating`: UW-R01's revenue floor and UW-R04's lowest label that may raise
+ *   (`ApplicationUnderwriting`). A quote keeps both.
+ * - `max_notes`: REP-R03's notes running at once; a raise keeps the value in force when it opened.
+ * - `withdrawal_daily_cap`: LED-R04's daily cap per account; each withdrawal keeps the cap it was made under.
+ *
  * `tab` is the Policies tab the setting is listed under. `step`, when set, is what a value must be a
- * whole multiple of. `PAIRS` names settings that must stay below others.
+ * whole multiple of. A `choice` setting keeps the index of one of its `options`. `zero`, when set,
+ * is the word a value of 0 reads as (`none`). `PAIRS` names settings that must stay below others.
  */
 final class PolicyChange
 {
     /** Founders who must each approve a change before it takes effect. */
     public const int FOUNDER_APPROVALS = 2;
 
-    /** @var array<string, array{tab: string, unit: 'percent'|'bps'|'rwf'|'day'|'count'|'ratio'|'years'|'hours'|'days'|'minutes'|'months', min: int, max: int, default: int, step?: int}> */
+    /** @var array<string, array{tab: string, unit: 'percent'|'bps'|'rwf'|'day'|'count'|'ratio'|'years'|'hours'|'days'|'minutes'|'months'|'choice', min: int, max: int, default: int, step?: int, options?: list<string>, zero?: string}> */
     public const array SETTINGS = [
         'investor_cap_percent' => ['tab' => 'investor', 'unit' => 'percent', 'min' => 1, 'max' => 100, 'default' => 10],
         'institution_cap_percent' => ['tab' => 'investor', 'unit' => 'percent', 'min' => 1, 'max' => 100, 'default' => 25],
@@ -100,6 +106,15 @@ final class PolicyChange
         // BRS v4.1 INV-R08: how long an Investor may withdraw a commitment for a full refund. The CMA asked for a longer window
         // (16 Dec 2026), so it may be lengthened up to a week, never shortened below the BRS's 12 hours.
         'cooling_off_hours' => ['tab' => 'investor', 'unit' => 'hours', 'min' => 12, 'max' => 168, 'default' => 12],
+        // The rows the Policies page listed in words until 16 Dec 2026 (Erastus: "all policies should be editable by admin").
+        // UW-R01: the verified trailing twelve-month revenue a Business needs for an offer. 0 sets no floor.
+        'min_revenue' => ['tab' => 'business', 'unit' => 'rwf', 'min' => 0, 'max' => 1000000000, 'default' => 30000000, 'zero' => 'none'],
+        // UW-R04: the lowest rating label that may raise, as an index into `options`; `none` lets every label raise.
+        'min_rating' => ['tab' => 'underwriting', 'unit' => 'choice', 'min' => 0, 'max' => 3, 'default' => 0, 'options' => ['none', 'distressed', 'stable', 'strong']],
+        // REP-R03: how many notes a Business may have raising or repaying at once (`RepeatRaiseWait`).
+        'max_notes' => ['tab' => 'business', 'unit' => 'count', 'min' => 1, 'max' => 5, 'default' => 1],
+        // LED-R04: the most one account may withdraw in a Kigali day, across its withdrawals (`WithdrawalTerms`). 0 sets no cap.
+        'withdrawal_daily_cap' => ['tab' => 'limits', 'unit' => 'rwf', 'min' => 0, 'max' => 1000000000, 'default' => 0, 'zero' => 'none'],
     ];
 
     /** The settings the rate table is built from, in the order `FlatReturnPricing` takes them. */

@@ -861,6 +861,8 @@ describe('Policies the founders approve', () => {
         min: 1,
         max: 100,
         step: 1,
+        options: null,
+        zero: null,
         impact: null,
         revision: 1,
         updated_at: '2026-11-26T06:00:00+00:00',
@@ -1082,6 +1084,73 @@ describe('Policies the founders approve', () => {
 
         expect(inertia.posts[0]?.data).toEqual(
             expect.objectContaining({ key: 'target_dscr', value: '175' }),
+        );
+    });
+
+    it('offers a worded policy as a choice and reads an unset cap as none (Erastus, 16 Dec 2026)', () => {
+        render(
+            <AdminPendingSection
+                {...props({
+                    section: 'policies',
+                    policy_changes: board({
+                        settings: [
+                            setting({
+                                key: 'min_rating',
+                                tab: 'underwriting',
+                                unit: 'choice',
+                                value: 0,
+                                min: 0,
+                                max: 3,
+                                options: [
+                                    'none',
+                                    'distressed',
+                                    'stable',
+                                    'strong',
+                                ],
+                                impact: 4,
+                            }),
+                            setting({
+                                key: 'withdrawal_daily_cap',
+                                tab: 'limits',
+                                unit: 'rwf',
+                                value: 0,
+                                min: 0,
+                                max: 1000000000,
+                                zero: 'none',
+                            }),
+                        ],
+                        history: [],
+                    }),
+                })}
+            />,
+        );
+        const panel = screen.getByRole('region', {
+            name: 'Policies the founders approve',
+        });
+
+        expect(panel).toHaveTextContent('None · every rating may raise');
+        expect(panel).toHaveTextContent('Daily withdrawal cap');
+        expect(panel).toHaveTextContent('None');
+
+        fireEvent.click(
+            screen.getAllByRole('button', { name: 'Propose change' })[0],
+        );
+        const rating = screen.getByRole('combobox');
+        expect(rating).toHaveValue('0');
+        fireEvent.change(rating, { target: { value: '2' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+        const stage = screen.getByRole('form', {
+            name: /to Stable or better\?$/u,
+        });
+        fireEvent.change(within(stage).getByRole('textbox'), {
+            target: { value: 'Only Stable businesses raise in the sandbox.' },
+        });
+        fireEvent.click(
+            within(stage).getByRole('button', { name: 'Propose change' }),
+        );
+
+        expect(inertia.posts[0]?.data).toEqual(
+            expect.objectContaining({ key: 'min_rating', value: '2' }),
         );
     });
 

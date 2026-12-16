@@ -3204,6 +3204,21 @@ const en = {
         'Applies to resale listings made from now on. Open listings now: {count}. Every sale from them keeps their fee.',
     'admin.policy.affects.cooling_off_hours':
         'Applies to commitments made from now on. Raises open now: {count}. Each commitment keeps the review window it was made under.',
+    'admin.policy.option.min_rating.none': 'None · every rating may raise',
+    'admin.policy.option.min_rating.distressed': 'Distressed or better',
+    'admin.policy.option.min_rating.stable': 'Stable or better',
+    'admin.policy.option.min_rating.strong': 'Strong only',
+    'admin.policy.term.distressed': 'Distressed or better',
+    'admin.policy.term.stable': 'Stable or better',
+    'admin.policy.term.strong': 'Strong only',
+    'admin.policy.affects.min_revenue':
+        'Applies to quotes made from now on. Quotes so far: {count}. Each quote keeps the floor it was sized under.',
+    'admin.policy.affects.min_rating':
+        'Applies to quotes made from now on. Quotes so far: {count}. Each quote keeps the lowest rating it was sized under.',
+    'admin.policy.affects.max_notes':
+        'Applies to raises that open from now on. Raises not yet closed: {count}. Each raise keeps the number allowed when it opened.',
+    'admin.policy.affects.withdrawal_daily_cap':
+        'Applies to withdrawals asked for from now on. Withdrawals so far: {count}. Each keeps the cap it was checked against.',
     'admin.policy.affects.raise_days':
         'Applies to raises that open from now on. Raises open now: {count}. Each keeps its own deadline.',
     'admin.policy.affects.first_issue_months':
@@ -3468,8 +3483,8 @@ const en = {
     'admin.policy.withdrawal_max': 'Largest withdrawal',
     'admin.policy.cpa_share_upcountry': 'CPA share — upcountry',
     'admin.policy.resale_fee': 'Resale fee · seller',
-    'admin.policy.earnings_fee': 'Investor earnings fee',
-    'admin.policy.cpa_earnings_share': 'CPA share of the spread',
+    'admin.policy.earnings_fee': 'Investor earnings fee · removed',
+    'admin.policy.cpa_earnings_share': 'CPA share of the spread · legacy',
     'admin.policy.application_fee': 'Application fee · sandbox',
     'admin.policy.withdrawal_fee': 'Withdrawal fee',
     'admin.policy.loss_reserve': 'Loss reserve',
@@ -3496,11 +3511,11 @@ const en = {
     'admin.policy.recovery_rate': 'Default recovery rate',
     'admin.policy.withdrawal_daily_cap': 'Daily withdrawal cap',
     'admin.policy.hint.bank_signatories':
-        'One official representative acts for the business. A second signatory is never required.',
+        'One official representative signs for the business. Requiring more needs a co-signing step the business app does not have yet; until it does, a higher number would stop every business from applying.',
     'admin.policy.hint.recovery_rate':
         'Share of outstanding paid to holders on default.',
     'admin.policy.hint.withdrawal_daily_cap':
-        'Maximum an account can withdraw per day.',
+        'Most one account can withdraw in a day, across all its withdrawals. 0 means no cap.',
     'admin.policy.term.pro_rata': 'All of it, pro rata to holders',
     'admin.policy.term.district_match': 'Business district match',
     'admin.policy.hint.platform_fee':
@@ -3508,11 +3523,11 @@ const en = {
     'admin.policy.hint.cpa_share':
         'Share of the platform fee paid to the auditor of record on Kigali deals.',
     'admin.policy.hint.cpa_share_upcountry':
-        'The same share on deals outside Kigali.',
+        'Follows “CPA share — Kigali” above: FEE-R02 sets one share everywhere.',
     'admin.policy.hint.earnings_fee':
         'Removed in BRS v4.1. Investors pay no fee. Since 14 Dec 2026 new commercial papers carry no spread either: Rozine earns only the platform fee.',
     'admin.policy.hint.cpa_earnings_share':
-        'Share of the 2-point spread paid to the Audit Partner who verified the commercial paper, as each repayment is paid on. Only commercial papers priced before 14 Dec 2026 carry a spread.',
+        'Legacy: applies only to commercial papers priced before 14 Dec 2026, which still carry the 2-point spread. New papers carry no spread, so there is nothing to change.',
     'admin.policy.hint.resale_fee':
         'Charged to the seller when a commercial paper is resold before maturity.',
     'admin.policy.hint.listing_fee': 'Charged to a business to list a raise.',
@@ -3525,28 +3540,28 @@ const en = {
     'admin.policy.hint.target_dscr':
         'Max raise is capped so cash flow covers repayments at this ratio.',
     'admin.policy.hint.listing_audit':
-        'A CPA audits every raise before it lists.',
+        'A CPA audits every raise before it lists. Fixed: every quote, rating and prospectus is built from the sealed audit (AUD-R03), so a raise cannot list without one.',
     'admin.policy.hint.audit_routing':
         'Lowest DSCR a deal may have. Below it, the application is refused.',
     'admin.policy.hint.min_rate':
-        'Lowest flat rate a commercial paper can carry, all-in.',
+        'Lowest flat rate a commercial paper can carry, all-in. Set by the rate table above.',
     'admin.policy.hint.max_rate':
-        'Highest flat rate a commercial paper can carry, all-in.',
+        'Highest flat rate a commercial paper can carry, all-in. Set by the rate table above.',
     'admin.policy.hint.note_unit_price':
-        'The smallest amount an investor can put into a commercial paper; larger amounts go up in the same steps.',
+        'Fixed at RWF 5,000. Every unit already sold, the ledger and the holder register count in RWF 5,000 units, so a change would re-price papers investors already hold.',
     'admin.policy.hint.min_term': 'Shortest allowed commercial paper term.',
     'admin.policy.hint.max_term': 'Longest allowed commercial paper term.',
     'admin.policy.hint.min_principal': 'Smallest raise a business may request.',
     'admin.policy.hint.max_principal': 'Largest raise a business may request.',
-    'admin.policy.hint.min_rating':
-        'Lowest Rozine internal score that may raise.',
+    'admin.policy.hint.min_rating': 'Lowest rating label that may raise.',
     'admin.policy.hint.revenue_cap':
         'Largest raise as a share of verified annual revenue.',
     'admin.policy.hint.registration_countries':
         'Where a business must be registered.',
     'admin.policy.hint.min_statement_years':
-        'Consecutive years of bank/MoMo statements required.',
-    'admin.policy.hint.min_revenue': 'Minimum trailing revenue to qualify.',
+        'Set by “Audited months · first issue” above.',
+    'admin.policy.hint.min_revenue':
+        'Verified revenue over the last 12 months a business needs for an offer. 0 means no floor.',
     'admin.policy.hint.rate_strong':
         'Flat rate a Strong business pays, and its investors earn, on the shortest note.',
     'admin.policy.hint.rate_stable':
@@ -3565,9 +3580,10 @@ const en = {
         'Live and repaying commercial papers a business may hold at once.',
     'admin.policy.hint.residency': 'Where an investor must live.',
     'admin.policy.hint.minimum_age': 'Youngest an investor may be.',
-    'admin.policy.hint.min_investment': 'Smallest single investment allowed.',
+    'admin.policy.hint.min_investment':
+        'One unit: follows the unit price, which stays fixed.',
     'admin.policy.hint.risk_statements':
-        'Statements an investor accepts before a first investment.',
+        'Statements an investor accepts before a first investment. Follows the statements’ wording, which changes in a release.',
     'admin.policy.hint.kyc_investor_id': 'Front and back of the document.',
     'admin.policy.hint.kyc_investor_selfie':
         'A live photo matched to the document.',
@@ -3577,7 +3593,7 @@ const en = {
     'admin.policy.hint.kyc_business_rdb':
         'Checked before a business may apply.',
     'admin.policy.hint.identity_evidence':
-        'Photos in each identity case: ID front, ID back and selfie.',
+        'Photos in each identity case: ID front, ID back and selfie. Follows the documents investor KYC asks for.',
     'admin.policy.hint.kyc_reverify':
         'Months before a user must re-verify their KYC.',
     'admin.policy.hint.late_charge': 'Added to an overdue instalment.',
@@ -3599,7 +3615,7 @@ const en = {
     'admin.policy.hint.resale_reservation_minutes':
         'How long a buyer holds a resale unit before paying.',
     'admin.policy.hint.cpa_dispatch':
-        'Business district is one the CPA accepts; no distance limit.',
+        'Fixed: the 30 km rule was retired on 24 Nov 2026, so the business district is the only way a CPA is matched.',
     'admin.policy.hint.cpa_weekly_limit':
         'Most audits a CPA is offered each week, unless they change it.',
     'admin.policy.hint.sandbox_businesses':

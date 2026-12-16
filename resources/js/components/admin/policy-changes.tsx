@@ -17,6 +17,7 @@ import { cn } from '@/lib/utils';
 import type {
     PolicyChange,
     PolicyChangeBoard,
+    PolicyOption,
     PolicySetting,
     PolicySettingKey,
     StaffViewer,
@@ -60,7 +61,19 @@ export function PolicyChanges({
     const [draft, setDraft] = useState('');
     const [requestId, setRequestId] = useState(() => crypto.randomUUID());
 
-    const value = (setting: Pick<PolicySetting, 'unit'>, amount: number) => {
+    type Shown = Pick<PolicySetting, 'unit'> &
+        Partial<Pick<PolicySetting, 'key' | 'options' | 'zero'>>;
+    const value = (setting: Shown, amount: number) => {
+        if (setting.unit === 'choice') {
+            return t(
+                `admin.policy.option.${setting.key}.${setting.options?.[amount]}` as `admin.policy.option.${PolicyOption}`,
+            );
+        }
+
+        if (amount === 0 && setting.zero) {
+            return t(`admin.policy.term.${setting.zero}`);
+        }
+
         switch (setting.unit) {
             case 'percent':
                 return `${formatCount(amount)}%`;
@@ -362,19 +375,53 @@ export function PolicyChanges({
                                                 {setting.step > 1 &&
                                                     ` · ${t('admin.policy_changes.step', { step: formatCount(setting.step) })}`}
                                             </label>
-                                            <input
-                                                id={`policy-${setting.key}`}
-                                                inputMode={
-                                                    hundredths(setting)
-                                                        ? 'decimal'
-                                                        : 'numeric'
-                                                }
-                                                value={draft}
-                                                onChange={(event) =>
-                                                    setDraft(event.target.value)
-                                                }
-                                                className={FIELD}
-                                            />
+                                            {setting.unit === 'choice' ? (
+                                                <select
+                                                    id={`policy-${setting.key}`}
+                                                    value={draft}
+                                                    onChange={(event) =>
+                                                        setDraft(
+                                                            event.target.value,
+                                                        )
+                                                    }
+                                                    className={cn(
+                                                        FIELD,
+                                                        'w-[200px]',
+                                                    )}
+                                                >
+                                                    {(
+                                                        setting.options ?? []
+                                                    ).map((option, index) => (
+                                                        <option
+                                                            key={option}
+                                                            value={String(
+                                                                index,
+                                                            )}
+                                                        >
+                                                            {value(
+                                                                setting,
+                                                                index,
+                                                            )}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            ) : (
+                                                <input
+                                                    id={`policy-${setting.key}`}
+                                                    inputMode={
+                                                        hundredths(setting)
+                                                            ? 'decimal'
+                                                            : 'numeric'
+                                                    }
+                                                    value={draft}
+                                                    onChange={(event) =>
+                                                        setDraft(
+                                                            event.target.value,
+                                                        )
+                                                    }
+                                                    className={FIELD}
+                                                />
+                                            )}
                                             <button
                                                 type="submit"
                                                 disabled={!valid(setting)}

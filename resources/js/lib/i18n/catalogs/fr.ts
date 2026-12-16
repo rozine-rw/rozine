@@ -3346,6 +3346,21 @@ const fr: Catalog = {
         'S’applique aux annonces de revente créées à partir de maintenant. Annonces ouvertes : {count}. Chaque vente qui en découle garde leurs frais.',
     'admin.policy.affects.cooling_off_hours':
         'S’applique aux engagements pris à partir de maintenant. Levées ouvertes : {count}. Chaque engagement garde le délai de réflexion sous lequel il a été pris.',
+    'admin.policy.option.min_rating.none': 'Aucune · toute notation peut lever',
+    'admin.policy.option.min_rating.distressed': 'En difficulté ou mieux',
+    'admin.policy.option.min_rating.stable': 'Stable ou mieux',
+    'admin.policy.option.min_rating.strong': 'Solide uniquement',
+    'admin.policy.term.distressed': 'En difficulté ou mieux',
+    'admin.policy.term.stable': 'Stable ou mieux',
+    'admin.policy.term.strong': 'Solide uniquement',
+    'admin.policy.affects.min_revenue':
+        'S’applique aux devis établis à partir de maintenant. Devis à ce jour : {count}. Chaque devis garde le plancher sous lequel il a été calculé.',
+    'admin.policy.affects.min_rating':
+        'S’applique aux devis établis à partir de maintenant. Devis à ce jour : {count}. Chaque devis garde la notation minimale sous laquelle il a été calculé.',
+    'admin.policy.affects.max_notes':
+        'S’applique aux levées ouvertes à partir de maintenant. Levées non clôturées : {count}. Chaque levée garde le nombre autorisé à son ouverture.',
+    'admin.policy.affects.withdrawal_daily_cap':
+        'S’applique aux retraits demandés à partir de maintenant. Retraits à ce jour : {count}. Chacun garde le plafond sous lequel il a été vérifié.',
     'admin.policy.affects.raise_days':
         'S’applique aux levées ouvertes à partir de maintenant. Levées ouvertes : {count}. Chacune garde sa propre échéance.',
     'admin.policy.affects.first_issue_months':
@@ -3616,8 +3631,9 @@ const fr: Catalog = {
     'admin.policy.withdrawal_max': 'Retrait maximal',
     'admin.policy.cpa_share_upcountry': 'Part du CPA — hors Kigali',
     'admin.policy.resale_fee': 'Frais de revente · vendeur',
-    'admin.policy.earnings_fee': 'Frais sur gains des investisseurs',
-    'admin.policy.cpa_earnings_share': "Part du CPA sur l'écart",
+    'admin.policy.earnings_fee':
+        'Frais sur les gains des investisseurs · supprimés',
+    'admin.policy.cpa_earnings_share': "Part du CPA sur l'écart · historique",
     'admin.policy.application_fee': 'Frais de dossier · bac à sable',
     'admin.policy.withdrawal_fee': 'Frais de retrait',
     'admin.policy.loss_reserve': 'Réserve pour pertes',
@@ -3648,11 +3664,11 @@ const fr: Catalog = {
     'admin.policy.recovery_rate': 'Taux de recouvrement en cas de défaut',
     'admin.policy.withdrawal_daily_cap': 'Plafond de retrait journalier',
     'admin.policy.hint.bank_signatories':
-        'Un seul représentant officiel agit pour l’entreprise. Un second signataire n’est jamais exigé.',
+        'Un représentant officiel signe pour l’entreprise. En exiger davantage nécessite une étape de cosignature que l’application entreprise n’a pas encore ; d’ici là, un nombre plus élevé empêcherait toute entreprise de postuler.',
     'admin.policy.hint.recovery_rate':
         "Part de l'encours versée aux détenteurs en cas de défaut.",
     'admin.policy.hint.withdrawal_daily_cap':
-        "Montant maximum qu'un compte peut retirer par jour.",
+        'Montant maximal qu’un compte peut retirer par jour, tous retraits confondus. 0 signifie aucun plafond.',
     'admin.policy.term.pro_rata': 'La totalité, au prorata des détenteurs',
     'admin.policy.term.district_match':
         "Correspondance du district de l'entreprise",
@@ -3661,11 +3677,11 @@ const fr: Catalog = {
     'admin.policy.hint.cpa_share':
         "Part des frais de plateforme versée à l'auditeur attitré pour les dossiers de Kigali.",
     'admin.policy.hint.cpa_share_upcountry':
-        'La même part pour les dossiers hors de Kigali.',
+        'Suit « Part du CPA — Kigali » ci-dessus : FEE-R02 fixe une seule part partout.',
     'admin.policy.hint.earnings_fee':
         "Supprimés par la BRS v4.1. Les investisseurs ne paient aucuns frais. Depuis le 14 déc. 2026, les nouveaux billets de trésorerie ne comportent plus d'écart : Rozine perçoit seulement les frais de plateforme.",
     'admin.policy.hint.cpa_earnings_share':
-        "Part de l'écart de 2 points versée au partenaire d'audit qui a vérifié le billet de trésorerie, à chaque remboursement reversé. Seuls les billets de trésorerie tarifés avant le 14 déc. 2026 comportent un écart.",
+        'Historique : ne concerne que les effets de commerce tarifés avant le 14 déc. 2026, qui portent encore l’écart de 2 points. Les nouveaux n’en portent pas, il n’y a donc rien à modifier.',
     'admin.policy.hint.resale_fee':
         "Facturés au vendeur quand un billet de trésorerie est revendu avant l'échéance.",
     'admin.policy.hint.listing_fee':
@@ -3681,15 +3697,15 @@ const fr: Catalog = {
     'admin.policy.hint.target_dscr':
         'La levée maximale est plafonnée pour que la trésorerie couvre les remboursements à ce ratio.',
     'admin.policy.hint.listing_audit':
-        'Un expert-comptable audite chaque levée avant sa publication.',
+        'Un CPA audite chaque levée avant sa mise en ligne. Fixe : chaque devis, notation et prospectus est construit à partir de l’audit scellé (AUD-R03), une levée ne peut donc pas être publiée sans lui.',
     'admin.policy.hint.audit_routing':
         'DSCR le plus bas admis. En dessous, la demande est refusée.',
     'admin.policy.hint.min_rate':
-        "Taux fixe le plus bas d'un billet de trésorerie, tout compris.",
+        'Taux forfaitaire le plus bas qu’un effet de commerce peut porter, tout compris. Fixé par la grille de taux ci-dessus.',
     'admin.policy.hint.max_rate':
-        "Taux fixe le plus haut d'un billet de trésorerie, tout compris.",
+        'Taux forfaitaire le plus élevé qu’un effet de commerce peut porter, tout compris. Fixé par la grille de taux ci-dessus.',
     'admin.policy.hint.note_unit_price':
-        "Le plus petit montant qu'un investisseur peut placer dans un billet de trésorerie ; les montants supérieurs augmentent par paliers égaux.",
+        'Fixé à 5 000 RWF. Chaque part déjà vendue, le grand livre et le registre des détenteurs comptent en parts de 5 000 RWF ; un changement réévaluerait des effets déjà détenus.',
     'admin.policy.hint.min_term':
         "Durée la plus courte d'un billet de trésorerie.",
     'admin.policy.hint.max_term':
@@ -3698,16 +3714,15 @@ const fr: Catalog = {
         "Plus petite levée qu'une entreprise peut demander.",
     'admin.policy.hint.max_principal':
         "Plus grande levée qu'une entreprise peut demander.",
-    'admin.policy.hint.min_rating':
-        'Note interne Rozine la plus basse autorisée à lever.',
+    'admin.policy.hint.min_rating': 'Notation la plus basse autorisée à lever.',
     'admin.policy.hint.revenue_cap':
         "Plus grande levée, en part du chiffre d'affaires annuel vérifié.",
     'admin.policy.hint.registration_countries':
         "Où l'entreprise doit être immatriculée.",
     'admin.policy.hint.min_statement_years':
-        'Années consécutives de relevés bancaires/MoMo exigées.',
+        'Fixé par « Mois audités · première émission » ci-dessus.',
     'admin.policy.hint.min_revenue':
-        "Chiffre d'affaires glissant minimum pour être admissible.",
+        'Chiffre d’affaires vérifié des 12 derniers mois nécessaire pour une offre. 0 signifie aucun plancher.',
     'admin.policy.hint.rate_strong':
         'Taux fixe qu’une entreprise Solide paie, et que ses investisseurs gagnent, sur le billet le plus court.',
     'admin.policy.hint.rate_stable':
@@ -3726,9 +3741,10 @@ const fr: Catalog = {
         "Billets de trésorerie en cours ou en remboursement qu'une entreprise peut avoir à la fois.",
     'admin.policy.hint.residency': "Où l'investisseur doit résider.",
     'admin.policy.hint.minimum_age': "Âge minimum d'un investisseur.",
-    'admin.policy.hint.min_investment': 'Plus petit investissement autorisé.',
+    'admin.policy.hint.min_investment':
+        'Une part : suit le prix de la part, qui reste fixe.',
     'admin.policy.hint.risk_statements':
-        'Déclarations acceptées avant un premier investissement.',
+        'Déclarations qu’un investisseur accepte avant un premier investissement. Suit leur rédaction, qui change lors d’une mise en production.',
     'admin.policy.hint.kyc_investor_id': 'Recto et verso du document.',
     'admin.policy.hint.kyc_investor_selfie':
         'Une photo en direct comparée au document.',
@@ -3739,7 +3755,7 @@ const fr: Catalog = {
     'admin.policy.hint.kyc_business_rdb':
         "Vérifié avant qu'une entreprise puisse postuler.",
     'admin.policy.hint.identity_evidence':
-        'Photos de chaque dossier : recto, verso et selfie.',
+        'Photos de chaque dossier d’identité : recto, verso et selfie. Suit les documents demandés au KYC investisseur.',
     'admin.policy.hint.kyc_reverify':
         "Mois avant qu'un utilisateur doive revérifier son KYC.",
     'admin.policy.hint.late_charge': 'Ajoutée à une échéance en retard.',
@@ -3761,7 +3777,7 @@ const fr: Catalog = {
     'admin.policy.hint.resale_reservation_minutes':
         "Durée de réservation d'une part avant paiement.",
     'admin.policy.hint.cpa_dispatch':
-        "Le district de l'entreprise fait partie de ceux que le CPA accepte ; aucune limite de distance.",
+        'Fixe : la règle des 30 km a été retirée le 24 nov. 2026 ; le district de l’entreprise est le seul critère d’affectation d’un CPA.',
     'admin.policy.hint.cpa_weekly_limit':
         "Nombre maximal d'audits proposés à un CPA chaque semaine, sauf s'il le modifie.",
     'admin.policy.hint.sandbox_businesses':

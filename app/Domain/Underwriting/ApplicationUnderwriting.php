@@ -22,25 +22,34 @@ final class ApplicationUnderwriting
 {
     public const VERSION = 'application-underwriting-4-brs-4.1-rate-table';
 
+    /** Each label's place for `min_rating` (none, Distressed, Stable, Strong): a Weak business ranks with Distressed, as UW-R05 prices it. */
+    public const array RATING_ORDER = ['Distressed' => 1, 'Weak' => 1, 'Stable' => 2, 'Strong' => 3];
+
+    /**
+     * @param  int  $minimumAnnualRevenue  UW-R01: the verified trailing twelve-month revenue, in RWF, an offer needs; 0 sets no floor
+     * @param  int  $minimumRating  UW-R04: the lowest place in RATING_ORDER that may raise; 0 lets every label raise
+     */
     public function __construct(
         private CashFlowEvidence $evidence,
         private EngineScorecard $scorecard,
         private FlatReturnPricing $pricing,
         private LoanCapacity $capacity,
+        private int $minimumAnnualRevenue = 0,
+        private int $minimumRating = 0,
     ) {}
 
     /**
      * The changeable policy values this calculator sizes under, as a quote keeps them.
      *
      * @return array{target_coverage: string, min_principal: int, max_principal: int, revenue_cap_percent: int, first_issue_months: int, repeat_issue_months: int,
-     *     rate_strong_bps: int, rate_stable_bps: int, rate_distressed_bps: int, rate_month_step_bps: int, min_term_months: int, max_term_months: int}
+     *     rate_strong_bps: int, rate_stable_bps: int, rate_distressed_bps: int, rate_month_step_bps: int, min_term_months: int, max_term_months: int, min_revenue: int, min_rating: int}
      */
     public function policy(): array
     {
         return ['target_coverage' => $this->capacity->targetCoverage(), 'min_principal' => $this->capacity->minimumPrincipal(),
             'max_principal' => $this->capacity->maximumPrincipal(), 'revenue_cap_percent' => $this->evidence->revenueCapPercent(),
             'first_issue_months' => $this->evidence->firstIssueMonths(), 'repeat_issue_months' => $this->evidence->repeatIssueMonths(),
-            ...$this->pricing->policy()];
+            ...$this->pricing->policy(), 'min_revenue' => $this->minimumAnnualRevenue, 'min_rating' => $this->minimumRating];
     }
 
     /**
@@ -48,7 +57,7 @@ final class ApplicationUnderwriting
      * quote made before they were recorded (14 Dec 2026), when those were the only values.
      *
      * @param  array{target_coverage?: string, min_principal?: int, max_principal?: int, revenue_cap_percent?: int, first_issue_months?: int, repeat_issue_months?: int,
-     *     rate_strong_bps?: int, rate_stable_bps?: int, rate_distressed_bps?: int, rate_month_step_bps?: int, min_term_months?: int, max_term_months?: int}  $policy
+     *     rate_strong_bps?: int, rate_stable_bps?: int, rate_distressed_bps?: int, rate_month_step_bps?: int, min_term_months?: int, max_term_months?: int, min_revenue?: int, min_rating?: int}  $policy
      */
     public static function under(array $policy): self
     {
@@ -58,7 +67,8 @@ final class ApplicationUnderwriting
             $policy['first_issue_months'] ?? UnderwritingObservationWindow::FIRST_ISSUE_MONTHS, $policy['repeat_issue_months'] ?? UnderwritingObservationWindow::REPEAT_ISSUE_MONTHS);
 
         return new self($evidence, new EngineScorecard, FlatReturnPricing::under($policy),
-            new LoanCapacity($policy['target_coverage'] ?? LoanCapacity::TARGET_COVERAGE, $policy['min_principal'] ?? LoanCapacity::MINIMUM_PRINCIPAL, $maximum));
+            new LoanCapacity($policy['target_coverage'] ?? LoanCapacity::TARGET_COVERAGE, $policy['min_principal'] ?? LoanCapacity::MINIMUM_PRINCIPAL, $maximum),
+            $policy['min_revenue'] ?? 0, $policy['min_rating'] ?? 0);
     }
 
     /**
@@ -96,12 +106,19 @@ final class ApplicationUnderwriting
             return [...$result, 'code' => 'UNDERWRITING_EVIDENCE_REQUIRED', 'evidence_reason' => $failure->reasonCode];
         }
         $result['cash_flow'] = $this->replayValues($facts);
+        $annualRevenue = $facts['ttm_revenue'];
+        if ($this->minimumAnnualRevenue > 0 && $annualRevenue instanceof BigRational && $annualRevenue->isLessThan($this->minimumAnnualRevenue)) {
+            return [...$result, 'code' => 'REVENUE_BELOW_MINIMUM'];
+        }
         $score = $this->scorecard->evaluate($facts['coverage'], $facts['cfads_margin'], $facts['relative_mad'], $facts['positive_months'], $facts['verified_months'],
             $history['has_rozine_history'], $history['instalment_conduct'], $history['report_conduct'], $history['post_grace_arrears'],
             $history['reporting_breach'], $history['defaulted'], $history['days_past_due']);
         $result['scorecard'] = $score;
         if ($score['rating'] === null) {
             return [...$result, 'code' => 'UNDERWRITING_EVIDENCE_REQUIRED'];
+        }
+        if ((self::RATING_ORDER[(string) $score['band']] ?? 0) < $this->minimumRating) {
+            return [...$result, 'code' => 'RATING_BELOW_MINIMUM'];
         }
         $pricing = $this->pricing->calculate($score['band'], $inputs['tenor_months']);
         $rate = BigRational::ofFraction($pricing['fraction']['numerator'], $pricing['fraction']['denominator']);
