@@ -25,6 +25,9 @@ const rw: Catalog = {
     'legal.consent.terms_before': 'Nasomye kandi nemera',
     'legal.consent.privacy_before': 'Nasomye kandi nemera',
     'legal.consent.disclaimers_before': 'Nasomye kandi nsobanukiwe',
+    'legal.consent.terms_title': 'Amategeko n’amabwiriza',
+    'legal.consent.privacy_title': 'Itangazo ry’ibanga',
+    'legal.consent.disclaimers_title': 'Imiburo',
     'legal.risk_warning':
         'Gushora imari bigira ingaruka, harimo no guhomba amafaranga washoye. Inyungu ntizemewe ku buryo budasubirwaho, kandi Rozine ntiyishingira ko amafaranga azishyurwa.',
     'legal.risk_warning_link': 'Soma imiburo',
@@ -7621,8 +7624,8 @@ const rw: Catalog = {
     'investor.lot.resell': 'Ongera ugurishe ku isoko',
     'investor.portfolio.bought.title': 'Byaguzwe ku isoko',
     'investor.portfolio.bought.line': {
-        one: 'Umugabane {count} kuri {price} · waguzwe {date}',
-        other: 'Imigabane {count} kuri {price} buri umwe · yaguzwe {date}',
+        one: '{count} × amafaranga make kuri {price} · byaguzwe {date}',
+        other: '{count} × amafaranga make kuri {price} buri kimwe · byaguzwe {date}',
     },
     'investor.portfolio.see_all': 'Reba izindi {count} ›',
     'investor.portfolio.empty.active.title': 'Nta cyo ufite ubu',
@@ -7672,6 +7675,14 @@ const rw: Catalog = {
     'investor.holding.latest_report': 'Raporo iheruka',
     'investor.holding.latest_report_month': 'Raporo ya {month}',
     'investor.holding.on_watch': 'Biri gukurikiranwa · birimo gusuzumwa',
+    'investor.monthly.summary.verified':
+        'Byagenzuwe · imibare ihuye n’inyandiko za banki',
+    'investor.monthly.summary.difference':
+        'Bikurikiranwa · Umugenzuzi yabonye itandukaniro',
+    'investor.monthly.summary.suspended':
+        'Bikurikiranwa · ibikorwa byari byahagaritswe igihe cy’igenzura',
+    'investor.monthly.summary.restricted':
+        'Bikurikiranwa · ibikorwa byari bibujijwe igihe cy’igenzura',
     'investor.holding.on_plan': 'Biri ku murongo',
     'investor.holding.invested': 'BYASHOWE',
     'investor.holding.expected_profit': 'INYUNGU ITEGANYIJWE',

@@ -80,6 +80,6 @@ final class GetInvestorHolding
                 'next_payment' => $upcoming === [] ? null : ['amount' => $upcoming[0]['amount'], 'due_on' => HoldingFigures::kigaliMidnight($upcoming[0]['due_on'])],
                 'months_left' => count($upcoming), 'on_time' => ['made' => $made, 'on_time' => $made - $late, 'late' => $late], 'investors' => $card['investors'],
                 'updates' => $updates, 'resold_units' => (string) $resold, 'schedule' => $schedule,
-                'latest_report' => $latest === null ? null : ['month' => $latest['month'], 'status' => $latest['status'], 'summary' => $latest['summary']]]];
+                'latest_report' => $latest === null ? null : ['month' => $latest['month'], 'status' => $latest['status'], 'summary' => $latest['summary'], 'summary_code' => $latest['summary_code'] ?? null]]];
     }
 }

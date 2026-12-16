@@ -3,7 +3,11 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { PhotoFill } from '@/components/investor/deals/deal-bits';
 import { SourceBadge } from '@/components/investor/deals/deal-sections';
-import { UpdateList, UpdateSheet } from '@/components/investor/monthly-updates';
+import {
+    monthlySummary,
+    UpdateList,
+    UpdateSheet,
+} from '@/components/investor/monthly-updates';
 import { HealthPill } from '@/components/investor/portfolio/holding-card';
 import { IssueRecord } from '@/components/investor/portfolio/issue-record';
 import {
@@ -219,7 +223,7 @@ function LatestReport({
                 </p>
                 {report.summary !== '' && (
                     <p className="mt-1 text-[12.5px] leading-normal text-rz-slate">
-                        {report.summary}
+                        {monthlySummary(t, report)}
                     </p>
                 )}
             </div>

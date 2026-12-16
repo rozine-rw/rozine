@@ -590,7 +590,10 @@ it('shows a resale on both sides: the buyer\'s units in Portfolio and both walle
     $rows = fn (string $event): array => array_values(array_filter($register, fn (array $row): bool => $row['event'] === $event));
     $unit = intdiv((int) $holding->principal, $holding->units);
     expect(array_column($rows('held'), 'units', 'holder'))->toMatchArray([$buyer->name => '2', $seller->name => (string) ($holding->units - 2)])
-        ->and(collect($rows('held'))->firstWhere('holder', $buyer->name)['amount_rwf'])->toBe((string) (2 * $unit))
+        // A held row is the principal its units still hold, net of the note's principal repaid so far (QA #1148).
+        ->and(collect($rows('held'))->firstWhere('holder', $buyer->name)['amount_rwf'])->toBe((string) (2 * $unit
+            - intdiv(2 * (int) DB::table('servicing_payouts')->where('note_id', strtolower($note['campaign']))->sum('principal'),
+                (int) DB::table('primary_holdings')->where('business_campaign_id', $note['campaign'])->sum('units'))))
         ->and($rows('issued'))->toHaveCount(count($schedule->holdings))
         ->and(collect($rows('issued'))->firstWhere('reference', strtoupper($holding->holdingId)))->toMatchArray(['holder' => $seller->name, 'units' => (string) $holding->units,
             'principal_rwf' => $holding->principal, 'amount_rwf' => $holding->principal, 'reference' => strtoupper($holding->holdingId)])
@@ -660,6 +663,12 @@ it('shows an instalment paid early before a resale as the seller\'s on the bough
     asUatProfile($note['business']);
     $this->actingAs($seller)->get(route('investor.market'))->assertInertia(fn (Assert $page): Assert => $page->where('market.open', true)->where('market.sellable', [])->etc());
     $this->actingAs($buyer)->get(route('investor.market'))->assertInertia(fn (Assert $page): Assert => $page->where('market.open', true)->where('market.sellable', [])->etc());
+    // Repaid in full, no holder holds principal in it any more: the register lists no held rows, only its history (QA #1148).
+    $analyst = User::factory()->withTwoFactor()->create();
+    StaffFixture::provision($analyst, ['analyst'], 'Notes review.');
+    $register = holderRegister($this, $analyst, $note['campaign']);
+    expect(array_filter($register, fn (array $row): bool => $row['event'] === 'held'))->toBe([])
+        ->and(array_filter($register, fn (array $row): bool => $row['event'] === 'repaid'))->not->toBe([]);
 });
 
 it('reads the Market closed, offering nothing, while resale is off', function (): void {

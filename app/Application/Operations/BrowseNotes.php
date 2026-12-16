@@ -88,8 +88,8 @@ final readonly class BrowseNotes
 
     /**
      * The note's holder register: one `held` row per holder with what they hold at `$now`, then every
-     * recorded change, oldest first. Amounts are whole RWF; a held row's amount is its units at the
-     * minimum investment amount the note was issued at.
+     * recorded change, oldest first. Amounts are whole RWF; a held row's amount is the principal its
+     * units still hold, after the note's principal repaid so far.
      *
      * @return list<RegisterRow>
      */
@@ -108,12 +108,20 @@ final readonly class BrowseNotes
         }
         arsort($held);
         $names = $this->dashboard->partyNames(array_values(array_unique([...array_map('strval', array_keys($held)), ...array_column($events, 'party_id')])));
+        // A held row shows the principal still owed (QA #1148): the note's repaid principal is shared over its
+        // issued units, so a note repaid in full has no holder left holding principal and lists no held rows.
+        $issued = array_sum(array_map(fn (array $event): int => (int) $event['units'], array_filter($events, fn (array $event): bool => $event['event'] === 'issued')));
+        $repaid = array_sum(array_map(fn (array $event): int => (int) $event['principal'], array_filter($events, fn (array $event): bool => $event['event'] === 'repaid')));
         $rows = [];
         foreach ($held as $party => $units) {
             $party = (string) $party;
+            $outstanding = $unit === null ? null : $units * (int) $unit - ($issued === 0 ? 0 : intdiv($units * $repaid, $issued));
+            if ($outstanding !== null && $outstanding <= 0) {
+                continue;
+            }
             $rows[] = ['at' => $now, 'event' => 'held', 'holder' => $names[$party] ?? '—', 'party_id' => $party, 'units' => (string) $units,
-                'principal' => $unit === null ? '' : (string) ($units * (int) $unit), 'return' => '', 'fee' => '',
-                'amount' => $unit === null ? '' : (string) ($units * (int) $unit), 'reference' => ''];
+                'principal' => $outstanding === null ? '' : (string) $outstanding, 'return' => '', 'fee' => '',
+                'amount' => $outstanding === null ? '' : (string) $outstanding, 'reference' => ''];
         }
         foreach ($events as $event) {
             $rows[] = [...$event, 'holder' => $names[$event['party_id']] ?? '—'];

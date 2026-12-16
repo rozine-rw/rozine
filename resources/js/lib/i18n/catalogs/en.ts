@@ -23,6 +23,9 @@ const en = {
     'legal.consent.terms_before': 'I have read and agree to the',
     'legal.consent.privacy_before': 'I have read and accept the',
     'legal.consent.disclaimers_before': 'I have read and understand the',
+    'legal.consent.terms_title': 'Terms and Conditions',
+    'legal.consent.privacy_title': 'Privacy Notice',
+    'legal.consent.disclaimers_title': 'Disclaimers',
     'legal.risk_warning':
         'Investing carries risk, including loss of capital. Returns are not guaranteed, and Rozine does not guarantee repayment.',
     'legal.risk_warning_link': 'Read the disclaimers',
@@ -7389,8 +7392,8 @@ const en = {
     'investor.lot.resell': 'Resell on the market',
     'investor.portfolio.bought.title': 'Bought on the market',
     'investor.portfolio.bought.line': {
-        one: '{count} unit at {price} · bought {date}',
-        other: '{count} units at {price} each · bought {date}',
+        one: '{count} × minimum amount at {price} · bought {date}',
+        other: '{count} × minimum amount at {price} each · bought {date}',
     },
     'investor.portfolio.see_all': 'See all {count} more ›',
     'investor.portfolio.empty.active.title': 'Nothing held yet',
@@ -7440,6 +7443,14 @@ const en = {
     'investor.holding.latest_report': 'Latest report',
     'investor.holding.latest_report_month': '{month} report',
     'investor.holding.on_watch': 'Watchlist · under review',
+    'investor.monthly.summary.verified':
+        'Verified · figures match the statements',
+    'investor.monthly.summary.difference':
+        'Watch · the Audit Partner noted a difference',
+    'investor.monthly.summary.suspended':
+        'Watch · operations suspended when audited',
+    'investor.monthly.summary.restricted':
+        'Watch · operations restricted when audited',
     'investor.holding.on_plan': 'On plan',
     'investor.holding.invested': 'INVESTED',
     'investor.holding.expected_profit': 'EXPECTED PROFIT',
