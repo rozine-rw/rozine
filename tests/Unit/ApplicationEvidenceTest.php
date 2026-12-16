@@ -10,12 +10,12 @@ use Tests\Support\UnderwritingEvidenceFixture as Fixture;
  * @param  array<string, mixed>  $overrides
  * @return array<string, mixed>
  */
-function applicationEvidenceProjection(array $overrides = [], bool $current = true): array
+function applicationEvidenceProjection(array $overrides = [], bool $current = true, bool $fresh = true): array
 {
     $input = [...Fixture::application(), ...$overrides];
 
     return (new ApplicationEvidence(new CashFlowEvidence))->project($current, $input['months'], $input['obligations'], $input['history'],
-        $input['restriction_active'], $input['last_complete_month'], $input['first_repayment_month'], $input['tenor_months'], $input['recurring_owner_draw']);
+        $input['restriction_active'], $input['last_complete_month'], $input['first_repayment_month'], $input['tenor_months'], $input['recurring_owner_draw'], $fresh);
 }
 
 it('reports the actual rolling period and partial calendar years using exact integer totals', function (): void {
@@ -82,3 +82,31 @@ it('does not label malformed or incomplete observations eligible', function (str
         expect($result['period'])->toBeNull()->and($result['years'])->toBe([]);
     }
 })->with(['unverified', 'invalid', 'duplicate', 'missing', 'money']);
+
+it('names what a verified window still lacks instead of asking for more months it already has (QA #1152)', function (string $case, string $code): void {
+    $months = Fixture::months();
+    $obligations = [];
+    $fresh = true;
+    if ($case === 'gap') {
+        unset($months[10]);
+        $months = array_values($months);
+    } elseif ($case === 'short') {
+        $months = Fixture::months(20);
+    } elseif ($case === 'stale') {
+        $fresh = false;
+    } elseif ($case === 'stale_and_short') {
+        [$months, $fresh] = [Fixture::months(20), false];
+    } else {
+        $obligations = [['id' => 'loan-1', 'principal' => '9000000', 'service_by_month' => []]];
+    }
+    $result = applicationEvidenceProjection(['months' => $months, 'obligations' => $obligations], fresh: $fresh);
+    expect($result['eligibility']['status'])->toBe('ineligible')->and($result['eligibility']['code'])->toBe($code)
+        ->and($result['eligibility']['message'])->not->toBe('Complete verified statements and current obligation evidence are required for the applicable 36- or 12-month window.')
+        ->and($result['period'])->not->toBeNull();
+})->with([
+    'a month missing inside the window' => ['gap', 'VERIFIED_HISTORY_INSUFFICIENT'],
+    'too few months' => ['short', 'VERIFIED_HISTORY_INSUFFICIENT'],
+    'every month, but the newest is over 45 days old' => ['stale', 'STATEMENTS_OUT_OF_DATE'],
+    'too few months and stale' => ['stale_and_short', 'VERIFIED_HISTORY_INSUFFICIENT'],
+    'every month, but a loan has no schedule for the term' => ['obligation', 'OBLIGATION_EVIDENCE_REQUIRED'],
+]);

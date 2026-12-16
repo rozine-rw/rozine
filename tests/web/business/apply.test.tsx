@@ -508,7 +508,7 @@ describe('Apply — step 1, business & finances', () => {
         expect(inertia.calls[0].body).toMatchObject({ step: 'raise' });
     });
 
-    it('explains ineligibility in the server’s words and shows missing facts as unavailable', () => {
+    it('explains ineligibility by what to supply and shows missing facts as unavailable', () => {
         render(<BusinessApply {...props(ineligibleStep)} />);
 
         expect(
@@ -516,7 +516,7 @@ describe('Apply — step 1, business & finances', () => {
         ).toBeInTheDocument();
         expect(
             screen.getByText(
-                /^A first raise needs 36 complete, consecutive months/u,
+                /^Some months in your statement window are not verified yet\./u,
             ),
         ).toBeInTheDocument();
         expect(screen.getAllByText('Unavailable')).toHaveLength(5);
@@ -570,6 +570,64 @@ describe('Apply — step 1, business & finances', () => {
         ).toBeInTheDocument();
         expect(
             screen.queryByText(/waiting for an Audit Partner/u),
+        ).not.toBeInTheDocument();
+    });
+
+    it('names the month to have verified when a full window has gone stale (QA #1152)', () => {
+        const page = props(ineligibleStep);
+
+        page.evidence = {
+            ...page.evidence,
+            requirement: { months_required: 36, months_verified: 36 },
+            eligibility: {
+                status: 'ineligible',
+                code: 'STATEMENTS_OUT_OF_DATE',
+                message: 'Your newest verified month is more than 45 days old.',
+            },
+        };
+        render(<BusinessApply {...page} />);
+
+        expect(
+            screen.getByText(
+                /^Your verified statements end in Dec 2025, which is now more than 45 days ago\. Upload your Jan 2026 statements below/u,
+            ),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByText(/^Verified history:/u),
+        ).not.toBeInTheDocument();
+        expect(
+            screen.queryByText(/more verified months/iu),
+        ).not.toBeInTheDocument();
+        expect(
+            screen.getByText(/^3 statements uploaded\./u),
+        ).toBeInTheDocument();
+    });
+
+    it('says existing loans need a schedule, with nothing to upload, when every month is verified (QA #1152)', () => {
+        const page = props(ineligibleStep);
+
+        page.evidence = {
+            ...page.evidence,
+            requirement: { months_required: 36, months_verified: 36 },
+            eligibility: {
+                status: 'ineligible',
+                code: 'OBLIGATION_EVIDENCE_REQUIRED',
+                message:
+                    'Your existing loans need a verified repayment schedule.',
+            },
+        };
+        render(<BusinessApply {...page} />);
+
+        expect(
+            screen.getByText(
+                /^Your existing loans need a repayment schedule covering the months this raise would run\./u,
+            ),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByText(/^Verified history:/u),
+        ).not.toBeInTheDocument();
+        expect(
+            screen.queryByText(/^3 statements uploaded/u),
         ).not.toBeInTheDocument();
     });
 
