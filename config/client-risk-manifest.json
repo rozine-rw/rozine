@@ -15,7 +15,7 @@
         }
     },
     "nonCriticalApprovals": {},
-    "sourceManifestSha256": "d37c7920be21a7657c5f61dc0311dd02e688dd7f9310dcc1c2bef83dc229f64c",
+    "sourceManifestSha256": "a3059b527118c3d2f8ec31efaeadc7a878b74161a39e2577880b98ea36b883d2",
     "coverageSetSha256": "dc05b47170cfdbb4cb4e19b6401e01c8fbb46daaca77d9710638313184bee7fb",
     "thresholds": {
         "critical": {

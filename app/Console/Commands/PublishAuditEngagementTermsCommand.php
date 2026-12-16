@@ -4,17 +4,14 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Application\Auditor\PublishedAuditEngagementTerms;
-use App\Application\Auditor\RecordAuditEngagementTerms;
-use App\Domain\Identity\IdentityViolation;
-use App\Domain\Operations\CommandRejection;
+use App\Application\Identity\PublishLegalTexts;
 use Illuminate\Console\Command;
-use Ramsey\Uuid\Uuid;
 
 /**
  * Publishes Rozine's own engagement terms from `resources/legal/auditor` as the current release,
  * through the same compliance authority as `auditor:engagement-terms`. Running it again once that
- * version is published changes nothing, so it is safe to repeat after a lost answer.
+ * version is published changes nothing, so it is safe to repeat after a lost answer. App Control's
+ * Legal texts card publishes the same release without a terminal (16 Dec 2026).
  */
 class PublishAuditEngagementTermsCommand extends Command
 {
@@ -22,36 +19,21 @@ class PublishAuditEngagementTermsCommand extends Command
 
     protected $description = "Publish Rozine's Audit Partner Master Services Agreement and Agreed Procedures as the current engagement terms";
 
-    public function handle(RecordAuditEngagementTerms $action, PublishedAuditEngagementTerms $terms): int
+    public function handle(PublishLegalTexts $texts): int
     {
-        $version = PublishedAuditEngagementTerms::VERSION;
-        $revision = $terms->expectedRevision();
-        if ($revision === null) {
-            $this->components->info('AUDIT_ENGAGEMENT_TERMS_ALREADY_PUBLISHED: '.$version);
+        $result = $texts->publish((int) $this->argument('actor'), 'auditor_terms', (string) $this->option('approval-reference'), (string) $this->option('reason'));
+        if ($result['status'] !== 'completed') {
+            $this->components->error($result['detail']);
+
+            return self::FAILURE;
+        }
+        if ($result['code'] === 'AUDIT_ENGAGEMENT_TERMS_ALREADY_PUBLISHED') {
+            $this->components->info($result['code'].': '.$result['detail']);
 
             return self::SUCCESS;
         }
-        $requestId = Uuid::uuid5(Uuid::NAMESPACE_URL, 'rozine:audit-engagement-terms:'.$version.':'.$revision)->toString();
-
-        try {
-            $result = $action->handle((int) $this->argument('actor'), $revision, 'active', $version, $terms->documents(), false,
-                (string) $this->option('approval-reference'), (string) $this->option('reason'), $requestId);
-        } catch (IdentityViolation|CommandRejection $exception) {
-            $this->components->error($exception->reason);
-
-            return self::FAILURE;
-        }
-
-        if ($result['status'] !== 'completed') {
-            $this->components->error($result['code'].' (revision: '.($result['revision'] ?? 'unavailable').')');
-
-            return self::FAILURE;
-        }
-
-        /** @var array{release_id: string, sha256: string} $data */
-        $data = $result['data'];
-        $this->components->info((string) $result['code']);
-        $this->line('version='.$version.' release='.$data['release_id'].' revision='.$result['revision'].' sha256='.$data['sha256']);
+        $this->components->info($result['code']);
+        $this->line($result['detail']);
 
         return self::SUCCESS;
     }

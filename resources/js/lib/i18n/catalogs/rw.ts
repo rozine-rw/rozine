@@ -4516,6 +4516,30 @@ const rw: Catalog = {
     'admin.features.col.feature': 'Serivisi',
     'admin.features.col.change': 'Yashyizwe kuri',
     'admin.features.col.changed_at': 'Yahinduwe',
+    'admin.legal.title': 'Inyandiko z’amategeko',
+    'admin.legal.explain':
+        'Gushyira kode nshya ku rubuga bizana inyandiko nshya z’amategeko ariko ntibizitangaza. Tangaza buri cyiciro hano iyo amagambo yacyo amaze kwemezwa. Izina ryawe n’impamvu birabikwa, kandi bikora kimwe kuri staging no kuri production.',
+    'admin.legal.name.consent':
+        'Amabwiriza, Itangazo ry’ibanga n’imiburo y’ingaruka z’ubukusanyamari',
+    'admin.legal.name.auditor_terms': 'Amasezerano y’akazi y’abagenzuzi',
+    'admin.legal.kind.terms': 'Amabwiriza',
+    'admin.legal.kind.privacy': 'Itangazo ry’ibanga',
+    'admin.legal.kind.disclosures': 'Imiburo y’ingaruka',
+    'admin.legal.kind.engagement_terms': 'Amasezerano y’akazi',
+    'admin.legal.state.pending': 'Byiteguye gutangazwa',
+    'admin.legal.state.live': 'Bigezweho',
+    'admin.legal.in_release': 'Muri iyi verisiyo: {versions}',
+    'admin.legal.live': 'Ibiri ku rubuga ubu: {versions}',
+    'admin.legal.live_none': 'Ibiri ku rubuga ubu: nta na kimwe cyatangajwe',
+    'admin.legal.publish': 'Tangaza',
+    'admin.legal.publish_label': 'Tangaza {name}',
+    'admin.legal.stage.title': 'Gutangaza {name}?',
+    'admin.legal.stage.body.consent':
+        'Buri mukoresha azasabwa gusoma no kwemera izi verisiyo mbere yo gukomeza: {versions}.',
+    'admin.legal.stage.body.auditor_terms':
+        'Buri mugenzuzi azasabwa kwemera aya masezerano mbere y’akazi gakurikira: {versions}.',
+    'admin.legal.stage.placeholder':
+        'Kubera iki ubu, kandi ni nde wemeje amagambo',
     'admin.permission.accounts.freeze': 'Guhagarika konti',
     'admin.permission_detail.accounts.freeze':
         "Guhagarika by'agateganyo uburenganzira bw'umushoramari cyangwa ubucuruzi kuri porogaramu yabo.",

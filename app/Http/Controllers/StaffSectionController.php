@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Application\Auditor\Contracts\PartnerPay;
 use App\Application\Business\BrowseBusinessDirectory;
 use App\Application\Identity\GetStaffAccess;
+use App\Application\Identity\PublishLegalTexts;
 use App\Application\Operations\BrowseLedger;
 use App\Application\Operations\ChangePlatformPolicies;
 use App\Application\Operations\EngineSettings;
@@ -71,7 +72,7 @@ class StaffSectionController extends Controller
      */
     public function show(Request $request, GetStaffAccess $access, BrowseLedger $ledger, BrowseBusinessDirectory $businesses, ReadSandboxUsage $sandbox,
         ChangePlatformPolicies $policies, SecondaryOversight $oversight, PartnerPay $pay, PausePlatform $pauses,
-        SwitchPlatformFeatures $features, string $section): Response|RedirectResponse
+        SwitchPlatformFeatures $features, PublishLegalTexts $legal, string $section): Response|RedirectResponse
     {
         $staff = $access->handle((int) $request->user()?->getAuthIdentifier(), true);
         /** @var list<string> $roles */
@@ -117,6 +118,8 @@ class StaffSectionController extends Controller
                 ? ['platform_pauses' => self::pauses($pauses->board((int) $request->user()?->getAuthIdentifier())),
                     'platform_features' => [...$features->board((int) $request->user()?->getAuthIdentifier()),
                         'action' => ['url' => route('staff.platform.feature', [], false), 'method' => 'post']]] : []),
+            ...($section === 'app-control' && in_array('consent.documents.record', $permissions, true)
+                ? ['legal_texts' => ['texts' => $legal->board(), 'action' => ['url' => route('staff.legal-texts.publish', [], false), 'method' => 'post']]] : []),
             'engine' => match (true) {
                 ! $underwriter => [],
                 $section === 'engines' => EngineSettings::engines($policies->values()),
