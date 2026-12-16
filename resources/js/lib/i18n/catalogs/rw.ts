@@ -4426,6 +4426,9 @@ const rw: Catalog = {
         'Guhagarika gukusanya imari, kwiyandikisha, kubikuza cyangwa ikigo',
     'admin.permission_detail.platform.pause':
         'Guhagarika gukusanya imari gushya, kwiyandikisha gushya, kubikuza cyangwa ikigo kimwe kuri App Control, ufite impamvu yanditse.',
+    'admin.permission.legal.texts.edit': 'Guhindura inyandiko z’amategeko',
+    'admin.permission_detail.legal.texts.edit':
+        'Soma kandi uhindure Amabwiriza, Politiki y’ibanga, Imenyesha n’amasezerano y’abagenzuzi muri App Control. Buri kubika ni verisiyo nshya; gutangaza ni intambwe yihariye.',
     'admin.pauses.title': 'Uburyo bwo guhagarika',
     'admin.pauses.explain':
         'Hagarika igice kimwe cya Rozine utahagaritse byose. Guhagarika bihagarika ibishya gusa: gukusanya imari kwahagaritswe kugumana ibyo abantu biyemeje n’iminsi 30 yako, kandi kubikuza kwamaze gusabwa kurishyurwa. Buri guhagarika no kongera gufungura byandikwa n’izina ryawe n’impamvu.',
@@ -4522,7 +4525,7 @@ const rw: Catalog = {
     'admin.features.col.changed_at': 'Yahinduwe',
     'admin.legal.title': 'Inyandiko z’amategeko',
     'admin.legal.explain':
-        'Gushyira kode nshya ku rubuga bizana inyandiko nshya z’amategeko ariko ntibizitangaza. Tangaza buri cyiciro hano iyo amagambo yacyo amaze kwemezwa. Izina ryawe n’impamvu birabikwa, kandi bikora kimwe kuri staging no kuri production.',
+        'Soma hano buri nyandiko y’amategeko yose. Super-admin ashobora guhindura inyandiko: buri kubika ni verisiyo nshya, ibikwa n’uwayanditse n’icyitonderwa. Nta gihinduka ku bakoresha kugeza icyiciro gitangajwe, izina ryawe n’impamvu bibitswe. Bikora kimwe kuri staging no kuri production.',
     'admin.legal.name.consent':
         'Amabwiriza, Itangazo ry’ibanga n’imiburo y’ingaruka z’ubukusanyamari',
     'admin.legal.name.auditor_terms': 'Amasezerano y’akazi y’abagenzuzi',
@@ -4532,7 +4535,7 @@ const rw: Catalog = {
     'admin.legal.kind.engagement_terms': 'Amasezerano y’akazi',
     'admin.legal.state.pending': 'Byiteguye gutangazwa',
     'admin.legal.state.live': 'Bigezweho',
-    'admin.legal.in_release': 'Muri iyi verisiyo: {versions}',
+    'admin.legal.in_release': 'Iheruka: {versions}',
     'admin.legal.live': 'Ibiri ku rubuga ubu: {versions}',
     'admin.legal.live_none': 'Ibiri ku rubuga ubu: nta na kimwe cyatangajwe',
     'admin.legal.publish': 'Tangaza',
@@ -4544,6 +4547,31 @@ const rw: Catalog = {
         'Buri mugenzuzi azasabwa kwemera aya masezerano mbere y’akazi gakurikira: {versions}.',
     'admin.legal.stage.placeholder':
         'Kubera iki ubu, kandi ni nde wemeje amagambo',
+    'admin.legal.doc.version': 'Verisiyo {version}',
+    'admin.legal.doc.unpublished': 'Yabitswe, ntiratangazwa',
+    'admin.legal.read': 'Soma',
+    'admin.legal.read_label': 'Soma {title}',
+    'admin.legal.edit': 'Hindura',
+    'admin.legal.edit_label': 'Hindura {title}',
+    'admin.legal.versions': 'Verisiyo ({count})',
+    'admin.legal.versions_label': 'Verisiyo za {title}',
+    'admin.legal.close': 'Funga',
+    'admin.legal.editor.label': 'Amagambo ya {title} (Markdown)',
+    'admin.legal.editor.hint':
+        'Gumana umurongo wa Version munsi y’umutwe: kubika byandikamo izina rishya rya verisiyo. Koresha ## ku mitwe na - ku ntonde.',
+    'admin.legal.editor.save': 'Bika nka verisiyo nshya',
+    'admin.legal.editor.cancel': 'Hagarika',
+    'admin.legal.save.title': 'Bika {title} nka verisiyo nshya?',
+    'admin.legal.save.body':
+        'Verisiyo zose zabanje zirabikwa. Nta gihinduka ku bakoresha kugeza utangaje urutonde rwose.',
+    'admin.legal.save.placeholder': 'Icyahindutse, n’impamvu',
+    'admin.legal.history.empty':
+        'Nta byahinduwe biraba. Inyandiko ni verisiyo izanye n’iri vugurura.',
+    'admin.legal.history.entry': '{version} · {by} · {at}',
+    'admin.legal.history.published': 'Yatangajwe {at}',
+    'admin.legal.history.draft': 'Ntiratangazwa',
+    'admin.legal.history.show': 'Erekana inyandiko',
+    'admin.legal.history.hide': 'Hisha inyandiko',
     'admin.permission.accounts.freeze': 'Guhagarika konti',
     'admin.permission_detail.accounts.freeze':
         "Guhagarika by'agateganyo uburenganzira bw'umushoramari cyangwa ubucuruzi kuri porogaramu yabo.",

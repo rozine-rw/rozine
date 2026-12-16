@@ -4447,6 +4447,9 @@ const fr: Catalog = {
         'Suspendre levées, inscriptions, retraits ou une entreprise',
     'admin.permission_detail.platform.pause':
         'Suspendre les nouvelles levées, les inscriptions, les retraits ou une entreprise depuis App Control, avec un motif écrit.',
+    'admin.permission.legal.texts.edit': 'Modifier les textes juridiques',
+    'admin.permission_detail.legal.texts.edit':
+        'Lire et modifier les Conditions, la Politique de confidentialité, les Avertissements et les conditions des partenaires d’audit dans App Control. Chaque enregistrement est une nouvelle version ; la publication est une étape distincte.',
     'admin.pauses.title': 'Interrupteurs de pause',
     'admin.pauses.explain':
         'Suspendez une partie de Rozine sans tout arrêter. Une pause n’arrête que le nouveau travail : une levée suspendue garde ses engagements et son délai de 30 jours, et les retraits déjà demandés sont payés. Chaque pause et reprise est enregistrée avec votre nom et votre motif.',
@@ -4543,7 +4546,7 @@ const fr: Catalog = {
     'admin.features.col.changed_at': 'Modifiée',
     'admin.legal.title': 'Textes juridiques',
     'admin.legal.explain':
-        'Un déploiement livre les nouveaux textes juridiques sans les publier. Publiez chaque ensemble ici une fois sa rédaction approuvée. Votre nom et votre motif sont enregistrés, et cela fonctionne de la même façon en préproduction et en production.',
+        'Lisez ici chaque texte juridique en entier. Un super-administrateur peut modifier un texte : chaque enregistrement est une nouvelle version, conservée avec son auteur et sa note. Rien ne change pour les utilisateurs avant la publication de l’ensemble, avec votre nom et votre motif. Cela fonctionne de la même façon en préproduction et en production.',
     'admin.legal.name.consent':
         'Conditions, Avis de confidentialité et avertissements de levée',
     'admin.legal.name.auditor_terms':
@@ -4554,7 +4557,7 @@ const fr: Catalog = {
     'admin.legal.kind.engagement_terms': 'Conditions de mission',
     'admin.legal.state.pending': 'Prêt à publier',
     'admin.legal.state.live': 'À jour',
-    'admin.legal.in_release': 'Dans cette version : {versions}',
+    'admin.legal.in_release': 'Plus récente : {versions}',
     'admin.legal.live': 'En ligne : {versions}',
     'admin.legal.live_none': 'En ligne : rien de publié pour l’instant',
     'admin.legal.publish': 'Publier',
@@ -4566,6 +4569,31 @@ const fr: Catalog = {
         'Chaque partenaire d’audit devra accepter ces conditions avant sa prochaine mission : {versions}.',
     'admin.legal.stage.placeholder':
         'Pourquoi maintenant, et qui a approuvé la rédaction',
+    'admin.legal.doc.version': 'Version {version}',
+    'admin.legal.doc.unpublished': 'Enregistrée, pas encore publiée',
+    'admin.legal.read': 'Lire',
+    'admin.legal.read_label': 'Lire {title}',
+    'admin.legal.edit': 'Modifier',
+    'admin.legal.edit_label': 'Modifier {title}',
+    'admin.legal.versions': 'Versions ({count})',
+    'admin.legal.versions_label': 'Versions de {title}',
+    'admin.legal.close': 'Fermer',
+    'admin.legal.editor.label': 'Texte de {title} (Markdown)',
+    'admin.legal.editor.hint':
+        'Gardez la ligne Version sous le titre : l’enregistrement y inscrit le nouveau nom de version. Utilisez ## pour les titres et - pour les listes.',
+    'admin.legal.editor.save': 'Enregistrer comme nouvelle version',
+    'admin.legal.editor.cancel': 'Annuler',
+    'admin.legal.save.title': 'Enregistrer {title} comme nouvelle version ?',
+    'admin.legal.save.body':
+        'Chaque version précédente est conservée. Rien ne change pour les utilisateurs avant la publication de l’ensemble.',
+    'admin.legal.save.placeholder': 'Ce qui a changé, et pourquoi',
+    'admin.legal.history.empty':
+        'Aucune modification pour l’instant. Le texte est la version livrée avec cette mise à jour.',
+    'admin.legal.history.entry': '{version} · {by} · {at}',
+    'admin.legal.history.published': 'Publiée le {at}',
+    'admin.legal.history.draft': 'Non publiée',
+    'admin.legal.history.show': 'Afficher le texte',
+    'admin.legal.history.hide': 'Masquer le texte',
     'admin.permission.accounts.freeze': 'Geler / suspendre',
     'admin.permission_detail.accounts.freeze':
         "Suspendre l'accès d'un investisseur ou d'une entreprise à son application.",

@@ -8,6 +8,7 @@ use App\Application\Auditor\PublishedAuditEngagementTerms;
 use App\Application\Auditor\RecordAuditEngagementTerms;
 use App\Application\Identity\Contracts\ConsentCatalog;
 use App\Domain\Identity\IdentityViolation;
+use App\Domain\Identity\LegalText;
 use App\Domain\Operations\CommandRejection;
 use Ramsey\Uuid\Uuid;
 use RuntimeException;
@@ -18,8 +19,13 @@ use RuntimeException;
  * only ships the files; a compliance staff member publishes them, from App Control or the console
  * commands, so every environment, production included, follows the same step and names who did it.
  * Publishing a version that is already live changes nothing, so a repeat after a lost answer is safe.
+ * A Super-admin may also edit each text on App Control: the newest saved or shipped wording is what a
+ * set publishes, and publishing the consent set also makes the edited Disclaimers live.
  *
- * @phpstan-type LegalTextRow array{key: 'consent'|'auditor_terms', pending: bool, repository: list<array{kind: string, version: string}>, live: list<array{kind: string, version: string}>}
+ * @phpstan-import-type VersionEntry from \App\Application\Identity\Contracts\LegalTextVersions
+ *
+ * @phpstan-type LegalTextDocument array{key: string, title: string, version: string, body: string, html: string, live: bool, history: list<VersionEntry>}
+ * @phpstan-type LegalTextRow array{key: 'consent'|'auditor_terms', pending: bool, repository: list<array{kind: string, version: string}>, live: list<array{kind: string, version: string}>, documents: list<LegalTextDocument>}
  * @phpstan-type PublishResult array{status: 'completed'|'rejected', code: string, detail: string}
  */
 final readonly class PublishLegalTexts
@@ -45,6 +51,7 @@ final readonly class PublishLegalTexts
         private RecordConsentRelease $consent,
         private PublishedAuditEngagementTerms $terms,
         private RecordAuditEngagementTerms $engagements,
+        private LegalTextLibrary $texts,
     ) {}
 
     /**
@@ -66,12 +73,15 @@ final readonly class PublishLegalTexts
         $live = array_values(array_map(fn (array $row): array => ['kind' => $row['kind'], 'version' => $published[$row['kind']]],
             array_filter($repository, fn (array $row): bool => isset($published[$row['kind']]))));
         $versions = $this->terms->recordedVersions();
+        $auditorVersion = $this->terms->version();
 
         return [
-            ['key' => 'consent', 'pending' => $current === null || ! self::isCurrent($current, $documents), 'repository' => $repository, 'live' => $live],
-            ['key' => 'auditor_terms', 'pending' => ! in_array(PublishedAuditEngagementTerms::VERSION, $versions, true),
-                'repository' => [['kind' => 'engagement_terms', 'version' => PublishedAuditEngagementTerms::VERSION]],
-                'live' => $versions === [] ? [] : [['kind' => 'engagement_terms', 'version' => $versions[array_key_last($versions)]]]],
+            ['key' => 'consent', 'pending' => $current === null || ! self::isCurrent($current, $documents) || $this->texts->unpublished('consent'),
+                'repository' => $repository, 'live' => $live, 'documents' => $this->documents('consent')],
+            ['key' => 'auditor_terms', 'pending' => ! in_array($auditorVersion, $versions, true),
+                'repository' => [['kind' => 'engagement_terms', 'version' => $auditorVersion]],
+                'live' => $versions === [] ? [] : [['kind' => 'engagement_terms', 'version' => $versions[array_key_last($versions)]]],
+                'documents' => $this->documents('auditor_terms')],
         ];
     }
 
@@ -83,7 +93,29 @@ final readonly class PublishLegalTexts
      */
     public function publish(int $actorId, string $key, string $approvalReference, string $reason): array
     {
-        return $key === 'consent' ? $this->publishConsent($actorId, $approvalReference, $reason) : $this->publishAuditorTerms($actorId, $approvalReference, $reason);
+        $result = $key === 'consent' ? $this->publishConsent($actorId, $approvalReference, $reason) : $this->publishAuditorTerms($actorId, $approvalReference, $reason);
+        // The saved drafts just sent are live now; a repeat after a lost answer marks them too.
+        if ($result['status'] === 'completed' && $this->texts->markPublished($actorId, $key)) {
+            return ['status' => 'completed', 'code' => 'LEGAL_TEXTS_PUBLISHED', 'detail' => $result['detail']];
+        }
+
+        return $result;
+    }
+
+    /**
+     * Each text of a set as a Super-admin reads and edits it: its newest wording, whether that wording
+     * is live, and its saved versions.
+     *
+     * @return list<LegalTextDocument>
+     */
+    private function documents(string $set): array
+    {
+        return array_map(function (LegalText $text): array {
+            $draft = $this->texts->draft($text);
+
+            return ['key' => $text->value, 'title' => $text->title(), 'version' => $draft['version'], 'body' => $draft['body'],
+                'html' => PublishedAuditEngagementTerms::html($draft['body']), 'live' => $draft['published'], 'history' => $this->texts->history($text)];
+        }, LegalText::inSet($set));
     }
 
     /**
@@ -94,7 +126,8 @@ final readonly class PublishLegalTexts
      */
     public static function document(string $kind): array
     {
-        $body = (string) file_get_contents(resource_path('legal/'.$kind.'.md'));
+        $text = LegalText::tryFrom($kind);
+        $body = $text === null ? '' : app(LegalTextLibrary::class)->draft($text)['body'];
         if (preg_match('/^Version `([^`]+)`/m', $body, $version) !== 1) {
             throw new RuntimeException('CONSENT_DOCUMENT_VERSION_MISSING: '.$kind);
         }
@@ -155,7 +188,7 @@ final readonly class PublishLegalTexts
     /** @return PublishResult */
     private function publishAuditorTerms(int $actorId, string $approvalReference, string $reason): array
     {
-        $version = PublishedAuditEngagementTerms::VERSION;
+        $version = $this->terms->version();
         $revision = $this->terms->expectedRevision();
         if ($revision === null) {
             return ['status' => 'completed', 'code' => 'AUDIT_ENGAGEMENT_TERMS_ALREADY_PUBLISHED', 'detail' => $version];

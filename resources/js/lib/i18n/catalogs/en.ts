@@ -4263,6 +4263,9 @@ const en = {
         'Pause raises, sign-ups, withdrawals or a business',
     'admin.permission_detail.platform.pause':
         'Pause new raises, new sign-ups, withdrawals or one business on App Control, with a written reason.',
+    'admin.permission.legal.texts.edit': 'Edit legal texts',
+    'admin.permission_detail.legal.texts.edit':
+        'Read and edit the Terms, Privacy Notice, Disclaimers and Audit Partner terms on App Control. Each save is a new version; publishing is a separate step.',
     'admin.pauses.title': 'Pause switches',
     'admin.pauses.explain':
         'Pause one part of Rozine without halting everything. A pause only stops new work: a paused raise keeps its commitments and its 30-day clock, and withdrawals already requested are still paid. Each pause and resume is recorded with your name and reason.',
@@ -4357,7 +4360,7 @@ const en = {
     'admin.features.col.changed_at': 'Changed',
     'admin.legal.title': 'Legal texts',
     'admin.legal.explain':
-        'A deploy ships new legal texts but does not publish them. Publish each set here once its wording is approved. Your name and reason are recorded, and this works the same on staging and production.',
+        'Read each legal text in full here. A Super-admin can edit a text: every save is a new version, kept with its author and note. Nothing changes for users until the set is published, with your name and reason recorded. This works the same on staging and production.',
     'admin.legal.name.consent':
         'Terms, Privacy Notice and raise risk disclosures',
     'admin.legal.name.auditor_terms': 'Audit Partner engagement terms',
@@ -4367,7 +4370,7 @@ const en = {
     'admin.legal.kind.engagement_terms': 'Engagement terms',
     'admin.legal.state.pending': 'Ready to publish',
     'admin.legal.state.live': 'Up to date',
-    'admin.legal.in_release': 'In this release: {versions}',
+    'admin.legal.in_release': 'Newest: {versions}',
     'admin.legal.live': 'Live now: {versions}',
     'admin.legal.live_none': 'Live now: nothing published yet',
     'admin.legal.publish': 'Publish',
@@ -4378,6 +4381,31 @@ const en = {
     'admin.legal.stage.body.auditor_terms':
         'Every Audit Partner is asked to accept these terms before their next job: {versions}.',
     'admin.legal.stage.placeholder': 'Why now, and who approved the wording',
+    'admin.legal.doc.version': 'Version {version}',
+    'admin.legal.doc.unpublished': 'Saved, not published yet',
+    'admin.legal.read': 'Read',
+    'admin.legal.read_label': 'Read {title}',
+    'admin.legal.edit': 'Edit',
+    'admin.legal.edit_label': 'Edit {title}',
+    'admin.legal.versions': 'Versions ({count})',
+    'admin.legal.versions_label': 'Versions of {title}',
+    'admin.legal.close': 'Close',
+    'admin.legal.editor.label': 'Wording of {title} (Markdown)',
+    'admin.legal.editor.hint':
+        'Keep the Version line under the title: saving fills in the new version name. Use ## for headings and - for lists.',
+    'admin.legal.editor.save': 'Save as new version',
+    'admin.legal.editor.cancel': 'Cancel',
+    'admin.legal.save.title': 'Save {title} as a new version?',
+    'admin.legal.save.body':
+        'Every earlier version is kept. Nothing changes for users until you publish the set.',
+    'admin.legal.save.placeholder': 'What changed, and why',
+    'admin.legal.history.empty':
+        'No edits yet. The text is the version this release ships.',
+    'admin.legal.history.entry': '{version} · {by} · {at}',
+    'admin.legal.history.published': 'Published {at}',
+    'admin.legal.history.draft': 'Not published',
+    'admin.legal.history.show': 'Show text',
+    'admin.legal.history.hide': 'Hide text',
     'admin.permission.accounts.freeze': 'Freeze / suspend',
     'admin.permission_detail.accounts.freeze':
         'Pause an account’s access to either app.',

@@ -39,7 +39,7 @@ it('shows compliance the texts this release carries, publishes the consent relea
 
     $board = ($this->board)($staff);
     expect($board['action'])->toBe(['url' => '/admin/app-control/legal-texts', 'method' => 'post'])
-        ->and($board['texts'][0])->toBe(['key' => 'consent', 'pending' => true,
+        ->and($board['texts'][0])->toMatchArray(['key' => 'consent', 'pending' => true,
             'repository' => [['kind' => 'terms', 'version' => $terms], ['kind' => 'privacy', 'version' => $privacy],
                 ['kind' => 'disclosures', 'version' => PublishLegalTexts::DISCLOSURES_VERSION]],
             'live' => []]);
@@ -64,7 +64,7 @@ it('shows compliance the texts this release carries, publishes the consent relea
 it('publishes the Audit Partner engagement terms once and shows the live version', function (): void {
     $staff = ConsentFixture::staff();
 
-    expect(($this->board)($staff)['texts'][1])->toBe(['key' => 'auditor_terms', 'pending' => true,
+    expect(($this->board)($staff)['texts'][1])->toMatchArray(['key' => 'auditor_terms', 'pending' => true,
         'repository' => [['kind' => 'engagement_terms', 'version' => PublishedAuditEngagementTerms::VERSION]], 'live' => []]);
 
     ($this->publish)($staff, 'auditor_terms')->assertSessionHasNoErrors();
