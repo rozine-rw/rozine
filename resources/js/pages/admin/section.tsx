@@ -77,7 +77,12 @@ export default function AdminPendingSection(props: AdminPendingSectionProps) {
 function DesignedSection(props: AdminPendingSectionProps) {
     const { t } = useTranslation();
     const design = SECTION_DESIGNS[props.section];
-    const [tab, setTab] = useState(design?.tabs?.[0]?.key);
+    const tabs = design?.tabs?.filter((item) => tabShows(item.key, props));
+    const [tab, setTab] = useState(() => openingTab(tabs));
+    const chooseTab = (key: string) => {
+        setTab(key);
+        rememberTab(key);
+    };
     const title = t(`admin.section.${props.section}.title`);
 
     if (design === undefined) {
@@ -137,24 +142,6 @@ function DesignedSection(props: AdminPendingSectionProps) {
                         viewer={props.viewer}
                     />
                 )}
-                {props.platform_pauses !== undefined && (
-                    <PlatformPauses
-                        board={props.platform_pauses}
-                        viewer={props.viewer}
-                    />
-                )}
-                {props.platform_features !== undefined && (
-                    <PlatformFeatures
-                        board={props.platform_features}
-                        viewer={props.viewer}
-                    />
-                )}
-                {props.legal_texts !== undefined && (
-                    <LegalTextsBoard
-                        board={props.legal_texts}
-                        viewer={props.viewer}
-                    />
-                )}
                 {props.policy_changes !== undefined && (
                     <PolicyChanges
                         board={props.policy_changes}
@@ -162,19 +149,19 @@ function DesignedSection(props: AdminPendingSectionProps) {
                         groups={POLICY_TABS}
                     />
                 )}
-                {design.tabs !== undefined && (
+                {tabs !== undefined && (
                     <div
                         role="tablist"
                         aria-label={t('admin.design.tabs', { section: title })}
                         className="rz-hscroll mb-[18px] flex gap-2 overflow-x-auto"
                     >
-                        {design.tabs.map((item) => (
+                        {tabs.map((item) => (
                             <button
                                 key={item.key}
                                 type="button"
                                 role="tab"
                                 aria-selected={item.key === tab}
-                                onClick={() => setTab(item.key)}
+                                onClick={() => chooseTab(item.key)}
                                 className={cn(
                                     'shrink-0 rounded-[10px] border px-[15px] py-2 text-[13px] font-semibold whitespace-nowrap',
                                     item.key === tab
@@ -188,6 +175,26 @@ function DesignedSection(props: AdminPendingSectionProps) {
                     </div>
                 )}
                 <div className="flex flex-col gap-[18px]">
+                    {props.platform_pauses !== undefined &&
+                        tab === 'pauses' && (
+                            <PlatformPauses
+                                board={props.platform_pauses}
+                                viewer={props.viewer}
+                            />
+                        )}
+                    {props.platform_features !== undefined &&
+                        tab === 'sandbox' && (
+                            <PlatformFeatures
+                                board={props.platform_features}
+                                viewer={props.viewer}
+                            />
+                        )}
+                    {props.legal_texts !== undefined && tab === 'legal' && (
+                        <LegalTextsBoard
+                            board={props.legal_texts}
+                            viewer={props.viewer}
+                        />
+                    )}
                     {design.blocks
                         .filter(
                             (block) =>
@@ -227,6 +234,39 @@ function DesignedSection(props: AdminPendingSectionProps) {
             </section>
         </AdminFrame>
     );
+}
+
+/**
+ * App Control's tabs that hold a whole board: each shows only when the server sent that board,
+ * because staff without the permission get neither the board nor its tab.
+ */
+const APP_CONTROL_BOARD_TABS: Record<
+    string,
+    (props: AdminPendingSectionProps) => boolean
+> = {
+    pauses: (props) => props.platform_pauses !== undefined,
+    legal: (props) => props.legal_texts !== undefined,
+};
+
+function tabShows(key: string, props: AdminPendingSectionProps): boolean {
+    return (
+        props.section !== 'app_control' ||
+        (APP_CONTROL_BOARD_TABS[key]?.(props) ?? true)
+    );
+}
+
+/** The tab named in the address (`?tab=`), so a reload or a command's redirect lands back on it; else the first. */
+function openingTab(tabs: { key: string }[] | undefined): string | undefined {
+    const asked = new URLSearchParams(window.location.search).get('tab');
+
+    return (tabs?.find((item) => item.key === asked) ?? tabs?.[0])?.key;
+}
+
+/** Keeps the chosen tab in the address without a visit, so a reload or a shared link opens it. */
+function rememberTab(key: string): void {
+    const url = new URL(window.location.href);
+    url.searchParams.set('tab', key);
+    window.history.replaceState(window.history.state, '', url);
 }
 
 /** Finance's quick windows, in days ending today; null reads every posting. */

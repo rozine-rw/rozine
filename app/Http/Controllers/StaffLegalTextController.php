@@ -35,6 +35,6 @@ class StaffLegalTextController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __(str_ends_with($result['code'], 'ALREADY_PUBLISHED')
             ? 'This version is already live. Nothing changed.' : 'Published. Users are asked to accept the new version from now on.')]);
 
-        return to_route('staff.sections.show', ['section' => 'app-control']);
+        return to_route('staff.sections.show', ['section' => 'app-control', 'tab' => 'legal']);
     }
 }

@@ -58,6 +58,6 @@ class StaffPlatformPauseController extends Controller
             : 'Resumed. Everything the pause stopped works again.';
         Inertia::flash('toast', ['type' => 'success', 'message' => __($message)]);
 
-        return to_route('staff.sections.show', ['section' => 'app-control']);
+        return to_route('staff.sections.show', ['section' => 'app-control', 'tab' => 'pauses']);
     }
 }

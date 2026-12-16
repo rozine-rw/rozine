@@ -29,7 +29,11 @@ const designed = Object.entries(SECTION_DESIGNS).flatMap(([section, design]) =>
         : [[section as AdminPendingSectionProps['section'], design] as const],
 );
 
-beforeEach(resetInertia);
+beforeEach(() => {
+    resetInertia();
+    // A tab click keeps its tab in the address; each test opens the page fresh.
+    window.history.replaceState(null, '', '/');
+});
 
 describe('A designed section that is not wired yet', () => {
     it.each(['policies', 'academies', 'plus'] as const)(
@@ -96,14 +100,20 @@ describe('A designed section that is not wired yet', () => {
             }
 
             const tabs = within(region).queryAllByRole('tab');
+            // App Control's Pauses and Legal texts tabs come only with their boards, sent to staff allowed them.
+            const shown = (design.tabs ?? []).filter(
+                (tab) =>
+                    section !== 'app_control' ||
+                    !['pauses', 'legal'].includes(tab.key),
+            );
 
             expect(tabs.map((tab) => tab.textContent)).toEqual(
-                (design.tabs ?? []).map((tab) => text(tab.label)),
+                shown.map((tab) => text(tab.label)),
             );
             expect(within(region).queryAllByRole('button')).toEqual([]);
             expect(within(region).queryAllByRole('link')).toEqual([]);
 
-            const first = design.tabs?.[0]?.key;
+            const first = shown[0]?.key;
 
             for (const block of design.blocks) {
                 if (
@@ -767,7 +777,9 @@ describe('App Control', () => {
         expect(rows[3]).toHaveTextContent(
             'Principal outstandingRWF 250,000,000RWF 5,000,000,0005%',
         );
-        expect(screen.getByText('No app settings to show yet.')).toBeVisible();
+        expect(
+            screen.queryByRole('table', { name: 'Apps' }),
+        ).not.toBeInTheDocument();
     });
 
     it('lists each app as online, with whether each of its features is built', () => {
@@ -791,6 +803,8 @@ describe('App Control', () => {
                 })}
             />,
         );
+
+        fireEvent.click(screen.getByRole('tab', { name: 'Apps & content' }));
 
         const rows = within(
             screen.getByRole('table', { name: 'Apps' }),
@@ -832,6 +846,8 @@ describe('App Control', () => {
             />,
         );
 
+        fireEvent.click(screen.getByRole('tab', { name: 'Apps & content' }));
+
         const rows = within(
             screen.getByRole('table', { name: 'Content' }),
         ).getAllByRole('row');
@@ -847,6 +863,90 @@ describe('App Control', () => {
                 screen.getByRole('table', { name: 'Content' }),
             ).queryAllByRole('button'),
         ).toEqual([]);
+    });
+});
+
+describe('App Control tabs', () => {
+    const ACTION = { url: '/admin/app-control', method: 'post' as const };
+    const everyBoard = () =>
+        props({
+            section: 'app_control',
+            platform_pauses: {
+                switches: [],
+                businesses: [],
+                pausable: [],
+                pause_business: ACTION,
+                history: [],
+            },
+            platform_features: { features: [], history: [], action: ACTION },
+            legal_texts: { texts: [], action: ACTION },
+        });
+
+    it('puts each board under its own tab and opens on Pauses', () => {
+        render(<AdminPendingSection {...everyBoard()} />);
+
+        expect(
+            screen.getAllByRole('tab').map((tab) => tab.textContent),
+        ).toEqual(['Pauses', 'Sandbox', 'Apps & content', 'Legal texts']);
+        expect(screen.getByRole('tab', { name: 'Pauses' })).toHaveAttribute(
+            'aria-selected',
+            'true',
+        );
+        expect(
+            screen.getByRole('region', { name: 'Pause switches' }),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByRole('region', { name: 'Sandbox feature switches' }),
+        ).not.toBeInTheDocument();
+        expect(
+            screen.queryByRole('table', { name: 'Sandbox limits' }),
+        ).not.toBeInTheDocument();
+        expect(
+            screen.queryByRole('region', { name: 'Legal texts' }),
+        ).not.toBeInTheDocument();
+    });
+
+    it('shows the switches with the limits under Sandbox and keeps the tab in the address', () => {
+        render(<AdminPendingSection {...everyBoard()} />);
+        fireEvent.click(screen.getByRole('tab', { name: 'Sandbox' }));
+
+        expect(
+            screen.getByRole('region', { name: 'Sandbox feature switches' }),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByRole('table', { name: 'Sandbox limits' }),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByRole('region', { name: 'Pause switches' }),
+        ).not.toBeInTheDocument();
+        expect(new URL(window.location.href).searchParams.get('tab')).toBe(
+            'sandbox',
+        );
+    });
+
+    it('opens the tab the address names, so a command lands back on it', () => {
+        window.history.replaceState(null, '', '/admin/app-control?tab=legal');
+        render(<AdminPendingSection {...everyBoard()} />);
+
+        expect(
+            screen.getByRole('tab', { name: 'Legal texts' }),
+        ).toHaveAttribute('aria-selected', 'true');
+        expect(
+            screen.getByRole('region', { name: 'Legal texts' }),
+        ).toBeInTheDocument();
+    });
+
+    it('opens the first tab it shows when the address names one the viewer may not see', () => {
+        window.history.replaceState(null, '', '/admin/app-control?tab=pauses');
+        render(<AdminPendingSection {...props({ section: 'app_control' })} />);
+
+        expect(
+            screen.getAllByRole('tab').map((tab) => tab.textContent),
+        ).toEqual(['Sandbox', 'Apps & content']);
+        expect(screen.getByRole('tab', { name: 'Sandbox' })).toHaveAttribute(
+            'aria-selected',
+            'true',
+        );
     });
 });
 
