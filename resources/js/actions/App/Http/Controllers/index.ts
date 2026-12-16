@@ -104,6 +104,7 @@ import StaffExceptionActionController from './StaffExceptionActionController'
 import StaffSecondaryMarketController from './StaffSecondaryMarketController'
 import StaffPlatformPauseController from './StaffPlatformPauseController'
 import StaffPlatformFeatureController from './StaffPlatformFeatureController'
+import StaffLegalTextController from './StaffLegalTextController'
 import StaffMarketBalanceController from './StaffMarketBalanceController'
 import StaffRepaymentsController from './StaffRepaymentsController'
 import StaffArrearsController from './StaffArrearsController'
@@ -225,6 +226,7 @@ const Controllers = {
     StaffSecondaryMarketController: Object.assign(StaffSecondaryMarketController, StaffSecondaryMarketController),
     StaffPlatformPauseController: Object.assign(StaffPlatformPauseController, StaffPlatformPauseController),
     StaffPlatformFeatureController: Object.assign(StaffPlatformFeatureController, StaffPlatformFeatureController),
+    StaffLegalTextController: Object.assign(StaffLegalTextController, StaffLegalTextController),
     StaffMarketBalanceController: Object.assign(StaffMarketBalanceController, StaffMarketBalanceController),
     StaffRepaymentsController: Object.assign(StaffRepaymentsController, StaffRepaymentsController),
     StaffArrearsController: Object.assign(StaffArrearsController, StaffArrearsController),

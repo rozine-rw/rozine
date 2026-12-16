@@ -4537,6 +4537,31 @@ const fr: Catalog = {
     'admin.features.col.feature': 'Fonction',
     'admin.features.col.change': 'Réglée sur',
     'admin.features.col.changed_at': 'Modifiée',
+    'admin.legal.title': 'Textes juridiques',
+    'admin.legal.explain':
+        'Un déploiement livre les nouveaux textes juridiques sans les publier. Publiez chaque ensemble ici une fois sa rédaction approuvée. Votre nom et votre motif sont enregistrés, et cela fonctionne de la même façon en préproduction et en production.',
+    'admin.legal.name.consent':
+        'Conditions, Avis de confidentialité et avertissements de levée',
+    'admin.legal.name.auditor_terms':
+        'Conditions de mission des partenaires d’audit',
+    'admin.legal.kind.terms': 'Conditions',
+    'admin.legal.kind.privacy': 'Avis de confidentialité',
+    'admin.legal.kind.disclosures': 'Avertissements de levée',
+    'admin.legal.kind.engagement_terms': 'Conditions de mission',
+    'admin.legal.state.pending': 'Prêt à publier',
+    'admin.legal.state.live': 'À jour',
+    'admin.legal.in_release': 'Dans cette version : {versions}',
+    'admin.legal.live': 'En ligne : {versions}',
+    'admin.legal.live_none': 'En ligne : rien de publié pour l’instant',
+    'admin.legal.publish': 'Publier',
+    'admin.legal.publish_label': 'Publier {name}',
+    'admin.legal.stage.title': 'Publier {name} ?',
+    'admin.legal.stage.body.consent':
+        'Chaque utilisateur devra lire et accepter ces versions avant de continuer : {versions}.',
+    'admin.legal.stage.body.auditor_terms':
+        'Chaque partenaire d’audit devra accepter ces conditions avant sa prochaine mission : {versions}.',
+    'admin.legal.stage.placeholder':
+        'Pourquoi maintenant, et qui a approuvé la rédaction',
     'admin.permission.accounts.freeze': 'Geler / suspendre',
     'admin.permission_detail.accounts.freeze':
         "Suspendre l'accès d'un investisseur ou d'une entreprise à son application.",

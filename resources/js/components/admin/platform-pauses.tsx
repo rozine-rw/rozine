@@ -16,6 +16,9 @@ import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import type { RouteAction } from '@/types';
 import type {
+    LegalTextKey,
+    LegalTexts,
+    LegalTextVersion,
     PlatformFeatureKey,
     PlatformFeatures as FeatureBoard,
     PlatformPause,
@@ -631,6 +634,126 @@ export function PlatformFeatures({
                     </div>
                 ))}
             </TableCard>
+        </section>
+    );
+}
+
+/** "Terms terms-2026-12-16 · Privacy Notice privacy-2026-11-23" for one set's versions. */
+function versionList(
+    versions: LegalTextVersion[],
+    label: (kind: LegalTextVersion['kind']) => string,
+): string {
+    return versions
+        .map((version) => `${label(version.kind)} ${version.version}`)
+        .join(' · ');
+}
+
+/**
+ * App Control's Legal texts card (16 Dec 2026): a deploy ships new legal texts but publishes nothing.
+ * Each set shows the versions this release of the code carries beside the versions live now; when
+ * they differ, compliance publishes them here with a written reason recorded with their name. The
+ * same click works on staging and production, so no environment needs a terminal step.
+ */
+export function LegalTextsBoard({
+    board,
+    viewer,
+}: {
+    board: LegalTexts;
+    viewer: StaffViewer;
+}) {
+    const { t } = useTranslation();
+    const [stage, setStage] = useState<LegalTextKey | null>(null);
+    const staged = board.texts.find((row) => row.key === stage);
+    const kind = (key: LegalTextVersion['kind']) =>
+        t(`admin.legal.kind.${key}`);
+
+    return (
+        <section
+            aria-label={t('admin.legal.title')}
+            className={cn(CARD, CARD_SHADOW, 'mb-[18px] rounded-[20px] p-5')}
+        >
+            <CardTitle>{t('admin.legal.title')}</CardTitle>
+            <p className={cn('mt-1 text-[12.5px] leading-[1.55]', EXPLAIN)}>
+                {t('admin.legal.explain')}
+            </p>
+            <ul className="mt-3 flex flex-col">
+                {board.texts.map((row) => (
+                    <li
+                        key={row.key}
+                        className={cn(
+                            'flex flex-wrap items-start justify-between gap-3 py-3',
+                            ROW_RULE,
+                        )}
+                    >
+                        <div className="min-w-0 flex-1">
+                            <p className="text-[13px] font-semibold text-rz-ink">
+                                {t(`admin.legal.name.${row.key}`)}
+                                <span
+                                    className={cn(
+                                        'ml-2 rounded-full px-2 py-0.5 text-[11px] font-bold',
+                                        row.pending
+                                            ? 'bg-[rgba(194,102,31,.14)] text-[#a4520f] dark:text-rz-warning-text'
+                                            : 'bg-[rgba(29,158,117,.12)] text-[#137a5a] dark:text-rz-positive',
+                                    )}
+                                >
+                                    {t(
+                                        row.pending
+                                            ? 'admin.legal.state.pending'
+                                            : 'admin.legal.state.live',
+                                    )}
+                                </span>
+                            </p>
+                            <p
+                                className={cn(
+                                    'mt-0.5 text-[12px] leading-[1.5]',
+                                    EXPLAIN,
+                                )}
+                            >
+                                {t('admin.legal.in_release', {
+                                    versions: versionList(row.repository, kind),
+                                })}
+                            </p>
+                            <p className="mt-0.5 text-[11.5px] leading-[1.5] text-rz-muted">
+                                {row.live.length === 0
+                                    ? t('admin.legal.live_none')
+                                    : t('admin.legal.live', {
+                                          versions: versionList(row.live, kind),
+                                      })}
+                            </p>
+                        </div>
+                        {row.pending && (
+                            <button
+                                type="button"
+                                onClick={() => setStage(row.key)}
+                                aria-label={t('admin.legal.publish_label', {
+                                    name: t(`admin.legal.name.${row.key}`),
+                                })}
+                                className={QUIET_BUTTON}
+                            >
+                                {t('admin.legal.publish')}
+                            </button>
+                        )}
+                    </li>
+                ))}
+            </ul>
+            {staged !== undefined && (
+                <ReasonStage
+                    key={staged.key}
+                    title={t('admin.legal.stage.title', {
+                        name: t(`admin.legal.name.${staged.key}`),
+                    })}
+                    body={t(`admin.legal.stage.body.${staged.key}`, {
+                        versions: versionList(staged.repository, kind),
+                    })}
+                    cta={t('admin.legal.publish')}
+                    placeholder={t('admin.legal.stage.placeholder')}
+                    tone="green"
+                    action={board.action}
+                    viewer={viewer}
+                    onCancel={() => setStage(null)}
+                    payload={{ text: staged.key }}
+                />
+            )}
         </section>
     );
 }

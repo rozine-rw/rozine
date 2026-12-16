@@ -36,6 +36,16 @@ final class PublishedAuditEngagementTerms
     }
 
     /**
+     * Every version ever recorded, oldest first, so the last one is the version live now.
+     *
+     * @return list<string>
+     */
+    public function recordedVersions(): array
+    {
+        return $this->engagements->catalog()['versions'];
+    }
+
+    /**
      * Each document of a release as reading HTML, keyed by kind; null with no release.
      *
      * @param  array{documents: array<string, array{body: string}>}|null  $release

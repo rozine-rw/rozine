@@ -149,6 +149,28 @@ export type AdminPendingSectionProps = AdminFrameShellProps & {
     platform_pauses?: PlatformPauses;
     /** App Control only, for whoever holds `platform.pause`: the CMA sandbox's feature switches (13 Dec 2026). */
     platform_features?: PlatformFeatures;
+    /** App Control only, for whoever holds `consent.documents.record`: the legal texts to publish (16 Dec 2026). */
+    legal_texts?: LegalTexts;
+};
+
+/** A set of legal texts published together from App Control. */
+export type LegalTextKey = 'consent' | 'auditor_terms';
+
+/** One document's version within a set. */
+export type LegalTextVersion = {
+    kind: 'terms' | 'privacy' | 'disclosures' | 'engagement_terms';
+    version: string;
+};
+
+/** Each set's versions in this release of the code and live now, and whether publishing would change anything. */
+export type LegalTexts = {
+    texts: {
+        key: LegalTextKey;
+        pending: boolean;
+        repository: LegalTextVersion[];
+        live: LegalTextVersion[];
+    }[];
+    action: RouteAction;
 };
 
 /** A feature the CMA held back from the first sandbox test, switched on or off on App Control. */

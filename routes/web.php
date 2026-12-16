@@ -95,6 +95,7 @@ use App\Http\Controllers\StaffInvestorDirectoryController;
 use App\Http\Controllers\StaffInvestorVerificationController;
 use App\Http\Controllers\StaffLedgerController;
 use App\Http\Controllers\StaffLedgerCorrectionController;
+use App\Http\Controllers\StaffLegalTextController;
 use App\Http\Controllers\StaffMapPerksController;
 use App\Http\Controllers\StaffMarketBalanceController;
 use App\Http\Controllers\StaffMessagingController;
@@ -536,6 +537,7 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
     Route::post('admin/app-control/pauses/{pause}/resume', [StaffPlatformPauseController::class, 'resume'])->whereUlid('pause')
         ->name('staff.platform.resume');
     Route::post('admin/app-control/features', [StaffPlatformFeatureController::class, 'update'])->name('staff.platform.feature');
+    Route::post('admin/app-control/legal-texts', [StaffLegalTextController::class, 'publish'])->name('staff.legal-texts.publish');
     Route::get('admin/primary-market', StaffPrimaryMarketController::class)->name('staff.primary-market.index');
     Route::get('admin/market-balance', StaffMarketBalanceController::class)->name('staff.market-balance.index');
     Route::get('admin/payments', StaffPaymentsController::class)->name('staff.payments.index');
