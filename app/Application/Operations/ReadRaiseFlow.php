@@ -6,8 +6,8 @@ namespace App\Application\Operations;
 
 use App\Application\Business\Contracts\BusinessWaitlist;
 use App\Application\Identity\AuthorizeStaffPermission;
+use App\Application\Operations\Contracts\PolicySettings;
 use App\Application\Operations\Contracts\RaiseFlowRecords;
-use App\Application\Primary\Contracts\PrimaryReservations;
 use App\Application\Primary\ReadyAutomaticMoney;
 use App\Domain\Operations\RaiseFlow;
 use Carbon\CarbonImmutable;
@@ -43,7 +43,7 @@ final readonly class ReadRaiseFlow
     private const int WEEKS = 12;
 
     public function __construct(private RaiseFlowRecords $records, private ReadyAutomaticMoney $money, private AuthorizeStaffPermission $staff,
-        private BusinessWaitlist $waitlist) {}
+        private BusinessWaitlist $waitlist, private PolicySettings $policies) {}
 
     /** @return Flow */
     public function handle(int $actorId): array
@@ -209,7 +209,7 @@ final readonly class ReadRaiseFlow
         $from = CarbonImmutable::parse($commitment['standby_at'] ?? $commitment['confirmed_at']);
 
         return $commitment['withdrawn_at'] !== null
-            && CarbonImmutable::parse($commitment['withdrawn_at'])->lessThanOrEqualTo($from->addHours(PrimaryReservations::COOLING_OFF_HOURS));
+            && CarbonImmutable::parse($commitment['withdrawn_at'])->lessThanOrEqualTo($from->addHours($this->policies->valueAt('cooling_off_hours', $from)));
     }
 
     private function hours(CarbonImmutable $from, CarbonImmutable $to): float

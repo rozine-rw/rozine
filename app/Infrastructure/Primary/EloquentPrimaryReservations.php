@@ -333,7 +333,8 @@ final readonly class EloquentPrimaryReservations implements PrimaryReservations
             $standbyAt = DB::table('automatic_standby_events')->join('automatic_standby', 'automatic_standby.id', '=', 'automatic_standby_events.standby_id')
                 ->where('automatic_standby_events.primary_reservation_id', $root->id)->value('automatic_standby.placed_at');
             $coolingFrom = is_string($standbyAt) ? CarbonImmutable::parse($standbyAt) : $confirmedAt;
-            $cooling = $coolingFrom !== null && $coolingFrom->addHours(self::COOLING_OFF_HOURS)->isFuture();
+            // Each commitment keeps the cooling-off that was in force when it started (INV-R08; founders' setting from 16 Dec 2026).
+            $cooling = $coolingFrom !== null && $coolingFrom->addHours($this->policies->valueAt('cooling_off_hours', $coolingFrom))->isFuture();
             $retired = $this->claims->retired($campaignId, $campaign);
             if (in_array($root->id, $retired, true)) {
                 throw new CommandRejection('COMMITMENT_WITHDRAWN', 409);
