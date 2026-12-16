@@ -3718,7 +3718,7 @@ const fr: Catalog = {
     'admin.policy.hint.revenue_cap':
         "Plus grande levée, en part du chiffre d'affaires annuel vérifié.",
     'admin.policy.hint.registration_countries':
-        "Où l'entreprise doit être immatriculée.",
+        'Fixé au Rwanda : KYC-R03 exige l’enregistrement RDB, et le bac à sable ne sert que des entreprises rwandaises. Il s’ouvrira quand la CMA élargira le bac à sable.',
     'admin.policy.hint.min_statement_years':
         'Fixé par « Mois audités · première émission » ci-dessus.',
     'admin.policy.hint.min_revenue':
@@ -3736,24 +3736,26 @@ const fr: Catalog = {
     'admin.policy.hint.repeat_issue_months':
         'Mois audités avant chaque levée suivante.',
     'admin.policy.hint.rdb_certificate':
-        "L'entreprise doit fournir un certificat RDB valide.",
+        'Fixé : KYC-R03 exige l’enregistrement RDB, donc chaque entreprise téléverse son certificat.',
     'admin.policy.hint.max_notes':
         "Billets de trésorerie en cours ou en remboursement qu'une entreprise peut avoir à la fois.",
-    'admin.policy.hint.residency': "Où l'investisseur doit résider.",
+    'admin.policy.hint.residency':
+        'Fixé au Rwanda : KYC-R02 réserve l’investissement aux résidents du Rwanda pendant le bac à sable. Il s’ouvrira quand la CMA élargira le bac à sable.',
     'admin.policy.hint.minimum_age': "Âge minimum d'un investisseur.",
     'admin.policy.hint.min_investment':
         'Une part : suit le prix de la part, qui reste fixe.',
     'admin.policy.hint.risk_statements':
         'Déclarations qu’un investisseur accepte avant un premier investissement. Suit leur rédaction, qui change lors d’une mise en production.',
-    'admin.policy.hint.kyc_investor_id': 'Recto et verso du document.',
+    'admin.policy.hint.kyc_investor_id':
+        'Recto et verso du document. Fixé : KYC-R02 exige une NID ou un passeport vérifié.',
     'admin.policy.hint.kyc_investor_selfie':
-        'Une photo en direct comparée au document.',
+        'Une photo en direct comparée au document. Fixé : c’est ainsi que la NID ou le passeport est vérifié comme celui de l’investisseur (KYC-R02).',
     'admin.policy.hint.kyc_investor_dob':
-        "Montre que l'investisseur a l'âge requis.",
+        'Montre que l’investisseur a l’âge requis. Fixé : l’âge minimum ci-dessus est vérifié avec elle.',
     'admin.policy.hint.kyc_investor_address':
         "L'inscription ne le demande pas.",
     'admin.policy.hint.kyc_business_rdb':
-        "Vérifié avant qu'une entreprise puisse postuler.",
+        'Vérifié avant qu’une entreprise puisse postuler. Fixé : KYC-R03 l’exige.',
     'admin.policy.hint.identity_evidence':
         'Photos de chaque dossier d’identité : recto, verso et selfie. Suit les documents demandés au KYC investisseur.',
     'admin.policy.hint.kyc_reverify':

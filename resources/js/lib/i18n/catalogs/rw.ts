@@ -3704,7 +3704,7 @@ const rw: Catalog = {
     'admin.policy.hint.revenue_cap':
         "Ishakishwa rinini, nk'umugabane w'amafaranga ikigo cyinjiza.",
     'admin.policy.hint.registration_countries':
-        'Aho ikigo kigomba kuba cyanditswe.',
+        'Ni u Rwanda gusa: KYC-R03 isaba kwandikwa muri RDB, kandi sandbox ikorera ibigo byo mu Rwanda gusa. Bizafungurwa CMA niyagura sandbox.',
     'admin.policy.hint.min_statement_years':
         'Bigenwa na “Amezi agenzurwa · bwa mbere” hejuru.',
     'admin.policy.hint.min_revenue':
@@ -3722,24 +3722,26 @@ const rw: Catalog = {
     'admin.policy.hint.repeat_issue_months':
         'Amezi agenzurwa mbere ya buri shakishwa rikurikiraho.',
     'admin.policy.hint.rdb_certificate':
-        'Ikigo kigomba gushyiraho icyemezo cya RDB gifite agaciro.',
+        'Ntibihinduka: KYC-R03 isaba kwandikwa muri RDB, bityo buri kigo cyohereza icyemezo cyacyo.',
     'admin.policy.hint.max_notes':
         "Inyandiko z'umwenda zikora cyangwa zishyurwa ikigo gishobora kugira icyarimwe.",
-    'admin.policy.hint.residency': 'Aho umushoramari agomba gutura.',
+    'admin.policy.hint.residency':
+        'Ni u Rwanda gusa: KYC-R02 yemerera gushora abatuye mu Rwanda gusa mu gihe cya sandbox. Bizafungurwa CMA niyagura sandbox.',
     'admin.policy.hint.minimum_age':
         'Imyaka mike umushoramari ashobora kugira.',
     'admin.policy.hint.min_investment':
         "Igice kimwe: bikurikira igiciro cy'igice, kidahinduka.",
     'admin.policy.hint.risk_statements':
         'Ibyo umushoramari yemera mbere yo gushora bwa mbere. Bikurikira uko byanditse, bihinduka mu isohoka rishya.',
-    'admin.policy.hint.kyc_investor_id': "Imbere n'inyuma by'inyandiko.",
+    'admin.policy.hint.kyc_investor_id':
+        'Imbere n’inyuma h’indangamuntu. Ntibihinduka: KYC-R02 isaba NID cyangwa pasiporo yemejwe.',
     'admin.policy.hint.kyc_investor_selfie':
-        "Ifoto ifashwe ako kanya igereranywa n'inyandiko.",
+        'Ifoto ifashwe ako kanya igereranywa n’indangamuntu. Ntibihinduka: ni yo yemeza ko NID cyangwa pasiporo ari iby’ushoramari (KYC-R02).',
     'admin.policy.hint.kyc_investor_dob':
-        'Bigaragaza ko umushoramari afite imyaka isabwa.',
+        'Igaragaza ko ushoramari agejeje imyaka. Ntibihinduka: imyaka ntoya yavuzwe hejuru igenzurwa hakoreshejwe yo.',
     'admin.policy.hint.kyc_investor_address': 'Kwiyandikisha ntibibisaba.',
     'admin.policy.hint.kyc_business_rdb':
-        "Bigenzurwa mbere y'uko ikigo gisaba.",
+        'Igenzurwa mbere y’uko ikigo gisaba. Ntibihinduka: KYC-R03 irabisaba.',
     'admin.policy.hint.identity_evidence':
         "Amafoto ya buri dosiye y'umwirondoro: imbere, inyuma na selfie. Bikurikira inyandiko KYC y'umushoramari isaba.",
     'admin.policy.hint.kyc_reverify':

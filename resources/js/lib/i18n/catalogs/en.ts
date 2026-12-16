@@ -3557,7 +3557,7 @@ const en = {
     'admin.policy.hint.revenue_cap':
         'Largest raise as a share of verified annual revenue.',
     'admin.policy.hint.registration_countries':
-        'Where a business must be registered.',
+        'Fixed to Rwanda: KYC-R03 needs RDB registration, and the sandbox only serves Rwandan businesses. It opens up when the CMA widens the sandbox.',
     'admin.policy.hint.min_statement_years':
         'Set by “Audited months · first issue” above.',
     'admin.policy.hint.min_revenue':
@@ -3575,23 +3575,25 @@ const en = {
     'admin.policy.hint.repeat_issue_months':
         'Months audited before each later raise.',
     'admin.policy.hint.rdb_certificate':
-        'Business must upload a valid RDB certificate.',
+        'Fixed: KYC-R03 requires RDB registration, so every business uploads its certificate.',
     'admin.policy.hint.max_notes':
         'Live and repaying commercial papers a business may hold at once.',
-    'admin.policy.hint.residency': 'Where an investor must live.',
+    'admin.policy.hint.residency':
+        'Fixed to Rwanda: KYC-R02 limits retail investors to Rwandan residents during the sandbox. It opens up when the CMA widens the sandbox.',
     'admin.policy.hint.minimum_age': 'Youngest an investor may be.',
     'admin.policy.hint.min_investment':
         'One unit: follows the unit price, which stays fixed.',
     'admin.policy.hint.risk_statements':
         'Statements an investor accepts before a first investment. Follows the statements’ wording, which changes in a release.',
-    'admin.policy.hint.kyc_investor_id': 'Front and back of the document.',
+    'admin.policy.hint.kyc_investor_id':
+        'Front and back of the document. Fixed: KYC-R02 requires a verified NID or passport.',
     'admin.policy.hint.kyc_investor_selfie':
-        'A live photo matched to the document.',
+        'A live photo matched to the document. Fixed: it is how the NID or passport is verified as the investor’s own (KYC-R02).',
     'admin.policy.hint.kyc_investor_dob':
-        'Shows the investor is old enough to invest.',
+        'Shows the investor is old enough to invest. Fixed: the minimum age above is checked against it.',
     'admin.policy.hint.kyc_investor_address': 'Onboarding does not ask for it.',
     'admin.policy.hint.kyc_business_rdb':
-        'Checked before a business may apply.',
+        'Checked before a business may apply. Fixed: KYC-R03 requires it.',
     'admin.policy.hint.identity_evidence':
         'Photos in each identity case: ID front, ID back and selfie. Follows the documents investor KYC asks for.',
     'admin.policy.hint.kyc_reverify':
