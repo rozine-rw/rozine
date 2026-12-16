@@ -1,6 +1,6 @@
 # Agreed Procedures
 
-Version `auditor-terms-2026-12-16` · Procedure `MVP-AUP-1` · Effective 16 December 2026 · Issued by Rozine Technologies Ltd (TIN 156642791), Kigali, Rwanda
+Version `auditor-terms-2026-11-30` · Procedure `MVP-AUP-1` · Effective 30 November 2026 · Issued by Rozine Technologies Ltd (TIN 156642791), Kigali, Rwanda
 
 These are the procedures you perform as a Rozine Audit Partner under the Audit Partner Master Services Agreement of the same version. The Auditor app shows them to you one step per screen, in this order, and the business sees the matching checklist from the same list, so you never have to guess what to check and the business always knows what to prepare.
 
