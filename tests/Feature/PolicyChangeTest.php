@@ -378,3 +378,23 @@ test('a quote made before policy values were recorded is released under the valu
         Event::forget($event);
     }
 });
+
+test('the review window is a founder-approved setting from 12 hours to a week, and each instant reads the window then in force (INV-R08)', function (): void {
+    $this->freezeSecond();
+    $before = now()->toImmutable();
+    $this->travel(1)->minutes();
+    applyPolicy($this, 'cooling_off_hours', '48');
+    $this->travel(1)->minutes();
+
+    $settings = app(PolicySettings::class);
+    expect($settings->valueAt('cooling_off_hours', $before))->toBe(12)
+        ->and($settings->valueAt('cooling_off_hours', now()))->toBe(48)
+        ->and($settings->value('cooling_off_hours'))->toBe(48);
+    $this->actingAs(policyStaff(['founder']))->get('/admin/policies')->assertInertia(fn (Assert $page) => $page
+        ->where('rules', fn (Collection $rules): bool => $rules->firstWhere('key', 'cooling_off_hours')['value'] === '48 h')
+        ->where('policy_changes.settings', fn (Collection $settings): bool => $settings->firstWhere('key', 'cooling_off_hours')['impact'] === 0
+            && $settings->firstWhere('key', 'cooling_off_hours')['tab'] === 'investor'));
+    $founder = policyStaff(['superadmin', 'founder']);
+    $this->actingAs($founder)->post('/admin/policies/changes', proposal('cooling_off_hours', '11'))->assertSessionHasErrors('value');
+    $this->actingAs($founder)->post('/admin/policies/changes', proposal('cooling_off_hours', '169'))->assertSessionHasErrors('value');
+});

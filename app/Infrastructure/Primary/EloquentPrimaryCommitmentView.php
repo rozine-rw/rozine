@@ -7,6 +7,7 @@ namespace App\Infrastructure\Primary;
 use App\Application\Business\Contracts\PrimaryCampaignSource;
 use App\Application\Identity\GetIdentityContext;
 use App\Application\Operations\Contracts\OperationRecords;
+use App\Application\Operations\Contracts\PolicySettings;
 use App\Application\Primary\Contracts\CampaignDisbursementProgress;
 use App\Application\Primary\Contracts\CampaignFundingEvidence;
 use App\Application\Primary\Contracts\CampaignReservationSummary;
@@ -14,7 +15,6 @@ use App\Application\Primary\Contracts\InvestorHoldings;
 use App\Application\Primary\Contracts\PrimaryCheckout;
 use App\Application\Primary\Contracts\PrimaryCommitmentView;
 use App\Application\Primary\Contracts\PrimaryPurchaseIndex;
-use App\Application\Primary\Contracts\PrimaryReservations;
 use App\Domain\Operations\CommandRejection;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
@@ -38,7 +38,7 @@ final readonly class EloquentPrimaryCommitmentView implements PrimaryCommitmentV
 {
     public function __construct(private PrimaryPurchaseIndex $index, private PrimaryCheckout $checkout, private PrimaryCampaignSource $campaigns,
         private CampaignFundingEvidence $fundings, private OperationRecords $operations, private GetIdentityContext $identity, private InvestorHoldings $holdings,
-        private CampaignDisbursementProgress $disbursements, private CampaignReservationSummary $summary) {}
+        private CampaignDisbursementProgress $disbursements, private CampaignReservationSummary $summary, private PolicySettings $policies) {}
 
     public function show(int $userId, ?int $contextRevision, string $commitmentId): array
     {
@@ -79,7 +79,8 @@ final readonly class EloquentPrimaryCommitmentView implements PrimaryCommitmentV
         };
         $inFlight = $state === 'funded' ? $this->disbursements->inFlight($facts['campaign_id']) : null;
         $coolingFrom = $this->standbyPlacedAt($facts['reservation_id']) ?? (string) $confirmation['confirmed_at'];
-        $coolingUntil = CarbonImmutable::parse($coolingFrom)->addHours(PrimaryReservations::COOLING_OFF_HOURS);
+        $coolingStart = CarbonImmutable::parse($coolingFrom);
+        $coolingUntil = $coolingStart->addHours($this->policies->valueAt('cooling_off_hours', $coolingStart));
         $cancellable = $state === 'confirmed' && $campaign['closure'] === null && $this->raising($facts['campaign_id'], $coolingUntil);
 
         return ['identity_context_revision' => $context, 'commitment' => ['id' => $commitmentId, 'revision' => $facts['revision'],

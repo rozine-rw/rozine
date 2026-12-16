@@ -22,7 +22,8 @@ interface PrimaryReservations
     /**
      * Every commitment, manual or automatic, may be withdrawn for a full refund for this long after it
      * is confirmed, even once its raise is fully committed; money reaches the Business only after the
-     * last commitment's cooling-off ended (BRS v4.1 INV-R08, NOTE-R04).
+     * last commitment's cooling-off ended (BRS v4.1 INV-R08, NOTE-R04). This is the BRS length; both founders may
+     * lengthen it on the Policies page (`cooling_off_hours`), and each commitment keeps the length in force when it started.
      */
     public const int COOLING_OFF_HOURS = 12;
 

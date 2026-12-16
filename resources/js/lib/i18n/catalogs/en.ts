@@ -3202,6 +3202,8 @@ const en = {
         'Applies to raises paid out from now on. Raises paid out so far: {count}. Each keeps the Audit Partner share it was paid out under.',
     'admin.policy.affects.resale_fee':
         'Applies to resale listings made from now on. Open listings now: {count}. Every sale from them keeps their fee.',
+    'admin.policy.affects.cooling_off_hours':
+        'Applies to commitments made from now on. Raises open now: {count}. Each commitment keeps the review window it was made under.',
     'admin.policy.affects.raise_days':
         'Applies to raises that open from now on. Raises open now: {count}. Each keeps its own deadline.',
     'admin.policy.affects.first_issue_months':
@@ -3479,6 +3481,7 @@ const en = {
     'admin.policy.default_at': 'Default',
     'admin.policy.auto_freeze': 'Auto-freeze on default',
     'admin.policy.min_investment': 'Minimum investment amount',
+    'admin.policy.cooling_off_hours': 'Review window · hours',
     'admin.policy.raise_days': 'Raise window · days',
     'admin.policy.resale_listing_days': 'Resale listing life · days',
     'admin.policy.resale_reservation_minutes': 'Resale reservation · minutes',
@@ -3586,6 +3589,8 @@ const en = {
     'admin.policy.hint.complaint_acknowledge':
         'Time to acknowledge a new complaint.',
     'admin.policy.hint.complaint_resolve': 'Time to resolve a complaint.',
+    'admin.policy.hint.cooling_off_hours':
+        'How long an investor can withdraw a commitment for a full refund.',
     'admin.policy.hint.raise_days': 'How long a raise stays open.',
     'admin.policy.hint.withdrawal_min': 'Smallest wallet withdrawal.',
     'admin.policy.hint.withdrawal_max': 'Largest wallet withdrawal allowed.',

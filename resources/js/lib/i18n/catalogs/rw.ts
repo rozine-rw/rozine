@@ -3330,6 +3330,8 @@ const rw: Catalog = {
         'Bikurikizwa ku nguzanyo zishyurwa guhera ubu. Izamaze kwishyurwa: {count}. Buri imwe igumana umugabane w’umugenzuzi yishyuweho.',
     'admin.policy.affects.resale_fee':
         'Bikurikizwa ku byamamazwa byo kongera kugurisha bishyirwaho guhera ubu. Ibifunguye ubu: {count}. Buri igurishwa ribikomokaho rigumana amafaranga yabyo.',
+    'admin.policy.affects.cooling_off_hours':
+        'Bikurikizwa ku mashoramari akozwe guhera ubu. Ubukangurambaga bufunguye ubu: {count}. Buri shoramari rigumana igihe cyo kwisubiraho ryakoreweho.',
     'admin.policy.affects.raise_days':
         'Bikurikizwa ku bukangurambaga bufungurwa guhera ubu. Ubufunguye ubu: {count}. Buri bumwe bugumana itariki yabwo ntarengwa.',
     'admin.policy.affects.first_issue_months':
@@ -3614,6 +3616,7 @@ const rw: Catalog = {
     'admin.policy.default_at': 'Kunanirwa kwishyura',
     'admin.policy.auto_freeze': 'Guhagarika byikora iyo hananiwe',
     'admin.policy.min_investment': 'Amafaranga make ashobora gushorwa',
+    'admin.policy.cooling_off_hours': 'Igihe cyo kwisubiraho · amasaha',
     'admin.policy.raise_days': 'Igihe cyo gukusanya · iminsi',
     'admin.policy.resale_listing_days':
         'Igihe itangazo ryo kugurisha rimara · iminsi',
@@ -3734,6 +3737,8 @@ const rw: Catalog = {
     'admin.policy.hint.complaint_acknowledge':
         'Igihe cyo kwemeza ko ikirego cyakiriwe.',
     'admin.policy.hint.complaint_resolve': 'Igihe cyo gukemura ikirego.',
+    'admin.policy.hint.cooling_off_hours':
+        'Igihe umushoramari ashobora kwisubiraho ku ishoramari agasubizwa amafaranga yose.',
     'admin.policy.hint.raise_days':
         "Igihe ishakishwa ry'imari rimara rifunguye.",
     'admin.policy.hint.withdrawal_min': 'Kubikuza guto mu gikapu.',

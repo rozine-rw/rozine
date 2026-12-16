@@ -3344,6 +3344,8 @@ const fr: Catalog = {
         'S’applique aux levées versées à partir de maintenant. Levées déjà versées : {count}. Chacune garde la part du partenaire d’audit sous laquelle elle a été versée.',
     'admin.policy.affects.resale_fee':
         'S’applique aux annonces de revente créées à partir de maintenant. Annonces ouvertes : {count}. Chaque vente qui en découle garde leurs frais.',
+    'admin.policy.affects.cooling_off_hours':
+        'S’applique aux engagements pris à partir de maintenant. Levées ouvertes : {count}. Chaque engagement garde le délai de réflexion sous lequel il a été pris.',
     'admin.policy.affects.raise_days':
         'S’applique aux levées ouvertes à partir de maintenant. Levées ouvertes : {count}. Chacune garde sa propre échéance.',
     'admin.policy.affects.first_issue_months':
@@ -3627,6 +3629,7 @@ const fr: Catalog = {
     'admin.policy.default_at': 'Défaut',
     'admin.policy.auto_freeze': 'Gel automatique en cas de défaut',
     'admin.policy.min_investment': "Montant minimum d'investissement",
+    'admin.policy.cooling_off_hours': 'Délai de réflexion · heures',
     'admin.policy.raise_days': 'Durée de la levée · jours',
     'admin.policy.resale_listing_days':
         "Durée d'une annonce de revente · jours",
@@ -3749,6 +3752,8 @@ const fr: Catalog = {
     'admin.policy.hint.complaint_acknowledge':
         "Délai pour accuser réception d'une plainte.",
     'admin.policy.hint.complaint_resolve': 'Délai pour résoudre une plainte.',
+    'admin.policy.hint.cooling_off_hours':
+        'Durée pendant laquelle un investisseur peut retirer un engagement contre un remboursement intégral.',
     'admin.policy.hint.raise_days': "Durée d'ouverture d'une levée.",
     'admin.policy.hint.withdrawal_min': 'Plus petit retrait du portefeuille.',
     'admin.policy.hint.withdrawal_max': 'Plus grand retrait autorisé.',

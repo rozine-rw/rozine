@@ -97,6 +97,9 @@ final class PolicyChange
         'rate_month_step' => ['tab' => 'underwriting', 'unit' => 'bps', 'min' => 0, 'max' => 100, 'default' => 50, 'step' => 10],
         'min_term' => ['tab' => 'underwriting', 'unit' => 'months', 'min' => 1, 'max' => 12, 'default' => 3],
         'max_term' => ['tab' => 'underwriting', 'unit' => 'months', 'min' => 1, 'max' => 12, 'default' => 6],
+        // BRS v4.1 INV-R08: how long an Investor may withdraw a commitment for a full refund. The CMA asked for a longer window
+        // (16 Dec 2026), so it may be lengthened up to a week, never shortened below the BRS's 12 hours.
+        'cooling_off_hours' => ['tab' => 'investor', 'unit' => 'hours', 'min' => 12, 'max' => 168, 'default' => 12],
     ];
 
     /** The settings the rate table is built from, in the order `FlatReturnPricing` takes them. */
