@@ -44,7 +44,7 @@ it('shows compliance the texts this release carries, publishes the consent relea
                 ['kind' => 'disclosures', 'version' => PublishLegalTexts::DISCLOSURES_VERSION]],
             'live' => []]);
 
-    ($this->publish)($staff, 'consent')->assertRedirect(route('staff.sections.show', ['section' => 'app-control']))
+    ($this->publish)($staff, 'consent')->assertRedirect(route('staff.sections.show', ['section' => 'app-control', 'tab' => 'legal']))
         ->assertSessionHasNoErrors()->assertInertiaFlash('toast.message', 'Published. Users are asked to accept the new version from now on.');
 
     $release = ConsentRelease::query()->orderByDesc('revision')->firstOrFail();

@@ -3006,6 +3006,10 @@ const rw: Catalog = {
     'admin.design.academies.state.live': 'Irakora',
     'admin.design.academies.lessons.title': 'Amasomo',
     'admin.design.academies.lessons.empty': 'Nta masomo yo kwerekana ubu.',
+    'admin.design.app_control.tab.pauses': 'Guhagarika',
+    'admin.design.app_control.tab.sandbox': 'Sandbox',
+    'admin.design.app_control.tab.apps': 'Porogaramu n’ibirimo',
+    'admin.design.app_control.tab.legal': 'Inyandiko z’amategeko',
     'admin.design.app_control.apps.title': 'Porogaramu',
     'admin.design.app_control.apps.sub':
         "Porogaramu z'abashoramari, ibigo n'abagenzuzi n'ibiziranga.",

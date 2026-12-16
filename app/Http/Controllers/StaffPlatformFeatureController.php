@@ -34,6 +34,6 @@ class StaffPlatformFeatureController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __($result['code'] === 'FEATURE_ON'
             ? 'Switched on. New work uses this feature from now on.' : 'Switched off. Work already under way carries on; nothing new starts.')]);
 
-        return to_route('staff.sections.show', ['section' => 'app-control']);
+        return to_route('staff.sections.show', ['section' => 'app-control', 'tab' => 'sandbox']);
     }
 }
