@@ -48,6 +48,7 @@ type Responder = (options: {
 
 const inertia = vi.hoisted(() => ({
     visit: vi.fn(),
+    remove: vi.fn(),
     /* A reload finishes at once unless a test holds it to watch the page meanwhile. */
     reload: vi.fn((options?: { onFinish?: () => void }) =>
         options?.onFinish?.(),
@@ -97,7 +98,11 @@ vi.mock('@inertiajs/react', () => ({
             {children}
         </a>
     ),
-    router: { visit: inertia.visit, reload: inertia.reload },
+    router: {
+        visit: inertia.visit,
+        reload: inertia.reload,
+        delete: inertia.remove,
+    },
     useHttp: () => ({
         errors: inertia.errors,
         processing: false,
@@ -313,10 +318,76 @@ beforeEach(() => {
     inertia.queue = [];
     inertia.body = {};
     inertia.errors = {};
+    inertia.remove.mockClear();
 });
 
 afterEach(() => {
     vi.useRealTimers();
+});
+
+describe('Apply — discarding a draft (QA #1152)', () => {
+    it('asks to confirm in place, then discards the draft at the revision the page saw', async () => {
+        const user = userEvent.setup();
+        const page = props(businessStep);
+        inertia.remove.mockImplementationOnce(
+            (
+                _url: string,
+                options: {
+                    onError: (errors: Record<string, string>) => void;
+                    onFinish: () => void;
+                },
+            ) => {
+                options.onError({
+                    application: 'This application is no longer open.',
+                });
+                options.onFinish();
+            },
+        );
+        render(<BusinessApply {...page} />);
+
+        await user.click(
+            screen.getByRole('button', { name: 'Discard this draft' }),
+        );
+        expect(
+            screen.getByRole('group', { name: 'Discard this draft?' }),
+        ).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Keep it' }));
+        expect(
+            screen.queryByRole('group', { name: 'Discard this draft?' }),
+        ).not.toBeInTheDocument();
+
+        await user.click(
+            screen.getByRole('button', { name: 'Discard this draft' }),
+        );
+        await user.click(screen.getByRole('button', { name: 'Discard draft' }));
+
+        expect(inertia.remove).toHaveBeenCalledTimes(1);
+        const [url, options] = inertia.remove.mock.calls[0] as [
+            string,
+            { data: Record<string, unknown> },
+        ];
+        expect(url).toBe(
+            `/business/${page.business_id}/applications/${page.application.id}`,
+        );
+        expect(options.data).toMatchObject({
+            identity_context_revision: page.identity_context_revision,
+            expected_revision: page.application.revision,
+        });
+        expect(screen.getByRole('alert')).toHaveTextContent(
+            'This application is no longer open.',
+        );
+    });
+
+    it('offers no discard to a login that cannot edit the draft', () => {
+        const page = props(businessStep);
+
+        page.allowed_actions = [];
+        render(<BusinessApply {...page} />);
+
+        expect(
+            screen.queryByRole('button', { name: 'Discard this draft' }),
+        ).not.toBeInTheDocument();
+    });
 });
 
 describe('Apply — step 1, business & finances', () => {

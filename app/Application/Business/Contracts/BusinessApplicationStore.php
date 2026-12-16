@@ -35,6 +35,14 @@ interface BusinessApplicationStore
     public function create(int $userId, int $contextRevision, string $businessId, int $expectedRevision, string $requestId): array;
 
     /**
+     * Discards an open draft the Business no longer wants to continue (QA #1152): it is kept as
+     * history, never changes again, and frees the slot so a new application can start.
+     *
+     * @return array<string, mixed>
+     */
+    public function discard(int $userId, int $contextRevision, string $businessId, string $applicationId, int $expectedRevision, string $requestId): array;
+
+    /**
      * @param  Fields  $fields
      * @return array<string, mixed>
      */

@@ -8396,6 +8396,15 @@ const rw: Catalog = {
         'Nta raporo iroherezwa. Zohereze hepfo kugira ngo igenzura ritangire.',
     'business.apply.business.obligations':
         "Inguzanyo n'indi myenda isanzweho bigenzurwa muri iryo genzura rimwe, hifashishijwe raporo zawe n'ikigo gishinzwe amakuru y'inguzanyo. Nta kindi ugomba kohereza.",
+    'business.apply.discard.open': 'Reka iyi nyandiko y’agateganyo',
+    'business.apply.discard.confirm_title': 'Ureka iyi nyandiko y’agateganyo?',
+    'business.apply.discard.confirm_body':
+        'Izabikwa nk’amateka gusa kandi ntishobora kongera gufungurwa. Ushobora gutangira ubundi busabe uhereye ahabanza igihe icyo ari cyo cyose.',
+    'business.apply.discard.confirm': 'Reka inyandiko',
+    'business.apply.discard.discarding': 'Birimo kurekwa…',
+    'business.apply.discard.keep': 'Yigumane',
+    'business.apply.discard.failed':
+        'Inyandiko ntiyashoboye kurekwa. Ongera ugerageze.',
     'business.apply.business.reason.VERIFIED_HISTORY_INSUFFICIENT':
         'Amezi amwe ya raporo zawe ntaragenzurwa. Ohereza amezi abura hano hepfo; azabarwa umaze kugenzurwa n’Audit Partner.',
     'business.apply.business.reason.STATEMENTS_OUT_OF_DATE':
