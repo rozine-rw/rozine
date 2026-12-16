@@ -37,6 +37,7 @@ class StaffActivityResource extends JsonResource
         'investor.verify' => ['Verified an Investor', 'green'], 'organization.resolve' => ['Verified an organization', 'green'],
         'membership.change' => ['Changed a membership', 'amber'], 'role.select' => ['Switched active role', 'grey'],
         'application.create' => ['Started an application', 'blue'], 'application.save' => ['Saved an application', 'grey'],
+        'application.discard' => ['Discarded a draft application', 'grey'],
         'application.evaluate' => ['Priced an application', 'blue'], 'application.submit' => ['Submitted an application', 'blue'],
         'application.release' => ['Released an application', 'green'], 'application.publish' => ['Published a note', 'green'],
         'prospectus.save' => ['Saved a prospectus draft', 'grey'], 'prospectus.sign' => ['Signed a prospectus', 'green'],

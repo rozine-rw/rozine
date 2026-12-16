@@ -8139,6 +8139,15 @@ const en = {
         'No statements uploaded yet. Upload them below to start verification.',
     'business.apply.business.obligations':
         'Existing loans and other obligations are checked in the same verification, from your statements and a credit bureau check. There is nothing separate to upload.',
+    'business.apply.discard.open': 'Discard this draft',
+    'business.apply.discard.confirm_title': 'Discard this draft?',
+    'business.apply.discard.confirm_body':
+        'It is kept only as history and can’t be reopened. You can start a new application from your home any time.',
+    'business.apply.discard.confirm': 'Discard draft',
+    'business.apply.discard.discarding': 'Discarding…',
+    'business.apply.discard.keep': 'Keep it',
+    'business.apply.discard.failed':
+        'The draft could not be discarded. Try again.',
     'business.apply.business.reason.VERIFIED_HISTORY_INSUFFICIENT':
         'Some months in your statement window are not verified yet. Upload the missing months below, and they count once an Audit Partner verifies them.',
     'business.apply.business.reason.STATEMENTS_OUT_OF_DATE':

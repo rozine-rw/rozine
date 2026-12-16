@@ -6,6 +6,7 @@ import {
     carryRefusal,
     clearCarriedRefusal,
 } from '@/components/business/apply/carried-refusal';
+import { DiscardDraft } from '@/components/business/apply/discard-draft';
 import {
     OPERATION_CODES,
     refusalRefreshes,
@@ -679,6 +680,15 @@ export default function BusinessApply(props: BusinessApplyProps) {
                     />
                 )}
             </form>
+            {/* A draft the business cannot or will not continue can be discarded (QA #1152). */}
+            {step !== 'submitted' && canSave && (
+                <DiscardDraft
+                    businessId={props.business_id}
+                    applicationId={application.id}
+                    identityContextRevision={props.identity_context_revision}
+                    revision={application.revision}
+                />
+            )}
             {step === 'submitted' && submission !== null && (
                 <Submitted
                     submission={submission}

@@ -8422,6 +8422,15 @@ const fr: Catalog = {
         'Aucun relevé téléversé. Téléversez-les ci-dessous pour lancer la vérification.',
     'business.apply.business.obligations':
         "Les prêts et autres obligations existants sont contrôlés lors de la même vérification, à partir de vos relevés et d'une consultation du bureau de crédit. Il n'y a rien d'autre à téléverser.",
+    'business.apply.discard.open': 'Abandonner ce brouillon',
+    'business.apply.discard.confirm_title': 'Abandonner ce brouillon ?',
+    'business.apply.discard.confirm_body':
+        'Il est conservé uniquement comme historique et ne peut pas être rouvert. Vous pouvez commencer une nouvelle demande depuis votre accueil à tout moment.',
+    'business.apply.discard.confirm': 'Abandonner le brouillon',
+    'business.apply.discard.discarding': 'Abandon en cours…',
+    'business.apply.discard.keep': 'Le garder',
+    'business.apply.discard.failed':
+        'Le brouillon n’a pas pu être abandonné. Réessayez.',
     'business.apply.business.reason.VERIFIED_HISTORY_INSUFFICIENT':
         'Certains mois de votre période de relevés ne sont pas encore vérifiés. Téléversez les mois manquants ci-dessous ; ils comptent dès qu’un Audit Partner les vérifie.',
     'business.apply.business.reason.STATEMENTS_OUT_OF_DATE':
