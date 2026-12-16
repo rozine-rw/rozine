@@ -48,6 +48,7 @@ type Responder = (options: {
 
 const inertia = vi.hoisted(() => ({
     visit: vi.fn(),
+    remove: vi.fn(),
     /* A reload finishes at once unless a test holds it to watch the page meanwhile. */
     reload: vi.fn((options?: { onFinish?: () => void }) =>
         options?.onFinish?.(),
@@ -97,7 +98,11 @@ vi.mock('@inertiajs/react', () => ({
             {children}
         </a>
     ),
-    router: { visit: inertia.visit, reload: inertia.reload },
+    router: {
+        visit: inertia.visit,
+        reload: inertia.reload,
+        delete: inertia.remove,
+    },
     useHttp: () => ({
         errors: inertia.errors,
         processing: false,
@@ -313,10 +318,76 @@ beforeEach(() => {
     inertia.queue = [];
     inertia.body = {};
     inertia.errors = {};
+    inertia.remove.mockClear();
 });
 
 afterEach(() => {
     vi.useRealTimers();
+});
+
+describe('Apply — discarding a draft (QA #1152)', () => {
+    it('asks to confirm in place, then discards the draft at the revision the page saw', async () => {
+        const user = userEvent.setup();
+        const page = props(businessStep);
+        inertia.remove.mockImplementationOnce(
+            (
+                _url: string,
+                options: {
+                    onError: (errors: Record<string, string>) => void;
+                    onFinish: () => void;
+                },
+            ) => {
+                options.onError({
+                    application: 'This application is no longer open.',
+                });
+                options.onFinish();
+            },
+        );
+        render(<BusinessApply {...page} />);
+
+        await user.click(
+            screen.getByRole('button', { name: 'Discard this draft' }),
+        );
+        expect(
+            screen.getByRole('group', { name: 'Discard this draft?' }),
+        ).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Keep it' }));
+        expect(
+            screen.queryByRole('group', { name: 'Discard this draft?' }),
+        ).not.toBeInTheDocument();
+
+        await user.click(
+            screen.getByRole('button', { name: 'Discard this draft' }),
+        );
+        await user.click(screen.getByRole('button', { name: 'Discard draft' }));
+
+        expect(inertia.remove).toHaveBeenCalledTimes(1);
+        const [url, options] = inertia.remove.mock.calls[0] as [
+            string,
+            { data: Record<string, unknown> },
+        ];
+        expect(url).toBe(
+            `/business/${page.business_id}/applications/${page.application.id}`,
+        );
+        expect(options.data).toMatchObject({
+            identity_context_revision: page.identity_context_revision,
+            expected_revision: page.application.revision,
+        });
+        expect(screen.getByRole('alert')).toHaveTextContent(
+            'This application is no longer open.',
+        );
+    });
+
+    it('offers no discard to a login that cannot edit the draft', () => {
+        const page = props(businessStep);
+
+        page.allowed_actions = [];
+        render(<BusinessApply {...page} />);
+
+        expect(
+            screen.queryByRole('button', { name: 'Discard this draft' }),
+        ).not.toBeInTheDocument();
+    });
 });
 
 describe('Apply — step 1, business & finances', () => {
@@ -508,7 +579,7 @@ describe('Apply — step 1, business & finances', () => {
         expect(inertia.calls[0].body).toMatchObject({ step: 'raise' });
     });
 
-    it('explains ineligibility in the server’s words and shows missing facts as unavailable', () => {
+    it('explains ineligibility by what to supply and shows missing facts as unavailable', () => {
         render(<BusinessApply {...props(ineligibleStep)} />);
 
         expect(
@@ -516,7 +587,7 @@ describe('Apply — step 1, business & finances', () => {
         ).toBeInTheDocument();
         expect(
             screen.getByText(
-                /^A first raise needs 36 complete, consecutive months/u,
+                /^Some months in your statement window are not verified yet\./u,
             ),
         ).toBeInTheDocument();
         expect(screen.getAllByText('Unavailable')).toHaveLength(5);
@@ -570,6 +641,64 @@ describe('Apply — step 1, business & finances', () => {
         ).toBeInTheDocument();
         expect(
             screen.queryByText(/waiting for an Audit Partner/u),
+        ).not.toBeInTheDocument();
+    });
+
+    it('names the month to have verified when a full window has gone stale (QA #1152)', () => {
+        const page = props(ineligibleStep);
+
+        page.evidence = {
+            ...page.evidence,
+            requirement: { months_required: 36, months_verified: 36 },
+            eligibility: {
+                status: 'ineligible',
+                code: 'STATEMENTS_OUT_OF_DATE',
+                message: 'Your newest verified month is more than 45 days old.',
+            },
+        };
+        render(<BusinessApply {...page} />);
+
+        expect(
+            screen.getByText(
+                /^Your verified statements end in Dec 2025, which is now more than 45 days ago\. Upload your Jan 2026 statements below/u,
+            ),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByText(/^Verified history:/u),
+        ).not.toBeInTheDocument();
+        expect(
+            screen.queryByText(/more verified months/iu),
+        ).not.toBeInTheDocument();
+        expect(
+            screen.getByText(/^3 statements uploaded\./u),
+        ).toBeInTheDocument();
+    });
+
+    it('says existing loans need a schedule, with nothing to upload, when every month is verified (QA #1152)', () => {
+        const page = props(ineligibleStep);
+
+        page.evidence = {
+            ...page.evidence,
+            requirement: { months_required: 36, months_verified: 36 },
+            eligibility: {
+                status: 'ineligible',
+                code: 'OBLIGATION_EVIDENCE_REQUIRED',
+                message:
+                    'Your existing loans need a verified repayment schedule.',
+            },
+        };
+        render(<BusinessApply {...page} />);
+
+        expect(
+            screen.getByText(
+                /^Your existing loans need a repayment schedule covering the months this raise would run\./u,
+            ),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByText(/^Verified history:/u),
+        ).not.toBeInTheDocument();
+        expect(
+            screen.queryByText(/^3 statements uploaded/u),
         ).not.toBeInTheDocument();
     });
 

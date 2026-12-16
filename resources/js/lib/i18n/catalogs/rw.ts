@@ -1287,6 +1287,10 @@ const rw: Catalog = {
         'Raporo zawe zigomba kugenzurwa na Audit Partner mbere yo gukomeza.',
     'business.today.blocked.sub.VERIFIED_HISTORY_INSUFFICIENT':
         'Hakenewe amezi menshi ya raporo zagenzuwe mbere yo gukomeza.',
+    'business.today.blocked.sub.STATEMENTS_OUT_OF_DATE':
+        'Raporo zawe za vuba zagenzuwe zimaze iminsi irenga 45. Ohereza raporo z’ukwezi gushize kugira ngo ukomeze.',
+    'business.today.blocked.sub.OBLIGATION_EVIDENCE_REQUIRED':
+        'Rozine irimo kugenzura gahunda yo kwishyura inguzanyo zawe. Nta cyo usabwa ubu.',
     'business.today.blocked.sub.POLICY_INPUT_REQUIRED':
         'Rozine igomba kubanza kugenzura amateka yawe y’inguzanyo n’inguzanyo ufite. Nta cyo ukeneweho.',
     'business.today.blocked.sub.RESTRICTION_ACTIVE':
@@ -8392,6 +8396,21 @@ const rw: Catalog = {
         'Nta raporo iroherezwa. Zohereze hepfo kugira ngo igenzura ritangire.',
     'business.apply.business.obligations':
         "Inguzanyo n'indi myenda isanzweho bigenzurwa muri iryo genzura rimwe, hifashishijwe raporo zawe n'ikigo gishinzwe amakuru y'inguzanyo. Nta kindi ugomba kohereza.",
+    'business.apply.discard.open': 'Reka iyi nyandiko y’agateganyo',
+    'business.apply.discard.confirm_title': 'Ureka iyi nyandiko y’agateganyo?',
+    'business.apply.discard.confirm_body':
+        'Izabikwa nk’amateka gusa kandi ntishobora kongera gufungurwa. Ushobora gutangira ubundi busabe uhereye ahabanza igihe icyo ari cyo cyose.',
+    'business.apply.discard.confirm': 'Reka inyandiko',
+    'business.apply.discard.discarding': 'Birimo kurekwa…',
+    'business.apply.discard.keep': 'Yigumane',
+    'business.apply.discard.failed':
+        'Inyandiko ntiyashoboye kurekwa. Ongera ugerageze.',
+    'business.apply.business.reason.VERIFIED_HISTORY_INSUFFICIENT':
+        'Amezi amwe ya raporo zawe ntaragenzurwa. Ohereza amezi abura hano hepfo; azabarwa umaze kugenzurwa n’Audit Partner.',
+    'business.apply.business.reason.STATEMENTS_OUT_OF_DATE':
+        'Raporo zawe zagenzuwe zirangirira muri {through}, hashize iminsi irenga 45. Ohereza raporo za {month} hano hepfo; uzakomeza zimaze kugenzurwa n’Audit Partner.',
+    'business.apply.business.reason.OBLIGATION_EVIDENCE_REQUIRED':
+        'Inguzanyo zawe zisanzweho zikeneye gahunda yo kwishyura ikubiyemo amezi iki gishoro kizamara. Ikomoka ku isuzuma rya raporo zawe ryakozwe n’Audit Partner no ku makuru y’inguzanyo, bityo nta cyo ugomba kohereza. Rozine izakumenyesha nihagira igikenewe.',
     'business.apply.statements.title': 'Raporo za banki na Mobile Money',
     'business.apply.statements.body':
         "Ohereza raporo y'umwimerere ya buri konti ya banki na Mobile Money ikigo gikoresha (PDF, cyangwa CSV; buri imwe itarenze MB 10). Rozine irazisoma, hanyuma Audit Partner akazigenzura mbere y'uko imibare yawe n'ubushobozi bwawe bigaragara hano.",

@@ -21,6 +21,7 @@ use App\Http\Controllers\AuditorStatementVerificationController;
 use App\Http\Controllers\AuditSealVerificationController;
 use App\Http\Controllers\BusinessAcademyController;
 use App\Http\Controllers\BusinessApplicationController;
+use App\Http\Controllers\BusinessApplicationDraftController;
 use App\Http\Controllers\BusinessAuditReportController;
 use App\Http\Controllers\BusinessComplaintController;
 use App\Http\Controllers\BusinessContactController;
@@ -372,6 +373,7 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
     Route::post('{business}/applications/{application}/prospectus/sign', [BusinessProspectusController::class, 'sign'])->whereUlid(['business', 'application'])->name('prospectus.sign');
     Route::put('{business}/applications/{application}/perk', [BusinessInvestorPerkController::class, 'update'])->whereUlid(['business', 'application'])->name('perk.update');
     Route::delete('{business}/applications/{application}/perk', [BusinessInvestorPerkController::class, 'destroy'])->whereUlid(['business', 'application'])->name('perk.destroy');
+    Route::delete('{business}/applications/{application}', [BusinessApplicationDraftController::class, 'destroy'])->whereUlid(['business', 'application'])->name('destroy');
 });
 
 Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->prefix('admin/audit-assignments')->name('staff.audit.')->group(function (): void {

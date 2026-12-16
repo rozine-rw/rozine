@@ -16,7 +16,7 @@ const fr: Catalog = {
     'legal.review.head_title': 'Accepter pour continuer',
     'legal.review.title': 'Veuillez lire et accepter avant de continuer',
     'legal.review.lead':
-        'Nos Conditions générales, notre Avis de confidentialité et nos Avertissements sont nouveaux ou ont changé. Ouvrez chacun d’eux, puis cochez la case pour les accepter. Nous enregistrons la version acceptée et l’heure.',
+        'Nos Conditions générales, notre Politique de confidentialité et nos Avertissements sont nouveaux ou ont changé. Ouvrez chacun d’eux, puis cochez la case pour les accepter. Nous enregistrons la version acceptée et l’heure.',
     'legal.review.submit': 'Accepter et continuer',
     'legal.review.processing': 'Enregistrement…',
     'legal.consent.legend': 'Conditions, confidentialité et avertissements',
@@ -1287,6 +1287,10 @@ const fr: Catalog = {
         'Vos relevés doivent être vérifiés par un Audit Partner avant de continuer.',
     'business.today.blocked.sub.VERIFIED_HISTORY_INSUFFICIENT':
         'Il faut davantage de mois de relevés vérifiés avant de continuer.',
+    'business.today.blocked.sub.STATEMENTS_OUT_OF_DATE':
+        'Vos derniers relevés vérifiés datent de plus de 45 jours. Téléversez les relevés du mois dernier pour continuer.',
+    'business.today.blocked.sub.OBLIGATION_EVIDENCE_REQUIRED':
+        'Rozine vérifie l’échéancier de vos prêts existants. Rien n’est attendu de vous pour l’instant.',
     'business.today.blocked.sub.POLICY_INPUT_REQUIRED':
         'Rozine doit d’abord vérifier votre historique de crédit et vos prêts en cours. Rien ne vous est demandé.',
     'business.today.blocked.sub.RESTRICTION_ACTIVE':
@@ -8418,6 +8422,21 @@ const fr: Catalog = {
         'Aucun relevé téléversé. Téléversez-les ci-dessous pour lancer la vérification.',
     'business.apply.business.obligations':
         "Les prêts et autres obligations existants sont contrôlés lors de la même vérification, à partir de vos relevés et d'une consultation du bureau de crédit. Il n'y a rien d'autre à téléverser.",
+    'business.apply.discard.open': 'Abandonner ce brouillon',
+    'business.apply.discard.confirm_title': 'Abandonner ce brouillon ?',
+    'business.apply.discard.confirm_body':
+        'Il est conservé uniquement comme historique et ne peut pas être rouvert. Vous pouvez commencer une nouvelle demande depuis votre accueil à tout moment.',
+    'business.apply.discard.confirm': 'Abandonner le brouillon',
+    'business.apply.discard.discarding': 'Abandon en cours…',
+    'business.apply.discard.keep': 'Le garder',
+    'business.apply.discard.failed':
+        'Le brouillon n’a pas pu être abandonné. Réessayez.',
+    'business.apply.business.reason.VERIFIED_HISTORY_INSUFFICIENT':
+        'Certains mois de votre période de relevés ne sont pas encore vérifiés. Téléversez les mois manquants ci-dessous ; ils comptent dès qu’un Audit Partner les vérifie.',
+    'business.apply.business.reason.STATEMENTS_OUT_OF_DATE':
+        'Vos relevés vérifiés s’arrêtent en {through}, il y a maintenant plus de 45 jours. Téléversez vos relevés de {month} ci-dessous ; vous pourrez continuer dès qu’un Audit Partner les aura vérifiés.',
+    'business.apply.business.reason.OBLIGATION_EVIDENCE_REQUIRED':
+        'Vos prêts existants doivent avoir un échéancier couvrant les mois de cette levée. Il provient de l’examen de vos relevés par l’Audit Partner et de la consultation du bureau de crédit : il n’y a rien à téléverser. Rozine vous contactera si quelque chose est nécessaire.',
     'business.apply.statements.title': 'Relevés bancaires et Mobile Money',
     'business.apply.statements.body':
         "Téléversez le relevé original de chaque compte bancaire et Mobile Money de l'entreprise (PDF, ou export CSV ; 10 Mo maximum chacun). Rozine les lit, puis un Audit Partner les vérifie avant que vos chiffres et votre capacité n'apparaissent ici.",

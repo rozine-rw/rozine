@@ -1252,6 +1252,10 @@ const en = {
         'Your statements must be verified by an Audit Partner before you can continue.',
     'business.today.blocked.sub.VERIFIED_HISTORY_INSUFFICIENT':
         'More verified months of statements are needed before you can continue.',
+    'business.today.blocked.sub.STATEMENTS_OUT_OF_DATE':
+        'Your newest verified statements are more than 45 days old. Upload last month’s statements to continue.',
+    'business.today.blocked.sub.OBLIGATION_EVIDENCE_REQUIRED':
+        'Rozine is checking your existing loans’ repayment schedule. Nothing is needed from you yet.',
     'business.today.blocked.sub.POLICY_INPUT_REQUIRED':
         'Rozine needs to check your credit history and existing loans first. Nothing is needed from you.',
     'business.today.blocked.sub.RESTRICTION_ACTIVE':
@@ -8135,6 +8139,21 @@ const en = {
         'No statements uploaded yet. Upload them below to start verification.',
     'business.apply.business.obligations':
         'Existing loans and other obligations are checked in the same verification, from your statements and a credit bureau check. There is nothing separate to upload.',
+    'business.apply.discard.open': 'Discard this draft',
+    'business.apply.discard.confirm_title': 'Discard this draft?',
+    'business.apply.discard.confirm_body':
+        'It is kept only as history and can’t be reopened. You can start a new application from your home any time.',
+    'business.apply.discard.confirm': 'Discard draft',
+    'business.apply.discard.discarding': 'Discarding…',
+    'business.apply.discard.keep': 'Keep it',
+    'business.apply.discard.failed':
+        'The draft could not be discarded. Try again.',
+    'business.apply.business.reason.VERIFIED_HISTORY_INSUFFICIENT':
+        'Some months in your statement window are not verified yet. Upload the missing months below, and they count once an Audit Partner verifies them.',
+    'business.apply.business.reason.STATEMENTS_OUT_OF_DATE':
+        'Your verified statements end in {through}, which is now more than 45 days ago. Upload your {month} statements below; you can continue once an Audit Partner verifies them.',
+    'business.apply.business.reason.OBLIGATION_EVIDENCE_REQUIRED':
+        'Your existing loans need a repayment schedule covering the months this raise would run. It comes from your Audit Partner’s statement review and the credit bureau check, so there is nothing to upload. Rozine will contact you if anything is needed.',
     'business.apply.statements.title': 'Bank & Mobile Money statements',
     'business.apply.statements.body':
         'Upload the original statement of every bank and Mobile Money account the business uses (PDF, or a CSV export; up to 10 MB each). Rozine reads them, then an Audit Partner verifies them before your figures and capacity appear here.',

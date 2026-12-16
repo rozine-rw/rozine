@@ -277,12 +277,8 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
 
         $evidence = $draft === null || $signing ? null : $this->page($userId, $contextRevision, $businessId, $draft->id)['evidence'];
         $blocked = $evidence['eligibility'] ?? null;
+        // The evidence names what still holds the draft: missing months, a window gone stale or loan schedules (QA #1001, #1152).
         $code = ($blocked['status'] ?? null) === 'ineligible' ? $blocked['code'] : null;
-        // Once some statements are verified, what still holds the draft is the length of verified history, not
-        // verification itself: say so, rather than ask for a verification that has happened (QA #1001).
-        if ($code === 'UNDERWRITING_EVIDENCE_REQUIRED' && ($evidence['period']['months'] ?? 0) > 0) {
-            $code = 'VERIFIED_HISTORY_INSUFFICIENT';
-        }
 
         return [...$home, 'draft_signatures' => $signing
             ? $this->outstandingSignatures($this->review($userId, $contextRevision, $businessId, $draft->id)['acceptance']['signers'], $party) : null,
@@ -322,7 +318,7 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
         $pending = $this->pendingApplication($business['id']);
         $wait = $pending === null ? $this->repeatWait($business['id']) : null;
         $canCreate = $canCreate && $pending === null && $wait === null;
-        $application = $pending ?? BusinessApplication::query()->where('business_id', $business['id'])
+        $application = $pending ?? BusinessApplication::query()->where('business_id', $business['id'])->where('status', '<>', 'discarded')
             ->whereNotIn('id', BusinessApplicationClosure::query()->select('business_application_id'))->orderByRaw('CASE WHEN status = ? THEN 0 ELSE 1 END', ['draft'])->orderByDesc('id')->first();
 
         return ['business_id' => $business['id'], 'name' => $business['profile']['name'],
@@ -363,6 +359,29 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
                         $this->recordVersion($application, $userId, $partyId, $business['mandate_version']);
 
                         return new OperationResult('APPLICATION_CREATED', ['application' => $this->snapshot($application)], 1);
+                    });
+            });
+    }
+
+    /** @return array<string, mixed> */
+    public function discard(int $userId, int $contextRevision, string $businessId, string $applicationId, int $expectedRevision, string $requestId): array
+    {
+        return $this->authority->handle($userId, $contextRevision, $businessId, 'application.save', null,
+            function (array $business, array $identity) use ($userId, $contextRevision, $businessId, $applicationId, $expectedRevision, $requestId): array {
+                $partyId = $identity['party']['id'] ?? throw new IdentityViolation('IDENTITY_NOT_LINKED');
+                $application = $this->application($businessId, $applicationId);
+
+                return $this->journal->execute('party:'.$partyId, $userId, 'application.discard', $requestId, 'application', $applicationId,
+                    ['identity_context_revision' => $contextRevision, 'expected_revision' => $expectedRevision],
+                    function () use ($userId, $contextRevision, $businessId): void {
+                        $this->authority->handle($userId, $contextRevision, $businessId, 'application.save', null, fn (): bool => true);
+                    },
+                    function () use ($application, $business, $userId, $partyId, $expectedRevision): OperationResult {
+                        $this->drafts->assertEditable($application->status, $application->revision, $expectedRevision);
+                        $application->forceFill(['status' => 'discarded', 'revision' => $expectedRevision + 1])->save();
+                        $this->recordVersion($application, $userId, $partyId, $business['mandate_version']);
+
+                        return new OperationResult('APPLICATION_DISCARDED', ['application' => $this->snapshot($application)], $application->revision);
                     });
             });
     }
@@ -1035,7 +1054,7 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
      */
     private function auditApplication(array $work, ?string $applicationId): array
     {
-        $application = BusinessApplication::query()->where('business_id', $work['assignment']['business_id'])
+        $application = BusinessApplication::query()->where('business_id', $work['assignment']['business_id'])->where('status', '<>', 'discarded')
             ->when($applicationId !== null, fn (Builder $query): Builder => $query->whereKey($applicationId))
             ->orderByRaw('CASE WHEN status = ? THEN 0 ELSE 1 END', ['submitted'])->orderByDesc('id')->first();
 
@@ -1264,7 +1283,8 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
 
     private function application(string $businessId, string $applicationId): BusinessApplication
     {
-        return BusinessApplication::query()->where('business_id', $businessId)->whereKey($applicationId)->lockForUpdate()->first()
+        // A discarded draft is history only: no page, command or binding reads it again (QA #1152).
+        return BusinessApplication::query()->where('business_id', $businessId)->whereKey($applicationId)->where('status', '<>', 'discarded')->lockForUpdate()->first()
             ?? throw new CommandRejection('APPLICATION_NOT_FOUND', 404);
     }
 

@@ -37,7 +37,8 @@ final class ApplicationEvidence
         try {
             $result = [...$result, ...$this->aggregate($months)];
             if (! $fresh) {
-                return $result;
+                // The window is complete only while its newest month is under 46 days old (QA #1152): name that, not a shortfall in months.
+                return [...$result, 'eligibility' => $this->refusal($this->shortfall($months, $history, $lastCompleteMonth) ?? 'STATEMENTS_OUT_OF_DATE')];
             }
             if ($history === null) {
                 return [...$result, 'eligibility' => $this->refusal('POLICY_INPUT_REQUIRED')];
@@ -50,10 +51,50 @@ final class ApplicationEvidence
             $result['existing_debt'] = ExactFinancialValue::money(ExactFinancialValue::halfUp($facts['committed_exposure']));
             $result['eligibility'] = $restricted ? $this->refusal('RESTRICTION_ACTIVE') : ['status' => 'eligible'];
         } catch (UnderwritingViolation $failure) {
-            $result['eligibility'] = $this->refusal($failure->reasonCode);
+            $result['eligibility'] = $this->refusal($failure->reasonCode === 'UNDERWRITING_EVIDENCE_REQUIRED' && $result['period'] !== null
+                ? $this->evidenceGap($months, $history, $lastCompleteMonth, $firstRepaymentMonth) : $failure->reasonCode);
         }
 
         return $result;
+    }
+
+    /**
+     * Which part of verified evidence a complete-looking window still lacks, so the Business is told
+     * what to supply (QA #1001, #1152): verified months missing from the window, or, with every month
+     * in place, the existing loans' repayment schedules through the new note's term.
+     *
+     * @param  non-empty-list<MonthInput>  $months
+     * @param  History|null  $history
+     */
+    private function evidenceGap(array $months, ?array $history, string $lastCompleteMonth, string $firstRepaymentMonth): string
+    {
+        if ($firstRepaymentMonth <= $lastCompleteMonth) {
+            return 'UNDERWRITING_EVIDENCE_REQUIRED';
+        }
+
+        return $this->shortfall($months, $history, $lastCompleteMonth) ?? 'OBLIGATION_EVIDENCE_REQUIRED';
+    }
+
+    /**
+     * `VERIFIED_HISTORY_INSUFFICIENT` when the window ending at the last complete month is missing a
+     * verified month (36 for a first raise, 12 for an on-time repeat); null when every month is there.
+     *
+     * @param  non-empty-list<MonthInput>  $months
+     * @param  History|null  $history
+     */
+    private function shortfall(array $months, ?array $history, string $lastCompleteMonth): ?string
+    {
+        $required = ($history['repeat_eligibility'] ?? null) === null ? $this->cashFlow->firstIssueMonths() : $this->cashFlow->repeatIssueMonths();
+        [$year, $month] = array_map('intval', explode('-', $lastCompleteMonth));
+        $have = array_column(array_filter($months, fn (array $row): bool => $row['verified']), 'month');
+        for ($offset = 0; $offset < $required; $offset++) {
+            $index = $year * 12 + $month - 1 - $offset;
+            if (! in_array(sprintf('%04d-%02d', intdiv($index, 12), $index % 12 + 1), $have, true)) {
+                return 'VERIFIED_HISTORY_INSUFFICIENT';
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -97,6 +138,9 @@ final class ApplicationEvidence
         return ['status' => 'ineligible', 'code' => $code, 'message' => match ($code) {
             'POLICY_INPUT_REQUIRED' => 'Current credit history and obligations must be verified before applying.',
             'RESTRICTION_ACTIVE' => 'A current restriction prevents a new application.',
+            'VERIFIED_HISTORY_INSUFFICIENT' => 'Every month of the applicable 36- or 12-month window must have verified statements before applying.',
+            'STATEMENTS_OUT_OF_DATE' => 'Your newest verified month is more than 45 days old. Have the next month’s statements verified before applying.',
+            'OBLIGATION_EVIDENCE_REQUIRED' => 'Your existing loans need a verified repayment schedule covering this raise’s term before applying.',
             default => 'Complete verified statements and current obligation evidence are required for the applicable 36- or 12-month window.',
         }];
     }
