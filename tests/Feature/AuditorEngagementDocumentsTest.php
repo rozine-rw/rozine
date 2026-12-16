@@ -80,7 +80,7 @@ it('publishes the Audit Partner agreement and agreed procedures once, as real te
         ->and($release['documents']['master_services']['title'])->toBe('Audit Partner Master Services Agreement')
         ->and($release['documents']['master_services']['body'])->toBe(file_get_contents(resource_path('legal/auditor/master-services.md')))
         ->and($release['documents']['agreed_procedures']['body'])->toBe(file_get_contents(resource_path('legal/auditor/agreed-procedures.md')))
-        ->and($release['documents']['master_services']['body'])->toContain('40% of the platform fee', 'platform fee is waived', 'registered district', 'ICPAR')
+        ->and($release['documents']['master_services']['body'])->toContain('40% of the 2% platform fee', 'registered district', 'ICPAR')
         ->and($release['documents']['agreed_procedures']['body'])->toContain('ISRS 4400', '**Seal.**');
 
     expect(Artisan::call('auditor:publish-engagement-terms', ['actor' => $actor['staff']->id]))->toBe(0)
