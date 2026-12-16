@@ -6,7 +6,6 @@ namespace App\Http\Controllers;
 
 use App\Application\Business\DiscardBusinessApplication;
 use App\Application\Operations\RefusalAsFieldError;
-use App\Domain\Operations\CommandRejection;
 use App\Http\Requests\Business\DiscardApplicationRequest;
 use Illuminate\Http\RedirectResponse;
 
@@ -28,13 +27,9 @@ class BusinessApplicationDraftController extends Controller
     public function destroy(DiscardApplicationRequest $request, DiscardBusinessApplication $action): RedirectResponse
     {
         $business = (string) $request->route('business');
-        RefusalAsFieldError::run(function () use ($request, $action, $business): void {
-            $result = $action->handle((int) $request->user()?->getAuthIdentifier(), (int) $request->validated('identity_context_revision'), $business,
-                (string) $request->route('application'), (int) $request->validated('expected_revision'), (string) $request->validated('request_id'));
-            if ($result['status'] !== 'completed') {
-                throw new CommandRejection((string) $result['code'], (int) $result['http_status']);
-            }
-        }, 'application', self::MESSAGES);
+        RefusalAsFieldError::run(fn (): array => $action->handle((int) $request->user()?->getAuthIdentifier(), (int) $request->validated('identity_context_revision'), $business,
+            (string) $request->route('application'), (int) $request->validated('expected_revision'), (string) $request->validated('request_id')),
+            'application', self::MESSAGES);
 
         return to_route('business.show', ['business' => $business]);
     }

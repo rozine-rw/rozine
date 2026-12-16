@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\BusinessApplicationDraftController::destroy
-* @see app/Http/Controllers/BusinessApplicationDraftController.php:28
+* @see app/Http/Controllers/BusinessApplicationDraftController.php:27
 * @route '/business/{business}/applications/{application}'
 */
 export const destroy = (args: { business: string | number, application: string | number } | [business: string | number, application: string | number ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -16,7 +16,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\BusinessApplicationDraftController::destroy
-* @see app/Http/Controllers/BusinessApplicationDraftController.php:28
+* @see app/Http/Controllers/BusinessApplicationDraftController.php:27
 * @route '/business/{business}/applications/{application}'
 */
 destroy.url = (args: { business: string | number, application: string | number } | [business: string | number, application: string | number ], options?: RouteQueryOptions) => {
@@ -42,7 +42,7 @@ destroy.url = (args: { business: string | number, application: string | number }
 
 /**
 * @see \App\Http\Controllers\BusinessApplicationDraftController::destroy
-* @see app/Http/Controllers/BusinessApplicationDraftController.php:28
+* @see app/Http/Controllers/BusinessApplicationDraftController.php:27
 * @route '/business/{business}/applications/{application}'
 */
 destroy.delete = (args: { business: string | number, application: string | number } | [business: string | number, application: string | number ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -52,7 +52,7 @@ destroy.delete = (args: { business: string | number, application: string | numbe
 
 /**
 * @see \App\Http\Controllers\BusinessApplicationDraftController::destroy
-* @see app/Http/Controllers/BusinessApplicationDraftController.php:28
+* @see app/Http/Controllers/BusinessApplicationDraftController.php:27
 * @route '/business/{business}/applications/{application}'
 */
 const destroyForm = (args: { business: string | number, application: string | number } | [business: string | number, application: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -67,7 +67,7 @@ const destroyForm = (args: { business: string | number, application: string | nu
 
 /**
 * @see \App\Http\Controllers\BusinessApplicationDraftController::destroy
-* @see app/Http/Controllers/BusinessApplicationDraftController.php:28
+* @see app/Http/Controllers/BusinessApplicationDraftController.php:27
 * @route '/business/{business}/applications/{application}'
 */
 destroyForm.delete = (args: { business: string | number, application: string | number } | [business: string | number, application: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
