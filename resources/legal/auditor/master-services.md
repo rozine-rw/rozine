@@ -1,6 +1,6 @@
 # Audit Partner Master Services Agreement
 
-Version `auditor-terms-2026-11-30` · Effective 30 November 2026 · Issued by Rozine Technologies Ltd (TIN 156642791), Kigali, Rwanda
+Version `auditor-terms-2026-12-16` · Effective 16 December 2026 · Issued by Rozine Technologies Ltd (TIN 156642791), Kigali, Rwanda
 
 This Agreement is between Rozine Technologies Ltd ("Rozine", "we", "us") and you, the independent Certified Public Accountant who accepts it in the Auditor app ("Audit Partner", "you"). It adds to Rozine's [Terms and Conditions](/terms), [Privacy Notice](/privacy) and [Disclaimers](/disclaimers), which you have already agreed to. The work you do under it follows the Agreed Procedures published with it, under the same version. Where this Agreement and the Terms differ on your work as an Audit Partner, this Agreement applies.
 
@@ -10,7 +10,7 @@ This Agreement is between Rozine Technologies Ltd ("Rozine", "we", "us") and you
 - You must hold a current ICPAR licence and stay independent of every business you verify.
 - Rozine offers you work in the districts you choose, up to the weekly limit you set. You may decline an offer.
 - You follow the Agreed Procedures exactly, in the Auditor app, and you seal each report with your PIN. One Audit Partner seals each report.
-- You are paid only from Rozine's own income on the notes you verify: 40% of the platform fee and 25% of the spread. Businesses never pay you directly.
+- You are paid only from Rozine's own income on the notes you verify: 40% of the platform fee. While Rozine is in the CMA sandbox test the platform fee is waived, so there is no share of it to pay. Businesses never pay you directly.
 - You keep everything you see confidential, and you never trade on what you know before it is published.
 
 ## 1. Your appointment
@@ -79,12 +79,14 @@ This Agreement is between Rozine Technologies Ltd ("Rozine", "we", "us") and you
 
 | What | Amount | When it is credited |
 |---|---|---|
-| Share of the platform fee | 40% of the 2% platform fee | When the note's money is paid out to the business |
-| Share of the spread | 25% of Rozine's spread on each instalment of that note | When Rozine takes the spread on that instalment |
+| Share of the platform fee | 40% of the platform fee (2% of the principal today) | When the note's money is paid out to the business |
+| Share of the spread, on notes issued before 14 December 2026 only | 25% of Rozine's spread on each instalment of that note | When Rozine takes the spread on that instalment |
 
-*Example:* a note of RWF 12,000,000 over 6 months at 14.5% carries a platform fee of RWF 240,000 and a spread of RWF 240,000 over its term. You earn RWF 96,000 + RWF 60,000 = RWF 156,000.
+*Example:* a note of RWF 12,000,000 carries a platform fee of RWF 240,000. You earn 40% of it: RWF 96,000. Notes issued from 14 December 2026 carry no spread, so there is no spread share on them.
 
-6.2. **Only from Rozine's income.** Your pay comes only from Rozine's own fee income on the notes you verify. If an instalment is missed, the spread on it, and so your share, is taken only after investors are paid. You never receive money from a business or an investor.
+*During the CMA sandbox test:* the platform fee is waived, so a note paid out while it is waived earns you no fee share. Rozine changes the fee or your share only by a published decision approved by both founders, and a change never alters the pay on a note already paid out.
+
+6.2. **Only from Rozine's income.** Your pay comes only from Rozine's own fee income on the notes you verify. On a note that still carries a spread, if an instalment is missed, the spread on it, and so your share, is taken only after investors are paid. You never receive money from a business or an investor.
 
 6.3. **Flash Audits and arrears visits.** Rozine publishes the pay for Flash Audits and arrears visits in the Auditor app before you accept that work.
 
