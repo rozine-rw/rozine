@@ -119,7 +119,8 @@ class StaffSectionController extends Controller
                     'platform_features' => [...$features->board((int) $request->user()?->getAuthIdentifier()),
                         'action' => ['url' => route('staff.platform.feature', [], false), 'method' => 'post']]] : []),
             ...($section === 'app-control' && in_array('consent.documents.record', $permissions, true)
-                ? ['legal_texts' => ['texts' => $legal->board(), 'action' => ['url' => route('staff.legal-texts.publish', [], false), 'method' => 'post']]] : []),
+                ? ['legal_texts' => ['texts' => self::legalTexts($legal->board(), in_array('legal.texts.edit', $permissions, true)),
+                    'action' => ['url' => route('staff.legal-texts.publish', [], false), 'method' => 'post']]] : []),
             'engine' => match (true) {
                 ! $underwriter => [],
                 $section === 'engines' => EngineSettings::engines($policies->values()),
@@ -157,6 +158,20 @@ class StaffSectionController extends Controller
                 'halt' => in_array(null, $halted, true) || in_array($note['note_id'], $halted, true) ? null : $route('staff.secondary.halt')], $overview['notes']),
             'trades' => $overview['trades'], 'trade_count' => $overview['trade_count'], 'fees_collected' => $overview['fees_collected'],
             'activity' => $overview['activity']];
+    }
+
+    /**
+     * App Control's legal text sets, each text with the route a Super-admin saves an edit to
+     * (`legal.texts.edit`, 16 Dec 2026); null for everyone else, who reads the texts only.
+     *
+     * @param  list<array{documents: list<array{key: string}>}&array<string, mixed>>  $board
+     * @return list<array<string, mixed>>
+     */
+    private static function legalTexts(array $board, bool $editable): array
+    {
+        return array_map(fn (array $row): array => [...$row, 'documents' => array_map(fn (array $document): array => [...$document,
+            'edit' => $editable ? ['url' => route('staff.legal-texts.edit', ['text' => $document['key']], false), 'method' => 'post'] : null],
+            $row['documents'])], $board);
     }
 
     /**

@@ -12,10 +12,12 @@ import {
     TABLE_HEAD,
     TableCard,
 } from '@/components/admin/ui';
+import { PROSE } from '@/components/legal/legal-document-body';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import type { RouteAction } from '@/types';
 import type {
+    LegalTextDocument,
     LegalTextKey,
     LegalTexts,
     LegalTextVersion,
@@ -664,6 +666,10 @@ export function LegalTextsBoard({
     const { t } = useTranslation();
     const [stage, setStage] = useState<LegalTextKey | null>(null);
     const staged = board.texts.find((row) => row.key === stage);
+    const [open, setOpen] = useState<{
+        key: LegalTextDocument['key'];
+        mode: DocumentMode;
+    } | null>(null);
     const kind = (key: LegalTextVersion['kind']) =>
         t(`admin.legal.kind.${key}`);
 
@@ -720,6 +726,30 @@ export function LegalTextsBoard({
                                           versions: versionList(row.live, kind),
                                       })}
                             </p>
+                            <ul className="mt-2 flex flex-col gap-2">
+                                {row.documents.map((document) => (
+                                    <LegalTextItem
+                                        key={document.key}
+                                        document={document}
+                                        mode={
+                                            open?.key === document.key
+                                                ? open.mode
+                                                : null
+                                        }
+                                        onMode={(mode) =>
+                                            setOpen(
+                                                mode === null
+                                                    ? null
+                                                    : {
+                                                          key: document.key,
+                                                          mode,
+                                                      },
+                                            )
+                                        }
+                                        viewer={viewer}
+                                    />
+                                ))}
+                            </ul>
                         </div>
                         {row.pending && (
                             <button
@@ -755,5 +785,255 @@ export function LegalTextsBoard({
                 />
             )}
         </section>
+    );
+}
+
+/** What an opened legal text shows: its wording, its editor, or its saved versions. */
+type DocumentMode = 'read' | 'edit' | 'history';
+
+/**
+ * One legal text on the Legal texts card (Erastus, 16 Dec 2026): its newest version, read in full,
+ * edited by a Super-admin, or listed with every saved version. A save goes through the reason stage
+ * with a note on what changed and becomes a new version; nothing reaches users until the set is
+ * published.
+ */
+function LegalTextItem({
+    document,
+    mode,
+    onMode,
+    viewer,
+}: {
+    document: LegalTextDocument;
+    mode: DocumentMode | null;
+    onMode: (mode: DocumentMode | null) => void;
+    viewer: StaffViewer;
+}) {
+    const { t } = useTranslation();
+    const [draft, setDraft] = useState(document.body);
+    const [saving, setSaving] = useState(false);
+    const [requestId, setRequestId] = useState(() => crypto.randomUUID());
+    const [shown, setShown] = useState<string | null>(null);
+    const toggle = (next: DocumentMode) => {
+        setDraft(document.body);
+        setSaving(false);
+        onMode(mode === next ? null : next);
+    };
+    const button = (next: DocumentMode, label: string, aria: string) => (
+        <button
+            type="button"
+            aria-expanded={mode === next}
+            aria-label={aria}
+            onClick={() => toggle(next)}
+            className={cn(
+                QUIET_BUTTON,
+                'h-[28px] px-2.5 text-[12px]',
+                mode === next && 'border-rz-accent-fill text-rz-ink',
+            )}
+        >
+            {label}
+        </button>
+    );
+
+    return (
+        <li className="rounded-[12px] border border-rz-hairline px-3 py-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="min-w-0 text-[12.5px] text-rz-ink">
+                    <span className="font-semibold">{document.title}</span>
+                    <span className={cn('ml-2', EXPLAIN)}>
+                        {t('admin.legal.doc.version', {
+                            version: document.version,
+                        })}
+                    </span>
+                    {!document.live && (
+                        <span className="ml-2 rounded-full bg-[rgba(194,102,31,.14)] px-2 py-0.5 text-[11px] font-bold text-[#a4520f] dark:text-rz-warning-text">
+                            {t('admin.legal.doc.unpublished')}
+                        </span>
+                    )}
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                    {button(
+                        'read',
+                        t('admin.legal.read'),
+                        t('admin.legal.read_label', { title: document.title }),
+                    )}
+                    {document.edit !== null &&
+                        button(
+                            'edit',
+                            t('admin.legal.edit'),
+                            t('admin.legal.edit_label', {
+                                title: document.title,
+                            }),
+                        )}
+                    {button(
+                        'history',
+                        t('admin.legal.versions', {
+                            count: document.history.length,
+                        }),
+                        t('admin.legal.versions_label', {
+                            title: document.title,
+                        }),
+                    )}
+                </div>
+            </div>
+            {mode === 'read' && (
+                <article
+                    aria-label={document.title}
+                    className={cn(
+                        PROSE,
+                        'mt-3 max-h-[70vh] overflow-y-auto rounded-[12px] bg-rz-page px-5 py-4 text-[14px]',
+                    )}
+                    // The server's own Markdown, rendered with raw HTML stripped.
+                    dangerouslySetInnerHTML={{ __html: document.html }}
+                />
+            )}
+            {mode === 'edit' && document.edit !== null && (
+                <div className="mt-3">
+                    <label
+                        htmlFor={`legal-editor-${document.key}`}
+                        className="text-[12px] font-semibold text-rz-ink"
+                    >
+                        {t('admin.legal.editor.label', {
+                            title: document.title,
+                        })}
+                    </label>
+                    <p className={cn('mt-0.5 text-[11.5px]', EXPLAIN)}>
+                        {t('admin.legal.editor.hint')}
+                    </p>
+                    <textarea
+                        id={`legal-editor-${document.key}`}
+                        value={draft}
+                        onChange={(event) => setDraft(event.target.value)}
+                        spellCheck
+                        className={cn(
+                            FIELD,
+                            'mt-2 h-[60vh] resize-y font-mono text-[12.5px] leading-[1.55]',
+                        )}
+                    />
+                    <div className="mt-2 flex flex-wrap justify-end gap-2">
+                        <button
+                            type="button"
+                            onClick={() => toggle('edit')}
+                            className={QUIET_BUTTON}
+                        >
+                            {t('admin.legal.editor.cancel')}
+                        </button>
+                        <button
+                            type="button"
+                            disabled={
+                                draft.trim() === '' || draft === document.body
+                            }
+                            onClick={() => setSaving(true)}
+                            className="h-[32px] rounded-[9px] bg-rz-accent-fill px-3 text-[12.5px] font-bold whitespace-nowrap text-white disabled:opacity-50"
+                        >
+                            {t('admin.legal.editor.save')}
+                        </button>
+                    </div>
+                    {saving && (
+                        <ReasonStage
+                            title={t('admin.legal.save.title', {
+                                title: document.title,
+                            })}
+                            body={t('admin.legal.save.body')}
+                            cta={t('admin.legal.editor.save')}
+                            placeholder={t('admin.legal.save.placeholder')}
+                            tone="blue"
+                            action={document.edit}
+                            viewer={viewer}
+                            onCancel={() => {
+                                setSaving(false);
+                                setRequestId(crypto.randomUUID());
+                            }}
+                            payload={{ body: draft, request_id: requestId }}
+                        />
+                    )}
+                </div>
+            )}
+            {mode === 'history' && (
+                <div className="mt-3">
+                    {document.history.length === 0 ? (
+                        <p className={cn('text-[12px]', EXPLAIN)}>
+                            {t('admin.legal.history.empty')}
+                        </p>
+                    ) : (
+                        <ol className="flex flex-col">
+                            {document.history.map((entry) => (
+                                <li
+                                    key={entry.id}
+                                    className={cn('py-2', ROW_RULE)}
+                                >
+                                    <div className="flex flex-wrap items-start justify-between gap-2">
+                                        <div className="min-w-0">
+                                            <p className="text-[12.5px] font-semibold text-rz-ink">
+                                                {t(
+                                                    'admin.legal.history.entry',
+                                                    {
+                                                        version: entry.version,
+                                                        by: entry.saved_by,
+                                                        at: formatTimestamp(
+                                                            entry.saved_at,
+                                                        ),
+                                                    },
+                                                )}
+                                            </p>
+                                            <p
+                                                className={cn(
+                                                    'text-[12px]',
+                                                    EXPLAIN,
+                                                )}
+                                            >
+                                                {entry.note}
+                                            </p>
+                                            <p className="text-[11.5px] text-rz-muted">
+                                                {entry.published_at === null
+                                                    ? t(
+                                                          'admin.legal.history.draft',
+                                                      )
+                                                    : t(
+                                                          'admin.legal.history.published',
+                                                          {
+                                                              at: formatTimestamp(
+                                                                  entry.published_at,
+                                                              ),
+                                                          },
+                                                      )}
+                                            </p>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            aria-expanded={shown === entry.id}
+                                            onClick={() =>
+                                                setShown(
+                                                    shown === entry.id
+                                                        ? null
+                                                        : entry.id,
+                                                )
+                                            }
+                                            className={cn(
+                                                QUIET_BUTTON,
+                                                'h-[28px] px-2.5 text-[12px]',
+                                            )}
+                                        >
+                                            {t(
+                                                shown === entry.id
+                                                    ? 'admin.legal.history.hide'
+                                                    : 'admin.legal.history.show',
+                                            )}
+                                        </button>
+                                    </div>
+                                    {shown === entry.id && (
+                                        <pre
+                                            aria-label={entry.version}
+                                            className="mt-2 max-h-[50vh] overflow-auto rounded-[10px] bg-rz-page p-3 font-mono text-[12px] leading-[1.5] whitespace-pre-wrap text-rz-ink"
+                                        >
+                                            {entry.body}
+                                        </pre>
+                                    )}
+                                </li>
+                            ))}
+                        </ol>
+                    )}
+                </div>
+            )}
+        </li>
     );
 }

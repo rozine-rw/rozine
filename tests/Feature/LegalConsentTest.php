@@ -195,6 +195,11 @@ it('asks again when the wording changes', function (): void {
         {
             return $document === LegalDocument::Terms ? "# Terms\n\nNew wording." : (string) file_get_contents(resource_path("legal/{$document->value}.md"));
         }
+
+        public function version(LegalDocument $document): string
+        {
+            return $document->version();
+        }
     });
 
     $this->get('/auditor/legal-gate-probe')->assertRedirect('/legal/review');

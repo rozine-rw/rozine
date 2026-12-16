@@ -538,6 +538,8 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
         ->name('staff.platform.resume');
     Route::post('admin/app-control/features', [StaffPlatformFeatureController::class, 'update'])->name('staff.platform.feature');
     Route::post('admin/app-control/legal-texts', [StaffLegalTextController::class, 'publish'])->name('staff.legal-texts.publish');
+    Route::post('admin/app-control/legal-texts/{text}', [StaffLegalTextController::class, 'edit'])
+        ->whereIn('text', ['terms', 'privacy', 'disclaimers', 'master_services', 'agreed_procedures'])->name('staff.legal-texts.edit');
     Route::get('admin/primary-market', StaffPrimaryMarketController::class)->name('staff.primary-market.index');
     Route::get('admin/market-balance', StaffMarketBalanceController::class)->name('staff.market-balance.index');
     Route::get('admin/payments', StaffPaymentsController::class)->name('staff.payments.index');
