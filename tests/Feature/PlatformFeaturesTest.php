@@ -66,7 +66,7 @@ it('starts every held-back feature off, switches one on and off again with a rea
         ->and($board['action'])->toBe(['url' => '/admin/app-control/features', 'method' => 'post']);
 
     ($this->switchFeature)('resale_market', true, 'CMA allowed resale.')
-        ->assertRedirect(route('staff.sections.show', ['section' => 'app-control']))->assertSessionHasNoErrors();
+        ->assertRedirect(route('staff.sections.show', ['section' => 'app-control', 'tab' => 'sandbox']))->assertSessionHasNoErrors();
     expect(app(PlatformFeatures::class)->enabled(PlatformFeature::ResaleMarket))->toBeTrue()
         ->and(app(PlatformFeatures::class)->enabled(PlatformFeature::PlatformFee))->toBeFalse()
         ->and(DB::table('command_operations')->where('command', 'platform.feature')->where('target_type', 'platform_feature')

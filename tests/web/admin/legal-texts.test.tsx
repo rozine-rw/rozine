@@ -58,7 +58,11 @@ const page = (texts?: LegalTexts) => (
     />
 );
 
-beforeEach(resetInertia);
+beforeEach(() => {
+    resetInertia();
+    // A tab click keeps its tab in the address; each test opens the page fresh.
+    window.history.replaceState(null, '', '/');
+});
 
 describe('App Control legal texts (16 Dec 2026)', () => {
     it('shows no card to staff the server sent none for', () => {
@@ -71,6 +75,7 @@ describe('App Control legal texts (16 Dec 2026)', () => {
 
     it('compares the versions in this release with the live ones and publishes only with a written reason', () => {
         render(page(board()));
+        fireEvent.click(screen.getByRole('tab', { name: 'Legal texts' }));
 
         const region = screen.getByRole('region', { name: 'Legal texts' });
         expect(
@@ -118,6 +123,7 @@ describe('App Control legal texts (16 Dec 2026)', () => {
         const texts = board();
         texts.texts[1] = { ...texts.texts[1], pending: true, live: [] };
         render(page(texts));
+        fireEvent.click(screen.getByRole('tab', { name: 'Legal texts' }));
 
         expect(
             screen.getByText('Live now: nothing published yet'),
