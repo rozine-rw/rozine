@@ -114,20 +114,42 @@ function Figure({
 }
 
 /** The eligibility codes a business clears by having more statement months verified. */
-const EVIDENCE_CODES = new Set([
+const HISTORY_CODES = new Set([
     'UNDERWRITING_EVIDENCE_REQUIRED',
     'VERIFIED_HISTORY_INSUFFICIENT',
 ]);
 
+/** The codes said in the reader's language, naming what to supply next (QA #1152). */
+const REASON_KEYS = {
+    VERIFIED_HISTORY_INSUFFICIENT:
+        'business.apply.business.reason.VERIFIED_HISTORY_INSUFFICIENT',
+    STATEMENTS_OUT_OF_DATE:
+        'business.apply.business.reason.STATEMENTS_OUT_OF_DATE',
+    OBLIGATION_EVIDENCE_REQUIRED:
+        'business.apply.business.reason.OBLIGATION_EVIDENCE_REQUIRED',
+} as const;
+
+/** The month after the server's `YYYY-MM` month, as `YYYY-MM`. */
+function nextMonth(month: string): string {
+    const [year, number] = month.split('-').map(Number);
+
+    return number === 12
+        ? `${year + 1}-01`
+        : `${year}-${String(number + 1).padStart(2, '0')}`;
+}
+
 /**
- * Why this business cannot raise yet (crosswalk MVP-BUSINESS-SCR-02-ST-02), in the server's own
- * words. When more verified statements would clear it, the notice also says how far the verified
- * history has come against what this raise needs, whether uploaded statements are still waiting
- * for an Audit Partner, and that obligations are checked in that same verification.
+ * Why this business cannot raise yet (crosswalk MVP-BUSINESS-SCR-02-ST-02). A gap the business can
+ * close is named with what to supply: verified months missing from the window, a window whose
+ * newest month went stale (and the month to have verified next), or existing loans' schedules.
+ * When more verified statements would clear it, the notice also says how far the verified history
+ * has come, whether uploaded statements are still waiting for an Audit Partner, and that
+ * obligations are checked in that same verification.
  */
 function IneligibleNotice({
     eligibility,
     requirement,
+    period,
     statements,
 }: {
     eligibility: Extract<
@@ -135,10 +157,14 @@ function IneligibleNotice({
         { status: 'ineligible' }
     >;
     requirement: ApplicationEvidence['requirement'];
+    period: EvidencePeriod | null;
     statements?: BusinessStatements;
 }) {
-    const { t } = useTranslation();
-    const needsEvidence = EVIDENCE_CODES.has(eligibility.code);
+    const { t, locale } = useTranslation();
+    const code = eligibility.code;
+    const history = HISTORY_CODES.has(code);
+    const stale = code === 'STATEMENTS_OUT_OF_DATE';
+    const reason = REASON_KEYS[code as keyof typeof REASON_KEYS];
 
     return (
         <div className="mt-[13px] rounded-2xl border border-[#fdeaea] bg-[rgba(229,72,77,.08)] p-4 dark:border-[rgba(255,107,111,.25)]">
@@ -147,17 +173,31 @@ function IneligibleNotice({
                 {t('business.apply.business.ineligible')}
             </p>
             <p className="mt-1.5 text-[12.5px] leading-[1.55] text-rz-ink">
-                {eligibility.message}
+                {reason === undefined
+                    ? eligibility.message
+                    : t(reason, {
+                          month:
+                              period === null
+                                  ? ''
+                                  : monthLabel(
+                                        nextMonth(period.through_month),
+                                        locale,
+                                    ),
+                          through:
+                              period === null
+                                  ? ''
+                                  : monthLabel(period.through_month, locale),
+                      })}
             </p>
             {/* Rozine's own check is next: say who acts and that nothing is owed meanwhile (#511). */}
-            {eligibility.code === 'POLICY_INPUT_REQUIRED' && (
+            {code === 'POLICY_INPUT_REQUIRED' && (
                 <p className="mt-2 text-[12.5px] leading-[1.55] text-rz-body">
                     {t('business.apply.business.policy_check_next')}
                 </p>
             )}
-            {needsEvidence && (
+            {(history || stale) && (
                 <ul className="mt-2.5 space-y-1.5 text-[12.5px] leading-[1.55] text-rz-ink">
-                    {requirement !== undefined && (
+                    {history && requirement !== undefined && (
                         <li className="font-semibold tabular-nums">
                             {t('business.apply.business.requirement', {
                                 verified: requirement.months_verified,
@@ -175,9 +215,11 @@ function IneligibleNotice({
                                   )}
                         </li>
                     )}
-                    <li className="text-rz-body">
-                        {t('business.apply.business.obligations')}
-                    </li>
+                    {history && (
+                        <li className="text-rz-body">
+                            {t('business.apply.business.obligations')}
+                        </li>
+                    )}
                 </ul>
             )}
         </div>
@@ -236,6 +278,7 @@ export function StepBusiness({
                     <IneligibleNotice
                         eligibility={eligibility}
                         requirement={evidence.requirement}
+                        period={evidence.period}
                         statements={statements}
                     />
                 )}

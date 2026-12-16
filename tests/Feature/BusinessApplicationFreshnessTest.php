@@ -60,7 +60,8 @@ it('withdraws signing authority at the 46th Kigali day without changing the hist
     expect($page['allowed_actions'])->toBe(['application.save', 'application.evaluate'])
         ->and($page['evidence']['period']['through_month'])->toBe('2026-08')
         ->and($page['evidence']['totals']['revenue']['amount'])->toBe('147312000')
-        ->and($page['evidence']['eligibility']['code'])->toBe('UNDERWRITING_EVIDENCE_REQUIRED');
+        // Every month is verified but the newest is now 46 days old: say that, not that months are missing (QA #1152).
+        ->and($page['evidence']['eligibility']['code'])->toBe('STATEMENTS_OUT_OF_DATE');
     $refused = BusinessQuoteFixture::evaluate($fixture, 4);
     expect($refused['data']['quote']['status'])->toBe('refused')->and($refused['data']['quote']['code'])->toBe('UNDERWRITING_EVIDENCE_REQUIRED')
         ->and(BusinessQuoteFixture::quote($fixture))->toEqual($refused['data']['quote']);
