@@ -75,9 +75,6 @@ final class PlatformPolicies
         return self::rateTable($values)->terms();
     }
 
-    /** UW-R01: verified annual revenue a Business needs to apply. */
-    public const int MIN_ANNUAL_REVENUE = 30000000;
-
     /** NOTE-R03: how long a raise stays open under the BRS; the founders may change it (`raise_days`). */
     public const int RAISE_DAYS = 30;
 
@@ -113,8 +110,9 @@ final class PlatformPolicies
 
     /**
      * The fees the Payment Center collects: the platform fee, the Audit Partner's share of it (one
-     * rate in Kigali and upcountry, FEE-R02), the listing and per-repayment fees the BRS leaves at
-     * zero, and the seller's resale fee, each the rate the founders keep in force.
+     * rate in Kigali and upcountry, FEE-R02), the listing fee the BRS leaves at zero and the founders
+     * may set, the per-repayment fee the BRS leaves at zero, and the seller's resale fee, each the
+     * rate the founders keep in force.
      *
      * @param  array<string, int>  $values
      * @return list<PolicyItem>
@@ -126,7 +124,7 @@ final class PlatformPolicies
         return [['key' => 'platform_fee', 'value' => $percent(self::setting($values, 'platform_fee'))],
             ['key' => 'cpa_share', 'value' => $percent(self::setting($values, 'cpa_share'))],
             ['key' => 'cpa_share_upcountry', 'value' => $percent(self::setting($values, 'cpa_share'))],
-            ['key' => 'listing_fee', 'value' => '0%'], ['key' => 'repayment_fee', 'value' => '0%'],
+            ['key' => 'listing_fee', 'value' => $percent(self::setting($values, 'listing_fee'))], ['key' => 'repayment_fee', 'value' => '0%'],
             ['key' => 'resale_fee', 'value' => $percent(self::setting($values, 'resale_fee'))]];
     }
 
@@ -156,9 +154,11 @@ final class PlatformPolicies
     {
         $years = rtrim(rtrim(number_format(self::setting($values, 'first_issue_months') / 12, 1, '.', ''), '0'), '.');
 
-        return [['key' => 'min_revenue', 'value' => self::rwf(self::MIN_ANNUAL_REVENUE)],
+        $revenue = self::setting($values, 'min_revenue');
+
+        return [$revenue === 0 ? self::term('min_revenue', 'none') : ['key' => 'min_revenue', 'value' => self::rwf($revenue)],
             ['key' => 'min_statement_years', 'value' => $years],
-            self::term('rdb_certificate', 'required'), ['key' => 'max_notes', 'value' => '1']];
+            self::term('rdb_certificate', 'required'), ['key' => 'max_notes', 'value' => (string) self::setting($values, 'max_notes')]];
     }
 
     private static function rwf(int|string $amount): string
@@ -181,7 +181,8 @@ final class PlatformPolicies
             ...self::tab('fees', EarningsFeeBand::POLICY_VERSION, [self::term('earnings_fee', 'none')]),
             ...self::tab('fees', null, [self::brs(['key' => 'cpa_earnings_share', 'value' => self::CPA_EARNINGS_SHARE_PERCENT.'%'], 'FEE-R02'),
                 self::brs($resale, 'FEE-R01'), self::brs($listing, 'FEE-R01'), self::brs($repayment, 'FEE-R01'),
-                self::brs(['key' => 'application_fee', 'value' => self::rwf(0)], 'FEE-R01'),
+                self::brs($setting('application_fee') === 0 ? self::term('application_fee', 'none')
+                    : ['key' => 'application_fee', 'value' => self::rwf($setting('application_fee'))], 'FEE-R01'),
                 self::brs(self::term('withdrawal_fee', 'none'), 'LED-R04'), self::brs(self::term('loss_reserve', 'none'), 'GEN-R01')]),
             ...self::tab('underwriting', FlatReturnPricing::POLICY_VERSION, [...array_values(array_filter(self::underwriting($values), fn (array $item): bool => $item['key'] !== 'rate_band')),
                 ['key' => 'min_rate', 'value' => self::rateTable($values)->minimumPercent().'%'], ['key' => 'max_rate', 'value' => self::rateTable($values)->maximumPercent().'%'],
@@ -189,7 +190,7 @@ final class PlatformPolicies
                 ['key' => 'min_term', 'value' => (string) $setting('min_term')], ['key' => 'max_term', 'value' => (string) $setting('max_term')],
                 ['key' => 'min_principal', 'value' => self::rwf($setting('min_principal'))],
                 ['key' => 'max_principal', 'value' => self::rwf($setting('max_principal'))],
-                self::brs(self::term('min_rating', 'none'), 'UW-R04'),
+                self::brs(self::term('min_rating', PolicyChange::SETTINGS['min_rating']['options'][$setting('min_rating')] ?? 'none'), 'UW-R04'),
                 self::brs(['key' => 'revenue_cap', 'value' => $setting('revenue_cap').'%'], 'UW-R03')]),
             ...self::tab('business', UnderwritingObservationWindow::VERSION, [self::brs(self::term('registration_countries', 'rwanda'), 'KYC-R03'),
                 ['key' => 'min_statement_years', 'value' => $business[1]['value']], self::brs($business[0], 'UW-R01'),
@@ -216,7 +217,8 @@ final class PlatformPolicies
             ...self::tab('limits', null, [self::brs(['key' => 'raise_days', 'value' => (string) $setting('raise_days')], 'NOTE-R03')]),
             ...self::tab('limits', WithdrawalTerms::VERSION, [['key' => 'withdrawal_min', 'value' => self::rwf($setting('withdrawal_min'))],
                 ['key' => 'withdrawal_max', 'value' => self::rwf($setting('withdrawal_max'))]]),
-            ...self::tab('limits', null, [self::brs(self::term('withdrawal_daily_cap', 'none'), 'LED-R04')]),
+            ...self::tab('limits', null, [self::brs($setting('withdrawal_daily_cap') === 0 ? self::term('withdrawal_daily_cap', 'none')
+                : ['key' => 'withdrawal_daily_cap', 'value' => self::rwf($setting('withdrawal_daily_cap'))], 'LED-R04')]),
             ...self::tab('limits', null, [['key' => 'resale_listing_days', 'value' => (string) $setting('resale_listing_days')],
                 ['key' => 'resale_reservation_minutes', 'value' => (string) $setting('resale_reservation_minutes')],
                 self::brs(self::term('cpa_dispatch', 'district_match'), 'AUD-R02'),

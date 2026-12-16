@@ -14,6 +14,7 @@ use App\Models\BusinessExposureReservation;
 use App\Models\LedgerEntry;
 use App\Models\RoleMembership;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Sanctum\Sanctum;
@@ -21,6 +22,7 @@ use Tests\Support\BusinessApplicationFixture as DraftFixture;
 use Tests\Support\BusinessAuthorityFixture;
 use Tests\Support\BusinessQuoteFixture as QuoteFixture;
 use Tests\Support\ConsentFixture;
+use Tests\TestCase;
 
 beforeEach(function (): void {
     $this->travelTo(CarbonImmutable::parse('2026-09-25T03:00:00Z'));
@@ -296,3 +298,35 @@ it('returns the same reserved exposure identity in submission receipts and reloa
         $this->get($path)->assertOk()->assertInertia(fn (Assert $page): Assert => $page->where('submission.exposure_reservation_id', $id));
     }
 })->with(['', '/api/v1']);
+
+/**
+ * Evaluates the quote fixture's application for RWF 12M over 6 months: RWF 10,990,000 is offered.
+ *
+ * @return array<string, mixed>
+ */
+function evaluatedQuote(TestCase $test): array
+{
+    $fixture = QuoteFixture::make();
+    Sanctum::actingAs($fixture['audit']['authority']['users'][0], ['business:read', 'business:command']);
+    $path = '/api/v1/business/'.$fixture['audit']['business'].'/applications/'.$fixture['application']->id;
+    $page = $test->getJson($path)->assertOk()->json('data');
+
+    return $test->postJson($path.'/evaluate', [...applicationHttpEnvelope(2), 'target' => '12000000', 'term_months' => 6,
+        'evidence_version' => $page['evidence']['version']])->assertOk()->json('data.quote');
+}
+
+it('shows the payout after the listing and application fees the founders set (FEE-R01)', function (): void {
+    DB::table('policy_settings')->upsert([['key' => 'listing_fee', 'value' => 100, 'revision' => 2, 'updated_at' => now()],
+        ['key' => 'application_fee', 'value' => 50000, 'revision' => 2, 'updated_at' => now()]], ['key'], ['value', 'revision']);
+
+    // The 2% platform fee (219,800), the 1% listing fee (109,900) and the RWF 50,000 application fee.
+    expect(evaluatedQuote($this))->toMatchArray(['platform_fee' => ['currency' => 'RWF', 'amount' => '379700'],
+        'payout' => ['currency' => 'RWF', 'amount' => '10610300']]);
+});
+
+it('shows the whole principal as the payout while staff keep the platform fee off for the CMA sandbox', function (): void {
+    config(['app.cma_held_features_on' => false]);
+
+    expect(evaluatedQuote($this))->toMatchArray(['platform_fee' => ['currency' => 'RWF', 'amount' => '0'],
+        'payout' => ['currency' => 'RWF', 'amount' => '10990000']]);
+});

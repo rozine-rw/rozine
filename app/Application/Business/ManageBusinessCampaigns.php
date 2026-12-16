@@ -6,11 +6,13 @@ namespace App\Application\Business;
 
 use App\Application\Business\Contracts\BusinessCampaignStore;
 use App\Application\Business\Contracts\RepeatRaiseHistory;
+use App\Application\Operations\Contracts\PolicySettings;
 use App\Domain\Business\RepeatRaiseWait;
+use Carbon\CarbonImmutable;
 
 final class ManageBusinessCampaigns
 {
-    public function __construct(private BusinessCampaignStore $store, private RepeatRaiseHistory $history) {}
+    public function __construct(private BusinessCampaignStore $store, private RepeatRaiseHistory $history, private PolicySettings $policies) {}
 
     /** @return array<string, mixed> */
     public function release(int $userId, string $applicationId, int $revision, string $reason, string $requestId): array
@@ -70,7 +72,9 @@ final class ManageBusinessCampaigns
         $notes = [];
         foreach ($this->store->openRepeatCandidates() as $candidate) {
             $notes[$candidate['business_id']] ??= $this->history->forBusiness($candidate['business_id'])['notes'];
-            if (RepeatRaiseWait::release($notes[$candidate['business_id']], $candidate['campaign_id'], $today) === 'cancel'
+            // Each raise keeps the number of notes allowed at once when it opened.
+            $maxNotes = $this->policies->valueAt('max_notes', CarbonImmutable::parse($candidate['live_at']));
+            if (RepeatRaiseWait::release($notes[$candidate['business_id']], $candidate['campaign_id'], $today, $maxNotes) === 'cancel'
                 && $this->store->cancelForMissedFinal($candidate['campaign_id'])) {
                 $cancelled++;
             }
