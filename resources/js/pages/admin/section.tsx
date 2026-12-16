@@ -9,6 +9,7 @@ import {
 } from '@/components/admin/market-oversight';
 import { PartnerPay } from '@/components/admin/partner-pay';
 import {
+    LegalTextsBoard,
     PlatformFeatures,
     PlatformPauses,
 } from '@/components/admin/platform-pauses';
@@ -145,6 +146,12 @@ function DesignedSection(props: AdminPendingSectionProps) {
                 {props.platform_features !== undefined && (
                     <PlatformFeatures
                         board={props.platform_features}
+                        viewer={props.viewer}
+                    />
+                )}
+                {props.legal_texts !== undefined && (
+                    <LegalTextsBoard
+                        board={props.legal_texts}
                         viewer={props.viewer}
                     />
                 )}

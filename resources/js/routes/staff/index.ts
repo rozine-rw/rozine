@@ -22,6 +22,7 @@ import ledger from './ledger'
 import exceptions from './exceptions'
 import secondary from './secondary'
 import platform from './platform'
+import legalTexts from './legal-texts'
 import primaryMarket from './primary-market'
 import marketBalance from './market-balance'
 import payments from './payments'
@@ -145,6 +146,7 @@ const staffNamespace = {
     exceptions: Object.assign(exceptions, exceptions),
     secondary: Object.assign(secondary, secondary),
     platform: Object.assign(platform, platform),
+    legalTexts: Object.assign(legalTexts, legalTexts),
     primaryMarket: Object.assign(primaryMarket, primaryMarket),
     marketBalance: Object.assign(marketBalance, marketBalance),
     payments: Object.assign(payments, payments),

@@ -4351,6 +4351,29 @@ const en = {
     'admin.features.col.feature': 'Feature',
     'admin.features.col.change': 'Set to',
     'admin.features.col.changed_at': 'Changed',
+    'admin.legal.title': 'Legal texts',
+    'admin.legal.explain':
+        'A deploy ships new legal texts but does not publish them. Publish each set here once its wording is approved. Your name and reason are recorded, and this works the same on staging and production.',
+    'admin.legal.name.consent':
+        'Terms, Privacy Notice and raise risk disclosures',
+    'admin.legal.name.auditor_terms': 'Audit Partner engagement terms',
+    'admin.legal.kind.terms': 'Terms',
+    'admin.legal.kind.privacy': 'Privacy Notice',
+    'admin.legal.kind.disclosures': 'Raise risk disclosures',
+    'admin.legal.kind.engagement_terms': 'Engagement terms',
+    'admin.legal.state.pending': 'Ready to publish',
+    'admin.legal.state.live': 'Up to date',
+    'admin.legal.in_release': 'In this release: {versions}',
+    'admin.legal.live': 'Live now: {versions}',
+    'admin.legal.live_none': 'Live now: nothing published yet',
+    'admin.legal.publish': 'Publish',
+    'admin.legal.publish_label': 'Publish {name}',
+    'admin.legal.stage.title': 'Publish {name}?',
+    'admin.legal.stage.body.consent':
+        'Every user is asked to read and accept these versions before they continue: {versions}.',
+    'admin.legal.stage.body.auditor_terms':
+        'Every Audit Partner is asked to accept these terms before their next job: {versions}.',
+    'admin.legal.stage.placeholder': 'Why now, and who approved the wording',
     'admin.permission.accounts.freeze': 'Freeze / suspend',
     'admin.permission_detail.accounts.freeze':
         'Pause an account’s access to either app.',

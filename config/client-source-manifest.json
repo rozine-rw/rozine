@@ -134,6 +134,7 @@
         "resources/js/actions/App/Http/Controllers/StaffInvestorVerificationController.ts",
         "resources/js/actions/App/Http/Controllers/StaffLedgerController.ts",
         "resources/js/actions/App/Http/Controllers/StaffLedgerCorrectionController.ts",
+        "resources/js/actions/App/Http/Controllers/StaffLegalTextController.ts",
         "resources/js/actions/App/Http/Controllers/StaffMapPerksController.ts",
         "resources/js/actions/App/Http/Controllers/StaffMarketBalanceController.ts",
         "resources/js/actions/App/Http/Controllers/StaffMessagingController.ts",
@@ -434,6 +435,7 @@
         "resources/js/routes/staff/investor-verifications/index.ts",
         "resources/js/routes/staff/investors/index.ts",
         "resources/js/routes/staff/ledger/index.ts",
+        "resources/js/routes/staff/legal-texts/index.ts",
         "resources/js/routes/staff/map-perks/index.ts",
         "resources/js/routes/staff/market-balance/index.ts",
         "resources/js/routes/staff/messaging/index.ts",
@@ -1007,8 +1009,8 @@
         "resources/js/pages/welcome.tsx"
     ],
     "counts": {
-        "totalTrackedSources": 976,
-        "generated": 440,
+        "totalTrackedSources": 978,
+        "generated": 442,
         "declarationOnly": 24,
         "authoredExecutable": 512
     },
