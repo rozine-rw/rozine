@@ -856,7 +856,7 @@ final class EloquentWalletStore implements WalletStore
         return WalletMoney::of((string) DB::table('wallet_withdrawals')->where('wallet_id', $walletId)->where('created_at', '>=', now('Africa/Kigali')->startOfDay()->utc())
             ->whereNotExists(fn ($failed) => $failed->selectRaw('1')->from('wallet_withdrawal_events')
                 ->whereColumn('wallet_withdrawal_events.withdrawal_id', 'wallet_withdrawals.id')->where('wallet_withdrawal_events.state', 'failed'))
-            ->value(DB::raw('coalesce(sum(amount), 0)::text')));
+            ->selectRaw('coalesce(sum(amount), 0)::text AS withdrawn')->value('withdrawn'));
     }
 
     /** Whether a staff freeze (#812) or any current case's recorded scope covers withdrawals. The 11.4 hold always does. */

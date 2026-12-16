@@ -252,7 +252,7 @@ final class EloquentBusinessWithdrawals implements BusinessWithdrawals
         return WalletMoney::of((string) DB::table('business_withdrawals')->where('wallet_id', $walletId)->where('created_at', '>=', now('Africa/Kigali')->startOfDay()->utc())
             ->whereNotExists(fn ($failed) => $failed->selectRaw('1')->from('business_withdrawal_events')
                 ->whereColumn('business_withdrawal_events.withdrawal_id', 'business_withdrawals.id')->where('business_withdrawal_events.state', 'failed'))
-            ->value(DB::raw('coalesce(sum(amount), 0)::text')));
+            ->selectRaw('coalesce(sum(amount), 0)::text AS withdrawn')->value('withdrawn'));
     }
 
     /** The Business wallet, created on first use, locked for the rest of the transaction. */
