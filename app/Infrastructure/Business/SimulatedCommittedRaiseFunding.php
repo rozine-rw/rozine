@@ -41,7 +41,7 @@ final readonly class SimulatedCommittedRaiseFunding implements SimulatedRaiseFun
         if ($limit < 1 || ! $this->simulation->active()) {
             return $result;
         }
-        $candidates = BusinessCampaign::query()->where('live_at', '<=', now('UTC'))->orderByDesc('id')->get(['id', 'business_id'])
+        $candidates = BusinessCampaign::query()->where('live_at', '<=', now('UTC'))->orderByDesc('id')->get(['id', 'business_id', 'live_at'])
             ->filter(fn (BusinessCampaign $campaign): bool => $this->simulation->covers($campaign->business_id)
                 && $this->fundings->find($campaign->id) === null)
             ->take($limit);
@@ -61,7 +61,7 @@ final readonly class SimulatedCommittedRaiseFunding implements SimulatedRaiseFun
             $today = now('Africa/Kigali')->toDateString();
             if ($cooling !== []
                 || RepeatRaiseWait::release($this->history->forBusiness($campaign->business_id)['notes'], $campaign->id, $today,
-                    $this->policies->valueAt('max_notes', CarbonImmutable::parse((string) ($campaign->getAttribute('live_at') ?? 'now')))) !== 'release') {
+                    $this->policies->valueAt('max_notes', $campaign->live_at)) !== 'release') {
                 $result['waiting']++;
 
                 continue;
