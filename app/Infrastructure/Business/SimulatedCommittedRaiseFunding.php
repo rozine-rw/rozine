@@ -8,9 +8,9 @@ use App\Application\Business\Contracts\PrimaryCampaignSource;
 use App\Application\Business\Contracts\RepeatRaiseHistory;
 use App\Application\Disbursement\Contracts\SimulatedRaiseFunding;
 use App\Application\Environment\UatMoneySimulation;
+use App\Application\Operations\Contracts\PolicySettings;
 use App\Application\Primary\Contracts\CampaignFundingEvidence;
 use App\Application\Primary\Contracts\PrimaryFunding;
-use App\Application\Primary\Contracts\PrimaryReservations;
 use App\Domain\Business\RepeatRaiseWait;
 use App\Domain\Operations\CommandRejection;
 use App\Domain\Wallet\WalletViolation;
@@ -33,7 +33,7 @@ final readonly class SimulatedCommittedRaiseFunding implements SimulatedRaiseFun
     public const string POLICY_VERSION = 'uat-simulation-v1';
 
     public function __construct(private UatMoneySimulation $simulation, private PrimaryFunding $funding,
-        private CampaignFundingEvidence $fundings, private PrimaryCampaignSource $campaigns, private RepeatRaiseHistory $history) {}
+        private CampaignFundingEvidence $fundings, private PrimaryCampaignSource $campaigns, private RepeatRaiseHistory $history, private PolicySettings $policies) {}
 
     public function fundCommitted(int $limit): array
     {
@@ -47,13 +47,19 @@ final readonly class SimulatedCommittedRaiseFunding implements SimulatedRaiseFun
             ->take($limit);
         foreach ($candidates as $campaign) {
             // A purchase that used standby counts its cooling-off from when the standby was placed (INV-R11).
-            $newest = DB::table('primary_commitments')->join('primary_reservations', 'primary_reservations.id', '=', 'primary_commitments.primary_reservation_id')
+            // Each commitment keeps the cooling-off in force when it started, so every one is checked, not only the newest.
+            $starts = DB::table('primary_commitments')->join('primary_reservations', 'primary_reservations.id', '=', 'primary_commitments.primary_reservation_id')
                 ->leftJoin('automatic_standby_events', 'automatic_standby_events.primary_reservation_id', '=', 'primary_reservations.id')
                 ->leftJoin('automatic_standby', 'automatic_standby.id', '=', 'automatic_standby_events.standby_id')
                 ->where('primary_reservations.business_campaign_id', $campaign->id)
-                ->max(DB::raw('coalesce(automatic_standby.placed_at, primary_commitments.confirmed_at)'));
+                ->pluck(DB::raw('coalesce(automatic_standby.placed_at, primary_commitments.confirmed_at) as started_at'))->all();
+            $cooling = array_filter($starts, function (mixed $start): bool {
+                $from = CarbonImmutable::parse((string) $start);
+
+                return $from->addHours($this->policies->valueAt('cooling_off_hours', $from))->isFuture();
+            });
             $today = now('Africa/Kigali')->toDateString();
-            if ((is_string($newest) && CarbonImmutable::parse($newest)->addHours(PrimaryReservations::COOLING_OFF_HOURS)->isFuture())
+            if ($cooling !== []
                 || RepeatRaiseWait::release($this->history->forBusiness($campaign->business_id)['notes'], $campaign->id, $today) !== 'release') {
                 $result['waiting']++;
 

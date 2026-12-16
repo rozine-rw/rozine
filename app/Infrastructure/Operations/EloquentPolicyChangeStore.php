@@ -189,7 +189,8 @@ final class EloquentPolicyChangeStore implements PolicyChangeStore
 
         return ['complaint_acknowledge' => $complaints, 'complaint_resolve' => $complaints, 'resale_listing_days' => $listings,
             'cpa_weekly_limit' => DB::table('auditor_profiles')->count(), 'platform_fee' => $disbursed, 'cpa_share' => $disbursed, 'resale_fee' => $listings,
-            'raise_days' => DB::table('business_campaigns')->where('expires_at', '>', now())->count()];
+            'raise_days' => DB::table('business_campaigns')->where('expires_at', '>', now())->count(),
+            'cooling_off_hours' => DB::table('business_campaigns')->where('live_at', '<=', now())->where('expires_at', '>', now())->count()];
     }
 
     /**
