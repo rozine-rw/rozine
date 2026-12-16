@@ -89,7 +89,7 @@ final readonly class BrowseNotes
     /**
      * The note's holder register: one `held` row per holder with what they hold at `$now`, then every
      * recorded change, oldest first. Amounts are whole RWF; a held row's amount is the principal its
-     * units still hold, after the note's principal repaid so far.
+     * holder is still owed, after the principal paid to them so far.
      *
      * @return list<RegisterRow>
      */
@@ -108,14 +108,18 @@ final readonly class BrowseNotes
         }
         arsort($held);
         $names = $this->dashboard->partyNames(array_values(array_unique([...array_map('strval', array_keys($held)), ...array_column($events, 'party_id')])));
-        // A held row shows the principal still owed (QA #1148): the note's repaid principal is shared over its
-        // issued units, so a note repaid in full has no holder left holding principal and lists no held rows.
-        $issued = array_sum(array_map(fn (array $event): int => (int) $event['units'], array_filter($events, fn (array $event): bool => $event['event'] === 'issued')));
-        $repaid = array_sum(array_map(fn (array $event): int => (int) $event['principal'], array_filter($events, fn (array $event): bool => $event['event'] === 'repaid')));
+        // A held row shows the principal its holder is still owed (QA #1148): their units at the minimum amount, less
+        // the principal actually paid to them on this note, so the held rows add up to what is outstanding.
+        $repaid = [];
+        foreach ($events as $event) {
+            if ($event['event'] === 'repaid') {
+                $repaid[$event['party_id']] = ($repaid[$event['party_id']] ?? 0) + (int) $event['principal'];
+            }
+        }
         $rows = [];
         foreach ($held as $party => $units) {
             $party = (string) $party;
-            $outstanding = $unit === null ? null : $units * (int) $unit - ($issued === 0 ? 0 : intdiv($units * $repaid, $issued));
+            $outstanding = $unit === null ? null : $units * (int) $unit - ($repaid[$party] ?? 0);
             if ($outstanding !== null && $outstanding <= 0) {
                 continue;
             }
