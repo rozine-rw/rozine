@@ -16,7 +16,7 @@ const fr: Catalog = {
     'legal.review.head_title': 'Accepter pour continuer',
     'legal.review.title': 'Veuillez lire et accepter avant de continuer',
     'legal.review.lead':
-        'Nos Conditions générales, notre Avis de confidentialité et nos Avertissements sont nouveaux ou ont changé. Ouvrez chacun d’eux, puis cochez la case pour les accepter. Nous enregistrons la version acceptée et l’heure.',
+        'Nos Conditions générales, notre Politique de confidentialité et nos Avertissements sont nouveaux ou ont changé. Ouvrez chacun d’eux, puis cochez la case pour les accepter. Nous enregistrons la version acceptée et l’heure.',
     'legal.review.submit': 'Accepter et continuer',
     'legal.review.processing': 'Enregistrement…',
     'legal.consent.legend': 'Conditions, confidentialité et avertissements',
