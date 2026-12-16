@@ -15,7 +15,7 @@ use Illuminate\Support\Str;
  */
 final class PublishedAuditEngagementTerms
 {
-    public const string VERSION = 'auditor-terms-2026-11-30';
+    public const string VERSION = 'auditor-terms-2026-12-16';
 
     /** @var array<string, array{title: string, file: string}> */
     private const array DOCUMENTS = [

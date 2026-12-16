@@ -20,9 +20,9 @@ enum LegalDocument: string
     public function version(): string
     {
         return match ($this) {
-            self::Terms => 'terms-2026-11-30',
+            self::Terms => 'terms-2026-12-16',
             self::Privacy => 'privacy-2026-11-23',
-            self::Disclaimers => 'disclaimers-2026-11-30-r2',
+            self::Disclaimers => 'disclaimers-2026-12-16',
         };
     }
 

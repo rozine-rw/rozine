@@ -20,7 +20,7 @@ it('replaces a seeded test release with the real Terms, Privacy Notice and raise
     $release = app(ConsentCatalog::class)->withCurrent(fn (?array $current): ?array => $current);
     $documents = array_column($release['documents'], null, 'kind');
     expect($release['synthetic'])->toBeFalse()
-        ->and($documents['terms']['version'])->toBe('terms-2026-11-30')
+        ->and($documents['terms']['version'])->toBe('terms-2026-12-16')
         ->and($documents['terms']['body'])->toBe(file_get_contents(resource_path('legal/terms.md')))
         ->and($documents['terms']['summary'][0]['heading'])->toBe('The short version')
         ->and($documents['privacy']['body'])->toBe(file_get_contents(resource_path('legal/privacy.md')))

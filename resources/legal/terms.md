@@ -1,6 +1,6 @@
 # Rozine Terms and Conditions
 
-Version `terms-2026-11-30` · Effective 30 November 2026 · Issued by Rozine Technologies Ltd (TIN 156642791), Kigali, Rwanda
+Version `terms-2026-12-16` · Effective 16 December 2026 · Issued by Rozine Technologies Ltd (TIN 156642791), Kigali, Rwanda
 
 These Terms are the agreement between you and Rozine Technologies Ltd ("Rozine", "we", "us"). They apply to everyone who uses Rozine: investors, businesses, Audit Partners and anyone who opens an account. Please read them with our [Privacy Notice](/privacy) and our [Disclaimers](/disclaimers). When you sign up, you tick a box to agree to each of the three. We record the version you agreed to and the exact time.
 
@@ -28,7 +28,7 @@ Platforms like Rozine must follow clear rules that protect investors and busines
 2. **The platform's own interest.** *The rule: no raising funds for itself, and no holding interests in the businesses it lists.* **How Rozine does it:** Rozine never raises money on its own platform, never lends its own money and never holds a stake or a note in any business on Rozine.
 3. **No guarantees.** *The rule: no guaranteed returns and no guaranteed success of a raise.* **How Rozine does it:** Rozine guarantees neither. A risk warning appears on every listing. If a raise does not reach 100% within 30 days, every investor gets all of their money back.
 4. **No investment advice.** *The rule: the platform must not advise or recommend.* **How Rozine does it:** Rozine gives no advice. Each business carries a rating label, such as Strong, Stable or Distressed, produced by a published formula from facts verified by a Certified Public Accountant (CPA). A label is a description, not a recommendation.
-5. **Terms of the offer.** *The rule: the business sets the terms; the platform may set admission requirements.* **How Rozine does it:** the business chooses how much to ask for, the term (3 to 6 months) and whether to accept the offer. The rate comes from the verified risk and the term: 13% to 16% for the whole term, from a published table. Investors receive the rate less Rozine's 2-point spread. A note is sized so the business's verified cash covers each instalment at least 1.5 times.
+5. **Terms of the offer.** *The rule: the business sets the terms; the platform may set admission requirements.* **How Rozine does it:** the business chooses how much to ask for, the term (3 to 6 months) and whether to accept the offer. The rate comes from the verified risk and the term: 11% to 14% for the whole term, from a published table. Investors receive that same rate: Rozine takes no spread on notes issued from 14 December 2026. A note is sized so the business's verified cash covers each instalment at least 1.5 times.
 6. **Eligible businesses and checks.** *The rule: established small and medium businesses, with checks on the business and its directors.* **How Rozine does it:** Rozine lists Rwandan businesses with verified annual revenue of RWF 30,000,000 or more. Their directors and owners are identified and screened. The rating looks at how long the business has traded, its profit, how steady that profit is, and its size. A Rwandan CPA visits and verifies each business in person before it is listed.
 7. **Disclosure.** *The rule: a full offer document before the offer opens.* **How Rozine does it:** every raise has a Rozine prospectus with CPA-verified financials. The business's official representative signs it, and it is then locked, dated and kept on record. Investors can read it before they invest.
 8. **Withdrawal.** *The rule: a 48-hour cooling-off period.* **How Rozine does it:** every commitment has a 12-hour cooling-off, and an investor can also withdraw it at any time before the raise reaches 100%, for a full refund. Money goes to the business only once every commitment's 12 hours have passed. Rozine has asked the CMA to accept the 12-hour period (Reg. 20(5)).
@@ -65,7 +65,7 @@ Platforms like Rozine must follow clear rules that protect investors and busines
 
 4.6. **Withdrawing a commitment.** The money you commit is set aside in your wallet. You can withdraw a commitment and get all of it back within 12 hours of making it, and at any time before the raise reaches 100%. Once both have passed, your commitment is final. The money goes to the business only when the raise is at 100% and the 12 hours have passed for every commitment in it.
 
-4.7. **Payouts.** On each due date, the instalment is collected from the business. Your share is paid into your wallet in full, with no fee on what you earn. Rozine's 2-point spread is part of the business's instalment and is taken only after investors are paid in full.
+4.7. **Payouts.** On each due date, the instalment is collected from the business. Your share is paid into your wallet in full, with no fee on what you earn. On notes issued before 14 December 2026, Rozine's 2-point spread is part of the business's instalment and is taken only after investors are paid in full. Notes issued from 14 December 2026 carry no spread.
 
 4.8. **Late payment and default.** If a business pays late, a late charge of 5% of the unpaid amount is added on the due date, on day 7 and on day 30, up to 15% of the instalment. Every franc of late charges collected goes to the note's holders. Rozine takes none of it. If the arrears are not cleared by day 31, the note is in default and legal recovery starts. Everything recovered goes to holders in proportion to their units. Late charges and recoveries are paid only when they are actually collected. Rozine does not cover shortfalls.
 
@@ -85,13 +85,13 @@ Platforms like Rozine must follow clear rules that protect investors and busines
 
 5.2. **Official representative.** One official representative acts for the business for every approval, acceptance and dispute. The person who signs up for the business confirms that they can bind it. A second signatory is never required on Rozine.
 
-5.3. **Your offer.** Rozine's engine works out the rating, the amount and the return from a published formula and the verified figures. No staff member can change the result or override a failed check. The rate is 13% to 16% for the whole term, from your rating and term in a published table. The amount is the lowest of what you asked for, what your verified cash can carry at a coverage of 1.5 times each instalment, 35% of your verified annual revenue and RWF 100,000,000, in multiples of RWF 5,000. If your coverage for the amount you asked for is below 1.5, you are offered the amount that keeps it at 1.5. You choose the term (3 to 6 months) and whether to accept.
+5.3. **Your offer.** Rozine's engine works out the rating, the amount and the return from a published formula and the verified figures. No staff member can change the result or override a failed check. The rate is 11% to 14% for the whole term, from your rating and term in a published table, and your investors earn that same rate. The amount is the lowest of what you asked for, what your verified cash can carry at a coverage of 1.5 times each instalment, 35% of your verified annual revenue and RWF 100,000,000, in multiples of RWF 5,000. If your coverage for the amount you asked for is below 1.5, you are offered the amount that keeps it at 1.5. You choose the term (3 to 6 months) and whether to accept.
 
 5.4. **Prospectus.** Before your raise opens, your official representative signs the prospectus. It is then locked and shown to investors.
 
 5.5. **Monthly checks.** While a note is outstanding, you share the month's figures about 10 days before each due date, and a CPA verifies them in person. The CPA's sealed report is published to investors before the due date. You can dispute a sealed report within 24 hours; after that it is final. Rozine may also send a CPA for an unannounced visit, and you must give them access.
 
-5.6. **Disbursement.** When your raise reaches 100% and every investor's 12-hour cooling-off has passed, the money is paid to your verified account, less the 2% platform fee.
+5.6. **Disbursement.** When your raise reaches 100% and every investor's 12-hour cooling-off has passed, the money is paid to your verified account, less the platform fee shown on your offer (2% of the principal today). While Rozine is in the CMA sandbox test, no platform fee is taken.
 
 5.7. **Repayment.** You repay the principal plus the fixed return in equal monthly instalments. Each instalment is collected from your Rozine wallet on its due date, and we remind you to fund the wallet beforehand. If your wallet is short, what is there is collected and the rest becomes overdue; money that arrives later is collected straight away. You may repay the whole balance early, but the return owed does not reduce.
 
@@ -119,15 +119,15 @@ Rozine earns only these fees. Each one is shown in RWF before you confirm.
 
 | Who pays | Fee | When |
 |---|---|---|
-| Business | 2% of the principal raised | Taken from the money paid out when the raise reaches 100% |
-| Business, through the rate | Rozine's spread: 2 points of the rate, the same for every rating | Inside each instalment, after investors are paid in full |
+| Business | Platform fee: 2% of the principal raised. None while Rozine is in the CMA sandbox test | Taken from the money paid out when the raise reaches 100% |
+| Business, through the rate | No spread on notes issued from 14 December 2026. Notes issued before then keep Rozine's 2-point spread | Inside each instalment of those earlier notes, after investors are paid in full |
 | Business | No application fee | While Rozine is in the sandbox |
 | Investor | No fee to invest and no fee on what you earn | Never |
-| Seller on resale | 2% of the sale price | At settlement |
+| Seller on resale | 2% of the sale price. Resale is closed while Rozine is in the CMA sandbox test | At settlement |
 | Buyer on resale | Nothing | |
 | Anyone withdrawing | No Rozine fee; your provider's charge only | At withdrawal |
 
-Rozine takes no share of late charges and nothing from a default. If a business misses an instalment, investors are paid before Rozine takes any spread. If a raise does not fill, nobody pays a fee.
+Rozine takes no share of late charges and nothing from a default. On a note that still carries a spread, investors are paid before Rozine takes any of it. If a raise does not fill, nobody pays a fee. A fee changes only by a published decision approved by both of Rozine's founders; a change applies only to what happens after it and never alters a note already issued.
 
 ## 9. If something goes wrong
 
