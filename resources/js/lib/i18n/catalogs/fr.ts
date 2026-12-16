@@ -21,8 +21,11 @@ const fr: Catalog = {
     'legal.review.processing': 'Enregistrement…',
     'legal.consent.legend': 'Conditions, confidentialité et avertissements',
     'legal.consent.terms_before': 'J’ai lu et j’accepte les',
-    'legal.consent.privacy_before': 'J’ai lu et j’accepte le',
+    'legal.consent.privacy_before': 'J’ai lu et j’accepte la',
     'legal.consent.disclaimers_before': 'J’ai lu et je comprends les',
+    'legal.consent.terms_title': 'Conditions générales',
+    'legal.consent.privacy_title': 'Politique de confidentialité',
+    'legal.consent.disclaimers_title': 'Avertissements',
     'legal.risk_warning':
         'Investir comporte des risques, y compris la perte du capital. Les rendements ne sont pas garantis, et Rozine ne garantit pas le remboursement.',
     'legal.risk_warning_link': 'Lire les avertissements',
@@ -7642,8 +7645,8 @@ const fr: Catalog = {
     'investor.lot.resell': 'Revendre sur le marché',
     'investor.portfolio.bought.title': 'Achetées sur le marché',
     'investor.portfolio.bought.line': {
-        one: '{count} unité à {price} · achetée le {date}',
-        other: '{count} unités à {price} chacune · achetées le {date}',
+        one: '{count} × montant minimum à {price} · acheté le {date}',
+        other: '{count} × montant minimum à {price} chacun · acheté le {date}',
     },
     'investor.portfolio.see_all': 'Voir les {count} autres ›',
     'investor.portfolio.empty.active.title': "Aucun avoir pour l'instant",
@@ -7695,6 +7698,14 @@ const fr: Catalog = {
     'investor.holding.latest_report': 'Dernier rapport',
     'investor.holding.latest_report_month': 'Rapport de {month}',
     'investor.holding.on_watch': 'Sous surveillance · en cours d’examen',
+    'investor.monthly.summary.verified':
+        'Vérifié · les chiffres correspondent aux relevés',
+    'investor.monthly.summary.difference':
+        "À surveiller · l'Audit Partner a relevé un écart",
+    'investor.monthly.summary.suspended':
+        "À surveiller · activité suspendue lors de l'audit",
+    'investor.monthly.summary.restricted':
+        "À surveiller · activité restreinte lors de l'audit",
     'investor.holding.on_plan': 'Conforme au plan',
     'investor.holding.invested': 'INVESTI',
     'investor.holding.expected_profit': 'PROFIT ATTENDU',

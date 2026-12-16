@@ -261,7 +261,7 @@ describe('Portfolio', () => {
         });
 
         expect(within(section).getByRole('link')).toHaveTextContent(
-            /Kivu Harvest Ltd2 units at RWF 4,500 each · bought .*RWF 9,000/u,
+            /Kivu Harvest Ltd2 × minimum amount at RWF 4,500 each · bought .*RWF 9,000/u,
         );
         expect(screen.queryByText('Nothing here yet')).not.toBeInTheDocument();
     });

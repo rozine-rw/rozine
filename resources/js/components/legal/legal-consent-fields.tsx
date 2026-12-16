@@ -9,6 +9,13 @@ const BEFORE = {
     disclaimers: 'legal.consent.disclaimers_before',
 } as const;
 
+/** Each document's name in the reader's language; the server's title is English (QA #1147). */
+const TITLE = {
+    terms: 'legal.consent.terms_title',
+    privacy: 'legal.consent.privacy_title',
+    disclaimers: 'legal.consent.disclaimers_title',
+} as const;
+
 /**
  * One required tick box per legal document, each linking to the document it agrees to (opened in
  * a new tab, so the form keeps what was typed). Each sends the digest of the wording behind its
@@ -64,7 +71,7 @@ export function LegalConsentFields({
                                 rel="noopener"
                                 className="font-medium underline underline-offset-4"
                             >
-                                {document.title}
+                                {t(TITLE[document.key])}
                             </a>
                         </label>
                     </div>
