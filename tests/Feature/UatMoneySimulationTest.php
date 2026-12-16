@@ -593,7 +593,7 @@ it('shows a resale on both sides: the buyer\'s units in Portfolio and both walle
         // A held row is the principal its holder is still owed, net of the principal paid to them (QA #1148).
         ->and(collect($rows('held'))->firstWhere('holder', $buyer->name)['amount_rwf'])->toBe((string) (2 * $unit - (int) $lotPayout->principal))
         ->and(array_sum(array_map(intval(...), array_column($rows('held'), 'amount_rwf'))))->toBe((int) DB::table('primary_holdings')
-            ->where('business_campaign_id', $note['campaign'])->sum('principal') - (int) DB::table('servicing_payouts')->where('note_id', strtolower($note['campaign']))->sum('principal'))
+        ->where('business_campaign_id', $note['campaign'])->sum('principal') - (int) DB::table('servicing_payouts')->where('note_id', strtolower($note['campaign']))->sum('principal'))
         ->and($rows('issued'))->toHaveCount(count($schedule->holdings))
         ->and(collect($rows('issued'))->firstWhere('reference', strtoupper($holding->holdingId)))->toMatchArray(['holder' => $seller->name, 'units' => (string) $holding->units,
             'principal_rwf' => $holding->principal, 'amount_rwf' => $holding->principal, 'reference' => strtoupper($holding->holdingId)])
