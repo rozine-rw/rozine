@@ -3649,7 +3649,8 @@ Files present in `database/migrations`. Which of these have run is per-environme
 | 2026_12_14_090000_allow_founder_platform_fee_rates.php |
 | 2026_12_14_200000_allow_founder_raise_length.php |
 | 2026_12_15_090000_allow_founder_smallest_note.php |
-| 2026_12_16_120000_create_legal_text_versions.php |
+| 2026_12_16_120000_allow_founder_business_fees.php |
+| 2026_12_16_150000_create_legal_text_versions.php |
 
 ## Routes
 

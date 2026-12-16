@@ -26,10 +26,12 @@ use App\Application\Operations\Contracts\CanonicalJson;
 use App\Application\Operations\Contracts\ChangeFeed;
 use App\Application\Operations\Contracts\OperationJournal;
 use App\Application\Operations\Contracts\PlatformFeatures;
+use App\Application\Operations\Contracts\PolicySettings;
 use App\Domain\Business\ApplicationAcceptance;
 use App\Domain\Business\ApplicationDraft;
 use App\Domain\Business\ApplicationEvidence;
 use App\Domain\Business\RepeatRaiseWait;
+use App\Domain\Disbursement\PlatformFee;
 use App\Domain\Identity\ConsentDocuments;
 use App\Domain\Identity\IdentityViolation;
 use App\Domain\Operations\ChangeScope;
@@ -88,6 +90,8 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
         'DSCR_BELOW_CUTOFF' => 'Your verified cash flow does not cover the repayments on this amount. Try a smaller amount or a longer term.',
         'CAPACITY_BELOW_MINIMUM' => 'The available borrowing capacity is below the minimum offer.',
         'EXPOSURE_LIMIT' => 'The available borrowing capacity is below the minimum offer.',
+        'REVENUE_BELOW_MINIMUM' => 'Your verified revenue over the last twelve months is below the minimum Rozine needs for an offer.',
+        'RATING_BELOW_MINIMUM' => 'Your rating is below the lowest rating that may raise on Rozine.',
     ];
 
     public function __construct(
@@ -117,6 +121,7 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
         private AccountFreezes $freezes,
         private RepeatRaiseHistory $repeatHistory,
         private PlatformFeatures $features,
+        private PolicySettings $policies,
     ) {}
 
     /**
@@ -890,7 +895,7 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
      *                             A Business with a note repaid in full raises at most 1.5 times its last one (REP-R05); the key is
      *                             left out otherwise, so a first raise's replay record is unchanged.
      * @param  list<array{id: string, principal: string}>  $commitments
-     * @param  array{target_coverage?: string, min_principal?: int, max_principal?: int, revenue_cap_percent?: int, first_issue_months?: int, repeat_issue_months?: int, rate_strong_bps?: int, rate_stable_bps?: int, rate_distressed_bps?: int, rate_month_step_bps?: int, min_term_months?: int, max_term_months?: int}|null  $policy  a kept quote's policy values to size under (an empty list for a quote made before they were kept); null for the values in force
+     * @param  array{target_coverage?: string, min_principal?: int, max_principal?: int, revenue_cap_percent?: int, first_issue_months?: int, repeat_issue_months?: int, rate_strong_bps?: int, rate_stable_bps?: int, rate_distressed_bps?: int, rate_month_step_bps?: int, min_term_months?: int, max_term_months?: int, min_revenue?: int, min_rating?: int}|null  $policy  a kept quote's policy values to size under (an empty list for a quote made before they were kept); null for the values in force
      * @return array<string, mixed>
      */
     private function calculate(string $businessId, string $requestedPrincipal, int $tenorMonths, ?array $verification, ?array $credit, ?string $acceptedPrincipal, array $window, array $commitments, ?array $policy = null): array
@@ -1119,10 +1124,23 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
             'reason_codes' => $result['capacity']['reason_codes'],
             'repeat_growth_limit' => $growthLimit,
             'investor_rate_pct' => $result['pricing']['investor_percent'] ?? null,
-            ...QuoteReturnSplit::of($offer['principal']['amount'], $offer['contractual_return']['amount'], $result['pricing']['investor_percent'] ?? null),
+            ...QuoteReturnSplit::of($offer['principal']['amount'], $offer['contractual_return']['amount'], $result['pricing']['investor_percent'] ?? null,
+                $this->feeVersion()),
             'rate_basis' => ['band' => strtolower($result['scorecard']['band']), 'label' => strtolower($result['pricing']['label'] ?? $result['scorecard']['band']),
                 'floor_pct' => $table->minimumPercent(), 'cap_pct' => $table->maximumPercent(),
                 'spread_pct' => $result['pricing']['spread_percent'] ?? null]];
+    }
+
+    /**
+     * The fees a raise funded now would be disbursed under, so the payout a quote shows is the one
+     * the business would receive: the founders' platform fee, Audit Partner share, listing and
+     * application fees, or none while staff keep the platform fee switched off for the CMA sandbox.
+     */
+    private function feeVersion(): string
+    {
+        return $this->features->enabled(PlatformFeature::PlatformFee)
+            ? PlatformFee::version($this->policies->value('platform_fee'), $this->policies->value('cpa_share'), $this->policies->value('listing_fee'),
+                $this->policies->value('application_fee')) : PlatformFee::WAIVED_VERSION;
     }
 
     /**
@@ -1149,7 +1167,7 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
     /**
      * @param  Verification|null  $verification
      * @param  CreditSnapshot|null  $credit
-     * @param  array{target_coverage?: string, min_principal?: int, max_principal?: int, revenue_cap_percent?: int, first_issue_months?: int, repeat_issue_months?: int, rate_strong_bps?: int, rate_stable_bps?: int, rate_distressed_bps?: int, rate_month_step_bps?: int, min_term_months?: int, max_term_months?: int}|null  $keptPolicy  the policy a kept quote was sized under; the one in force when null
+     * @param  array{target_coverage?: string, min_principal?: int, max_principal?: int, revenue_cap_percent?: int, first_issue_months?: int, repeat_issue_months?: int, rate_strong_bps?: int, rate_stable_bps?: int, rate_distressed_bps?: int, rate_month_step_bps?: int, min_term_months?: int, max_term_months?: int, min_revenue?: int, min_rating?: int}|null  $keptPolicy  the policy a kept quote was sized under; the one in force when null
      * @return Selection
      */
     private function observationWindow(?array $verification, ?array $credit, DateTimeImmutable $instant, ?array $keptPolicy = null): array
@@ -1166,7 +1184,7 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
      * The policy values a kept quote recorded, read back with their types; none for a quote made before
      * they were recorded.
      *
-     * @return array{target_coverage?: string, min_principal?: int, max_principal?: int, revenue_cap_percent?: int, first_issue_months?: int, repeat_issue_months?: int, rate_strong_bps?: int, rate_stable_bps?: int, rate_distressed_bps?: int, rate_month_step_bps?: int, min_term_months?: int, max_term_months?: int}
+     * @return array{target_coverage?: string, min_principal?: int, max_principal?: int, revenue_cap_percent?: int, first_issue_months?: int, repeat_issue_months?: int, rate_strong_bps?: int, rate_stable_bps?: int, rate_distressed_bps?: int, rate_month_step_bps?: int, min_term_months?: int, max_term_months?: int, min_revenue?: int, min_rating?: int}
      */
     private static function keptPolicy(mixed $policy): array
     {
@@ -1190,7 +1208,7 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
         if (isset($policy['repeat_issue_months']) && is_int($policy['repeat_issue_months'])) {
             $kept['repeat_issue_months'] = $policy['repeat_issue_months'];
         }
-        foreach (['rate_strong_bps', 'rate_stable_bps', 'rate_distressed_bps', 'rate_month_step_bps', 'min_term_months', 'max_term_months'] as $rate) {
+        foreach (['rate_strong_bps', 'rate_stable_bps', 'rate_distressed_bps', 'rate_month_step_bps', 'min_term_months', 'max_term_months', 'min_revenue', 'min_rating'] as $rate) {
             if (isset($policy[$rate]) && is_int($policy[$rate])) {
                 $kept[$rate] = $policy[$rate];
             }
@@ -1234,7 +1252,7 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
         $history = $this->repeatHistory->forBusiness($businessId);
 
         return RepeatRaiseWait::judge($history['notes'], $history['failed_raises'], now('Africa/Kigali')->toDateString(),
-            $this->features->enabled(PlatformFeature::FinalMonthRaise));
+            $this->features->enabled(PlatformFeature::FinalMonthRaise), $this->policies->value('max_notes'));
     }
 
     private function assertNoPendingApplication(string $businessId, ?string $exceptApplicationId, int $revision): void

@@ -31,10 +31,13 @@ final class RepeatRaiseWait
      * @param  list<Note>  $notes  every issued note, `paid_on` keyed by instalment index (1-based)
      * @param  list<string>  $failedRaises  the Kigali day each failed raise closed
      * @param  bool  $finalMonthRaise  whether a note repaid on time lets a new raise start in its final month
+     * @param  int  $maxNotes  how many notes may run at once (the founders' `max_notes`, 1 under REP-R03)
      * @return Wait|null null when a new raise may start today
      */
-    public static function judge(array $notes, array $failedRaises, string $today, bool $finalMonthRaise = true): ?array
+    public static function judge(array $notes, array $failedRaises, string $today, bool $finalMonthRaise = true, int $maxNotes = 1): ?array
     {
+        /** @var list<Wait> $blocking */
+        $blocking = [];
         $lastRepaidOn = null;
         $lastRepaidLate = false;
         foreach ($notes as $note) {
@@ -53,12 +56,14 @@ final class RepeatRaiseWait
             }
             if (! $repaid) {
                 if (! $finalMonthRaise) {
-                    return ['reason' => 'REPEAT_NOTE_OUTSTANDING', 'until' => null];
+                    $blocking[] = ['reason' => 'REPEAT_NOTE_OUTSTANDING', 'until' => null];
+
+                    continue;
                 }
                 $final = $dueDates[count($dueDates) - 1];
                 $finalMonthFrom = CarbonImmutable::parse($final)->subMonthNoOverflow()->toDateString();
                 if ($late || $today < $finalMonthFrom) {
-                    return ['reason' => 'REPEAT_NOTE_OUTSTANDING', 'until' => $late ? null : $finalMonthFrom];
+                    $blocking[] = ['reason' => 'REPEAT_NOTE_OUTSTANDING', 'until' => $late ? null : $finalMonthFrom];
                 }
 
                 continue;
@@ -67,6 +72,10 @@ final class RepeatRaiseWait
                 $lastRepaidOn = $repaidOn;
                 $lastRepaidLate = $late;
             }
+        }
+        // Notes still running take up the places a Business has; a new raise waits while they fill all of them.
+        if (count($blocking) >= $maxNotes) {
+            return $blocking[0];
         }
         if ($lastRepaidOn !== null && $lastRepaidLate) {
             $until = CarbonImmutable::parse($lastRepaidOn)->addDays(self::LATE_REPAYMENT_DAYS)->toDateString();
@@ -90,17 +99,22 @@ final class RepeatRaiseWait
      * note it has is repaid in full. While another note still runs the money is held; once that note's
      * final instalment is past its due date unpaid, the raise is to be cancelled and refunded (REP-R06).
      *
+     * With more than one note allowed at once (`max_notes`, the value in force when this raise opened),
+     * the money reaches the Business while the other notes running leave it a place.
+     *
      * @param  list<Note>  $notes  every issued note of the Business
      * @return 'release'|'hold'|'cancel'
      */
-    public static function release(array $notes, string $campaignId, string $today): string
+    public static function release(array $notes, string $campaignId, string $today, int $maxNotes = 1): string
     {
+        $running = array_values(array_filter($notes, fn (array $note): bool => $note['campaign_id'] !== $campaignId && $note['due_dates'] !== []
+            && count($note['paid_on']) < count($note['due_dates'])));
+        if (count($running) < $maxNotes) {
+            return 'release';
+        }
         $decision = 'release';
-        foreach ($notes as $note) {
+        foreach ($running as $note) {
             $dueDates = $note['due_dates'];
-            if ($note['campaign_id'] === $campaignId || $dueDates === [] || count($note['paid_on']) >= count($dueDates)) {
-                continue;
-            }
             if ($dueDates[count($dueDates) - 1] < $today) {
                 return 'cancel';
             }

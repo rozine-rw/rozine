@@ -62,7 +62,8 @@ test('the Policies page shows the changeable settings in force, and only founder
     $this->actingAs(policyStaff(['analyst']))->get('/admin/policies')->assertOk()
         ->assertInertia(fn (Assert $page) => $page->component('admin/section')
             ->where('policy_changes.settings.0', fn (Collection $setting): bool => $setting->except('updated_at')->all() === ['key' => 'investor_cap_percent',
-                'tab' => 'investor', 'unit' => 'percent', 'value' => 10, 'min' => 1, 'max' => 100, 'step' => 1, 'revision' => 1, 'impact' => null, 'pending' => null])
+                'tab' => 'investor', 'unit' => 'percent', 'value' => 10, 'min' => 1, 'max' => 100, 'step' => 1,
+                'options' => null, 'zero' => null, 'revision' => 1, 'impact' => null, 'pending' => null])
             ->where('policy_changes.settings.1.value', 25)->where('policy_changes.settings.2.value', 30000000)->where('policy_changes.settings.3.value', 25)
             ->where('policy_changes.propose', null)->where('policy_changes.can_approve', false)->where('policy_changes.approvals_needed', 2)
             ->where('policy_changes.history', []));
@@ -234,7 +235,7 @@ test('once both founders approve, the engine runs on the new value, and the Poli
     $underwriting = app(ApplicationUnderwriting::class);
     expect($underwriting->policy())->toBe(['target_coverage' => '175/100', 'min_principal' => 5000000, 'max_principal' => 100000000, 'revenue_cap_percent' => 30,
         'first_issue_months' => 36, 'repeat_issue_months' => 12, 'rate_strong_bps' => 1100, 'rate_stable_bps' => 1150, 'rate_distressed_bps' => 1250,
-        'rate_month_step_bps' => 50, 'min_term_months' => 3, 'max_term_months' => 6])
+        'rate_month_step_bps' => 50, 'min_term_months' => 3, 'max_term_months' => 6, 'min_revenue' => 30000000, 'min_rating' => 0])
         ->and(app(LoanCapacity::class)->minimumPrincipal())->toBe(5000000)
         ->and(app(AccreditationProfile::class)->empty()['max_jobs_per_week'])->toBe(6)
         ->and(app(InvestorVerificationCase::class)->save(app(InvestorVerificationCase::class)->empty(), 'draft', 'personal',
@@ -268,6 +269,37 @@ test('a change whose pair moved since it was proposed is refused at its last app
 
     expect(app(PolicySettings::class)->value('withdrawal_max'))->toBe(2000000)
         ->and(DB::table('policy_changes')->where('id', $waiting)->value('status'))->toBe('pending');
+});
+
+test('a raise paid out after the founders set a listing and an application fee pays both to Rozine, and keeps them after a later change (FEE-R01)', function (): void {
+    twoInvestorRaiseCap(50);
+    applyPolicy($this, 'listing_fee', '100');
+    applyPolicy($this, 'application_fee', '50,000');
+    ['campaign' => $campaign] = PrimaryIssuanceFixture::close('2026-10-09T22:30:00+00:00');
+    $disbursement = Disbursement::query()->where('business_campaign_id', $campaign->campaignId)->sole();
+    $closing = DisbursementClosing::query()->where('disbursement_id', $disbursement->id)->sole();
+    $platform = (int) round((int) $disbursement->amount * 0.02);
+    $fees = $platform + (int) round((int) $disbursement->amount * 0.01) + 50000;
+
+    expect($disbursement->fee_version)->toBe('policy-fee-200-4000-l100-a50000')
+        ->and($disbursement->platform_fee)->toBe((string) $fees)
+        ->and($disbursement->audit_partner_fee)->toBe((string) (int) round($platform * 0.4))
+        ->and($disbursement->payload['platform_fee']['application_fee'])->toBe('50000')
+        ->and(AuditPartnerCredit::query()->sole()->amount)->toBe((string) (int) round($platform * 0.4))
+        ->and(DB::transaction(fn () => app(DisbursementClosingEvidence::class)->find($closing->id))->kind)->toBe('issued');
+
+    applyPolicy($this, 'application_fee', '0');
+    expect((string) PlatformFee::of($disbursement->amount, (string) $disbursement->fee_version)->fee)->toBe($disbursement->platform_fee)
+        ->and(DB::table('disbursements')->where('id', $disbursement->id)->value('fee_version'))->toBe('policy-fee-200-4000-l100-a50000');
+
+    $this->actingAs(policyStaff(['founder']))->get('/admin/policies')->assertInertia(fn (Assert $page) => $page
+        ->where('rules', fn (Collection $rules): bool => $rules->firstWhere('key', 'listing_fee')['value'] === '1%'
+            && $rules->firstWhere('key', 'application_fee')['term'] === 'none')
+        ->where('policy_changes.settings', fn (Collection $settings): bool => $settings->firstWhere('key', 'listing_fee')['impact'] === 1
+            && $settings->firstWhere('key', 'application_fee')['zero'] === 'none'));
+    applyPolicy($this, 'application_fee', '25,000');
+    $this->actingAs(policyStaff(['founder']))->get('/admin/policies')->assertInertia(fn (Assert $page) => $page
+        ->where('rules', fn (Collection $rules): bool => $rules->firstWhere('key', 'application_fee')['value'] === 'RWF 25,000'));
 });
 
 test('a raise paid out after the founders change the fee keeps the rates it was paid out under, and a later change leaves it alone (FEE-R01, FEE-R02)', function (): void {
@@ -397,4 +429,28 @@ test('the review window is a founder-approved setting from 12 hours to a week, a
     $founder = policyStaff(['superadmin', 'founder']);
     $this->actingAs($founder)->post('/admin/policies/changes', proposal('cooling_off_hours', '11'))->assertSessionHasErrors('value');
     $this->actingAs($founder)->post('/admin/policies/changes', proposal('cooling_off_hours', '169'))->assertSessionHasErrors('value');
+});
+
+test('the rows the Policies page listed in words are founder-approved settings too, each read where the engine decides (Erastus, 16 Dec 2026)', function (): void {
+    $this->actingAs(policyStaff(['founder']))->get('/admin/policies')->assertInertia(fn (Assert $page) => $page
+        ->where('policy_changes.settings', fn (Collection $settings): bool => $settings->firstWhere('key', 'min_rating')['unit'] === 'choice'
+            && $settings->firstWhere('key', 'min_rating')['options'] === ['none', 'distressed', 'stable', 'strong']
+            && $settings->firstWhere('key', 'withdrawal_daily_cap')['zero'] === 'none' && $settings->firstWhere('key', 'withdrawal_daily_cap')['impact'] === 0
+            && $settings->firstWhere('key', 'min_revenue')['value'] === 30000000 && $settings->firstWhere('key', 'max_notes')['impact'] === 0
+            && $settings->firstWhere('key', 'min_rating')['impact'] === 0 && $settings->firstWhere('key', 'target_dscr')['options'] === null)
+        ->where('rules', fn (Collection $rules): bool => $rules->firstWhere('key', 'min_revenue')['value'] === 'RWF 30,000,000'
+            && $rules->firstWhere('key', 'min_rating')['term'] === 'none' && $rules->firstWhere('key', 'withdrawal_daily_cap')['term'] === 'none'));
+
+    applyPolicy($this, 'min_rating', '2');
+    applyPolicy($this, 'min_revenue', '0');
+    applyPolicy($this, 'max_notes', '2');
+    applyPolicy($this, 'withdrawal_daily_cap', '500,000');
+
+    expect(app(ApplicationUnderwriting::class)->policy())->toMatchArray(['min_revenue' => 0, 'min_rating' => 2])
+        ->and(app(PolicySettings::class)->value('max_notes'))->toBe(2);
+    $this->actingAs(policyStaff(['founder']))->get('/admin/policies')->assertInertia(fn (Assert $page) => $page
+        ->where('rules', fn (Collection $rules): bool => $rules->firstWhere('key', 'min_revenue')['term'] === 'none'
+            && $rules->firstWhere('key', 'min_rating')['term'] === 'stable' && $rules->firstWhere('key', 'max_notes')['value'] === '2'
+            && $rules->firstWhere('key', 'withdrawal_daily_cap')['value'] === 'RWF 500,000'));
+    $this->actingAs(policyStaff(['superadmin', 'founder']))->post('/admin/policies/changes', proposal('min_rating', '4'))->assertSessionHasErrors('value');
 });

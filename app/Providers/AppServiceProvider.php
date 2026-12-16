@@ -216,7 +216,9 @@ use App\Domain\Identity\InvestorVerificationCase;
 use App\Domain\Identity\RoleApplicationCase;
 use App\Domain\Operations\PlatformFeature;
 use App\Domain\Underwriting\AcceptedExposure;
+use App\Domain\Underwriting\ApplicationUnderwriting;
 use App\Domain\Underwriting\CashFlowEvidence;
+use App\Domain\Underwriting\EngineScorecard;
 use App\Domain\Underwriting\FlatReturnPricing;
 use App\Domain\Underwriting\LoanCapacity;
 use App\Infrastructure\Auditor\EloquentAuditAssignmentStore;
@@ -530,6 +532,9 @@ class AppServiceProvider extends ServiceProvider
             $app->make(PolicySettings::class)->value('rate_strong'), $app->make(PolicySettings::class)->value('rate_stable'),
             $app->make(PolicySettings::class)->value('rate_distressed'), $app->make(PolicySettings::class)->value('rate_month_step'),
             $app->make(PolicySettings::class)->value('min_term'), $app->make(PolicySettings::class)->value('max_term')));
+        $this->app->bind(ApplicationUnderwriting::class, fn ($app): ApplicationUnderwriting => new ApplicationUnderwriting(
+            $app->make(CashFlowEvidence::class), $app->make(EngineScorecard::class), $app->make(FlatReturnPricing::class), $app->make(LoanCapacity::class),
+            $app->make(PolicySettings::class)->value('min_revenue'), $app->make(PolicySettings::class)->value('min_rating')));
         $this->app->bind(InvestorVerificationCase::class, fn ($app): InvestorVerificationCase => new InvestorVerificationCase(
             $app->make(PolicySettings::class)->value('minimum_age')));
         $this->app->bind(AccreditationProfile::class, fn ($app): AccreditationProfile => new AccreditationProfile($app->make(AuditorStanding::class),

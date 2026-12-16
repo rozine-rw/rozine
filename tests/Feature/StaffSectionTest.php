@@ -56,7 +56,7 @@ test('Policies lists the rules the domain enforces under the design tabs, and ot
             'institution_min_commitment' => 'RWF 30,000,000', 'institution_reminder_day' => '25', 'raise_open_percent' => '0%', 'cooling_off_hours' => '12 h', 'resale_listing_days' => '7',
             'resale_reservation_minutes' => '5', 'cpa_weekly_limit' => '4 (from 1 to 20)', 'sandbox_principal' => 'RWF 5,000,000,000', 'min_investment' => 'RWF 5,000', 'risk_statements' => '6'])
         ->and(array_column(array_filter($rules, fn (array $rule): bool => isset($rule['term'])), 'term', 'key'))->toBe([
-            'earnings_fee' => 'none', 'withdrawal_fee' => 'none', 'loss_reserve' => 'none', 'listing_audit' => 'every_deal', 'min_rating' => 'none', 'registration_countries' => 'rwanda',
+            'earnings_fee' => 'none', 'application_fee' => 'none', 'withdrawal_fee' => 'none', 'loss_reserve' => 'none', 'listing_audit' => 'every_deal', 'min_rating' => 'none', 'registration_countries' => 'rwanda',
             'rdb_certificate' => 'required', 'residency' => 'resident_rwanda', 'kyc_investor_id' => 'required',
             'kyc_investor_selfie' => 'required', 'kyc_investor_dob' => 'required', 'kyc_investor_address' => 'not_collected', 'kyc_business_rdb' => 'required', 'kyc_reverify' => 'not_set', 'late_charge' => 'late_schedule', 'miss_grace' => 'late_from_due',
             'default_at' => 'day_31', 'recovery_rate' => 'pro_rata', 'auto_freeze' => 'not_set', 'withdrawal_daily_cap' => 'none', 'cpa_dispatch' => 'district_match'])

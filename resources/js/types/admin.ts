@@ -518,6 +518,12 @@ export type PolicySettingKey =
     | 'institution_reminder_day'
     | 'raise_open_percent'
     | 'cooling_off_hours'
+    | 'min_revenue'
+    | 'min_rating'
+    | 'max_notes'
+    | 'withdrawal_daily_cap'
+    | 'listing_fee'
+    | 'application_fee'
     | 'sandbox_businesses'
     | 'sandbox_investors'
     | 'sandbox_principal'
@@ -584,12 +590,17 @@ export type PolicySetting = {
         | 'hours'
         | 'days'
         | 'minutes'
-        | 'months';
+        | 'months'
+        | 'choice';
     value: number;
     min: number;
     max: number;
     /** A new value must be a whole multiple of this. */
     step: number;
+    /** A `choice` setting's options: its value is the index of one. */
+    options: string[] | null;
+    /** The word a value of 0 reads as (`none`), when 0 means the rule is off. */
+    zero: PolicyTerm | null;
     /** How many records already made keep their value, where the setting's records carry it. */
     impact: number | null;
     revision: number;
@@ -752,7 +763,17 @@ export type PolicyTerm =
     | 'district_match'
     | 'resident_rwanda'
     | 'rwanda'
-    | 'not_collected';
+    | 'not_collected'
+    | 'distressed'
+    | 'stable'
+    | 'strong';
+
+/** A `choice` policy's options, as `admin.policy.option.<key>.<option>` names them. */
+export type PolicyOption =
+    | 'min_rating.none'
+    | 'min_rating.distressed'
+    | 'min_rating.stable'
+    | 'min_rating.strong';
 
 /** One entry in a record's trail: an action taken on it, by whom and when. */
 export type TrailEntry = {

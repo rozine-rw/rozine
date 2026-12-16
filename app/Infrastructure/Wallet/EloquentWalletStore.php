@@ -650,7 +650,8 @@ final class EloquentWalletStore implements WalletStore
                             throw new CommandRejection('WITHDRAWALS_PAUSED', data: $data);
                         }
                         $money = $amount['currency'] === 'RWF' ? WalletMoney::fromInput($amount['amount']) : null;
-                        $error = $money === null ? 'Enter a whole RWF amount of at most 12 digits.' : $terms->boundsError($money, $this->available($wallet->id, self::bucketOf($source)));
+                        $error = $money === null ? 'Enter a whole RWF amount of at most 12 digits.' : $terms->boundsError($money, $this->available($wallet->id, self::bucketOf($source)),
+                            $this->withdrawnToday($wallet->id));
                         if ($money === null || $error !== null) {
                             throw new CommandRejection('VALIDATION_FAILED', 422, fieldErrors: ['amount' => [(string) $error]], data: $data);
                         }
@@ -844,8 +845,24 @@ final class EloquentWalletStore implements WalletStore
      */
     private function withdrawalTerms(): ?WithdrawalTerms
     {
-        return $this->guard->allowed() ? new WithdrawalTerms(WalletMoney::of($this->payouts->charge()),
-            (string) $this->policies->value('withdrawal_min'), (string) $this->policies->value('withdrawal_max')) : null;
+        // One read for the three limits keeps the wallet page's queries flat.
+        return $this->guard->allowed() ? self::terms($this->payouts->charge(), $this->policies->values()) : null;
+    }
+
+    /** @param  array<string, int>  $policy */
+    private static function terms(string $charge, array $policy): WithdrawalTerms
+    {
+        return new WithdrawalTerms(WalletMoney::of($charge), (string) $policy['withdrawal_min'], (string) $policy['withdrawal_max'],
+            (string) $policy['withdrawal_daily_cap']);
+    }
+
+    /** What the wallet has asked to withdraw this Kigali day, failed withdrawals left out, for the daily cap (LED-R04). */
+    private function withdrawnToday(string $walletId): WalletMoney
+    {
+        return WalletMoney::of((string) DB::table('wallet_withdrawals')->where('wallet_id', $walletId)->where('created_at', '>=', now('Africa/Kigali')->startOfDay()->utc())
+            ->whereNotExists(fn ($failed) => $failed->selectRaw('1')->from('wallet_withdrawal_events')
+                ->whereColumn('wallet_withdrawal_events.withdrawal_id', 'wallet_withdrawals.id')->where('wallet_withdrawal_events.state', 'failed'))
+            ->selectRaw('coalesce(sum(amount), 0)::text AS withdrawn')->value('withdrawn'));
     }
 
     /** Whether a staff freeze (#812) or any current case's recorded scope covers withdrawals. The 11.4 hold always does. */
@@ -887,6 +904,11 @@ final class EloquentWalletStore implements WalletStore
             'currency' => 'RWF', 'provider' => $this->payouts->name(), 'actor_user_id' => $userId, 'recorded_at' => $recordedAt->toIso8601String()];
         if ($bucket !== 'investor_available') {
             $payload['source_bucket'] = $bucket;
+        }
+        // The daily cap the founders keep in force, kept with the withdrawal it was checked against.
+        $cap = $terms->dailyCap();
+        if ($cap !== null) {
+            $payload['daily_cap'] = $cap->amount();
         }
         $withdrawal->forceFill(['wallet_id' => $wallet->id, 'party_id' => $wallet->party_id, 'method_id' => $method->id, 'operation_id' => $operationId,
             'request_id' => $payload['request_id'], 'terms_version' => $terms->version(), 'amount' => $payload['amount'],
@@ -1162,7 +1184,7 @@ final class EloquentWalletStore implements WalletStore
         $refusal = match (true) {
             $this->pauses->paused(PlatformSwitch::Withdrawals) => 'WITHDRAWALS_PAUSED',
             ! $hasMethod => 'WITHDRAWAL_METHOD_UNVERIFIED',
-            $terms->boundsError($money, $available) === null => null,
+            $terms->boundsError($money, $available, $wallet === null ? null : $this->withdrawnToday($wallet->id)) === null => null,
             $money->compareTo($available) > 0 && $money->compareTo($terms->maximum()) <= 0 && $money->compareTo($terms->minimum()) >= 0 => 'INSUFFICIENT_AVAILABLE_FUNDS',
             default => 'VALIDATION_FAILED',
         };

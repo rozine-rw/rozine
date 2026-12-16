@@ -410,3 +410,14 @@ it('serves the Business wallet statement only to the Business\'s own mandate hol
     expect(substr_count((string) $this->get(route('api.v1.business.wallet.statement', ['business' => $business, 'format' => 'csv']))->assertOk()->getContent(), "\r\n"))->toBe(2)
         ->and($this->getJson(route('api.v1.business.wallet.show', $business))->assertOk()->json('data.exports.csv.url'))->toBe('/api/v1/business/'.$business.'/wallet/statement.csv');
 });
+
+it('holds a Business to the founders\' daily cap across its withdrawals, and each withdrawal keeps the cap (LED-R04)', function (): void {
+    DB::table('policy_settings')->upsert([['key' => 'withdrawal_daily_cap', 'value' => 150000, 'revision' => 2, 'updated_at' => now()]], ['key'], ['value', 'revision']);
+    $fixture = businessWithdrawalFixture();
+    $first = businessWithdraw($fixture);
+
+    expect($first['status'])->toBe('completed')
+        ->and(BusinessWithdrawal::query()->whereKey((string) $first['data']['withdrawal_id'])->sole()->payload['daily_cap'])->toBe('150000')
+        ->and(businessWithdraw($fixture, '60000')['field_errors'])->toBe(['amount' => ['You can withdraw at most RWF 150,000 a day.']])
+        ->and(businessWithdraw($fixture, '50000')['status'])->toBe('completed');
+});
