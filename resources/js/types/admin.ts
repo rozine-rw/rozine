@@ -163,12 +163,45 @@ export type LegalTextVersion = {
 };
 
 /** Each set's versions in this release of the code and live now, and whether publishing would change anything. */
+/** One saved version of a legal text, newest first in its history (16 Dec 2026). */
+export type LegalTextEntry = {
+    id: string;
+    version: string;
+    body: string;
+    note: string;
+    saved_by: string;
+    saved_at: string;
+    published_at: string | null;
+};
+
+/** A legal text a Super-admin reads and edits on App Control: its newest wording and its versions. */
+export type LegalTextDocument = {
+    key:
+        | 'terms'
+        | 'privacy'
+        | 'disclaimers'
+        | 'master_services'
+        | 'agreed_procedures';
+    title: string;
+    version: string;
+    /** The Markdown wording, the text an edit starts from. */
+    body: string;
+    /** The wording rendered for reading, raw HTML stripped on the server. */
+    html: string;
+    /** False while this newest version waits for its set to be published. */
+    live: boolean;
+    history: LegalTextEntry[];
+    /** Where a Super-admin saves an edit; null for everyone else. */
+    edit: RouteAction | null;
+};
+
 export type LegalTexts = {
     texts: {
         key: LegalTextKey;
         pending: boolean;
         repository: LegalTextVersion[];
         live: LegalTextVersion[];
+        documents: LegalTextDocument[];
     }[];
     action: RouteAction;
 };
@@ -1211,6 +1244,7 @@ export type StaffPermissionKey =
     | 'staff.manage'
     | 'accounts.freeze'
     | 'platform.pause'
+    | 'legal.texts.edit'
     | 'accounts.recover'
     | 'activity.view'
     | 'messaging.broadcast'
