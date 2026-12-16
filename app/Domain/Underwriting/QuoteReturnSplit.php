@@ -34,19 +34,20 @@ final class QuoteReturnSplit
 
     /**
      * What the interest the Business pays splits into (BRS v4.1 UW-R05): Investors earn the rate less Rozine's
-     * 2-point spread, and the spread is the rest. And the 2% platform fee deducted from the payout (FEE-R01), so
-     * the Business sees what it receives. A quote priced before v4.1 has no investor rate and was offered under
+     * 2-point spread, and the spread is the rest. And the fees deducted from the payout under the given fee version
+     * (FEE-R01: 2% under the BRS; the founders' rates and listing and application fees once they set them), so the
+     * Business sees what it receives. A quote priced before v4.1 has no investor rate and was offered under
      * the fee of its own version, so it carries neither the split nor a fee figure.
      *
      * @return array{investor_return: array{currency: 'RWF', amount: string}|null, spread: array{currency: 'RWF', amount: string}|null,
      *     platform_fee: array{currency: 'RWF', amount: string}|null, payout: array{currency: 'RWF', amount: string}|null}
      */
-    public static function of(string $principal, string $interest, ?string $investorPercent): array
+    public static function of(string $principal, string $interest, ?string $investorPercent, string $feeVersion = PlatformFee::VERSION): array
     {
         if ($investorPercent === null) {
             return ['investor_return' => null, 'spread' => null, 'platform_fee' => null, 'payout' => null];
         }
-        $fee = PlatformFee::of($principal)->toArray();
+        $fee = PlatformFee::of($principal, $feeVersion)->toArray();
         $money = fn (string $amount): array => ['currency' => 'RWF', 'amount' => $amount];
         $investor = ExactFinancialValue::floor(ExactFinancialValue::amount($principal)->toBigRational()->multipliedBy(BigRational::of($investorPercent))->dividedBy(100));
 

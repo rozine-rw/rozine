@@ -3346,6 +3346,10 @@ const fr: Catalog = {
         'S’applique aux annonces de revente créées à partir de maintenant. Annonces ouvertes : {count}. Chaque vente qui en découle garde leurs frais.',
     'admin.policy.affects.cooling_off_hours':
         'S’applique aux engagements pris à partir de maintenant. Levées ouvertes : {count}. Chaque engagement garde le délai de réflexion sous lequel il a été pris.',
+    'admin.policy.affects.listing_fee':
+        'S’applique aux levées versées à partir de maintenant, et au versement affiché par chaque nouveau devis. Levées déjà versées : {count}. Chacune garde les frais sous lesquels elle a été versée.',
+    'admin.policy.affects.application_fee':
+        'S’applique aux levées versées à partir de maintenant, et au versement affiché par chaque nouveau devis. Levées déjà versées : {count}. Chacune garde les frais sous lesquels elle a été versée.',
     'admin.policy.option.min_rating.none': 'Aucune · toute notation peut lever',
     'admin.policy.option.min_rating.distressed': 'En difficulté ou mieux',
     'admin.policy.option.min_rating.stable': 'Stable ou mieux',
@@ -3634,7 +3638,7 @@ const fr: Catalog = {
     'admin.policy.earnings_fee':
         'Frais sur les gains des investisseurs · supprimés',
     'admin.policy.cpa_earnings_share': "Part du CPA sur l'écart · historique",
-    'admin.policy.application_fee': 'Frais de dossier · bac à sable',
+    'admin.policy.application_fee': 'Frais de dossier',
     'admin.policy.withdrawal_fee': 'Frais de retrait',
     'admin.policy.loss_reserve': 'Réserve pour pertes',
     'admin.policy.min_rating': 'Note minimale pour lever',
@@ -3685,11 +3689,11 @@ const fr: Catalog = {
     'admin.policy.hint.resale_fee':
         "Facturés au vendeur quand un billet de trésorerie est revendu avant l'échéance.",
     'admin.policy.hint.listing_fee':
-        "Facturés à l'entreprise pour publier une levée.",
+        'Part de la levée que Rozine prélève au versement, en plus des frais de plateforme. Tout revient à Rozine. 0 selon le BRS (FEE-R01).',
     'admin.policy.hint.repayment_fee':
         'Facturés sur chaque remboursement mensuel.',
     'admin.policy.hint.application_fee':
-        'Facturés pour une demande pendant la phase sandbox.',
+        'Montant fixe que Rozine prélève sur une levée au versement : une entreprise refusée ou jamais financée ne paie rien. 0 signifie aucun.',
     'admin.policy.hint.withdrawal_fee':
         'Appliqués aux retraits du portefeuille.',
     'admin.policy.hint.loss_reserve':

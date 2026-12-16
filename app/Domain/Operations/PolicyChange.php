@@ -94,6 +94,8 @@ final class PolicyChange
         'platform_fee' => ['tab' => 'fees', 'unit' => 'bps', 'min' => 10, 'max' => 1000, 'default' => 200],
         'cpa_share' => ['tab' => 'fees', 'unit' => 'bps', 'min' => 100, 'max' => 9000, 'default' => 4000],
         'resale_fee' => ['tab' => 'fees', 'unit' => 'bps', 'min' => 0, 'max' => 1000, 'default' => 200],
+        'listing_fee' => ['tab' => 'fees', 'unit' => 'bps', 'min' => 0, 'max' => 1000, 'default' => 0],
+        'application_fee' => ['tab' => 'fees', 'unit' => 'rwf', 'min' => 0, 'max' => 500000, 'default' => 0, 'zero' => 'none'],
         'raise_days' => ['tab' => 'limits', 'unit' => 'days', 'min' => 7, 'max' => 90, 'default' => 30],
         'first_issue_months' => ['tab' => 'business', 'unit' => 'months', 'min' => 12, 'max' => 60, 'default' => 36],
         'repeat_issue_months' => ['tab' => 'business', 'unit' => 'months', 'min' => 12, 'max' => 36, 'default' => 12],

@@ -3204,6 +3204,10 @@ const en = {
         'Applies to resale listings made from now on. Open listings now: {count}. Every sale from them keeps their fee.',
     'admin.policy.affects.cooling_off_hours':
         'Applies to commitments made from now on. Raises open now: {count}. Each commitment keeps the review window it was made under.',
+    'admin.policy.affects.listing_fee':
+        'Applies to raises paid out from now on, and the payout each new quote shows. Raises paid out so far: {count}. Each keeps the fees it was paid out under.',
+    'admin.policy.affects.application_fee':
+        'Applies to raises paid out from now on, and the payout each new quote shows. Raises paid out so far: {count}. Each keeps the fees it was paid out under.',
     'admin.policy.option.min_rating.none': 'None · every rating may raise',
     'admin.policy.option.min_rating.distressed': 'Distressed or better',
     'admin.policy.option.min_rating.stable': 'Stable or better',
@@ -3485,7 +3489,7 @@ const en = {
     'admin.policy.resale_fee': 'Resale fee · seller',
     'admin.policy.earnings_fee': 'Investor earnings fee · removed',
     'admin.policy.cpa_earnings_share': 'CPA share of the spread · legacy',
-    'admin.policy.application_fee': 'Application fee · sandbox',
+    'admin.policy.application_fee': 'Application fee',
     'admin.policy.withdrawal_fee': 'Withdrawal fee',
     'admin.policy.loss_reserve': 'Loss reserve',
     'admin.policy.min_rating': 'Minimum rating to raise',
@@ -3530,10 +3534,11 @@ const en = {
         'Legacy: applies only to commercial papers priced before 14 Dec 2026, which still carry the 2-point spread. New papers carry no spread, so there is nothing to change.',
     'admin.policy.hint.resale_fee':
         'Charged to the seller when a commercial paper is resold before maturity.',
-    'admin.policy.hint.listing_fee': 'Charged to a business to list a raise.',
+    'admin.policy.hint.listing_fee':
+        'Share of the raise Rozine takes when it is paid out, on top of the platform fee. All of it is Rozine’s. 0 under the BRS (FEE-R01).',
     'admin.policy.hint.repayment_fee': 'Charged on each monthly repayment.',
     'admin.policy.hint.application_fee':
-        'Charged to apply while Rozine runs in the sandbox.',
+        'Flat amount Rozine takes from a raise when it is paid out, so a business that is refused or never funded pays nothing. 0 means none.',
     'admin.policy.hint.withdrawal_fee': 'Applied to wallet withdrawals.',
     'admin.policy.hint.loss_reserve':
         'Share of fees set aside against defaults.',

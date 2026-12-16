@@ -270,6 +270,37 @@ test('a change whose pair moved since it was proposed is refused at its last app
         ->and(DB::table('policy_changes')->where('id', $waiting)->value('status'))->toBe('pending');
 });
 
+test('a raise paid out after the founders set a listing and an application fee pays both to Rozine, and keeps them after a later change (FEE-R01)', function (): void {
+    twoInvestorRaiseCap(50);
+    applyPolicy($this, 'listing_fee', '100');
+    applyPolicy($this, 'application_fee', '50,000');
+    ['campaign' => $campaign] = PrimaryIssuanceFixture::close('2026-10-09T22:30:00+00:00');
+    $disbursement = Disbursement::query()->where('business_campaign_id', $campaign->campaignId)->sole();
+    $closing = DisbursementClosing::query()->where('disbursement_id', $disbursement->id)->sole();
+    $platform = (int) round((int) $disbursement->amount * 0.02);
+    $fees = $platform + (int) round((int) $disbursement->amount * 0.01) + 50000;
+
+    expect($disbursement->fee_version)->toBe('policy-fee-200-4000-l100-a50000')
+        ->and($disbursement->platform_fee)->toBe((string) $fees)
+        ->and($disbursement->audit_partner_fee)->toBe((string) (int) round($platform * 0.4))
+        ->and($disbursement->payload['platform_fee']['application_fee'])->toBe('50000')
+        ->and(AuditPartnerCredit::query()->sole()->amount)->toBe((string) (int) round($platform * 0.4))
+        ->and(DB::transaction(fn () => app(DisbursementClosingEvidence::class)->find($closing->id))->kind)->toBe('issued');
+
+    applyPolicy($this, 'application_fee', '0');
+    expect((string) PlatformFee::of($disbursement->amount, (string) $disbursement->fee_version)->fee)->toBe($disbursement->platform_fee)
+        ->and(DB::table('disbursements')->where('id', $disbursement->id)->value('fee_version'))->toBe('policy-fee-200-4000-l100-a50000');
+
+    $this->actingAs(policyStaff(['founder']))->get('/admin/policies')->assertInertia(fn (Assert $page) => $page
+        ->where('rules', fn (Collection $rules): bool => $rules->firstWhere('key', 'listing_fee')['value'] === '1%'
+            && $rules->firstWhere('key', 'application_fee')['term'] === 'none')
+        ->where('policy_changes.settings', fn (Collection $settings): bool => $settings->firstWhere('key', 'listing_fee')['impact'] === 1
+            && $settings->firstWhere('key', 'application_fee')['zero'] === 'none'));
+    applyPolicy($this, 'application_fee', '25,000');
+    $this->actingAs(policyStaff(['founder']))->get('/admin/policies')->assertInertia(fn (Assert $page) => $page
+        ->where('rules', fn (Collection $rules): bool => $rules->firstWhere('key', 'application_fee')['value'] === 'RWF 25,000'));
+});
+
 test('a raise paid out after the founders change the fee keeps the rates it was paid out under, and a later change leaves it alone (FEE-R01, FEE-R02)', function (): void {
     // The fixture's two buyers each take half the raise; this file's beforeEach holds the cap at 10%.
     twoInvestorRaiseCap(50);

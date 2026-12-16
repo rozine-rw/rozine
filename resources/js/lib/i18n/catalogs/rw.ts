@@ -3332,6 +3332,10 @@ const rw: Catalog = {
         'Bikurikizwa ku byamamazwa byo kongera kugurisha bishyirwaho guhera ubu. Ibifunguye ubu: {count}. Buri igurishwa ribikomokaho rigumana amafaranga yabyo.',
     'admin.policy.affects.cooling_off_hours':
         'Bikurikizwa ku mashoramari akozwe guhera ubu. Ubukangurambaga bufunguye ubu: {count}. Buri shoramari rigumana igihe cyo kwisubiraho ryakoreweho.',
+    'admin.policy.affects.listing_fee':
+        'Bikurikizwa ku nguzanyo zishyurwa guhera ubu, no ku mafaranga buri cyifuzo gishya cyerekana. Izamaze kwishyurwa: {count}. Buri imwe igumana amafaranga yishyuweho.',
+    'admin.policy.affects.application_fee':
+        'Bikurikizwa ku nguzanyo zishyurwa guhera ubu, no ku mafaranga buri cyifuzo gishya cyerekana. Izamaze kwishyurwa: {count}. Buri imwe igumana amafaranga yishyuweho.',
     'admin.policy.option.min_rating.none':
         'Nta na kimwe · amanota yose yemerewe gushaka igishoro',
     'admin.policy.option.min_rating.distressed': 'Ufite ibibazo cyangwa hejuru',
@@ -3622,7 +3626,7 @@ const rw: Catalog = {
         "Amafaranga ku nyungu z'abashoramari · yavanyweho",
     'admin.policy.cpa_earnings_share':
         'Umugabane wa CPA ku kinyuranyo · ibya kera',
-    'admin.policy.application_fee': 'Amafaranga yo gusaba · sandbox',
+    'admin.policy.application_fee': 'Amafaranga yo gusaba',
     'admin.policy.withdrawal_fee': 'Amafaranga yo kubikuza',
     'admin.policy.loss_reserve': "Ikigega cy'igihombo",
     'admin.policy.min_rating': 'Amanota make yo gukusanya',
@@ -3673,11 +3677,11 @@ const rw: Catalog = {
     'admin.policy.hint.resale_fee':
         "Yishyurwa n'ugurisha iyo inyandiko y'umwenda igurishijwe mbere y'igihe cyayo.",
     'admin.policy.hint.listing_fee':
-        "Yishyurwa n'ikigo kugira ngo gishyire ahagaragara ishakishwa ry'imari.",
+        'Igice cy’inguzanyo Rozine ifata iyo yishyuwe, hiyongereyeho amafaranga y’urubuga. Byose ni ibya Rozine. Ni 0 muri BRS (FEE-R01).',
     'admin.policy.hint.repayment_fee':
         'Yishyurwa kuri buri bwishyu bwa buri kwezi.',
     'admin.policy.hint.application_fee':
-        'Yishyurwa ku busabe igihe Rozine iri mu igerageza.',
+        'Amafaranga angana Rozine ifata ku nguzanyo iyo yishyuwe, bityo ikigo cyanzwe cyangwa kitabonye imari nta cyo cyishyura. 0 bivuze nta na kimwe.',
     'admin.policy.hint.withdrawal_fee': 'Ashyirwa ku kubikuza mu gikapu.',
     'admin.policy.hint.loss_reserve':
         "Umugabane w'amafaranga ubikwa mu gihe cyo kunanirwa kwishyura.",

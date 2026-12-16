@@ -489,6 +489,8 @@ export type PolicySettingKey =
     | 'min_rating'
     | 'max_notes'
     | 'withdrawal_daily_cap'
+    | 'listing_fee'
+    | 'application_fee'
     | 'sandbox_businesses'
     | 'sandbox_investors'
     | 'sandbox_principal'

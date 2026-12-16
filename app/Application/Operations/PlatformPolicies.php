@@ -110,8 +110,9 @@ final class PlatformPolicies
 
     /**
      * The fees the Payment Center collects: the platform fee, the Audit Partner's share of it (one
-     * rate in Kigali and upcountry, FEE-R02), the listing and per-repayment fees the BRS leaves at
-     * zero, and the seller's resale fee, each the rate the founders keep in force.
+     * rate in Kigali and upcountry, FEE-R02), the listing fee the BRS leaves at zero and the founders
+     * may set, the per-repayment fee the BRS leaves at zero, and the seller's resale fee, each the
+     * rate the founders keep in force.
      *
      * @param  array<string, int>  $values
      * @return list<PolicyItem>
@@ -123,7 +124,7 @@ final class PlatformPolicies
         return [['key' => 'platform_fee', 'value' => $percent(self::setting($values, 'platform_fee'))],
             ['key' => 'cpa_share', 'value' => $percent(self::setting($values, 'cpa_share'))],
             ['key' => 'cpa_share_upcountry', 'value' => $percent(self::setting($values, 'cpa_share'))],
-            ['key' => 'listing_fee', 'value' => '0%'], ['key' => 'repayment_fee', 'value' => '0%'],
+            ['key' => 'listing_fee', 'value' => $percent(self::setting($values, 'listing_fee'))], ['key' => 'repayment_fee', 'value' => '0%'],
             ['key' => 'resale_fee', 'value' => $percent(self::setting($values, 'resale_fee'))]];
     }
 
@@ -180,7 +181,8 @@ final class PlatformPolicies
             ...self::tab('fees', EarningsFeeBand::POLICY_VERSION, [self::term('earnings_fee', 'none')]),
             ...self::tab('fees', null, [self::brs(['key' => 'cpa_earnings_share', 'value' => self::CPA_EARNINGS_SHARE_PERCENT.'%'], 'FEE-R02'),
                 self::brs($resale, 'FEE-R01'), self::brs($listing, 'FEE-R01'), self::brs($repayment, 'FEE-R01'),
-                self::brs(['key' => 'application_fee', 'value' => self::rwf(0)], 'FEE-R01'),
+                self::brs($setting('application_fee') === 0 ? self::term('application_fee', 'none')
+                    : ['key' => 'application_fee', 'value' => self::rwf($setting('application_fee'))], 'FEE-R01'),
                 self::brs(self::term('withdrawal_fee', 'none'), 'LED-R04'), self::brs(self::term('loss_reserve', 'none'), 'GEN-R01')]),
             ...self::tab('underwriting', FlatReturnPricing::POLICY_VERSION, [...array_values(array_filter(self::underwriting($values), fn (array $item): bool => $item['key'] !== 'rate_band')),
                 ['key' => 'min_rate', 'value' => self::rateTable($values)->minimumPercent().'%'], ['key' => 'max_rate', 'value' => self::rateTable($values)->maximumPercent().'%'],

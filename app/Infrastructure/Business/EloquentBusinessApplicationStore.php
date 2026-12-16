@@ -31,6 +31,7 @@ use App\Domain\Business\ApplicationAcceptance;
 use App\Domain\Business\ApplicationDraft;
 use App\Domain\Business\ApplicationEvidence;
 use App\Domain\Business\RepeatRaiseWait;
+use App\Domain\Disbursement\PlatformFee;
 use App\Domain\Identity\ConsentDocuments;
 use App\Domain\Identity\IdentityViolation;
 use App\Domain\Operations\ChangeScope;
@@ -1123,10 +1124,23 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
             'reason_codes' => $result['capacity']['reason_codes'],
             'repeat_growth_limit' => $growthLimit,
             'investor_rate_pct' => $result['pricing']['investor_percent'] ?? null,
-            ...QuoteReturnSplit::of($offer['principal']['amount'], $offer['contractual_return']['amount'], $result['pricing']['investor_percent'] ?? null),
+            ...QuoteReturnSplit::of($offer['principal']['amount'], $offer['contractual_return']['amount'], $result['pricing']['investor_percent'] ?? null,
+                $this->feeVersion()),
             'rate_basis' => ['band' => strtolower($result['scorecard']['band']), 'label' => strtolower($result['pricing']['label'] ?? $result['scorecard']['band']),
                 'floor_pct' => $table->minimumPercent(), 'cap_pct' => $table->maximumPercent(),
                 'spread_pct' => $result['pricing']['spread_percent'] ?? null]];
+    }
+
+    /**
+     * The fees a raise funded now would be disbursed under, so the payout a quote shows is the one
+     * the business would receive: the founders' platform fee, Audit Partner share, listing and
+     * application fees, or none while staff keep the platform fee switched off for the CMA sandbox.
+     */
+    private function feeVersion(): string
+    {
+        return $this->features->enabled(PlatformFeature::PlatformFee)
+            ? PlatformFee::version($this->policies->value('platform_fee'), $this->policies->value('cpa_share'), $this->policies->value('listing_fee'),
+                $this->policies->value('application_fee')) : PlatformFee::WAIVED_VERSION;
     }
 
     /**
