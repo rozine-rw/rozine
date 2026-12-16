@@ -686,8 +686,9 @@ final class EloquentBusinessCampaignStore implements BusinessCampaignStore, Sche
         return array_values(BusinessCampaign::query()->where('live_at', '<=', now())->where('expires_at', '>', now())
             ->whereNotIn('id', BusinessCampaignClosure::query()->select('business_campaign_id'))
             ->whereNotIn('id', DB::table('primary_campaign_fundings')->select('business_campaign_id'))
-            ->orderBy('live_at')->orderBy('id')->get(['id', 'business_id'])
-            ->map(fn (BusinessCampaign $campaign): array => ['campaign_id' => $campaign->id, 'business_id' => $campaign->business_id])->all());
+            ->orderBy('live_at')->orderBy('id')->get(['id', 'business_id', 'live_at'])
+            ->map(fn (BusinessCampaign $campaign): array => ['campaign_id' => $campaign->id, 'business_id' => $campaign->business_id,
+                'live_at' => $campaign->live_at->toIso8601String()])->all());
     }
 
     public function cancelForMissedFinal(string $campaignId): bool

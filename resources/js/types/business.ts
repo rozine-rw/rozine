@@ -661,7 +661,9 @@ export type QuoteDenialCode =
     | 'CAPACITY_BELOW_MINIMUM'
     | 'EXPOSURE_LIMIT'
     | 'POLICY_INPUT_REQUIRED'
-    | 'RESTRICTION_ACTIVE';
+    | 'RESTRICTION_ACTIVE'
+    | 'REVENUE_BELOW_MINIMUM'
+    | 'RATING_BELOW_MINIMUM';
 
 /** One instalment of the repayment schedule; the last one carries any residual. */
 export type ScheduleInstalment = {

@@ -12,7 +12,7 @@ namespace App\Application\Operations\Contracts;
  * @phpstan-type Decision array{by: string, decision: 'approve'|'reject', reason: string, at: string}
  * @phpstan-type Change array{id: string, key: string, from_value: int, to_value: int, status: string, reason: string,
  *     proposed_by: string, proposed_at: string, decided_at: string|null, decisions: list<Decision>, viewer_decided: bool}
- * @phpstan-type Setting array{key: string, tab: string, unit: string, value: int, min: int, max: int, step: int, revision: int, updated_at: string, impact: int|null, pending: Change|null}
+ * @phpstan-type Setting array{key: string, tab: string, unit: string, value: int, min: int, max: int, step: int, options: list<string>|null, zero: string|null, revision: int, updated_at: string, impact: int|null, pending: Change|null}
  * @phpstan-type Board array{settings: list<Setting>, history: list<Change>, approvals_needed: int, can_propose: bool, can_approve: bool}
  */
 interface PolicyChangeStore

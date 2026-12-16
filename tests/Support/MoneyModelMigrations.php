@@ -5,19 +5,21 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 /**
- * The BRS v4.1 money model together with the founders' fee rates that rewrite its fee checks.
+ * The BRS v4.1 money model together with the founders' fee rates and business fees that rewrite its
+ * fee checks.
  *
  * A lock test that takes the v4.1 money model off and puts it back would otherwise leave the
  * disbursement and Audit Partner credit fee checks in their v4.1 form, without the CMA fee waiver
  * and the founders' fee rates. Concurrency tests keep their schema between tests, so the next test
  * would start from that older schema. The founders' fee rates come off first and go back last, and
  * their check carries the fee waiver too, so the CMA feature switches table is never dropped while
- * the app still reads it.
+ * the app still reads it. The founders' listing and application fees wrap them both the same way.
  */
 final class MoneyModelMigrations implements NumberingMigration
 {
     public function down(): void
     {
+        $this->founderBusinessFees()->down();
         $this->founderFeeRates()->down();
         $this->moneyModel()->down();
     }
@@ -26,6 +28,7 @@ final class MoneyModelMigrations implements NumberingMigration
     {
         $this->moneyModel()->up();
         $this->founderFeeRates()->up();
+        $this->founderBusinessFees()->up();
     }
 
     /** @return NumberingMigration */
@@ -42,6 +45,15 @@ final class MoneyModelMigrations implements NumberingMigration
     {
         /** @var NumberingMigration $migration */
         $migration = require database_path('migrations/2026_12_14_090000_allow_founder_platform_fee_rates.php');
+
+        return $migration;
+    }
+
+    /** @return NumberingMigration */
+    private function founderBusinessFees(): object
+    {
+        /** @var NumberingMigration $migration */
+        $migration = require database_path('migrations/2026_12_16_120000_allow_founder_business_fees.php');
 
         return $migration;
     }
