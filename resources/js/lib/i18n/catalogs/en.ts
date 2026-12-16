@@ -2892,6 +2892,10 @@ const en = {
     'admin.design.academies.state.live': 'Live',
     'admin.design.academies.lessons.title': 'Lessons',
     'admin.design.academies.lessons.empty': 'No lessons to show yet.',
+    'admin.design.app_control.tab.pauses': 'Pauses',
+    'admin.design.app_control.tab.sandbox': 'Sandbox',
+    'admin.design.app_control.tab.apps': 'Apps & content',
+    'admin.design.app_control.tab.legal': 'Legal texts',
     'admin.design.app_control.apps.title': 'Apps',
     'admin.design.app_control.apps.sub':
         'The Investor, Business and Auditor apps and their features.',

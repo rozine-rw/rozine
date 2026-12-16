@@ -65,7 +65,7 @@ it('pauses and resumes each switch from App Control with a reason, and shows who
         ->and($board['businesses'])->toBe([])->and($board['history'])->toBe([]);
 
     $this->actingAs($this->officer)->post(route('staff.platform.pause'), ($this->body)(['switch' => 'withdrawals']))
-        ->assertRedirect(route('staff.sections.show', ['section' => 'app-control']))->assertSessionHasNoErrors();
+        ->assertRedirect(route('staff.sections.show', ['section' => 'app-control', 'tab' => 'pauses']))->assertSessionHasNoErrors();
 
     $pause = PlatformPause::query()->sole();
     expect($pause->only(['switch', 'business_id', 'reason', 'paused_by_user_id']))->toBe(['switch' => 'withdrawals', 'business_id' => null,

@@ -382,17 +382,28 @@ export const SECTION_DESIGNS: Record<
     },
     /** Academies has its own screen over the lesson catalogue. */
     academies: undefined,
+    // Each of App Control's boards sits under its own tab; Pauses and Legal texts show only to staff
+    // the server sends those boards for (APP_CONTROL_BOARD_TABS).
     app_control: {
+        tabs: [
+            appControl.tab('pauses'),
+            appControl.tab('sandbox'),
+            appControl.tab('apps'),
+            appControl.tab('legal'),
+        ],
         blocks: [
             appControl.block('sandbox', {
+                tab: 'sandbox',
                 sub: appControl.sub('sandbox'),
                 columns: ['limit', 'used', 'cap', 'share'],
             }),
             appControl.block('apps', {
+                tab: 'apps',
                 sub: appControl.sub('apps'),
                 columns: ['app', 'status', 'features'],
             }),
             appControl.block('content', {
+                tab: 'apps',
                 sub: appControl.sub('content'),
                 columns: ['type', 'entity', 'status'],
             }),

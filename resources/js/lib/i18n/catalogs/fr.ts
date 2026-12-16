@@ -3019,6 +3019,10 @@ const fr: Catalog = {
     'admin.design.academies.lessons.title': 'Leçons',
     'admin.design.academies.lessons.empty':
         'Aucune leçon à afficher pour le moment.',
+    'admin.design.app_control.tab.pauses': 'Pauses',
+    'admin.design.app_control.tab.sandbox': 'Bac à sable',
+    'admin.design.app_control.tab.apps': 'Applications et contenu',
+    'admin.design.app_control.tab.legal': 'Textes juridiques',
     'admin.design.app_control.apps.title': 'Applications',
     'admin.design.app_control.apps.sub':
         'Les applications Investisseur, Entreprise et Auditeur et leurs fonctionnalités.',
