@@ -375,7 +375,7 @@ export function PolicyChanges({
                                                 {setting.step > 1 &&
                                                     ` · ${t('admin.policy_changes.step', { step: formatCount(setting.step) })}`}
                                             </label>
-                                            {setting.unit === 'choice' ? (
+                                            {setting.options ? (
                                                 <select
                                                     id={`policy-${setting.key}`}
                                                     value={draft}
@@ -389,21 +389,21 @@ export function PolicyChanges({
                                                         'w-[200px]',
                                                     )}
                                                 >
-                                                    {(
-                                                        setting.options ?? []
-                                                    ).map((option, index) => (
-                                                        <option
-                                                            key={option}
-                                                            value={String(
-                                                                index,
-                                                            )}
-                                                        >
-                                                            {value(
-                                                                setting,
-                                                                index,
-                                                            )}
-                                                        </option>
-                                                    ))}
+                                                    {setting.options.map(
+                                                        (option, index) => (
+                                                            <option
+                                                                key={option}
+                                                                value={String(
+                                                                    index,
+                                                                )}
+                                                            >
+                                                                {value(
+                                                                    setting,
+                                                                    index,
+                                                                )}
+                                                            </option>
+                                                        ),
+                                                    )}
                                                 </select>
                                             ) : (
                                                 <input
