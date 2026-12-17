@@ -27,12 +27,13 @@ use Carbon\CarbonImmutable;
  *
  * @phpstan-import-type StaffGates from BusinessProspectuses
  * @phpstan-import-type Wait from RepeatRaiseWait
+ * @phpstan-import-type Note from RepeatRaiseWait as RepeatNote
  * @phpstan-import-type Note from \App\Application\Business\Contracts\BusinessDirectoryStore
  *
  * @phpstan-type Monitors array{
  *     prospectus: StaffGates|null,
  *     raise: array{open: list<array{campaign_id: string, title: string, closes_at: string}>, business_paused: bool, new_raise_refusal: string|null},
- *     repeat: Wait|null
+ *     repeat: array{reason: 'REPEAT_NOTE_OUTSTANDING'|'REPEAT_WAIT_LATE_REPAYMENT'|'REPEAT_WAIT_FAILED_RAISE', until: string|null, late: bool}|null
  * }
  */
 final readonly class GetStaffBusinessMonitors
@@ -53,7 +54,22 @@ final readonly class GetStaffBusinessMonitors
         return ['prospectus' => $this->prospectuses->staffGates($businessId),
             'raise' => ['open' => array_map(fn (array $note): array => ['campaign_id' => $note['id'], 'title' => $note['title'], 'closes_at' => $note['closes_at']], $open),
                 'business_paused' => $this->pauses->paused(PlatformSwitch::Business, $businessId), 'new_raise_refusal' => $this->pauses->newRaiseRefusal($businessId)],
-            'repeat' => RepeatRaiseWait::judge($history['notes'], $history['failed_raises'], CarbonImmutable::now('Africa/Kigali')->toDateString(),
-                $this->features->enabled(PlatformFeature::FinalMonthRaise), $this->policies->value('max_notes'))];
+            'repeat' => $this->repeat($history)];
+    }
+
+    /**
+     * The next-raise wait, and whether it is for a late instalment, so staff are not told one was late when the
+     * wait is only the final-month raise being off (QA #1164).
+     *
+     * @param  array{notes: list<RepeatNote>, failed_raises: list<string>}  $history
+     * @return array{reason: 'REPEAT_NOTE_OUTSTANDING'|'REPEAT_WAIT_LATE_REPAYMENT'|'REPEAT_WAIT_FAILED_RAISE', until: string|null, late: bool}|null
+     */
+    private function repeat(array $history): ?array
+    {
+        $today = CarbonImmutable::now('Africa/Kigali')->toDateString();
+        $wait = RepeatRaiseWait::judge($history['notes'], $history['failed_raises'], $today,
+            $this->features->enabled(PlatformFeature::FinalMonthRaise), $this->policies->value('max_notes'));
+
+        return $wait === null ? null : [...$wait, 'late' => RepeatRaiseWait::outstandingLate($history['notes'], $today)];
     }
 }

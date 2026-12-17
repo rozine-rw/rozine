@@ -75,3 +75,11 @@ it('blocks a new raise until the note is repaid in full while the final-month ra
         ->and(RepeatRaiseWait::judge([$note], [], '2027-02-10', true))->toBeNull()
         ->and(RepeatRaiseWait::judge([repeatNote([1 => '2027-01-10', 2 => '2027-02-09', 3 => '2027-03-01'])], [], '2027-03-02', false))->toBeNull();
 });
+
+it('tells a late note still being repaid from one paid on time so far (QA #1164)', function (): void {
+    expect(RepeatRaiseWait::outstandingLate([repeatNote([1 => '2026-12-13'])], '2026-12-17'))->toBeFalse()
+        ->and(RepeatRaiseWait::outstandingLate([repeatNote([1 => '2027-01-11'])], '2027-01-20'))->toBeTrue()
+        ->and(RepeatRaiseWait::outstandingLate([repeatNote([1 => '2027-01-10'])], '2027-02-11'))->toBeTrue()
+        // A note repaid in full is history, not an outstanding late note.
+        ->and(RepeatRaiseWait::outstandingLate([repeatNote([1 => '2027-01-12', 2 => '2027-02-10', 3 => '2027-03-10'])], '2027-03-20'))->toBeFalse();
+});

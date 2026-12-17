@@ -5055,6 +5055,8 @@ const rw: Catalog = {
         'Ikusanya riheruka ntiryuzuye. Ikusanya rikurikira rishobora gutangira guhera ku wa {date}.',
     'admin.parties.monitors.wait_open_ended':
         "Inyandiko y'umwenda iracyishyurwa kandi hari igice cyishyuwe gitinze, ikusanya rikurikira rizategereza ko yishyurwa yose.",
+    'admin.parties.monitors.wait_until_repaid':
+        'Impapuro z’ubucuruzi ziracyishyurwa, ku gihe kugeza ubu. Igishoro gikurikira gitegereje ko zishyurwa zose.',
     'admin.parties.readiness.title': 'Ibisabwa byo kwitegura',
     'admin.parties.readiness.empty': 'Nta gisabwa cyo kwitegura kiratangira.',
     'admin.parties.frozen_by': 'Yahagaritswe na {actor} · {at}',

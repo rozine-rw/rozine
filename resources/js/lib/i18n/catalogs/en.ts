@@ -4879,6 +4879,8 @@ const en = {
         "The last raise didn't fill. The next raise may start from {date}.",
     'admin.parties.monitors.wait_open_ended':
         'A commercial paper is still being repaid and an instalment was late, so the next raise waits until it is repaid in full.',
+    'admin.parties.monitors.wait_until_repaid':
+        'A commercial paper is still being repaid, on time so far. The next raise waits until it is repaid in full.',
     'admin.parties.readiness.title': 'Readiness requirements',
     'admin.parties.readiness.empty':
         'No readiness requirement has been triggered yet.',

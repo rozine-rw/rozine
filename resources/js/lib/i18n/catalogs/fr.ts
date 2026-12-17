@@ -5080,6 +5080,8 @@ const fr: Catalog = {
         'La dernière levée n’a pas été complétée. La prochaine levée peut commencer à partir du {date}.',
     'admin.parties.monitors.wait_open_ended':
         'Un billet de trésorerie est encore en remboursement et une échéance a été payée en retard : la prochaine levée attend son remboursement complet.',
+    'admin.parties.monitors.wait_until_repaid':
+        'Un billet de trésorerie est encore en cours de remboursement, à temps jusqu’ici. La prochaine levée attend son remboursement complet.',
     'admin.parties.readiness.title': 'Exigences de préparation',
     'admin.parties.readiness.empty':
         'Aucune exigence de préparation déclenchée pour le moment.',
