@@ -1,6 +1,11 @@
 import { useState } from 'react';
 import { DeleteAccountRow } from '@/components/delete-user';
-import { InvestorShell } from '@/components/investor/investor-shell';
+import {
+    InvestorShell,
+    SwitchedOffArea,
+    SwitchedOffNotice,
+    useSwitchedOff,
+} from '@/components/investor/investor-shell';
 import { NearbyAlertSettingsCard } from '@/components/investor/nearby-alerts';
 import {
     Academy,
@@ -38,7 +43,8 @@ import type { InvestorProfileProps } from '@/types/investor';
  * opens each sub-page full screen; a wide screen keeps the menu beside the open sub-page, with
  * personal information as the resting one, as the design does. Automatic investing (BRS v4.1
  * INV-R04; Auto-Deploy, MVP-INVESTOR-SCR-09) is its own menu row and sub-page, for retail and
- * institutional investors alike. The
+ * institutional investors alike. While staff keep it switched off in App Control (CMA sandbox) its
+ * row is flagged "Off" and its sub-page shows greyed out, with nothing to change. The
  * Learning card under the menu opens the Investor Academy in place of the sub-page (L2219–2262).
  */
 export default function InvestorProfile(props: InvestorProfileProps) {
@@ -50,6 +56,7 @@ export default function InvestorProfile(props: InvestorProfileProps) {
         () => window.location.hash === '#academy',
     );
     const [progress, setProgress] = useAcademyProgress();
+    const automationOff = useSwitchedOff('automatic_investing');
     const sub =
         props.section === 'overview'
             ? wide
@@ -147,11 +154,21 @@ export default function InvestorProfile(props: InvestorProfileProps) {
                     <Statements statements={props.statements} />
                 )}
                 {sub === 'automation' && props.automation !== null && (
-                    <AutomaticInvestingSettings
-                        automation={props.automation}
-                        action={props.actions.save_automation}
-                        deals={props.links.deals}
-                    />
+                    <>
+                        {automationOff && (
+                            <SwitchedOffNotice
+                                feature="automatic_investing"
+                                className="mt-4"
+                            />
+                        )}
+                        <SwitchedOffArea off={automationOff}>
+                            <AutomaticInvestingSettings
+                                automation={props.automation}
+                                action={props.actions.save_automation}
+                                deals={props.links.deals}
+                            />
+                        </SwitchedOffArea>
+                    </>
                 )}
             </>
         );

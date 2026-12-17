@@ -1,6 +1,11 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import { useState } from 'react';
-import { InvestorShell } from '@/components/investor/investor-shell';
+import {
+    InvestorShell,
+    SwitchedOffArea,
+    SwitchedOffNotice,
+    useSwitchedOff,
+} from '@/components/investor/investor-shell';
 import { LocalSheet, SheetClose } from '@/components/investor/local-sheet';
 import { FilterPill } from '@/components/investor/market/filter-pill';
 import {
@@ -61,7 +66,7 @@ export default function InvestorMarket({
     identity_context_revision: identityRevision,
 }: InvestorMarketProps) {
     const { t } = useTranslation();
-    const { resale_open: resaleOpen } = usePage().props;
+    const resaleOff = useSwitchedOff('resale_market');
     const wide = useWide();
     const [view, setView] = useState<View>('browse');
     const [performance, setPerformance] =
@@ -468,120 +473,104 @@ export default function InvestorMarket({
         </>
     );
 
-    if (resaleOpen === false) {
-        return (
-            <InvestorShell
-                title={t('investor.market.title')}
-                tab="market"
-                links={links}
-            >
-                <div
-                    role="status"
-                    className="flex flex-1 flex-col items-center justify-center px-[22px] py-16 text-center"
-                >
-                    <span
-                        aria-hidden
-                        className="flex size-[72px] items-center justify-center rounded-[20px] bg-[rgba(194,102,31,.10)] text-[26px]"
-                    >
-                        🔒
-                    </span>
-                    <p className="mt-4 text-[17px] font-semibold text-rz-ink">
-                        {t('investor.market.sandbox_closed.title')}
-                    </p>
-                    <p className="mt-1.5 max-w-[320px] text-[13px] leading-normal text-rz-secondary">
-                        {t('investor.market.sandbox_closed.body')}
-                    </p>
-                </div>
-            </InvestorShell>
-        );
-    }
-
     return (
         <InvestorShell
             title={t('investor.market.title')}
             tab="market"
             links={links}
         >
-            {wide ? (
-                <div className="grid h-full grid-cols-[minmax(0,1fr)_300px] gap-[18px] px-[18px] py-4">
-                    <div className="relative flex min-h-0 min-w-0 flex-col">
+            {resaleOff && (
+                <SwitchedOffNotice
+                    feature="resale_market"
+                    className="mx-4 mt-3 lg:mx-[18px]"
+                />
+            )}
+            <SwitchedOffArea off={resaleOff} className="h-full">
+                {wide ? (
+                    <div className="grid h-full grid-cols-[minmax(0,1fr)_300px] gap-[18px] px-[18px] py-4">
+                        <div className="relative flex min-h-0 min-w-0 flex-col">
+                            {header}
+                            {notice}
+                            {body}
+                            {sheets}
+                        </div>
+                        <aside
+                            aria-label={t('investor.market.order_detail.title')}
+                            className={cn(
+                                view === 'orders' &&
+                                    'rounded-2xl border border-rz-hairline bg-rz-surface p-4',
+                            )}
+                        >
+                            {view === 'orders' && (
+                                <>
+                                    <p className="text-[10px] font-bold tracking-[.05em] text-rz-body uppercase">
+                                        {t(
+                                            'investor.market.order_detail.title',
+                                        )}
+                                    </p>
+                                    {detail !== null ? (
+                                        <div className="mt-3">
+                                            <OrderDetail
+                                                order={detail}
+                                                identityRevision={
+                                                    identityRevision
+                                                }
+                                                onWithdrawn={onWithdrawn}
+                                            />
+                                        </div>
+                                    ) : (
+                                        <div className="mt-[60px] px-[18px] text-center">
+                                            <p className="text-[13.5px] font-semibold text-rz-ink">
+                                                {t(
+                                                    'investor.market.order_detail.empty_title',
+                                                )}
+                                            </p>
+                                            <p className="mt-1.5 text-xs leading-[1.55] text-rz-secondary">
+                                                {t(
+                                                    'investor.market.order_detail.empty_body',
+                                                )}
+                                            </p>
+                                        </div>
+                                    )}
+                                </>
+                            )}
+                        </aside>
+                    </div>
+                ) : (
+                    <div className="flex min-h-full flex-col">
                         {header}
                         {notice}
                         {body}
                         {sheets}
-                    </div>
-                    <aside
-                        aria-label={t('investor.market.order_detail.title')}
-                        className={cn(
-                            view === 'orders' &&
-                                'rounded-2xl border border-rz-hairline bg-rz-surface p-4',
-                        )}
-                    >
-                        {view === 'orders' && (
-                            <>
-                                <p className="text-[10px] font-bold tracking-[.05em] text-rz-body uppercase">
-                                    {t('investor.market.order_detail.title')}
-                                </p>
-                                {detail !== null ? (
-                                    <div className="mt-3">
+                        {detail !== null && (
+                            <LocalSheet
+                                label={t('investor.market.order_detail.title')}
+                                onClose={() => setSelected(null)}
+                            >
+                                <div className="overflow-y-auto px-4 pt-2 pb-5">
+                                    <div className="flex items-center justify-between gap-3">
+                                        <h2 className="text-[15px] font-semibold text-rz-ink">
+                                            {t(
+                                                'investor.market.order_detail.title',
+                                            )}
+                                        </h2>
+                                        <SheetClose
+                                            onClose={() => setSelected(null)}
+                                        />
+                                    </div>
+                                    <div className="mt-2">
                                         <OrderDetail
                                             order={detail}
                                             identityRevision={identityRevision}
                                             onWithdrawn={onWithdrawn}
                                         />
                                     </div>
-                                ) : (
-                                    <div className="mt-[60px] px-[18px] text-center">
-                                        <p className="text-[13.5px] font-semibold text-rz-ink">
-                                            {t(
-                                                'investor.market.order_detail.empty_title',
-                                            )}
-                                        </p>
-                                        <p className="mt-1.5 text-xs leading-[1.55] text-rz-secondary">
-                                            {t(
-                                                'investor.market.order_detail.empty_body',
-                                            )}
-                                        </p>
-                                    </div>
-                                )}
-                            </>
+                                </div>
+                            </LocalSheet>
                         )}
-                    </aside>
-                </div>
-            ) : (
-                <div className="flex min-h-full flex-col">
-                    {header}
-                    {notice}
-                    {body}
-                    {sheets}
-                    {detail !== null && (
-                        <LocalSheet
-                            label={t('investor.market.order_detail.title')}
-                            onClose={() => setSelected(null)}
-                        >
-                            <div className="overflow-y-auto px-4 pt-2 pb-5">
-                                <div className="flex items-center justify-between gap-3">
-                                    <h2 className="text-[15px] font-semibold text-rz-ink">
-                                        {t(
-                                            'investor.market.order_detail.title',
-                                        )}
-                                    </h2>
-                                    <SheetClose
-                                        onClose={() => setSelected(null)}
-                                    />
-                                </div>
-                                <div className="mt-2">
-                                    <OrderDetail
-                                        order={detail}
-                                        identityRevision={identityRevision}
-                                        onWithdrawn={onWithdrawn}
-                                    />
-                                </div>
-                            </div>
-                        </LocalSheet>
-                    )}
-                </div>
-            )}
+                    </div>
+                )}
+            </SwitchedOffArea>
         </InvestorShell>
     );
 }

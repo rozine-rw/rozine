@@ -908,6 +908,7 @@ const en = {
     'common.currency.rwf': 'RWF',
     'app.nav.label': 'App navigation',
     'app.nav.launcher': 'Launcher',
+    'app.nav.off': 'Off',
     'app.read_failure.server':
         "Rozine couldn't load this just now. Anything you already sent is unaffected.",
     'app.read_failure.network':
@@ -8058,6 +8059,10 @@ const en = {
         'Verify your identity first',
     'investor.profile.automation.unavailable_body':
         'Automatic investing starts once your identity is verified and your wallet is open.',
+    'investor.switched_off.automatic_investing.title':
+        'Automatic investing is switched off for now',
+    'investor.switched_off.automatic_investing.body':
+        'Rozine has paused automatic investing during the CMA sandbox test. You can see your settings, but nothing here can be changed until it is switched back on. You can still invest in any raise yourself on Deals.',
     'investor.profile.automation.intro_retail':
         'Rozine places the money in your main wallet into new raises for you, by published rules that are the same for everyone. You choose a monthly budget, a style and whether to reinvest. You never pick labels, terms or sectors, but you may exclude sectors.',
     'investor.profile.automation.intro_institution':

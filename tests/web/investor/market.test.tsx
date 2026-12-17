@@ -24,8 +24,8 @@ beforeEach(() => {
 });
 
 describe('Investor tabs', () => {
-    it('hides the Market tab and says resale is closed while App Control has it off', () => {
-        inertia.shared = { resale_open: false };
+    it('flags the Market tab Off and greys the page out while App Control has resale off', () => {
+        inertia.shared = { switched_off: ['resale_market'] };
         render(<InvestorMarket {...props(marketFixture)} />);
 
         const nav = screen.getAllByRole('navigation')[0];
@@ -34,10 +34,14 @@ describe('Investor tabs', () => {
             within(nav)
                 .getAllByRole('link')
                 .map((link) => link.textContent),
-        ).toEqual(['Deals', 'Portfolio', 'Profile']);
-        expect(screen.getByRole('status')).toHaveTextContent(
+        ).toEqual(['Deals', 'Portfolio', 'MarketOff', 'Profile']);
+        expect(screen.getAllByRole('status')[0]).toHaveTextContent(
             'Resale is closed during the sandbox test',
         );
+        const area = screen.getByTestId('switched-off');
+        expect(area).toHaveAttribute('inert');
+        expect(area).toHaveAttribute('aria-disabled', 'true');
+        expect(area).toContainElement(screen.getByText('Browse'));
         expect(
             screen.queryByRole('button', { name: 'Browse' }),
         ).not.toBeInTheDocument();

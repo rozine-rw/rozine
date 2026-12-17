@@ -392,6 +392,27 @@ describe('Profile', () => {
         );
     });
 
+    it('flags Automatic investing Off and greys its settings out while App Control has it off', () => {
+        inertia.shared = { switched_off: ['automatic_investing'] };
+        setWide(true);
+        render(<InvestorProfile {...profile(automationFixture)} />);
+
+        expect(
+            screen.getByRole('link', { name: /Automatic investing/u }),
+        ).toHaveTextContent('Automatic investingOff');
+        expect(
+            screen.getByRole('link', { name: /Notifications|Nearby/u }),
+        ).not.toHaveTextContent('Off');
+        expect(screen.getAllByRole('status')[0]).toHaveTextContent(
+            'Automatic investing is switched off for now',
+        );
+        const area = screen.getByTestId('switched-off');
+        expect(area).toHaveAttribute('inert');
+        expect(area).toContainElement(
+            screen.getByRole('button', { name: 'Save settings', hidden: true }),
+        );
+    });
+
     it('shows no money-back view while switched off, and says what a zero budget means (QA #953)', async () => {
         const user = userEvent.setup();
         const off = structuredClone(automationFixture);

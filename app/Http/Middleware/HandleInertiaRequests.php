@@ -22,6 +22,14 @@ use Inertia\Middleware;
 class HandleInertiaRequests extends Middleware
 {
     /**
+     * The App Control feature switches an investor meets in the Investor app: Automatic investing on
+     * Profile and the resale Market tab. The rest act out of sight (fees, raise timing).
+     *
+     * @var list<string>
+     */
+    private const array INVESTOR_FEATURES = ['automatic_investing', 'resale_market'];
+
+    /**
      * The root template that's loaded on the first page visit.
      *
      * @see https://inertiajs.com/server-side-setup#root-template
@@ -62,9 +70,9 @@ class HandleInertiaRequests extends Middleware
                 ? app(GetInvestorCart::class)->count((int) $request->user()->getAuthIdentifier()) : null,
             // The institution an Investor invests for, named across the Investor app once approved (QA #826).
             'investing_for' => fn (): ?string => $this->investingFor($request),
-            // Whether resale is switched on in App Control (CMA sandbox, 13 Dec 2026): while it is off the
-            // Investor app hides its Market tab and the Market page says resale is closed.
-            'resale_open' => fn (): ?bool => $request->routeIs('investor.*') ? app(SwitchPlatformFeatures::class)->isOn('resale_market') : null,
+            // The App Control feature switches the Investor app shows while they are off (CMA sandbox, 13 Dec 2026):
+            // the menu item carries an "Off" flag and its page shows greyed out, with nothing to act on (Erastus, 17 Dec 2026).
+            'switched_off' => fn (): ?array => $request->routeIs('investor.*') ? $this->switchedOff() : null,
             // The floating "Held for checkout" countdown on every Investor page but the checkout itself,
             // sent on partial reloads too so a change beacon drops a hold released or confirmed elsewhere.
             'checkout_holds' => Inertia::always(fn (): ?array => $this->checkoutHolds($request)),
@@ -78,6 +86,18 @@ class HandleInertiaRequests extends Middleware
                 ? app(EnvironmentIsolation::class)->profile()
                 : null),
         ];
+    }
+
+    /**
+     * The Investor-facing features switched off in App Control now, by key.
+     *
+     * @return list<string>
+     */
+    private function switchedOff(): array
+    {
+        $features = app(SwitchPlatformFeatures::class);
+
+        return array_values(array_filter(self::INVESTOR_FEATURES, fn (string $feature): bool => ! $features->isOn($feature)));
     }
 
     /** Whether the signed-in account opens the Admin console, as the launcher decides it (settings routes require sign-in). */
