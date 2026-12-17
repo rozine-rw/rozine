@@ -5024,7 +5024,9 @@ const rw: Catalog = {
     'admin.parties.monitors.prospectus_none':
         "Nta busabe bwoherejwe bufite inyandiko y'ishoramari.",
     'admin.parties.monitors.prospectus_unavailable':
-        '{title}: igenzura ntirirashoboka ({code}).',
+        '{title}: igenzura ntirirashoboka.',
+    'admin.parties.monitors.prospectus_quote_stale':
+        '{title}: icyifuzo cyayo nticyakiri gishya, bityo ibisabwa ku prospectus ntibisuzumwa. Nta cyo bisaba keretse ubucuruzi busabye ubundi.',
     'admin.parties.monitors.prospectus_gates':
         '{title}, verisiyo {version}: igenzura {passed} kuri {total} ryatsinze. Ikigo ni cyo cyonyine gishobora gukosora igenzura ryatsinzwe.',
     'admin.parties.monitors.prospectus_signed':
@@ -6211,6 +6213,8 @@ const rw: Catalog = {
     'business.rating.lift': 'Kugira ngo kizamuke — {how}',
     'business.rating.headroom': 'Umwanya usigaye',
     'business.rating.headroom_note': 'Ushobora gukusanya aya yiyongera ubu.',
+    'business.rating.headroom_note_waiting':
+        'Igishoro gikurikira cyawe gishobora kugera kuri aya mafaranga, nigifungura. Ahabanza hawe herekana igihe.',
     'business.rating.raise': 'Kusanya',
     'business.rating.financials': 'Imibare yemejwe',
     'business.rating.sources': 'Banki · MoMo',

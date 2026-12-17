@@ -5049,7 +5049,9 @@ const fr: Catalog = {
     'admin.parties.monitors.prospectus_none':
         'Aucune demande soumise n’a encore de prospectus.',
     'admin.parties.monitors.prospectus_unavailable':
-        '{title} : les contrôles ne peuvent pas encore être évalués ({code}).',
+        '{title} : les contrôles ne peuvent pas encore être évalués.',
+    'admin.parties.monitors.prospectus_quote_stale':
+        '{title} : son offre n’est plus à jour, ses critères de prospectus ne sont donc plus évalués. Rien n’est nécessaire sauf si l’entreprise fait une nouvelle demande.',
     'admin.parties.monitors.prospectus_gates':
         '{title}, version {version} : {passed} contrôles sur {total} réussis. Seule l’entreprise peut corriger un contrôle échoué.',
     'admin.parties.monitors.prospectus_signed':
@@ -6236,6 +6238,8 @@ const fr: Catalog = {
     'business.rating.headroom': 'Marge disponible',
     'business.rating.headroom_note':
         'Vous pouvez encore lever ce montant maintenant.',
+    'business.rating.headroom_note_waiting':
+        'Le maximum de votre prochaine levée, dès qu’elle sera possible. Votre page d’accueil indique quand.',
     'business.rating.raise': 'Lever',
     'business.rating.financials': 'Chiffres vérifiés',
     'business.rating.sources': 'Banque · MoMo',

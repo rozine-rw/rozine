@@ -13,9 +13,12 @@ import type { CapacityLimit, CapacitySizing } from '@/types/business';
 export function CapacityCard({
     sizing,
     raise,
+    waiting = false,
 }: {
     sizing: CapacitySizing;
     raise: RouteLink | null;
+    /** A new raise cannot start yet (REP-R03/R06), so the headroom is for once it opens (QA #1160). */
+    waiting?: boolean;
 }) {
     const { t } = useTranslation();
 
@@ -174,7 +177,11 @@ export function CapacityCard({
                             {formatRwf(sizing.headroom)}
                         </p>
                         <p className="text-[11px] text-rz-accent-app-text">
-                            {t('business.rating.headroom_note')}
+                            {t(
+                                waiting
+                                    ? 'business.rating.headroom_note_waiting'
+                                    : 'business.rating.headroom_note',
+                            )}
                         </p>
                     </div>
                     {raise !== null && (

@@ -93,7 +93,11 @@ export default function BusinessRating({
                 )}
 
                 {sizing !== null && (
-                    <CapacityCard sizing={sizing} raise={links.raise} />
+                    <CapacityCard
+                        sizing={sizing}
+                        raise={links.raise}
+                        waiting={(home.repeat_wait ?? null) !== null}
+                    />
                 )}
 
                 {financials !== null && (

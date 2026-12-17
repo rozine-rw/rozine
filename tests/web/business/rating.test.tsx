@@ -48,6 +48,34 @@ describe('Financial health', () => {
         ).toHaveAttribute('href', '/preview/business-home');
     });
 
+    it('says the headroom can be raised now when no repeat wait applies', () => {
+        const page = props(ratingFixture);
+        expect(
+            within(
+                (render(<BusinessRating {...page} />), healthSheet()),
+            ).getByText('You can raise this much more now.'),
+        ).toBeInTheDocument();
+    });
+
+    it('says the headroom is for once the next raise opens while a paper is repaid (QA #1160)', () => {
+        const page = props(ratingFixture);
+        page.home.repeat_wait = {
+            reason: 'REPEAT_NOTE_OUTSTANDING',
+            until: null,
+        };
+        render(<BusinessRating {...page} />);
+
+        const sheet = within(healthSheet());
+        expect(
+            sheet.getByText(
+                'The most your next raise could be, once it opens. Your Home page says when.',
+            ),
+        ).toBeInTheDocument();
+        expect(
+            sheet.queryByText('You can raise this much more now.'),
+        ).not.toBeInTheDocument();
+    });
+
     it('lays out how the engine sized capacity', () => {
         render(<BusinessRating {...props(ratingFixture)} />);
 
