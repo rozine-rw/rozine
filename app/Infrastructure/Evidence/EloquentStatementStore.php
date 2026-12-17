@@ -734,8 +734,10 @@ final class EloquentStatementStore implements StatementStore
             || ($latest->payload['classification_version'] ?? null) !== $payload['classification_version']) {
             return [[], []];
         }
+        // A transcription's months are stated unverified, and the review marks its own copy verified: compare the figures only.
         $restated = [];
         foreach ($latest->payload['observations'] ?? [] as $observation) {
+            unset($observation['verified']);
             $restated[$observation['month']] = $observation;
         }
         $standing = [];

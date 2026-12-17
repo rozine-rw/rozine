@@ -153,7 +153,11 @@ export function BusinessMonitors({
                 {repeat === null
                     ? t('admin.parties.monitors.repeat_none')
                     : repeat.until === null
-                      ? t('admin.parties.monitors.wait_open_ended')
+                      ? t(
+                            repeat.late
+                                ? 'admin.parties.monitors.wait_open_ended'
+                                : 'admin.parties.monitors.wait_until_repaid',
+                        )
                       : t(`admin.parties.monitors.wait.${repeat.reason}`, {
                             date: formatDate(repeat.until, locale),
                         })}

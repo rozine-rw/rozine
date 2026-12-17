@@ -65,6 +65,7 @@ describe('Business monitors in the staff view (#821)', () => {
                     repeat: {
                         reason: 'REPEAT_WAIT_FAILED_RAISE',
                         until: '2027-01-30',
+                        late: false,
                     },
                 }}
             />,
@@ -119,7 +120,11 @@ describe('Business monitors in the staff view (#821)', () => {
                         business_paused: true,
                         new_raise_refusal: 'BUSINESS_PAUSED',
                     },
-                    repeat: { reason: 'REPEAT_NOTE_OUTSTANDING', until: null },
+                    repeat: {
+                        reason: 'REPEAT_NOTE_OUTSTANDING',
+                        until: null,
+                        late: true,
+                    },
                 }}
             />,
         );
@@ -134,6 +139,27 @@ describe('Business monitors in the staff view (#821)', () => {
         expect(region()).toHaveTextContent(
             'A commercial paper is still being repaid and an instalment was late',
         );
+    });
+
+    it('does not call a wait late when every instalment was on time (QA #1164)', () => {
+        render(
+            <BusinessMonitors
+                section="title"
+                monitors={{
+                    ...quiet,
+                    repeat: {
+                        reason: 'REPEAT_NOTE_OUTSTANDING',
+                        until: null,
+                        late: false,
+                    },
+                }}
+            />,
+        );
+
+        expect(region()).toHaveTextContent(
+            'A commercial paper is still being repaid, on time so far. The next raise waits until it is repaid in full.',
+        );
+        expect(region()).not.toHaveTextContent('late');
     });
 
     it('explains an expired offer in words, not its code (QA #1160)', () => {
