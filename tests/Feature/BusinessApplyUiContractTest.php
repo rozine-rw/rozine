@@ -6,6 +6,7 @@ use App\Application\Business\RecordIsolatedBusinessCreditFacts;
 use App\Application\Operations\Contracts\CanonicalJson;
 use App\Models\BusinessApplication;
 use App\Models\BusinessApplicationQuote;
+use App\Models\StatementOriginal;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
@@ -162,7 +163,7 @@ it('renders a just-created draft with the shape of the live-minimal fixture and 
             'term_months' => null, 'use_of_funds' => [], 'story' => ''])
         ->and($props['evidence']['business']['company_code'])->toBeNull()
         ->and($props['evidence']['business']['industry'])->toBe('Retail')
-        ->and($props['evidence']['verified'])->toBe(['registry' => false, 'statements' => false])
+        ->and($props['evidence']['verified'])->toBe(['registry' => false, 'statements' => false, 'documents' => []])
         ->and($props['evidence']['period'])->toBeNull()
         ->and($props['evidence']['years'])->toBe([])
         ->and($props['evidence']['debt_verified'])->toBeFalse()
@@ -202,7 +203,8 @@ it('renders a saved Raise draft with its evidence window, and the earlier view b
         ->and($props['evidence']['requirement'])->toBe(['months_required' => 36, 'months_verified' => 36])
         ->and($props['evidence']['eligibility'])->toBe(['status' => 'eligible'])
         ->and($props['evidence']['business']['company_code'])->toBeNull()
-        ->and($props['evidence']['verified'])->toBe(['registry' => false, 'statements' => true])
+        ->and($props['evidence']['verified'])->toBe(['registry' => false, 'statements' => true,
+            'documents' => [(string) StatementOriginal::query()->sole()->id]])
         ->and($props['evidence']['debt_verified'])->toBeFalse()
         ->and($props['evidence']['existing_debt'])->toBe(['currency' => 'RWF', 'amount' => '0'])
         ->and($props['links']['back'])->toBe(['url' => "{$path}?view_step=business", 'method' => 'get']);

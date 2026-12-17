@@ -15,8 +15,8 @@
         }
     },
     "nonCriticalApprovals": {},
-    "sourceManifestSha256": "a3059b527118c3d2f8ec31efaeadc7a878b74161a39e2577880b98ea36b883d2",
-    "coverageSetSha256": "dc05b47170cfdbb4cb4e19b6401e01c8fbb46daaca77d9710638313184bee7fb",
+    "sourceManifestSha256": "be91481e77a372e02e872fd02689125827d0e13f4eb169a6c080f94e0301ba2d",
+    "coverageSetSha256": "a13570666514b538f28958ff332dacc43da2663315a3b91ea51c90207fac3fc2",
     "thresholds": {
         "critical": {
             "global": {
@@ -195,6 +195,7 @@
         "resources/js/components/auditor/visit/visit-camera.tsx",
         "resources/js/components/breadcrumbs.tsx",
         "resources/js/components/business/apply/carried-refusal.ts",
+        "resources/js/components/business/apply/discard-draft.tsx",
         "resources/js/components/business/apply/operation-outcome.ts",
         "resources/js/components/business/apply/outcome-banner.tsx",
         "resources/js/components/business/apply/pending-review.tsx",
