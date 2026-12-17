@@ -7,9 +7,102 @@ import { AppFrame } from '@/components/rozine/app-frame';
 import { useChangeBeacon } from '@/hooks/use-change-beacon';
 import type { ChangeBeacon } from '@/hooks/use-change-beacon';
 import { useTranslation } from '@/hooks/use-translation';
+import { cn } from '@/lib/utils';
 import type { C3InvestorShellLinks } from '@/types/investor';
 
 export type InvestorTab = 'deals' | 'portfolio' | 'market' | 'profile';
+
+/** The App Control feature switches an investor meets in the Investor app. */
+export type SwitchableFeature = 'automatic_investing' | 'resale_market';
+
+/**
+ * Whether staff keep this feature switched off in App Control now (CMA sandbox), as the server
+ * shares it on every Investor page (`switched_off`).
+ */
+export function useSwitchedOff(feature: SwitchableFeature): boolean {
+    const { switched_off: switchedOff } = usePage().props;
+
+    return Array.isArray(switchedOff) && switchedOff.includes(feature);
+}
+
+const SWITCHED_OFF_COPY = {
+    automatic_investing: {
+        title: 'investor.switched_off.automatic_investing.title',
+        body: 'investor.switched_off.automatic_investing.body',
+    },
+    resale_market: {
+        title: 'investor.market.sandbox_closed.title',
+        body: 'investor.market.sandbox_closed.body',
+    },
+} as const;
+
+/** The notice over a switched-off feature's page, saying why it is greyed out. */
+export function SwitchedOffNotice({
+    feature,
+    className,
+}: {
+    feature: SwitchableFeature;
+    className?: string;
+}) {
+    const { t } = useTranslation();
+
+    return (
+        <div
+            role="status"
+            className={cn(
+                'flex items-start gap-3 rounded-2xl border border-rz-border bg-rz-page p-4',
+                className,
+            )}
+        >
+            <span
+                aria-hidden
+                className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-[rgba(194,102,31,.10)] text-base"
+            >
+                🔒
+            </span>
+            <span>
+                <span className="block text-sm font-semibold text-rz-ink">
+                    {t(SWITCHED_OFF_COPY[feature].title)}
+                </span>
+                <span className="mt-1 block text-[12.5px] leading-normal text-rz-secondary">
+                    {t(SWITCHED_OFF_COPY[feature].body)}
+                </span>
+            </span>
+        </div>
+    );
+}
+
+/**
+ * A switched-off feature's page content: still shown, but greyed out and inert, so nothing on it
+ * can be pressed, typed in or focused (Erastus, 17 Dec 2026). The server refuses its actions too.
+ */
+export function SwitchedOffArea({
+    off,
+    className,
+    children,
+}: {
+    off: boolean;
+    className?: string;
+    children: ReactNode;
+}) {
+    if (!off) {
+        return children;
+    }
+
+    return (
+        <div
+            inert
+            aria-disabled="true"
+            data-testid="switched-off"
+            className={cn(
+                'pointer-events-none opacity-50 grayscale select-none',
+                className,
+            )}
+        >
+            {children}
+        </div>
+    );
+}
 
 const stroke = {
     stroke: 'currentColor',
@@ -60,8 +153,8 @@ type InvestorShellProps = {
 /**
  * The Investor app frame, with four tabs: Deals, Portfolio, Market and Profile. There is no cart:
  * investors invest in one note at a time from its Invest panel (BRS v4.2 INV-R02, APP-I01). A tab whose destination the server does not link (null) is left out. A live checkout hold floats
- * its countdown over every page. While resale is switched off in App Control (`resale_open` false, CMA
- * sandbox) the Market tab is left out too.
+ * its countdown over every page. While resale is switched off in App Control (CMA sandbox) the Market
+ * tab stays, flagged "Off", and its page shows greyed out.
  */
 export function InvestorShell({
     title,
@@ -72,14 +165,14 @@ export function InvestorShell({
     children,
 }: InvestorShellProps) {
     const { t } = useTranslation();
-    const { investing_for: investingFor, resale_open: resaleOpen } =
-        usePage().props;
+    const { investing_for: investingFor } = usePage().props;
+    const resaleOff = useSwitchedOff('resale_market');
     useChangeBeacon(beacon);
     const nav = (['deals', 'portfolio', 'market', 'profile'] as const).flatMap(
         (key) => {
             const href = links[key];
 
-            return href === null || (key === 'market' && resaleOpen === false)
+            return href === null
                 ? []
                 : [
                       {
@@ -87,6 +180,7 @@ export function InvestorShell({
                           label: t(`investor.nav.${key}`),
                           href,
                           glyph: GLYPHS[key],
+                          off: key === 'market' && resaleOff,
                       },
                   ];
         },

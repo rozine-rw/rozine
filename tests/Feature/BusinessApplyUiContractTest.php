@@ -78,7 +78,7 @@ function applyUiProps(User $user, string $url): array
             return $inertia->component('business/apply');
         });
 
-    return array_diff_key($props, array_flip(['auth', 'name', 'locale', 'errors', 'sidebarOpen', 'nonLiveEnvironment', 'head', 'cart_count', 'investing_for', 'resale_open', 'checkout_holds', 'risk_acknowledgement', 'staff_console']));
+    return array_diff_key($props, array_flip(['auth', 'name', 'locale', 'errors', 'sidebarOpen', 'nonLiveEnvironment', 'head', 'cart_count', 'investing_for', 'switched_off', 'checkout_holds', 'risk_acknowledgement', 'staff_console']));
 }
 
 /**
@@ -95,7 +95,7 @@ function applyUiHome(User $user, string $business): array
         return $inertia->component('business/home');
     });
 
-    return array_diff_key($props, array_flip(['auth', 'name', 'locale', 'errors', 'sidebarOpen', 'nonLiveEnvironment', 'head', 'cart_count', 'investing_for', 'resale_open', 'checkout_holds', 'risk_acknowledgement', 'staff_console']));
+    return array_diff_key($props, array_flip(['auth', 'name', 'locale', 'errors', 'sidebarOpen', 'nonLiveEnvironment', 'head', 'cart_count', 'investing_for', 'switched_off', 'checkout_holds', 'risk_acknowledgement', 'staff_console']));
 }
 
 /**

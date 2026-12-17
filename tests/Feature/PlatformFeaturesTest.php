@@ -139,15 +139,38 @@ it('keeps resale closed everywhere while it is off, even on staging money simula
         ->and(app(SecondaryBoard::class))->not->toBeInstanceOf(UnavailableSecondaryMarket::class);
 });
 
-it('tells the Investor app whether resale is open, so it can hide the Market tab', function (): void {
+it('tells the Investor app which of its features are switched off, so it can flag them and grey them out', function (): void {
     $investor = InvestorWalletFixture::funded('100000')['user'];
+    $switchedOff = function () use ($investor): mixed {
+        $props = [];
+        $this->actingAs($investor)->get(route('investor.market'))->assertOk()
+            ->assertInertia(function (Assert $page) use (&$props): void {
+                $props = $page->toArray()['props'];
+            });
 
-    $this->actingAs($investor)->get(route('investor.market'))
-        ->assertInertia(fn (Assert $page): Assert => $page->where('resale_open', false)->etc());
+        return $props['switched_off'];
+    };
+
+    expect($switchedOff())->toBe(['automatic_investing', 'resale_market']);
 
     ($this->switchFeature)('resale_market', true, 'CMA allowed resale.')->assertSessionHasNoErrors();
-    $this->actingAs($investor)->get(route('investor.market'))
-        ->assertInertia(fn (Assert $page): Assert => $page->where('resale_open', true)->etc());
+    expect($switchedOff())->toBe(['automatic_investing']);
+
+    ($this->switchFeature)('automatic_investing', true, 'CMA allowed automatic investing.')->assertSessionHasNoErrors();
+    expect($switchedOff())->toBe([]);
+});
+
+it('keeps an investor from changing automatic investing settings while it is switched off', function (): void {
+    $investor = PrimaryReservationFixture::investor('1000000')['user'];
+    $save = fn () => $this->actingAs($investor)->from(route('investor.profile', ['section' => 'automation']))
+        ->post(route('investor.profile.automation'), ['enabled' => true, 'monthly_budget' => 0, 'style' => 'balanced', 'reinvest' => true, 'excluded_sectors' => []]);
+
+    $save()->assertSessionHasErrors(['enabled' => 'Automatic investing is switched off on Rozine for now, so its settings cannot be changed.']);
+    expect(DB::table('automatic_investing_settings')->count())->toBe(0);
+
+    ($this->switchFeature)('automatic_investing', true, 'CMA allowed automatic investing.')->assertSessionHasNoErrors();
+    $save()->assertSessionHasNoErrors();
+    expect(DB::table('automatic_investing_settings')->count())->toBe(1);
 });
 
 it('runs no automatic investing and sends no budget reminders while it is off', function (): void {
