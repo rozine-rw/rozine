@@ -8317,7 +8317,7 @@ const rw: Catalog = {
     'investor.switched_off.automatic_investing.title':
         "Gushora mu buryo bwikora byahagaritswe by'agateganyo",
     'investor.switched_off.automatic_investing.body':
-        "Rozine yahagaritse gushora mu buryo bwikora mu gihe cy'igerageza rya CMA. Ushobora kureba amahitamo yawe, ariko nta cyahinduka hano kugeza byongeye gufungurwa. Ushobora gukomeza gushora wowe ubwawe mu makusanya kuri Amahirwe.",
+        "Rozine yahagaritse gushora mu buryo bwikora mu gihe cy'igerageza rya CMA. Ushobora kureba amahitamo yawe, ariko nta cyahinduka hano kugeza byongeye gufungurwa. Ushobora gukomeza gushora wowe ubwawe mu makusanya wemerewe kuri Amahirwe.",
     'investor.profile.automation.intro_retail':
         "Rozine ishora amafaranga ari mu ikofi yawe nkuru mu bikorwa bishya, hakurikijwe amategeko yatangajwe, amwe kuri bose. Uhitamo ingengo y'imari ya buri kwezi, uburyo, no kongera gushora. Ntuhitamo ibyiciro cyangwa igihe, ariko ushobora gukuramo inzego.",
     'investor.profile.automation.intro_institution':
