@@ -436,6 +436,66 @@ class ScopeTests(unittest.TestCase):
             report.write_text('<testsuites><testsuite name="a" tests="1"/></testsuites>')
             runner.verify_results(report, ["a"], "web")
 
+    def budget_jobs(self):
+        def job(name, start, end, steps=(), status="completed"):
+            return {"name": name, "status": status, "conclusion": "success" if status == "completed" else None,
+                    "started_at": f"2026-12-08T{start}Z", "completed_at": f"2026-12-08T{end}Z" if status == "completed" else None,
+                    "run_id": 99, "run_attempt": 1, "head_sha": "a" * 40,
+                    "steps": [{"name": step, "status": "completed", "conclusion": "success"} for step in steps]}
+        return [job("Select CI scope", "16:00:00", "16:00:10"), job(policy.IDENTITY_JOB, "16:00:00", "16:00:05"),
+                job("Board sync offline tests", "16:00:10", "16:00:30"), job("POC web safety and static checks", "16:00:10", "16:03:00"),
+                job(budget.CATALOG_JOB, "16:00:10", "16:04:00", poc.CATALOG_STEPS),
+                job(budget.STATIC_JOB, "16:00:10", None, poc.STATIC_STEPS + poc.POC_STEPS[:2], status="in_progress")]
+
+    def run_budget(self, reads):
+        run = {"id": 99, "run_attempt": 1, "head_sha": "a" * 40, "created_at": "2026-12-08T16:00:00Z"}
+        def read(*arguments):
+            return run if arguments[0].endswith("/runs/99") else [{"jobs": reads.pop(0) if len(reads) > 1 else reads[0]}]
+        with tempfile.NamedTemporaryFile() as summary, patch.dict(os.environ, {"GITHUB_REPOSITORY": "rozine-rw/rozine", "GITHUB_RUN_ID": "99",
+                                                                             "GITHUB_RUN_ATTEMPT": "1", "GITHUB_STEP_SUMMARY": summary.name}), \
+                patch.object(budget, "gh_json", side_effect=read), patch.object(budget.time, "sleep") as sleep, \
+                patch.object(budget.datetime, "datetime", wraps=datetime.datetime) as clock, contextlib.redirect_stdout(io.StringIO()) as output:
+            clock.now.return_value = datetime.datetime(2026, 12, 8, 16, 5, tzinfo=datetime.timezone.utc)
+            budget.main()
+        return sleep.call_count, output.getvalue()
+
+    def test_budget_re_reads_jobs_while_a_successful_peer_step_record_is_missing_or_unconcluded(self):
+        # 8 Dec 2026: the budget refused PR 1061 because GitHub listed the finished catalog and
+        # static jobs without a step that had in fact passed; a later read showed it as success.
+        for job_name, step in [(budget.CATALOG_JOB, poc.CATALOG_STEPS[0]), (budget.STATIC_JOB, poc.STATIC_STEPS[1])]:
+            for state in ("missing", "unconcluded"):
+                lagging = self.budget_jobs()
+                target = next(job for job in lagging if job["name"] == job_name)
+                record = next(item for item in target["steps"] if item["name"] == step)
+                if state == "missing": target["steps"].remove(record)
+                else: record.update(status="in_progress", conclusion=None)
+                with self.subTest(job=job_name, state=state):
+                    sleeps, output = self.run_budget([lagging, self.budget_jobs()])
+                    self.assertEqual(sleeps, 1)
+                    self.assertIn("Total execution budget 600s", output)
+
+    def test_budget_refuses_an_explicitly_unsuccessful_step_without_re_reading(self):
+        failed = self.budget_jobs()
+        next(job for job in failed if job["name"] == budget.CATALOG_JOB)["steps"][0]["conclusion"] = "failure"
+        with self.assertRaisesRegex(ValueError, "unsuccessful POC step") as error:
+            self.run_budget([failed, self.budget_jobs()])
+        self.assertNotIsInstance(error.exception, budget.StepsUnsettled)
+
+    def test_budget_still_refuses_once_the_peer_wait_ends_with_a_step_missing(self):
+        lagging = self.budget_jobs()
+        next(job for job in lagging if job["name"] == budget.CATALOG_JOB)["steps"].pop(0)
+        with patch.object(budget, "PEER_WAIT_SECONDS", 0), self.assertRaises(budget.StepsUnsettled):
+            self.run_budget([lagging])
+
+    def test_budget_measures_the_running_static_job_to_when_peers_were_seen_complete(self):
+        jobs = self.budget_jobs()
+        seen = datetime.datetime(2026, 12, 8, 16, 5, tzinfo=datetime.timezone.utc)
+        self.assertEqual(budget.measure(jobs, now=seen)[0], 305)
+        own = next(job for job in jobs if job["name"] == budget.STATIC_JOB)
+        own["steps"] = [step for step in own["steps"] if step["name"] != poc.POC_STEPS[0]]
+        with self.assertRaises(budget.StepsUnsettled):
+            budget.measure(jobs, now=seen)
+
     def test_budget_distinguishes_parallel_execution_queue_gaps_and_runner_sum(self):
         def job(name, start, end):
             return {"name": name, "status": "completed", "conclusion": "success", "started_at": f"2026-10-06T{start}Z", "completed_at": f"2026-10-06T{end}Z"}
@@ -2606,9 +2666,40 @@ class CanonicalCoordinationTests(NativeCoordinationFixture):
             if scenario == "missing": self.jobs[200][0]["steps"].pop()
             if scenario == "skipped": self.jobs[200][0]["steps"][-1]["conclusion"] = "skipped"
             if scenario == "unsettled but terminal": self.jobs[200][0]["steps"][-1].update(status="completed", conclusion=None)
-            with self.subTest(scenario=scenario), self.server(), self.assertRaisesRegex(policy.CoordinationRefusal, "identity_or_decision_step_not_successful"):
+            with self.subTest(scenario=scenario), self.server(), patch.object(policy.time, "sleep") as sleep, self.assertRaisesRegex(policy.CoordinationRefusal, "identity_or_decision_step_not_successful"):
                 policy.canonical_selection(self.env())
             self.assertNotIn("ci-coordination-decision", self.artifacts[200])
+            # A missing or unconcluded step is re-read for a bounded minute; an explicit outcome is final at once.
+            self.assertEqual(sleep.call_count, 0 if scenario == "skipped" else policy.STEP_SETTLE_READS - 1)
+
+    def test_completed_identity_whose_step_record_appears_on_a_later_read_selects(self):
+        # 8 Dec 2026: GitHub listed the finished identity job without its "Record" step for about a minute.
+        self.jobs[200][0] = self.job(policy.IDENTITY_JOB, steps=policy.IDENTITY_STEPS)
+        recorded = self.jobs[200][0]["steps"].pop(0)
+        with self.server(), patch.object(policy.time, "sleep", side_effect=lambda _: self.jobs[200][0]["steps"].insert(0, recorded)) as sleep:
+            self.assertEqual(policy.canonical_selection(self.env())["mode"], "reuse")
+        self.assertEqual(sleep.call_count, 1)
+
+    def test_decision_steps_are_re_read_until_settled_but_explicit_outcomes_refuse_at_once(self):
+        settled = [self.job("Select CI scope", steps=policy.DECISION_STEPS)]
+        missing = copy.deepcopy(settled)
+        missing[0]["steps"].pop()
+        pending = copy.deepcopy(settled)
+        pending[0]["steps"][-1].update(status="completed", conclusion=None)
+        failed = copy.deepcopy(settled)
+        failed[0]["steps"][-1]["conclusion"] = "failure"
+        run = {"id": 1, "run_attempt": 1}
+        for unsettled in (missing, pending):
+            with self.subTest(unsettled=unsettled[0]["steps"][-1:]), patch.object(policy, "run_jobs", side_effect=[unsettled, settled]) as reads, patch.object(policy.time, "sleep") as sleep:
+                self.assertEqual(policy.settled_steps("rozine-rw/rozine", run, "Select CI scope", policy.DECISION_STEPS), settled)
+            self.assertEqual((reads.call_count, sleep.call_count), (2, 1))
+        with patch.object(policy, "run_jobs", return_value=missing) as reads, patch.object(policy.time, "sleep") as sleep, self.assertRaisesRegex(policy.StepsUnsettled, "identity_or_decision_step_not_successful"):
+            policy.settled_steps("rozine-rw/rozine", run, "Select CI scope", policy.DECISION_STEPS)
+        self.assertEqual((reads.call_count, sleep.call_count), (policy.STEP_SETTLE_READS, policy.STEP_SETTLE_READS - 1))
+        with patch.object(policy, "run_jobs", return_value=failed) as reads, patch.object(policy.time, "sleep") as sleep, self.assertRaisesRegex(policy.CoordinationRefusal, "identity_or_decision_step_not_successful") as error:
+            policy.settled_steps("rozine-rw/rozine", run, "Select CI scope", policy.DECISION_STEPS)
+        self.assertNotIsInstance(error.exception, policy.StepsUnsettled)
+        sleep.assert_not_called()
 
     def test_unsettled_decision_steps_are_not_treated_as_successful(self):
         jobs = [self.job("Select CI scope", steps=policy.DECISION_STEPS)]
