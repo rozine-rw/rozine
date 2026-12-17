@@ -21,8 +21,9 @@ beforeEach(function (): void {
 });
 
 /**
- * Uploads one more month and saves the transcription again: the fixture's 36 months (Sep 2023 to Aug 2026)
- * restated as before, the named month's costs changed when given, plus the new month.
+ * Uploads one more month and saves the transcription again. A transcription holds at most 36 months, so the
+ * oldest month (Sep 2023) drops out: Oct 2023 to Aug 2026 restated as before, the named month's costs changed
+ * when given, plus the new month.
  *
  * @param  array<string, mixed>  $fixture
  */
@@ -53,7 +54,10 @@ function addStatementMonth(array $fixture, string $month, ?string $changed = nul
             ]];
         $balance = $closing;
     }
-    expect($months[36])->toBe($month);
+    // The oldest month leaves the 36-month transcription; its closing balance still opens the next one.
+    array_shift($months);
+    array_shift($statements);
+    expect($months)->toHaveCount(36)->and($months[35])->toBe($month);
     $saved = app(RecordStatementTranscription::class)->handle($owner->id, 1, $business, $revision + 1,
         [['id' => 'bank-a', 'active_from' => '2023-09', 'active_until' => null]], $months, $statements,
         StatementFixture::reviewed($owner->id, $business), (string) Str::uuid());
@@ -62,7 +66,7 @@ function addStatementMonth(array $fixture, string $month, ?string $changed = nul
     return $source;
 }
 
-it('keeps verified months counting after the Business adds a newer month, which alone awaits review', function (): void {
+it('keeps the verified months that still hold after the Business adds a newer month, which alone awaits review', function (): void {
     $fixture = BusinessQuoteFixture::make();
     $owner = $fixture['audit']['authority']['users'][0];
     $business = $fixture['audit']['business'];
@@ -73,20 +77,22 @@ it('keeps verified months counting after the Business adds a newer month, which 
     $this->travelTo(CarbonImmutable::parse('2026-10-05T03:00:00Z'));
     $added = addStatementMonth($fixture, '2026-09');
     $verification = app(StatementStore::class)->verification($owner->id, 1, $business, null);
-    expect($verification['current'])->toBeFalse()->and($verification['standing'])->toHaveCount(36)
+    expect($verification['current'])->toBeFalse()->and($verification['standing'])->toHaveCount(35)
         ->and($verification['standing_documents'])->toBe($verifiedSources);
     $after = app(BusinessApplicationStore::class)->page($owner->id, 1, $business, $fixture['application']->id)['evidence'];
-    expect($after['requirement']['months_verified'])->toBe(36)
+    // Sep 2023 left the transcription, so 35 verified months still count (Oct 2023 to Aug 2026) and the Business is told which months are missing.
+    expect($after['requirement']['months_verified'])->toBe(35)
+        ->and($after['period']['from_month'])->toBe('2023-10')
         ->and($after['period']['through_month'])->toBe('2026-08')
         ->and($after['verified']['statements'])->toBeFalse()
         ->and($after['verified']['documents'])->toBe($verifiedSources)->not->toContain($added)
-        ->and($after['eligibility']['code'])->toBe('STATEMENT_REVIEW_PENDING');
+        ->and($after['eligibility']['code'])->toBe('VERIFIED_HISTORY_INSUFFICIENT');
 
     // The statements page shows the same without an open application (QA #1157 retest).
     $this->withoutVite();
     actingAs($owner)->get("/business/{$business}/statements/transcription")->assertOk()
         ->assertInertia(fn (Assert $page) => $page->component('business/statement-transcription')
-            ->where('verified', ['months' => 36, 'first_month' => '2023-09', 'last_month' => '2026-08', 'current' => false, 'documents' => $verifiedSources]));
+            ->where('verified', ['months' => 35, 'first_month' => '2023-10', 'last_month' => '2026-08', 'current' => false, 'documents' => $verifiedSources]));
 });
 
 it('stops counting a verified month whose figures the Business changed', function (): void {
@@ -95,7 +101,7 @@ it('stops counting a verified month whose figures the Business changed', functio
     $this->travelTo(CarbonImmutable::parse('2026-10-05T03:00:00Z'));
     addStatementMonth($fixture, '2026-09', changed: '2026-08');
     $verification = app(StatementStore::class)->verification($owner->id, 1, $fixture['audit']['business'], null);
-    expect($verification['standing'])->toHaveCount(35)->and(array_column($verification['standing'], 'month'))->not->toContain('2026-08')
+    expect($verification['standing'])->toHaveCount(34)->and(array_column($verification['standing'], 'month'))->not->toContain('2026-08')
         // The file backing the revised month no longer reads as verified, though its other months still count.
         ->and($verification['standing_documents'])->toBe([]);
 });
