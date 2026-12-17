@@ -1256,6 +1256,8 @@ const en = {
         'Your newest verified statements are more than 45 days old. Upload last month’s statements to continue.',
     'business.today.blocked.sub.OBLIGATION_EVIDENCE_REQUIRED':
         'Rozine is checking your existing loans’ repayment schedule. Nothing is needed from you yet.',
+    'business.today.blocked.sub.STATEMENT_REVIEW_PENDING':
+        'An Audit Partner is reviewing your newest statements. Nothing is needed from you yet.',
     'business.today.blocked.sub.POLICY_INPUT_REQUIRED':
         'Rozine needs to check your credit history and existing loans first. Nothing is needed from you.',
     'business.today.blocked.sub.RESTRICTION_ACTIVE':
@@ -4821,6 +4823,8 @@ const en = {
         'A statement review is already in progress.',
     'admin.parties.audit.review.blocked.AUDIT_ENGAGEMENT_OPEN':
         'Another audit is open on this business. Request the review once it ends.',
+    'admin.parties.audit.review.blocked.AUDIT_ENGAGEMENT_OVERDUE':
+        'Another audit on this business is past its deadline and no Audit Partner took it, so it blocks this review. Withdraw it in Audit operations, then request the review.',
     'admin.parties.audit.review.blocked.AUDIT_ENGAGEMENT_CLOSED':
         'Audit Operations closed this business’s last audit, so a review can’t be requested here.',
     'admin.parties.audit.review.open': 'Request statement review',
@@ -8154,6 +8158,8 @@ const en = {
         'Your verified statements end in {through}, which is now more than 45 days ago. Upload your {month} statements below; you can continue once an Audit Partner verifies them.',
     'business.apply.business.reason.OBLIGATION_EVIDENCE_REQUIRED':
         'Your existing loans need a repayment schedule covering the months this raise would run. It comes from your Audit Partner’s statement review and the credit bureau check, so there is nothing to upload. Rozine will contact you if anything is needed.',
+    'business.apply.business.reason.STATEMENT_REVIEW_PENDING':
+        'Your newest statements are waiting for an Audit Partner’s review. The months already verified still count, so only the new ones need checking. Rozine will tell you if anything is needed.',
     'business.apply.statements.title': 'Bank & Mobile Money statements',
     'business.apply.statements.body':
         'Upload the original statement of every bank and Mobile Money account the business uses (PDF, or a CSV export; up to 10 MB each). Rozine reads them, then an Audit Partner verifies them before your figures and capacity appear here.',

@@ -639,7 +639,12 @@ export type ApplicationEvidence = {
         established_year: number | null;
         officers: MandateOfficer[];
     };
-    verified: { registry: boolean; statements: boolean };
+    verified: {
+        registry: boolean;
+        statements: boolean;
+        /** Statement files an Audit Partner verified whose months still count (QA #1157). */
+        documents: string[];
+    };
     rating: BusinessRating | null;
     totals: {
         revenue: Money | null;

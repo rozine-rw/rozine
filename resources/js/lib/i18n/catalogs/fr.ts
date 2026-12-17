@@ -1291,6 +1291,8 @@ const fr: Catalog = {
         'Vos derniers relevés vérifiés datent de plus de 45 jours. Téléversez les relevés du mois dernier pour continuer.',
     'business.today.blocked.sub.OBLIGATION_EVIDENCE_REQUIRED':
         'Rozine vérifie l’échéancier de vos prêts existants. Rien n’est attendu de vous pour l’instant.',
+    'business.today.blocked.sub.STATEMENT_REVIEW_PENDING':
+        'Un Audit Partner examine vos derniers relevés. Rien n’est attendu de vous pour l’instant.',
     'business.today.blocked.sub.POLICY_INPUT_REQUIRED':
         'Rozine doit d’abord vérifier votre historique de crédit et vos prêts en cours. Rien ne vous est demandé.',
     'business.today.blocked.sub.RESTRICTION_ACTIVE':
@@ -5021,6 +5023,8 @@ const fr: Catalog = {
         'Un examen des relevés est déjà en cours.',
     'admin.parties.audit.review.blocked.AUDIT_ENGAGEMENT_OPEN':
         'Un autre audit est ouvert pour cette entreprise. Demandez l’examen quand il sera terminé.',
+    'admin.parties.audit.review.blocked.AUDIT_ENGAGEMENT_OVERDUE':
+        'Un autre audit de cette entreprise a dépassé son échéance sans qu’aucun Audit Partner ne l’accepte : il bloque cet examen. Retirez-le dans Opérations d’audit, puis demandez l’examen.',
     'admin.parties.audit.review.blocked.AUDIT_ENGAGEMENT_CLOSED':
         'Audit Operations a clôturé le dernier audit de cette entreprise : un examen ne peut pas être demandé ici.',
     'admin.parties.audit.review.open': 'Demander un examen des relevés',
@@ -8437,6 +8441,8 @@ const fr: Catalog = {
         'Vos relevés vérifiés s’arrêtent en {through}, il y a maintenant plus de 45 jours. Téléversez vos relevés de {month} ci-dessous ; vous pourrez continuer dès qu’un Audit Partner les aura vérifiés.',
     'business.apply.business.reason.OBLIGATION_EVIDENCE_REQUIRED':
         'Vos prêts existants doivent avoir un échéancier couvrant les mois de cette levée. Il provient de l’examen de vos relevés par l’Audit Partner et de la consultation du bureau de crédit : il n’y a rien à téléverser. Rozine vous contactera si quelque chose est nécessaire.',
+    'business.apply.business.reason.STATEMENT_REVIEW_PENDING':
+        'Vos derniers relevés attendent l’examen d’un Audit Partner. Les mois déjà vérifiés restent comptés : seuls les nouveaux doivent être vérifiés. Rozine vous contactera si quelque chose est nécessaire.',
     'business.apply.statements.title': 'Relevés bancaires et Mobile Money',
     'business.apply.statements.body':
         "Téléversez le relevé original de chaque compte bancaire et Mobile Money de l'entreprise (PDF, ou export CSV ; 10 Mo maximum chacun). Rozine les lit, puis un Audit Partner les vérifie avant que vos chiffres et votre capacité n'apparaissent ici.",

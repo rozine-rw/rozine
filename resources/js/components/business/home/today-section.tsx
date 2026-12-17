@@ -134,6 +134,8 @@ const BLOCKED_REASONS = {
     STATEMENTS_OUT_OF_DATE: 'business.today.blocked.sub.STATEMENTS_OUT_OF_DATE',
     OBLIGATION_EVIDENCE_REQUIRED:
         'business.today.blocked.sub.OBLIGATION_EVIDENCE_REQUIRED',
+    STATEMENT_REVIEW_PENDING:
+        'business.today.blocked.sub.STATEMENT_REVIEW_PENDING',
     POLICY_INPUT_REQUIRED: 'business.today.blocked.sub.POLICY_INPUT_REQUIRED',
     RESTRICTION_ACTIVE: 'business.today.blocked.sub.RESTRICTION_ACTIVE',
 } as const;
