@@ -8344,7 +8344,7 @@ const fr: Catalog = {
     'investor.switched_off.automatic_investing.title':
         "L'investissement automatique est désactivé pour le moment",
     'investor.switched_off.automatic_investing.body':
-        "Rozine a suspendu l'investissement automatique pendant le test du bac à sable de la CMA. Vous voyez vos réglages, mais rien ne peut être modifié ici tant qu'il n'est pas réactivé. Vous pouvez toujours investir vous-même dans chaque levée depuis Offres.",
+        "Rozine a suspendu l'investissement automatique pendant le test du bac à sable de la CMA. Vous voyez vos réglages, mais rien ne peut être modifié ici tant qu'il n'est pas réactivé. Vous pouvez toujours investir manuellement dans les levées éligibles depuis Offres.",
     'investor.profile.automation.intro_retail':
         "Rozine place l'argent de votre portefeuille principal dans les nouvelles levées, selon des règles publiées et identiques pour tous. Vous choisissez un budget mensuel, un style et le réinvestissement. Vous ne choisissez ni labels, ni durées, ni secteurs, mais vous pouvez exclure des secteurs.",
     'investor.profile.automation.intro_institution':
