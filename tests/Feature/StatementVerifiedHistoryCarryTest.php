@@ -6,7 +6,7 @@ use App\Application\Business\Contracts\BusinessApplicationStore;
 use App\Application\Evidence\Contracts\StatementStore;
 use App\Application\Evidence\IngestStatement;
 use App\Application\Evidence\RecordStatementTranscription;
-use App\Models\StatementTranscription;
+use App\Models\StatementOriginal;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 use Tests\Support\BusinessQuoteFixture;
@@ -17,8 +17,8 @@ beforeEach(function (): void {
 });
 
 /**
- * Uploads one more month and saves the transcription again with every earlier month restated, and the
- * given month's figures changed when named.
+ * Uploads one more month and saves the transcription again: the fixture's 36 months (Sep 2023 to Aug 2026)
+ * restated as before, the named month's costs changed when given, plus the new month.
  *
  * @param  array<string, mixed>  $fixture
  */
@@ -26,26 +26,30 @@ function addStatementMonth(array $fixture, string $month, ?string $changed = nul
 {
     $owner = $fixture['audit']['authority']['users'][0];
     $business = $fixture['audit']['business'];
+    $original = (string) StatementOriginal::query()->orderBy('evidence_revision')->value('id');
     $csv = "date,reference,amount\n{$month}-05,sales,4092000\n{$month}-05,costs,-1000000\n";
     $source = app(IngestStatement::class)->handle($owner->id, 1, $business, 2, 'next-month.csv', $csv, (string) Str::uuid())['data']['document_id'];
-    $payload = StatementTranscription::query()->orderByDesc('evidence_revision')->firstOrFail()->payload;
-    $statements = array_map(function (array $statement) use ($changed): array {
-        if ($statement['month'] !== $changed) {
-            return $statement;
-        }
-        $statement['transactions'][1]['amount'] = '-1500000';
-        $statement['closing_balance'] = (string) ((int) $statement['closing_balance'] - 500000);
-
-        return $statement;
-    }, $payload['statements']);
-    $last = $statements[count($statements) - 1];
-    $statements[] = ['rail_id' => 'bank-a', 'month' => $month, 'opening_balance' => $last['closing_balance'],
-        'closing_balance' => (string) ((int) $last['closing_balance'] + 3092000), 'source_ids' => [$source], 'transactions' => [
-            StatementFixture::transaction('sales', '4092000', 'operating_inflow', $month.'-05', $source),
-            StatementFixture::transaction('costs', '-1000000', 'operating_outflow', $month.'-05', $source),
-        ]];
-    $saved = app(RecordStatementTranscription::class)->handle($owner->id, 1, $business, 3, $payload['rails'], [...$payload['months'], $month],
-        $statements, StatementFixture::reviewed($owner->id, $business), (string) Str::uuid());
+    $first = CarbonImmutable::parse('2023-09-01');
+    $months = $statements = [];
+    $balance = 0;
+    for ($index = 0; $index <= 36; $index++) {
+        $date = $first->addMonths($index);
+        $label = $date->format('Y-m');
+        $from = $index === 36 ? $source : $original;
+        $costs = $label === $changed ? '-1500000' : '-1000000';
+        $closing = $balance + 4092000 + (int) $costs;
+        $months[] = $label;
+        $statements[] = ['rail_id' => 'bank-a', 'month' => $label, 'opening_balance' => (string) $balance,
+            'closing_balance' => (string) $closing, 'source_ids' => [$from], 'transactions' => [
+                StatementFixture::transaction('sales', '4092000', 'operating_inflow', $date->format('Y-m-d'), $from),
+                StatementFixture::transaction('costs', $costs, 'operating_outflow', $date->format('Y-m-d'), $from),
+            ]];
+        $balance = $closing;
+    }
+    expect($months[36])->toBe($month);
+    $saved = app(RecordStatementTranscription::class)->handle($owner->id, 1, $business, 3,
+        [['id' => 'bank-a', 'active_from' => '2023-09', 'active_until' => null]], $months, $statements,
+        StatementFixture::reviewed($owner->id, $business), (string) Str::uuid());
     expect($saved['status'])->toBe('completed');
 
     return $source;
