@@ -62,6 +62,7 @@ it('lets a representative enter the figures from their statements on the web and
     expect($empty['draft']['allowed_actions'])->toBe([])->and($empty['draft']['save'])->toBeNull()
         ->and($empty['identity_context_revision'])->toBe(1)
         ->and($empty['statements']['documents'])->toBe([])
+        ->and($empty['verified'])->toBeNull()
         ->and($empty['links']['close'])->toBe(['url' => "/business/{$business}/applications/{$fixture['application']->id}", 'method' => 'get'])
         ->and($empty['home']['links']['home']['url'])->toBe("/business/{$business}");
 

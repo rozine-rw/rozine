@@ -8494,6 +8494,15 @@ const fr: Catalog = {
         "Recopiez chaque mois à partir des relevés téléversés : le solde au début et à la fin, et chaque opération entre les deux. Un Audit Partner vérifie ensuite ces montants par rapport à vos relevés originaux. Un mois ne compte qu'une fois vérifié.",
     'business.transcription.saved':
         'Montants enregistrés · pas encore vérifiés',
+    'business.transcription.verified.title': 'Vérifié par votre Audit Partner',
+    'business.transcription.verified.none':
+        'Aucun mois n’est encore vérifié. Un Audit Partner examine vos relevés une fois leurs chiffres enregistrés.',
+    'business.transcription.verified.months':
+        '{count} mois vérifiés, de {from} à {to}.',
+    'business.transcription.verified.pending':
+        'Les chiffres plus récents attendent l’examen de votre Audit Partner.',
+    'business.transcription.verified.file': 'Vérifié',
+    'business.transcription.verified.awaiting': 'En attente de vérification',
     'business.transcription.no_statements':
         "Téléversez d'abord au moins un relevé bancaire ou Mobile Money à l'étape 1. Revenez ensuite saisir ses montants.",
     'business.transcription.view_only':

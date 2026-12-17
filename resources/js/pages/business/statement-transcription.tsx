@@ -74,6 +74,7 @@ export default function BusinessStatementTranscription({
     statements,
     home,
     links,
+    verified,
 }: BusinessStatementTranscriptionProps) {
     const { t, locale } = useTranslation();
     const [form, setForm] = useState<TranscriptionForm>(() =>
@@ -258,6 +259,63 @@ export default function BusinessStatementTranscription({
                     <p className="mt-2.5 inline-flex rounded-[10px] border border-rz-border px-2 py-0.5 text-[11px] font-semibold text-rz-slate">
                         {t('business.transcription.saved')}
                     </p>
+                )}
+
+                {statements.documents.length > 0 && (
+                    <section
+                        aria-labelledby="verified-history"
+                        className="mt-4 rounded-2xl border border-rz-border bg-rz-surface p-4"
+                    >
+                        <h2
+                            id="verified-history"
+                            className="text-[13px] font-bold text-rz-ink"
+                        >
+                            {t('business.transcription.verified.title')}
+                        </h2>
+                        <p className="mt-1 text-[12.5px] leading-[1.55] text-rz-secondary">
+                            {verified === null ||
+                            verified.first_month === null ||
+                            verified.last_month === null
+                                ? t('business.transcription.verified.none')
+                                : t('business.transcription.verified.months', {
+                                      count: verified.months,
+                                      from: formatMonthYear(
+                                          `${verified.first_month}-01T12:00:00Z`,
+                                          locale,
+                                      ),
+                                      to: formatMonthYear(
+                                          `${verified.last_month}-01T12:00:00Z`,
+                                          locale,
+                                      ),
+                                  })}
+                        </p>
+                        {verified !== null && !verified.current && (
+                            <p className="mt-1 text-[12.5px] leading-[1.55] text-rz-secondary">
+                                {t('business.transcription.verified.pending')}
+                            </p>
+                        )}
+                        <ul className="mt-2 divide-y divide-rz-border">
+                            {statements.documents.map((document) => (
+                                <li
+                                    key={document.id}
+                                    className="flex items-center justify-between gap-3 py-1.5"
+                                >
+                                    <span className="truncate text-[12.5px] text-rz-ink">
+                                        {document.filename}
+                                    </span>
+                                    <span className="shrink-0 rounded-[10px] border border-rz-border px-2 py-0.5 text-[11px] font-semibold text-rz-slate">
+                                        {t(
+                                            (
+                                                verified?.documents ?? []
+                                            ).includes(document.id)
+                                                ? 'business.transcription.verified.file'
+                                                : 'business.transcription.verified.awaiting',
+                                        )}
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
                 )}
 
                 {draft.save === null ? (

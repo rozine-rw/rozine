@@ -9,8 +9,11 @@ use App\Application\Evidence\RecordStatementTranscription;
 use App\Models\StatementOriginal;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\BusinessQuoteFixture;
 use Tests\Support\StatementFixture;
+
+use function Pest\Laravel\actingAs;
 
 beforeEach(function (): void {
     $this->travelTo(CarbonImmutable::parse('2026-09-25T03:00:00Z'));
@@ -74,6 +77,12 @@ it('keeps verified months counting after the Business adds a newer month, which 
         ->and($after['verified']['statements'])->toBeFalse()
         ->and($after['verified']['documents'])->toBe($verifiedSources)->not->toContain($added)
         ->and($after['eligibility']['code'])->toBe('STATEMENT_REVIEW_PENDING');
+
+    // The statements page shows the same without an open application (QA #1157 retest).
+    $this->withoutVite();
+    actingAs($owner)->get("/business/{$business}/statements/transcription")->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('business/statement-transcription')
+            ->where('verified', ['months' => 36, 'first_month' => '2023-09', 'last_month' => '2026-08', 'current' => false, 'documents' => $verifiedSources]));
 });
 
 it('stops counting a verified month whose figures the Business changed', function (): void {

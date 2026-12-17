@@ -8465,6 +8465,15 @@ const rw: Catalog = {
     'business.transcription.intro':
         "Andukura buri kwezi uhereye ku nyandiko washyizeho: amafaranga ari kuri konti mu ntangiriro no ku iherezo, n'igikorwa cyose kiri hagati. Umugenzuzi (Audit Partner) agenzura iyi mibare ayigereranya n'inyandiko z'umwimerere. Ukwezi kubarwa ari uko kwemejwe.",
     'business.transcription.saved': 'Imibare yabitswe · ntiremezwa',
+    'business.transcription.verified.title': 'Byagenzuwe n’Audit Partner wawe',
+    'business.transcription.verified.none':
+        'Nta kwezi kuragenzurwa. Audit Partner asuzuma raporo zawe nyuma yo kubika imibare yazo.',
+    'business.transcription.verified.months':
+        'Amezi {count} yagenzuwe, kuva {from} kugeza {to}.',
+    'business.transcription.verified.pending':
+        'Imibare mishya itegereje isuzuma ry’Audit Partner wawe.',
+    'business.transcription.verified.file': 'Byagenzuwe',
+    'business.transcription.verified.awaiting': 'Bitegereje igenzura',
     'business.transcription.no_statements':
         'Banza ushyireho nibura inyandiko imwe ya banki cyangwa Mobile Money ku ntambwe ya 1. Hanyuma ugaruke wandike imibare yayo.',
     'business.transcription.view_only':
