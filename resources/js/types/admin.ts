@@ -1517,6 +1517,8 @@ export type BusinessMonitors = {
             | 'REPEAT_WAIT_LATE_REPAYMENT'
             | 'REPEAT_WAIT_FAILED_RAISE';
         until: string | null;
+        /** Whether an instalment of a note still being repaid was late (QA #1164). */
+        late: boolean;
     } | null;
 };
 

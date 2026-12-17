@@ -95,6 +95,30 @@ final class RepeatRaiseWait
     }
 
     /**
+     * Whether any note still being repaid has an instalment paid late, or past due unpaid, on `$today` (QA #1164):
+     * a wait with no date is then for lateness, not only because the final-month raise is off.
+     *
+     * @param  list<Note>  $notes
+     */
+    public static function outstandingLate(array $notes, string $today): bool
+    {
+        foreach ($notes as $note) {
+            $repaid = true;
+            $late = false;
+            foreach ($note['due_dates'] as $offset => $due) {
+                $paid = $note['paid_on'][$offset + 1] ?? null;
+                $repaid = $repaid && $paid !== null;
+                $late = $late || ($paid !== null && $paid > $due) || ($paid === null && $due < $today);
+            }
+            if ($note['due_dates'] !== [] && ! $repaid && $late) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Whether a filled raise's money may reach the Business (BRS v4.1 REP-R03): only once every other
      * note it has is repaid in full. While another note still runs the money is held; once that note's
      * final instalment is past its due date unpaid, the raise is to be cancelled and refunded (REP-R06).
