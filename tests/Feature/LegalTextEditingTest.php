@@ -11,6 +11,7 @@ use App\Models\ConsentRelease;
 use App\Models\LegalTextVersion;
 use App\Models\Party;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -38,7 +39,10 @@ beforeEach(function (): void {
     $this->edit = fn (User $staff, string $text, string $body, string $reason = 'Clause 9 reworded after CMA feedback.', ?string $requestId = null) => $this->actingAs($staff)
         ->post(route('staff.legal-texts.edit', ['text' => $text]), ['body' => $body, 'reason' => $reason, 'request_id' => $requestId ?? (string) Str::uuid()]);
     $this->shipped = fn (LegalText $text): string => (string) file_get_contents(resource_path('legal/'.$text->file()));
-    $this->today = now('Africa/Kigali')->format('Y-m-d');
+    // Freeze the clock on the day the shipped Disclaimers were issued, so a same-day save always counts on
+    // from the shipped version ("-2") whatever day the suite runs.
+    $this->today = substr(LegalText::versionOf(($this->shipped)(LegalText::Disclaimers)), strlen('disclaimers-'));
+    $this->travelTo(CarbonImmutable::parse($this->today.' 12:00', 'Africa/Kigali'));
 });
 
 it('shows every text to read, and the edit route only to a Super-admin', function (): void {
