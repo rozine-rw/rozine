@@ -8062,7 +8062,7 @@ const en = {
     'investor.switched_off.automatic_investing.title':
         'Automatic investing is switched off for now',
     'investor.switched_off.automatic_investing.body':
-        'Rozine has paused automatic investing during the CMA sandbox test. You can see your settings, but nothing here can be changed until it is switched back on. You can still invest in any raise yourself on Deals.',
+        'Rozine has paused automatic investing during the CMA sandbox test. You can see your settings, but nothing here can be changed until it is switched back on. You can still invest manually in eligible raises on Deals.',
     'investor.profile.automation.intro_retail':
         'Rozine places the money in your main wallet into new raises for you, by published rules that are the same for everyone. You choose a monthly budget, a style and whether to reinvest. You never pick labels, terms or sectors, but you may exclude sectors.',
     'investor.profile.automation.intro_institution':
