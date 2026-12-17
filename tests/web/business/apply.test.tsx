@@ -797,7 +797,7 @@ describe('Apply — step 1, business & finances', () => {
                 established_year: null,
                 officers: [],
             },
-            verified: { registry: false, statements: false },
+            verified: { registry: false, statements: false, documents: [] },
         };
         bare.allowed_actions = [];
 

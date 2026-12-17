@@ -36,6 +36,8 @@ use RuntimeException;
  * @phpstan-import-type Transcription from StatementStore
  * @phpstan-import-type AuditFile from StatementStore
  * @phpstan-import-type Verification from StatementStore
+ * @phpstan-import-type VerificationPayload from StatementStore
+ * @phpstan-import-type VerifiedObservation from \App\Domain\Evidence\StatementAuditReview
  * @phpstan-import-type SourceBinding from StatementStore
  * @phpstan-import-type ReviewedSave from StatementStore
  * @phpstan-import-type TranscriptionDraft from StatementStore
@@ -305,7 +307,12 @@ final class EloquentStatementStore implements StatementStore
         $reasons = $authorityCurrent ? [] : [['code' => 'BUSINESS_VERIFICATION_REQUIRED', 'field' => 'business']];
         array_push($reasons, ...$this->evidenceReasons($binding, $current, $verified));
         if ($assignment !== null) {
-            $reasons[] = ['code' => $assignment['purpose'] === AuditEngagementState::PURPOSE_STATEMENT_REVIEW ? 'AUDIT_STATEMENT_REVIEW_OPEN' : 'AUDIT_ENGAGEMENT_OPEN', 'field' => 'assignment'];
+            $reasons[] = ['code' => match (true) {
+                $assignment['purpose'] === AuditEngagementState::PURPOSE_STATEMENT_REVIEW => 'AUDIT_STATEMENT_REVIEW_OPEN',
+                // An audit past its deadline that no partner took blocks every review until staff withdraw it, so say so (QA #1157).
+                $assignment['status'] !== 'accepted' && $assignment['complete_by'] !== null && strtotime($assignment['complete_by']) < now()->getTimestamp() => 'AUDIT_ENGAGEMENT_OVERDUE',
+                default => 'AUDIT_ENGAGEMENT_OPEN',
+            }, 'field' => 'assignment'];
         } elseif ($this->engagements->lastClosed($businessId)) {
             $reasons[] = ['code' => 'AUDIT_ENGAGEMENT_CLOSED', 'field' => 'assignment'];
         }
@@ -610,7 +617,7 @@ final class EloquentStatementStore implements StatementStore
                 }
 
                 return $this->assignments->withVerificationValidity($verification['payload']['assignment'],
-                    fn (bool $retained): mixed => $operation($business, $identity, [...$verification, 'current' => $verification['current'] && $retained]));
+                    fn (bool $retained): mixed => $operation($business, $identity, [...$verification, 'current' => $verification['current'] && $retained, 'standing' => $retained ? $verification['standing'] : []]));
             }, is_string($authorId) ? [$authorId] : []);
     }
 
@@ -637,7 +644,7 @@ final class EloquentStatementStore implements StatementStore
                 }
 
                 return $this->assignments->withVerificationValidity($verification['payload']['assignment'],
-                    fn (bool $valid): mixed => $operation($business, [...$verification, 'current' => $verification['current'] && $valid]));
+                    fn (bool $valid): mixed => $operation($business, [...$verification, 'current' => $verification['current'] && $valid, 'standing' => $valid ? $verification['standing'] : []]));
             });
     }
 
@@ -693,11 +700,51 @@ final class EloquentStatementStore implements StatementStore
             throw new RuntimeException('STATEMENT_VERIFICATION_INTEGRITY_FAILED');
         }
 
+        $standingBasis = $record->id === $latest?->id && $payload['assignment']['business_revision'] === $businessRevision
+            && $record->policy_version === StatementAuditReview::POLICY_VERSION && $payload['classification_version'] === StatementReconciliation::VERSION
+            && $record->procedure_version === StatementAuditReview::PROCEDURE && $this->assignments->retainsVerification($payload['assignment']);
+        $current = $standingBasis && $record->source_revision === $evidence?->revision;
+
         return ['id' => $record->id, 'revision' => $record->revision, 'amends_id' => $record->amends_id, 'sha256' => $record->sha256,
-            'current' => $record->id === $latest?->id && $record->source_revision === $evidence?->revision
-                && $payload['assignment']['business_revision'] === $businessRevision && $record->policy_version === StatementAuditReview::POLICY_VERSION
-                && $payload['classification_version'] === StatementReconciliation::VERSION
-                && $record->procedure_version === StatementAuditReview::PROCEDURE && $this->assignments->retainsVerification($payload['assignment']), 'payload' => $payload];
+            'current' => $current, 'payload' => $payload,
+            'standing' => $current ? $payload['observations'] : ($standingBasis && $evidence !== null ? $this->standingObservations($evidence, $payload) : [])];
+    }
+
+    /**
+     * The verified months that still stand after the Business added statements (QA #1157). An Audit Partner verified
+     * these months against originals that are all still on file, and the newest transcription states each of them
+     * with exactly the verified figures, so only the months added or changed since need a new review.
+     *
+     * @param  VerificationPayload  $payload
+     * @return list<VerifiedObservation>
+     */
+    private function standingObservations(StatementEvidence $evidence, array $payload): array
+    {
+        $originals = StatementOriginal::query()->where('statement_evidence_id', $evidence->id)->pluck('sha256', 'id')->all();
+        foreach ($payload['source_hashes'] as $id => $hash) {
+            if (! isset($originals[$id]) || ! hash_equals((string) $originals[$id], $hash)) {
+                return [];
+            }
+        }
+        $latest = StatementTranscription::query()->where('statement_evidence_id', $evidence->id)->orderByDesc('evidence_revision')->first();
+        if ($latest === null || ! hash_equals($latest->sha256, hash('sha256', $this->json->encode($latest->payload)))
+            || ($latest->payload['classification_version'] ?? null) !== $payload['classification_version']) {
+            return [];
+        }
+        $restated = [];
+        foreach ($latest->payload['observations'] ?? [] as $observation) {
+            $restated[$observation['month']] = $observation;
+        }
+        $standing = [];
+        foreach ($payload['observations'] as $observation) {
+            $verifiedFigures = $observation;
+            unset($verifiedFigures['verified']);
+            if (isset($restated[$observation['month']]) && $this->json->encode($restated[$observation['month']]) === $this->json->encode($verifiedFigures)) {
+                $standing[] = $observation;
+            }
+        }
+
+        return $standing;
     }
 
     /** @return Original */

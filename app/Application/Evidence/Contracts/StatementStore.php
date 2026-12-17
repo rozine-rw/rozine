@@ -25,7 +25,7 @@ use Closure;
  * @phpstan-type Original array{filename: string, media_type: string, sha256: string, content: string}
  * @phpstan-type AuditFile array{assignment: AcceptedAssignment, evidence: Manifest, transcription: Transcription|null}
  * @phpstan-type VerificationPayload array{business_id: string, assignment: AcceptedAssignment, source_revision: int, transcription: array{id: string, sha256: string}, source_hashes: array<string, string>, source_provenance: array<string, SourceProvenance>, policy_version: string, procedure_version: string, classification_version: string, review: Review, verified_at: string, report_approval: 'not_cosigned', observations: list<VerifiedObservation>}
- * @phpstan-type Verification array{id: string, revision: int, amends_id: string|null, sha256: string, current: bool, payload: VerificationPayload}
+ * @phpstan-type Verification array{id: string, revision: int, amends_id: string|null, sha256: string, current: bool, payload: VerificationPayload, standing: list<VerifiedObservation>}
  * @phpstan-type SourceBinding array{evidence_revision: int, manifest_sha256: string, originals: list<array{document_id: string, sha256: string}>, extractions: list<array{document_id: string, extraction_id: string, revision: int, parser_version: string}>}
  * @phpstan-type ReviewedSave array{expected_business_revision: int, expected_mandate_version: int, expected_transcription_id: string|null, expected_transcription_sha256: string|null, source_binding: SourceBinding, reviewed_against_originals: bool}
  * @phpstan-type Assistance array{status: 'unavailable', reason_codes: list<string>, candidate: null}
