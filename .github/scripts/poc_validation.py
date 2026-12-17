@@ -15,9 +15,20 @@ CATALOG_STEPS = [
 ]
 
 
+class StepsUnsettled(ValueError):
+    """A required step is missing or has no conclusion yet.
+
+    GitHub's jobs API can list a finished job before all of its step records
+    appear or settle. A caller may re-read the jobs list within its own wait;
+    a duplicate or explicitly unsuccessful step is never retried.
+    """
+
+
 def successful_steps(job, required):
     for name in required:
         steps = [step for step in job.get("steps", []) if step.get("name") == name]
+        if not steps or (len(steps) == 1 and steps[0].get("conclusion") is None):
+            raise StepsUnsettled(f"missing, duplicate or unsuccessful POC step: {name}")
         if len(steps) != 1 or steps[0].get("status") != "completed" or steps[0].get("conclusion") != "success":
             raise ValueError(f"missing, duplicate or unsuccessful POC step: {name}")
 

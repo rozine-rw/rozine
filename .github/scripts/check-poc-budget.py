@@ -9,7 +9,7 @@ import sys
 import time
 
 from poc_validation import (POC_JOBS, STATIC_JOB, CATALOG_JOB, IDENTITY_JOB, POC_STEPS,
-                            static_evidence, catalog_evidence)
+                            StepsUnsettled, static_evidence, catalog_evidence)
 
 # With a warm PHPStan cache the static job can finish minutes before the PHP
 # safety catalog, so wait for peers well inside the nine-minute job limit.
@@ -21,7 +21,7 @@ def stamp(value):
     return datetime.datetime.fromisoformat(value.replace("Z", "+00:00"))
 
 
-def measure(jobs):
+def measure(jobs, now=None):
     by_name = {job["name"]: job for job in jobs}
     reused = any(job["name"] == "Reuse POC validation evidence" and job.get("conclusion") != "skipped" for job in jobs)
     names = ["Select CI scope", "Board sync offline tests"] + (["Reuse POC validation evidence"] if reused else POC_JOBS[1:])
@@ -39,9 +39,11 @@ def measure(jobs):
             required = (["Revalidate original POC proof without repeating passed tests", "Record original POC source", "Publish POC reuse receipt"] if reused else POC_STEPS[:2])
             for step_name in required:
                 steps = [step for step in job.get("steps", []) if step["name"] == step_name]
+                if not steps or (len(steps) == 1 and steps[0].get("conclusion") is None):
+                    raise StepsUnsettled(f"budget refuses an unpassed step: {step_name}")
                 if len(steps) != 1 or steps[0]["conclusion"] != "success":
                     raise ValueError(f"budget refuses an unpassed step: {step_name}")
-            end = datetime.datetime.now(datetime.timezone.utc)
+            end = now or datetime.datetime.now(datetime.timezone.utc)
         elif job["status"] == "completed" and job["conclusion"] == "success":
             end = stamp(job["completed_at"])
         else:
@@ -92,11 +94,23 @@ def main():
     run = gh_json(f"repos/{env['GITHUB_REPOSITORY']}/actions/runs/{env['GITHUB_RUN_ID']}")
     if str(run.get("id")) != env["GITHUB_RUN_ID"] or str(run.get("run_attempt")) != env["GITHUB_RUN_ATTEMPT"]:
         raise ValueError("budget run or attempt changed during publication")
-    if not reused:
-        static_evidence(jobs, run, running=True)
-        catalog_evidence(jobs)
+    # The budget ends when the peers are seen complete. Waiting below is for
+    # GitHub's step records to appear or settle, not execution, so it is not
+    # counted; the containing job's nine-minute limit still bounds it.
+    measured_at = datetime.datetime.now(datetime.timezone.utc)
+    while True:
+        try:
+            if not reused:
+                static_evidence(jobs, run, running=True)
+                catalog_evidence(jobs)
+            critical, elapsed, runner_seconds = measure(jobs, now=measured_at)
+            break
+        except StepsUnsettled:
+            if time.monotonic() >= deadline:
+                raise
+            time.sleep(PEER_POLL_SECONDS)
+            jobs = [job for page in gh_json("--paginate", "--slurp", endpoint) for job in page["jobs"]]
     initial_queue = max(0, (min(stamp(job["started_at"]) for job in jobs if job.get("started_at")) - stamp(run["created_at"])).total_seconds())
-    critical, elapsed, runner_seconds = measure(jobs)
     queue_gaps = max(0, elapsed - critical)
     critical += 10  # Reserve post-job cleanup; the containing job also has a nine-minute hard limit.
     summary = f"POC execution critical path including proof and budget publication: {critical:.0f}s; elapsed through proof publication: {elapsed:.0f}s; preceding summed job wall time: {runner_seconds:.0f}s (not rounded billing). Total execution budget 600s. Initial GitHub queue: {initial_queue:.0f}s; elapsed gaps beyond execution critical path: {queue_gaps:.0f}s. Queueing is separate and not guaranteed. PostgreSQL provisioning is included in job duration. POC is partial staging evidence and cannot satisfy full production release coverage."
