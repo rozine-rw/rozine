@@ -136,6 +136,30 @@ describe('Business monitors in the staff view (#821)', () => {
         );
     });
 
+    it('explains an expired offer in words, not its code (QA #1160)', () => {
+        render(
+            <BusinessMonitors
+                section="title"
+                monitors={{
+                    ...quiet,
+                    prospectus: {
+                        application_id: 'app1',
+                        title: 'Second cold room',
+                        version: 1,
+                        signed: true,
+                        unavailable: 'QUOTE_STALE',
+                        gates: null,
+                    },
+                }}
+            />,
+        );
+
+        expect(region()).toHaveTextContent(
+            'Second cold room: its offer is no longer current, so its prospectus gates are not judged.',
+        );
+        expect(region()).not.toHaveTextContent('QUOTE_STALE');
+    });
+
     it('says why the gates cannot be judged yet', () => {
         render(
             <BusinessMonitors
@@ -160,7 +184,7 @@ describe('Business monitors in the staff view (#821)', () => {
         );
 
         expect(region()).toHaveTextContent(
-            "Cold room: the gates can't be judged yet (APPLICATION_CLOSED).",
+            "Cold room: the gates can't be judged yet.",
         );
         expect(region()).toHaveTextContent(
             "New raises are paused across Rozine, so a new raise can't open.",

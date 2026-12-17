@@ -59,7 +59,8 @@
             },
             "verified": {
                 "registry": false,
-                "statements": false
+                "statements": false,
+                "documents": []
             },
             "rating": null,
             "totals": {

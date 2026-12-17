@@ -4849,7 +4849,9 @@ const en = {
     'admin.parties.monitors.prospectus_none':
         'No submitted application has a prospectus yet.',
     'admin.parties.monitors.prospectus_unavailable':
-        "{title}: the gates can't be judged yet ({code}).",
+        "{title}: the gates can't be judged yet.",
+    'admin.parties.monitors.prospectus_quote_stale':
+        '{title}: its offer is no longer current, so its prospectus gates are not judged. Nothing is needed unless the business applies again.',
     'admin.parties.monitors.prospectus_gates':
         '{title}, version {version}: {passed} of {total} gates pass. Only the business can fix a failing gate.',
     'admin.parties.monitors.prospectus_signed':
@@ -6012,6 +6014,8 @@ const en = {
     'business.rating.lift': 'To raise it — {how}',
     'business.rating.headroom': 'Headroom available',
     'business.rating.headroom_note': 'You can raise this much more now.',
+    'business.rating.headroom_note_waiting':
+        'The most your next raise could be, once it opens. Your Home page says when.',
     'business.rating.raise': 'Raise',
     'business.rating.financials': 'Verified financials',
     'business.rating.sources': 'Bank · MoMo',
@@ -8208,6 +8212,15 @@ const en = {
     'business.transcription.intro':
         'Copy each month from the statements you uploaded: the balance at the start and end, and every transaction in between. An Audit Partner then checks these figures against your original statements. Months count only once they are verified.',
     'business.transcription.saved': 'Figures saved · not yet verified',
+    'business.transcription.verified.title': 'Verified by your Audit Partner',
+    'business.transcription.verified.none':
+        'No months are verified yet. An Audit Partner reviews your statements once you save their figures.',
+    'business.transcription.verified.months':
+        '{count} months verified, {from} to {to}.',
+    'business.transcription.verified.pending':
+        'Newer figures are waiting for your Audit Partner’s review.',
+    'business.transcription.verified.file': 'Verified',
+    'business.transcription.verified.awaiting': 'Awaiting verification',
     'business.transcription.no_statements':
         'Upload at least one bank or Mobile Money statement on step 1 first. Then come back to enter its figures.',
     'business.transcription.view_only':

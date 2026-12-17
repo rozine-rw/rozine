@@ -43,10 +43,12 @@ export function BusinessMonitors({
                 </p>
             ) : prospectus.unavailable !== null ? (
                 <p className="mb-3 text-[12.5px] text-rz-muted">
-                    {t('admin.parties.monitors.prospectus_unavailable', {
-                        title: prospectus.title,
-                        code: prospectus.unavailable,
-                    })}
+                    {t(
+                        prospectus.unavailable === 'QUOTE_STALE'
+                            ? 'admin.parties.monitors.prospectus_quote_stale'
+                            : 'admin.parties.monitors.prospectus_unavailable',
+                        { title: prospectus.title },
+                    )}
                 </p>
             ) : (
                 <div className="mb-3">

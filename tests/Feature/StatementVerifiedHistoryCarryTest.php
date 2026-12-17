@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 use App\Application\Business\Contracts\BusinessApplicationStore;
 use App\Application\Evidence\Contracts\StatementStore;
+use App\Application\Evidence\GetStatementEvidence;
 use App\Application\Evidence\IngestStatement;
 use App\Application\Evidence\RecordStatementTranscription;
 use App\Models\StatementOriginal;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\BusinessQuoteFixture;
 use Tests\Support\StatementFixture;
+
+use function Pest\Laravel\actingAs;
 
 beforeEach(function (): void {
     $this->travelTo(CarbonImmutable::parse('2026-09-25T03:00:00Z'));
@@ -28,7 +32,10 @@ function addStatementMonth(array $fixture, string $month, ?string $changed = nul
     $business = $fixture['audit']['business'];
     $original = (string) StatementOriginal::query()->orderBy('evidence_revision')->value('id');
     $csv = "date,reference,amount\n{$month}-05,sales,4092000\n{$month}-05,costs,-1000000\n";
-    $source = app(IngestStatement::class)->handle($owner->id, 1, $business, 2, 'next-month.csv', $csv, (string) Str::uuid())['data']['document_id'];
+    $revision = app(GetStatementEvidence::class)->handle($owner->id, 1, $business)['revision'];
+    $ingested = app(IngestStatement::class)->handle($owner->id, 1, $business, $revision, 'next-month.csv', $csv, (string) Str::uuid());
+    expect($ingested['status'])->toBe('completed');
+    $source = (string) $ingested['data']['document_id'];
     $first = CarbonImmutable::parse('2023-09-01');
     $months = $statements = [];
     $balance = 0;
@@ -47,10 +54,10 @@ function addStatementMonth(array $fixture, string $month, ?string $changed = nul
         $balance = $closing;
     }
     expect($months[36])->toBe($month);
-    $saved = app(RecordStatementTranscription::class)->handle($owner->id, 1, $business, 3,
+    $saved = app(RecordStatementTranscription::class)->handle($owner->id, 1, $business, $revision + 1,
         [['id' => 'bank-a', 'active_from' => '2023-09', 'active_until' => null]], $months, $statements,
         StatementFixture::reviewed($owner->id, $business), (string) Str::uuid());
-    expect($saved['status'])->toBe('completed');
+    expect($saved)->toMatchArray(['status' => 'completed']);
 
     return $source;
 }
@@ -74,11 +81,18 @@ it('keeps verified months counting after the Business adds a newer month, which 
         ->and($after['verified']['statements'])->toBeFalse()
         ->and($after['verified']['documents'])->toBe($verifiedSources)->not->toContain($added)
         ->and($after['eligibility']['code'])->toBe('STATEMENT_REVIEW_PENDING');
+
+    // The statements page shows the same without an open application (QA #1157 retest).
+    $this->withoutVite();
+    actingAs($owner)->get("/business/{$business}/statements/transcription")->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('business/statement-transcription')
+            ->where('verified', ['months' => 36, 'first_month' => '2023-09', 'last_month' => '2026-08', 'current' => false, 'documents' => $verifiedSources]));
 });
 
 it('stops counting a verified month whose figures the Business changed', function (): void {
     $fixture = BusinessQuoteFixture::make();
     $owner = $fixture['audit']['authority']['users'][0];
+    $this->travelTo(CarbonImmutable::parse('2026-10-05T03:00:00Z'));
     addStatementMonth($fixture, '2026-09', changed: '2026-08');
     $verification = app(StatementStore::class)->verification($owner->id, 1, $fixture['audit']['business'], null);
     expect($verification['standing'])->toHaveCount(35)->and(array_column($verification['standing'], 'month'))->not->toContain('2026-08')
