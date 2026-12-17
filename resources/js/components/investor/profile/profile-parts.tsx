@@ -2,8 +2,10 @@ import { Form, Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { InfoNotice } from '@/components/investor/deals/deal-status';
+import { useSwitchedOff } from '@/components/investor/investor-shell';
 import { POSITIVE_TEXT } from '@/components/investor/tokens';
 import { MethodMark } from '@/components/investor/wallet/funding';
+import { OffFlag } from '@/components/rozine/app-frame';
 import { Icon } from '@/components/rozine/icon';
 import type { IconName } from '@/components/rozine/icon';
 import { LoginAlerts } from '@/components/rozine/login-alerts';
@@ -151,6 +153,7 @@ export function ProfileMenu({
     links: InvestorProfileProps['links'];
 }) {
     const { t } = useTranslation();
+    const automationOff = useSwitchedOff('automatic_investing');
     const verification =
         kyc === 'verified' || links.verification === null
             ? null
@@ -177,6 +180,7 @@ export function ProfileMenu({
                     icon={item.icon}
                     label={t(`investor.profile.item.${item.key}`)}
                     active={section === item.key}
+                    off={item.key === 'automation' && automationOff}
                 />
             ))}
         </nav>
@@ -189,12 +193,15 @@ function MenuRow({
     label,
     active,
     alert = false,
+    off = false,
 }: {
     href: RouteLink;
     icon: IconName;
     label: string;
     active: boolean;
     alert?: boolean;
+    /** The feature behind the row is switched off in App Control: flagged "Off", its page greyed out. */
+    off?: boolean;
 }) {
     return (
         <Link
@@ -222,6 +229,7 @@ function MenuRow({
                 {label}
             </span>
             {alert && <span className="size-2 rounded-full bg-rz-danger" />}
+            {off && <OffFlag />}
             <span aria-hidden className="text-rz-secondary">
                 ›
             </span>

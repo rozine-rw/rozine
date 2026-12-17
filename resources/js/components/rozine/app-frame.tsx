@@ -18,7 +18,28 @@ export type AppNavItem = {
     glyph: ReactNode;
     /** A count drawn on the glyph, such as the Cart's lines; none when absent or zero. */
     badge?: number;
+    /**
+     * The feature behind this item is switched off in App Control: the item stays, with an "Off"
+     * flag, and its page shows greyed out (Erastus, 17 Dec 2026).
+     */
+    off?: boolean;
 };
+
+/** The "Off" flag on a switched-off item. */
+export function OffFlag({ className }: { className?: string }) {
+    const { t } = useTranslation();
+
+    return (
+        <span
+            className={cn(
+                'inline-flex shrink-0 items-center rounded-full border border-rz-border bg-rz-page px-1.5 py-px text-[9.5px] leading-[1.4] font-bold tracking-[.04em] text-rz-secondary uppercase',
+                className,
+            )}
+        >
+            {t('app.nav.off')}
+        </span>
+    );
+}
 
 /** The glyph with its count badge, as the design draws the Cart tab. */
 function Glyph({ item }: { item: AppNavItem }) {
@@ -144,6 +165,7 @@ export function AppFrame({
                                             </span>
                                         )}
                                 </span>
+                                {item.off === true && <OffFlag />}
                             </Link>
                         ))}
                     </nav>
@@ -205,8 +227,11 @@ export function AppFrame({
                                     : 'text-rz-secondary',
                             )}
                         >
-                            <span className="flex [&_svg]:size-[22px]">
+                            <span className="relative flex [&_svg]:size-[22px]">
                                 <Glyph item={item} />
+                                {item.off === true && (
+                                    <OffFlag className="absolute -top-1.5 left-[14px] px-1 text-[8px]" />
+                                )}
                             </span>
                             <span className="text-[10.5px] font-semibold">
                                 {item.label}

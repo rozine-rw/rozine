@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Application\Primary;
 
 use App\Application\Business\Contracts\InvestorDealCatalogue;
+use App\Application\Operations\Contracts\PlatformFeatures;
 use App\Application\Operations\Contracts\PolicySettings;
 use App\Application\Primary\Contracts\AutomaticInvestingStore;
 use App\Application\Primary\Contracts\HoldingPayouts;
 use App\Application\Primary\Contracts\InvestorHoldings;
 use App\Domain\Identity\InstitutionalInvestorTerms;
 use App\Domain\Operations\CommandRejection;
+use App\Domain\Operations\PlatformFeature;
 use App\Domain\Primary\InvestingStyle;
 use Carbon\CarbonImmutable;
 
@@ -39,7 +41,7 @@ final readonly class ManageAutomaticInvesting
     public const int REMINDER_DAY = 20;
 
     public function __construct(private AutomaticInvestingStore $store, private PolicySettings $policies, private InvestorDealCatalogue $catalogue,
-        private InvestorHoldings $holdings, private HoldingPayouts $payouts) {}
+        private InvestorHoldings $holdings, private HoldingPayouts $payouts, private PlatformFeatures $features) {}
 
     /** @return array<string, mixed> */
     public function show(int $userId): array
@@ -88,7 +90,9 @@ final readonly class ManageAutomaticInvesting
     }
 
     /**
-     * Appends the next revision. A change applies to the next commitment only.
+     * Appends the next revision. A change applies to the next commitment only. While staff keep
+     * automatic investing switched off in App Control (CMA sandbox) the settings show but cannot be
+     * changed (Erastus, 17 Dec 2026).
      *
      * @param  SettingsInput  $input
      * @return Settings
@@ -96,6 +100,9 @@ final readonly class ManageAutomaticInvesting
     public function save(int $userId, array $input): array
     {
         $partyId = $this->store->partyOf($userId) ?? throw new CommandRejection('IDENTITY_VERIFICATION_REQUIRED', 403);
+        if (! $this->features->enabled(PlatformFeature::AutomaticInvesting)) {
+            throw new CommandRejection('FEATURE_SWITCHED_OFF', 409, null, ['enabled' => ['Automatic investing is switched off on Rozine for now, so its settings cannot be changed.']]);
+        }
         if (InvestingStyle::tryFrom($input['style']) === null) {
             throw new CommandRejection('VALIDATION_FAILED', 422, null, ['style' => ['Choose Steady, Balanced or Ambitious.']]);
         }

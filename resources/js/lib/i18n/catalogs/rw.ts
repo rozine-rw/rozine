@@ -932,6 +932,7 @@ const rw: Catalog = {
     'common.currency.rwf': 'RWF',
     'app.nav.label': 'Kugenda muri porogaramu',
     'app.nav.launcher': 'Aho porogaramu ziri',
+    'app.nav.off': 'Byahagaritswe',
     'app.read_failure.server':
         'Rozine ntiyashoboye gufungura iyi paji ubu. Ibyo wamaze kohereza ntibyagizweho ingaruka.',
     'app.read_failure.network':
@@ -8313,6 +8314,10 @@ const rw: Catalog = {
         'Banza wemeze umwirondoro wawe',
     'investor.profile.automation.unavailable_body':
         "Gushora mu buryo bwikora bitangira umwirondoro wawe umaze kwemezwa n'ikofi yawe ifunguye.",
+    'investor.switched_off.automatic_investing.title':
+        "Gushora mu buryo bwikora byahagaritswe by'agateganyo",
+    'investor.switched_off.automatic_investing.body':
+        "Rozine yahagaritse gushora mu buryo bwikora mu gihe cy'igerageza rya CMA. Ushobora kureba amahitamo yawe, ariko nta cyahinduka hano kugeza byongeye gufungurwa. Ushobora gukomeza gushora wowe ubwawe mu makusanya kuri Amahirwe.",
     'investor.profile.automation.intro_retail':
         "Rozine ishora amafaranga ari mu ikofi yawe nkuru mu bikorwa bishya, hakurikijwe amategeko yatangajwe, amwe kuri bose. Uhitamo ingengo y'imari ya buri kwezi, uburyo, no kongera gushora. Ntuhitamo ibyiciro cyangwa igihe, ariko ushobora gukuramo inzego.",
     'investor.profile.automation.intro_institution':

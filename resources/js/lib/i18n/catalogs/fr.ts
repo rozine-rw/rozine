@@ -937,6 +937,7 @@ const fr: Catalog = {
     'common.currency.rwf': 'RWF',
     'app.nav.label': "Navigation de l'application",
     'app.nav.launcher': 'Lanceur',
+    'app.nav.off': 'Désactivé',
     'app.read_failure.server':
         "Rozine n'a pas pu charger cette page pour l'instant. Ce que vous avez déjà envoyé n'est pas affecté.",
     'app.read_failure.network':
@@ -8340,6 +8341,10 @@ const fr: Catalog = {
         "Vérifiez d'abord votre identité",
     'investor.profile.automation.unavailable_body':
         "L'investissement automatique démarre une fois votre identité vérifiée et votre portefeuille ouvert.",
+    'investor.switched_off.automatic_investing.title':
+        "L'investissement automatique est désactivé pour le moment",
+    'investor.switched_off.automatic_investing.body':
+        "Rozine a suspendu l'investissement automatique pendant le test du bac à sable de la CMA. Vous voyez vos réglages, mais rien ne peut être modifié ici tant qu'il n'est pas réactivé. Vous pouvez toujours investir vous-même dans chaque levée depuis Offres.",
     'investor.profile.automation.intro_retail':
         "Rozine place l'argent de votre portefeuille principal dans les nouvelles levées, selon des règles publiées et identiques pour tous. Vous choisissez un budget mensuel, un style et le réinvestissement. Vous ne choisissez ni labels, ni durées, ni secteurs, mais vous pouvez exclure des secteurs.",
     'investor.profile.automation.intro_institution':
