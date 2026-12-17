@@ -24,10 +24,11 @@ final class ApplicationEvidence
      * @param  list<MonthInput>  $months
      * @param  list<ObligationInput>  $obligations
      * @param  History|null  $history
+     * @param  bool  $reviewPending  the months come from an earlier verification and newer statements still await review (QA #1157)
      * @return array<string, mixed>
      */
     public function project(bool $current, array $months, array $obligations, ?array $history, bool $restricted,
-        string $lastCompleteMonth, string $firstRepaymentMonth, int $tenor, string $recurringOwnerDraw, bool $fresh = true): array
+        string $lastCompleteMonth, string $firstRepaymentMonth, int $tenor, string $recurringOwnerDraw, bool $fresh = true, bool $reviewPending = false): array
     {
         $result = ['period' => null, 'totals' => ['revenue' => null, 'costs' => null, 'net_profit' => null], 'years' => [], 'existing_debt' => null,
             'debt_verified' => false, 'eligibility' => $this->refusal('UNDERWRITING_EVIDENCE_REQUIRED')];
@@ -49,7 +50,8 @@ final class ApplicationEvidence
             $facts = $this->cashFlow->analyze($months, $lastCompleteMonth, $firstRepaymentMonth, $tenor,
                 $recurringOwnerDraw, $obligations, $history['repeat_eligibility']);
             $result['existing_debt'] = ExactFinancialValue::money(ExactFinancialValue::halfUp($facts['committed_exposure']));
-            $result['eligibility'] = $restricted ? $this->refusal('RESTRICTION_ACTIVE') : ['status' => 'eligible'];
+            $result['eligibility'] = $restricted ? $this->refusal('RESTRICTION_ACTIVE')
+                : ($reviewPending ? $this->refusal('STATEMENT_REVIEW_PENDING') : ['status' => 'eligible']);
         } catch (UnderwritingViolation $failure) {
             $result['eligibility'] = $this->refusal($failure->reasonCode === 'UNDERWRITING_EVIDENCE_REQUIRED' && $result['period'] !== null
                 ? $this->evidenceGap($months, $history, $lastCompleteMonth, $firstRepaymentMonth) : $failure->reasonCode);
@@ -140,6 +142,7 @@ final class ApplicationEvidence
             'RESTRICTION_ACTIVE' => 'A current restriction prevents a new application.',
             'VERIFIED_HISTORY_INSUFFICIENT' => 'Every month of the applicable 36- or 12-month window must have verified statements before applying.',
             'STATEMENTS_OUT_OF_DATE' => 'Your newest verified month is more than 45 days old. Have the next month’s statements verified before applying.',
+            'STATEMENT_REVIEW_PENDING' => 'Your newest statements are waiting for an Audit Partner’s review before you can apply.',
             'OBLIGATION_EVIDENCE_REQUIRED' => 'Your existing loans need a verified repayment schedule covering this raise’s term before applying.',
             default => 'Complete verified statements and current obligation evidence are required for the applicable 36- or 12-month window.',
         }];

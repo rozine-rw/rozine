@@ -10,6 +10,7 @@ use App\Application\Operations\Contracts\CanonicalJson;
 use App\Domain\Identity\IdentityViolation;
 use App\Domain\Operations\CommandRejection;
 use App\Models\StatementTranscription;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 use Tests\Support\AuditAssignmentFixture as Fixture;
 use Tests\Support\BusinessApplicationFixture;
@@ -83,4 +84,18 @@ it('keeps readiness to dispatching staff and the Business own members', function
         ->toThrow(CommandRejection::class, 'BUSINESS_NOT_FOUND')
         ->and(fn () => app(GetStatementAuditReadiness::class)->handle($other['authority']['users'][0]->id, 1, $fixture['business']))
         ->toThrow(CommandRejection::class, 'BUSINESS_NOT_FOUND');
+});
+
+it('names an overdue audit no partner took as what blocks a statement review (QA #1157)', function (): void {
+    $fixture = Fixture::make(1);
+    Fixture::statements($fixture);
+    $assignment = Fixture::request($fixture);
+    $staff = app(GetStaffStatementAuditReadiness::class);
+    expect($staff->handle($fixture['staff']->id, $fixture['business'])['reasons'])->toBe([['code' => 'AUDIT_ENGAGEMENT_OPEN', 'field' => 'assignment']])
+        ->and($assignment->state['complete_by'])->not->toBeNull();
+
+    $this->travelTo(CarbonImmutable::parse($assignment->state['complete_by'])->addMinute());
+    $overdue = $staff->handle($fixture['staff']->id, $fixture['business']);
+    expect($overdue['reasons'])->toBe([['code' => 'AUDIT_ENGAGEMENT_OVERDUE', 'field' => 'assignment']])
+        ->and($overdue['allowed_actions'])->toBe([]);
 });

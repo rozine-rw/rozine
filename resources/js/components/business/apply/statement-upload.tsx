@@ -11,8 +11,11 @@ type StatementUploadProps = {
     identityContextRevision: number;
     /** Only a member who may save the application uploads; anyone else sees the list. */
     canUpload: boolean;
-    /** Whether an Audit Partner has verified the statements on file, so a read one says so (#511). */
-    verified?: boolean;
+    /**
+     * The files an Audit Partner verified (#511). A file added since stays unverified, while the
+     * ones already verified keep saying so (QA #1157).
+     */
+    verifiedDocuments?: string[];
 };
 
 /**
@@ -25,7 +28,7 @@ export function StatementUpload({
     statements,
     identityContextRevision,
     canUpload,
-    verified = false,
+    verifiedDocuments = [],
 }: StatementUploadProps) {
     const { t, locale } = useTranslation();
     const [uploading, setUploading] = useState(false);
@@ -106,7 +109,7 @@ export function StatementUpload({
                             {/* Once an Audit Partner verifies the statements, a PDF they read by hand is verified too (QA #1001). */}
                             <span className="shrink-0 rounded-[10px] border border-rz-border px-2 py-0.5 text-[11px] font-semibold text-rz-slate">
                                 {t(
-                                    `business.apply.statements.reading.${verified && document.reading !== 'reading' ? 'verified' : document.reading}`,
+                                    `business.apply.statements.reading.${verifiedDocuments.includes(document.id) && document.reading !== 'reading' ? 'verified' : document.reading}`,
                                 )}
                             </span>
                         </li>

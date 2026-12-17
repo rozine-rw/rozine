@@ -1452,6 +1452,7 @@ export type StatementReviewBlocker =
     | 'STATEMENT_ALREADY_VERIFIED'
     | 'AUDIT_STATEMENT_REVIEW_OPEN'
     | 'AUDIT_ENGAGEMENT_OPEN'
+    | 'AUDIT_ENGAGEMENT_OVERDUE'
     | 'AUDIT_ENGAGEMENT_CLOSED';
 
 export type StatementReview = {

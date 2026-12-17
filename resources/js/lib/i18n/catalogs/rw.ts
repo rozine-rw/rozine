@@ -1291,6 +1291,8 @@ const rw: Catalog = {
         'Raporo zawe za vuba zagenzuwe zimaze iminsi irenga 45. Ohereza raporo z’ukwezi gushize kugira ngo ukomeze.',
     'business.today.blocked.sub.OBLIGATION_EVIDENCE_REQUIRED':
         'Rozine irimo kugenzura gahunda yo kwishyura inguzanyo zawe. Nta cyo usabwa ubu.',
+    'business.today.blocked.sub.STATEMENT_REVIEW_PENDING':
+        'Audit Partner arimo gusuzuma raporo zawe nshya. Nta cyo usabwa ubu.',
     'business.today.blocked.sub.POLICY_INPUT_REQUIRED':
         'Rozine igomba kubanza kugenzura amateka yawe y’inguzanyo n’inguzanyo ufite. Nta cyo ukeneweho.',
     'business.today.blocked.sub.RESTRICTION_ACTIVE':
@@ -4995,6 +4997,8 @@ const rw: Catalog = {
         'Isuzuma ry’inyandiko za konti rirakomeje.',
     'admin.parties.audit.review.blocked.AUDIT_ENGAGEMENT_OPEN':
         'Hari irindi genzura rifunguye kuri ubu bucuruzi. Saba isuzuma rirangiye.',
+    'admin.parties.audit.review.blocked.AUDIT_ENGAGEMENT_OVERDUE':
+        'Irindi genzura kuri ubu bucuruzi ryarenze igihe ntiryakirwa n’Audit Partner, bityo ribuza iri suzuma. Rikureho muri Audit operations, hanyuma usabe isuzuma.',
     'admin.parties.audit.review.blocked.AUDIT_ENGAGEMENT_CLOSED':
         'Audit Operations yafunze igenzura riheruka ry’ubu bucuruzi, bityo isuzuma ntirishobora gusabirwa hano.',
     'admin.parties.audit.review.open': 'Saba isuzuma ry’inyandiko za konti',
@@ -8411,6 +8415,8 @@ const rw: Catalog = {
         'Raporo zawe zagenzuwe zirangirira muri {through}, hashize iminsi irenga 45. Ohereza raporo za {month} hano hepfo; uzakomeza zimaze kugenzurwa n’Audit Partner.',
     'business.apply.business.reason.OBLIGATION_EVIDENCE_REQUIRED':
         'Inguzanyo zawe zisanzweho zikeneye gahunda yo kwishyura ikubiyemo amezi iki gishoro kizamara. Ikomoka ku isuzuma rya raporo zawe ryakozwe n’Audit Partner no ku makuru y’inguzanyo, bityo nta cyo ugomba kohereza. Rozine izakumenyesha nihagira igikenewe.',
+    'business.apply.business.reason.STATEMENT_REVIEW_PENDING':
+        'Raporo zawe nshya zitegereje isuzuma ry’Audit Partner. Amezi yamaze kugenzurwa akomeza kubarwa, bityo amashya yonyine ni yo agomba kugenzurwa. Rozine izakumenyesha nihagira igikenewe.',
     'business.apply.statements.title': 'Raporo za banki na Mobile Money',
     'business.apply.statements.body':
         "Ohereza raporo y'umwimerere ya buri konti ya banki na Mobile Money ikigo gikoresha (PDF, cyangwa CSV; buri imwe itarenze MB 10). Rozine irazisoma, hanyuma Audit Partner akazigenzura mbere y'uko imibare yawe n'ubushobozi bwawe bigaragara hano.",

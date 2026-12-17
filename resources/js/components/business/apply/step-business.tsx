@@ -127,6 +127,8 @@ const REASON_KEYS = {
         'business.apply.business.reason.STATEMENTS_OUT_OF_DATE',
     OBLIGATION_EVIDENCE_REQUIRED:
         'business.apply.business.reason.OBLIGATION_EVIDENCE_REQUIRED',
+    STATEMENT_REVIEW_PENDING:
+        'business.apply.business.reason.STATEMENT_REVIEW_PENDING',
 } as const;
 
 /** The month after the server's `YYYY-MM` month, as `YYYY-MM`. */
@@ -288,7 +290,7 @@ export function StepBusiness({
                         statements={statements}
                         identityContextRevision={identityContextRevision}
                         canUpload={canUpload}
-                        verified={evidence.verified.statements}
+                        verifiedDocuments={evidence.verified.documents}
                     />
                 )}
 

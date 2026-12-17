@@ -750,20 +750,23 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
     private function projectEvidence(array $business, ?array $verification, ?array $credit, BusinessApplication $application, ?BusinessApplicationQuote $quote): array
     {
         $current = $verification !== null && $verification['current'];
+        // Months an earlier review verified still count while newer statements await review (QA #1157).
+        $standing = $verification !== null && $verification['standing'] !== [];
         $window = $this->observationWindow($verification, $credit, now('UTC')->toImmutable());
         $calendar = $window['calendar'];
-        $facts = $this->applicationEvidence->project($current, $window['months'],
+        $facts = $this->applicationEvidence->project($current || $standing, $window['months'],
             [...($verification['payload']['review']['obligations'] ?? []), ...($credit['facts']['obligations'] ?? [])],
             $credit['facts']['history'] ?? null, $credit['facts']['restriction_active'] ?? false,
             $calendar['last_complete_month'], $calendar['first_repayment_month'], $application->draft['term_months'] ?? 6,
-            $verification['payload']['review']['recurring_owner_draw'] ?? '0', $window['fresh']);
+            $verification['payload']['review']['recurring_owner_draw'] ?? '0', $window['fresh'], ! $current);
         $scorecard = $quote?->payload['result']['scorecard'] ?? null;
 
         return ['version' => $this->evidenceVersion($verification), ...$facts,
             'requirement' => ['months_required' => ($credit['facts']['history']['repeat_eligibility'] ?? null) === null ? 36 : 12,
                 'months_verified' => $facts['period']['months'] ?? 0],
             'business' => [...$business['profile'], 'officers' => array_map(fn (array $person): array => ['name' => $person['name'], 'role' => implode(', ', $person['roles'])], $business['mandate']['people'])],
-            'verified' => ['registry' => $business['entity_kind'] === 'organization', 'statements' => $current],
+            'verified' => ['registry' => $business['entity_kind'] === 'organization', 'statements' => $current,
+                'documents' => $verification['standing_documents'] ?? []],
             'rating' => ($scorecard['rating'] ?? null) === null ? null : ['score' => $scorecard['rating'], 'band' => strtolower($scorecard['band'])],
             'capacity' => $quote?->payload['result']['maximum_capacity']['offer']['principal'] ?? null];
     }
@@ -1196,7 +1199,7 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
         $months = $repeat ? ($policy['repeat_issue_months'] ?? UnderwritingObservationWindow::REPEAT_ISSUE_MONTHS)
             : ($policy['first_issue_months'] ?? UnderwritingObservationWindow::FIRST_ISSUE_MONTHS);
 
-        return $this->windows->select($verification['payload']['observations'] ?? [], $instant, $repeat, $months);
+        return $this->windows->select($verification['standing'] ?? [], $instant, $repeat, $months);
     }
 
     /**
