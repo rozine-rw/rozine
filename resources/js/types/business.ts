@@ -962,6 +962,18 @@ export type BusinessStatementTranscriptionProps = {
     statements: BusinessStatements;
     home: BusinessHomeProps;
     links: { close: RouteLink };
+    /**
+     * The months an Audit Partner verified that still count, and the files that still read as verified
+     * (QA #1157); null before any verification. Months are `YYYY-MM`.
+     */
+    verified: {
+        months: number;
+        first_month: string | null;
+        last_month: string | null;
+        /** Whether every file on record is verified, so no review is waiting. */
+        current: boolean;
+        documents: string[];
+    } | null;
 };
 
 export type BusinessApplyProps = {

@@ -64,7 +64,8 @@
             },
             "verified": {
                 "registry": true,
-                "statements": true
+                "statements": true,
+                "documents": []
             },
             "rating": {
                 "band": "strong",

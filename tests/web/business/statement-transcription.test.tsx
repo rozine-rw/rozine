@@ -64,6 +64,39 @@ afterEach(() => {
 });
 
 describe('Enter your statement figures', () => {
+    it('shows the verified months and which files still read as verified (QA #1157)', () => {
+        const page = props(savedFixture);
+        page.verified = {
+            months: 36,
+            first_month: '2023-11',
+            last_month: '2026-10',
+            current: false,
+            documents: ['01k6p4c1a2b3c4d5e6f7g8h9j0'],
+        };
+        render(<BusinessStatementTranscription {...page} />);
+        const history = screen.getByRole('region', {
+            name: 'Verified by your Audit Partner',
+        });
+        expect(history).toHaveTextContent(
+            /36 months verified, Nov 2023 to Oct 2026\./,
+        );
+        expect(history).toHaveTextContent(
+            'Newer figures are waiting for your Audit Partner’s review.',
+        );
+        const files = within(history).getAllByRole('listitem');
+        expect(files[0]).toHaveTextContent('Verified');
+        expect(files[1]).toHaveTextContent('Awaiting verification');
+    });
+
+    it('says no month is verified before any review', () => {
+        render(<BusinessStatementTranscription {...props(savedFixture)} />);
+        expect(
+            screen.getByRole('region', {
+                name: 'Verified by your Audit Partner',
+            }),
+        ).toHaveTextContent(/No months are verified yet\./);
+    });
+
     it('starts on last month with one account and says what is missing before it can save', () => {
         render(<BusinessStatementTranscription {...props(emptyFixture)} />);
 

@@ -182,7 +182,7 @@ it('shows the business\'s published monthly reports on the Holding page', functi
         ->assertInertia(fn (Assert $page) => $page->where('holding.updates.0.id', 'r1')->where('holding.updates.0.month', '2026-11-01T00:00:00+02:00')
             ->where('holding.updates.0.net', ['currency' => 'RWF', 'amount' => '-100'])->where('holding.updates.0.status', 'healthy')
             ->where('holding.health', 'healthy')
-            ->where('holding.latest_report', ['month' => '2026-11-01T00:00:00+02:00', 'status' => 'healthy', 'summary' => 'Verified · figures match the statements']));
+            ->where('holding.latest_report', ['month' => '2026-11-01T00:00:00+02:00', 'status' => 'healthy', 'summary' => 'Verified · figures match the statements', 'summary_code' => 'verified']));
 });
 
 it('puts a Holding on watch when the business\'s newest published monthly report is', function (): void {
@@ -204,7 +204,7 @@ it('puts a Holding on watch when the business\'s newest published monthly report
 
     $this->actingAs($user)->get(route('investor.holdings.show', $holding->id))->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('holding.health', 'watch')
-            ->where('holding.latest_report', ['month' => '2026-12-01T00:00:00+02:00', 'status' => 'watch', 'summary' => 'Watch · the Audit Partner noted a difference']));
+            ->where('holding.latest_report', ['month' => '2026-12-01T00:00:00+02:00', 'status' => 'watch', 'summary' => 'Watch · the Audit Partner noted a difference', 'summary_code' => 'difference']));
     $this->get(route('investor.portfolio'))->assertOk()->assertInertia(fn (Assert $page) => $page->where('holdings.0.health', 'watch'));
 });
 
