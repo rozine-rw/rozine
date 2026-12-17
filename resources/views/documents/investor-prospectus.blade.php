@@ -40,6 +40,7 @@
     <h1>{{ $deal['name'] }} prospectus</h1>
     <p class="muted">Version {{ $prospectus['version'] }}, signed by {{ $prospectus['signed_by'] }} on {{ $day($prospectus['signed_at']) }}</p>
     <p class="mono muted">Fingerprint {{ $prospectus['fingerprint'] }}</p>
+    <p class="warn">{{ $deal['name'] }} issues this commercial paper. Investing carries risk, including loss of capital. Returns are not guaranteed, and Rozine does not guarantee repayment.</p>
 
     <h2>Purpose</h2>
     <p class="pre">{{ $inputs['purpose'] }}</p>
@@ -47,7 +48,7 @@
     <h2>Terms and fees</h2>
     <table>
         <tr><td>Amount raised</td><td class="num">{{ $rwf($facts['principal']) }}</td></tr>
-        <tr><td>Rozine platform fee (2%)</td><td class="num">{{ $rwf($facts['platform_fee']) }}</td></tr>
+        <tr><td>{{ $facts['platform_fee_waived'] ? 'Rozine platform fee (waived during the CMA sandbox)' : 'Rozine platform fee (2%)' }}</td><td class="num">{{ $rwf($facts['platform_fee']) }}</td></tr>
         <tr><td>Left for the business to spend</td><td class="num">{{ $rwf($facts['net_of_fee']) }}</td></tr>
         <tr><td>Term</td><td class="num">{{ $facts['term_months'] }} {{ $facts['term_months'] === 1 ? 'month' : 'months' }}</td></tr>
         <tr><td>Monthly instalment</td><td class="num">{{ $rwf($facts['instalment']) }}</td></tr>

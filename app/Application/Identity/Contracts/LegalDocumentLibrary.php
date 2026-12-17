@@ -11,4 +11,7 @@ interface LegalDocumentLibrary
 {
     /** The document's exact Markdown wording, the text a consent's digest is taken over. */
     public function text(LegalDocument $document): string;
+
+    /** The version the wording names on its `Version` line. */
+    public function version(LegalDocument $document): string;
 }

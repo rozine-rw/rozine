@@ -36,3 +36,23 @@ it('rounds each part half up to a whole franc and keeps the parts balanced', fun
 it('refuses a principal that is not a positive whole number of francs', function (string $principal): void {
     expect(fn () => PlatformFee::of($principal))->toThrow(DisbursementViolation::class, 'PLATFORM_FEE_PRINCIPAL_INVALID');
 })->with(['0', '-5000', '5000.5', '', '05000']);
+
+it('adds the founders\' listing and application fees to what the raise pays, all of it Rozine\'s, and records them only when set (FEE-R01)', function (): void {
+    $version = PlatformFee::version(listingFeeBps: 100, applicationFee: 50000);
+
+    expect($version)->toBe('policy-fee-200-4000-l100-a50000')
+        ->and(PlatformFee::version(250, 5000, 0, 0))->toBe('policy-fee-250-5000')
+        ->and(PlatformFee::known($version))->toBeTrue()
+        ->and(PlatformFee::businessFees($version))->toBe([100, 50000])
+        ->and(PlatformFee::businessFees(PlatformFee::VERSION))->toBe([0, 0])
+        ->and(PlatformFee::businessFees('policy-fee-250-5000'))->toBe([0, 0])
+        ->and(PlatformFee::rates($version))->toBe([200, 4000])
+        // 2% of RWF 12M is 240,000 with 40% to the Audit Partner; 1% listing is 120,000; plus RWF 50,000.
+        ->and(PlatformFee::of('12000000', $version)->toArray())->toBe(['principal' => '12000000', 'fee' => '410000', 'audit_partner_share' => '96000',
+            'rozine_share' => '314000', 'payout' => '11590000', 'version' => $version, 'listing_fee' => '120000', 'application_fee' => '50000'])
+        ->and(PlatformFee::of('12000000')->toArray())->not->toHaveKey('listing_fee');
+});
+
+it('refuses fees that would take the whole raise', function (): void {
+    expect(fn () => PlatformFee::of('50000', PlatformFee::version(applicationFee: 49000)))->toThrow(DisbursementViolation::class, 'PLATFORM_FEE_EXCEEDS_PRINCIPAL');
+});

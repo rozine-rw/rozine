@@ -354,7 +354,14 @@ function FieldError({ message }: { message?: string }) {
 }
 
 /** Where the business is and how to reach it. */
-export function SiteCard({ site }: { site: SiteContact }) {
+export function SiteCard({
+    site,
+    unannounced = true,
+}: {
+    site: SiteContact;
+    /** Only a Flash audit is unannounced; a statement review or monthly visit is not (QA #1001). */
+    unannounced?: boolean;
+}) {
     const { t } = useTranslation();
 
     return (
@@ -405,9 +412,11 @@ export function SiteCard({ site }: { site: SiteContact }) {
                     </a>
                 </p>
             )}
-            <p className="mt-2 text-[11px] leading-[1.5] text-rz-secondary">
-                {t('auditor.visit.site.unannounced')}
-            </p>
+            {unannounced && (
+                <p className="mt-2 text-[11px] leading-[1.5] text-rz-secondary">
+                    {t('auditor.visit.site.unannounced')}
+                </p>
+            )}
         </Card>
     );
 }

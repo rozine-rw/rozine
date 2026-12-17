@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Tests\Support\MoneyModelMigrations;
 
 /** Table modes reproduce the write boundaries observed in the independently forked command probes. */
 it('installs funding behind in-flight command table locks without blocking their remaining writes', function (array $written, array $remaining): void {
@@ -26,7 +27,7 @@ it('installs funding behind in-flight command table locks without blocking their
     $ledgerRebinds = [
         // The sale proceeds wallet rebinds the ledger accounts and sources last, so it comes off first and goes back last.
         // The BRS v4.1 money model rebinds the fee and ledger checks last, so it comes off first and goes back last.
-        require database_path('migrations/2026_12_07_120000_add_brs_v41_money_model.php'),
+        new MoneyModelMigrations,
         require database_path('migrations/2026_12_05_040000_add_sale_proceeds_wallet.php'),
         require database_path('migrations/2026_12_03_190000_add_ledger_corrections.php'),
         require database_path('migrations/2026_11_19_200000_allow_concurrent_secondary_reservations.php'),

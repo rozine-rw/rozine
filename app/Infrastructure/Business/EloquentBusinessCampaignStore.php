@@ -20,8 +20,10 @@ use App\Application\Identity\Contracts\PartyNotices;
 use App\Application\Operations\Contracts\CanonicalJson;
 use App\Application\Operations\Contracts\ChangeFeed;
 use App\Application\Operations\Contracts\OperationJournal;
+use App\Application\Operations\Contracts\PlatformFeatures;
 use App\Application\Operations\Contracts\PlatformPauses;
 use App\Application\Operations\Contracts\PolicySettings;
+use App\Application\Operations\Contracts\SandboxLimits;
 use App\Application\Primary\Contracts\CampaignFundingEvidence;
 use App\Application\Primary\Contracts\PrimaryReservations;
 use App\Application\Secondary\Contracts\NoteUnitHolders;
@@ -30,6 +32,7 @@ use App\Domain\Identity\PartyNoticeKind;
 use App\Domain\Operations\ChangeScope;
 use App\Domain\Operations\CommandRejection;
 use App\Domain\Operations\OperationResult;
+use App\Domain\Operations\PlatformFeature;
 use App\Domain\Underwriting\BusinessScoreView;
 use App\Domain\Wallet\WalletViolation;
 use App\Models\BusinessApplication;
@@ -60,7 +63,8 @@ final class EloquentBusinessCampaignStore implements BusinessCampaignStore, Sche
         private OperationJournal $journal, private CanonicalJson $json, private CampaignClosureEvidence $closures, private BusinessExposureStore $exposures, private PublishedCampaignEvidence $publications, private PrimaryReservations $primary, private CampaignProgress $progress, private CampaignFundingEvidence $fundings,
         private ChangeFeed $changes, private PartyNotices $notices, private BusinessNoticeAudience $audience,
         private RetainedStaffUnderwritingBasis $underwriting, private BusinessScoreView $scores, private ServicingRecord $servicing,
-        private NoteUnitHolders $unitHolders, private PolicySettings $policies, private PlatformPauses $pauses) {}
+        private NoteUnitHolders $unitHolders, private PolicySettings $policies, private PlatformPauses $pauses,
+        private SandboxLimits $sandbox, private PlatformFeatures $features) {}
 
     /** @return array<string, mixed> */
     public function release(int $userId, string $applicationId, int $expectedRevision, string $reason, string $requestId): array
@@ -168,24 +172,28 @@ final class EloquentBusinessCampaignStore implements BusinessCampaignStore, Sche
     }
 
     /**
-     * Lists the raise from now for 30 days, as an immediate publish and an opened scheduled raise both do.
+     * Lists the raise from now for the raise length in force (30 days under NOTE-R03; the founders may change it,
+     * 14 Dec 2026), as an immediate publish and an opened scheduled raise both do. The raise keeps its own deadline.
      *
      * @param  array<string, mixed>  $input
      */
     private function openListing(BusinessApplication $application, BusinessApplicationRelease $release, array $input, int $userId, string $partyId, string $operationId, string $requestId): OperationResult
     {
+        // SBX-R01: a raise that would push principal outstanding over the sandbox's limit cannot open.
+        $this->sandbox->admitRaise(is_scalar($input['principal']) ? (string) $input['principal'] : '0');
         $campaign = new BusinessCampaign;
         $campaign->id = (string) Str::ulid();
         $live = now('UTC')->toImmutable()->startOfSecond();
+        $expires = $live->addDays($this->policies->value('raise_days'));
         $payload = ['campaign_id' => $campaign->id, 'business_id' => $application->business_id, 'application_id' => $application->id,
             'release_id' => $release->id, 'exposure_reservation_id' => $input['reservation_id'], 'principal' => $input['principal'],
             'binding' => $this->binding($input), 'actor_user_id' => $userId, 'actor_party_id' => $partyId,
-            'operation_id' => $operationId, 'request_id' => $requestId, 'recorded_at' => $live->toIso8601String(), 'expires_at' => $live->addDays(30)->toIso8601String(),
+            'operation_id' => $operationId, 'request_id' => $requestId, 'recorded_at' => $live->toIso8601String(), 'expires_at' => $expires->toIso8601String(),
             'listing_fee' => ['currency' => 'RWF', 'amount' => '0'], 'fee_disclosure_version' => self::FEE_VERSION,
             'title' => $application->draft['title'], 'quote' => $input['quote'], 'public_evidence' => $input['public_evidence']];
         $campaign->forceFill(['business_id' => $application->business_id, 'business_application_id' => $application->id,
             'business_application_release_id' => $release->id, 'exposure_reservation_id' => $input['reservation_id'], 'actor_user_id' => $userId,
-            'principal' => $input['principal'], 'live_at' => $live, 'expires_at' => $live->addDays(30),
+            'principal' => $input['principal'], 'live_at' => $live, 'expires_at' => $expires,
             'payload' => $payload, 'sha256' => $this->hash($payload)])->save();
 
         return new OperationResult('LISTING_PUBLISHED', ['application_id' => $application->id, 'business_id' => $application->business_id,
@@ -214,10 +222,14 @@ final class EloquentBusinessCampaignStore implements BusinessCampaignStore, Sche
             'scheduled_raise_id' => $id, 'receipt' => $this->receipt($id, $payload, 'LISTING_SCHEDULED')], $application->revision);
     }
 
-    /** Production keeps scheduling off while automatic investing is off there, so no raise waits for money that never comes. */
+    /**
+     * Production keeps scheduling off while automatic investing is off there, and so does every
+     * environment while staff keep it switched off on App Control, so no raise waits for money that never comes.
+     */
     public function openPercent(): int
     {
-        if (app()->environment('production') && config('app.automatic_investing_in_production') !== true) {
+        if ((app()->environment('production') && config('app.automatic_investing_in_production') !== true)
+            || ! $this->features->enabled(PlatformFeature::AutomaticInvesting)) {
             return 0;
         }
 
@@ -405,6 +417,10 @@ final class EloquentBusinessCampaignStore implements BusinessCampaignStore, Sche
             }
         }
         $kinds = $this->identities->partyKinds(array_map(strval(...), array_keys($holders)));
+        // An approved institution invests through its representative's Party, so it counts as an institution, not an individual (QA #1088).
+        foreach (DB::table('institutional_investors')->whereIn('party_id', array_map(strval(...), array_keys($holders)))->pluck('party_id') as $institution) {
+            $kinds[(string) $institution] = 'organization';
+        }
         $total = BigInteger::of($funding['principal']);
         $rows = array_map(fn (string $party, array $holder): array => ['kind' => $kinds[$party],
             'units' => (string) $holder['units'], 'principal' => ['currency' => 'RWF', 'amount' => (string) $holder['principal']]], array_keys($holders), $holders);
@@ -670,8 +686,9 @@ final class EloquentBusinessCampaignStore implements BusinessCampaignStore, Sche
         return array_values(BusinessCampaign::query()->where('live_at', '<=', now())->where('expires_at', '>', now())
             ->whereNotIn('id', BusinessCampaignClosure::query()->select('business_campaign_id'))
             ->whereNotIn('id', DB::table('primary_campaign_fundings')->select('business_campaign_id'))
-            ->orderBy('live_at')->orderBy('id')->get(['id', 'business_id'])
-            ->map(fn (BusinessCampaign $campaign): array => ['campaign_id' => $campaign->id, 'business_id' => $campaign->business_id])->all());
+            ->orderBy('live_at')->orderBy('id')->get(['id', 'business_id', 'live_at'])
+            ->map(fn (BusinessCampaign $campaign): array => ['campaign_id' => $campaign->id, 'business_id' => $campaign->business_id,
+                'live_at' => $campaign->live_at->toIso8601String()])->all());
     }
 
     public function cancelForMissedFinal(string $campaignId): bool

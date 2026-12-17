@@ -186,7 +186,7 @@ describe('Party directories', () => {
         ).toBeInTheDocument();
         expect(within(drawer).getByText('GreenLeaf Agro')).toBeInTheDocument();
         expect(
-            within(drawer).getByText('RWF 800,000 · 2 notes'),
+            within(drawer).getByText('RWF 800,000 · 2 × minimum amount'),
         ).toBeInTheDocument();
     });
 
@@ -208,12 +208,12 @@ describe('Party directories', () => {
             );
 
             const note = screen.queryByText(
-                /is committed to raises whose notes are not issued yet/u,
+                /is committed to raises whose commercial papers are not issued yet/u,
             );
 
             if (shown) {
                 expect(note).toHaveTextContent(
-                    'RWF 23.3M is committed to raises whose notes are not issued yet. The portfolio counts it; it joins Holdings once the notes issue.',
+                    'RWF 23.3M is committed to raises whose commercial papers are not issued yet. The portfolio counts it; it joins Holdings once the commercial papers issue.',
                 );
             } else {
                 expect(note).not.toBeInTheDocument();
@@ -1780,6 +1780,44 @@ describe('Party 360', () => {
         expect(readiness).toHaveTextContent('Met');
         expect(readiness).toHaveTextContent('Overdue');
         expect(within(readiness).getAllByRole('listitem')).toHaveLength(2);
+    });
+
+    it("shows a Business's raise monitors on Controls, and none when the server sends none (#821)", async () => {
+        const fixture = props(frozenFixture);
+
+        fixture.party = {
+            ...party(frozenFixture),
+            monitors: {
+                prospectus: null,
+                raise: {
+                    open: [],
+                    business_paused: false,
+                    new_raise_refusal: 'RAISES_PAUSED',
+                },
+                repeat: null,
+            },
+        };
+        const { user, unmount } = renderWithUser(<AdminParties {...fixture} />);
+
+        await user.click(screen.getByRole('tab', { name: 'Controls' }));
+        expect(
+            screen.getByRole('region', {
+                name: "Why a raise is or isn't live",
+            }),
+        ).toHaveTextContent(
+            "New raises are paused across Rozine, so a new raise can't open.",
+        );
+        unmount();
+
+        fixture.party = { ...party(frozenFixture), monitors: null };
+        const { user: next } = renderWithUser(<AdminParties {...fixture} />);
+
+        await next.click(screen.getByRole('tab', { name: 'Controls' }));
+        expect(
+            screen.queryByRole('region', {
+                name: "Why a raise is or isn't live",
+            }),
+        ).not.toBeInTheDocument();
     });
 
     it('says when a Business has triggered no readiness requirement yet', async () => {

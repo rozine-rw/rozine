@@ -11,6 +11,14 @@ use Mmccook\JsonCanonicalizator\JsonCanonicalizatorFactory;
 /** Server-sourced disclosed terms. Only the approved INV-R04 band rates are accepted; `EarningsFeeBand` selects one. */
 final readonly class PrimaryTerms
 {
+    /** A note's rate in percent to one decimal: anywhere the founders' rate table may reach, 5.0% to 30.0% (UW-R05, 14 Dec 2026). */
+    public const string RATE_PATTERN = '/^(([5-9]|[12][0-9])\.[0-9]|30\.0)$/D';
+
+    /** The shortest and longest term any note may run, in months: the widest the founders may set (UW-R05, 15 Dec 2026). */
+    public const int SHORTEST_TERM_MONTHS = 1;
+
+    public const int LONGEST_TERM_MONTHS = 12;
+
     public string $disclosureSha256;
 
     /** @param array{tier: string, rate_bps: int, basis: string, policy_version: string} $earningsFee */
@@ -36,7 +44,7 @@ final readonly class PrimaryTerms
         if (! is_string($feeVersion) || ! is_string($earningsFee['tier'] ?? null) || ! is_int($earningsFee['rate_bps'] ?? null)
             || ($earningsFee['basis'] ?? null) !== 'return_only'
             || ! isset(EarningsFeeBand::RATES[$earningsFee['tier']]) || EarningsFeeBand::RATES[$earningsFee['tier']] !== $earningsFee['rate_bps']
-            || ! preg_match('/^(1[0-5]\.[0-9]|16\.0)$/D', $ratePercent) || ! in_array($termMonths, [3, 4, 5, 6], true)
+            || ! preg_match(self::RATE_PATTERN, $ratePercent) || $termMonths < self::SHORTEST_TERM_MONTHS || $termMonths > self::LONGEST_TERM_MONTHS
             || trim($disclosureVersion) === '' || ! preg_match('/^(0|[1-9][0-9]{0,63})$/D', $payoutFee)) {
             throw new PrimaryViolation('INVALID_PRIMARY_TERMS');
         }

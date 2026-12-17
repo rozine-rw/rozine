@@ -34,6 +34,7 @@ class StaffRoleApplicationController extends Controller
         'STAFF_PERMISSION_REQUIRED' => 'Your staff role cannot decide this application.',
         'IDEMPOTENCY_CONFLICT' => 'That request was already used for different details. Try again.',
         'REVISION_ITEM_INVALID' => 'One of the ticked items is no longer on this application. Review it again.',
+        'SANDBOX_BUSINESS_LIMIT' => 'Rozine has reached the sandbox limit of active businesses, so this application stays in the queue. It can be approved once a place frees up.',
     ];
 
     public function document(Request $request, ReviewRoleApplications $review): FileResponse

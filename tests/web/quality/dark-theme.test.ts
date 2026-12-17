@@ -74,7 +74,9 @@ describe('Light-theme colours carry a dark-theme counterpart', () => {
      * Light literals that are meant to stay light in both themes: white logo tiles and
      * pagination dots over photos, toggle knobs, spinners and chips on coloured fills, the
      * wallet's brand payment chips, the two-factor QR code's quiet zone and the unused
-     * starter pages.
+     * starter pages. Also the perk counter: the printable counter guide (paper), the perk
+     * QR code's quiet zone, the white "use" button on the live green screen, and the
+     * portfolio map's marker rings over the map tiles.
      */
     const INTENTIONAL = new Set([
         'components/auditor/jobs/radius-map.tsx border-white',
@@ -91,6 +93,8 @@ describe('Light-theme colours carry a dark-theme counterpart', () => {
         'components/investor/floating-hold.tsx bg-white',
         'components/investor/floating-hold.tsx text-[#0b1c3a]',
         'components/investor/portfolio/holding-detail.tsx bg-white/95',
+        'components/investor/portfolio/portfolio-map.tsx bg-white',
+        'components/investor/portfolio/portfolio-map.tsx border-white',
         'components/investor/portfolio/portfolio-insights.tsx bg-white',
         'components/investor/profile/profile-parts.tsx bg-white',
         'components/investor/wallet/funding.tsx bg-[#6ae8bf]',
@@ -100,8 +104,13 @@ describe('Light-theme colours carry a dark-theme counterpart', () => {
         'components/rozine/login-alerts.tsx bg-white',
         'components/two-factor-setup-modal.tsx bg-white',
         'layouts/auth/auth-split-layout.tsx text-black',
+        'pages/business/perk-guide.tsx bg-white',
+        'pages/business/perk-guide.tsx border-[#ccc]',
+        'pages/business/perk-guide.tsx text-[#111]',
+        'pages/business/perks.tsx bg-white',
         'pages/business/publish.tsx border-t-white',
         'pages/investor/lot.tsx bg-white/95',
+        'pages/investor/perk-use.tsx bg-white',
         'pages/welcome.tsx text-[#1b1b18]',
     ]);
 

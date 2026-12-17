@@ -111,7 +111,7 @@ class AuditorJobsResource extends JsonResource
 
     /**
      * @param  AuditApplication  $record
-     * @return array{id: string, revision: int, kind: string, business: string, district: string, state: string, deadline: array{due_at: string}|null, accept_by: string|null, complete_by: string|null, reassigned_from: null, allowed_actions: list<string>, independence: array<string, mixed>|null}
+     * @return array{id: string, revision: int, kind: string, purpose: string, business: string, district: string, state: string, deadline: array{due_at: string}|null, accept_by: string|null, complete_by: string|null, reassigned_from: null, allowed_actions: list<string>, independence: array<string, mixed>|null}
      */
     public static function job(array $record): array
     {
@@ -122,6 +122,8 @@ class AuditorJobsResource extends JsonResource
         $due = $assignment['kind'] === 'flash' ? $assignment['complete_by'] : $assignment['visit_by'];
 
         return ['id' => $assignment['id'], 'revision' => $assignment['revision'], 'kind' => $assignment['kind'] === 'routine' ? 'monthly' : 'flash',
+            // A statement review is a routine engagement too, but a desk review: the card names it as such (QA #1001).
+            'purpose' => $assignment['purpose'],
             'business' => $record['work']['business']['name'], 'district' => $record['work']['business']['district'],
             'state' => $held ? 'assigned' : 'offered', 'deadline' => $accepted && $due !== null ? ['due_at' => $due] : null,
             'accept_by' => $held ? null : $assignment['accept_by'], 'complete_by' => $assignment['complete_by'],

@@ -13,6 +13,7 @@ use App\Application\Operations\Contracts\ChangeFeed;
 use App\Application\Operations\Contracts\OperationJournal;
 use App\Application\Operations\Contracts\OperationRecords;
 use App\Application\Operations\Contracts\PlatformPauses;
+use App\Application\Operations\Contracts\PolicySettings;
 use App\Application\Primary\Contracts\PrimaryPurchaseIndex;
 use App\Application\Wallet\Contracts\DepositProvider;
 use App\Application\Wallet\Contracts\WalletStore;
@@ -80,7 +81,7 @@ final class EloquentWalletStore implements WalletStore
         private DepositProvider $provider, private SyntheticWalletGuard $guard, private ChangeFeed $changes, private SyntheticDepositAdmission $admission,
         private PartyNotices $notices, private PrimaryPurchaseIndex $purchases, private OperationRecords $operations,
         private WithdrawalProvider $payouts, private CampaignTitles $titles, private AccountFreezes $freezes,
-        private PlatformPauses $pauses) {}
+        private PlatformPauses $pauses, private PolicySettings $policies) {}
 
     /**
      * @param  array{currency: string, amount: string}  $amount
@@ -155,7 +156,7 @@ final class EloquentWalletStore implements WalletStore
                     'minimum' => $policy['terms']->minimum?->money(), 'maximum' => $policy['terms']->maximum?->money()],
                     'methods' => $methods->map(fn (InvestorFundingMethod $method): array => $this->method($method))->values()->all(), 'picks' => [],
                     'quote' => $this->quote($policy, $methods->isNotEmpty(), $kind, $query['amount'] ?? null),
-                    'withdrawal' => $terms === null ? null : ['version' => WithdrawalTerms::VERSION, 'minimum' => $terms->minimum()->money(),
+                    'withdrawal' => $terms === null ? null : ['version' => $terms->version(), 'minimum' => $terms->minimum()->money(),
                         'maximum' => $terms->maximum()->money(), 'charge' => $terms->providerCharge->money(), 'source' => $source,
                         'quote' => $kind === 'withdraw' ? $this->withdrawalQuote($terms, $wallet, $methods->isNotEmpty(), $query['amount'] ?? null, self::bucketOf($source)) : null]],
                 'holds' => $this->purchases->activeHolds($partyId), 'deposits' => $deposits,
@@ -285,6 +286,11 @@ final class EloquentWalletStore implements WalletStore
                 $this->postCredit($intent, $record);
                 $this->notices->record($wallet->party_id, PartyNoticeKind::DepositReceived,
                     ['amount' => $intent->credited, 'currency' => $intent->currency], 'wallet-deposit:'.$intent->id);
+            }
+            // A failed deposit is a status change too: the investor is told it credited nothing, and what to do (QA #1057).
+            if ($disposition === 'applied' && $outcome->state === 'failed' && $current !== 'failed') {
+                $this->notices->record($wallet->party_id, PartyNoticeKind::DepositFailed,
+                    ['amount' => $intent->amount, 'currency' => $intent->currency], 'wallet-deposit-failed:'.$intent->id);
             }
             if ($disposition === 'applied') {
                 $this->changes->record(ChangeScope::party($wallet->party_id), 'wallet', $wallet->id);
@@ -644,7 +650,8 @@ final class EloquentWalletStore implements WalletStore
                             throw new CommandRejection('WITHDRAWALS_PAUSED', data: $data);
                         }
                         $money = $amount['currency'] === 'RWF' ? WalletMoney::fromInput($amount['amount']) : null;
-                        $error = $money === null ? 'Enter a whole RWF amount of at most 12 digits.' : $terms->boundsError($money, $this->available($wallet->id, self::bucketOf($source)));
+                        $error = $money === null ? 'Enter a whole RWF amount of at most 12 digits.' : $terms->boundsError($money, $this->available($wallet->id, self::bucketOf($source)),
+                            $this->withdrawnToday($wallet->id));
                         if ($money === null || $error !== null) {
                             throw new CommandRejection('VALIDATION_FAILED', 422, fieldErrors: ['amount' => [(string) $error]], data: $data);
                         }
@@ -652,7 +659,7 @@ final class EloquentWalletStore implements WalletStore
                         $this->changes->record(ChangeScope::party($partyId), 'wallet', $wallet->id);
 
                         return new OperationResult('WITHDRAWAL_RECORDED', [...$data, 'withdrawal_id' => $withdrawal->id,
-                            'receipt' => $this->withdrawalReceipt($withdrawal)], 1, policyVersion: WithdrawalTerms::VERSION);
+                            'receipt' => $this->withdrawalReceipt($withdrawal)], 1, policyVersion: $terms->version());
                     });
             });
     }
@@ -838,7 +845,24 @@ final class EloquentWalletStore implements WalletStore
      */
     private function withdrawalTerms(): ?WithdrawalTerms
     {
-        return $this->guard->allowed() ? new WithdrawalTerms(WalletMoney::of($this->payouts->charge())) : null;
+        // One read for the three limits keeps the wallet page's queries flat.
+        return $this->guard->allowed() ? self::terms($this->payouts->charge(), $this->policies->values()) : null;
+    }
+
+    /** @param  array<string, int>  $policy */
+    private static function terms(string $charge, array $policy): WithdrawalTerms
+    {
+        return new WithdrawalTerms(WalletMoney::of($charge), (string) $policy['withdrawal_min'], (string) $policy['withdrawal_max'],
+            (string) $policy['withdrawal_daily_cap']);
+    }
+
+    /** What the wallet has asked to withdraw this Kigali day, failed withdrawals left out, for the daily cap (LED-R04). */
+    private function withdrawnToday(string $walletId): WalletMoney
+    {
+        return WalletMoney::of((string) DB::table('wallet_withdrawals')->where('wallet_id', $walletId)->where('created_at', '>=', now('Africa/Kigali')->startOfDay()->utc())
+            ->whereNotExists(fn ($failed) => $failed->selectRaw('1')->from('wallet_withdrawal_events')
+                ->whereColumn('wallet_withdrawal_events.withdrawal_id', 'wallet_withdrawals.id')->where('wallet_withdrawal_events.state', 'failed'))
+            ->selectRaw('coalesce(sum(amount), 0)::text AS withdrawn')->value('withdrawn'));
     }
 
     /** Whether a staff freeze (#812) or any current case's recorded scope covers withdrawals. The 11.4 hold always does. */
@@ -875,14 +899,19 @@ final class EloquentWalletStore implements WalletStore
         $withdrawal->id = strtolower((string) Str::ulid());
         $recordedAt = now('UTC')->toImmutable()->startOfSecond();
         $payload = ['withdrawal_id' => $withdrawal->id, 'wallet_id' => $wallet->id, 'party_id' => $wallet->party_id, 'operation_id' => $operationId,
-            'request_id' => strtolower($requestId), 'method_id' => $method->id, 'terms_version' => WithdrawalTerms::VERSION,
+            'request_id' => strtolower($requestId), 'method_id' => $method->id, 'terms_version' => $terms->version(),
             'amount' => $amount->amount(), 'provider_charge' => $terms->providerCharge->amount(), 'received' => $terms->received($amount)->amount(),
             'currency' => 'RWF', 'provider' => $this->payouts->name(), 'actor_user_id' => $userId, 'recorded_at' => $recordedAt->toIso8601String()];
         if ($bucket !== 'investor_available') {
             $payload['source_bucket'] = $bucket;
         }
+        // The daily cap the founders keep in force, kept with the withdrawal it was checked against.
+        $cap = $terms->dailyCap();
+        if ($cap !== null) {
+            $payload['daily_cap'] = $cap->amount();
+        }
         $withdrawal->forceFill(['wallet_id' => $wallet->id, 'party_id' => $wallet->party_id, 'method_id' => $method->id, 'operation_id' => $operationId,
-            'request_id' => $payload['request_id'], 'terms_version' => WithdrawalTerms::VERSION, 'amount' => $payload['amount'],
+            'request_id' => $payload['request_id'], 'terms_version' => $terms->version(), 'amount' => $payload['amount'],
             'provider_charge' => $payload['provider_charge'], 'received' => $payload['received'], 'currency' => 'RWF', 'provider' => $payload['provider'],
             'provider_reference' => $reference, 'provider_reference_sha256' => hash('sha256', $reference), 'payload' => $payload, 'source_bucket' => $bucket,
             'sha256' => hash('sha256', $this->json->encode($payload)), 'created_at' => $recordedAt])->save();
@@ -1155,7 +1184,7 @@ final class EloquentWalletStore implements WalletStore
         $refusal = match (true) {
             $this->pauses->paused(PlatformSwitch::Withdrawals) => 'WITHDRAWALS_PAUSED',
             ! $hasMethod => 'WITHDRAWAL_METHOD_UNVERIFIED',
-            $terms->boundsError($money, $available) === null => null,
+            $terms->boundsError($money, $available, $wallet === null ? null : $this->withdrawnToday($wallet->id)) === null => null,
             $money->compareTo($available) > 0 && $money->compareTo($terms->maximum()) <= 0 && $money->compareTo($terms->minimum()) >= 0 => 'INSUFFICIENT_AVAILABLE_FUNDS',
             default => 'VALIDATION_FAILED',
         };

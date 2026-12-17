@@ -17,13 +17,14 @@ use App\Domain\Operations\CommandRejection;
  * @phpstan-import-type Drawn from ReadinessAcademy
  * @phpstan-import-type Attempt from ReadinessAcademy
  * @phpstan-import-type Module from ReadinessAcademy
+ * @phpstan-import-type Text from ReadinessAcademy
  *
  * @phpstan-type Listed array{key: string, title: string, summary: string, cards: int, status: Status|null}
  * @phpstan-type Course array{identity_context_revision: int, business_id: string, stage: int|null, level: int, pass_mark: int, questions: int,
  *     core: list<Listed>, preview: list<Listed>}
  * @phpstan-type Lesson array{identity_context_revision: int, business_id: string, key: string, role: 'core'|'preview', level: int, title: string,
- *     summary: string, cards: list<array{front: string, back: string}>, status: Status|null, attempt: int|null, test: Drawn|null, last: Attempt|null,
- *     pass_mark: int}
+ *     summary: string, cards: list<array{front: string, back: string}>, status: Status|null, attempt: int|null, test: Drawn|null,
+ *     last: array{module: string, attempt: int, score: int, passed: bool, submitted_at: string, missed: list<string>}|null, pass_mark: int}
  */
 final readonly class GetBusinessAcademy
 {
@@ -61,7 +62,7 @@ final readonly class GetBusinessAcademy
                 return ['identity_context_revision' => $contextRevision, 'business_id' => $id, 'key' => $key, 'role' => 'core', 'level' => $syllabus['level'],
                     'title' => $text['title'], 'summary' => $text['summary'], 'cards' => self::cards($text['cards']), 'status' => $entry['status'],
                     'attempt' => $open ? $attempt : null, 'test' => $open ? ReadinessAcademy::draw($text, ReadinessAcademy::seed($id, $key, $attempt)) : null,
-                    'last' => $entry['attempts'] === [] ? null : $entry['attempts'][array_key_last($entry['attempts'])], 'pass_mark' => ReadinessAcademy::PASS_MARK];
+                    'last' => self::last($entry['attempts'], $text), 'pass_mark' => ReadinessAcademy::PASS_MARK];
             }
         }
         foreach ($syllabus['preview'] as $entry) {
@@ -75,6 +76,24 @@ final readonly class GetBusinessAcademy
         }
 
         throw new CommandRejection('ACADEMY_MODULE_NOT_FOUND', 404);
+    }
+
+    /**
+     * The latest attempt, without its answers, and the questions it got wrong when it failed.
+     *
+     * @param  list<Attempt>  $attempts
+     * @param  Text  $text
+     * @return array{module: string, attempt: int, score: int, passed: bool, submitted_at: string, missed: list<string>}|null
+     */
+    private static function last(array $attempts, array $text): ?array
+    {
+        if ($attempts === []) {
+            return null;
+        }
+        $last = $attempts[array_key_last($attempts)];
+
+        return ['module' => $last['module'], 'attempt' => $last['attempt'], 'score' => $last['score'], 'passed' => $last['passed'],
+            'submitted_at' => $last['submitted_at'], 'missed' => $last['passed'] ? [] : ReadinessAcademy::missed($text, $last['answers'])];
     }
 
     private function business(int $userId, int $contextRevision, string $businessId): string

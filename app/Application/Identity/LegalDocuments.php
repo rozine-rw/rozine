@@ -22,7 +22,7 @@ final class LegalDocuments
     public function current(): array
     {
         return array_map(fn (LegalDocument $document): array => ['key' => $document->value, 'title' => $document->title(),
-            'version' => $document->version(), 'sha256' => $this->sha256($document)], LegalDocument::cases());
+            'version' => $this->library->version($document), 'sha256' => $this->sha256($document)], LegalDocument::cases());
     }
 
     /**
@@ -54,7 +54,7 @@ final class LegalDocuments
      */
     public function page(LegalDocument $document): array
     {
-        return ['key' => $document->value, 'title' => $document->title(), 'version' => $document->version(), 'sha256' => $this->sha256($document),
+        return ['key' => $document->value, 'title' => $document->title(), 'version' => $this->library->version($document), 'sha256' => $this->sha256($document),
             'html' => (string) Str::markdown($this->library->text($document), ['html_input' => 'strip', 'allow_unsafe_links' => false])];
     }
 

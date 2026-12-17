@@ -69,7 +69,8 @@ final class GetInvestorCheckout
             'wallet' => ['available' => ['currency' => 'RWF', 'amount' => $available],
                 'sufficient' => BigInteger::of($available)->isGreaterThanOrEqualTo($quote['amount']['amount']), 'revision' => $wallet === null ? 0 : (int) $wallet['wallet']['revision']],
             'disclosure' => ['version' => PrimaryDisclosure::VERSION, 'sha256' => $reservation === null ? '' : (string) $reservation['disclosure_sha256'],
-                'points' => PrimaryDisclosure::points((string) $deal['name'], $chosen, (int) $deal['term_months'], (string) $deal['rate_pct'])],
+                'points' => PrimaryDisclosure::points((string) $deal['name'], $chosen, (int) $deal['term_months'], (string) $deal['rate_pct'],
+                    $quote['earnings_fee']['tier'] !== 'none' && $quote['earnings_fee']['rate_bps'] > 0)],
             'reservation' => $reservation, 'risks' => $risks, 'allowed_actions' => $allowed];
     }
 

@@ -9,6 +9,8 @@ use App\Application\Primary\Contracts\IssuedHoldingEvidence;
 use App\Application\Primary\Contracts\PrimaryAdmission;
 use App\Application\Primary\GetRetainedNoteSchedule;
 use App\Domain\Disbursement\DisbursementViolation;
+use App\Domain\Underwriting\LoanSchedule;
+use App\Domain\Underwriting\V41RateTable;
 use App\Infrastructure\Business\UnavailableNoteServicing;
 use App\Infrastructure\Disbursement\UnavailableFundedCampaigns;
 use App\Infrastructure\Primary\CurrentPrimaryAdmission;
@@ -16,6 +18,7 @@ use App\Models\BusinessCampaign;
 use App\Models\DepositPolicy;
 use App\Models\PrimaryHolding;
 use Brick\Math\BigInteger;
+use Brick\Math\BigRational;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\PrimaryHoldingFixture;
@@ -48,10 +51,10 @@ it('projects all original bindings and conserves gross components including fixe
     expect($snapshot->campaignId)->toBe($campaign->campaignId)->and($snapshot->businessId)->toBe($campaign->businessId)
         ->and($snapshot->fundingId)->toBe($bundle['funding_id'])->and(get_object_vars($snapshot->closing))->toBe($bundle['closing'])
         ->and($snapshot->issuedAt)->toBe($instruction->issuedAt)->and($snapshot->principal)->toBe($campaign->principal)
-        // The Business owes the quote at its full rate; the holders' part is that less the 2-point spread (BRS v4.1 FEE-R01).
+        // The Business owes the quote at its full rate, and since 14 Dec 2026 its holders earn all of it: no spread.
         ->and($snapshot->businessReturn)->toBe($quote['interest']['amount'])->and($snapshot->businessGross)->toBe($quote['total']['amount'])
-        ->and((int) $snapshot->spread)->toBeGreaterThan(0)
-        ->and((int) $snapshot->contractualReturn + (int) $snapshot->spread)->toBe((int) $quote['interest']['amount'])
+        ->and($snapshot->spread)->toBe('0')
+        ->and((int) $snapshot->contractualReturn)->toBe((int) $quote['interest']['amount'])
         ->and($snapshot->holdings)->toHaveCount(3)->and(array_column($snapshot->instalments, 'dueDate'))->toBe($instruction->dueDates)
         ->and(array_column($snapshot->instalments, 'businessGross'))->toBe(array_column(array_column($quote['schedule'], 'amount'), 'amount'));
     foreach ($snapshot->holdings as $offset => $holding) {
@@ -217,6 +220,40 @@ it('defensively rejects inconsistent adapter bindings and nonconserved component
         };
         expect(fn () => noteScheduleBrokenSource($bundle)->find($campaign->campaignId))->toThrow(RuntimeException::class, 'NOTE_SCHEDULE_INTEGRITY_FAILED');
     }
+});
+
+it('keeps the 2-point spread on a note priced under the BRS v4.1 table', function (): void {
+    ['campaign' => $campaign] = PrimaryIssuanceFixture::close();
+    $bundle = DB::transaction(fn () => app(IssuedHoldingEvidence::class)->find($campaign->campaignId));
+    foreach (array_keys($bundle['issued_holdings']) as $offset) {
+        $bundle['issued_holdings'][$offset]['terms']['policy_version'] = V41RateTable::LEGACY_VERSION;
+    }
+    $snapshot = noteScheduleBrokenSource($bundle)->find($campaign->campaignId);
+    $rate = BigRational::of($bundle['issued_holdings'][0]['terms']['rate_pct'])->plus(2)->dividedBy(100);
+    $business = LoanSchedule::build($snapshot->principal, count($snapshot->instalments), $rate);
+
+    expect((int) $snapshot->spread)->toBeGreaterThan(0)
+        ->and(array_column($snapshot->instalments, 'spread'))->toBe(array_map(fn (BigInteger $amount, string $holders): string => (string) $amount->minus($holders),
+            $business->instalments, array_column($snapshot->instalments, 'gross')));
+});
+
+it('refuses a note whose holdings were priced under different versions', function (): void {
+    ['campaign' => $campaign] = PrimaryIssuanceFixture::close();
+    $bundle = DB::transaction(fn () => app(IssuedHoldingEvidence::class)->find($campaign->campaignId));
+    $bundle['issued_holdings'][0]['terms']['policy_version'] = V41RateTable::LEGACY_VERSION;
+
+    expect(fn () => noteScheduleBrokenSource($bundle)->find($campaign->campaignId))->toThrow(RuntimeException::class, 'NOTE_SCHEDULE_INTEGRITY_FAILED');
+});
+
+it('gives a note priced before BRS v4.1 no spread on any instalment', function (): void {
+    ['campaign' => $campaign] = PrimaryIssuanceFixture::close();
+    $bundle = DB::transaction(fn () => app(IssuedHoldingEvidence::class)->find($campaign->campaignId));
+    foreach (array_keys($bundle['issued_holdings']) as $offset) {
+        $bundle['issued_holdings'][$offset]['terms']['policy_version'] = 'pre-v4.1-policy';
+    }
+    $snapshot = noteScheduleBrokenSource($bundle)->find($campaign->campaignId);
+
+    expect($snapshot->spread)->toBe('0')->and(array_values(array_unique(array_column($snapshot->instalments, 'spread'))))->toBe(['0']);
 });
 
 it('retains authenticated leap year and month end dates without shifting the original anchor', function (string $effectiveAt, array $firstDates): void {

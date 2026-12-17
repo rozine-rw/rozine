@@ -81,13 +81,14 @@ final class RetainedInvestorDeals implements InvestorDealCatalogue
     {
         $money = fn (string $amount): array => ['currency' => 'RWF', 'amount' => $amount];
         $kigali = fn (string $day): string => CarbonImmutable::parse($day, 'Africa/Kigali')->toIso8601String();
-        [$status, $summary] = match (true) {
-            $report['operational_status'] !== 'active' => ['watch', "Watch · operations {$report['operational_status']} when audited"],
-            $report['differences'] => ['watch', 'Watch · the Audit Partner noted a difference'],
-            default => ['healthy', 'Verified · figures match the statements'],
+        // `summary_code` lets the page say it in the investor's language (QA #1147); `summary` stays English for the API.
+        [$status, $summary, $code] = match (true) {
+            $report['operational_status'] !== 'active' => ['watch', "Watch · operations {$report['operational_status']} when audited", $report['operational_status']],
+            $report['differences'] => ['watch', 'Watch · the Audit Partner noted a difference', 'difference'],
+            default => ['healthy', 'Verified · figures match the statements', 'verified'],
         };
 
-        return ['id' => $report['report_id'], 'month' => $kigali($report['period'].'-01'), 'status' => $status, 'summary' => $summary,
+        return ['id' => $report['report_id'], 'month' => $kigali($report['period'].'-01'), 'status' => $status, 'summary' => $summary, 'summary_code' => $code,
             'net' => $money($report['net']), 'inflow' => $money($report['inflow']), 'outflow' => $money($report['outflow']),
             'business_note' => $report['business_note'],
             'auditor' => ['name' => $report['auditor']['name'], 'licence' => $report['auditor']['licence'], 'verified_on' => $kigali($report['auditor']['sealed_on'])],

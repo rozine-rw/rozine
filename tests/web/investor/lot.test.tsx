@@ -25,7 +25,9 @@ describe('Bought lot (QA #663 item 2)', () => {
         ).toBeInTheDocument();
         expect(screen.getByText('PRICE PAID')).toBeInTheDocument();
         expect(screen.getByText('RWF 10,400')).toBeInTheDocument();
-        expect(screen.getByText('RWF 5,200 per unit')).toBeInTheDocument();
+        expect(
+            screen.getByText('RWF 5,200 per minimum amount'),
+        ).toBeInTheDocument();
         expect(screen.getByText('1/5 payments')).toBeInTheDocument();
         expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute(
             'href',

@@ -79,8 +79,8 @@ it('reads each group and each setting as aggregates, hiding what fewer than ten 
         ->and(array_column($all['group']['settings']['budgets'] ?? [], 'pct', 'key'))->toMatchArray(['30m_up' => '17'])
         ->and($all['group']['budget_reached_pct'] ?? null)->toBe('25')
         ->and(array_column($adoption['weekly'], 'on_pct', 'at'))->toMatchArray(['2026-10-17T08:00:00+02:00' => '62', '2026-12-05T08:00:00+02:00' => '55'])
-        ->and(array_column($adoption['monthly'], 'on_pct', 'at'))->toBe(['2026-08-01T00:00:00+02:00' => '0', '2026-09-01T00:00:00+02:00' => '0',
-            '2026-10-01T00:00:00+02:00' => '5', '2026-11-01T00:00:00+02:00' => '62', '2026-12-01T00:00:00+02:00' => '55',
+        ->and(array_column($adoption['monthly'], 'on_pct', 'at'))->toBe(['2026-07-01T00:00:00+02:00' => '0', '2026-08-01T00:00:00+02:00' => '0',
+            '2026-09-01T00:00:00+02:00' => '5', '2026-10-01T00:00:00+02:00' => '62', '2026-11-01T00:00:00+02:00' => '55',
             '2026-12-05T08:00:00+02:00' => '55']);
 });
 

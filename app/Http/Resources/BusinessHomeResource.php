@@ -40,7 +40,9 @@ class BusinessHomeResource extends JsonResource
         $campaign = fn (string $id): array => self::link($request, 'business.campaigns.show', ['business' => $business, 'campaign' => $id]);
         $scheduled = $request->routeIs('api.*') ? [] : array_column($data['issued'] ?? [], 'note_id');
         $notes = array_map(fn (array $note): array => ['id' => $note['campaign_id'], 'title' => $note['title'],
-            'status' => $note['status'] === 'funded' && in_array($note['campaign_id'], $scheduled, true) ? 'repaying' : $note['status'],
+            // An issued Note is repaying on every web page that shows the hub, not only where its schedule was read (QA #1152).
+            'status' => $note['status'] === 'funded' && (in_array($note['campaign_id'], $scheduled, true)
+                || (! $request->routeIs('api.*') && ($note['lifecycle'] ?? null) === 'issued')) ? 'repaying' : $note['status'],
             'created_at' => $note['created_at'], 'funded_pct' => $note['funded_pct'], 'investors' => $note['investors'], 'raised' => $note['raised'],
             'target' => $note['target'], 'link' => $campaign($note['campaign_id'])], $raises['notes']);
         $live = array_find($notes, fn (array $note): bool => $note['status'] === 'active');

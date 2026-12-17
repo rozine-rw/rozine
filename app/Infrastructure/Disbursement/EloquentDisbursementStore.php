@@ -24,6 +24,8 @@ use App\Application\Identity\AuthorizeStaffPermission;
 use App\Application\Identity\Contracts\PartyNotices;
 use App\Application\Operations\Contracts\CanonicalJson;
 use App\Application\Operations\Contracts\OperationJournal;
+use App\Application\Operations\Contracts\PlatformFeatures;
+use App\Application\Operations\Contracts\PolicySettings;
 use App\Application\Primary\Contracts\FundedPurchaseChanges;
 use App\Domain\Disbursement\DisbursementReason;
 use App\Domain\Disbursement\DisbursementState;
@@ -36,6 +38,7 @@ use App\Domain\Disbursement\Reconciliation;
 use App\Domain\Identity\PartyNoticeKind;
 use App\Domain\Operations\CommandRejection;
 use App\Domain\Operations\OperationResult;
+use App\Domain\Operations\PlatformFeature;
 use App\Models\Disbursement;
 use App\Models\DisbursementClosing;
 use App\Models\DisbursementDispatch;
@@ -80,7 +83,7 @@ final class EloquentDisbursementStore implements DisbursementStore
         private PayoutProvider $provider, private AuthorizeStaffPermission $staff, private OperationJournal $journal, private CanonicalJson $json,
         private EnvironmentIsolation $isolation, private FundedPurchaseChanges $purchases, private PartyNotices $notices,
         private BusinessNoticeAudience $audience, private PlatformFeeLedger $fees, private NoteAuditPartner $auditPartners,
-        private DisbursementPayoutLedger $payouts) {}
+        private DisbursementPayoutLedger $payouts, private PlatformFeatures $features, private PolicySettings $policies) {}
 
     public function page(int $userId, ?string $disbursementId, ?string $before, int $limit): array
     {
@@ -355,8 +358,8 @@ final class EloquentDisbursementStore implements DisbursementStore
             $this->funding->issue($campaign, new IssueInstruction($closingId, $disbursement->id, $intent->operation_id, $effectiveAt,
                 $schedule->effectiveDate, $schedule->dueDates, $recordedAt->toIso8601String()));
             // The platform fee is earned once the note is issued (SVC-R01), at the rate the disbursement
-            // was opened under; a disbursement opened before the fee rule carries none.
-            $disbursement->fee_version === null || $this->fees->post($disbursement->id, $disbursement->business_id, $closingId, $intent->operation_id,
+            // was opened under; a disbursement opened before the fee rule, or with the fee waived, carries none.
+            $disbursement->fee_version === null || $disbursement->platform_fee === '0' || $this->fees->post($disbursement->id, $disbursement->business_id, $closingId, $intent->operation_id,
                 PlatformFee::of($disbursement->amount, $disbursement->fee_version), $this->auditPartners->forCampaign($disbursement->business_campaign_id));
             // What the Business was sent leaves disbursement settlement for the provider (QA #663).
             $this->payouts->post($disbursement->business_id, $closingId, $intent->operation_id, (string) $intent->amount);
@@ -395,10 +398,17 @@ final class EloquentDisbursementStore implements DisbursementStore
             'receipt' => $this->receipt($event->id, $operationId, $requestId, $code, $event->created_at->toIso8601String(), $disbursement, $state->revision + 1)], $state->revision + 1);
     }
 
-    /** Opens the disbursement of a locked funded campaign, under the platform fee rule in force. */
+    /**
+     * Opens the disbursement of a locked funded campaign, under the platform fee rule in force: the
+     * fee and Audit Partner share the founders keep (2% and 40% under the BRS), with the listing and
+     * application fees they set (none under the BRS), recorded in its version so a later change never
+     * touches it, or none at all while staff keep the platform fee switched off for the CMA sandbox.
+     */
     private function open(FundedCampaign $campaign): Disbursement
     {
-        $fee = PlatformFee::of($campaign->principal);
+        $fee = PlatformFee::of($campaign->principal, $this->features->enabled(PlatformFeature::PlatformFee)
+            ? PlatformFee::version($this->policies->value('platform_fee'), $this->policies->value('cpa_share'), $this->policies->value('listing_fee'),
+                $this->policies->value('application_fee')) : PlatformFee::WAIVED_VERSION);
         $payload = ['campaign_id' => $campaign->campaignId, 'business_id' => $campaign->businessId, 'business_name' => $campaign->businessName,
             'title' => $campaign->title, 'exposure_reservation_id' => $campaign->exposureReservationId, 'principal' => $campaign->principal,
             'funded_at' => $campaign->fundedAt, 'term_months' => $campaign->termMonths, 'commitments_digest' => $campaign->commitmentsDigest(),

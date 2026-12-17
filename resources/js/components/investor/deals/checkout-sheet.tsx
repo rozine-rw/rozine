@@ -6,8 +6,10 @@ import { useTimeLeft } from '@/components/investor/deals/time-left';
 import { useQuotedUnits } from '@/components/investor/deals/use-quote';
 import { CommitmentCard } from '@/components/investor/primary/commitment';
 import {
+    chargesEarningsFee,
     EarningsFeeNote,
     earningsFeeLabel,
+    NoEarningsFeeNote,
 } from '@/components/investor/primary/earnings-fee';
 import {
     formatOrdinals,
@@ -281,6 +283,7 @@ export function CheckoutSheet({
         </div>
     );
 
+    const feeCharged = chargesEarningsFee(quote.earnings_fee);
     const quoteRows = (
         <>
             <dl
@@ -305,19 +308,21 @@ export function CheckoutSheet({
                         +{formatRwf(quote.expected_return)}
                     </dd>
                 </div>
-                <div className={cn(ROW, ROW_LINE)}>
-                    <dt className="text-[12.5px] text-rz-secondary">
-                        {earningsFeeLabel(t, quote.earnings_fee)}
-                    </dt>
-                    <dd className="text-[12.5px] font-semibold text-rz-ink">
-                        {/* Before the notes are reserved the fee is an estimate; it is set per repayment once they are (#593). */}
-                        {quote.basis === 'indicative'
-                            ? t('investor.checkout.fee_about', {
-                                  amount: formatRwf(quote.payout_fee),
-                              })
-                            : formatRwf(quote.payout_fee)}
-                    </dd>
-                </div>
+                {feeCharged && (
+                    <div className={cn(ROW, ROW_LINE)}>
+                        <dt className="text-[12.5px] text-rz-secondary">
+                            {earningsFeeLabel(t, quote.earnings_fee)}
+                        </dt>
+                        <dd className="text-[12.5px] font-semibold text-rz-ink">
+                            {/* Before the notes are reserved the fee is an estimate; it is set per repayment once they are (#593). */}
+                            {quote.basis === 'indicative'
+                                ? t('investor.checkout.fee_about', {
+                                      amount: formatRwf(quote.payout_fee),
+                                  })
+                                : formatRwf(quote.payout_fee)}
+                        </dd>
+                    </div>
+                )}
                 <div className={cn(ROW, ROW_LINE)}>
                     <dt className="text-[12.5px] text-rz-secondary">
                         {t('investor.checkout.c3.at_maturity', {
@@ -337,8 +342,15 @@ export function CheckoutSheet({
                     </dd>
                 </div>
             </dl>
-            <EarningsFeeNote className="mt-[7px] px-1" />
-            {quote.basis === 'indicative' && (
+            {feeCharged ? (
+                <EarningsFeeNote className="mt-[7px] px-1" />
+            ) : (
+                <NoEarningsFeeNote
+                    rate={quote.rate_pct}
+                    className="mt-[7px] px-1"
+                />
+            )}
+            {feeCharged && quote.basis === 'indicative' && (
                 <p className="mt-1 px-1 text-[11px] leading-[1.5] text-rz-secondary">
                     {t('investor.checkout.fee_estimate_note')}
                 </p>

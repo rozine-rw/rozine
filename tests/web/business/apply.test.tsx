@@ -48,6 +48,7 @@ type Responder = (options: {
 
 const inertia = vi.hoisted(() => ({
     visit: vi.fn(),
+    remove: vi.fn(),
     /* A reload finishes at once unless a test holds it to watch the page meanwhile. */
     reload: vi.fn((options?: { onFinish?: () => void }) =>
         options?.onFinish?.(),
@@ -97,7 +98,11 @@ vi.mock('@inertiajs/react', () => ({
             {children}
         </a>
     ),
-    router: { visit: inertia.visit, reload: inertia.reload },
+    router: {
+        visit: inertia.visit,
+        reload: inertia.reload,
+        delete: inertia.remove,
+    },
     useHttp: () => ({
         errors: inertia.errors,
         processing: false,
@@ -313,10 +318,76 @@ beforeEach(() => {
     inertia.queue = [];
     inertia.body = {};
     inertia.errors = {};
+    inertia.remove.mockClear();
 });
 
 afterEach(() => {
     vi.useRealTimers();
+});
+
+describe('Apply — discarding a draft (QA #1152)', () => {
+    it('asks to confirm in place, then discards the draft at the revision the page saw', async () => {
+        const user = userEvent.setup();
+        const page = props(businessStep);
+        inertia.remove.mockImplementationOnce(
+            (
+                _url: string,
+                options: {
+                    onError: (errors: Record<string, string>) => void;
+                    onFinish: () => void;
+                },
+            ) => {
+                options.onError({
+                    application: 'This application is no longer open.',
+                });
+                options.onFinish();
+            },
+        );
+        render(<BusinessApply {...page} />);
+
+        await user.click(
+            screen.getByRole('button', { name: 'Discard this draft' }),
+        );
+        expect(
+            screen.getByRole('group', { name: 'Discard this draft?' }),
+        ).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Keep it' }));
+        expect(
+            screen.queryByRole('group', { name: 'Discard this draft?' }),
+        ).not.toBeInTheDocument();
+
+        await user.click(
+            screen.getByRole('button', { name: 'Discard this draft' }),
+        );
+        await user.click(screen.getByRole('button', { name: 'Discard draft' }));
+
+        expect(inertia.remove).toHaveBeenCalledTimes(1);
+        const [url, options] = inertia.remove.mock.calls[0] as [
+            string,
+            { data: Record<string, unknown> },
+        ];
+        expect(url).toBe(
+            `/business/${page.business_id}/applications/${page.application.id}`,
+        );
+        expect(options.data).toMatchObject({
+            identity_context_revision: page.identity_context_revision,
+            expected_revision: page.application.revision,
+        });
+        expect(screen.getByRole('alert')).toHaveTextContent(
+            'This application is no longer open.',
+        );
+    });
+
+    it('offers no discard to a login that cannot edit the draft', () => {
+        const page = props(businessStep);
+
+        page.allowed_actions = [];
+        render(<BusinessApply {...page} />);
+
+        expect(
+            screen.queryByRole('button', { name: 'Discard this draft' }),
+        ).not.toBeInTheDocument();
+    });
 });
 
 describe('Apply — step 1, business & finances', () => {
@@ -508,7 +579,7 @@ describe('Apply — step 1, business & finances', () => {
         expect(inertia.calls[0].body).toMatchObject({ step: 'raise' });
     });
 
-    it('explains ineligibility in the server’s words and shows missing facts as unavailable', () => {
+    it('explains ineligibility by what to supply and shows missing facts as unavailable', () => {
         render(<BusinessApply {...props(ineligibleStep)} />);
 
         expect(
@@ -516,7 +587,7 @@ describe('Apply — step 1, business & finances', () => {
         ).toBeInTheDocument();
         expect(
             screen.getByText(
-                /^A first raise needs 36 complete, consecutive months/u,
+                /^Some months in your statement window are not verified yet\./u,
             ),
         ).toBeInTheDocument();
         expect(screen.getAllByText('Unavailable')).toHaveLength(5);
@@ -570,6 +641,64 @@ describe('Apply — step 1, business & finances', () => {
         ).toBeInTheDocument();
         expect(
             screen.queryByText(/waiting for an Audit Partner/u),
+        ).not.toBeInTheDocument();
+    });
+
+    it('names the month to have verified when a full window has gone stale (QA #1152)', () => {
+        const page = props(ineligibleStep);
+
+        page.evidence = {
+            ...page.evidence,
+            requirement: { months_required: 36, months_verified: 36 },
+            eligibility: {
+                status: 'ineligible',
+                code: 'STATEMENTS_OUT_OF_DATE',
+                message: 'Your newest verified month is more than 45 days old.',
+            },
+        };
+        render(<BusinessApply {...page} />);
+
+        expect(
+            screen.getByText(
+                /^Your verified statements end in Dec 2025, which is now more than 45 days ago\. Upload your Jan 2026 statements below/u,
+            ),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByText(/^Verified history:/u),
+        ).not.toBeInTheDocument();
+        expect(
+            screen.queryByText(/more verified months/iu),
+        ).not.toBeInTheDocument();
+        expect(
+            screen.getByText(/^3 statements uploaded\./u),
+        ).toBeInTheDocument();
+    });
+
+    it('says existing loans need a schedule, with nothing to upload, when every month is verified (QA #1152)', () => {
+        const page = props(ineligibleStep);
+
+        page.evidence = {
+            ...page.evidence,
+            requirement: { months_required: 36, months_verified: 36 },
+            eligibility: {
+                status: 'ineligible',
+                code: 'OBLIGATION_EVIDENCE_REQUIRED',
+                message:
+                    'Your existing loans need a verified repayment schedule.',
+            },
+        };
+        render(<BusinessApply {...page} />);
+
+        expect(
+            screen.getByText(
+                /^Your existing loans need a repayment schedule covering the months this raise would run\./u,
+            ),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByText(/^Verified history:/u),
+        ).not.toBeInTheDocument();
+        expect(
+            screen.queryByText(/^3 statements uploaded/u),
         ).not.toBeInTheDocument();
     });
 
@@ -687,12 +816,41 @@ describe('Apply — step 1, business & finances', () => {
 });
 
 describe('Apply — step 2, the quote', () => {
+    it('offers the terms the founders keep in force, and the BRS 3 to 6 months when none are sent', () => {
+        const { unmount } = render(
+            <BusinessApply
+                {...props(raiseStep)}
+                terms={[2, 3, 4, 5, 6, 7, 8]}
+            />,
+        );
+        const group = screen.getByRole('group', { name: 'Term' });
+
+        expect(
+            within(group)
+                .getAllByRole('button')
+                .map((button) => button.textContent),
+        ).toEqual(['2', '3', '4', '5', '6', '7', '8']);
+        expect(group).toHaveClass('grid-cols-6');
+        expect(screen.getByText('· any 2–8')).toBeInTheDocument();
+        unmount();
+
+        // A page served before the founders' terms were sent offers the BRS terms.
+        render(<BusinessApply {...props(raiseStep)} terms={undefined} />);
+        const brs = screen.getByRole('group', { name: 'Term' });
+
+        expect(within(brs).getAllByRole('button')).toHaveLength(4);
+        expect(brs).toHaveClass('grid-cols-4');
+        expect(screen.getByText('· any 3–6')).toBeInTheDocument();
+    });
+
     it('reads the server quote on load — offer, schedule and residual — without evaluating', () => {
         vi.useFakeTimers({ shouldAdvanceTime: true });
         render(<BusinessApply {...props(raiseStep)} />);
 
         expect(
-            screen.getByLabelText('Note title · what this raise is for'),
+            screen.getByLabelText(
+                'Commercial paper title · what this raise is for',
+            ),
         ).toHaveValue('Cold-Chain Hub');
         expect(screen.getByText('14/40')).toBeInTheDocument();
         expect(screen.getByLabelText('Fundraising target (RWF)')).toHaveValue(
@@ -1188,7 +1346,9 @@ describe('Apply — step 2, the quote', () => {
         render(<BusinessApply {...props(raiseStep)} />);
 
         expect(
-            screen.getByLabelText('Note title · what this raise is for'),
+            screen.getByLabelText(
+                'Commercial paper title · what this raise is for',
+            ),
         ).toHaveAttribute('aria-invalid', 'true');
         expect(screen.getByText('Pick a term')).toBeInTheDocument();
         expect(screen.getByText('Too long')).toBeInTheDocument();
@@ -1381,7 +1541,9 @@ describe('Apply — step 2, the quote', () => {
         render(<BusinessApply {...props(raiseStep)} />);
 
         await user.clear(
-            screen.getByLabelText('Note title · what this raise is for'),
+            screen.getByLabelText(
+                'Commercial paper title · what this raise is for',
+            ),
         );
         await user.click(screen.getByRole('button', { name: 'Continue' }));
 
@@ -1439,14 +1601,18 @@ describe('Apply — step 2, the quote', () => {
 
         await user.click(within(rate).getByRole('button', { name: 'Close' }));
         await user.click(
-            screen.getByRole('button', { name: 'About Rozine notes' }),
+            screen.getByRole('button', {
+                name: 'About Rozine commercial papers',
+            }),
         );
         expect(screen.getByRole('tooltip')).toHaveTextContent(
-            'A Rozine note is RWF 5,000.',
+            'The minimum investment amount is RWF 5,000.',
         );
 
         await user.click(
-            screen.getByRole('button', { name: 'About Rozine notes' }),
+            screen.getByRole('button', {
+                name: 'About Rozine commercial papers',
+            }),
         );
         expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
     });
@@ -1494,7 +1660,9 @@ describe('Apply — step 2, the quote', () => {
             }),
         );
         await user.click(
-            screen.getByRole('button', { name: 'About Rozine notes' }),
+            screen.getByRole('button', {
+                name: 'About Rozine commercial papers',
+            }),
         );
         expect(screen.getByRole('tooltip')).toHaveTextContent(
             'Enter a target and a term to see your quote.',
@@ -1527,7 +1695,7 @@ describe('Apply — step 2, the quote', () => {
         );
 
         const title = screen.getByLabelText(
-            'Note title · what this raise is for',
+            'Commercial paper title · what this raise is for',
         );
 
         await user.clear(title);
@@ -1550,7 +1718,9 @@ describe('Apply — step 2, the quote', () => {
         expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
 
         await user.click(
-            screen.getByRole('button', { name: 'About Rozine notes' }),
+            screen.getByRole('button', {
+                name: 'About Rozine commercial papers',
+            }),
         );
         await user.click(screen.getAllByRole('button', { name: 'Close' })[0]);
         expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
@@ -2471,7 +2641,9 @@ describe('Apply — step 3, review & sign', () => {
 
         expect(recalculate).toBeDisabled();
         expect(
-            screen.getByText(/^Up to the offer, in whole notes of RWF 5,000/u),
+            screen.getByText(
+                /^Up to the offer, in multiples of the minimum investment amount of RWF 5,000/u,
+            ),
         ).toBeInTheDocument();
 
         const amount = screen.getByLabelText('Amount you want (RWF)');
@@ -2637,7 +2809,7 @@ describe('Apply — step 3, review & sign', () => {
 
         expect(
             screen.getByText(
-                'Charged once your note is approved, before it goes live. When your raise is paid out, a 2% platform fee is deducted from it; you repay the full amount raised.',
+                'Charged once your commercial paper is approved, before it goes live. When your raise is paid out, a 2% platform fee is deducted from it; you repay the full amount raised.',
             ),
         ).toBeInTheDocument();
         expect(
@@ -2765,6 +2937,42 @@ describe('Apply — what the business pays and receives (QA #1025)', () => {
             ),
         ).toBeInTheDocument();
     });
+
+    it('shows no spread on a quote priced without one, and says investors earn the same rate (CMA sandbox)', async () => {
+        const user = userEvent.setup();
+        const rwf = (amount: string) => ({ currency: 'RWF' as const, amount });
+        const page = props(raiseStep);
+        const quote = page.quote as Extract<
+            NonNullable<typeof page.quote>,
+            { status: 'ready' }
+        >;
+
+        page.quote = {
+            ...quote,
+            rate_pct: '12.5',
+            investor_rate_pct: '12.5',
+            investor_return: rwf('375000'),
+            spread: rwf('0'),
+            rate_basis: {
+                ...quote.rate_basis,
+                floor_pct: '11.0',
+                cap_pct: '14.0',
+                spread_pct: '0.0',
+            },
+        };
+        render(<BusinessApply {...page} />);
+
+        expect(screen.queryByText(/spread of/u)).not.toBeInTheDocument();
+        await user.click(
+            screen.getByRole('button', {
+                name: 'How this yield is calculated',
+            }),
+        );
+        expect(screen.getByRole('tooltip')).toHaveTextContent(
+            'Investors earn the same 12.5%',
+        );
+        expect(screen.getByRole('tooltip')).not.toHaveTextContent('spread');
+    });
 });
 
 describe('Apply — submitted', () => {
@@ -2782,7 +2990,9 @@ describe('Apply — submitted', () => {
         expect(
             screen.getByText('Application ID · 01k6p4c8s3d0f4g9h2j6k1m7n3'),
         ).toBeInTheDocument();
-        expect(screen.queryByText(/^Note ID/u)).not.toBeInTheDocument();
+        expect(
+            screen.queryByText(/^Commercial paper ID/u),
+        ).not.toBeInTheDocument();
 
         // What was signed, in francs, and the limit that sized it (QA #673).
         const offer = screen.getByRole('region', { name: 'Your offer' });
@@ -2846,6 +3056,34 @@ describe('Apply — submitted', () => {
         expect(offer).not.toHaveTextContent('Investor returnRWF 435,000');
     });
 
+    it('lists no spread row on an offer priced without one (CMA sandbox)', () => {
+        const rwf = (amount: string) => ({ currency: 'RWF' as const, amount });
+        const page = props(submittedStep);
+        const quote = page.quote as Extract<
+            NonNullable<typeof page.quote>,
+            { status: 'ready' }
+        >;
+
+        page.quote = {
+            ...quote,
+            principal: rwf('3000000'),
+            rate_pct: '12.5',
+            interest: rwf('375000'),
+            total: rwf('3375000'),
+            investor_rate_pct: '12.5',
+            investor_return: rwf('375000'),
+            spread: rwf('0'),
+            rate_basis: { ...quote.rate_basis, spread_pct: '0.0' },
+        };
+        render(<BusinessApply {...page} />);
+
+        const offer = screen.getByRole('region', { name: 'Your offer' });
+        expect(offer).toHaveTextContent(
+            'Investor returnRWF 375,000 (12.5% flat)',
+        );
+        expect(offer).not.toHaveTextContent('Rozine’s spread');
+    });
+
     it('names the 1.5× last-repaid-note limit when it sized a repeat raise', () => {
         const page = props(submittedStep);
         const quote = page.quote as Extract<
@@ -2862,7 +3100,7 @@ describe('Apply — submitted', () => {
         expect(
             screen.getByRole('region', { name: 'Your offer' }),
         ).toHaveTextContent(
-            'Capped at 1.5 times the last note you repaid in full (you asked for RWF 35,000,000).',
+            'Capped at 1.5 times the last commercial paper you repaid in full (you asked for RWF 35,000,000).',
         );
     });
 
@@ -2885,7 +3123,7 @@ describe('Apply — submitted', () => {
         expect(
             screen.getByRole('region', { name: 'Your offer' }),
         ).toHaveTextContent(
-            'You are raising the full RWF 35,000,000 you asked for: it fits your cash flow, 35% of your yearly revenue less what you already owe, RWF 52,500,000 (1.5 times the last note you repaid in full), and the RWF 100M maximum.',
+            'You are raising the full RWF 35,000,000 you asked for: it fits your cash flow, 35% of your yearly revenue less what you already owe, RWF 52,500,000 (1.5 times the last commercial paper you repaid in full), and the RWF 100M maximum.',
         );
     });
 
@@ -2935,7 +3173,9 @@ describe('Apply — submitted', () => {
         };
         render(<BusinessApply {...page} />);
 
-        expect(screen.getByText('Note ID · RNP-2026-0412')).toBeInTheDocument();
+        expect(
+            screen.getByText('Commercial paper ID · RNP-2026-0412'),
+        ).toBeInTheDocument();
     });
 
     it('says an approved application is ready to publish and links its publish page', () => {

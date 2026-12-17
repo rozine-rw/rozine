@@ -8,6 +8,7 @@ use App\Application\Environment\EnvironmentIsolation;
 use App\Application\Identity\Contracts\InstitutionalInvestors;
 use App\Application\Identity\GetIdentityContext;
 use App\Application\Identity\GetStaffAccess;
+use App\Application\Operations\SwitchPlatformFeatures;
 use App\Application\Primary\AcknowledgeInvestorRisks;
 use App\Application\Primary\Contracts\PrimaryPurchaseIndex;
 use App\Application\Primary\Contracts\RiskAcknowledgements;
@@ -61,6 +62,9 @@ class HandleInertiaRequests extends Middleware
                 ? app(GetInvestorCart::class)->count((int) $request->user()->getAuthIdentifier()) : null,
             // The institution an Investor invests for, named across the Investor app once approved (QA #826).
             'investing_for' => fn (): ?string => $this->investingFor($request),
+            // Whether resale is switched on in App Control (CMA sandbox, 13 Dec 2026): while it is off the
+            // Investor app hides its Market tab and the Market page says resale is closed.
+            'resale_open' => fn (): ?bool => $request->routeIs('investor.*') ? app(SwitchPlatformFeatures::class)->isOn('resale_market') : null,
             // The floating "Held for checkout" countdown on every Investor page but the checkout itself,
             // sent on partial reloads too so a change beacon drops a hold released or confirmed elsewhere.
             'checkout_holds' => Inertia::always(fn (): ?array => $this->checkoutHolds($request)),

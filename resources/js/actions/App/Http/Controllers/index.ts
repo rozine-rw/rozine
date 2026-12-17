@@ -82,6 +82,7 @@ import BusinessAcademyController from './BusinessAcademyController'
 import BusinessApplicationController from './BusinessApplicationController'
 import BusinessProspectusController from './BusinessProspectusController'
 import BusinessInvestorPerkController from './BusinessInvestorPerkController'
+import BusinessApplicationDraftController from './BusinessApplicationDraftController'
 import IdentityManagementController from './IdentityManagementController'
 import RoleAccessRequestController from './RoleAccessRequestController'
 import RoleBookmarkController from './RoleBookmarkController'
@@ -103,6 +104,8 @@ import StaffScreeningMatchController from './StaffScreeningMatchController'
 import StaffExceptionActionController from './StaffExceptionActionController'
 import StaffSecondaryMarketController from './StaffSecondaryMarketController'
 import StaffPlatformPauseController from './StaffPlatformPauseController'
+import StaffPlatformFeatureController from './StaffPlatformFeatureController'
+import StaffLegalTextController from './StaffLegalTextController'
 import StaffMarketBalanceController from './StaffMarketBalanceController'
 import StaffRepaymentsController from './StaffRepaymentsController'
 import StaffArrearsController from './StaffArrearsController'
@@ -202,6 +205,7 @@ const Controllers = {
     BusinessApplicationController: Object.assign(BusinessApplicationController, BusinessApplicationController),
     BusinessProspectusController: Object.assign(BusinessProspectusController, BusinessProspectusController),
     BusinessInvestorPerkController: Object.assign(BusinessInvestorPerkController, BusinessInvestorPerkController),
+    BusinessApplicationDraftController: Object.assign(BusinessApplicationDraftController, BusinessApplicationDraftController),
     IdentityManagementController: Object.assign(IdentityManagementController, IdentityManagementController),
     RoleAccessRequestController: Object.assign(RoleAccessRequestController, RoleAccessRequestController),
     RoleBookmarkController: Object.assign(RoleBookmarkController, RoleBookmarkController),
@@ -223,6 +227,8 @@ const Controllers = {
     StaffExceptionActionController: Object.assign(StaffExceptionActionController, StaffExceptionActionController),
     StaffSecondaryMarketController: Object.assign(StaffSecondaryMarketController, StaffSecondaryMarketController),
     StaffPlatformPauseController: Object.assign(StaffPlatformPauseController, StaffPlatformPauseController),
+    StaffPlatformFeatureController: Object.assign(StaffPlatformFeatureController, StaffPlatformFeatureController),
+    StaffLegalTextController: Object.assign(StaffLegalTextController, StaffLegalTextController),
     StaffMarketBalanceController: Object.assign(StaffMarketBalanceController, StaffMarketBalanceController),
     StaffRepaymentsController: Object.assign(StaffRepaymentsController, StaffRepaymentsController),
     StaffArrearsController: Object.assign(StaffArrearsController, StaffArrearsController),

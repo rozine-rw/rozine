@@ -34,7 +34,7 @@ describe('Exceptions', () => {
             within(nav()).getByRole('link', { name: 'Risk Center' }),
         ).toHaveAttribute('aria-current', 'page');
         expect(
-            within(nav()).getByRole('link', { name: 'Notes' }),
+            within(nav()).getByRole('link', { name: 'Commercial papers' }),
         ).not.toHaveAttribute('aria-current');
         expect(screen.getByText('6 open')).toBeInTheDocument();
         expect(screen.getByText('3 unassigned')).toBeInTheDocument();
@@ -306,12 +306,17 @@ describe('Exceptions', () => {
                 amount: { currency: 'RWF', amount: '25000000' },
                 dpd: null,
                 owner: null,
+                deadline: '2026-10-23T08:37:00Z',
                 link: { url: '/admin/disbursements', method: 'get' },
             },
         ];
         render(<AdminExceptions {...page} />);
 
         const row = rowOf('RSE-00ABCD');
+
+        // It says when it was funded, not that it is overdue (QA #1033).
+        expect(row).toHaveTextContent(/Funded 23 Oct 2026/);
+        expect(row).not.toHaveTextContent('Overdue since');
 
         expect(row).toHaveTextContent('Raise not paid out');
         expect(row).toHaveTextContent('Sebeya Logistics');

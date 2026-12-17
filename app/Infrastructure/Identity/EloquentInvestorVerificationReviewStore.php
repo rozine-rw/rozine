@@ -11,6 +11,7 @@ use App\Application\Identity\Contracts\PartyNotices;
 use App\Application\Identity\Contracts\ScreeningCases;
 use App\Application\Identity\VerifyInvestorIdentity;
 use App\Application\Operations\Contracts\OperationJournal;
+use App\Application\Operations\Contracts\SandboxLimits;
 use App\Domain\Identity\IdentityViolation;
 use App\Domain\Identity\InvestorVerificationCase;
 use App\Domain\Identity\PartyNoticeKind;
@@ -43,6 +44,7 @@ final class EloquentInvestorVerificationReviewStore implements InvestorVerificat
         private PartyNotices $notices,
         private AuditorProfileStore $auditors,
         private ScreeningCases $screening,
+        private SandboxLimits $sandbox,
     ) {}
 
     /** @return Queue */
@@ -184,6 +186,10 @@ final class EloquentInvestorVerificationReviewStore implements InvestorVerificat
             $userId = $this->locked($record, $participant);
             if ($this->screening->holds($record->party_id)) {
                 throw new CommandRejection('SCREENING_MATCH', 409);
+            }
+            // SBX-R01: past the sandbox's verified-investor limit the case stays in the queue, not verified.
+            if ($record->purpose === 'investor') {
+                $this->sandbox->admitInvestor($record->party_id);
             }
             try {
                 $result = $this->verify->handle($actorId, $userId, $this->cases->identityReference($record->state),

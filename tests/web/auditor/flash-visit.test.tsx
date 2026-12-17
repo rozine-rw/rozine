@@ -745,6 +745,15 @@ describe('Flash audit visit on the job', () => {
         expect(
             within(sheet()).queryByText(site.address),
         ).not.toBeInTheDocument();
+        /* A finished visit offers no conflict to declare and nothing left to clear on site (QA #929). */
+        expect(
+            within(sheet()).queryByRole('button', {
+                name: 'Declare a conflict',
+            }),
+        ).not.toBeInTheDocument();
+        expect(
+            within(sheet()).queryByText('What you must clear on site'),
+        ).not.toBeInTheDocument();
 
         /* A fresher page from another device replaces the one held; an older one does not. */
         rerender(

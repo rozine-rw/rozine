@@ -25,7 +25,8 @@ export type RaiseFields = {
     story: string;
 };
 
-const TERMS: TermMonths[] = [3, 4, 5, 6];
+/** The BRS terms, for a page served before the founders' terms were sent. */
+const BRS_TERMS: TermMonths[] = [3, 4, 5, 6];
 
 const USES: UseOfFunds[] = [
     'inventory',
@@ -60,6 +61,8 @@ type StepRaiseProps = {
     errors: Partial<Record<keyof RaiseFields, string>>;
     quote: ApplicationQuote | null;
     quoting: boolean;
+    /** The terms a new note may run under the founders' table in force. */
+    terms?: TermMonths[];
     onChange: <K extends keyof RaiseFields>(
         field: K,
         value: RaiseFields[K],
@@ -156,6 +159,7 @@ export function StepRaise({
     errors,
     quote,
     quoting,
+    terms = BRS_TERMS,
     onChange,
 }: StepRaiseProps) {
     const { t } = useTranslation();
@@ -358,7 +362,14 @@ export function StepRaise({
                                                     null
                                                         ? undefined
                                                         : t(
-                                                              'business.apply.raise.rate_term_detail',
+                                                              Number(
+                                                                  ready
+                                                                      .rate_basis
+                                                                      .spread_pct ??
+                                                                      2,
+                                                              ) === 0
+                                                                  ? 'business.apply.raise.rate_term_detail_same'
+                                                                  : 'business.apply.raise.rate_term_detail',
                                                               {
                                                                   rate: ready.investor_rate_pct,
                                                               },
@@ -433,15 +444,21 @@ export function StepRaise({
                     <p className="mb-1.5 text-xs font-semibold text-rz-label uppercase">
                         {t('business.apply.raise.term_label')}{' '}
                         <span className="font-medium normal-case">
-                            {t('business.apply.raise.term_any')}
+                            {t('business.apply.raise.term_any', {
+                                min: Math.min(...terms),
+                                max: Math.max(...terms),
+                            })}
                         </span>
                     </p>
                     <div
                         role="group"
                         aria-label={t('business.apply.raise.term')}
-                        className="grid grid-cols-4 gap-[5px]"
+                        className={cn(
+                            'grid gap-[5px]',
+                            terms.length > 4 ? 'grid-cols-6' : 'grid-cols-4',
+                        )}
                     >
-                        {TERMS.map((months) => (
+                        {terms.map((months) => (
                             <button
                                 aria-describedby="term-error"
                                 key={months}
@@ -702,15 +719,19 @@ function Economics({
                         {quote ? formatRwf(quote.interest) : dash}
                     </span>
                 </div>
-                {quote?.investor_return && quote.spread && (
-                    <p className="-mt-2 text-right text-[10.5px] leading-normal text-rz-secondary">
-                        {t('business.apply.raise.interest_split', {
-                            investors: formatRwf(quote.investor_return),
-                            spread: formatRwf(quote.spread),
-                            points: Number(quote.rate_basis.spread_pct ?? 2),
-                        })}
-                    </p>
-                )}
+                {quote?.investor_return &&
+                    quote.spread &&
+                    quote.spread.amount !== '0' && (
+                        <p className="-mt-2 text-right text-[10.5px] leading-normal text-rz-secondary">
+                            {t('business.apply.raise.interest_split', {
+                                investors: formatRwf(quote.investor_return),
+                                spread: formatRwf(quote.spread),
+                                points: Number(
+                                    quote.rate_basis.spread_pct ?? 2,
+                                ),
+                            })}
+                        </p>
+                    )}
                 <div className="my-0.5 h-px bg-[#dbe7ff] dark:bg-rz-divider" />
                 <div className="flex items-baseline justify-between gap-2.5 whitespace-nowrap">
                     <span className="text-sm font-bold text-rz-ink">

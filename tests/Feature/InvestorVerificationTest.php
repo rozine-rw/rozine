@@ -140,9 +140,10 @@ test('each answer is checked before the step moves on', function (string $step, 
     $this->actingAs($this->person)->post(route('investor.verification.save'), kycCommand(['expected_revision' => kycRevision($this->person), 'step' => $step, ...$answers]))
         ->assertSessionHasErrors([$field => $message]);
 })->with([
-    'year first' => ['personal', ['date_of_birth' => '1990-05-01'], 'date_of_birth', 'Enter your date of birth as DD / MM / YYYY.'],
-    'impossible birth date' => ['personal', ['date_of_birth' => '30 / 02 / 1990'], 'date_of_birth', 'Enter your date of birth as DD / MM / YYYY.'],
-    'too old to be real' => ['personal', ['date_of_birth' => '31 / 12 / 1899'], 'date_of_birth', 'Enter your date of birth as DD / MM / YYYY.'],
+    'no birth date' => ['personal', ['date_of_birth' => ' '], 'date_of_birth', 'Enter your date of birth.'],
+    'year first' => ['personal', ['date_of_birth' => '1990-05-01'], 'date_of_birth', 'Enter a real date of birth.'],
+    'impossible birth date' => ['personal', ['date_of_birth' => '30 / 02 / 1990'], 'date_of_birth', 'Enter a real date of birth.'],
+    'too old to be real' => ['personal', ['date_of_birth' => '31 / 12 / 1899'], 'date_of_birth', 'Enter a real date of birth.'],
     'under 18' => ['personal', ['date_of_birth' => '07 / 10 / 2008'], 'date_of_birth', 'You must be at least 18 to invest.'],
     'unknown document' => ['document', ['id_type' => 'voter_card', 'id_number' => '1199080012345678'], 'id_type', 'Choose a national ID or passport.'],
     'driving licence (BRS KYC-R02)' => ['document', ['id_type' => 'drivers_license', 'id_number' => '1199080012345678'], 'id_type', 'Choose a national ID or passport.'],
@@ -150,6 +151,14 @@ test('each answer is checked before the step moves on', function (string $step, 
     'bad passport number' => ['document', ['id_type' => 'passport', 'id_number' => 'P-1'], 'id_number', 'Enter the passport number, 6 to 12 letters or digits.'],
     'missing ID back' => ['document', ['id_type' => 'national_id', 'id_number' => '1199080012345678'], 'id_front', 'Upload both sides of your ID, or the passport photo page.'],
 ]);
+
+test('an empty document step flags the number and the missing photos together (QA #747)', function (): void {
+    kycSave($this->person, 'personal', ['date_of_birth' => '1/5/1990']);
+
+    $this->actingAs($this->person)->post(route('investor.verification.save'), kycCommand(['expected_revision' => kycRevision($this->person), 'step' => 'document', 'id_type' => 'national_id', 'id_number' => '']))
+        ->assertSessionHasErrors(['id_number' => 'Enter the 16-digit number on the card.', 'id_front' => 'Upload both sides of your ID, or the passport photo page.']);
+    expect(InvestorVerification::query()->sole()->state['step'])->toBe('document');
+});
 
 test('a person who turns 18 today may continue', function (): void {
     kycSave($this->person, 'personal', ['date_of_birth' => '06.10.2008']);

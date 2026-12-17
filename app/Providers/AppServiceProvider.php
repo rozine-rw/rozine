@@ -107,6 +107,7 @@ use App\Application\Identity\Contracts\InvestorVerificationReviewStore;
 use App\Application\Identity\Contracts\InvestorVerificationStore;
 use App\Application\Identity\Contracts\LegalConsents;
 use App\Application\Identity\Contracts\LegalDocumentLibrary;
+use App\Application\Identity\Contracts\LegalTextVersions;
 use App\Application\Identity\Contracts\OnboardingFacts;
 use App\Application\Identity\Contracts\PartyNotices;
 use App\Application\Identity\Contracts\PersonalDataRequests;
@@ -116,6 +117,7 @@ use App\Application\Identity\Contracts\ScreeningCases;
 use App\Application\Identity\Contracts\ScreeningLists;
 use App\Application\Identity\Contracts\StaffDirectoryStore;
 use App\Application\Identity\Contracts\UserDirectoryStore;
+use App\Application\Identity\LegalTextLibrary;
 use App\Application\Identity\RecognizeSignInDevice;
 use App\Application\Map\Contracts\BusinessSites;
 use App\Application\Map\Contracts\MapUsage;
@@ -126,7 +128,9 @@ use App\Application\Operations\Contracts\AuthoritativeClearingStatements;
 use App\Application\Operations\Contracts\Broadcasts;
 use App\Application\Operations\Contracts\CanonicalJson;
 use App\Application\Operations\Contracts\ChangeFeed;
+use App\Application\Operations\Contracts\CmaAlerts;
 use App\Application\Operations\Contracts\ExceptionActions;
+use App\Application\Operations\Contracts\HolderRegisterStore;
 use App\Application\Operations\Contracts\LedgerCorrections;
 use App\Application\Operations\Contracts\LedgerJournal;
 use App\Application\Operations\Contracts\MarketBalanceAlerts;
@@ -136,6 +140,7 @@ use App\Application\Operations\Contracts\OperationRecords;
 use App\Application\Operations\Contracts\OperationsDashboardStore;
 use App\Application\Operations\Contracts\OverdueAudits;
 use App\Application\Operations\Contracts\Par30Alerts;
+use App\Application\Operations\Contracts\PlatformFeatures;
 use App\Application\Operations\Contracts\PlatformPauses;
 use App\Application\Operations\Contracts\PolicyChangeStore;
 use App\Application\Operations\Contracts\PolicySettings;
@@ -143,6 +148,7 @@ use App\Application\Operations\Contracts\RaiseFlowRecords;
 use App\Application\Operations\Contracts\ReconciliationStore;
 use App\Application\Operations\Contracts\ReconciliationVarianceAlerts;
 use App\Application\Operations\Contracts\ReconciliationVariances;
+use App\Application\Operations\Contracts\SandboxLimits;
 use App\Application\Operations\Contracts\SandboxMeasureStore;
 use App\Application\Operations\Contracts\StaffServicingStore;
 use App\Application\Operations\Contracts\UnpaidFundedRaises;
@@ -204,7 +210,17 @@ use App\Application\Wallet\Contracts\WalletPostings;
 use App\Application\Wallet\Contracts\WalletStore;
 use App\Application\Wallet\Contracts\WithdrawalProvider;
 use App\Application\Wallet\SyntheticWalletGuard;
+use App\Domain\Auditor\AccreditationProfile;
+use App\Domain\Auditor\AuditorStanding;
+use App\Domain\Identity\InvestorVerificationCase;
 use App\Domain\Identity\RoleApplicationCase;
+use App\Domain\Operations\PlatformFeature;
+use App\Domain\Underwriting\AcceptedExposure;
+use App\Domain\Underwriting\ApplicationUnderwriting;
+use App\Domain\Underwriting\CashFlowEvidence;
+use App\Domain\Underwriting\EngineScorecard;
+use App\Domain\Underwriting\FlatReturnPricing;
+use App\Domain\Underwriting\LoanCapacity;
 use App\Infrastructure\Auditor\EloquentAuditAssignmentStore;
 use App\Infrastructure\Auditor\EloquentAuditCoverage;
 use App\Infrastructure\Auditor\EloquentAuditEngagementStore;
@@ -306,6 +322,7 @@ use App\Infrastructure\Identity\EloquentInvestorDirectoryStore;
 use App\Infrastructure\Identity\EloquentInvestorVerificationReviewStore;
 use App\Infrastructure\Identity\EloquentInvestorVerificationStore;
 use App\Infrastructure\Identity\EloquentLegalConsents;
+use App\Infrastructure\Identity\EloquentLegalTextVersions;
 use App\Infrastructure\Identity\EloquentOnboardingFacts;
 use App\Infrastructure\Identity\EloquentPartyNotices;
 use App\Infrastructure\Identity\EloquentPersonalDataRequests;
@@ -314,26 +331,30 @@ use App\Infrastructure\Identity\EloquentRoleApplicationStore;
 use App\Infrastructure\Identity\EloquentScreeningCases;
 use App\Infrastructure\Identity\EloquentStaffDirectoryStore;
 use App\Infrastructure\Identity\EloquentUserDirectoryStore;
-use App\Infrastructure\Identity\FileLegalDocumentLibrary;
 use App\Infrastructure\Identity\FortifyAuthenticator;
 use App\Infrastructure\Identity\MailAuditDispatchAlerts;
 use App\Infrastructure\Identity\MailCartSettlementAlerts;
 use App\Infrastructure\Identity\MailComplaintAlerts;
 use App\Infrastructure\Identity\MailReconciliationVarianceAlerts;
 use App\Infrastructure\Identity\OpenAccountUserProvider;
+use App\Infrastructure\Identity\VersionedLegalDocumentLibrary;
 use App\Infrastructure\Operations\EloquentAccountHolds;
 use App\Infrastructure\Operations\EloquentActivityTrailStore;
 use App\Infrastructure\Operations\EloquentBroadcasts;
+use App\Infrastructure\Operations\EloquentCmaAlerts;
 use App\Infrastructure\Operations\EloquentExceptionActions;
+use App\Infrastructure\Operations\EloquentHolderRegisterStore;
 use App\Infrastructure\Operations\EloquentLedgerJournal;
 use App\Infrastructure\Operations\EloquentOperationJournal;
 use App\Infrastructure\Operations\EloquentOperationRecords;
 use App\Infrastructure\Operations\EloquentOperationsDashboardStore;
+use App\Infrastructure\Operations\EloquentPlatformFeatures;
 use App\Infrastructure\Operations\EloquentPlatformPauses;
 use App\Infrastructure\Operations\EloquentPolicyChangeStore;
 use App\Infrastructure\Operations\EloquentPolicySettings;
 use App\Infrastructure\Operations\EloquentReconciliationStore;
 use App\Infrastructure\Operations\EloquentReconciliationVariances;
+use App\Infrastructure\Operations\EloquentSandboxLimits;
 use App\Infrastructure\Operations\EloquentStaffServicingStore;
 use App\Infrastructure\Operations\JcsCanonicalJson;
 use App\Infrastructure\Operations\MailMarketBalanceAlerts;
@@ -441,7 +462,10 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(DemoFixtureStore::class, EloquentDemoFixtureStore::class);
         $this->app->bind(IdentityRepository::class, EloquentIdentityRepository::class);
         $this->app->bind(LegalConsents::class, EloquentLegalConsents::class);
-        $this->app->singleton(LegalDocumentLibrary::class, FileLegalDocumentLibrary::class);
+        // Scoped: the published wording is read once per request or job and never outlives it.
+        $this->app->scoped(LegalTextLibrary::class);
+        $this->app->scoped(LegalDocumentLibrary::class, VersionedLegalDocumentLibrary::class);
+        $this->app->bind(LegalTextVersions::class, EloquentLegalTextVersions::class);
         $this->app->bind(AccountClosures::class, EloquentAccountClosures::class);
         $this->app->bind(AccountRecoveries::class, EloquentAccountRecoveries::class);
         $this->app->bind(Broadcasts::class, EloquentBroadcasts::class);
@@ -497,11 +521,30 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(PolicyChangeStore::class, EloquentPolicyChangeStore::class);
         $this->app->bind(RoleApplicationCase::class, fn ($app): RoleApplicationCase => new RoleApplicationCase(
             $app->make(PolicySettings::class)->value('institution_min_commitment')));
+        // The engine rules the founders may change on the Policies page (14 Dec 2026), built with the values in force.
+        $this->app->bind(LoanCapacity::class, fn ($app): LoanCapacity => new LoanCapacity(
+            LoanCapacity::coverage($app->make(PolicySettings::class)->value('target_dscr')),
+            $app->make(PolicySettings::class)->value('min_principal'), $app->make(PolicySettings::class)->value('max_principal')));
+        $this->app->bind(CashFlowEvidence::class, fn ($app): CashFlowEvidence => new CashFlowEvidence(new AcceptedExposure,
+            $app->make(PolicySettings::class)->value('revenue_cap'), $app->make(PolicySettings::class)->value('max_principal'),
+            $app->make(PolicySettings::class)->value('first_issue_months'), $app->make(PolicySettings::class)->value('repeat_issue_months')));
+        $this->app->bind(FlatReturnPricing::class, fn ($app): FlatReturnPricing => new FlatReturnPricing(
+            $app->make(PolicySettings::class)->value('rate_strong'), $app->make(PolicySettings::class)->value('rate_stable'),
+            $app->make(PolicySettings::class)->value('rate_distressed'), $app->make(PolicySettings::class)->value('rate_month_step'),
+            $app->make(PolicySettings::class)->value('min_term'), $app->make(PolicySettings::class)->value('max_term')));
+        $this->app->bind(ApplicationUnderwriting::class, fn ($app): ApplicationUnderwriting => new ApplicationUnderwriting(
+            $app->make(CashFlowEvidence::class), $app->make(EngineScorecard::class), $app->make(FlatReturnPricing::class), $app->make(LoanCapacity::class),
+            $app->make(PolicySettings::class)->value('min_revenue'), $app->make(PolicySettings::class)->value('min_rating')));
+        $this->app->bind(InvestorVerificationCase::class, fn ($app): InvestorVerificationCase => new InvestorVerificationCase(
+            $app->make(PolicySettings::class)->value('minimum_age')));
+        $this->app->bind(AccreditationProfile::class, fn ($app): AccreditationProfile => new AccreditationProfile($app->make(AuditorStanding::class),
+            $app->make(PolicySettings::class)->value('cpa_weekly_limit')));
         $this->app->bind(InvestorVerificationReviewStore::class, EloquentInvestorVerificationReviewStore::class);
         $this->app->bind(InvestorDirectoryStore::class, EloquentInvestorDirectoryStore::class);
         $this->app->bind(AccountFreezes::class, EloquentAccountFreezes::class);
         $this->app->bind(PersonalDataRequests::class, EloquentPersonalDataRequests::class);
         $this->app->bind(PlatformPauses::class, EloquentPlatformPauses::class);
+        $this->app->bind(PlatformFeatures::class, EloquentPlatformFeatures::class);
         $this->app->bind(PartnerPay::class, EloquentPartnerPay::class);
         $this->app->bind(InstitutionDirectoryStore::class, EloquentInstitutionDirectoryStore::class);
         $this->app->bind(UserDirectoryStore::class, EloquentUserDirectoryStore::class);
@@ -510,6 +553,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(AuditReportRegisterStore::class, EloquentAuditReportRegisterStore::class);
         $this->app->bind(StaffDirectoryStore::class, EloquentStaffDirectoryStore::class);
         $this->app->bind(OperationsDashboardStore::class, EloquentOperationsDashboardStore::class);
+        $this->app->bind(HolderRegisterStore::class, EloquentHolderRegisterStore::class);
         $this->app->bind(StaffServicingStore::class, EloquentStaffServicingStore::class);
         $this->app->bind(ActivityTrailStore::class, EloquentActivityTrailStore::class);
         $this->app->bind(StagingMailTesterStore::class, EloquentStagingMailTesterStore::class);
@@ -573,6 +617,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(AuditorPulse::class, EloquentAuditorPulse::class);
         $this->app->bind(OnboardingFacts::class, EloquentOnboardingFacts::class);
         $this->app->bind(ReconciliationStore::class, EloquentReconciliationStore::class);
+        $this->app->bind(CmaAlerts::class, EloquentCmaAlerts::class);
+        $this->app->bind(SandboxLimits::class, EloquentSandboxLimits::class);
         $this->app->bind(AuthoritativeClearingStatements::class, UnavailableClearingStatements::class);
         $this->app->bind(ReconciliationVariances::class, EloquentReconciliationVariances::class);
         $this->app->bind(ReconciliationVarianceAlerts::class, MailReconciliationVarianceAlerts::class);
@@ -616,13 +662,17 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(SecondaryLedger::class, WalletSecondaryLedger::class);
         $this->app->bind(SecondaryMarketSweep::class, EloquentSecondaryMarket::class);
         $this->app->bind(SecondaryOversight::class, EloquentSecondaryOversight::class);
+        // The CMA held resale out of the first sandbox test (13 Dec 2026): while staff keep it switched off, nothing trades anywhere.
+        $resale = fn (): bool => $this->app->make(PlatformFeatures::class)->enabled(PlatformFeature::ResaleMarket);
         $this->app->bind(SecondaryMarket::class, fn (): SecondaryMarket => match (true) {
+            ! $resale() => $this->app->make(UnavailableSecondaryMarket::class),
             config('app.secondary_trading') === true => $this->app->make(EloquentSecondaryMarket::class),
             $this->app->make(UatMoneySimulation::class)->active() => new SimulatedSecondaryMarket($this->app->make(EloquentSecondaryMarket::class),
                 $this->app->make(UatMoneySimulation::class)),
             default => $this->app->make(UnavailableSecondaryMarket::class),
         });
         $this->app->bind(SecondaryBoard::class, fn (): SecondaryBoard => match (true) {
+            ! $resale() => $this->app->make(UnavailableSecondaryMarket::class),
             config('app.secondary_trading') === true => $this->app->make(EloquentSecondaryMarket::class),
             $this->app->make(UatMoneySimulation::class)->active() => new SimulatedSecondaryBoard($this->app->make(EloquentSecondaryMarket::class),
                 $this->app->make(UatMoneySimulation::class)),

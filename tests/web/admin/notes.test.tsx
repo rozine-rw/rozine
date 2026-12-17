@@ -86,15 +86,17 @@ const props = (overrides: Partial<AdminNotesProps> = {}): AdminNotesProps => {
     } as AdminNotesProps;
 };
 
-describe('Admin Notes', () => {
+describe('Admin Commercial papers', () => {
     beforeEach(() => resetInertia());
 
     it('shows the four figures, a count on every tab and each note by its state', () => {
         render(<AdminNotes {...props()} />);
 
-        expect(screen.getByText('Total Notes')).toBeInTheDocument();
+        expect(screen.getByText('Total Commercial Papers')).toBeInTheDocument();
         expect(screen.getByText('Capital Issued')).toBeInTheDocument();
-        const tabs = screen.getByRole('navigation', { name: 'Notes by state' });
+        const tabs = screen.getByRole('navigation', {
+            name: 'Commercial papers by state',
+        });
         expect(
             within(tabs).getByRole('link', { name: 'All 2' }),
         ).toHaveAttribute('aria-current', 'page');
@@ -128,7 +130,9 @@ describe('Admin Notes', () => {
     it("sorts by the design's orders and drops the sort for newest first", () => {
         render(<AdminNotes {...props({ sort: 'funded' })} />);
 
-        const sort = screen.getByRole('combobox', { name: 'Sort notes' });
+        const sort = screen.getByRole('combobox', {
+            name: 'Sort commercial papers',
+        });
         expect(sort).toHaveValue('funded');
         expect(
             within(sort)
@@ -163,7 +167,9 @@ describe('Admin Notes', () => {
     it('says when there are no notes yet, and offers the rest of a long list', () => {
         const { rerender } = render(<AdminNotes {...props({ notes: [] })} />);
 
-        expect(screen.getByText('No notes to show yet.')).toBeInTheDocument();
+        expect(
+            screen.getByText('No commercial papers to show yet.'),
+        ).toBeInTheDocument();
         expect(screen.queryByRole('status')).not.toBeInTheDocument();
 
         rerender(<AdminNotes {...props({ notes: [], search: 'ubuki' })} />);
@@ -179,7 +185,7 @@ describe('Admin Notes', () => {
             />,
         );
         expect(
-            screen.getByRole('link', { name: 'More notes' }),
+            screen.getByRole('link', { name: 'More commercial papers' }),
         ).toHaveAttribute('href', '/admin/notes?limit=500');
     });
 
@@ -191,16 +197,16 @@ describe('Admin Notes', () => {
         const status = screen.getByRole('status');
         expect(status).toHaveTextContent('No matches');
         expect(status).toHaveTextContent(
-            'Nothing in Notes matches “Missing issuer”. Try a shorter or different term.',
+            'Nothing in Commercial papers matches “Missing issuer”. Try a shorter or different term.',
         );
         expect(
             screen.getByRole('searchbox', { name: 'Search this section' }),
         ).toHaveValue('Missing issuer');
         expect(
-            screen.queryByText('No notes to show yet.'),
+            screen.queryByText('No commercial papers to show yet.'),
         ).not.toBeInTheDocument();
         expect(
-            screen.getByRole('table', { name: 'Notes' }),
+            screen.getByRole('table', { name: 'Commercial papers' }),
         ).toBeInTheDocument();
     });
 
@@ -243,14 +249,24 @@ describe('Admin Notes', () => {
             '/admin/notes?note=01k0000000000000000000aaaa',
         );
         const holders = within(
-            screen.getByRole('dialog', { name: 'Ubuki Crafts note holders' }),
+            screen.getByRole('dialog', {
+                name: 'Ubuki Crafts commercial paper holders',
+            }),
         ).getAllByRole('listitem');
         expect(holders[0]).toHaveTextContent('Eric Habimana');
         expect(holders[0]).toHaveTextContent('Issued Holding');
-        expect(holders[0]).toHaveTextContent('598 notes');
+        expect(holders[0]).toHaveTextContent('598 × minimum amount');
         expect(holders[1]).toHaveTextContent('Grace Uwase');
         expect(holders[1]).toHaveTextContent('Bought on the market');
-        expect(holders[1]).toHaveTextContent('2 notes');
+        expect(holders[1]).toHaveTextContent('2 × minimum amount');
+        expect(
+            screen.getByRole('link', {
+                name: 'Download holder register (CSV)',
+            }),
+        ).toHaveAttribute(
+            'href',
+            '/admin/notes?register=01k0000000000000000000aaaa',
+        );
     });
 
     it('says when a note has no units issued yet', () => {
@@ -270,6 +286,6 @@ describe('Admin Notes', () => {
             />,
         );
 
-        expect(screen.getByText('No units issued yet.')).toBeInTheDocument();
+        expect(screen.getByText('Nothing issued yet.')).toBeInTheDocument();
     });
 });

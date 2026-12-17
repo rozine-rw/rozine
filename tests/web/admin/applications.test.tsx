@@ -341,11 +341,85 @@ describe('Underwriting review', () => {
         expect(drawer).toHaveAttribute('data-variant', 'page');
 
         expect(
-            within(drawer).getByText('0 active notes · RWF 0 out'),
+            within(drawer).getByText('0 active commercial papers · RWF 0 out'),
         ).toBeInTheDocument();
         expect(
             within(drawer).getByText('RWF 3M other loans'),
         ).toBeInTheDocument();
+    });
+
+    it('labels the rate as the business rate and splits it as the business sees it (QA #1038)', () => {
+        const page = props(reviewFixture);
+        page.review = {
+            ...page.review!,
+            rate_pct: '14.5',
+            split: {
+                interest: { currency: 'RWF', amount: '435000' },
+                investor_rate_pct: '12.5',
+                investor_return: { currency: 'RWF', amount: '375000' },
+                spread: { currency: 'RWF', amount: '60000' },
+                spread_pct: '2.0',
+                platform_fee: { currency: 'RWF', amount: '60000' },
+                payout: { currency: 'RWF', amount: '2940000' },
+            },
+        };
+        render(<AdminApplications {...page} />);
+
+        const drawer = screen.getByRole('dialog', {
+            name: 'Underwriting review, Kigali Motors',
+        });
+        expect(within(drawer).getByText('Business rate')).toBeInTheDocument();
+        expect(
+            within(drawer).queryByText('Investor yield'),
+        ).not.toBeInTheDocument();
+        const split = within(drawer).getByRole('region', {
+            name: 'How the rate splits',
+        });
+        const value = (label: string) =>
+            within(split).getByText(label).nextElementSibling?.textContent;
+        expect(value('Interest the business pays')).toMatch(
+            /RWF\s?435,000 \(14\.5% flat\)/,
+        );
+        expect(value('Investor return')).toMatch(
+            /RWF\s?375,000 \(12\.5% flat\)/,
+        );
+        expect(value('Rozine’s spread')).toMatch(/RWF\s?60,000 \(2 points\)/);
+        expect(value('2% platform fee')).toMatch(/RWF\s?60,000/);
+        expect(value('Business receives')).toMatch(/RWF\s?2,940,000/);
+    });
+
+    it('leaves the spread out of the split on a quote priced without one (CMA sandbox)', () => {
+        const page = props(reviewFixture);
+        page.review = {
+            ...page.review!,
+            rate_pct: '12.5',
+            split: {
+                interest: { currency: 'RWF', amount: '375000' },
+                investor_rate_pct: '12.5',
+                investor_return: { currency: 'RWF', amount: '375000' },
+                spread: { currency: 'RWF', amount: '0' },
+                spread_pct: '0.0',
+                platform_fee: { currency: 'RWF', amount: '60000' },
+                payout: { currency: 'RWF', amount: '2940000' },
+            },
+        };
+        render(<AdminApplications {...page} />);
+
+        const split = screen.getByRole('region', {
+            name: 'How the rate splits',
+        });
+        expect(within(split).getByText('Investor return')).toBeInTheDocument();
+        expect(
+            within(split).queryByText('Rozine’s spread'),
+        ).not.toBeInTheDocument();
+    });
+
+    it('shows no split for a quote priced before v4.1', () => {
+        render(<AdminApplications {...props(reviewFixture)} />);
+
+        expect(
+            screen.queryByRole('region', { name: 'How the rate splits' }),
+        ).not.toBeInTheDocument();
     });
 
     it('shows the engine decision and evidence read-only, with no score input', () => {
@@ -365,7 +439,9 @@ describe('Underwriting review', () => {
             within(drawer).getByText('Approved capacity RWF 80M'),
         ).toBeInTheDocument();
         expect(
-            within(drawer).getByText('3 active notes · RWF 79.3M out'),
+            within(drawer).getByText(
+                '3 active commercial papers · RWF 79.3M out',
+            ),
         ).toBeInTheDocument();
         expect(
             within(drawer).getByText('Statement record'),
@@ -397,8 +473,8 @@ describe('Underwriting review', () => {
         ['Escalate', 'Escalate to Credit Committee', 'Escalate', 'escalate'],
         ['Take for review', 'Take for review', 'Take for review', 'take'],
         [
-            'Approve & create note',
-            'Approve & create note',
+            'Approve & create commercial paper',
+            'Approve & create commercial paper',
             'Confirm approval',
             'approve',
         ],
@@ -450,7 +526,7 @@ describe('Underwriting review', () => {
 
         expect(
             screen.getByText(
-                'This creates a live RWF 50M note at 12.9% flat over 6 months and publishes it to investors. The business will be notified.',
+                'This creates a live RWF 50M commercial paper at 12.9% flat over 6 months and publishes it to investors. The business will be notified.',
             ),
         ).toBeInTheDocument();
     });
@@ -461,7 +537,9 @@ describe('Underwriting review', () => {
         render(<AdminApplications {...fixture} stage="approve" />);
 
         expect(
-            screen.queryByRole('form', { name: 'Approve & create note' }),
+            screen.queryByRole('form', {
+                name: 'Approve & create commercial paper',
+            }),
         ).not.toBeInTheDocument();
     });
 
@@ -470,7 +548,7 @@ describe('Underwriting review', () => {
 
         expect(screen.getByText('Listing audit missing')).toBeInTheDocument();
         const approve = screen.getByRole('button', {
-            name: 'Approve & create note',
+            name: 'Approve & create commercial paper',
         });
 
         expect(approve).toBeDisabled();
@@ -494,7 +572,7 @@ describe('Underwriting review', () => {
         render(<AdminApplications {...fixture} />);
 
         const approve = screen.getByRole('button', {
-            name: 'Approve & create note',
+            name: 'Approve & create commercial paper',
         });
 
         expect(approve).toBeDisabled();
@@ -531,7 +609,9 @@ describe('Underwriting review', () => {
             screen.getByText('No decisions recorded yet.'),
         ).toBeInTheDocument();
         expect(
-            screen.queryByRole('button', { name: 'Approve & create note' }),
+            screen.queryByRole('button', {
+                name: 'Approve & create commercial paper',
+            }),
         ).not.toBeInTheDocument();
     });
 
@@ -727,7 +807,7 @@ describe('Staff release', () => {
 
         expect(
             within(panel).getByText(
-                "The business's latest figures no longer support this note. The business gets a new quote and signs again.",
+                "The business's latest figures no longer support this commercial paper. The business gets a new quote and signs again.",
             ),
         ).toBeInTheDocument();
         expect(

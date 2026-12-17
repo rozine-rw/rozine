@@ -773,7 +773,7 @@ describe('Business account sections', () => {
         ).toBeInTheDocument();
     });
 
-    it('answers pricing and fee questions with the BRS v4.1 model (#894)', async () => {
+    it('answers pricing and fee questions with the no-spread model (#894, CMA sandbox)', async () => {
         const user = userEvent.setup();
         const answer = async (question: RegExp, name: string) => {
             await user.click(screen.getByRole('button', { name: question }));
@@ -793,8 +793,8 @@ describe('Business account sections', () => {
             'What return will I pay?',
         );
         const size = await answer(
-            /How is the size of my note decided\?/u,
-            'How is the size of my note decided?',
+            /How is the size of my commercial paper decided\?/u,
+            'How is the size of my commercial paper decided?',
         );
         const fees = await answer(
             /What fees does Rozine charge\?/u,
@@ -805,21 +805,26 @@ describe('Business account sections', () => {
             'Can I raise more than I am offered?',
         );
 
-        expect(rate).toContain('13% to 16% of principal');
-        expect(rate).toContain("less Rozine's 2-point spread");
+        expect(rate).toContain('11% to 14% of principal');
+        expect(rate).toContain(
+            'Investors receive this same rate: there is no spread.',
+        );
         expect(size).toContain(
             'you are offered the amount that keeps it at 1.5 times',
         );
         expect(size).not.toContain('1.25');
-        expect(fees).toContain('A 2% platform fee on the principal raised');
-        expect(more).toContain('final month of your current note');
+        expect(fees).toContain('A platform fee on the principal raised');
+        expect(fees).toContain(
+            'every franc of interest goes to your investors',
+        );
+        expect(more).toContain('final month of your current commercial paper');
         const schedule = await answer(
             /When do I know my repayment schedule\?/u,
             'When do I know my repayment schedule?',
         );
         const rating = await answer(
-            /How is my Rozine rating set\?/u,
-            'How is my Rozine rating set?',
+            /How is my Rozine internal score set\?/u,
+            'How is my Rozine internal score set?',
         );
         const eligible = await answer(
             /Which businesses can raise\?/u,
@@ -832,6 +837,40 @@ describe('Business account sections', () => {
         expect(eligible).toContain('Every rating label may raise.');
         expect(`${rating}${eligible}`).not.toMatch(/Weak|at least 2\.0/u);
         expect(`${rate}${size}${fees}${more}`).not.toMatch(/10\.0% to 15\.0%/u);
+    });
+
+    it('walks a business through a raise that does not fill, a missed instalment and a complaint, step by step (CMA, 13 Dec)', async () => {
+        const user = userEvent.setup();
+
+        render(<BusinessProfile {...props(supportFixture)} />);
+        expect(
+            screen.getByRole('heading', { name: 'If something goes wrong' }),
+        ).toBeInTheDocument();
+
+        const open = async (name: RegExp): Promise<string> => {
+            await user.click(screen.getByRole('button', { name }));
+            const sheet = screen.getByRole('dialog');
+            const text = sheet.textContent ?? '';
+
+            await user.click(
+                within(sheet).getByRole('button', { name: 'Close' }),
+            );
+
+            return text;
+        };
+
+        const unfilled = await open(/my raise does not fill\?/u);
+        const unpaid = await open(/can't pay an instalment\?/u);
+        const complaint = await open(/How does a complaint work/u);
+
+        expect(unfilled).toContain('Every commitment is released in full');
+        expect(unfilled).toContain('5. You can apply again after 60 days.');
+        expect(unpaid).toContain('1. Tell us as soon as you expect a problem');
+        expect(unpaid).toContain('7. Day 31: if arrears remain');
+        expect(unpaid).toContain('there is no rescheduling');
+        expect(complaint).toContain('3. We acknowledge it within 4 hours.');
+        expect(complaint).toContain('Compliance Officer');
+        expect(complaint).toContain('Capital Market Authority at any stage');
     });
 
     it('shows the support center answers, with the support chat over the Business complaints', async () => {

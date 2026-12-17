@@ -54,7 +54,7 @@ describe('Auditor Academy', () => {
         );
         fireEvent.click(
             screen.getByRole('button', {
-                name: 'On each monthly repayment of notes you verify',
+                name: 'On each monthly repayment of commercial papers you verify',
             }),
         );
         expect(screen.getByRole('status')).toHaveTextContent('Correct');

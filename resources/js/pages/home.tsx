@@ -1857,7 +1857,7 @@ const WHY_EXISTS_NOTES: readonly string[] = [
 const BIZ_STATS: ReadonlyArray<[string, string]> = [
     ['RWF 30M+', 'in sales a year to qualify'],
     ['None', 'land or building needed'],
-    ['13–16%', 'of the amount, for the whole term'],
+    ['11–14%', 'of the amount, for the whole term'],
     ['1.5×', 'your next loan, if you repay on time'],
 ];
 
@@ -3644,7 +3644,7 @@ export default function Home({ showAppEntry = false, auth }: SiteProps) {
                                             textWrap: 'balance',
                                         }}
                                     >
-                                        13–16% of the amount for the whole term,
+                                        11–14% of the amount for the whole term,
                                         plus 2% when you are funded. Nothing
                                         else.
                                     </h2>

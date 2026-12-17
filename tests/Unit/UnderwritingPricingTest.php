@@ -8,25 +8,27 @@ use App\Domain\Underwriting\LoanSchedule;
 use App\Domain\Underwriting\UnderwritingViolation;
 use Brick\Math\BigRational;
 
-it('prices every BRS v4.1 label and term from the UW-R05 table with a fixed 2-point spread', function (string $band, string $label, array $business, array $investor): void {
+it('prices every label and term from the UW-R05 table with no spread: the business pays what investors earn (CMA sandbox)', function (string $band, string $label, array $rates): void {
     foreach ([3, 4, 5, 6] as $position => $tenor) {
         $result = (new FlatReturnPricing)->calculate($band, $tenor);
-        expect($result['policy_version'])->toBe('brs-4.1-uw-r05')
+        expect($result['policy_version'])->toBe('cma-2026-12-uw-no-spread')
             ->and($result['label'])->toBe($label)->and($result['band'])->toBe($band)
-            ->and($result['percent'])->toBe($business[$position])
-            ->and($result['investor_percent'])->toBe($investor[$position])
-            ->and($result['spread_percent'])->toBe('2.0');
+            ->and($result['percent'])->toBe($rates[$position])
+            ->and($result['investor_percent'])->toBe($rates[$position])
+            ->and($result['spread_percent'])->toBe('0.0');
     }
+    expect(FlatReturnPricing::MINIMUM_RETURN_PERCENT)->toBe('11.0')->and(FlatReturnPricing::MAXIMUM_RETURN_PERCENT)->toBe('14.0')
+        ->and(FlatReturnPricing::SPREAD_PERCENTAGE_POINTS)->toBe(0);
 })->with([
-    ['Strong', 'Strong', ['13.0', '13.5', '14.0', '14.5'], ['11.0', '11.5', '12.0', '12.5']],
-    ['Stable', 'Stable', ['13.5', '14.0', '14.5', '15.0'], ['11.5', '12.0', '12.5', '13.0']],
-    ['Weak', 'Distressed', ['14.5', '15.0', '15.5', '16.0'], ['12.5', '13.0', '13.5', '14.0']],
-    ['Distressed', 'Distressed', ['14.5', '15.0', '15.5', '16.0'], ['12.5', '13.0', '13.5', '14.0']],
+    ['Strong', 'Strong', ['11.0', '11.5', '12.0', '12.5']],
+    ['Stable', 'Stable', ['11.5', '12.0', '12.5', '13.0']],
+    ['Weak', 'Distressed', ['12.5', '13.0', '13.5', '14.0']],
+    ['Distressed', 'Distressed', ['12.5', '13.0', '13.5', '14.0']],
 ]);
 
 it('keeps the business and investor rates as exact fractions', function (): void {
     $result = (new FlatReturnPricing)->calculate('Strong', 6);
-    expect($result['fraction'])->toBe(['numerator' => '29', 'denominator' => '200'])
+    expect($result['fraction'])->toBe(['numerator' => '1', 'denominator' => '8'])
         ->and($result['investor_fraction'])->toBe(['numerator' => '1', 'denominator' => '8']);
 });
 
@@ -62,8 +64,48 @@ it('rejects malformed money and out of policy schedule terms', function (): void
     }
     expect((string) ExactFinancialValue::amount('0'))->toBe('0')
         ->and((string) ExactFinancialValue::floor(BigRational::of('-7/2')))->toBe('-4');
-    foreach (['9/100', '161/1000', '1001/10000'] as $rate) {
+    // The widest the founders' rate table and smallest note may go (14 Dec 2026): 5.0% to 30.0%, from RWF 1,000,000.
+    foreach (['49/1000', '301/1000', '1001/10000'] as $rate) {
         expect(fn () => LoanSchedule::build('3000000', 3, BigRational::of($rate)))->toThrow(UnderwritingViolation::class, 'INVALID_LOAN_TERMS');
     }
-    expect(fn () => LoanSchedule::build('2999999', 3, BigRational::of('1/10')))->toThrow(UnderwritingViolation::class, 'INVALID_LOAN_TERMS');
+    expect(fn () => LoanSchedule::build('999999', 3, BigRational::of('1/10')))->toThrow(UnderwritingViolation::class, 'INVALID_LOAN_TERMS')
+        ->and((string) LoanSchedule::build('1000000', 3, BigRational::of('1/20'))->total)->toBe('1050000')
+        ->and((string) LoanSchedule::build('1000000', 3, BigRational::of('3/10'))->total)->toBe('1300000');
+});
+
+it('prices from the table the founders keep in force, and a kept quote reads back the table it was priced under (Erastus, 14 Dec 2026)', function (): void {
+    $founders = new FlatReturnPricing(1200, 1300, 1500, 100);
+    expect($founders->calculate('Strong', 3)['percent'])->toBe('12.0')
+        ->and($founders->calculate('Stable', 5)['percent'])->toBe('15.0')
+        ->and($founders->calculate('Weak', 6)['investor_percent'])->toBe('18.0')
+        ->and($founders->calculate('Distressed', 6)['fraction'])->toBe(['numerator' => '9', 'denominator' => '50'])
+        ->and($founders->calculate('Strong', 4)['spread_percent'])->toBe('0.0')
+        ->and([$founders->minimumPercent(), $founders->maximumPercent()])->toBe(['12.0', '18.0'])
+        ->and($founders->policy())->toBe(['rate_strong_bps' => 1200, 'rate_stable_bps' => 1300, 'rate_distressed_bps' => 1500, 'rate_month_step_bps' => 100,
+            'min_term_months' => 3, 'max_term_months' => 6])
+        ->and(FlatReturnPricing::under($founders->policy())->calculate('Stable', 4))->toBe($founders->calculate('Stable', 4))
+        // A quote made before the table was kept was priced under the BRS table.
+        ->and(FlatReturnPricing::under([])->calculate('Stable', 4))->toBe((new FlatReturnPricing)->calculate('Stable', 4))
+        ->and([(new FlatReturnPricing)->minimumPercent(), (new FlatReturnPricing)->maximumPercent()])
+        ->toBe([FlatReturnPricing::MINIMUM_RETURN_PERCENT, FlatReturnPricing::MAXIMUM_RETURN_PERCENT]);
+    foreach ([[1150, 1150, 1250, 50], [1100, 1250, 1250, 50], [400, 1150, 1250, 50], [1100, 1150, 2900, 50], [1105, 1150, 1250, 50], [1100, 1150, 1250, -10]] as $table) {
+        expect(fn () => new FlatReturnPricing(...$table))->toThrow(UnderwritingViolation::class, 'INVALID_RATE_TABLE');
+    }
+});
+
+it('offers the terms the founders keep in force, prices each from the three-month rate, and keeps a note\'s term valid after they change (UW-R05)', function (): void {
+    $longer = new FlatReturnPricing(1100, 1150, 1250, 50, 2, 9);
+    expect($longer->terms())->toBe([2, 3, 4, 5, 6, 7, 8, 9])
+        ->and($longer->calculate('Strong', 2)['percent'])->toBe('10.5')
+        ->and($longer->calculate('Distressed', 9)['percent'])->toBe('15.5')
+        ->and([$longer->minimumPercent(), $longer->maximumPercent()])->toBe(['10.5', '15.5'])
+        ->and(FlatReturnPricing::under($longer->policy())->terms())->toBe($longer->terms())
+        ->and((new FlatReturnPricing)->terms())->toBe(FlatReturnPricing::TENORS)
+        ->and((string) LoanSchedule::build('3000000', 12, BigRational::of('1/10'))->total)->toBe('3300000');
+    expect(fn () => (new FlatReturnPricing)->calculate('Strong', 9))->toThrow(UnderwritingViolation::class, 'INVALID_TENOR')
+        ->and(fn () => LoanSchedule::build('3000000', 13, BigRational::of('1/10')))->toThrow(UnderwritingViolation::class, 'INVALID_TENOR');
+    // Every rate on every term stays from 5% to 30%.
+    foreach ([[500, 1150, 1250, 100, 1, 6], [1100, 1150, 2500, 100, 3, 12], [1100, 1150, 1250, 50, 6, 6], [1100, 1150, 1250, 50, 0, 6], [1100, 1150, 1250, 50, 3, 13]] as $table) {
+        expect(fn () => new FlatReturnPricing(...$table))->toThrow(UnderwritingViolation::class, 'INVALID_RATE_TABLE');
+    }
 });

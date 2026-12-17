@@ -98,7 +98,7 @@ it('refuses an answer sheet with a question unanswered or answered with no such 
 
 it('opens a test, holds a failed one for 24 hours, and stays passed once passed', function (): void {
     $now = new DateTimeImmutable('2026-11-10T12:00:00Z');
-    $failed = ['module' => 'bookkeeping', 'attempt' => 1, 'score' => 6, 'passed' => false, 'submitted_at' => '2026-11-10T08:00:00Z'];
+    $failed = ['module' => 'bookkeeping', 'attempt' => 1, 'score' => 6, 'passed' => false, 'submitted_at' => '2026-11-10T08:00:00Z', 'answers' => []];
 
     expect(ReadinessAcademy::status([], $now))->toBe(['state' => 'open', 'attempts' => 0, 'best' => null, 'retake_at' => null])
         ->and(ReadinessAcademy::status([$failed], $now))->toBe(['state' => 'waiting', 'attempts' => 1, 'best' => 6, 'retake_at' => '2026-11-11T08:00:00Z'])

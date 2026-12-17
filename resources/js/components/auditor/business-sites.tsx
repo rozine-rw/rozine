@@ -34,8 +34,11 @@ const newRequestId = (): string => crypto.randomUUID();
 export function BusinessSitesCard({
     pins,
     onChange,
+    deskReview = false,
 }: {
     pins: BusinessPins;
+    /** A statement review is checked at a desk: pinning needs the partner at the site (QA #1001). */
+    deskReview?: boolean;
     /** Told the sites as they now stand after each pin, move or close. */
     onChange?: (sites: PinnedSite[]) => void;
 }) {
@@ -145,6 +148,14 @@ export function BusinessSitesCard({
             <p className="mt-1.5 text-[12px] leading-[1.5] text-rz-secondary">
                 {t('auditor.sites.intro')}
             </p>
+            {deskReview && (
+                <p
+                    role="note"
+                    className="mt-1.5 text-[12px] leading-[1.5] font-semibold text-rz-ink"
+                >
+                    {t('auditor.sites.desk_note')}
+                </p>
+            )}
             {sites.length === 0 ? (
                 <p
                     role="note"

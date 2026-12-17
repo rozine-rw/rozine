@@ -8,6 +8,7 @@ use App\Application\Business\Contracts\ServicingRecord;
 use App\Application\Business\Contracts\StaffApplicationQueue;
 use App\Application\Operations\Contracts\CanonicalJson;
 use App\Domain\Operations\CommandRejection;
+use App\Domain\Underwriting\QuoteReturnSplit;
 use App\Models\BusinessApplication;
 use App\Models\BusinessApplicationClosure;
 use App\Models\BusinessApplicationQuote;
@@ -168,7 +169,28 @@ final class EloquentStaffApplicationQueue implements StaffApplicationQueue
             },
             'capacity' => ['used_pct' => $capacity['used_pct'], 'approved' => $quote['offered_principal'], 'active_notes' => $capacity['active_notes'],
                 'outstanding' => $capacity['outstanding'], 'other_debts' => $capacity['other_debts']],
-            'use_of_funds' => implode(', ', $draft['use_of_funds'])];
+            'use_of_funds' => implode(', ', $draft['use_of_funds']), 'split' => self::split($quote)];
+    }
+
+    /**
+     * The same split of the business rate the Business sees on its offer (BRS v4.1 UW-R05, FEE-R01, QA #1038):
+     * the interest it pays, what reaches investors at the investor rate, Rozine's spread, the 2% platform fee and
+     * the payout. Null for a quote priced before v4.1, which has no investor rate.
+     *
+     * @param  array<string, mixed>  $quote
+     * @return array<string, mixed>|null interest, investor_rate_pct, investor_return, spread, spread_pct, platform_fee and payout
+     */
+    private static function split(array $quote): ?array
+    {
+        $split = QuoteReturnSplit::withSplit($quote);
+        if (! is_string($split['investor_rate_pct'] ?? null) || ! is_array($split['investor_return'] ?? null) || ! is_array($split['spread'] ?? null)
+            || ! is_array($split['platform_fee'] ?? null) || ! is_array($split['payout'] ?? null) || ! is_array($split['interest'] ?? null)) {
+            return null;
+        }
+        $spreadPct = $split['rate_basis']['spread_pct'] ?? null;
+
+        return ['interest' => $split['interest'], 'investor_rate_pct' => $split['investor_rate_pct'], 'investor_return' => $split['investor_return'],
+            'spread' => $split['spread'], 'spread_pct' => is_string($spreadPct) ? $spreadPct : null, 'platform_fee' => $split['platform_fee'], 'payout' => $split['payout']];
     }
 
     /**

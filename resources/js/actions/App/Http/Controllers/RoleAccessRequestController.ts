@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\RoleAccessRequestController::store
-* @see app/Http/Controllers/RoleAccessRequestController.php:35
+* @see app/Http/Controllers/RoleAccessRequestController.php:37
 * @route '/identity/access-requests'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\RoleAccessRequestController::store
-* @see app/Http/Controllers/RoleAccessRequestController.php:35
+* @see app/Http/Controllers/RoleAccessRequestController.php:37
 * @route '/identity/access-requests'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\RoleAccessRequestController::store
-* @see app/Http/Controllers/RoleAccessRequestController.php:35
+* @see app/Http/Controllers/RoleAccessRequestController.php:37
 * @route '/identity/access-requests'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\RoleAccessRequestController::store
-* @see app/Http/Controllers/RoleAccessRequestController.php:35
+* @see app/Http/Controllers/RoleAccessRequestController.php:37
 * @route '/identity/access-requests'
 */
 const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 
 /**
 * @see \App\Http\Controllers\RoleAccessRequestController::store
-* @see app/Http/Controllers/RoleAccessRequestController.php:35
+* @see app/Http/Controllers/RoleAccessRequestController.php:37
 * @route '/identity/access-requests'
 */
 storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -57,7 +57,7 @@ store.form = storeForm
 
 /**
 * @see \App\Http\Controllers\RoleAccessRequestController::index
-* @see app/Http/Controllers/RoleAccessRequestController.php:49
+* @see app/Http/Controllers/RoleAccessRequestController.php:51
 * @route '/admin/access-requests'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -72,7 +72,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\RoleAccessRequestController::index
-* @see app/Http/Controllers/RoleAccessRequestController.php:49
+* @see app/Http/Controllers/RoleAccessRequestController.php:51
 * @route '/admin/access-requests'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -81,7 +81,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\RoleAccessRequestController::index
-* @see app/Http/Controllers/RoleAccessRequestController.php:49
+* @see app/Http/Controllers/RoleAccessRequestController.php:51
 * @route '/admin/access-requests'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -91,7 +91,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\RoleAccessRequestController::index
-* @see app/Http/Controllers/RoleAccessRequestController.php:49
+* @see app/Http/Controllers/RoleAccessRequestController.php:51
 * @route '/admin/access-requests'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -101,7 +101,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RoleAccessRequestController::index
-* @see app/Http/Controllers/RoleAccessRequestController.php:49
+* @see app/Http/Controllers/RoleAccessRequestController.php:51
 * @route '/admin/access-requests'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -111,7 +111,7 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\RoleAccessRequestController::index
-* @see app/Http/Controllers/RoleAccessRequestController.php:49
+* @see app/Http/Controllers/RoleAccessRequestController.php:51
 * @route '/admin/access-requests'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -121,7 +121,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\RoleAccessRequestController::index
-* @see app/Http/Controllers/RoleAccessRequestController.php:49
+* @see app/Http/Controllers/RoleAccessRequestController.php:51
 * @route '/admin/access-requests'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -138,7 +138,7 @@ index.form = indexForm
 
 /**
 * @see \App\Http\Controllers\RoleAccessRequestController::grant
-* @see app/Http/Controllers/RoleAccessRequestController.php:72
+* @see app/Http/Controllers/RoleAccessRequestController.php:76
 * @route '/admin/access-requests/{accessRequest}/grant'
 */
 export const grant = (args: { accessRequest: string | number } | [accessRequest: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -153,7 +153,7 @@ grant.definition = {
 
 /**
 * @see \App\Http\Controllers\RoleAccessRequestController::grant
-* @see app/Http/Controllers/RoleAccessRequestController.php:72
+* @see app/Http/Controllers/RoleAccessRequestController.php:76
 * @route '/admin/access-requests/{accessRequest}/grant'
 */
 grant.url = (args: { accessRequest: string | number } | [accessRequest: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -180,7 +180,7 @@ grant.url = (args: { accessRequest: string | number } | [accessRequest: string |
 
 /**
 * @see \App\Http\Controllers\RoleAccessRequestController::grant
-* @see app/Http/Controllers/RoleAccessRequestController.php:72
+* @see app/Http/Controllers/RoleAccessRequestController.php:76
 * @route '/admin/access-requests/{accessRequest}/grant'
 */
 grant.post = (args: { accessRequest: string | number } | [accessRequest: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -190,7 +190,7 @@ grant.post = (args: { accessRequest: string | number } | [accessRequest: string 
 
 /**
 * @see \App\Http\Controllers\RoleAccessRequestController::grant
-* @see app/Http/Controllers/RoleAccessRequestController.php:72
+* @see app/Http/Controllers/RoleAccessRequestController.php:76
 * @route '/admin/access-requests/{accessRequest}/grant'
 */
 const grantForm = (args: { accessRequest: string | number } | [accessRequest: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -200,7 +200,7 @@ const grantForm = (args: { accessRequest: string | number } | [accessRequest: st
 
 /**
 * @see \App\Http\Controllers\RoleAccessRequestController::grant
-* @see app/Http/Controllers/RoleAccessRequestController.php:72
+* @see app/Http/Controllers/RoleAccessRequestController.php:76
 * @route '/admin/access-requests/{accessRequest}/grant'
 */
 grantForm.post = (args: { accessRequest: string | number } | [accessRequest: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -210,6 +210,80 @@ grantForm.post = (args: { accessRequest: string | number } | [accessRequest: str
 
 grant.form = grantForm
 
-const RoleAccessRequestController = { store, index, grant }
+/**
+* @see \App\Http\Controllers\RoleAccessRequestController::decline
+* @see app/Http/Controllers/RoleAccessRequestController.php:95
+* @route '/admin/access-requests/{accessRequest}/decline'
+*/
+export const decline = (args: { accessRequest: string | number } | [accessRequest: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: decline.url(args, options),
+    method: 'post',
+})
+
+decline.definition = {
+    methods: ["post"],
+    url: '/admin/access-requests/{accessRequest}/decline',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\RoleAccessRequestController::decline
+* @see app/Http/Controllers/RoleAccessRequestController.php:95
+* @route '/admin/access-requests/{accessRequest}/decline'
+*/
+decline.url = (args: { accessRequest: string | number } | [accessRequest: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { accessRequest: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            accessRequest: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        accessRequest: args.accessRequest,
+    }
+
+    return decline.definition.url
+            .replace('{accessRequest}', parsedArgs.accessRequest.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RoleAccessRequestController::decline
+* @see app/Http/Controllers/RoleAccessRequestController.php:95
+* @route '/admin/access-requests/{accessRequest}/decline'
+*/
+decline.post = (args: { accessRequest: string | number } | [accessRequest: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: decline.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\RoleAccessRequestController::decline
+* @see app/Http/Controllers/RoleAccessRequestController.php:95
+* @route '/admin/access-requests/{accessRequest}/decline'
+*/
+const declineForm = (args: { accessRequest: string | number } | [accessRequest: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: decline.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\RoleAccessRequestController::decline
+* @see app/Http/Controllers/RoleAccessRequestController.php:95
+* @route '/admin/access-requests/{accessRequest}/decline'
+*/
+declineForm.post = (args: { accessRequest: string | number } | [accessRequest: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: decline.url(args, options),
+    method: 'post',
+})
+
+decline.form = declineForm
+
+const RoleAccessRequestController = { store, index, grant, decline }
 
 export default RoleAccessRequestController

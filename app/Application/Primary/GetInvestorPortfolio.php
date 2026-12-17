@@ -22,7 +22,9 @@ use RuntimeException;
  * primary issue gave them, with the business it is in (`HoldingFigures`). Payouts are the
  * scheduled instalments still unpaid and due, net of the earnings fee and labelled as a projection;
  * what servicing has paid on to a Holding (`HoldingPayouts`) is its received return, its gain and its
- * payments made. Confirmed purchases no Holding
+ * payments made, net of any fee on earnings actually charged. A Holding with every scheduled
+ * payment made is matured: it is listed apart and leaves the invested total, the industries, the
+ * risk bands and the concentration, which count open Holdings only (QA #1054). Confirmed purchases no Holding
  * has issued from yet are listed apart and never counted among the Holdings: `confirmed` while the
  * raise is open, `funded` once its funding is locked, awaiting or with the payout in flight that issues them.
  *
@@ -31,10 +33,10 @@ use RuntimeException;
  * @phpstan-import-type Card from HoldingFigures
  *
  * @phpstan-type Money array{currency: string, amount: string}
- * @phpstan-type Summary array{id: string, name: string, accent: string, industry: string, district: string, health: 'healthy'|'watch', value: Money,
+ * @phpstan-type Summary array{id: string, name: string, accent: string, industry: string, district: string, health: 'healthy'|'watch'|'matured', value: Money,
  *     invested: Money, gain: Money, gain_pct: string, repaid_pct: int, matures_on: string, payments_made: int, payments_total: int}
  * @phpstan-type PayoutMonth array{month: string, amount: Money, bar_pct: int, payers: list<array{name: string, accent: string, amount: Money}>}
- * @phpstan-type PortfolioFacts array{identity_context_revision: int, verified: bool, idle: Money|null, holdings: list<Summary>,
+ * @phpstan-type PortfolioFacts array{identity_context_revision: int, verified: bool, idle: Money|null, holdings: list<Summary>, matured: list<Summary>,
  *     totals: array{businesses: int, value: Money, invested: Money, gain: Money, this_month: Money, projected_3m: Money,
  *         next_payout: array{amount: Money, month: string}|null, avg_monthly: Money},
  *     payouts: list<PayoutMonth>, industries: list<array{name: string, accent: string, amount: Money, share_pct: int}>,
@@ -66,24 +68,28 @@ final class GetInvestorPortfolio
         $viewer = $this->viewer->handle($userId, $contextRevision);
         /** @var Money|null $available */
         $available = $viewer['wallet']['wallet']['breakdown']['available'] ?? null;
-        $positions = $viewer['wallet'] === null ? [] : $this->positions($userId);
+        $all = $viewer['wallet'] === null ? [] : $this->positions($userId);
+        $positions = array_values(array_filter($all, fn (array $position): bool => ! self::matured($position)));
+        $matured = array_values(array_filter($all, self::matured(...)));
         $bought = $viewer['wallet'] === null ? [] : $this->bought($userId);
         $primary = array_reduce($positions, fn (BigInteger $sum, array $position): BigInteger => $sum->plus($position['holding']['principal']['amount']), BigInteger::zero());
         $invested = array_reduce($bought, fn (BigInteger $sum, array $lot): BigInteger => $sum->plus($lot['paid']['amount']), $primary);
         $payouts = $this->payouts([...$positions, ...$this->boughtPositions($bought)]);
-        $received = HoldingFigures::received(array_merge([], ...array_map(fn (array $position): array => $position['paid'], $positions)));
+        $open = HoldingFigures::received(array_merge([], ...array_map(fn (array $position): array => $position['paid'], $positions)));
+        $received = HoldingFigures::received(array_merge([], ...array_map(fn (array $position): array => $position['paid'], $all)));
         $month = now()->setTimezone(HoldingFigures::ZONE)->format('Y-m');
-        $thisMonth = HoldingFigures::received(array_values(array_filter(array_merge([], ...array_map(fn (array $position): array => $position['paid'], $positions)),
+        $thisMonth = HoldingFigures::received(array_values(array_filter(array_merge([], ...array_map(fn (array $position): array => $position['paid'], $all)),
             fn (array $payout): bool => CarbonImmutable::parse($payout['recorded_at'])->setTimezone(HoldingFigures::ZONE)->format('Y-m') === $month)));
         $projected = array_reduce(array_slice($payouts, 0, 3), fn (BigInteger $sum, array $month): BigInteger => $sum->plus($month['amount']['amount']), BigInteger::zero());
 
         return ['identity_context_revision' => $viewer['identity_context_revision'], 'verified' => $viewer['wallet'] !== null,
             'idle' => $available === null || $available['amount'] === '0' ? null : $available,
             'holdings' => array_map(fn (array $position): array => self::summary($position, $this->latestUpdate($position['holding']['campaign_id'])), $positions),
+            'matured' => array_map(fn (array $position): array => self::summary($position), $matured),
             'totals' => ['businesses' => count(array_unique([...array_map(fn (array $position): string => $position['holding']['campaign_id'], $positions),
                 ...array_map(fn (array $lot): string => $lot['note_id'], $bought)])),
-                'value' => HoldingFigures::money($invested->plus($received['return'])), 'invested' => HoldingFigures::money($invested),
-                'gain' => HoldingFigures::money($received['return']), 'this_month' => HoldingFigures::money($thisMonth['return']),
+                'value' => HoldingFigures::money($invested->plus(self::netReturn($open))), 'invested' => HoldingFigures::money($invested),
+                'gain' => HoldingFigures::money(self::netReturn($received)), 'this_month' => HoldingFigures::money(self::netReturn($thisMonth)),
                 'projected_3m' => HoldingFigures::money($projected),
                 'next_payout' => $payouts === [] ? null : ['amount' => $payouts[0]['amount'], 'month' => $payouts[0]['month']],
                 'avg_monthly' => HoldingFigures::money($projected->dividedBy(3, RoundingMode::HalfUp))],
@@ -94,9 +100,10 @@ final class GetInvestorPortfolio
 
     /**
      * One Holding as the Portfolio and the Holding page list it. Its health follows the business's
-     * newest published monthly report: on watch when that report is, healthy otherwise. Its value
-     * is what was invested plus the gross return received; `repaid_pct` is the share of its
-     * scheduled payments made.
+     * newest published monthly report: on watch when that report is, healthy otherwise, and matured
+     * once every scheduled payment is made. Its value is what was invested plus the return that
+     * reached the wallet, net of any fee on earnings; `repaid_pct` is the share of its scheduled
+     * payments made.
      *
      * @param  HeldPosition  $position
      * @param  array<string, mixed>|null  $latest  The newest published monthly update, if any.
@@ -109,14 +116,40 @@ final class GetInvestorPortfolio
         $schedule = $holding['schedule'];
         $received = HoldingFigures::received($position['paid']);
         $invested = BigInteger::of($holding['principal']['amount']);
-        $gainPct = $invested->isZero() ? '0.0' : (string) BigDecimal::of($received['return'])->multipliedBy(100)->dividedBy($invested, 1, RoundingMode::HalfUp);
+        $gain = self::netReturn($received);
+        $gainPct = $invested->isZero() ? '0.0' : (string) BigDecimal::of($gain)->multipliedBy(100)->dividedBy($invested, 1, RoundingMode::HalfUp);
+        $health = match (true) {
+            self::matured($position) => 'matured',
+            ($latest['status'] ?? null) === 'watch' => 'watch',
+            default => 'healthy',
+        };
 
         return ['id' => $holding['id'], 'name' => $card['name'], 'accent' => $card['accent'], 'industry' => $card['industry'], 'district' => $card['district'],
-            'health' => ($latest['status'] ?? null) === 'watch' ? 'watch' : 'healthy', 'value' => HoldingFigures::money($invested->plus($received['return'])),
-            'invested' => $holding['principal'], 'gain' => HoldingFigures::money($received['return']), 'gain_pct' => $gainPct,
+            'health' => $health, 'value' => HoldingFigures::money($invested->plus($gain)),
+            'invested' => $holding['principal'], 'gain' => HoldingFigures::money($gain), 'gain_pct' => $gainPct,
             'repaid_pct' => HoldingFigures::percent((string) $received['made'], (string) count($schedule)),
             'matures_on' => HoldingFigures::kigaliMidnight($schedule[count($schedule) - 1]['due_on']), 'payments_made' => $received['made'],
             'payments_total' => count($schedule)];
+    }
+
+    /**
+     * A Holding is matured once every scheduled payment has been made, early repayment included.
+     *
+     * @param  HeldPosition  $position
+     */
+    public static function matured(array $position): bool
+    {
+        return HoldingFigures::received($position['paid'])['made'] >= count($position['holding']['schedule']);
+    }
+
+    /**
+     * The return that reached the wallet: what was paid net of any fee on earnings, less the principal it repaid.
+     *
+     * @param  array{principal: BigInteger, net: BigInteger}  $received
+     */
+    private static function netReturn(array $received): BigInteger
+    {
+        return $received['net']->minus($received['principal']);
     }
 
     /**

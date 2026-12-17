@@ -19,6 +19,8 @@ use App\Domain\Operations\CommandRejection;
 use App\Domain\Operations\OperationResult;
 use App\Models\BusinessApplication;
 use App\Models\BusinessCampaign;
+use App\Models\BusinessMandate;
+use App\Models\BusinessProfile;
 use App\Models\BusinessProspectusDocument;
 use App\Models\BusinessProspectusVersion;
 use Brick\Math\BigInteger;
@@ -130,6 +132,31 @@ final class EloquentBusinessProspectuses implements BusinessProspectuses
                         return new OperationResult('PROSPECTUS_DOCUMENT_UPLOADED', ['application_id' => $application->id, 'document_id' => $document->id, 'kind' => $kind], 1);
                     });
             });
+    }
+
+    public function staffGates(string $businessId): ?array
+    {
+        $application = BusinessApplication::query()->where('business_id', $businessId)->where('status', 'submitted')->whereNotNull('current_submission_id')
+            ->orderByDesc('created_at')->orderByDesc('id')->first();
+        $profile = BusinessProfile::query()->find($businessId);
+        $mandate = $profile === null ? null : BusinessMandate::query()->where('business_id', $profile->id)->where('version', $profile->mandate_version)->first();
+        if ($application === null || $profile === null || $mandate === null) {
+            return null;
+        }
+        $business = ['id' => $profile->id, 'entity_kind' => $profile->entity_kind, 'entity_party_id' => $profile->entity_party_id, 'profile' => $profile->profile,
+            'revision' => $profile->revision, 'mandate_version' => $profile->mandate_version, 'mandate' => $mandate->terms];
+        $latest = $this->latest($application->id);
+        $signed = $latest?->kind === 'signed';
+        try {
+            $facts = $this->facts($business, $application, $signed);
+        } catch (CommandRejection $rejection) {
+            return ['application_id' => $application->id, 'title' => (string) ($application->draft['title'] ?? ''), 'version' => $latest->version ?? 0,
+                'signed' => $signed, 'unavailable' => $rejection->reason, 'gates' => null];
+        }
+        $inputs = $latest === null ? $this->prefilled($business) : $latest->payload['inputs'];
+
+        return ['application_id' => $application->id, 'title' => (string) ($application->draft['title'] ?? ''), 'version' => $latest->version ?? 0,
+            'signed' => $signed, 'unavailable' => null, 'gates' => $this->gates->evaluate($inputs, $facts, CarbonImmutable::now('UTC'))['gates']];
     }
 
     public function published(string $campaignId): ?array

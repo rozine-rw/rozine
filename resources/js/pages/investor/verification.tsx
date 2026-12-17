@@ -656,8 +656,11 @@ function VerificationForm({
 
         return typeof value === 'string' && value !== '' ? value : '—';
     };
-    const set = (key: string, value: string | boolean) =>
+    // An answer changed clears the error it drew, and a new document type clears its number's (QA #747).
+    const set = (key: string, value: string | boolean) => {
         form.setData(key, value);
+        form.clearErrors(...(key === 'id_type' ? [key, 'id_number'] : [key]));
+    };
     const submission: Partial<KycSubmission> =
         props.investor_type === 'individual' ? props : {};
     // An upload error from the last Continue stops showing once the files it asked for are in.
@@ -673,7 +676,11 @@ function VerificationForm({
                     'missing'));
     const failure =
         uploadError ??
-        Object.entries(form.errors).find(([field]) => !answered(field))?.[1];
+        (Object.entries(form.errors)
+            .filter(([field]) => !answered(field))
+            .map(([, message]) => message)
+            .join(' ') ||
+            undefined);
     const locked = submitted;
     const birth = isoDate(String(data.date_of_birth ?? ''));
     const birthProblem =

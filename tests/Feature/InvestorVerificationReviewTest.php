@@ -8,7 +8,9 @@ use App\Application\Identity\ReviewInvestorVerifications;
 use App\Application\Identity\SaveInvestorVerification;
 use App\Application\Identity\SubmitInvestorVerification;
 use App\Application\Identity\UploadInvestorVerificationDocument;
+use App\Application\Operations\Contracts\SandboxLimits;
 use App\Domain\Identity\IdentityViolation;
+use App\Domain\Operations\CommandRejection;
 use App\Models\CommandOperation;
 use App\Models\IdentityAuditEvent;
 use App\Models\InvestorVerification;
@@ -512,4 +514,26 @@ test('the queue carries completion, turnaround and 30-day decision figures over 
     $this->travel(31)->days();
     $this->actingAs($this->officer)->get(route('staff.investor-verifications.index'))
         ->assertInertia(fn (Assert $page) => $page->where('stats.turnaround_hours', null)->where('stats.approved_30d', 0)->where('stats.completion_pct', '33.3'));
+});
+
+test('past the sandbox limit of verified investors an approval is refused and the case stays queued, not verified (SBX-R01)', function (): void {
+    $case = reviewSubmitted($this->person);
+    $verified = fn (): int => RoleMembership::query()->where('role', 'investor')->where('status', '<>', 'revoked')
+        ->whereIn('party_id', Party::query()->whereNotNull('verified_at')->select('id'))->distinct()->count('party_id');
+    DB::table('policy_settings')->updateOrInsert(['key' => 'sandbox_investors'], ['value' => $verified(), 'revision' => 1, 'updated_at' => now()]);
+
+    $this->actingAs($this->officer)->post(route('staff.investor-verifications.approve', $case), reviewDecision($case))
+        ->assertSessionHasErrors(['form' => 'Rozine has reached the sandbox limit of verified investors, so this case stays in the queue. It can be approved once a place frees up.']);
+    expect($case->refresh()->status)->toBe('submitted')
+        ->and(Party::query()->findOrFail($this->person->party_id)->verified_at)->toBeNull()
+        ->and(RoleMembership::query()->where('party_id', $this->person->party_id)->exists())->toBeFalse();
+
+    DB::table('policy_settings')->where('key', 'sandbox_investors')->update(['value' => $verified() + 1]);
+    $this->actingAs($this->officer)->post(route('staff.investor-verifications.approve', $case), reviewDecision($case))->assertSessionHasNoErrors();
+    expect($case->refresh()->status)->toBe('approved')->and($verified())->toBe((int) DB::table('policy_settings')->where('key', 'sandbox_investors')->value('value'));
+
+    // An Investor already verified keeps their place: checking them again at the limit refuses nothing.
+    DB::transaction(fn () => app(SandboxLimits::class)->admitInvestor($this->person->party_id));
+    expect(fn () => DB::transaction(fn () => app(SandboxLimits::class)->admitInvestor(Party::factory()->create()->id)))
+        ->toThrow(CommandRejection::class, 'SANDBOX_INVESTOR_LIMIT');
 });

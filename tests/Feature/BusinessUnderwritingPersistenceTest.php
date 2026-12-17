@@ -31,9 +31,9 @@ it('persists the qualified repeat window and signs the exact replayable whole-un
     $request = (string) Str::uuid();
     $receipt = BusinessQuoteFixture::evaluate($fixture, request: $request);
     $offer = $receipt['data']['quote'];
-    expect($offer['status'])->toBe('ready')->and($offer['principal']['amount'])->toBe('10800000')
-        ->and($offer['rate_pct'])->toBe('14.5')->and($offer['interest']['amount'])->toBe('1566000')
-        ->and($offer['total']['amount'])->toBe('12366000')->and($offer['schedule'])->toHaveCount(6);
+    expect($offer['status'])->toBe('ready')->and($offer['principal']['amount'])->toBe('10990000')
+        ->and($offer['rate_pct'])->toBe('12.5')->and($offer['interest']['amount'])->toBe('1373750')
+        ->and($offer['total']['amount'])->toBe('12363750')->and($offer['schedule'])->toHaveCount(6);
     $quote = BusinessApplicationQuote::query()->firstOrFail();
     $payload = $quote->payload;
     $result = $payload['result'];
@@ -44,7 +44,7 @@ it('persists the qualified repeat window and signs the exact replayable whole-un
         ->and($result['cash_flow']['verified_months'])->toBe(12)
         ->and($result['cash_flow']['ttm_revenue'])->toBe(['numerator' => '49104000', 'denominator' => '1'])
         ->and($result['scorecard']['rating'])->toBe('4.9')
-        ->and($result['capacity']['offer']['units'])->toBe('2160')
+        ->and($result['capacity']['offer']['units'])->toBe('2198')
         ->and($result['capacity']['repeat_monthly_dscr'])->toHaveCount(6)
         ->and($payload['credit']['sha256'])->toBe(BusinessCreditSnapshot::query()->firstOrFail()->sha256)
         ->and($quote->sha256)->toBe(hash('sha256', app(CanonicalJson::class)->encode($payload)))
@@ -54,7 +54,7 @@ it('persists the qualified repeat window and signs the exact replayable whole-un
         expect($projection['month'])->toBe(CarbonImmutable::parse('2026-09-01')->addMonths($index)->format('Y-m'))
             ->and($projection['source_month'])->toBe(CarbonImmutable::parse('2025-09-01')->addMonths($index)->format('Y-m'))
             ->and($projection['cfads'])->toBe(['numerator' => '3092000', 'denominator' => '1'])
-            ->and($instalment)->toBe('2061000')
+            ->and($instalment)->toBe('2060625')
             ->and((int) $projection['cfads']['numerator'] * 20)->toBeGreaterThanOrEqual((int) $instalment * 27);
     }
     $nextUnitTotal = intdiv(((int) $offer['principal']['amount'] + 5000) * 1145, 1000);

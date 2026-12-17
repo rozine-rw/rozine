@@ -119,7 +119,7 @@ describe('Wallet (C3)', () => {
 
         const holds = screen.getByRole('region', { name: 'Held for checkout' });
 
-        expect(holds).toHaveTextContent('GreenLeaf Agro · 6 notes');
+        expect(holds).toHaveTextContent('GreenLeaf Agro · 6 × minimum amount');
         expect(holds).toHaveTextContent(
             'Released in 00:03:00 unless you confirm',
         );
@@ -702,6 +702,19 @@ describe('Wallet (C3)', () => {
         expect(inertia.visit).toHaveBeenCalledWith(
             { url: '/preview/investor-wallet', method: 'get' },
             { preserveScroll: true },
+        );
+    });
+
+    it('tells the investor what to do next beside a failed deposit (QA #1057)', () => {
+        const props = wallet(failedFixture);
+
+        props.receipt = null;
+        render(<InvestorWallet {...props} />);
+
+        const deposits = screen.getByRole('region', { name: 'Deposits' });
+
+        expect(deposits).toHaveTextContent(
+            'The provider declined it and nothing was taken. Try again, or use another method. If it keeps failing, contact support@rozine.rw.',
         );
     });
 

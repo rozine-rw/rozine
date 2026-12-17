@@ -29,7 +29,11 @@ const designed = Object.entries(SECTION_DESIGNS).flatMap(([section, design]) =>
         : [[section as AdminPendingSectionProps['section'], design] as const],
 );
 
-beforeEach(resetInertia);
+beforeEach(() => {
+    resetInertia();
+    // A tab click keeps its tab in the address; each test opens the page fresh.
+    window.history.replaceState(null, '', '/');
+});
 
 describe('A designed section that is not wired yet', () => {
     it.each(['policies', 'academies', 'plus'] as const)(
@@ -96,14 +100,20 @@ describe('A designed section that is not wired yet', () => {
             }
 
             const tabs = within(region).queryAllByRole('tab');
+            // App Control's Pauses and Legal texts tabs come only with their boards, sent to staff allowed them.
+            const shown = (design.tabs ?? []).filter(
+                (tab) =>
+                    section !== 'app_control' ||
+                    !['pauses', 'legal'].includes(tab.key),
+            );
 
             expect(tabs.map((tab) => tab.textContent)).toEqual(
-                (design.tabs ?? []).map((tab) => text(tab.label)),
+                shown.map((tab) => text(tab.label)),
             );
             expect(within(region).queryAllByRole('button')).toEqual([]);
             expect(within(region).queryAllByRole('link')).toEqual([]);
 
-            const first = design.tabs?.[0]?.key;
+            const first = shown[0]?.key;
 
             for (const block of design.blocks) {
                 if (
@@ -205,7 +215,9 @@ describe('A designed section that is not wired yet', () => {
             'aria-selected',
             'true',
         );
-        expect(screen.getByText('No notes to show yet.')).toBeVisible();
+        expect(
+            screen.getByText('No commercial papers to show yet.'),
+        ).toBeVisible();
     });
 
     it('lists Engines in the console group between App Control and Policies, and lights it', () => {
@@ -765,7 +777,9 @@ describe('App Control', () => {
         expect(rows[3]).toHaveTextContent(
             'Principal outstandingRWF 250,000,000RWF 5,000,000,0005%',
         );
-        expect(screen.getByText('No app settings to show yet.')).toBeVisible();
+        expect(
+            screen.queryByRole('table', { name: 'Apps' }),
+        ).not.toBeInTheDocument();
     });
 
     it('lists each app as online, with whether each of its features is built', () => {
@@ -789,6 +803,8 @@ describe('App Control', () => {
                 })}
             />,
         );
+
+        fireEvent.click(screen.getByRole('tab', { name: 'Apps & content' }));
 
         const rows = within(
             screen.getByRole('table', { name: 'Apps' }),
@@ -830,6 +846,8 @@ describe('App Control', () => {
             />,
         );
 
+        fireEvent.click(screen.getByRole('tab', { name: 'Apps & content' }));
+
         const rows = within(
             screen.getByRole('table', { name: 'Content' }),
         ).getAllByRole('row');
@@ -848,15 +866,104 @@ describe('App Control', () => {
     });
 });
 
+describe('App Control tabs', () => {
+    const ACTION = { url: '/admin/app-control', method: 'post' as const };
+    const everyBoard = () =>
+        props({
+            section: 'app_control',
+            platform_pauses: {
+                switches: [],
+                businesses: [],
+                pausable: [],
+                pause_business: ACTION,
+                history: [],
+            },
+            platform_features: { features: [], history: [], action: ACTION },
+            legal_texts: { texts: [], action: ACTION },
+        });
+
+    it('puts each board under its own tab and opens on Pauses', () => {
+        render(<AdminPendingSection {...everyBoard()} />);
+
+        expect(
+            screen.getAllByRole('tab').map((tab) => tab.textContent),
+        ).toEqual(['Pauses', 'Sandbox', 'Apps & content', 'Legal texts']);
+        expect(screen.getByRole('tab', { name: 'Pauses' })).toHaveAttribute(
+            'aria-selected',
+            'true',
+        );
+        expect(
+            screen.getByRole('region', { name: 'Pause switches' }),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByRole('region', { name: 'Sandbox feature switches' }),
+        ).not.toBeInTheDocument();
+        expect(
+            screen.queryByRole('table', { name: 'Sandbox limits' }),
+        ).not.toBeInTheDocument();
+        expect(
+            screen.queryByRole('region', { name: 'Legal texts' }),
+        ).not.toBeInTheDocument();
+    });
+
+    it('shows the switches with the limits under Sandbox and keeps the tab in the address', () => {
+        render(<AdminPendingSection {...everyBoard()} />);
+        fireEvent.click(screen.getByRole('tab', { name: 'Sandbox' }));
+
+        expect(
+            screen.getByRole('region', { name: 'Sandbox feature switches' }),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByRole('table', { name: 'Sandbox limits' }),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByRole('region', { name: 'Pause switches' }),
+        ).not.toBeInTheDocument();
+        expect(new URL(window.location.href).searchParams.get('tab')).toBe(
+            'sandbox',
+        );
+    });
+
+    it('opens the tab the address names, so a command lands back on it', () => {
+        window.history.replaceState(null, '', '/admin/app-control?tab=legal');
+        render(<AdminPendingSection {...everyBoard()} />);
+
+        expect(
+            screen.getByRole('tab', { name: 'Legal texts' }),
+        ).toHaveAttribute('aria-selected', 'true');
+        expect(
+            screen.getByRole('region', { name: 'Legal texts' }),
+        ).toBeInTheDocument();
+    });
+
+    it('opens the first tab it shows when the address names one the viewer may not see', () => {
+        window.history.replaceState(null, '', '/admin/app-control?tab=pauses');
+        render(<AdminPendingSection {...props({ section: 'app_control' })} />);
+
+        expect(
+            screen.getAllByRole('tab').map((tab) => tab.textContent),
+        ).toEqual(['Sandbox', 'Apps & content']);
+        expect(screen.getByRole('tab', { name: 'Sandbox' })).toHaveAttribute(
+            'aria-selected',
+            'true',
+        );
+    });
+});
+
 describe('Policies the founders approve', () => {
     const setting = (
         overrides: Partial<PolicySetting> = {},
     ): PolicySetting => ({
         key: 'investor_cap_percent',
+        tab: 'investor',
         unit: 'percent',
         value: 10,
         min: 1,
         max: 100,
+        step: 1,
+        options: null,
+        zero: null,
+        impact: null,
         revision: 1,
         updated_at: '2026-11-26T06:00:00+00:00',
         pending: null,
@@ -914,6 +1021,13 @@ describe('Policies the founders approve', () => {
                 value: 25,
                 max: 28,
             }),
+            setting({
+                key: 'sandbox_investors',
+                tab: 'limits',
+                unit: 'count',
+                value: 10000,
+                max: 10000,
+            }),
         ],
         history: [
             change({
@@ -960,6 +1074,7 @@ describe('Policies the founders approve', () => {
         expect(panel).toHaveTextContent('10%');
         expect(panel).toHaveTextContent('RWF 30,000,000');
         expect(panel).toHaveTextContent('Day 25');
+        expect(panel).toHaveTextContent('is removed.10,000Propose change');
         expect(panel).toHaveTextContent('Waiting · 1 of 2 approvals');
         expect(panel).toHaveTextContent('25% → 30%, proposed by Erastus Kirui');
         expect(panel).toHaveTextContent('Approved by Erastus Kirui');
@@ -973,7 +1088,221 @@ describe('Policies the founders approve', () => {
         // A setting with a change waiting cannot get a second one.
         expect(
             screen.getAllByRole('button', { name: 'Propose change' }),
-        ).toHaveLength(3);
+        ).toHaveLength(4);
+    });
+
+    it('lists every engine value under its group, with what a change affects, and takes a coverage as it reads', () => {
+        render(
+            <AdminPendingSection
+                {...props({
+                    section: 'policies',
+                    policy_changes: board({
+                        settings: [
+                            setting({
+                                key: 'target_dscr',
+                                tab: 'underwriting',
+                                unit: 'ratio',
+                                value: 150,
+                                min: 100,
+                                max: 300,
+                            }),
+                            setting({
+                                key: 'min_principal',
+                                tab: 'underwriting',
+                                unit: 'rwf',
+                                value: 3000000,
+                                min: 1000000,
+                                max: 1000000000,
+                                step: 5000,
+                            }),
+                            setting({
+                                key: 'sandbox_businesses',
+                                tab: 'elsewhere',
+                                unit: 'count',
+                                value: 100,
+                                max: 100,
+                            }),
+                            setting({
+                                key: 'complaint_resolve',
+                                tab: 'penalties',
+                                unit: 'hours',
+                                value: 48,
+                                max: 720,
+                                impact: 3,
+                            }),
+                        ],
+                        history: [],
+                    }),
+                })}
+            />,
+        );
+        const panel = screen.getByRole('region', {
+            name: 'Policies the founders approve',
+        });
+
+        expect(panel).toHaveTextContent('1.50×');
+        expect(panel).toHaveTextContent('48 hours');
+        expect(panel).toHaveTextContent(
+            'Open complaints now: 3. They keep their deadlines.',
+        );
+        // A value in no listed group still shows, last and without a heading.
+        expect(
+            within(panel)
+                .getAllByRole('heading', { level: 3 })
+                .map((heading) => heading.textContent),
+        ).toEqual(['Underwriting', 'Compliance & penalties']);
+        expect(panel).toHaveTextContent(
+            'No business already active is removed.',
+        );
+
+        fireEvent.click(
+            screen.getAllByRole('button', { name: 'Propose change' })[1],
+        );
+        const principal = screen.getByLabelText(
+            'From RWF 1,000,000 to RWF 1,000,000,000 · In steps of 5,000',
+        );
+        fireEvent.change(principal, { target: { value: '3,002,000' } });
+        expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+        fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+        fireEvent.click(
+            screen.getAllByRole('button', { name: 'Propose change' })[0],
+        );
+        const coverage = screen.getByLabelText('From 1.00× to 3.00×');
+        expect(coverage).toHaveValue('1.50');
+        fireEvent.change(coverage, { target: { value: '1.75' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+        const stage = screen.getByRole('form', {
+            name: /from 1\.50× to 1\.75×\?$/u,
+        });
+        fireEvent.change(within(stage).getByRole('textbox'), {
+            target: { value: 'More headroom for steady businesses.' },
+        });
+        fireEvent.click(
+            within(stage).getByRole('button', { name: 'Propose change' }),
+        );
+
+        expect(inertia.posts[0]?.data).toEqual(
+            expect.objectContaining({ key: 'target_dscr', value: '175' }),
+        );
+    });
+
+    it('offers a worded policy as a choice and reads an unset cap as none (Erastus, 16 Dec 2026)', () => {
+        render(
+            <AdminPendingSection
+                {...props({
+                    section: 'policies',
+                    policy_changes: board({
+                        settings: [
+                            setting({
+                                key: 'min_rating',
+                                tab: 'underwriting',
+                                unit: 'choice',
+                                value: 0,
+                                min: 0,
+                                max: 3,
+                                options: [
+                                    'none',
+                                    'distressed',
+                                    'stable',
+                                    'strong',
+                                ],
+                                impact: 4,
+                            }),
+                            setting({
+                                key: 'withdrawal_daily_cap',
+                                tab: 'limits',
+                                unit: 'rwf',
+                                value: 0,
+                                min: 0,
+                                max: 1000000000,
+                                zero: 'none',
+                            }),
+                        ],
+                        history: [],
+                    }),
+                })}
+            />,
+        );
+        const panel = screen.getByRole('region', {
+            name: 'Policies the founders approve',
+        });
+
+        expect(panel).toHaveTextContent('None · every rating may raise');
+        expect(panel).toHaveTextContent('Daily withdrawal cap');
+        expect(panel).toHaveTextContent('None');
+
+        fireEvent.click(
+            screen.getAllByRole('button', { name: 'Propose change' })[0],
+        );
+        const rating = screen.getByRole('combobox');
+        expect(rating).toHaveValue('0');
+        fireEvent.change(rating, { target: { value: '2' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+        const stage = screen.getByRole('form', {
+            name: /to Stable or better\?$/u,
+        });
+        fireEvent.change(within(stage).getByRole('textbox'), {
+            target: { value: 'Only Stable businesses raise in the sandbox.' },
+        });
+        fireEvent.click(
+            within(stage).getByRole('button', { name: 'Propose change' }),
+        );
+
+        expect(inertia.posts[0]?.data).toEqual(
+            expect.objectContaining({ key: 'min_rating', value: '2' }),
+        );
+    });
+
+    it('takes a fee rate as a percent and keeps it in basis points, saying which raises keep their fee', () => {
+        render(
+            <AdminPendingSection
+                {...props({
+                    section: 'policies',
+                    policy_changes: board({
+                        settings: [
+                            setting({
+                                key: 'platform_fee',
+                                tab: 'fees',
+                                unit: 'bps',
+                                value: 200,
+                                min: 10,
+                                max: 1000,
+                                impact: 1,
+                            }),
+                        ],
+                        history: [],
+                    }),
+                })}
+            />,
+        );
+        const panel = screen.getByRole('region', {
+            name: 'Policies the founders approve',
+        });
+
+        expect(panel).toHaveTextContent('2%');
+        expect(panel).toHaveTextContent(
+            'Raises paid out so far: 1. Each keeps the fee it was paid out under.',
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: 'Propose change' }));
+        const fee = screen.getByLabelText('From 0.1% to 10%');
+        expect(fee).toHaveValue('2');
+        fireEvent.change(fee, { target: { value: '2.5%' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+        const stage = screen.getByRole('form', {
+            name: /from 2% to 2\.5%\?$/u,
+        });
+        fireEvent.change(within(stage).getByRole('textbox'), {
+            target: { value: 'The CMA agreed a higher fee.' },
+        });
+        fireEvent.click(
+            within(stage).getByRole('button', { name: 'Propose change' }),
+        );
+
+        expect(inertia.posts[0]?.data).toEqual(
+            expect.objectContaining({ key: 'platform_fee', value: '250' }),
+        );
     });
 
     it('proposes a new value in range with a reason, and refuses one out of range', () => {

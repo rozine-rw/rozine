@@ -28,6 +28,7 @@ class InvestorNoticesResource extends JsonResource
         'role.application_approved' => ['dashboard', []],
         'role.application_rejected' => ['role-application.show', []],
         'wallet.deposit_received' => ['investor.wallet', []],
+        'wallet.deposit_failed' => ['investor.wallet', []],
         'wallet.withdrawal_sent' => ['investor.wallet', []],
         'wallet.withdrawal_returned' => ['investor.wallet', []],
         'wallet.payout_received' => ['investor.wallet', []],

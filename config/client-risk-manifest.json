@@ -15,8 +15,8 @@
         }
     },
     "nonCriticalApprovals": {},
-    "sourceManifestSha256": "067bcd2ac813a27baeaa1bf8d252f20aadc603508b29d2dfd0a7b42cbcd51218",
-    "coverageSetSha256": "ec68ff1183b6161242bcbbae37322396a4d4b2eef94aa6dbce9dd34f7067a0ce",
+    "sourceManifestSha256": "a3059b527118c3d2f8ec31efaeadc7a878b74161a39e2577880b98ea36b883d2",
+    "coverageSetSha256": "dc05b47170cfdbb4cb4e19b6401e01c8fbb46daaca77d9710638313184bee7fb",
     "thresholds": {
         "critical": {
             "global": {
@@ -61,6 +61,7 @@
         "resources/js/components/admin/disbursements/disbursement-status.tsx",
         "resources/js/components/admin/disbursements/panels.tsx",
         "resources/js/components/admin/drawer.tsx",
+        "resources/js/components/admin/exception-handling.tsx",
         "resources/js/components/admin/format.ts",
         "resources/js/components/admin/kind-meta.ts",
         "resources/js/components/admin/kyc-documents.tsx",
@@ -70,6 +71,7 @@
         "resources/js/components/admin/market-oversight.tsx",
         "resources/js/components/admin/parties/action-log.tsx",
         "resources/js/components/admin/parties/business-audit.tsx",
+        "resources/js/components/admin/parties/business-monitors.tsx",
         "resources/js/components/admin/parties/business-readiness.tsx",
         "resources/js/components/admin/parties/directory-table.tsx",
         "resources/js/components/admin/parties/independence.tsx",

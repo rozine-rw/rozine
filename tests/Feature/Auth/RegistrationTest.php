@@ -69,3 +69,16 @@ test('new users can verify their email using the registration notification', fun
         ->assertJsonPath('data.code', 'IDENTITY_VERIFICATION_REQUIRED')
         ->assertJsonPath('data.available_roles', []);
 });
+
+test('a short password and a mismatched confirmation are both flagged at once (QA #747)', function (): void {
+    $this->post(route('register.store'), [
+        'name' => 'Test User',
+        'sandbox_notice_version' => SandboxNotice::VERSION,
+        'sandbox_notice_sha256' => SandboxNotice::sha256(), ...legalConsentFields(),
+        'email' => 'short@example.com',
+        'password' => 'x',
+        'password_confirmation' => 'y',
+    ])->assertSessionHasErrors(['password', 'password_confirmation' => "The passwords don't match."]);
+
+    $this->assertGuest();
+});

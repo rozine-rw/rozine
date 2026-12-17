@@ -396,9 +396,18 @@ export function LifecyclePanel({
                 {funnel.map((stage) => (
                     <div key={stage.stage}>
                         <div className="mb-[5px] flex items-center justify-between">
-                            <span className="text-[12.5px] font-semibold text-rz-slate">
-                                {t(`admin.today.lifecycle.${stage.stage}`)}
-                            </span>
+                            {stage.link ? (
+                                <Link
+                                    href={stage.link}
+                                    className="text-[12.5px] font-semibold text-rz-accent-app-text hover:underline"
+                                >
+                                    {t(`admin.today.lifecycle.${stage.stage}`)}
+                                </Link>
+                            ) : (
+                                <span className="text-[12.5px] font-semibold text-rz-slate">
+                                    {t(`admin.today.lifecycle.${stage.stage}`)}
+                                </span>
+                            )}
                             <span className="text-[12.5px] font-bold text-rz-ink">
                                 {stage.count ?? '—'}
                             </span>

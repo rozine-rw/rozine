@@ -29,7 +29,7 @@ final readonly class UnitRights
     {
         $principal = self::amount($campaignPrincipal);
         $tenor = count($payments);
-        if (! in_array($tenor, [3, 4, 5, 6], true) || ! array_is_list($payments)
+        if ($tenor < PrimaryTerms::SHORTEST_TERM_MONTHS || $tenor > PrimaryTerms::LONGEST_TERM_MONTHS || ! array_is_list($payments)
             || ! $principal->isEqualTo($ordinals->totalUnits->multipliedBy(self::UNIT_PRINCIPAL)) || $ordinals->count->isZero()) {
             throw new PrimaryViolation('INVALID_UNIT_SCHEDULE');
         }

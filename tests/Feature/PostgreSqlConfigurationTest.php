@@ -84,6 +84,9 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     $broadcasts = require database_path('migrations/2026_12_03_220000_create_broadcasts.php');
     $accountFreezes = require database_path('migrations/2026_12_03_160000_create_account_freezes.php');
     // Verified business sites reference audit assignments, Business profiles and users, so they come off first and go back last.
+    // The CMA sandbox's feature switches reference users and widen the disbursement fee check, so they come off first and go back last.
+    $featureSwitches = require database_path('migrations/2026_12_13_110000_create_platform_feature_switches.php');
+    $featureSwitches->down();
     // Platform pauses (BRS v4.2 OD-30) reference Business profiles and users, so they come off first and go back last.
     $platformPauses = require database_path('migrations/2026_12_08_100000_create_platform_pauses.php');
     $platformPauses->down();
@@ -252,6 +255,9 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     expect(Schema::hasTable('legal_consents'))->toBeFalse()
         ->and(Schema::hasTable('released_person_identities'))->toBeFalse();
     // Role access requests reference parties, which are rebuilt below, so they come off first and go back last.
+    // Their declines (#620) reference them and users, so they come off first and go back after them.
+    $roleAccessRequestDeclines = require database_path('migrations/2026_12_12_150000_create_role_access_request_declines.php');
+    $roleAccessRequestDeclines->down();
     $roleAccessRequests = require database_path('migrations/2026_11_14_140000_create_role_access_requests_table.php');
     $roleAccessRequests->down();
     // The visit-ready ticks reference business profiles, which are rebuilt below, so they come off first and go back last.
@@ -595,6 +601,7 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
         ->and(Schema::hasTable('business_academy_attempts'))->toBeTrue();
     $visitReadyTicks->up();
     $roleAccessRequests->up();
+    $roleAccessRequestDeclines->up();
     $releasedIdentities->up();
     $legalConsents->up();
     $roleApplications->up();
@@ -630,6 +637,7 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     $businessWaitlist->up();
     $v41MoneyModel->up();
     $platformPauses->up();
+    $featureSwitches->up();
     expect(Schema::hasColumn('business_photos', 'url'))->toBeTrue();
     expect(Schema::hasTable('investor_cart_lines'))->toBeTrue()
         ->and(DB::scalar("SELECT count(*) FROM pg_constraint WHERE conname = 'investor_cart_line_units'"))->toBe(1);

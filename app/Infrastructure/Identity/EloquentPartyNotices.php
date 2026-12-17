@@ -135,8 +135,10 @@ final readonly class EloquentPartyNotices implements PartyNotices
             'status' => match ($row->status) {
                 'sent' => 'sent', 'failed' => 'failed', default => 'delivered'
             },
-            'recipient' => (string) ($row->mailed ?? $row->business_name ?? $row->person ?? ''),
-            'recipient_kind' => $row->mailed === null && $row->business !== null ? 'business' : 'person',
+            // A person's notice names the person, even when a business profile shares their party (a sole trader, QA #897);
+            // only a notice to a business's own party, which no person holds, names the business.
+            'recipient' => (string) ($row->mailed ?? $row->person ?? $row->business_name ?? ''),
+            'recipient_kind' => $row->mailed === null && $row->person === null && $row->business !== null ? 'business' : 'person',
             'delivered_at' => CarbonImmutable::parse((string) $row->created_at)->utc()->toIso8601String()];
     }
 

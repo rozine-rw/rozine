@@ -220,12 +220,20 @@ export type ProofPhoto = EvidencePhoto & {
 export type MonthlyUpdateStatus = 'healthy' | 'watch';
 
 /** One verified monthly report (published after audit and co-signature). */
+export type MonthlyUpdateSummaryCode =
+    | 'verified'
+    | 'difference'
+    | 'suspended'
+    | 'restricted';
+
 export type MonthlyUpdate = {
     id: string;
     /** First day of the reported month, RFC 3339. */
     month: string;
     status: MonthlyUpdateStatus;
     summary: string;
+    /** Which verdict `summary` states, so the page words it in the investor's language (QA #1147). */
+    summary_code?: MonthlyUpdateSummaryCode | null;
     /** Signed net for the month. */
     net: Money;
     inflow: Money;
@@ -1806,7 +1814,10 @@ export type Commitment = {
     /** PRIMARY_COMMITTED, immutable. */
     confirmation: Receipt;
     refund: Receipt | null;
-    holding: { id: string; link: RouteLink } | null;
+    /** `maturity_on` is the issued Holding's last due date (QA #1089). */
+    holding: { id: string; maturity_on: string | null; link: RouteLink } | null;
+    /** The end of its 12-hour cooling-off (BRS v4.1 INV-R08); withdrawable until then at any fill. */
+    cooling_off_until?: string | null;
     allowed_actions: 'primary.cancel'[];
     actions: { cancel: RouteAction | null };
     link: RouteLink;
@@ -1848,6 +1859,7 @@ export type InvestorNotice = {
     read_action: RouteAction | null;
 } & (
     | { kind: 'wallet.deposit_received'; facts: Money }
+    | { kind: 'wallet.deposit_failed'; facts: Money }
     | {
           kind: 'wallet.payout_received';
           facts: Money & {
@@ -2352,7 +2364,10 @@ export type C3InvestorPortfolioProps = Omit<InvestorPortfolioProps, 'links'> &
 export type C3HoldingDetail = Omit<HoldingDetail, 'updates'> & {
     updates: MonthlyUpdateSummary[];
     /** The newest published monthly report, which sets the Holding's health; null before the first. */
-    latest_report?: Pick<MonthlyUpdate, 'month' | 'status' | 'summary'> | null;
+    latest_report?: Pick<
+        MonthlyUpdate,
+        'month' | 'status' | 'summary' | 'summary_code'
+    > | null;
     /** How many of the Holding's units were sold on the market. */
     resold_units?: string;
     /** The schedule as it stands now: paid rows with what was paid, the rest for the units still held. */
@@ -2669,6 +2684,8 @@ export type InvestorProspectusProps = {
         latest_sealed_report_at: string | null;
         platform_fee: string;
         net_of_fee: string;
+        /** App Control has the platform fee off (CMA sandbox): the fee is 0 and says so. */
+        platform_fee_waived: boolean;
     };
     /** Indexes of the use-of-funds lines that cite an uploaded quote or invoice. */
     quoted_lines: number[];

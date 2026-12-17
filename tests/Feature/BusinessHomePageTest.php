@@ -29,7 +29,7 @@ beforeEach(function (): void {
         $props = $this->actingAs($user)->get(route('business.show', ['business' => $business]))->assertOk()
             ->assertInertia(fn (Assert $page): Assert => $page->component('business/home'))->viewData('page')['props'];
 
-        return array_diff_key($props, array_flip(['auth', 'name', 'locale', 'errors', 'sidebarOpen', 'nonLiveEnvironment', 'head', 'cart_count', 'investing_for', 'checkout_holds', 'risk_acknowledgement', 'staff_console']));
+        return array_diff_key($props, array_flip(['auth', 'name', 'locale', 'errors', 'sidebarOpen', 'nonLiveEnvironment', 'head', 'cart_count', 'investing_for', 'resale_open', 'checkout_holds', 'risk_acknowledgement', 'staff_console']));
     };
     $this->purchase = function (BusinessCampaign $campaign, string $units): void {
         $investor = PrimaryReservationFixture::investor();
@@ -173,6 +173,18 @@ it('shows the live raise, then funded capital, from retained publication and fun
         'average' => ['currency' => 'RWF', 'amount' => '5400000'],
         'mix' => [['kind' => 'person', 'holders' => 2, 'percent' => '100'], ['kind' => 'organization', 'holders' => 0, 'percent' => '0']],
         'list' => [$half, $half]]);
+    // An approved institution invests through its representative's Party and counts as an institution (QA #1088).
+    $party = (string) DB::table('primary_reservations')->where('business_campaign_id', $campaign->id)->orderBy('party_id')->value('party_id');
+    $application = (string) Str::ulid();
+    DB::table('role_applications')->insert(['id' => $application, 'party_id' => $party, 'role' => 'institution', 'revision' => 1, 'status' => 'approved',
+        'state' => encrypt([]), 'submitted_at' => now(), 'decided_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+    DB::table('institutional_investors')->insert(['id' => (string) Str::ulid(), 'party_id' => $party, 'role_application_id' => $application,
+        'legal_name' => 'Walk Pension Fund', 'rdb_code' => '123456789', 'institution_type' => 'pension_fund', 'monthly_commitment' => 30000000,
+        'approved_by_user_id' => $user->id, 'approved_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+    $investors = $this->actingAs($user)->get(route('business.campaigns.show', ['business' => $campaign->business_id, 'campaign' => $campaign->id]))
+        ->assertOk()->viewData('page')['props']['investors'];
+    expect($investors['mix'])->toBe([['kind' => 'person', 'holders' => 1, 'percent' => '50'], ['kind' => 'organization', 'holders' => 1, 'percent' => '50']])
+        ->and(array_column($investors['list'], 'kind'))->toEqualCanonicalizing(['person', 'organization']);
 
     // Headroom is the engine's capacity less the funded note, in whole issuance units.
     $approved = $this->actingAs($user)->get(route('business.rating', ['business' => $campaign->business_id]))->viewData('page')['props']['sizing']['approved']['amount'];
@@ -243,6 +255,13 @@ it('starts a raise where the mandate allows it, and resumes an open draft', func
         ->and($resumed['today'])->toBe([['kind' => 'application_blocked', 'title' => null, 'code' => 'UNDERWRITING_EVIDENCE_REQUIRED',
             'link' => $created['data']['next']]])
         ->and($fresh['today'])->toBe([]);
+});
+
+it('says a draft waits on more verified months once some are verified, not on verification (QA #1001)', function (): void {
+    $fixture = QuoteFixture::make(historyMonths: 1);
+
+    $today = ($this->props)($fixture['audit']['authority']['users'][0], $fixture['audit']['business'])['today'];
+    expect(array_column($today, 'code', 'kind'))->toMatchArray(['application_blocked' => 'VERIFIED_HISTORY_INSUFFICIENT']);
 });
 
 it('asks a signatory still to sign a half-signed draft, and tells the rest of the mandate who it waits for', function (): void {

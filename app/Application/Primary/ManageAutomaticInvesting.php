@@ -7,6 +7,7 @@ namespace App\Application\Primary;
 use App\Application\Business\Contracts\InvestorDealCatalogue;
 use App\Application\Operations\Contracts\PolicySettings;
 use App\Application\Primary\Contracts\AutomaticInvestingStore;
+use App\Application\Primary\Contracts\HoldingPayouts;
 use App\Application\Primary\Contracts\InvestorHoldings;
 use App\Domain\Identity\InstitutionalInvestorTerms;
 use App\Domain\Operations\CommandRejection;
@@ -38,7 +39,7 @@ final readonly class ManageAutomaticInvesting
     public const int REMINDER_DAY = 20;
 
     public function __construct(private AutomaticInvestingStore $store, private PolicySettings $policies, private InvestorDealCatalogue $catalogue,
-        private InvestorHoldings $holdings) {}
+        private InvestorHoldings $holdings, private HoldingPayouts $payouts) {}
 
     /** @return array<string, mixed> */
     public function show(int $userId): array
@@ -153,8 +154,12 @@ final readonly class ManageAutomaticInvesting
         $notes = 0;
         $count = 0;
         $last = null;
-        foreach ($this->holdings->forInvestor($userId) as $holding) {
-            $coming = array_filter($holding['schedule'], fn (array $instalment): bool => $instalment['due_on'] >= $today);
+        $holdings = $this->holdings->forInvestor($userId);
+        $paid = $this->payouts->forHoldings(array_column($holdings, 'id'));
+        foreach ($holdings as $holding) {
+            // An instalment already paid, early repayment included, is no longer to come (QA #953).
+            $settled = array_merge([], ...array_column($paid[$holding['id']] ?? [], 'instalments'));
+            $coming = array_filter($holding['schedule'], fn (array $instalment): bool => $instalment['due_on'] >= $today && ! in_array($instalment['index'], $settled, true));
             $count += $coming === [] ? 0 : 1;
             foreach ($coming as $instalment) {
                 $notes += (int) $instalment['principal']['amount'] + (int) $instalment['return']['amount'];

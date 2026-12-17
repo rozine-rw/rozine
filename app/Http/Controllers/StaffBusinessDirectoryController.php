@@ -8,6 +8,7 @@ use App\Application\Auditor\GetBusinessAuditEngagement;
 use App\Application\Auditor\GetFlashAuditVisit;
 use App\Application\Auditor\ManageBusinessAudit;
 use App\Application\Business\BrowseBusinessDirectory;
+use App\Application\Business\GetStaffBusinessMonitors;
 use App\Application\Business\GetStaffBusinessReadiness;
 use App\Application\Business\OnboardBusiness;
 use App\Application\Evidence\GetStaffStatementAuditReadiness;
@@ -16,6 +17,7 @@ use App\Application\Identity\BrowseRoleAccessRequests;
 use App\Application\Identity\Contracts\AccountFreezes;
 use App\Application\Identity\GetStaffAccess;
 use App\Application\Identity\ReviewRoleApplications;
+use App\Application\Operations\ChangePlatformPolicies;
 use App\Application\Operations\PlatformPolicies;
 use App\Http\Requests\Auditor\ResolveAuditAssignmentRequest;
 use App\Http\Requests\Staff\ListBusinessDirectoryRequest;
@@ -79,13 +81,15 @@ class StaffBusinessDirectoryController extends Controller
         'BUSINESS_PROFILE_INVALID' => ['name', 'Check the name, sector, district and year.'],
         'REPRESENTATIVE_NOT_VERIFIED' => ['representative_email', 'No verified person on Rozine uses this email. They sign up and complete their identity check first.'],
         'PARTY_AUTHORITY_REQUIRED' => ['representative_email', "This person's identity isn't verified yet, so they can't represent a business."],
+        'SANDBOX_BUSINESS_LIMIT' => ['name', 'Rozine has reached the sandbox limit of active businesses, so no new business can be onboarded until a place frees up.'],
         'IDENTITY_EVIDENCE_REQUIRED' => ['evidence_reference', 'Say which documents you checked.'],
         'MANDATE_EVIDENCE_REQUIRED' => ['evidence_reference', 'Say which documents you checked, and why.'],
         'IDEMPOTENCY_CONFLICT' => ['reason', 'That request was already used for different details. Try again.'],
         'IDEMPOTENCY_KEY_REUSED' => ['reason', 'That request was already used for different details. Try again.'],
     ];
 
-    public function __construct(private BrowseBusinessDirectory $directory, private AccountFreezes $freezes, private GetFlashAuditVisit $visits) {}
+    public function __construct(private BrowseBusinessDirectory $directory, private AccountFreezes $freezes, private GetFlashAuditVisit $visits,
+        private GetStaffBusinessMonitors $monitors, private ChangePlatformPolicies $policies) {}
 
     public function index(ListBusinessDirectoryRequest $request, GetStaffAccess $access, GetBusinessAuditEngagement $audits,
         GetStaffStatementAuditReadiness $statements, BrowseRoleAccessRequests $requests, ReviewRoleApplications $applications,
@@ -128,10 +132,11 @@ class StaffBusinessDirectoryController extends Controller
 
         $onboard = $request->validated('onboard_request');
         $prefill = $onboard === null ? null : $requests->onboardingPrefill($actorId, (string) $onboard);
-        $resource = new StaffBusinessDirectoryResource([...$this->directory->directory($actorId, $chip, $sort, $sector, $search, self::LIMIT), 'policy' => PlatformPolicies::businesses(),
+        $resource = new StaffBusinessDirectoryResource([...$this->directory->directory($actorId, $chip, $sort, $sector, $search, self::LIMIT), 'policy' => PlatformPolicies::businesses($this->policies->values()),
             'chip' => $chip, 'sort' => $sort, 'sector' => $sector, 'search' => $search,
             'business' => $business,
             'readiness' => $business === null ? null : $readiness->handle($actorId, $business['row']['business_id']),
+            'monitors' => $business === null ? null : $this->monitors->handle($actorId, $business['row']['business_id'], $business['notes']),
             'audit' => $business !== null && in_array('audit.assignments.manage', $staff['allowed_actions'], true)
                 ? ['engagement' => $engagement = $audits->handle($actorId, $business['row']['business_id']), 'closed' => $audits->closed($business['row']['business_id']),
                     'declaration' => $audits->declaration($engagement, $business['row']['business_id']),

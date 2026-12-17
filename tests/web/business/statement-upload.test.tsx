@@ -254,9 +254,13 @@ describe('Statement upload on Apply step 1', () => {
             />,
         );
 
-        expect(screen.getByText('Verified')).toBeInTheDocument();
+        /* A PDF the partner read by hand is verified with the rest (QA #1001). */
+        expect(screen.getAllByText('Verified')).toHaveLength(2);
         expect(
             screen.queryByText('Read · awaiting verification'),
+        ).not.toBeInTheDocument();
+        expect(
+            screen.queryByText('Our team will check it'),
         ).not.toBeInTheDocument();
         /* A statement still being read is not verified by the review. */
         expect(screen.getByText('Reading')).toBeInTheDocument();

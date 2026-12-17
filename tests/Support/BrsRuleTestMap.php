@@ -219,7 +219,10 @@ final class BrsRuleTestMap
     {
         $results = [];
         foreach ($junitFiles as $junitFile) {
-            $xml = @simplexml_load_file($junitFile, SimpleXMLElement::class, LIBXML_NONET);
+            // A data set value can carry bytes that are not UTF-8 (a test of malformed input), and PHPUnit writes them
+            // into the test name as they are, so the report replaces them before parsing.
+            $contents = @file_get_contents($junitFile);
+            $xml = $contents === false ? false : @simplexml_load_string(mb_scrub($contents, 'UTF-8'), SimpleXMLElement::class, LIBXML_NONET);
             if ($xml === false) {
                 throw new RuntimeException("Cannot read JUnit results from {$junitFile}.");
             }

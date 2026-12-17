@@ -127,7 +127,7 @@ test('an investment receipt shows the francs in and back and states the risk of 
 
     expect($mail->subject)->toBe('Investment confirmed: Karongi Freight Ltd')
         ->and($text)->toContain('You invested RWF 150,000 in Karongi Freight Ltd.')
-        ->and($text)->toContain('Notes: 30 notes')
+        ->and($text)->toContain('Minimum investment amounts: 30 × minimum investment amount')
         ->and($text)->toContain('Expected return: RWF 24,840')
         ->and($text)->toContain('Maturity value: RWF 174,840')
         ->and($text)->toContain('Maturity date: 7 Apr 2027')
@@ -142,17 +142,17 @@ test('a purchase receipt names the business, the amount and the locked earnings 
         ->and($text)->toContain('You committed RWF 500,000 to Umuganda Supply. A confirmed commitment is final.')
         ->and($text)->toContain('Business: Umuganda Supply')
         ->and($text)->toContain('Amount invested: RWF 500,000')
-        ->and($text)->toContain('Notes: 100 notes')
+        ->and($text)->toContain('Minimum investment amounts: 100 × minimum investment amount')
         ->and($text)->toContain('Earnings fee: 15.0% (Standard)')
         ->and($text)->toContain('Reference: RZC-01K7NQ0C2Y')
         ->and($text)->toContain('Returns are projected, not guaranteed.');
 });
 
-test('a single note is counted in the singular', function () {
+test('an investment counts its minimum investment amounts, never notes (CMA, 13 Dec 2026)', function () {
     [, , $text] = rozineMail(new InvestmentConfirmed('Karongi Freight Ltd', '5000', 1, '830', '5830', kigali('2027-04-07'), 'RZ-PRI-1', 'https://rozine.test/investor'));
 
-    expect($text)->toContain('Notes: 1 note')
-        ->and($text)->not->toContain('1 notes');
+    expect($text)->toContain('Minimum investment amounts: 1 × minimum investment amount')
+        ->and($text)->not->toContain('1 note');
 });
 
 test('a deposit and a withdrawal each name their account and the balance left', function () {
@@ -228,23 +228,23 @@ test('a resale update names the note, what happened to the order and the reason 
         ->and($text)->toContain('Open the Market');
 })->with([
     'staff cancel' => [fn () => ResaleUpdate::listingCancelled('Kivu Harvest', '10', 'Business under review.', false, 'https://rozine.test/investor/market'),
-        'Rozine cancelled your Kivu Harvest listing', 'warning', 'Compliance cancelled your listing of 10 notes of Kivu Harvest. You still hold the notes.'],
+        'Rozine cancelled your Kivu Harvest listing', 'warning', 'Compliance cancelled your listing of 10 × minimum amount of Kivu Harvest. You still hold that amount.'],
     'halt cancel' => [fn () => ResaleUpdate::listingCancelled('Kivu Harvest', '10', 'Business under review.', true, 'https://rozine.test/investor/market'),
-        'Resale of Kivu Harvest is halted: your listing was cancelled', 'warning', 'Compliance halted resale of Kivu Harvest, so your listing of 10 notes was cancelled.'],
+        'Resale of Kivu Harvest is halted: your listing was cancelled', 'warning', 'Compliance halted resale of Kivu Harvest, so your listing of 10 × minimum amount was cancelled.'],
     'one note halt cancel' => [fn () => ResaleUpdate::listingCancelled('Kivu Harvest', '1', 'Business under review.', true, 'https://rozine.test/investor/market'),
-        'Resale of Kivu Harvest is halted: your listing was cancelled', 'warning', 'so your listing of 1 note was cancelled. You still hold the note.'],
+        'Resale of Kivu Harvest is halted: your listing was cancelled', 'warning', 'so your listing of 1 × minimum amount was cancelled. You still hold that amount.'],
     'market halt cancel (#865)' => [fn () => ResaleUpdate::listingCancelled('Kivu Harvest', '10', 'Business under review.', true, 'https://rozine.test/investor/market', true),
         'The resale market is halted: your listing was cancelled', 'warning',
-        'Compliance halted the whole resale market, so your listing of 10 notes of Kivu Harvest was cancelled. You still hold the notes.'],
+        'Compliance halted the whole resale market, so your listing of 10 × minimum amount of Kivu Harvest was cancelled. You still hold that amount.'],
     'market halt cancel of one note' => [fn () => ResaleUpdate::listingCancelled('Kivu Harvest', '1', 'Business under review.', true, 'https://rozine.test/investor/market', true),
-        'The resale market is halted: your listing was cancelled', 'warning', 'so your listing of 1 note of Kivu Harvest was cancelled. You still hold the note.'],
+        'The resale market is halted: your listing was cancelled', 'warning', 'so your listing of 1 × minimum amount of Kivu Harvest was cancelled. You still hold that amount.'],
     'staff cancel is never market-wide' => [fn () => ResaleUpdate::listingCancelled('Kivu Harvest', '10', 'Business under review.', false, 'https://rozine.test/investor/market', true),
-        'Rozine cancelled your Kivu Harvest listing', 'warning', 'Compliance cancelled your listing of 10 notes of Kivu Harvest.'],
+        'Rozine cancelled your Kivu Harvest listing', 'warning', 'Compliance cancelled your listing of 10 × minimum amount of Kivu Harvest.'],
     'market halt released reservation' => [fn () => ResaleUpdate::reservationReleased('Kivu Harvest', '4', 'Business under review.', 'https://rozine.test/investor/market', true),
         'The resale market is halted: your reservation was released', 'warning',
-        'Compliance halted the whole resale market, so your reservation of 4 notes of Kivu Harvest ended. The cash it held is back in your wallet.'],
+        'Compliance halted the whole resale market, so your reservation of 4 × minimum amount of Kivu Harvest ended. The cash it held is back in your wallet.'],
     'market halt released one reservation' => [fn () => ResaleUpdate::reservationReleased('Kivu Harvest', '1', 'Business under review.', 'https://rozine.test/investor/market', true),
-        'The resale market is halted: your reservation was released', 'warning', 'so your reservation of 1 note of Kivu Harvest ended.'],
+        'The resale market is halted: your reservation was released', 'warning', 'so your reservation of 1 × minimum amount of Kivu Harvest ended.'],
     'released reservation' => [fn () => ResaleUpdate::reservationReleased('Kivu Harvest', '4', 'Business under review.', 'https://rozine.test/investor/market'),
         'Resale of Kivu Harvest is halted: your reservation was released', 'warning', 'The cash it held is back in your wallet.'],
     'one note reopened' => [fn () => ResaleUpdate::reopened('Kivu Harvest', 'Business under review.', 'https://rozine.test/investor/market'),

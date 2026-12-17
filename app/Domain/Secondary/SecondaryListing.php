@@ -45,10 +45,10 @@ final readonly class SecondaryListing
 
     /**
      * Lists units the seller holds free of any other listing, at a whole-franc price within the
-     * cap, in an open trading window.
+     * cap, in an open trading window. It stays listed for the Policies page's listing days in force.
      */
     public static function open(string $id, string $sellerPartyId, string $holdingId, string $units, string $freeUnits, string $price,
-        BigInteger $cap, TradingWindow $window, DateTimeImmutable $at): self
+        BigInteger $cap, TradingWindow $window, DateTimeImmutable $at, int $listingSeconds = SecondaryTerms::LISTING_SECONDS): self
     {
         $window->requireOpen($at);
         if (Quantity::units($units)->isGreaterThan(BigInteger::of($freeUnits))) {
@@ -58,7 +58,7 @@ final readonly class SecondaryListing
         $listedAt = $at->setTimezone(new DateTimeZone('UTC'));
 
         return new self($id, $sellerPartyId, $holdingId, $units, $units, $price, $listedAt,
-            $listedAt->add(new DateInterval('PT'.SecondaryTerms::LISTING_SECONDS.'S')), 'open', [], null);
+            $listedAt->add(new DateInterval('PT'.$listingSeconds.'S')), 'open', [], null);
     }
 
     /**
@@ -113,10 +113,11 @@ final readonly class SecondaryListing
 
     /**
      * Reserves units for a buyer at the listed price, which must still be within the note's current
-     * cap: a payout lowers the cap, so a price set before it may no longer trade (SEC-R03).
+     * cap: a payout lowers the cap, so a price set before it may no longer trade (SEC-R03). The hold
+     * lasts the Policies page's reservation minutes in force.
      */
     public function reserve(string $reservationId, string $buyerPartyId, string $units, string $raiseUnits, string $heldUnits,
-        BigInteger $cap, TradingWindow $window, DateTimeImmutable $at, int $capPercent = 10): self
+        BigInteger $cap, TradingWindow $window, DateTimeImmutable $at, int $capPercent = 10, int $reservationSeconds = SecondaryTerms::RESERVATION_SECONDS): self
     {
         $current = $this->requireOpen($at);
         $window->requireOpen($at);
@@ -130,7 +131,7 @@ final readonly class SecondaryListing
         if (Quantity::units($units)->isGreaterThan($free)) {
             throw new SecondaryViolation('UNITS_NOT_LISTED');
         }
-        $expiresAt = $at->setTimezone(new DateTimeZone('UTC'))->add(new DateInterval('PT'.SecondaryTerms::RESERVATION_SECONDS.'S'));
+        $expiresAt = $at->setTimezone(new DateTimeZone('UTC'))->add(new DateInterval('PT'.$reservationSeconds.'S'));
 
         return $current->with(reservations: [...$current->reservations,
             ['id' => $reservationId, 'buyer_party_id' => $buyerPartyId, 'units' => $units, 'expires_at' => $expiresAt]]);
@@ -139,17 +140,18 @@ final readonly class SecondaryListing
     /**
      * Settles one open reservation in one step, returning the listing that remains and what the
      * settlement moves. A lapsed reservation can no longer settle, and nor can one whose price a
-     * payout has since put above the note's current cap.
+     * payout has since put above the note's current cap. The seller fee is the one the listing's
+     * terms version recorded when it opened.
      *
      * @return array{listing: self, quote: SettlementQuote}
      */
-    public function settle(string $reservationId, BigInteger $cap, TradingWindow $window, DateTimeImmutable $at): array
+    public function settle(string $reservationId, BigInteger $cap, TradingWindow $window, DateTimeImmutable $at, string $termsVersion = SecondaryTerms::VERSION): array
     {
         $current = $this->at($at);
         $reservation = $current->reservation($reservationId) ?? throw new SecondaryViolation('RESERVATION_NOT_OPEN');
         $window->requireOpen($at);
         PriceCap::requireWithin($current->price, $cap);
-        $quote = SettlementQuote::of($reservation['units'], $current->price);
+        $quote = SettlementQuote::of($reservation['units'], $current->price, $termsVersion);
         $remaining = BigInteger::of($current->remainingUnits)->minus($quote->units);
         $others = array_values(array_filter($current->reservations, fn (array $open): bool => $open['id'] !== $reservationId));
 

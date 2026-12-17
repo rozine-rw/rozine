@@ -25,6 +25,8 @@ use App\Application\Identity\WithCurrentConsent;
 use App\Application\Operations\Contracts\CanonicalJson;
 use App\Application\Operations\Contracts\ChangeFeed;
 use App\Application\Operations\Contracts\OperationJournal;
+use App\Application\Operations\Contracts\PlatformFeatures;
+use App\Application\Operations\Contracts\PolicySettings;
 use App\Domain\Business\ApplicationAcceptance;
 use App\Domain\Business\ApplicationDraft;
 use App\Domain\Business\ApplicationEvidence;
@@ -35,10 +37,12 @@ use App\Domain\Identity\IdentityViolation;
 use App\Domain\Operations\ChangeScope;
 use App\Domain\Operations\CommandRejection;
 use App\Domain\Operations\OperationResult;
+use App\Domain\Operations\PlatformFeature;
 use App\Domain\Underwriting\ApplicationUnderwriting;
 use App\Domain\Underwriting\ExactFinancialValue;
 use App\Domain\Underwriting\FlatReturnPricing;
 use App\Domain\Underwriting\LoanCapacity;
+use App\Domain\Underwriting\QuoteReturnSplit;
 use App\Domain\Underwriting\UnderwritingObservationWindow;
 use App\Domain\Underwriting\UnderwritingViolation;
 use App\Models\BusinessApplication;
@@ -51,7 +55,6 @@ use App\Models\BusinessApplicationVersion;
 use App\Models\BusinessCampaign;
 use App\Models\BusinessExposureReservation;
 use App\Models\BusinessProfile;
-use Brick\Math\BigRational;
 use Closure;
 use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -75,6 +78,22 @@ use RuntimeException;
  */
 final class EloquentBusinessApplicationStore implements AcceptedApplicationStore, BusinessApplicationStore
 {
+    /**
+     * What a Business is told when its quote is refused. DSCR_BELOW_CUTOFF is no longer evaluated under
+     * BRS v4.1 (capacity refusals say CAPACITY_BELOW_MINIMUM) but quotes stored before it still carry it.
+     *
+     * @var array<string, string>
+     */
+    private const array REFUSAL_MESSAGES = [
+        'RESTRICTION_ACTIVE' => 'A current restriction prevents this offer.',
+        'POLICY_INPUT_REQUIRED' => 'Required credit history is unavailable.',
+        'DSCR_BELOW_CUTOFF' => 'Your verified cash flow does not cover the repayments on this amount. Try a smaller amount or a longer term.',
+        'CAPACITY_BELOW_MINIMUM' => 'The available borrowing capacity is below the minimum offer.',
+        'EXPOSURE_LIMIT' => 'The available borrowing capacity is below the minimum offer.',
+        'REVENUE_BELOW_MINIMUM' => 'Your verified revenue over the last twelve months is below the minimum Rozine needs for an offer.',
+        'RATING_BELOW_MINIMUM' => 'Your rating is below the lowest rating that may raise on Rozine.',
+    ];
+
     public function __construct(
         private WithBusinessAuthority $authority,
         private IdentityRepository $identities,
@@ -101,6 +120,8 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
         private ServicingRecord $servicing,
         private AccountFreezes $freezes,
         private RepeatRaiseHistory $repeatHistory,
+        private PlatformFeatures $features,
+        private PolicySettings $policies,
     ) {}
 
     /**
@@ -154,10 +175,18 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
                     || array_column($signatures, 'actor_party_id') !== $business['mandate']['required_signatories']) {
                     throw new CommandRejection('SIGNATURES_REQUIRED', revision: $application->revision);
                 }
-                $window = $this->observationWindow($verification, $credit, now('UTC')->toImmutable());
+                $kept = self::keptPolicy($quote->payload['result']['policy'] ?? []);
+                $window = $this->observationWindow($verification, $credit, now('UTC')->toImmutable(), $kept);
                 $principal = $quote->payload['result']['capacity']['offer']['principal']['amount'];
+                // Re-run under the policy values the quote was sized with, so a founders' change since never fails or re-sizes it.
                 $result = $this->calculate($business['id'], $application->draft['target'], $application->draft['term_months'], $verification, $credit,
-                    $quote->payload['accepted_principal'], $window, $quote->payload['accepted_commitments']);
+                    $quote->payload['accepted_principal'], $window, $quote->payload['accepted_commitments'], $kept);
+                // A quote keeps only the policy values recorded when it was made.
+                if (! array_key_exists('policy', $quote->payload['result'])) {
+                    unset($result['policy']);
+                } elseif (is_array($quote->payload['result']['policy'])) {
+                    $result['policy'] = array_intersect_key($result['policy'], $quote->payload['result']['policy']);
+                }
                 if (! $result['eligible'] || $this->json->encode($result) !== $this->json->encode($quote->payload['result'])
                     || $principal !== $reservation->principal) {
                     throw new CommandRejection('ENGINE_GATE_FAILED', 422, $application->revision);
@@ -246,11 +275,14 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
         $signing = $draft !== null && BusinessApplicationSignature::query()->where('business_application_id', $draft->id)
             ->where('business_application_quote_id', $draft->current_quote_id)->exists();
 
-        $blocked = $draft === null || $signing ? null : $this->page($userId, $contextRevision, $businessId, $draft->id)['evidence']['eligibility'];
+        $evidence = $draft === null || $signing ? null : $this->page($userId, $contextRevision, $businessId, $draft->id)['evidence'];
+        $blocked = $evidence['eligibility'] ?? null;
+        // The evidence names what still holds the draft: missing months, a window gone stale or loan schedules (QA #1001, #1152).
+        $code = ($blocked['status'] ?? null) === 'ineligible' ? $blocked['code'] : null;
 
         return [...$home, 'draft_signatures' => $signing
             ? $this->outstandingSignatures($this->review($userId, $contextRevision, $businessId, $draft->id)['acceptance']['signers'], $party) : null,
-            'draft_blocked' => ($blocked['status'] ?? null) === 'ineligible' ? $blocked['code'] : null];
+            'draft_blocked' => $code];
     }
 
     /**
@@ -286,7 +318,7 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
         $pending = $this->pendingApplication($business['id']);
         $wait = $pending === null ? $this->repeatWait($business['id']) : null;
         $canCreate = $canCreate && $pending === null && $wait === null;
-        $application = $pending ?? BusinessApplication::query()->where('business_id', $business['id'])
+        $application = $pending ?? BusinessApplication::query()->where('business_id', $business['id'])->where('status', '<>', 'discarded')
             ->whereNotIn('id', BusinessApplicationClosure::query()->select('business_application_id'))->orderByRaw('CASE WHEN status = ? THEN 0 ELSE 1 END', ['draft'])->orderByDesc('id')->first();
 
         return ['business_id' => $business['id'], 'name' => $business['profile']['name'],
@@ -327,6 +359,29 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
                         $this->recordVersion($application, $userId, $partyId, $business['mandate_version']);
 
                         return new OperationResult('APPLICATION_CREATED', ['application' => $this->snapshot($application)], 1);
+                    });
+            });
+    }
+
+    /** @return array<string, mixed> */
+    public function discard(int $userId, int $contextRevision, string $businessId, string $applicationId, int $expectedRevision, string $requestId): array
+    {
+        return $this->authority->handle($userId, $contextRevision, $businessId, 'application.save', null,
+            function (array $business, array $identity) use ($userId, $contextRevision, $businessId, $applicationId, $expectedRevision, $requestId): array {
+                $partyId = $identity['party']['id'] ?? throw new IdentityViolation('IDENTITY_NOT_LINKED');
+                $application = $this->application($businessId, $applicationId);
+
+                return $this->journal->execute('party:'.$partyId, $userId, 'application.discard', $requestId, 'application', $applicationId,
+                    ['identity_context_revision' => $contextRevision, 'expected_revision' => $expectedRevision],
+                    function () use ($userId, $contextRevision, $businessId): void {
+                        $this->authority->handle($userId, $contextRevision, $businessId, 'application.save', null, fn (): bool => true);
+                    },
+                    function () use ($application, $business, $userId, $partyId, $expectedRevision): OperationResult {
+                        $this->drafts->assertEditable($application->status, $application->revision, $expectedRevision);
+                        $application->forceFill(['status' => 'discarded', 'revision' => $expectedRevision + 1])->save();
+                        $this->recordVersion($application, $userId, $partyId, $business['mandate_version']);
+
+                        return new OperationResult('APPLICATION_DISCARDED', ['application' => $this->snapshot($application)], $application->revision);
                     });
             });
     }
@@ -428,9 +483,10 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
                                 || $expectation['evidence_version'] !== $this->evidenceVersion($verification))) {
                                 throw new CommandRejection('QUOTE_STALE', 409, $application->revision);
                             }
-                            if ($draft['target'] === null || $draft['term_months'] === null || ExactFinancialValue::amount($draft['target'])->isLessThan(3000000)) {
+                            $minimum = $this->underwriting->policy()['min_principal'];
+                            if ($draft['target'] === null || $draft['term_months'] === null || ExactFinancialValue::amount($draft['target'])->isLessThan($minimum)) {
                                 throw new CommandRejection('APPLICATION_INPUT_INVALID', 422, $application->revision,
-                                    ['target' => ['Request at least RWF 3,000,000 and select a supported term.']]);
+                                    ['target' => ['Request at least RWF '.number_format($minimum).' and select a supported term.']]);
                             }
                             $now = now('UTC')->toImmutable();
                             $window = $this->observationWindow($verification, $credit, $now);
@@ -827,7 +883,7 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
             $review['quote']['repeat_growth_limit'] = $this->repeatGrowthLimit($application->business_id, null, $quote['principal']['amount']);
         }
         if (is_array($quote)) {
-            $review['quote'] = self::withReturnSplit($review['quote']);
+            $review['quote'] = QuoteReturnSplit::withSplit($review['quote']);
         }
 
         return $review;
@@ -858,9 +914,10 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
      *                             A Business with a note repaid in full raises at most 1.5 times its last one (REP-R05); the key is
      *                             left out otherwise, so a first raise's replay record is unchanged.
      * @param  list<array{id: string, principal: string}>  $commitments
+     * @param  array{target_coverage?: string, min_principal?: int, max_principal?: int, revenue_cap_percent?: int, first_issue_months?: int, repeat_issue_months?: int, rate_strong_bps?: int, rate_stable_bps?: int, rate_distressed_bps?: int, rate_month_step_bps?: int, min_term_months?: int, max_term_months?: int, min_revenue?: int, min_rating?: int}|null  $policy  a kept quote's policy values to size under (an empty list for a quote made before they were kept); null for the values in force
      * @return array<string, mixed>
      */
-    private function calculate(string $businessId, string $requestedPrincipal, int $tenorMonths, ?array $verification, ?array $credit, ?string $acceptedPrincipal, array $window, array $commitments): array
+    private function calculate(string $businessId, string $requestedPrincipal, int $tenorMonths, ?array $verification, ?array $credit, ?string $acceptedPrincipal, array $window, array $commitments, ?array $policy = null): array
     {
         if ($verification === null || ! $verification['current'] || ! $window['fresh']) {
             return ['eligible' => false, 'code' => 'UNDERWRITING_EVIDENCE_REQUIRED'];
@@ -876,7 +933,7 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
             $inputs['last_repaid_principal'] = $repaid[array_key_last($repaid)]['principal'];
         }
         try {
-            return $this->underwriting->evaluate($inputs);
+            return ($policy === null ? $this->underwriting : ApplicationUnderwriting::under($policy))->evaluate($inputs);
         } catch (UnderwritingViolation $failure) {
             throw new CommandRejection($failure->reasonCode, 422, fieldErrors: [
                 $acceptedPrincipal === null ? 'target' : 'accepted_principal' => ['Choose a permitted principal on the RWF 5,000 note grid.'],
@@ -997,7 +1054,7 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
      */
     private function auditApplication(array $work, ?string $applicationId): array
     {
-        $application = BusinessApplication::query()->where('business_id', $work['assignment']['business_id'])
+        $application = BusinessApplication::query()->where('business_id', $work['assignment']['business_id'])->where('status', '<>', 'discarded')
             ->when($applicationId !== null, fn (Builder $query): Builder => $query->whereKey($applicationId))
             ->orderByRaw('CASE WHEN status = ? THEN 0 ELSE 1 END', ['submitted'])->orderByDesc('id')->first();
 
@@ -1063,16 +1120,13 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
         $payload = $quote->payload;
         $result = $payload['result'];
         if (! $result['eligible']) {
-            return ['status' => 'refused', 'code' => $result['code'], 'message' => match ($result['code']) {
-                'RESTRICTION_ACTIVE' => 'A current restriction prevents this offer.',
-                'POLICY_INPUT_REQUIRED' => 'Required credit history is unavailable.',
-                'DSCR_BELOW_CUTOFF' => 'Your verified cash flow does not cover the repayments on this amount. Try a smaller amount or a longer term.',
-                'CAPACITY_BELOW_MINIMUM', 'EXPOSURE_LIMIT' => 'The available borrowing capacity is below the minimum offer.',
-                default => 'Current verified evidence is required before an offer can be calculated.',
-            }];
+            return ['status' => 'refused', 'code' => $result['code'],
+                'message' => self::REFUSAL_MESSAGES[$result['code']] ?? 'Current verified evidence is required before an offer can be calculated.'];
         }
         $offer = $result['capacity']['offer'];
         $instalments = array_values($offer['instalments']);
+        // The rate table the quote was priced under, which the founders may have changed since.
+        $table = FlatReturnPricing::under(self::keptPolicy($result['policy'] ?? []));
         // A repeat raise is also limited to 1.5 times the last note repaid in full (REP-R05), binding or not.
         $growthLimit = $this->repeatGrowthLimit($payload['business_id'], $result['inputs']['last_repaid_principal'] ?? null, $offer['principal']['amount'], true);
 
@@ -1089,51 +1143,23 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
             'reason_codes' => $result['capacity']['reason_codes'],
             'repeat_growth_limit' => $growthLimit,
             'investor_rate_pct' => $result['pricing']['investor_percent'] ?? null,
-            ...self::returnSplit($offer['principal']['amount'], $offer['contractual_return']['amount'], $result['pricing']['investor_percent'] ?? null),
+            ...QuoteReturnSplit::of($offer['principal']['amount'], $offer['contractual_return']['amount'], $result['pricing']['investor_percent'] ?? null,
+                $this->feeVersion()),
             'rate_basis' => ['band' => strtolower($result['scorecard']['band']), 'label' => strtolower($result['pricing']['label'] ?? $result['scorecard']['band']),
-                'floor_pct' => FlatReturnPricing::MINIMUM_RETURN_PERCENT, 'cap_pct' => FlatReturnPricing::MAXIMUM_RETURN_PERCENT,
+                'floor_pct' => $table->minimumPercent(), 'cap_pct' => $table->maximumPercent(),
                 'spread_pct' => $result['pricing']['spread_percent'] ?? null]];
     }
 
     /**
-     * A v4.1 quote signed before the split was shown carries none, so it is derived from the signed principal,
-     * interest and investor rate (QA #1025). Any other quote is returned as it is.
-     *
-     * @param  array<string, mixed>  $quote
-     * @return array<string, mixed>
+     * The fees a raise funded now would be disbursed under, so the payout a quote shows is the one
+     * the business would receive: the founders' platform fee, Audit Partner share, listing and
+     * application fees, or none while staff keep the platform fee switched off for the CMA sandbox.
      */
-    private static function withReturnSplit(array $quote): array
+    private function feeVersion(): string
     {
-        $principal = $quote['principal']['amount'] ?? null;
-        $interest = $quote['interest']['amount'] ?? null;
-        $rate = $quote['investor_rate_pct'] ?? null;
-        if (($quote['status'] ?? null) !== 'ready' || array_key_exists('investor_return', $quote) || ! is_string($rate) || ! is_string($principal) || ! is_string($interest)) {
-            return $quote;
-        }
-
-        return [...$quote, ...self::returnSplit($principal, $interest, $rate)];
-    }
-
-    /**
-     * What the interest the Business pays splits into (BRS v4.1 UW-R05): Investors earn the rate less Rozine's
-     * 2-point spread, and the spread is the rest. And the 2% platform fee deducted from the payout (FEE-R01), so
-     * the Business sees what it receives. A quote priced before v4.1 has no investor rate and was offered under
-     * the fee of its own version, so it carries neither the split nor a fee figure.
-     *
-     * @return array{investor_return: array{currency: 'RWF', amount: string}|null, spread: array{currency: 'RWF', amount: string}|null,
-     *     platform_fee: array{currency: 'RWF', amount: string}|null, payout: array{currency: 'RWF', amount: string}|null}
-     */
-    private static function returnSplit(string $principal, string $interest, ?string $investorPercent): array
-    {
-        if ($investorPercent === null) {
-            return ['investor_return' => null, 'spread' => null, 'platform_fee' => null, 'payout' => null];
-        }
-        $fee = PlatformFee::of($principal)->toArray();
-        $money = fn (string $amount): array => ['currency' => 'RWF', 'amount' => $amount];
-        $investor = ExactFinancialValue::floor(ExactFinancialValue::amount($principal)->toBigRational()->multipliedBy(BigRational::of($investorPercent))->dividedBy(100));
-
-        return ['investor_return' => $money((string) $investor), 'spread' => $money((string) ExactFinancialValue::amount($interest)->minus($investor)),
-            'platform_fee' => $money($fee['fee']), 'payout' => $money($fee['payout'])];
+        return $this->features->enabled(PlatformFeature::PlatformFee)
+            ? PlatformFee::version($this->policies->value('platform_fee'), $this->policies->value('cpa_share'), $this->policies->value('listing_fee'),
+                $this->policies->value('application_fee')) : PlatformFee::WAIVED_VERSION;
     }
 
     /**
@@ -1160,11 +1186,54 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
     /**
      * @param  Verification|null  $verification
      * @param  CreditSnapshot|null  $credit
+     * @param  array{target_coverage?: string, min_principal?: int, max_principal?: int, revenue_cap_percent?: int, first_issue_months?: int, repeat_issue_months?: int, rate_strong_bps?: int, rate_stable_bps?: int, rate_distressed_bps?: int, rate_month_step_bps?: int, min_term_months?: int, max_term_months?: int, min_revenue?: int, min_rating?: int}|null  $keptPolicy  the policy a kept quote was sized under; the one in force when null
      * @return Selection
      */
-    private function observationWindow(?array $verification, ?array $credit, DateTimeImmutable $instant): array
+    private function observationWindow(?array $verification, ?array $credit, DateTimeImmutable $instant, ?array $keptPolicy = null): array
     {
-        return $this->windows->select($verification['payload']['observations'] ?? [], $instant, ($credit['facts']['history']['repeat_eligibility'] ?? null) !== null);
+        $repeat = ($credit['facts']['history']['repeat_eligibility'] ?? null) !== null;
+        $policy = $keptPolicy ?? $this->underwriting->policy();
+        $months = $repeat ? ($policy['repeat_issue_months'] ?? UnderwritingObservationWindow::REPEAT_ISSUE_MONTHS)
+            : ($policy['first_issue_months'] ?? UnderwritingObservationWindow::FIRST_ISSUE_MONTHS);
+
+        return $this->windows->select($verification['payload']['observations'] ?? [], $instant, $repeat, $months);
+    }
+
+    /**
+     * The policy values a kept quote recorded, read back with their types; none for a quote made before
+     * they were recorded.
+     *
+     * @return array{target_coverage?: string, min_principal?: int, max_principal?: int, revenue_cap_percent?: int, first_issue_months?: int, repeat_issue_months?: int, rate_strong_bps?: int, rate_stable_bps?: int, rate_distressed_bps?: int, rate_month_step_bps?: int, min_term_months?: int, max_term_months?: int, min_revenue?: int, min_rating?: int}
+     */
+    private static function keptPolicy(mixed $policy): array
+    {
+        $policy = is_array($policy) ? $policy : [];
+        $kept = [];
+        if (isset($policy['target_coverage']) && is_string($policy['target_coverage'])) {
+            $kept['target_coverage'] = $policy['target_coverage'];
+        }
+        if (isset($policy['min_principal']) && is_int($policy['min_principal'])) {
+            $kept['min_principal'] = $policy['min_principal'];
+        }
+        if (isset($policy['max_principal']) && is_int($policy['max_principal'])) {
+            $kept['max_principal'] = $policy['max_principal'];
+        }
+        if (isset($policy['revenue_cap_percent']) && is_int($policy['revenue_cap_percent'])) {
+            $kept['revenue_cap_percent'] = $policy['revenue_cap_percent'];
+        }
+        if (isset($policy['first_issue_months']) && is_int($policy['first_issue_months'])) {
+            $kept['first_issue_months'] = $policy['first_issue_months'];
+        }
+        if (isset($policy['repeat_issue_months']) && is_int($policy['repeat_issue_months'])) {
+            $kept['repeat_issue_months'] = $policy['repeat_issue_months'];
+        }
+        foreach (['rate_strong_bps', 'rate_stable_bps', 'rate_distressed_bps', 'rate_month_step_bps', 'min_term_months', 'max_term_months', 'min_revenue', 'min_rating'] as $rate) {
+            if (isset($policy[$rate]) && is_int($policy[$rate])) {
+                $kept[$rate] = $policy[$rate];
+            }
+        }
+
+        return $kept;
     }
 
     /**
@@ -1201,7 +1270,8 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
     {
         $history = $this->repeatHistory->forBusiness($businessId);
 
-        return RepeatRaiseWait::judge($history['notes'], $history['failed_raises'], now('Africa/Kigali')->toDateString());
+        return RepeatRaiseWait::judge($history['notes'], $history['failed_raises'], now('Africa/Kigali')->toDateString(),
+            $this->features->enabled(PlatformFeature::FinalMonthRaise), $this->policies->value('max_notes'));
     }
 
     private function assertNoPendingApplication(string $businessId, ?string $exceptApplicationId, int $revision): void
@@ -1213,7 +1283,8 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
 
     private function application(string $businessId, string $applicationId): BusinessApplication
     {
-        return BusinessApplication::query()->where('business_id', $businessId)->whereKey($applicationId)->lockForUpdate()->first()
+        // A discarded draft is history only: no page, command or binding reads it again (QA #1152).
+        return BusinessApplication::query()->where('business_id', $businessId)->whereKey($applicationId)->where('status', '<>', 'discarded')->lockForUpdate()->first()
             ?? throw new CommandRejection('APPLICATION_NOT_FOUND', 404);
     }
 

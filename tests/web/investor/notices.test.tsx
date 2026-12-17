@@ -96,10 +96,10 @@ describe('Notices behind the bell (BRS NTF-R01)', () => {
             'Compliance could not verify your details: The photo of your ID is blurred. Upload a sharper photo.',
         );
         expect(items[3]).toHaveTextContent(
-            'Investment confirmedYour 40 notes in Karongi Freight Ltd are issued: RWF 200,000 invested, RWF 211,400 expected at maturity on 10 Apr 2027.',
+            'Investment confirmedYour commercial paper in Karongi Freight Ltd is issued (40 × minimum investment amount): RWF 200,000 invested, RWF 211,400 expected at maturity on 10 Apr 2027.',
         );
         expect(items[4]).toHaveTextContent(
-            'Raise fundedThe Karongi Freight Ltd raise is fully funded. Your RWF 200,000 for 40 notes is set aside until the funds are sent.',
+            'Raise fundedThe Karongi Freight Ltd raise is fully funded. Your RWF 200,000 (40 × minimum investment amount) is set aside until the funds are sent.',
         );
         expect(items[5]).toHaveTextContent(
             'Monthly report publishedKarongi Freight Ltd published its September 2026 report, verified by Diane Uwase, CPA.',
@@ -158,12 +158,12 @@ describe('Notices behind the bell (BRS NTF-R01)', () => {
         });
 
         expect(item).toHaveTextContent(
-            'Purchase confirmedYou committed RWF 500,000 to Umuganda Supply for 100 notes, at a 15.0% earnings fee. Reference RZC-01K7NQ0C2Y.',
+            'Purchase confirmedYou committed RWF 500,000 to Umuganda Supply (100 × minimum investment amount), at a 15.0% earnings fee. Reference RZC-01K7NQ0C2Y.',
         );
         expect(
             within(panel).getByRole('button', { name: /Rugali/u }),
         ).toHaveTextContent(
-            'You committed RWF 5,000 to Rugali Textiles for 1 note, at a 15.0% earnings fee.',
+            'You committed RWF 5,000 to Rugali Textiles (1 × minimum investment amount), at a 15.0% earnings fee.',
         );
     });
 
@@ -219,12 +219,12 @@ describe('Notices behind the bell (BRS NTF-R01)', () => {
         expect(
             await within(panel).findByRole('button', { name: /Umuganda/u }),
         ).toHaveTextContent(
-            'Automatic commitmentAutomatic investing committed RWF 10,000 to Umuganda Supply (Strong, 6 months, 14.5%) for 2 notes. You can withdraw it within 12 hours.',
+            'Automatic commitmentAutomatic investing committed RWF 10,000 to Umuganda Supply (Strong, 6 months, 14.5%) for 2 × the minimum investment amount. You can withdraw it within 12 hours.',
         );
         expect(
             within(panel).getByRole('button', { name: /Kivu Harvest/u }),
         ).toHaveTextContent(
-            'On standbyKivu Harvest is full. Automatic investing put RWF 15,000 on standby for 3 notes, used only if another investor withdraws. You can cancel it in Automatic investing.',
+            'On standbyKivu Harvest is full. Automatic investing put RWF 15,000 on standby (3 × minimum investment amount), used only if another investor withdraws. You can cancel it in Automatic investing.',
         );
         expect(
             within(panel).getByRole('button', { name: /budget/u }),
@@ -513,10 +513,10 @@ describe('Notices behind the bell (BRS NTF-R01)', () => {
         });
 
         expect(items[0]).toHaveTextContent(
-            'Units boughtYou bought 2 notes of Kivu Harvest Ltd on the market for RWF 9,000.',
+            'Units boughtYou bought 2 × minimum amount of Kivu Harvest Ltd on the market for RWF 9,000.',
         );
         expect(items[1]).toHaveTextContent(
-            'Units soldYour 1 note of Kivu Harvest Ltd sold. RWF 8,820 reached your wallet after the RWF 180 resale fee.',
+            'Units soldYour 1 × minimum amount of Kivu Harvest Ltd sold. RWF 8,820 reached your wallet after the RWF 180 resale fee.',
         );
     });
 
@@ -602,19 +602,19 @@ describe('Notices behind the bell (BRS NTF-R01)', () => {
 
         expect(items.map((item) => item.textContent)).toEqual([
             expect.stringContaining(
-                'Rozine cancelled your listing of 10 notes of Kivu Harvest Ltd. Reason: Price misleads buyers.',
+                'Rozine cancelled your listing of 10 × minimum amount of Kivu Harvest Ltd. Reason: Price misleads buyers.',
             ),
             expect.stringContaining(
-                'Resale of Kivu Harvest Ltd is halted, so your listing of 1 note was cancelled. Reason: Business under review.',
+                'Resale of Kivu Harvest Ltd is halted, so your listing of 1 × minimum amount was cancelled. Reason: Business under review.',
             ),
             expect.stringContaining(
-                'Resale of Kivu Harvest Ltd is halted, so your reservation of 2 notes ended. Its cash is back in your wallet. Reason: Business under review.',
+                'Resale of Kivu Harvest Ltd is halted, so your reservation of 2 × minimum amount ended. Its cash is back in your wallet. Reason: Business under review.',
             ),
             expect.stringContaining(
-                'The resale market is halted, so your listing of 3 notes of Kivu Harvest Ltd was cancelled. Reason: Market review.',
+                'The resale market is halted, so your listing of 3 × minimum amount of Kivu Harvest Ltd was cancelled. Reason: Market review.',
             ),
             expect.stringContaining(
-                'The resale market is halted, so your reservation of 1 note of Kivu Harvest Ltd ended. Its cash is back in your wallet. Reason: Market review.',
+                'The resale market is halted, so your reservation of 1 × minimum amount of Kivu Harvest Ltd ended. Its cash is back in your wallet. Reason: Market review.',
             ),
             expect.stringContaining(
                 'The resale market has reopened. Reason: Review closed.',
@@ -667,6 +667,35 @@ describe('Notices behind the bell (BRS NTF-R01)', () => {
         );
         expect(items[1]).toHaveTextContent(
             "Withdrawal returnedThe payout of RWF 50,000 to Bank of Kigali ···· 4417 didn't go through. It's back in your wallet.",
+        );
+    });
+    it('words a failed deposit with what to do next (QA #1057)', async () => {
+        const user = userEvent.setup();
+        const inbox = notices();
+        const [first] = inbox.notices;
+
+        inbox.notices = [
+            {
+                ...first,
+                id: 'failed',
+                kind: 'wallet.deposit_failed',
+                facts: { amount: '30000', currency: 'RWF' },
+            },
+        ] as InvestorNotices['notices'];
+        render(<InvestorDeals {...deals()} />);
+        const panel = await openBell(user);
+
+        inertia.queue.push(answers({ data: inbox }));
+        await user.click(
+            screen.getByRole('button', { name: 'Notifications, 2 unread' }),
+        );
+
+        const item = await within(panel).findByRole('button', {
+            name: /Deposit didn't go through/u,
+        });
+
+        expect(item).toHaveTextContent(
+            "Deposit didn't go throughYour deposit of RWF 30,000 didn't go through, so nothing was credited and nothing was taken. Try again, or use another method. If it keeps failing, contact support@rozine.rw.",
         );
     });
     it('words a funds-sent notice with the platform fee taken, and one sent before the fee without it', async () => {

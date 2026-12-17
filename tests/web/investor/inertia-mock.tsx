@@ -231,6 +231,7 @@ export const router = {
 
 export function useForm<T extends Payload>(initial: T) {
     const [data, setState] = useState(initial);
+    const [, redraw] = useState(0);
     const transform = useRef<Transform>((value) => value);
 
     return {
@@ -238,6 +239,14 @@ export function useForm<T extends Payload>(initial: T) {
         setData: (key: keyof T, value: unknown) =>
             setState((current) => ({ ...current, [key]: value })),
         errors: inertia.errors,
+        clearErrors: (...keys: string[]) => {
+            inertia.errors = Object.fromEntries(
+                Object.entries(inertia.errors).filter(
+                    ([key]) => keys.length > 0 && !keys.includes(key),
+                ),
+            );
+            redraw((count) => count + 1);
+        },
         processing: inertia.processing,
         transform: (fn: Transform) => {
             transform.current = fn;

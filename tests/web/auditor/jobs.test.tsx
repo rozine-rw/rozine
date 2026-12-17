@@ -47,7 +47,7 @@ describe('Auditor Jobs', () => {
         ).toBeInTheDocument();
         expect(
             screen.getByText(
-                "Open field checks in the districts you accept. First to accept locks the file. Each flash audit is due 24 hours after it's sent out.",
+                "Open audits in the districts you accept. First to accept locks the file. A Flash audit is due 24 hours after it's sent out.",
             ),
         ).toBeInTheDocument();
         const coverage = screen.getByRole('region', {
@@ -1275,6 +1275,27 @@ describe('Auditor Jobs, paged', () => {
         expect(screen.queryByLabelText(/open offers/u)).not.toBeInTheDocument();
         expect(
             screen.getByText('3 districts · 2 on this page'),
+        ).toBeInTheDocument();
+    });
+
+    it('names a statement review as such, with no visit sentence (QA #1001)', () => {
+        const base = props(liveMinimalFixture);
+        const monthly = base.eligible.find((job) => job.kind === 'monthly')!;
+        monthly.purpose = 'statement_review';
+        monthly.requested = null;
+        monthly.dscr = null;
+        monthly.term_months = null;
+        render(<AuditorJobs {...base} />);
+
+        const card = screen.getByRole('article', { name: monthly.business });
+        expect(within(card).getByText('Statement review')).toBeInTheDocument();
+        expect(
+            within(card).queryByText('Monthly visit'),
+        ).not.toBeInTheDocument();
+        expect(
+            within(card).getByText(
+                "Check the business's statements against its records. There is no site visit.",
+            ),
         ).toBeInTheDocument();
     });
 

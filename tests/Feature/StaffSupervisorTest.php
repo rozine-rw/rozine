@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 use App\Domain\Identity\IdentityViolation;
 use App\Domain\Identity\StaffPermission;
+use App\Models\ExceptionAction;
+use App\Models\InvestorAccountRestriction;
 use App\Models\StaffAccount;
 use App\Models\User;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
+use Tests\Support\InvestorWalletFixture;
 use Tests\Support\StaffFixture;
 
 /*
@@ -61,6 +64,23 @@ it('is refused when it tries to act', function (): void {
 
     $this->actingAs($seat)->post(route('staff.staff.grant'), ['request_id' => (string) Str::uuid(), 'email' => $person->email, 'role' => 'analyst',
         'reason' => 'Trying to add an operator.'])->assertForbidden();
+});
+
+it('reads exceptions but is never offered, given or allowed to work one', function (): void {
+    $seat = supervisor();
+    $treasury = User::factory()->withTwoFactor()->create(['name' => 'Eric Nshuti']);
+    StaffFixture::provision($treasury, ['treasury'], 'Exceptions assignment.');
+    InvestorWalletFixture::policy(maximum: null);
+    $hold = InvestorAccountRestriction::factory()->create(['party_id' => InvestorWalletFixture::ready()['party']->id, 'effective_at' => now()->subDay()]);
+
+    $this->actingAs($seat)->get(route('staff.exceptions.index'))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('exceptions.0.id', $hold->id)->where('exceptions.0.actions', null));
+    $this->actingAs($treasury)->get(route('staff.exceptions.index'))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('exceptions.0.actions.assign.owners', [['id' => $treasury->id, 'name' => 'Eric Nshuti']]));
+    $this->actingAs($seat)->from('/admin/exceptions')->post(route('staff.exceptions.assign', ['kind' => 'halt', 'subject' => $hold->id]),
+        ['request_id' => (string) Str::uuid(), 'owner' => $treasury->id])
+        ->assertSessionHasErrors(['owner' => 'The CMA supervisor seat reads exceptions but never works them.']);
+    expect(ExceptionAction::query()->count())->toBe(0);
 });
 
 it('can be granted by a Super-admin as an operator’s one role', function (): void {

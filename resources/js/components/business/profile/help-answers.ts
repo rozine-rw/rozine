@@ -2,7 +2,7 @@ import type { HelpGroup } from '@/components/rozine/help-center';
 
 /**
  * The Business support center's answers, in the design's groups (Business `faqData`). Each
- * answer restates a BRS v4.1 rule: 13% to 16% for the whole term, the 2% platform fee, the
+ * answer restates a BRS v4.1 rule: 11% to 14% for the whole term (no spread since 14 Dec 2026), the 2% platform fee, the
  * 1.5 coverage counter-offer, the 12-hour cooling-off and the repeat-raise timing.
  */
 export const HELP_GROUPS: readonly HelpGroup[] = [
@@ -54,10 +54,6 @@ export const HELP_GROUPS: readonly HelpGroup[] = [
                 a: 'business.help.raise.time.a',
             },
             {
-                q: 'business.help.raise.unfunded.q',
-                a: 'business.help.raise.unfunded.a',
-            },
-            {
                 q: 'business.help.raise.schedule.q',
                 a: 'business.help.raise.schedule.a',
             },
@@ -73,9 +69,24 @@ export const HELP_GROUPS: readonly HelpGroup[] = [
                 q: 'business.help.repay.early.q',
                 a: 'business.help.repay.early.a',
             },
+        ],
+    },
+    {
+        key: 'problems',
+        icon: '🧭',
+        heading: 'business.help.group.problems',
+        questions: [
+            {
+                q: 'business.help.raise.unfunded.q',
+                a: 'business.help.raise.unfunded.a',
+            },
             {
                 q: 'business.help.repay.late.q',
                 a: 'business.help.repay.late.a',
+            },
+            {
+                q: 'business.help.account.complain.q',
+                a: 'business.help.account.complain.a',
             },
         ],
     },
@@ -134,13 +145,9 @@ export const HELP_GROUPS: readonly HelpGroup[] = [
                 q: 'business.help.account.team.q',
                 a: 'business.help.account.team.a',
             },
-            {
-                q: 'business.help.account.complain.q',
-                a: 'business.help.account.complain.a',
-            },
         ],
     },
 ];
 
-/** When the answers were last checked against the BRS (v2.0). */
-export const HELP_UPDATED = '2026-12-04T12:00:00+02:00';
+/** When the answers were last checked against the BRS (v4.2) and the CMA's 13 December feedback. */
+export const HELP_UPDATED = '2026-12-14T12:00:00+02:00';

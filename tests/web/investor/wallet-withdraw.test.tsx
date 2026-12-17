@@ -446,6 +446,19 @@ describe('Wallet withdrawals (LED-R04)', () => {
         expect(sheet).not.toHaveTextContent('Payout receipt');
     });
 
+    it('tells the investor what to do next when a withdrawal comes back (QA #1057)', () => {
+        const props = wallet(pendingFixture);
+
+        props.withdrawals[0].state = 'failed';
+        render(<InvestorWallet {...props} />);
+
+        expect(
+            screen.getByText(
+                "The provider couldn't pay it out, so it's back in your available balance. Check your payout account and try again, or contact support@rozine.rw.",
+            ),
+        ).toBeInTheDocument();
+    });
+
     it('reads an unsettled withdrawal as held until the provider confirms', () => {
         const props = wallet(pendingFixture);
 

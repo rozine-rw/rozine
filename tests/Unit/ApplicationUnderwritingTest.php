@@ -24,11 +24,11 @@ it('composes a deterministic exact-money replay record from the verified baselin
         ->and($result['inputs'])->toBe($inputs)
         ->and($result['cash_flow']['cfads'])->toBe(['numerator' => '3000000', 'denominator' => '1'])
         ->and($result['scorecard']['rating'])->toBe('4.6')
-        ->and($result['pricing']['percent'])->toBe('14.5')->and($result['pricing']['investor_percent'])->toBe('12.5')->and($result['pricing']['label'])->toBe('Strong')
-        ->and($result['capacity']['offer']['principal'])->toBe(['currency' => 'RWF', 'amount' => '10480000'])
-        ->and($result['capacity']['offer']['contractual_return']['amount'])->toBe('1519600')
-        ->and($result['capacity']['offer']['total']['amount'])->toBe('11999600')
-        ->and($result['capacity']['offer']['units'])->toBe('2096')
+        ->and($result['pricing']['percent'])->toBe('12.5')->and($result['pricing']['investor_percent'])->toBe('12.5')->and($result['pricing']['label'])->toBe('Strong')
+        ->and($result['capacity']['offer']['principal'])->toBe(['currency' => 'RWF', 'amount' => '10665000'])
+        ->and($result['capacity']['offer']['contractual_return']['amount'])->toBe('1333125')
+        ->and($result['capacity']['offer']['total']['amount'])->toBe('11998125')
+        ->and($result['capacity']['offer']['units'])->toBe('2133')
         ->and($result['maximum_capacity'])->toBe($result['capacity'])
         ->and(applicationCalculator()->evaluate($result['inputs']))->toBe($result)
         ->and(json_decode(json_encode($result, JSON_THROW_ON_ERROR), true, flags: JSON_THROW_ON_ERROR))->toBe($result);
@@ -38,10 +38,10 @@ it('retains the maximum offer while recalculating a lower accepted principal', f
     $inputs = [...UnderwritingEvidenceFixture::application(), 'accepted_principal' => '5000000'];
     $result = applicationCalculator()->evaluate($inputs);
     expect($result['capacity']['offer']['principal']['amount'])->toBe('5000000')
-        ->and($result['maximum_capacity']['offer']['principal']['amount'])->toBe('10480000')
-        ->and($result['capacity']['offer']['contractual_return']['amount'])->toBe('725000')
+        ->and($result['maximum_capacity']['offer']['principal']['amount'])->toBe('10665000')
+        ->and($result['capacity']['offer']['contractual_return']['amount'])->toBe('625000')
         ->and($result['capacity']['offer']['instalments'])->toHaveCount(6)
-        ->and($result['capacity']['offer']['instalments'][5]['amount'])->toBe('954165')
+        ->and($result['capacity']['offer']['instalments'][5]['amount'])->toBe('937500')
         ->and($result['inputs']['requested_principal'])->toBe('12000000');
 });
 
@@ -49,7 +49,7 @@ it('counter-offers a request below 1.50 coverage and lets the business accept le
     $result = applicationCalculator()->evaluate([...UnderwritingEvidenceFixture::application(), 'requested_principal' => '20000000', 'accepted_principal' => '3000000']);
     expect($result['eligible'])->toBeTrue()->and($result['code'])->toBe('UNDERWRITING_ELIGIBLE')
         ->and($result['capacity']['offer']['principal']['amount'])->toBe('3000000')
-        ->and($result['maximum_capacity']['offer']['principal']['amount'])->toBe('10480000')
+        ->and($result['maximum_capacity']['offer']['principal']['amount'])->toBe('10665000')
         ->and($result['maximum_capacity']['reason_codes'])->toContain('DSCR_SCALED');
 });
 
@@ -119,3 +119,25 @@ it('rejects invalid original or accepted monetary terms', function (string $fiel
     ['accepted_principal', '5000001', 'INVALID_ACCEPTED_PRINCIPAL'],
     ['accepted_principal', '12000000', 'INVALID_ACCEPTED_PRINCIPAL'],
 ]);
+
+it('keeps the policy values a quote was sized under, and sizes again under them after the founders change them (Erastus, 14 Dec 2026)', function (): void {
+    $inputs = UnderwritingEvidenceFixture::application();
+    $result = applicationCalculator()->evaluate($inputs);
+    $stricter = ApplicationUnderwriting::under(['target_coverage' => '200/100', 'min_principal' => 3000000, 'max_principal' => 100000000, 'revenue_cap_percent' => 35]);
+
+    expect($result['policy'])->toBe(['target_coverage' => LoanCapacity::TARGET_COVERAGE, 'min_principal' => LoanCapacity::MINIMUM_PRINCIPAL,
+        'max_principal' => LoanCapacity::MAXIMUM_PRINCIPAL, 'revenue_cap_percent' => 35, 'first_issue_months' => 36, 'repeat_issue_months' => 12,
+        'rate_strong_bps' => 1100, 'rate_stable_bps' => 1150, 'rate_distressed_bps' => 1250, 'rate_month_step_bps' => 50,
+        'min_term_months' => 3, 'max_term_months' => 6, 'min_revenue' => 0, 'min_rating' => 0])
+        // A quote made before the values were kept was sized under the BRS values, which `under([])` restores.
+        ->and(ApplicationUnderwriting::under([])->evaluate($inputs))->toBe($result)
+        ->and(ApplicationUnderwriting::under($result['policy'])->evaluate($inputs))->toBe($result)
+        ->and($stricter->evaluate($inputs)['policy']['target_coverage'])->toBe('200/100')
+        ->and((int) $stricter->evaluate($inputs)['maximum_capacity']['offer']['principal']['amount'])->toBeLessThan(10480000)
+        ->and(ApplicationUnderwriting::under(['min_principal' => 11000000])->evaluate($inputs)['code'])->toBe('CAPACITY_BELOW_MINIMUM')
+        ->and(fn () => ApplicationUnderwriting::under(['min_principal' => 13000000])->evaluate($inputs))->toThrow(UnderwritingViolation::class, 'INVALID_LOAN_TERMS')
+        // A first issue sized under a 24-month window needs exactly 24 verified months, so 36 no longer fit.
+        ->and(ApplicationUnderwriting::under(['first_issue_months' => 24])->evaluate($inputs)['code'])->toBe('UNDERWRITING_EVIDENCE_REQUIRED')
+        ->and(ApplicationUnderwriting::under(['first_issue_months' => 24])->evaluate([...$inputs, 'months' => array_slice($inputs['months'], -24)])['code'])
+        ->not->toBe('UNDERWRITING_EVIDENCE_REQUIRED');
+});

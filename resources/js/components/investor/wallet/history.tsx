@@ -211,6 +211,14 @@ export function DepositIntents({
                                         )}
                                     </span>
                                 </span>
+                                {/* A failed deposit says what to do next (QA #1057). */}
+                                {deposit.state === 'failed' && (
+                                    <span className="mt-0.5 block text-[11px] leading-[1.45] text-rz-secondary">
+                                        {t(
+                                            'investor.wallet.c3.intent.failed_next',
+                                        )}
+                                    </span>
+                                )}
                             </span>
                             <span className="text-[12.5px] font-semibold whitespace-nowrap text-rz-secondary">
                                 {formatRwf(deposit.amount)}
@@ -278,6 +286,14 @@ export function WithdrawalList({
                                         )}
                                     </span>
                                 </span>
+                                {/* A returned withdrawal says what to do next (QA #1057). */}
+                                {withdrawal.state === 'failed' && (
+                                    <span className="mt-0.5 block text-[11px] leading-[1.45] text-rz-secondary">
+                                        {t(
+                                            'investor.wallet.c3.withdrawal.failed_next',
+                                        )}
+                                    </span>
+                                )}
                             </span>
                             <span className="text-[12.5px] font-semibold whitespace-nowrap text-rz-slate">
                                 {formatRwf(withdrawal.amount)}

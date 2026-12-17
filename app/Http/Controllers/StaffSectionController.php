@@ -7,12 +7,14 @@ namespace App\Http\Controllers;
 use App\Application\Auditor\Contracts\PartnerPay;
 use App\Application\Business\BrowseBusinessDirectory;
 use App\Application\Identity\GetStaffAccess;
+use App\Application\Identity\PublishLegalTexts;
 use App\Application\Operations\BrowseLedger;
 use App\Application\Operations\ChangePlatformPolicies;
 use App\Application\Operations\EngineSettings;
 use App\Application\Operations\PausePlatform;
 use App\Application\Operations\PlatformPolicies;
 use App\Application\Operations\ReadSandboxUsage;
+use App\Application\Operations\SwitchPlatformFeatures;
 use App\Application\Secondary\Contracts\SecondaryOversight;
 use App\Http\Resources\StaffNavigationResource;
 use App\Http\Resources\StaffViewerResource;
@@ -69,7 +71,8 @@ class StaffSectionController extends Controller
      * sent to that queue, and whoever may read message history to Messaging & Automations.
      */
     public function show(Request $request, GetStaffAccess $access, BrowseLedger $ledger, BrowseBusinessDirectory $businesses, ReadSandboxUsage $sandbox,
-        ChangePlatformPolicies $policies, SecondaryOversight $oversight, PartnerPay $pay, PausePlatform $pauses, string $section): Response|RedirectResponse
+        ChangePlatformPolicies $policies, SecondaryOversight $oversight, PartnerPay $pay, PausePlatform $pauses,
+        SwitchPlatformFeatures $features, PublishLegalTexts $legal, string $section): Response|RedirectResponse
     {
         $staff = $access->handle((int) $request->user()?->getAuthIdentifier(), true);
         /** @var list<string> $roles */
@@ -112,10 +115,15 @@ class StaffSectionController extends Controller
             ...($section === 'policies' ? ['policy_changes' => self::changes($policies->board((int) $request->user()?->getAuthIdentifier()))] : []),
             ...($section === 'app-control' ? ['sandbox' => $sandbox->handle((int) $request->user()?->getAuthIdentifier()), 'apps' => self::APPS, 'content' => $content] : []),
             ...($section === 'app-control' && in_array('platform.pause', $permissions, true)
-                ? ['platform_pauses' => self::pauses($pauses->board((int) $request->user()?->getAuthIdentifier()))] : []),
+                ? ['platform_pauses' => self::pauses($pauses->board((int) $request->user()?->getAuthIdentifier())),
+                    'platform_features' => [...$features->board((int) $request->user()?->getAuthIdentifier()),
+                        'action' => ['url' => route('staff.platform.feature', [], false), 'method' => 'post']]] : []),
+            ...($section === 'app-control' && in_array('consent.documents.record', $permissions, true)
+                ? ['legal_texts' => ['texts' => self::legalTexts($legal->board(), in_array('legal.texts.edit', $permissions, true)),
+                    'action' => ['url' => route('staff.legal-texts.publish', [], false), 'method' => 'post']]] : []),
             'engine' => match (true) {
                 ! $underwriter => [],
-                $section === 'engines' => EngineSettings::engines(),
+                $section === 'engines' => EngineSettings::engines($policies->values()),
                 $section === 'ratings' => EngineSettings::scorecard(),
                 default => [],
             }]);
@@ -150,6 +158,20 @@ class StaffSectionController extends Controller
                 'halt' => in_array(null, $halted, true) || in_array($note['note_id'], $halted, true) ? null : $route('staff.secondary.halt')], $overview['notes']),
             'trades' => $overview['trades'], 'trade_count' => $overview['trade_count'], 'fees_collected' => $overview['fees_collected'],
             'activity' => $overview['activity']];
+    }
+
+    /**
+     * App Control's legal text sets, each text with the route a Super-admin saves an edit to
+     * (`legal.texts.edit`, 16 Dec 2026); null for everyone else, who reads the texts only.
+     *
+     * @param  list<array{documents: list<array{key: string}>}&array<string, mixed>>  $board
+     * @return list<array<string, mixed>>
+     */
+    private static function legalTexts(array $board, bool $editable): array
+    {
+        return array_map(fn (array $row): array => [...$row, 'documents' => array_map(fn (array $document): array => [...$document,
+            'edit' => $editable ? ['url' => route('staff.legal-texts.edit', ['text' => $document['key']], false), 'method' => 'post'] : null],
+            $row['documents'])], $board);
     }
 
     /**

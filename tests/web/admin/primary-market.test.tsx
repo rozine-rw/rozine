@@ -403,6 +403,12 @@ describe('Automatic investing adoption', () => {
         ).toBeInTheDocument();
         expect(within(panel).getAllByTestId('adoption-bar')).toHaveLength(3);
         expect(within(panel).getByText('—')).toBeInTheDocument();
+        expect(
+            within(panel).getByText(
+                '— fewer than 10 investors then, so hidden.',
+            ),
+        ).toBeInTheDocument();
+        expect(within(panel).getByText('Dec (to date)')).toBeInTheDocument();
 
         fireEvent.click(within(panel).getByRole('tab', { name: 'Retail' }));
         expect(
@@ -425,6 +431,34 @@ describe('Automatic investing adoption', () => {
         expect(
             within(panel).getByText(
                 'Fewer than 10 investors in this group, so its figures are hidden.',
+            ),
+        ).toBeInTheDocument();
+    });
+
+    it('shows an empty state instead of blank bars when no one has it on (QA #957)', () => {
+        render(
+            <AdminPrimaryMarket
+                {...props({
+                    adoption: adoption({
+                        weekly: [
+                            { at: '2026-11-28T08:00:00+02:00', on_pct: '0' },
+                            { at: '2026-12-05T08:00:00+02:00', on_pct: null },
+                        ],
+                        monthly: [
+                            { at: '2026-12-05T08:00:00+02:00', on_pct: null },
+                        ],
+                    }),
+                })}
+            />,
+        );
+
+        expect(screen.queryByTestId('adoption-bar')).not.toBeInTheDocument();
+        expect(
+            screen.getByText('No one has turned it on yet.'),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText(
+                'Fewer than 10 investors so far, so there is no trend to show yet.',
             ),
         ).toBeInTheDocument();
     });

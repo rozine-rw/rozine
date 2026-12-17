@@ -299,3 +299,15 @@ it('refuses a withdrawal from an API token without the command ability', functio
         'amount' => ['currency' => 'RWF', 'amount' => '1000'], 'method_id' => $fixture['method']->id])->assertForbidden();
     expect($this->getJson(route('api.v1.investor.wallet'))->assertOk()->json('data.allowed_actions'))->toBe([]);
 });
+
+it('holds an account to the founders\' daily cap across its withdrawals, and each withdrawal keeps the cap it was checked against (LED-R04)', function (): void {
+    DB::table('policy_settings')->upsert([['key' => 'withdrawal_daily_cap', 'value' => 150000, 'revision' => 2, 'updated_at' => now()]], ['key'], ['value', 'revision']);
+    $fixture = InvestorWalletFixture::funded('500000');
+    $first = InvestorWalletFixture::withdraw($fixture, '100000');
+    withdrawalCommits();
+
+    expect($first['status'])->toBe('completed')
+        ->and(WalletWithdrawal::query()->whereKey((string) $first['data']['withdrawal_id'])->sole()->payload['daily_cap'])->toBe('150000')
+        ->and(InvestorWalletFixture::withdraw($fixture, '60000')['field_errors'])->toBe(['amount' => ['You can withdraw at most RWF 150,000 a day.']])
+        ->and(InvestorWalletFixture::withdraw($fixture, '50000')['status'])->toBe('completed');
+});

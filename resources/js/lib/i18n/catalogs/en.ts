@@ -23,8 +23,11 @@ const en = {
     'legal.consent.terms_before': 'I have read and agree to the',
     'legal.consent.privacy_before': 'I have read and accept the',
     'legal.consent.disclaimers_before': 'I have read and understand the',
+    'legal.consent.terms_title': 'Terms and Conditions',
+    'legal.consent.privacy_title': 'Privacy Notice',
+    'legal.consent.disclaimers_title': 'Disclaimers',
     'legal.risk_warning':
-        'Investing carries risk, including loss of capital. Returns are not guaranteed.',
+        'Investing carries risk, including loss of capital. Returns are not guaranteed, and Rozine does not guarantee repayment.',
     'legal.risk_warning_link': 'Read the disclaimers',
     'suite.sign_out': 'Sign out',
     'site.app_entry.label': 'Rozine apps',
@@ -1044,7 +1047,13 @@ const en = {
     'business.academy.sending': 'Sending…',
     'business.academy.result.passed': 'Passed with {score} of {total}.',
     'business.academy.result.waiting':
-        'Not passed: {score} of {total}. The test reopens on {date} with new questions.',
+        'Not passed: {score} of {total}. The test reopens on {date} CAT with new questions.',
+    'business.academy.missed.title': {
+        one: 'You missed {count} question. Revise it before your next try:',
+        other: 'You missed {count} questions. Revise them before your next try:',
+    },
+    'business.academy.missed.help':
+        'The answers are in the cards below. The next test draws its questions again.',
     'business.academy.result.open':
         'Not passed: {score} of {total}. Your next test is ready below.',
     'business.academy.note.passed':
@@ -1072,7 +1081,7 @@ const en = {
     'business.readiness.milestones.condition.ready_12_months':
         'Ready for 12 months in a row',
     'business.readiness.milestones.condition.notes_on_time':
-        '3 or more Rozine notes, every instalment collected on its due day',
+        '3 or more Rozine commercial papers, every instalment collected on its due day',
     'business.readiness.milestones.condition.audited_statements':
         'Audited annual statements uploaded',
     'business.readiness.milestones.condition.limited_company':
@@ -1145,7 +1154,7 @@ const en = {
         'At least one independent director, a governance code and a related-party register.',
     'business.market.title': 'Market Overview',
     'business.market.subtitle':
-        'How your notes are performing on the secondary market.',
+        'How your commercial papers are performing on the secondary market.',
     'business.market.tile.demand': 'DEMAND',
     'business.market.tile.price': 'AVG SECONDARY PRICE',
     'business.market.tile.volume': 'VOLUME (7D)',
@@ -1158,10 +1167,11 @@ const en = {
     'business.market.chart_empty': 'No secondary trades yet.',
     'business.market.high': 'PERIOD HIGH',
     'business.market.low': 'PERIOD LOW',
-    'business.market.notes': 'Your notes on the market',
-    'business.market.notes_empty_title': 'None of your notes trade yet',
+    'business.market.notes': 'Your commercial papers on the market',
+    'business.market.notes_empty_title':
+        'None of your commercial papers trade yet',
     'business.market.notes_empty_body':
-        'Notes investors resell before maturity will show here with their price.',
+        'Commercial papers investors resell before maturity will show here with their price.',
     'business.home.head_title': 'Home',
     'business.home.wallet_balance': 'Wallet balance',
     'business.home.deposit': 'Deposit',
@@ -1169,11 +1179,11 @@ const en = {
     'business.home.notifications': 'Notifications',
     'business.home.notifications_unread': 'Notifications, {count} unread',
     'business.home.company_code': 'RDB {code}',
-    'business.home.rozine_rating': 'Rozine rating',
+    'business.home.rozine_rating': 'Rozine internal score',
     'business.rating.pending': 'Pending audit',
     'business.rating.pending_hint': 'Rated after your first audited month',
     'business.rating.pending_next':
-        "Your rating appears once your first monthly report is audited. We'll tell you when your audit opens, so you can get the month's records ready.",
+        "Your internal score appears once your first monthly report is audited. We'll tell you when your audit opens, so you can get the month's records ready.",
     'business.rating.band.strong': 'Strong',
     'business.rating.band.stable': 'Stable',
     'business.rating.band.weak': 'Weak',
@@ -1242,6 +1252,10 @@ const en = {
         'Your statements must be verified by an Audit Partner before you can continue.',
     'business.today.blocked.sub.VERIFIED_HISTORY_INSUFFICIENT':
         'More verified months of statements are needed before you can continue.',
+    'business.today.blocked.sub.STATEMENTS_OUT_OF_DATE':
+        'Your newest verified statements are more than 45 days old. Upload last month’s statements to continue.',
+    'business.today.blocked.sub.OBLIGATION_EVIDENCE_REQUIRED':
+        'Rozine is checking your existing loans’ repayment schedule. Nothing is needed from you yet.',
     'business.today.blocked.sub.POLICY_INPUT_REQUIRED':
         'Rozine needs to check your credit history and existing loans first. Nothing is needed from you.',
     'business.today.blocked.sub.RESTRICTION_ACTIVE':
@@ -1254,7 +1268,7 @@ const en = {
         "No repayments or actions due. We'll let you know the moment something needs you.",
     'business.capital.title': 'Your capital',
     'business.capital.subtitle':
-        'Your all-time track record, across every note.',
+        'Your all-time track record, across every commercial paper.',
     'business.capital.active_notes': '{count} active',
     'business.capital.active_and_repaying':
         '{active} active · {repaying} repaying',
@@ -1263,18 +1277,18 @@ const en = {
     'business.capital.close': 'Close',
     'business.capital.raised.label': 'Raised',
     'business.capital.raised.about':
-        'Total capital you’ve raised from investors across every note you’ve ever issued on Rozine.',
+        'Total capital you’ve raised from investors across every commercial paper you’ve ever issued on Rozine.',
     'business.capital.investors.label': 'Investors',
     'business.capital.investors.about':
-        'Unique investors backing your notes. Anyone who invested in more than one of your notes is counted once.',
+        'Unique investors backing your commercial papers. Anyone who invested in more than one of your commercial papers is counted once.',
     'business.capital.repaid.label': 'Repaid',
     'business.capital.repaid.about':
-        'Principal and returns you’ve repaid to investors across all your notes to date.',
+        'Principal and returns you’ve repaid to investors across all your commercial papers to date.',
     'business.capital.on_time.label': 'On-time',
     'business.capital.on_time.about':
         'Share of your scheduled repayments made on or before their due date, all-time.',
-    'business.note.title': 'Your notes',
-    'business.note.filter_label': 'Filter notes by status',
+    'business.note.title': 'Your commercial papers',
+    'business.note.filter_label': 'Filter commercial papers by status',
     'business.note.filter.draft': 'Draft',
     'business.note.filter.active': 'Active',
     'business.note.filter.repaying': 'Repaying',
@@ -1289,7 +1303,7 @@ const en = {
     'business.note.funded': 'funded',
     'business.note.investors': '{count} investors',
     'business.note.continue_application': 'Continue application',
-    'business.note.empty.title': 'No notes with this status',
+    'business.note.empty.title': 'No commercial papers with this status',
     'business.note.empty.body': 'Start a raise to fund your business.',
     'business.grow.title': 'Grow',
     'business.grow.subtitle': "Raise more when you're ready.",
@@ -1342,7 +1356,8 @@ const en = {
     'business.apply.raise.title': 'Your raise',
     'business.apply.raise.subtitle': 'Set your terms and pitch to investors.',
     'business.apply.raise.fundraise': '1 · Fundraise',
-    'business.apply.raise.note_title': 'Note title · what this raise is for',
+    'business.apply.raise.note_title':
+        'Commercial paper title · what this raise is for',
     'business.apply.raise.note_title_placeholder':
         'e.g. Cold-Chain Hub, Fleet Expansion…',
     'business.apply.raise.note_title_help':
@@ -1355,20 +1370,23 @@ const en = {
     'business.apply.raise.rate_how': 'How your rate is set',
     'business.apply.raise.rate_one_charge':
         'One flat charge on what you borrow. The only deduction is the 2% platform fee, taken from your raise when it is paid out — there is no origination fee or levy on top.',
-    'business.apply.raise.rate_yours': 'Your rating',
+    'business.apply.raise.rate_yours': 'Your internal score',
     'business.apply.raise.rate_rated': 'Rated {band}',
-    'business.apply.raise.rate_best': 'Strongest rating, 3 months',
+    'business.apply.raise.rate_best': 'Strongest score, 3 months',
     'business.apply.raise.rate_best_detail': 'Best rate on Rozine',
     'business.apply.raise.rate_term_detail':
         'Investors earn {rate}%, your rate less the 2-point spread',
+    'business.apply.raise.rate_term_detail_same':
+        'Investors earn the same {rate}%',
     'business.apply.raise.rate_cap': 'Never above {cap}%',
     'business.apply.raise.quote_pending':
         'Enter a target and a term to see your quote.',
-    'business.apply.raise.notes': 'Notes',
-    'business.apply.raise.notes_info': 'About Rozine notes',
-    'business.apply.raise.note_unit': 'A Rozine note is {price}.',
+    'business.apply.raise.notes': 'Commercial papers',
+    'business.apply.raise.notes_info': 'About Rozine commercial papers',
+    'business.apply.raise.note_unit':
+        'The minimum investment amount is {price}.',
     'business.apply.raise.term_label': 'Term · months to repay',
-    'business.apply.raise.term_any': '· any 3–6',
+    'business.apply.raise.term_any': '· any {min}–{max}',
     'business.apply.raise.amount_raised': 'Amount raised',
     'business.apply.raise.fee_at_payout':
         'A 2% platform fee is deducted when this is paid out to you. You repay the full amount raised.',
@@ -1431,7 +1449,7 @@ const en = {
     'business.apply.review.application_fee_when':
         'One-time, charged when approved.',
     'business.apply.review.fee_note':
-        'Charged once your note is approved, before it goes live. When your raise is paid out, a 2% platform fee is deducted from it; you repay the full amount raised.',
+        'Charged once your commercial paper is approved, before it goes live. When your raise is paid out, a 2% platform fee is deducted from it; you repay the full amount raised.',
     'business.apply.review.binding':
         'Your signature legally binds the business to the disclosed obligations. Your application ID is issued on submission.',
     'business.apply.approved.title': 'Your application is approved',
@@ -1444,7 +1462,7 @@ const en = {
     'business.apply.submitted.title': 'Your application has been submitted',
     'business.apply.submitted.body':
         "Your application is being reviewed. You'll be notified at each stage.",
-    'business.apply.submitted.note_id': 'Note ID · {id}',
+    'business.apply.submitted.note_id': 'Commercial paper ID · {id}',
     'business.apply.submitted.funded_title': 'Once fully funded',
     'business.apply.submitted.funded_body':
         'Funds reach your linked business bank account within 24 hours of closing. That day becomes your monthly repayment due date, repeating every month until the total is fully repaid.',
@@ -1463,7 +1481,7 @@ const en = {
     'business.apply.offer.sized.requested':
         'You are raising the full {requested} you asked for: it fits your cash flow, 35% of your yearly revenue less what you already owe, and the RWF 100M maximum.',
     'business.apply.offer.sized.requested_repeat':
-        'You are raising the full {requested} you asked for: it fits your cash flow, 35% of your yearly revenue less what you already owe, {limit} (1.5 times the last note you repaid in full), and the RWF 100M maximum.',
+        'You are raising the full {requested} you asked for: it fits your cash flow, 35% of your yearly revenue less what you already owe, {limit} (1.5 times the last commercial paper you repaid in full), and the RWF 100M maximum.',
     'business.apply.offer.sized.capacity':
         'Sized to what your business can carry (you asked for {requested}).',
     'business.apply.offer.sized.chosen':
@@ -1475,9 +1493,9 @@ const en = {
     'business.apply.offer.sized.REPEAT_MONTHLY_DSCR_SCALED':
         'Sized so every month’s cash flow covers that month’s repayments (you asked for {requested}).',
     'business.apply.offer.sized.REPEAT_GROWTH_CAPPED':
-        'Capped at 1.5 times the last note you repaid in full (you asked for {requested}).',
+        'Capped at 1.5 times the last commercial paper you repaid in full (you asked for {requested}).',
     'business.apply.offer.sized.PRINCIPAL_MAX_CAPPED':
-        'Capped at the RWF 100M maximum per note (you asked for {requested}).',
+        'Capped at the RWF 100M maximum per commercial paper (you asked for {requested}).',
     'business.apply.submitted.timeline': 'Application progress',
     'business.apply.submitted.stage.submitted': 'Submitted',
     'business.apply.submitted.stage.under_review': 'Under review',
@@ -1762,79 +1780,83 @@ const en = {
         'Answers to the questions businesses ask most. Tap any card to read the full answer.',
     'business.help.group.start': 'Getting started',
     'business.help.group.capacity': 'Capacity & pricing',
-    'business.help.group.raise': 'Raising a note',
+    'business.help.group.raise': 'Raising a commercial paper',
     'business.help.group.repay': 'Repayments',
-    'business.help.group.reports': 'Reporting & your rating',
+    'business.help.group.reports': 'Reporting & your internal score',
     'business.help.group.fees': 'Fees & funds',
     'business.help.group.investors': 'Investors & secondary market',
     'business.help.group.account': 'Account & support',
+    'business.help.group.problems': 'If something goes wrong',
     'business.help.start.what.q':
         'What is Rozine and how does it help my business?',
     'business.help.start.what.a':
-        'Rozine lets verified Rwandan businesses borrow from many investors through a note. You raise RWF 3,000,000 to 100,000,000 for 3 to 6 months and repay it in equal monthly instalments of principal and a fixed return.\n\nYou give up no ownership in your company. Each investor is owed in proportion to the units they hold.',
+        'Rozine lets verified Rwandan businesses borrow from many investors through a commercial paper. You raise RWF 3,000,000 to 100,000,000 for 3 to 6 months and repay it in equal monthly instalments of principal and a fixed return.\n\nYou give up no ownership in your company. Each investor is owed in proportion to what they hold.',
     'business.help.start.eligible.q': 'Which businesses can raise?',
     'business.help.start.eligible.a':
-        'A Rwandan-registered business with verified annual revenue of at least RWF 30,000,000 and 36 months of bank and mobile money statements. A repeat issuer that repaid its last Rozine note on time needs 12 months.\n\nEvery rating label may raise. An Audit Partner must visit your premises and seal a baseline report before your raise can list.',
+        'A Rwandan-registered business with verified annual revenue of at least RWF 30,000,000 and 36 months of bank and mobile money statements. A repeat issuer that repaid its last Rozine commercial paper on time needs 12 months.\n\nEvery rating label may raise. An Audit Partner must visit your premises and seal a baseline report before your raise can list.',
     'business.help.start.documents.q': 'What do I need to apply?',
     'business.help.start.documents.a':
         'Your registration details and your bank and mobile money statements, uploaded in the app. The app tells you if anything else is needed.\n\nThere is no application fee during the sandbox.',
-    'business.help.capacity.how.q': 'How is the size of my note decided?',
+    'business.help.capacity.how.q':
+        'How is the size of my commercial paper decided?',
     'business.help.capacity.how.a':
-        'Rozine works out the cash your business has left each month after operating costs, owner drawings and other debt payments, and sizes the note so that this cash covers the monthly instalment at least 1.5 times. If the amount you ask for would be covered less than that, you are offered the amount that keeps it at 1.5 times, and you choose whether to accept.\n\nA note is never more than 35% of your verified annual revenue, and is between RWF 3,000,000 and 100,000,000.',
+        'Rozine works out the cash your business has left each month after operating costs, owner drawings and other debt payments, and sizes the commercial paper so that this cash covers the monthly instalment at least 1.5 times. If the amount you ask for would be covered less than that, you are offered the amount that keeps it at 1.5 times, and you choose whether to accept.\n\nA commercial paper is never more than 35% of your verified annual revenue, and is between RWF 3,000,000 and 100,000,000.',
     'business.help.capacity.rate.q': 'What return will I pay?',
     'business.help.capacity.rate.a':
-        "A total return of 13% to 16% of principal for the whole term, set from your rating and term in a published table. It is fixed when the raise opens.\n\nInvestors receive this rate less Rozine's 2-point spread. A later change in your rating never changes the terms of a note already issued.",
+        'A total return of 11% to 14% of principal for the whole term, set from your internal score and term in a published table. It is fixed when the raise opens.\n\nInvestors receive this same rate: there is no spread. A later change in your rating never changes the terms of a commercial paper already issued.',
     'business.help.capacity.more.q': 'Can I raise more than I am offered?',
     'business.help.capacity.more.a':
-        'No. A raise cannot be larger than the size Rozine calculates from your verified figures, and a repeat raise is at most 1.5 times your current note.\n\nIf you paid every instalment on its due date, your next raise may open in the final month of your current note. If any instalment was late, it can open 30 days after full repayment.',
+        'No. A raise cannot be larger than the size Rozine calculates from your verified figures, and a repeat raise is at most 1.5 times your current commercial paper.\n\nIf you paid every instalment on its due date, your next raise may open in the final month of your current commercial paper. If any instalment was late, it can open 30 days after full repayment.',
     'business.help.raise.time.q': 'How long does a raise stay open?',
     'business.help.raise.time.a':
-        'A raise is open to investors for 30 days, or until it is fully funded. Investors buy units of RWF 5,000, and no single investor can hold more than a set share of your raise, so it is filled by several investors.\n\nEach investor has 12 hours to withdraw a commitment. You can follow how much is committed in the app at any time.',
+        'A raise is open to investors for 30 days, or until it is fully funded. Investors invest from a minimum investment amount of RWF 5,000, and no single investor can hold more than a set share of your raise, so it is filled by several investors.\n\nEach investor has 12 hours to withdraw a commitment. You can follow how much is committed in the app at any time.',
     'business.help.raise.unfunded.q':
-        'What happens if my raise is not fully funded?',
+        'What happens step by step if my raise does not fill?',
     'business.help.raise.unfunded.a':
-        'If the raise does not reach 100% within 30 days, it expires and every investor is refunded in full. Nothing is paid out and nothing is owed, and no fee is charged.\n\nYou can apply again after 60 days.',
+        "1. Your raise is open to investors for 30 days, and you can follow how much is committed in the app.\n2. If it has not reached 100% by day 30, it closes. Nothing is paid out to you, and you owe nothing.\n3. Investors' money was only held in their own wallets, never sent to you. Every commitment is released in full, and no fee is charged to you or to them.\n4. You are told that the raise has closed.\n5. You can apply again after 60 days.",
     'business.help.raise.schedule.q': 'When do I know my repayment schedule?',
     'business.help.raise.schedule.a':
         'Before anyone commits. The instalment is the principal plus the total return, divided by the number of months. The first instalment is due one month after the money is paid out, and each later one on the same day of the following month.\n\nFor example, RWF 12,000,000 for a Strong business over 6 months is priced at 14.5%, so 13,740,000 in total, or 2,290,000 a month.',
     'business.help.repay.how.q': 'How do I make a repayment?',
     'business.help.repay.how.a':
-        "Keep the instalment in your Rozine business wallet. At 23:59 on the due date it is collected and shared among the note's holders automatically.\n\nAdd money to the wallet from a bank or mobile money account in your business's name.",
+        "Keep the instalment in your Rozine business wallet. At 23:59 on the due date it is collected and shared among the commercial paper's holders automatically.\n\nAdd money to the wallet from a bank or mobile money account in your business's name.",
     'business.help.repay.early.q': 'Can I repay early?',
     'business.help.repay.early.a':
-        'Yes. You can repay the whole remaining balance at any time, and the note then ends.\n\nThe return you agreed is not reduced: investors receive exactly the scheduled amounts still owed.',
-    'business.help.repay.late.q': 'What happens if I pay late?',
+        'Yes. You can repay the whole remaining balance at any time, and the commercial paper then ends.\n\nThe return you agreed is not reduced: investors receive exactly the scheduled amounts still owed.',
+    'business.help.repay.late.q':
+        "What happens step by step if I can't pay an instalment?",
     'business.help.repay.late.a':
-        'Whatever is in your wallet at the due date is collected, and anything that arrives later is collected straight away. A late charge of 5% of the unpaid amount is added at the due date, day 7 and day 30, capped at 15% of the instalment; all of it goes to your investors.\n\nIf the arrears are not cleared by day 31, the note is in default and recovery begins. Talk to us early if you expect a problem.',
+        '1. Tell us as soon as you expect a problem, from this support center.\n2. Due date: at 23:59 whatever is in your wallet is collected. Anything unpaid is in arrears, a late charge of 5% of the unpaid amount is added, and your investors are told.\n3. From day 1: you get daily reminders, and any money you add is collected straight away.\n4. Day 7: Rozine contacts you directly and your Audit Partner visits. A second 5% late charge is added.\n5. Day 30: a formal legal demand is sent to you, and a third 5% late charge is added. Late charges are capped at 15% of the instalment, and all of them go to your investors.\n6. If you pay everything you owe before day 31, your commercial paper is back to normal at once.\n7. Day 31: if arrears remain, your commercial paper is in default, your investors are told, and legal recovery begins under Rwandan commercial law. Collection from your wallet continues.\n\nDue dates and amounts are never changed: there is no rescheduling.',
     'business.help.reports.monthly.q':
         'How does the monthly verification work?',
     'business.help.reports.monthly.a':
-        "Every month while your note is outstanding, you provide the month's statements and records, your Audit Partner checks them in person at your premises, and seals a report that is published to your investors before payment day.\n\nYou are told when a sealed report is waiting for you.",
-    'business.help.reports.rating.q': 'How is my Rozine rating set?',
+        "Every month while your commercial paper is outstanding, you provide the month's statements and records, your Audit Partner checks them in person at your premises, and seals a report that is published to your investors before payment day.\n\nYou are told when a sealed report is waiting for you.",
+    'business.help.reports.rating.q': 'How is my Rozine internal score set?',
     'business.help.reports.rating.a':
-        'Your business carries one of three labels: Strong, Stable or Distressed. It comes from a published formula using verified facts: time trading, profitability, consistency of profit and size. It is recomputed with every sealed monthly report and published to your holders.\n\nEvery label may raise, and your rate follows your label. A new label never changes the terms of a note already issued.',
+        "It is Rozine's own internal score, not a credit rating from a licensed credit rating agency. Your business carries one of three labels: Strong, Stable or Distressed. It comes from a published formula using verified facts: time trading, profitability, consistency of profit and size. It is recomputed with every sealed monthly report and published to your holders.\n\nEvery label may raise, and your rate follows your label. A new label never changes the terms of a commercial paper already issued.",
     'business.help.reports.dispute.q': 'What if I disagree with a report?',
     'business.help.reports.dispute.a':
-        'You have 24 hours from delivery to dispute a sealed report, with supporting text or up to five proof files. While a dispute is open, your note pauses on the market.\n\nIf you do not dispute it in time, the report is published.',
+        'You have 24 hours from delivery to dispute a sealed report, with supporting text or up to five proof files. While a dispute is open, your commercial paper pauses on the market.\n\nIf you do not dispute it in time, the report is published.',
     'business.help.fees.fees.q': 'What fees does Rozine charge?',
     'business.help.fees.fees.a':
-        "A 2% platform fee on the principal raised, taken from the money paid out to you. Rozine's 2-point spread is already inside your rate, so nothing else is added to your instalments. If a raise does not fill, you pay nothing.\n\nEvery amount is shown in RWF before you confirm. Withdrawals carry no Rozine fee; the provider's own charge is shown first.",
+        "A platform fee on the principal raised, taken from the money paid out to you (2% today, and waived during the CMA sandbox test). Nothing else is added to your instalments: every franc of interest goes to your investors. If a raise does not fill, you pay nothing.\n\nEvery amount is shown in RWF before you confirm. Withdrawals carry no Rozine fee; the provider's own charge is shown first.",
     'business.help.fees.funds.q': 'When do I receive the money raised?',
     'business.help.fees.funds.a':
         "Once your raise reaches 100% and every investor's 12-hour cooling-off has passed, the money, less the 2% platform fee, is paid out to your business and your repayment schedule starts.\n\nYou are notified when the money is sent, and can withdraw it to a verified account in your business's name.",
     'business.help.investors.who.q': 'Who funds my raise?',
     'business.help.investors.who.a':
-        'Verified investors on Rozine, each holding units of RWF 5,000 in your note.\n\nYou do not deal with them one by one: Rozine shares each payment among them and publishes your sealed reports to them.',
+        'Verified investors on Rozine, each holding part of your commercial paper, from a minimum investment amount of RWF 5,000.\n\nYou do not deal with them one by one: Rozine shares each payment among them and publishes your sealed reports to them.',
     'business.help.investors.secondary.q':
         'Does the secondary market affect me?',
     'business.help.investors.secondary.a':
-        'Investors may sell units of your note to each other on resale. That never changes what you owe or when.\n\nWhile your note is late, in default or disputed, its units cannot be traded.',
+        'Investors may sell their holdings in your commercial paper to each other on resale. That never changes what you owe or when.\n\nWhile your commercial paper is late, in default or disputed, it cannot be traded.',
     'business.help.account.team.q': 'Who can act for my business?',
     'business.help.account.team.a':
         'Profile > Permissions & roles shows each person on your account and what they may do.\n\nAdd an authenticator app under Security center so every sign-in needs a code.',
-    'business.help.account.complain.q': 'How do I make a complaint?',
+    'business.help.account.complain.q':
+        'How does a complaint work, step by step?',
     'business.help.account.complain.a':
-        'Message us from this support center. Your complaint gets a reference number; we acknowledge it within 4 hours and aim to resolve it within 48 hours.\n\nYou can take a complaint to the Capital Market Authority at any stage.',
+        "1. Message us from this support center. Say what happened and, if it helps, which commercial paper, report or payment it is about.\n2. Your complaint gets a reference number straight away, and you can follow it here.\n3. We acknowledge it within 4 hours.\n4. We aim to resolve it within 48 hours. If we can't, we tell you why and when you will hear from us.\n5. If you are not satisfied with our answer, ask for the complaint to go to our Compliance Officer, and then to Rozine's board.\n6. You can take a complaint to the Capital Market Authority at any stage.",
     'business.profile.pending.terms_title': 'Coming to the app soon',
     'business.profile.pending.terms_body':
         'The Terms & Conditions will be readable here once they are published.',
@@ -1918,7 +1940,7 @@ const en = {
     'admin.market.state.off':
         'Resale trading is switched off. Halts and cancels are refused until it is switched on.',
     'admin.market.halt_market': 'Halt whole market',
-    'admin.market.halt_note': 'Halt note',
+    'admin.market.halt_note': 'Halt commercial paper',
     'admin.market.halt_note_label': 'Halt resale of {note}',
     'admin.market.lift': 'Lift halt',
     'admin.market.lift_label': 'Lift the halt on {scope}',
@@ -1933,11 +1955,11 @@ const en = {
     'admin.market.listings.empty': 'No listing is open.',
     'admin.market.state.simulated':
         'Resale is running in the staging money simulation. A halt cancels every open listing it covers and releases reservations. The people affected are told the reason in the app and by email.',
-    'admin.market.notes.title': 'Issued notes',
-    'admin.market.notes.table': 'Issued notes',
+    'admin.market.notes.title': 'Issued commercial papers',
+    'admin.market.notes.table': 'Issued commercial papers',
     'admin.market.notes.explain':
-        'Halt resale of one note, whether or not it has a listing open.',
-    'admin.market.notes.empty': 'No note has been issued yet.',
+        'Halt resale of one commercial paper, whether or not it has a listing open.',
+    'admin.market.notes.empty': 'No commercial paper has been issued yet.',
     'admin.market.notes.halted': 'Halted',
     'admin.market.activity.label': 'Trade activity by day',
     'admin.market.activity.day': {
@@ -1958,7 +1980,7 @@ const en = {
     'admin.market.col.scope': 'Covers',
     'admin.market.col.reason': 'Reason',
     'admin.market.col.halted_at': 'Halted',
-    'admin.market.col.note': 'Note',
+    'admin.market.col.note': 'Commercial paper',
     'admin.market.col.units': 'Units left',
     'admin.market.col.price': 'Price per unit',
     'admin.market.col.expires_at': 'Expires',
@@ -1971,8 +1993,8 @@ const en = {
     'admin.market.stage.halt_market.cta': 'Halt market',
     'admin.market.stage.halt_note.title': 'Halt resale of {note}',
     'admin.market.stage.halt_note.body':
-        'Every open listing on this note is cancelled for good and its reservations are released. The rest of the market keeps trading.',
-    'admin.market.stage.halt_note.cta': 'Halt note',
+        'Every open listing on this commercial paper is cancelled for good and its reservations are released. The rest of the market keeps trading.',
+    'admin.market.stage.halt_note.cta': 'Halt commercial paper',
     'admin.market.stage.lift.title': 'Lift the halt on {scope}',
     'admin.market.stage.lift.body':
         'Trading can start again. Listings the halt cancelled stay cancelled.',
@@ -1988,10 +2010,11 @@ const en = {
     'admin.nav.group.people': 'People',
     'admin.nav.group.money': 'Money & markets',
     'admin.nav.group.platform': 'Platform',
-    'admin.nav.notes': 'Notes',
-    'admin.section.notes.title': 'Notes',
-    'admin.section.notes.subtitle': 'Every note issued on Rozine',
-    'admin.section.notes.search': 'Search notes by business or note ID…',
+    'admin.nav.notes': 'Commercial papers',
+    'admin.section.notes.title': 'Commercial papers',
+    'admin.section.notes.subtitle': 'Every commercial paper issued on Rozine',
+    'admin.section.notes.search':
+        'Search commercial papers by business or commercial paper ID…',
     'admin.nav.market_balance': 'Market balance',
     'admin.section.market_balance.title': 'Market balance',
     'admin.section.market_balance.subtitle':
@@ -2105,16 +2128,18 @@ const en = {
     'admin.nav.primary_market': 'Primary Market',
     'admin.section.primary_market.title': 'Primary Market Monitor',
     'admin.section.primary_market.subtitle': 'Live fundraising oversight',
-    'admin.section.primary_market.search': 'Search raises by business or note…',
+    'admin.section.primary_market.search':
+        'Search raises by business or commercial paper…',
     'admin.nav.secondary_market': 'Secondary Market',
     'admin.section.secondary_market.title': 'Secondary Market Monitor',
     'admin.section.secondary_market.subtitle': 'Trading surveillance',
     'admin.section.secondary_market.search':
-        'Search orders by note or investor…',
+        'Search orders by commercial paper or investor…',
     'admin.nav.risk': 'Risk Center',
     'admin.section.risk.title': 'Risk Center',
     'admin.section.risk.subtitle': 'Platform-wide risk management',
-    'admin.section.risk.search': 'Search distressed notes by business…',
+    'admin.section.risk.search':
+        'Search distressed commercial papers by business…',
     'admin.nav.compliance': 'Compliance',
     'admin.section.compliance.title': 'Compliance Dashboard',
     'admin.section.compliance.subtitle': 'KYC, AML and regulatory oversight',
@@ -2131,7 +2156,8 @@ const en = {
     'admin.nav.deferrals': 'Deferrals',
     'admin.section.deferrals.title': 'Deferrals',
     'admin.section.deferrals.subtitle': 'Requests to move a repayment date',
-    'admin.section.deferrals.search': 'Search deferrals by business or note…',
+    'admin.section.deferrals.search':
+        'Search deferrals by business or commercial paper…',
     'admin.nav.plus': 'Rozine Plus',
     'admin.section.plus.title': 'Rozine Plus',
     'admin.section.plus.subtitle':
@@ -2176,7 +2202,7 @@ const en = {
     'admin.map_perks.col.perk_after_alert': 'Perk uses within 2 h of an alert',
     'admin.map_perks.alerts_on': 'Investors with alerts on',
     'admin.map_perks.alerts_on_sub':
-        '{on} of {investors} investors holding a note',
+        '{on} of {investors} investors holding a commercial paper',
     'admin.map_perks.offering': 'Businesses offering a perk',
     'admin.map_perks.paused': 'Perks paused this month',
     'admin.map_perks.ended': 'Perks ended',
@@ -2254,6 +2280,19 @@ const en = {
     'admin.section.sandbox_measures.subtitle':
         'Every measure promised to the CMA, with its target and trend',
     'admin.section.sandbox_measures.search': 'Search',
+    'admin.cma_alerts.title': 'Alerts to the CMA',
+    'admin.cma_alerts.caption':
+        'Raised automatically when a CPA deadline is missed, reconciliation breaks or the market is halted. Arrears go to the CMA in the monthly and quarterly reports instead.',
+    'admin.cma_alerts.empty': 'No alerts raised',
+    'admin.cma_alerts.col.trigger': 'Trigger',
+    'admin.cma_alerts.col.summary': 'What happened',
+    'admin.cma_alerts.col.raised': 'Raised',
+    'admin.cma_alerts.col.delivery': 'Delivery',
+    'admin.cma_alerts.trigger.cpa_deadline_missed': 'CPA deadline missed',
+    'admin.cma_alerts.trigger.reconciliation_break': 'Reconciliation break',
+    'admin.cma_alerts.trigger.market_halted': 'Market halted',
+    'admin.cma_alerts.outbox': 'In the outbox',
+    'admin.cma_alerts.delivered': 'Delivered {time}',
     'admin.sandbox_measures.week':
         'Week of {week}, worked out every day at 06:00 Kigali. Each measure says the span it covers. The monthly CMA export uses these figures.',
     'admin.sandbox_measures.not_yet':
@@ -2295,7 +2334,7 @@ const en = {
     'admin.sandbox_measures.measure.withdrawal_complaints_upheld':
         'Upheld complaints: commitment could not be withdrawn in time',
     'admin.sandbox_measures.measure.resale_fill':
-        'Median resale fill time, Strong and Stable notes',
+        'Median resale fill time, Strong and Stable commercial papers',
     'admin.sandbox_measures.measure.prospectus_corrections':
         'Prospectuses needing a correction to original figures',
     'admin.sandbox_measures.measure.retail_concentration':
@@ -2303,7 +2342,7 @@ const en = {
     'admin.sandbox_measures.measure.label_kept':
         'Businesses keeping or improving their label',
     'admin.sandbox_measures.measure.above_capacity':
-        'Notes issued above verified capacity',
+        'Commercial papers issued above verified capacity',
     'admin.sandbox_measures.measure.cpa_on_time':
         'Monthly CPA verifications on time',
     'admin.sandbox_measures.measure.reconciliation_variance':
@@ -2311,13 +2350,13 @@ const en = {
     'admin.sandbox_measures.measure.complaints_48h':
         'Complaints resolved within 48 hours',
     'admin.sandbox_measures.reason.no_completed_payouts':
-        'Measured once investor payouts are recorded against completed notes.',
+        'Measured once investor payouts are recorded against completed commercial papers.',
     'admin.sandbox_measures.reason.complaints_have_no_topic':
         'Complaints do not record a topic yet, so these cannot be counted.',
     'admin.sandbox_measures.reason.no_label_history':
         'Measured once businesses have a second rating to compare.',
     'admin.sandbox_measures.reason.checked_at_signing':
-        'Signing refuses a note above verified capacity; not counted separately yet.',
+        'Signing refuses a commercial paper above verified capacity; not counted separately yet.',
     'admin.sandbox_measures.reason.no_monthly_due_dates':
         'Monthly verification due dates are not recorded yet.',
     'admin.sandbox_measures.trend_first': 'First week',
@@ -2328,7 +2367,7 @@ const en = {
     'admin.sandbox_measures.reason.no_disbursement':
         'No raise was disbursed in the last 12 weeks.',
     'admin.sandbox_measures.reason.no_on_time_note':
-        'No business has repaid a note on time yet.',
+        'No business has repaid a commercial paper on time yet.',
     'admin.sandbox_measures.reason.no_investment':
         'No investor has made a first investment yet.',
     'admin.sandbox_measures.reason.no_commitment':
@@ -2336,13 +2375,13 @@ const en = {
     'admin.sandbox_measures.reason.no_investor_3_months':
         'No investor has had automatic investing for 3 months yet.',
     'admin.sandbox_measures.reason.no_loan_book':
-        'No note is being repaid yet.',
+        'No commercial paper is being repaid yet.',
     'admin.sandbox_measures.reason.no_resale':
         'No Strong or Stable resale listing sold in the last 12 weeks.',
     'admin.sandbox_measures.reason.no_signed_prospectus':
         'No prospectus has been signed yet.',
     'admin.sandbox_measures.reason.no_investor_6_months':
-        'No retail investor has held notes for 6 months yet.',
+        'No retail investor has held commercial papers for 6 months yet.',
     'admin.sandbox_measures.reason.no_reconciled_day':
         'No day has been reconciled yet: the accounts are not reported.',
     'admin.sandbox_measures.reason.no_complaint_due':
@@ -2358,7 +2397,7 @@ const en = {
         'How the platform decides — sizing, refinancing, the queue, partner floors, the CPA split and the loss curves behind them',
     'admin.section.engines.search': 'Search inputs…',
     'admin.design.tabs': '{section} views',
-    'admin.design.col.note': 'Note',
+    'admin.design.col.note': 'Commercial paper',
     'admin.design.col.issuer': 'Issuer',
     'admin.design.col.state': 'State',
     'admin.design.col.yield': 'Yield',
@@ -2452,7 +2491,7 @@ const en = {
     'admin.design.col.signal': 'Signal',
     'admin.design.col.reading': 'Reading',
     'admin.design.col.recommendation': 'Recommendation',
-    'admin.design.notes.kpi.total': 'Total Notes',
+    'admin.design.notes.kpi.total': 'Total Commercial Papers',
     'admin.design.notes.kpi.live': 'Live Raises',
     'admin.design.notes.kpi.repaying': 'Repaying',
     'admin.design.notes.kpi.raised': 'Capital Issued',
@@ -2461,8 +2500,8 @@ const en = {
     'admin.design.notes.tab.repaying': 'Repaying',
     'admin.design.notes.tab.matured': 'Matured',
     'admin.design.notes.tab.failed': 'Failed',
-    'admin.design.notes.notes.title': 'Notes',
-    'admin.design.notes.notes.empty': 'No notes to show yet.',
+    'admin.design.notes.notes.title': 'Commercial papers',
+    'admin.design.notes.notes.empty': 'No commercial papers to show yet.',
     'admin.design.primary_market.kpi.active': 'Active Raises',
     'admin.design.primary_market.kpi.active.sub': 'Live now',
     'admin.design.primary_market.kpi.in_flight': 'Raised in Live Raises',
@@ -2481,22 +2520,23 @@ const en = {
     'admin.design.secondary_market.kpi.orders.sub': 'On the book',
     'admin.design.secondary_market.kpi.trades': 'Total Trades',
     'admin.design.secondary_market.kpi.trades.sub': 'All time',
-    'admin.design.secondary_market.kpi.tradable': 'Issued Notes',
+    'admin.design.secondary_market.kpi.tradable': 'Issued Commercial Papers',
     'admin.design.secondary_market.kpi.tradable.sub':
         'Issued to investors, any state',
     'admin.design.secondary_market.activity.title': 'Trade activity',
     'admin.design.secondary_market.activity.empty': 'No trades to chart yet.',
-    'admin.design.secondary_market.market.title': 'Market by note',
+    'admin.design.secondary_market.market.title': 'Market by commercial paper',
     'admin.design.secondary_market.market.sub':
         'Open sell orders, average ask against par, and 30-day volume.',
     'admin.design.secondary_market.market.empty': 'No open orders to show yet.',
     'admin.design.risk.kpi.exposure': 'Risk Exposure',
     'admin.design.risk.kpi.late': 'Late Payments',
-    'admin.design.risk.kpi.distressed': 'Distressed Notes',
+    'admin.design.risk.kpi.distressed': 'Distressed Commercial Papers',
     'admin.design.risk.kpi.default_probability': 'Avg Default Prob.',
     'admin.design.risk.distressed.title':
-        'Distressed notes · early warning engine',
-    'admin.design.risk.distressed.empty': 'No distressed notes to show yet.',
+        'Distressed commercial papers · early warning engine',
+    'admin.design.risk.distressed.empty':
+        'No distressed commercial papers to show yet.',
     'admin.design.reports.kpi.published': 'Audited & published',
     'admin.design.reports.kpi.awaiting': 'Awaiting audit',
     'admin.design.reports.kpi.breached': 'SLA breached',
@@ -2599,7 +2639,7 @@ const en = {
     'admin.design.finance.sweep.empty': 'No fees earned yet.',
     'admin.design.finance.partner_pay.title': 'Audit Partner pay',
     'admin.design.finance.partner_pay.sub':
-        'Each partner earns 40% of the platform fee on the notes they verify. Payouts are not running yet, so everything credited is still owed. A hold keeps a partner’s pay back until Treasury releases it.',
+        'Each partner earns 40% of the platform fee on the commercial papers they verify. Payouts are not running yet, so everything credited is still owed. A hold keeps a partner’s pay back until Treasury releases it.',
     'admin.design.finance.partner_pay.empty':
         'No Audit Partner has been credited yet.',
     'admin.design.messaging.tab.automations': 'Automations',
@@ -2698,6 +2738,8 @@ const en = {
         'Servicing pays a holder its share of a repayment',
     'admin.messaging.trigger.wallet.deposit_received':
         'The provider confirms a deposit',
+    'admin.messaging.trigger.wallet.deposit_failed':
+        'A deposit does not go through',
     'admin.messaging.trigger.wallet.withdrawal_sent':
         'A withdrawal is paid out',
     'admin.messaging.trigger.wallet.withdrawal_returned':
@@ -2719,7 +2761,7 @@ const en = {
     'admin.messaging.trigger.primary.commitment_confirmed':
         'The investor confirms a purchase',
     'admin.messaging.trigger.primary.holding_issued':
-        'Notes are issued to the investor',
+        'Commercial papers are issued to the investor',
     'admin.messaging.trigger.security.password_changed':
         'The password is changed',
     'admin.messaging.trigger.security.payout_account_linked':
@@ -2730,7 +2772,7 @@ const en = {
     'admin.messaging.trigger.business.deposit_received':
         'The provider confirms a business deposit',
     'admin.messaging.trigger.business.application_approved':
-        'A note application is approved',
+        'A commercial paper application is approved',
     'admin.messaging.trigger.business.application_closed':
         'A submitted application can no longer be approved and closes',
     'admin.messaging.trigger.business.raise_expired':
@@ -2761,7 +2803,7 @@ const en = {
     'admin.messaging.trigger.business.report_review_closing':
         'The window to dispute a report is closing',
     'admin.messaging.trigger.business.reporting_window_open':
-        'A monthly audit opens for a business with a live note',
+        'A monthly audit opens for a business with a live commercial paper',
     'admin.messaging.trigger.business.readiness_stage_changed':
         'A business moves to another readiness stage',
     'admin.messaging.trigger.business.readiness_requirement_due':
@@ -2857,6 +2899,10 @@ const en = {
     'admin.design.academies.state.live': 'Live',
     'admin.design.academies.lessons.title': 'Lessons',
     'admin.design.academies.lessons.empty': 'No lessons to show yet.',
+    'admin.design.app_control.tab.pauses': 'Pauses',
+    'admin.design.app_control.tab.sandbox': 'Sandbox',
+    'admin.design.app_control.tab.apps': 'Apps & content',
+    'admin.design.app_control.tab.legal': 'Legal texts',
     'admin.design.app_control.apps.title': 'Apps',
     'admin.design.app_control.apps.sub':
         'The Investor, Business and Auditor apps and their features.',
@@ -2947,7 +2993,8 @@ const en = {
     'admin.section.about': 'About {title}',
     'admin.section.today.title': 'Rozine Operations Center',
     'admin.section.today.subtitle': 'Platform health at a glance',
-    'admin.section.today.search': 'Search businesses, notes, investors…',
+    'admin.section.today.search':
+        'Search businesses, commercial papers, investors…',
     'admin.section.applications.title': 'Applications Queue',
     'admin.section.applications.subtitle':
         'Review and underwrite new RNP submissions',
@@ -2956,7 +3003,7 @@ const en = {
     'admin.section.disbursements.subtitle':
         'Approved raises awaiting release. Above the threshold, two different people must approve every release.',
     'admin.section.disbursements.search':
-        'Search payouts by business, note or reference…',
+        'Search payouts by business, commercial paper or reference…',
     'admin.section.businesses.title': 'Business Directory',
     'admin.section.businesses.subtitle':
         'All verified businesses on the platform',
@@ -3030,7 +3077,7 @@ const en = {
     'settings.close.blocker.INVESTOR_COMMITMENTS':
         'You have money committed to a raise that has not closed yet.',
     'settings.close.blocker.INVESTOR_HOLDINGS':
-        'You still hold notes that are being repaid. Sell them on the market or wait until they are repaid.',
+        'You still hold commercial papers that are being repaid. Sell them on the market or wait until they are repaid.',
     'settings.close.blocker.INVESTOR_MARKET_ORDERS':
         'You have an open listing or purchase on the market. Cancel or finish it first.',
     'settings.close.blocker.BUSINESS_LIVE_RAISE':
@@ -3099,6 +3146,112 @@ const en = {
     'admin.policy_changes.next': 'Next',
     'admin.policy_changes.cancel': 'Cancel',
     'admin.policy_changes.day': 'Day {day}',
+    'admin.policy_changes.unit.years': {
+        one: '{count} year',
+        other: '{count} years',
+    },
+    'admin.policy_changes.unit.hours': {
+        one: '{count} hour',
+        other: '{count} hours',
+    },
+    'admin.policy_changes.unit.days': {
+        one: '{count} day',
+        other: '{count} days',
+    },
+    'admin.policy_changes.unit.months': {
+        one: '{count} month',
+        other: '{count} months',
+    },
+    'admin.policy_changes.unit.minutes': {
+        one: '{count} minute',
+        other: '{count} minutes',
+    },
+    'admin.policy_changes.step': 'In steps of {step}',
+    'admin.policy.affects.investor_cap_percent':
+        'Applies to purchases and automatic investing from now on. Units investors already hold are kept.',
+    'admin.policy.affects.institution_cap_percent':
+        'Applies to institutions’ purchases from now on. Units already held are kept.',
+    'admin.policy.affects.institution_min_commitment':
+        'Applies to institutions applying or changing their commitment from now on. Commitments already set keep their amount.',
+    'admin.policy.affects.institution_reminder_day':
+        'Applies to the next round of top-up reminders. Reminders already sent are unchanged.',
+    'admin.policy.affects.raise_open_percent':
+        'Applies to raises that have not opened yet. Raises already open stay open.',
+    'admin.policy.affects.sandbox_businesses':
+        'Applies to approvals from now on. No business already active is removed.',
+    'admin.policy.affects.sandbox_investors':
+        'Applies to identity approvals from now on. No investor already verified is removed.',
+    'admin.policy.affects.sandbox_principal':
+        'Applies to raises that open from now on. Notes already raised keep their principal.',
+    'admin.policy.affects.target_dscr':
+        'Sizes new quotes from now on. Quotes already made, signed offers and live notes keep the coverage they were sized under.',
+    'admin.policy.affects.min_principal':
+        'Applies to new quotes. Quotes already made and live notes keep the bounds they were sized under.',
+    'admin.policy.affects.max_principal':
+        'Applies to new quotes and to the most exposure one business may carry. Quotes already made and live notes keep theirs.',
+    'admin.policy.affects.revenue_cap':
+        'Applies to new quotes. Quotes already made and live notes keep the cap they were sized under.',
+    'admin.policy.affects.minimum_age':
+        'Applies to identity checks submitted from now on. Investors already verified stay verified.',
+    'admin.policy.affects.complaint_acknowledge':
+        'Applies to complaints opened from now on. Open complaints now: {count}. They keep their deadlines.',
+    'admin.policy.affects.complaint_resolve':
+        'Applies to complaints opened from now on. Open complaints now: {count}. They keep their deadlines.',
+    'admin.policy.affects.withdrawal_min':
+        'Applies to withdrawals requested from now on. Each past withdrawal keeps the bounds it was made under.',
+    'admin.policy.affects.withdrawal_max':
+        'Applies to withdrawals requested from now on. Each past withdrawal keeps the bounds it was made under.',
+    'admin.policy.affects.resale_listing_days':
+        'Applies to resale listings made from now on. Open listings now: {count}. They keep their end time.',
+    'admin.policy.affects.resale_reservation_minutes':
+        'Applies to reservations made from now on. Reservations already held keep their end time.',
+    'admin.policy.affects.cpa_weekly_limit':
+        'Applies to Audit Partners who join from now on. Partners set up now: {count}. They keep their own limit.',
+    'admin.policy.affects.platform_fee':
+        'Applies to raises paid out from now on. Raises paid out so far: {count}. Each keeps the fee it was paid out under.',
+    'admin.policy.affects.cpa_share':
+        'Applies to raises paid out from now on. Raises paid out so far: {count}. Each keeps the Audit Partner share it was paid out under.',
+    'admin.policy.affects.resale_fee':
+        'Applies to resale listings made from now on. Open listings now: {count}. Every sale from them keeps their fee.',
+    'admin.policy.affects.cooling_off_hours':
+        'Applies to commitments made from now on. Raises open now: {count}. Each commitment keeps the review window it was made under.',
+    'admin.policy.affects.listing_fee':
+        'Applies to raises paid out from now on, and the payout each new quote shows. Raises paid out so far: {count}. Each keeps the fees it was paid out under.',
+    'admin.policy.affects.application_fee':
+        'Applies to raises paid out from now on, and the payout each new quote shows. Raises paid out so far: {count}. Each keeps the fees it was paid out under.',
+    'admin.policy.option.min_rating.none': 'None · every rating may raise',
+    'admin.policy.option.min_rating.distressed': 'Distressed or better',
+    'admin.policy.option.min_rating.stable': 'Stable or better',
+    'admin.policy.option.min_rating.strong': 'Strong only',
+    'admin.policy.term.distressed': 'Distressed or better',
+    'admin.policy.term.stable': 'Stable or better',
+    'admin.policy.term.strong': 'Strong only',
+    'admin.policy.affects.min_revenue':
+        'Applies to quotes made from now on. Quotes so far: {count}. Each quote keeps the floor it was sized under.',
+    'admin.policy.affects.min_rating':
+        'Applies to quotes made from now on. Quotes so far: {count}. Each quote keeps the lowest rating it was sized under.',
+    'admin.policy.affects.max_notes':
+        'Applies to raises that open from now on. Raises not yet closed: {count}. Each raise keeps the number allowed when it opened.',
+    'admin.policy.affects.withdrawal_daily_cap':
+        'Applies to withdrawals asked for from now on. Withdrawals so far: {count}. Each keeps the cap it was checked against.',
+    'admin.policy.affects.raise_days':
+        'Applies to raises that open from now on. Raises open now: {count}. Each keeps its own deadline.',
+    'admin.policy.affects.first_issue_months':
+        'Applies to quotes made from now on for a first raise. A quote already made, and every note issued, keeps the window it was sized under.',
+    'admin.policy.affects.rate_strong':
+        'Applies to quotes made from now on. A quote already made, and every note issued, keeps the rate it was priced at.',
+    'admin.policy.affects.rate_stable':
+        'Applies to quotes made from now on. A quote already made, and every note issued, keeps the rate it was priced at.',
+    'admin.policy.affects.rate_distressed':
+        'Applies to quotes made from now on. A quote already made, and every note issued, keeps the rate it was priced at.',
+    'admin.policy.affects.rate_month_step':
+        'Applies to quotes made from now on. A quote already made, and every note issued, keeps the rate it was priced at.',
+    'admin.policy.affects.min_term':
+        'Applies to quotes made from now on, and to the terms a business may choose. A quote already made, and every note issued, keeps its term and rate.',
+    'admin.policy.affects.max_term':
+        'Applies to quotes made from now on, and to the terms a business may choose. A quote already made, and every note issued, keeps its term and rate.',
+    'admin.policy.affects.repeat_issue_months':
+        'Applies to quotes made from now on for a repeat raise. A quote already made, and every note issued, keeps the window it was sized under.',
     'admin.policy_changes.history': 'Recent decisions',
     'admin.policy_changes.history_row': '{name}: {from} → {to} · {by}',
     'admin.policy_changes.status.applied': 'In force',
@@ -3326,7 +3479,7 @@ const en = {
     'admin.policy.min_revenue': 'Min annual revenue',
     'admin.policy.min_statement_years': 'Min years of statements',
     'admin.policy.rdb_certificate': 'RDB certificate',
-    'admin.policy.max_notes': 'Max active notes / business',
+    'admin.policy.max_notes': 'Max active commercial papers / business',
     'admin.policy.platform_fee': 'Platform fee · at disbursement',
     'admin.policy.cpa_share': 'CPA share — Kigali',
     'admin.policy.listing_fee': 'Listing fee',
@@ -3345,9 +3498,9 @@ const en = {
     'admin.policy.withdrawal_max': 'Largest withdrawal',
     'admin.policy.cpa_share_upcountry': 'CPA share — upcountry',
     'admin.policy.resale_fee': 'Resale fee · seller',
-    'admin.policy.earnings_fee': 'Investor earnings fee',
-    'admin.policy.cpa_earnings_share': 'CPA share of the spread',
-    'admin.policy.application_fee': 'Application fee · sandbox',
+    'admin.policy.earnings_fee': 'Investor earnings fee · removed',
+    'admin.policy.cpa_earnings_share': 'CPA share of the spread · legacy',
+    'admin.policy.application_fee': 'Application fee',
     'admin.policy.withdrawal_fee': 'Withdrawal fee',
     'admin.policy.loss_reserve': 'Loss reserve',
     'admin.policy.min_rating': 'Minimum rating to raise',
@@ -3357,7 +3510,8 @@ const en = {
     'admin.policy.miss_grace': 'Miss grace period',
     'admin.policy.default_at': 'Default',
     'admin.policy.auto_freeze': 'Auto-freeze on default',
-    'admin.policy.min_investment': 'Minimum investment · one unit',
+    'admin.policy.min_investment': 'Minimum investment amount',
+    'admin.policy.cooling_off_hours': 'Review window · hours',
     'admin.policy.raise_days': 'Raise window · days',
     'admin.policy.resale_listing_days': 'Resale listing life · days',
     'admin.policy.resale_reservation_minutes': 'Resale reservation · minutes',
@@ -3372,11 +3526,11 @@ const en = {
     'admin.policy.recovery_rate': 'Default recovery rate',
     'admin.policy.withdrawal_daily_cap': 'Daily withdrawal cap',
     'admin.policy.hint.bank_signatories':
-        'One official representative acts for the business. A second signatory is never required.',
+        'One official representative signs for the business. Requiring more needs a co-signing step the business app does not have yet; until it does, a higher number would stop every business from applying.',
     'admin.policy.hint.recovery_rate':
         'Share of outstanding paid to holders on default.',
     'admin.policy.hint.withdrawal_daily_cap':
-        'Maximum an account can withdraw per day.',
+        'Most one account can withdraw in a day, across all its withdrawals. 0 means no cap.',
     'admin.policy.term.pro_rata': 'All of it, pro rata to holders',
     'admin.policy.term.district_match': 'Business district match',
     'admin.policy.hint.platform_fee':
@@ -3384,64 +3538,80 @@ const en = {
     'admin.policy.hint.cpa_share':
         'Share of the platform fee paid to the auditor of record on Kigali deals.',
     'admin.policy.hint.cpa_share_upcountry':
-        'The same share on deals outside Kigali.',
+        'Follows “CPA share — Kigali” above: FEE-R02 sets one share everywhere.',
     'admin.policy.hint.earnings_fee':
-        'Removed in BRS v4.1. Investors pay no fee; Rozine earns the 2-point spread between the business rate and the investor rate.',
+        'Removed in BRS v4.1. Investors pay no fee. Since 14 Dec 2026 new commercial papers carry no spread either: Rozine earns only the platform fee.',
     'admin.policy.hint.cpa_earnings_share':
-        'Share of the 2-point spread paid to the Audit Partner who verified the note, as each repayment is paid on.',
+        'Legacy: applies only to commercial papers priced before 14 Dec 2026, which still carry the 2-point spread. New papers carry no spread, so there is nothing to change.',
     'admin.policy.hint.resale_fee':
-        'Charged to the seller when a note is resold before maturity.',
-    'admin.policy.hint.listing_fee': 'Charged to a business to list a raise.',
+        'Charged to the seller when a commercial paper is resold before maturity.',
+    'admin.policy.hint.listing_fee':
+        'Share of the raise Rozine takes when it is paid out, on top of the platform fee. All of it is Rozine’s. 0 under the BRS (FEE-R01).',
     'admin.policy.hint.repayment_fee': 'Charged on each monthly repayment.',
     'admin.policy.hint.application_fee':
-        'Charged to apply while Rozine runs in the sandbox.',
+        'Flat amount Rozine takes from a raise when it is paid out, so a business that is refused or never funded pays nothing. 0 means none.',
     'admin.policy.hint.withdrawal_fee': 'Applied to wallet withdrawals.',
     'admin.policy.hint.loss_reserve':
         'Share of fees set aside against defaults.',
     'admin.policy.hint.target_dscr':
         'Max raise is capped so cash flow covers repayments at this ratio.',
     'admin.policy.hint.listing_audit':
-        'A CPA audits every raise before it lists.',
+        'A CPA audits every raise before it lists. Fixed: every quote, rating and prospectus is built from the sealed audit (AUD-R03), so a raise cannot list without one.',
     'admin.policy.hint.audit_routing':
         'Lowest DSCR a deal may have. Below it, the application is refused.',
-    'admin.policy.hint.min_rate': 'Lowest flat rate a note can carry, all-in.',
-    'admin.policy.hint.max_rate': 'Highest flat rate a note can carry, all-in.',
-    'admin.policy.hint.note_unit_price': 'Price of a single Rozine note.',
-    'admin.policy.hint.min_term': 'Shortest allowed note term.',
-    'admin.policy.hint.max_term': 'Longest allowed note term.',
+    'admin.policy.hint.min_rate':
+        'Lowest flat rate a commercial paper can carry, all-in. Set by the rate table above.',
+    'admin.policy.hint.max_rate':
+        'Highest flat rate a commercial paper can carry, all-in. Set by the rate table above.',
+    'admin.policy.hint.note_unit_price':
+        'Fixed at RWF 5,000. Every unit already sold, the ledger and the holder register count in RWF 5,000 units, so a change would re-price papers investors already hold.',
+    'admin.policy.hint.min_term': 'Shortest allowed commercial paper term.',
+    'admin.policy.hint.max_term': 'Longest allowed commercial paper term.',
     'admin.policy.hint.min_principal': 'Smallest raise a business may request.',
     'admin.policy.hint.max_principal': 'Largest raise a business may request.',
-    'admin.policy.hint.min_rating': 'Lowest Rozine rating that may raise.',
+    'admin.policy.hint.min_rating': 'Lowest rating label that may raise.',
     'admin.policy.hint.revenue_cap':
         'Largest raise as a share of verified annual revenue.',
     'admin.policy.hint.registration_countries':
-        'Where a business must be registered.',
+        'Fixed to Rwanda: KYC-R03 needs RDB registration, and the sandbox only serves Rwandan businesses. It opens up when the CMA widens the sandbox.',
     'admin.policy.hint.min_statement_years':
-        'Consecutive years of bank/MoMo statements required.',
-    'admin.policy.hint.min_revenue': 'Minimum trailing revenue to qualify.',
+        'Set by “Audited months · first issue” above.',
+    'admin.policy.hint.min_revenue':
+        'Verified revenue over the last 12 months a business needs for an offer. 0 means no floor.',
+    'admin.policy.hint.rate_strong':
+        'Flat rate a Strong business pays, and its investors earn, on the shortest note.',
+    'admin.policy.hint.rate_stable':
+        'Flat rate a Stable business pays, and its investors earn, on the shortest note.',
+    'admin.policy.hint.rate_distressed':
+        'Flat rate a Weak or Distressed business pays, and its investors earn, on the shortest note.',
+    'admin.policy.hint.rate_month_step':
+        'Added to every label’s rate for each month a note runs past the shortest term.',
     'admin.policy.hint.first_issue_months':
         'Months of statements audited before a first raise.',
     'admin.policy.hint.repeat_issue_months':
         'Months audited before each later raise.',
     'admin.policy.hint.rdb_certificate':
-        'Business must upload a valid RDB certificate.',
+        'Fixed: KYC-R03 requires RDB registration, so every business uploads its certificate.',
     'admin.policy.hint.max_notes':
-        'Live and repaying notes a business may hold at once.',
-    'admin.policy.hint.residency': 'Where an investor must live.',
+        'Live and repaying commercial papers a business may hold at once.',
+    'admin.policy.hint.residency':
+        'Fixed to Rwanda: KYC-R02 limits retail investors to Rwandan residents during the sandbox. It opens up when the CMA widens the sandbox.',
     'admin.policy.hint.minimum_age': 'Youngest an investor may be.',
-    'admin.policy.hint.min_investment': 'Smallest single investment allowed.',
+    'admin.policy.hint.min_investment':
+        'One unit: follows the unit price, which stays fixed.',
     'admin.policy.hint.risk_statements':
-        'Statements an investor accepts before a first investment.',
-    'admin.policy.hint.kyc_investor_id': 'Front and back of the document.',
+        'Statements an investor accepts before a first investment. Follows the statements’ wording, which changes in a release.',
+    'admin.policy.hint.kyc_investor_id':
+        'Front and back of the document. Fixed: KYC-R02 requires a verified NID or passport.',
     'admin.policy.hint.kyc_investor_selfie':
-        'A live photo matched to the document.',
+        'A live photo matched to the document. Fixed: it is how the NID or passport is verified as the investor’s own (KYC-R02).',
     'admin.policy.hint.kyc_investor_dob':
-        'Shows the investor is old enough to invest.',
+        'Shows the investor is old enough to invest. Fixed: the minimum age above is checked against it.',
     'admin.policy.hint.kyc_investor_address': 'Onboarding does not ask for it.',
     'admin.policy.hint.kyc_business_rdb':
-        'Checked before a business may apply.',
+        'Checked before a business may apply. Fixed: KYC-R03 requires it.',
     'admin.policy.hint.identity_evidence':
-        'Photos in each identity case: ID front, ID back and selfie.',
+        'Photos in each identity case: ID front, ID back and selfie. Follows the documents investor KYC asks for.',
     'admin.policy.hint.kyc_reverify':
         'Months before a user must re-verify their KYC.',
     'admin.policy.hint.late_charge': 'Added to an overdue instalment.',
@@ -3453,6 +3623,8 @@ const en = {
     'admin.policy.hint.complaint_acknowledge':
         'Time to acknowledge a new complaint.',
     'admin.policy.hint.complaint_resolve': 'Time to resolve a complaint.',
+    'admin.policy.hint.cooling_off_hours':
+        'How long an investor can withdraw a commitment for a full refund.',
     'admin.policy.hint.raise_days': 'How long a raise stays open.',
     'admin.policy.hint.withdrawal_min': 'Smallest wallet withdrawal.',
     'admin.policy.hint.withdrawal_max': 'Largest wallet withdrawal allowed.',
@@ -3461,21 +3633,26 @@ const en = {
     'admin.policy.hint.resale_reservation_minutes':
         'How long a buyer holds a resale unit before paying.',
     'admin.policy.hint.cpa_dispatch':
-        'Business district is one the CPA accepts; no distance limit.',
+        'Fixed: the 30 km rule was retired on 24 Nov 2026, so the business district is the only way a CPA is matched.',
     'admin.policy.hint.cpa_weekly_limit':
         'Most audits a CPA is offered each week, unless they change it.',
     'admin.policy.hint.sandbox_businesses':
-        'Cap on active businesses while in the CMA sandbox.',
+        'Most active businesses in the CMA sandbox. Approvals past it wait in the queue. Lower only with the CMA’s agreement; founders approve changes.',
     'admin.policy.hint.sandbox_investors':
-        'Cap on verified investors while in the sandbox.',
+        'Most verified investors in the sandbox. KYC approvals past it wait in the queue. Lower only with the CMA’s agreement; founders approve changes.',
     'admin.policy.hint.sandbox_principal':
-        'Cap on total principal raised while in the sandbox.',
-    'admin.policy.hint.rate_band': 'Flat rate range a note can carry, all-in.',
+        'Most principal outstanding in the sandbox. A raise that would pass it cannot open. Lower only with the CMA’s agreement; founders approve changes.',
+    'admin.policy.hint.rate_band':
+        'Flat rate range a commercial paper can carry, all-in.',
     'admin.policy.hint.dual_control_threshold':
         'From this amount, a second approver is needed.',
+    'admin.policy.rate_strong': 'Rate · Strong, 3 months',
+    'admin.policy.rate_stable': 'Rate · Stable, 3 months',
+    'admin.policy.rate_distressed': 'Rate · Distressed, 3 months',
+    'admin.policy.rate_month_step': 'Rate added per extra month',
     'admin.policy.min_rate': 'Minimum rate · flat',
     'admin.policy.max_rate': 'Maximum rate · flat',
-    'admin.policy.note_unit_price': 'Note unit price',
+    'admin.policy.note_unit_price': 'Minimum investment amount',
     'admin.policy.min_term': 'Minimum term · months',
     'admin.policy.max_term': 'Maximum term · months',
     'admin.policy.registration_countries': 'Allowed countries of registration',
@@ -3553,25 +3730,27 @@ const en = {
     'admin.today.command.policies': 'Policies',
     'admin.today.kpi.capital_raised': 'Capital Issued',
     'admin.today.kpi.capital_raised_trend':
-        'Paid-out notes only, not funded raises awaiting payout',
+        'Paid-out commercial papers only, not funded raises awaiting payout',
     'admin.today.kpi.active_businesses': 'Active Businesses',
     'admin.today.kpi.active_businesses_trend': 'On the platform',
     'admin.today.kpi.verified_investors': 'Verified Investors',
     'admin.today.kpi.verified_investors_trend': 'KYC cleared',
-    'admin.today.kpi.outstanding_notes': 'Open Notes',
+    'admin.today.kpi.outstanding_notes': 'Open Commercial Papers',
     'admin.today.kpi.outstanding_notes_trend': 'Live · funding · repaying',
     'admin.today.kpi.treasury_position': 'Treasury Position',
     'admin.today.kpi.treasury_positive': 'Fees in, minus payouts',
     'admin.today.kpi.treasury_negative': 'Paid out more than collected',
     'admin.today.kpi.default_rate': 'Default Rate',
-    'admin.today.kpi.default_rate_trend': '{failed} of {total} notes',
+    'admin.today.kpi.default_rate_trend':
+        '{failed} of {total} commercial papers',
     'admin.today.kpi.secondary_volume': 'Secondary Volume Today',
     'admin.today.kpi.secondary_volume_trend': 'Investor-to-investor',
     'admin.today.kpi.not_tracked': 'Not tracked yet',
     'admin.today.attention.applications_pending': 'Applications pending',
     'admin.today.attention.kyc_awaiting': 'KYC awaiting review',
-    'admin.today.attention.notes_late': 'Notes late on payment',
-    'admin.today.attention.notes_default_risk': 'Notes at default risk',
+    'admin.today.attention.notes_late': 'Commercial papers late on payment',
+    'admin.today.attention.notes_default_risk':
+        'Commercial papers at default risk',
     'admin.today.attention.frozen_accounts': 'Frozen accounts',
     'admin.today.par30_alert':
         'PAR30 is {percent}%, at or above the {threshold}% internal alert. Every console user is e-mailed once a day until it falls below. The sandbox target is below {target}%.',
@@ -3621,8 +3800,8 @@ const en = {
     'admin.today.capital.grain.hour': 'hour',
     'admin.today.health.title': 'Portfolio health',
     'admin.today.health.caption':
-        '{count} issued notes, by their newest monthly report',
-    'admin.today.health.donut': '{pct}% of notes healthy',
+        '{count} issued commercial papers, by their newest monthly report',
+    'admin.today.health.donut': '{pct}% of commercial papers healthy',
     'admin.today.health.healthy_caption': 'healthy',
     'admin.today.health.healthy': 'Healthy',
     'admin.today.health.watch': 'Watch',
@@ -3637,8 +3816,9 @@ const en = {
     'admin.today.untracked': 'Not tracked in the console yet.',
     'admin.today.capital.empty': 'No capital raised in this window.',
     'admin.today.activity.see_all': 'See all activity in the ledger',
-    'admin.today.lifecycle.title': 'Note lifecycle',
-    'admin.today.lifecycle.caption': 'Where every note sits right now',
+    'admin.today.lifecycle.title': 'Commercial paper lifecycle',
+    'admin.today.lifecycle.caption':
+        'Where every commercial paper sits right now',
     'admin.today.lifecycle.submitted': 'Submitted',
     'admin.today.lifecycle.live': 'Live',
     'admin.today.lifecycle.funded': 'Funded',
@@ -3654,20 +3834,21 @@ const en = {
     'admin.today.sectors.title': 'Sector exposure',
     'admin.today.sectors.about': 'About sector exposure',
     'admin.today.sectors.tip':
-        'Capital in the open notes by industry: live raises (committed so far), funded raises and notes being repaid. Red means at least one note on watch or in distress.',
+        'Capital in the open commercial papers by industry: live raises (committed so far), funded raises and commercial papers being repaid. Red means at least one commercial paper on watch or in distress.',
     'admin.today.sectors.notes': {
-        one: '{count} note',
-        other: '{count} notes',
+        one: '{count} commercial paper',
+        other: '{count} commercial papers',
     },
-    'admin.today.sectors.empty': 'No open notes right now.',
-    'admin.today.health.empty': 'No notes are being repaid right now.',
+    'admin.today.sectors.empty': 'No open commercial papers right now.',
+    'admin.today.health.empty':
+        'No commercial papers are being repaid right now.',
     'admin.today.treasury.title': 'Treasury snapshot',
     'admin.today.treasury.invested': 'Capital invested (primary)',
     'admin.today.treasury.disbursed': 'Disbursed to businesses',
     'admin.today.treasury.platform_net': 'Platform net position',
     'admin.today.treasury.paid_to_investors': 'Paid out to investors',
     'admin.today.collections.title': 'Collections',
-    'admin.today.collections.caption': '{count} notes in repayment',
+    'admin.today.collections.caption': '{count} commercial papers in repayment',
     'admin.today.collections.outstanding': 'Outstanding',
     'admin.today.collections.next_due': 'Next installments due',
     'admin.today.collections.on_track': 'On track',
@@ -3684,7 +3865,7 @@ const en = {
     'admin.applications.tab.rejected': 'Rejected',
     'admin.applications.tab.closed': 'Closed',
     'admin.applications.table': 'Applications',
-    'admin.applications.col.business': 'Business · Note',
+    'admin.applications.col.business': 'Business · Commercial paper',
     'admin.applications.col.sector': 'Sector',
     'admin.applications.col.requested': 'Requested',
     'admin.applications.col.capacity': 'Capacity used',
@@ -3741,16 +3922,25 @@ const en = {
     'admin.review.audit.pending_body':
         'Approval unlocks when the Audit Partner seals the audit. Nothing can be listed before then.',
     'admin.review.requested': 'Requested',
-    'admin.review.rating': 'Rozine rating',
+    'admin.review.rating': 'Rozine internal score',
     'admin.review.rating_score': '· {score} / 5',
     'admin.review.term': 'Term',
     'admin.review.term_months': '{count} months',
-    'admin.review.yield': 'Investor yield',
+    'admin.review.yield': 'Business rate',
     'admin.review.yield_value': '{rate}% flat',
+    'admin.review.split.title': 'How the rate splits',
+    'admin.review.split.interest': 'Interest the business pays',
+    'admin.review.split.investor_return': 'Investor return',
+    'admin.review.split.spread': 'Rozine’s spread',
+    'admin.review.split.platform_fee': '2% platform fee',
+    'admin.review.split.payout': 'Business receives',
+    'admin.review.split.rate_value': '{amount} ({rate}% flat)',
+    'admin.review.split.spread_value': '{amount} ({points} points)',
     'admin.review.capacity_title': 'Capacity used by this raise',
     'admin.review.capacity_approved': 'Approved capacity {amount}',
     'admin.review.capacity_other': '{amount} other loans',
-    'admin.review.capacity_existing': '{count} active notes · {amount} out',
+    'admin.review.capacity_existing':
+        '{count} active commercial papers · {amount} out',
     'admin.review.factors_title': 'Rating breakdown',
     'admin.review.factors_caption': 'From the underwriting engine · read-only',
     'admin.review.factor.repayment_history': 'Repayment history',
@@ -3765,14 +3955,14 @@ const en = {
     'admin.review.business_profile': 'View full business profile →',
     'admin.review.trail': 'Decision trail',
     'admin.review.trail_empty': 'No decisions recorded yet.',
-    'admin.review.approve': 'Approve & create note',
+    'admin.review.approve': 'Approve & create commercial paper',
     'admin.review.reject': 'Reject',
     'admin.review.take': 'Take for review',
     'admin.review.info': 'Request info',
     'admin.review.escalate': 'Escalate',
-    'admin.review.stage.approve.title': 'Approve & create note',
+    'admin.review.stage.approve.title': 'Approve & create commercial paper',
     'admin.review.stage.approve.body':
-        'This creates a live {amount} note at {rate}% flat over {term} months and publishes it to investors. The business will be notified.',
+        'This creates a live {amount} commercial paper at {rate}% flat over {term} months and publishes it to investors. The business will be notified.',
     'admin.review.stage.approve.cta': 'Confirm approval',
     'admin.review.stage.approve.placeholder':
         'e.g. Evidence complete; DSCR and capacity within policy.',
@@ -3805,7 +3995,7 @@ const en = {
     'admin.disbursements.title': 'Disbursements',
     'admin.disbursements.table': 'Disbursements',
     'admin.disbursements.col.reference': 'Payout ref',
-    'admin.disbursements.col.note': 'Note',
+    'admin.disbursements.col.note': 'Commercial paper',
     'admin.disbursements.col.recipient': 'Recipient',
     'admin.disbursements.col.amount': 'Amount',
     'admin.disbursements.net': '{amount} to the business',
@@ -3963,7 +4153,7 @@ const en = {
     'admin.parties.select.sort': 'Sort',
     'admin.parties.stats.total_businesses': 'Total Businesses',
     'admin.parties.stats.avg_rating': 'Avg rating',
-    'admin.parties.stats.active_notes': 'Active Notes',
+    'admin.parties.stats.active_notes': 'Active Commercial Papers',
     'admin.parties.stats.capital_raised': 'Capital Funded',
     'admin.parties.stats.total_investors': 'Total Investors',
     'admin.parties.stats.kyc_verified': 'KYC Verified',
@@ -3998,7 +4188,7 @@ const en = {
     'admin.parties.col.business': 'Business',
     'admin.parties.col.rating': 'Rating',
     'admin.parties.name_pending': 'Name pending',
-    'admin.parties.col.active_notes': 'Active notes',
+    'admin.parties.col.active_notes': 'Active commercial papers',
     'admin.parties.col.investors': 'Original funders',
     'admin.parties.col.raised': 'Funded',
     'admin.parties.col.capacity': 'Capacity used',
@@ -4103,6 +4293,9 @@ const en = {
         'Pause raises, sign-ups, withdrawals or a business',
     'admin.permission_detail.platform.pause':
         'Pause new raises, new sign-ups, withdrawals or one business on App Control, with a written reason.',
+    'admin.permission.legal.texts.edit': 'Edit legal texts',
+    'admin.permission_detail.legal.texts.edit':
+        'Read and edit the Terms, Privacy Notice, Disclaimers and Audit Partner terms on App Control. Each save is a new version; publishing is a separate step.',
     'admin.pauses.title': 'Pause switches',
     'admin.pauses.explain':
         'Pause one part of Rozine without halting everything. A pause only stops new work: a paused raise keeps its commitments and its 30-day clock, and withdrawals already requested are still paid. Each pause and resume is recorded with your name and reason.',
@@ -4148,6 +4341,101 @@ const en = {
         'Everything this pause stopped works again straight away.',
     'admin.pauses.stage.resume.cta': 'Resume',
     'admin.pauses.stage.placeholder': 'Why? This is recorded with your name.',
+    'admin.features.title': 'Sandbox feature switches',
+    'admin.features.explain':
+        'The CMA held these features back from the first sandbox test. Each starts off. Turn one on only once the CMA allows it. Every change needs a reason, recorded with your name, and turning a feature off only stops new work.',
+    'admin.features.name.platform_fee': 'Platform fee',
+    'admin.features.name.resale_market': 'Resale market',
+    'admin.features.name.automatic_investing':
+        'Automatic investing and Auto-Deploy',
+    'admin.features.name.concurrent_raises':
+        'More than one open raise at a time',
+    'admin.features.name.final_month_raise':
+        "Next raise in a commercial paper's final month",
+    'admin.features.on.platform_fee':
+        'A raise disburses with the 2% platform fee, 40% of it to the Audit Partner.',
+    'admin.features.off.platform_fee':
+        'A raise disburses with no platform fee: the business receives the whole amount raised.',
+    'admin.features.on.resale_market':
+        'Investors can list and buy commercial papers on the resale market.',
+    'admin.features.off.resale_market':
+        "No resale listings or purchases, including on staging's money simulation.",
+    'admin.features.on.automatic_investing':
+        'The automatic-investing engine places money and sends budget reminders, and new raises wait for it before opening to everyone.',
+    'admin.features.off.automatic_investing':
+        'The engine and its reminders stop, and new raises open straight to every investor.',
+    'admin.features.on.concurrent_raises':
+        'Any number of raises can be open on Rozine at the same time.',
+    'admin.features.off.concurrent_raises':
+        "A raise can't be published while another raise on Rozine is still taking investments.",
+    'admin.features.on.final_month_raise':
+        'A business that repaid on time can start its next raise in the final month of its commercial paper.',
+    'admin.features.off.final_month_raise':
+        'A business waits until its previous commercial paper is repaid in full before starting a new raise.',
+    'admin.features.state.on': 'On',
+    'admin.features.state.off': 'Off',
+    'admin.features.changed_by': 'Switched by {name} on {date}: {reason}',
+    'admin.features.turn_on': 'Turn on',
+    'admin.features.turn_off': 'Turn off',
+    'admin.features.turn_on_label': 'Turn on {name}',
+    'admin.features.turn_off_label': 'Turn off {name}',
+    'admin.features.stage.on.title': 'Turn on {name}?',
+    'admin.features.stage.off.title': 'Turn off {name}?',
+    'admin.features.history.title': 'Recent switch changes',
+    'admin.features.history.table': 'Recent feature switch changes',
+    'admin.features.history.empty':
+        'No switch has been changed yet. Every feature is off.',
+    'admin.features.col.feature': 'Feature',
+    'admin.features.col.change': 'Set to',
+    'admin.features.col.changed_at': 'Changed',
+    'admin.legal.title': 'Legal texts',
+    'admin.legal.explain':
+        'Read each legal text in full here. A Super-admin can edit a text: every save is a new version, kept with its author and note. Nothing changes for users until the set is published, with your name and reason recorded. This works the same on staging and production.',
+    'admin.legal.name.consent':
+        'Terms, Privacy Notice and raise risk disclosures',
+    'admin.legal.name.auditor_terms': 'Audit Partner engagement terms',
+    'admin.legal.kind.terms': 'Terms',
+    'admin.legal.kind.privacy': 'Privacy Notice',
+    'admin.legal.kind.disclosures': 'Raise risk disclosures',
+    'admin.legal.kind.engagement_terms': 'Engagement terms',
+    'admin.legal.state.pending': 'Ready to publish',
+    'admin.legal.state.live': 'Up to date',
+    'admin.legal.in_release': 'Newest: {versions}',
+    'admin.legal.live': 'Live now: {versions}',
+    'admin.legal.live_none': 'Live now: nothing published yet',
+    'admin.legal.publish': 'Publish',
+    'admin.legal.publish_label': 'Publish {name}',
+    'admin.legal.stage.title': 'Publish {name}?',
+    'admin.legal.stage.body.consent':
+        'Every user is asked to read and accept these versions before they continue: {versions}.',
+    'admin.legal.stage.body.auditor_terms':
+        'Every Audit Partner is asked to accept these terms before their next job: {versions}.',
+    'admin.legal.stage.placeholder': 'Why now, and who approved the wording',
+    'admin.legal.doc.version': 'Version {version}',
+    'admin.legal.doc.unpublished': 'Saved, not published yet',
+    'admin.legal.read': 'Read',
+    'admin.legal.read_label': 'Read {title}',
+    'admin.legal.edit': 'Edit',
+    'admin.legal.edit_label': 'Edit {title}',
+    'admin.legal.versions': 'Versions ({count})',
+    'admin.legal.versions_label': 'Versions of {title}',
+    'admin.legal.close': 'Close',
+    'admin.legal.editor.label': 'Wording of {title} (Markdown)',
+    'admin.legal.editor.hint':
+        'Keep the Version line under the title: saving fills in the new version name. Use ## for headings and - for lists.',
+    'admin.legal.editor.save': 'Save as new version',
+    'admin.legal.editor.cancel': 'Cancel',
+    'admin.legal.save.title': 'Save {title} as a new version?',
+    'admin.legal.save.body':
+        'Every earlier version is kept. Nothing changes for users until you publish the set.',
+    'admin.legal.save.placeholder': 'What changed, and why',
+    'admin.legal.history.empty':
+        'No edits yet. The text is the version this release ships.',
+    'admin.legal.history.entry': '{version} · {by} · {at}',
+    'admin.legal.history.published': 'Published {at}',
+    'admin.legal.history.draft': 'Not published',
+    'admin.legal.history.show': 'Show text',
+    'admin.legal.history.hide': 'Hide text',
     'admin.permission.accounts.freeze': 'Freeze / suspend',
     'admin.permission_detail.accounts.freeze':
         'Pause an account’s access to either app.',
@@ -4270,7 +4558,7 @@ const en = {
     'admin.permission_detail.messaging.view': 'Read the messaging history.',
     'admin.permission.primary.view': 'View the primary market',
     'admin.permission_detail.primary.view':
-        'Follow live raises and the Notes register.',
+        'Follow live raises and the Commercial papers register.',
     'admin.permission.payments.view': 'View payments',
     'admin.permission_detail.payments.view': 'Open the Payment Center.',
     'admin.permission.complaints.answer': 'Answer complaints',
@@ -4284,7 +4572,7 @@ const en = {
         'Release a whole-cart hold whose expiry failed, every line together.',
     'admin.permission.secondary.halt': 'Halt resale trading',
     'admin.permission_detail.secondary.halt':
-        'Halt or reopen the resale market or one note, with a recorded reason.',
+        'Halt or reopen the resale market or one commercial paper, with a recorded reason.',
     'admin.permission.secondary.listings.cancel': 'Cancel resale listings',
     'admin.permission_detail.secondary.listings.cancel':
         'Cancel one resale listing, with a reason shown to the seller.',
@@ -4309,10 +4597,10 @@ const en = {
         'Frozen by {actor} at {at}. See Controls for the reason and release.',
     'admin.parties.kyc_overdue_note':
         'KYC re-verification overdue since {date}.',
-    'admin.parties.stat.active_notes': 'Active notes',
+    'admin.parties.stat.active_notes': 'Active commercial papers',
     'admin.parties.stat.investors': 'Original funders',
     'admin.parties.stat.raised': 'Funded',
-    'admin.parties.stat.rating': 'Rozine rating',
+    'admin.parties.stat.rating': 'Rozine internal score',
     'admin.parties.stat.capacity': 'Capacity',
     'admin.parties.stat.capacity_used': 'Capacity used',
     'admin.parties.stat.portfolio': 'Invested + committed',
@@ -4325,15 +4613,15 @@ const en = {
     'admin.parties.stat.share_mtd': 'Share MTD',
     'admin.parties.stat.role': 'Role',
     'admin.parties.stat.last_sign_in': 'Last sign-in',
-    'admin.parties.list.active_notes': 'Active notes',
+    'admin.parties.list.active_notes': 'Active commercial papers',
     'admin.parties.list.holdings': 'Holdings',
     'admin.parties.list.engagements': 'Engagements',
     'admin.parties.committed_note':
-        '{amount} is committed to raises whose notes are not issued yet. The portfolio counts it; it joins Holdings once the notes issue.',
+        '{amount} is committed to raises whose commercial papers are not issued yet. The portfolio counts it; it joins Holdings once the commercial papers issue.',
     'admin.parties.list_empty': 'Nothing here yet.',
     'admin.parties.holding_detail': {
-        one: '{amount} · {count} note',
-        other: '{amount} · {count} notes',
+        one: '{amount} · {count} × minimum amount',
+        other: '{amount} · {count} × minimum amount',
     },
     'admin.parties.note_status.draft': 'Draft',
     'admin.parties.note_status.active': 'Live',
@@ -4552,6 +4840,39 @@ const en = {
     'admin.parties.licence_field.expires_on': 'Expires',
     'admin.parties.licence_field.district': 'District',
     'admin.parties.account_state': 'Account state',
+    'admin.parties.monitors.title': "Why a raise is or isn't live",
+    'admin.parties.monitors.prospectus': 'Prospectus gates',
+    'admin.parties.monitors.prospectus_none':
+        'No submitted application has a prospectus yet.',
+    'admin.parties.monitors.prospectus_unavailable':
+        "{title}: the gates can't be judged yet ({code}).",
+    'admin.parties.monitors.prospectus_gates':
+        '{title}, version {version}: {passed} of {total} gates pass. Only the business can fix a failing gate.',
+    'admin.parties.monitors.prospectus_signed':
+        '{title}, version {version}: signed and locked. {passed} of {total} gates pass.',
+    'admin.parties.monitors.gate_passed': 'Passes',
+    'admin.parties.monitors.pass': 'Pass',
+    'admin.parties.monitors.fail': 'Fix needed',
+    'admin.parties.monitors.raise': 'Raises',
+    'admin.parties.monitors.raise_none': 'No raise is open.',
+    'admin.parties.monitors.raise_open': 'Open',
+    'admin.parties.monitors.raise_paused': 'Paused: no new investments',
+    'admin.parties.monitors.closes': 'Clock ends {time}',
+    'admin.parties.monitors.refusal.RAISES_PAUSED':
+        "New raises are paused across Rozine, so a new raise can't open.",
+    'admin.parties.monitors.refusal.BUSINESS_PAUSED':
+        "This business is paused, so a new raise can't open.",
+    'admin.parties.monitors.repeat': 'Next raise',
+    'admin.parties.monitors.repeat_none':
+        'No wait: a new raise may start today.',
+    'admin.parties.monitors.wait.REPEAT_NOTE_OUTSTANDING':
+        'A commercial paper is still being repaid. The next raise may start in its final month, from {date}.',
+    'admin.parties.monitors.wait.REPEAT_WAIT_LATE_REPAYMENT':
+        'The last commercial paper had a late instalment. The next raise may start from {date}.',
+    'admin.parties.monitors.wait.REPEAT_WAIT_FAILED_RAISE':
+        "The last raise didn't fill. The next raise may start from {date}.",
+    'admin.parties.monitors.wait_open_ended':
+        'A commercial paper is still being repaid and an instalment was late, so the next raise waits until it is repaid in full.',
     'admin.parties.readiness.title': 'Readiness requirements',
     'admin.parties.readiness.empty':
         'No readiness requirement has been triggered yet.',
@@ -4564,7 +4885,7 @@ const en = {
         "Freezing isn't available for this account from the console yet, so there's no Freeze button here.",
     'admin.table.scroll_hint': 'Swipe sideways to see every column.',
     'admin.parties.freeze_caption':
-        'Freezing at once stops deposits, investing, trading, withdrawals and new raises in the {app} app. Repayments and payouts on issued notes keep running. Reversible at any time, and both the freeze and the release carry a reason and a name.',
+        'Freezing at once stops deposits, investing, trading, withdrawals and new raises in the {app} app. Repayments and payouts on issued commercial papers keep running. Reversible at any time, and both the freeze and the release carry a reason and a name.',
     'admin.parties.restrictions': 'Freeze history',
     'admin.parties.restrictions_empty': 'This account has never been frozen.',
     'admin.parties.stage.freeze.title': 'Freeze {name}',
@@ -4784,8 +5105,8 @@ const en = {
     'auditor.availability.home_paused':
         'Tap to start accepting flash audits again',
     'auditor.availability.toggle': 'Accepting audits',
-    'auditor.home.nearby_one': '1 Flash Audit in your districts',
-    'auditor.home.nearby_other': '{count} Flash Audits in your districts',
+    'auditor.home.nearby_one': '1 audit in your districts',
+    'auditor.home.nearby_other': '{count} audits in your districts',
     'auditor.home.nearby_sub':
         'In {districts} · first to accept locks the file',
     'auditor.home.in_progress': 'In progress',
@@ -4819,11 +5140,14 @@ const en = {
     'auditor.jobs.head_title': 'Jobs',
     'auditor.jobs.title': 'Audit jobs',
     'auditor.jobs.lead':
-        "Open field checks in the districts you accept. First to accept locks the file. Each flash audit is due {hours} hours after it's sent out.",
+        "Open audits in the districts you accept. First to accept locks the file. A Flash audit is due {hours} hours after it's sent out.",
     'auditor.jobs.assigned': 'In progress',
     'auditor.jobs.sector_unavailable': 'Sector unavailable',
     'auditor.jobs.kind_monthly': 'Monthly visit',
     'auditor.jobs.kind_flash': 'Flash audit',
+    'auditor.jobs.kind_statement_review': 'Statement review',
+    'auditor.jobs.statement_review_sub':
+        "Check the business's statements against its records. There is no site visit.",
     'auditor.jobs.show_more': 'Show more',
     'auditor.jobs.conflicts_link': 'Your declared conflicts →',
     'auditor.jobs.page_empty':
@@ -4983,6 +5307,8 @@ const en = {
     'auditor.visit.no_access.not_found': "The business isn't at this address",
     'auditor.visit.no_access.note': 'What happened (required)',
     'auditor.sites.title': 'Business sites on the map',
+    'auditor.sites.desk_note':
+        "This is a desk review. Pin a site only if you go there: the pin uses the phone's live position.",
     'auditor.sites.intro':
         "Pin each site while you stand there. The pin uses this phone's live GPS and cannot be moved later; investors see only what the business chooses.",
     'auditor.sites.none': 'No site is pinned yet. Pin the site on this visit.',
@@ -5027,7 +5353,7 @@ const en = {
     'business.map.question': 'What investors see on the map',
     'business.map.choice.exact': 'Exact pin',
     'business.map.choice.exact.hint':
-        'A pin at each site. Investors who hold your notes can get directions and nearby alerts.',
+        'A pin at each site. Investors who hold your commercial papers can get directions and nearby alerts.',
     'business.map.choice.district': 'District only',
     'business.map.choice.district.hint':
         'A soft circle over your district with your name. Your sites are never shown.',
@@ -5147,7 +5473,7 @@ const en = {
     'auditor.file.brief.flash.step_4':
         'Reconcile the paper ledgers and receipts with the verified statements, following the ISRS 4400 agreed-upon procedures.',
     'auditor.file.brief.monthly.reason':
-        'Every month while a note is outstanding, an Audit Partner checks the business’s records in person. In the current app, seal the audited month’s report by the end of the 7th of the following month (Kigali time). The business then has 24 hours to approve or dispute.',
+        'Every month while a commercial paper is outstanding, an Audit Partner checks the business’s records in person. In the current app, seal the audited month’s report by the end of the 7th of the following month (Kigali time). The business then has 24 hours to approve or dispute.',
     'auditor.file.brief.monthly.step_1':
         "Review the month's statements the business uploaded.",
     'auditor.file.brief.monthly.step_2':
@@ -5490,7 +5816,7 @@ const en = {
         'You declare your independence when you accept your first job at a business. Your declarations show here.',
     'auditor.independence.title': 'Independence at {business}',
     'auditor.independence.lead':
-        'Before your first job at a business, tell us about any ties to it. It takes a minute and fits inside the Flash window.',
+        'Before your first job at a business, tell us about any ties to it. It takes a minute.',
     'auditor.independence.confirm_title_lead':
         'You declared your independence here before.',
     'auditor.independence.confirm_lead':
@@ -5549,8 +5875,9 @@ const en = {
     'auditor.profile.telemetry.strikes_sub': 'Disputes upheld against you',
     'auditor.profile.telemetry.defended': 'Disputes defended',
     'auditor.profile.telemetry.defended_sub': 'Desk review confirmed your work',
-    'auditor.profile.telemetry.first_note': 'First-note defaults',
-    'auditor.profile.telemetry.first_note_sub': 'Deals defaulting on note 1',
+    'auditor.profile.telemetry.first_note': 'First commercial paper defaults',
+    'auditor.profile.telemetry.first_note_sub':
+        'Deals defaulting on their first commercial paper',
     'auditor.profile.telemetry.note':
         'Rozine monitors partner performance to protect investor capital. A metric shows a dash until it is measured.',
     'auditor.profile.security.title': 'Security & devices',
@@ -5628,10 +5955,10 @@ const en = {
     'business.rating.page_title': 'Financial health',
     'business.rating.page_subtitle':
         'Your score, capacity and verified financials.',
-    'business.rating.title': 'Rozine rating',
+    'business.rating.title': 'Rozine internal score',
     'business.rating.out_of': 'out of 5',
     'business.rating.explainer':
-        'Each audited monthly report updates this. A higher rating unlocks more capacity and lower rates on your next raise.',
+        "Each audited monthly report updates this. A higher score unlocks more capacity and lower rates on your next raise. It is Rozine's own internal score, not a credit rating from a licensed credit rating agency.",
     'business.rating.drift': 'Rated {audited} at audit — now {now}',
     'business.rating.refused':
         'The rating engine could not rate this business yet',
@@ -5665,9 +5992,10 @@ const en = {
         '{limit} (35% of a year’s revenue) less {committed} you already owe, {other} of it other loans on your verified statements',
     'business.rating.limit.exposure_lift':
         'Grow your revenue, or repay what you owe',
-    'business.rating.limit.repeat_growth': 'Growth on your last note',
+    'business.rating.limit.repeat_growth':
+        'Growth on your last commercial paper',
     'business.rating.limit.repeat_growth_detail':
-        '1.5× the {last} note you last repaid in full',
+        '1.5× the {last} commercial paper you last repaid in full',
     'business.rating.limit.repeat_growth_lift':
         'Repay this raise in full to grow the next one',
     'business.rating.limit.policy_max': 'Policy maximum',
@@ -5790,7 +6118,8 @@ const en = {
         one: '{count} instalment left',
         other: '{count} instalments left',
     },
-    'business.servicing.repay.repaid': 'This note is fully repaid. Thank you.',
+    'business.servicing.repay.repaid':
+        'This commercial paper is fully repaid. Thank you.',
     'business.servicing.repay.due_title': 'Due now',
     'business.servicing.repay.due_today': 'Due today',
     'business.servicing.repay.dpd': {
@@ -5806,7 +6135,7 @@ const en = {
     'business.servicing.repay.autocollect_off':
         'Automatic collection from your wallet is off.',
     'business.servicing.repay.restriction.ARREARS':
-        "In arrears since {date}. Your notes can't be traded until it is paid.",
+        "In arrears since {date}. Your commercial papers can't be traded until it is paid.",
     'business.servicing.repay.restriction.RESTRICTION_ACTIVE':
         'Restricted since {date}. You can still repay.',
     'business.servicing.repay.part.principal': 'Principal',
@@ -6000,7 +6329,12 @@ const en = {
     'investor.nav.market': 'Market',
     'investor.nav.cart': 'Cart',
     'investor.market.title': 'Market',
-    'investor.market.subtitle': 'Trade active Rozine Notes before maturity.',
+    'investor.market.subtitle':
+        'Trade active Rozine Commercial Papers before maturity.',
+    'investor.market.sandbox_closed.title':
+        'Resale is closed during the sandbox test',
+    'investor.market.sandbox_closed.body':
+        "While the CMA sandbox test runs, commercial papers can't be listed or bought from other investors. You can still invest in new raises on Deals, and your holdings keep paying out as scheduled.",
     'investor.market.view.browse': 'Browse',
     'investor.market.view.orders': 'Orders',
     'investor.market.view.saved': 'Saved',
@@ -6030,10 +6364,12 @@ const en = {
     'investor.market.orders.cancelled': 'Cancelled',
     'investor.market.orders.filled': 'Filled orders',
     'investor.market.orders.empty': 'No orders in this tab.',
-    'investor.market.browse_none.empty_title': 'No notes are for sale yet',
+    'investor.market.browse_none.empty_title':
+        'No commercial papers are for sale yet',
     'investor.market.browse_none.empty_body':
-        'Notes appear here when investors list them for resale.',
-    'investor.market.browse.empty_title': 'No notes match these filters',
+        'Commercial papers appear here when investors list them for resale.',
+    'investor.market.browse.empty_title':
+        'No commercial papers match these filters',
     'investor.market.browse.empty_body': 'Try adjusting the filters above.',
     'investor.market.resale.listings': 'Resale listings',
     'investor.market.resale.sell': 'Sell units',
@@ -6104,11 +6440,11 @@ const en = {
     'investor.market.resale.see_cancelled': 'See it in Cancelled',
     'investor.market.resale.trade_sell': 'Sold · {name}',
     'investor.market.resale.refusal.holding_limit': {
-        one: 'One investor can hold only a set share of a raise. You can buy up to {count} more unit of this note.',
-        other: 'One investor can hold only a set share of a raise. You can buy up to {count} more units of this note.',
+        one: 'One investor can hold only a set share of a raise. You can buy up to {count} more × minimum amount of this commercial paper.',
+        other: 'One investor can hold only a set share of a raise. You can buy up to {count} more × minimum amount of this commercial paper.',
     },
     'investor.market.resale.refusal.holding_full':
-        'One investor can hold only a set share of a raise, and you already hold that much of this note.',
+        'One investor can hold only a set share of a raise, and you already hold that much of this commercial paper.',
     'investor.market.resale.refusal.price_cap':
         'The price is above the cap of {cap} per unit.',
     'investor.market.resale.refusal.not_held':
@@ -6123,16 +6459,16 @@ const en = {
     'investor.market.resale.refusal.reservation_ended':
         'Your reservation has ended. Reserve the units again to buy them.',
     'investor.market.resale.refusal.paused':
-        'Trading on this note is paused right now. Try again later.',
+        'Trading on this commercial paper is paused right now. Try again later.',
     'investor.market.resale.refused':
         'That didn’t go through ({code}). Check the details and try again.',
-    'investor.market.saved.empty_title': 'No saved notes yet',
+    'investor.market.saved.empty_title': 'No saved commercial papers yet',
     'investor.market.saved.empty_body':
-        'Swipe a note up to save it here for later.',
+        'Swipe a commercial paper up to save it here for later.',
     'investor.cart.title': 'Cart',
     'investor.cart.empty_title': 'Your cart is empty',
     'investor.cart.empty_body':
-        'Add notes from Deals, set how much you want in each, and check them all out at once.',
+        'Add commercial papers from Deals, set how much you want in each, and check them all out at once.',
     'investor.cart.browse_deals': 'Browse deals',
     'investor.cart.add': 'Add to cart',
     'investor.cart.in_cart_remove': 'In cart · Remove',
@@ -6148,59 +6484,57 @@ const en = {
     },
     'investor.cart.target_of': 'of {amount}',
     'investor.cart.units': { one: 'note', other: 'notes' },
-    'investor.cart.quantity': 'Number of notes in {name}',
+    'investor.cart.quantity': 'Number of minimum investment amounts in {name}',
     'investor.cart.checkout': 'Check out',
     'investor.cart.checkout_note':
         'Check out the whole cart at once below, or open one deal to buy it on its own.',
-    'investor.cart.before_charge':
-        'Get back is before the charge on earnings. Each checkout shows the exact amount.',
     'investor.cart.whole.band_title': 'FEE ON EARNINGS',
     'investor.cart.whole.band_next': '{amount} more unlocks {rate}',
     'investor.cart.whole.band_top': "You're on the lowest fee band.",
     'investor.cart.whole.band_basis':
-        'Your band counts the notes you hold plus this cart, never wallet cash.',
+        'Your band counts the commercial papers you hold plus this cart, never wallet cash.',
     'investor.cart.whole.quoting': 'Pricing your cart…',
-    'investor.cart.whole.holding': 'Holding your notes…',
+    'investor.cart.whole.holding': 'Holding your commercial papers…',
     'investor.cart.whole.confirming': 'Confirming…',
     'investor.cart.whole.releasing': 'Releasing…',
     'investor.cart.whole.settling_wait':
         'This usually takes a few minutes. This page updates by itself, then you can check out again.',
     'investor.cart.whole.checkout': 'Check out all · {amount}',
     'investor.cart.whole.fine_print':
-        'Holds every note in your cart for 5 minutes while you confirm. Nothing is committed until you confirm.',
+        'Holds every commercial paper in your cart for 5 minutes while you confirm. Nothing is committed until you confirm.',
     'investor.cart.whole.remove_filled':
         'Remove the fully funded deals to check out the whole cart.',
     'investor.cart.whole.fix_units':
         'Some deals are above what you can take now. Fit them, or remove them, to check out the whole cart.',
     'investor.cart.whole.over_cap': 'This line is above what you can take now.',
     'investor.cart.whole.fit': {
-        one: 'Fit to {count} note',
-        other: 'Fit to {count} notes',
+        one: 'Fit to {count} × minimum amount',
+        other: 'Fit to {count} × minimum amount',
     },
     'investor.cart.whole.risks_first':
         'Confirm the risk statements first, then check out the whole cart.',
     'investor.cart.whole.open_checkout': 'Open checkout',
     'investor.cart.whole.held_title': 'Confirm your cart',
     'investor.cart.whole.held_lead':
-        'Every note below is held for you at one fee band. Confirm all buys them together, or none.',
+        'Every commercial paper below is held for you at one fee band. Confirm all buys them together, or none.',
     'investor.cart.whole.line': {
-        one: '{count} note · {rate}% return',
-        other: '{count} notes · {rate}% return',
+        one: '{count} × minimum amount · {rate}% return',
+        other: '{count} × minimum amount · {rate}% return',
     },
     'investor.cart.whole.line_return': 'Return {return} · fee {fee}',
     'investor.cart.whole.net_return': 'Expected return after fee',
     'investor.cart.whole.acknowledge':
-        'Paying confirms you have read the prospectus for each note.',
+        'Paying confirms you have read the prospectus for each commercial paper.',
     'investor.cart.whole.confirm': 'Pay {amount}',
-    'investor.cart.whole.release': 'Release all notes',
+    'investor.cart.whole.release': 'Release all commercial papers',
     'investor.cart.whole.requoted':
         'The terms changed before you confirmed. Check the new total and band, then confirm again.',
     'investor.cart.whole.settling':
-        'Your hold has ended. These notes are being released back to your wallet.',
+        'Your hold has ended. These commercial papers are being released back to your wallet.',
     'investor.cart.whole.done_title': 'Cart checked out',
     'investor.cart.whole.done_body': {
-        one: 'You committed {amount} to {count} deal. Your notes are issued after the business is paid.',
-        other: 'You committed {amount} across {count} deals. Your notes are issued after each business is paid.',
+        one: 'You committed {amount} to {count} deal. Your commercial papers are issued after the business is paid.',
+        other: 'You committed {amount} across {count} deals. Your commercial papers are issued after each business is paid.',
     },
     'investor.cart.whole.done_fee': 'Fee on earnings {rate}',
     'investor.cart.whole.go_portfolio': 'Go to Portfolio',
@@ -6237,7 +6571,7 @@ const en = {
     'investor.deals.investors_one': 'investor',
     'investor.deals.investors': 'investors',
     'investor.deals.left_to_fill': 'LEFT TO FILL',
-    'investor.deals.notes': 'NOTES',
+    'investor.deals.notes': 'Filled',
     'investor.deals.taken': 'taken',
     'investor.deals.fully_funded': 'Fully funded',
     'investor.deals.days_left': '{count} days',
@@ -6250,12 +6584,12 @@ const en = {
     'investor.deals.all_closed':
         'Every open raise is fully reserved or closed right now. New raises appear here as they go live.',
     'investor.deals.invest_bar': 'Invest in {name}',
-    'investor.deals.notes_quantity': 'Number of notes',
-    'investor.deals.notes_suffix': 'NOTES',
+    'investor.deals.notes_quantity': 'Number of minimum investment amounts',
+    'investor.deals.notes_suffix': '× MIN',
     'investor.deals.of_left': 'of {count} left',
     'investor.cart.gone.title': 'There is no cart any more',
     'investor.cart.gone.body':
-        'Invest in one note at a time from its Invest panel on Deals. To spread money across many notes, turn on automatic investing in your Profile.',
+        'Invest in one commercial paper at a time from its Invest panel on Deals. To spread money across many commercial papers, turn on automatic investing in your Profile.',
     'investor.cart.gone.deals': 'Go to Deals',
     'investor.deals.filled': '{pct}% filled',
     'investor.deals.manual_window_left': 'Manual window: {time} left',
@@ -6280,7 +6614,7 @@ const en = {
     'investor.deal.status.withdrawn': 'WITHDRAWN',
     'investor.deal.notice.sold_out.title': 'This raise is fully funded',
     'investor.deal.notice.sold_out.body':
-        'Every note has been taken, so there is nothing left to buy here.',
+        'The whole raise has been taken, so there is nothing left to buy here.',
     'investor.deal.notice.frozen.title': 'This raise is paused',
     'investor.deal.notice.frozen.body':
         'Rozine has paused new investment while a review is completed. Nothing you hold is affected.',
@@ -6292,8 +6626,8 @@ const en = {
     'investor.deal.raised': 'RAISED',
     'investor.deal.target': 'TARGET',
     'investor.deal.time_left': 'TIME LEFT',
-    'investor.deal.notes_sold_of': '{sold} of {total} notes sold',
-    'investor.deal.notes_of': '{sold} of {total} notes',
+    'investor.deal.notes_sold_of': '{sold} of {total} minimum amounts taken',
+    'investor.deal.notes_of': '{sold} of {total} taken',
     'investor.deal.details': 'DETAILS',
     'investor.deal.photos': 'Photos',
     'investor.deal.prospectus.title': 'Prospectus · version {version}',
@@ -6311,6 +6645,10 @@ const en = {
     'investor.prospectus.terms': 'Terms and fees',
     'investor.prospectus.principal': 'Amount raised',
     'investor.prospectus.fee': 'Rozine platform fee (2%)',
+    'investor.prospectus.fee_waived':
+        'Rozine platform fee (waived during the CMA sandbox)',
+    'investor.prospectus.risk_line':
+        '{name} issues this commercial paper. Investing carries risk, including loss of capital. Returns are not guaranteed, and Rozine does not guarantee repayment.',
     'investor.prospectus.net': 'Left for the business to spend',
     'investor.prospectus.term': 'Term',
     'investor.prospectus.instalment': 'Monthly instalment',
@@ -6356,7 +6694,7 @@ const en = {
     'investor.deal.assessment': 'Rozine assessment',
     'investor.deal.rozine_analysis': 'Rozine analysis',
     'investor.deal.assessed_by_rozine': 'Assessed by Rozine',
-    'investor.deal.rozine_rating': 'Rozine rating',
+    'investor.deal.rozine_rating': 'Rozine internal score',
     'investor.deal.out_of_five': '{score} / 5',
     'investor.deal.total_return': 'Total return',
     'investor.deal.repayment': 'Repayment',
@@ -6379,7 +6717,7 @@ const en = {
     'investor.deal.address': 'Address',
     'investor.deal.monthly_updates': 'Monthly updates',
     'investor.deal.audited': 'Audited',
-    'investor.deal.rating': 'RATING',
+    'investor.deal.rating': 'SCORE',
     'investor.deal.interest': 'INTEREST',
     'investor.deal.return': 'RETURN',
     'investor.deal.verified_pill': '✓ Verified',
@@ -6388,27 +6726,33 @@ const en = {
         "The verified audit report wasn't audited by the 7th. Rozine's compliance team is following up with the business's Audit Partner.",
     'investor.deal.your_investment': 'YOUR INVESTMENT',
     'investor.deal.repaid_monthly': 'Repaid monthly · {count} mo',
-    'investor.deal.unit_times_one': '{price} × {count} note',
-    'investor.deal.unit_times_other': '{price} × {count} notes',
+    'investor.deal.unit_times_one':
+        '{count} × {price} minimum investment amount',
+    'investor.deal.unit_times_other':
+        '{count} × {price} minimum investment amount',
     'investor.deal.expected_return': 'Expected return',
     'investor.deal.fee_at_checkout': 'Shown at checkout',
-    'investor.deal.get_back_before_fee': 'Get back, before the fee',
+    'investor.deal.get_back': 'You get back',
     'investor.deal.total_at_maturity': 'Total repaid at maturity',
-    'investor.deal.fewer_notes': 'One note fewer',
-    'investor.deal.more_notes': 'One note more',
+    'investor.deal.fewer_notes': 'One minimum amount less',
+    'investor.deal.more_notes': 'One minimum amount more',
     'investor.checkout.title': 'Checkout',
     'investor.checkout.done': 'Done',
     'investor.checkout.deal_line': '{rate}% return · {count} months',
     'investor.checkout.closes_in': 'CLOSES IN',
     'investor.checkout.amount': 'INVESTMENT AMOUNT',
-    'investor.checkout.units_each_one': '{count} note · {price} each',
-    'investor.checkout.units_each_other': '{count} notes · {price} each',
+    'investor.checkout.units_each_one':
+        '{count} × minimum investment amount of {price}',
+    'investor.checkout.units_each_other':
+        '{count} × minimum investment amount of {price}',
     'investor.checkout.expected_return': 'Expected return ({rate}%)',
     'investor.plus.fee': 'Fee on earnings',
     'investor.plus.fee_label': 'Fee on earnings · {rate}',
     'investor.plus.fee_rate': '{rate}% ({tier})',
     'investor.plus.fee_note':
-        'Charged on your return only, never on your principal. This rate is fixed for this note.',
+        'Charged on your return only, never on your principal. This rate is fixed for this commercial paper.',
+    'investor.plus.no_fee':
+        'No fee on your earnings: you receive the full {rate}%.',
     'investor.plus.tier.none': 'No fee',
     'investor.plus.tier.standard': 'Standard',
     'investor.plus.tier.bronze': 'Bronze',
@@ -6426,9 +6770,9 @@ const en = {
     'investor.checkout.deposit': 'Deposit',
     'investor.checkout.disclosure': 'COST AND RISK',
     'investor.checkout.acknowledge':
-        'Paying confirms you have read the prospectus for this note ({version}).',
+        'Paying confirms you have read the prospectus for this commercial paper ({version}).',
     'investor.checkout.refusal.TRADE_BELOW_MINIMUM':
-        'Invest at least one note.',
+        'Invest at least the minimum investment amount.',
     'investor.checkout.refusal.INSUFFICIENT_AVAILABLE_FUNDS':
         'Amount exceeds your wallet balance. Deposit to your wallet, or lower the amount.',
     'investor.checkout.refusal.EXPOSURE_LIMIT':
@@ -6436,7 +6780,7 @@ const en = {
     'investor.checkout.refusal.NOTE_INELIGIBLE':
         'This raise can no longer be bought.',
     'investor.checkout.refusal.RESERVATION_EXPIRED':
-        'Your reserved notes were released. Check the amount and confirm again.',
+        'Your reserved amount was released. Check the amount and confirm again.',
     'investor.checkout.refusal.RESTRICTION_ACTIVE':
         'Investing is paused on this account. Contact support for help.',
     'investor.checkout.refusal.VERSION_CONFLICT':
@@ -6537,7 +6881,7 @@ const en = {
     'investor.auth.role.individual': 'I am an individual',
     'investor.auth.role.institution': 'I am an institution',
     'investor.auth.role.individual_body':
-        'Investing in your own name, from {price} a note.',
+        'Investing in your own name, from a minimum investment amount of {price}.',
     'investor.auth.role.institution_body':
         'A fund, SACCO, insurer or company treasury investing its own capital.',
     'investor.auth.register_head_title': 'Get started',
@@ -6578,12 +6922,12 @@ const en = {
     'investor.intro.rate.point_1':
         'Terms run {term_min} to {term_max} months, repaid every month.',
     'investor.intro.rate.point_2':
-        'The rate is set by the business’s rating and term, and never changes.',
+        'The rate is set by the business’s internal score and term, and never changes.',
     'investor.intro.rate.point_3':
-        'From {price} a note, across as many businesses as you like.',
+        'From a minimum investment amount of {price}, across as many businesses as you like.',
     'investor.intro.exit.title': 'Need your money early? Sell it back.',
     'investor.intro.exit.body':
-        'Sell your notes to other investors on the open market — matched in seconds at a fair price, or list them and name your own.',
+        'Sell your commercial papers to other investors on the open market — matched in seconds at a fair price, or list them and name your own.',
     'investor.intro.exit.point_1':
         'Matched against standing bids and paid to your wallet.',
     'investor.intro.exit.point_2':
@@ -6758,7 +7102,7 @@ const en = {
     'investor.kyc.aml':
         "I confirm the entity's beneficial owners have been disclosed and that the funds are not the proceeds of crime.",
     'investor.kyc.target':
-        "I understand the Rozine Plus return is a target, not a guarantee, that notes are held in the entity's own name, and that Rozine does not hold capital on its balance sheet.",
+        "I understand the Rozine Plus return is a target, not a guarantee, that commercial papers are held in the entity's own name, and that Rozine does not hold capital on its balance sheet.",
     'investor.kyc.check.title': 'Check your details',
     'investor.kyc.check.subtitle':
         "This is everything you're sending for verification. Edit anything that's wrong, then submit.",
@@ -6811,7 +7155,7 @@ const en = {
     'perk.deal.ended': 'This perk has ended.',
     'perk.step.title': 'Investor perk (optional)',
     'perk.step.intro':
-        'Give your investors a customer discount on up to 5 named items. Every holder gets the same perk. Your CPA confirms it on their visit, and then it is fixed for the life of the note.',
+        'Give your investors a customer discount on up to 5 named items. Every holder gets the same perk. Your CPA confirms it on their visit, and then it is fixed for the life of the commercial paper.',
     'perk.step.no_direct_site':
         'Only a business your CPA confirmed sells directly to people at a verified location can offer a perk.',
     'perk.step.barred':
@@ -6888,7 +7232,7 @@ const en = {
     'perk.guide.questions_none': 'Questions? Ask the owner.',
     'perk.scan.title': 'Use a perk',
     'perk.scan.back': 'Back',
-    'perk.scan.none': 'You hold no note with a perk right now.',
+    'perk.scan.none': 'You hold no commercial paper with a perk right now.',
     'perk.scan.left': '{left} of {count} uses left this month',
     'perk.scan.camera': 'Camera view for the counter code',
     'perk.scan.start': 'Scan the counter code',
@@ -6900,7 +7244,7 @@ const en = {
     'perk.scan.refused.far':
         'You need to be at this place to use the perk. Move closer and try again.',
     'perk.scan.refused.not_held':
-        "You don't hold a note with a perk at this business.",
+        "You don't hold a commercial paper with a perk at this business.",
     'perk.scan.refused.no_uses':
         'You have used every perk use for this month. They come back on the 1st.',
     'perk.scan.refused.paused': 'This perk is paused for now.',
@@ -6981,16 +7325,16 @@ const en = {
         'Uses start again from the 1st of next month.',
     'auditor.perk_check.failed': 'That did not go through. Try again.',
     'business.grow.wait.REPEAT_NOTE_OUTSTANDING':
-        "Your next raise opens once your current note is repaid. A business that pays every instalment on time may open it in the note's final month.",
+        "Your next raise opens once your current commercial paper is repaid. A business that pays every instalment on time may open it in the commercial paper's final month.",
     'business.grow.wait.REPEAT_WAIT_LATE_REPAYMENT':
-        'An instalment on your last note was paid late, so your next raise waits 30 days after full repayment.',
+        'An instalment on your last commercial paper was paid late, so your next raise waits 30 days after full repayment.',
     'business.grow.wait.REPEAT_WAIT_FAILED_RAISE':
         'Your last raise did not fill in time, so your next raise waits 60 days.',
     'business.grow.wait.from': 'You can apply from {date}.',
     'business.apply.outcome.refused.REPEAT_NOTE_OUTSTANDING':
-        'Your next raise opens once your current note is repaid, or in its final month if every instalment was paid on time.',
+        'Your next raise opens once your current commercial paper is repaid, or in its final month if every instalment was paid on time.',
     'business.apply.outcome.refused.REPEAT_WAIT_LATE_REPAYMENT':
-        'An instalment on your last note was paid late, so your next raise waits 30 days after full repayment.',
+        'An instalment on your last commercial paper was paid late, so your next raise waits 30 days after full repayment.',
     'business.apply.outcome.refused.REPEAT_WAIT_FAILED_RAISE':
         'Your last raise did not fill in time, so your next raise waits 60 days.',
     'investor.portfolio.title': 'Portfolio',
@@ -7004,7 +7348,7 @@ const en = {
     'investor.map.filter.raising': 'Raising',
     'investor.map.loading': 'Loading the map…',
     'investor.map.empty.mine':
-        'You hold no notes in a business shown on the map yet.',
+        'You hold no commercial papers in a business shown on the map yet.',
     'investor.map.empty.raising':
         'No business shown on the map is raising right now.',
     'investor.map.empty.all': 'No business is on the map yet.',
@@ -7035,8 +7379,8 @@ const en = {
         'Matures {date} · {made}/{total} payments',
     'investor.portfolio.details': 'Details',
     'investor.lot.price_paid': 'PRICE PAID',
-    'investor.lot.per_unit': '{price} per unit',
-    'investor.lot.units_held': 'UNITS HELD',
+    'investor.lot.per_unit': '{price} per minimum amount',
+    'investor.lot.units_held': 'MIN. AMOUNTS HELD',
     'investor.lot.bought_on': 'Bought {date}',
     'investor.lot.received': 'RECEIVED SO FAR',
     'investor.lot.payments': '{made}/{total} payments',
@@ -7052,15 +7396,15 @@ const en = {
     'investor.lot.resell': 'Resell on the market',
     'investor.portfolio.bought.title': 'Bought on the market',
     'investor.portfolio.bought.line': {
-        one: '{count} unit at {price} · bought {date}',
-        other: '{count} units at {price} each · bought {date}',
+        one: '{count} × minimum amount at {price} · bought {date}',
+        other: '{count} × minimum amount at {price} each · bought {date}',
     },
     'investor.portfolio.see_all': 'See all {count} more ›',
     'investor.portfolio.empty.active.title': 'Nothing held yet',
     'investor.portfolio.empty.active.body':
-        'Notes you buy appear here with their payouts and reports.',
+        'Commercial papers you buy appear here with their payouts and reports.',
     'investor.portfolio.empty.active.awaiting':
-        'Your notes move into your holdings here once they are issued, after disbursement.',
+        'Your commercial papers move into your holdings here once they are issued, after disbursement.',
     'investor.portfolio.empty.matured.title': 'Nothing here yet',
     'investor.portfolio.empty.matured.body':
         'Holdings in this category will appear here.',
@@ -7082,7 +7426,7 @@ const en = {
     'investor.portfolio.pays_one': '{count} business pays this month',
     'investor.portfolio.pays_other': '{count} businesses pay this month',
     'investor.portfolio.upcoming_note':
-        'Tap a month to see which businesses pay you. The total steps down as notes mature and drop out of the schedule.',
+        'Tap a month to see which businesses pay you. The total steps down as commercial papers mature and drop out of the schedule.',
     'investor.portfolio.diversification': 'DIVERSIFICATION BY INDUSTRY',
     'investor.portfolio.risk_balance': 'RISK BALANCE',
     'investor.portfolio.concentrated': 'Concentrated position',
@@ -7095,14 +7439,22 @@ const en = {
     'investor.portfolio.balanced_count':
         'Your capital is spread across {count} businesses with no single position dominating. Keep it up.',
     'investor.portfolio.idle': 'IDLE IN WALLET',
-    'investor.portfolio.idle_body': 'Put it to work in a new note.',
+    'investor.portfolio.idle_body': 'Put it to work in a new commercial paper.',
     'investor.portfolio.reinvest': 'Reinvest ›',
-    'investor.holding.frozen_title': 'This note is frozen',
+    'investor.holding.frozen_title': 'This commercial paper is frozen',
     'investor.holding.frozen_body':
-        'Rozine has frozen this note while a review is completed. Payouts resume when it is released; your claim is unchanged.',
+        'Rozine has frozen this commercial paper while a review is completed. Payouts resume when it is released; your claim is unchanged.',
     'investor.holding.latest_report': 'Latest report',
     'investor.holding.latest_report_month': '{month} report',
     'investor.holding.on_watch': 'Watchlist · under review',
+    'investor.monthly.summary.verified':
+        'Verified · figures match the statements',
+    'investor.monthly.summary.difference':
+        'Watch · the Audit Partner noted a difference',
+    'investor.monthly.summary.suspended':
+        'Watch · operations suspended when audited',
+    'investor.monthly.summary.restricted':
+        'Watch · operations restricted when audited',
     'investor.holding.on_plan': 'On plan',
     'investor.holding.invested': 'INVESTED',
     'investor.holding.expected_profit': 'EXPECTED PROFIT',
@@ -7121,12 +7473,12 @@ const en = {
     'investor.holding.all_on_time': 'All on time',
     'investor.holding.late_one': '{count} payment late',
     'investor.holding.late_other': '{count} payments late',
-    'investor.holding.rating': 'RATING',
+    'investor.holding.rating': 'SCORE',
     'investor.holding.out_of_five': 'out of 5',
     'investor.holding.repaid': 'REPAID',
     'investor.holding.month_left_one': '{count} month left',
     'investor.holding.month_left_other': '{count} months left',
-    'investor.holding.rating_changed': 'Rating has changed',
+    'investor.holding.rating_changed': 'Internal score has changed',
     'investor.holding.rating_changed_body':
         'Rated {from} when you invested · now {to}',
     'investor.holding.rating_changed_note':
@@ -7135,7 +7487,7 @@ const en = {
     'investor.holding.plan_state.on_track': 'On track',
     'investor.holding.plan_state.off_track': 'Off track',
     'investor.holding.plan_body':
-        '{name} told us before the due date. Checked against their audited figures, approved, and their rating dropped a band.',
+        '{name} told us before the due date. Checked against their audited figures, approved, and their internal score dropped a band.',
     'investor.holding.plan_reason': 'Reason given',
     'investor.holding.plan_arrives': 'Money arrives',
     'investor.holding.plan_deferred': 'Deferred',
@@ -7144,7 +7496,7 @@ const en = {
     'investor.holding.days_overdue': '{count} days overdue',
     'investor.holding.in_recovery': 'IN RECOVERY',
     'investor.holding.arrears_body':
-        'The most recent monthly payment from {name} is late. Its Rozine rating has been adjusted and our recovery team is engaged.',
+        'The most recent monthly payment from {name} is late. Its Rozine internal score has been adjusted and our recovery team is engaged.',
     'investor.holding.step.missed.title': 'Payment missed',
     'investor.holding.step.missed.body':
         'Automated systems flagged a late repayment.',
@@ -7371,13 +7723,13 @@ const en = {
     'investor.deals.nudge.continue': 'Continue',
     'investor.academy.title': 'Investor Academy',
     'investor.academy.learning': 'Learning',
-    'investor.academy.summary_start': 'Learn how Rozine notes work',
+    'investor.academy.summary_start': 'Learn how Rozine commercial papers work',
     'investor.academy.summary_resume': 'Pick up where you left off',
     'investor.academy.summary_done': 'All lessons complete',
     'investor.academy.done_count': '{done} of {total} lessons done',
     'investor.academy.tracks': '{count} tracks',
     'investor.academy.intro':
-        'Short lessons on how notes, ratings and repayments work. Your progress is saved on this device only.',
+        'Short lessons on how commercial papers, ratings and repayments work. Your progress is saved on this device only.',
     'investor.academy.group.basics': 'Rozine basics',
     'investor.academy.group.mission': 'Our mission',
     'investor.academy.group.investing': 'Investing 101',
@@ -7405,12 +7757,13 @@ const en = {
         'You passed {passed} of {total} quick checks in {lesson}. Try the lesson again to finish it.',
     'investor.academy.partial_retry': 'Try the lesson again',
     'investor.academy.done_cta': 'Back to the Academy',
-    'investor.academy.lesson.notes.title': 'Rozine notes',
+    'investor.academy.lesson.notes.title': 'Rozine commercial papers',
     'investor.academy.lesson.notes.sub': 'What you buy and how it pays',
-    'investor.academy.lesson.notes.topic1.title': 'What is a note?',
+    'investor.academy.lesson.notes.topic1.title': 'What is a commercial paper?',
     'investor.academy.lesson.notes.topic1.body':
-        'A note is a short loan to a verified Rwandan business, sold in units of RWF 5,000. The business repays your principal plus a fixed return over 3 to 6 months.',
-    'investor.academy.lesson.notes.topic1.q': 'Buying a note means you…',
+        'A commercial paper is a short loan to a verified Rwandan business, with a minimum investment amount of RWF 5,000. The business repays your principal plus a fixed return over 3 to 6 months.',
+    'investor.academy.lesson.notes.topic1.q':
+        'Buying a commercial paper means you…',
     'investor.academy.lesson.notes.topic1.option1':
         'Lend to a verified business for a fixed return',
     'investor.academy.lesson.notes.topic1.option2': 'Buy shares in Rozine',
@@ -7423,7 +7776,7 @@ const en = {
     'investor.academy.lesson.notes.topic2.option1':
         'In one lump sum after a year',
     'investor.academy.lesson.notes.topic2.option2':
-        'Monthly, over the term of the note',
+        'Monthly, over the term of the commercial paper',
     'investor.academy.lesson.notes.topic2.option3': 'Only if you ask for it',
     'investor.academy.lesson.wallet.title': 'Your Rozine wallet',
     'investor.academy.lesson.wallet.sub': 'Deposits, payouts and withdrawals',
@@ -7447,10 +7800,11 @@ const en = {
     'investor.academy.lesson.wallet.topic2.option2':
         'Must be claimed within a day',
     'investor.academy.lesson.wallet.topic2.option3':
-        'Goes straight into a new note',
-    'investor.academy.lesson.rating.title': 'Reading the Rozine rating',
+        'Goes straight into a new commercial paper',
+    'investor.academy.lesson.rating.title': 'Reading the Rozine internal score',
     'investor.academy.lesson.rating.sub': 'One plain label',
-    'investor.academy.lesson.rating.topic1.title': 'What the rating means',
+    'investor.academy.lesson.rating.topic1.title':
+        'What the internal score means',
     'investor.academy.lesson.rating.topic1.body':
         'Every business carries one plain label: Strong, Stable or Distressed, from a published formula using verified facts. Every label may raise, and a riskier label pays a slightly higher rate.',
     'investor.academy.lesson.rating.topic1.q':
@@ -7461,11 +7815,12 @@ const en = {
     'investor.academy.lesson.rating.topic1.option3': 'Is guaranteed to repay',
     'investor.academy.lesson.rating.topic2.title': 'Using it well',
     'investor.academy.lesson.rating.topic2.body':
-        'The score is recomputed with every sealed monthly report. A higher score means lower risk, not no risk, so spread your money across several notes.',
-    'investor.academy.lesson.rating.topic2.q': 'The rating is best used as…',
+        'The score is recomputed with every sealed monthly report. A higher score means lower risk, not no risk, so spread your money across several commercial papers.',
+    'investor.academy.lesson.rating.topic2.q':
+        'The internal score is best used as…',
     'investor.academy.lesson.rating.topic2.option1': 'A promise of profit',
     'investor.academy.lesson.rating.topic2.option2':
-        'A reason to put everything in one note',
+        'A reason to put everything in one commercial paper',
     'investor.academy.lesson.rating.topic2.option3':
         'A guide, alongside spreading your money',
     'investor.academy.lesson.mission.title': 'Why Rozine exists',
@@ -7501,7 +7856,7 @@ const en = {
     'investor.academy.lesson.fundamentals.topic1.option3': 'Higher risk',
     'investor.academy.lesson.fundamentals.topic2.title': 'Invest with a plan',
     'investor.academy.lesson.fundamentals.topic2.body':
-        'Notes cannot be cashed in before they end, so only invest money you will not need during the term, and decide in advance how much you want to put in.',
+        'Commercial papers cannot be cashed in before they end, so only invest money you will not need during the term, and decide in advance how much you want to put in.',
     'investor.academy.lesson.fundamentals.topic2.q':
         'Before you invest, you should…',
     'investor.academy.lesson.fundamentals.topic2.option1':
@@ -7518,7 +7873,7 @@ const en = {
     'investor.academy.lesson.diversify.topic1.q':
         'Diversifying mainly helps to…',
     'investor.academy.lesson.diversify.topic1.option1':
-        'Make every note pay more',
+        'Make every commercial paper pay more',
     'investor.academy.lesson.diversify.topic1.option2':
         'Reduce the effect of one business',
     'investor.academy.lesson.diversify.topic1.option3': 'Remove all risk',
@@ -7537,25 +7892,26 @@ const en = {
     'investor.academy.lesson.deals.sub': 'Reading the deal page',
     'investor.academy.lesson.deals.topic1.title': 'What to check',
     'investor.academy.lesson.deals.topic1.body':
-        'On each deal page, look at the rating, return, term, how much is left to fill, the verified figures and the sealed monthly reports before you commit.',
+        'On each deal page, look at the internal score, return, term, how much is left to fill, the verified figures and the sealed monthly reports before you commit.',
     'investor.academy.lesson.deals.topic1.q':
         'Before investing you should review…',
     'investor.academy.lesson.deals.topic1.option1': 'Only the business’s name',
     'investor.academy.lesson.deals.topic1.option2': 'How many people liked it',
     'investor.academy.lesson.deals.topic1.option3':
-        'Rating, return, term and verified figures',
+        'Internal score, return, term and verified figures',
     'investor.academy.lesson.deals.topic2.title': 'How much you can put in',
     'investor.academy.lesson.deals.topic2.body':
-        'Notes are sold in units of RWF 5,000, so you can start with one unit. An investment can never be more than what is left to fill.',
+        'Commercial papers are offered from a minimum investment amount of RWF 5,000, so you can start with RWF 5,000. An investment can never be more than what is left to fill.',
     'investor.academy.lesson.deals.topic2.q': 'The smallest investment is…',
     'investor.academy.lesson.deals.topic2.option1': 'RWF 1,000,000',
-    'investor.academy.lesson.deals.topic2.option2': 'One unit of RWF 5,000',
+    'investor.academy.lesson.deals.topic2.option2':
+        'The minimum investment amount of RWF 5,000',
     'investor.academy.lesson.deals.topic2.option3': 'Half of the raise',
     'investor.academy.lesson.repayments.title': 'Repayments and payouts',
     'investor.academy.lesson.repayments.sub': 'How you get paid back',
     'investor.academy.lesson.repayments.topic1.title': 'Paid over the term',
     'investor.academy.lesson.repayments.topic1.body':
-        'Before you commit, you see the repayment amounts and term. The first instalment is due one full month after the actual payout to the business, then monthly on the same day (or the month’s last day when needed). Exact due dates are fixed and shown when the notes are issued.',
+        'Before you commit, you see the repayment amounts and term. The first instalment is due one full month after the actual payout to the business, then monthly on the same day (or the month’s last day when needed). Exact due dates are fixed and shown when the commercial papers are issued.',
     'investor.academy.lesson.repayments.topic1.q': 'Rozine repayments are…',
     'investor.academy.lesson.repayments.topic1.option1':
         'Scheduled monthly over the term',
@@ -7569,7 +7925,7 @@ const en = {
     'investor.academy.lesson.repayments.topic2.q':
         'When you receive a payout you can…',
     'investor.academy.lesson.repayments.topic2.option1':
-        'Only leave it in the note',
+        'Only leave it in the commercial paper',
     'investor.academy.lesson.repayments.topic2.option2':
         'Only spend it on fees',
     'investor.academy.lesson.repayments.topic2.option3':
@@ -7583,41 +7939,46 @@ const en = {
     'investor.help.group.wallet': 'Wallet, deposits & fees',
     'investor.help.group.safety': "Your money's safety",
     'investor.help.group.account': 'Account & support',
+    'investor.help.group.problems': 'If something goes wrong',
     'investor.help.start.what.q': 'What is Rozine and how does investing work?',
     'investor.help.start.what.a':
-        "Rozine lets you lend to verified Rwandan businesses through notes. You buy units in a business's raise; once the raise is fully funded, the business repays in equal monthly instalments, and your share of principal and return is credited to your Rozine wallet.\n\nRozine runs inside the Capital Market Authority's regulatory sandbox, so some limits apply while the sandbox lasts.",
+        "Rozine lets you lend to verified Rwandan businesses through commercial papers. You invest in a business's raise; once the raise is fully funded, the business repays in equal monthly instalments, and your share of principal and return is credited to your Rozine wallet.\n\nRozine runs inside the Capital Market Authority's regulatory sandbox, so some limits apply while the sandbox lasts.",
     'investor.help.start.first.q': 'How do I make my first investment?',
     'investor.help.start.first.a':
-        "Verify your identity, then add money to your wallet from a mobile money or bank account in your own name. Open a deal on Market to see its rating, return, term, schedule and the business's verified figures, choose how many units you want, and confirm.\n\nBefore you confirm, you see the amount and exactly what you get back. You can withdraw a commitment for a full refund within 12 hours, and at any time before the raise reaches 100%.",
+        "Verify your identity, then add money to your wallet from a mobile money or bank account in your own name. Open a deal on Market to see its internal score, return, term, schedule and the business's verified figures, choose how much to invest, and confirm.\n\nBefore you confirm, you see the amount and exactly what you get back. You can withdraw a commitment for a full refund within 12 hours, and at any time before the raise reaches 100%.",
     'investor.help.start.minimum.q': 'Is there a minimum investment?',
     'investor.help.start.minimum.a':
-        'Notes are sold in units of RWF 5,000, so you can start with a single unit.\n\nIn any one raise you can commit at most 10% of the target, or 25% for an institutional investor, and an investment can never be larger than what is left to fill. Units bought on resale do not count towards these limits.',
+        'Commercial papers are offered from a minimum investment amount of RWF 5,000, so you can start with RWF 5,000.\n\nIn any one raise you can commit at most 10% of the target, or 25% for an institutional investor, and an investment can never be larger than what is left to fill. Amounts bought on resale do not count towards these limits.',
     'investor.help.returns.when.q': 'How and when are my returns paid?',
     'investor.help.returns.when.a':
-        "The first instalment is due one month after the money is disbursed, and each later one on the same day of the following month. On each due date, the business's payment is shared among holders in proportion to the units they hold, and credited to their wallets.\n\nThe full schedule is shown before you commit, and it never changes after the note is issued.",
+        "The first instalment is due one month after the money is disbursed, and each later one on the same day of the following month. On each due date, the business's payment is shared among holders in proportion to what they hold, and credited to their wallets.\n\nThe full schedule is shown before you commit, and it never changes after the commercial paper is issued.",
     'investor.help.returns.yield.q': 'What return can I expect?',
     'investor.help.returns.yield.a':
-        "Each note pays investors a fixed total return of 11% to 14% of principal for the whole term of 3 to 6 months, set from the business's rating and term when the raise opens. It is not a yearly rate.\n\nYou pay no fee on what you earn. Rozine is paid through a 2-point spread inside the business's instalment, taken only after investors are paid in full.",
+        "Each commercial paper pays investors a fixed total return of 11% to 14% of principal for the whole term of 3 to 6 months, set from the business's internal score and term when the raise opens. It is not a yearly rate.\n\nYou pay no fee on what you earn, and you earn the full rate the business pays. Rozine is paid only through the platform fee the business pays when its raise is paid out.",
     'investor.help.returns.guaranteed.q': 'Are my returns guaranteed?',
     'investor.help.returns.guaranteed.a':
-        'No. The return shown is what the business has agreed to pay, not a guarantee. You can lose some or all of the money you invest if a business does not repay.\n\nDiversifying across several notes limits the effect of any one business.',
+        'No. The return shown is what the business has agreed to pay, not a guarantee, and Rozine does not guarantee repayment. You can lose some or all of the money you invest if a business does not repay.\n\nDiversifying across several commercial papers limits the effect of any one business.',
     'investor.help.risk.protected.q': 'Is my capital protected?',
     'investor.help.risk.protected.a':
-        'No. Your capital is at risk. Every business is checked from its statements and visited by an independent licensed accountant before it can raise, and every month while its note is outstanding. That lowers the risk, but it does not remove it.\n\nYou can sell units early only on resale, when another investor buys at your price, so only invest money you will not need during the term.',
+        'No. Your capital is at risk. Every business is checked from its statements and visited by an independent licensed accountant before it can raise, and every month while its commercial paper is outstanding. That lowers the risk, but it does not remove it.\n\nYou can sell units early only on resale, when another investor buys at your price, so only invest money you will not need during the term.',
     'investor.help.risk.vetting.q':
         'How are businesses vetted before they raise?',
     'investor.help.risk.vetting.a':
-        'A business needs verified annual revenue of at least RWF 30,000,000 and 36 months of bank and mobile money statements (12 for a repeat issuer that paid on time). Rozine sizes each note so that the business earns at least 1.5 times its monthly instalment.\n\nNo note lists until an Audit Partner has visited the premises and sealed a baseline report.',
-    'investor.help.risk.rating.q': 'What is the Rozine rating?',
+        'A business needs verified annual revenue of at least RWF 30,000,000 and 36 months of bank and mobile money statements (12 for a repeat issuer that paid on time). Rozine sizes each commercial paper so that the business earns at least 1.5 times its monthly instalment.\n\nNo commercial paper lists until an Audit Partner has visited the premises and sealed a baseline report.',
+    'investor.help.risk.rating.q': 'What is the Rozine internal score?',
     'investor.help.risk.rating.a':
-        'Each business carries one of three labels: Strong, Stable or Distressed. It is a verified disclosure from a published formula using time trading, profitability, consistency of profit and size, not a recommendation. Every label may raise, and the rate follows the label.\n\nThe label is recomputed with every sealed monthly report and shown to holders. A new label never changes the terms of a note already issued.',
+        "It is Rozine's own internal score, not a credit rating from a licensed credit rating agency. Each business carries one of three labels: Strong, Stable or Distressed. It is a verified disclosure from a published formula using time trading, profitability, consistency of profit and size, not a recommendation. Every label may raise, and the rate follows the label.\n\nThe label is recomputed with every sealed monthly report and shown to holders. A new label never changes the terms of a commercial paper already issued.",
+    'investor.help.problems.unfilled.q':
+        'What happens if a raise I invested in does not fill?',
+    'investor.help.problems.unfilled.a':
+        '1. A raise is open for 30 days. If it has not reached 100% by then, it closes and nothing is paid out to the business.\n2. The money you committed was only held in your own wallet. The hold is released at once, and your Available balance goes back up by the full amount.\n3. You are told that the raise has closed. Nothing is charged.\n4. The money is yours to invest in another raise or to withdraw to your verified account.\n\nThe same happens if you withdraw a commitment yourself, or if a raise is cancelled.',
     'investor.help.risk.late.q':
-        'What happens if a business pays late or defaults?',
+        'What happens step by step if a business does not pay?',
     'investor.help.risk.late.a':
-        "On the due date, whatever is in the business's wallet is collected and paid out, and anything that arrives later is collected straight away. Late charges of 5% of the unpaid amount at the due date, day 7 and day 30 all go to holders. Rozine takes none of it.\n\nLate charges are capped at 15% of the instalment and are paid to holders only as and when collected from the business. Rozine does not guarantee or advance them.\n\nIf the arrears are not cleared by day 31, the note is in default. Recovery is pursued but may not return the full amount.",
+        "1. Due date: whatever is in the business's wallet is collected and shared among holders. Anything unpaid is in arrears, a late charge of 5% of the unpaid amount is added, and you are told.\n2. From day 1: the business gets daily reminders, and anything it pays in is collected straight away and shared among holders.\n3. Day 7: Rozine contacts the business directly and its Audit Partner visits. A second 5% late charge is added.\n4. Day 30: a formal legal demand is sent to the business, and a third 5% late charge is added. Late charges are capped at 15% of the instalment, all go to holders, and are paid only as they are collected. Rozine takes none of it.\n5. If the business pays everything it owes before day 31, the commercial paper is current again at once.\n6. Day 31: if arrears remain, the commercial paper is in default. You are told in the app, by SMS and by e-mail, and legal recovery begins under Rwandan commercial law. Collection from the business's wallet continues.\n7. Everything recovered is shared among holders in proportion to what they hold.\n\nRecovery may not return the full amount. Rozine does not guarantee repayment, does not cover shortfalls and earns nothing from a default.",
     'investor.help.portfolio.diversify.q': 'How should I diversify?',
     'investor.help.portfolio.diversify.a':
-        'Spread your money across several businesses, industries and terms rather than one note. If one business pays late, the others soften the effect.\n\nMany investors set a limit for any single note and add variety over time.',
+        'Spread your money across several businesses, industries and terms rather than one commercial paper. If one business pays late, the others soften the effect.\n\nMany investors set a limit for any single commercial paper and add variety over time.',
     'investor.help.portfolio.track.q': 'How do I track my investments?',
     'investor.help.portfolio.track.a':
         "Portfolio shows every holding with its principal, what has been paid and what is still due. Each business's sealed monthly report appears on the holding.\n\nEvery payout is listed in your wallet history, and Profile > Statements & tax holds your statements.",
@@ -7626,7 +7987,7 @@ const en = {
         'Yes. With automatic investing, Reinvest balance is on by default, so payouts and repaid principal in your main wallet are invested in new raises by the style you chose. You can switch it off at any time.\n\nYou can also put your balance into any open raise yourself. Money in your Sale proceeds wallet is never invested automatically.',
     'investor.help.secondary.exit.q': 'Can I exit an investment early?',
     'investor.help.secondary.exit.a':
-        "Yes, through resale, while it is open. You can list units of a current note for another investor to buy, and the money, less the 2% seller fee, goes to your Sale proceeds wallet.\n\nLate, defaulted or disputed notes cannot be traded, and trading in a note pauses around each due date until that month's payouts are posted.",
+        "Yes, through resale, while it is open. You can list your holding in a current commercial paper for another investor to buy, and the money, less the 2% seller fee, goes to your Sale proceeds wallet.\n\nLate, defaulted or disputed commercial papers cannot be traded, and trading in a commercial paper pauses around each due date until that month's payouts are posted.",
     'investor.help.secondary.price.q': 'How will a resale price be decided?',
     'investor.help.secondary.price.a':
         'You choose the number of units and a whole-franc price per unit. The price can never be higher than the payouts the units still have to come, but it can be lower for a quicker sale.\n\nA listing lasts 7 days and can be relisted at no cost. The seller pays a 2% fee on the sale price; the buyer pays nothing.',
@@ -7638,7 +7999,7 @@ const en = {
         'Deposits come by mobile money or bank from a verified account in your own name. Withdrawals go only to your own verified account, between RWF 1,000 and RWF 2,000,000 each.\n\nManage your accounts under Profile > Linked accounts.',
     'investor.help.wallet.fees.q': 'What fees does Rozine charge investors?',
     'investor.help.wallet.fees.a':
-        "None to invest and none on what you earn. Rozine is paid through a 2-point spread inside the business's instalment, taken only after investors are paid in full.\n\nIf you sell units on resale, you pay 2% of the sale price. Withdrawals carry no Rozine fee; the provider's own charge is shown before you confirm.",
+        "None to invest and none on what you earn: you earn the full rate the business pays. Rozine is paid only through the platform fee the business pays when its raise is paid out.\n\nIf you sell units on resale, you pay 2% of the sale price. Withdrawals carry no Rozine fee; the provider's own charge is shown before you confirm.",
     'investor.help.wallet.speed.q': 'How quickly are withdrawals processed?',
     'investor.help.wallet.speed.a':
         'Once you confirm, the withdrawal is sent to your account through the payment provider. An unusual request may be held for review for up to 24 hours.\n\nYou can follow each withdrawal in your wallet history. Money committed to an open raise cannot be withdrawn.',
@@ -7647,13 +8008,14 @@ const en = {
         "Customer money will be held in a segregated client account at a licensed Rwandan commercial bank, separate from Rozine's own money. We are in talks with GT Bank to provide that account. No agreement has been signed yet, and Rozine will not take real customer money until the account is open.\n\nOnce it is open, the total of all wallets is matched to that account every day, and only fees that were earned and disclosed can move to Rozine's own account.",
     'investor.help.safety.stop.q': 'What happens if Rozine has to stop?',
     'investor.help.safety.stop.a':
-        'New business stops the same day, every commitment in an unfunded raise is refunded in full, and every issued note keeps being serviced to maturity from a dedicated wind-down reserve.\n\nWithdrawals of wallet balances are free during a wind-down.',
+        'New business stops the same day, every commitment in an unfunded raise is refunded in full, and every issued commercial paper keeps being serviced to maturity from a dedicated wind-down reserve.\n\nWithdrawals of wallet balances are free during a wind-down.',
     'investor.help.account.secure.q': 'How is my account kept secure?',
     'investor.help.account.secure.a':
         'Add an authenticator app under Profile > Security center for a code at every sign-in, and turn on login alerts to hear about any new device.\n\nRozine never asks for your password or codes by phone, SMS or e-mail.',
-    'investor.help.account.complain.q': 'How do I make a complaint?',
+    'investor.help.account.complain.q':
+        'How does a complaint work, step by step?',
     'investor.help.account.complain.a':
-        'Message us from this help center. Your complaint gets a reference number; we acknowledge it within 4 hours and aim to resolve it within 48 hours.\n\nYou can take a complaint to the Capital Market Authority at any stage.',
+        "1. Message us from this help center with Contact Rozine Support. Say what happened and, if it helps, which commercial paper or payment it is about.\n2. Your complaint gets a reference number straight away, and you can follow it here.\n3. We acknowledge it within 4 hours.\n4. We aim to resolve it within 48 hours. If we can't, we tell you why and when you will hear from us.\n5. If you are not satisfied with our answer, ask for the complaint to go to our Compliance Officer, and then to Rozine's board.\n6. You can take a complaint to the Capital Market Authority at any stage.",
     'investor.profile.pending.terms_title': 'Coming to the app soon',
     'investor.profile.pending.terms_body':
         'The Terms & Conditions will be readable here once they are published.',
@@ -7698,20 +8060,22 @@ const en = {
     'investor.profile.automation.budget': 'Monthly budget (RWF)',
     'investor.profile.automation.budget_help':
         'The least you plan to put to work each month. It never limits investing: everything in your main wallet is invested. From day {day} we remind you if you are short of it.',
+    'investor.profile.automation.budget_zero':
+        'With a budget of 0 we never remind you. Everything in your main wallet is still invested while automatic investing is on.',
     'investor.profile.automation.institution_minimum':
         'An institution distributes at least {amount} a month while Auto-Deploy is on. You committed {committed} at sign-up.',
     'investor.profile.automation.style': 'Investing style',
     'investor.profile.automation.style_steady': 'Steady',
     'investor.profile.automation.style_steady_line':
-        'At most 10% of your money in Distressed notes.',
+        'At most 10% of your money in Distressed commercial papers.',
     'investor.profile.automation.style_balanced': 'Balanced',
     'investor.profile.automation.style_balanced_line':
-        'At most 25% of your money in Distressed notes. The default.',
+        'At most 25% of your money in Distressed commercial papers. The default.',
     'investor.profile.automation.style_ambitious': 'Ambitious',
     'investor.profile.automation.style_ambitious_line':
-        'At most 40% of your money in Distressed notes.',
+        'At most 40% of your money in Distressed commercial papers.',
     'investor.profile.automation.style_ten_businesses':
-        'No Distressed note is bought until you hold 10 businesses. Strong and Stable raises are open to every style. No style promises a return.',
+        'No Distressed commercial paper is bought until you hold 10 businesses. Strong and Stable raises are open to every style. No style promises a return.',
     'investor.profile.automation.reinvest': 'Reinvest balance',
     'investor.profile.automation.reinvest_help':
         'Payouts and repaid principal reaching your main wallet are invested by the same rules. Sale proceeds never are.',
@@ -7726,15 +8090,15 @@ const en = {
         'Saved. Your settings apply to the next commitment.',
     'investor.profile.automation.money_back': 'Get my money back',
     'investor.profile.automation.money_back_help':
-        'If you switch off now, this is what comes back to your wallet.',
+        'If you switch off now, nothing new is invested for you. This is what comes back to your wallet as your commercial papers pay out, including commercial papers you chose yourself.',
     'investor.profile.automation.money_back_committed':
         'Committed to raises not yet paid out',
     'investor.profile.automation.money_back_notes': {
-        one: 'Still due on {count} note',
-        other: 'Still due on {count} notes',
+        one: 'Still due on {count} commercial paper',
+        other: 'Still due on {count} commercial papers',
     },
     'investor.profile.automation.money_back_by':
-        'All of it back by {date}, as the notes mature.',
+        'All of it back by {date}, as the commercial papers mature.',
     'investor.profile.automation.recent': 'Automatic commitments',
     'investor.profile.automation.recent_empty':
         'None yet. They show here as soon as money is placed for you.',
@@ -7775,6 +8139,21 @@ const en = {
         'No statements uploaded yet. Upload them below to start verification.',
     'business.apply.business.obligations':
         'Existing loans and other obligations are checked in the same verification, from your statements and a credit bureau check. There is nothing separate to upload.',
+    'business.apply.discard.open': 'Discard this draft',
+    'business.apply.discard.confirm_title': 'Discard this draft?',
+    'business.apply.discard.confirm_body':
+        'It is kept only as history and can’t be reopened. You can start a new application from your home any time.',
+    'business.apply.discard.confirm': 'Discard draft',
+    'business.apply.discard.discarding': 'Discarding…',
+    'business.apply.discard.keep': 'Keep it',
+    'business.apply.discard.failed':
+        'The draft could not be discarded. Try again.',
+    'business.apply.business.reason.VERIFIED_HISTORY_INSUFFICIENT':
+        'Some months in your statement window are not verified yet. Upload the missing months below, and they count once an Audit Partner verifies them.',
+    'business.apply.business.reason.STATEMENTS_OUT_OF_DATE':
+        'Your verified statements end in {through}, which is now more than 45 days ago. Upload your {month} statements below; you can continue once an Audit Partner verifies them.',
+    'business.apply.business.reason.OBLIGATION_EVIDENCE_REQUIRED':
+        'Your existing loans need a repayment schedule covering the months this raise would run. It comes from your Audit Partner’s statement review and the credit bureau check, so there is nothing to upload. Rozine will contact you if anything is needed.',
     'business.apply.statements.title': 'Bank & Mobile Money statements',
     'business.apply.statements.body':
         'Upload the original statement of every bank and Mobile Money account the business uses (PDF, or a CSV export; up to 10 MB each). Rozine reads them, then an Audit Partner verifies them before your figures and capacity appear here.',
@@ -7973,7 +8352,7 @@ const en = {
     'business.apply.review.reduce.open': 'Take a smaller amount',
     'business.apply.review.reduce.label': 'Amount you want (RWF)',
     'business.apply.review.reduce.help':
-        'Up to the offer, in whole notes of {unit}. We recalculate the offer for this amount and you accept it again.',
+        'Up to the offer, in multiples of the minimum investment amount of {unit}. We recalculate the offer for this amount and you accept it again.',
     'business.apply.review.reduce.submit': 'Recalculate',
     'business.apply.review.reduce.cancel': 'Keep the offer',
     'business.apply.review.reduced':
@@ -8612,10 +8991,10 @@ const en = {
     'settlement.refusal.IDEMPOTENCY_CONFLICT':
         'This request was already used for something else. Start again from the current details.',
     'settlement.refusal.RESERVATION_EXPIRED':
-        'Your 5-minute hold ended and its notes were released. Reserve again to continue.',
+        'Your 5-minute hold ended and the amount was released. Reserve again to continue.',
     'settlement.refusal.CAMPAIGN_CLOSED': 'This raise is no longer open.',
     'settlement.refusal.UNITS_UNAVAILABLE':
-        'Those notes are no longer available. Choose fewer notes or try again later.',
+        'That amount is no longer available. Choose a smaller amount or try again later.',
     'settlement.refusal.COMMITMENT_LOCKED':
         'The raise is fully funded, so this can no longer be cancelled.',
     'settlement.refusal.CAMPAIGN_SETTLEMENT_REQUIRED':
@@ -8624,7 +9003,8 @@ const en = {
         "This raise is funded and awaiting disbursement, so it can't be cancelled.",
     'settlement.refusal.COMMITMENT_WITHDRAWN':
         "You've already withdrawn this commitment. Its amount is back in Available.",
-    'settlement.refusal.NOTE_INELIGIBLE': "This note isn't eligible right now.",
+    'settlement.refusal.NOTE_INELIGIBLE':
+        "This commercial paper isn't eligible right now.",
     'settlement.refusal.DISCLOSURE_STALE':
         'The disclosure changed. Read the current version and acknowledge it again.',
     'settlement.refusal.POLICY_INPUT_REQUIRED':
@@ -8648,9 +9028,9 @@ const en = {
     'settlement.refusal.LISTING_ALREADY_PUBLISHED':
         'This listing is already published.',
     'settlement.refusal.NOTHING_DUE':
-        'Nothing is due on this note right now. The page has been refreshed.',
+        'Nothing is due on this commercial paper right now. The page has been refreshed.',
     'settlement.refusal.NOTE_NOT_SERVICING':
-        "This note isn't being repaid, so there's nothing to pay.",
+        "This commercial paper isn't being repaid, so there's nothing to pay.",
     'settlement.refusal.APPLICATION_NOT_RELEASED':
         "This application hasn't been released for listing yet.",
     'settlement.refusal.DISBURSEMENT_IN_FLIGHT':
@@ -8695,7 +9075,7 @@ const en = {
     'settlement.refusal.CART_CHECKOUT_ACTIVE':
         'Your cart is held for checkout. Confirm or release it first.',
     'settlement.refusal.CART_EXISTING_RESERVATION':
-        'You already hold notes in one of these deals. Confirm or release that hold first.',
+        'You already hold an amount in one of these deals. Confirm or release that hold first.',
     'settlement.refusal.CART_RESERVATION_EXPIRED':
         'Your hold ended before you confirmed. Check out again.',
     'settlement.refusal.CART_RESERVATION_NOT_HELD':
@@ -8712,6 +9092,10 @@ const en = {
         'New raises are paused across Rozine for now. Your approved application keeps its place. Publish once raises reopen.',
     'settlement.refusal.BUSINESS_PAUSED':
         'New investments in this business are paused for now. Commitments already made are kept.',
+    'settlement.refusal.SANDBOX_PRINCIPAL_LIMIT':
+        'Rozine has reached its sandbox limit on principal outstanding, so this raise cannot open yet. Your approved application keeps its place.',
+    'settlement.refusal.ONE_OPEN_RAISE':
+        'During the CMA sandbox test only one raise can be open on Rozine at a time, and another raise is open now. Your approved application keeps its place. Publish once that raise closes.',
     'settlement.refusal.CART_EMPTY': 'Your cart is empty.',
     'settlement.refusal.RISK_ACKNOWLEDGEMENT_REQUIRED':
         'Confirm the risk statements before your first investment.',
@@ -8744,8 +9128,8 @@ const en = {
         'This records your deposit request. Nothing is credited until the payment is confirmed.',
     'investor.wallet.c3.holds': 'Held for checkout',
     'investor.wallet.c3.hold_line': {
-        one: '{name} · {count} note',
-        other: '{name} · {count} notes',
+        one: '{name} · {count} × minimum amount',
+        other: '{name} · {count} × minimum amount',
     },
     'investor.wallet.c3.hold_expires': 'Released in {time} unless you confirm',
     'investor.hold_float.label':
@@ -8762,6 +9146,8 @@ const en = {
         "Not yet confirmed — we're checking with the provider",
     'investor.wallet.c3.intent.succeeded': 'Credited',
     'investor.wallet.c3.intent.failed': "Didn't go through — nothing credited",
+    'investor.wallet.c3.intent.failed_next':
+        'The provider declined it and nothing was taken. Try again, or use another method. If it keeps failing, contact support@rozine.rw.',
     'investor.wallet.c3.entry.deposit_in': 'Deposit · {counterparty}',
     'investor.wallet.c3.entry.deposit_out': 'Transfer to {counterparty}',
     'investor.wallet.c3.entry.hold': 'Held for {name}',
@@ -8814,6 +9200,8 @@ const en = {
     'investor.wallet.c3.withdrawal.succeeded': 'Paid out',
     'investor.wallet.c3.withdrawal.failed':
         "Didn't go through — returned to your wallet",
+    'investor.wallet.c3.withdrawal.failed_next':
+        "The provider couldn't pay it out, so it's back in your available balance. Check your payout account and try again, or contact support@rozine.rw.",
     'investor.wallet.c3.withdrawal_waiting':
         'Held for this withdrawal until the provider confirms. It stays out of your available balance meanwhile.',
     'investor.wallet.c3.settled_receipt.WITHDRAWAL_PAID': 'Payout receipt',
@@ -8907,8 +9295,8 @@ const en = {
     'business.campaign.investors.kind.person': 'Individual investor',
     'business.campaign.investors.kind.organization': 'Institutional investor',
     'business.campaign.investors.notes': {
-        one: '{count} note',
-        other: '{count} notes',
+        one: '{count} × minimum amount',
+        other: '{count} × minimum amount',
     },
     'business.campaign.investors.privacy':
         "Investors are not named here: their identities are protected under Rozine's privacy terms.",
@@ -8918,12 +9306,12 @@ const en = {
     'business.campaign.state.funded_pending_disbursement':
         'Funded · awaiting disbursement',
     'business.campaign.state.disbursing': 'Paying out',
-    'business.campaign.state.issued': 'Notes issued',
+    'business.campaign.state.issued': 'Commercial papers issued',
     'business.campaign.state.expired': "Didn't fill",
     'business.campaign.state.cancelled': 'Cancelled',
     'business.campaign.state.failed_closing': 'Closed and refunded',
     'business.campaign.state.sold_out_pending_settlement': 'Fully committed',
-    'business.campaign.state.inventory_unavailable': 'No notes available',
+    'business.campaign.state.inventory_unavailable': 'Nothing available',
     'business.campaign.state.closing_pending_settlement': 'Closing',
     'business.campaign.state.repaid': 'Repaid in full',
     'business.campaign.state.unavailable': 'Status unavailable',
@@ -8932,7 +9320,7 @@ const en = {
     'business.campaign.lifecycle.sold_out_pending_settlement':
         'Fully committed · awaiting settlement',
     'business.campaign.lifecycle.inventory_unavailable':
-        'Raising · no notes available',
+        'Raising · nothing available',
     'business.campaign.lifecycle.closing_pending_settlement':
         'Deadline passed · closing',
     'business.campaign.restriction.RESTRICTION_ACTIVE':
@@ -8949,18 +9337,18 @@ const en = {
     'business.campaign.committed': 'Committed',
     'business.campaign.reserved': 'Reserved',
     'business.campaign.reserved_note':
-        "Notes held in an investor's checkout. They aren't confirmed yet.",
+        "Amounts held in an investor's checkout. They aren't confirmed yet.",
     'business.campaign.units':
-        '{committed} of {total} notes committed · {reserved} reserved · {available} available · {unavailable} unavailable',
+        '{committed} of {total} minimum amounts committed · {reserved} reserved · {available} available · {unavailable} unavailable',
     'business.campaign.closes': 'Closes {date}',
     'business.campaign.fully_reserved':
-        "Every available note is currently held in a checkout. New investors can't reserve right now.",
+        "Everything still available is held in a checkout. New investors can't reserve right now.",
     'business.campaign.unavailable_note':
-        "Unavailable notes were in a checkout or commitment that has ended. They aren't on sale.",
+        "Unavailable amounts were in a checkout or commitment that has ended. They aren't on sale.",
     'business.campaign.sold_out':
-        "Every note is committed, so new investors can't join. The raise isn't funded until Rozine completes settlement.",
+        "The full raise is committed, so new investors can't join. The raise isn't funded until Rozine completes settlement.",
     'business.campaign.inventory_unavailable':
-        "No notes are available to reserve and none are held in a checkout, so new investors can't commit right now.",
+        "Nothing is available to reserve and nothing is held in a checkout, so new investors can't commit right now.",
     'business.campaign.closing':
         "The deadline has passed, so new investors can't commit. Rozine is closing the raise and will show the outcome here.",
     'business.campaign.progress_unavailable':
@@ -9145,7 +9533,7 @@ const en = {
     'admin.applications.release.blocked_next':
         "The business sees the same reason on its Publish page. Once it's fixed, the checks run again and Release appears here.",
     'admin.applications.release.next.ENGINE_GATE_FAILED':
-        "The business's latest figures no longer support this note. The business gets a new quote and signs again.",
+        "The business's latest figures no longer support this commercial paper. The business gets a new quote and signs again.",
     'admin.applications.release.next.AUTHORITY_CHANGED':
         'The business signs again under its current signing mandate.',
     'admin.applications.release.next.MANDATE_UNVERIFIED':
@@ -9187,7 +9575,7 @@ const en = {
     'investor.deal.photos_none': "The business hasn't published any photos.",
     'investor.deal.photo_unavailable': 'Image unavailable',
     'investor.deal.restriction.NOTE_INELIGIBLE':
-        "Investing is paused: this note isn't eligible right now",
+        "Investing is paused: this commercial paper isn't eligible right now",
     'investor.deal.restriction.RESTRICTION_ACTIVE':
         'Investing is paused: a restriction applies',
     'investor.deal.restriction.body':
@@ -9195,39 +9583,39 @@ const en = {
     'investor.deal.lifecycle.live': 'Live',
     'investor.deal.lifecycle.fully_reserved': 'Fully reserved',
     'investor.deal.lifecycle.sold_out_pending_settlement': 'Fully committed',
-    'investor.deal.lifecycle.inventory_unavailable': 'No notes available',
+    'investor.deal.lifecycle.inventory_unavailable': 'Nothing available',
     'investor.deal.lifecycle.closing_pending_settlement': 'Closing',
     'investor.deal.lifecycle.funded': 'Fully funded',
     'investor.deal.lifecycle.disbursing': 'Paying out',
-    'investor.deal.lifecycle.issued': 'Notes issued',
+    'investor.deal.lifecycle.issued': 'Commercial papers issued',
     'investor.deal.lifecycle.expired': "Didn't fill",
     'investor.deal.lifecycle.cancelled': 'Cancelled',
     'investor.deal.lifecycle.failed_closing': 'Closed and refunded',
     'investor.deal.notice.fully_reserved.title':
-        'Every note is reserved right now',
+        'Everything is reserved right now',
     'investor.deal.notice.fully_reserved.body':
-        "Every available note is currently held in other investors' checkouts. Check back later.",
+        "Everything still available is held in other investors' checkouts. Check back later.",
     'investor.deal.notice.sold_out_pending_settlement.title':
-        'Every note is committed',
+        'The raise is fully committed',
     'investor.deal.notice.sold_out_pending_settlement.body':
-        "Investors have committed to every note. Settlement hasn't been recorded yet; notes are issued only once the funds are paid to the business.",
+        "Investors have committed the full raise. Settlement hasn't been recorded yet; commercial papers are issued only once the funds are paid to the business.",
     'investor.deal.notice.inventory_unavailable.title':
-        'No notes are available right now',
+        'Nothing is available right now',
     'investor.deal.notice.inventory_unavailable.body':
-        'No notes can be reserved at the moment. Check back later.',
+        'Nothing can be reserved at the moment. Check back later.',
     'investor.deal.notice.closing_pending_settlement.title':
         'This raise has closed',
     'investor.deal.notice.closing_pending_settlement.body':
         'The deadline has passed and the raise is being closed. Any refund due appears in your wallet once it is recorded.',
     'investor.deal.notice.funded.title': 'Fully funded',
     'investor.deal.notice.funded.body':
-        'Commitments are locked while the funds are paid to the business. Notes are issued once that payment is confirmed.',
+        'Commitments are locked while the funds are paid to the business. Commercial papers are issued once that payment is confirmed.',
     'investor.deal.notice.disbursing.title': 'Paying out to the business',
     'investor.deal.notice.disbursing.body':
-        "The payment to the business isn't confirmed yet. Notes are issued only once it is.",
+        "The payment to the business isn't confirmed yet. Commercial papers are issued only once it is.",
     'investor.deal.notice.issued.title': 'This raise has closed',
     'investor.deal.notice.issued.body':
-        'The business was paid and notes were issued to its investors.',
+        'The business was paid and commercial papers were issued to its investors.',
     'investor.deal.notice.expired.title': "This raise didn't fill in time",
     'investor.deal.notice.expired.body':
         'Every commitment was refunded in full, with no fee.',
@@ -9240,31 +9628,31 @@ const en = {
         "The payout to the business didn't go ahead, so every commitment was refunded in full.",
     'investor.deals.paused': 'Paused',
     'investor.deal.cap.max': {
-        one: 'Up to {count} note: {reason}.',
-        other: 'Up to {count} notes: {reason}.',
+        one: 'Up to {count} × the minimum investment amount: {reason}.',
+        other: 'Up to {count} × the minimum investment amount: {reason}.',
     },
-    'investor.deal.cap.none': "You can't take any more notes here: {reason}.",
+    'investor.deal.cap.none': "You can't invest any more here: {reason}.",
     'investor.deal.cap.reason.raise_cap':
         'your single-investor limit for this raise',
     'investor.deal.cap.reason.raise_cap_institution':
         "your institution's limit for this raise",
     'investor.deal.cap.reason.availability':
-        "that's every note still available",
+        "that's everything still available",
     'investor.deal.cap.reason.restriction': 'a restriction applies',
     'investor.deal.cap.reason.connected_party':
         "you're connected to this business",
     'investor.updates.published_photos': 'PUBLISHED PHOTOS',
     'investor.checkout.c3.processing': 'Sending…',
     'investor.checkout.c3.hold_ended':
-        'Your hold has ended — these notes may have been released',
+        'Your hold has ended — this amount may have been released',
     'investor.checkout.c3.hold_left': 'Held for you · {time} left to confirm',
     'investor.checkout.c3.committed': 'Committed',
     'investor.checkout.c3.committed_body':
-        'Committed — your notes are issued after the business is paid. Until then this is a commitment, not a holding.',
+        'Committed — your commercial papers are issued after the business is paid. Until then this is a commitment, not a holding.',
     'investor.checkout.c3.view_awaiting': 'See it in Awaiting issue',
-    'investor.checkout.c3.reserved_title': 'Confirm your notes',
+    'investor.checkout.c3.reserved_title': 'Confirm your investment',
     'investor.checkout.c3.held_amount': 'Held from Available',
-    'investor.checkout.c3.release': 'Release these notes',
+    'investor.checkout.c3.release': 'Release this amount',
     'investor.checkout.c3.confirm_fine_print':
         "Paying commits your held amount. You can withdraw it for a full refund until the raise reaches 100%. If the raise doesn't fill, your money comes back to your wallet.",
     'investor.checkout.c3.at_maturity': {
@@ -9272,7 +9660,7 @@ const en = {
         other: 'Back over {count} months',
     },
     'investor.checkout.c3.indicative':
-        'Indicative until you reserve: the exact rights of your notes are fixed when they are reserved.',
+        'Indicative until you reserve: the exact rights of your commercial papers are fixed when they are reserved.',
     'investor.checkout.c3.reserve': 'Reserve · {amount}',
     'investor.notices.title': 'Notifications',
     'investor.notices.unread_count': '{count} unread',
@@ -9420,36 +9808,36 @@ const en = {
         '{title} closed at its deadline with {committed} of {target} committed. Investors were refunded and no fee was charged.',
     'investor.notices.market.units_bought.title': 'Units bought',
     'investor.notices.market.units_bought.body': {
-        one: 'You bought {count} note of {title} on the market for {amount}.',
-        other: 'You bought {count} notes of {title} on the market for {amount}.',
+        one: 'You bought {count} × minimum amount of {title} on the market for {amount}.',
+        other: 'You bought {count} × minimum amount of {title} on the market for {amount}.',
     },
     'investor.notices.market.units_sold.title': 'Units sold',
     'investor.notices.market.units_sold.body': {
-        one: 'Your {count} note of {title} sold. {amount} reached your wallet after the {fee} resale fee.',
-        other: 'Your {count} notes of {title} sold. {amount} reached your wallet after the {fee} resale fee.',
+        one: 'Your {count} × minimum amount of {title} sold. {amount} reached your wallet after the {fee} resale fee.',
+        other: 'Your {count} × minimum amount of {title} sold. {amount} reached your wallet after the {fee} resale fee.',
     },
     'investor.notices.market.listing_cancelled.title': 'Listing cancelled',
     'investor.notices.market.listing_cancelled.body': {
-        one: 'Rozine cancelled your listing of {count} note of {title}. Reason: {reason}',
-        other: 'Rozine cancelled your listing of {count} notes of {title}. Reason: {reason}',
+        one: 'Rozine cancelled your listing of {count} × minimum amount of {title}. Reason: {reason}',
+        other: 'Rozine cancelled your listing of {count} × minimum amount of {title}. Reason: {reason}',
     },
     'investor.notices.market.listing_cancelled.body_halt': {
-        one: 'Resale of {title} is halted, so your listing of {count} note was cancelled. Reason: {reason}',
-        other: 'Resale of {title} is halted, so your listing of {count} notes was cancelled. Reason: {reason}',
+        one: 'Resale of {title} is halted, so your listing of {count} × minimum amount was cancelled. Reason: {reason}',
+        other: 'Resale of {title} is halted, so your listing of {count} × minimum amount was cancelled. Reason: {reason}',
     },
     'investor.notices.market.listing_cancelled.body_halt_market': {
-        one: 'The resale market is halted, so your listing of {count} note of {title} was cancelled. Reason: {reason}',
-        other: 'The resale market is halted, so your listing of {count} notes of {title} was cancelled. Reason: {reason}',
+        one: 'The resale market is halted, so your listing of {count} × minimum amount of {title} was cancelled. Reason: {reason}',
+        other: 'The resale market is halted, so your listing of {count} × minimum amount of {title} was cancelled. Reason: {reason}',
     },
     'investor.notices.market.reservation_released.title':
         'Reservation released',
     'investor.notices.market.reservation_released.body': {
-        one: 'Resale of {title} is halted, so your reservation of {count} note ended. Its cash is back in your wallet. Reason: {reason}',
-        other: 'Resale of {title} is halted, so your reservation of {count} notes ended. Its cash is back in your wallet. Reason: {reason}',
+        one: 'Resale of {title} is halted, so your reservation of {count} × minimum amount ended. Its cash is back in your wallet. Reason: {reason}',
+        other: 'Resale of {title} is halted, so your reservation of {count} × minimum amount ended. Its cash is back in your wallet. Reason: {reason}',
     },
     'investor.notices.market.reservation_released.body_market': {
-        one: 'The resale market is halted, so your reservation of {count} note of {title} ended. Its cash is back in your wallet. Reason: {reason}',
-        other: 'The resale market is halted, so your reservation of {count} notes of {title} ended. Its cash is back in your wallet. Reason: {reason}',
+        one: 'The resale market is halted, so your reservation of {count} × minimum amount of {title} ended. Its cash is back in your wallet. Reason: {reason}',
+        other: 'The resale market is halted, so your reservation of {count} × minimum amount of {title} ended. Its cash is back in your wallet. Reason: {reason}',
     },
     'investor.notices.market.resale_reopened.title': 'Resale reopened',
     'investor.notices.market.resale_reopened.body':
@@ -9462,6 +9850,9 @@ const en = {
     'investor.notices.wallet.deposit_received.title': 'Deposit received',
     'investor.notices.wallet.deposit_received.body':
         '{amount} is now in your wallet.',
+    'investor.notices.wallet.deposit_failed.title': "Deposit didn't go through",
+    'investor.notices.wallet.deposit_failed.body':
+        "Your deposit of {amount} didn't go through, so nothing was credited and nothing was taken. Try again, or use another method. If it keeps failing, contact support@rozine.rw.",
     'investor.notices.wallet.withdrawal_sent.title': 'Withdrawal sent',
     'investor.notices.wallet.withdrawal_sent.body':
         '{amount} was sent to {account}.',
@@ -9473,32 +9864,32 @@ const en = {
         'The {business} raise closed without reaching its target. {amount} is back in your wallet, with no fee.',
     'investor.notices.primary.raise_funded.title': 'Raise funded',
     'investor.notices.primary.raise_funded.body': {
-        one: 'The {business} raise is fully funded. Your {amount} for {count} note is set aside until the funds are sent.',
-        other: 'The {business} raise is fully funded. Your {amount} for {count} notes is set aside until the funds are sent.',
+        one: 'The {business} raise is fully funded. Your {amount} ({count} × minimum investment amount) is set aside until the funds are sent.',
+        other: 'The {business} raise is fully funded. Your {amount} ({count} × minimum investment amount) is set aside until the funds are sent.',
     },
     'investor.notices.primary.commitment_confirmed.title': 'Purchase confirmed',
     'investor.notices.primary.commitment_confirmed.body': {
-        one: 'You committed {amount} to {business} for {count} note, at a {rate}% earnings fee. Reference {reference}.',
-        other: 'You committed {amount} to {business} for {count} notes, at a {rate}% earnings fee. Reference {reference}.',
+        one: 'You committed {amount} to {business} ({count} × minimum investment amount), at a {rate}% earnings fee. Reference {reference}.',
+        other: 'You committed {amount} to {business} ({count} × minimum investment amount), at a {rate}% earnings fee. Reference {reference}.',
     },
     'investor.notices.primary.automatic_commitment.title':
         'Automatic commitment',
     'investor.notices.primary.automatic_commitment.body': {
-        one: 'Automatic investing committed {amount} to {business} ({label}, {term} months, {rate}%) for {count} note. You can withdraw it within 12 hours.',
-        other: 'Automatic investing committed {amount} to {business} ({label}, {term} months, {rate}%) for {count} notes. You can withdraw it within 12 hours.',
+        one: 'Automatic investing committed {amount} to {business} ({label}, {term} months, {rate}%) for {count} × the minimum investment amount. You can withdraw it within 12 hours.',
+        other: 'Automatic investing committed {amount} to {business} ({label}, {term} months, {rate}%) for {count} × the minimum investment amount. You can withdraw it within 12 hours.',
     },
     'investor.notices.primary.automatic_standby.title': 'On standby',
     'investor.notices.primary.automatic_standby.body': {
-        one: '{business} is full. Automatic investing put {amount} on standby for {count} note, used only if another investor withdraws. You can cancel it in Automatic investing.',
-        other: '{business} is full. Automatic investing put {amount} on standby for {count} notes, used only if another investor withdraws. You can cancel it in Automatic investing.',
+        one: '{business} is full. Automatic investing put {amount} on standby ({count} × minimum investment amount), used only if another investor withdraws. You can cancel it in Automatic investing.',
+        other: '{business} is full. Automatic investing put {amount} on standby ({count} × minimum investment amount), used only if another investor withdraws. You can cancel it in Automatic investing.',
     },
     'investor.notices.wallet.budget_reminder.title': 'Top up to your budget',
     'investor.notices.wallet.budget_reminder.body':
         'Add {gap} to reach your monthly investing budget of {budget}.',
     'investor.notices.primary.holding_issued.title': 'Investment confirmed',
     'investor.notices.primary.holding_issued.body': {
-        one: 'Your {count} note in {business} is issued: {amount} invested, {maturity} expected at maturity on {date}.',
-        other: 'Your {count} notes in {business} are issued: {amount} invested, {maturity} expected at maturity on {date}.',
+        one: 'Your commercial paper in {business} is issued ({count} × minimum investment amount): {amount} invested, {maturity} expected at maturity on {date}.',
+        other: 'Your commercial paper in {business} is issued ({count} × minimum investment amount): {amount} invested, {maturity} expected at maturity on {date}.',
     },
     'investor.notices.business.raise_funded.title': 'Raise fully funded',
     'investor.notices.business.raise_funded.body':
@@ -9517,7 +9908,7 @@ const en = {
     'investor.notices.business.waitlist_released.body':
         'You left the waitlist on {date}. Your Audit Partner statement review is being booked.',
     'investor.notices.business.raise_cancelled_missed_final.body':
-        '{title} was cancelled because your current note’s final instalment was not paid on its due date. Investors were refunded {committed} in full.',
+        '{title} was cancelled because your current commercial paper’s final instalment was not paid on its due date. Investors were refunded {committed} in full.',
     'investor.notices.business.raise_opened.title': 'Your raise is open',
     'investor.notices.business.raise_opened.body':
         '{title} is now open to investors for 30 days. Automatic investing money was ready for it.',
@@ -9609,7 +10000,7 @@ const en = {
     'investor.checkout.c3.reserve_unavailable':
         "Reserving isn't available right now.",
     'investor.checkout.c3.reserve_fine_print':
-        'Reserving holds the notes and the amount for 5 minutes while you confirm.',
+        'Reserving holds the amount for 5 minutes while you confirm.',
     'investor.primary.status.confirmed':
         'Committed — issued after disbursement',
     'investor.primary.status.awaiting_disbursement':
@@ -9621,16 +10012,18 @@ const en = {
     'investor.primary.status.cancelled': 'Cancelled — refunded',
     'investor.primary.status.expired': "Didn't fill — refunded",
     'investor.primary.status.failed_closing': 'Closed — refunded',
+    'investor.primary.status_body.confirmed_cooling':
+        "The raise is still open. You can withdraw this commitment for a full refund until {until}, the end of its 12-hour cooling-off, and after that while the raise is below 100%. If the raise doesn't fill, your money comes back to your wallet.",
     'investor.primary.status_body.confirmed':
         "The raise is still open. You can withdraw this commitment for a full refund until the raise reaches 100%. If the raise doesn't fill, your money comes back to your wallet.",
     'investor.primary.status_body.awaiting_disbursement':
-        'The raise is fully funded, so cancelling is locked. Notes are issued once the payout to the business is confirmed.',
+        'The raise is fully funded, so cancelling is locked. Commercial papers are issued once the payout to the business is confirmed.',
     'investor.primary.status_body.in_flight_pending':
         "The payout to the business has been sent and isn't confirmed yet. Nothing is issued until it is.",
     'investor.primary.status_body.in_flight_unknown':
         "We don't yet know whether the payout to the business went through, and we're checking. It isn't paid, failed or refunded; nothing is issued until it's confirmed.",
     'investor.primary.status_body.issued':
-        'The business was paid and your notes were issued.',
+        'The business was paid and your commercial papers were issued.',
     'investor.primary.status_body.cancelled':
         'Cancelled by {by}. Your principal was refunded in full, with no fee.',
     'investor.primary.status_body.expired':
@@ -9645,37 +10038,38 @@ const en = {
     'investor.primary.receipt.reference': 'Reference',
     'investor.primary.receipt.confirmation': 'CONFIRMATION RECEIPT',
     'investor.primary.receipt.refund': 'REFUND RECEIPT',
-    'investor.primary.units': 'Units',
+    'investor.primary.units': 'Amount',
     'investor.primary.units_value': {
-        one: '{count} note · {ordinals}',
-        other: '{count} notes · {ordinals}',
+        one: '{count} × minimum amount · {ordinals}',
+        other: '{count} × minimum amount · {ordinals}',
     },
     'investor.primary.units_short': {
-        one: '{count} note',
-        other: '{count} notes',
+        one: '{count} × minimum amount',
+        other: '{count} × minimum amount',
     },
     'investor.primary.principal': 'Principal',
     'investor.primary.terms': 'Terms',
     'investor.primary.maturity': 'Maturity date',
-    'investor.primary.maturity_at_issue': 'Set when notes are issued',
+    'investor.primary.maturity_at_issue':
+        'Set when commercial papers are issued',
     'investor.primary.disclosure': 'Disclosure',
     'investor.primary.disclosure_value': 'Version of {date}',
     'investor.primary.view_holding': 'View holding',
     'investor.primary.awaiting_issue': 'Awaiting issue',
     'investor.primary.awaiting_issue_note': 'Commitments, not yet holdings',
-    'investor.primary.rights.title': "Your notes' rights",
+    'investor.primary.rights.title': "Your commercial papers' rights",
     'investor.primary.rights.instalment': 'Instalment',
     'investor.primary.rights.principal': 'Principal',
     'investor.primary.rights.return': 'Return',
     'investor.primary.rights.nth': 'No. {n}',
     'investor.primary.rights.total_return': 'Total return',
     'investor.primary.rights.undated':
-        "Due dates are set when the notes are issued: the first falls one month after the payout's effective date.",
+        "Due dates are set when the commercial papers are issued: the first falls one month after the payout's effective date.",
     'investor.primary.commitment_title': 'Commitment',
     'investor.primary.back_to_portfolio': 'Back to portfolio',
     'investor.checkout.fee_about': 'about {amount}',
     'investor.checkout.fee_estimate_note':
-        'The exact fee is worked out on each repayment once your notes are reserved, so it can differ by a few francs.',
+        'The exact fee is worked out on each repayment once your commercial papers are reserved, so it can differ by a few francs.',
     'investor.primary.cancel': 'Withdraw commitment',
     'investor.primary.cancel_title': 'Withdraw this commitment?',
     'investor.primary.cancel_body':
@@ -9687,8 +10081,8 @@ const en = {
     'investor.holding.issue.effective_at': 'Payout effective',
     'investor.holding.issue.resold': 'Sold on the market',
     'investor.holding.issue.resold_value': {
-        one: '{count} note · {held} still held',
-        other: '{count} notes · {held} still held',
+        one: '{count} × minimum amount · {held} still held',
+        other: '{count} × minimum amount · {held} still held',
     },
     'investor.holding.issue.effective_date': 'Effective date (Kigali)',
     'investor.holding.issue.paid_on': 'Paid {date}',
@@ -9998,7 +10392,7 @@ const en = {
         other: '{count} days past due',
     },
     'business.campaign.servicing.restriction.ARREARS':
-        'In arrears since {date}. Resale of this note is paused until the overdue payment is received and reconciled.',
+        'In arrears since {date}. Resale of this commercial paper is paused until the overdue payment is received and reconciled.',
     'business.campaign.servicing.restriction.RESTRICTION_ACTIVE':
         'A restriction has applied since {date}. Repayments are still accepted.',
     'business.campaign.servicing.payments': '{made} of {total}',
@@ -10031,7 +10425,7 @@ const en = {
     'investor.servicing.restriction.RESTRICTION_ACTIVE':
         'Restricted since {date}',
     'investor.servicing.restriction.NOTE_INELIGIBLE':
-        'Note ineligible since {date}',
+        'Commercial paper ineligible since {date}',
     'investor.servicing.received.principal': 'Principal received',
     'investor.servicing.received.return': 'Return received',
     'investor.servicing.received.late_fees': 'Late fees received',
@@ -10082,7 +10476,7 @@ const en = {
     'investor.servicing.late_fees.total.collected': 'Collected',
     'investor.servicing.late_fees.total.outstanding': 'Not yet collected',
     'investor.servicing.late_fees.disclosure':
-        'Late charges of 5% of the unpaid amount are added at the due date, day 7 and day 30, up to 15% of the instalment. They are paid to note holders only as and when collected from the business. Rozine does not guarantee or advance late charge recoveries. Disclosure {version}.',
+        'Late charges of 5% of the unpaid amount are added at the due date, day 7 and day 30, up to 15% of the instalment. They are paid to commercial paper holders only as and when collected from the business. Rozine does not guarantee or advance late charge recoveries. Disclosure {version}.',
     'investor.servicing.payouts.title': 'Payouts',
     'investor.servicing.payouts.empty': 'No payouts yet.',
     'investor.servicing.payouts.row': 'Instalment {index} · credited {date}',
@@ -10098,17 +10492,21 @@ const en = {
         "Selling this holding isn't available.",
     'investor.servicing.exit.cause.FEATURE_DISABLED': "Resale isn't open yet",
     'investor.servicing.exit.cause.MARKET_HALTED': 'The market is halted',
-    'investor.servicing.exit.cause.NOTE_HALTED': 'This note is halted',
+    'investor.servicing.exit.cause.NOTE_HALTED':
+        'This commercial paper is halted',
     'investor.servicing.exit.cause.ARREARS':
         'The business is behind on payments',
-    'investor.servicing.exit.cause.DEFAULT': 'The note is in default',
-    'investor.servicing.exit.cause.DISPUTED': 'The note is disputed',
+    'investor.servicing.exit.cause.DEFAULT':
+        'The commercial paper is in default',
+    'investor.servicing.exit.cause.DISPUTED':
+        'The commercial paper is disputed',
     'investor.servicing.exit.cause.RESTRICTION_ACTIVE': 'A restriction applies',
     'investor.servicing.exit.cause.REPORT_STALE':
         'The latest report is out of date',
     'investor.servicing.exit.cause.NO_AVAILABLE_UNITS':
         'No units are free to sell',
-    'investor.servicing.exit.cause.NOTE_INELIGIBLE': "The note isn't eligible",
+    'investor.servicing.exit.cause.NOTE_INELIGIBLE':
+        "The commercial paper isn't eligible",
     'investor.servicing.exit.record_date': 'Next record date {date}',
     'investor.earnings.title': 'Earnings',
     'investor.earnings.invested': 'Invested',
@@ -10128,14 +10526,14 @@ const en = {
     'admin.nav.repayments': 'Repayments',
     'admin.section.repayments.title': 'Repayments',
     'admin.section.repayments.subtitle':
-        'Receipts against notes, reconciled at the policy tolerance and allocated by the core. Exceptions stay blocked.',
-    'admin.section.repayments.search': 'Search business or note',
+        'Receipts against commercial papers, reconciled at the policy tolerance and allocated by the core. Exceptions stay blocked.',
+    'admin.section.repayments.search': 'Search business or commercial paper',
     'admin.repayments.title': 'Repayments',
     'admin.repayments.table': 'Repayments',
     'admin.repayments.older': 'Older repayments',
     'admin.repayments.empty_title': 'No repayments yet',
     'admin.repayments.empty_body':
-        'Receipts against notes appear here once a business pays.',
+        'Receipts against commercial papers appear here once a business pays.',
     'admin.repayments.count.due_today': {
         one: '{count} due today',
         other: '{count} due today',
@@ -10182,7 +10580,7 @@ const en = {
     'admin.repayments.reconciliation.policy': 'Policy',
     'admin.repayments.reconciliation.blocked':
         'This repayment is blocked: the reconciliation found an exception. Nothing is posted or shown as reconciled, and resolving it is not available yet.',
-    'admin.repayments.servicing.title': 'Note servicing',
+    'admin.repayments.servicing.title': 'Commercial paper servicing',
     'admin.repayments.servicing.before': 'Before this receipt',
     'admin.repayments.servicing.after': 'After allocation',
     'admin.repayments.servicing.not_posted': 'Not posted yet.',
@@ -10237,35 +10635,35 @@ const en = {
     'admin.nav.exceptions': 'Exceptions',
     'admin.section.book.title': 'Book',
     'admin.section.book.subtitle':
-        'Every live note and its health, as the core records its servicing. Read-only.',
-    'admin.section.book.search': 'Search by business or note…',
+        'Every live commercial paper and its health, as the core records its servicing. Read-only.',
+    'admin.section.book.search': 'Search by business or commercial paper…',
     'admin.section.exceptions.title': 'Risk Center',
     'admin.section.exceptions.subtitle':
         'Arrears, halts and variances, each aged and owned until it is resolved. Read-only.',
     'admin.section.exceptions.search': 'Search by business or reference…',
-    'admin.book.title': 'Live notes',
+    'admin.book.title': 'Live commercial papers',
     'admin.book.caption':
-        'Servicing state and days past due as the core records them. Nothing here changes a note.',
-    'admin.book.table': 'Live notes',
+        'Servicing state and days past due as the core records them. Nothing here changes a commercial paper.',
+    'admin.book.table': 'Live commercial papers',
     'admin.book.filter': 'Filter by servicing state',
-    'admin.book.stats.live_notes': 'Live notes',
+    'admin.book.stats.live_notes': 'Live commercial papers',
     'admin.book.stats.principal_outstanding': 'Principal outstanding',
     'admin.book.stats.due_today': 'Due today',
     'admin.book.stats.overdue': 'Overdue',
     'admin.book.chip.all': 'All',
-    'admin.book.col.note_id': 'Note ID',
-    'admin.book.col.note': 'Business · note',
+    'admin.book.col.note_id': 'Commercial paper ID',
+    'admin.book.col.note': 'Business · commercial paper',
     'admin.book.col.principal': 'Principal outstanding',
     'admin.book.col.next_due': 'Next due',
     'admin.book.col.dpd': 'DPD',
     'admin.book.col.health': 'Health',
     'admin.book.nothing_due': 'Nothing scheduled',
     'admin.book.open_named': 'Open {note}',
-    'admin.book.more': 'More notes',
-    'admin.book.empty_title': 'No live notes',
+    'admin.book.more': 'More commercial papers',
+    'admin.book.empty_title': 'No live commercial papers',
     'admin.book.empty_body':
-        'A note appears here once its raise is disbursed and servicing starts.',
-    'admin.book.filtered_title': 'No notes match this filter',
+        'A commercial paper appears here once its raise is disbursed and servicing starts.',
+    'admin.book.filtered_title': 'No commercial papers match this filter',
     'admin.book.filtered_body': 'Choose All to see the whole book.',
     'admin.exceptions.title': 'Open exceptions',
     'admin.exceptions.caption':
@@ -10297,6 +10695,7 @@ const en = {
     'admin.exceptions.handle_named': 'Handle {reference}',
     'admin.exceptions.due': 'Due {time}',
     'admin.exceptions.overdue_since': 'Overdue since {time}',
+    'admin.exceptions.funded_on': 'Funded {time}',
     'admin.exceptions.escalated': 'Escalated by {name}',
     'admin.exceptions.assign.label': 'Owner',
     'admin.exceptions.assign.choose': 'Choose an owner',
@@ -10350,8 +10749,8 @@ const en = {
         'Arrears, halts and variances appear here when the core opens one.',
     'admin.exceptions.filtered_title': 'No exceptions of this kind',
     'admin.exceptions.filtered_body': 'Choose All to see every open exception.',
-    'admin.notes.tabs': 'Notes by state',
-    'admin.notes.sort_label': 'Sort notes',
+    'admin.notes.tabs': 'Commercial papers by state',
+    'admin.notes.sort_label': 'Sort commercial papers',
     'admin.notes.sort.newest': 'Sort: Newest',
     'admin.notes.sort.raised': 'Sort: Capital raised',
     'admin.notes.sort.yield': 'Sort: Yield',
@@ -10363,16 +10762,19 @@ const en = {
     'admin.notes.state.repaying': 'Repaying',
     'admin.notes.state.failed': 'Failed',
     'admin.notes.state.matured': 'Matured',
-    'admin.notes.more': 'More notes',
+    'admin.notes.more': 'More commercial papers',
     'admin.notes.open_named': 'Open {business}',
-    'admin.notes.drawer_label': '{business} note holders',
+    'admin.notes.drawer_label': '{business} commercial paper holders',
     'admin.notes.holders': 'Holders now',
-    'admin.notes.holders_none': 'No units issued yet.',
+    'admin.notes.holders_none': 'Nothing issued yet.',
+    'admin.notes.register_download': 'Download holder register (CSV)',
+    'admin.notes.register_hint':
+        'Every holder now and every change: issued, refunded, resold and repaid, with dates and RWF amounts.',
     'admin.notes.holder_issued': 'Issued Holding',
     'admin.notes.holder_bought': 'Bought on the market',
     'admin.notes.holder_units': {
-        one: '{count} note',
-        other: '{count} notes',
+        one: '{count} × minimum amount',
+        other: '{count} × minimum amount',
     },
     'admin.primary.title': 'Live raises',
     'admin.primary.caption':
@@ -10464,6 +10866,11 @@ const en = {
     'admin.adoption.reached_hidden':
         'Too few investors had it on in {month} to show who reached their budget.',
     'admin.adoption.weekly': 'Share with it on, by week',
+    'admin.adoption.to_date': '{month} (to date)',
+    'admin.adoption.dash': '— fewer than {count} investors then, so hidden.',
+    'admin.adoption.trend_hidden':
+        'Fewer than {count} investors so far, so there is no trend to show yet.',
+    'admin.adoption.trend_empty': 'No one has turned it on yet.',
     'admin.adoption.monthly': 'Share with it on, by month',
     'admin.primary.empty_title': 'No live raises',
     'admin.primary.empty_body':
@@ -10566,7 +10973,7 @@ const en = {
     'admin.institutions.fact.invested': 'Invested',
     'admin.institutions.fact.wallet': 'Wallet',
     'admin.institutions.fact.committed': 'Committed, not issued',
-    'admin.institutions.fact.holdings': 'Holdings',
+    'admin.institutions.fact.holdings': 'Commercial papers held',
     'admin.institutions.fact.cap': 'Cap per raise',
     'admin.institutions.fact.submitted': 'Submitted',
     'admin.institutions.fact.approved': 'Approved',
@@ -10592,8 +10999,8 @@ const en = {
     'admin.institutions.investments': 'Investments',
     'admin.institutions.holdings_empty': 'No issued holdings yet.',
     'admin.institutions.holding': {
-        one: '{amount} · {count} note',
-        other: '{amount} · {count} notes',
+        one: '{amount} · {count} × minimum amount',
+        other: '{amount} · {count} × minimum amount',
     },
     'admin.institutions.company': 'Company and account',
     'admin.institutions.company_empty':
@@ -10721,21 +11128,31 @@ const en = {
     'admin.access_requests.table': 'Access requests',
     'admin.access_requests.empty_title': 'No open access requests',
     'admin.access_requests.empty_body':
-        'Requests sent from the launcher appear here until the person holds the role.',
+        'Requests sent from the launcher appear here until the person holds the role or staff decline it.',
     'admin.access_requests.col.person': 'Person',
     'admin.access_requests.col.role': 'Access',
     'admin.access_requests.col.details': 'Details',
     'admin.access_requests.col.sent': 'Sent',
-    'admin.access_requests.col.action': 'Grant',
+    'admin.access_requests.col.action': 'Grant or decline',
     'admin.access_requests.col.outcome': 'Membership',
     'admin.access_requests.handled_title': 'Handled',
     'admin.access_requests.handled_caption':
-        'Requests whose person now holds a membership of that role, with its status.',
+        'Requests whose person now holds a membership of that role, with its status, and requests staff declined, with the reason.',
     'admin.access_requests.handled_table': 'Handled access requests',
     'admin.access_requests.outcome.pending': 'Pending',
     'admin.access_requests.outcome.active': 'Active',
     'admin.access_requests.outcome.suspended': 'Suspended',
     'admin.access_requests.outcome.revoked': 'Revoked',
+    'admin.access_requests.outcome.declined': 'Declined',
+    'admin.access_requests.declined_at': 'Declined {time} CAT',
+    'admin.access_requests.declined_reason': 'Reason: {reason} ({name})',
+    'admin.access_requests.decline.start': 'Decline',
+    'admin.access_requests.decline.title': 'Decline {name}’s request',
+    'admin.access_requests.decline.body':
+        'Tell them why. They get this reason in the app and by e-mail, and can correct their details and apply again from their dashboard.',
+    'admin.access_requests.decline.confirm': 'Decline the request',
+    'admin.access_requests.decline.placeholder':
+        'For example: the RDB code does not match a registered company.',
     'admin.access_requests.reference.business': 'RDB code {reference}',
     'admin.access_requests.reference.auditor': 'ICPAR licence {reference}',
     'admin.access_requests.grant.business': 'Onboard this business →',
@@ -10746,7 +11163,7 @@ const en = {
     'admin.access_requests.handled_at': 'Role last updated {time} CAT',
     'admin.access_requests.handled_empty_title': 'Nothing handled yet',
     'admin.access_requests.handled_empty_body':
-        'Once the person holds the role they asked for, their request moves here with that membership’s status.',
+        'Once the person holds the role they asked for, or staff decline the request, it moves here with that membership’s status or the reason.',
     'admin.nav.reports': 'Reports',
     'admin.section.reconciliation.title': 'Reconciliation',
     'admin.section.reconciliation.subtitle':
@@ -10795,7 +11212,7 @@ const en = {
     'admin.reconciliation.feed.since': 'Since {time}',
     'admin.reconciliation.breaks.title': 'Open breaks',
     'admin.reconciliation.breaks.caption':
-        'Each break stays here, aged, until it is explained. Assign, escalate and resolve it on Risk Center, under Variance.',
+        'Each break stays here, aged, until it is explained. Handle it here or on Risk Center, under Variance: assign an owner, escalate, or resolve it with a written resolution.',
     'admin.reconciliation.breaks.table': 'Open breaks',
     'admin.reconciliation.breaks.empty_title': 'No open breaks',
     'admin.reconciliation.breaks.empty_body':
@@ -10857,7 +11274,7 @@ const en = {
     'admin.coverage.status.full': 'Has 3 audits in progress',
     'admin.coverage.status.weekly': 'Reached their weekly limit',
     'admin.coverage.status.standing': 'Licence or standing not current',
-    'admin.servicing.title': 'Repaying notes',
+    'admin.servicing.title': 'Repaying commercial papers',
     'admin.nav.audits': 'Audit operations',
     'admin.section.audits.title': 'Audit operations',
     'admin.section.audits.subtitle':
@@ -10899,31 +11316,31 @@ const en = {
     'admin.nav.arrears': 'Arrears',
     'admin.section.arrears.title': 'Arrears and defaults',
     'admin.section.arrears.subtitle':
-        'Late notes with the collection step now due, PAR30 against its 1.5% threshold, and PD.',
-    'admin.section.arrears.search': 'Search business or note',
-    'admin.servicing.arrears.title': 'Late notes',
-    'admin.servicing.arrears.table': 'Late notes',
+        'Late commercial papers with the collection step now due, PAR30 against its 1.5% threshold, and PD.',
+    'admin.section.arrears.search': 'Search business or commercial paper',
+    'admin.servicing.arrears.title': 'Late commercial papers',
+    'admin.servicing.arrears.table': 'Late commercial papers',
     'admin.servicing.arrears.caption':
-        'Most days past due first. Late from the due date, escalation at day 7, legal demand at day 30, default at day 31 unless cured. Nothing here charges, escalates or defaults a note.',
-    'admin.servicing.arrears.empty_title': 'No note is late',
+        'Most days past due first. Late from the due date, escalation at day 7, legal demand at day 30, default at day 31 unless cured. Nothing here charges, escalates or defaults a commercial paper.',
+    'admin.servicing.arrears.empty_title': 'No commercial paper is late',
     'admin.servicing.arrears.empty_body':
-        'Notes appear here from the first day an instalment is past due.',
-    'admin.servicing.arrears.stats.late': 'Notes past due',
+        'Commercial papers appear here from the first day an instalment is past due.',
+    'admin.servicing.arrears.stats.late': 'Commercial papers past due',
     'admin.servicing.arrears.stats.pd': 'PD: not calibrated',
     'admin.servicing.arrears.stats.partial': 'At least {count}',
     'admin.servicing.arrears.stats.unread': {
-        one: '{count} note can’t be read, so this is a partial count',
-        other: '{count} notes can’t be read, so this is a partial count',
+        one: '{count} commercial paper can’t be read, so this is a partial count',
+        other: '{count} commercial papers can’t be read, so this is a partial count',
     },
-    'admin.servicing.table': 'Repaying notes',
+    'admin.servicing.table': 'Repaying commercial papers',
     'admin.servicing.caption':
         'Latest first by days past due. Figures are read from servicing; nothing here collects, charges or escalates.',
     'admin.servicing.caption_incomplete':
-        'Some notes could not be read, so the portfolio figures are unavailable rather than shown as zero.',
+        'Some commercial papers could not be read, so the portfolio figures are unavailable rather than shown as zero.',
     'admin.servicing.mode.simulation': 'Simulated on staging',
     'admin.servicing.mode.unavailable': 'Servicing not connected',
     'admin.servicing.unavailable': 'Unavailable',
-    'admin.servicing.untitled': 'Note {id}',
+    'admin.servicing.untitled': 'Commercial paper {id}',
     'admin.servicing.reason.outside_simulation_coverage':
         'Outside the staging simulation',
     'admin.servicing.reason.servicing_unavailable':
@@ -10940,7 +11357,7 @@ const en = {
     'admin.servicing.paid_of': '{made} of {total} paid',
     'admin.servicing.open': 'Business',
     'admin.servicing.open_named': 'Open the business for {title}',
-    'admin.servicing.col.note': 'Note',
+    'admin.servicing.col.note': 'Commercial paper',
     'admin.servicing.col.state': 'State',
     'admin.servicing.col.dpd': 'DPD',
     'admin.servicing.col.next': 'Next instalment',
@@ -10948,7 +11365,7 @@ const en = {
     'admin.servicing.col.payments': 'Payments',
     'admin.servicing.col.stage': 'Policy stage',
     'admin.servicing.col.open': 'Open',
-    'admin.servicing.stats.notes': 'Issued notes',
+    'admin.servicing.stats.notes': 'Issued commercial papers',
     'admin.servicing.stats.par30': 'PAR30',
     'admin.servicing.stats.outstanding': 'Principal outstanding',
     'admin.servicing.stats.at_risk': 'More than 30 days late',
@@ -10957,9 +11374,9 @@ const en = {
     'admin.servicing.par30.none_owed': 'Nothing owed',
     'admin.servicing.par30.exceeded':
         'PAR30 has reached the {threshold}% internal alert. Every console user is e-mailed once a day until it falls below. The sandbox target is below {target}%.',
-    'admin.servicing.empty_title': 'No notes are repaying',
+    'admin.servicing.empty_title': 'No commercial papers are repaying',
     'admin.servicing.empty_body':
-        'Notes appear here once a raise is disbursed and repayments begin.',
+        'Commercial papers appear here once a raise is disbursed and repayments begin.',
     'admin.servicing.footnote':
         'PD is not calibrated yet. Late charges, collection actions and automatic collection are not available.',
     'admin.servicing.stats.readable': {
@@ -11126,7 +11543,7 @@ const en = {
     'auditor.academy.lesson.role.sub': 'The licensed, independent check',
     'auditor.academy.lesson.role.topic1.title': 'An independent CPA',
     'auditor.academy.lesson.role.topic1.body':
-        'You are an Audit Partner: an independent, ICPAR-licensed Certified Public Accountant under contract with Rozine. You check in person what statements alone cannot prove, before a business raises and every month while its note is outstanding.',
+        'You are an Audit Partner: an independent, ICPAR-licensed Certified Public Accountant under contract with Rozine. You check in person what statements alone cannot prove, before a business raises and every month while its commercial paper is outstanding.',
     'auditor.academy.lesson.role.topic1.q':
         'Who can verify businesses on Rozine?',
     'auditor.academy.lesson.role.topic1.option1':
@@ -11162,9 +11579,9 @@ const en = {
     'auditor.academy.lesson.independence.topic2.title':
         'Never trade on what you know',
     'auditor.academy.lesson.independence.topic2.body':
-        'A report, rating or arrears is not public until Rozine publishes it. Buying a note you verify between sealing its report and publication opens a surveillance case.',
+        'A report, rating or arrears is not public until Rozine publishes it. Buying a commercial paper you verify between sealing its report and publication opens a surveillance case.',
     'auditor.academy.lesson.independence.topic2.q':
-        'You sealed a strong report today and it publishes tomorrow. Can you buy the note today?',
+        'You sealed a strong report today and it publishes tomorrow. Can you buy the commercial paper today?',
     'auditor.academy.lesson.independence.topic2.option1':
         'No, it opens a surveillance case',
     'auditor.academy.lesson.independence.topic2.option2':
@@ -11195,10 +11612,11 @@ const en = {
     'auditor.academy.lesson.dispatch.topic2.option3':
         'So no CPA verifies the same business indefinitely',
     'auditor.academy.lesson.baseline.title': 'The baseline report',
-    'auditor.academy.lesson.baseline.sub': 'No note lists without it',
+    'auditor.academy.lesson.baseline.sub':
+        'No commercial paper lists without it',
     'auditor.academy.lesson.baseline.topic1.title': 'Before any listing',
     'auditor.academy.lesson.baseline.topic1.body':
-        'No note lists until you have visited the business and sealed a baseline report. You perform ISRS 4400 agreed-upon procedures on site, and the sealed report is published on the listing.',
+        'No commercial paper lists until you have visited the business and sealed a baseline report. You perform ISRS 4400 agreed-upon procedures on site, and the sealed report is published on the listing.',
     'auditor.academy.lesson.baseline.topic1.q':
         'Can a raise open before its baseline report is sealed?',
     'auditor.academy.lesson.baseline.topic1.option1': 'No, never',
@@ -11237,7 +11655,7 @@ const en = {
     'auditor.academy.lesson.differences.topic2.option2':
         'Only the business’s name',
     'auditor.academy.lesson.differences.topic2.option3':
-        'The investors who hold the note',
+        'The investors who hold the commercial paper',
     'auditor.academy.lesson.numbers.title': 'The numbers behind an offer',
     'auditor.academy.lesson.numbers.sub': 'What your checks confirm',
     'auditor.academy.lesson.numbers.topic1.title': 'CFADS',
@@ -11260,7 +11678,7 @@ const en = {
     'auditor.academy.lesson.cycle.sub': 'The current calendar window',
     'auditor.academy.lesson.cycle.topic1.title': 'By the 7th, in Kigali time',
     'auditor.academy.lesson.cycle.topic1.body':
-        'In the current app, seal each audited month’s report by the end of the 7th of the following month (Kigali time). Use the due date shown on the report; it does not move with a note’s payment day.',
+        'In the current app, seal each audited month’s report by the end of the 7th of the following month (Kigali time). Use the due date shown on the report; it does not move with a commercial paper’s payment day.',
     'auditor.academy.lesson.cycle.topic1.q':
         'In the current app, September’s monthly audit must be sealed by which date?',
     'auditor.academy.lesson.cycle.topic1.option1': '7 October',
@@ -11268,11 +11686,11 @@ const en = {
     'auditor.academy.lesson.cycle.topic1.option3': '18 October',
     'auditor.academy.lesson.cycle.topic2.title': 'When an audit is late',
     'auditor.academy.lesson.cycle.topic2.body':
-        'The current app marks an unsealed monthly audit overdue after that window closes and uses the same deadline for your on-time record. A missing report does not by itself make the note default.',
+        'The current app marks an unsealed monthly audit overdue after that window closes and uses the same deadline for your on-time record. A missing report does not by itself make the commercial paper default.',
     'auditor.academy.lesson.cycle.topic2.q':
         'The monthly seal deadline passes before you seal. What changes?',
     'auditor.academy.lesson.cycle.topic2.option1':
-        'The note automatically defaults',
+        'The commercial paper automatically defaults',
     'auditor.academy.lesson.cycle.topic2.option2':
         'The audit is overdue and a later seal counts as late',
     'auditor.academy.lesson.cycle.topic2.option3':
@@ -11289,9 +11707,9 @@ const en = {
     'auditor.academy.lesson.disputes.topic1.option3': '24 hours',
     'auditor.academy.lesson.disputes.topic2.title': 'Desk review',
     'auditor.academy.lesson.disputes.topic2.body':
-        'A dispute sends the report to desk review by the Head of Finance & Auditor Network. While it is disputed the note cannot be traded, and the decision and its reason are published with the report.',
+        'A dispute sends the report to desk review by the Head of Finance & Auditor Network. While it is disputed the commercial paper cannot be traded, and the decision and its reason are published with the report.',
     'auditor.academy.lesson.disputes.topic2.q':
-        'What happens to the note while its report is disputed?',
+        'What happens to the commercial paper while its report is disputed?',
     'auditor.academy.lesson.disputes.topic2.option1': 'It cannot be traded',
     'auditor.academy.lesson.disputes.topic2.option2': 'It defaults',
     'auditor.academy.lesson.disputes.topic2.option3': 'Nothing changes',
@@ -11337,10 +11755,10 @@ const en = {
         'Nothing, Rozine writes to holders',
     'auditor.academy.lesson.earnings.title': 'Your earnings',
     'auditor.academy.lesson.earnings.sub':
-        'A share of what Rozine earns on your notes',
+        'A share of what Rozine earns on your commercial papers',
     'auditor.academy.lesson.earnings.topic1.title': '40% of the platform fee',
     'auditor.academy.lesson.earnings.topic1.body':
-        'The business pays a 2% platform fee on the principal at disbursement. 40% of that fee is credited to you, the Audit Partner who verified the note, at disbursement. On a RWF 12,000,000 raise the fee is 240,000 and your share is 96,000.',
+        'The business pays a 2% platform fee on the principal at disbursement. 40% of that fee is credited to you, the Audit Partner who verified the commercial paper, at disbursement. On a RWF 12,000,000 raise the fee is 240,000 and your share is 96,000.',
     'auditor.academy.lesson.earnings.topic1.q':
         'A RWF 10,000,000 raise is disbursed. What is your share of the platform fee?',
     'auditor.academy.lesson.earnings.topic1.option1': 'RWF 200,000',
@@ -11348,15 +11766,15 @@ const en = {
     'auditor.academy.lesson.earnings.topic1.option3': 'RWF 80,000',
     'auditor.academy.lesson.earnings.topic2.title': '25% of the spread',
     'auditor.academy.lesson.earnings.topic2.body':
-        'Each monthly repayment carries a spread: the business pays its rate and investors earn 2% less, for example 14.5% and 12.5%. 25% of the spread is credited to you on each repayment of the notes you verify; Rozine keeps the other 75%.',
+        'Commercial papers issued before 14 December 2026 carry a spread: the business pays its rate and investors earn 2% less, for example 14.5% and 12.5%. 25% of that spread is credited to you on each repayment of the commercial papers you verify; Rozine keeps the other 75%. Commercial papers issued since then carry no spread, so your pay on them comes from your share of the platform fee.',
     'auditor.academy.lesson.earnings.topic2.q':
         'When is your 25% share of the spread credited?',
     'auditor.academy.lesson.earnings.topic2.option1':
-        'On each monthly repayment of notes you verify',
+        'On each monthly repayment of commercial papers you verify',
     'auditor.academy.lesson.earnings.topic2.option2':
         'Once per completed audit',
     'auditor.academy.lesson.earnings.topic2.option3':
-        'Only when the note matures',
+        'Only when the commercial paper matures',
     'auditor.outcome.verified.title': 'Statements verified',
     'auditor.outcome.verified.body':
         "{business}'s statements and monthly figures are now on record as checked. They count toward its application once every other requirement is met.",
@@ -11747,7 +12165,7 @@ const en = {
     'admin.personal_data.category_why.money':
         'Wallet, payment methods, deposits and the ledger: financial records the law requires.',
     'admin.personal_data.category_why.investments':
-        'Commitments, notes held and automatic investing: capital-market records.',
+        'Commitments, commercial papers held and automatic investing: capital-market records.',
     'admin.personal_data.category_why.roles':
         'Investor, business and Audit Partner roles, applications and licences.',
     'admin.personal_data.category_why.consents':

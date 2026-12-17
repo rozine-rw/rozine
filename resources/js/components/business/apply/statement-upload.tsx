@@ -103,9 +103,10 @@ export function StatementUpload({
                                     })}
                                 </p>
                             </div>
+                            {/* Once an Audit Partner verifies the statements, a PDF they read by hand is verified too (QA #1001). */}
                             <span className="shrink-0 rounded-[10px] border border-rz-border px-2 py-0.5 text-[11px] font-semibold text-rz-slate">
                                 {t(
-                                    `business.apply.statements.reading.${verified && document.reading === 'read' ? 'verified' : document.reading}`,
+                                    `business.apply.statements.reading.${verified && document.reading !== 'reading' ? 'verified' : document.reading}`,
                                 )}
                             </span>
                         </li>

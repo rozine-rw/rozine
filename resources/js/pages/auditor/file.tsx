@@ -283,7 +283,10 @@ function FileSheet({
             footer={
                 <>
                     {primary}
-                    {blocked === null && commands.links}
+                    {/* A sealed visit is finished work: nothing is left to declare a conflict on (QA #929). */}
+                    {blocked === null &&
+                        !(slots?.sealed ?? false) &&
+                        commands.links}
                 </>
             }
             nested={
@@ -323,7 +326,12 @@ function FileSheet({
                         : props.site !== undefined &&
                           props.site !== null && (
                               <div className="mb-5">
-                                  <SiteCard site={props.site} />
+                                  <SiteCard
+                                      site={props.site}
+                                      unannounced={
+                                          props.file?.brief === 'flash'
+                                      }
+                                  />
                               </div>
                           )}
                     {props.pins !== undefined &&
@@ -332,6 +340,9 @@ function FileSheet({
                             <BusinessSitesCard
                                 pins={props.pins}
                                 onChange={slots?.onPins}
+                                deskReview={
+                                    props.file?.brief === 'statement_review'
+                                }
                             />
                         )}
                     {props.perks !== undefined && props.perks !== null && (
@@ -358,6 +369,7 @@ function FileSheet({
                                 file={props.file as BusinessFile}
                                 reassignedFrom={job.reassigned_from}
                                 onSite
+                                sealed={slots?.sealed ?? false}
                             />
                         </details>
                     )}

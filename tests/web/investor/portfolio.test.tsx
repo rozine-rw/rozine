@@ -261,7 +261,7 @@ describe('Portfolio', () => {
         });
 
         expect(within(section).getByRole('link')).toHaveTextContent(
-            /Kivu Harvest Ltd2 units at RWF 4,500 each · bought .*RWF 9,000/u,
+            /Kivu Harvest Ltd2 × minimum amount at RWF 4,500 each · bought .*RWF 9,000/u,
         );
         expect(screen.queryByText('Nothing here yet')).not.toBeInTheDocument();
     });
@@ -275,7 +275,7 @@ describe('Portfolio', () => {
         expect(screen.getByText('Sold on the market')).toBeInTheDocument();
         expect(
             screen.getByText(
-                `2 notes · ${Number(props.holding.issue.units) - 2} still held`,
+                `2 × minimum amount · ${Number(props.holding.issue.units) - 2} still held`,
             ),
         ).toBeInTheDocument();
     });
@@ -458,7 +458,9 @@ describe('Holding detail', () => {
         expect(screen.getByText('Payment delayed')).toBeInTheDocument();
         expect(screen.getByText('11 days overdue')).toBeInTheDocument();
         expect(screen.getByText('IN RECOVERY')).toBeInTheDocument();
-        expect(screen.getByText('Rating has changed')).toBeInTheDocument();
+        expect(
+            screen.getByText('Internal score has changed'),
+        ).toBeInTheDocument();
         expect(
             screen.getByText(
                 'Rated Strong 4.0 when you invested · now Stable 3.1',
@@ -515,7 +517,7 @@ describe('Holding detail', () => {
         );
 
         expect(screen.getByRole('status')).toHaveTextContent(
-            'This note is frozen',
+            'This commercial paper is frozen',
         );
         expect(screen.getByText('1 payment late')).toBeInTheDocument();
         expect(screen.queryByText('PHOTOS')).not.toBeInTheDocument();
@@ -572,7 +574,7 @@ describe('Holding detail', () => {
         render(<InvestorHolding {...props} />);
 
         expect(screen.getByRole('status')).toHaveTextContent(
-            'This note is frozen',
+            'This commercial paper is frozen',
         );
         expect(
             screen.getByRole('progressbar', { name: 'REPAYMENT PROGRESS' }),
@@ -597,7 +599,7 @@ describe('Commitments and issue (C3)', () => {
             within(awaiting).getByRole('link', { name: /Kivu Coffee/u }),
         ).toHaveTextContent('Payout not yet confirmed — checking');
         expect(awaiting).not.toHaveTextContent(/failed|paid out|refunded/iu);
-        expect(awaiting).toHaveTextContent('RWF 30,0006 notes');
+        expect(awaiting).toHaveTextContent('RWF 30,0006 × minimum amount');
         unmount();
 
         render(<InvestorPortfolio {...portfolio(awaitingFixture)} />);
@@ -611,7 +613,7 @@ describe('Commitments and issue (C3)', () => {
         ).not.toBeInTheDocument();
         expect(
             screen.getByText(
-                'Your notes move into your holdings here once they are issued, after disbursement.',
+                'Your commercial papers move into your holdings here once they are issued, after disbursement.',
             ),
         ).toBeInTheDocument();
     });
@@ -638,7 +640,9 @@ describe('Commitments and issue (C3)', () => {
 
         const record = screen.getByRole('region', { name: 'Issue record' });
 
-        expect(record).toHaveTextContent('Units6 notes · #1201–#1206');
+        expect(record).toHaveTextContent(
+            'Amount6 × minimum amount · #1201–#1206',
+        );
         expect(record).toHaveTextContent('PrincipalRWF 30,000');
         expect(record).toHaveTextContent('Issued21 Sept 2026 · 15:20');
         expect(record).toHaveTextContent(

@@ -14,6 +14,7 @@ use App\Models\BusinessExposureReservation;
 use App\Models\LedgerEntry;
 use App\Models\RoleMembership;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Sanctum\Sanctum;
@@ -21,6 +22,7 @@ use Tests\Support\BusinessApplicationFixture as DraftFixture;
 use Tests\Support\BusinessAuthorityFixture;
 use Tests\Support\BusinessQuoteFixture as QuoteFixture;
 use Tests\Support\ConsentFixture;
+use Tests\TestCase;
 
 beforeEach(function (): void {
     $this->travelTo(CarbonImmutable::parse('2026-09-25T03:00:00Z'));
@@ -46,7 +48,9 @@ it('presents an honest empty draft over web and API without creating financial f
                 ->where('quote', null)->where('home.links.home.url', '/business/'.$fixture['business']->id)->where('acceptance.documents', [])->where('evidence.business.company_code', null)
                 ->where('evidence.verified.registry', false)->where('evidence.verified.statements', false)->where('evidence.period', null)
                 ->where('evidence.totals.revenue', null)->where('evidence.existing_debt', null)->where('evidence.capacity', null)
-                ->where('evidence.rating', null)->where('allowed_actions', ['application.save', 'application.evaluate']);
+                ->where('evidence.rating', null)->where('allowed_actions', ['application.save', 'application.evaluate'])
+                // The raise step offers the terms a new note may run under the founders' table in force (UW-R05).
+                ->where('terms', [3, 4, 5, 6]);
         });
     Sanctum::actingAs($user, ['business:read']);
     $api = $this->getJson('/api/v1'.$path)->assertOk()->assertHeader('Cache-Control', 'no-store, private')
@@ -81,7 +85,7 @@ it('creates and resumes the same application using the supplied next route acros
     expect(BusinessApplication::query()->count())->toBe(1)->and(BusinessApplicationVersion::query()->count())->toBe(1);
 });
 
-it('prices from the server\'s BRS v4.1 table whatever quote policy fields the client supplies', function (): void {
+it('prices from the server\'s current table whatever quote policy fields the client supplies', function (): void {
     $fixture = QuoteFixture::make();
     Sanctum::actingAs($fixture['audit']['authority']['users'][0], ['business:read', 'business:command']);
     $path = '/api/v1/business/'.$fixture['audit']['business'].'/applications/'.$fixture['application']->id;
@@ -91,10 +95,10 @@ it('prices from the server\'s BRS v4.1 table whatever quote policy fields the cl
         'money_model' => 'legacy', 'policy_version' => 'brs-2.0-uw-r05', 'pricing_label' => 'Distressed',
         'business_rate' => '10.0', 'investor_return_rate' => '10.0', 'platform_fee_percent' => '3', 'investor_earnings_fee_percent' => '15'];
     $first = $this->postJson($path.'/evaluate', $body)->assertOk()->assertJsonPath('code', 'APPLICATION_EVALUATED')
-        ->assertJsonPath('data.quote.rate_pct', '14.5')->assertJsonPath('data.quote.investor_rate_pct', '12.5')->assertJsonPath('data.quote.total.amount', '12366000')
-        // Investors earn the rate less the 2-point spread; the Business sees the payout after the 2% fee (QA #1025).
-        ->assertJsonPath('data.quote.interest.amount', '1566000')->assertJsonPath('data.quote.investor_return.amount', '1350000')->assertJsonPath('data.quote.spread.amount', '216000')
-        ->assertJsonPath('data.quote.platform_fee.amount', '216000')->assertJsonPath('data.quote.payout.amount', '10584000')->json();
+        ->assertJsonPath('data.quote.rate_pct', '12.5')->assertJsonPath('data.quote.investor_rate_pct', '12.5')->assertJsonPath('data.quote.total.amount', '12363750')
+        // Investors earn the business rate: no spread since 14 Dec 2026; the Business sees the payout after the 2% fee (QA #1025).
+        ->assertJsonPath('data.quote.interest.amount', '1373750')->assertJsonPath('data.quote.investor_return.amount', '1373750')->assertJsonPath('data.quote.spread.amount', '0')
+        ->assertJsonPath('data.quote.platform_fee.amount', '219800')->assertJsonPath('data.quote.payout.amount', '10770200')->json();
     $quote = BusinessApplicationQuote::query()->sole();
     expect($quote->payload['result']['policy_version'])->toBe(FlatReturnPricing::POLICY_VERSION)
         ->and($quote->payload['result']['calculation_version'])->toBe(ApplicationUnderwriting::VERSION)
@@ -119,12 +123,12 @@ it('executes save evaluate lower selection review submit and immutable lookup wi
         ->assertJsonPath('data.quote', null)->assertJsonPath('data.acceptance.required_signatures', 1)->json();
     $evaluate = [...applicationHttpEnvelope($save['revision']), 'target' => '12000000', 'term_months' => 6, 'evidence_version' => $page['evidence']['version']];
     $quote = $this->postJson($path.'/evaluate', $evaluate)->assertOk()->assertJsonPath('code', 'APPLICATION_EVALUATED')
-        ->assertJsonPath('data.quote.principal.amount', '10800000')->assertJsonPath('data.quote.rate_pct', '14.5')
+        ->assertJsonPath('data.quote.principal.amount', '10990000')->assertJsonPath('data.quote.rate_pct', '12.5')
         ->assertJsonPath('data.quote.rate_basis.band', 'strong')->assertJsonPath('data.quote.reserve', null)
         ->assertJsonPath('allowed_actions', ['application.save', 'application.evaluate'])->json();
     $lower = $this->postJson($path.'/evaluate', [...$evaluate, ...applicationHttpEnvelope($quote['revision']), 'accepted_principal' => '5000000'])
-        ->assertOk()->assertJsonPath('data.quote.principal.amount', '5000000')->assertJsonPath('data.quote.offered_principal.amount', '10800000')
-        ->assertJsonPath('data.quote.total.amount', '5725000')->json();
+        ->assertOk()->assertJsonPath('data.quote.principal.amount', '5000000')->assertJsonPath('data.quote.offered_principal.amount', '10990000')
+        ->assertJsonPath('data.quote.total.amount', '5625000')->json();
     $review = $this->postJson($path.'/save', [...applicationHttpEnvelope($lower['revision']), ...DraftFixture::fields('12000000'), 'step' => 'review'])
         ->assertOk()->assertJsonPath('data.quote.quote_id', $lower['data']['quote']['quote_id'])->json();
     $this->getJson($path)->assertOk()->assertJsonPath('data.step', 'review')->assertJsonCount(2, 'data.acceptance.documents');
@@ -294,3 +298,35 @@ it('returns the same reserved exposure identity in submission receipts and reloa
         $this->get($path)->assertOk()->assertInertia(fn (Assert $page): Assert => $page->where('submission.exposure_reservation_id', $id));
     }
 })->with(['', '/api/v1']);
+
+/**
+ * Evaluates the quote fixture's application for RWF 12M over 6 months: RWF 10,990,000 is offered.
+ *
+ * @return array<string, mixed>
+ */
+function evaluatedQuote(TestCase $test): array
+{
+    $fixture = QuoteFixture::make();
+    Sanctum::actingAs($fixture['audit']['authority']['users'][0], ['business:read', 'business:command']);
+    $path = '/api/v1/business/'.$fixture['audit']['business'].'/applications/'.$fixture['application']->id;
+    $page = $test->getJson($path)->assertOk()->json('data');
+
+    return $test->postJson($path.'/evaluate', [...applicationHttpEnvelope(2), 'target' => '12000000', 'term_months' => 6,
+        'evidence_version' => $page['evidence']['version']])->assertOk()->json('data.quote');
+}
+
+it('shows the payout after the listing and application fees the founders set (FEE-R01)', function (): void {
+    DB::table('policy_settings')->upsert([['key' => 'listing_fee', 'value' => 100, 'revision' => 2, 'updated_at' => now()],
+        ['key' => 'application_fee', 'value' => 50000, 'revision' => 2, 'updated_at' => now()]], ['key'], ['value', 'revision']);
+
+    // The 2% platform fee (219,800), the 1% listing fee (109,900) and the RWF 50,000 application fee.
+    expect(evaluatedQuote($this))->toMatchArray(['platform_fee' => ['currency' => 'RWF', 'amount' => '379700'],
+        'payout' => ['currency' => 'RWF', 'amount' => '10610300']]);
+});
+
+it('shows the whole principal as the payout while staff keep the platform fee off for the CMA sandbox', function (): void {
+    config(['app.cma_held_features_on' => false]);
+
+    expect(evaluatedQuote($this))->toMatchArray(['platform_fee' => ['currency' => 'RWF', 'amount' => '0'],
+        'payout' => ['currency' => 'RWF', 'amount' => '10990000']]);
+});

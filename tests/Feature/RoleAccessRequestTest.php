@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 use App\Application\Identity\BrowseRoleAccessRequests;
 use App\Application\Identity\Contracts\IdentityAccessStore;
+use App\Application\Identity\Contracts\RoleAccessRequests;
 use App\Models\IdentityAuditEvent;
 use App\Models\Party;
+use App\Models\PartyNotice;
 use App\Models\RoleAccessRequest;
+use App\Models\RoleAccessRequestDecline;
 use App\Models\RoleMembership;
 use App\Models\User;
+use App\Notifications\Account\OnboardingUpdate;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\StaffFixture;
@@ -146,10 +151,12 @@ it('shows staff who grant each role the requests for it, newest first, and refus
         ->and($props['requests'])->toBe([
             ['id' => $rows[0]->id, 'role' => 'auditor', 'name' => 'Jean Mugisha', 'email' => $auditor->email, 'organization' => 'Ledger & Co',
                 'reference' => 'ICPAR-2041', 'phone' => '+250 788 000 000', 'note' => 'Coffee washing station', 'sent_at' => $rows[0]->created_at->toIso8601String(), 'outcome' => null,
-                'handled_at' => null, 'identity_verified' => true, 'grant' => ['url' => '/admin/access-requests/'.$rows[0]->id.'/grant', 'method' => 'post']],
+                'handled_at' => null, 'identity_verified' => true, 'declined' => null, 'grant' => ['url' => '/admin/access-requests/'.$rows[0]->id.'/grant', 'method' => 'post'],
+                'decline' => ['url' => '/admin/access-requests/'.$rows[0]->id.'/decline', 'method' => 'post']],
             ['id' => $rows[1]->id, 'role' => 'business', 'name' => 'Jean Mugisha', 'email' => $business->email, 'organization' => 'Kivu Harvest Ltd',
                 'reference' => null, 'phone' => '+250 788 000 000', 'note' => 'Coffee washing station', 'sent_at' => $rows[1]->created_at->toIso8601String(), 'outcome' => null,
-                'handled_at' => null, 'identity_verified' => true, 'grant' => ['url' => '/admin/businesses?onboard_request='.$rows[1]->id, 'method' => 'get']],
+                'handled_at' => null, 'identity_verified' => true, 'declined' => null, 'grant' => ['url' => '/admin/businesses?onboard_request='.$rows[1]->id, 'method' => 'get'],
+                'decline' => ['url' => '/admin/access-requests/'.$rows[1]->id.'/decline', 'method' => 'post']],
         ]);
     // The Business link opens "+ Onboard a business" filled from the request (#627).
     $this->actingAs($staff)->get($props['requests'][1]['grant']['url'])->assertOk()->assertInertia(fn (Assert $page): Assert => $page
@@ -275,4 +282,103 @@ it('replays a repeated Auditor access grant with the same request', function ():
     $granted = $grant();
     expect($granted['membership']['role'])->toBe('auditor')->and($grant())->toBe($granted)
         ->and(IdentityAuditEvent::query()->where('action', 'membership.request_grant')->count())->toBe(1);
+});
+
+it('declines an open request with the reason the person is sent, and keeps it as handled', function (): void {
+    Notification::fake();
+    $business = accessRequester();
+    $this->actingAs($business)->post(route('identity.access-requests.store'), accessRequest(['reference' => 'RDB-0001']))->assertSessionHasNoErrors();
+    $request = RoleAccessRequest::query()->sole();
+    $staff = User::factory()->withTwoFactor()->create(['name' => 'Aline Uwimana']);
+    StaffFixture::provision($staff, ['compliance'], 'Access request decline.');
+    $command = ['reason' => '  The RDB code does not match a registered company. ', 'request_id' => (string) Str::uuid()];
+    $this->travel(1)->minutes();
+
+    $this->actingAs($staff)->from(route('staff.access-requests.index'))->post(route('staff.access-requests.decline', $request), $command)
+        ->assertRedirect(route('staff.access-requests.index'))
+        ->assertSessionHas('toast', ['type' => 'success', 'message' => 'Request declined. They are told why in the app and by e-mail, and can apply again from their dashboard.']);
+
+    $decline = RoleAccessRequestDecline::query()->sole();
+    expect($decline->only(['role_access_request_id', 'reason', 'actor_user_id']))
+        ->toBe(['role_access_request_id' => $request->id, 'reason' => 'The RDB code does not match a registered company.', 'actor_user_id' => $staff->id]);
+    // The person reads why in the app and by e-mail, where every onboarding decision reaches them, and applies again from the dashboard.
+    $notice = PartyNotice::query()->where('party_id', $business->party_id)->sole();
+    expect($notice->kind)->toBe('role.application_rejected')
+        ->and($notice->facts)->toEqual(['role' => 'business', 'company' => 'Kivu Harvest Ltd', 'note' => 'The RDB code does not match a registered company.']);
+    Notification::assertSentTo($business, OnboardingUpdate::class, fn (OnboardingUpdate $mail): bool => $mail->event === 'role_rejected'
+        && $mail->company === 'Kivu Harvest Ltd' && $mail->note === 'The RDB code does not match a registered company.' && $mail->url === route('dashboard'));
+
+    // The staff list moves it to Handled with the reason and who declined it; it no longer fills "+ Onboard a business".
+    $rows = [];
+    $this->actingAs($staff)->get(route('staff.access-requests.index'))->assertOk()->assertInertia(function (Assert $page) use (&$rows): void {
+        $rows = $page->toArray()['props']['requests'];
+    });
+    expect($rows[0])->toMatchArray(['id' => $request->id, 'outcome' => 'declined', 'handled_at' => $decline->created_at->toIso8601String(),
+        'declined' => ['reason' => 'The RDB code does not match a registered company.', 'by' => 'Aline Uwimana'],
+        'decline' => ['url' => '/admin/access-requests/'.$request->id.'/decline', 'method' => 'post']])
+        ->and(app(BrowseRoleAccessRequests::class)->onboardingPrefill($staff->id, $request->id))->toBeNull();
+
+    // The same command replays; a second decline, or the same request id with another reason, changes nothing.
+    $this->actingAs($staff)->from(route('staff.access-requests.index'))->post(route('staff.access-requests.decline', $request), $command)
+        ->assertSessionHas('toast', ['type' => 'success', 'message' => 'Request declined. They are told why in the app and by e-mail, and can apply again from their dashboard.']);
+    $this->actingAs($staff)->from(route('staff.access-requests.index'))->post(route('staff.access-requests.decline', $request), ['reason' => 'Again', 'request_id' => (string) Str::uuid()])
+        ->assertSessionHas('toast', ['type' => 'error', 'message' => 'This request was already handled. Refresh to see its outcome.']);
+    $this->actingAs($staff)->from(route('staff.access-requests.index'))->post(route('staff.access-requests.decline', $request), [...$command, 'reason' => 'Another reason'])
+        ->assertSessionHas('toast', ['type' => 'error', 'message' => 'We could not decline this request. Refresh and try again.']);
+    expect(RoleAccessRequestDecline::query()->count())->toBe(1)
+        ->and(PartyNotice::query()->where('party_id', $business->party_id)->count())->toBe(1);
+
+    // Once the person holds the role after all (here, a later application), the membership's status is the outcome, and the reason stays on record.
+    RoleMembership::factory()->create(['party_id' => $business->party_id, 'role' => 'business', 'status' => 'active']);
+    expect(app(RoleAccessRequests::class)->forStaff(['business'])[0])->toMatchArray(['outcome' => 'active',
+        'declined' => ['reason' => 'The RDB code does not match a registered company.', 'by' => 'Aline Uwimana']]);
+});
+
+it('refuses a decline without a reason, on a handled request, or from staff who may not grant the role', function (): void {
+    $auditor = accessRequester([]);
+    $this->actingAs($auditor)->post(route('identity.access-requests.store'),
+        accessRequest(['role' => 'auditor', 'organization' => '', 'reference' => 'ICPAR-2041']))->assertSessionHasNoErrors();
+    $request = RoleAccessRequest::query()->sole();
+    $staff = User::factory()->withTwoFactor()->create();
+    StaffFixture::provision($staff, ['compliance'], 'Access request decline.');
+    $decline = fn (array $command): mixed => $this->actingAs($staff)->from(route('staff.access-requests.index'))
+        ->post(route('staff.access-requests.decline', $request), [...['request_id' => (string) Str::uuid()], ...$command]);
+
+    $decline(['reason' => '   '])->assertSessionHasErrors(['reason' => 'Write the reason. The person is sent it, and it is recorded with your name.']);
+    $decline(['reason' => str_repeat('a', 1001)])->assertSessionHasErrors(['reason' => 'Keep the reason under 1,000 characters.']);
+    $decline(['reason' => 'Licence', 'request_id' => 'not-a-uuid'])->assertSessionHasErrors('request_id');
+    $requests = app(RoleAccessRequests::class);
+    expect($requests->decline($staff->id, $request->id, '  ', (string) Str::uuid()))->toBe(['status' => 'rejected', 'code' => 'DECLINE_REASON_REQUIRED', 'http_status' => 422])
+        ->and($requests->decline($staff->id, $request->id, str_repeat('a', 1001), (string) Str::uuid())['code'])->toBe('DECLINE_REASON_REQUIRED')
+        ->and($requests->decline($staff->id, (string) Str::ulid(), 'Licence', (string) Str::uuid())['code'])->toBe('ACCESS_REQUEST_NOT_FOUND');
+    $this->actingAs($staff)->post(route('staff.access-requests.decline', strtolower((string) Str::ulid())), ['reason' => 'Licence', 'request_id' => (string) Str::uuid()])
+        ->assertNotFound();
+    $treasury = User::factory()->withTwoFactor()->create();
+    StaffFixture::provision($treasury, ['treasury'], 'Access request refusal.');
+    $this->actingAs($treasury)->post(route('staff.access-requests.decline', $request), ['reason' => 'Licence', 'request_id' => (string) Str::uuid()])->assertForbidden();
+
+    // A request whose person already holds the role is handled; it cannot be declined.
+    RoleMembership::factory()->create(['party_id' => $auditor->party_id, 'role' => 'auditor', 'status' => 'active']);
+    $decline(['reason' => 'Licence expired.'])->assertSessionHas('toast', ['type' => 'error', 'message' => 'This request was already handled. Refresh to see its outcome.']);
+    expect(RoleAccessRequestDecline::query()->exists())->toBeFalse()
+        ->and(PartyNotice::query()->exists())->toBeFalse();
+});
+
+it('keeps a declined Auditor request declined, so it is never granted afterwards', function (): void {
+    $auditor = accessRequester([]);
+    $this->actingAs($auditor)->post(route('identity.access-requests.store'),
+        accessRequest(['role' => 'auditor', 'organization' => '', 'reference' => 'ICPAR-2041']))->assertSessionHasNoErrors();
+    $request = RoleAccessRequest::query()->sole();
+    $staff = User::factory()->withTwoFactor()->create();
+    StaffFixture::provision($staff, ['compliance'], 'Access request decline.');
+    $this->actingAs($staff)->from(route('staff.access-requests.index'))
+        ->post(route('staff.access-requests.decline', $request), ['reason' => 'The ICPAR licence has expired.', 'request_id' => (string) Str::uuid()])
+        ->assertSessionHas('toast.type', 'success');
+    expect(PartyNotice::query()->where('party_id', $auditor->party_id)->sole()->facts)->toEqual(['role' => 'auditor', 'note' => 'The ICPAR licence has expired.']);
+
+    $this->actingAs($staff)->from(route('staff.access-requests.index'))->post(route('staff.access-requests.grant', $request))
+        ->assertSessionHas('toast', ['type' => 'error', 'message' => 'This request was declined. They can apply again from their dashboard.']);
+    expect(RoleMembership::query()->where('party_id', $auditor->party_id)->exists())->toBeFalse()
+        ->and(fn () => DB::table('role_access_request_declines')->update(['reason' => 'Changed']))->toThrow(QueryException::class)
+        ->and(fn () => DB::table('role_access_request_declines')->delete())->toThrow(QueryException::class);
 });

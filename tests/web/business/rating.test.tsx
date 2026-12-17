@@ -164,11 +164,13 @@ describe('Financial health', () => {
         const sheet = within(healthSheet());
 
         expect(
-            sheet.getByText('What is limiting you: Growth on your last note'),
+            sheet.getByText(
+                'What is limiting you: Growth on your last commercial paper',
+            ),
         ).toBeInTheDocument();
         expect(
             sheet.getAllByText(
-                '1.5× the RWF 6,000,000 note you last repaid in full',
+                '1.5× the RWF 6,000,000 commercial paper you last repaid in full',
             ).length,
         ).toBeGreaterThan(0);
     });
@@ -223,7 +225,7 @@ describe('Financial health', () => {
         expect(sheet.getByText('Pending audit')).toBeInTheDocument();
         expect(
             sheet.getByText(
-                /Your rating appears once your first monthly report is audited/u,
+                /Your internal score appears once your first monthly report is audited/u,
             ),
         ).toBeInTheDocument();
         expect(

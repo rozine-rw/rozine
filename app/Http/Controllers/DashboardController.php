@@ -42,7 +42,10 @@ class DashboardController extends Controller
             'investor_access' => in_array('identity.add_investor', $context['allowed_actions'], true) ? ['terms' => $investor->terms(),
                 'link' => ['url' => route('identity.investor-access.store', absolute: false), 'method' => 'post']] : null,
             // Everyone starts as an Investor; once their KYC is sent they may apply for one other role (23 Nov 2026).
-            'role_application' => $standing === null ? null : ['kyc' => $standing['kyc'], 'status' => $standing['status'], 'role' => $standing['role']],
+            // `held` is a Business or Auditor role the person already holds, however it was granted, so the cards never
+            // offer a switch the role page would refuse (QA #956).
+            'role_application' => $standing === null ? null : ['kyc' => $standing['kyc'], 'status' => $standing['status'], 'role' => $standing['role'],
+                'held' => array_values(array_intersect(['business', 'auditor'], $standing['roles']))[0] ?? null],
             // The progress hub (24 Nov 2026): setup steps, what needs the person now, what is next and what is done.
             'hub' => $standing === null ? null : $hub->handle($userId),
             // The fingerprint of the facts rendered here: the page reloads while `dashboard.version` answers otherwise.

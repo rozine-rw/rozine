@@ -16,10 +16,24 @@ import {
 } from '@/lib/rozine/format';
 import { cn } from '@/lib/utils';
 import type {
+    MonthlyUpdate,
     MonthlyUpdateStatus,
     MonthlyUpdateSummary,
     PublishedPhoto,
 } from '@/types/investor';
+
+/**
+ * A monthly report's verdict in the investor's language (QA #1147): the server's code when it sends
+ * one, else its English summary.
+ */
+export function monthlySummary(
+    t: ReturnType<typeof useTranslation>['t'],
+    update: Pick<MonthlyUpdate, 'summary' | 'summary_code'>,
+): string {
+    return update.summary_code
+        ? t(`investor.monthly.summary.${update.summary_code}`)
+        : update.summary;
+}
 
 const STATUS_PILL: Record<MonthlyUpdateStatus, string> = {
     healthy:
@@ -116,7 +130,7 @@ export function UpdateList({ updates, variant, onOpen }: UpdateListProps) {
                         <span className="min-w-0 flex-1">
                             <StatusPill status={update.status} />
                             <span className="mt-[5px] block truncate text-xs text-rz-secondary">
-                                {update.summary}
+                                {monthlySummary(t, update)}
                             </span>
                         </span>
                         <span className="shrink-0 text-right">

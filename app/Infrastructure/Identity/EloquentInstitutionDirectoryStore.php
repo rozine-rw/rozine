@@ -66,7 +66,7 @@ final class EloquentInstitutionDirectoryStore implements InstitutionDirectorySto
         $holdings = DB::table('primary_holdings AS h')->join('business_campaigns AS c', 'c.id', '=', 'h.business_campaign_id')
             ->join('business_profiles AS bp', 'bp.id', '=', 'c.business_id')->where('h.party_id', $partyId)
             ->groupBy('bp.id')->orderByRaw('sum(h.principal) DESC')->orderByRaw("bp.profile->>'name'")
-            ->selectRaw("bp.id AS business_id, bp.profile->>'name' AS name, sum(h.principal) AS principal, count(DISTINCT h.business_campaign_id) AS notes")->get();
+            ->selectRaw("bp.id AS business_id, bp.profile->>'name' AS name, sum(h.principal) AS principal, sum(h.units) AS notes")->get(); // Notes held are units, not raises (QA #1092).
         // The units each raise counts against the Party's cap: its held and confirmed reservations, as checkout counts them.
         $raises = DB::select("SELECT c.id AS campaign_id, coalesce(bp.profile->>'name', '') AS business, c.principal::text AS raise_amount, sum(r.units)::text AS units
             FROM primary_reservations r JOIN business_campaigns c ON c.id = r.business_campaign_id JOIN business_profiles bp ON bp.id = c.business_id

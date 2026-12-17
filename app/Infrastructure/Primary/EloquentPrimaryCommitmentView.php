@@ -7,6 +7,7 @@ namespace App\Infrastructure\Primary;
 use App\Application\Business\Contracts\PrimaryCampaignSource;
 use App\Application\Identity\GetIdentityContext;
 use App\Application\Operations\Contracts\OperationRecords;
+use App\Application\Operations\Contracts\PolicySettings;
 use App\Application\Primary\Contracts\CampaignDisbursementProgress;
 use App\Application\Primary\Contracts\CampaignFundingEvidence;
 use App\Application\Primary\Contracts\CampaignReservationSummary;
@@ -14,7 +15,6 @@ use App\Application\Primary\Contracts\InvestorHoldings;
 use App\Application\Primary\Contracts\PrimaryCheckout;
 use App\Application\Primary\Contracts\PrimaryCommitmentView;
 use App\Application\Primary\Contracts\PrimaryPurchaseIndex;
-use App\Application\Primary\Contracts\PrimaryReservations;
 use App\Domain\Operations\CommandRejection;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
@@ -38,7 +38,7 @@ final readonly class EloquentPrimaryCommitmentView implements PrimaryCommitmentV
 {
     public function __construct(private PrimaryPurchaseIndex $index, private PrimaryCheckout $checkout, private PrimaryCampaignSource $campaigns,
         private CampaignFundingEvidence $fundings, private OperationRecords $operations, private GetIdentityContext $identity, private InvestorHoldings $holdings,
-        private CampaignDisbursementProgress $disbursements, private CampaignReservationSummary $summary) {}
+        private CampaignDisbursementProgress $disbursements, private CampaignReservationSummary $summary, private PolicySettings $policies) {}
 
     public function show(int $userId, ?int $contextRevision, string $commitmentId): array
     {
@@ -78,6 +78,10 @@ final readonly class EloquentPrimaryCommitmentView implements PrimaryCommitmentV
             default => 'confirmed',
         };
         $inFlight = $state === 'funded' ? $this->disbursements->inFlight($facts['campaign_id']) : null;
+        $coolingFrom = $this->standbyPlacedAt($facts['reservation_id']) ?? (string) $confirmation['confirmed_at'];
+        $coolingStart = CarbonImmutable::parse($coolingFrom);
+        $coolingUntil = $coolingStart->addHours($this->policies->valueAt('cooling_off_hours', $coolingStart));
+        $cancellable = $state === 'confirmed' && $campaign['closure'] === null && $this->raising($facts['campaign_id'], $coolingUntil);
 
         return ['identity_context_revision' => $context, 'commitment' => ['id' => $commitmentId, 'revision' => $facts['revision'],
             'campaign_id' => $facts['campaign_id'], 'reservation_id' => $facts['reservation_id'], 'deal_name' => $campaign['business'],
@@ -92,9 +96,14 @@ final readonly class EloquentPrimaryCommitmentView implements PrimaryCommitmentV
                 $facts['terms']['policy_version'], $facts['terms']['disclosure_version']),
             'refund' => $refund === null ? $returned : $this->receipt($refund, $refund['operation_id'], 'RZF-', $refund['recorded_at'],
                 ['currency' => 'RWF', 'amount' => $facts['principal']['amount']], $units, (string) $refund['result']['policy_version'], null),
-            'holding' => $holding === null ? null : ['id' => $holding['id']],
-            'allowed_actions' => $state === 'confirmed' && $campaign['closure'] === null && $this->raising($facts['campaign_id'],
-                $this->standbyPlacedAt($facts['reservation_id']) ?? (string) $confirmation['confirmed_at']) ? ['primary.cancel'] : []]];
+            // Once issued, the maturity is the Holding's last due date (QA #1089).
+            'holding' => $holding === null ? null : ['id' => $holding['id'],
+                'maturity_on' => $holding['schedule'] === [] ? null : $holding['schedule'][array_key_last($holding['schedule'])]['due_on']],
+            // Its 12-hour cooling-off (BRS v4.1 INV-R08): only while the withdrawal is offered and the cooling-off
+            // still runs and ends before the raise does, so the page never promises a withdrawal the raise won't allow.
+            'cooling_off_until' => $cancellable && $coolingUntil->isFuture() && $coolingUntil->lte($this->campaigns->raise($facts['campaign_id'])['expires_at'])
+                ? $coolingUntil->utc()->toIso8601String() : null,
+            'allowed_actions' => $cancellable ? ['primary.cancel'] : []]];
     }
 
     /** When the standby this purchase used was placed: its cooling-off counts from then (BRS v4.1 INV-R08, INV-R11). */
@@ -110,11 +119,11 @@ final readonly class EloquentPrimaryCommitmentView implements PrimaryCommitmentV
      * Whether the raise is still below 100% and open, so a commitment in it may be withdrawn
      * (INV-R03). The withdrawal command decides again under its locks; this only offers it.
      */
-    private function raising(string $campaignId, string $coolingFrom): bool
+    private function raising(string $campaignId, CarbonImmutable $coolingUntil): bool
     {
         $raise = $this->campaigns->raise($campaignId);
         $committed = $this->summary->read($campaignId, now('UTC')->toDateTimeImmutable())['committed_principal'];
-        $cooling = CarbonImmutable::parse($coolingFrom)->addHours(PrimaryReservations::COOLING_OFF_HOURS)->isFuture();
+        $cooling = $coolingUntil->isFuture();
 
         return now()->lt($raise['expires_at']) && ($cooling || BigDecimal::of($committed)->isLessThan($raise['principal']));
     }

@@ -531,6 +531,8 @@ export type BusinessAcademyModuleProps = {
         score: number;
         passed: boolean;
         submitted_at: string;
+        /** The questions a failed attempt got wrong, to revise; empty when it passed. */
+        missed?: string[];
     } | null;
     pass_mark: number;
     links: BusinessAppLinks & { submit: RouteAction; close: RouteLink };
@@ -550,7 +552,8 @@ export type UseOfFunds =
     | 'working_capital'
     | 'other';
 
-export type TermMonths = 3 | 4 | 5 | 6;
+/** A note's term in months: 3 to 6 under the BRS, or whatever range the founders keep in force (1 to 12). */
+export type TermMonths = number;
 
 /**
  * An exact fraction as the server publishes it, as integer decimal strings (e.g. 1/200). The
@@ -658,7 +661,9 @@ export type QuoteDenialCode =
     | 'CAPACITY_BELOW_MINIMUM'
     | 'EXPOSURE_LIMIT'
     | 'POLICY_INPUT_REQUIRED'
-    | 'RESTRICTION_ACTIVE';
+    | 'RESTRICTION_ACTIVE'
+    | 'REVENUE_BELOW_MINIMUM'
+    | 'RATING_BELOW_MINIMUM';
 
 /** One instalment of the repayment schedule; the last one carries any residual. */
 export type ScheduleInstalment = {
@@ -968,6 +973,8 @@ export type BusinessApplyProps = {
     quote: ApplicationQuote | null;
     acceptance: ApplicationAcceptance;
     submission: ApplicationSubmission | null;
+    /** The terms a new note may run, in months, under the founders' rate table in force. The web page sends them. */
+    terms?: TermMonths[];
     /**
      * Home, drawn beneath the sheet on a wide screen. The web page always sends it; null (the
      * bearer read) opens the sheet over an empty backdrop with no stand-in balances.

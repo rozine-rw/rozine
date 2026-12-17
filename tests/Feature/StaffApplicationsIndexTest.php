@@ -6,6 +6,7 @@ use App\Application\Business\Contracts\BusinessCampaignStore;
 use App\Application\Business\SaveBusinessApplication;
 use App\Application\Identity\ConfigureStaffAccess;
 use App\Application\Operations\Contracts\CanonicalJson;
+use App\Infrastructure\Business\EloquentStaffApplicationQueue;
 use App\Models\AuditReportSeal;
 use App\Models\BusinessApplication;
 use App\Models\BusinessApplicationRelease;
@@ -13,6 +14,9 @@ use App\Models\BusinessApplicationSubmission;
 use App\Models\BusinessProfile;
 use App\Models\StaffAccount;
 use App\Models\User;
+use Brick\Math\BigInteger;
+use Brick\Math\BigRational;
+use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -50,12 +54,22 @@ it('projects the same retained queue and current release gates through web and A
             ->where('applications.0.rate_pct', BusinessApplicationSubmission::query()->where('business_application_id', $id)->firstOrFail()->payload['review']['quote']['rate_pct'])
             ->where('applications.0.state', 'submitted')->where('applications.0.capacity_used_pct', fn (int $used): bool => $used > 0 && $used <= 100)
             ->where('applications.0.approve_link', null)->where('tabs.0.count', 1)->where('tabs.1.count', 0)
-            ->where('nav.today.url', '/admin/dashboard')->where('nav.businesses.url', '/admin/businesses')->where('nav.ledger.url', '/admin/ledger')->where('policy', [['key' => 'target_dscr', 'value' => '1.50×'], ['key' => 'listing_audit', 'value' => '', 'term' => 'every_deal'], ['key' => 'rate_band', 'value' => '13.0–16.0%']])
+            ->where('nav.today.url', '/admin/dashboard')->where('nav.businesses.url', '/admin/businesses')->where('nav.ledger.url', '/admin/ledger')->where('policy', [['key' => 'target_dscr', 'value' => '1.50×'], ['key' => 'listing_audit', 'value' => '', 'term' => 'every_deal'], ['key' => 'rate_band', 'value' => '11.0–14.0%']])
             ->where('review.release.allowed_actions', ['application.release'])->where('review.capacity.outstanding', ['currency' => 'RWF', 'amount' => '0'])
             ->where('review.capacity.active_notes', 0)->where('review.decision.code', 'review')
             ->where('review.links.business', ['url' => '/admin/businesses?business='.$fixture['application']->business_id, 'method' => 'get'])->where('review.audit.state', null)->where('review.factors', [])
             ->missing('review.acceptance')->missing('review.actor_user_id')->missing('review.application.draft')->missing('roles'));
     $props = $web->inertiaPage()['props'];
+    // The review splits the business rate as the Business sees it (QA #1038). New papers carry no spread, so investors earn the business rate.
+    $quote = BusinessApplicationSubmission::query()->where('business_application_id', $id)->firstOrFail()->payload['review']['quote'];
+    $investorReturn = (string) BigRational::of($quote['principal']['amount'])->multipliedBy($quote['investor_rate_pct'])->dividedBy(100)->toScale(0, RoundingMode::Down);
+    expect($quote['investor_rate_pct'])->toBeString()->toBe($quote['rate_pct'])
+        ->and($props['review']['split'])->toBe(['interest' => $quote['interest'], 'investor_rate_pct' => $quote['investor_rate_pct'],
+            'investor_return' => ['currency' => 'RWF', 'amount' => $investorReturn],
+            'spread' => ['currency' => 'RWF', 'amount' => (string) BigInteger::of($quote['interest']['amount'])->minus($investorReturn)],
+            'spread_pct' => $quote['rate_basis']['spread_pct'], 'platform_fee' => ['currency' => 'RWF', 'amount' => (string) BigInteger::of($quote['principal']['amount'])->multipliedBy(2)->dividedBy(100)],
+            'payout' => ['currency' => 'RWF', 'amount' => (string) BigInteger::of($quote['principal']['amount'])->multipliedBy(98)->dividedBy(100)]])
+        ->and($props['applications'][0])->not->toHaveKey('split');
     $this->get(route('staff.applications.index'), ['X-Inertia' => 'true', 'X-Inertia-Version' => $web->inertiaPage()['version']])
         ->assertOk()->assertHeader('X-Inertia', 'true')->assertJsonPath('component', 'admin/applications')->assertJsonPath('props.review', null);
     Sanctum::actingAs($staff, ['staff:applications:read', 'staff:applications:review']);
@@ -74,6 +88,15 @@ it('projects the same retained queue and current release gates through web and A
     Sanctum::actingAs($staff, ['staff:applications:read']);
     $this->getJson(route('api.v1.staff.applications.index', ['application' => $id]))->assertOk()
         ->assertJsonPath('data.review.release.allowed_actions', [])->assertJsonPath('data.review.release.actions.release', null);
+});
+
+it('shows no rate split for a quote priced before BRS v4.1, which has no investor rate', function (): void {
+    // A retained submission cannot be rewritten without breaking its exposure binding, so the split is read directly.
+    $split = new ReflectionMethod(EloquentStaffApplicationQueue::class, 'split');
+    $quote = ['status' => 'ready', 'principal' => ['currency' => 'RWF', 'amount' => '12000000'],
+        'interest' => ['currency' => 'RWF', 'amount' => '1320000'], 'rate_pct' => '11.0'];
+    expect($split->invoke(null, $quote))->toBeNull()
+        ->and($split->invoke(null, [...$quote, 'investor_rate_pct' => '11.0']))->toBeArray();
 });
 
 it('moves released applications to approved and preserves that history when current gates fail', function (): void {

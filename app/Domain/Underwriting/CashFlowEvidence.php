@@ -15,7 +15,34 @@ use Brick\Math\BigRational;
  */
 final class CashFlowEvidence
 {
-    public function __construct(private AcceptedExposure $acceptedExposure = new AcceptedExposure) {}
+    /**
+     * @param  int  $revenueCapPercent  UW-R03: the share of verified annual (trailing twelve-month) revenue a Business's exposure may reach
+     * @param  int  $exposureCeiling  the most exposure any one Business may carry, in RWF: the largest note
+     */
+    public function __construct(
+        private AcceptedExposure $acceptedExposure = new AcceptedExposure,
+        private int $revenueCapPercent = 35,
+        private int $exposureCeiling = LoanCapacity::MAXIMUM_PRINCIPAL,
+        private int $firstIssueMonths = UnderwritingObservationWindow::FIRST_ISSUE_MONTHS,
+        private int $repeatIssueMonths = UnderwritingObservationWindow::REPEAT_ISSUE_MONTHS,
+    ) {}
+
+    public function revenueCapPercent(): int
+    {
+        return $this->revenueCapPercent;
+    }
+
+    /** Months of verified statements a first-time issuer needs (36 under the BRS; never fewer than 12). */
+    public function firstIssueMonths(): int
+    {
+        return $this->firstIssueMonths;
+    }
+
+    /** Months of verified statements an on-time repeat issuer needs (12 under the BRS; never fewer than 12). */
+    public function repeatIssueMonths(): int
+    {
+        return $this->repeatIssueMonths;
+    }
 
     /**
      * @param  list<MonthInput>  $months
@@ -37,7 +64,10 @@ final class CashFlowEvidence
         FlatReturnPricing::validateTenor($tenor);
         $last = $this->monthIndex($lastCompleteMonth);
         $firstRepayment = $this->monthIndex($firstRepaymentMonth);
-        $required = $repeatEligibility === null ? 36 : 12;
+        $required = $repeatEligibility === null ? $this->firstIssueMonths : $this->repeatIssueMonths;
+        if ($required < 12) {
+            throw new UnderwritingViolation('UNDERWRITING_EVIDENCE_REQUIRED');
+        }
         if (count($months) !== $required || $firstRepayment <= $last) {
             throw new UnderwritingViolation('UNDERWRITING_EVIDENCE_REQUIRED');
         }
@@ -75,7 +105,7 @@ final class CashFlowEvidence
         $meanNocf = $inflow->minus($outflow)->dividedBy($required);
         $cfads = $meanNocf->minus($existingService)->minus($ownerDraw);
         $ttm = BigRational::sum(...array_slice($revenue, -12));
-        $exposureLimit = BigRational::min($ttm->multipliedBy('7/20'), 100000000);
+        $exposureLimit = BigRational::min($ttm->multipliedBy(BigRational::ofFraction($this->revenueCapPercent, 100)), $this->exposureCeiling);
         /** @var non-empty-list<BigRational> $nocf */
         $median = ExactFinancialValue::median($nocf);
         $deviations = array_map(fn (BigRational $value): BigRational => $value->minus($median)->abs(), $nocf);
@@ -86,8 +116,10 @@ final class CashFlowEvidence
         if ($repeatEligibility !== null) {
             /** @var non-empty-list<BigRational> $revenue */
             $projectionCap = ExactFinancialValue::median($revenue)->multipliedBy('6/5');
+            // Each repayment month projects from the same calendar month of the latest twelve.
+            $latestYear = $required - 12;
             foreach ($repaymentMonths as $label) {
-                $corresponding = ($this->monthIndex($label) - ($last - 11)) % 12;
+                $corresponding = $latestYear + ($this->monthIndex($label) - ($last - 11)) % 12;
                 $projectedNocf = BigRational::min($nocf[$corresponding], $projectionCap);
                 $projectedDebt = BigRational::max($meanDebt, $contractualDebt[$label]);
                 $projections[] = [

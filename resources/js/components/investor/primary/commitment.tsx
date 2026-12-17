@@ -1,7 +1,9 @@
 import { Link } from '@inertiajs/react';
 import {
+    chargesEarningsFee,
     EarningsFeeNote,
     earningsFeeLabel,
+    NoEarningsFeeNote,
 } from '@/components/investor/primary/earnings-fee';
 import {
     formatOrdinals,
@@ -155,6 +157,13 @@ export function disclosureRow(
  */
 export function CommitmentCard({ commitment }: { commitment: Commitment }) {
     const { t, locale } = useTranslation();
+    const feeCharged = chargesEarningsFee(commitment.terms.earnings_fee);
+    // Within its 12-hour cooling-off a commitment can be withdrawn at any fill (QA #1055, INV-R08).
+    // The server sends its end only while it still runs.
+    const coolingUntil =
+        commitmentStatus(commitment) === 'confirmed'
+            ? (commitment.cooling_off_until ?? null)
+            : null;
     const rows: [string, string][] = [
         [
             t('investor.primary.units'),
@@ -171,13 +180,20 @@ export function CommitmentCard({ commitment }: { commitment: Commitment }) {
                 count: commitment.terms.term_months,
             }),
         ],
-        [
-            earningsFeeLabel(t, commitment.terms.earnings_fee),
-            formatRwf(commitment.terms.payout_fee),
-        ],
+        ...(feeCharged
+            ? [
+                  [
+                      earningsFeeLabel(t, commitment.terms.earnings_fee),
+                      formatRwf(commitment.terms.payout_fee),
+                  ] as [string, string],
+              ]
+            : []),
         [
             t('investor.primary.maturity'),
-            t('investor.primary.maturity_at_issue'),
+            // Issued notes carry their real maturity (QA #1089).
+            commitment.holding?.maturity_on
+                ? formatDate(commitment.holding.maturity_on, locale)
+                : t('investor.primary.maturity_at_issue'),
         ],
         ...disclosureRow(t, locale, commitment.terms.disclosure_version),
     ];
@@ -191,14 +207,18 @@ export function CommitmentCard({ commitment }: { commitment: Commitment }) {
                 <CommitmentStatus commitment={commitment} />
             </div>
             <p className="mt-1 text-xs leading-[1.5] text-rz-secondary">
-                {t(
-                    `investor.primary.status_body.${commitmentStatus(commitment)}`,
-                    {
-                        by: t(
-                            `investor.primary.cancelled_by.${commitment.cancelled_by ?? 'none'}`,
-                        ),
-                    },
-                )}
+                {coolingUntil !== null
+                    ? t('investor.primary.status_body.confirmed_cooling', {
+                          until: formatDateTime(coolingUntil, locale),
+                      })
+                    : t(
+                          `investor.primary.status_body.${commitmentStatus(commitment)}`,
+                          {
+                              by: t(
+                                  `investor.primary.cancelled_by.${commitment.cancelled_by ?? 'none'}`,
+                              ),
+                          },
+                      )}
             </p>
             <dl className="mt-3 rounded-xl border border-rz-border bg-rz-surface px-3 py-1">
                 {rows.map(([label, value], index) => (
@@ -217,7 +237,14 @@ export function CommitmentCard({ commitment }: { commitment: Commitment }) {
                     </div>
                 ))}
             </dl>
-            <EarningsFeeNote className="mt-1.5" />
+            {feeCharged ? (
+                <EarningsFeeNote className="mt-1.5" />
+            ) : (
+                <NoEarningsFeeNote
+                    rate={commitment.terms.rate_pct}
+                    className="mt-1.5"
+                />
+            )}
             <RightsTable rights={commitment.rights} className="mt-3" />
             <ReceiptRows
                 title={t('investor.primary.receipt.confirmation')}

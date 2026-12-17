@@ -29,7 +29,8 @@ final class EloquentAcademyAttemptStore implements AcademyAttemptStore
         $records = BusinessAcademyAttempt::query()->where('business_id', $businessId)->orderBy('submitted_at')->orderBy('attempt')->get()->all();
 
         return array_values(array_map(fn (BusinessAcademyAttempt $record): array => ['module' => $record->module, 'attempt' => $record->attempt,
-            'score' => $record->score, 'passed' => $record->passed, 'submitted_at' => $record->submitted_at->setTimezone('UTC')->format('Y-m-d\TH:i:s\Z')],
+            'score' => $record->score, 'passed' => $record->passed, 'submitted_at' => $record->submitted_at->setTimezone('UTC')->format('Y-m-d\TH:i:s\Z'),
+            'answers' => array_map(intval(...), $record->answers)],
             $records));
     }
 

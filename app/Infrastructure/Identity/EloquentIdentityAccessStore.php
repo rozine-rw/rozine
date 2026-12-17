@@ -697,6 +697,10 @@ final class EloquentIdentityAccessStore implements IdentityAccessStore
             if ($party === null) {
                 throw new IdentityViolation('IDENTITY_RECORD_NOT_FOUND', 404);
             }
+            // A declined request stays declined (#620): the person applies again from their dashboard.
+            if (DB::table('role_access_request_declines')->where('role_access_request_id', $accessRequestId)->exists()) {
+                throw new IdentityViolation('ACCESS_REQUEST_DECLINED', 409);
+            }
             if ($party->kind !== 'person' || $party->verified_at === null || $party->verified_at->gt(now()) || ! $party->verifiedIdentity()->exists()) {
                 throw new IdentityViolation('IDENTITY_VERIFICATION_REQUIRED');
             }

@@ -128,7 +128,7 @@ describe('A repayment', () => {
             within(reconciliation).queryByRole('alert'),
         ).not.toBeInTheDocument();
 
-        const servicing = section('Note servicing');
+        const servicing = section('Commercial paper servicing');
 
         expect(servicing).toHaveTextContent('Before this receipt');
         expect(servicing).toHaveTextContent('StateDue today');
@@ -179,7 +179,9 @@ describe('A repayment', () => {
         expect(section('Allocation')).toHaveTextContent(
             'Not allocated yet: the receipt is recorded and the allocation has not posted.',
         );
-        expect(section('Note servicing')).toHaveTextContent('Not posted yet.');
+        expect(section('Commercial paper servicing')).toHaveTextContent(
+            'Not posted yet.',
+        );
         expect(
             within(drawer()).queryByRole('link', {
                 name: 'Open in the ledger',
@@ -238,7 +240,7 @@ describe('A repayment', () => {
         expect(
             within(panel).queryByRole('link', { name: 'Open the postings' }),
         ).not.toBeInTheDocument();
-        expect(section('Note servicing')).toHaveTextContent('DPD—');
+        expect(section('Commercial paper servicing')).toHaveTextContent('DPD—');
         expect(drawer()).toHaveTextContent('DPD at receipt—');
     });
 

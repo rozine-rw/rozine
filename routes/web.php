@@ -21,6 +21,7 @@ use App\Http\Controllers\AuditorStatementVerificationController;
 use App\Http\Controllers\AuditSealVerificationController;
 use App\Http\Controllers\BusinessAcademyController;
 use App\Http\Controllers\BusinessApplicationController;
+use App\Http\Controllers\BusinessApplicationDraftController;
 use App\Http\Controllers\BusinessAuditReportController;
 use App\Http\Controllers\BusinessComplaintController;
 use App\Http\Controllers\BusinessContactController;
@@ -95,6 +96,7 @@ use App\Http\Controllers\StaffInvestorDirectoryController;
 use App\Http\Controllers\StaffInvestorVerificationController;
 use App\Http\Controllers\StaffLedgerController;
 use App\Http\Controllers\StaffLedgerCorrectionController;
+use App\Http\Controllers\StaffLegalTextController;
 use App\Http\Controllers\StaffMapPerksController;
 use App\Http\Controllers\StaffMarketBalanceController;
 use App\Http\Controllers\StaffMessagingController;
@@ -102,6 +104,7 @@ use App\Http\Controllers\StaffNotesController;
 use App\Http\Controllers\StaffPartnerPayController;
 use App\Http\Controllers\StaffPaymentsController;
 use App\Http\Controllers\StaffPersonalDataController;
+use App\Http\Controllers\StaffPlatformFeatureController;
 use App\Http\Controllers\StaffPlatformPauseController;
 use App\Http\Controllers\StaffPolicyChangeController;
 use App\Http\Controllers\StaffPrimaryMarketController;
@@ -370,6 +373,7 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
     Route::post('{business}/applications/{application}/prospectus/sign', [BusinessProspectusController::class, 'sign'])->whereUlid(['business', 'application'])->name('prospectus.sign');
     Route::put('{business}/applications/{application}/perk', [BusinessInvestorPerkController::class, 'update'])->whereUlid(['business', 'application'])->name('perk.update');
     Route::delete('{business}/applications/{application}/perk', [BusinessInvestorPerkController::class, 'destroy'])->whereUlid(['business', 'application'])->name('perk.destroy');
+    Route::delete('{business}/applications/{application}', [BusinessApplicationDraftController::class, 'destroy'])->whereUlid(['business', 'application'])->name('destroy');
 });
 
 Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->prefix('admin/audit-assignments')->name('staff.audit.')->group(function (): void {
@@ -534,6 +538,10 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
     Route::post('admin/app-control/pauses', [StaffPlatformPauseController::class, 'pause'])->name('staff.platform.pause');
     Route::post('admin/app-control/pauses/{pause}/resume', [StaffPlatformPauseController::class, 'resume'])->whereUlid('pause')
         ->name('staff.platform.resume');
+    Route::post('admin/app-control/features', [StaffPlatformFeatureController::class, 'update'])->name('staff.platform.feature');
+    Route::post('admin/app-control/legal-texts', [StaffLegalTextController::class, 'publish'])->name('staff.legal-texts.publish');
+    Route::post('admin/app-control/legal-texts/{text}', [StaffLegalTextController::class, 'edit'])
+        ->whereIn('text', ['terms', 'privacy', 'disclaimers', 'master_services', 'agreed_procedures'])->name('staff.legal-texts.edit');
     Route::get('admin/primary-market', StaffPrimaryMarketController::class)->name('staff.primary-market.index');
     Route::get('admin/market-balance', StaffMarketBalanceController::class)->name('staff.market-balance.index');
     Route::get('admin/payments', StaffPaymentsController::class)->name('staff.payments.index');
@@ -543,6 +551,7 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
     Route::get('admin/coverage', StaffCoverageController::class)->name('staff.coverage.index');
     Route::get('admin/access-requests', [RoleAccessRequestController::class, 'index'])->name('staff.access-requests.index');
     Route::post('admin/access-requests/{accessRequest}/grant', [RoleAccessRequestController::class, 'grant'])->whereUlid('accessRequest')->name('staff.access-requests.grant');
+    Route::post('admin/access-requests/{accessRequest}/decline', [RoleAccessRequestController::class, 'decline'])->whereUlid('accessRequest')->name('staff.access-requests.decline');
     Route::get('admin/complaints', [StaffComplaintController::class, 'index'])->name('staff.complaints.index');
     Route::get('admin/system-health', StaffSystemHealthController::class)->name('staff.system-health.index');
     Route::get('admin/map-perks', StaffMapPerksController::class)->name('staff.map-perks.index');

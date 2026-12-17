@@ -156,3 +156,23 @@ it('opens a second demo month for the Business whose flash audit published last,
     $migration->up();
     expect(AuditAssignment::query()->where('business_id', $business)->get()->filter(fn (AuditAssignment $record): bool => ($record->state['period'] ?? null) === '2026-11'))->toHaveCount(1);
 });
+
+it('waits after staff withdraw this month\'s audit, so a Flash audit can be requested in its place (QA #1040)', function (): void {
+    $fixture = Fixture::make(1);
+    asStagingDemo($fixture['business']);
+    openDemoAudit();
+    $opened = AuditAssignment::query()->where('business_id', $fixture['business'])->sole();
+    $opened->forceFill(['status' => 'withdrawn', 'party_id' => null, 'state' => [...$opened->state, 'status' => 'withdrawn']])->save();
+    $this->travel(5)->minutes();
+
+    [$code, $output] = openDemoAudit();
+    expect($code)->toBe(0)->and($output)->toContain('no monthly audit was opened')
+        ->and(AuditAssignment::query()->where('business_id', $fixture['business'])->count())->toBe(1)
+        ->and(app(AuditAssignmentStore::class)->requestFlash($fixture['business']))->toBeString();
+
+    // Next month opens as usual once the Flash audit is done.
+    AuditAssignment::query()->where('business_id', $fixture['business'])->where('status', '!=', 'withdrawn')->get()
+        ->each(fn (AuditAssignment $record) => $record->forceFill(['status' => 'completed', 'completed_at' => now(), 'state' => [...$record->state, 'status' => 'completed']])->save());
+    Date::setTestNow('2026-12-02T12:00:00Z');
+    expect(openDemoAudit()[1])->toContain('monthly audit for 2026-12 opened');
+});

@@ -103,7 +103,8 @@ it('rejects inconsistent campaign schedules and empty purchases', function (stri
     expect(fn () => UnitRights::allocate($principal, $payments, UnitOrdinals::fromRanges('2', $ranges)))
         ->toThrow(PrimaryViolation::class, 'INVALID_UNIT_SCHEDULE');
 })->with([
-    ['10000', ['5000', '5000'], false],
+    // Thirteen instalments: longer than any note may run.
+    ['10000', array_fill(0, 13, '800'), false],
     ['10001', ['3667', '3667', '3667'], false],
     ['10000', ['1', '5000', '5000'], false],
     ['10000', ['5000', '5000', '5000'], true],

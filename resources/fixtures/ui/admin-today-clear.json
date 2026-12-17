@@ -360,32 +360,38 @@
             {
                 "stage": "submitted",
                 "count": 1,
-                "width_pct": 2
+                "width_pct": 2,
+                "link": null
             },
             {
                 "stage": "live",
                 "count": 40,
-                "width_pct": 70
+                "width_pct": 70,
+                "link": null
             },
             {
                 "stage": "funded",
                 "count": 28,
-                "width_pct": 49
+                "width_pct": 49,
+                "link": null
             },
             {
                 "stage": "repaying",
                 "count": 57,
-                "width_pct": 100
+                "width_pct": 100,
+                "link": null
             },
             {
                 "stage": "matured",
                 "count": 31,
-                "width_pct": 54
+                "width_pct": 54,
+                "link": null
             },
             {
                 "stage": "failed",
                 "count": 9,
-                "width_pct": 16
+                "width_pct": 16,
+                "link": null
             }
         ],
         "pending_applications": [

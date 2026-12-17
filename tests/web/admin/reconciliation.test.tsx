@@ -1,10 +1,11 @@
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import AdminReconciliation from '@/pages/admin/reconciliation';
 import type { AdminReconciliationProps } from '@/types/admin';
 import feedFixture from '../../../resources/fixtures/ui/admin-reconciliation-feed-unavailable.json';
 import reconciliationFixture from '../../../resources/fixtures/ui/admin-reconciliation.json';
-import { resetInertia } from './inertia-mock';
+import { inertia, resetInertia } from './inertia-mock';
 
 vi.mock('@inertiajs/react', () => import('./inertia-mock'));
 
@@ -25,7 +26,7 @@ const nav = () =>
 beforeEach(resetInertia);
 
 describe('Reconciliation', () => {
-    it('sets each account’s three balances side by side and ties the difference to its open break, read-only', () => {
+    it('sets each account’s three balances side by side and ties the difference to its open break', () => {
         render(<AdminReconciliation {...props(reconciliationFixture)} />);
 
         expect(screen.getByTestId('head')).toHaveTextContent('Reconciliation');
@@ -35,10 +36,10 @@ describe('Reconciliation', () => {
         expect(
             within(nav()).getByRole('link', { name: 'Risk Center' }),
         ).not.toHaveAttribute('aria-current');
-        // Breaks are assigned, escalated and resolved on Risk Center (#813).
+        // Breaks are assigned, escalated and resolved here or on Risk Center (#813).
         expect(
             screen.getByText(
-                'Each break stays here, aged, until it is explained. Assign, escalate and resolve it on Risk Center, under Variance.',
+                'Each break stays here, aged, until it is explained. Handle it here or on Risk Center, under Variance: assign an owner, escalate, or resolve it with a written resolution.',
             ),
         ).toBeVisible();
 
@@ -78,12 +79,16 @@ describe('Reconciliation', () => {
         expect(brk).toHaveTextContent('RWF 3,100');
         expect(brk).toHaveTextContent('Open 1 day');
         expect(brk).toHaveTextContent('Unassigned');
+        expect(brk).toHaveTextContent(/Overdue since 23 Jan 2027/);
         expect(
             screen.getByRole('link', { name: 'Open STM-2027-0122' }),
         ).toHaveAttribute('href', '/preview/admin-ledger');
 
+        // A viewer who does not work exceptions gets no handling.
         expect(
-            screen.queryAllByRole('button', { name: /assign|escalate|close/i }),
+            screen.queryAllByRole('button', {
+                name: /handle|assign|escalate|close/i,
+            }),
         ).toEqual([]);
         expect(screen.queryByText('No open breaks')).not.toBeInTheDocument();
     });
@@ -122,6 +127,11 @@ describe('Reconciliation', () => {
                 at: '2027-01-22T09:00:00+02:00',
                 reason: null,
             },
+            escalation: {
+                actor: 'Grace Kalisa',
+                at: '2027-01-22T10:00:00+02:00',
+                reason: null,
+            },
         };
         render(<AdminReconciliation {...page} />);
 
@@ -136,6 +146,105 @@ describe('Reconciliation', () => {
 
         expect(brk).toHaveTextContent('Owner: Grace Kalisa');
         expect(brk).not.toHaveTextContent('Bank settlement account');
+        expect(
+            within(brk).getByText('Escalated by Grace Kalisa'),
+        ).not.toHaveAttribute('title');
+    });
+
+    describe('handling a break (#813; BRS LED-R05)', () => {
+        const handled = () => {
+            const page = props(reconciliationFixture);
+            const command = (step: string) => ({
+                url: `/admin/exceptions/variance/brk_0122/${step}`,
+                method: 'post' as const,
+            });
+
+            page.breaks[0] = {
+                ...page.breaks[0],
+                deadline: '2099-01-01T10:00:00+02:00',
+                escalation: {
+                    actor: 'Eric Nshuti',
+                    at: '2027-01-22T09:00:00+02:00',
+                    reason: 'Bank has not answered.',
+                },
+                actions: {
+                    assign: {
+                        ...command('assign'),
+                        owners: [
+                            { id: 7, name: 'Eric Nshuti' },
+                            { id: 9, name: 'Grace Mukamana' },
+                        ],
+                        current: null,
+                    },
+                    escalate: command('escalate'),
+                    resolve: command('resolve'),
+                    confirm: null,
+                },
+            };
+
+            return page;
+        };
+
+        it('shows the deadline due and the latest escalation with its reason', () => {
+            render(<AdminReconciliation {...handled()} />);
+
+            const brk = rowOf('STM-2027-0122');
+
+            expect(brk).toHaveTextContent(/Due 1 Jan 2099/);
+            expect(brk).not.toHaveTextContent(/Overdue/);
+            expect(
+                within(brk).getByText('Escalated by Eric Nshuti'),
+            ).toHaveAttribute('title', 'Bank has not answered.');
+        });
+
+        it('assigns an owner, then resolves with a written resolution, against the variance record', async () => {
+            const user = userEvent.setup();
+
+            render(<AdminReconciliation {...handled()} />);
+            const toggle = screen.getByRole('button', {
+                name: 'Handle STM-2027-0122',
+            });
+
+            expect(toggle).toHaveAttribute('aria-expanded', 'false');
+            await user.click(toggle);
+            expect(toggle).toHaveAttribute('aria-expanded', 'true');
+
+            await user.selectOptions(
+                screen.getByRole('combobox', { name: 'Owner' }),
+                '9',
+            );
+            await user.click(screen.getByRole('button', { name: 'Assign' }));
+            expect(inertia.posts[0].url).toBe(
+                '/admin/exceptions/variance/brk_0122/assign',
+            );
+            expect(inertia.posts[0].data.owner).toBe('9');
+
+            await user.click(screen.getByRole('button', { name: 'Resolve' }));
+            const stage = screen.getByRole('form', {
+                name: 'Resolve STM-2027-0122',
+            });
+            const confirm = within(stage).getByRole('button', {
+                name: 'Resolve and close',
+            });
+
+            expect(confirm).toBeDisabled();
+            await user.type(
+                within(stage).getByRole('textbox'),
+                'Bank charge posted as LED-0042.',
+            );
+            await user.click(confirm);
+            expect(inertia.posts[1].url).toBe(
+                '/admin/exceptions/variance/brk_0122/resolve',
+            );
+            expect(inertia.posts[1].data.reason).toBe(
+                'Bank charge posted as LED-0042.',
+            );
+
+            await user.click(toggle);
+            expect(
+                screen.queryByRole('combobox', { name: 'Owner' }),
+            ).not.toBeInTheDocument();
+        });
     });
 
     it('offers no link for a break whose record the viewer may not open', () => {

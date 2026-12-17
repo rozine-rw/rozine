@@ -233,7 +233,7 @@ describe('Auditor Home', () => {
         ).toBeInTheDocument();
         expect(
             screen.getByRole('link', {
-                name: /1 Flash Audit in your districts/,
+                name: /1 audit in your districts/,
             }),
         ).toHaveAttribute('href', '/preview/auditor-jobs');
         expect(
@@ -565,7 +565,7 @@ describe('Auditor Home', () => {
 
         expect(screen.getByText('Good afternoon,')).toBeInTheDocument();
         expect(
-            screen.getByText('3 Flash Audits in your districts'),
+            screen.getByText('3 audits in your districts'),
         ).toBeInTheDocument();
         expect(
             screen.queryByText(/first to accept locks the file/),
@@ -583,7 +583,7 @@ describe('Auditor Home', () => {
         );
 
         expect(
-            screen.queryByText(/Flash Audit in your districts/),
+            screen.queryByText(/audits? in your districts/),
         ).not.toBeInTheDocument();
 
         for (const nav of screen.getAllByRole('navigation', {

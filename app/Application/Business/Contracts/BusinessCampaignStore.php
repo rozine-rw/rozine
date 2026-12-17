@@ -48,7 +48,7 @@ interface BusinessCampaignStore
      * Live, unfunded, unclosed raises, oldest first: the raises a missed final instalment on
      * their Business's current note could cancel (BRS v4.1 REP-R03).
      *
-     * @return list<array{campaign_id: string, business_id: string}>
+     * @return list<array{campaign_id: string, business_id: string, live_at: string}>
      */
     public function openRepeatCandidates(): array;
 

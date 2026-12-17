@@ -28,7 +28,7 @@ it('rejects ambiguous numeric input unsupported terms and prohibited draft field
             break;
         case 'too large': $fields['target'] = '1000000000000000000';
             break;
-        case 'unsupported term': $fields['term_months'] = 12;
+        case 'unsupported term': $fields['term_months'] = 13;
             break;
         case 'unknown use': $fields['use_of_funds'] = ['unsupported'];
             break;

@@ -1,5 +1,5 @@
 import type { FlashVisit } from './auditor';
-import type { BusinessRating, NoteStatus } from './business';
+import type { BusinessRating, NoteStatus, ProspectusGate } from './business';
 import type { InvestorNotice } from './investor';
 import type { Money } from './money';
 import type {
@@ -147,6 +147,91 @@ export type AdminPendingSectionProps = AdminFrameShellProps & {
     market_oversight?: MarketOversight;
     /** App Control only, for whoever holds `platform.pause`: the finer halts (BRS v4.2 OD-30). */
     platform_pauses?: PlatformPauses;
+    /** App Control only, for whoever holds `platform.pause`: the CMA sandbox's feature switches (13 Dec 2026). */
+    platform_features?: PlatformFeatures;
+    /** App Control only, for whoever holds `consent.documents.record`: the legal texts to publish (16 Dec 2026). */
+    legal_texts?: LegalTexts;
+};
+
+/** A set of legal texts published together from App Control. */
+export type LegalTextKey = 'consent' | 'auditor_terms';
+
+/** One document's version within a set. */
+export type LegalTextVersion = {
+    kind: 'terms' | 'privacy' | 'disclosures' | 'engagement_terms';
+    version: string;
+};
+
+/** Each set's versions in this release of the code and live now, and whether publishing would change anything. */
+/** One saved version of a legal text, newest first in its history (16 Dec 2026). */
+export type LegalTextEntry = {
+    id: string;
+    version: string;
+    body: string;
+    note: string;
+    saved_by: string;
+    saved_at: string;
+    published_at: string | null;
+};
+
+/** A legal text a Super-admin reads and edits on App Control: its newest wording and its versions. */
+export type LegalTextDocument = {
+    key:
+        | 'terms'
+        | 'privacy'
+        | 'disclaimers'
+        | 'master_services'
+        | 'agreed_procedures';
+    title: string;
+    version: string;
+    /** The Markdown wording, the text an edit starts from. */
+    body: string;
+    /** The wording rendered for reading, raw HTML stripped on the server. */
+    html: string;
+    /** False while this newest version waits for its set to be published. */
+    live: boolean;
+    history: LegalTextEntry[];
+    /** Where a Super-admin saves an edit; null for everyone else. */
+    edit: RouteAction | null;
+};
+
+export type LegalTexts = {
+    texts: {
+        key: LegalTextKey;
+        pending: boolean;
+        repository: LegalTextVersion[];
+        live: LegalTextVersion[];
+        documents: LegalTextDocument[];
+    }[];
+    action: RouteAction;
+};
+
+/** A feature the CMA held back from the first sandbox test, switched on or off on App Control. */
+export type PlatformFeatureKey =
+    | 'platform_fee'
+    | 'resale_market'
+    | 'automatic_investing'
+    | 'concurrent_raises'
+    | 'final_month_raise';
+
+/** One change of a feature switch, with its reason and who made it. */
+export type PlatformFeatureChange = {
+    feature: PlatformFeatureKey;
+    enabled: boolean;
+    reason: string;
+    changed_by: string;
+    changed_at: string;
+};
+
+/** Every feature switch with whether it is on, the latest changes, and the route a change posts to. */
+export type PlatformFeatures = {
+    features: {
+        feature: PlatformFeatureKey;
+        enabled: boolean;
+        change: PlatformFeatureChange | null;
+    }[];
+    history: PlatformFeatureChange[];
+    action: RouteAction;
 };
 
 /** A switch staff can pause across Rozine, or one business (BRS v4.2 OD-30). */
@@ -431,7 +516,41 @@ export type PolicySettingKey =
     | 'institution_cap_percent'
     | 'institution_min_commitment'
     | 'institution_reminder_day'
-    | 'raise_open_percent';
+    | 'raise_open_percent'
+    | 'cooling_off_hours'
+    | 'min_revenue'
+    | 'min_rating'
+    | 'max_notes'
+    | 'withdrawal_daily_cap'
+    | 'listing_fee'
+    | 'application_fee'
+    | 'sandbox_businesses'
+    | 'sandbox_investors'
+    | 'sandbox_principal'
+    | 'target_dscr'
+    | 'min_principal'
+    | 'max_principal'
+    | 'revenue_cap'
+    | 'minimum_age'
+    | 'complaint_acknowledge'
+    | 'complaint_resolve'
+    | 'withdrawal_min'
+    | 'withdrawal_max'
+    | 'resale_listing_days'
+    | 'resale_reservation_minutes'
+    | 'cpa_weekly_limit'
+    | 'platform_fee'
+    | 'cpa_share'
+    | 'resale_fee'
+    | 'raise_days'
+    | 'first_issue_months'
+    | 'repeat_issue_months'
+    | 'rate_strong'
+    | 'rate_stable'
+    | 'rate_distressed'
+    | 'rate_month_step'
+    | 'min_term'
+    | 'max_term';
 
 /** A proposed new value for a changeable policy, and where the founders' decision stands. */
 export type PolicyChange = {
@@ -451,13 +570,39 @@ export type PolicyChange = {
     reject?: RouteAction | null;
 };
 
-/** A policy the console can change once both founders approve (26 Nov 2026). */
+/**
+ * A policy the console can change once both founders approve (26 Nov 2026; every number the engine
+ * enforces since 14 Dec 2026). A `ratio` is kept in hundredths: 150 is 1.50×. A `bps` rate is kept
+ * in basis points: 250 is 2.5%.
+ */
 export type PolicySetting = {
     key: PolicySettingKey;
-    unit: 'percent' | 'rwf' | 'day';
+    /** The Policies group it is listed under. */
+    tab: string;
+    unit:
+        | 'percent'
+        | 'bps'
+        | 'rwf'
+        | 'day'
+        | 'count'
+        | 'ratio'
+        | 'years'
+        | 'hours'
+        | 'days'
+        | 'minutes'
+        | 'months'
+        | 'choice';
     value: number;
     min: number;
     max: number;
+    /** A new value must be a whole multiple of this. */
+    step: number;
+    /** A `choice` setting's options: its value is the index of one. */
+    options: string[] | null;
+    /** The word a value of 0 reads as (`none`), when 0 means the rule is off. */
+    zero: PolicyTerm | null;
+    /** How many records already made keep their value, where the setting's records carry it. */
+    impact: number | null;
     revision: number;
     updated_at: string;
     pending: PolicyChange | null;
@@ -575,6 +720,7 @@ export type PolicyItem = {
         | 'institution_min_commitment'
         | 'institution_reminder_day'
         | 'raise_open_percent'
+        | 'cooling_off_hours'
         | 'raise_days'
         | 'resale_listing_days'
         | 'resale_reservation_minutes'
@@ -617,7 +763,17 @@ export type PolicyTerm =
     | 'district_match'
     | 'resident_rwanda'
     | 'rwanda'
-    | 'not_collected';
+    | 'not_collected'
+    | 'distressed'
+    | 'stable'
+    | 'strong';
+
+/** A `choice` policy's options, as `admin.policy.option.<key>.<option>` names them. */
+export type PolicyOption =
+    | 'min_rating.none'
+    | 'min_rating.distressed'
+    | 'min_rating.stable'
+    | 'min_rating.strong';
 
 /** One entry in a record's trail: an action taken on it, by whom and when. */
 export type TrailEntry = {
@@ -757,8 +913,13 @@ export type AdminTodayProps = AdminFrameShellProps & {
     } | null;
     /** Omitted while loading; null when this viewer cannot see the ledger. */
     activity?: ActivityItem[] | null;
-    /** A stage the platform does not record yet has a null count. */
-    funnel: { stage: FunnelStage; count: number | null; width_pct: number }[];
+    /** A stage the platform does not record yet has a null count. A stage with notes in it links to the list behind its count, for whoever may open it. */
+    funnel: {
+        stage: FunnelStage;
+        count: number | null;
+        width_pct: number;
+        link: RouteLink | null;
+    }[];
     pending_applications: {
         id: string;
         business: string;
@@ -863,7 +1024,21 @@ export type ApplicationReview = {
     requested: Money;
     rating: Rating | null;
     term_months: number;
+    /** The business rate: the flat return the Business pays over the term. */
     rate_pct: string;
+    /**
+     * How the business rate splits, as the Business sees it on its offer (BRS v4.1 UW-R05, FEE-R01):
+     * investors earn the rate less Rozine's spread, and 2% comes off the payout. Null before v4.1.
+     */
+    split?: {
+        interest: Money;
+        investor_rate_pct: string;
+        investor_return: Money;
+        spread: Money;
+        spread_pct: string | null;
+        platform_fee: Money;
+        payout: Money;
+    } | null;
     /** Only `approved` is always sourced; the others are null until the server projects them. */
     capacity: {
         used_pct: number | null;
@@ -1069,6 +1244,7 @@ export type StaffPermissionKey =
     | 'staff.manage'
     | 'accounts.freeze'
     | 'platform.pause'
+    | 'legal.texts.edit'
     | 'accounts.recover'
     | 'activity.view'
     | 'messaging.broadcast'
@@ -1310,6 +1486,39 @@ export type ReadinessRequirementRow = {
     met_on: string | null;
 };
 
+/**
+ * The read-only APP-D01 monitors on a Business (#821): its prospectus gates (PRO-R03), its open
+ * raises with their 30-day clock and any pause (OD-30), and the automatic wait before its next
+ * raise (REP-R03, REP-R06). Staff read them; nothing here changes anything.
+ */
+export type BusinessMonitors = {
+    /** The latest submitted application's prospectus; null when none is submitted. */
+    prospectus: {
+        application_id: string;
+        title: string;
+        version: number;
+        signed: boolean;
+        /** Why the gates cannot be judged now; null when `gates` is set. */
+        unavailable: string | null;
+        gates: ProspectusGate[] | null;
+    } | null;
+    raise: {
+        open: { campaign_id: string; title: string; closes_at: string }[];
+        /** A pause of this business stops investing in its open raise; the clock keeps running. */
+        business_paused: boolean;
+        /** Why a new raise may not open now. */
+        new_raise_refusal: 'RAISES_PAUSED' | 'BUSINESS_PAUSED' | null;
+    };
+    /** The wait before the next raise; null when one may start today. */
+    repeat: {
+        reason:
+            | 'REPEAT_NOTE_OUTSTANDING'
+            | 'REPEAT_WAIT_LATE_REPAYMENT'
+            | 'REPEAT_WAIT_FAILED_RAISE';
+        until: string | null;
+    } | null;
+};
+
 export type PartyDetail = {
     id: string;
     kind: PartyKind;
@@ -1378,6 +1587,8 @@ export type PartyDetail = {
     audit?: BusinessAudit | null;
     /** A Business's readiness requirements triggered so far (RDY-R03); absent for other parties. */
     readiness?: ReadinessRequirementRow[];
+    /** A Business's read-only monitors (APP-D01, #821); absent for other parties. */
+    monitors?: BusinessMonitors | null;
     links: {
         close: RouteLink;
         /** A party managed on its own full page (a Business): the drawer becomes a quick look that opens it. */
@@ -2386,6 +2597,16 @@ export type ReconciliationDayClose = { business_date: KigaliDate } & (
 export type ReconciliationBreakRecord = Omit<ReconciliationBreak, 'actions'> & {
     account_id: string;
     link: RouteLink | null;
+    /** Due within a day of opening, as reconciliation runs daily (BRS ADM-R04). */
+    deadline: string;
+    /** Its latest escalation, with the reason. */
+    escalation: Attribution | null;
+    /**
+     * Assign, Escalate and Resolve with a written resolution, the same commands Exceptions offers
+     * for a variance (#813; BRS LED-R05). Null for a viewer who does not work exceptions and over
+     * the API.
+     */
+    actions: ExceptionItem['actions'];
 };
 
 export type AdminReconciliationProps = AdminFrameShellProps &
@@ -2904,15 +3125,23 @@ export type AccessRequestRow = {
     sent_at: string;
     /**
      * Null while the request is open. Once staff create the membership it asked for, that
-     * membership's status: the request is handled and leaves the open queue.
+     * membership's status; once staff decline it (#620), `declined`. Either way the request is
+     * handled and leaves the open queue.
      */
-    outcome: 'pending' | 'active' | 'suspended' | 'revoked' | null;
-    /** When that membership last changed (not when it was first granted); null while the request is open. */
+    outcome: 'pending' | 'active' | 'suspended' | 'revoked' | 'declined' | null;
+    /**
+     * When that membership last changed (not when it was first granted), or when the request was
+     * declined; null while the request is open.
+     */
     handled_at: string | null;
     /** Whether the requester's identity is verified, which granting the role needs. */
     identity_verified: boolean;
+    /** The reason the person was sent and who declined it (#620); null unless declined. */
+    declined: { reason: string; by: string } | null;
     /** Where staff grant this request: Onboard a business filled from it, or Auditor access granted in place. */
     grant: RouteLink | RouteAction;
+    /** Where staff decline this request with a reason (#620). */
+    decline: RouteAction;
 };
 
 export type AdminAccessRequestsProps = AdminFrameShellProps & {
@@ -3455,6 +3684,21 @@ export type AdminPersonalDataProps = AdminFrameShellProps & {
 export type AdminSandboxMeasuresProps = AdminFrameShellProps & {
     measured_at: string | null;
     measures: SandboxMeasure[];
+    /** The CMA alert outbox, newest first (BRS v4.2 ADM-R07). */
+    cma_alerts: CmaAlert[];
+};
+
+/**
+ * One alert to the CMA (BRS v4.2 ADM-R07), raised once for its trigger and subject. It waits in
+ * the outbox (`delivered_at` null) until the CMA names a delivery route.
+ */
+export type CmaAlert = {
+    id: string;
+    trigger: 'cpa_deadline_missed' | 'reconciliation_break' | 'market_halted';
+    subject_id: string;
+    summary: string;
+    raised_at: string;
+    delivered_at: string | null;
 };
 
 /** Admin › Map, alerts and perks (BRS v4.1 ADM-R13). No investor location appears anywhere. */

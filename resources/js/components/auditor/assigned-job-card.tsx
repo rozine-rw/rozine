@@ -2,7 +2,23 @@ import { Link } from '@inertiajs/react';
 import { ClockChip } from '@/components/auditor/clock';
 import { StatusPill } from '@/components/auditor/ui';
 import { useTranslation } from '@/hooks/use-translation';
-import type { AssignedJob } from '@/types/auditor';
+import type { AssignedJob, EligibleJob } from '@/types/auditor';
+
+/**
+ * The catalog key naming a job on its card: a Flash audit, a monthly visit, or a statement review,
+ * which is a routine engagement but a desk review with no visit (QA #1001).
+ */
+export const jobKindLabel = (
+    job: Pick<AssignedJob | EligibleJob, 'kind' | 'purpose'>,
+):
+    | 'auditor.jobs.kind_statement_review'
+    | 'auditor.jobs.kind_flash'
+    | 'auditor.jobs.kind_monthly' =>
+    job.purpose === 'statement_review'
+        ? 'auditor.jobs.kind_statement_review'
+        : job.kind === 'flash'
+          ? 'auditor.jobs.kind_flash'
+          : 'auditor.jobs.kind_monthly';
 
 /**
  * An accepted job still on its clock (design L160–171): business, district, distance and step,
@@ -55,7 +71,7 @@ export function AssignedJobCard({
             </div>
             <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
                 <StatusPill tone={job.kind === 'monthly' ? 'blue' : 'amber'}>
-                    {t(`auditor.jobs.kind_${job.kind}`)}
+                    {t(jobKindLabel(job))}
                 </StatusPill>
                 {job.status === 'overdue' && (
                     <StatusPill tone="red">

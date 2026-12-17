@@ -23,6 +23,8 @@ use App\Application\Primary\Contracts\CampaignFundingEvidence;
 use App\Application\Primary\Contracts\HeldNoteCapital;
 use App\Application\Primary\Contracts\PrimaryFunding;
 use App\Application\Primary\Contracts\RetainedNoteSchedules;
+use App\Application\Primary\RetainedNoteInstalment;
+use App\Application\Primary\RetainedNoteSchedule;
 use App\Application\Secondary\Contracts\NoteUnitHolders;
 use App\Application\Secondary\Contracts\SecondaryMarket;
 use App\Application\Secondary\Contracts\SecondaryNotes;
@@ -66,6 +68,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\InvestorWalletFixture;
 use Tests\Support\PrimaryHoldingFixture;
 use Tests\Support\StaffFixture;
+use Tests\TestCase;
 
 /*
  * Staging's simulated money after funding (Erastus, 14 Nov 2026): on UAT with live money off, a raise
@@ -176,6 +179,16 @@ it('fails a UAT disbursement on purpose under the test payment provider, closing
     $intent = DisbursementIntent::query()->sole();
     expect(DisbursementClosing::query()->where('intent_id', $intent->id)->sole()->kind)->toBe('failed_closing')
         ->and(DB::table('primary_holdings')->where('business_campaign_id', $publication->id)->count())->toBe(0);
+
+    // The holder register lists each Investor's refund and no holder, since nothing was issued (CMA sandbox point 15).
+    app()->forgetInstance(EnvironmentIsolation::class);
+    config(['app.uat_money_simulation' => false]);
+    $analyst = User::factory()->withTwoFactor()->create();
+    StaffFixture::provision($analyst, ['analyst'], 'Holder register review.');
+    $register = holderRegister($this, $analyst, $publication->id);
+    expect(array_unique(array_column($register, 'event')))->toBe(['refunded'])
+        ->and($register)->toHaveCount(DB::table('ledger_entries')->where('kind', 'primary_refund')->count())
+        ->and(array_column($register, 'amount_rwf'))->each->toMatch('/^[1-9]\d*$/');
 });
 
 /**
@@ -204,6 +217,43 @@ function simulatedIssuedNote(string $deposit = '5000000'): array
     return ['campaign' => $publication->id, 'business' => $businessId, 'payer' => $payer];
 }
 
+/**
+ * A note's holder register as staff download it, one keyed row per CSV line.
+ *
+ * @return list<array<string, string>>
+ */
+function holderRegister(TestCase $test, User $staff, string $noteId): array
+{
+    $response = $test->actingAs($staff)->get(route('staff.notes.index', ['register' => $noteId]))->assertOk()
+        ->assertHeader('Content-Type', 'text/csv; charset=UTF-8');
+    expect((string) $response->headers->get('Content-Disposition'))->toContain('rozine-holder-register-'.strtoupper($noteId));
+    $lines = array_map(fn (string $line): array => str_getcsv($line, escape: ''), array_values(array_filter(explode("\n", (string) $response->streamedContent()))));
+    $columns = array_shift($lines);
+    expect($columns)->toBe(['at', 'event', 'holder', 'party_id', 'units', 'principal_rwf', 'return_rwf', 'fee_rwf', 'amount_rwf', 'reference']);
+
+    return array_map(fn (array $line): array => array_combine($columns, array_map('strval', $line)), $lines);
+}
+
+/** Reads every note as if priced under the v4.1 table, carrying `$perInstalment` francs of spread on each instalment. */
+function withLegacySpread(string $perInstalment): void
+{
+    app()->instance(RetainedNoteSchedules::class, new readonly class(app(RetainedNoteSchedules::class), $perInstalment) implements RetainedNoteSchedules
+    {
+        public function __construct(private RetainedNoteSchedules $live, private string $spread) {}
+
+        public function find(string $campaignId): ?RetainedNoteSchedule
+        {
+            $schedule = $this->live->find($campaignId);
+
+            return $schedule === null ? null : new RetainedNoteSchedule($schedule->campaignId, $schedule->businessId, $schedule->fundingId,
+                $schedule->closing, $schedule->issuedAt, $schedule->principal, $schedule->contractualReturn, $schedule->gross, $schedule->holdings,
+                array_map(fn (RetainedNoteInstalment $row): RetainedNoteInstalment => new RetainedNoteInstalment($row->index, $row->dueDate,
+                    $row->principal, $row->contractualReturn, $row->gross, $this->spread), $schedule->instalments),
+                (string) ((int) $this->spread * count($schedule->instalments)));
+        }
+    });
+}
+
 function investorAvailable(string $partyId): string
 {
     return (string) DB::scalar("SELECT coalesce(sum(CASE WHEN line.direction = 'credit' THEN line.amount ELSE -line.amount END), 0)::text FROM ledger_lines line
@@ -211,8 +261,38 @@ function investorAvailable(string $partyId): string
         WHERE account.kind = 'investor_available' AND wallet.party_id = ?", [$partyId]);
 }
 
-it('lets the Business repay its note on UAT at the full rate, pays each holder its share and posts the spread', function (): void {
+it('posts no spread when a note with none is repaid', function (): void {
     $note = simulatedIssuedNote();
+    app()->instance(RetainedNoteSchedules::class, new readonly class(app(RetainedNoteSchedules::class)) implements RetainedNoteSchedules
+    {
+        public function __construct(private RetainedNoteSchedules $live) {}
+
+        public function find(string $campaignId): ?RetainedNoteSchedule
+        {
+            $schedule = $this->live->find($campaignId);
+
+            return $schedule === null ? null : new RetainedNoteSchedule($schedule->campaignId, $schedule->businessId, $schedule->fundingId,
+                $schedule->closing, $schedule->issuedAt, $schedule->principal, $schedule->contractualReturn, $schedule->gross, $schedule->holdings,
+                array_map(fn (RetainedNoteInstalment $row): RetainedNoteInstalment => new RetainedNoteInstalment($row->index, $row->dueDate,
+                    $row->principal, $row->contractualReturn, $row->gross), $schedule->instalments));
+        }
+    });
+    $first = app(RetainedNoteSchedules::class)->find($note['campaign'])->instalments[0];
+
+    $this->actingAs($note['payer'])->postJson(route('business.repayments.pay', $note['business']),
+        ['request_id' => (string) Str::uuid(), 'identity_context_revision' => 1, 'note_id' => $note['campaign'], 'option' => 'next_instalment',
+            'expected_servicing_revision' => 1, 'quoted_total' => ['currency' => 'RWF', 'amount' => $first->gross]])
+        ->assertOk()->assertJsonPath('code', 'REPAYMENT_RECEIVED');
+
+    expect(DB::table('servicing_payouts')->count())->toBe(2)
+        ->and(DB::table('servicing_spreads')->count())->toBe(0)
+        ->and(DB::table('ledger_entries')->where('kind', 'servicing_spread')->count())->toBe(0);
+});
+
+it('lets the Business repay its note on UAT at the full rate, pays each holder its share and posts the spread of a note priced under the v4.1 table', function (): void {
+    $note = simulatedIssuedNote();
+    // New notes carry no spread since 14 Dec 2026; one priced under the v4.1 table still does, on top of what its holders are owed.
+    withLegacySpread('10000');
     $schedule = app(RetainedNoteSchedules::class)->find($note['campaign']);
     $first = $schedule->instalments[0];
     $holders = collect($schedule->holdings)->mapWithKeys(fn ($holding) => [$holding->partyId => investorAvailable($holding->partyId)])->all();
@@ -326,7 +406,9 @@ it('shows a holder the repayment paid on in its wallet, statement, holding page 
     // Reading what was paid needs no simulation; off UAT, published audit seals verify against the test database.
     app()->forgetInstance(EnvironmentIsolation::class);
     config(['app.uat_money_simulation' => false]);
-    $return = (int) $payout->contractual_return;
+    // The gain is the return that reached the wallet, net of the fee on earnings (QA #1054).
+    $return = (int) $payout->net - (int) $payout->principal;
+    expect($return)->toBeLessThan((int) $payout->contractual_return);
     $this->actingAs($investor)->get(route('investor.holdings.show', $holding->holdingId))
         ->assertInertia(fn (Assert $page): Assert => $page->where('holding.received.amount', (string) $payout->net)
             ->where('holding.payments_made', 1)->where('holding.payments_total', count($schedule->instalments))
@@ -502,6 +584,31 @@ it('shows a resale on both sides: the buyer\'s units in Portfolio and both walle
             ->where('holding.issue.principal.amount', $holding->principal)->etc());
     $this->actingAs($seller)->get(route('investor.portfolio'))
         ->assertInertia(fn (Assert $page): Assert => $page->where('holdings.0.invested.amount', (string) intdiv((int) $holding->principal * ($holding->units - 2), $holding->units))->etc());
+
+    // The holder register: who holds it now, then every issue, both sides of the resale and each repayment, with dates and RWF (CMA sandbox point 15).
+    $register = holderRegister($this, $analyst, $note['campaign']);
+    $rows = fn (string $event): array => array_values(array_filter($register, fn (array $row): bool => $row['event'] === $event));
+    $unit = intdiv((int) $holding->principal, $holding->units);
+    expect(array_column($rows('held'), 'units', 'holder'))->toMatchArray([$buyer->name => '2', $seller->name => (string) ($holding->units - 2)])
+        // A held row is the principal its holder is still owed, net of the principal paid to them (QA #1148).
+        ->and(collect($rows('held'))->firstWhere('holder', $buyer->name)['amount_rwf'])->toBe((string) (2 * $unit - (int) $lotPayout->principal))
+        ->and(array_sum(array_map(intval(...), array_column($rows('held'), 'amount_rwf'))))->toBe((int) DB::table('primary_holdings')
+        ->where('business_campaign_id', $note['campaign'])->sum('principal') - (int) DB::table('servicing_payouts')->where('note_id', strtolower($note['campaign']))->sum('principal'))
+        ->and($rows('issued'))->toHaveCount(count($schedule->holdings))
+        ->and(collect($rows('issued'))->firstWhere('reference', strtoupper($holding->holdingId)))->toMatchArray(['holder' => $seller->name, 'units' => (string) $holding->units,
+            'principal_rwf' => $holding->principal, 'amount_rwf' => $holding->principal, 'reference' => strtoupper($holding->holdingId)])
+        ->and($rows('sold'))->toHaveCount(1)->and($rows('sold')[0])->toMatchArray(['holder' => $seller->name, 'units' => '2',
+            'fee_rwf' => (string) $transfer->seller_fee, 'amount_rwf' => (string) $transfer->seller_receives, 'reference' => strtoupper($transfer->id)])
+        ->and($rows('bought'))->toHaveCount(1)->and($rows('bought')[0])->toMatchArray(['holder' => $buyer->name, 'units' => '2', 'amount_rwf' => $paid])
+        ->and(collect($rows('repaid'))->firstWhere('reference', strtoupper($lotPayout->id)))->toMatchArray(['holder' => $buyer->name, 'units' => '2',
+            'principal_rwf' => (string) $lotPayout->principal, 'return_rwf' => (string) $lotPayout->contractual_return, 'fee_rwf' => (string) $lotPayout->fee,
+            'amount_rwf' => (string) $lotPayout->net])
+        ->and($rows('repaid'))->toHaveCount(DB::table('servicing_payouts')->where('note_id', strtolower($note['campaign']))->count())
+        ->and(array_column($register, 'at'))->each->toMatch('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/');
+    $this->actingAs(User::factory()->withTwoFactor()->create())->get(route('staff.notes.index', ['register' => $note['campaign']]))->assertForbidden();
+    $this->actingAs($analyst)->get(route('staff.notes.index', ['register' => 'not-a-note']))->assertSessionHasErrors('register');
+    expect(holderRegister($this, $analyst, '01k0000000000000000000aaaa'))->toBe([])
+        ->and($rows('issued'))->toBe(array_values(array_filter(holderRegister($this, $analyst, strtolower($note['campaign'])), fn (array $row): bool => $row['event'] === 'issued')));
 });
 
 it('shows an instalment paid early before a resale as the seller\'s on the bought lot, and a repaid note as repaid with nothing to sell (QA #663)', function (): void {
@@ -556,6 +663,12 @@ it('shows an instalment paid early before a resale as the seller\'s on the bough
     asUatProfile($note['business']);
     $this->actingAs($seller)->get(route('investor.market'))->assertInertia(fn (Assert $page): Assert => $page->where('market.open', true)->where('market.sellable', [])->etc());
     $this->actingAs($buyer)->get(route('investor.market'))->assertInertia(fn (Assert $page): Assert => $page->where('market.open', true)->where('market.sellable', [])->etc());
+    // Repaid in full, no holder holds principal in it any more: the register lists no held rows, only its history (QA #1148).
+    $analyst = User::factory()->withTwoFactor()->create();
+    StaffFixture::provision($analyst, ['analyst'], 'Notes review.');
+    $register = holderRegister($this, $analyst, $note['campaign']);
+    expect(array_filter($register, fn (array $row): bool => $row['event'] === 'held'))->toBe([])
+        ->and(array_filter($register, fn (array $row): bool => $row['event'] === 'repaid'))->not->toBe([]);
 });
 
 it('reads the Market closed, offering nothing, while resale is off', function (): void {
@@ -675,6 +788,34 @@ it('drops a fully repaid note from the Investor\'s open holdings in the staff di
     expect($listed['holdings'])->toBe(0);
 });
 
+it('moves a fully repaid note to the Investor\'s Matured tab with the return that reached the wallet (QA #1054)', function (): void {
+    $note = simulatedIssuedNote('20000000');
+    $schedule = app(RetainedNoteSchedules::class)->find($note['campaign']);
+    $investor = User::query()->where('party_id', $schedule->holdings[0]->partyId)->orderBy('id')->firstOrFail();
+    $portfolio = fn (string $tab): array => $this->actingAs($investor)->get(route('investor.portfolio', ['tab' => $tab]))->assertOk()->viewData('page')['props'];
+
+    foreach ($schedule->instalments as $offset => $instalment) {
+        $this->actingAs($note['payer'])->postJson(route('business.repayments.pay', $note['business']),
+            ['request_id' => (string) Str::uuid(), 'identity_context_revision' => 1, 'note_id' => $note['campaign'], 'option' => 'next_instalment',
+                'expected_servicing_revision' => $offset + 1, 'quoted_total' => ['currency' => 'RWF', 'amount' => $instalment->businessGross]])->assertOk();
+    }
+
+    $paid = DB::table('servicing_payouts')->where('lot_type', 'primary_holding')->where('lot_id', $schedule->holdings[0]->holdingId)
+        ->selectRaw('sum(principal) AS principal, sum(net) AS net')->first();
+    $gain = (string) ((int) $paid->net - (int) $paid->principal);
+    // Reading what was paid needs no simulation; off UAT, published audit seals verify against the test database.
+    app()->forgetInstance(EnvironmentIsolation::class);
+    config(['app.uat_money_simulation' => false]);
+    $active = $portfolio('active');
+    $matured = $portfolio('matured');
+    expect($active['holdings'])->toBe([])->and($active['totals']['invested']['amount'])->toBe('0')
+        ->and($active['industries'])->toBe([])->and($active['concentration'])->toBeNull()
+        ->and($active['totals']['gain']['amount'])->toBe($gain)
+        ->and($matured['holdings'])->toHaveCount(1)->and($matured['holdings'][0]['health'])->toBe('matured')
+        ->and($matured['holdings'][0]['gain']['amount'])->toBe($gain)
+        ->and($matured['holdings'][0]['payments_made'])->toBe(count($schedule->instalments));
+});
+
 it('lists a repayment in the Business wallet with its receipt, opens it from Repayments, and notifies the Business (QA #643)', function (): void {
     $note = simulatedIssuedNote();
     $schedule = app(RetainedNoteSchedules::class)->find($note['campaign']);
@@ -786,6 +927,11 @@ it('files a note repaid in full as repaid on Home and the staff screens, scores 
 
     $analyst = User::factory()->withTwoFactor()->create();
     StaffFixture::provision($analyst, ['analyst'], 'Repaid note review.');
+    // Staging runs on its own dedicated database. The staff Business view's raise gates (#821) and the register's sealed
+    // reports both check that, which the shared test database is not, so stand in for that one check and keep UAT on.
+    $isolation = Mockery::mock(EnvironmentIsolation::class.'[profile,assertSafeConfiguration]', [app(), app('config')]);
+    $isolation->allows(['profile' => 'uat', 'assertSafeConfiguration' => null]);
+    app()->instance(EnvironmentIsolation::class, $isolation);
     $this->actingAs($analyst)->get(route('staff.businesses.index', ['business' => $note['business']]))->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page->where('party.stats.0.value.value', 0)->where('party.list.rows.0.detail.value', 'completed')
             ->where('party.list.rows.0.tone', 'grey')
@@ -796,14 +942,10 @@ it('files a note repaid in full as repaid on Home and the staff screens, scores 
     $this->actingAs($note['payer'])->get(route('business.campaigns.show', ['business' => $note['business'], 'campaign' => $note['campaign']]))
         ->assertInertia(fn (Assert $page): Assert => $page->where('campaign.lifecycle', 'repaid')->where('note.progress.phase', 'disbursed')
             ->where('note.progress.platform_fee.amount', fn (string $fee): bool => (int) $fee > 0)->has('note.progress.gross')->etc());
-    // The register reads each deal's sealed reports, which checks this test database is a dedicated one.
-    $isolation = Mockery::mock(EnvironmentIsolation::class.'[profile,assertSafeConfiguration]', [app(), app('config')]);
-    $isolation->allows(['profile' => 'uat', 'assertSafeConfiguration' => null]);
-    app()->instance(EnvironmentIsolation::class, $isolation);
     $this->actingAs($analyst)->get(route('staff.notes.index', ['tab' => 'matured']))->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page->where('notes.0.id', $note['campaign'])->where('notes.0.state', 'matured')->etc());
     $this->actingAs($analyst)->get('/admin/dashboard')->assertOk()
-        ->assertInertia(fn (Assert $page): Assert => $page->where('funnel.3', ['stage' => 'repaying', 'count' => 0, 'width_pct' => 0])
+        ->assertInertia(fn (Assert $page): Assert => $page->where('funnel.3', ['stage' => 'repaying', 'count' => 0, 'width_pct' => 0, 'link' => null])
             ->where('funnel.4.stage', 'matured')->where('funnel.4.count', 1)->etc());
     // Repayments still shows the repaid note's schedule beside its repaid statement.
     asUatProfile($note['business']);

@@ -94,7 +94,7 @@ describe('Admin map, alerts and perks', () => {
         ).toBeInTheDocument();
         expect(screen.getByText('25%')).toBeInTheDocument();
         expect(
-            screen.getByText('3 of 12 investors holding a note'),
+            screen.getByText('3 of 12 investors holding a commercial paper'),
         ).toBeInTheDocument();
 
         const weeks = screen.getByRole('table', { name: 'Last 8 weeks' });

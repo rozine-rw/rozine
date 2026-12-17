@@ -134,6 +134,7 @@
         "resources/js/actions/App/Http/Controllers/StaffInvestorVerificationController.ts",
         "resources/js/actions/App/Http/Controllers/StaffLedgerController.ts",
         "resources/js/actions/App/Http/Controllers/StaffLedgerCorrectionController.ts",
+        "resources/js/actions/App/Http/Controllers/StaffLegalTextController.ts",
         "resources/js/actions/App/Http/Controllers/StaffMapPerksController.ts",
         "resources/js/actions/App/Http/Controllers/StaffMarketBalanceController.ts",
         "resources/js/actions/App/Http/Controllers/StaffMessagingController.ts",
@@ -141,6 +142,7 @@
         "resources/js/actions/App/Http/Controllers/StaffPartnerPayController.ts",
         "resources/js/actions/App/Http/Controllers/StaffPaymentsController.ts",
         "resources/js/actions/App/Http/Controllers/StaffPersonalDataController.ts",
+        "resources/js/actions/App/Http/Controllers/StaffPlatformFeatureController.ts",
         "resources/js/actions/App/Http/Controllers/StaffPlatformPauseController.ts",
         "resources/js/actions/App/Http/Controllers/StaffPolicyChangeController.ts",
         "resources/js/actions/App/Http/Controllers/StaffPrimaryMarketController.ts",
@@ -433,6 +435,7 @@
         "resources/js/routes/staff/investor-verifications/index.ts",
         "resources/js/routes/staff/investors/index.ts",
         "resources/js/routes/staff/ledger/index.ts",
+        "resources/js/routes/staff/legal-texts/index.ts",
         "resources/js/routes/staff/map-perks/index.ts",
         "resources/js/routes/staff/market-balance/index.ts",
         "resources/js/routes/staff/messaging/index.ts",
@@ -505,6 +508,7 @@
         "resources/js/components/admin/disbursements/disbursement-status.tsx",
         "resources/js/components/admin/disbursements/panels.tsx",
         "resources/js/components/admin/drawer.tsx",
+        "resources/js/components/admin/exception-handling.tsx",
         "resources/js/components/admin/format.ts",
         "resources/js/components/admin/kind-meta.ts",
         "resources/js/components/admin/kyc-documents.tsx",
@@ -514,6 +518,7 @@
         "resources/js/components/admin/market-oversight.tsx",
         "resources/js/components/admin/parties/action-log.tsx",
         "resources/js/components/admin/parties/business-audit.tsx",
+        "resources/js/components/admin/parties/business-monitors.tsx",
         "resources/js/components/admin/parties/business-readiness.tsx",
         "resources/js/components/admin/parties/directory-table.tsx",
         "resources/js/components/admin/parties/independence.tsx",
@@ -1004,10 +1009,10 @@
         "resources/js/pages/welcome.tsx"
     ],
     "counts": {
-        "totalTrackedSources": 973,
-        "generated": 439,
+        "totalTrackedSources": 978,
+        "generated": 442,
         "declarationOnly": 24,
-        "authoredExecutable": 510
+        "authoredExecutable": 512
     },
-    "coverageSetSha256": "ec68ff1183b6161242bcbbae37322396a4d4b2eef94aa6dbce9dd34f7067a0ce"
+    "coverageSetSha256": "dc05b47170cfdbb4cb4e19b6401e01c8fbb46daaca77d9710638313184bee7fb"
 }

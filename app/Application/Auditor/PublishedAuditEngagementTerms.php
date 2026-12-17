@@ -5,25 +5,29 @@ declare(strict_types=1);
 namespace App\Application\Auditor;
 
 use App\Application\Auditor\Contracts\AuditEngagementStore;
+use App\Application\Identity\LegalTextLibrary;
+use App\Domain\Identity\LegalText;
 use Illuminate\Support\Str;
 
 /**
  * Rozine's own Audit Partner engagement terms, kept in the repository beside the Terms, Privacy
  * Notice and Disclaimers: the Master Services Agreement and the Agreed Procedures, drafted from
  * BRS v4.1 (AUD-R01–R08, FEE-R02, VIS-R01–R05, SEC-R10) with district dispatch (24 Nov 2026).
- * Changed wording is a new release, so it must carry a new version.
+ * Changed wording is a new release, so it must carry a new version. A Super-admin may edit either
+ * text on App Control (16 Dec 2026); the newest saved or shipped wording is the one published next.
  */
 final class PublishedAuditEngagementTerms
 {
+    /** The version the files in `resources/legal/auditor` carry. */
     public const string VERSION = 'auditor-terms-2026-11-30';
 
-    /** @var array<string, array{title: string, file: string}> */
-    private const array DOCUMENTS = [
-        'master_services' => ['title' => 'Audit Partner Master Services Agreement', 'file' => 'master-services.md'],
-        'agreed_procedures' => ['title' => 'Agreed Procedures', 'file' => 'agreed-procedures.md'],
-    ];
+    public function __construct(private AuditEngagementStore $engagements, private LegalTextLibrary $texts) {}
 
-    public function __construct(private AuditEngagementStore $engagements) {}
+    /** The version publishing would record: the newest saved or shipped version of the two texts. */
+    public function version(): string
+    {
+        return $this->texts->draft(LegalText::MasterServices)['version'];
+    }
 
     /**
      * The catalog revision a new release must name, or null once this version is already recorded.
@@ -32,7 +36,17 @@ final class PublishedAuditEngagementTerms
     {
         $catalog = $this->engagements->catalog();
 
-        return in_array(self::VERSION, $catalog['versions'], true) ? null : $catalog['revision'];
+        return in_array($this->version(), $catalog['versions'], true) ? null : $catalog['revision'];
+    }
+
+    /**
+     * Every version ever recorded, oldest first, so the last one is the version live now.
+     *
+     * @return list<string>
+     */
+    public function recordedVersions(): array
+    {
+        return $this->engagements->catalog()['versions'];
     }
 
     /**
@@ -54,13 +68,8 @@ final class PublishedAuditEngagementTerms
     /** @return array{master_services: array{title: string, body: string}, agreed_procedures: array{title: string, body: string}} */
     public function documents(): array
     {
-        $documents = [];
-        foreach (self::DOCUMENTS as $kind => $document) {
-            $documents[$kind] = ['title' => $document['title'], 'body' => (string) file_get_contents(resource_path('legal/auditor/'.$document['file']))];
-        }
-
-        /** @var array{master_services: array{title: string, body: string}, agreed_procedures: array{title: string, body: string}} $documents */
-        return $documents;
+        return ['master_services' => ['title' => LegalText::MasterServices->title(), 'body' => $this->texts->draft(LegalText::MasterServices)['body']],
+            'agreed_procedures' => ['title' => LegalText::AgreedProcedures->title(), 'body' => $this->texts->draft(LegalText::AgreedProcedures)['body']]];
     }
 
     /**

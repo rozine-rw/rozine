@@ -662,6 +662,39 @@ describe('Business Home', () => {
         ).not.toBeInTheDocument();
     });
 
+    it('says a stale window or a loan schedule holds a draft, never that months are missing (QA #1152)', () => {
+        const today: BusinessTodo[] = [
+            {
+                kind: 'application_blocked',
+                title: 'Second cold room',
+                code: 'STATEMENTS_OUT_OF_DATE',
+                link: link('/business/b1/applications/a1'),
+            },
+            {
+                kind: 'application_blocked',
+                title: 'Third cold room',
+                code: 'OBLIGATION_EVIDENCE_REQUIRED',
+                link: link('/business/b1/applications/a2'),
+            },
+        ];
+
+        render(<BusinessHome {...fixture} today={today} />);
+
+        expect(
+            screen.getByText(
+                'Your newest verified statements are more than 45 days old. Upload last month’s statements to continue.',
+            ),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText(
+                'Rozine is checking your existing loans’ repayment schedule. Nothing is needed from you yet.',
+            ),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByText(/More verified months/u),
+        ).not.toBeInTheDocument();
+    });
+
     it('names an open visit checklist and the next repayment, each linked to Repayments (QA #579)', () => {
         const today: BusinessTodo[] = [
             {
@@ -774,7 +807,7 @@ describe('Business Home', () => {
 
         await user.click(screen.getByRole('button', { name: 'Failed' }));
         expect(
-            screen.getByText('No notes with this status'),
+            screen.getByText('No commercial papers with this status'),
         ).toBeInTheDocument();
     });
 
@@ -794,7 +827,7 @@ describe('Business Home', () => {
             screen.getByRole('button', { name: 'Repaying' }),
         ).toHaveAttribute('aria-pressed', 'true');
         expect(
-            screen.queryByText('No notes with this status'),
+            screen.queryByText('No commercial papers with this status'),
         ).not.toBeInTheDocument();
         expect(screen.getByText('1 repaying')).toBeInTheDocument();
         unmount();

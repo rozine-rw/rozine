@@ -10,6 +10,7 @@ use App\Application\Identity\Contracts\PartyNotices;
 use App\Application\Operations\Contracts\CanonicalJson;
 use App\Application\Operations\Contracts\OperationJournal;
 use App\Application\Operations\Contracts\PlatformPauses;
+use App\Application\Operations\Contracts\PolicySettings;
 use App\Application\Wallet\Contracts\BusinessWithdrawals;
 use App\Application\Wallet\Contracts\WithdrawalProvider;
 use App\Application\Wallet\SyntheticDepositAdmission;
@@ -49,7 +50,7 @@ final class EloquentBusinessWithdrawals implements BusinessWithdrawals
 {
     public function __construct(private WithBusinessAuthority $authority, private OperationJournal $journal, private CanonicalJson $json,
         private WithdrawalProvider $payouts, private SyntheticWalletGuard $guard, private SyntheticDepositAdmission $admission,
-        private PartyNotices $notices, private BusinessNoticeAudience $audience, private PlatformPauses $pauses) {}
+        private PartyNotices $notices, private BusinessNoticeAudience $audience, private PlatformPauses $pauses, private PolicySettings $policies) {}
 
     /**
      * @param  array{currency: string, amount: string}  $amount
@@ -81,14 +82,15 @@ final class EloquentBusinessWithdrawals implements BusinessWithdrawals
                             ->whereNotNull('verified_at')->where('verified_at', '<=', now())->whereNull('revoked_at')->first()
                             ?? throw new CommandRejection('WITHDRAWAL_METHOD_UNVERIFIED', data: $data);
                         $money = $amount['currency'] === 'RWF' ? WalletMoney::fromInput($amount['amount']) : null;
-                        $error = $money === null ? 'Enter a whole RWF amount of at most 12 digits.' : $terms->boundsError($money, $this->bucket($wallet->id, 'business_available'));
+                        $error = $money === null ? 'Enter a whole RWF amount of at most 12 digits.' : $terms->boundsError($money, $this->bucket($wallet->id, 'business_available'),
+                            $this->withdrawnToday($wallet->id));
                         if ($money === null || $error !== null) {
                             throw new CommandRejection('VALIDATION_FAILED', 422, fieldErrors: ['amount' => [(string) $error]], data: $data);
                         }
                         $withdrawal = $this->record($wallet, $partyId, $method, $terms, $money, $operationId, $requestId, $userId);
 
                         return new OperationResult('WITHDRAWAL_RECORDED', [...$data, 'withdrawal_id' => $withdrawal->id,
-                            'receipt' => $this->requestReceipt($withdrawal)], 1, policyVersion: WithdrawalTerms::VERSION);
+                            'receipt' => $this->requestReceipt($withdrawal)], 1, policyVersion: $terms->version());
                     });
             });
     }
@@ -112,7 +114,7 @@ final class EloquentBusinessWithdrawals implements BusinessWithdrawals
         $terms = $this->terms();
         $opened = $walletId === null || $receipt === null ? [] : $this->withdrawals($walletId, strtolower($receipt));
 
-        return ['withdrawal' => $terms === null ? null : ['version' => WithdrawalTerms::VERSION, 'minimum' => $terms->minimum()->money(),
+        return ['withdrawal' => $terms === null ? null : ['version' => $terms->version(), 'minimum' => $terms->minimum()->money(),
             'maximum' => $terms->maximum()->money(), 'charge' => $terms->providerCharge->money(),
             'quote' => $quoting ? $this->quote($terms, $walletId, $hasMethod, $amount) : null],
             'withdrawals' => $walletId === null ? [] : $this->withdrawals($walletId),
@@ -239,7 +241,27 @@ final class EloquentBusinessWithdrawals implements BusinessWithdrawals
     /** The withdrawal terms, while a payout provider is available here; with none, withdrawals are not offered. */
     private function terms(): ?WithdrawalTerms
     {
-        return $this->guard->allowed() ? new WithdrawalTerms(WalletMoney::of($this->payouts->charge())) : null;
+        return $this->guard->allowed() ? $this->limits($this->policies->values()) : null;
+    }
+
+    /**
+     * The terms under the limits in force, read in one query.
+     *
+     * @param  array<string, int>  $policy
+     */
+    private function limits(array $policy): WithdrawalTerms
+    {
+        return new WithdrawalTerms(WalletMoney::of($this->payouts->charge()), (string) $policy['withdrawal_min'], (string) $policy['withdrawal_max'],
+            (string) $policy['withdrawal_daily_cap']);
+    }
+
+    /** What the wallet has asked to withdraw this Kigali day, failed withdrawals left out, for the daily cap (LED-R04). */
+    private function withdrawnToday(string $walletId): WalletMoney
+    {
+        return WalletMoney::of((string) DB::table('business_withdrawals')->where('wallet_id', $walletId)->where('created_at', '>=', now('Africa/Kigali')->startOfDay()->utc())
+            ->whereNotExists(fn ($failed) => $failed->selectRaw('1')->from('business_withdrawal_events')
+                ->whereColumn('business_withdrawal_events.withdrawal_id', 'business_withdrawals.id')->where('business_withdrawal_events.state', 'failed'))
+            ->selectRaw('coalesce(sum(amount), 0)::text AS withdrawn')->value('withdrawn'));
     }
 
     /** The Business wallet, created on first use, locked for the rest of the transaction. */
@@ -271,11 +293,16 @@ final class EloquentBusinessWithdrawals implements BusinessWithdrawals
         $withdrawal->id = strtolower((string) Str::ulid());
         $recordedAt = now('UTC')->toImmutable()->startOfSecond();
         $payload = ['withdrawal_id' => $withdrawal->id, 'wallet_id' => $wallet->id, 'business_id' => $wallet->business_id, 'party_id' => $partyId,
-            'operation_id' => $operationId, 'request_id' => strtolower($requestId), 'method_id' => $method->id, 'terms_version' => WithdrawalTerms::VERSION,
+            'operation_id' => $operationId, 'request_id' => strtolower($requestId), 'method_id' => $method->id, 'terms_version' => $terms->version(),
             'amount' => $amount->amount(), 'provider_charge' => $terms->providerCharge->amount(), 'received' => $terms->received($amount)->amount(),
             'currency' => 'RWF', 'provider' => $this->payouts->name(), 'actor_user_id' => $userId, 'recorded_at' => $recordedAt->toIso8601String()];
+        // The daily cap the founders keep in force, kept with the withdrawal it was checked against.
+        $cap = $terms->dailyCap();
+        if ($cap !== null) {
+            $payload['daily_cap'] = $cap->amount();
+        }
         $withdrawal->forceFill(['wallet_id' => $wallet->id, 'business_id' => $wallet->business_id, 'party_id' => $partyId, 'method_id' => $method->id,
-            'operation_id' => $operationId, 'request_id' => $payload['request_id'], 'terms_version' => WithdrawalTerms::VERSION, 'amount' => $payload['amount'],
+            'operation_id' => $operationId, 'request_id' => $payload['request_id'], 'terms_version' => $terms->version(), 'amount' => $payload['amount'],
             'provider_charge' => $payload['provider_charge'], 'received' => $payload['received'], 'currency' => 'RWF', 'provider' => $payload['provider'],
             'provider_reference' => $reference, 'provider_reference_sha256' => hash('sha256', $reference), 'payload' => $payload,
             'sha256' => hash('sha256', $this->json->encode($payload)), 'created_at' => $recordedAt])->save();
@@ -423,7 +450,7 @@ final class EloquentBusinessWithdrawals implements BusinessWithdrawals
         $available = $walletId === null ? WalletMoney::zero() : $this->bucket($walletId, 'business_available');
         $refusal = match (true) {
             ! $hasMethod => 'WITHDRAWAL_METHOD_UNVERIFIED',
-            $terms->boundsError($money, $available) === null => null,
+            $terms->boundsError($money, $available, $walletId === null ? null : $this->withdrawnToday($walletId)) === null => null,
             $money->compareTo($available) > 0 && $money->compareTo($terms->maximum()) <= 0 && $money->compareTo($terms->minimum()) >= 0 => 'INSUFFICIENT_AVAILABLE_FUNDS',
             default => 'VALIDATION_FAILED',
         };

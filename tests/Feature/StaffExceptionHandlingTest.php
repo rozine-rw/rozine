@@ -114,6 +114,37 @@ it('escalates with a reason, shown on the row, and replays a repeated request', 
         ->and(ExceptionAction::query()->where('action', 'escalate')->count())->toBe(1);
 });
 
+it('works a break from Reconciliation with the same commands, deadline and escalation as Exceptions (LED-R05)', function (): void {
+    $break = function (User $staff): array {
+        $props = [];
+        $this->actingAs($staff)->get(route('staff.reconciliation.index'))->assertOk()
+            ->assertInertia(function (Assert $page) use (&$props): void {
+                $props = $page->toArray()['props']['breaks'];
+            });
+
+        return $props[0];
+    };
+    $command = fn (string $step): array => ['url' => '/admin/exceptions/variance/'.$this->variance.'/'.$step, 'method' => 'post'];
+
+    expect($break($this->treasury))->toMatchArray(['id' => $this->variance, 'owner' => null, 'escalation' => null,
+        'deadline' => now('Africa/Kigali')->addDay()->toIso8601String(),
+        'actions' => ['assign' => [...$command('assign'), 'owners' => [['id' => $this->treasury->id, 'name' => 'Eric Nshuti'], ['id' => $this->compliance->id, 'name' => 'Grace Mukamana']],
+            'current' => null], 'escalate' => $command('escalate'), 'resolve' => $command('resolve'), 'confirm' => null]]);
+
+    ($this->step)('assign', 'variance', $this->variance, ['owner' => $this->compliance->id], $this->treasury)->assertSessionHasNoErrors();
+    ($this->step)('escalate', 'variance', $this->variance, ['reason' => 'Bank has not answered.'], $this->treasury)->assertSessionHasNoErrors();
+    $worked = $break($this->treasury);
+    expect($worked['owner']['actor'])->toBe('Grace Mukamana')->and($worked['actions']['assign']['current'])->toBe($this->compliance->id)
+        ->and($worked['escalation'])->toBe(['actor' => 'Eric Nshuti', 'at' => now()->toIso8601String(), 'reason' => 'Bank has not answered.'])
+        ->and($worked)->not->toHaveKey('owner_id');
+
+    $supervisor = exceptionHandler(['supervisor'], 'Cleo CMA');
+    expect($break($supervisor)['actions'])->toBeNull();
+    Sanctum::actingAs($this->treasury, ['staff:reconciliation:read']);
+    $this->getJson(route('api.v1.staff.reconciliation.index'))->assertOk()->assertJsonPath('data.breaks.0.actions', null)
+        ->assertJsonPath('data.breaks.0.escalation.reason', 'Bank has not answered.');
+});
+
 it('resolves a variance only with a written resolution, closing it here and on Reconciliation', function (): void {
     ($this->step)('assign', 'variance', $this->variance, ['owner' => $this->treasury->id])->assertSessionHasNoErrors();
     $breaks = function (): array {

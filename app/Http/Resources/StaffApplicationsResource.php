@@ -42,7 +42,7 @@ class StaffApplicationsResource extends JsonResource
             'badges' => ['applications' => $page['counts']['pending'], 'disbursements' => null], 'policy' => $page['policy'],
             'search' => $page['search'], 'active_tab' => $page['tab'], 'tabs' => array_map(fn (string $tab): array => ['key' => $tab, 'count' => $page['counts'][$tab], 'link' => $link([...$filters, 'tab' => $tab])], ['pending', 'approved', 'rejected', 'closed']),
             'applications' => array_map(function (array $entry) use ($link, $position): array {
-                unset($entry['capacity'], $entry['use_of_funds']);
+                unset($entry['capacity'], $entry['use_of_funds'], $entry['split']);
 
                 // An engine refusal is a draft the business may still change, and a closed submission can never be released: neither opens a staff review.
                 return [...$entry, 'link' => in_array($entry['state'], ['rejected', 'closed'], true) ? null : $link([...$position, 'application' => $entry['id']]), 'approve_link' => null];

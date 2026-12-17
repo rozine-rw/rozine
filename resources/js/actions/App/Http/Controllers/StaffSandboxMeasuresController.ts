@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\StaffSandboxMeasuresController::__invoke
-* @see app/Http/Controllers/StaffSandboxMeasuresController.php:21
+* @see app/Http/Controllers/StaffSandboxMeasuresController.php:22
 * @route '/admin/sandbox-measures'
 */
 const StaffSandboxMeasuresController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ StaffSandboxMeasuresController.definition = {
 
 /**
 * @see \App\Http\Controllers\StaffSandboxMeasuresController::__invoke
-* @see app/Http/Controllers/StaffSandboxMeasuresController.php:21
+* @see app/Http/Controllers/StaffSandboxMeasuresController.php:22
 * @route '/admin/sandbox-measures'
 */
 StaffSandboxMeasuresController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ StaffSandboxMeasuresController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\StaffSandboxMeasuresController::__invoke
-* @see app/Http/Controllers/StaffSandboxMeasuresController.php:21
+* @see app/Http/Controllers/StaffSandboxMeasuresController.php:22
 * @route '/admin/sandbox-measures'
 */
 StaffSandboxMeasuresController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ StaffSandboxMeasuresController.get = (options?: RouteQueryOptions): RouteDefinit
 
 /**
 * @see \App\Http\Controllers\StaffSandboxMeasuresController::__invoke
-* @see app/Http/Controllers/StaffSandboxMeasuresController.php:21
+* @see app/Http/Controllers/StaffSandboxMeasuresController.php:22
 * @route '/admin/sandbox-measures'
 */
 StaffSandboxMeasuresController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ StaffSandboxMeasuresController.head = (options?: RouteQueryOptions): RouteDefini
 
 /**
 * @see \App\Http\Controllers\StaffSandboxMeasuresController::__invoke
-* @see app/Http/Controllers/StaffSandboxMeasuresController.php:21
+* @see app/Http/Controllers/StaffSandboxMeasuresController.php:22
 * @route '/admin/sandbox-measures'
 */
 const StaffSandboxMeasuresControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const StaffSandboxMeasuresControllerForm = (options?: RouteQueryOptions): RouteF
 
 /**
 * @see \App\Http\Controllers\StaffSandboxMeasuresController::__invoke
-* @see app/Http/Controllers/StaffSandboxMeasuresController.php:21
+* @see app/Http/Controllers/StaffSandboxMeasuresController.php:22
 * @route '/admin/sandbox-measures'
 */
 StaffSandboxMeasuresControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ StaffSandboxMeasuresControllerForm.get = (options?: RouteQueryOptions): RouteFor
 
 /**
 * @see \App\Http\Controllers\StaffSandboxMeasuresController::__invoke
-* @see app/Http/Controllers/StaffSandboxMeasuresController.php:21
+* @see app/Http/Controllers/StaffSandboxMeasuresController.php:22
 * @route '/admin/sandbox-measures'
 */
 StaffSandboxMeasuresControllerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

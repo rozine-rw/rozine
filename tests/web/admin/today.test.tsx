@@ -160,7 +160,7 @@ describe('Admin frame', () => {
         }
 
         for (const shown of [
-            'Notes',
+            'Commercial papers',
             'Primary Market',
             'Secondary Market',
             'Risk Center',
@@ -410,11 +410,13 @@ describe('Admin Today', () => {
         expect(screen.getByText('Capital Issued')).toBeInTheDocument();
         expect(
             screen.getByText(
-                'Paid-out notes only, not funded raises awaiting payout',
+                'Paid-out commercial papers only, not funded raises awaiting payout',
             ),
         ).toBeInTheDocument();
-        expect(screen.getByText('Open Notes')).toBeInTheDocument();
-        expect(screen.getByText('9 of 165 notes')).toBeInTheDocument();
+        expect(screen.getByText('Open Commercial Papers')).toBeInTheDocument();
+        expect(
+            screen.getByText('9 of 165 commercial papers'),
+        ).toBeInTheDocument();
         expect(screen.getByText('RWF 753,000')).toBeInTheDocument();
         expect(screen.getByText('5.5%')).toBeInTheDocument();
         expect(screen.queryByText(/Trust Index/)).not.toBeInTheDocument();
@@ -444,9 +446,13 @@ describe('Admin Today', () => {
             screen.getByRole('link', { name: /^1\s*Applications pending$/ }),
         ).toHaveAttribute('href', '/preview/admin-applications');
         expect(
-            screen.queryByRole('link', { name: /Notes late on payment/ }),
+            screen.queryByRole('link', {
+                name: /Commercial papers late on payment/,
+            }),
         ).not.toBeInTheDocument();
-        expect(screen.getByText('Notes late on payment')).toBeInTheDocument();
+        expect(
+            screen.getByText('Commercial papers late on payment'),
+        ).toBeInTheDocument();
     });
 
     it('ages every break and takes ownership only with a reason', async () => {
@@ -584,7 +590,9 @@ describe('Admin Today', () => {
         render(<AdminToday {...props(todayFixture)} />);
 
         expect(
-            screen.getByRole('img', { name: '87% of notes healthy' }),
+            screen.getByRole('img', {
+                name: '87% of commercial papers healthy',
+            }),
         ).toBeInTheDocument();
         expect(screen.getByText('143 · 87%')).toBeInTheDocument();
         expect(
@@ -608,9 +616,11 @@ describe('Admin Today', () => {
             screen.getByRole('link', { name: 'Review Akabanga Foods' }),
         ).toHaveAttribute('href', '/preview/admin-applications-review');
         expect(screen.getByText('RWF 418.9M')).toBeInTheDocument();
-        expect(screen.getByText('24 notes')).toBeInTheDocument();
+        expect(screen.getByText('24 commercial papers')).toBeInTheDocument();
         expect(screen.getByText('RWF 1.2B')).toBeInTheDocument();
-        expect(screen.getByText('57 notes in repayment')).toBeInTheDocument();
+        expect(
+            screen.getByText('57 commercial papers in repayment'),
+        ).toBeInTheDocument();
         expect(screen.getByText('RWF 118.9M')).toBeInTheDocument();
     });
 
@@ -711,7 +721,9 @@ describe('Admin Today, live', () => {
 
         expect(screen.getAllByText('Not tracked yet')).toHaveLength(3);
         expect(screen.getAllByText('—')).toHaveLength(7);
-        expect(screen.queryByText('9 of 165 notes')).not.toBeInTheDocument();
+        expect(
+            screen.queryByText('9 of 165 commercial papers'),
+        ).not.toBeInTheDocument();
         expect(
             screen.getByText('Reconciliation not tracked yet'),
         ).toBeInTheDocument();
@@ -746,7 +758,7 @@ describe('Admin Today, live', () => {
         });
 
         expect(health).toHaveTextContent(
-            '4 issued notes, by their newest monthly report',
+            '4 issued commercial papers, by their newest monthly report',
         );
         expect(health).toHaveTextContent('Watch1 · 25%');
         expect(health).toHaveTextContent('DistressedNot tracked yet');
@@ -766,7 +778,7 @@ describe('Admin Today, live', () => {
         expect(
             within(
                 screen.getByRole('region', { name: 'Portfolio health' }),
-            ).getByText('No notes are being repaid right now.'),
+            ).getByText('No commercial papers are being repaid right now.'),
         ).toBeInTheDocument();
         // Health counts notes in repayment only, so it never claims none have issued (QA #1027).
         expect(
@@ -778,7 +790,7 @@ describe('Admin Today, live', () => {
         render(<AdminToday {...live()} sector_exposure={[]} />);
 
         expect(
-            screen.getByText('No open notes right now.'),
+            screen.getByText('No open commercial papers right now.'),
         ).toBeInTheDocument();
         expect(
             screen.getAllByText('Not tracked in the console yet.'),
@@ -800,7 +812,7 @@ describe('Admin Today, live', () => {
             />,
         );
 
-        expect(screen.getByText('1 note')).toBeInTheDocument();
+        expect(screen.getByText('1 commercial paper')).toBeInTheDocument();
         expect(screen.queryByText('1 notes')).not.toBeInTheDocument();
     });
 
@@ -903,6 +915,22 @@ describe('internal arrears alert (ADM-R08)', () => {
         expect(screen.getByText(/PAR30 is 4.25%/)).toBeInTheDocument();
         expect(
             screen.queryByRole('link', { name: 'Open arrears and defaults' }),
+        ).not.toBeInTheDocument();
+    });
+});
+
+describe('Commercial paper lifecycle', () => {
+    it('opens the Risk Center from Funded, where a waiting raise says why (QA #1033)', () => {
+        render(<AdminToday {...props(todayFixture)} />);
+
+        const lifecycle = screen.getByRole('region', {
+            name: 'Commercial paper lifecycle',
+        });
+        expect(
+            within(lifecycle).getByRole('link', { name: 'Funded' }),
+        ).toHaveAttribute('href', '/admin/exceptions?kind=disbursement');
+        expect(
+            within(lifecycle).queryByRole('link', { name: 'Live' }),
         ).not.toBeInTheDocument();
     });
 });

@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { BusinessSitesCard } from '@/components/auditor/business-sites';
-import type { BusinessPins, PinnedSite } from '@/types/auditor';
+import { SiteCard } from '@/components/auditor/visit/flash-visit';
+import type { BusinessPins, PinnedSite, SiteContact } from '@/types/auditor';
 
 const SITE: PinnedSite = {
     id: '01kexample0000000000000site',
@@ -249,5 +250,49 @@ describe('Business sites card (BRS v4.1 MAP-R01)', () => {
             ),
         ).toBeInTheDocument();
         expect(sent[1]?.url).toBe('/close/remera');
+    });
+});
+
+describe('Business sites on a desk review', () => {
+    it('says pinning needs a visit on a statement review, and only there (QA #1001)', () => {
+        const { rerender } = render(
+            <BusinessSitesCard pins={pins([SITE])} deskReview />,
+        );
+        expect(
+            screen.getByText(/^This is a desk review\./u),
+        ).toBeInTheDocument();
+
+        rerender(<BusinessSitesCard pins={pins([SITE])} />);
+        expect(
+            screen.queryByText(/This is a desk review/u),
+        ).not.toBeInTheDocument();
+    });
+});
+
+describe('Site card', () => {
+    const contact: SiteContact = {
+        province: 'Kigali',
+        district: 'Gasabo',
+        sector: 'Kimihurura',
+        cell: 'Rugando',
+        street: 'KG 7 Ave 12',
+        phone: '+250788000000',
+        email: '',
+        address: 'KG 7 Ave 12, Rugando, Kimihurura, Gasabo, Kigali',
+        map_url: 'https://maps.example/site',
+        phone_url: null,
+        complete: true,
+    };
+
+    it('calls only a Flash audit unannounced (QA #1001)', () => {
+        const { rerender } = render(<SiteCard site={contact} />);
+        expect(
+            screen.getByText(/^Flash audits are unannounced/u),
+        ).toBeInTheDocument();
+
+        rerender(<SiteCard site={contact} unannounced={false} />);
+        expect(
+            screen.queryByText(/^Flash audits are unannounced/u),
+        ).not.toBeInTheDocument();
     });
 });

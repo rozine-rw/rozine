@@ -97,7 +97,7 @@ it('scores a passed test on the server, records it once and counts it toward the
 
     $props = ($this->props)('business.academy.module', ['module' => 'bookkeeping']);
     expect($props)->toMatchArray(['attempt' => null, 'test' => null, 'status' => ['state' => 'passed', 'attempts' => 1, 'best' => 8, 'retake_at' => null]])
-        ->and($props['last'])->toMatchArray(['module' => 'bookkeeping', 'attempt' => 1, 'score' => 8, 'passed' => true]);
+        ->and($props['last'])->toMatchArray(['module' => 'bookkeeping', 'attempt' => 1, 'score' => 8, 'passed' => true, 'missed' => []]);
     expect(($this->props)('business.readiness')['syllabus'])->toBe(['passed' => 1, 'total' => 2])
         ->and(($this->props)('business.readiness')['links']['academy'])->toBe(['url' => "/business/{$this->business}/academy", 'method' => 'get']);
 
@@ -111,7 +111,9 @@ it('holds a failed test for 24 hours, then draws it again for the next attempt',
     $props = ($this->props)('business.academy.module', ['module' => 'business_money']);
     expect($props)->toMatchArray(['attempt' => null, 'test' => null,
         'status' => ['state' => 'waiting', 'attempts' => 1, 'best' => 7, 'retake_at' => '2026-11-11T08:00:00Z']])
-        ->and($props['last'])->toMatchArray(['score' => 7, 'passed' => false]);
+        ->and($props['last'])->toMatchArray(['score' => 7, 'passed' => false])->not->toHaveKey('answers')
+        ->and($props['last']['missed'])->toHaveCount(3)
+        ->and(array_diff($props['last']['missed'], array_column($test, 'question')))->toBe([]);
     ($this->send)('business_money', 2, ($this->answer)('business_money', $test, 10))
         ->assertSessionHasErrors(['form' => 'You can retake this test 24 hours after your last attempt.']);
 

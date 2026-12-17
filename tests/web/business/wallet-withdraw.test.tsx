@@ -198,10 +198,14 @@ describe('Business wallet withdrawals (APP-B01, LED-R04)', () => {
 
         expect(card()).toHaveTextContent('Not open yet');
         expect(card()).not.toHaveTextContent('Active');
+        // Closed movements look closed, with a lock, and still explain themselves (QA #638).
+        // The open Withdraw panel keeps its own look; Deposit shows the lock.
+        expect(screen.getAllByTestId('movement-locked')).toHaveLength(1);
         unmount();
 
         render(<BusinessWallet {...wallet()} />);
         expect(card()).toHaveTextContent('Active');
+        expect(screen.queryByTestId('movement-locked')).not.toBeInTheDocument();
     });
 
     it('offers no form while the mandate withholds withdrawal, without promising it opens on its own', () => {
