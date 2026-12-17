@@ -318,6 +318,7 @@
                 "url": "/preview/business-apply-business",
                 "method": "get"
             }
-        }
+        },
+        "verified": null
     }
 }

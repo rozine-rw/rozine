@@ -203,11 +203,12 @@ it('shows the business\'s published monthly reports on the deal, healthy only wh
         ->viewData('page')['props']['deal']['updates'];
 
     expect($updates[0])->toBe(['id' => 'r1', 'month' => '2026-08-01T00:00:00+02:00', 'status' => 'healthy', 'summary' => 'Verified · figures match the statements',
-        'net' => ['currency' => 'RWF', 'amount' => '3100000'], 'inflow' => ['currency' => 'RWF', 'amount' => '34600000'],
+        'summary_code' => 'verified', 'net' => ['currency' => 'RWF', 'amount' => '3100000'], 'inflow' => ['currency' => 'RWF', 'amount' => '34600000'],
         'outflow' => ['currency' => 'RWF', 'amount' => '31500000'], 'business_note' => 'Sales held steady.',
         'auditor' => ['name' => 'Diane Uwase', 'licence' => 'ICPAR/P-2026/0481', 'verified_on' => '2026-09-07T00:00:00+02:00'],
         'auditor_note' => '', 'photos' => []])
         ->and(array_column($updates, 'status'))->toBe(['healthy', 'watch', 'watch'])
+        ->and(array_column($updates, 'summary_code'))->toBe(['verified', 'difference', 'suspended'])
         ->and(array_column($updates, 'summary'))->toBe(['Verified · figures match the statements', 'Watch · the Audit Partner noted a difference',
             'Watch · operations suspended when audited'])
         ->and(app(InvestorDealCatalogue::class)->updates(strtolower((string) Str::ulid())))->toBe([]);

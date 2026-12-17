@@ -10,6 +10,7 @@ use App\Application\Evidence\GetStatementAuditReadiness;
 use App\Application\Evidence\GetStatementEvidence;
 use App\Application\Evidence\GetStatementTranscription;
 use App\Application\Evidence\GetStatementTranscriptionDraft;
+use App\Application\Evidence\GetStatementVerification;
 use App\Application\Evidence\RecordStatementTranscription;
 use App\Application\Evidence\RequestStatementReviewAutomatically;
 use App\Application\Identity\AuthorizeActiveRole;
@@ -70,7 +71,7 @@ class BusinessStatementTranscriptionController extends Controller
      * The form a representative fills from their uploaded statements, drawn over the business's Home
      * with the statements to pick sources from and what was saved before.
      */
-    public function page(ShowBusinessHomeRequest $request, GetStatementTranscriptionDraft $drafts, GetStatementEvidence $statements, GetBusinessHome $home): Response
+    public function page(ShowBusinessHomeRequest $request, GetStatementTranscriptionDraft $drafts, GetStatementEvidence $statements, GetBusinessHome $home, GetStatementVerification $verifications): Response
     {
         $userId = (int) $request->user()?->getAuthIdentifier();
         $revision = (int) ($request->validated('identity_context_revision') ?? $this->context($userId));
@@ -80,7 +81,7 @@ class BusinessStatementTranscriptionController extends Controller
 
         return Inertia::render('business/statement-transcription', ['draft' => $draft, 'identity_context_revision' => $revision,
             'statements' => (new BusinessStatementsResource(['business_id' => $business, 'manifest' => $statements->handle($userId, $revision, $business)]))->toArray($request),
-            'home' => $homeProps, 'links' => ['close' => $homeProps['links']['apply'] ?? $homeProps['links']['home']]]);
+            'home' => $homeProps, 'links' => ['close' => $homeProps['links']['apply'] ?? $homeProps['links']['home']], 'verified' => $this->verifiedHistory($verifications->handle($userId, $revision, $business))]);
     }
 
     public function draft(Request $request, GetStatementTranscriptionDraft $drafts): StatementTranscriptionDraftResource
@@ -169,5 +170,24 @@ class BusinessStatementTranscriptionController extends Controller
     private function context(int $userId): int
     {
         return $this->identity->context($userId, 'business')['context_revision'];
+    }
+
+    /**
+     * The months an Audit Partner verified that still count, and the files that still read as verified, so a
+     * Business sees its verified history without an open application (QA #1157).
+     *
+     * @param  array{current: bool, standing: list<array{month: string}>, standing_documents: list<string>}|null  $verification
+     * @return array{months: int, first_month: string|null, last_month: string|null, current: bool, documents: list<string>}|null
+     */
+    private function verifiedHistory(?array $verification): ?array
+    {
+        if ($verification === null) {
+            return null;
+        }
+        $months = array_column($verification['standing'], 'month');
+        sort($months);
+
+        return ['months' => count($months), 'first_month' => $months[0] ?? null, 'last_month' => $months === [] ? null : $months[count($months) - 1],
+            'current' => $verification['current'], 'documents' => $verification['standing_documents']];
     }
 }

@@ -108,19 +108,14 @@ final readonly class BrowseNotes
         }
         arsort($held);
         $names = $this->dashboard->partyNames(array_values(array_unique([...array_map('strval', array_keys($held)), ...array_column($events, 'party_id')])));
-        // A held row shows the principal its holder is still owed (QA #1148): their units at the minimum amount, less
-        // the principal actually paid to them on this note, so the held rows add up to what is outstanding.
-        $repaid = [];
-        foreach ($events as $event) {
-            if ($event['event'] === 'repaid') {
-                $repaid[$event['party_id']] = ($repaid[$event['party_id']] ?? 0) + (int) $event['principal'];
-            }
-        }
+        $repaid = $this->repaidOnHeldUnits($events);
+        // A note repaid in full leaves no one holding principal in it, whatever the rounding between holders.
+        $noteOutstanding = $unit === null ? null : array_sum($held) * (int) $unit - array_sum($repaid);
         $rows = [];
         foreach ($held as $party => $units) {
             $party = (string) $party;
             $outstanding = $unit === null ? null : $units * (int) $unit - ($repaid[$party] ?? 0);
-            if ($outstanding !== null && $outstanding <= 0) {
+            if ($outstanding !== null && ($outstanding <= 0 || $noteOutstanding <= 0)) {
                 continue;
             }
             $rows[] = ['at' => $now, 'event' => 'held', 'holder' => $names[$party] ?? '—', 'party_id' => $party, 'units' => (string) $units,
@@ -132,5 +127,42 @@ final readonly class BrowseNotes
         }
 
         return $rows;
+    }
+
+    /**
+     * The principal already paid on the units each holder holds now (QA #1148). A held row shows the principal its
+     * holder is still owed: their units at the minimum amount, less this. Principal paid on units before a resale
+     * moves with them to the buyer, in proportion, so a buyer after an instalment is not shown owed it again.
+     *
+     * @param  list<array{event: string, party_id: string, units: string, principal: string, reference: string}>  $events  oldest first
+     * @return array<string, int>
+     */
+    private function repaidOnHeldUnits(array $events): array
+    {
+        $buyers = [];
+        foreach ($events as $event) {
+            if ($event['event'] === 'bought') {
+                $buyers[$event['reference']] = $event['party_id'];
+            }
+        }
+        $units = $paid = [];
+        foreach ($events as $event) {
+            $party = $event['party_id'];
+            if ($event['event'] === 'issued') {
+                $units[$party] = ($units[$party] ?? 0) + (int) $event['units'];
+            } elseif ($event['event'] === 'repaid') {
+                $paid[$party] = ($paid[$party] ?? 0) + (int) $event['principal'];
+            } elseif ($event['event'] === 'sold' && isset($buyers[$event['reference']])) {
+                $moved = (int) $event['units'];
+                $share = ($units[$party] ?? 0) > 0 ? intdiv(($paid[$party] ?? 0) * $moved, $units[$party]) : 0;
+                $buyer = $buyers[$event['reference']];
+                $paid[$party] = ($paid[$party] ?? 0) - $share;
+                $units[$party] = ($units[$party] ?? 0) - $moved;
+                $paid[$buyer] = ($paid[$buyer] ?? 0) + $share;
+                $units[$buyer] = ($units[$buyer] ?? 0) + $moved;
+            }
+        }
+
+        return $paid;
     }
 }
