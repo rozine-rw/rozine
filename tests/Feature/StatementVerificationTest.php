@@ -125,13 +125,13 @@ it('allows the replacement Auditor to append their own attestation without rewri
     expect($replacement['party']->id)->not->toBe($former['party']->id);
     Fixture::respond($replacement['user'], $assignment);
     $assignment->refresh();
-    expect(app(GetAuditStatementVerification::class)->handle($replacement['user']->id, 1, $assignment->id, $first['id']))->toBe([...$first, 'current' => false, 'standing' => []]);
+    expect(app(GetAuditStatementVerification::class)->handle($replacement['user']->id, 1, $assignment->id, $first['id']))->toBe([...$first, 'current' => false, 'standing' => [], 'standing_documents' => []]);
     Fixture::verifyStatements($fixture, $assignment, $sources['transcription_id'], verificationRevision: 1);
     $current = app(GetStatementVerification::class)->handle($fixture['authority']['users'][0]->id, 1, $fixture['business']);
     expect($current['current'])->toBeTrue()->and($current['amends_id'])->toBe($receipt['data']['verification_id'])
         ->and($current['payload']['assignment']['party_id'])->toBe($replacement['party']->id)
         ->and($current['payload']['assignment']['revision'])->toBe($assignment->revision)
-        ->and(app(GetStatementVerification::class)->handle($fixture['authority']['users'][0]->id, 1, $fixture['business'], $first['id']))->toBe([...$first, 'current' => false, 'standing' => []]);
+        ->and(app(GetStatementVerification::class)->handle($fixture['authority']['users'][0]->id, 1, $fixture['business'], $first['id']))->toBe([...$first, 'current' => false, 'standing' => [], 'standing_documents' => []]);
     expect(fn () => app(GetAuditStatementVerification::class)->handle($former['user']->id, 1, $assignment->id, $current['id']))
         ->toThrow(CommandRejection::class, 'ASSIGNMENT_NOT_FOUND');
 });

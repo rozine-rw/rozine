@@ -617,7 +617,7 @@ final class EloquentStatementStore implements StatementStore
                 }
 
                 return $this->assignments->withVerificationValidity($verification['payload']['assignment'],
-                    fn (bool $retained): mixed => $operation($business, $identity, [...$verification, 'current' => $verification['current'] && $retained, 'standing' => $retained ? $verification['standing'] : []]));
+                    fn (bool $retained): mixed => $operation($business, $identity, [...$verification, 'current' => $verification['current'] && $retained, 'standing' => $retained ? $verification['standing'] : [], 'standing_documents' => $retained ? $verification['standing_documents'] : []]));
             }, is_string($authorId) ? [$authorId] : []);
     }
 
@@ -644,7 +644,7 @@ final class EloquentStatementStore implements StatementStore
                 }
 
                 return $this->assignments->withVerificationValidity($verification['payload']['assignment'],
-                    fn (bool $valid): mixed => $operation($business, [...$verification, 'current' => $verification['current'] && $valid, 'standing' => $valid ? $verification['standing'] : []]));
+                    fn (bool $valid): mixed => $operation($business, [...$verification, 'current' => $verification['current'] && $valid, 'standing' => $valid ? $verification['standing'] : [], 'standing_documents' => $valid ? $verification['standing_documents'] : []]));
             });
     }
 
@@ -705,31 +705,34 @@ final class EloquentStatementStore implements StatementStore
             && $record->procedure_version === StatementAuditReview::PROCEDURE && $this->assignments->retainsVerification($payload['assignment']);
         $current = $standingBasis && $record->source_revision === $evidence?->revision;
 
+        [$standing, $documents] = $current ? [$payload['observations'], array_keys($payload['source_hashes'])]
+            : ($standingBasis && $evidence !== null ? $this->standingObservations($evidence, $payload) : [[], []]);
+
         return ['id' => $record->id, 'revision' => $record->revision, 'amends_id' => $record->amends_id, 'sha256' => $record->sha256,
-            'current' => $current, 'payload' => $payload,
-            'standing' => $current ? $payload['observations'] : ($standingBasis && $evidence !== null ? $this->standingObservations($evidence, $payload) : [])];
+            'current' => $current, 'payload' => $payload, 'standing' => $standing, 'standing_documents' => $documents];
     }
 
     /**
      * The verified months that still stand after the Business added statements (QA #1157). An Audit Partner verified
      * these months against originals that are all still on file, and the newest transcription states each of them
-     * with exactly the verified figures, so only the months added or changed since need a new review.
+     * with exactly the verified figures, so only the months added or changed since need a new review. A verified
+     * file still reads as verified only while every month it backs still stands, so a revised month in it does not.
      *
      * @param  VerificationPayload  $payload
-     * @return list<VerifiedObservation>
+     * @return array{list<VerifiedObservation>, list<string>}
      */
     private function standingObservations(StatementEvidence $evidence, array $payload): array
     {
         $originals = StatementOriginal::query()->where('statement_evidence_id', $evidence->id)->pluck('sha256', 'id')->all();
         foreach ($payload['source_hashes'] as $id => $hash) {
             if (! isset($originals[$id]) || ! hash_equals((string) $originals[$id], $hash)) {
-                return [];
+                return [[], []];
             }
         }
         $latest = StatementTranscription::query()->where('statement_evidence_id', $evidence->id)->orderByDesc('evidence_revision')->first();
         if ($latest === null || ! hash_equals($latest->sha256, hash('sha256', $this->json->encode($latest->payload)))
             || ($latest->payload['classification_version'] ?? null) !== $payload['classification_version']) {
-            return [];
+            return [[], []];
         }
         $restated = [];
         foreach ($latest->payload['observations'] ?? [] as $observation) {
@@ -743,8 +746,16 @@ final class EloquentStatementStore implements StatementStore
                 $standing[] = $observation;
             }
         }
+        $standingMonths = array_column($standing, 'month');
+        $documents = [];
+        foreach (array_keys($payload['source_hashes']) as $id) {
+            $backed = array_filter($latest->payload['statements'] ?? [], fn (array $statement): bool => in_array($id, $statement['source_ids'], true));
+            if ($backed !== [] && array_all($backed, fn (array $statement): bool => in_array($statement['month'], $standingMonths, true))) {
+                $documents[] = (string) $id;
+            }
+        }
 
-        return $standing;
+        return [$standing, $documents];
     }
 
     /** @return Original */

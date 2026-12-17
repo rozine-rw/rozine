@@ -766,7 +766,7 @@ final class EloquentBusinessApplicationStore implements AcceptedApplicationStore
                 'months_verified' => $facts['period']['months'] ?? 0],
             'business' => [...$business['profile'], 'officers' => array_map(fn (array $person): array => ['name' => $person['name'], 'role' => implode(', ', $person['roles'])], $business['mandate']['people'])],
             'verified' => ['registry' => $business['entity_kind'] === 'organization', 'statements' => $current,
-                'documents' => $current || $standing ? array_keys($verification['payload']['source_hashes']) : []],
+                'documents' => $verification['standing_documents'] ?? []],
             'rating' => ($scorecard['rating'] ?? null) === null ? null : ['score' => $scorecard['rating'], 'band' => strtolower($scorecard['band'])],
             'capacity' => $quote?->payload['result']['maximum_capacity']['offer']['principal'] ?? null];
     }

@@ -66,7 +66,8 @@ it('keeps verified months counting after the Business adds a newer month, which 
     $this->travelTo(CarbonImmutable::parse('2026-10-05T03:00:00Z'));
     $added = addStatementMonth($fixture, '2026-09');
     $verification = app(StatementStore::class)->verification($owner->id, 1, $business, null);
-    expect($verification['current'])->toBeFalse()->and($verification['standing'])->toHaveCount(36);
+    expect($verification['current'])->toBeFalse()->and($verification['standing'])->toHaveCount(36)
+        ->and($verification['standing_documents'])->toBe($verifiedSources);
     $after = app(BusinessApplicationStore::class)->page($owner->id, 1, $business, $fixture['application']->id)['evidence'];
     expect($after['requirement']['months_verified'])->toBe(36)
         ->and($after['period']['through_month'])->toBe('2026-08')
@@ -79,6 +80,8 @@ it('stops counting a verified month whose figures the Business changed', functio
     $fixture = BusinessQuoteFixture::make();
     $owner = $fixture['audit']['authority']['users'][0];
     addStatementMonth($fixture, '2026-09', changed: '2026-08');
-    $standing = app(StatementStore::class)->verification($owner->id, 1, $fixture['audit']['business'], null)['standing'];
-    expect($standing)->toHaveCount(35)->and(array_column($standing, 'month'))->not->toContain('2026-08');
+    $verification = app(StatementStore::class)->verification($owner->id, 1, $fixture['audit']['business'], null);
+    expect($verification['standing'])->toHaveCount(35)->and(array_column($verification['standing'], 'month'))->not->toContain('2026-08')
+        // The file backing the revised month no longer reads as verified, though its other months still count.
+        ->and($verification['standing_documents'])->toBe([]);
 });
