@@ -506,14 +506,19 @@ final class EloquentBusinessCampaignStore implements BusinessCampaignStore, Sche
                     ->whereKey($application->current_submission_id)->first()?->payload['public_evidence'] ?? null;
                 [$rating, $evidence, $rated] = $rating === null ? [$found['rating'] ?? null, $found, isset($found['rating']) ? $application->id : null] : [$rating, $evidence, $rated];
             }
-            $basis = $rated === null ? null : $this->underwriting->forBusiness(BusinessApplication::query()->findOrFail($rated));
+            $ratedApplication = $rated === null ? null : BusinessApplication::query()->findOrFail($rated);
+            $basis = $ratedApplication === null ? null : $this->underwriting->forBusiness($ratedApplication);
+            // The sizing repeats that application's offer, priced under the policy of its day: name the day, so a Business
+            // does not read an older rate as what a new raise would cost (QA #1179).
+            $pricedOn = $ratedApplication === null ? null : BusinessApplicationSubmission::query()->whereKey($ratedApplication->current_submission_id)->value('created_at');
 
             return ['rating' => $rating === null ? null : ['band' => $rating['band'], 'score' => $rating['score']], 'notes' => $notes,
                 'financials' => self::financials($evidence, $outstanding),
                 'factors' => $basis === null ? null : BusinessScoreView::factors($basis['components']),
-                'sizing' => $basis === null ? null : $this->scores->sizing($basis['cash_flow'], $basis['pricing'], $basis['raw_capacity'], $basis['term_months'],
+                'sizing' => $basis === null ? null : [...$this->scores->sizing($basis['cash_flow'], $basis['pricing'], $basis['raw_capacity'], $basis['term_months'],
                     $basis['accepted_commitments'], $this->exposures->current($businessId),
                     $record['repaid'] === [] ? null : $record['repaid'][array_key_last($record['repaid'])]['principal']),
+                    'priced_on' => $pricedOn === null ? null : CarbonImmutable::parse($pricedOn)->setTimezone('Africa/Kigali')->toDateString()],
                 'released' => $released->map(fn (BusinessApplication $application): array => ['application_id' => $application->id, 'title' => $application->draft['title'],
                     'scheduled' => $this->scheduledFor($application->id)])->values()->all(),
                 'capital' => ['raised' => ['currency' => 'RWF', 'amount' => (string) $raised], 'investors' => count(array_unique($investors)),

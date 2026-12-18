@@ -692,13 +692,19 @@ function Economics({
                     {quote && (
                         <p className="mt-[3px] text-right text-[10.5px] leading-normal text-rz-secondary">
                             {quote.platform_fee && quote.payout
-                                ? t(
-                                      'business.apply.raise.fee_at_payout_amount',
-                                      {
-                                          fee: formatRwf(quote.platform_fee),
+                                ? quote.platform_fee.amount === '0'
+                                    ? t('business.apply.raise.fee_waived', {
                                           payout: formatRwf(quote.payout),
-                                      },
-                                  )
+                                      })
+                                    : t(
+                                          'business.apply.raise.fee_at_payout_amount',
+                                          {
+                                              fee: formatRwf(
+                                                  quote.platform_fee,
+                                              ),
+                                              payout: formatRwf(quote.payout),
+                                          },
+                                      )
                                 : t('business.apply.raise.fee_at_payout')}
                         </p>
                     )}
