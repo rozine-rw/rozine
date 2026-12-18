@@ -2,8 +2,13 @@
 
 declare(strict_types=1);
 
+use App\Application\Evidence\GetStaffStatementAuditReadiness;
+use App\Application\Evidence\RequestStatementReview;
+use App\Models\AuditAssignment;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\AuditAssignmentFixture as Fixture;
 
@@ -73,6 +78,34 @@ it('follows a Flash audit from its offer into fieldwork, and flags it once its 2
     $late = auditBoard($fixture['staff'])['rows'];
     expect($late)->toHaveCount(1)->and($late[0])->toMatchArray(['id' => $assignment->id, 'stage' => 'overdue', 'late' => true])
         ->and($late[0]['links']['remind'])->toBe(['url' => '/admin/reports/'.$assignment->id.'/remind', 'method' => 'post']);
+});
+
+it('times a statement review from its own acceptance, never from a monthly report window (QA #1174)', function (): void {
+    // Mid-month, when the window for last month's monthly report has long closed.
+    $this->travelTo(now()->addMonth()->startOfMonth()->addDays(17)->setTime(16, 40));
+    $fixture = Fixture::make(1);
+    Fixture::statements($fixture);
+    $partner = $fixture['partners'][0];
+    $readiness = app(GetStaffStatementAuditReadiness::class)->handle($fixture['staff']->id, $fixture['business']);
+    $requested = app(RequestStatementReview::class)->handle($fixture['staff']->id, $fixture['business'], [
+        'expected_business_revision' => $readiness['business_revision'], 'expected_mandate_version' => $readiness['mandate_version'],
+        'expected_evidence_revision' => $readiness['evidence_revision'], 'transcription_id' => $readiness['transcription']['id'] ?? '',
+        'transcription_sha256' => $readiness['transcription']['sha256'] ?? '', 'readiness_sha256' => $readiness['readiness_sha256'],
+    ], 'Factual review of the uploaded statements.', (string) Str::uuid());
+    $assignment = AuditAssignment::query()->whereKey($requested['data']['assignment_id'])->firstOrFail();
+
+    $offered = auditBoard($fixture['staff'], ['tab' => 'dispatching'])['rows'];
+    expect($offered)->toHaveCount(1)->and($offered[0])->toMatchArray(['id' => $assignment->id, 'purpose' => 'statement_review', 'period' => null,
+        'stage' => 'offered', 'due_at' => null, 'late' => false]);
+
+    Fixture::respond($partner['user'], $assignment);
+    $dueAt = now('UTC')->addHours(48)->format('Y-m-d\TH:i:s\Z');
+    $fieldwork = auditBoard($fixture['staff'], ['tab' => 'fieldwork'])['rows'];
+    expect($fieldwork)->toHaveCount(1)->and($fieldwork[0])->toMatchArray(['id' => $assignment->id, 'stage' => 'not_started', 'late' => false])
+        ->and(CarbonImmutable::parse($fieldwork[0]['due_at'])->utc()->format('Y-m-d\TH:i:s\Z'))->toBe($dueAt);
+
+    $this->travel(49)->hours();
+    expect(auditBoard($fixture['staff'])['rows'][0])->toMatchArray(['id' => $assignment->id, 'stage' => 'overdue', 'late' => true]);
 });
 
 it('keeps the board to staff, and shows every audit under All', function (): void {

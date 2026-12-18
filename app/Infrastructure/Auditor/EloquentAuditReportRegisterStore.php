@@ -34,6 +34,7 @@ use Illuminate\Support\Facades\DB;
  * @phpstan-import-type RegisterStatus from AuditReportRegisterStore
  * @phpstan-import-type SealedReport from AuditReportRegisterStore
  * @phpstan-import-type WaitingRow from AuditReportRegisterStore
+ * @phpstan-import-type State from AuditEngagementState
  */
 final class EloquentAuditReportRegisterStore implements AuditReportRegisterStore
 {
@@ -61,7 +62,7 @@ final class EloquentAuditReportRegisterStore implements AuditReportRegisterStore
         $rows = [];
         foreach ($assignments as $assignment) {
             $state = $assignment->state;
-            $period = $state['kind'] === 'routine' ? AuditEngagementState::period($state) : null;
+            $period = self::period($state);
             $offered = $assignment->status === 'offered' && $assignment->party_id !== null;
             $rows[] = ['assignment_id' => $assignment->id, 'business_id' => $assignment->business_id, 'business' => (string) ($businesses[$assignment->business_id] ?? ''),
                 'kind' => $state['kind'] === 'routine' ? 'monthly' : 'flash', 'period' => $period,
@@ -72,7 +73,7 @@ final class EloquentAuditReportRegisterStore implements AuditReportRegisterStore
                 },
                 'auditor' => $offered ? (string) ($partners[$assignment->party_id] ?? '') : null,
                 'accept_by' => $offered ? $time($assignment->accept_by) : null,
-                'due_at' => $time($period === null ? $state['complete_by'] : $this->window->dueAt($period)),
+                'due_at' => $time($this->dueAt($state, $period)),
                 'statement_review' => AuditEngagementState::purpose($state) === AuditEngagementState::PURPOSE_STATEMENT_REVIEW,
                 'dispatched_at' => (string) $state['original_dispatch_at']];
         }
@@ -148,8 +149,8 @@ final class EloquentAuditReportRegisterStore implements AuditReportRegisterStore
         $rows = [];
         foreach ($assignments as $assignment) {
             $state = $assignment->state;
-            $period = $state['kind'] === 'routine' ? AuditEngagementState::period($state) : null;
-            $due = $period === null ? $state['complete_by'] : $this->window->dueAt($period);
+            $period = self::period($state);
+            $due = $this->dueAt($state, $period);
             $report = $reports->get($assignment->id);
             $seal = $report === null ? null : $seals->get($report->id);
             /** @var array{business: array{profile: array{name: string}}, sealed_at: string, report: array{licence: string, findings?: list<array<string, mixed>>}}|null $payload */
@@ -204,6 +205,33 @@ final class EloquentAuditReportRegisterStore implements AuditReportRegisterStore
         }
 
         return $due !== null && CarbonImmutable::parse($due)->lessThan($now) ? 'overdue' : 'in_progress';
+    }
+
+    /**
+     * The month a monthly visit audits; none for a Flash audit or a statement review, which audit no month.
+     *
+     * @param  State  $state
+     */
+    private static function period(array $state): ?string
+    {
+        return $state['kind'] === 'routine' && AuditEngagementState::purpose($state) === AuditEngagementState::PURPOSE_MONTHLY
+            ? AuditEngagementState::period($state) : null;
+    }
+
+    /**
+     * When the work is due: a monthly visit by its report window, a Flash audit by its 24-hour clock, and a
+     * statement review 48 hours after its partner accepts it (none while it waits for one). A statement review
+     * never borrows a monthly window, which read a day-old request as ten days late (QA #1174).
+     *
+     * @param  State  $state
+     */
+    private function dueAt(array $state, ?string $period): ?string
+    {
+        if ($period !== null) {
+            return $this->window->dueAt($period);
+        }
+
+        return AuditEngagementState::purpose($state) === AuditEngagementState::PURPOSE_STATEMENT_REVIEW ? $state['visit_by'] : $state['complete_by'];
     }
 
     /** @return RegisterStatus */
