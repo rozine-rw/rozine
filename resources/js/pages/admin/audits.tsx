@@ -164,7 +164,10 @@ function Row({ row, now }: { row: AuditOperationsRow; now: number }) {
             </span>
             <span role="cell" className="flex flex-wrap items-center gap-1.5">
                 <Chip tone={STAGE_TONE[row.stage]}>
-                    {stageLabel(row.stage, t)}
+                    {row.purpose === 'statement_review' &&
+                    row.stage === 'published'
+                        ? t('admin.audits.stage.verified')
+                        : stageLabel(row.stage, t)}
                 </Chip>
                 {row.late && <Chip tone="red">{t('admin.audits.late')}</Chip>}
             </span>

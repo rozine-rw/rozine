@@ -11719,6 +11719,7 @@ const fr: Catalog = {
     'admin.audits.col.action': 'Action',
     'admin.audits.stage.waiting': 'En attente d’offre',
     'admin.audits.stage.offered': 'Proposé',
+    'admin.audits.stage.verified': 'Relevés vérifiés',
     'admin.audits.stage.needs_partner': 'Aucun partenaire disponible',
     'admin.audits.accept_by': 'À accepter avant {date}',
     'admin.audits.late': 'En retard',

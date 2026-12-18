@@ -135,6 +135,10 @@ final class EloquentAuditReportRegisterStore implements AuditReportRegisterStore
         $seals = AuditReportSeal::query()->whereIn('audit_report_id', $reports->pluck('id')->all())->get()->keyBy('audit_report_id');
         // A Flash audit worked as an on-site visit (no submitted application to bind a report to) reads from its visit.
         $visits = FlashAuditVisit::query()->whereIn('assignment_id', $assignments->modelKeys())->get(['assignment_id', 'stage', 'outcome', 'sealed_at', 'seal_sha256'])->keyBy('assignment_id');
+        // A statement review ends in a statement verification, not a report (QA #1183): the one its own partner recorded.
+        $verified = DB::table('statement_verifications')->whereIn('assignment_id', $assignments->modelKeys())
+            ->groupBy('assignment_id', 'actor_party_id')->selectRaw('assignment_id, actor_party_id, min(created_at) AS at')->get()
+            ->mapWithKeys(fn (object $row): array => [$row->assignment_id.':'.$row->actor_party_id => (string) $row->at]);
         $publications = DB::table('audit_report_publications')->whereIn('audit_report_id', $reports->pluck('id')->all())
             ->get(['audit_report_id', 'status', 'due_at'])->keyBy('audit_report_id');
         $businesses = DB::table('business_profiles')->whereIn('id', $assignments->pluck('business_id')->all())
@@ -158,7 +162,12 @@ final class EloquentAuditReportRegisterStore implements AuditReportRegisterStore
             $business = $businesses->get($assignment->business_id);
             $publication = $report === null ? null : $publications->get($report->id);
             $visit = $report === null ? $visits->get($assignment->id) : null;
-            $status = $visit === null ? self::status($report?->status, $publication?->status, $due, $now) : self::visitStatus($visit, $due, $now);
+            $verifiedAt = AuditEngagementState::purpose($state) === AuditEngagementState::PURPOSE_STATEMENT_REVIEW ? ($verified[$assignment->id.':'.$assignment->party_id] ?? null) : null;
+            $status = match (true) {
+                $verifiedAt !== null => 'published',
+                $visit === null => self::status($report?->status, $publication?->status, $due, $now),
+                default => self::visitStatus($visit, $due, $now),
+            };
             $owes = match ($status) {
                 'not_started', 'in_progress', 'overdue', 'returned' => 'auditor',
                 'awaiting_cosign' => $publication?->due_at !== null && $this->review->isOpen($publication->status, $publication->due_at, $now) ? 'business' : null,
@@ -172,7 +181,7 @@ final class EloquentAuditReportRegisterStore implements AuditReportRegisterStore
                 'auditor' => $assignment->party_id === null ? null : (string) ($partners[$assignment->party_id] ?? ''), 'auditor_party_id' => $assignment->party_id,
                 'licence' => $payload['report']['licence'] ?? $licences->get((string) $assignment->party_id), 'status' => $status,
                 'due_at' => $due === null ? null : CarbonImmutable::parse($due)->utc()->format('Y-m-d\TH:i:s\Z'),
-                'sealed_at' => $payload['sealed_at'] ?? $visit?->sealed_at?->utc()->format('Y-m-d\TH:i:s\Z'),
+                'sealed_at' => $payload['sealed_at'] ?? ($verifiedAt === null ? $visit?->sealed_at?->utc()->format('Y-m-d\TH:i:s\Z') : CarbonImmutable::parse($verifiedAt)->utc()->format('Y-m-d\TH:i:s\Z')),
                 'cosign_by' => $status === 'awaiting_cosign' && $publication?->due_at !== null ? CarbonImmutable::parse($publication->due_at)->utc()->format('Y-m-d\TH:i:s\Z') : null,
                 'digest' => $seal === null ? $visit?->seal_sha256 : $seal->digest,
                 'variance_pct' => $payload === null ? null : AuditVariance::weighted($payload['report']['findings'] ?? []),

@@ -11668,6 +11668,7 @@ const rw: Catalog = {
     'admin.audits.col.action': 'Igikorwa',
     'admin.audits.stage.waiting': 'Bitegereje koherezwa',
     'admin.audits.stage.offered': 'Byatanzwe',
+    'admin.audits.stage.verified': 'Raporo za banki zemejwe',
     'admin.audits.stage.needs_partner':
         'Nta mufatanyabikorwa ushobora kubifata',
     'admin.audits.accept_by': 'Kwemera mbere ya {date}',

@@ -141,6 +141,15 @@ describe('Audit operations', () => {
                 period: null,
                 due_at: '2027-01-23T09:00:00Z',
             },
+            {
+                ...first,
+                id: 'g',
+                business: 'Verified Ltd',
+                stage: 'published',
+                kind: 'monthly',
+                purpose: 'statement_review',
+                period: null,
+            },
         ];
 
         render(<AdminAuditOperations {...board} />);
@@ -169,6 +178,9 @@ describe('Audit operations', () => {
         // A statement review names itself, not the routine month it was opened under (#968).
         expect(rowOf('Figures Ltd')).toHaveTextContent('Statement review');
         expect(rowOf('Figures Ltd')).not.toHaveTextContent(/Flash|2026/u);
+        // A verified statement review reads as done, not as a published report (QA #1183).
+        expect(rowOf('Verified Ltd')).toHaveTextContent('Statements verified');
+        expect(rowOf('Verified Ltd')).not.toHaveTextContent('Published');
     });
 
     it('says so when no audit is at the chosen stage', () => {
