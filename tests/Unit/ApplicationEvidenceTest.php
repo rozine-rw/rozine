@@ -10,12 +10,12 @@ use Tests\Support\UnderwritingEvidenceFixture as Fixture;
  * @param  array<string, mixed>  $overrides
  * @return array<string, mixed>
  */
-function applicationEvidenceProjection(array $overrides = [], bool $current = true, bool $fresh = true): array
+function applicationEvidenceProjection(array $overrides = [], bool $current = true, bool $fresh = true, bool $reviewPending = false): array
 {
     $input = [...Fixture::application(), ...$overrides];
 
     return (new ApplicationEvidence(new CashFlowEvidence))->project($current, $input['months'], $input['obligations'], $input['history'],
-        $input['restriction_active'], $input['last_complete_month'], $input['first_repayment_month'], $input['tenor_months'], $input['recurring_owner_draw'], $fresh);
+        $input['restriction_active'], $input['last_complete_month'], $input['first_repayment_month'], $input['tenor_months'], $input['recurring_owner_draw'], $fresh, $reviewPending);
 }
 
 it('reports the actual rolling period and partial calendar years using exact integer totals', function (): void {
@@ -110,3 +110,16 @@ it('names what a verified window still lacks instead of asking for more months i
     'too few months and stale' => ['stale_and_short', 'VERIFIED_HISTORY_INSUFFICIENT'],
     'every month, but a loan has no schedule for the term' => ['obligation', 'OBLIGATION_EVIDENCE_REQUIRED'],
 ]);
+
+it('holds an otherwise eligible window while newer statements wait for review (QA #1157)', function (): void {
+    $result = applicationEvidenceProjection(reviewPending: true);
+    expect($result['period']['months'])->toBe(36)
+        ->and($result['eligibility'])->toBe(['status' => 'ineligible', 'code' => 'STATEMENT_REVIEW_PENDING',
+            'message' => 'Your newest statements are waiting for an Audit Partner’s review before you can apply.']);
+});
+
+it('asks for complete evidence, not more months, when repayment would start inside the window', function (): void {
+    $input = Fixture::application();
+    $result = applicationEvidenceProjection(['first_repayment_month' => $input['last_complete_month']]);
+    expect($result['period'])->not->toBeNull()->and($result['eligibility']['code'])->toBe('UNDERWRITING_EVIDENCE_REQUIRED');
+});
