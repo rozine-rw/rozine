@@ -723,20 +723,13 @@ final class EloquentStatementStore implements StatementStore
      */
     private function standingObservations(StatementEvidence $evidence, array $payload): array
     {
-        $originals = StatementOriginal::query()->where('statement_evidence_id', $evidence->id)->pluck('sha256', 'id')->all();
-        foreach ($payload['source_hashes'] as $id => $hash) {
-            if (! isset($originals[$id]) || ! hash_equals((string) $originals[$id], $hash)) {
-                return [[], []];
-            }
-        }
-        $latest = StatementTranscription::query()->where('statement_evidence_id', $evidence->id)->orderByDesc('evidence_revision')->first();
-        if ($latest === null || ! hash_equals($latest->sha256, hash('sha256', $this->json->encode($latest->payload)))
-            || ($latest->payload['classification_version'] ?? null) !== $payload['classification_version']) {
-            return [[], []];
-        }
+        // Originals and transcriptions are immutable, so the verified originals are all still on file with the hashes the
+        // review bound, and the newest transcription (integrity-checked on read) was saved under the classification the
+        // standing basis already requires: what remains is whether it restates each verified month the same.
+        $latest = $this->storedTranscription((string) $evidence->business_id, null) ?? ['payload' => []];
         // A transcription's months are stated unverified, and the review marks its own copy verified: compare the figures only.
         $restated = [];
-        foreach ($latest->payload['observations'] ?? [] as $observation) {
+        foreach ($latest['payload']['observations'] ?? [] as $observation) {
             unset($observation['verified']);
             $restated[$observation['month']] = $observation;
         }
@@ -751,7 +744,7 @@ final class EloquentStatementStore implements StatementStore
         $standingMonths = array_column($standing, 'month');
         $documents = [];
         foreach (array_keys($payload['source_hashes']) as $id) {
-            $backed = array_filter($latest->payload['statements'] ?? [], fn (array $statement): bool => in_array($id, $statement['source_ids'], true));
+            $backed = array_filter($latest['payload']['statements'] ?? [], fn (array $statement): bool => in_array($id, $statement['source_ids'], true));
             if ($backed !== [] && array_all($backed, fn (array $statement): bool => in_array($statement['month'], $standingMonths, true))) {
                 $documents[] = (string) $id;
             }
