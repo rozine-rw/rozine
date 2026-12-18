@@ -5,12 +5,14 @@ declare(strict_types=1);
 use App\Application\Business\Contracts\BusinessCampaignStore;
 use App\Application\Primary\Contracts\PrimaryCheckout;
 use App\Application\Primary\Contracts\PrimaryFunding;
+use App\Models\BusinessApplicationQuote;
 use App\Models\BusinessApplicationSubmission;
 use App\Models\BusinessCampaign;
 use App\Models\BusinessExposureReservation;
 use App\Models\PrimaryReservationRecord;
 use App\Models\PrimaryReservationVersion;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -60,6 +62,10 @@ it('offers a released application for publication before anything is listed', fu
     // Its own accepted raise is the one commitment its quote never counted, so headroom is the capacity it leaves.
     $sizing = $this->actingAs($user)->get(route('business.rating', ['business' => $business]))->assertOk()->viewData('page')['props']['sizing'];
     $principal = BusinessExposureReservation::query()->where('business_application_id', $application->id)->sole()->principal;
+    // It is that application's offer, so it names the day its quote was priced (QA #1179), not the day it was submitted.
+    $quoteId = BusinessApplicationSubmission::query()->whereKey($application->current_submission_id)->value('business_application_quote_id');
+    expect($sizing['priced_on'])->toBe(CarbonImmutable::parse(BusinessApplicationQuote::query()->whereKey($quoteId)->value('created_at'))
+        ->setTimezone('Africa/Kigali')->toDateString());
     expect($props['headroom'])->toBe($sizing['headroom'])
         ->and($sizing['headroom']['amount'])->toBe((string) max(0, intdiv((int) $sizing['approved']['amount'] - (int) $principal, 5000) * 5000));
     expect($props)->toMatchArray(['live_raise' => null, 'notes' => [], 'unread_notifications' => 2,

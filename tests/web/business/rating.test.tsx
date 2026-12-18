@@ -89,6 +89,12 @@ describe('Financial health', () => {
         ).toBeInTheDocument();
         expect(sheet.getByText('1.50×')).toBeInTheDocument();
         expect(sheet.getByText('6 months · 13.0% flat')).toBeInTheDocument();
+        // The sizing repeats the last offer, so it names the day that offer was priced (QA #1179).
+        expect(
+            sheet.getByText(
+                'From your last offer, priced on 8 Oct 2026. A new raise is priced at the rates in force when you apply.',
+            ),
+        ).toBeInTheDocument();
         expect(
             sheet.getByText('Three limits · the lowest one applies'),
         ).toBeInTheDocument();
@@ -124,6 +130,16 @@ describe('Financial health', () => {
         expect(sheet.getByText('RWF 28M')).toBeInTheDocument();
         expect(sheet.getByText('18.4%')).toBeInTheDocument();
         expect(sheet.getByText('RWF 46.1M')).toBeInTheDocument();
+    });
+
+    it('names no pricing day when the sizing carries none', () => {
+        const page = props(ratingFixture);
+        page.sizing = { ...(page.sizing as CapacitySizing), priced_on: null };
+        render(<BusinessRating {...page} />);
+
+        expect(
+            within(healthSheet()).queryByText(/From your last offer/),
+        ).not.toBeInTheDocument();
     });
 
     it('names the exposure limit when it binds, without a raise link', () => {

@@ -1430,11 +1430,13 @@ const rw: Catalog = {
     'business.apply.raise.term_any': '· hagati ya {min} na {max}',
     'business.apply.raise.amount_raised': 'Igishoro gishakwa',
     'business.apply.raise.fee_at_payout':
-        'Amafaranga ya serivisi ya 3% akurwaho iyo amafaranga akugezeho. Wishyura igishoro cyose cyabonetse.',
+        'Amafaranga ya serivisi akurwaho iyo amafaranga akugezeho. Wishyura igishoro cyose cyabonetse.',
     'business.apply.raise.interest': '+ Inyungu',
     'business.apply.raise.interest_basis': '({rate}% · amezi {months})',
     'business.apply.raise.fee_at_payout_amount':
-        'Amafaranga ya serivisi 2% angana na {fee} akurwaho igihe amafaranga akugezeho, bityo uhabwa {payout}. Wishyura amafaranga yose yakusanyijwe.',
+        'Amafaranga ya serivisi angana na {fee} akurwaho igihe amafaranga akugezeho, bityo uhabwa {payout}. Wishyura amafaranga yose yakusanyijwe.',
+    'business.apply.raise.fee_waived':
+        'Nta mafaranga ya serivisi kuri iki gikorwa: uhabwa {payout} yose igihe amafaranga akugezeho. Wishyura amafaranga yose yakusanyijwe.',
     'business.apply.raise.interest_split':
         'Abashoramari babona {investors}. Inyungu ya Rozine y’amanota {points}, ingana na {spread}, iri muri buri cyiciro cyo kwishyura.',
     'business.apply.raise.you_repay': 'Wishyura',
@@ -6183,6 +6185,8 @@ const rw: Catalog = {
         'Buri kwishyura kwa buri kwezi kugomba gukubwa inshuro {cover} n’ayo mafaranga',
     'business.rating.sizing.cover_value': '{cover}×',
     'business.rating.sizing.term': 'Igihe n’inyungu byakoreshejwe',
+    'business.rating.sizing.priced_on':
+        'Bivuye ku cyifuzo cyawe giheruka, cyabazwe ku wa {date}. Igikorwa gishya kibarwa ku nyungu ziriho igihe usabye.',
     'business.rating.sizing.term_value':
         'Amezi {months} · {rate}% ku giciro kimwe',
     'business.rating.sizing.explainer':
@@ -10294,7 +10298,7 @@ const rw: Catalog = {
     'investor.notices.business.disbursement_sent.body':
         '{amount} ya {title} yoherejwe kuri {account}.',
     'investor.notices.business.disbursement_sent.body_fee':
-        '{amount} ya {title} yoherejwe kuri {account}: ni {principal} zakusanyijwe havuyemo amafaranga ya serivisi ya 2% angana na {fee}.',
+        '{amount} ya {title} yoherejwe kuri {account}: ni {principal} zakusanyijwe havuyemo amafaranga ya serivisi angana na {fee}.',
     'investor.notices.primary.flash_audit_red_flag.title':
         "Iburira ry'igenzura",
     'investor.notices.primary.flash_audit_red_flag.body':

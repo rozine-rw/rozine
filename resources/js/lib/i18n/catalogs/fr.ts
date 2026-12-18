@@ -1434,12 +1434,14 @@ const fr: Catalog = {
     'business.apply.raise.term_any': '· de {min} à {max}',
     'business.apply.raise.amount_raised': 'Montant levé',
     'business.apply.raise.fee_at_payout':
-        'Des frais de plateforme de 2 % sont déduits lors du versement. Vous remboursez la totalité du montant levé.',
+        'Des frais de plateforme sont déduits lors du versement. Vous remboursez la totalité du montant levé.',
     'business.apply.raise.interest': '+ Intérêts',
     'business.apply.raise.interest_basis':
         '({rate} % forfaitaire · {months} mois)',
     'business.apply.raise.fee_at_payout_amount':
-        'Des frais de plateforme de 2 % ({fee}) sont déduits au versement : vous recevez {payout}. Vous remboursez la totalité du montant levé.',
+        'Des frais de plateforme de {fee} sont déduits au versement : vous recevez {payout}. Vous remboursez la totalité du montant levé.',
+    'business.apply.raise.fee_waived':
+        'Aucuns frais de plateforme sur cette levée : vous recevez la totalité des {payout} au versement. Vous remboursez la totalité du montant levé.',
     'business.apply.raise.interest_split':
         'Les investisseurs gagnent {investors}. La marge de {points} points de Rozine, {spread}, est incluse dans chaque échéance.',
     'business.apply.raise.you_repay': 'Vous remboursez',
@@ -6208,6 +6210,8 @@ const fr: Catalog = {
         'Chaque mensualité doit être couverte {cover} fois par cette trésorerie',
     'business.rating.sizing.cover_value': '{cover}×',
     'business.rating.sizing.term': 'Durée et taux retenus',
+    'business.rating.sizing.priced_on':
+        'Selon votre dernière offre, calculée le {date}. Une nouvelle levée est calculée aux taux en vigueur lors de votre demande.',
     'business.rating.sizing.term_value': '{months} mois · {rate} % forfaitaire',
     'business.rating.sizing.explainer':
         'Votre capacité est ce que la trésorerie conservée chaque mois peut rembourser avec cette marge de sécurité, plafonnée par la plus basse des trois limites ci-dessus. Personne chez Rozine ne fixe ce montant à la main. La marge disponible est cette capacité moins les levées signées depuis ce calcul ; chaque nouvelle demande est recalculée sur des relevés récents.',
@@ -10337,7 +10341,7 @@ const fr: Catalog = {
     'investor.notices.business.disbursement_sent.body':
         '{amount} pour {title} ont été envoyés vers {account}.',
     'investor.notices.business.disbursement_sent.body_fee':
-        '{amount} pour {title} ont été envoyés vers {account} : les {principal} levés moins les frais de plateforme de 2 % ({fee}).',
+        '{amount} pour {title} ont été envoyés vers {account} : les {principal} levés moins les frais de plateforme ({fee}).',
     'investor.notices.primary.flash_audit_red_flag.title': "Alerte d'audit",
     'investor.notices.primary.flash_audit_red_flag.body':
         "La visite sur place d'un Audit Partner chez {business} a révélé une situation non conforme. L'équipe Rozine examine le dossier.",

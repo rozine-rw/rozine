@@ -2899,7 +2899,7 @@ describe('Apply — the amount raised and the platform fee', () => {
             expect(screen.queryByText('You receive')).not.toBeInTheDocument();
             expect(
                 screen.getByText(
-                    'A 2% platform fee is deducted when this is paid out to you. You repay the full amount raised.',
+                    'A platform fee is deducted when this is paid out to you. You repay the full amount raised.',
                 ),
             ).toBeInTheDocument();
         },
@@ -2928,7 +2928,7 @@ describe('Apply — what the business pays and receives (QA #1025)', () => {
 
         expect(
             screen.getByText(
-                'A 2% platform fee of RWF 60,000 is deducted when this is paid out, so you receive RWF 2,940,000. You repay the full amount raised.',
+                'A platform fee of RWF 60,000 is deducted when this is paid out, so you receive RWF 2,940,000. You repay the full amount raised.',
             ),
         ).toBeInTheDocument();
         expect(
@@ -2936,6 +2936,31 @@ describe('Apply — what the business pays and receives (QA #1025)', () => {
                 'Investors earn RWF 375,000. Rozine’s 2-point spread of RWF 60,000 is inside each instalment.',
             ),
         ).toBeInTheDocument();
+    });
+
+    it('names no fee rate when the platform fee is waived, and says the business receives it all (QA #1180)', () => {
+        const rwf = (amount: string) => ({ currency: 'RWF' as const, amount });
+        const page = props(raiseStep);
+        const quote = page.quote as Extract<
+            NonNullable<typeof page.quote>,
+            { status: 'ready' }
+        >;
+
+        page.quote = {
+            ...quote,
+            platform_fee: rwf('0'),
+            payout: rwf('3000000'),
+        };
+        render(<BusinessApply {...page} />);
+
+        expect(
+            screen.getByText(
+                'There is no platform fee on this raise: you receive the full RWF 3,000,000 when it is paid out. You repay the full amount raised.',
+            ),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByText(/platform fee of RWF 0/),
+        ).not.toBeInTheDocument();
     });
 
     it('shows no spread on a quote priced without one, and says investors earn the same rate (CMA sandbox)', async () => {

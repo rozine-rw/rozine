@@ -276,6 +276,7 @@
             "target_cover": "1.50",
             "term_months": 6,
             "rate_percent": "13.0",
+            "priced_on": "2026-10-08",
             "limits": [
                 {
                     "key": "cash_flow",

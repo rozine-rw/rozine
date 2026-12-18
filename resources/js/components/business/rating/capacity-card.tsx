@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { useTranslation } from '@/hooks/use-translation';
-import { formatRwf } from '@/lib/rozine/format';
+import { formatDate, formatRwf } from '@/lib/rozine/format';
 import { cn } from '@/lib/utils';
 import type { RouteLink } from '@/types';
 import type { CapacityLimit, CapacitySizing } from '@/types/business';
@@ -20,7 +20,7 @@ export function CapacityCard({
     /** A new raise cannot start yet (REP-R03/R06), so the headroom is for once it opens (QA #1160). */
     waiting?: boolean;
 }) {
-    const { t } = useTranslation();
+    const { t, locale } = useTranslation();
 
     const limitLabel = (limit: CapacityLimit): string =>
         t(`business.rating.limit.${limit.key}`);
@@ -102,6 +102,13 @@ export function CapacityCard({
                         })}
                     </p>
                 </div>
+                {sizing.priced_on !== null && (
+                    <p className="text-[10.5px] leading-normal text-rz-secondary">
+                        {t('business.rating.sizing.priced_on', {
+                            date: formatDate(sizing.priced_on, locale),
+                        })}
+                    </p>
+                )}
 
                 <p className="mt-4 text-[10.5px] font-bold tracking-[.04em] text-rz-secondary uppercase">
                     {t('business.rating.limits')}

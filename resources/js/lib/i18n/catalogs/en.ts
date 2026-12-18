@@ -1392,11 +1392,13 @@ const en = {
     'business.apply.raise.term_any': '· any {min}–{max}',
     'business.apply.raise.amount_raised': 'Amount raised',
     'business.apply.raise.fee_at_payout':
-        'A 2% platform fee is deducted when this is paid out to you. You repay the full amount raised.',
+        'A platform fee is deducted when this is paid out to you. You repay the full amount raised.',
     'business.apply.raise.interest': '+ Interest',
     'business.apply.raise.interest_basis': '({rate}% flat · {months} months)',
     'business.apply.raise.fee_at_payout_amount':
-        'A 2% platform fee of {fee} is deducted when this is paid out, so you receive {payout}. You repay the full amount raised.',
+        'A platform fee of {fee} is deducted when this is paid out, so you receive {payout}. You repay the full amount raised.',
+    'business.apply.raise.fee_waived':
+        'There is no platform fee on this raise: you receive the full {payout} when it is paid out. You repay the full amount raised.',
     'business.apply.raise.interest_split':
         'Investors earn {investors}. Rozine’s {points}-point spread of {spread} is inside each instalment.',
     'business.apply.raise.you_repay': 'You repay',
@@ -5985,6 +5987,8 @@ const en = {
         'Every monthly payment must be covered {cover} times by that cash',
     'business.rating.sizing.cover_value': '{cover}×',
     'business.rating.sizing.term': 'Term and rate sized on',
+    'business.rating.sizing.priced_on':
+        'From your last offer, priced on {date}. A new raise is priced at the rates in force when you apply.',
     'business.rating.sizing.term_value': '{months} months · {rate}% flat',
     'business.rating.sizing.explainer':
         'Your capacity is what the cash your business keeps each month can repay with that margin of safety, capped by the lowest of the three limits above. Nobody at Rozine sets this number by hand. Headroom is that capacity less the raises you have signed since it was sized; every new application is sized again on fresh statements.',
@@ -9946,7 +9950,7 @@ const en = {
     'investor.notices.business.disbursement_sent.body':
         '{amount} for {title} was sent to {account}.',
     'investor.notices.business.disbursement_sent.body_fee':
-        '{amount} for {title} was sent to {account}: the {principal} raised less the 2% platform fee of {fee}.',
+        '{amount} for {title} was sent to {account}: the {principal} raised less the platform fee of {fee}.',
     'investor.notices.primary.flash_audit_red_flag.title': 'Audit alert',
     'investor.notices.primary.flash_audit_red_flag.body':
         "An Audit Partner's on-site visit to {business} found it was not as declared. Rozine's team is reviewing it.",
