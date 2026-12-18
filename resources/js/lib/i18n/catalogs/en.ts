@@ -11333,6 +11333,7 @@ const en = {
     'admin.audits.col.action': 'Action',
     'admin.audits.stage.waiting': 'Waiting to be offered',
     'admin.audits.stage.offered': 'Offered',
+    'admin.audits.stage.verified': 'Statements verified',
     'admin.audits.stage.needs_partner': 'No partner can take it',
     'admin.audits.accept_by': 'Must accept by {date}',
     'admin.audits.late': 'Late',

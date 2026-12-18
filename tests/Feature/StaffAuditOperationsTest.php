@@ -108,6 +108,30 @@ it('times a statement review from its own acceptance, never from a monthly repor
     expect(auditBoard($fixture['staff'])['rows'][0])->toMatchArray(['id' => $assignment->id, 'stage' => 'overdue', 'late' => true]);
 });
 
+it('closes a statement review on the board once its partner verifies the statements (QA #1183)', function (): void {
+    $fixture = Fixture::make(1);
+    $sources = Fixture::statements($fixture);
+    $partner = $fixture['partners'][0];
+    $readiness = app(GetStaffStatementAuditReadiness::class)->handle($fixture['staff']->id, $fixture['business']);
+    $requested = app(RequestStatementReview::class)->handle($fixture['staff']->id, $fixture['business'], [
+        'expected_business_revision' => $readiness['business_revision'], 'expected_mandate_version' => $readiness['mandate_version'],
+        'expected_evidence_revision' => $readiness['evidence_revision'], 'transcription_id' => $readiness['transcription']['id'] ?? '',
+        'transcription_sha256' => $readiness['transcription']['sha256'] ?? '', 'readiness_sha256' => $readiness['readiness_sha256'],
+    ], 'Factual review of the uploaded statements.', (string) Str::uuid());
+    $assignment = AuditAssignment::query()->whereKey($requested['data']['assignment_id'])->firstOrFail();
+    Fixture::respond($partner['user'], $assignment);
+    expect(auditBoard($fixture['staff'], ['tab' => 'all'])['rows'][0])->toMatchArray(['id' => $assignment->id, 'stage' => 'not_started', 'owes' => 'auditor']);
+
+    $this->travel(2)->hours();
+    Fixture::verifyStatements($fixture, $assignment->refresh(), $sources['transcription_id']);
+
+    $row = auditBoard($fixture['staff'], ['tab' => 'all'])['rows'][0];
+    expect($row)->toMatchArray(['id' => $assignment->id, 'purpose' => 'statement_review', 'stage' => 'published', 'late' => false, 'owes' => null])
+        ->and($row['links']['remind'])->toBeNull()->and($row['due_at'])->not->toBeNull();
+    $this->travel(3)->days();
+    expect(auditBoard($fixture['staff'], ['tab' => 'all'])['rows'][0])->toMatchArray(['id' => $assignment->id, 'stage' => 'published', 'late' => false]);
+});
+
 it('keeps the board to staff, and shows every audit under All', function (): void {
     $fixture = Fixture::make(0);
     Fixture::request($fixture);
