@@ -1635,6 +1635,8 @@ export type CapacitySizing = {
     target_cover: string;
     term_months: number;
     rate_percent: string;
+    /** The Kigali day the offer this sizing repeats was priced; its rate may differ from today's (QA #1179). */
+    priced_on: string | null;
     limits: CapacityLimit[];
     approved: Money;
     headroom: Money;
