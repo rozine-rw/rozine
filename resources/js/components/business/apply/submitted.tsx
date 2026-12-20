@@ -93,7 +93,12 @@ function OfferSummary({ quote }: { quote: ReadyQuote }) {
 
     if (quote.platform_fee && quote.payout) {
         rows.push(
-            [t('business.apply.offer.fee'), formatRwf(quote.platform_fee)],
+            [
+                quote.platform_fee.amount === '0'
+                    ? t('business.apply.offer.waived')
+                    : t('business.apply.offer.fee'),
+                formatRwf(quote.platform_fee),
+            ],
             [t('business.apply.offer.payout'), formatRwf(quote.payout)],
         );
     }

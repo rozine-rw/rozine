@@ -372,8 +372,16 @@ function Disbursed({ progress }: { progress: Phase<'disbursed'> }) {
                                 value={formatRwf(progress.gross)}
                             />
                             <Row
-                                label={t('business.campaign.platform_fee')}
-                                value={`− ${formatRwf(progress.platform_fee)}`}
+                                label={
+                                    progress.platform_fee.amount === '0'
+                                        ? t('business.apply.offer.waived')
+                                        : t('business.campaign.platform_fee')
+                                }
+                                value={
+                                    progress.platform_fee.amount === '0'
+                                        ? formatRwf(progress.platform_fee)
+                                        : `− ${formatRwf(progress.platform_fee)}`
+                                }
                             />
                         </>
                     )}

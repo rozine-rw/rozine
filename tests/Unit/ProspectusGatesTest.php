@@ -97,7 +97,7 @@ it('balances use of funds plus the 2% platform fee against principal to the fran
     $lines = $inputs['use_of_funds'];
     $lines[1] = [...$lines[1], 'amount' => '2000001'];
     expect(prospectusGates([...$inputs, 'use_of_funds' => $lines], $facts)['P-G04'])
-        ->toMatchArray(['passed' => false, 'fix' => 'Use-of-funds lines must add up to RWF 11,760,000, the principal less the 2% platform fee.']);
+        ->toMatchArray(['passed' => false, 'fix' => 'Use-of-funds lines must add up to RWF 11,760,000, the principal less the platform fee.']);
     $odd = prospectusGates($inputs, [...$facts, 'principal' => '12000010'])['P-G04'];
     expect($odd)->toMatchArray(['passed' => false, 'fix' => 'Choose a principal whose 2% platform fee is a whole franc.']);
 });

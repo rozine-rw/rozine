@@ -255,9 +255,7 @@ describe('Prospectus reader', () => {
         expect(screen.getByRole('note')).toHaveTextContent(
             'Rugali Textiles issues this commercial paper. Investing carries risk, including loss of capital. Returns are not guaranteed, and Rozine does not guarantee repayment.',
         );
-        expect(
-            screen.getByText('Rozine platform fee (2%)'),
-        ).toBeInTheDocument();
+        expect(screen.getByText('Platform fee')).toBeInTheDocument();
         unmount();
 
         render(
@@ -277,9 +275,7 @@ describe('Prospectus reader', () => {
                 'Rozine platform fee (waived during the CMA sandbox)',
             ),
         ).toBeInTheDocument();
-        expect(
-            screen.queryByText('Rozine platform fee (2%)'),
-        ).not.toBeInTheDocument();
+        expect(screen.queryByText('Platform fee')).not.toBeInTheDocument();
     });
 
     it('marks a missing sealed report and leaves out an unknown customer share', () => {

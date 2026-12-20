@@ -1413,7 +1413,7 @@ const fr: Catalog = {
     'business.apply.raise.rate_info': 'Comment ce rendement est calculé',
     'business.apply.raise.rate_how': 'Comment votre taux est fixé',
     'business.apply.raise.rate_one_charge':
-        'Un seul coût forfaitaire sur ce que vous empruntez. La seule déduction est la commission de plateforme de 2 %, prélevée sur votre levée lors du versement — aucuns frais de dossier ni prélèvement en plus.',
+        'Les intérêts sont fixes pour toute la durée. Votre offre indique les éventuels frais de plateforme et le montant versé.',
     'business.apply.raise.rate_yours': 'Votre note interne',
     'business.apply.raise.rate_rated': 'Notée {band}',
     'business.apply.raise.rate_best': 'Meilleure note, 3 mois',
@@ -1497,8 +1497,7 @@ const fr: Catalog = {
     'business.apply.review.application_fee': 'Frais de demande',
     'business.apply.review.application_fee_when':
         "Unique, facturés à l'approbation.",
-    'business.apply.review.fee_note':
-        'Facturés une fois le billet de trésorerie approuvé, avant sa mise en ligne. Lors du versement de votre levée, une commission de plateforme de 2 % en est déduite ; vous remboursez la totalité du montant levé.',
+    'business.apply.review.application_fee_free': 'Aucun frais de dossier.',
     'business.apply.review.binding':
         "Votre signature engage légalement l'entreprise aux obligations divulguées. L'identifiant de la demande est attribué à la soumission.",
     'business.apply.approved.title': 'Votre demande est approuvée',
@@ -1524,7 +1523,10 @@ const fr: Catalog = {
     'business.apply.offer.interest': 'Intérêts que vous payez',
     'business.apply.offer.spread': 'Marge de Rozine',
     'business.apply.offer.spread_value': '{amount} ({points} points)',
-    'business.apply.offer.fee': 'Frais de plateforme de 2 %',
+    'business.apply.offer.waived': 'Commission de plateforme offerte',
+    'admin.disbursements.waived':
+        'Commission de plateforme offerte. L’entreprise reçoit {payout}.',
+    'business.apply.offer.fee': 'Frais de plateforme',
     'business.apply.offer.payout': 'Vous recevez',
     'business.apply.offer.total': 'Total à rembourser',
     'business.apply.offer.sized.requested':
@@ -4108,7 +4110,7 @@ const fr: Catalog = {
     'admin.review.split.interest': 'Intérêts payés par l’entreprise',
     'admin.review.split.investor_return': 'Rendement investisseur',
     'admin.review.split.spread': 'Marge de Rozine',
-    'admin.review.split.platform_fee': 'Frais de plateforme de 2 %',
+    'admin.review.split.platform_fee': 'Frais de plateforme',
     'admin.review.split.payout': 'L’entreprise reçoit',
     'admin.review.split.rate_value': '{amount} ({rate} % fixe)',
     'admin.review.split.spread_value': '{amount} ({points} points)',
@@ -4200,7 +4202,7 @@ const fr: Catalog = {
     'admin.disbursements.drawer_label': 'Décaissement {reference}',
     'admin.disbursements.amount': 'Montant',
     'admin.disbursements.platform_fee':
-        'Commission de plateforme de 2 % : {fee}, dont {share} pour le partenaire d’audit. L’entreprise reçoit {payout}.',
+        'Commission de plateforme de {fee}, dont {share} pour le partenaire d’audit. L’entreprise reçoit {payout}.',
     'admin.disbursements.destination': 'Destination',
     'admin.disbursements.due': 'Échéance',
     'admin.disbursements.rule_dual':
@@ -6137,7 +6139,7 @@ const fr: Catalog = {
     'auditor.profile.earnings.sources': 'Provenance',
     'auditor.profile.earnings.platform_fee': 'Part des frais de plateforme',
     'auditor.profile.earnings.platform_fee_rule':
-        '40 % des frais de plateforme de 2 % sur chaque levée que vous avez auditée, crédités au décaissement.',
+        'Votre part des frais de plateforme éventuels est créditée au versement de la levée que vous avez auditée.',
     'auditor.profile.earnings.earnings_fee': 'Part des frais sur les gains',
     'auditor.profile.earnings.earnings_fee_rule':
         '25 % des frais sur les gains à chaque versement mensuel aux investisseurs. Commence au premier versement.',
@@ -6149,7 +6151,7 @@ const fr: Catalog = {
     'auditor.profile.earnings.empty':
         "Rien de gagné ce mois-ci. Une ligne apparaît dès qu'une levée que vous avez auditée est décaissée.",
     'auditor.profile.earnings.basis':
-        'Levée {raise} · frais de plateforme de 2 % {fee} · vos 40 % {amount}',
+        'Levée {raise} · frais de plateforme {fee} · votre part {amount}',
     'auditor.profile.pending.payout_title': 'Aucun compte de versement',
     'auditor.profile.pending.payout_body':
         'Le compte bancaire sur lequel vos revenus sont versés apparaîtra ici.',
@@ -6900,7 +6902,7 @@ const fr: Catalog = {
     'investor.prospectus.purpose': 'Objet',
     'investor.prospectus.terms': 'Conditions et frais',
     'investor.prospectus.principal': 'Montant levé',
-    'investor.prospectus.fee': 'Frais de plateforme Rozine (2 %)',
+    'investor.prospectus.fee': 'Frais de plateforme',
     'investor.prospectus.fee_waived':
         'Frais de plateforme Rozine (supprimés pendant le bac à sable de la CMA)',
     'investor.prospectus.risk_line':
@@ -9786,7 +9788,7 @@ const fr: Catalog = {
     'business.campaign.disbursed':
         '{amount} ont été décaissés vers {destination}.',
     'business.campaign.raised_gross': 'Levé',
-    'business.campaign.platform_fee': 'Frais de plateforme (2 %)',
+    'business.campaign.platform_fee': 'Frais de plateforme',
     'business.campaign.disbursed_amount': 'Décaissé',
     'business.campaign.destination': 'Vers',
     'business.campaign.effective_at': 'Effectif',
@@ -12334,7 +12336,7 @@ const fr: Catalog = {
     'business.prospectus.facts.note':
         'Elles proviennent de votre offre acceptée et de vos relevés vérifiés. Vous ne pouvez pas les modifier ici.',
     'business.prospectus.facts.principal': 'Montant levé',
-    'business.prospectus.facts.fee': 'Frais de plateforme (2 %)',
+    'business.prospectus.facts.fee': 'Frais de plateforme',
     'business.prospectus.facts.net': 'À dépenser pour votre projet',
     'business.prospectus.facts.term': 'Durée',
     'business.prospectus.facts.instalment': 'Mensualité',

@@ -48,7 +48,9 @@ it('shows compliance the texts this release carries, publishes the consent relea
         ->assertSessionHasNoErrors()->assertInertiaFlash('toast.message', 'Published. Users are asked to accept the new version from now on.');
 
     $release = ConsentRelease::query()->orderByDesc('revision')->firstOrFail();
-    expect($release->actor_user_id)->toBe($staff->id)
+    expect(array_column($release->disclosures, 'text', 'key')['raise-platform-fee'])
+        ->toContain('If the fee is waived, you receive the full amount raised.')
+        ->and($release->actor_user_id)->toBe($staff->id)
         ->and($release->approval_reference)->toBe('app-control')
         ->and($release->reason)->toBe('Wording approved by both founders on 16 Dec 2026.')
         ->and($release->synthetic)->toBeFalse();

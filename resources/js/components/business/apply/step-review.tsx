@@ -2,7 +2,10 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { PendingReview } from '@/components/business/apply/pending-review';
 import { StepHeading } from '@/components/business/apply/step-heading';
-import { InstalmentSchedule } from '@/components/business/apply/step-raise';
+import {
+    InstalmentSchedule,
+    PayoutDisclosure,
+} from '@/components/business/apply/step-raise';
 import { FieldError } from '@/components/rozine/form';
 import { Icon } from '@/components/rozine/icon';
 import { useModalDialog } from '@/hooks/use-modal-dialog';
@@ -319,7 +322,7 @@ function OfferCard({
                         </span>
                     </div>
                     <p className="mt-[3px] text-right text-[10.5px] leading-normal text-rz-secondary">
-                        {t('business.apply.raise.fee_at_payout')}
+                        <PayoutDisclosure quote={quote} />
                     </p>
                 </div>
                 <div className="flex items-baseline justify-between gap-3">
@@ -717,16 +720,19 @@ export function StepReview({
                         {t('business.apply.review.application_fee')}
                         <br />
                         <span className="text-[11px] text-rz-secondary">
-                            {t('business.apply.review.application_fee_when')}
+                            {acceptance.fee_on_approval.amount === '0'
+                                ? t(
+                                      'business.apply.review.application_fee_free',
+                                  )
+                                : t(
+                                      'business.apply.review.application_fee_when',
+                                  )}
                         </span>
                     </span>
                     <span className="text-[17px] font-bold whitespace-nowrap text-rz-ink">
                         {formatRwf(acceptance.fee_on_approval)}
                     </span>
                 </div>
-                <p className="mt-[11px] border-t border-[#dbe7ff] pt-[11px] text-[11px] leading-[1.55] text-rz-secondary dark:border-rz-divider">
-                    {t('business.apply.review.fee_note')}
-                </p>
             </div>
             {agreementAvailable && (
                 <p className="mt-3 text-[11.5px] text-rz-secondary">

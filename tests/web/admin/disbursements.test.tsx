@@ -275,7 +275,7 @@ describe('Disbursement drawer', () => {
         expect(screen.queryByText(/to the business$/u)).not.toBeInTheDocument();
         expect(
             within(drawer()).getByText(
-                '2% platform fee RWF 540,000, of which RWF 216,000 to the Audit Partner. The Business receives RWF 17,460,000.',
+                'Platform fee RWF 540,000, of which RWF 216,000 to the Audit Partner. The Business receives RWF 17,460,000.',
             ),
         ).toBeInTheDocument();
     });
