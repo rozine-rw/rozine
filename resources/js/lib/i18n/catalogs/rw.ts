@@ -6113,7 +6113,7 @@ const rw: Catalog = {
     'auditor.profile.earnings.platform_fee':
         "Umugabane w'amafaranga ya platform",
     'auditor.profile.earnings.platform_fee_rule':
-        "40% by'amafaranga ya platform ya 2% kuri buri nkunga wagenzuye, ashyirwa kuri konti iyo yishyuwe.",
+        'Umugabane wawe ku mafaranga ya platifomu, iyo ahari, uwuhabwa igihe amafaranga y’umushinga wagenzuye atanzwe.',
     'auditor.profile.earnings.earnings_fee': "Umugabane w'amafaranga ku nyungu",
     'auditor.profile.earnings.earnings_fee_rule':
         "25% by'amafaranga ku nyungu kuri buri bwishyu bwa buri kwezi bw'abashoramari. Bitangirana n'ubwishyu bwa mbere.",
@@ -6125,7 +6125,7 @@ const rw: Catalog = {
     'auditor.profile.earnings.empty':
         'Nta cyo urinjiza uku kwezi. Umurongo ugaragara ako kanya inkunga wagenzuye yishyuwe.',
     'auditor.profile.earnings.basis':
-        'Inkunga {raise} · amafaranga ya platform ya 2% {fee} · 40% byawe {amount}',
+        'Amafaranga yakusanyijwe {raise} · amafaranga ya platifomu {fee} · umugabane wawe {amount}',
     'auditor.profile.pending.payout_title':
         'Nta konti yo kwishyurirwaho iracyahari',
     'auditor.profile.pending.payout_body':

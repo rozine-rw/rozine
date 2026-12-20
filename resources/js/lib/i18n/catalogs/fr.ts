@@ -6139,7 +6139,7 @@ const fr: Catalog = {
     'auditor.profile.earnings.sources': 'Provenance',
     'auditor.profile.earnings.platform_fee': 'Part des frais de plateforme',
     'auditor.profile.earnings.platform_fee_rule':
-        '40 % des frais de plateforme de 2 % sur chaque levée que vous avez auditée, crédités au décaissement.',
+        'Votre part des frais de plateforme éventuels est créditée au versement de la levée que vous avez auditée.',
     'auditor.profile.earnings.earnings_fee': 'Part des frais sur les gains',
     'auditor.profile.earnings.earnings_fee_rule':
         '25 % des frais sur les gains à chaque versement mensuel aux investisseurs. Commence au premier versement.',
@@ -6151,7 +6151,7 @@ const fr: Catalog = {
     'auditor.profile.earnings.empty':
         "Rien de gagné ce mois-ci. Une ligne apparaît dès qu'une levée que vous avez auditée est décaissée.",
     'auditor.profile.earnings.basis':
-        'Levée {raise} · frais de plateforme de 2 % {fee} · vos 40 % {amount}',
+        'Levée {raise} · frais de plateforme {fee} · votre part {amount}',
     'auditor.profile.pending.payout_title': 'Aucun compte de versement',
     'auditor.profile.pending.payout_body':
         'Le compte bancaire sur lequel vos revenus sont versés apparaîtra ici.',

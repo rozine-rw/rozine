@@ -5919,7 +5919,7 @@ const en = {
     'auditor.profile.earnings.sources': 'Where it came from',
     'auditor.profile.earnings.platform_fee': 'Platform fee share',
     'auditor.profile.earnings.platform_fee_rule':
-        '40% of the 2% platform fee on each raise you audited, credited when it is paid out.',
+        'Your share of any platform fee is credited when a raise you audited is paid out.',
     'auditor.profile.earnings.earnings_fee': 'Earnings fee share',
     'auditor.profile.earnings.earnings_fee_rule':
         '25% of the earnings fee on each monthly payout to investors. Starts with the first payout.',
@@ -5931,7 +5931,7 @@ const en = {
     'auditor.profile.earnings.empty':
         'Nothing earned yet this month. A line appears the moment a raise you audited is paid out.',
     'auditor.profile.earnings.basis':
-        'Raise {raise} · Platform fee {fee} · your 40% {amount}',
+        'Raise {raise} · platform fee {fee} · your share {amount}',
     'auditor.profile.pending.payout_title': 'No payout account yet',
     'auditor.profile.pending.payout_body':
         'The bank account your earnings are paid to will show here.',
