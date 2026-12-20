@@ -838,7 +838,15 @@ final class EloquentAuditAssignmentStore implements AuditAssignmentStore
             $tried = AuditAssignment::query()->findOrFail($assignmentId)->state['tried'];
             $available = array_values(array_filter($covering, fn (array $candidate): bool => ! in_array($candidate['id'], $tried, true)));
 
-            return $context['current'] && $this->dispatch->select($available, $now) !== null ? null : 'AUDIT_NO_ELIGIBLE_PARTNER';
+            if (! $context['current']) {
+                return 'AUDIT_NO_ELIGIBLE_PARTNER';
+            }
+            if ($this->dispatch->select($available, $now) !== null) {
+                return null;
+            }
+
+            return $this->dispatch->select(array_values($covering), $now) === null
+                ? 'AUDIT_NO_ELIGIBLE_PARTNER' : 'AUDIT_ALL_ELIGIBLE_OFFERED';
         });
     }
 

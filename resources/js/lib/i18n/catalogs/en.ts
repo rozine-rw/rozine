@@ -4691,6 +4691,8 @@ const en = {
     'admin.parties.audit.status.overdue': 'Overdue',
     'admin.parties.audit.overdue':
         'The 24-hour deadline passed on {date} without a sealed report. A Flash audit must be completed within 24 hours, so this one is in breach. It is listed in Open exceptions for Audit Operations to follow up.',
+    'admin.parties.audit.reason.AUDIT_ALL_ELIGIBLE_OFFERED':
+        'All currently eligible partners have already received this audit ({attempts} of 3 attempts used). Redispatch requires a different eligible partner. If a replacement is needed, withdraw this audit and request a new one. Closing blocks future audits.',
     'admin.parties.audit.reason.AUDIT_NO_ELIGIBLE_PARTNER':
         'Audit Partners accept this business’s district, but none can take this audit now. Each partner below says why. Dispatch attempts used: {attempts} of 3. Redispatch it once one can.',
     'admin.parties.audit.reason.AUDIT_DISPATCH_EXHAUSTED':
