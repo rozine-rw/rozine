@@ -32,7 +32,11 @@ export function CosignStatus({
     const published = (publishedAt: string): string => {
         switch (cosign.published_reason) {
             case 'auto_approved':
-                return t('business.audit_cosign.published_auto');
+                return t(
+                    cosign.simulated_early_publication
+                        ? 'auditor.sealed.cosign.published'
+                        : 'business.audit_cosign.published_auto',
+                );
             case 'staff_resolved':
                 return t('business.audit_cosign.published_staff', {
                     date: formatDate(publishedAt, locale),

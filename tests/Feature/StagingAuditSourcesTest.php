@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Application\Auditor\Contracts\AuditSourceFactsStore;
 use App\Application\Auditor\GetAuditProcedureSources;
 use App\Application\Auditor\GetAuditSourceFacts;
+use App\Application\Auditor\GetBusinessAuditReport;
 use App\Application\Auditor\ReviewAuditPublication;
 use App\Application\Auditor\WithAcceptedAuditAssignment;
 use App\Application\Business\Contracts\BusinessDirectoryStore;
@@ -218,6 +219,10 @@ it('ends a simulated Business\'s review window at once so its sealed report publ
     expect(app(ReviewAuditPublication::class)->advanceDue(100)['published'])->toBe(1)
         ->and($publication->refresh()->status)->toBe('published')
         ->and($publication->published_reason)->toBe('auto_approved');
+    $page = app(GetBusinessAuditReport::class)->handle($fixture['audit']['authority']['users'][0]->id, 1, $fixture['audit']['business'], $fixture['report']->id);
+    expect($page['cosign'])->toMatchArray(['state' => 'published', 'simulated_early_publication' => true, 'signed_count' => 0])
+        ->and($page['can_dispute'])->toBeFalse()
+        ->and($page['can_cosign'])->toBeFalse();
 });
 
 it('dates a simulated review\'s re-verification when its report was sealed, not at the window end it records (QA #673)', function (): void {

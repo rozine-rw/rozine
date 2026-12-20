@@ -350,6 +350,21 @@ describe('Auditor sealed report — publication under N6', () => {
         expect(cosignRow()).toHaveTextContent('Business co-signatureWaiting');
     });
 
+    it('shows immediate staging publication without dating it in the future', () => {
+        const page = props(autoApprovedFixture);
+        const stage = stageOf(page);
+        stage.cosign.state = 'published';
+        stage.cosign.simulated_early_publication = true;
+        render(<AuditorAudit {...page} />);
+        expect(sheet()).toHaveTextContent(
+            'This test report was published immediately.',
+        );
+        expect(sheet()).not.toHaveTextContent(
+            /after the 24-hour window|Waiting/u,
+        );
+        expect(within(sheet()).getByText('Not co-signed')).toBeInTheDocument();
+    });
+
     it('says a report published automatically after the 24-hour window was never co-signed', () => {
         const page = props(autoApprovedFixture);
 

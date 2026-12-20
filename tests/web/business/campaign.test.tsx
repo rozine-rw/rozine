@@ -185,6 +185,9 @@ describe('A raising campaign', () => {
         const view = within(campaignSheet());
 
         expect(view.getByText('Raising · live')).toBeInTheDocument();
+        expect(
+            view.getByRole('region', { name: 'Application progress' }),
+        ).toHaveTextContent('New commitments are paused');
         expect(view.getByRole('alert')).toHaveTextContent(
             "Restricted since 24 Sept 2026. New commitments are paused while the restriction lasts; what's already committed stays.",
         );
@@ -247,6 +250,9 @@ describe('A raise that is no longer simply live', () => {
         const sheet = campaignSheet();
         const view = within(sheet);
 
+        expect(
+            view.getByRole('region', { name: 'Application progress' }),
+        ).toHaveTextContent('cooling-off periods');
         expect(view.getByText('Fully committed')).toBeInTheDocument();
         expect(
             view.getByText('Fully committed · awaiting settlement'),

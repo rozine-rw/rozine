@@ -56,7 +56,9 @@ it('publishes exactly at the due instant without fabricating a signature and ret
         ->and($store->advanceDue()['published'])->toBe(1)->and($store->advanceDue()['published'])->toBe(0);
     $page = app(GetBusinessAuditReport::class)->handle($fixture['audit']['authority']['users'][0]->id, 1, $fixture['audit']['business'], $fixture['report']->id);
     expect($page['cosign']['published_reason'])->toBe('auto_approved')->and($page['cosign']['signed_count'])->toBe(0)
-        ->and($page['cosign']['state'])->toBe('pending')->and($publication->refresh()->due_at->eq($due))->toBeTrue()
+        ->and($page['cosign']['state'])->toBe('published')
+        ->and($page['cosign']['simulated_early_publication'])->toBeFalse()
+        ->and($store->forAuditor($fixture['report']->id)['cosign']['state'])->toBe('published')->and($publication->refresh()->due_at->eq($due))->toBeTrue()
         ->and($store->forAuditor($fixture['report']->id)['cosign']['signed_at'])->toBeNull();
     DB::statement('SET CONSTRAINTS ALL IMMEDIATE');
 });

@@ -1378,13 +1378,19 @@ export type ReturnedStage = {
     amended_by: { report_id: string; link: RouteLink } | null;
 };
 
-export type CosignState = 'pending' | 'signed' | 'declined' | 'overdue';
+export type CosignState =
+    | 'published'
+    | 'pending'
+    | 'signed'
+    | 'declined'
+    | 'overdue';
 
 export type SealedStage = SealedRecord & {
     step: 'sealed';
     cosign: {
         party: string;
         state: CosignState;
+        simulated_early_publication?: boolean;
         /**
          * A monthly report and its co-signature are due by the 7th; the server sets the date.
          * Null for a Flash Audit, which has no monthly deadline: no date is shown.

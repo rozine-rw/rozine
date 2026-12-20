@@ -795,8 +795,21 @@ export type TimelineStage = {
     state: 'done' | 'current' | 'pending';
 };
 
-/** A submitted application. Submitting does not issue a note, so `note_id` stays null until one exists. */
+export type ApplicationStage =
+    | 'paused'
+    | 'audit'
+    | 'checks'
+    | 'staff'
+    | 'map'
+    | 'signatory'
+    | 'publish'
+    | 'scheduled'
+    | BusinessCampaignLifecycle;
+
+/** A submission does not issue a note. */
 export type ApplicationSubmission = {
+    /** Current authorized web read only. A retained submit receipt has no live status. */
+    lifecycle?: { stage: ApplicationStage; link: RouteLink };
     application_id: string;
     /** Absent on retained submissions made before C3 exposure reservation. */
     exposure_reservation_id?: string;
@@ -1998,6 +2011,7 @@ export type ScheduledRaise = {
 };
 
 export type C3BusinessPublishProps = {
+    stage?: ApplicationStage | null;
     contract_version: 'business-campaign-v1';
     identity_context_revision: number;
     server_time: string;

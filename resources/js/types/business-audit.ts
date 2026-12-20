@@ -54,12 +54,14 @@ export type AuditCosigner = {
 };
 
 export type AuditCosignState =
+    | 'published'
     | 'pending'
     | 'partly_signed'
     | 'signed'
     | 'unavailable';
 
 export type AuditCosign = {
+    simulated_early_publication?: boolean;
     /** The mutable co-sign aggregate's revision: the `expected_revision` a co-signature sends. */
     revision: number;
     state: AuditCosignState;

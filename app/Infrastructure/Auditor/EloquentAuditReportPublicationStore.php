@@ -286,7 +286,7 @@ final class EloquentAuditReportPublicationStore implements AuditReportPublicatio
             'signature_ref' => $seal->id, 'report_id' => $reportId, 'key_id' => $seal->audit_signing_key_id,
             'seal_status' => $this->validSeal($seal) ? 'valid' : 'unavailable',
             'dispute' => $this->reviewData($publication), 'can_dispute_uphold' => $this->monthly($publication) && $publication->status === 'disputed',
-            'cosign' => [...$this->reviewFacts($publication), 'party' => $seal->payload['business']['profile']['name'], 'state' => $publication->status === 'published' ? ($this->monthly($publication) && $publication->published_reason !== 'signed' ? 'pending' : 'signed') : ($publication->status === 'pending' && $due !== null && $due < now('UTC')->format('Y-m-d\TH:i:s\Z') ? 'overdue' : 'pending'),
+            'cosign' => [...$this->reviewFacts($publication), 'party' => $seal->payload['business']['profile']['name'], 'state' => $publication->status === 'published' ? $this->publishedState($publication) : ($publication->status === 'pending' && $due !== null && $due < now('UTC')->format('Y-m-d\TH:i:s\Z') ? 'overdue' : 'pending'),
                 'due_on' => $due, 'signed_at' => $this->monthly($publication) && $publication->published_reason !== 'signed' ? null : $publication->published_at?->toIso8601String()],
             'published_at' => $publication->published_at?->toIso8601String(), 'sources' => $seal->payload['sources']];
     }
@@ -482,7 +482,7 @@ final class EloquentAuditReportPublicationStore implements AuditReportPublicatio
                 'seal' => ['status' => $valid ? 'valid' : 'unavailable', 'signed_at' => $seal->payload['sealed_at']], 'published_at' => $publication->published_at?->toIso8601String()],
             'cosign' => [...$this->reviewFacts($publication), 'revision' => $publication->revision,
                 'state' => $this->monthly($publication) && in_array($publication->status, ['disputed', 'escalated', 'amended'], true) ? 'unavailable'
-                    : ($publication->status === 'published' ? ($this->monthly($publication) && $publication->published_reason !== 'signed' ? 'pending' : 'signed') : (! $available ? 'unavailable' : ($signatures->isEmpty() ? 'pending' : 'partly_signed'))),
+                    : ($publication->status === 'published' ? $this->publishedState($publication) : (! $available ? 'unavailable' : ($signatures->isEmpty() ? 'pending' : 'partly_signed'))),
                 'mandate_version' => $publication->mandate_version, 'required_signatures' => $this->monthly($publication) ? 1 : count($signers), 'signed_count' => $signatures->count(), 'signers' => $signers,
                 'your_note' => $own?->payload['note'] ?? '', 'due_at' => $due, 'overdue' => ! $this->monthly($publication) && $publication->status === 'pending' && $due !== null && $due < now('UTC')->format('Y-m-d\TH:i:s\Z')],
             'can_cosign' => $canSign, 'can_dispute' => $this->monthly($publication) && $valid
@@ -492,6 +492,12 @@ final class EloquentAuditReportPublicationStore implements AuditReportPublicatio
                 && $this->reviewPolicy->isOpen($publication->status, $due, now()->toDateTimeImmutable())
                 && in_array($partyId, $business['mandate']['required_signatories'], true)
                 && in_array('report.cosign', $person['permissions'] ?? [], true)];
+    }
+
+    /** An automatic or staff publication ends review without adding a business signature. */
+    private function publishedState(AuditReportPublication $publication): string
+    {
+        return $this->monthly($publication) && $publication->published_reason !== 'signed' ? 'published' : 'signed';
     }
 
     private function monthly(AuditReportPublication $publication): bool
@@ -526,7 +532,9 @@ final class EloquentAuditReportPublicationStore implements AuditReportPublicatio
     /** @return array<string, mixed> */
     private function reviewFacts(AuditReportPublication $publication): array
     {
-        return ['policy_version' => $publication->policy_version,
+        return ['simulated_early_publication' => $publication->published_reason === 'auto_approved'
+            && $publication->published_at?->isFuture() && $this->simulation->covers($publication->business_id),
+            'policy_version' => $publication->policy_version,
             'delivered_at' => $publication->delivered_at?->toIso8601String(), 'published_reason' => $publication->published_reason,
             'dispute' => $this->reviewData($publication)];
     }

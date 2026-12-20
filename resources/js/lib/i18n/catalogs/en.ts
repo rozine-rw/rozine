@@ -1503,6 +1503,54 @@ const en = {
         'Capped at 1.5 times the last commercial paper you repaid in full (you asked for {requested}).',
     'business.apply.offer.sized.PRINCIPAL_MAX_CAPPED':
         'Capped at the RWF 100M maximum per commercial paper (you asked for {requested}).',
+    'auditor.sealed.cosign.published': 'Published',
+    'business.audit_cosign.simulated_title':
+        'Audit report published automatically',
+    'business.audit_cosign.simulated':
+        'This test report was published immediately. The recorded time marks the end of the simulated review window. No signature is required.',
+    'business.tracker.details': 'View publication requirements',
+    'business.tracker.step.review': 'Review',
+    'business.tracker.step.listing': 'Publication',
+    'business.tracker.step.funding': 'Raising',
+    'business.tracker.step.settlement': 'Settlement',
+    'business.tracker.step.disbursement': 'Disbursement',
+    'business.tracker.step.repayment': 'Repayment',
+    'business.tracker.next.audit':
+        'Rozine needs a current audit report before staff can approve this application.',
+    'business.tracker.next.checks':
+        'A review check needs attention. Open the publication requirements to see what needs to change.',
+    'business.tracker.next.staff':
+        'The release checks passed. Rozine staff must now approve the application.',
+    'business.tracker.next.map':
+        'Your business must choose its map visibility before publishing.',
+    'business.tracker.next.signatory':
+        'An authorised signatory for your business must publish the raise.',
+    'business.tracker.next.publish':
+        'Staff approved the application. You can now publish the raise for investors.',
+    'business.tracker.next.scheduled':
+        'Rozine has queued the raise. Check the opening schedule before taking further action.',
+    'business.tracker.next.paused':
+        'New commitments are paused. Check the restriction on this raise.',
+    'business.tracker.next.live':
+        'Investors can commit funds. Check the raise to follow the amount still needed.',
+    'business.tracker.next.reserved':
+        'Investors have reserved all available units. They still need to confirm their orders.',
+    'business.tracker.next.waiting':
+        'No units are available. Rozine is checking the outstanding orders.',
+    'business.tracker.next.closing':
+        'The funding period ended. Rozine is checking the final commitments.',
+    'business.tracker.next.committed':
+        'Investors committed the full amount. Rozine must wait for all cooling-off periods to end and verify settlement before disbursement.',
+    'business.tracker.next.funded':
+        'Funding is locked. Rozine must complete the disbursement checks.',
+    'business.tracker.next.sending':
+        'Rozine is waiting for confirmation of the transfer to your business.',
+    'business.tracker.next.issued':
+        'Your business received the funds. Follow the repayment schedule for this paper.',
+    'business.tracker.next.repaid':
+        'Your business has repaid this paper in full. Investor payments are recorded separately.',
+    'business.tracker.next.closed':
+        'This raise closed without disbursement. Open the raise for the closing details.',
     'business.apply.submitted.timeline': 'Application progress',
     'business.apply.submitted.stage.submitted': 'Submitted',
     'business.apply.submitted.stage.under_review': 'Under review',
