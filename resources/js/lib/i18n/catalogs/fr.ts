@@ -1526,7 +1526,7 @@ const fr: Catalog = {
     'business.apply.offer.waived': 'Commission de plateforme offerte',
     'admin.disbursements.waived':
         'Commission de plateforme offerte. L’entreprise reçoit {payout}.',
-    'business.apply.offer.fee': 'Frais de plateforme de 2 %',
+    'business.apply.offer.fee': 'Frais de plateforme',
     'business.apply.offer.payout': 'Vous recevez',
     'business.apply.offer.total': 'Total à rembourser',
     'business.apply.offer.sized.requested':
@@ -4110,7 +4110,7 @@ const fr: Catalog = {
     'admin.review.split.interest': 'Intérêts payés par l’entreprise',
     'admin.review.split.investor_return': 'Rendement investisseur',
     'admin.review.split.spread': 'Marge de Rozine',
-    'admin.review.split.platform_fee': 'Frais de plateforme de 2 %',
+    'admin.review.split.platform_fee': 'Frais de plateforme',
     'admin.review.split.payout': 'L’entreprise reçoit',
     'admin.review.split.rate_value': '{amount} ({rate} % fixe)',
     'admin.review.split.spread_value': '{amount} ({points} points)',
@@ -4202,7 +4202,7 @@ const fr: Catalog = {
     'admin.disbursements.drawer_label': 'Décaissement {reference}',
     'admin.disbursements.amount': 'Montant',
     'admin.disbursements.platform_fee':
-        'Commission de plateforme de 2 % : {fee}, dont {share} pour le partenaire d’audit. L’entreprise reçoit {payout}.',
+        'Commission de plateforme de {fee}, dont {share} pour le partenaire d’audit. L’entreprise reçoit {payout}.',
     'admin.disbursements.destination': 'Destination',
     'admin.disbursements.due': 'Échéance',
     'admin.disbursements.rule_dual':
@@ -6900,7 +6900,7 @@ const fr: Catalog = {
     'investor.prospectus.purpose': 'Objet',
     'investor.prospectus.terms': 'Conditions et frais',
     'investor.prospectus.principal': 'Montant levé',
-    'investor.prospectus.fee': 'Frais de plateforme Rozine (2 %)',
+    'investor.prospectus.fee': 'Frais de plateforme',
     'investor.prospectus.fee_waived':
         'Frais de plateforme Rozine (supprimés pendant le bac à sable de la CMA)',
     'investor.prospectus.risk_line':
@@ -9786,7 +9786,7 @@ const fr: Catalog = {
     'business.campaign.disbursed':
         '{amount} ont été décaissés vers {destination}.',
     'business.campaign.raised_gross': 'Levé',
-    'business.campaign.platform_fee': 'Frais de plateforme (2 %)',
+    'business.campaign.platform_fee': 'Frais de plateforme',
     'business.campaign.disbursed_amount': 'Décaissé',
     'business.campaign.destination': 'Vers',
     'business.campaign.effective_at': 'Effectif',
@@ -12334,7 +12334,7 @@ const fr: Catalog = {
     'business.prospectus.facts.note':
         'Elles proviennent de votre offre acceptée et de vos relevés vérifiés. Vous ne pouvez pas les modifier ici.',
     'business.prospectus.facts.principal': 'Montant levé',
-    'business.prospectus.facts.fee': 'Frais de plateforme (2 %)',
+    'business.prospectus.facts.fee': 'Frais de plateforme',
     'business.prospectus.facts.net': 'À dépenser pour votre projet',
     'business.prospectus.facts.term': 'Durée',
     'business.prospectus.facts.instalment': 'Mensualité',

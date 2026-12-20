@@ -384,7 +384,7 @@ describe('Underwriting review', () => {
             /RWF\s?375,000 \(12\.5% flat\)/,
         );
         expect(value('Rozine’s spread')).toMatch(/RWF\s?60,000 \(2 points\)/);
-        expect(value('2% platform fee')).toMatch(/RWF\s?60,000/);
+        expect(value('Platform fee')).toMatch(/RWF\s?60,000/);
         expect(value('Business receives')).toMatch(/RWF\s?2,940,000/);
     });
 

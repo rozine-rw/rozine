@@ -1482,7 +1482,7 @@ const en = {
     'business.apply.offer.waived': 'Platform fee (waived)',
     'admin.disbursements.waived':
         'Platform fee waived. The business receives {payout}.',
-    'business.apply.offer.fee': '2% platform fee',
+    'business.apply.offer.fee': 'Platform fee',
     'business.apply.offer.payout': 'You receive',
     'business.apply.offer.total': 'Total to repay',
     'business.apply.offer.sized.requested':
@@ -3939,7 +3939,7 @@ const en = {
     'admin.review.split.interest': 'Interest the business pays',
     'admin.review.split.investor_return': 'Investor return',
     'admin.review.split.spread': 'Rozine’s spread',
-    'admin.review.split.platform_fee': '2% platform fee',
+    'admin.review.split.platform_fee': 'Platform fee',
     'admin.review.split.payout': 'Business receives',
     'admin.review.split.rate_value': '{amount} ({rate}% flat)',
     'admin.review.split.spread_value': '{amount} ({points} points)',
@@ -4029,7 +4029,7 @@ const en = {
     'admin.disbursements.drawer_label': 'Disbursement {reference}',
     'admin.disbursements.amount': 'Amount',
     'admin.disbursements.platform_fee':
-        '2% platform fee {fee}, of which {share} to the Audit Partner. The Business receives {payout}.',
+        'Platform fee {fee}, of which {share} to the Audit Partner. The Business receives {payout}.',
     'admin.disbursements.destination': 'Destination',
     'admin.disbursements.due': 'Due',
     'admin.disbursements.rule_dual':
@@ -5929,7 +5929,7 @@ const en = {
     'auditor.profile.earnings.empty':
         'Nothing earned yet this month. A line appears the moment a raise you audited is paid out.',
     'auditor.profile.earnings.basis':
-        'Raise {raise} · 2% platform fee {fee} · your 40% {amount}',
+        'Raise {raise} · Platform fee {fee} · your 40% {amount}',
     'auditor.profile.pending.payout_title': 'No payout account yet',
     'auditor.profile.pending.payout_body':
         'The bank account your earnings are paid to will show here.',
@@ -6663,7 +6663,7 @@ const en = {
     'investor.prospectus.purpose': 'Purpose',
     'investor.prospectus.terms': 'Terms and fees',
     'investor.prospectus.principal': 'Amount raised',
-    'investor.prospectus.fee': 'Rozine platform fee (2%)',
+    'investor.prospectus.fee': 'Platform fee',
     'investor.prospectus.fee_waived':
         'Rozine platform fee (waived during the CMA sandbox)',
     'investor.prospectus.risk_line':
@@ -9402,7 +9402,7 @@ const en = {
         "The payment's outcome hasn't been confirmed yet. Nothing is final until it is; we'll show it here once it's confirmed.",
     'business.campaign.disbursed': '{amount} was disbursed to {destination}.',
     'business.campaign.raised_gross': 'Raised',
-    'business.campaign.platform_fee': 'Platform fee (2%)',
+    'business.campaign.platform_fee': 'Platform fee',
     'business.campaign.disbursed_amount': 'Disbursed',
     'business.campaign.destination': 'To',
     'business.campaign.effective_at': 'Effective',
@@ -11918,7 +11918,7 @@ const en = {
     'business.prospectus.facts.note':
         'These come from your accepted offer and verified statements. You can’t edit them here.',
     'business.prospectus.facts.principal': 'Amount raised',
-    'business.prospectus.facts.fee': 'Platform fee (2%)',
+    'business.prospectus.facts.fee': 'Platform fee',
     'business.prospectus.facts.net': 'To spend on your plan',
     'business.prospectus.facts.term': 'Term',
     'business.prospectus.facts.instalment': 'Monthly instalment',

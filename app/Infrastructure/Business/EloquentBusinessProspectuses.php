@@ -252,6 +252,7 @@ final class EloquentBusinessProspectuses implements BusinessProspectuses
             $sealedAt = $sealed === [] ? null : CarbonImmutable::parse(max(array_map(fn (string $at): string => CarbonImmutable::parse($at)->utc()->toIso8601String(), $sealed)));
 
             return ['principal' => (string) $input['principal'], 'term_months' => (int) $input['quote']['term_months'],
+                'quoted_fee' => $input['quote']['platform_fee']['amount'] ?? null,
                 'instalment' => (string) ($input['quote']['schedule'][0]['amount']['amount'] ?? '0'),
                 'verified_monthly_revenue' => $months < 1 ? '0' : (string) BigInteger::of($revenue)->dividedBy($months, RoundingMode::HalfUp),
                 'latest_sealed_report_at' => $sealedAt?->toIso8601String(),

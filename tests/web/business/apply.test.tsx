@@ -3160,7 +3160,7 @@ describe('Apply — submitted', () => {
             'Investor returnRWF 375,000 (12.5% flat)',
         );
         expect(offer).toHaveTextContent('Rozine’s spreadRWF 60,000 (2 points)');
-        expect(offer).toHaveTextContent('2% platform feeRWF 60,000');
+        expect(offer).toHaveTextContent('Platform feeRWF 60,000');
         expect(offer).toHaveTextContent('You receiveRWF 2,940,000');
         expect(offer).not.toHaveTextContent('Investor returnRWF 435,000');
     });
