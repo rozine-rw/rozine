@@ -4886,6 +4886,8 @@ const fr: Catalog = {
     'admin.parties.audit.status.overdue': 'En retard',
     'admin.parties.audit.overdue':
         'Le délai de 24 heures a expiré le {date} sans rapport scellé. Un audit éclair doit être terminé en 24 heures : celui-ci est donc en infraction. Il figure dans les exceptions ouvertes pour suivi par les Opérations d’audit.',
+    'admin.parties.audit.reason.AUDIT_ALL_ELIGIBLE_OFFERED':
+        'Tous les partenaires actuellement admissibles ont déjà reçu cet audit ({attempts} tentatives sur 3). Une nouvelle attribution exige un autre partenaire admissible. Pour remplacer cet audit, retirez-le et demandez-en un nouveau. La clôture empêche tout audit ultérieur.',
     'admin.parties.audit.reason.AUDIT_NO_ELIGIBLE_PARTNER':
         'Des partenaires d’audit acceptent le district de cette entreprise, mais aucun ne peut prendre cet audit maintenant. Chaque partenaire ci-dessous indique pourquoi. Tentatives d’affectation utilisées : {attempts} sur 3. Réaffectez-le dès que l’un d’eux le peut.',
     'admin.parties.audit.reason.AUDIT_DISPATCH_EXHAUSTED':
