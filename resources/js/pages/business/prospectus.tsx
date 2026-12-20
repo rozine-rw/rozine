@@ -345,7 +345,11 @@ export default function BusinessProspectus({
                                 value={formatRwf(rwf(facts.principal))}
                             />
                             <Fact
-                                label={t('business.prospectus.facts.fee')}
+                                label={
+                                    facts.platform_fee === '0'
+                                        ? t('business.apply.offer.waived')
+                                        : t('business.prospectus.facts.fee')
+                                }
                                 value={formatRwf(rwf(facts.platform_fee))}
                             />
                             <Fact

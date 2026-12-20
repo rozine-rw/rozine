@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * The Listing Builder page: the prospectus inputs, the facts the Business cannot edit with the 2%
+ * The Listing Builder page: the prospectus inputs, the facts the Business cannot edit with the quoted
  * platform fee worked out, every gate with its fix, and the save and sign actions the actor may use.
  *
  * @phpstan-import-type Prospectus from \App\Application\Business\Contracts\BusinessProspectuses
@@ -26,7 +26,11 @@ class BusinessProspectusResource extends JsonResource
         $route = ['business' => $page['business_id'], 'application' => $page['application_id']];
         $home = ['url' => route('business.show', ['business' => $page['business_id']], false), 'method' => 'get'];
         $facts = $page['facts'];
-        $fee = $facts === null ? null : (string) intdiv((int) $facts['principal'] * ($page['platform_fee_bps'] ?? self::PLATFORM_FEE_BPS), 10000);
+        $fee = $facts === null ? null : $facts['quoted_fee'] ?? (string) intdiv((int) $facts['principal'] * ($page['platform_fee_bps'] ?? self::PLATFORM_FEE_BPS), 10000);
+
+        if ($facts !== null) {
+            unset($facts['quoted_fee']);
+        }
 
         return ['contract_version' => 'business-prospectus-v1', 'server_time' => now()->toIso8601String(), 'sections' => $page['sections'],
             'shell_links' => ['home' => $home, 'launcher' => ['url' => route('dashboard', [], false), 'method' => 'get'], ...BusinessHomeResource::tabs($request, $page['business_id'])],

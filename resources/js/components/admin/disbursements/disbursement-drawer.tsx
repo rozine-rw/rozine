@@ -171,18 +171,24 @@ export function DisbursementDrawer({
                         </dd>
                         {disbursement.platform_fee && (
                             <dd className={cn('mt-[3px] text-[11px]', EXPLAIN)}>
-                                {t('admin.disbursements.platform_fee', {
-                                    fee: formatRwf(
-                                        disbursement.platform_fee.fee,
-                                    ),
-                                    share: formatRwf(
-                                        disbursement.platform_fee
-                                            .audit_partner_share,
-                                    ),
-                                    payout: formatRwf(
-                                        disbursement.platform_fee.payout,
-                                    ),
-                                })}
+                                {disbursement.platform_fee.fee.amount === '0'
+                                    ? t('admin.disbursements.waived', {
+                                          payout: formatRwf(
+                                              disbursement.platform_fee.payout,
+                                          ),
+                                      })
+                                    : t('admin.disbursements.platform_fee', {
+                                          fee: formatRwf(
+                                              disbursement.platform_fee.fee,
+                                          ),
+                                          share: formatRwf(
+                                              disbursement.platform_fee
+                                                  .audit_partner_share,
+                                          ),
+                                          payout: formatRwf(
+                                              disbursement.platform_fee.payout,
+                                          ),
+                                      })}
                             </dd>
                         )}
                     </div>

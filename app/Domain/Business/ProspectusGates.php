@@ -20,7 +20,7 @@ use DateTimeImmutable;
  * @phpstan-type Inputs array{purpose: string, use_of_funds: array<int, UseOfFundsLine>, forecast: array<int, ForecastMonth>, assumptions: string, downside: string,
  *     profiles: array<int, Profile>, largest_customer_share_percent: int|null, risks: array<int, Risk>}
  * @phpstan-type Person array{name: string, role: string}
- * @phpstan-type Facts array{principal: string, term_months: int, instalment: string, verified_monthly_revenue: string, latest_sealed_report_at: string|null,
+ * @phpstan-type Facts array{principal: string, quoted_fee?: string|null, term_months: int, instalment: string, verified_monthly_revenue: string, latest_sealed_report_at: string|null,
  *     registered_names: list<string>, required_people: list<Person>, evidence: array<string, string>, signed: bool}
  * @phpstan-type Gate array{id: string, section: string, passed: bool, fix: string|null}
  */
@@ -166,14 +166,15 @@ final class ProspectusGates
     private function fundsBalance(array $inputs, array $facts): array
     {
         $principal = BigInteger::of($facts['principal']);
-        $fee = BigRational::of(self::PLATFORM_FEE)->multipliedBy($principal);
+        $fee = isset($facts['quoted_fee']) ? BigRational::of($facts['quoted_fee']) : BigRational::of(self::PLATFORM_FEE)->multipliedBy($principal);
+        $basis = $fee->isZero() ? 'the full principal' : 'the principal less the platform fee';
         $lines = array_reduce($inputs['use_of_funds'], fn (BigInteger $sum, array $line): BigInteger => $sum->plus(self::amount($line['amount'])), BigInteger::zero());
         $balanced = $fee->plus($lines)->isEqualTo($principal);
         $expected = $fee->getNumerator()->mod($fee->getDenominator())->isZero() ? $principal->minus($fee->toBigInteger()) : null;
 
         return $this->gate('P-G04', 'purpose', $balanced, $balanced ? null : ($expected === null
             ? 'Choose a principal whose 2% platform fee is a whole franc.'
-            : 'Use-of-funds lines must add up to RWF '.number_format($expected->toInt()).', the principal less the 2% platform fee.'));
+            : 'Use-of-funds lines must add up to RWF '.number_format($expected->toInt()).', '.$basis.'.'));
     }
 
     /**

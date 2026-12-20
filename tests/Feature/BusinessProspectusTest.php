@@ -79,7 +79,7 @@ it('prefills the people to introduce and saves each draft as an immutable versio
         ->and($blank['documents'])->toBe([])
         ->and($blank['evaluation']['may_sign'])->toBeFalse()
         ->and(collect($blank['evaluation']['gates'])->firstWhere('id', 'P-G04')['fix'])
-        ->toBe('Use-of-funds lines must add up to RWF 10,584,000, the principal less the 2% platform fee.');
+        ->toBe('Use-of-funds lines must add up to RWF 10,584,000, the principal less the platform fee.');
 
     $first = ($this->save)($fixture, 0, ['purpose' => 'A first thought.', 'profiles' => $blank['inputs']['profiles']]);
     expect($first['status'])->toBe('completed')->and($first['data'])->toEqual(['application_id' => $fixture['application']->id, 'version' => 1]);
@@ -212,6 +212,22 @@ it('tells staff why the gates cannot be judged, and shows none before an applica
     expect(app(GetStaffBusinessMonitors::class)->handle($staff->id, $unsealed['audit']['business'], [])['prospectus'])
         ->toMatchArray(['unavailable' => 'REPORT_NOT_CURRENT', 'gates' => null, 'version' => 0, 'signed' => false]);
     expect(app(BusinessProspectuses::class)->staffGates((string) Str::ulid()))->toBeNull();
+});
+
+it('balances the full principal and displays the full payout when the quoted fee is waived', function (): void {
+    $this->withoutVite();
+    $fixture = ($this->accepted)();
+    config(['app.cma_held_features_on' => false]);
+    $route = ['business' => $fixture['audit']['business'], 'application' => $fixture['application']->id];
+    $this->actingAs($fixture['audit']['authority']['users'][0])->get(route('business.applications.prospectus.show', $route))->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page->where('facts.platform_fee', '0')->where('facts.net_of_fee', '10800000'));
+    $blank = ($this->read)($fixture);
+    expect(collect($blank['evaluation']['gates'])->firstWhere('id', 'P-G04')['fix'])
+        ->toBe('Use-of-funds lines must add up to RWF 10,800,000, the full principal.');
+    $input = ($this->complete)($blank['inputs']['profiles'][0]['name']);
+    $input['use_of_funds'][0]['amount'] = '8800000';
+    ($this->save)($fixture, 0, $input);
+    expect(collect(($this->read)($fixture)['evaluation']['gates'])->firstWhere('id', 'P-G04')['passed'])->toBeTrue();
 });
 
 it('serves the Listing Builder and answers its saves and signature over the web', function (): void {

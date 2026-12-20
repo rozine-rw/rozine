@@ -263,7 +263,7 @@ interface AuditAssignmentStore
      * district, or the partners there cannot take it (availability, capacity, weekly limit,
      * engagement terms, a declared conflict or already tried). Null when a partner can take it.
      *
-     * @return 'AUDIT_DISTRICT_MISSING'|'AUDIT_NO_PARTNER_IN_DISTRICT'|'AUDIT_NO_ELIGIBLE_PARTNER'|null
+     * @return 'AUDIT_DISTRICT_MISSING'|'AUDIT_NO_PARTNER_IN_DISTRICT'|'AUDIT_NO_ELIGIBLE_PARTNER'|'AUDIT_ALL_ELIGIBLE_OFFERED'|null
      */
     public function dispatchBlocker(int $actorId, string $assignmentId): ?string;
 
