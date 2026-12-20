@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import type { ReactNode } from 'react';
 import {
     Eyebrow,
     EmptyState,
@@ -32,11 +33,54 @@ export type CalendarItem = {
     days: number;
     business: string;
     district: string;
-    link: RouteLink;
+    link: RouteLink | null;
 } & (
     | { owed: OwedVerification; report?: never }
     | { report: FiledReport; owed?: never }
 );
+
+function CalendarEntry({
+    item,
+    className,
+    children,
+}: {
+    item: CalendarItem;
+    className: string;
+    children: ReactNode;
+}) {
+    const { t } = useTranslation();
+
+    if (item.link) {
+        return (
+            <Link href={item.link} className={className}>
+                {children}
+            </Link>
+        );
+    }
+
+    const reason = item.report?.blocked;
+    const terms = item.report?.engagement;
+
+    return (
+        <div>
+            <div className={className}>{children}</div>
+            <p className="mt-1 text-xs text-rz-secondary">
+                {t('auditor.reports.locked')}{' '}
+                {terms ? (
+                    <Link href={terms} className="underline">
+                        {t('auditor.reports.review_terms')}
+                    </Link>
+                ) : reason === 'unavailable' ? (
+                    t('auditor.engagement.unavailable')
+                ) : (
+                    reason &&
+                    reason !== 'required' &&
+                    t(`auditor.standing.reason.${reason}`)
+                )}
+            </p>
+        </div>
+    );
+}
 
 /** Within this many days a due verification counts as "soon" (design L2953). */
 const SOON_DAYS = 5;
@@ -430,8 +474,8 @@ export function AuditCalendar({
                             <ul className="mt-[9px] flex flex-col gap-[7px]">
                                 {pickedItems.map((item) => (
                                     <li key={item.key}>
-                                        <Link
-                                            href={item.link}
+                                        <CalendarEntry
+                                            item={item}
                                             className={cn(
                                                 'flex items-center gap-[9px] rounded-[10px] px-2.5 py-[9px]',
                                                 INSET,
@@ -447,7 +491,7 @@ export function AuditCalendar({
                                                 </span>
                                             </span>
                                             <ItemPill item={item} />
-                                        </Link>
+                                        </CalendarEntry>
                                     </li>
                                 ))}
                             </ul>
@@ -661,8 +705,8 @@ export function DueList({
                                           : 'border-rz-border',
                                 )}
                             >
-                                <Link
-                                    href={item.link}
+                                <CalendarEntry
+                                    item={item}
                                     className="flex items-center gap-[11px]"
                                 >
                                     <span
@@ -691,7 +735,7 @@ export function DueList({
                                         </span>
                                     </span>
                                     <ItemPill item={item} />
-                                </Link>
+                                </CalendarEntry>
                                 <div className="mt-2.5 flex gap-2">
                                     <div className={MINI_TILE}>
                                         <p className="text-[10.5px] font-bold tracking-[.04em] text-rz-slate uppercase">

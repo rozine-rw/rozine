@@ -6022,6 +6022,8 @@ const fr: Catalog = {
     'auditor.reports.flash': 'Audit flash',
     'auditor.reports.monthly': 'Rapport de {month}',
     'auditor.reports.late_by': '{title} · déposé avec {days} jours de retard',
+    'auditor.reports.locked': 'L’accès au rapport est suspendu.',
+    'auditor.reports.review_terms': 'Consultez les conditions de la mission.',
     'auditor.reports.district': 'District',
     'auditor.reports.amend': 'Créer un avenant lié →',
     'auditor.profile.head_title': 'Profil',

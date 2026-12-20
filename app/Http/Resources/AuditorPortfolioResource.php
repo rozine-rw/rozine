@@ -28,8 +28,9 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * @phpstan-import-type FiledReports from \App\Application\Auditor\Contracts\AuditorFiledReportStore
  * @phpstan-import-type ConflictPage from \App\Application\Auditor\Contracts\AuditAssignmentStore
  * @phpstan-import-type Earnings from \App\Application\Auditor\Contracts\AuditorEarningsStore
+ * @phpstan-import-type Summary from \App\Application\Auditor\GetAuditEngagementSummary
  *
- * @phpstan-type Portfolio array{identity_context_revision: int, filter: string, reports: FiledReports, jobs: array{data: list<AuditApplication>, next_cursor: string|null}, conflicts: ConflictPage, earnings: Earnings}
+ * @phpstan-type Portfolio array{standing: array{reason: string|null}, engagement: Summary, identity_context_revision: int, filter: string, reports: FiledReports, jobs: array{data: list<AuditApplication>, next_cursor: string|null}, conflicts: ConflictPage, earnings: Earnings}
  */
 class AuditorPortfolioResource extends JsonResource
 {
@@ -44,6 +45,8 @@ class AuditorPortfolioResource extends JsonResource
     {
         /** @var Portfolio $page */
         $page = $this->resource;
+        $terms = $page['engagement']['status'];
+        $blocked = $page['standing']['reason'] ?? ($terms === 'current' ? null : $terms);
         $counts = $page['reports']['counts'];
         $counts = [...$counts, 'awaiting_cosign' => $counts['all'] - $counts['published']];
         $files = [];
@@ -61,7 +64,7 @@ class AuditorPortfolioResource extends JsonResource
         $declare = route('auditor.jobs.conflict', ['assignment' => self::ASSIGNMENT_PLACEHOLDER], false);
 
         return [...AuditorJobsResource::envelope($page['identity_context_revision']),
-            'reports' => array_map(fn (array $report): array => self::report($report), $page['reports']['data']),
+            'reports' => array_map(fn (array $report): array => self::report($report, $blocked), $page['reports']['data']),
             'filter' => $page['filter'],
             'filters' => array_map(fn (string $key): array => ['key' => $key, 'count' => $counts[$key],
                 'link' => AuditorJobsResource::link('auditor.portfolio.index', $key === self::FILTERS[0] ? [] : ['filter' => $key])], self::FILTERS),
@@ -103,11 +106,13 @@ class AuditorPortfolioResource extends JsonResource
      * @param  FiledReport  $report
      * @return array<string, mixed>
      */
-    private static function report(array $report): array
+    private static function report(array $report, ?string $blocked): array
     {
         return ['id' => $report['id'], 'business' => $report['business'], 'kind' => $report['kind'],
             'month' => $report['period'] === null ? null : $report['period'].'-01', 'district' => $report['district'],
             'filed_on' => $report['sealed_at'], 'due_on' => $report['due_at'], 'status' => $report['published'] ? 'published' : 'awaiting_cosign',
-            'late_days' => null, 'rejection' => null, 'link' => AuditorJobsResource::link('auditor.reports.show', ['report' => $report['id']])];
+            'late_days' => null, 'rejection' => null,
+            ...($blocked === null ? ['link' => AuditorJobsResource::link('auditor.reports.show', ['report' => $report['id']])]
+                : ['link' => null, 'blocked' => $blocked, 'engagement' => $blocked === 'required' ? AuditorJobsResource::link('auditor.engagement.show') : null])];
     }
 }
