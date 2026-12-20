@@ -134,8 +134,20 @@ it('says a partner covering the district who was already offered the audit canno
 
     $this->actingAs($fixture['staff'])->get($page)
         ->assertInertia(fn (Assert $page): Assert => $page->where('party.audit.engagement.status', 'operations')
-            ->where('party.audit.engagement.operations_reason', 'AUDIT_NO_ELIGIBLE_PARTNER')->where('party.audit.redispatch', null)
+            ->where('party.audit.engagement.operations_reason', 'AUDIT_ALL_ELIGIBLE_OFFERED')->where('party.audit.redispatch', null)
             ->where('party.audit.partners.can_take', 0)->where('party.audit.partners.cannot_take', 1)->where('party.audit.partners.items', []));
+
+    $base = '/admin/businesses/'.$fixture['business'];
+    $this->from($page)->post($base.'/audits/'.$assignment->id.'/withdraw', [
+        'expected_revision' => $assignment->refresh()->revision, ...flashAuditRequest('No untried partner remains.'),
+    ])->assertRedirect($page)->assertSessionHasNoErrors();
+    $this->from($page)->post($base.'/flash-audit', flashAuditRequest())->assertRedirect($page)->assertSessionHasNoErrors();
+
+    $replacement = AuditAssignment::query()->where('business_id', $fixture['business'])->where('status', 'offered')->sole();
+    expect($assignment->refresh()->status)->toBe('withdrawn')
+        ->and($replacement->id)->not->toBe($assignment->id)
+        ->and($replacement->party_id)->toBe($partner['party']->id)
+        ->and($replacement->state['attempt'])->toBe(1);
 });
 
 it('offers only Close once a Flash audit has passed its deadline, and says a new one cannot be requested after the closure', function (): void {

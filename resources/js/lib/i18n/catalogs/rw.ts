@@ -4861,6 +4861,8 @@ const rw: Catalog = {
     'admin.parties.audit.status.overdue': 'Ryarengeje igihe',
     'admin.parties.audit.overdue':
         'Amasaha 24 yarangiye ku wa {date} nta raporo ifunze. Igenzura ritunguranye rigomba kurangira mu masaha 24, bityo iri ryarenze ku itegeko. Riri mu bidasanzwe bifunguye kugira ngo Ibikorwa by’igenzura birikurikirane.',
+    'admin.parties.audit.reason.AUDIT_ALL_ELIGIBLE_OFFERED':
+        'Abafatanyabikorwa bose bujuje ibisabwa ubu bamaze guhabwa iri genzura (inshuro {attempts} muri 3). Kugira ngo wongere uryohereze hakenewe undi wujuje ibisabwa. Kugira ngo urisimbuze, rikureho usabe irindi. Kurifunga bibuza andi magenzura.',
     'admin.parties.audit.reason.AUDIT_NO_ELIGIBLE_PARTNER':
         'Hari abagenzuzi bemera akarere k’ubu bucuruzi, ariko nta n’umwe ushobora gufata iri genzura ubu. Buri mugenzuzi uri hasi agaragaza impamvu. Inshuro zo kohereza zakoreshejwe: {attempts} kuri 3. Ryohereze undi nibamara kuboneka.',
     'admin.parties.audit.reason.AUDIT_DISPATCH_EXHAUSTED':

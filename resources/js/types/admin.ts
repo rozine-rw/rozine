@@ -1384,6 +1384,7 @@ export type BusinessAudit = {
             | 'AUDIT_DISTRICT_MISSING'
             | 'AUDIT_NO_PARTNER_IN_DISTRICT'
             | 'AUDIT_NO_ELIGIBLE_PARTNER'
+            | 'AUDIT_ALL_ELIGIBLE_OFFERED'
             | 'AUDIT_DISPATCH_EXHAUSTED'
             | null;
         /** A Flash audit's 24-hour deadline (ISO); null for a monthly audit. */
