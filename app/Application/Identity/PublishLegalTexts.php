@@ -31,7 +31,7 @@ use RuntimeException;
 final readonly class PublishLegalTexts
 {
     /** The version of the raise risk disclosures below, drafted from BRS v4.1 and the Terms (section 5). */
-    public const string DISCLOSURES_VERSION = 'raise-risk-2026-12-08';
+    public const string DISCLOSURES_VERSION = 'raise-risk-2026-12-20';
 
     /**
      * What a Business accepts before it signs its raise, in BRS v4.1's words.
@@ -43,7 +43,7 @@ final readonly class PublishLegalTexts
         'raise-repay-in-full' => 'Your business must repay every instalment in full on its due date, whatever happens to it. Late charges are added to a late instalment, and a note still unpaid on day 31 is in default and legal recovery starts under Rwandan law.',
         'raise-monthly-checks' => 'While the note is outstanding, a CPA verifies your figures every month and may visit unannounced, and each sealed report is published to your investors.',
         'raise-may-not-fill' => 'If the raise does not reach 100% within 30 days, every investor is refunded, nothing is paid out to you, and you can apply again only after 60 days.',
-        'raise-platform-fee' => 'A 2% platform fee is deducted when the raise is paid out to you. You repay the full amount raised.',
+        'raise-platform-fee' => 'If your quote shows a platform fee, it is deducted at payout. If the fee is waived, you receive the full amount raised. You repay the full amount raised.',
     ];
 
     public function __construct(

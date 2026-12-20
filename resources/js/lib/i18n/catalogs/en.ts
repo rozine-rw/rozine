@@ -1372,7 +1372,7 @@ const en = {
     'business.apply.raise.rate_info': 'How this yield is calculated',
     'business.apply.raise.rate_how': 'How your rate is set',
     'business.apply.raise.rate_one_charge':
-        'One flat charge on what you borrow. The only deduction is the 2% platform fee, taken from your raise when it is paid out — there is no origination fee or levy on top.',
+        'Interest is fixed for the full term. Your quote shows any platform fee and the amount you receive at payout.',
     'business.apply.raise.rate_yours': 'Your internal score',
     'business.apply.raise.rate_rated': 'Rated {band}',
     'business.apply.raise.rate_best': 'Strongest score, 3 months',
@@ -1453,8 +1453,7 @@ const en = {
     'business.apply.review.application_fee': 'Application fee',
     'business.apply.review.application_fee_when':
         'One-time, charged when approved.',
-    'business.apply.review.fee_note':
-        'Charged once your commercial paper is approved, before it goes live. When your raise is paid out, a 2% platform fee is deducted from it; you repay the full amount raised.',
+    'business.apply.review.application_fee_free': 'No application fee.',
     'business.apply.review.binding':
         'Your signature legally binds the business to the disclosed obligations. Your application ID is issued on submission.',
     'business.apply.approved.title': 'Your application is approved',
@@ -1480,6 +1479,9 @@ const en = {
     'business.apply.offer.interest': 'Interest you pay',
     'business.apply.offer.spread': 'Rozine’s spread',
     'business.apply.offer.spread_value': '{amount} ({points} points)',
+    'business.apply.offer.waived': 'Platform fee (waived)',
+    'admin.disbursements.waived':
+        'Platform fee waived. The business receives {payout}.',
     'business.apply.offer.fee': '2% platform fee',
     'business.apply.offer.payout': 'You receive',
     'business.apply.offer.total': 'Total to repay',

@@ -1409,7 +1409,7 @@ const rw: Catalog = {
     'business.apply.raise.rate_info': 'Uko iyi nyungu ibarwa',
     'business.apply.raise.rate_how': 'Uko igipimo cyawe gishyirwaho',
     'business.apply.raise.rate_one_charge':
-        "Ikiguzi kimwe ku byo uguza. Igikurwamo cyonyine ni amafaranga ya platifomu ya 2%, akurwa ku mafaranga wakusanyije igihe akoherejwe — nta yandi mafaranga y'inyongera.",
+        'Inyungu ntizihinduka mu gihe cyose cy’umwenda. Icyifuzo cyerekana amafaranga ya platifomu niba ahari n’ayo uzahabwa.',
     'business.apply.raise.rate_yours': "Amanota yawe y'imbere",
     'business.apply.raise.rate_rated': 'Ku rwego rwa {band}',
     'business.apply.raise.rate_best': 'Amanota yo hejuru, amezi 3',
@@ -1492,8 +1492,7 @@ const rw: Catalog = {
     'business.apply.review.application_fee': "Amafaranga y'ubusabe",
     'business.apply.review.application_fee_when':
         'Rimwe gusa, yishyurwa nibyemezwa.',
-    'business.apply.review.fee_note':
-        "Yishyurwa inyandiko y'umwenda imaze kwemezwa, mbere yo gutangazwa. Igihe amafaranga wakusanyije akoherejwe, havanwamo amafaranga ya platifomu ya 2%; wishyura amafaranga yose wakusanyije.",
+    'business.apply.review.application_fee_free': 'Nta kiguzi cyo gusaba.',
     'business.apply.review.binding':
         "Umukono wawe utegeka ubucuruzi mu mategeko kubahiriza inshingano zatangajwe. Nimero y'ubusabe itangwa iyo bwoherejwe.",
     'business.apply.approved.title': 'Ubusabe bwawe bwemejwe',
@@ -1519,6 +1518,9 @@ const rw: Catalog = {
     'business.apply.offer.interest': 'Inyungu wishyura',
     'business.apply.offer.spread': 'Inyungu ya Rozine',
     'business.apply.offer.spread_value': '{amount} (amanota {points})',
+    'business.apply.offer.waived': 'Amafaranga ya platifomu yasonewe',
+    'admin.disbursements.waived':
+        'Amafaranga ya platifomu yasonewe. Ikigo cyakira {payout}.',
     'business.apply.offer.fee': 'Amafaranga ya serivisi 2%',
     'business.apply.offer.payout': 'Uhabwa',
     'business.apply.offer.total': 'Igiteranyo cyo kwishyura',

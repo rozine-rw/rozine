@@ -1413,7 +1413,7 @@ const fr: Catalog = {
     'business.apply.raise.rate_info': 'Comment ce rendement est calculé',
     'business.apply.raise.rate_how': 'Comment votre taux est fixé',
     'business.apply.raise.rate_one_charge':
-        'Un seul coût forfaitaire sur ce que vous empruntez. La seule déduction est la commission de plateforme de 2 %, prélevée sur votre levée lors du versement — aucuns frais de dossier ni prélèvement en plus.',
+        'Les intérêts sont fixes pour toute la durée. Votre offre indique les éventuels frais de plateforme et le montant versé.',
     'business.apply.raise.rate_yours': 'Votre note interne',
     'business.apply.raise.rate_rated': 'Notée {band}',
     'business.apply.raise.rate_best': 'Meilleure note, 3 mois',
@@ -1497,8 +1497,7 @@ const fr: Catalog = {
     'business.apply.review.application_fee': 'Frais de demande',
     'business.apply.review.application_fee_when':
         "Unique, facturés à l'approbation.",
-    'business.apply.review.fee_note':
-        'Facturés une fois le billet de trésorerie approuvé, avant sa mise en ligne. Lors du versement de votre levée, une commission de plateforme de 2 % en est déduite ; vous remboursez la totalité du montant levé.',
+    'business.apply.review.application_fee_free': 'Aucun frais de dossier.',
     'business.apply.review.binding':
         "Votre signature engage légalement l'entreprise aux obligations divulguées. L'identifiant de la demande est attribué à la soumission.",
     'business.apply.approved.title': 'Votre demande est approuvée',
@@ -1524,6 +1523,9 @@ const fr: Catalog = {
     'business.apply.offer.interest': 'Intérêts que vous payez',
     'business.apply.offer.spread': 'Marge de Rozine',
     'business.apply.offer.spread_value': '{amount} ({points} points)',
+    'business.apply.offer.waived': 'Commission de plateforme offerte',
+    'admin.disbursements.waived':
+        'Commission de plateforme offerte. L’entreprise reçoit {payout}.',
     'business.apply.offer.fee': 'Frais de plateforme de 2 %',
     'business.apply.offer.payout': 'Vous recevez',
     'business.apply.offer.total': 'Total à rembourser',

@@ -399,8 +399,8 @@ describe('Underwriting review', () => {
                 investor_return: { currency: 'RWF', amount: '375000' },
                 spread: { currency: 'RWF', amount: '0' },
                 spread_pct: '0.0',
-                platform_fee: { currency: 'RWF', amount: '60000' },
-                payout: { currency: 'RWF', amount: '2940000' },
+                platform_fee: { currency: 'RWF', amount: '0' },
+                payout: { currency: 'RWF', amount: '3000000' },
             },
         };
         render(<AdminApplications {...page} />);
@@ -408,6 +408,9 @@ describe('Underwriting review', () => {
         const split = screen.getByRole('region', {
             name: 'How the rate splits',
         });
+        expect(
+            within(split).getByText('Platform fee (waived)'),
+        ).toBeInTheDocument();
         expect(within(split).getByText('Investor return')).toBeInTheDocument();
         expect(
             within(split).queryByText('Rozine’s spread'),

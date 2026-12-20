@@ -90,7 +90,12 @@ function ReturnSplit({
                       }),
                   ],
               ] as [string, string][])),
-        [t('admin.review.split.platform_fee'), formatRwf(split.platform_fee)],
+        [
+            split.platform_fee.amount === '0'
+                ? t('business.apply.offer.waived')
+                : t('admin.review.split.platform_fee'),
+            formatRwf(split.platform_fee),
+        ],
         [t('admin.review.split.payout'), formatRwf(split.payout)],
     ];
 

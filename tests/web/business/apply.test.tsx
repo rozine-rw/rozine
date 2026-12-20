@@ -2875,14 +2875,27 @@ describe('Apply — step 3, review & sign', () => {
         expect(screen.getByText('Tick every disclosure')).toBeInTheDocument();
     });
 
-    it('discloses only the 2% platform fee, with no fee on each repayment', () => {
-        render(<BusinessApply {...props(reviewStep)} />);
-
+    it('shows the waived fee at signing without promising a deduction', () => {
+        const page = props(reviewStep);
+        const quote = page.quote as ReadyQuote;
+        render(
+            <BusinessApply
+                {...page}
+                quote={{
+                    ...quote,
+                    platform_fee: { currency: 'RWF', amount: '0' },
+                    payout: quote.principal,
+                }}
+            />,
+        );
         expect(
-            screen.getByText(
-                'Charged once your commercial paper is approved, before it goes live. When your raise is paid out, a 2% platform fee is deducted from it; you repay the full amount raised.',
-            ),
-        ).toBeInTheDocument();
+            screen.getByText(/There is no platform fee on this raise/),
+        ).toHaveTextContent(formatRwf(quote.principal));
+        expect(
+            screen.queryByText(/platform fee is deducted/),
+        ).not.toBeInTheDocument();
+
+        expect(screen.getByText('No application fee.')).toBeInTheDocument();
         expect(
             screen.queryByText(/nothing on top of your quoted rate/iu),
         ).not.toBeInTheDocument();
@@ -3169,6 +3182,8 @@ describe('Apply — submitted', () => {
             investor_rate_pct: '12.5',
             investor_return: rwf('375000'),
             spread: rwf('0'),
+            platform_fee: rwf('0'),
+            payout: rwf('3000000'),
             rate_basis: { ...quote.rate_basis, spread_pct: '0.0' },
         };
         render(<BusinessApply {...page} />);
@@ -3177,6 +3192,8 @@ describe('Apply — submitted', () => {
         expect(offer).toHaveTextContent(
             'Investor returnRWF 375,000 (12.5% flat)',
         );
+        expect(offer).toHaveTextContent('Platform fee (waived)RWF 0');
+        expect(offer).toHaveTextContent('You receiveRWF 3,000,000');
         expect(offer).not.toHaveTextContent('Rozine’s spread');
     });
 
