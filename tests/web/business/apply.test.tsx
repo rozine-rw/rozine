@@ -3085,6 +3085,33 @@ describe('Apply — what the business pays and receives (QA #1025)', () => {
 });
 
 describe('Apply — submitted', () => {
+    it.each([
+        ['staff', 'Rozine staff must now approve'],
+        ['sold_out_pending_settlement', 'cooling-off periods'],
+        ['repaid', 'Investor payments are recorded separately'],
+    ] as const)(
+        'shows the current %s step instead of stale submission guidance',
+        (stage, message) => {
+            const page = props(submittedStep);
+            const url = stage === 'staff' ? '/publication' : '/campaign';
+            page.submission = {
+                ...page.submission!,
+                lifecycle: { stage, link: { method: 'get', url } },
+            };
+            render(<BusinessApply {...page} />);
+            const progress = screen.getByRole('region', {
+                name: 'Application progress',
+            });
+            expect(progress).toHaveTextContent(message);
+            expect(within(progress).getByRole('link')).toHaveAttribute(
+                'href',
+                url,
+            );
+            expect(
+                screen.queryByText(/Your application is being reviewed/),
+            ).not.toBeInTheDocument();
+        },
+    );
     it('confirms the submission with its application ID and live review timeline', () => {
         render(<BusinessApply {...props(submittedStep)} />);
 

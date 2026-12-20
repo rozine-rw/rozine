@@ -334,7 +334,11 @@ export default function BusinessAuditCosign(
     } else if (report.published_at !== null) {
         yours = (
             <StateCard icon="check-badge">
-                {t(PUBLISHED_COPY[cosign.published_reason ?? 'signed'])}
+                {t(
+                    cosign.simulated_early_publication
+                        ? 'business.audit_cosign.simulated'
+                        : PUBLISHED_COPY[cosign.published_reason ?? 'signed'],
+                )}
             </StateCard>
         );
     } else if (underReviewWindow(cosign)) {
@@ -404,9 +408,11 @@ export default function BusinessAuditCosign(
                             className="text-xl font-semibold text-rz-ink"
                         >
                             {t(
-                                heading === 'open' && review
-                                    ? 'business.audit_cosign.title_review'
-                                    : HEADING_TITLE[heading],
+                                cosign.simulated_early_publication
+                                    ? 'business.audit_cosign.simulated_title'
+                                    : heading === 'open' && review
+                                      ? 'business.audit_cosign.title_review'
+                                      : HEADING_TITLE[heading],
                             )}
                         </h1>
                     </div>

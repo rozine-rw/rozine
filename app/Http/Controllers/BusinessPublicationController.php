@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Application\Business\GetApplicationLifecycle;
 use App\Application\Business\GetBusinessHome;
 use App\Application\Business\ManageBusinessCampaigns;
 use App\Application\Identity\AuthorizeActiveRole;
@@ -25,10 +26,14 @@ class BusinessPublicationController extends Controller
 
     public function show(ShowApplicationRequest $request): Response|BusinessPublicationResource
     {
-        $resource = new BusinessPublicationResource($this->campaigns->publishPage((int) $request->user()?->getAuthIdentifier(), $this->context($request),
-            (string) $request->route('business'), (string) $request->route('application')));
+        $publication = $this->campaigns->publishPage((int) $request->user()?->getAuthIdentifier(), $this->context($request),
+            (string) $request->route('business'), (string) $request->route('application'));
+        $resource = new BusinessPublicationResource($publication);
 
-        return $request->routeIs('api.*') ? $resource : Inertia::render('business/publish', $this->overHome($request, $resource->resolve($request)));
+        return $request->routeIs('api.*') ? $resource : Inertia::render('business/publish', $this->overHome($request, [
+            ...$resource->resolve($request),
+            'stage' => $publication['listing'] === null ? GetApplicationLifecycle::beforeListing($publication) : null,
+        ]));
     }
 
     public function publish(PublishApplicationRequest $request): OperationResource

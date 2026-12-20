@@ -1547,6 +1547,54 @@ const fr: Catalog = {
         'Plafonné à 1,5 fois le dernier billet de trésorerie remboursé en totalité (vous avez demandé {requested}).',
     'business.apply.offer.sized.PRINCIPAL_MAX_CAPPED':
         'Plafonné au maximum de 100 M RWF par billet de trésorerie (vous avez demandé {requested}).',
+    'auditor.sealed.cosign.published': 'Publié',
+    'business.audit_cosign.simulated_title':
+        'Rapport d’audit publié automatiquement',
+    'business.audit_cosign.simulated':
+        'Ce rapport de test a été publié immédiatement. L’heure enregistrée marque la fin du délai de vérification simulé. Aucune signature n’est requise.',
+    'business.tracker.details': 'Voir les conditions de publication',
+    'business.tracker.step.review': 'Examen',
+    'business.tracker.step.listing': 'Publication',
+    'business.tracker.step.funding': 'Financement',
+    'business.tracker.step.settlement': 'Règlement',
+    'business.tracker.step.disbursement': 'Décaissement',
+    'business.tracker.step.repayment': 'Remboursement',
+    'business.tracker.next.audit':
+        'Un rapport d’audit à jour est requis avant que l’équipe de Rozine puisse approuver la demande.',
+    'business.tracker.next.checks':
+        'Un contrôle reste à traiter. Consultez les conditions de publication pour savoir quoi corriger.',
+    'business.tracker.next.staff':
+        'Les contrôles sont validés. L’équipe de Rozine doit maintenant approuver la demande.',
+    'business.tracker.next.map':
+        'Votre entreprise doit choisir sa visibilité sur la carte avant la publication.',
+    'business.tracker.next.signatory':
+        'Un signataire habilité de votre entreprise doit publier la levée.',
+    'business.tracker.next.publish':
+        'L’équipe a approuvé la demande. Vous pouvez publier la levée pour les investisseurs.',
+    'business.tracker.next.scheduled':
+        'La levée est en attente. Consultez le calendrier d’ouverture avant de poursuivre.',
+    'business.tracker.next.paused':
+        'Les nouveaux engagements sont suspendus. Consultez la restriction sur cette levée.',
+    'business.tracker.next.live':
+        'Les investisseurs peuvent s’engager. Suivez le montant restant à financer dans la levée.',
+    'business.tracker.next.reserved':
+        'Toutes les unités disponibles sont réservées. Les investisseurs doivent encore confirmer leurs ordres.',
+    'business.tracker.next.waiting':
+        'Aucune unité disponible. Rozine vérifie les ordres en attente.',
+    'business.tracker.next.closing':
+        'La période de financement est terminée. Rozine vérifie les derniers engagements.',
+    'business.tracker.next.committed':
+        'Le montant total est engagé. Rozine doit attendre la fin de tous les délais de rétractation et vérifier le règlement avant le décaissement.',
+    'business.tracker.next.funded':
+        'Le financement est confirmé. Rozine doit terminer les contrôles de décaissement.',
+    'business.tracker.next.sending':
+        'Le prestataire de paiement traite le virement à votre entreprise.',
+    'business.tracker.next.issued':
+        'Votre entreprise a reçu les fonds. Suivez l’échéancier de remboursement de ce titre.',
+    'business.tracker.next.repaid':
+        'Votre entreprise a intégralement remboursé ce titre. Les versements aux investisseurs sont enregistrés séparément.',
+    'business.tracker.next.closed':
+        'Cette levée a pris fin sans décaissement. Consultez les détails de clôture.',
     'business.apply.submitted.timeline': 'Avancement de la demande',
     'business.apply.submitted.stage.submitted': 'Soumise',
     'business.apply.submitted.stage.under_review': 'En examen',

@@ -1542,6 +1542,54 @@ const rw: Catalog = {
         "Ntirenga inshuro 1.5 z’inyandiko y'umwenda wishyuye yose ubushize (wasabye {requested}).",
     'business.apply.offer.sized.PRINCIPAL_MAX_CAPPED':
         "Ntirenga RWF 100M kuri buri nyandiko y'umwenda (wasabye {requested}).",
+    'auditor.sealed.cosign.published': 'Yatangajwe',
+    'business.audit_cosign.simulated_title':
+        'Raporo y’igenzura yatangajwe mu buryo bwikora',
+    'business.audit_cosign.simulated':
+        'Iyi raporo y’igerageza yahise itangazwa. Igihe cyanditswe ni iherezo ry’igihe cy’igerageza cyo kuyisuzuma. Nta mukono ukenewe.',
+    'business.tracker.details': 'Reba ibisabwa kugira ngo bitangazwe',
+    'business.tracker.step.review': 'Isuzuma',
+    'business.tracker.step.listing': 'Itangazwa',
+    'business.tracker.step.funding': 'Gushaka amafaranga',
+    'business.tracker.step.settlement': 'Kwemeza ishoramari',
+    'business.tracker.step.disbursement': 'Kohereza amafaranga',
+    'business.tracker.step.repayment': 'Kwishyura',
+    'business.tracker.next.audit':
+        'Abakozi ba Rozine bakeneye raporo y’igenzura igezweho kugira ngo bemeze ubu busabe.',
+    'business.tracker.next.checks':
+        'Hari ibisabwa bitaruzuzwa. Reba ibisabwa kugira ngo umenye icyo gukosora.',
+    'business.tracker.next.staff':
+        'Isuzuma ryagenze neza. Hasigaye ko abakozi ba Rozine bemeza ubusabe.',
+    'business.tracker.next.map':
+        'Ikigo cyanyu kigomba guhitamo uko kigaragara ku ikarita mbere yo gutangaza.',
+    'business.tracker.next.signatory':
+        'Uwemerewe gusinyira ikigo cyanyu ni we ugomba gutangaza ubusabe.',
+    'business.tracker.next.publish':
+        'Abakozi bemeje ubusabe. Ubu ushobora kubutangariza abashoramari.',
+    'business.tracker.next.scheduled':
+        'Rozine yashyize ubusabe ku murongo. Reba ingengabihe yo gufungura mbere yo gukomeza.',
+    'business.tracker.next.paused':
+        'Kongera ishoramari byahagaritswe by’agateganyo. Reba imbogamizi kuri ubu busabe.',
+    'business.tracker.next.live':
+        'Abashoramari bashobora gushora amafaranga. Reba asigaye ngo yuzure.',
+    'business.tracker.next.reserved':
+        'Abashoramari bafashe imigabane yose ihari. Baracyakeneye kwemeza ibyo basabye.',
+    'business.tracker.next.waiting':
+        'Nta migabane ihari. Rozine iragenzura ubusabe butaremezwa.',
+    'business.tracker.next.closing':
+        'Igihe cyo gushaka amafaranga cyarangiye. Rozine iragenzura ishoramari ryemejwe.',
+    'business.tracker.next.committed':
+        'Abashoramari bemeje amafaranga yose. Rozine itegereza ko igihe cyo kwisubiraho kirangira kuri bose ikagenzura ubwishyu mbere yo kohereza amafaranga.',
+    'business.tracker.next.funded':
+        'Amafaranga yemejwe. Rozine igomba kurangiza igenzura mbere yo kuyohereza.',
+    'business.tracker.next.sending':
+        'Utanga serivisi yo kwishyura arimo kohereza amafaranga ku kigo cyanyu.',
+    'business.tracker.next.issued':
+        'Ikigo cyanyu cyakiriye amafaranga. Kurikiza ingengabihe yo kwishyura iyi nyandiko.',
+    'business.tracker.next.repaid':
+        'Ikigo cyanyu cyishyuye iyi nyandiko yose. Ubwishyu bw’abashoramari bwandikwa ukwabwo.',
+    'business.tracker.next.closed':
+        'Ubu busabe bwarangiye amafaranga atoherejwe. Reba amakuru y’uko bwarangiye.',
     'business.apply.submitted.timeline': 'Aho ubusabe bugeze',
     'business.apply.submitted.stage.submitted': 'Yoherejwe',
     'business.apply.submitted.stage.under_review': 'Irasuzumwa',

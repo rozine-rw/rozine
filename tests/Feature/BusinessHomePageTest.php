@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Application\Business\Contracts\BusinessCampaignStore;
+use App\Application\Business\GetApplicationLifecycle;
 use App\Application\Primary\Contracts\PrimaryCheckout;
 use App\Application\Primary\Contracts\PrimaryFunding;
 use App\Models\BusinessApplicationQuote;
@@ -123,11 +124,13 @@ it('moves the submitted application page on to approved, with its publish link, 
     $business = $fixture['audit']['business'];
     $application = $fixture['application'];
     $user = $fixture['audit']['authority']['users'][0];
-    app(BusinessCampaignStore::class)->release($fixture['audit']['staff']->id, $application->id, 0, 'Verified release.', (string) Str::uuid());
     $page = fn (User $viewer, string $owner, string $id): array => $this->actingAs($viewer)
         ->get(route('business.applications.show', ['business' => $owner, 'application' => $id]))->assertOk()->viewData('page')['props']['submission'];
 
+    expect($page($user, $business, $application->id)['lifecycle']['stage'])->toBe('staff');
+    app(BusinessCampaignStore::class)->release($fixture['audit']['staff']->id, $application->id, 0, 'Verified release.', (string) Str::uuid());
     $approved = $page($user, $business, $application->id);
+    expect($approved['lifecycle']['stage'])->toBeIn(['publish', 'map']);
     expect(array_column($approved['timeline'], 'state'))->toBe(['done', 'done', 'current', 'pending'])
         ->and($approved['publish'])->toBe(['url' => "/business/{$business}/applications/{$application->id}/publish", 'method' => 'get']);
 });
@@ -138,6 +141,7 @@ it('shows a listed application\'s page as published, with nothing left to publis
         ->get(route('business.applications.show', ['business' => $campaign->business_id, 'application' => $campaign->business_application_id]))
         ->assertOk()->viewData('page')['props']['submission'];
 
+    expect($published['lifecycle'])->toBe(['stage' => 'live', 'link' => ['method' => 'get', 'url' => "/business/{$campaign->business_id}/campaigns/{$campaign->id}"]]);
     expect(array_column($published['timeline'], 'state'))->toBe(['done', 'done', 'done', 'done'])->and($published['publish'])->toBeNull();
 });
 
@@ -160,9 +164,12 @@ it('shows the live raise, then funded capital, from retained publication and fun
         ->and($live['capital']['active_notes'])->toBe(0);
 
     ($this->purchase)($campaign, '1080');
+    $stage = fn (): string => app(GetApplicationLifecycle::class)->handle($user->id, 1, $campaign->business_id, $campaign->business_application_id)['stage'];
+    expect($stage())->toBe('sold_out_pending_settlement');
     app(PrimaryFunding::class)->lock($campaign->id, fn (string $id): array => ['campaign_id' => $id, 'publication_sha256' => $campaign->sha256,
         ...array_fill_keys(['eligibility', 'policy', 'connections', 'destination'], ['status' => 'passed', 'evidence' => ['synthetic' => 'Isolated test.']])]);
     DB::statement('SET CONSTRAINTS ALL IMMEDIATE');
+    expect($stage())->toBe('funded_pending_disbursement');
     $funded = ($this->props)($user, $campaign->business_id);
 
     expect($funded['live_raise'])->toBeNull()
