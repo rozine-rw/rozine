@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { useState } from 'react';
+import { ApplicationTracker } from '@/components/business/application-tracker';
 import { BusinessShell } from '@/components/business/business-shell';
 import { CampaignInvestors } from '@/components/business/campaign/campaign-investors';
 import { CampaignProgress } from '@/components/business/campaign/campaign-progress';
@@ -137,6 +138,15 @@ export default function BusinessCampaign({
                         </p>
                     </div>
                 </div>
+                {readable && (
+                    <ApplicationTracker
+                        stage={
+                            progress.phase === 'raising' && progress.restriction
+                                ? 'paused'
+                                : campaign.lifecycle
+                        }
+                    />
+                )}
                 <C3Notice command={command} className="mt-4" />
                 <CampaignProgress
                     progress={progress}

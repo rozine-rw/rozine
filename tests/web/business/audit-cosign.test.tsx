@@ -1089,6 +1089,20 @@ describe('Business audit co-sign — N6 review window copy', () => {
 });
 
 describe('Business audit co-sign — N6 publication', () => {
+    it('explains an accelerated staging review without implying the review window is open', () => {
+        const page = props(n6AutoApprovedFixture);
+        page.cosign.state = 'published';
+        page.cosign.simulated_early_publication = true;
+        setup(page);
+        expect(screen.getByRole('status')).toHaveTextContent(
+            'This test report was published immediately.',
+        );
+        expect(
+            screen.queryByText(/after the 24-hour window/i),
+        ).not.toBeInTheDocument();
+        expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    });
+
     it('says a report published automatically after the window carries no signature', () => {
         setup(props(n6AutoApprovedFixture));
 

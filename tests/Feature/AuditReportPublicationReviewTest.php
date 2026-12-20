@@ -102,7 +102,7 @@ it('does not mark a published monthly report overdue on a later cold read', func
     expect(Fixture::publish($fixture)['code'])->toBe('REPORT_PUBLISHED');
     $this->travel(3)->days();
     $page = app(GetBusinessAuditReport::class)->handle($fixture['audit']['authority']['users'][0]->id, 1, $fixture['audit']['business'], $fixture['report']->id);
-    expect($page['cosign']['state'])->toBe('pending')->and($page['cosign']['overdue'])->toBeFalse()->and($page['report']['published_at'])->not->toBeNull();
+    expect($page['cosign']['state'])->toBe('published')->and($page['cosign']['overdue'])->toBeFalse()->and($page['report']['published_at'])->not->toBeNull();
 });
 
 it('renders identity refusals as pages for the new web reads and JSON for the API', function (string $pageRoute, bool $api): void {

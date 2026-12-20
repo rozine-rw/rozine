@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import { ApplicationTracker } from '@/components/business/application-tracker';
 import { BusinessShell } from '@/components/business/business-shell';
 import { BlankBody, HomeBody } from '@/components/business/home/home-body';
 import { MapVisibilityCard } from '@/components/business/profile/map-visibility';
@@ -48,6 +49,7 @@ export default function BusinessPublish({
     identity_context_revision,
     application,
     release,
+    stage,
     prerequisites,
     listing_fee,
     fee_disclosure,
@@ -203,6 +205,7 @@ export default function BusinessPublish({
                             })}
                         </p>
 
+                        {stage && <ApplicationTracker stage={stage} />}
                         <ReleaseState release={release} />
 
                         <p className="mt-4 text-[11px] font-bold tracking-[.05em] text-rz-slate uppercase">

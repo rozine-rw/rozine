@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Application\Business\CreateBusinessApplication;
 use App\Application\Business\EvaluateBusinessApplication;
 use App\Application\Business\FindBusinessOperation;
+use App\Application\Business\GetApplicationLifecycle;
 use App\Application\Business\GetBusinessApplicationPage;
 use App\Application\Business\GetBusinessHome;
 use App\Application\Business\ListBusinessApplications;
@@ -53,7 +54,7 @@ class BusinessApplicationController extends Controller
      * step offers the terms a new note may run under the founders' table in force.
      */
     public function show(ShowApplicationRequest $request, GetBusinessApplicationPage $page, GetBusinessHome $home, GetStatementEvidence $statements,
-        ChangePlatformPolicies $policies): Response|BusinessApplicationResource
+        ChangePlatformPolicies $policies, GetApplicationLifecycle $lifecycle): Response|BusinessApplicationResource
     {
         $userId = (int) $request->user()?->getAuthIdentifier();
         $revision = (int) ($request->validated('identity_context_revision') ?? $this->identity->context($userId, 'business')['context_revision']);
@@ -63,7 +64,17 @@ class BusinessApplicationController extends Controller
             return $resource;
         }
 
-        return Inertia::render('business/apply', [...$resource->resolve($request),
+        $props = $resource->resolve($request);
+        if ($props['step'] === 'submitted' && $props['submission'] !== null) {
+            $application = $props['application']['id'];
+            $progress = $lifecycle->handle($userId, $revision, $business, $application);
+            $campaign = $progress['campaign_id'];
+            $props['submission']['lifecycle'] = ['stage' => $progress['stage'], 'link' => ['method' => 'get', 'url' => $campaign === null
+                ? route('business.applications.publish.show', compact('business', 'application'), false)
+                : route('business.campaigns.show', compact('business', 'campaign'), false)]];
+        }
+
+        return Inertia::render('business/apply', [...$props,
             'statements' => (new BusinessStatementsResource(['business_id' => $business, 'manifest' => $statements->handle($userId, $revision, $business)]))->toArray($request),
             'home' => (new BusinessHomeResource($home->handle($userId, $revision, $business)))->toArray($request),
             'terms' => PlatformPolicies::terms($policies->values())]);

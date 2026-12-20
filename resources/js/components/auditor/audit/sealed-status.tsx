@@ -12,6 +12,7 @@ import type { CosignState, SealedStage } from '@/types/auditor';
 
 const COSIGN_TONE: Record<CosignState, PillTone> = {
     pending: 'blue',
+    published: 'green',
     signed: 'green',
     declined: 'red',
     overdue: 'red',
@@ -61,6 +62,7 @@ export function SealedStatus({
         { label: t('auditor.sealed.key_id'), value: stage.key_id },
     ];
     const { cosign } = stage;
+    const simulated = cosign.simulated_early_publication === true;
     /* Published automatically or by staff: the Business never co-signed, and is not waited on. */
     const withoutSignature =
         stage.published_at !== null &&
@@ -80,6 +82,10 @@ export function SealedStatus({
     const intro = (): string => {
         if (stage.published_at !== null) {
             /* Only a co-signature is a co-signature: automatic and staff publication record none. */
+            if (simulated) {
+                return t('business.audit_cosign.simulated');
+            }
+
             return t(PUBLISHED_COPY[stage.published_reason ?? 'signed'], {
                 date: formatDate(stage.published_at, locale),
             });
@@ -96,6 +102,8 @@ export function SealedStatus({
         }
 
         switch (cosign.state) {
+            case 'published':
+                return t('auditor.sealed.cosign.published');
             case 'signed':
                 return t('auditor.sealed.body_signed', { party: cosign.party });
             case 'declined':
@@ -126,7 +134,7 @@ export function SealedStatus({
         {
             key: 'published',
             done: stage.published_at !== null,
-            when: stage.published_at,
+            when: simulated ? null : stage.published_at,
         },
     ];
 
@@ -188,6 +196,10 @@ export function SealedStatus({
                                 {formatDate(item.when, locale)} ·{' '}
                                 {formatKigaliTime(item.when)}
                             </span>
+                        ) : item.key === 'published' && simulated ? (
+                            <StatusPill tone="green">
+                                {t('auditor.sealed.cosign.published')}
+                            </StatusPill>
                         ) : item.key === 'cosigned' && withoutSignature ? (
                             <StatusPill tone="neutral">
                                 {t('auditor.sealed.cosign.not_signed')}

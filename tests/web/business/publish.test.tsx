@@ -38,7 +38,12 @@ beforeEach(() => inertia.reset());
 
 describe('Publish before staff release', () => {
     it('states every prerequisite and the zero-fee waiver, with nothing to pay, accept or publish', () => {
-        renderWithUser(<BusinessPublish {...props(awaitingFixture)} />);
+        renderWithUser(
+            <BusinessPublish {...props(awaitingFixture)} stage="staff" />,
+        );
+        expect(
+            screen.getByRole('region', { name: 'Application progress' }),
+        ).toHaveTextContent('Rozine staff must now approve');
         const view = within(sheet());
 
         expect(
