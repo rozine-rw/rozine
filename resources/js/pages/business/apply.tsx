@@ -273,6 +273,10 @@ export default function BusinessApply(props: BusinessApplyProps) {
                     setEvaluatedKey(sentKey);
                     quotedNarrative.current = savedNarrative.current;
                 } else {
+                    if (data.quote === null && sentKey !== evaluatedKey) {
+                        setEvaluatedKey(null);
+                    }
+
                     savedNarrative.current = narrativeKey(sent.payload);
                 }
             }
@@ -416,6 +420,7 @@ export default function BusinessApply(props: BusinessApplyProps) {
         /* A changed offer waits on this step to be read; only the same ready offer continues. */
         if (
             readyQuote !== null &&
+            evaluatedKey === key &&
             quotedNarrative.current === narrativeKey({ ...raise })
         ) {
             send({
@@ -650,8 +655,14 @@ export default function BusinessApply(props: BusinessApplyProps) {
                     <StepRaise
                         fields={raise}
                         errors={errors}
-                        quote={quote}
-                        quoting={command.busy || key !== evaluatedKey}
+                        quote={
+                            key === evaluatedKey || raise.target === ''
+                                ? quote
+                                : null
+                        }
+                        quoting={
+                            armed || (command.busy && key !== evaluatedKey)
+                        }
                         terms={props.terms}
                         onChange={(field, value) =>
                             setRaise((fields) => ({

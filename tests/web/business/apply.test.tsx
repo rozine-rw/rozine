@@ -886,6 +886,77 @@ describe('Apply — step 2, the quote', () => {
         expect(inertia.calls).toHaveLength(0);
     });
 
+    it('hides the previous quote immediately across rapid term changes (#1180)', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+        render(<BusinessApply {...props(raiseStep)} />);
+
+        for (const term of ['3', '4', '5']) {
+            await user.click(screen.getByRole('button', { name: term }));
+            expect(screen.getByText('Recalculating…')).toBeInTheDocument();
+            expect(screen.queryByText('10.9%')).not.toBeInTheDocument();
+            expect(
+                screen.queryByText('RWF 37,611,735'),
+            ).not.toBeInTheDocument();
+            expect(
+                screen.queryByRole('list', { name: 'Repayment schedule' }),
+            ).not.toBeInTheDocument();
+            expect(
+                screen.getByRole('button', { name: 'Continue' }),
+            ).toHaveAttribute('aria-disabled', 'true');
+        }
+
+        await user.click(screen.getByRole('button', { name: '6' }));
+        expect(screen.queryByText('Recalculating…')).not.toBeInTheDocument();
+        expect(screen.getByText('10.9%')).toBeInTheDocument();
+        expect(inertia.calls).toHaveLength(0);
+    });
+
+    it('keeps a late evaluation hidden when the term changes in flight (#1180)', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+        const page = props(raiseStep);
+        let finish!: (value: OperationResource) => void;
+        const evaluation = new Promise<OperationResource>((resolve) => {
+            finish = resolve;
+        });
+        inertia.queue.push(
+            answers(operation({ data: snapshotOf(page, { quote: null }) })),
+            () => evaluation,
+        );
+        render(<BusinessApply {...page} />);
+
+        await typeRequest(user);
+        act(() => {
+            vi.advanceTimersByTime(450);
+        });
+        await waitFor(() => expect(inertia.calls).toHaveLength(2));
+        await user.click(screen.getByRole('button', { name: '5' }));
+        await act(async () => {
+            finish(
+                operation({
+                    code: 'APPLICATION_EVALUATED',
+                    data: snapshotOf(page, {
+                        quote: quoteFor25m(page.quote as ReadyQuote),
+                    }),
+                }),
+            );
+            await evaluation;
+        });
+
+        expect(screen.queryByText('RWF 27,650,000')).not.toBeInTheDocument();
+        expect(screen.getByText('Recalculating…')).toBeInTheDocument();
+        expect(
+            screen.getByRole('button', { name: 'Continue' }),
+        ).toHaveAttribute('aria-disabled', 'true');
+        act(() => {
+            vi.advanceTimersByTime(450);
+        });
+        await waitFor(() =>
+            expect(inertia.calls[2]?.body).toMatchObject({ term_months: 5 }),
+        );
+    });
+
     it('saves the typed request after 450 ms, evaluates the saved draft, then shows the new quote', async () => {
         vi.useFakeTimers({ shouldAdvanceTime: true });
         const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });

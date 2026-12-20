@@ -169,7 +169,10 @@ export function StepRaise({
     /* An offer answers only the amount it priced: once the target is cleared, nothing is offered. */
     const ready = quote?.status === 'ready' && !targetMissing ? quote : null;
     /* A refusal answers only the request it evaluated: an edited target is not refused yet. */
-    const refused = quote?.status === 'refused' && !quoting ? quote : null;
+    const refused =
+        quote?.status === 'refused' && !targetMissing && !quoting
+            ? quote
+            : null;
     const words = countWords(fields.story);
     const titleLength = [...fields.title].length;
     const toggle = (which: 'rate' | 'notes') => () =>
@@ -481,6 +484,11 @@ export function StepRaise({
                     </FieldError>
                 </div>
 
+                {quoting && (
+                    <p role="status" className="text-sm text-rz-secondary">
+                        {t('business.apply.recalculating')}
+                    </p>
+                )}
                 <Economics quote={ready} quoting={quoting} />
 
                 <div>
