@@ -5993,6 +5993,8 @@ const rw: Catalog = {
     'auditor.reports.flash': 'Igenzura ryihuse',
     'auditor.reports.monthly': 'Raporo ya {month}',
     'auditor.reports.late_by': '{title} · yatanzwe itinze iminsi {days}',
+    'auditor.reports.locked': 'Gufungura raporo byahagaritswe by’agateganyo.',
+    'auditor.reports.review_terms': 'Soma amasezerano agenga akazi.',
     'auditor.reports.district': 'Akarere',
     'auditor.reports.amend': 'Tangira umugereka uhujwe →',
     'auditor.profile.head_title': 'Umwirondoro',

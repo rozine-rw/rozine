@@ -14,6 +14,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\AuditAssignmentFixture;
+use Tests\Support\AuditEngagementFixture;
 use Tests\Support\AuditorFixture;
 use Tests\Support\AuditSealingFixture;
 
@@ -96,6 +97,29 @@ it('renders an empty Portfolio in the live contract shape with its empty states 
                 'launcher' => ['url' => '/dashboard', 'method' => 'get'], 'conflicts' => ['url' => '/auditor/conflicts', 'method' => 'get'],
                 'operation' => ['url' => '/auditor/assignment-operations/{request_id}', 'method' => 'get']],
         ]);
+});
+
+it('keeps a published filing visible without offering a report the partner cannot open', function (): void {
+    $fixture = AuditSealingFixture::ready();
+    AuditSealingFixture::seal($fixture);
+    AuditSealingFixture::publish($fixture);
+    $user = $fixture['user'];
+    $url = route('auditor.reports.show', ['report' => $fixture['report']->id], false);
+
+    $this->travel(31)->days();
+    expect(auditorPortfolioProps($user)['reports'][0])->toMatchArray([
+        'status' => 'published', 'link' => null, 'blocked' => 'STANDING_CHECK_REQUIRED',
+    ]);
+    $this->get($url)->assertForbidden()->assertInertia(fn (Assert $page): Assert => $page->where('code', 'STANDING_CHECK_REQUIRED')->missing('audit'));
+
+    AuditorFixture::recheck($fixture['audit']['partners'][0]);
+    $release = AuditEngagementFixture::release($fixture['audit']['staff'], 1);
+    expect(auditorPortfolioProps($user)['reports'][0])->toMatchArray(['link' => null, 'blocked' => 'required']);
+    $this->get($url)->assertForbidden();
+
+    AuditEngagementFixture::accept($user, $release);
+    expect(auditorPortfolioProps($user)['reports'][0]['link']['url'])->toBe($url);
+    $this->get($url)->assertOk();
 });
 
 it('lists sealed reports as awaiting co-sign until published, with exact filter counts', function (): void {

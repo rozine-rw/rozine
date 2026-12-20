@@ -1546,7 +1546,9 @@ export type FiledReport = {
     status: FiledReportStatus;
     late_days: number | null;
     rejection: { reason: string; amend: RouteLink } | null;
-    link: RouteLink;
+    link: RouteLink | null;
+    blocked?: StandingReason | 'required' | 'unavailable';
+    engagement?: RouteLink | null;
 };
 
 export type ReportFilter = 'all' | FiledReportStatus;
