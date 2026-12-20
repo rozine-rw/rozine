@@ -143,6 +143,63 @@ describe('Auditor Portfolio', () => {
         );
     });
 
+    it('keeps restricted reports visible without a dead link in both calendar views', async () => {
+        const page = props();
+        const report = page.reports[0];
+        const { user } = renderWithUser(
+            <AuditorPortfolio
+                {...page}
+                reports={[
+                    {
+                        ...report,
+                        link: null,
+                        blocked: 'STANDING_CHECK_REQUIRED',
+                    },
+                ]}
+            />,
+        );
+        expect(
+            screen.getByText(/standing check by Audit Operations is due/u),
+        ).toBeInTheDocument();
+        await user.click(
+            screen.getByRole('button', {
+                name: '7 Oct 2026, 2 verifications due',
+            }),
+        );
+        expect(
+            screen.getAllByText(/standing check by Audit Operations is due/u),
+        ).toHaveLength(2);
+        expect(
+            screen.queryByRole('link', { name: /Kivu Coffee Roasters/u }),
+        ).not.toBeInTheDocument();
+        expect(screen.getAllByText('Published').length).toBeGreaterThanOrEqual(
+            2,
+        );
+    });
+
+    it('links a partner to the required engagement terms instead of the protected report', () => {
+        const page = props();
+        render(
+            <AuditorPortfolio
+                {...page}
+                reports={[
+                    {
+                        ...page.reports[0],
+                        link: null,
+                        blocked: 'required',
+                        engagement: {
+                            url: '/auditor/engagement',
+                            method: 'get',
+                        },
+                    },
+                ]}
+            />,
+        );
+        expect(
+            screen.getByRole('link', { name: 'Review the engagement terms.' }),
+        ).toHaveAttribute('href', '/auditor/engagement');
+    });
+
     it('lists what falls due this month: owed verifications by due date and filed reports with their state', () => {
         render(<AuditorPortfolio {...props()} />);
 

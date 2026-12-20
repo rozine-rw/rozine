@@ -5805,6 +5805,8 @@ const en = {
     'auditor.reports.flash': 'Flash Audit',
     'auditor.reports.monthly': '{month} report',
     'auditor.reports.late_by': '{title} · filed {days} days late',
+    'auditor.reports.locked': 'Report access is paused.',
+    'auditor.reports.review_terms': 'Review the engagement terms.',
     'auditor.reports.district': 'District',
     'auditor.reports.amend': 'Start a linked amendment →',
     'auditor.profile.head_title': 'Profile',
