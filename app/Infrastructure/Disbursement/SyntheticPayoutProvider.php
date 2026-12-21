@@ -133,7 +133,7 @@ final class SyntheticPayoutProvider implements PayoutProvider, SyntheticPayoutSc
         $now = CarbonImmutable::now('UTC')->startOfSecond();
 
         return ['amount' => $intent->amount, 'currency' => $intent->currency, 'destination_sha256' => $intent->destination_sha256,
-            'effective_at' => in_array($state, ['succeeded', 'failed'], true) ? $now->subMinute()->toIso8601String() : '',
+            'effective_at' => in_array($state, ['succeeded', 'failed'], true) ? $now->toIso8601String() : '',
             'environment' => $intent->environment, 'event_id' => 'evt-'.strtolower((string) Str::ulid()), 'observed_at' => $now->toIso8601String(),
             'operation_id' => $intent->operation_id, 'provider' => 'synthetic', 'reference' => $intent->provider_reference, 'state' => $state];
     }

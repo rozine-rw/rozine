@@ -70,11 +70,11 @@ export function ApplicationTracker({
                             : 'bg-rz-accent-soft text-rz-accent-app-text',
                     )}
                 >
-                    {link &&
-                    (stage === 'expired' ||
-                        stage === 'cancelled' ||
-                        stage === 'failed_closing' ||
-                        stage === 'repaid')
+                    {stage === 'repaid' ||
+                    (link &&
+                        (stage === 'expired' ||
+                            stage === 'cancelled' ||
+                            stage === 'failed_closing'))
                         ? t(`business.campaign.state.${stage}`)
                         : t(`business.tracker.step.${step}`)}
                 </span>

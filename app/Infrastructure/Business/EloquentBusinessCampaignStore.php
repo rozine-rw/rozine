@@ -377,10 +377,12 @@ final class EloquentBusinessCampaignStore implements BusinessCampaignStore, Sche
                 && in_array('application.sign', $person['permissions'] ?? [], true)
                 && in_array($identity['party']['id'], $business['mandate']['required_signatories'], true);
 
+            if ($closure === null && in_array($campaign->id, array_column($this->servicing->forBusiness($businessId)['repaid'], 'campaign_id'), true)) {
+                $progress['lifecycle'] = 'repaid';
+            }
+
             return ['identity_context_revision' => $contextRevision, 'business_id' => $businessId, 'id' => $campaign->id, 'revision' => $closure === null ? 1 : 2,
-                // A note repaid in full reads as repaid, whatever phase its raise closed in (QA #642).
-                'lifecycle' => $closure['phase'] ?? (in_array($campaign->id, array_column($this->servicing->forBusiness($businessId)['repaid'], 'campaign_id'), true)
-                    ? 'repaid' : $progress['lifecycle']), 'can_cancel' => $canCancel,
+                'lifecycle' => $closure['phase'] ?? $progress['lifecycle'], 'can_cancel' => $canCancel,
                 'title' => $payload['title'], 'principal' => $payload['principal'], 'quote' => $payload['quote'],
                 'progress' => $progress, 'investors' => $this->holders($projection['funding'] ?? null, $campaign->id),
                 'receipt' => $this->receipt($campaign->id, $payload, 'LISTING_PUBLISHED')];
@@ -481,18 +483,19 @@ final class EloquentBusinessCampaignStore implements BusinessCampaignStore, Sche
                 $evidence ??= $payload['public_evidence'] ?? null;
                 $closure = $this->closures->find($campaign->id);
                 $progress = $closure === null ? $this->progress->project($campaign->id, $payload)['progress'] : null;
+                $isRepaid = in_array($campaign->id, $repaid, true);
                 if ($progress !== null && in_array($progress['phase'], ['funded', 'disbursed'], true)) {
                     $funding = $this->fundings->find($campaign->id) ?? throw new RuntimeException('CAMPAIGN_FUNDING_INTEGRITY_FAILED');
                     $raised = $raised->plus($funding['principal']);
-                    $outstanding = in_array($campaign->id, $repaid, true) ? $outstanding : $outstanding->plus($funding['principal']);
+                    $outstanding = $isRepaid ? $outstanding : $outstanding->plus($funding['principal']);
                     // Who holds the note's units now, resale buyers included, as the raise page counts them (QA #663).
                     $lots = array_filter($this->unitHolders->lots($campaign->id), fn (array $lot): bool => (int) $lot['units'] > 0);
                     $investors = [...$investors, ...array_column($lots !== [] ? $lots : $funding['commitments'], 'party_id')];
                 }
                 $committed = $closure['committed_refunded']['amount'] ?? $progress['committed']['amount'];
                 $notes[] = ['campaign_id' => $campaign->id, 'title' => $payload['title'], 'created_at' => $payload['recorded_at'],
-                    'status' => $closure !== null ? 'failed' : ($progress['phase'] === 'raising' ? 'active' : (in_array($campaign->id, $repaid, true) ? 'completed' : 'funded')),
-                    'lifecycle' => $closure['phase'] ?? $progress['lifecycle'],
+                    'status' => $closure !== null ? 'failed' : ($progress['phase'] === 'raising' ? 'active' : ($isRepaid ? 'completed' : 'funded')),
+                    'lifecycle' => $closure['phase'] ?? ($isRepaid ? 'repaid' : $progress['lifecycle']),
                     'funded_pct' => (float) (string) BigDecimal::of($committed)->multipliedBy(100)->dividedBy($payload['principal'], 1, RoundingMode::Down),
                     'investors' => $closure['investors'] ?? $progress['investors'],
                     'raised' => ['currency' => 'RWF', 'amount' => $committed], 'target' => ['currency' => 'RWF', 'amount' => $payload['principal']]];
