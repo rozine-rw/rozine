@@ -2100,6 +2100,7 @@ export type CampaignProgress =
       }
     | {
           phase: 'disbursed';
+          lifecycle?: 'issued' | 'repaid';
           amount: Money;
           /** What the raise collected, before the platform fee. */
           gross?: Money;

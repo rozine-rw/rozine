@@ -189,9 +189,11 @@ export function Submitted({
                 </div>
             </div>
             <h1 className="mt-[22px] text-[23px] font-semibold text-rz-ink">
-                {lifecycle?.stage === 'scheduled'
-                    ? t('business.publish.scheduled.title')
-                    : t(`business.apply.${status}.title`)}
+                {lifecycle?.stage === 'repaid'
+                    ? t('business.campaign.state.repaid')
+                    : lifecycle?.stage === 'scheduled'
+                      ? t('business.publish.scheduled.title')
+                      : t(`business.apply.${status}.title`)}
             </h1>
             {!lifecycle && (
                 <p className="mt-2.5 text-sm leading-[1.6] text-rz-secondary">

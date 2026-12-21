@@ -54,10 +54,10 @@ use App\Models\BusinessMandate;
 use App\Models\Disbursement;
 use App\Models\DisbursementClosing;
 use App\Models\DisbursementIntent;
+use App\Models\DisbursementProviderEvent;
 use App\Models\SecondaryTransfer;
 use App\Models\User;
 use Carbon\CarbonImmutable;
-use DateTimeImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Artisan;
@@ -157,7 +157,11 @@ it('pays a fully funded raise on UAT to the Business\'s linked account, issues i
 
     // The next run reads the provider's answer and issues the notes.
     expect(Artisan::call('disbursements:reconcile'))->toBe(0);
-    expect(DisbursementClosing::query()->where('intent_id', $intent->id)->sole()->kind)->toBe('issued')
+    $closing = DisbursementClosing::query()->where('intent_id', $intent->id)->sole();
+    $event = DisbursementProviderEvent::query()->where('intent_id', $intent->id)->where('state', 'succeeded')->sole();
+    expect($closing->kind)->toBe('issued')
+        ->and($closing->effective_at?->toISOString())->toBe($event->observed_at->toISOString())
+        ->and($closing->effective_at?->greaterThanOrEqualTo($disbursement->funded_at))->toBeTrue()
         ->and(DB::table('primary_holdings')->where('business_campaign_id', $publication->id)->count())->toBe(2)
         ->and(app(RetainedNoteSchedules::class)->find($publication->id)?->campaignId)->toBe($publication->id);
 
@@ -702,6 +706,7 @@ it('moves the raise on once its payout settles, and Home past a paid instalment'
 
     $this->actingAs($note['payer'])->get(route('business.campaigns.show', ['business' => $note['business'], 'campaign' => $note['campaign']]))
         ->assertInertia(fn (Assert $page): Assert => $page->where('campaign.lifecycle', 'issued')->where('note.progress.phase', 'disbursed')
+            ->where('note.progress.lifecycle', 'issued')
             ->where('note.progress.amount.amount', $net)->where('note.progress.platform_fee.amount', (string) $disbursement->platform_fee)
             ->where('note.progress.receipt.code', 'DISBURSEMENT_ISSUED')->where('note.progress.receipt.reference', 'DSB-'.strtoupper(substr($disbursement->id, -8)))
             ->where('note.progress.receipt.link.url', route('business.campaigns.show', ['business' => $note['business'], 'campaign' => $note['campaign']], false))
@@ -941,6 +946,7 @@ it('files a note repaid in full as repaid on Home and the staff screens, scores 
     // The raise page reads repaid, and shows the platform fee taken at disbursement (QA #642).
     $this->actingAs($note['payer'])->get(route('business.campaigns.show', ['business' => $note['business'], 'campaign' => $note['campaign']]))
         ->assertInertia(fn (Assert $page): Assert => $page->where('campaign.lifecycle', 'repaid')->where('note.progress.phase', 'disbursed')
+            ->where('note.progress.lifecycle', 'repaid')
             ->where('note.progress.platform_fee.amount', fn (string $fee): bool => (int) $fee > 0)->has('note.progress.gross')->etc());
     $this->actingAs($analyst)->get(route('staff.notes.index', ['tab' => 'matured']))->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page->where('notes.0.id', $note['campaign'])->where('notes.0.state', 'matured')->etc());

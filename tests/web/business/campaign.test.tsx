@@ -960,14 +960,16 @@ describe('A disbursed campaign', () => {
         expect(view.getByText('− RWF 556,701')).toBeInTheDocument();
     });
 
-    it('reads a note repaid in full as repaid in its header (QA #642)', () => {
+    it('reads a note repaid in full as repaid in both the header and tracker (QA #642)', () => {
         const page = props(disbursedFixture);
         page.campaign.lifecycle = 'repaid';
         renderWithUser(<BusinessCampaign {...page} />);
 
+        const view = within(campaignSheet());
+        expect(view.getAllByText('Repaid in full')).toHaveLength(2);
         expect(
-            within(campaignSheet()).getByText('Repaid in full'),
-        ).toBeInTheDocument();
+            view.getByRole('region', { name: 'Application progress' }),
+        ).toHaveTextContent('Repaid in full');
     });
 
     it('keeps the receipt as recorded while the current projection changes', () => {
