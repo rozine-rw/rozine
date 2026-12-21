@@ -3103,6 +3103,14 @@ describe('Apply — submitted', () => {
                 name: 'Application progress',
             });
             expect(progress).toHaveTextContent(message);
+
+            if (stage === 'repaid') {
+                expect(
+                    screen.getByRole('heading', { name: 'Repaid in full' }),
+                ).toBeInTheDocument();
+                expect(progress).toHaveTextContent('Repaid in full');
+            }
+
             expect(within(progress).getByRole('link')).toHaveAttribute(
                 'href',
                 url,
