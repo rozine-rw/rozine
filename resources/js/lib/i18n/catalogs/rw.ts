@@ -8534,6 +8534,8 @@ const rw: Catalog = {
     'business.transcription.intro':
         "Andukura buri kwezi uhereye ku nyandiko washyizeho: amafaranga ari kuri konti mu ntangiriro no ku iherezo, n'igikorwa cyose kiri hagati. Umugenzuzi (Audit Partner) agenzura iyi mibare ayigereranya n'inyandiko z'umwimerere. Ukwezi kubarwa ari uko kwemejwe.",
     'business.transcription.saved': 'Imibare yabitswe · ntiremezwa',
+    'business.transcription.saved_verified':
+        'Imibare yabitswe · yagenzuwe n’Audit Partner wawe',
     'business.transcription.verified.title': 'Byagenzuwe n’Audit Partner wawe',
     'business.transcription.verified.none':
         'Nta kwezi kuragenzurwa. Audit Partner asuzuma raporo zawe nyuma yo kubika imibare yazo.',
