@@ -86,6 +86,31 @@ describe('Enter your statement figures', () => {
         const files = within(history).getAllByRole('listitem');
         expect(files[0]).toHaveTextContent('Verified');
         expect(files[1]).toHaveTextContent('Awaiting verification');
+        expect(
+            screen.getByText('Figures saved · not yet verified'),
+        ).toBeInTheDocument();
+    });
+
+    it('says the saved figures are verified once every file is (QA #1196)', () => {
+        const page = props(savedFixture);
+        page.verified = {
+            months: 36,
+            first_month: '2023-12',
+            last_month: '2026-11',
+            current: true,
+            documents: page.statements.documents.map((document) => document.id),
+        };
+        render(<BusinessStatementTranscription {...page} />);
+        expect(
+            screen.getByText('Figures saved · verified by your Audit Partner'),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByText('Figures saved · not yet verified'),
+        ).not.toBeInTheDocument();
+        const history = screen.getByRole('region', {
+            name: 'Verified by your Audit Partner',
+        });
+        expect(history).not.toHaveTextContent('Newer figures are waiting');
     });
 
     it('says no month is verified before any review', () => {

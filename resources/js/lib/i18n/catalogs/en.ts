@@ -8277,6 +8277,8 @@ const en = {
     'business.transcription.intro':
         'Copy each month from the statements you uploaded: the balance at the start and end, and every transaction in between. An Audit Partner then checks these figures against your original statements. Months count only once they are verified.',
     'business.transcription.saved': 'Figures saved · not yet verified',
+    'business.transcription.saved_verified':
+        'Figures saved · verified by your Audit Partner',
     'business.transcription.verified.title': 'Verified by your Audit Partner',
     'business.transcription.verified.none':
         'No months are verified yet. An Audit Partner reviews your statements once you save their figures.',
