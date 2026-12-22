@@ -257,7 +257,11 @@ export default function BusinessStatementTranscription({
                 </p>
                 {draft.current_transcription !== null && (
                     <p className="mt-2.5 inline-flex rounded-[10px] border border-rz-border px-2 py-0.5 text-[11px] font-semibold text-rz-slate">
-                        {t('business.transcription.saved')}
+                        {t(
+                            verified?.current === true
+                                ? 'business.transcription.saved_verified'
+                                : 'business.transcription.saved',
+                        )}
                     </p>
                 )}
 
