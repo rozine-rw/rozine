@@ -472,6 +472,25 @@ describe('Admin Today', () => {
         ).toBeInTheDocument();
     });
 
+    it('gives a founder a seventh tile for the policy changes waiting for them', () => {
+        const founder = props(todayFixture);
+        founder.attention = [
+            ...founder.attention,
+            { key: 'complaints_late', count: 0, link: null },
+            {
+                key: 'policy_decisions',
+                count: 1,
+                link: { url: '/admin/policies', method: 'get' },
+            },
+        ];
+        render(<AdminToday {...founder} />);
+
+        const tile = screen.getByRole('link', {
+            name: /^1\s*Policy changes waiting for you$/,
+        });
+        expect(tile).toHaveAttribute('href', '/admin/policies');
+    });
+
     it('ages every break and takes ownership only with a reason', async () => {
         inertia.succeed = true;
         const { user } = renderWithUser(

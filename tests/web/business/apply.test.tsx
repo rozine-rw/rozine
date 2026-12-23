@@ -3120,8 +3120,19 @@ describe('Apply — submitted', () => {
             ).not.toBeInTheDocument();
         },
     );
+    // The web page sends `lifecycle` with every submitted application (#1192); a submission without
+    // one (the API's shape) still shows the review timeline.
+    const withoutLifecycle = () => {
+        const page = props(submittedStep);
+        const { lifecycle, ...submission } = page.submission!;
+        expect(lifecycle?.stage).toBe('staff');
+        page.submission = submission;
+
+        return page;
+    };
+
     it('confirms the submission with its application ID and live review timeline', () => {
-        render(<BusinessApply {...props(submittedStep)} />);
+        render(<BusinessApply {...withoutLifecycle()} />);
 
         expect(
             screen.queryByRole('progressbar', { name: 'Application progress' }),
@@ -3327,7 +3338,7 @@ describe('Apply — submitted', () => {
     });
 
     it('says an approved application is ready to publish and links its publish page', () => {
-        const page = props(submittedStep);
+        const page = withoutLifecycle();
 
         page.submission = {
             ...page.submission!,

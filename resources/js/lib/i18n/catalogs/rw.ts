@@ -3398,6 +3398,10 @@ const rw: Catalog = {
         'Bikurikizwa ku byamamazwa byo kongera kugurisha bishyirwaho guhera ubu. Ibifunguye ubu: {count}. Buri igurishwa ribikomokaho rigumana amafaranga yabyo.',
     'admin.policy.affects.cooling_off_hours':
         'Bikurikizwa ku mashoramari akozwe guhera ubu. Ubukangurambaga bufunguye ubu: {count}. Buri shoramari rigumana igihe cyo kwisubiraho ryakoreweho.',
+    'admin.policy_changes.stage.propose.body_founder':
+        "Nta kirahinduka. Icyifuzo cyawe gifatwa nk'icyemezo cyawe; undi washinze agomba na we kucyemeza mbere y'uko gikurikizwa.",
+    'admin.today.attention.policy_decisions':
+        "Impinduka z'amategeko zigutegereje",
     'admin.policy.affects.listing_fee':
         'Bikurikizwa ku nguzanyo zishyurwa guhera ubu, no ku mafaranga buri cyifuzo gishya cyerekana. Izamaze kwishyurwa: {count}. Buri imwe igumana amafaranga yishyuweho.',
     'admin.policy.affects.application_fee':

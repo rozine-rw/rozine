@@ -18,6 +18,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Sanctum\Sanctum;
 use Tests\Support\AuditAssignmentFixture as Fixture;
 use Tests\Support\AuditSealingFixture;
+use Tests\Support\BusinessAuthorityFixture;
 use Tests\Support\StaffFixture;
 
 beforeEach(function (): void {
@@ -239,6 +240,21 @@ it('says why no partner can take an audit: none covers the district, or partners
     app(SetAuditorAvailability::class)->handle($partner['user']->id, 1, 4, false, (string) Str::uuid(), ['Rubavu'], 4);
     $this->get($page)->assertInertia(fn (Assert $page): Assert => $page->where('party.audit.engagement.operations_reason', 'AUDIT_NO_PARTNER_IN_DISTRICT')
         ->where('party.audit.remedy', ['url' => '/admin/auditors', 'method' => 'get']));
+});
+
+it('says no partner can take an audit while the Business mandate is not current, even with a partner free in its district', function (): void {
+    $fixture = Fixture::make(1);
+    $partner = $fixture['partners'][0];
+    app(SetAuditorAvailability::class)->handle($partner['user']->id, 1, 3, false, (string) Str::uuid());
+    $assignment = Fixture::request($fixture);
+    app(SetAuditorAvailability::class)->handle($partner['user']->id, 1, 4, true, (string) Str::uuid());
+    $authority = $fixture['authority'];
+    $authority['terms']['status'] = 'revoked';
+    BusinessAuthorityFixture::configure($authority, 1);
+
+    $this->actingAs($fixture['staff'])->get(route('staff.businesses.show', ['business' => $fixture['business']]))
+        ->assertInertia(fn (Assert $page): Assert => $page->where('party.audit.engagement.id', $assignment->id)
+            ->where('party.audit.engagement.operations_reason', 'AUDIT_NO_ELIGIBLE_PARTNER'));
 });
 
 it('offers a new Flash audit once the accepted audit\'s report is published, and completes it on that request', function (): void {

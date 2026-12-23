@@ -444,7 +444,10 @@ export function PolicyChanges({
                                                     },
                                                 )}
                                                 body={`${t(
-                                                    `admin.policy_changes.stage.${stage.kind}.body`,
+                                                    stage.kind === 'propose' &&
+                                                        board.can_approve
+                                                        ? 'admin.policy_changes.stage.propose.body_founder'
+                                                        : `admin.policy_changes.stage.${stage.kind}.body`,
                                                 )} ${affects(setting)}`}
                                                 cta={t(
                                                     `admin.policy_changes.stage.${stage.kind}.cta`,

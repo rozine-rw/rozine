@@ -133,10 +133,9 @@ it('keeps a commitment to the review window it was made under when the founders 
     $this->actingAs($first)->post('/admin/policies/changes', ['request_id' => (string) Str::uuid(), 'key' => 'cooling_off_hours', 'value' => '48',
         'reason' => 'The CMA asked for a longer review window.'])->assertSessionHasNoErrors();
     $change = (string) DB::table('policy_changes')->where('setting_key', 'cooling_off_hours')->value('id');
-    foreach ([$first, $second] as $founder) {
-        $this->actingAs($founder)->post("/admin/policies/changes/{$change}/approve", ['request_id' => (string) Str::uuid(), 'reason' => 'Agreed.'])
-            ->assertSessionHasNoErrors();
-    }
+    // The proposal is the first founder's approval, so only the second approves.
+    $this->actingAs($second)->post("/admin/policies/changes/{$change}/approve", ['request_id' => (string) Str::uuid(), 'reason' => 'Agreed.'])
+        ->assertSessionHasNoErrors();
     expect(app(PolicySettings::class)->value('cooling_off_hours'))->toBe(48);
 
     $units = (int) ((int) $this->campaign->principal / 5000);
