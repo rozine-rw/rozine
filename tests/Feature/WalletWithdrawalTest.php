@@ -258,7 +258,9 @@ it('offers withdrawal on the wallet page and quotes an entered amount against th
 it('withdraws over HTTP, finds the recorded result by its request and shows the withdrawal until it is paid out', function (): void {
     $fixture = InvestorWalletFixture::funded();
     $requestId = (string) Str::uuid();
-    $body = ['request_id' => $requestId, 'identity_context_revision' => 1, 'amount' => ['currency' => 'RWF', 'amount' => '120000'], 'method_id' => $fixture['method']->id];
+    // The page confirms with the fee its quote showed (none under LED-R04).
+    $body = ['request_id' => $requestId, 'identity_context_revision' => 1, 'amount' => ['currency' => 'RWF', 'amount' => '120000'], 'method_id' => $fixture['method']->id,
+        'fee' => ['currency' => 'RWF', 'amount' => '0']];
 
     $posted = $this->actingAs($fixture['user'])->postJson(route('investor.wallet.withdraw'), $body)->assertOk()->json();
     $withdrawal = WalletWithdrawal::query()->sole();
@@ -326,12 +328,18 @@ it('charges the founders\' withdrawal fee on a paid withdrawal to Rozine\'s fee 
     $waived = WalletWithdrawal::query()->whereKey((string) InvestorWalletFixture::withdraw($fixture, '10000')['data']['withdrawal_id'])->sole();
     expect([$waived->rozine_fee, $waived->received])->toBe(['0', '10000']);
     config(['app.cma_held_features_on' => true]);
-    $paid = WalletWithdrawal::query()->whereKey((string) InvestorWalletFixture::withdraw($fixture, '100000')['data']['withdrawal_id'])->sole();
-    $failed = WalletWithdrawal::query()->whereKey((string) InvestorWalletFixture::withdraw($fixture, '50000')['data']['withdrawal_id'])->sole();
+    // A confirmation quoted under no fee (zero to nonzero), or under another fee, is refused once a fee is in force, and records nothing.
+    $stale = ['amount' => ["Rozine's withdrawal fee is now RWF 1,000. Check what you will receive and confirm again."]];
+    expect(InvestorWalletFixture::withdraw($fixture, '100000')['field_errors'])->toBe($stale)
+        ->and(InvestorWalletFixture::withdraw($fixture, '100000', quotedFee: '0')['field_errors'])->toBe($stale)
+        ->and(InvestorWalletFixture::withdraw($fixture, '100000', quotedFee: '500')['field_errors'])->toBe($stale)
+        ->and(WalletWithdrawal::query()->where('wallet_id', $waived->wallet_id)->count())->toBe(1);
+    $paid = WalletWithdrawal::query()->whereKey((string) InvestorWalletFixture::withdraw($fixture, '100000', quotedFee: '1000')['data']['withdrawal_id'])->sole();
+    $failed = WalletWithdrawal::query()->whereKey((string) InvestorWalletFixture::withdraw($fixture, '50000', quotedFee: '01000')['data']['withdrawal_id'])->sole();
     withdrawalCommits();
 
     expect([$paid->rozine_fee, $paid->received, $paid->payload['rozine_fee']])->toBe(['1000', '99000', '1000'])
-        ->and(InvestorWalletFixture::withdraw($fixture, '1000')['field_errors'])
+        ->and(InvestorWalletFixture::withdraw($fixture, '1000', quotedFee: '1000')['field_errors'])
         ->toBe(['amount' => ['Withdraw more than the RWF 0 provider charge and the RWF 1000 withdrawal fee.']])
         ->and(InvestorWalletFixture::settleWithdrawal($paid->id, 'succeeded')['settled'])->toBeTrue()
         ->and(InvestorWalletFixture::settleWithdrawal($failed->id, 'failed')['settled'])->toBeTrue();

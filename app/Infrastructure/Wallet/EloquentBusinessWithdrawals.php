@@ -59,19 +59,23 @@ final class EloquentBusinessWithdrawals implements BusinessWithdrawals
      * @param  array{currency: string, amount: string}  $amount
      * @return array<string, mixed>
      */
-    public function withdraw(int $userId, int $contextRevision, string $businessId, string $requestId, array $amount, string $methodId): array
+    public function withdraw(int $userId, int $contextRevision, string $businessId, string $requestId, array $amount, string $methodId, ?string $quotedFee = null): array
     {
         return $this->authority->handle($userId, $contextRevision, $businessId, 'business.wallet.withdraw', null,
-            function (array $business, array $identity) use ($userId, $contextRevision, $businessId, $requestId, $amount, $methodId): array {
+            function (array $business, array $identity) use ($userId, $contextRevision, $businessId, $requestId, $amount, $methodId, $quotedFee): array {
                 $partyId = (string) ($identity['party']['id'] ?? throw new CommandRejection('BUSINESS_NOT_FOUND', 404));
                 $wallet = $this->lockWallet($business['id']);
                 $input = ['identity_context_revision' => $contextRevision, 'amount' => ['currency' => $amount['currency'], 'amount' => $amount['amount']], 'method_id' => $methodId];
+                // A withdrawal that names no quoted fee keeps its original input, so earlier requests still replay as the same request.
+                if ($quotedFee !== null) {
+                    $input['fee'] = ['currency' => 'RWF', 'amount' => $quotedFee];
+                }
 
                 return $this->journal->execute('party:'.$partyId, $userId, 'business.wallet.withdraw', $requestId, 'business_wallet', $wallet->id, $input,
                     function () use ($userId, $contextRevision, $businessId): void {
                         $this->authority->handle($userId, $contextRevision, $businessId, 'business.wallet.withdraw', null, fn (): bool => true);
                     },
-                    function (string $operationId) use ($wallet, $partyId, $userId, $requestId, $amount, $methodId): OperationResult {
+                    function (string $operationId) use ($wallet, $partyId, $userId, $requestId, $amount, $methodId, $quotedFee): OperationResult {
                         $data = ['wallet_id' => $wallet->id];
                         $terms = $this->terms() ?? throw new CommandRejection('POLICY_INPUT_REQUIRED', data: $data);
                         if (! $this->admission->admitsBusiness($wallet->business_id)) {
@@ -86,7 +90,7 @@ final class EloquentBusinessWithdrawals implements BusinessWithdrawals
                             ?? throw new CommandRejection('WITHDRAWAL_METHOD_UNVERIFIED', data: $data);
                         $money = $amount['currency'] === 'RWF' ? WalletMoney::fromInput($amount['amount']) : null;
                         $error = $money === null ? 'Enter a whole RWF amount of at most 12 digits.' : $terms->boundsError($money, $this->bucket($wallet->id, 'business_available'),
-                            $this->withdrawnToday($wallet->id));
+                            $this->withdrawnToday($wallet->id)) ?? $terms->quotedFeeError($quotedFee);
                         if ($money === null || $error !== null) {
                             throw new CommandRejection('VALIDATION_FAILED', 422, fieldErrors: ['amount' => [(string) $error]], data: $data);
                         }

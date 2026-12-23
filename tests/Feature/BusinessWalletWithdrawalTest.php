@@ -67,10 +67,10 @@ function businessWithdrawalFixture(string $balance = '500000'): array
  * @param  array{business: BusinessProfile, user: User, method: BusinessFundingMethod}  $fixture
  * @return array<string, mixed>
  */
-function businessWithdraw(array $fixture, string $amount = '100000', ?string $requestId = null, ?string $methodId = null): array
+function businessWithdraw(array $fixture, string $amount = '100000', ?string $requestId = null, ?string $methodId = null, ?string $quotedFee = null): array
 {
     $result = app(RecordBusinessWithdrawal::class)->handle($fixture['user']->id, 1, $fixture['business']->id, $requestId ?? (string) Str::uuid(),
-        ['currency' => 'RWF', 'amount' => $amount], $methodId ?? $fixture['method']->id);
+        ['currency' => 'RWF', 'amount' => $amount], $methodId ?? $fixture['method']->id, $quotedFee);
     businessWithdrawalCommits();
 
     return $result;
@@ -290,7 +290,9 @@ it('withdraws over HTTP, finds the recorded result by its request and shows the 
     $fixture = businessWithdrawalFixture();
     $business = $fixture['business']->id;
     $requestId = (string) Str::uuid();
-    $body = ['request_id' => $requestId, 'identity_context_revision' => 1, 'amount' => ['currency' => 'RWF', 'amount' => '120000'], 'method_id' => $fixture['method']->id];
+    // The page confirms with the fee its quote showed (none under LED-R04).
+    $body = ['request_id' => $requestId, 'identity_context_revision' => 1, 'amount' => ['currency' => 'RWF', 'amount' => '120000'], 'method_id' => $fixture['method']->id,
+        'fee' => ['currency' => 'RWF', 'amount' => '0']];
 
     $posted = $this->actingAs($fixture['user'])->postJson(route('business.wallet.withdraw', $business), $body)->assertOk()->json();
     $withdrawal = BusinessWithdrawal::query()->sole();
@@ -430,8 +432,12 @@ it('charges the founders\' withdrawal fee on a paid Business withdrawal to Rozin
     $waived = BusinessWithdrawal::query()->whereKey((string) businessWithdraw($fixture, '10000')['data']['withdrawal_id'])->sole();
     expect([$waived->rozine_fee, $waived->received])->toBe(['0', '10000']);
     config(['app.cma_held_features_on' => true]);
-    $paid = BusinessWithdrawal::query()->whereKey((string) businessWithdraw($fixture)['data']['withdrawal_id'])->sole();
-    $failed = BusinessWithdrawal::query()->whereKey((string) businessWithdraw($fixture, '50000')['data']['withdrawal_id'])->sole();
+    // A confirmation quoted under no fee, or under another fee, is refused once a fee is in force (stale quote), and records nothing.
+    expect(businessWithdraw($fixture)['field_errors'])->toBe(['amount' => ["Rozine's withdrawal fee is now RWF 1,000. Check what you will receive and confirm again."]])
+        ->and(businessWithdraw($fixture, '100000', quotedFee: '500')['field_errors'])->toBe(['amount' => ["Rozine's withdrawal fee is now RWF 1,000. Check what you will receive and confirm again."]])
+        ->and(BusinessWithdrawal::query()->count())->toBe(1);
+    $paid = BusinessWithdrawal::query()->whereKey((string) businessWithdraw($fixture, quotedFee: '1000')['data']['withdrawal_id'])->sole();
+    $failed = BusinessWithdrawal::query()->whereKey((string) businessWithdraw($fixture, '50000', quotedFee: '1000')['data']['withdrawal_id'])->sole();
 
     expect([$paid->rozine_fee, $paid->received, $paid->payload['rozine_fee']])->toBe(['1000', '99000', '1000'])
         ->and(businessWithdrawalOutcome($paid->id)['settled'])->toBeTrue()

@@ -20,9 +20,9 @@ final class RecordBusinessWithdrawal
      * @param  array{currency: string, amount: string}  $amount
      * @return array<string, mixed>
      */
-    public function handle(int $userId, int $contextRevision, string $businessId, string $requestId, array $amount, string $methodId): array
+    public function handle(int $userId, int $contextRevision, string $businessId, string $requestId, array $amount, string $methodId, ?string $quotedFee = null): array
     {
-        $result = $this->withdrawals->withdraw($userId, $contextRevision, $businessId, $requestId, $amount, $methodId);
+        $result = $this->withdrawals->withdraw($userId, $contextRevision, $businessId, $requestId, $amount, $methodId, $quotedFee);
         if ($result['status'] === 'completed' && $this->guard->allowed()) {
             $withdrawalId = (string) $result['data']['withdrawal_id'];
             $this->withdrawals->afterCommit(fn () => $this->dispatch->handle($withdrawalId));
