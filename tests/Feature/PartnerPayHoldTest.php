@@ -54,7 +54,7 @@ it('shows each fee stream earned, swept and awaiting the sweep, and what each Au
     $streams = $props['streams'];
     $collected = array_column($streams, 'collected', 'key');
 
-    expect(array_column($props['sweep'], 'key'))->toBe(['platform_fee', 'deposit_fees', 'earnings_fee', 'resale_fee', 'withdrawal_fee']);
+    expect(array_column($props['sweep'], 'key'))->toBe(['platform_fee', 'deposit_fees', 'earnings_fee', 'resale_fee', 'withdrawal_fee', 'repayment_fee']);
     foreach ($props['sweep'] as $row) {
         expect($row['earned'])->toBe($collected[$row['key']])->and($row['swept'])->toBe(['currency' => 'RWF', 'amount' => '0'])
             ->and($row['awaiting'])->toBe($row['earned']);

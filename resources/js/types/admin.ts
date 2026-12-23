@@ -471,7 +471,8 @@ export type FeeSweepRow = {
         | 'deposit_fees'
         | 'earnings_fee'
         | 'resale_fee'
-        | 'withdrawal_fee';
+        | 'withdrawal_fee'
+        | 'repayment_fee';
     earned: Money;
     swept: Money;
     awaiting: Money;
@@ -498,7 +499,8 @@ export type FinanceStream = {
         | 'deposit_fees'
         | 'earnings_fee'
         | 'resale_fee'
-        | 'withdrawal_fee';
+        | 'withdrawal_fee'
+        | 'repayment_fee';
     /** The rule that sets it, as Policies shows it; null when no rate applies. */
     rate: PolicyItem | null;
     /** Null when nobody pays it: the fee or reserve does not exist. */
@@ -528,6 +530,7 @@ export type PolicySettingKey =
     | 'max_notes'
     | 'withdrawal_daily_cap'
     | 'withdrawal_fee'
+    | 'repayment_fee'
     | 'listing_fee'
     | 'application_fee'
     | 'sandbox_businesses'

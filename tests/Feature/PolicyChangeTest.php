@@ -450,23 +450,28 @@ test('the rows the Policies page listed in words are founder-approved settings t
             && $settings->firstWhere('key', 'min_revenue')['value'] === 30000000 && $settings->firstWhere('key', 'max_notes')['impact'] === 0
             && $settings->firstWhere('key', 'min_rating')['impact'] === 0 && $settings->firstWhere('key', 'target_dscr')['options'] === null
             && $settings->firstWhere('key', 'withdrawal_fee')['zero'] === 'none' && $settings->firstWhere('key', 'withdrawal_fee')['impact'] === 0
-            && $settings->firstWhere('key', 'withdrawal_fee')['tab'] === 'fees')
+            && $settings->firstWhere('key', 'withdrawal_fee')['tab'] === 'fees'
+            && $settings->firstWhere('key', 'repayment_fee')['unit'] === 'bps' && $settings->firstWhere('key', 'repayment_fee')['impact'] === 0
+            && $settings->firstWhere('key', 'repayment_fee')['tab'] === 'fees')
         ->where('rules', fn (Collection $rules): bool => $rules->firstWhere('key', 'min_revenue')['value'] === 'RWF 30,000,000'
             && $rules->firstWhere('key', 'min_rating')['term'] === 'none' && $rules->firstWhere('key', 'withdrawal_daily_cap')['term'] === 'none'
-            && $rules->firstWhere('key', 'withdrawal_fee')['term'] === 'none' && $rules->firstWhere('key', 'loss_reserve') === null));
+            && $rules->firstWhere('key', 'withdrawal_fee')['term'] === 'none' && $rules->firstWhere('key', 'loss_reserve') === null
+            && $rules->firstWhere('key', 'repayment_fee')['value'] === '0%'));
 
     applyPolicy($this, 'min_rating', '2');
     applyPolicy($this, 'min_revenue', '0');
     applyPolicy($this, 'max_notes', '2');
     applyPolicy($this, 'withdrawal_daily_cap', '500,000');
     applyPolicy($this, 'withdrawal_fee', '500');
+    applyPolicy($this, 'repayment_fee', '50');
 
     expect(app(ApplicationUnderwriting::class)->policy())->toMatchArray(['min_revenue' => 0, 'min_rating' => 2])
         ->and(app(PolicySettings::class)->value('max_notes'))->toBe(2);
     $this->actingAs(policyStaff(['founder']))->get('/admin/policies')->assertInertia(fn (Assert $page) => $page
         ->where('rules', fn (Collection $rules): bool => $rules->firstWhere('key', 'min_revenue')['term'] === 'none'
             && $rules->firstWhere('key', 'min_rating')['term'] === 'stable' && $rules->firstWhere('key', 'max_notes')['value'] === '2'
-            && $rules->firstWhere('key', 'withdrawal_daily_cap')['value'] === 'RWF 500,000' && $rules->firstWhere('key', 'withdrawal_fee')['value'] === 'RWF 500'));
+            && $rules->firstWhere('key', 'withdrawal_daily_cap')['value'] === 'RWF 500,000' && $rules->firstWhere('key', 'withdrawal_fee')['value'] === 'RWF 500'
+            && $rules->firstWhere('key', 'repayment_fee')['value'] === '0.5%'));
     $this->actingAs(policyStaff(['superadmin', 'founder']))->post('/admin/policies/changes', proposal('min_rating', '4'))->assertSessionHasErrors('value');
 });
 

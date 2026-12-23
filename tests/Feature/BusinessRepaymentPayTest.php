@@ -75,10 +75,11 @@ function repaymentPayFixture(string $funded = '200000'): array
         'note' => strtolower((string) Str::ulid())];
 }
 
-function repaymentPayServicing(string $note, string $dueNow = '112500', int $revision = 3): FakeNoteServicing
+function repaymentPayServicing(string $note, string $dueNow = '112500', int $revision = 3, ?string $fee = null): FakeNoteServicing
 {
+    $option = ['total' => WalletMoney::of($dueNow), 'instalment_indexes' => [2]];
     $fake = new FakeNoteServicing(new ServicingQuote($note, 'Synthetic equipment purchase', $revision,
-        ['due_now' => ['total' => WalletMoney::of($dueNow), 'instalment_indexes' => [2]]]));
+        ['due_now' => $fee === null ? $option : [...$option, 'fee' => WalletMoney::of($fee)]]));
     app()->instance(NoteServicing::class, $fake);
 
     return $fake;
@@ -134,6 +135,32 @@ it('pays the quoted option once from the wallet under the acting Party and hands
         'allocation' => ['holders' => '0', 'spread' => '112500'],
     ]],
 ]);
+
+it('debits the instalments and Rozine\'s repayment fee, sending the instalments to repayment clearing and the fee to fee revenue', function (): void {
+    $fixture = repaymentPayFixture();
+    repaymentPayServicing($fixture['note'], '113625', 3, '1125');
+    $this->actingAs($fixture['payer'])->postJson(route('business.repayments.pay', $fixture['business']->id), repaymentPayBody($fixture['note'], '113625'))
+        ->assertOk()->assertJsonPath('data.receipt.amount.amount', '113625');
+    $repayment = BusinessRepayment::query()->sole();
+    $lines = DB::table('ledger_lines')->join('ledger_accounts', 'ledger_accounts.id', '=', 'ledger_lines.account_id')
+        ->where('ledger_lines.entry_id', LedgerEntry::query()->where('kind', 'business_repayment_debit')->sole()->id)
+        ->orderBy('ledger_accounts.kind')->get(['ledger_accounts.kind', 'ledger_lines.direction', 'ledger_lines.amount'])
+        ->map(fn (object $line): array => [(string) $line->kind, (string) $line->direction, (string) $line->amount])->all();
+
+    expect([$repayment->amount, $repayment->rozine_fee, $repayment->payload['rozine_fee']])->toBe(['113625', '1125', '1125'])
+        ->and($lines)->toBe([['business_available', 'debit', '113625'], ['repayment_clearing', 'credit', '112500'], ['repayment_fee_revenue', 'credit', '1125']])
+        ->and(repaymentPayAvailable($fixture['business']->id))->toBe('86375');
+});
+
+it('keeps an unpaid repayment fee off the payload and posts no fee line', function (): void {
+    $fixture = repaymentPayFixture();
+    repaymentPayServicing($fixture['note'], '112500', 3, '0');
+    $this->actingAs($fixture['payer'])->postJson(route('business.repayments.pay', $fixture['business']->id), repaymentPayBody($fixture['note']))->assertOk();
+    $repayment = BusinessRepayment::query()->sole();
+
+    expect($repayment->rozine_fee)->toBe('0')->and($repayment->payload)->not->toHaveKey('rozine_fee')
+        ->and(DB::table('ledger_lines')->where('entry_id', LedgerEntry::query()->where('kind', 'business_repayment_debit')->sole()->id)->count())->toBe(2);
+});
 
 it('refuses a stale revision, a changed total, an option not offered and a shortfall, charging nothing', function (array $body, int $status, string $code): void {
     $fixture = repaymentPayFixture('100000');

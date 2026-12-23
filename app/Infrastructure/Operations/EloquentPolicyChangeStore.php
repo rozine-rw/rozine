@@ -277,7 +277,8 @@ final class EloquentPolicyChangeStore implements PolicyChangeStore
             'raise_days' => $raising,
             'cooling_off_hours' => DB::table('business_campaigns')->where('live_at', '<=', now())->where('expires_at', '>', now())->count(),
             'min_revenue' => $quotes, 'min_rating' => $quotes, 'max_notes' => $raising, 'listing_fee' => $disbursed, 'application_fee' => $disbursed,
-            'withdrawal_daily_cap' => $withdrawals, 'withdrawal_fee' => $withdrawals];
+            'withdrawal_daily_cap' => $withdrawals, 'withdrawal_fee' => $withdrawals,
+            'repayment_fee' => DB::table('business_repayments')->count()];
     }
 
     /**

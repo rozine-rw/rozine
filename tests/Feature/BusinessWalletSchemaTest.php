@@ -117,7 +117,7 @@ it('derives an owner for exactly the wallet kinds every ledger constraint admits
 
     expect($accountOwners)->toBe(['audit_partner_fee_payable' => null, 'business_available' => 'business', 'business_withdrawing' => 'business', 'deposit_clearing' => null, 'deposit_fee_revenue' => null,
         'disbursement_settlement' => null, 'earnings_fee_revenue' => null, 'error_compensation' => null, 'investor_available' => 'investor', 'investor_committed' => 'investor', 'investor_held' => 'investor',
-        'investor_sale_proceeds' => 'investor', 'investor_withdrawing' => 'investor', 'platform_fee_revenue' => null, 'repayment_clearing' => null, 'secondary_fee_revenue' => null,
+        'investor_sale_proceeds' => 'investor', 'investor_withdrawing' => 'investor', 'platform_fee_revenue' => null, 'repayment_clearing' => null, 'repayment_fee_revenue' => null, 'secondary_fee_revenue' => null,
         'secondary_settlement' => null, 'spread_revenue' => null, 'withdrawal_clearing' => null, 'withdrawal_fee_revenue' => null])
         ->and($entryOwners)->toBe(['business_correction' => 'business', 'business_deposit_credit' => 'business', 'business_repayment_debit' => 'business',
             'business_withdrawal_hold' => 'business', 'business_withdrawal_payout' => 'business', 'business_withdrawal_return' => 'business', 'deposit_credit' => 'investor', 'disbursement_payout' => 'business', 'disbursement_platform_fee' => 'business', 'investor_correction' => 'investor', 'primary_commit' => 'investor',

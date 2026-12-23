@@ -1762,6 +1762,8 @@ export type RepaymentReceiptView = {
     note_title: string;
     amount: Money;
     applied: ComponentAmounts;
+    /** Rozine's repayment fee charged on this repayment; absent on older payloads. */
+    rozine_fee?: Money;
     unapplied: Money;
     allocation: 'allocating' | 'allocated';
     /** Null until allocated. */

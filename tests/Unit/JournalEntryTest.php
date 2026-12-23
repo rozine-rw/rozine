@@ -90,6 +90,14 @@ it('posts a Business repayment as one available debit and one repayment clearing
         ->and(fn () => JournalEntry::businessRepaymentDebit(WalletMoney::zero()))->toThrow(WalletViolation::class, 'JOURNAL_LINE_INVALID');
 });
 
+it('sends a Business repayment\'s Rozine fee to fee revenue and the instalments to repayment clearing, and refuses a fee that is the whole payment', function (): void {
+    expect(journalLines(JournalEntry::businessRepaymentDebit(WalletMoney::of('101000'), WalletMoney::of('1000'))))
+        ->toBe([['business_available', 'debit', '101000'], ['repayment_clearing', 'credit', '100000'], ['repayment_fee_revenue', 'credit', '1000']])
+        ->and(journalLines(JournalEntry::businessRepaymentDebit(WalletMoney::of('100000'), WalletMoney::zero())))
+        ->toBe([['business_available', 'debit', '100000'], ['repayment_clearing', 'credit', '100000']])
+        ->and(fn () => JournalEntry::businessRepaymentDebit(WalletMoney::of('1000'), WalletMoney::of('1000')))->toThrow(WalletViolation::class, 'JOURNAL_LINE_INVALID');
+});
+
 it('splits a platform fee between Rozine revenue and the Audit Partner payable, and refuses a split that is not a share', function (): void {
     $entry = JournalEntry::platformFee(WalletMoney::of('360000'), WalletMoney::of('144000'));
     expect($entry->kind)->toBe('disbursement_platform_fee')
@@ -111,7 +119,7 @@ it('has no Rozine account that could pay for or receive a note (BRS GEN-R01); er
         fn (string $account): bool => ! str_starts_with($account, 'investor_') && ! str_starts_with($account, 'business_')));
 
     expect($rozineAccounts)->toBe(['deposit_clearing', 'deposit_fee_revenue', 'disbursement_settlement', 'repayment_clearing', 'withdrawal_clearing',
-        'platform_fee_revenue', 'withdrawal_fee_revenue', 'audit_partner_fee_payable', 'error_compensation'])
+        'platform_fee_revenue', 'withdrawal_fee_revenue', 'repayment_fee_revenue', 'audit_partner_fee_payable', 'error_compensation'])
         ->and(JournalLine::ACCOUNTS)->each->not->toMatch('/rozine|operating|inventory|principal|market|reserve/')
         ->and(fn () => new JournalLine('rozine_inventory', 'debit', WalletMoney::of('5000')))->toThrow(WalletViolation::class, 'JOURNAL_LINE_INVALID');
 });

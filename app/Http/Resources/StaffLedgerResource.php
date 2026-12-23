@@ -50,7 +50,8 @@ class StaffLedgerResource extends JsonResource
     private const SYSTEM = [
         'deposit_clearing' => ['Deposit clearing (provider)', 'DEP-CLR'], 'deposit_fee_revenue' => ['Deposit fee revenue', 'DEP-FEE'],
         'disbursement_settlement' => ['Disbursement settlement', 'DSB-SET'], 'repayment_clearing' => ['Repayment clearing', 'RPY-CLR'],
-        'withdrawal_clearing' => ['Withdrawal clearing (provider)', 'WDR-CLR'], 'withdrawal_fee_revenue' => ['Withdrawal fee revenue', 'WDR-FEE'], 'platform_fee_revenue' => ['Platform fee revenue', 'PLT-FEE'],
+        'withdrawal_clearing' => ['Withdrawal clearing (provider)', 'WDR-CLR'], 'withdrawal_fee_revenue' => ['Withdrawal fee revenue', 'WDR-FEE'],
+        'repayment_fee_revenue' => ['Repayment fee revenue', 'RPY-FEE'], 'platform_fee_revenue' => ['Platform fee revenue', 'PLT-FEE'],
         'audit_partner_fee_payable' => ['Audit Partner fee payable', 'AUD-PAY'], 'earnings_fee_revenue' => ['Earnings fee revenue', 'ERN-FEE'],
         'secondary_settlement' => ['Resale settlement', 'SEC-SET'], 'secondary_fee_revenue' => ['Resale fee revenue', 'SEC-FEE'],
         'error_compensation' => ['Rozine compensation (own funds)', 'RZN-CMP'], 'spread_revenue' => ['Spread revenue', 'SPR-REV'],

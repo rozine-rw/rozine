@@ -10,10 +10,13 @@ use App\Application\Business\Contracts\ServicingPayouts;
 use App\Application\Business\Contracts\ServicingStatements;
 use App\Application\Business\ServicingQuote;
 use App\Application\Environment\UatMoneySimulation;
+use App\Application\Operations\Contracts\PlatformFeatures;
+use App\Application\Operations\Contracts\PolicySettings;
 use App\Application\Primary\Contracts\RetainedNoteSchedules;
 use App\Application\Primary\RetainedNoteInstalment;
 use App\Application\Primary\RetainedNoteSchedule;
 use App\Domain\Operations\CommandRejection;
+use App\Domain\Operations\PlatformFeature;
 use App\Domain\Wallet\WalletMoney;
 use App\Models\BusinessRepayment;
 use Brick\Math\BigDecimal;
@@ -31,18 +34,23 @@ use LogicException;
  * auto-collection is simulated; an unpaid instalment past its date reads overdue with its days past
  * due. Once a repayment commits, it is paid on to the holders (`ServicingPayouts`).
  *
+ * Each option adds Rozine's repayment fee, the founders' rate on the instalments it pays (zero while
+ * FEE-R01 lists no such fee) and charged only while Rozine's fees are on in App Control; the wallet
+ * debits the total and keeps the fee on the repayment.
+ *
  * The servicing revision is one more than the repayments recorded on the note, so a payment quoted
  * before another one landed is refused `VERSION_CONFLICT` by the wallet.
  *
  * @phpstan-import-type Statement from ServicingStatements
  * @phpstan-import-type Components from ServicingStatements
+ * @phpstan-import-type Payable from ServicingStatements
  * @phpstan-import-type Instalment from ServicingStatements
  * @phpstan-import-type Recent from ServicingStatements
  */
 final readonly class SimulatedNoteServicing implements NoteServicing, ServicingStatements
 {
     public function __construct(private RetainedNoteSchedules $schedules, private CampaignTitles $titles, private UatMoneySimulation $simulation,
-        private ServicingPayouts $payouts) {}
+        private ServicingPayouts $payouts, private PolicySettings $policies, private PlatformFeatures $features) {}
 
     public function lockForPayment(string $businessId, string $noteId): ?ServicingQuote
     {
@@ -60,7 +68,8 @@ final readonly class SimulatedNoteServicing implements NoteServicing, ServicingS
         $paid = $this->paid($noteId);
         $options = [];
         foreach ($this->options($schedule, $paid) as $option) {
-            $options[$option['key']] = ['total' => WalletMoney::of($option['amounts']['total']['amount']), 'instalment_indexes' => $option['instalment_indexes']];
+            $options[$option['key']] = ['total' => WalletMoney::of($option['amounts']['total']['amount']), 'fee' => WalletMoney::of($option['amounts']['rozine_fee']['amount']),
+                'instalment_indexes' => $option['instalment_indexes']];
         }
 
         return new ServicingQuote($noteId, $this->titles->title((string) $campaignId), $this->revision($noteId), $options);
@@ -188,7 +197,7 @@ final readonly class SimulatedNoteServicing implements NoteServicing, ServicingS
      * instalment not yet due, early at its scheduled amount.
      *
      * @param  array<int, string>  $paid
-     * @return list<array{key: 'due_now'|'next_instalment', amounts: Components, instalment_indexes: list<int>}>
+     * @return list<array{key: 'due_now'|'next_instalment', amounts: Payable, instalment_indexes: list<int>}>
      */
     private function options(RetainedNoteSchedule $schedule, array $paid): array
     {
@@ -196,12 +205,13 @@ final readonly class SimulatedNoteServicing implements NoteServicing, ServicingS
         $unpaid = array_values(array_filter($schedule->instalments, fn (RetainedNoteInstalment $row): bool => ! isset($paid[$row->index])));
         $due = array_values(array_filter($unpaid, fn (RetainedNoteInstalment $row): bool => substr($row->dueDate, 0, 10) <= $today));
         $ahead = array_values(array_filter($unpaid, fn (RetainedNoteInstalment $row): bool => substr($row->dueDate, 0, 10) > $today))[0] ?? null;
+        $rate = $this->features->enabled(PlatformFeature::PlatformFee) ? $this->policies->value('repayment_fee') : 0;
         $options = [];
         if ($due !== []) {
-            $options[] = ['key' => 'due_now', 'amounts' => self::sum($due), 'instalment_indexes' => array_map(fn (RetainedNoteInstalment $row): int => $row->index, $due)];
+            $options[] = ['key' => 'due_now', 'amounts' => self::payable(self::sum($due), $rate), 'instalment_indexes' => array_map(fn (RetainedNoteInstalment $row): int => $row->index, $due)];
         }
         if ($ahead !== null) {
-            $options[] = ['key' => 'next_instalment', 'amounts' => self::sum([$ahead]), 'instalment_indexes' => [$ahead->index]];
+            $options[] = ['key' => 'next_instalment', 'amounts' => self::payable(self::sum([$ahead]), $rate), 'instalment_indexes' => [$ahead->index]];
         }
 
         return $options;
@@ -238,10 +248,12 @@ final readonly class SimulatedNoteServicing implements NoteServicing, ServicingS
         $indexes = $repayment->payload['instalment_indexes'];
         $rows = array_values(array_filter($schedule->instalments, fn (RetainedNoteInstalment $row): bool => in_array($row->index, $indexes, true)));
         $amount = WalletMoney::of($repayment->amount);
+        $fee = WalletMoney::of($repayment->rozine_fee);
         $applied = self::sum($rows);
 
         return ['id' => $repayment->id, 'request_id' => $repayment->request_id, 'revision' => $repayment->servicing_revision, 'note_title' => $title,
-            'amount' => $amount->money(), 'applied' => $applied, 'unapplied' => $amount->minus(WalletMoney::of($applied['total']['amount']))->money(),
+            'amount' => $amount->money(), 'applied' => $applied, 'rozine_fee' => $fee->money(),
+            'unapplied' => $amount->minus($fee)->minus(WalletMoney::of($applied['total']['amount']))->money(),
             'allocation' => $investors === null ? 'allocating' : 'allocated', 'investors_paid' => $investors === null ? null : (int) $investors,
             'receipt' => ['receipt_id' => $repayment->id, 'operation_id' => $repayment->operation_id, 'request_id' => $repayment->request_id,
                 'code' => 'REPAYMENT_RECEIVED', 'recorded_at' => $repayment->payload['recorded_at'], 'amount' => $amount->money(), 'units' => null,
@@ -262,6 +274,22 @@ final readonly class SimulatedNoteServicing implements NoteServicing, ServicingS
         }
 
         return self::components($principal->amount(), $return->amount());
+    }
+
+    /**
+     * The instalments' amounts with Rozine's repayment fee on top: the rate in basis points of the
+     * instalments, rounded half up to the franc. A zero rate adds a zero fee.
+     *
+     * @param  Components  $amounts
+     * @return Payable
+     */
+    private static function payable(array $amounts, int $rate): array
+    {
+        $instalments = WalletMoney::of($amounts['total']['amount']);
+        $fee = WalletMoney::of((string) BigDecimal::of($instalments->amount())->multipliedBy($rate)->dividedBy(10000, 0, RoundingMode::HalfUp));
+
+        return ['principal' => $amounts['principal'], 'return' => $amounts['return'], 'late_fees' => $amounts['late_fees'],
+            'rozine_fee' => $fee->money(), 'total' => $instalments->plus($fee)->money()];
     }
 
     /** @return Components */

@@ -247,7 +247,7 @@ final class EloquentBusinessWalletStore implements BusinessWalletStore
                             throw new CommandRejection('INSUFFICIENT_AVAILABLE_FUNDS', 422, $quote->revision);
                         }
                         $repayment = $this->recordRepayment($wallet, $partyId, $quote->noteId, $quote->title, $option, $offered['total'], $quote->revision,
-                            $operationId, $requestId, $userId, $offered['instalment_indexes']);
+                            $operationId, $requestId, $userId, $offered['instalment_indexes'], $offered['fee'] ?? WalletMoney::zero());
                         $revision = $this->servicing->applyRepayment($quote->noteId, $repayment->id, $option, $offered['total'], $quote->revision);
                         $this->notices->record($this->audience->entityParty($business['id']), PartyNoticeKind::BusinessRepaymentReceived,
                             ['amount' => $offered['total']->amount(), 'currency' => 'RWF', 'business_id' => $business['id'], 'repayment_id' => $repayment->id,
@@ -714,12 +714,13 @@ final class EloquentBusinessWalletStore implements BusinessWalletStore
     }
 
     /**
-     * Records the repayment and its one debit of the Business wallet into repayment clearing.
+     * Records the repayment and its one debit of the Business wallet: the instalments into repayment
+     * clearing and Rozine's repayment fee, kept on the repayment, to fee revenue.
      *
      * @param  list<int>  $instalments
      */
     private function recordRepayment(BusinessWallet $wallet, string $partyId, string $noteId, string $noteTitle, string $option, WalletMoney $amount, int $revision,
-        string $operationId, string $requestId, int $userId, array $instalments): BusinessRepayment
+        string $operationId, string $requestId, int $userId, array $instalments, WalletMoney $fee): BusinessRepayment
     {
         $recordedAt = now('UTC')->toImmutable()->startOfSecond();
         $repayment = new BusinessRepayment;
@@ -727,10 +728,13 @@ final class EloquentBusinessWalletStore implements BusinessWalletStore
         $payload = ['repayment_id' => $repayment->id, 'wallet_id' => $wallet->id, 'business_id' => $wallet->business_id, 'party_id' => $partyId,
             'note_id' => $noteId, 'operation_id' => $operationId, 'request_id' => strtolower($requestId), 'option' => $option, 'amount' => $amount->amount(),
             'servicing_revision' => $revision, 'instalment_indexes' => $instalments, 'note_title' => $noteTitle, 'actor_user_id' => $userId, 'recorded_at' => $recordedAt->toIso8601String()];
+        if (! $fee->isZero()) {
+            $payload['rozine_fee'] = $fee->amount();
+        }
         $repayment->forceFill(['wallet_id' => $wallet->id, 'business_id' => $wallet->business_id, 'party_id' => $partyId, 'note_id' => $noteId,
-            'operation_id' => $operationId, 'request_id' => $payload['request_id'], 'option' => $option, 'amount' => $amount->amount(),
+            'operation_id' => $operationId, 'request_id' => $payload['request_id'], 'option' => $option, 'amount' => $amount->amount(), 'rozine_fee' => $fee->amount(),
             'servicing_revision' => $revision, 'payload' => $payload, 'sha256' => hash('sha256', $this->json->encode($payload)), 'created_at' => $recordedAt])->save();
-        $journal = JournalEntry::businessRepaymentDebit($amount);
+        $journal = JournalEntry::businessRepaymentDebit($amount, $fee);
         $entry = new LedgerEntry;
         $entry->id = strtolower((string) Str::ulid());
         $lines = array_map(fn ($line): array => ['account' => $line->account, 'direction' => $line->direction, 'amount' => $line->amount->amount()], $journal->lines);

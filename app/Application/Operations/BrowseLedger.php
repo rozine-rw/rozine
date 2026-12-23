@@ -60,18 +60,20 @@ final readonly class BrowseLedger
      *
      * @param  string|null  $from  the first Kigali date `Y-m-d`, or null for the ledger's start
      * @param  string|null  $to  the last Kigali date `Y-m-d`, or null for now
-     * @return array{platform_fee: string, audit_partner_share: string, deposit_fees: string, earnings_fee: string, resale_fee: string, withdrawal_fee: string}
+     * @return array{platform_fee: string, audit_partner_share: string, deposit_fees: string, earnings_fee: string, resale_fee: string, withdrawal_fee: string, repayment_fee: string}
      */
     public function revenue(int $actorId, ?string $from = null, ?string $to = null): array
     {
         $this->staff->check($actorId, 'ledger.view');
         $day = fn (string $date): CarbonImmutable => CarbonImmutable::parse($date, self::ZONE)->startOfDay();
-        $credits = $this->journal->credits(['platform_fee_revenue', 'audit_partner_fee_payable', 'deposit_fee_revenue', 'earnings_fee_revenue', 'secondary_fee_revenue', 'withdrawal_fee_revenue'],
+        $credits = $this->journal->credits(['platform_fee_revenue', 'audit_partner_fee_payable', 'deposit_fee_revenue', 'earnings_fee_revenue', 'secondary_fee_revenue', 'withdrawal_fee_revenue',
+            'repayment_fee_revenue'],
             $from === null ? null : $day($from)->utc()->toIso8601String(), $to === null ? null : $day($to)->addDay()->utc()->toIso8601String());
 
         return ['platform_fee' => $credits['platform_fee_revenue'] ?? '0', 'audit_partner_share' => $credits['audit_partner_fee_payable'] ?? '0',
             'deposit_fees' => $credits['deposit_fee_revenue'] ?? '0', 'earnings_fee' => $credits['earnings_fee_revenue'] ?? '0',
-            'resale_fee' => $credits['secondary_fee_revenue'] ?? '0', 'withdrawal_fee' => $credits['withdrawal_fee_revenue'] ?? '0'];
+            'resale_fee' => $credits['secondary_fee_revenue'] ?? '0', 'withdrawal_fee' => $credits['withdrawal_fee_revenue'] ?? '0',
+            'repayment_fee' => $credits['repayment_fee_revenue'] ?? '0'];
     }
 
     /**

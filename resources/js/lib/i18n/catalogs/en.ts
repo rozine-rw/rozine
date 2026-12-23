@@ -3272,6 +3272,8 @@ const en = {
         'Applies to commitments made from now on. Raises open now: {count}. Each commitment keeps the review window it was made under.',
     'admin.policy.affects.withdrawal_fee':
         'Applies to withdrawals asked for from now on. Withdrawals so far: {count}. Each keeps the fee it was charged; a withdrawal that fails returns the whole amount, fee included.',
+    'admin.policy.affects.repayment_fee':
+        'Applies to repayments made from now on. Repayments so far: {count}. Each keeps the fee it was charged; the fee is added to the instalments and never reaches investors.',
     'investor.wallet.rozine_fee': 'Rozine fee',
     'admin.policy_changes.stage.propose.body_founder':
         'Nothing changes yet. Your proposal counts as your approval; the other founder must approve it too before it takes effect.',
@@ -3607,7 +3609,8 @@ const en = {
         'Charged to the seller when a commercial paper is resold before maturity.',
     'admin.policy.hint.listing_fee':
         'Share of the raise Rozine takes when it is paid out, on top of the platform fee. All of it is Rozine’s. 0 under the BRS (FEE-R01).',
-    'admin.policy.hint.repayment_fee': 'Charged on each monthly repayment.',
+    'admin.policy.hint.repayment_fee':
+        "Rozine's rate on the instalments of each repayment, paid by the business on top of them. 0% means none (FEE-R01 today). Charged only while the platform fee is switched on in App Control.",
     'admin.policy.hint.application_fee':
         'Flat amount Rozine takes from a raise when it is paid out, so a business that is refused or never funded pays nothing. 0 means none.',
     'admin.policy.hint.withdrawal_fee':
@@ -3741,6 +3744,7 @@ const en = {
     'admin.finance.stream.earnings_fee': 'Earnings fee',
     'admin.finance.stream.resale_fee': 'Resale fee',
     'admin.finance.stream.withdrawal_fee': 'Withdrawal fee',
+    'admin.finance.stream.repayment_fee': 'Repayment fee',
     'admin.finance.sweep.total': 'Total',
     'admin.finance.sweep.next':
         'Swept daily after reconciliation once the operating account is connected',
@@ -4413,7 +4417,7 @@ const en = {
     'admin.features.on.platform_fee':
         'A raise disburses with the 2% platform fee, 40% of it to the Audit Partner.',
     'admin.features.off.platform_fee':
-        'A raise disburses with no platform fee: the business receives the whole amount raised, and withdrawals carry no Rozine fee.',
+        'A raise disburses with no platform fee: the business receives the whole amount raised, and withdrawals and repayments carry no Rozine fee.',
     'admin.features.on.resale_market':
         'Investors can list and buy commercial papers on the resale market.',
     'admin.features.off.resale_market':
@@ -6213,6 +6217,7 @@ const en = {
     'business.servicing.repay.part.principal': 'Principal',
     'business.servicing.repay.part.return': 'Return',
     'business.servicing.repay.part.late_fees': 'Late fees',
+    'business.servicing.repay.part.rozine_fee': 'Rozine fee',
     'business.servicing.repay.part.total': 'Total',
     'business.servicing.repay.pay_title': 'Pay from your wallet',
     'business.servicing.repay.option.due_now': "What's due now",

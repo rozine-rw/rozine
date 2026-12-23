@@ -293,6 +293,44 @@ it('posts no spread when a note with none is repaid', function (): void {
         ->and(DB::table('ledger_entries')->where('kind', 'servicing_spread')->count())->toBe(0);
 });
 
+it('adds Rozine\'s repayment fee to what the Business pays, keeps it on the repayment and pays the holders only their instalments', function (): void {
+    $note = simulatedIssuedNote();
+    DB::table('policy_settings')->upsert([['key' => 'repayment_fee', 'value' => 100, 'revision' => 2, 'updated_at' => now()]], ['key'], ['value', 'revision']);
+    $first = app(RetainedNoteSchedules::class)->find($note['campaign'])->instalments[0];
+    $fee = (string) intdiv((int) $first->businessGross * 100 + 5000, 10000);
+    $total = (string) ((int) $first->businessGross + (int) $fee);
+
+    // While Rozine's fees are off for the CMA sandbox, no repayment fee is charged.
+    config(['app.cma_held_features_on' => false]);
+    $this->actingAs($note['payer'])->get(route('business.repayments.show', $note['business']))
+        ->assertInertia(fn (Assert $page): Assert => $page->where('pay.options.0.amounts.rozine_fee.amount', '0')
+            ->where('pay.options.0.amounts.total.amount', $first->businessGross));
+    config(['app.cma_held_features_on' => true]);
+
+    $this->actingAs($note['payer'])->get(route('business.repayments.show', $note['business']))
+        ->assertInertia(fn (Assert $page): Assert => $page->where('pay.options.0.amounts.rozine_fee.amount', $fee)
+            ->where('pay.options.0.amounts.total.amount', $total));
+    // A confirmation quoting the instalments alone is refused: the fee in force is part of the total.
+    $this->actingAs($note['payer'])->postJson(route('business.repayments.pay', $note['business']),
+        ['request_id' => (string) Str::uuid(), 'identity_context_revision' => 1, 'note_id' => $note['campaign'], 'option' => 'next_instalment',
+            'expected_servicing_revision' => 1, 'quoted_total' => ['currency' => 'RWF', 'amount' => $first->businessGross]])
+        ->assertStatus(409)->assertJsonPath('code', 'VERSION_CONFLICT');
+    $this->actingAs($note['payer'])->postJson(route('business.repayments.pay', $note['business']),
+        ['request_id' => (string) Str::uuid(), 'identity_context_revision' => 1, 'note_id' => $note['campaign'], 'option' => 'next_instalment',
+            'expected_servicing_revision' => 1, 'quoted_total' => ['currency' => 'RWF', 'amount' => $total]])
+        ->assertOk()->assertJsonPath('code', 'REPAYMENT_RECEIVED');
+
+    $payouts = DB::table('servicing_payouts')->get();
+    $revenue = DB::table('ledger_lines')->join('ledger_accounts', 'ledger_accounts.id', '=', 'ledger_lines.account_id')
+        ->where('ledger_accounts.kind', 'repayment_fee_revenue')->sum('ledger_lines.amount');
+    expect((string) DB::table('business_repayments')->value('rozine_fee'))->toBe($fee)
+        ->and((string) $payouts->sum(fn (object $row): int => (int) $row->principal + (int) $row->contractual_return))->toBe($first->gross)
+        ->and((string) $revenue)->toBe($fee);
+    $this->actingAs($note['payer'])->get(route('business.repayments.show', $note['business']))
+        ->assertInertia(fn (Assert $page): Assert => $page->where('recent.0.amount.amount', $total)->where('recent.0.rozine_fee.amount', $fee)
+            ->where('recent.0.unapplied.amount', '0'));
+});
+
 it('lets the Business repay its note on UAT at the full rate, pays each holder its share and posts the spread of a note priced under the v4.1 table', function (): void {
     $note = simulatedIssuedNote();
     // New notes carry no spread since 14 Dec 2026; one priced under the v4.1 table still does, on top of what its holders are owed.
