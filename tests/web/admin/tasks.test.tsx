@@ -157,7 +157,17 @@ describe('Tasks', () => {
                             opened_at: null,
                             link: null,
                         }),
-                        task({ kind: 'identity', subject: null, count: 12 }),
+                        task({
+                            id: 'identity:more',
+                            kind: 'identity',
+                            subject: null,
+                            count: 12,
+                        }),
+                        task({
+                            id: 'application:more',
+                            subject: null,
+                            count: 1,
+                        }),
                         task({ kind: 'legal_consent', subject: null }),
                     ],
                 })}
@@ -185,6 +195,7 @@ describe('Tasks', () => {
         );
         expect(within(stuck).queryByRole('link')).not.toBeInTheDocument();
         expect(rowOf('12 more in this queue')).toBeInTheDocument();
+        expect(rowOf('1 more in this queue')).toBeInTheDocument();
         expect(
             screen.getByRole('link', {
                 name: 'Open: Publish the updated Terms and Privacy Notice',

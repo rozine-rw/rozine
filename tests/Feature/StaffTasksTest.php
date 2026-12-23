@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Application\Auditor\Contracts\AuditorDirectoryStore;
 use App\Application\Auditor\Contracts\AuditReportRegisterStore;
 use App\Application\Business\Contracts\StaffApplicationQueue;
+use App\Application\Identity\ConfigureStaffAccess;
 use App\Application\Identity\Contracts\InvestorVerificationReviewStore;
 use App\Application\Identity\Contracts\PersonalDataRequests;
 use App\Application\Identity\Contracts\RoleApplicationStore;
@@ -179,6 +180,11 @@ it('lists complaints against their clocks, overdue first, and asks only the owne
         ->and(array_column(taskPage($grace)['tasks'], 'id'))->not->toContain('complaint_acknowledge:'.$late->id)
         ->and(array_column(taskPage($eric)['tasks'], 'id'))->toContain('complaint_acknowledge:'.$late->id);
 
+    // An owner who can no longer answer complaints does not hold it back from those who can.
+    app(ConfigureStaffAccess::class)->handle($eric->id, true, 'Moved to Treasury.', (string) Str::uuid(), ['treasury']);
+    expect(tasksOf($grace, 'complaint_acknowledge')[0])->toMatchArray(['owner' => null, 'people' => ['Grace Mukamana'], 'mine' => true])
+        ->and(array_column(taskPage($eric)['tasks'], 'id'))->not->toContain('complaint_acknowledge:'.$late->id);
+
     actingAs($grace)->post(route('staff.complaints.acknowledge', ['complaint' => $new->id]), ['request_id' => (string) Str::uuid()])->assertSessionHasNoErrors();
     expect(array_column(tasksOf($grace, 'complaint_resolve'), 'id'))->toBe(['complaint_resolve:'.$new->id]);
     post(route('staff.complaints.answer', ['complaint' => $new->id]), ['request_id' => (string) Str::uuid(), 'body' => 'The duplicate charge was refunded.', 'resolves' => true])
@@ -245,12 +251,12 @@ it('lists open exceptions to whoever may resolve them, each opening its row', fu
         ->and($links($grace))->toMatchArray(['exception_screening' => '/admin/exceptions?kind=screening&q=SCR-00ABCD']);
 });
 
-it('lists the review queues, opening each item, with the rest of a long queue as one task', function (): void {
+it('lists the review queues, opening each item, with the rest of a long queue as one task', function (int $rest): void {
     $admin = taskStaff(['superadmin', 'compliance', 'analyst'], 'Erastus Kirui');
     $known = User::factory()->create(['name' => 'Aline Uwase']);
     $at = now()->subDay()->toIso8601String();
     $ids = array_map(fn (int $n): string => sprintf('01k00000000000000000000%03d', $n), range(1, BrowseStaffTasks::LISTED));
-    standIn(StaffApplicationQueue::class, 'page', ['counts' => ['pending' => 103], 'entries' => array_map(
+    standIn(StaffApplicationQueue::class, 'page', ['counts' => ['pending' => BrowseStaffTasks::LISTED + $rest], 'entries' => array_map(
         fn (string $id): array => ['id' => $id, 'business' => 'Kivu Harvest', 'submitted_at' => $at], $ids)]);
     standIn(InvestorVerificationReviewStore::class, 'queue', ['counts' => ['submitted' => 1], 'entries' => [
         ['id' => $ids[0], 'name' => $known->name, 'email' => $known->email, 'submitted_at' => $at]]]);
@@ -268,7 +274,7 @@ it('lists the review queues, opening each item, with the rest of a long queue as
     expect($first['tasks'])->toHaveCount(50)->and($first['pagination']['next'])->toBe(['url' => '/admin/tasks?for=all&limit=1000', 'method' => 'get']);
     $all = taskPage($admin, ['for' => 'all', 'limit' => 1000]);
     $byId = array_column($all['tasks'], null, 'id');
-    expect($all['pagination']['next'])->toBeNull()->and($byId['application:more'])->toMatchArray(['count' => 3, 'subject' => null, 'link' => ['url' => '/admin/applications', 'method' => 'get']])
+    expect($all['pagination']['next'])->toBeNull()->and($byId['application:more'])->toMatchArray(['count' => $rest, 'subject' => null, 'link' => ['url' => '/admin/applications', 'method' => 'get']])
         ->and($byId['application:'.$ids[0]]['link']['url'])->toBe('/admin/applications?application='.$ids[0])
         ->and($byId['identity:'.$ids[0]]['subject'])->toBe('Aline Uwase')
         ->and($byId['business_application:'.$ids[0]]['link']['url'])->toBe('/admin/businesses?application='.$ids[0])
@@ -278,7 +284,7 @@ it('lists the review queues, opening each item, with the rest of a long queue as
         ->and($byId['personal_data_export:'.$ids[4]])->toMatchArray(['subject' => 'Aline Uwase · PDR-1', 'link' => ['url' => '/admin/personal-data', 'method' => 'get']])
         ->and($byId)->not->toHaveKey('personal_data_erasure:'.$ids[5])
         ->and($all['scopes'][1]['count'])->toBe(array_sum(array_column($all['tasks'], 'count')));
-});
+})->with([1, 3]);
 
 it('asks for the legal texts of this release to be published where they are not live yet', function (): void {
     $admin = taskStaff(['superadmin'], 'Erastus Kirui');
