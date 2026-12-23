@@ -35,6 +35,8 @@ Schedule::command('market:balance')->dailyAt('06:00')->timezone('Africa/Kigali')
 Schedule::command('onboarding:pace')->dailyAt('06:10')->timezone('Africa/Kigali')->withoutOverlapping(30);
 
 Schedule::command('complaints:notify-breaches')->everyFiveMinutes()->withoutOverlapping(10);
+// A founder hears about a policy change waiting for their decision within a minute (Erastus, 23 Dec 2026).
+Schedule::command('policies:notify-decisions')->everyMinute()->withoutOverlapping(5);
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());

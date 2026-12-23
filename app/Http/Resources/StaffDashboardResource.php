@@ -28,6 +28,9 @@ use Illuminate\Http\Resources\Json\JsonResource;
  *   anyone else sees them as not tracked. Nothing can be assigned or escalated yet, so no break has
  *   an owner or an action.
  *
+ * - Policy decisions: the waiting policy changes the viewer has still to decide, opening Policies, for
+ *   a founder only; anyone else gets no tile.
+ *
  * - Live activity: the six newest ledger postings, each opening its ledger entry, for whoever may
  *   view the ledger; anyone else sees it as not tracked.
  *
@@ -48,7 +51,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * @phpstan-type Dashboard array{
  *     figures: array{capital_raised: string, active_businesses: int, disbursements_waiting: int, disbursed: string,
  *         notes: array{live: int, funded: int, repaying: int, failed: int}},
- *     matured: int|null, verified_investors: int, kyc_awaiting: int, applications_pending: int|null, frozen_accounts: int, complaints_late: int|null, pending: list<array<string, mixed>>,
+ *     matured: int|null, verified_investors: int, kyc_awaiting: int, applications_pending: int|null, frozen_accounts: int, complaints_late: int|null, policy_decisions: int|null, pending: list<array<string, mixed>>,
  *     sectors: list<array{sector: string, principal: string, notes: int, campaigns: list<string>, at_risk: bool}>,
  *     health: array{total: int, healthy: int, watch: int, distressed: null},
  *     capital: array{from: string|null, to: string|null, grain: string, bars: list<Bar>}
@@ -95,7 +98,8 @@ class StaffDashboardResource extends JsonResource
                     : ['url' => route($prefix.'staff.investors.index', ['chip' => 'pending'], false), 'method' => 'get']],
                 ['key' => 'notes_late', 'count' => null, 'link' => null], ['key' => 'notes_default_risk', 'count' => null, 'link' => null],
                 ['key' => 'frozen_accounts', 'count' => $board['frozen_accounts'], 'link' => $board['frozen_accounts'] > 0 ? $nav['staff'] : null],
-                ['key' => 'complaints_late', 'count' => $board['complaints_late'], 'link' => $nav['complaints']]],
+                ['key' => 'complaints_late', 'count' => $board['complaints_late'], 'link' => $nav['complaints']],
+                ...($board['policy_decisions'] === null ? [] : [['key' => 'policy_decisions', 'count' => $board['policy_decisions'], 'link' => $nav['policies']]])],
             'breaks' => $page['breaks'] === null ? null : array_map(fn (array $break): array => ['id' => $break['id'], 'reference' => $break['reference'],
                 'description' => StaffReconciliationResource::describe($break), 'gap' => $money($break['amount']), 'opened_at' => $break['opened_at'],
                 'age_days' => $break['age_days'], 'owner' => $break['owner'], 'actions' => (object) []], $page['breaks']),
