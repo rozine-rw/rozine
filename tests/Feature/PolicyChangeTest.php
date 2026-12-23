@@ -591,10 +591,13 @@ test('a policy e-mail that fails is reported, stays owed and goes out on the nex
     Exceptions::fake();
     $erastus = policyStaff(['superadmin', 'founder'], 'Erastus Kirui');
     $robert = policyStaff(['founder'], 'Robert Mugisha');
-    $mailboxDown = true;
+    $mailbox = new class
+    {
+        public bool $down = true;
+    };
     $sent = [];
-    Event::listen(NotificationSending::class, function (NotificationSending $sending) use (&$mailboxDown): void {
-        if ($mailboxDown) {
+    Event::listen(NotificationSending::class, function (NotificationSending $sending) use ($mailbox): void {
+        if ($mailbox->down) {
             throw new RuntimeException('Mailbox unavailable.');
         }
     });
@@ -608,21 +611,20 @@ test('a policy e-mail that fails is reported, stays owed and goes out on the nex
         ->and($sent)->toBe([]);
     Exceptions::assertReported(RuntimeException::class);
 
-    $mailboxDown = false;
+    $mailbox->down = false;
     expect(sendPolicyNotices($this))->toBe(1)
         ->and($sent)->toBe([[$robert->id, PolicyChangeWaiting::class]]);
     expect(sendPolicyNotices($this))->toBe(1)
         ->and($sent)->toHaveCount(1);
 
     // A founder who decides before their waiting e-mail went out is not sent it.
-    $mailboxDown = true;
+    $mailbox->down = true;
     $this->actingAs($erastus)->post('/admin/policies/changes', proposal('institution_cap_percent', '30'))->assertSessionHasNoErrors();
     sendPolicyNotices($this);
-    $mailboxDown = false;
+    $mailbox->down = false;
     $late = (string) DB::table('policy_changes')->where('status', 'pending')->value('id');
     $this->actingAs($robert)->post("/admin/policies/changes/{$late}/approve", decision())->assertSessionHasNoErrors();
     sendPolicyNotices($this);
-    expect(collect($sent)->where(1, PolicyChangeWaiting::class)->count())->toBe(1)
-        ->and(collect($sent)->where(1, PolicyChangeDecided::class)->pluck(0)->all())->toBe([$erastus->id])
+    expect($sent)->toBe([[$robert->id, PolicyChangeWaiting::class], [$erastus->id, PolicyChangeDecided::class]])
         ->and(DB::table('policy_change_notices')->whereNull('sent_at')->where('event', 'waiting')->count())->toBe(1);
 });
