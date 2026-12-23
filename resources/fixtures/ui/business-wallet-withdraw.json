@@ -62,12 +62,20 @@
                     "currency": "RWF",
                     "amount": "0"
                 },
+                "fee": {
+                    "currency": "RWF",
+                    "amount": "0"
+                },
                 "quote": {
                     "amount": {
                         "currency": "RWF",
                         "amount": "100000"
                     },
                     "charge": {
+                        "currency": "RWF",
+                        "amount": "0"
+                    },
+                    "fee": {
                         "currency": "RWF",
                         "amount": "0"
                     },
