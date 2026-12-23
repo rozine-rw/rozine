@@ -204,6 +204,23 @@ describe('Admin frame', () => {
         ).toHaveTextContent('Platform health at a glance');
     });
 
+    it('puts the number of tasks waiting on the viewer beside Tasks once it arrives', () => {
+        const page = props(todayFixture);
+        const nav = {
+            ...page.nav,
+            tasks: { url: '/admin/tasks', method: 'get' as const },
+        };
+        const { rerender } = render(<AdminToday {...page} nav={nav} />);
+
+        expect(
+            screen.getByRole('link', { name: /^Tasks/ }),
+        ).not.toHaveTextContent('3');
+        rerender(<AdminToday {...page} nav={nav} tasks_waiting={3} />);
+        expect(screen.getByRole('link', { name: /^Tasks/ })).toHaveTextContent(
+            '3',
+        );
+    });
+
     it('hides a zero badge', () => {
         render(<AdminToday {...props(clearFixture)} />);
 

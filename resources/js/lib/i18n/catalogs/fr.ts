@@ -11747,6 +11747,74 @@ const fr: Catalog = {
     'admin.coverage.status.weekly': 'A atteint sa limite hebdomadaire',
     'admin.coverage.status.standing': 'Licence ou statut non à jour',
     'admin.servicing.title': 'Billets de trésorerie en remboursement',
+    'admin.nav.tasks': 'Tâches',
+    'admin.section.tasks.title': 'Tâches',
+    'admin.section.tasks.subtitle':
+        'Ce qui est attendu de vous, de chaque rôle et de chaque personne. Une tâche disparaît une fois traitée sur sa propre page.',
+    'admin.section.tasks.search': 'Rechercher une tâche ou une personne…',
+    'admin.tasks.scope': 'Tâches de qui',
+    'admin.tasks.scope.me': 'Attendu de moi',
+    'admin.tasks.scope.all': 'Tout le monde',
+    'admin.tasks.by_role': 'Par rôle',
+    'admin.tasks.by_person': 'Par personne',
+    'admin.tasks.visible':
+        'Cette page montre et compte seulement les espaces que votre rôle peut ouvrir.',
+    'admin.tasks.table': 'Tâches',
+    'admin.tasks.col.task': 'Tâche',
+    'admin.tasks.col.needed': 'Attendu de',
+    'admin.tasks.col.when': 'Quand',
+    'admin.tasks.col.open': 'Action',
+    'admin.tasks.policy': '{name} : {from} → {to}',
+    'admin.tasks.more': '{count} de plus dans cette file',
+    'admin.tasks.assigned': 'Attribué à {name}',
+    'admin.tasks.any_of': 'L’un de ces rôles : {roles}',
+    'admin.tasks.nobody': 'Personne ne peut encore le faire',
+    'admin.tasks.nobody_hint':
+        'Une autre personne doit avoir ce rôle : {roles}',
+    'admin.tasks.overdue': 'En retard depuis le {time}',
+    'admin.tasks.due': 'À faire avant le {time}',
+    'admin.tasks.since': 'En attente depuis le {time}',
+    'admin.tasks.open': 'Ouvrir',
+    'admin.tasks.open_named': 'Ouvrir : {task}',
+    'admin.tasks.show_more': 'Afficher toutes les tâches',
+    'admin.tasks.empty_me_title': 'Rien ne vous attend',
+    'admin.tasks.empty_me_body':
+        'Les nouvelles tâches apparaissent ici dès que votre rôle est sollicité.',
+    'admin.tasks.empty_title': 'Rien en attente ici',
+    'admin.tasks.empty_body':
+        'Aucune tâche ouverte pour ce choix en ce moment.',
+    'admin.tasks.see_all': 'Voir les tâches de tout le monde',
+    'admin.tasks.kind.policy_change': 'Décider d’un changement de politique',
+    'admin.tasks.kind.staff_access': 'Approuver un accès du personnel',
+    'admin.tasks.kind.application': 'Examiner une demande de levée',
+    'admin.tasks.kind.identity': 'Vérifier l’identité d’une personne (KYC)',
+    'admin.tasks.kind.business_application': 'Examiner une entreprise (KYB)',
+    'admin.tasks.kind.institution_application':
+        'Examiner une institution (KYB)',
+    'admin.tasks.kind.auditor_application':
+        'Examiner la candidature d’un auditeur',
+    'admin.tasks.kind.auditor_licence': 'Vérifier la licence d’un auditeur',
+    'admin.tasks.kind.complaint_acknowledge':
+        'Accuser réception d’une réclamation',
+    'admin.tasks.kind.complaint_resolve': 'Résoudre une réclamation',
+    'admin.tasks.kind.personal_data_export':
+        'Répondre à une demande de copie de données personnelles',
+    'admin.tasks.kind.personal_data_erasure':
+        'Répondre à une demande de suppression de données personnelles',
+    'admin.tasks.kind.audit_partner': 'Trouver un partenaire d’audit',
+    'admin.tasks.kind.audit_overdue': 'Relancer un audit en retard',
+    'admin.tasks.kind.audit_dispute': 'Trancher un rapport d’audit contesté',
+    'admin.tasks.kind.exception_variance': 'Résoudre un écart de rapprochement',
+    'admin.tasks.kind.exception_halt': 'Examiner le blocage d’un compte',
+    'admin.tasks.kind.exception_cart_release': 'Libérer un panier bloqué',
+    'admin.tasks.kind.exception_disbursement':
+        'Régler une levée financée non versée',
+    'admin.tasks.kind.exception_screening':
+        'Lever ou confirmer une correspondance de filtrage',
+    'admin.tasks.kind.legal_consent':
+        'Publier les Conditions et la Notice de confidentialité mises à jour',
+    'admin.tasks.kind.legal_auditor_terms':
+        'Publier les conditions des partenaires d’audit mises à jour',
     'admin.nav.audits': 'Opérations d’audit',
     'admin.section.audits.title': 'Opérations d’audit',
     'admin.section.audits.subtitle':

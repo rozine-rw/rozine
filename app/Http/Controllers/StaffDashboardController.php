@@ -8,6 +8,7 @@ use App\Application\Identity\GetStaffAccess;
 use App\Application\Operations\BrowseLedger;
 use App\Application\Operations\BrowseOperationsDashboard;
 use App\Application\Operations\BrowseReconciliation;
+use App\Application\Operations\BrowseStaffTasks;
 use App\Application\Operations\RaiseInternalArrearsAlert;
 use App\Http\Requests\Staff\ShowStaffDashboardRequest;
 use App\Http\Resources\StaffDashboardResource;
@@ -25,7 +26,7 @@ class StaffDashboardController extends Controller
 {
     public function __invoke(
         ShowStaffDashboardRequest $request, BrowseOperationsDashboard $dashboard, BrowseReconciliation $reconciliation, BrowseLedger $ledger, GetStaffAccess $access,
-        RaiseInternalArrearsAlert $arrears,
+        RaiseInternalArrearsAlert $arrears, BrowseStaffTasks $tasks,
     ): Response|StaffDashboardResource {
         $actorId = (int) $request->user()?->getAuthIdentifier();
         $staff = $access->requiring($actorId, 'admin.open');
@@ -60,6 +61,8 @@ class StaffDashboardController extends Controller
             return StaffDashboardResource::activity(in_array('ledger.view', $staff['allowed_actions'], true)
                 ? $ledger->latest($actorId, 6) : null);
         }, rescue: true);
+        // The Tasks badge reads every queue the viewer may read, so it follows the page.
+        $props['tasks_waiting'] = Inertia::defer(fn (): int => $tasks->mine($actorId), 'tasks', rescue: true);
         $props['capital_raised'] = function () use ($dashboard, $actorId, $from, $to, &$resolved): array {
             return $resolved['capital_raised'] ?? StaffDashboardResource::capitalRaised($dashboard->capitalRaised($actorId, $from, $to));
         };

@@ -20,6 +20,13 @@ interface PolicyChangeStore
     /** @return Board */
     public function board(int $actorId): array;
 
+    /**
+     * The founders who already decided this change, by user id.
+     *
+     * @return list<int>
+     */
+    public function decided(string $changeId): array;
+
     /** @return array<string, mixed> */
     public function propose(int $actorId, string $key, string $value, string $reason, string $requestId): array;
 

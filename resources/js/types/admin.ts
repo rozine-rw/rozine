@@ -66,6 +66,7 @@ export type StaffViewer = {
  * shows one only when its link is sent.
  */
 export type AdminOptionalSection =
+    | 'tasks'
     | 'audits'
     | 'arrears'
     | 'book'
@@ -651,7 +652,78 @@ export type AdminFrameShellProps = Omit<AdminShellProps, 'nav' | 'badges'> & {
         Partial<Record<AdminOptionalSection, RouteLink | null>> & {
             launcher: RouteLink;
         };
-    badges: { applications: number | null; disbursements: number | null };
+    badges: {
+        applications: number | null;
+        disbursements: number | null;
+        /** What is waiting on the viewer, where the page knows it. */
+        tasks?: number | null;
+    };
+};
+
+/** What a task asks for; each opens the page that handles it. */
+export type StaffTaskKind =
+    | 'policy_change'
+    | 'staff_access'
+    | 'application'
+    | 'identity'
+    | 'business_application'
+    | 'institution_application'
+    | 'auditor_application'
+    | 'auditor_licence'
+    | 'complaint_acknowledge'
+    | 'complaint_resolve'
+    | 'personal_data_export'
+    | 'personal_data_erasure'
+    | 'audit_partner'
+    | 'audit_overdue'
+    | 'audit_dispute'
+    | 'exception_variance'
+    | 'exception_halt'
+    | 'exception_cart_release'
+    | 'exception_disbursement'
+    | 'exception_screening'
+    | 'legal_consent'
+    | 'legal_auditor_terms';
+
+export type StaffTask = {
+    id: string;
+    kind: StaffTaskKind;
+    subject: string | null;
+    /** The setting a policy change is for, with its value now and the one proposed. */
+    policy:
+        | (Pick<PolicySetting, 'key' | 'unit' | 'options' | 'zero'> & {
+              from: number;
+              to: number;
+          })
+        | null;
+    /** More than one where the task stands for the rest of a long queue. */
+    count: number;
+    opened_at: string | null;
+    due_at: string | null;
+    overdue: boolean;
+    /** Who it is assigned to on Exceptions. */
+    owner: string | null;
+    /** Everyone who can do it now; empty when nobody can yet. */
+    people: string[];
+    roles: StaffRole[];
+    mine: boolean;
+    link: RouteLink | null;
+};
+
+type TaskFilter<Key extends string> = {
+    key: Key;
+    count: number;
+    link: RouteLink;
+    active: boolean;
+};
+
+/** Tasks (`staff-tasks-v1`): what is needed from the viewer, each role and each staff member. */
+export type AdminTasksProps = AdminFrameShellProps & {
+    scopes: TaskFilter<'me' | 'all'>[];
+    by_role: TaskFilter<StaffRole>[];
+    by_person: (TaskFilter<string> & { name: string })[];
+    tasks: StaffTask[];
+    pagination: { next: RouteLink | null };
 };
 
 export type Rating = BusinessRating;
@@ -894,6 +966,8 @@ export type AdminTodayProps = AdminFrameShellProps & {
         sandbox_target_percent: string;
         link: RouteLink | null;
     } | null;
+    /** How many tasks are waiting on the viewer, for the sidebar; it arrives after the page. */
+    tasks_waiting?: number | null;
     kpis: TodayKpi[];
     attention: AttentionTile[];
     /** Null for a viewer who may not view reconciliation; empty when no break is open. */

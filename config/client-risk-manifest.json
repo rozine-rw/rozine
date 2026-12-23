@@ -15,8 +15,8 @@
         }
     },
     "nonCriticalApprovals": {},
-    "sourceManifestSha256": "be91481e77a372e02e872fd02689125827d0e13f4eb169a6c080f94e0301ba2d",
-    "coverageSetSha256": "a13570666514b538f28958ff332dacc43da2663315a3b91ea51c90207fac3fc2",
+    "sourceManifestSha256": "b4c4158c74cee29ed47abb07ae61d629342cb549084fc01ae5c8f89dc7203acd",
+    "coverageSetSha256": "e4c3fa60155adb9e9cddc9afbed30a82b0e9e15c2fde0cd421647421b1080b64",
     "thresholds": {
         "critical": {
             "global": {
@@ -413,6 +413,7 @@
         "resources/js/hooks/use-modal-dialog.ts",
         "resources/js/hooks/use-online.ts",
         "resources/js/hooks/use-operation-command.ts",
+        "resources/js/hooks/use-policy-value.ts",
         "resources/js/hooks/use-reconnect-refresh.ts",
         "resources/js/hooks/use-search-as-you-type.ts",
         "resources/js/hooks/use-translation.ts",
@@ -488,6 +489,7 @@
         "resources/js/pages/admin/servicing.tsx",
         "resources/js/pages/admin/staging-mail-testers.tsx",
         "resources/js/pages/admin/system-health.tsx",
+        "resources/js/pages/admin/tasks.tsx",
         "resources/js/pages/admin/today.tsx",
         "resources/js/pages/admin/users.tsx",
         "resources/js/pages/audit/verify-seal.tsx",

@@ -11696,6 +11696,72 @@ const rw: Catalog = {
     'admin.coverage.status.standing':
         'Uruhushya cyangwa uko ahagaze ntibigezweho',
     'admin.servicing.title': "Inyandiko z'umwenda ziri kwishyurwa",
+    'admin.nav.tasks': 'Imirimo',
+    'admin.section.tasks.title': 'Imirimo',
+    'admin.section.tasks.subtitle':
+        'Ibyo usabwa, ibisabwa buri nshingano na buri muntu. Umurimo uvaho iyo urangijwe ku rupapuro rwawo.',
+    'admin.section.tasks.search': 'Shakisha imirimo cyangwa abantu…',
+    'admin.tasks.scope': 'Imirimo ya nde',
+    'admin.tasks.scope.me': 'Ibyo nsabwa',
+    'admin.tasks.scope.all': 'Bose',
+    'admin.tasks.by_role': 'Ukurikije inshingano',
+    'admin.tasks.by_person': 'Ukurikije umuntu',
+    'admin.tasks.visible':
+        'Uru rupapuro rwerekana kandi rukabara gusa ibice inshingano zawe zemerewe gufungura.',
+    'admin.tasks.table': 'Imirimo',
+    'admin.tasks.col.task': 'Umurimo',
+    'admin.tasks.col.needed': 'Usabwa',
+    'admin.tasks.col.when': 'Igihe',
+    'admin.tasks.col.open': 'Igikorwa',
+    'admin.tasks.policy': '{name}: {from} → {to}',
+    'admin.tasks.more': 'Ibindi {count} biri kuri uru rutonde',
+    'admin.tasks.assigned': 'Byahawe {name}',
+    'admin.tasks.any_of': 'Umwe muri aba: {roles}',
+    'admin.tasks.nobody': 'Nta muntu urabasha kubikora',
+    'admin.tasks.nobody_hint': 'Undi muntu akeneye iyi nshingano: {roles}',
+    'admin.tasks.overdue': 'Byarengeje igihe kuva {time}',
+    'admin.tasks.due': 'Bitarenze {time}',
+    'admin.tasks.since': 'Bitegereje kuva {time}',
+    'admin.tasks.open': 'Fungura',
+    'admin.tasks.open_named': 'Fungura: {task}',
+    'admin.tasks.show_more': 'Erekana imirimo yose',
+    'admin.tasks.empty_me_title': 'Nta kintu kigutegereje',
+    'admin.tasks.empty_me_body':
+        'Imirimo mishya igaragara hano igihe hari ikintu gikeneye inshingano zawe.',
+    'admin.tasks.empty_title': 'Nta kintu gitegereje hano',
+    'admin.tasks.empty_body': 'Nta murimo ufunguye kuri aya mahitamo ubu.',
+    'admin.tasks.see_all': 'Reba imirimo ya bose',
+    'admin.tasks.kind.policy_change': 'Fata icyemezo ku mpinduka ya politiki',
+    'admin.tasks.kind.staff_access': 'Emeza uburenganzira bw’umukozi',
+    'admin.tasks.kind.application': 'Suzuma ubusabe bwo gukusanya amafaranga',
+    'admin.tasks.kind.identity': 'Genzura umwirondoro w’umuntu (KYC)',
+    'admin.tasks.kind.business_application': 'Suzuma ikigo (KYB)',
+    'admin.tasks.kind.institution_application':
+        'Suzuma urwego rw’ishoramari (KYB)',
+    'admin.tasks.kind.auditor_application': 'Suzuma ubusabe bw’umugenzuzi',
+    'admin.tasks.kind.auditor_licence': 'Genzura uruhushya rw’umugenzuzi',
+    'admin.tasks.kind.complaint_acknowledge': 'Emeza ko wakiriye ikirego',
+    'admin.tasks.kind.complaint_resolve': 'Kemura ikirego',
+    'admin.tasks.kind.personal_data_export':
+        'Subiza usaba kopi y’amakuru bwite',
+    'admin.tasks.kind.personal_data_erasure':
+        'Subiza usaba gusiba amakuru bwite',
+    'admin.tasks.kind.audit_partner': 'Shakira igenzura umufatanyabikorwa',
+    'admin.tasks.kind.audit_overdue': 'Kurikirana igenzura ryatinze',
+    'admin.tasks.kind.audit_dispute':
+        'Fata icyemezo kuri raporo y’igenzura itavugwaho rumwe',
+    'admin.tasks.kind.exception_variance':
+        'Kemura ikinyuranyo mu ihuza ry’imibare',
+    'admin.tasks.kind.exception_halt': 'Suzuma konti yahagaritswe',
+    'admin.tasks.kind.exception_cart_release': 'Rekura agakapu kahagamye',
+    'admin.tasks.kind.exception_disbursement':
+        'Kemura ikibazo cy’amafaranga yakusanyijwe atarishyurwa',
+    'admin.tasks.kind.exception_screening':
+        'Emeza cyangwa ukureho izina rihuye n’urutonde',
+    'admin.tasks.kind.legal_consent':
+        'Tangaza amategeko n’itangazo ry’ibanga byavuguruwe',
+    'admin.tasks.kind.legal_auditor_terms':
+        'Tangaza amasezerano y’abagenzuzi yavuguruwe',
     'admin.nav.audits': 'Ibikorwa by’igenzura',
     'admin.section.audits.title': 'Ibikorwa by’igenzura',
     'admin.section.audits.subtitle':
