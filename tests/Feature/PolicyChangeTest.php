@@ -28,6 +28,8 @@ use App\Models\StaffAccount;
 use App\Models\User;
 use App\Notifications\Staff\PolicyChangeDecided;
 use App\Notifications\Staff\PolicyChangeWaiting;
+use Illuminate\Mail\Events\MessageSending;
+use Illuminate\Mail\Events\MessageSent;
 use Illuminate\Notifications\Events\NotificationSending;
 use Illuminate\Notifications\Events\NotificationSent;
 use Illuminate\Support\Collection;
@@ -672,5 +674,30 @@ test('a policy e-mail still owed is not sent to a founder who lost the role, nor
     $mailbox->down = false;
     sendPolicyNotices($this);
     expect($sent)->toBe([[$aline->id, PolicyChangeWaiting::class]])
+        ->and(DB::table('policy_change_notices')->whereNull('sent_at')->count())->toBe(0);
+});
+
+test('a policy e-mail the mailer withholds, such as to a staging address not yet approved, stays owed and goes out once it may', function (): void {
+    $erastus = policyStaff(['superadmin', 'founder'], 'Erastus Kirui');
+    $robert = policyStaff(['founder'], 'Robert Mugisha');
+    $mailbox = new class
+    {
+        public bool $withholds = true;
+    };
+    $sent = [];
+    Event::listen(MessageSending::class, fn (): ?bool => $mailbox->withholds ? false : null);
+    Event::listen(MessageSent::class, function (MessageSent $done) use (&$sent): void {
+        $sent[] = $done->message->getSubject();
+    });
+
+    $this->actingAs($erastus)->post('/admin/policies/changes', proposal('investor_cap_percent', '12'))->assertSessionHasNoErrors();
+    sendPolicyNotices($this);
+    expect($sent)->toBe([])
+        ->and(DB::table('policy_change_notices')->where('user_id', $robert->id)->whereNull('sent_at')->count())->toBe(1);
+
+    $mailbox->withholds = false;
+    sendPolicyNotices($this);
+    sendPolicyNotices($this);
+    expect($sent)->toBe(['Your decision: Investor cap percent from 10% to 12%'])
         ->and(DB::table('policy_change_notices')->whereNull('sent_at')->count())->toBe(0);
 });
