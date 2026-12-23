@@ -119,6 +119,7 @@ use App\Http\Controllers\StaffSectionController;
 use App\Http\Controllers\StaffServicingController;
 use App\Http\Controllers\StaffStagingMailTesterController;
 use App\Http\Controllers\StaffSystemHealthController;
+use App\Http\Controllers\StaffTaskController;
 use App\Http\Controllers\StaffUserDirectoryController;
 use App\Http\Middleware\EnsureStagingMailTesterAccess;
 use App\Http\Middleware\RedirectBrowserVisit;
@@ -437,6 +438,9 @@ Route::middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->
 
 Route::get('admin/notes', StaffNotesController::class)
     ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.notes.index');
+
+Route::get('admin/tasks', StaffTaskController::class)
+    ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.tasks.index');
 
 Route::get('admin/audits', StaffAuditOperationsController::class)
     ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.audits.index');
