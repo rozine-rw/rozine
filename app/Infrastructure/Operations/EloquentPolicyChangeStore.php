@@ -7,7 +7,6 @@ namespace App\Infrastructure\Operations;
 use App\Application\Identity\AuthorizeStaffPermission;
 use App\Application\Identity\Contracts\StaffDirectoryStore;
 use App\Application\Operations\Contracts\OperationJournal;
-use App\Application\Operations\Contracts\PolicyChangeAlerts;
 use App\Application\Operations\Contracts\PolicyChangeStore;
 use App\Domain\Identity\IdentityViolation;
 use App\Domain\Operations\CommandRejection;
@@ -39,8 +38,7 @@ final class EloquentPolicyChangeStore implements PolicyChangeStore
     /** Decided changes the board lists, newest first. */
     private const int HISTORY = 20;
 
-    public function __construct(private AuthorizeStaffPermission $staff, private OperationJournal $journal, private StaffDirectoryStore $directory,
-        private PolicyChangeAlerts $alerts) {}
+    public function __construct(private AuthorizeStaffPermission $staff, private OperationJournal $journal, private StaffDirectoryStore $directory) {}
 
     public function board(int $actorId): array
     {
@@ -143,7 +141,7 @@ final class EloquentPolicyChangeStore implements PolicyChangeStore
                     DB::table('policy_settings')->where('key', $key)->update(['value' => (int) $change->to_value, 'revision' => (int) $setting->revision + 1,
                         'updated_at' => now()]);
                 }
-                $this->tellDecided($actorId, $change, $decision, $outcome, $reason);
+                $this->owedDecisionNotices($actorId, $change, $outcome);
 
                 return new OperationResult('POLICY_CHANGE_DECIDED', ['policy_change_id' => $changeId, 'key' => (string) $key, 'decision' => $decision,
                     'outcome' => $outcome, 'from_value' => (int) $change->from_value, 'to_value' => (int) $change->to_value, 'reason' => $reason], 1, [], self::POLICY_VERSION);
@@ -160,44 +158,62 @@ final class EloquentPolicyChangeStore implements PolicyChangeStore
             ->whereColumn('policy_change_decisions.policy_change_id', 'policy_changes.id')->where('policy_change_decisions.user_id', $actorId))->count();
     }
 
-    public function recordNotices(array $approverIds): array
+    public function recordNotices(array $approverIds): void
     {
-        $notices = [];
-        $changes = DB::table('policy_changes')->where('status', 'pending')->orderBy('created_at')->orderBy('id')->get();
-        $names = User::query()->whereKey($changes->pluck('proposed_by_user_id')->unique()->all())->pluck('name', 'id');
-        foreach ($changes as $change) {
-            /** @var object{id: string, setting_key: string, from_value: int|string, to_value: int|string, reason: string, proposed_by_user_id: int|string} $change */
-            $decided = array_map(intval(...), DB::table('policy_change_decisions')->where('policy_change_id', $change->id)->pluck('user_id')->all());
+        foreach (DB::table('policy_changes')->where('status', 'pending')->pluck('id') as $changeId) {
+            $decided = array_map(intval(...), DB::table('policy_change_decisions')->where('policy_change_id', $changeId)->pluck('user_id')->all());
             foreach (array_diff($approverIds, $decided) as $userId) {
-                if (DB::table('policy_change_notices')->insertOrIgnore(['policy_change_id' => $change->id, 'user_id' => $userId, 'created_at' => now()]) === 1) {
-                    $notices[] = ['user_id' => $userId, 'change_id' => (string) $change->id, 'key' => (string) $change->setting_key,
-                        'from_value' => (int) $change->from_value, 'to_value' => (int) $change->to_value, 'reason' => (string) $change->reason,
-                        'proposed_by' => (string) ($names[$change->proposed_by_user_id] ?? '')];
-                }
+                DB::table('policy_change_notices')->insertOrIgnore(['policy_change_id' => $changeId, 'user_id' => $userId, 'event' => 'waiting',
+                    'created_at' => now()]);
             }
         }
+    }
 
-        return $notices;
+    public function unsentNotices(): array
+    {
+        $rows = DB::table('policy_change_notices as notice')->join('policy_changes as change', 'change.id', 'notice.policy_change_id')
+            ->leftJoin('policy_change_decisions as decision', fn ($join) => $join->whereRaw("notice.event = 'decision:' || decision.id"))
+            ->whereNull('notice.sent_at')
+            // A waiting notice is owed only while the change waits and the founder has not decided it.
+            ->where(fn ($owed) => $owed->where('notice.event', '<>', 'waiting')->orWhere(fn ($waiting) => $waiting->where('change.status', 'pending')
+                ->whereNotExists(fn ($made) => $made->from('policy_change_decisions as made')->whereColumn('made.policy_change_id', 'notice.policy_change_id')
+                    ->whereColumn('made.user_id', 'notice.user_id'))))
+            ->orderBy('notice.id')
+            ->get(['notice.id', 'notice.user_id', 'notice.event', 'notice.outcome', 'change.setting_key', 'change.from_value', 'change.to_value',
+                'change.reason as proposal_reason', 'change.proposed_by_user_id', 'decision.user_id as decided_by_user_id', 'decision.decision',
+                'decision.reason as decision_reason']);
+        $names = User::query()->whereKey($rows->pluck('proposed_by_user_id')->concat($rows->pluck('decided_by_user_id'))->filter()->unique()->all())
+            ->pluck('name', 'id');
+
+        return array_values(array_map(function (stdClass $row) use ($names): array {
+            $waiting = $row->event === 'waiting';
+
+            return ['id' => (int) $row->id, 'user_id' => (int) $row->user_id, 'kind' => $waiting ? 'waiting' : 'decided', 'key' => (string) $row->setting_key,
+                'from_value' => (int) $row->from_value, 'to_value' => (int) $row->to_value,
+                'by' => (string) ($names[$waiting ? $row->proposed_by_user_id : $row->decided_by_user_id] ?? ''),
+                'decision' => $row->decision === 'reject' ? 'reject' : 'approve', 'outcome' => (string) ($row->outcome ?? 'pending'),
+                'reason' => (string) ($waiting ? $row->proposal_reason : $row->decision_reason)];
+        }, $rows->all()));
+    }
+
+    public function markNoticeSent(int $noticeId): void
+    {
+        DB::table('policy_change_notices')->where('id', $noticeId)->whereNull('sent_at')->update(['sent_at' => now()]);
     }
 
     /**
-     * Once the decision commits, e-mails the proposer and every other founder who made it, whether the
-     * change is now in force, still waiting, or refused (Erastus, 23 Dec 2026). A replayed request
-     * decides nothing, so it sends nothing.
-     *
-     * @param  'approve'|'reject'  $decision
+     * Records, with the decision, that the proposer and every other founder are owed an e-mail saying
+     * who decided and whether the change is now in force, still waiting, or refused (Erastus, 23 Dec
+     * 2026). The scheduler sends it; a replayed request decides nothing, so it records nothing.
      */
-    private function tellDecided(int $actorId, stdClass $change, string $decision, string $outcome, string $reason): void
+    private function owedDecisionNotices(int $actorId, stdClass $change, string $outcome): void
     {
+        $decisionId = (int) DB::table('policy_change_decisions')->where('policy_change_id', $change->id)->where('user_id', $actorId)->value('id');
         $founders = array_map(fn (array $holder): int => $holder['id'], $this->directory->holders(self::APPROVE));
-        $recipients = array_values(array_diff(array_unique([(int) $change->proposed_by_user_id, ...$founders]), [$actorId]));
-        $notice = ['key' => (string) $change->setting_key, 'from_value' => (int) $change->from_value, 'to_value' => (int) $change->to_value,
-            'decided_by' => (string) User::query()->whereKey($actorId)->value('name'), 'decision' => $decision, 'outcome' => $outcome, 'reason' => $reason];
-        DB::afterCommit(function () use ($recipients, $notice): void {
-            foreach ($recipients as $userId) {
-                $this->alerts->decided(['user_id' => $userId, ...$notice]);
-            }
-        });
+        foreach (array_diff(array_unique([(int) $change->proposed_by_user_id, ...$founders]), [$actorId]) as $userId) {
+            DB::table('policy_change_notices')->insert(['policy_change_id' => $change->id, 'user_id' => $userId, 'event' => 'decision:'.$decisionId,
+                'outcome' => $outcome, 'created_at' => now()]);
+        }
     }
 
     /**

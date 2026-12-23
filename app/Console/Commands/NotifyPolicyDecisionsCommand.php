@@ -13,11 +13,11 @@ class NotifyPolicyDecisionsCommand extends Command
     protected $signature = 'policies:notify-decisions';
 
     /** @var string */
-    protected $description = 'E-mail each founder once about each waiting policy change they have not decided';
+    protected $description = 'E-mail founders about waiting policy changes, and proposers and founders about each decision, retrying any that failed';
 
     public function handle(NotifyPolicyDecisions $decisions): int
     {
-        $this->info('Told founders about '.$decisions->handle().' waiting policy changes.');
+        $this->info('Sent '.$decisions->handle().' policy change e-mails.');
 
         return self::SUCCESS;
     }

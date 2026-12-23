@@ -9,43 +9,28 @@ use App\Domain\Operations\PolicyChange;
 use App\Models\User;
 use App\Notifications\Staff\PolicyChangeDecided;
 use App\Notifications\Staff\PolicyChangeWaiting;
-use Illuminate\Notifications\Notification;
 use Throwable;
 
-/** E-mails the founder or proposer, with a link that opens the Policies page, where a waiting change is approved or refused. */
+/** E-mails a founder or proposer, with a link to the Policies page, where a waiting change is approved or refused. */
 final readonly class MailPolicyChangeAlerts implements PolicyChangeAlerts
 {
-    public function waiting(array $notice): void
+    public function deliver(array $notice): bool
     {
         $setting = PolicyChange::SETTINGS[$notice['key']];
-        $this->send($notice['user_id'], new PolicyChangeWaiting(self::name($notice['key']), self::shown($setting, $notice['from_value']),
-            self::shown($setting, $notice['to_value']), $notice['proposed_by'], $notice['reason'], self::page()));
-    }
+        [$policy, $from, $to] = [ucfirst(str_replace('_', ' ', $notice['key'])), self::shown($setting, $notice['from_value']), self::shown($setting, $notice['to_value'])];
+        $page = route('staff.sections.show', ['section' => 'policies']);
 
-    public function decided(array $notice): void
-    {
-        $setting = PolicyChange::SETTINGS[$notice['key']];
-        $this->send($notice['user_id'], new PolicyChangeDecided(self::name($notice['key']), self::shown($setting, $notice['from_value']),
-            self::shown($setting, $notice['to_value']), $notice['decided_by'], $notice['decision'], $notice['outcome'], $notice['reason'], self::page()));
-    }
-
-    private function send(int $userId, Notification $message): void
-    {
         try {
-            User::query()->findOrFail($userId)->notifyNow($message);
+            User::query()->findOrFail($notice['user_id'])->notifyNow($notice['kind'] === 'waiting'
+                ? new PolicyChangeWaiting($policy, $from, $to, $notice['by'], $notice['reason'], $page)
+                : new PolicyChangeDecided($policy, $from, $to, $notice['by'], $notice['decision'], $notice['outcome'], $notice['reason'], $page));
+
+            return true;
         } catch (Throwable $failure) {
             report($failure);
+
+            return false;
         }
-    }
-
-    private static function name(string $key): string
-    {
-        return ucfirst(str_replace('_', ' ', $key));
-    }
-
-    private static function page(): string
-    {
-        return route('staff.sections.show', ['section' => 'policies']);
     }
 
     /**

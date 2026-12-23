@@ -2387,11 +2387,15 @@ facts that would differ between machines, so they are excluded deliberately.
 
 | Column | Type | Nullable | Default |
 |---|---|---|---|
+| `id` | `int8` | no | `nextval('policy_change_notices_id_seq'::regclass)` |
 | `policy_change_id` | `bpchar` | no | — |
 | `user_id` | `int8` | no | — |
+| `event` | `varchar` | no | — |
+| `outcome` | `varchar` | yes | — |
 | `created_at` | `timestamptz` | no | — |
+| `sent_at` | `timestamptz` | yes | — |
 
-**Indexes:** `policy_change_notices_pkey` on (policy_change_id, user_id) — unique
+**Indexes:** `policy_change_notices_pkey` on (id) — unique; `policy_change_notices_policy_change_id_user_id_event_unique` on (policy_change_id, user_id, event) — unique; `policy_change_notices_sent_at_index` on (sent_at)
 
 ### `policy_changes`
 

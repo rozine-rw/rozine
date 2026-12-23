@@ -5,18 +5,17 @@ declare(strict_types=1);
 namespace App\Application\Operations\Contracts;
 
 /**
- * Tells a founder that a policy change waits for their decision, and the proposer and every other
- * founder when someone approves or refuses one.
+ * E-mails a founder that a policy change waits for their decision, or the proposer and every other
+ * founder that someone approved or refused one.
  *
- * @phpstan-import-type Waiting from PolicyChangeStore
- *
- * @phpstan-type Decided array{user_id: int, key: string, from_value: int, to_value: int, decided_by: string, decision: 'approve'|'reject', outcome: string, reason: string}
+ * @phpstan-import-type Notice from PolicyChangeStore
  */
 interface PolicyChangeAlerts
 {
-    /** @param  Waiting  $notice */
-    public function waiting(array $notice): void;
-
-    /** @param  Decided  $notice */
-    public function decided(array $notice): void;
+    /**
+     * Whether the mail went out; a failed send is reported and tried again on the next run.
+     *
+     * @param  Notice  $notice
+     */
+    public function deliver(array $notice): bool;
 }

@@ -26,6 +26,7 @@ use App\Models\User;
 use App\Notifications\Staff\PolicyChangeDecided;
 use App\Notifications\Staff\PolicyChangeWaiting;
 use Illuminate\Notifications\Events\NotificationSending;
+use Illuminate\Notifications\Events\NotificationSent;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -471,7 +472,7 @@ test('each founder who still has to decide a waiting change is e-mailed once, th
         $command = $this->artisan('policies:notify-decisions');
         expect($command)->toBeInstanceOf(PendingCommand::class);
         assert($command instanceof PendingCommand);
-        $command->expectsOutput("Told founders about {$sent} waiting policy changes.")->assertSuccessful();
+        $command->expectsOutput("Sent {$sent} policy change e-mails.")->assertSuccessful();
     };
     $notify(1);
     $notify(0);
@@ -500,6 +501,17 @@ test('each founder who still has to decide a waiting change is e-mailed once, th
     $this->actingAs($admin)->get(route('staff.dashboard'))->assertInertia(fn (Assert $page) => $page->has('attention', 6));
 });
 
+/** Runs the scheduled policy e-mails and returns how many went out. */
+function sendPolicyNotices(TestCase $test): int
+{
+    $command = $test->artisan('policies:notify-decisions');
+    expect($command)->toBeInstanceOf(PendingCommand::class);
+    assert($command instanceof PendingCommand);
+    $command->assertSuccessful()->run();
+
+    return (int) DB::table('policy_change_notices')->whereNotNull('sent_at')->count();
+}
+
 test('when a founder approves or refuses, the proposer and the other founder hear who decided and whether it is in force (Erastus, 23 Dec 2026)', function (): void {
     Notification::fake();
     $erastus = policyStaff(['superadmin', 'founder'], 'Erastus Kirui');
@@ -521,6 +533,8 @@ test('when a founder approves or refuses, the proposer and the other founder hea
     $this->actingAs($erastus)->post('/admin/policies/changes', proposal('investor_cap_percent', '12'))->assertSessionHasNoErrors();
     $change = (string) DB::table('policy_changes')->value('id');
     $this->actingAs($robert)->post("/admin/policies/changes/{$change}/approve", decision('Fine by me.'))->assertSessionHasNoErrors();
+    expect(DB::table('policy_change_notices')->where('event', 'like', 'decision:%')->pluck('user_id')->all())->toBe([$erastus->id]);
+    sendPolicyNotices($this);
     Notification::assertNotSentTo($robert, PolicyChangeDecided::class);
     expect($subjects($erastus))->toContain('Investor cap percent 10% → 12%: approved by Robert Mugisha, now in force')
         ->toContain('so 12% is in force from now on')->toContain('Fine by me.');
@@ -530,32 +544,36 @@ test('when a founder approves or refuses, the proposer and the other founder hea
     $this->actingAs($admin)->post('/admin/policies/changes', proposal('institution_cap_percent', '30'))->assertSessionHasNoErrors();
     $waiting = (string) DB::table('policy_changes')->where('status', 'pending')->value('id');
     $this->actingAs($erastus)->post("/admin/policies/changes/{$waiting}/approve", decision())->assertSessionHasNoErrors();
+    sendPolicyNotices($this);
     expect($subjects($admin))->toContain('Institution cap percent 25% → 30%: approved by Erastus Kirui')
         ->toContain('It takes effect once the other founder approves it too.')
         ->and($subjects($robert))->toContain('approved by Erastus Kirui');
     $this->actingAs($robert)->post("/admin/policies/changes/{$waiting}/reject", decision('Leave room for retail.'))->assertSessionHasNoErrors();
+    sendPolicyNotices($this);
     expect($subjects($erastus))->toContain('Institution cap percent 25% → 30%: refused by Robert Mugisha')
         ->toContain('The change is closed and 25% stays in force.');
 
-    // A repeated request decides nothing, so it sends nothing more.
+    // A repeated request decides nothing, so it owes nothing more, and a sent e-mail is never sent again.
     Notification::fake();
     $requestId = (string) Str::uuid();
     $this->actingAs($erastus)->post('/admin/policies/changes', proposal('investor_cap_percent', '15'))->assertSessionHasNoErrors();
     $again = (string) DB::table('policy_changes')->where('status', 'pending')->value('id');
     $this->actingAs($robert)->post("/admin/policies/changes/{$again}/approve", ['request_id' => $requestId, 'reason' => 'Agreed.']);
     $this->actingAs($robert)->post("/admin/policies/changes/{$again}/approve", ['request_id' => $requestId, 'reason' => 'Agreed.']);
+    sendPolicyNotices($this);
+    sendPolicyNotices($this);
     Notification::assertSentToTimes($erastus, PolicyChangeDecided::class, 1);
+    Notification::assertNotSentTo($robert, PolicyChangeWaiting::class);
 });
 
 test('a policy e-mail shows each value as the Policies page does, and names it in words', function (): void {
     Notification::fake();
     $founder = policyStaff(['founder']);
     $alerts = app(PolicyChangeAlerts::class);
-    $notice = fn (string $key, int $from, int $to): array => ['user_id' => $founder->id, 'change_id' => (string) Str::ulid(), 'key' => $key,
-        'from_value' => $from, 'to_value' => $to, 'reason' => 'Why.', 'proposed_by' => 'Someone'];
     foreach ([['platform_fee', 200, 250], ['application_fee', 0, 50000], ['target_dscr', 150, 175], ['institution_reminder_day', 25, 20],
         ['sandbox_businesses', 100, 1000], ['complaint_resolve', 48, 72], ['min_rating', 0, 2]] as [$key, $from, $to]) {
-        $alerts->waiting($notice($key, $from, $to));
+        expect($alerts->deliver(['id' => 1, 'user_id' => $founder->id, 'kind' => 'waiting', 'key' => $key, 'from_value' => $from, 'to_value' => $to,
+            'by' => 'Someone', 'decision' => 'approve', 'outcome' => 'pending', 'reason' => 'Why.']))->toBeTrue();
     }
     $subjects = [];
     Notification::assertSentTo($founder, PolicyChangeWaiting::class, function (PolicyChangeWaiting $mail) use ($founder, &$subjects): bool {
@@ -569,11 +587,42 @@ test('a policy e-mail shows each value as the Policies page does, and names it i
         'Your decision: Min rating from None to Stable']);
 });
 
-test('a policy e-mail that fails is reported instead of failing the founder\'s request', function (): void {
-    $founder = policyStaff(['founder']);
+test('a policy e-mail that fails is reported, stays owed and goes out on the next run, then never again; one no longer owed is not sent', function (): void {
     Exceptions::fake();
-    Event::listen(NotificationSending::class, fn () => throw new RuntimeException('Mailbox unavailable.'));
-    app(PolicyChangeAlerts::class)->decided(['user_id' => $founder->id, 'key' => 'platform_fee', 'from_value' => 200, 'to_value' => 250, 'decided_by' => 'Someone',
-        'decision' => 'approve', 'outcome' => 'pending', 'reason' => 'Why.']);
+    $erastus = policyStaff(['superadmin', 'founder'], 'Erastus Kirui');
+    $robert = policyStaff(['founder'], 'Robert Mugisha');
+    $mailboxDown = true;
+    $sent = [];
+    Event::listen(NotificationSending::class, function (NotificationSending $sending) use (&$mailboxDown): void {
+        if ($mailboxDown) {
+            throw new RuntimeException('Mailbox unavailable.');
+        }
+    });
+    Event::listen(NotificationSent::class, function (NotificationSent $done) use (&$sent): void {
+        $sent[] = [$done->notifiable->getKey(), $done->notification::class];
+    });
+
+    $this->actingAs($erastus)->post('/admin/policies/changes', proposal('investor_cap_percent', '12'))->assertSessionHasNoErrors();
+    expect(sendPolicyNotices($this))->toBe(0)
+        ->and(DB::table('policy_change_notices')->whereNull('sent_at')->count())->toBe(1)
+        ->and($sent)->toBe([]);
     Exceptions::assertReported(RuntimeException::class);
+
+    $mailboxDown = false;
+    expect(sendPolicyNotices($this))->toBe(1)
+        ->and($sent)->toBe([[$robert->id, PolicyChangeWaiting::class]]);
+    expect(sendPolicyNotices($this))->toBe(1)
+        ->and($sent)->toHaveCount(1);
+
+    // A founder who decides before their waiting e-mail went out is not sent it.
+    $mailboxDown = true;
+    $this->actingAs($erastus)->post('/admin/policies/changes', proposal('institution_cap_percent', '30'))->assertSessionHasNoErrors();
+    sendPolicyNotices($this);
+    $mailboxDown = false;
+    $late = (string) DB::table('policy_changes')->where('status', 'pending')->value('id');
+    $this->actingAs($robert)->post("/admin/policies/changes/{$late}/approve", decision())->assertSessionHasNoErrors();
+    sendPolicyNotices($this);
+    expect(collect($sent)->where(1, PolicyChangeWaiting::class)->count())->toBe(1)
+        ->and(collect($sent)->where(1, PolicyChangeDecided::class)->pluck(0)->all())->toBe([$erastus->id])
+        ->and(DB::table('policy_change_notices')->whereNull('sent_at')->where('event', 'waiting')->count())->toBe(1);
 });
