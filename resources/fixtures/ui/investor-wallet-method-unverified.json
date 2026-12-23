@@ -10,7 +10,10 @@
             "revision": 41,
             "status": "active",
             "restriction": null,
-            "sale_proceeds": { "currency": "RWF", "amount": "0" },
+            "sale_proceeds": {
+                "currency": "RWF",
+                "amount": "0"
+            },
             "total": {
                 "currency": "RWF",
                 "amount": "1733485"
@@ -139,6 +142,10 @@
                     "amount": "2000000"
                 },
                 "charge": {
+                    "currency": "RWF",
+                    "amount": "0"
+                },
+                "fee": {
                     "currency": "RWF",
                     "amount": "0"
                 },

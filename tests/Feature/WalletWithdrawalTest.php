@@ -241,8 +241,8 @@ it('offers withdrawal on the wallet page and quotes an entered amount against th
     expect($page['allowed_actions'])->toBe(['wallet.deposit', 'wallet.withdraw'])
         ->and($page['funding']['kind'])->toBe('withdraw')->and($page['funding']['quote'])->toBeNull()
         ->and($page['funding']['withdrawal'])->toBe(['version' => 'LED-R04/2026-10', 'minimum' => ['currency' => 'RWF', 'amount' => '1000'],
-            'maximum' => ['currency' => 'RWF', 'amount' => '2000000'], 'charge' => ['currency' => 'RWF', 'amount' => '0'], 'source' => 'main',
-            'quote' => ['amount' => ['currency' => 'RWF', 'amount' => '20000'], 'charge' => ['currency' => 'RWF', 'amount' => '0'],
+            'maximum' => ['currency' => 'RWF', 'amount' => '2000000'], 'charge' => ['currency' => 'RWF', 'amount' => '0'], 'fee' => ['currency' => 'RWF', 'amount' => '0'], 'source' => 'main',
+            'quote' => ['amount' => ['currency' => 'RWF', 'amount' => '20000'], 'charge' => ['currency' => 'RWF', 'amount' => '0'], 'fee' => ['currency' => 'RWF', 'amount' => '0'],
                 'received' => ['currency' => 'RWF', 'amount' => '20000'], 'refusal' => null]])
         ->and($page['actions']['withdraw'])->toBe(['url' => '/investor/wallet/withdrawals', 'method' => 'post'])
         ->and($page['links']['withdraw'])->toBe(['url' => '/investor/wallet?kind=withdraw', 'method' => 'get'])
@@ -310,4 +310,37 @@ it('holds an account to the founders\' daily cap across its withdrawals, and eac
         ->and(WalletWithdrawal::query()->whereKey((string) $first['data']['withdrawal_id'])->sole()->payload['daily_cap'])->toBe('150000')
         ->and(InvestorWalletFixture::withdraw($fixture, '60000')['field_errors'])->toBe(['amount' => ['You can withdraw at most RWF 150,000 a day.']])
         ->and(InvestorWalletFixture::withdraw($fixture, '50000')['status'])->toBe('completed');
+});
+
+it('charges the founders\' withdrawal fee on a paid withdrawal to Rozine\'s fee revenue, keeps it with the withdrawal, and returns it on a failure (LED-R04)', function (): void {
+    ['withdrawal' => $free] = recordedWithdrawal();
+    expect($free->rozine_fee)->toBe('0')->and($free->payload)->not->toHaveKey('rozine_fee');
+    InvestorWalletFixture::settleWithdrawal($free->id, 'succeeded');
+    withdrawalCommits();
+    expect(LedgerLine::query()->where('entry_id', LedgerEntry::query()->where('kind', 'withdrawal_payout')->sole()->id)->count())->toBe(2);
+
+    DB::table('policy_settings')->upsert([['key' => 'withdrawal_fee', 'value' => 1000, 'revision' => 2, 'updated_at' => now()]], ['key'], ['value', 'revision']);
+    $fixture = InvestorWalletFixture::funded('500000');
+    // While staff keep Rozine's fees off for the CMA sandbox, no fee is charged whatever the founders set.
+    config(['app.cma_held_features_on' => false]);
+    $waived = WalletWithdrawal::query()->whereKey((string) InvestorWalletFixture::withdraw($fixture, '10000')['data']['withdrawal_id'])->sole();
+    expect([$waived->rozine_fee, $waived->received])->toBe(['0', '10000']);
+    config(['app.cma_held_features_on' => true]);
+    $paid = WalletWithdrawal::query()->whereKey((string) InvestorWalletFixture::withdraw($fixture, '100000')['data']['withdrawal_id'])->sole();
+    $failed = WalletWithdrawal::query()->whereKey((string) InvestorWalletFixture::withdraw($fixture, '50000')['data']['withdrawal_id'])->sole();
+    withdrawalCommits();
+
+    expect([$paid->rozine_fee, $paid->received, $paid->payload['rozine_fee']])->toBe(['1000', '99000', '1000'])
+        ->and(InvestorWalletFixture::withdraw($fixture, '1000')['field_errors'])
+        ->toBe(['amount' => ['Withdraw more than the RWF 0 provider charge and the RWF 1000 withdrawal fee.']])
+        ->and(InvestorWalletFixture::settleWithdrawal($paid->id, 'succeeded')['settled'])->toBeTrue()
+        ->and(InvestorWalletFixture::settleWithdrawal($failed->id, 'failed')['settled'])->toBeTrue();
+    withdrawalCommits();
+
+    $payout = LedgerEntry::query()->where('kind', 'withdrawal_payout')->where('source_id', $paid->id)->sole();
+    expect(LedgerLine::query()->where('entry_id', $payout->id)->count())->toBe(3)
+        ->and(withdrawalBucket('withdrawal_fee_revenue', null))->toBe(1000)
+        ->and(withdrawalBucket('withdrawal_clearing', null))->toBe(100000 + 99000)
+        ->and(withdrawalBucket('investor_available', $paid->wallet_id))->toBe(390000)
+        ->and(withdrawalBucket('investor_withdrawing', $paid->wallet_id))->toBe(10000);
 });

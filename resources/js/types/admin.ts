@@ -466,7 +466,12 @@ export type SandboxUsage = {
 
 /** One stream on Finance's fee sweep (BRS LED-R06): earned since the ledger began, moved, waiting. */
 export type FeeSweepRow = {
-    key: 'platform_fee' | 'deposit_fees' | 'earnings_fee' | 'resale_fee';
+    key:
+        | 'platform_fee'
+        | 'deposit_fees'
+        | 'earnings_fee'
+        | 'resale_fee'
+        | 'withdrawal_fee';
     earned: Money;
     swept: Money;
     awaiting: Money;
@@ -493,8 +498,7 @@ export type FinanceStream = {
         | 'deposit_fees'
         | 'earnings_fee'
         | 'resale_fee'
-        | 'withdrawal_fee'
-        | 'loss_reserve';
+        | 'withdrawal_fee';
     /** The rule that sets it, as Policies shows it; null when no rate applies. */
     rate: PolicyItem | null;
     /** Null when nobody pays it: the fee or reserve does not exist. */
@@ -523,6 +527,7 @@ export type PolicySettingKey =
     | 'min_rating'
     | 'max_notes'
     | 'withdrawal_daily_cap'
+    | 'withdrawal_fee'
     | 'listing_fee'
     | 'application_fee'
     | 'sandbox_businesses'
@@ -778,7 +783,6 @@ export type PolicyItem = {
         | 'cpa_earnings_share'
         | 'application_fee'
         | 'withdrawal_fee'
-        | 'loss_reserve'
         | 'min_rating'
         | 'revenue_cap'
         | 'kyc_reverify'

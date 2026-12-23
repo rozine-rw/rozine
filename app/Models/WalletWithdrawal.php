@@ -20,6 +20,7 @@ use Illuminate\Support\Carbon;
  * @property string $terms_version
  * @property string $amount
  * @property string $provider_charge
+ * @property string $rozine_fee
  * @property string $received
  * @property string $source_bucket
  * @property string $currency
@@ -45,7 +46,7 @@ class WalletWithdrawal extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['amount' => 'string', 'provider_charge' => 'string', 'received' => 'string', 'provider_reference' => 'encrypted',
+        return ['amount' => 'string', 'provider_charge' => 'string', 'rozine_fee' => 'string', 'received' => 'string', 'provider_reference' => 'encrypted',
             'payload' => 'encrypted:array'];
     }
 }

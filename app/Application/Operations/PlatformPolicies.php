@@ -183,7 +183,8 @@ final class PlatformPolicies
                 self::brs($resale, 'FEE-R01'), self::brs($listing, 'FEE-R01'), self::brs($repayment, 'FEE-R01'),
                 self::brs($setting('application_fee') === 0 ? self::term('application_fee', 'none')
                     : ['key' => 'application_fee', 'value' => self::rwf($setting('application_fee'))], 'FEE-R01'),
-                self::brs(self::term('withdrawal_fee', 'none'), 'LED-R04'), self::brs(self::term('loss_reserve', 'none'), 'GEN-R01')]),
+                self::brs($setting('withdrawal_fee') === 0 ? self::term('withdrawal_fee', 'none')
+                    : ['key' => 'withdrawal_fee', 'value' => self::rwf($setting('withdrawal_fee'))], 'LED-R04')]),
             ...self::tab('underwriting', FlatReturnPricing::POLICY_VERSION, [...array_values(array_filter(self::underwriting($values), fn (array $item): bool => $item['key'] !== 'rate_band')),
                 ['key' => 'min_rate', 'value' => self::rateTable($values)->minimumPercent().'%'], ['key' => 'max_rate', 'value' => self::rateTable($values)->maximumPercent().'%'],
                 ['key' => 'note_unit_price', 'value' => self::rwf(UnitRights::UNIT_PRINCIPAL)],

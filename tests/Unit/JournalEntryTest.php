@@ -111,7 +111,7 @@ it('has no Rozine account that could pay for or receive a note (BRS GEN-R01); er
         fn (string $account): bool => ! str_starts_with($account, 'investor_') && ! str_starts_with($account, 'business_')));
 
     expect($rozineAccounts)->toBe(['deposit_clearing', 'deposit_fee_revenue', 'disbursement_settlement', 'repayment_clearing', 'withdrawal_clearing',
-        'platform_fee_revenue', 'audit_partner_fee_payable', 'error_compensation'])
+        'platform_fee_revenue', 'withdrawal_fee_revenue', 'audit_partner_fee_payable', 'error_compensation'])
         ->and(JournalLine::ACCOUNTS)->each->not->toMatch('/rozine|operating|inventory|principal|market|reserve/')
         ->and(fn () => new JournalLine('rozine_inventory', 'debit', WalletMoney::of('5000')))->toThrow(WalletViolation::class, 'JOURNAL_LINE_INVALID');
 });
