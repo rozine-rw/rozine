@@ -321,6 +321,11 @@ it('charges the founders\' withdrawal fee on a paid withdrawal to Rozine\'s fee 
 
     DB::table('policy_settings')->upsert([['key' => 'withdrawal_fee', 'value' => 1000, 'revision' => 2, 'updated_at' => now()]], ['key'], ['value', 'revision']);
     $fixture = InvestorWalletFixture::funded('500000');
+    // While staff keep Rozine's fees off for the CMA sandbox, no fee is charged whatever the founders set.
+    config(['app.cma_held_features_on' => false]);
+    $waived = WalletWithdrawal::query()->whereKey((string) InvestorWalletFixture::withdraw($fixture, '10000')['data']['withdrawal_id'])->sole();
+    expect([$waived->rozine_fee, $waived->received])->toBe(['0', '10000']);
+    config(['app.cma_held_features_on' => true]);
     $paid = WalletWithdrawal::query()->whereKey((string) InvestorWalletFixture::withdraw($fixture, '100000')['data']['withdrawal_id'])->sole();
     $failed = WalletWithdrawal::query()->whereKey((string) InvestorWalletFixture::withdraw($fixture, '50000')['data']['withdrawal_id'])->sole();
     withdrawalCommits();
@@ -336,6 +341,6 @@ it('charges the founders\' withdrawal fee on a paid withdrawal to Rozine\'s fee 
     expect(LedgerLine::query()->where('entry_id', $payout->id)->count())->toBe(3)
         ->and(withdrawalBucket('withdrawal_fee_revenue', null))->toBe(1000)
         ->and(withdrawalBucket('withdrawal_clearing', null))->toBe(100000 + 99000)
-        ->and(withdrawalBucket('investor_available', $paid->wallet_id))->toBe(400000)
-        ->and(withdrawalBucket('investor_withdrawing', $paid->wallet_id))->toBe(0);
+        ->and(withdrawalBucket('investor_available', $paid->wallet_id))->toBe(390000)
+        ->and(withdrawalBucket('investor_withdrawing', $paid->wallet_id))->toBe(10000);
 });

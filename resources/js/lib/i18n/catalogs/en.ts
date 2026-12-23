@@ -3611,7 +3611,7 @@ const en = {
     'admin.policy.hint.application_fee':
         'Flat amount Rozine takes from a raise when it is paid out, so a business that is refused or never funded pays nothing. 0 means none.',
     'admin.policy.hint.withdrawal_fee':
-        "Flat amount Rozine takes from each withdrawal that is paid out, on top of the provider's charge. 0 means none (LED-R04 today).",
+        "Flat amount Rozine takes from each withdrawal that is paid out, on top of the provider's charge. 0 means none (LED-R04 today). Charged only while the platform fee is switched on in App Control.",
     'admin.policy.hint.target_dscr':
         'Max raise is capped so cash flow covers repayments at this ratio.',
     'admin.policy.hint.listing_audit':
@@ -4413,7 +4413,7 @@ const en = {
     'admin.features.on.platform_fee':
         'A raise disburses with the 2% platform fee, 40% of it to the Audit Partner.',
     'admin.features.off.platform_fee':
-        'A raise disburses with no platform fee: the business receives the whole amount raised.',
+        'A raise disburses with no platform fee: the business receives the whole amount raised, and withdrawals carry no Rozine fee.',
     'admin.features.on.resale_market':
         'Investors can list and buy commercial papers on the resale market.',
     'admin.features.off.resale_market':

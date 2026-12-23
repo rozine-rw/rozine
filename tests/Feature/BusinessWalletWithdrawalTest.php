@@ -425,6 +425,11 @@ it('holds a Business to the founders\' daily cap across its withdrawals, and eac
 it('charges the founders\' withdrawal fee on a paid Business withdrawal to Rozine\'s fee revenue and returns it on a failure (LED-R04)', function (): void {
     DB::table('policy_settings')->upsert([['key' => 'withdrawal_fee', 'value' => 1000, 'revision' => 2, 'updated_at' => now()]], ['key'], ['value', 'revision']);
     $fixture = businessWithdrawalFixture();
+    // While staff keep Rozine's fees off for the CMA sandbox, no fee is charged whatever the founders set.
+    config(['app.cma_held_features_on' => false]);
+    $waived = BusinessWithdrawal::query()->whereKey((string) businessWithdraw($fixture, '10000')['data']['withdrawal_id'])->sole();
+    expect([$waived->rozine_fee, $waived->received])->toBe(['0', '10000']);
+    config(['app.cma_held_features_on' => true]);
     $paid = BusinessWithdrawal::query()->whereKey((string) businessWithdraw($fixture)['data']['withdrawal_id'])->sole();
     $failed = BusinessWithdrawal::query()->whereKey((string) businessWithdraw($fixture, '50000')['data']['withdrawal_id'])->sole();
 
@@ -437,6 +442,6 @@ it('charges the founders\' withdrawal fee on a paid Business withdrawal to Rozin
     expect(LedgerLine::query()->where('entry_id', $payout->id)->count())->toBe(3)
         ->and(businessWithdrawalBucket('withdrawal_fee_revenue', null))->toBe(1000)
         ->and(businessWithdrawalBucket('withdrawal_clearing', null))->toBe(99000)
-        ->and(businessWithdrawalBucket('business_available', $paid->wallet_id))->toBe(400000)
-        ->and(businessWithdrawalBucket('business_withdrawing', $paid->wallet_id))->toBe(0);
+        ->and(businessWithdrawalBucket('business_available', $paid->wallet_id))->toBe(390000)
+        ->and(businessWithdrawalBucket('business_withdrawing', $paid->wallet_id))->toBe(10000);
 });

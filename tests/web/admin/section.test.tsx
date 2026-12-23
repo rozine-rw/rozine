@@ -324,7 +324,7 @@ describe('Policies', () => {
             'Platform fee · at disbursementTaken from the raise when it is disbursed to the business.3%brs-2.0-fee-r01',
         );
         expect(within(rules).getAllByRole('row')[2]).toHaveTextContent(
-            "Withdrawal feeFlat amount Rozine takes from each withdrawal that is paid out, on top of the provider's charge. 0 means none (LED-R04 today).Nonebrs-2.0-led-r04",
+            "Withdrawal feeFlat amount Rozine takes from each withdrawal that is paid out, on top of the provider's charge. 0 means none (LED-R04 today). Charged only while the platform fee is switched on in App Control.Nonebrs-2.0-led-r04",
         );
         expect(screen.queryByRole('tab')).not.toBeInTheDocument();
         expect(

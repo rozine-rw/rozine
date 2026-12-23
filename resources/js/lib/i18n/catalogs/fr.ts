@@ -3767,7 +3767,7 @@ const fr: Catalog = {
     'admin.policy.hint.application_fee':
         'Montant fixe que Rozine prélève sur une levée au versement : une entreprise refusée ou jamais financée ne paie rien. 0 signifie aucun.',
     'admin.policy.hint.withdrawal_fee':
-        "Montant fixe que Rozine prélève sur chaque retrait versé, en plus des frais du prestataire. 0 signifie aucun (LED-R04 aujourd'hui).",
+        "Montant fixe que Rozine prélève sur chaque retrait versé, en plus des frais du prestataire. 0 signifie aucun (LED-R04 aujourd'hui). Prélevé seulement tant que les frais de plateforme sont activés dans App Control.",
     'admin.policy.hint.target_dscr':
         'La levée maximale est plafonnée pour que la trésorerie couvre les remboursements à ce ratio.',
     'admin.policy.hint.listing_audit':
@@ -4597,7 +4597,7 @@ const fr: Catalog = {
     'admin.features.on.platform_fee':
         "Une levée est versée avec les frais de plateforme de 2 %, dont 40 % pour l'Audit Partner.",
     'admin.features.off.platform_fee':
-        "Une levée est versée sans frais de plateforme : l'entreprise reçoit tout le montant levé.",
+        "Une levée est versée sans frais de plateforme : l'entreprise reçoit tout le montant levé, et les retraits ne portent aucuns frais Rozine.",
     'admin.features.on.resale_market':
         'Les investisseurs peuvent mettre en vente et acheter des billets de trésorerie sur le marché de revente.',
     'admin.features.off.resale_market':

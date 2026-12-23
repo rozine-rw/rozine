@@ -12,6 +12,7 @@ use App\Application\Operations\Contracts\CanonicalJson;
 use App\Application\Operations\Contracts\ChangeFeed;
 use App\Application\Operations\Contracts\OperationJournal;
 use App\Application\Operations\Contracts\OperationRecords;
+use App\Application\Operations\Contracts\PlatformFeatures;
 use App\Application\Operations\Contracts\PlatformPauses;
 use App\Application\Operations\Contracts\PolicySettings;
 use App\Application\Primary\Contracts\PrimaryPurchaseIndex;
@@ -28,6 +29,7 @@ use App\Domain\Identity\PartyNoticeKind;
 use App\Domain\Operations\ChangeScope;
 use App\Domain\Operations\CommandRejection;
 use App\Domain\Operations\OperationResult;
+use App\Domain\Operations\PlatformFeature;
 use App\Domain\Operations\PlatformSwitch;
 use App\Domain\Wallet\AccountRestriction;
 use App\Domain\Wallet\DepositOutcome;
@@ -81,7 +83,7 @@ final class EloquentWalletStore implements WalletStore
         private DepositProvider $provider, private SyntheticWalletGuard $guard, private ChangeFeed $changes, private SyntheticDepositAdmission $admission,
         private PartyNotices $notices, private PrimaryPurchaseIndex $purchases, private OperationRecords $operations,
         private WithdrawalProvider $payouts, private CampaignTitles $titles, private AccountFreezes $freezes,
-        private PlatformPauses $pauses, private PolicySettings $policies) {}
+        private PlatformPauses $pauses, private PolicySettings $policies, private PlatformFeatures $features) {}
 
     /**
      * @param  array{currency: string, amount: string}  $amount
@@ -846,14 +848,22 @@ final class EloquentWalletStore implements WalletStore
     private function withdrawalTerms(): ?WithdrawalTerms
     {
         // One read for the three limits keeps the wallet page's queries flat.
-        return $this->guard->allowed() ? self::terms($this->payouts->charge(), $this->policies->values()) : null;
+        return $this->guard->allowed() ? $this->terms($this->payouts->charge(), $this->policies->values()) : null;
     }
 
-    /** @param  array<string, int>  $policy */
-    private static function terms(string $charge, array $policy): WithdrawalTerms
+    /**
+     * The terms under the limits in force. Rozine's withdrawal fee is charged only while staff keep
+     * Rozine's fees switched on; during the CMA sandbox they are off, so no fee is charged whatever
+     * the founders set.
+     *
+     * @param  array<string, int>  $policy
+     */
+    private function terms(string $charge, array $policy): WithdrawalTerms
     {
+        $fee = $policy['withdrawal_fee'] > 0 && $this->features->enabled(PlatformFeature::PlatformFee) ? $policy['withdrawal_fee'] : 0;
+
         return new WithdrawalTerms(WalletMoney::of($charge), (string) $policy['withdrawal_min'], (string) $policy['withdrawal_max'],
-            (string) $policy['withdrawal_daily_cap'], (string) $policy['withdrawal_fee']);
+            (string) $policy['withdrawal_daily_cap'], (string) $fee);
     }
 
     /** What the wallet has asked to withdraw this Kigali day, failed withdrawals left out, for the daily cap (LED-R04). */
