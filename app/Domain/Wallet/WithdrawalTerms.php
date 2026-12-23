@@ -90,6 +90,20 @@ final readonly class WithdrawalTerms
         return null;
     }
 
+    /**
+     * Why a confirmation is refused when it was quoted under another withdrawal fee: the fee the
+     * Investor or Business saw must be the fee in force, so a fee change between the quote and the
+     * confirmation never silently reduces what reaches the account. A confirmation that names no
+     * fee was quoted with none, so it is refused once a fee is in force.
+     */
+    public function quotedFeeError(?string $quotedFee): ?string
+    {
+        $quoted = ltrim($quotedFee ?? '0', '0');
+
+        return ($quoted === '' ? '0' : $quoted) === $this->rozineFee()->amount() ? null
+            : 'Rozine\'s withdrawal fee is now RWF '.number_format((int) $this->rozineFee()->amount()).'. Check what you will receive and confirm again.';
+    }
+
     /** What reaches the account: the amount less the provider's charge and Rozine's withdrawal fee. */
     public function received(WalletMoney $amount): WalletMoney
     {

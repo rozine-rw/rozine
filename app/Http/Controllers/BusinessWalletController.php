@@ -70,7 +70,7 @@ class BusinessWalletController extends Controller
         $result = $action->handle((int) $request->user()?->getAuthIdentifier(), (int) $request->validated('identity_context_revision'),
             (string) $request->route('business'), (string) $request->validated('request_id'),
             ['currency' => (string) $request->validated('amount.currency'), 'amount' => (string) $request->validated('amount.amount')],
-            (string) $request->validated('method_id'));
+            (string) $request->validated('method_id'), is_string($request->validated('fee.amount')) ? $request->validated('fee.amount') : null);
 
         return $this->present($request, $result, 'business.wallet.withdraw');
     }

@@ -238,6 +238,10 @@ describe('Statement upload on Apply step 1', () => {
     it('reads a verified statement as verified, and says who checks credit history next (#511)', () => {
         const evidence = page().evidence;
         evidence.verified.statements = true;
+        /* Since QA #1157 each verified file is named: the two the partner reviewed, not the one still being read. */
+        evidence.verified.documents = statements()
+            .documents.filter((document) => document.reading !== 'reading')
+            .map((document) => document.id);
         evidence.eligibility = {
             status: 'ineligible',
             code: 'POLICY_INPUT_REQUIRED',
@@ -269,5 +273,35 @@ describe('Statement upload on Apply step 1', () => {
                 /^Next, Rozine needs to check your current credit history and existing loans\./u,
             ),
         ).toBeInTheDocument();
+    });
+
+    it('keeps a statement read after the review awaiting verification, beside the verified ones (QA #1157)', () => {
+        const evidence = page().evidence;
+        const received = statements();
+        evidence.verified.statements = true;
+        evidence.verified.documents = received.documents
+            .filter((document) => document.reading !== 'reading')
+            .map((document) => document.id);
+        received.documents.push({
+            ...received.documents[0],
+            id: '01k6p4c1a2b3c4d5e6f7g8h9j3',
+            filename: 'bank-september.pdf',
+            reading: 'read',
+        });
+
+        render(
+            <StepBusiness
+                evidence={evidence}
+                statements={received}
+                identityContextRevision={4}
+                canUpload
+            />,
+        );
+
+        expect(screen.getAllByText('Verified')).toHaveLength(2);
+        expect(
+            screen.getByText('Read · awaiting verification'),
+        ).toBeInTheDocument();
+        expect(screen.getByText('Reading')).toBeInTheDocument();
     });
 });

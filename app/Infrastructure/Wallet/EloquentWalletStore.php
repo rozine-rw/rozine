@@ -624,10 +624,10 @@ final class EloquentWalletStore implements WalletStore
      * @param  array{currency: string, amount: string}  $amount
      * @return array<string, mixed>
      */
-    public function withdraw(int $userId, int $contextRevision, string $requestId, array $amount, string $methodId, string $source = 'main'): array
+    public function withdraw(int $userId, int $contextRevision, string $requestId, array $amount, string $methodId, string $source = 'main', ?string $quotedFee = null): array
     {
         return $this->authority->handle($userId, 'investor', null, $contextRevision,
-            function (array $identity) use ($userId, $contextRevision, $requestId, $amount, $methodId, $source): array {
+            function (array $identity) use ($userId, $contextRevision, $requestId, $amount, $methodId, $source, $quotedFee): array {
                 $partyId = (string) $identity['party']['id'];
                 $wallet = $this->lockWallet($partyId);
                 $input = ['identity_context_revision' => $contextRevision, 'amount' => ['currency' => $amount['currency'], 'amount' => $amount['amount']], 'method_id' => $methodId];
@@ -635,9 +635,13 @@ final class EloquentWalletStore implements WalletStore
                 if ($source !== 'main') {
                     $input['source'] = $source;
                 }
+                // So does one that names no quoted withdrawal fee.
+                if ($quotedFee !== null) {
+                    $input['fee'] = ['currency' => 'RWF', 'amount' => $quotedFee];
+                }
 
                 return $this->journal->execute('party:'.$partyId, $userId, 'wallet.withdraw', $requestId, 'investor_wallet', $wallet->id, $input,
-                    function (): void {}, function (string $operationId) use ($wallet, $partyId, $userId, $requestId, $amount, $methodId, $source): OperationResult {
+                    function (): void {}, function (string $operationId) use ($wallet, $partyId, $userId, $requestId, $amount, $methodId, $source, $quotedFee): OperationResult {
                         $data = ['wallet_id' => $wallet->id];
                         $terms = $this->withdrawalTerms() ?? throw new CommandRejection('POLICY_INPUT_REQUIRED', data: $data);
                         if (! $this->admission->admitsInvestor($partyId)) {
@@ -653,7 +657,7 @@ final class EloquentWalletStore implements WalletStore
                         }
                         $money = $amount['currency'] === 'RWF' ? WalletMoney::fromInput($amount['amount']) : null;
                         $error = $money === null ? 'Enter a whole RWF amount of at most 12 digits.' : $terms->boundsError($money, $this->available($wallet->id, self::bucketOf($source)),
-                            $this->withdrawnToday($wallet->id));
+                            $this->withdrawnToday($wallet->id)) ?? $terms->quotedFeeError($quotedFee);
                         if ($money === null || $error !== null) {
                             throw new CommandRejection('VALIDATION_FAILED', 422, fieldErrors: ['amount' => [(string) $error]], data: $data);
                         }

@@ -20,7 +20,7 @@ interface BusinessWithdrawals
      * @param  array{currency: string, amount: string}  $amount
      * @return array<string, mixed>
      */
-    public function withdraw(int $userId, int $contextRevision, string $businessId, string $requestId, array $amount, string $methodId): array;
+    public function withdraw(int $userId, int $contextRevision, string $businessId, string $requestId, array $amount, string $methodId, ?string $quotedFee = null): array;
 
     /** @return array<string, mixed> */
     public function findWithdrawal(int $userId, int $contextRevision, string $businessId, string $requestId): array;

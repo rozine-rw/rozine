@@ -92,7 +92,7 @@ interface WalletStore
      * @param  array{currency: string, amount: string}  $amount
      * @return array<string, mixed>
      */
-    public function withdraw(int $userId, int $contextRevision, string $requestId, array $amount, string $methodId, string $source = 'main'): array;
+    public function withdraw(int $userId, int $contextRevision, string $requestId, array $amount, string $methodId, string $source = 'main', ?string $quotedFee = null): array;
 
     /**
      * `wallet.move_sale_proceeds` (BRS v4.1 LED-R07): moves an amount one way only, from the caller's
