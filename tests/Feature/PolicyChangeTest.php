@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Application\Disbursement\Contracts\DisbursementClosingEvidence;
 use App\Application\Operations\ChangePlatformPolicies;
 use App\Application\Operations\Contracts\CanonicalJson;
+use App\Application\Operations\Contracts\PolicyChangeAlerts;
 use App\Application\Operations\Contracts\PolicySettings;
 use App\Application\Primary\GetInvestorCheckout;
 use App\Domain\Auditor\AccreditationProfile;
@@ -22,10 +23,16 @@ use App\Models\Disbursement;
 use App\Models\DisbursementClosing;
 use App\Models\Party;
 use App\Models\User;
+use App\Notifications\Staff\PolicyChangeDecided;
+use App\Notifications\Staff\PolicyChangeWaiting;
+use Illuminate\Notifications\Events\NotificationSending;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Exceptions;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
+use Illuminate\Testing\PendingCommand;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\AuditSealingFixture;
 use Tests\Support\PrimaryIssuanceFixture;
@@ -89,10 +96,11 @@ test('a change takes effect only once two different founders approve it, each se
     expect($change->status)->toBe('pending')->and((int) $change->from_value)->toBe(10)->and((int) $change->to_value)->toBe(12)
         ->and($settings->value('investor_cap_percent'))->toBe(10);
 
-    $this->actingAs($erastus)->post("/admin/policies/changes/{$change->id}/approve", decision())->assertSessionHasNoErrors();
-    expect($settings->value('investor_cap_percent'))->toBe(10)
-        ->and(DB::table('policy_changes')->value('status'))->toBe('pending');
-    $this->actingAs($erastus)->post("/admin/policies/changes/{$change->id}/approve", decision())->assertSessionHasErrors('form');
+    // A founder's proposal is their approval (Erastus, 23 Dec 2026): it is recorded with the proposal, so they cannot approve again.
+    expect(DB::table('policy_change_decisions')->sole())->toMatchObject(['user_id' => $erastus->id, 'decision' => 'approve',
+        'reason' => 'Robert and Erastus agreed this on 26 Nov.']);
+    $this->actingAs($erastus)->post("/admin/policies/changes/{$change->id}/approve", decision())
+        ->assertSessionHasErrors(['form' => 'You already decided this change. The other founder decides next.']);
     $this->actingAs($erastus)->get('/admin/policies')->assertInertia(fn (Assert $page) => $page
         ->where('policy_changes.settings.0.pending.viewer_decided', true)->where('policy_changes.settings.0.pending.approve', null)
         ->where('policy_changes.settings.0.pending.decisions.0.by', 'Erastus Kirui'));
@@ -190,7 +198,6 @@ test('the sandbox limits are versioned settings the founders may lower but never
 
     $this->actingAs($erastus)->post('/admin/policies/changes', proposal('sandbox_investors', '5,000', 'The CMA agreed a smaller first cohort.'))->assertSessionHasNoErrors();
     $change = DB::table('policy_changes')->sole();
-    $this->actingAs($erastus)->post("/admin/policies/changes/{$change->id}/approve", decision())->assertSessionHasNoErrors();
     $this->actingAs($robert)->post("/admin/policies/changes/{$change->id}/approve", decision())->assertSessionHasNoErrors();
 
     expect(app(PolicySettings::class)->value('sandbox_investors'))->toBe(5000);
@@ -201,13 +208,12 @@ test('the sandbox limits are versioned settings the founders may lower but never
             ->where('sandbox.0.cap', '100')->where('sandbox.2.cap', '5000000000'));
 });
 
-/** Both founders approve a change to one setting, so its new value is in force. */
+/** One founder proposes a change to one setting, which is their approval, and the other approves it, so its new value is in force. */
 function applyPolicy(TestCase $test, string $key, string $value): void
 {
     $first = policyStaff(['superadmin', 'founder']);
     $test->actingAs($first)->post('/admin/policies/changes', proposal($key, $value))->assertSessionHasNoErrors();
     $change = (string) DB::table('policy_changes')->where('setting_key', $key)->where('status', 'pending')->value('id');
-    $test->actingAs($first)->post("/admin/policies/changes/{$change}/approve", decision())->assertSessionHasNoErrors();
     $test->actingAs(policyStaff(['founder']))->post("/admin/policies/changes/{$change}/approve", decision())->assertSessionHasNoErrors();
 }
 
@@ -264,7 +270,6 @@ test('a change whose pair moved since it was proposed is refused at its last app
     $waiting = (string) DB::table('policy_changes')->value('id');
     applyPolicy($this, 'withdrawal_min', '1,500,000');
 
-    $this->actingAs($erastus)->post("/admin/policies/changes/{$waiting}/approve", decision())->assertSessionHasNoErrors();
     $this->actingAs($robert)->post("/admin/policies/changes/{$waiting}/approve", decision())->assertSessionHasErrors('form');
 
     expect(app(PolicySettings::class)->value('withdrawal_max'))->toBe(2000000)
@@ -453,4 +458,122 @@ test('the rows the Policies page listed in words are founder-approved settings t
             && $rules->firstWhere('key', 'min_rating')['term'] === 'stable' && $rules->firstWhere('key', 'max_notes')['value'] === '2'
             && $rules->firstWhere('key', 'withdrawal_daily_cap')['value'] === 'RWF 500,000'));
     $this->actingAs(policyStaff(['superadmin', 'founder']))->post('/admin/policies/changes', proposal('min_rating', '4'))->assertSessionHasErrors('value');
+});
+
+test('each founder who still has to decide a waiting change is e-mailed once, the proposing founder is not, and Today shows what waits for them (Erastus, 23 Dec 2026)', function (): void {
+    Notification::fake();
+    $erastus = policyStaff(['superadmin', 'founder'], 'Erastus Kirui');
+    $robert = policyStaff(['founder'], 'Robert Mugisha');
+    $admin = policyStaff(['superadmin'], 'Super Admin');
+
+    $this->actingAs($erastus)->post('/admin/policies/changes', proposal('investor_cap_percent', '12'))->assertSessionHasNoErrors();
+    $notify = function (int $sent): void {
+        $command = $this->artisan('policies:notify-decisions');
+        expect($command)->toBeInstanceOf(PendingCommand::class);
+        assert($command instanceof PendingCommand);
+        $command->expectsOutput("Told founders about {$sent} waiting policy changes.")->assertSuccessful();
+    };
+    $notify(1);
+    $notify(0);
+
+    Notification::assertNothingSentTo($erastus);
+    Notification::assertSentToTimes($robert, PolicyChangeWaiting::class, 1);
+    Notification::assertSentTo($robert, PolicyChangeWaiting::class, function (PolicyChangeWaiting $mail) use ($robert): bool {
+        $message = $mail->toMail($robert);
+
+        return $message->subject === 'Your decision: Investor cap percent from 10% to 12%' && $mail->proposer === 'Erastus Kirui'
+            && $mail->reason === 'Robert and Erastus agreed this on 26 Nov.' && str_ends_with($mail->url, '/admin/policies')
+            && str_contains((string) $message->render(), 'A policy change is waiting for your decision');
+    });
+
+    // Someone who may propose but not decide leaves both founders to decide, and each hears about it.
+    $this->actingAs($admin)->post('/admin/policies/changes', proposal('institution_cap_percent', '30'))->assertSessionHasNoErrors();
+    expect(DB::table('policy_change_decisions')->count())->toBe(1);
+    $notify(2);
+    Notification::assertSentToTimes($erastus, PolicyChangeWaiting::class, 1);
+    Notification::assertSentToTimes($robert, PolicyChangeWaiting::class, 2);
+    Notification::assertNotSentTo($admin, PolicyChangeWaiting::class);
+
+    $this->actingAs($robert)->get(route('staff.dashboard'))->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('attention.6', ['key' => 'policy_decisions', 'count' => 2, 'link' => ['url' => '/admin/policies', 'method' => 'get']]));
+    $this->actingAs($erastus)->get(route('staff.dashboard'))->assertInertia(fn (Assert $page) => $page->where('attention.6.count', 1));
+    $this->actingAs($admin)->get(route('staff.dashboard'))->assertInertia(fn (Assert $page) => $page->has('attention', 6));
+});
+
+test('when a founder approves or refuses, the proposer and the other founder hear who decided and whether it is in force (Erastus, 23 Dec 2026)', function (): void {
+    Notification::fake();
+    $erastus = policyStaff(['superadmin', 'founder'], 'Erastus Kirui');
+    $robert = policyStaff(['founder'], 'Robert Mugisha');
+    $admin = policyStaff(['superadmin'], 'Super Admin');
+    $subjects = function (User $to) {
+        $sent = [];
+        Notification::assertSentTo($to, PolicyChangeDecided::class, function (PolicyChangeDecided $mail) use ($to, &$sent): bool {
+            $message = $mail->toMail($to);
+            $sent[] = $message->subject.' | '.strip_tags((string) $message->render());
+
+            return true;
+        });
+
+        return implode("\n", $sent);
+    };
+
+    // Approved by the second founder: in force. The approver is not told about their own decision.
+    $this->actingAs($erastus)->post('/admin/policies/changes', proposal('investor_cap_percent', '12'))->assertSessionHasNoErrors();
+    $change = (string) DB::table('policy_changes')->value('id');
+    $this->actingAs($robert)->post("/admin/policies/changes/{$change}/approve", decision('Fine by me.'))->assertSessionHasNoErrors();
+    Notification::assertNotSentTo($robert, PolicyChangeDecided::class);
+    expect($subjects($erastus))->toContain('Investor cap percent 10% → 12%: approved by Robert Mugisha, now in force')
+        ->toContain('so 12% is in force from now on')->toContain('Fine by me.');
+
+    // Proposed by someone who cannot decide: the first approval leaves it waiting, then a refusal closes it.
+    Notification::fake();
+    $this->actingAs($admin)->post('/admin/policies/changes', proposal('institution_cap_percent', '30'))->assertSessionHasNoErrors();
+    $waiting = (string) DB::table('policy_changes')->where('status', 'pending')->value('id');
+    $this->actingAs($erastus)->post("/admin/policies/changes/{$waiting}/approve", decision())->assertSessionHasNoErrors();
+    expect($subjects($admin))->toContain('Institution cap percent 25% → 30%: approved by Erastus Kirui')
+        ->toContain('It takes effect once the other founder approves it too.')
+        ->and($subjects($robert))->toContain('approved by Erastus Kirui');
+    $this->actingAs($robert)->post("/admin/policies/changes/{$waiting}/reject", decision('Leave room for retail.'))->assertSessionHasNoErrors();
+    expect($subjects($erastus))->toContain('Institution cap percent 25% → 30%: refused by Robert Mugisha')
+        ->toContain('The change is closed and 25% stays in force.');
+
+    // A repeated request decides nothing, so it sends nothing more.
+    Notification::fake();
+    $requestId = (string) Str::uuid();
+    $this->actingAs($erastus)->post('/admin/policies/changes', proposal('investor_cap_percent', '15'))->assertSessionHasNoErrors();
+    $again = (string) DB::table('policy_changes')->where('status', 'pending')->value('id');
+    $this->actingAs($robert)->post("/admin/policies/changes/{$again}/approve", ['request_id' => $requestId, 'reason' => 'Agreed.']);
+    $this->actingAs($robert)->post("/admin/policies/changes/{$again}/approve", ['request_id' => $requestId, 'reason' => 'Agreed.']);
+    Notification::assertSentToTimes($erastus, PolicyChangeDecided::class, 1);
+});
+
+test('a policy e-mail shows each value as the Policies page does, and names it in words', function (): void {
+    Notification::fake();
+    $founder = policyStaff(['founder']);
+    $alerts = app(PolicyChangeAlerts::class);
+    $notice = fn (string $key, int $from, int $to): array => ['user_id' => $founder->id, 'change_id' => (string) Str::ulid(), 'key' => $key,
+        'from_value' => $from, 'to_value' => $to, 'reason' => 'Why.', 'proposed_by' => 'Someone'];
+    foreach ([['platform_fee', 200, 250], ['application_fee', 0, 50000], ['target_dscr', 150, 175], ['institution_reminder_day', 25, 20],
+        ['sandbox_businesses', 100, 1000], ['complaint_resolve', 48, 72], ['min_rating', 0, 2]] as [$key, $from, $to]) {
+        $alerts->waiting($notice($key, $from, $to));
+    }
+    $subjects = [];
+    Notification::assertSentTo($founder, PolicyChangeWaiting::class, function (PolicyChangeWaiting $mail) use ($founder, &$subjects): bool {
+        $subjects[] = $mail->toMail($founder)->subject;
+
+        return true;
+    });
+    expect($subjects)->toBe(['Your decision: Platform fee from 2% to 2.5%', 'Your decision: Application fee from None to RWF 50,000',
+        'Your decision: Target dscr from 1.50× to 1.75×', 'Your decision: Institution reminder day from Day 25 to Day 20',
+        'Your decision: Sandbox businesses from 100 to 1,000', 'Your decision: Complaint resolve from 48 hours to 72 hours',
+        'Your decision: Min rating from None to Stable']);
+});
+
+test('a policy e-mail that fails is reported instead of failing the founder\'s request', function (): void {
+    $founder = policyStaff(['founder']);
+    Exceptions::fake();
+    Event::listen(NotificationSending::class, fn () => throw new RuntimeException('Mailbox unavailable.'));
+    app(PolicyChangeAlerts::class)->decided(['user_id' => $founder->id, 'key' => 'platform_fee', 'from_value' => 200, 'to_value' => 250, 'decided_by' => 'Someone',
+        'decision' => 'approve', 'outcome' => 'pending', 'reason' => 'Why.']);
+    Exceptions::assertReported(RuntimeException::class);
 });

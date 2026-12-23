@@ -142,6 +142,7 @@ use App\Application\Operations\Contracts\OverdueAudits;
 use App\Application\Operations\Contracts\Par30Alerts;
 use App\Application\Operations\Contracts\PlatformFeatures;
 use App\Application\Operations\Contracts\PlatformPauses;
+use App\Application\Operations\Contracts\PolicyChangeAlerts;
 use App\Application\Operations\Contracts\PolicyChangeStore;
 use App\Application\Operations\Contracts\PolicySettings;
 use App\Application\Operations\Contracts\RaiseFlowRecords;
@@ -359,6 +360,7 @@ use App\Infrastructure\Operations\EloquentStaffServicingStore;
 use App\Infrastructure\Operations\JcsCanonicalJson;
 use App\Infrastructure\Operations\MailMarketBalanceAlerts;
 use App\Infrastructure\Operations\MailPar30Alerts;
+use App\Infrastructure\Operations\MailPolicyChangeAlerts;
 use App\Infrastructure\Operations\PostgresChangeFeed;
 use App\Infrastructure\Operations\UnavailableClearingStatements;
 use App\Infrastructure\Primary\CurrentPrimaryAdmission;
@@ -519,6 +521,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(InstitutionalInvestors::class, EloquentInstitutionalInvestors::class);
         $this->app->bind(PolicySettings::class, EloquentPolicySettings::class);
         $this->app->bind(PolicyChangeStore::class, EloquentPolicyChangeStore::class);
+        $this->app->bind(PolicyChangeAlerts::class, MailPolicyChangeAlerts::class);
         $this->app->bind(RoleApplicationCase::class, fn ($app): RoleApplicationCase => new RoleApplicationCase(
             $app->make(PolicySettings::class)->value('institution_min_commitment')));
         // The engine rules the founders may change on the Policies page (14 Dec 2026), built with the values in force.

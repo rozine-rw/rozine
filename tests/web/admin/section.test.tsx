@@ -1272,6 +1272,8 @@ describe('Policies the founders approve', () => {
                             }),
                         ],
                         history: [],
+                        // Someone who may propose but not decide: both founders still approve.
+                        can_approve: false,
                     }),
                 })}
             />,
@@ -1293,6 +1295,9 @@ describe('Policies the founders approve', () => {
         const stage = screen.getByRole('form', {
             name: /from 2% to 2\.5%\?$/u,
         });
+        expect(stage).toHaveTextContent(
+            'Nothing changes yet. Both founders must approve this',
+        );
         fireEvent.change(within(stage).getByRole('textbox'), {
             target: { value: 'The CMA agreed a higher fee.' },
         });
@@ -1327,6 +1332,10 @@ describe('Policies the founders approve', () => {
         const stage = screen.getByRole('form', {
             name: 'Change Top-up reminders start · day of month from Day 25 to Day 20?',
         });
+        // A founder's proposal is their own approval (Erastus, 23 Dec 2026).
+        expect(stage).toHaveTextContent(
+            'Your proposal counts as your approval; the other founder must approve it too',
+        );
         fireEvent.change(within(stage).getByRole('textbox'), {
             target: { value: 'Funds asked for more notice.' },
         });

@@ -3412,6 +3412,10 @@ const fr: Catalog = {
         'S’applique aux annonces de revente créées à partir de maintenant. Annonces ouvertes : {count}. Chaque vente qui en découle garde leurs frais.',
     'admin.policy.affects.cooling_off_hours':
         'S’applique aux engagements pris à partir de maintenant. Levées ouvertes : {count}. Chaque engagement garde le délai de réflexion sous lequel il a été pris.',
+    'admin.policy_changes.stage.propose.body_founder':
+        "Rien ne change encore. Votre proposition vaut votre approbation ; l'autre fondateur doit aussi l'approuver avant qu'elle prenne effet.",
+    'admin.today.attention.policy_decisions':
+        'Changements de règles en attente de vous',
     'admin.policy.affects.listing_fee':
         'S’applique aux levées versées à partir de maintenant, et au versement affiché par chaque nouveau devis. Levées déjà versées : {count}. Chacune garde les frais sous lesquels elle a été versée.',
     'admin.policy.affects.application_fee':

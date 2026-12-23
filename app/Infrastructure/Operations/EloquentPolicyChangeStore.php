@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Infrastructure\Operations;
 
 use App\Application\Identity\AuthorizeStaffPermission;
+use App\Application\Identity\Contracts\StaffDirectoryStore;
 use App\Application\Operations\Contracts\OperationJournal;
+use App\Application\Operations\Contracts\PolicyChangeAlerts;
 use App\Application\Operations\Contracts\PolicyChangeStore;
 use App\Domain\Identity\IdentityViolation;
 use App\Domain\Operations\CommandRejection;
@@ -37,7 +39,8 @@ final class EloquentPolicyChangeStore implements PolicyChangeStore
     /** Decided changes the board lists, newest first. */
     private const int HISTORY = 20;
 
-    public function __construct(private AuthorizeStaffPermission $staff, private OperationJournal $journal) {}
+    public function __construct(private AuthorizeStaffPermission $staff, private OperationJournal $journal, private StaffDirectoryStore $directory,
+        private PolicyChangeAlerts $alerts) {}
 
     public function board(int $actorId): array
     {
@@ -96,6 +99,12 @@ final class EloquentPolicyChangeStore implements PolicyChangeStore
                 $id = strtolower((string) Str::ulid());
                 DB::table('policy_changes')->insert(['id' => $id, 'setting_key' => $key, 'from_value' => (int) $setting->value,
                     'to_value' => PolicyChange::value($value), 'reason' => $reason, 'proposed_by_user_id' => $actorId, 'status' => 'pending', 'created_at' => now()]);
+                // A founder's own proposal is their approval (Erastus, 23 Dec 2026), so only the other founder is left to decide.
+                // One approval never applies a change: every change needs FOUNDER_APPROVALS (two).
+                if ($this->staff->currentlyHolds($actorId, self::APPROVE)) {
+                    DB::table('policy_change_decisions')->insert(['policy_change_id' => $id, 'user_id' => $actorId, 'decision' => 'approve',
+                        'reason' => $reason, 'created_at' => now()]);
+                }
 
                 return new OperationResult('POLICY_CHANGE_PROPOSED', ['policy_change_id' => $id, 'key' => $key, 'from_value' => (int) $setting->value,
                     'to_value' => PolicyChange::value($value), 'reason' => $reason], 1, [], self::POLICY_VERSION);
@@ -134,10 +143,61 @@ final class EloquentPolicyChangeStore implements PolicyChangeStore
                     DB::table('policy_settings')->where('key', $key)->update(['value' => (int) $change->to_value, 'revision' => (int) $setting->revision + 1,
                         'updated_at' => now()]);
                 }
+                $this->tellDecided($actorId, $change, $decision, $outcome, $reason);
 
                 return new OperationResult('POLICY_CHANGE_DECIDED', ['policy_change_id' => $changeId, 'key' => (string) $key, 'decision' => $decision,
                     'outcome' => $outcome, 'from_value' => (int) $change->from_value, 'to_value' => (int) $change->to_value, 'reason' => $reason], 1, [], self::POLICY_VERSION);
             });
+    }
+
+    public function awaiting(int $actorId): ?int
+    {
+        if (! $this->staff->currentlyHolds($actorId, self::APPROVE)) {
+            return null;
+        }
+
+        return DB::table('policy_changes')->where('status', 'pending')->whereNotExists(fn ($decided) => $decided->from('policy_change_decisions')
+            ->whereColumn('policy_change_decisions.policy_change_id', 'policy_changes.id')->where('policy_change_decisions.user_id', $actorId))->count();
+    }
+
+    public function recordNotices(array $approverIds): array
+    {
+        $notices = [];
+        $changes = DB::table('policy_changes')->where('status', 'pending')->orderBy('created_at')->orderBy('id')->get();
+        $names = User::query()->whereKey($changes->pluck('proposed_by_user_id')->unique()->all())->pluck('name', 'id');
+        foreach ($changes as $change) {
+            /** @var object{id: string, setting_key: string, from_value: int|string, to_value: int|string, reason: string, proposed_by_user_id: int|string} $change */
+            $decided = array_map(intval(...), DB::table('policy_change_decisions')->where('policy_change_id', $change->id)->pluck('user_id')->all());
+            foreach (array_diff($approverIds, $decided) as $userId) {
+                if (DB::table('policy_change_notices')->insertOrIgnore(['policy_change_id' => $change->id, 'user_id' => $userId, 'created_at' => now()]) === 1) {
+                    $notices[] = ['user_id' => $userId, 'change_id' => (string) $change->id, 'key' => (string) $change->setting_key,
+                        'from_value' => (int) $change->from_value, 'to_value' => (int) $change->to_value, 'reason' => (string) $change->reason,
+                        'proposed_by' => (string) ($names[$change->proposed_by_user_id] ?? '')];
+                }
+            }
+        }
+
+        return $notices;
+    }
+
+    /**
+     * Once the decision commits, e-mails the proposer and every other founder who made it, whether the
+     * change is now in force, still waiting, or refused (Erastus, 23 Dec 2026). A replayed request
+     * decides nothing, so it sends nothing.
+     *
+     * @param  'approve'|'reject'  $decision
+     */
+    private function tellDecided(int $actorId, stdClass $change, string $decision, string $outcome, string $reason): void
+    {
+        $founders = array_map(fn (array $holder): int => $holder['id'], $this->directory->holders(self::APPROVE));
+        $recipients = array_values(array_diff(array_unique([(int) $change->proposed_by_user_id, ...$founders]), [$actorId]));
+        $notice = ['key' => (string) $change->setting_key, 'from_value' => (int) $change->from_value, 'to_value' => (int) $change->to_value,
+            'decided_by' => (string) User::query()->whereKey($actorId)->value('name'), 'decision' => $decision, 'outcome' => $outcome, 'reason' => $reason];
+        DB::afterCommit(function () use ($recipients, $notice): void {
+            foreach ($recipients as $userId) {
+                $this->alerts->decided(['user_id' => $userId, ...$notice]);
+            }
+        });
     }
 
     /**
