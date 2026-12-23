@@ -28,9 +28,9 @@ use Carbon\CarbonImmutable;
  * A task is needed from the roles that hold the permission its decision takes, and from the enabled
  * people in those roles, less anyone barred from it: a founder who already decided a policy change,
  * and whoever asked for or would receive a staff access approval. An exception, late complaint or
- * audit with an owner (#813) is needed from that owner alone. When nobody is left, `people` is empty
- * and the page says that nobody can do it yet. The CMA supervisor seat only reads (BRS ADM-R06), so
- * nothing is ever needed from it.
+ * audit with an owner (#813) is needed from that owner alone, while they may still do it. When nobody
+ * is left, `people` is empty and the page says that nobody can do it yet. The CMA supervisor seat only
+ * reads (BRS ADM-R06), so nothing is ever needed from it.
  *
  * A viewer sees the tasks of the queues they may read, never a count or a name from another queue.
  * The long review queues send their first items one by one and the rest as one task with a count.
@@ -294,7 +294,7 @@ final class BrowseStaffTasks
                 $people[] = ['id' => $row['user_id'], 'name' => $row['name']];
             }
         }
-        $owner = $ownedAs === null ? null : $this->owner($ownedAs, $id);
+        $owner = $ownedAs === null ? null : $this->owner($ownedAs, $id, $people);
 
         return ['id' => $kind.':'.$id, 'kind' => $kind, 'subject' => $subject, 'policy' => $policy, 'count' => 1, 'opened_at' => $utc($openedAt), 'due_at' => $due,
             'overdue' => $due !== null && CarbonImmutable::parse($due)->lessThanOrEqualTo(now()), 'owner' => $owner, 'people' => $owner === null ? $people : [$owner],
@@ -302,14 +302,16 @@ final class BrowseStaffTasks
     }
 
     /**
-     * Who an item is assigned to on Exceptions, while they still work in the console.
+     * Who an item is assigned to on Exceptions, while they may still do it. An owner who left the
+     * console or lost the role no longer holds it back from everyone else.
      *
+     * @param  list<Person>  $people
      * @return Person|null
      */
-    private function owner(string $kind, string $id): ?array
+    private function owner(string $kind, string $id, array $people): ?array
     {
         $owner = $this->states[$kind.':'.strtolower($id)]['owner'] ?? null;
 
-        return $owner !== null && in_array($owner['id'], array_column($this->staffRows, 'user_id'), true) ? ['id' => $owner['id'], 'name' => $owner['name']] : null;
+        return $owner !== null && in_array($owner['id'], array_column($people, 'id'), true) ? ['id' => $owner['id'], 'name' => $owner['name']] : null;
     }
 }
