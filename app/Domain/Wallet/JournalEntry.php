@@ -68,11 +68,24 @@ final readonly class JournalEntry
         return new self('business_deposit_credit', $lines);
     }
 
-    /** A Business repayment: the paid amount leaves the Business's available balance for repayment clearing. */
-    public static function businessRepaymentDebit(WalletMoney $amount): self
+    /**
+     * A Business repayment: the paid amount leaves the Business's available balance; the instalments
+     * go to repayment clearing and Rozine's repayment fee, kept on the repayment, to fee revenue. A
+     * zero fee posts no fee line.
+     */
+    public static function businessRepaymentDebit(WalletMoney $amount, ?WalletMoney $fee = null): self
     {
+        $fee ??= WalletMoney::zero();
+        if ($fee->compareTo($amount) >= 0) {
+            throw new WalletViolation('JOURNAL_LINE_INVALID');
+        }
+        if ($fee->isZero()) {
+            return self::balanced('business_repayment_debit', [new JournalLine('business_available', 'debit', $amount),
+                new JournalLine('repayment_clearing', 'credit', $amount)]);
+        }
+
         return self::balanced('business_repayment_debit', [new JournalLine('business_available', 'debit', $amount),
-            new JournalLine('repayment_clearing', 'credit', $amount)]);
+            new JournalLine('repayment_clearing', 'credit', $amount->minus($fee)), new JournalLine('repayment_fee_revenue', 'credit', $fee)]);
     }
 
     /**

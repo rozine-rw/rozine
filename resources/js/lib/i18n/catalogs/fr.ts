@@ -3414,6 +3414,8 @@ const fr: Catalog = {
         'S’applique aux engagements pris à partir de maintenant. Levées ouvertes : {count}. Chaque engagement garde le délai de réflexion sous lequel il a été pris.',
     'admin.policy.affects.withdrawal_fee':
         "S'applique aux retraits demandés à partir de maintenant. Retraits jusqu'ici : {count}. Chacun garde les frais qui lui ont été facturés ; un retrait qui échoue rend tout le montant, frais compris.",
+    'admin.policy.affects.repayment_fee':
+        "S'applique aux remboursements effectués à partir de maintenant. Remboursements jusqu'ici : {count}. Chacun garde les frais qui lui ont été facturés ; les frais s'ajoutent aux échéances et ne vont jamais aux investisseurs.",
     'investor.wallet.rozine_fee': 'Frais Rozine',
     'admin.policy_changes.stage.propose.body_founder':
         "Rien ne change encore. Votre proposition vaut votre approbation ; l'autre fondateur doit aussi l'approuver avant qu'elle prenne effet.",
@@ -3763,7 +3765,7 @@ const fr: Catalog = {
     'admin.policy.hint.listing_fee':
         'Part de la levée que Rozine prélève au versement, en plus des frais de plateforme. Tout revient à Rozine. 0 selon le BRS (FEE-R01).',
     'admin.policy.hint.repayment_fee':
-        'Facturés sur chaque remboursement mensuel.',
+        "Taux de Rozine sur les échéances de chaque remboursement, payé par l'entreprise en plus de celles-ci. 0 % signifie aucun (FEE-R01 aujourd'hui). Facturés seulement quand les frais de plateforme sont activés dans App Control.",
     'admin.policy.hint.application_fee':
         'Montant fixe que Rozine prélève sur une levée au versement : une entreprise refusée ou jamais financée ne paie rien. 0 signifie aucun.',
     'admin.policy.hint.withdrawal_fee':
@@ -3904,6 +3906,7 @@ const fr: Catalog = {
     'admin.finance.stream.earnings_fee': 'Frais sur gains',
     'admin.finance.stream.resale_fee': 'Frais de revente',
     'admin.finance.stream.withdrawal_fee': 'Frais de retrait',
+    'admin.finance.stream.repayment_fee': 'Frais de remboursement',
     'admin.finance.sweep.total': 'Total',
     'admin.finance.sweep.next':
         'Transféré chaque jour après rapprochement, une fois le compte d’exploitation relié',
@@ -4597,7 +4600,7 @@ const fr: Catalog = {
     'admin.features.on.platform_fee':
         "Une levée est versée avec les frais de plateforme de 2 %, dont 40 % pour l'Audit Partner.",
     'admin.features.off.platform_fee':
-        "Une levée est versée sans frais de plateforme : l'entreprise reçoit tout le montant levé, et les retraits ne portent aucuns frais Rozine.",
+        "Une levée est versée sans frais de plateforme : l'entreprise reçoit tout le montant levé, et les retraits et les remboursements ne portent aucuns frais Rozine.",
     'admin.features.on.resale_market':
         'Les investisseurs peuvent mettre en vente et acheter des billets de trésorerie sur le marché de revente.',
     'admin.features.off.resale_market':
@@ -6439,6 +6442,7 @@ const fr: Catalog = {
     'business.servicing.repay.part.principal': 'Capital',
     'business.servicing.repay.part.return': 'Rendement',
     'business.servicing.repay.part.late_fees': 'Frais de retard',
+    'business.servicing.repay.part.rozine_fee': 'Frais Rozine',
     'business.servicing.repay.part.total': 'Total',
     'business.servicing.repay.pay_title': 'Payer depuis votre portefeuille',
     'business.servicing.repay.option.due_now': 'Le montant dû maintenant',

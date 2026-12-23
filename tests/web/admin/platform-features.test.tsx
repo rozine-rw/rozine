@@ -59,7 +59,7 @@ describe('App Control sandbox feature switches (CMA, 13 Dec 2026)', () => {
         expect(screen.getAllByText('Off')).toHaveLength(5);
         expect(
             screen.getByText(
-                'A raise disburses with no platform fee: the business receives the whole amount raised, and withdrawals carry no Rozine fee.',
+                'A raise disburses with no platform fee: the business receives the whole amount raised, and withdrawals and repayments carry no Rozine fee.',
             ),
         ).toBeInTheDocument();
         expect(

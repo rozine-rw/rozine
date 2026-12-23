@@ -1047,6 +1047,7 @@ facts that would differ between machines, so they are excluded deliberately.
 | `payload` | `text` | no | — |
 | `sha256` | `bpchar` | no | — |
 | `created_at` | `timestamptz` | no | — |
+| `rozine_fee` | `numeric` | no | `0` |
 
 **Indexes:** `business_repayments_note` on (note_id, id); `business_repayments_operation` on (operation_id) — unique; `business_repayments_pkey` on (id) — unique; `business_repayments_request` on (wallet_id, request_id) — unique; `business_repayments_wallet_order` on (wallet_id, id)
 
@@ -3670,6 +3671,7 @@ Files present in `database/migrations`. Which of these have run is per-environme
 | 2026_12_16_200000_allow_discarded_business_application_drafts.php |
 | 2026_12_23_090000_create_policy_change_notices.php |
 | 2026_12_23_120000_add_withdrawal_fee.php |
+| 2026_12_23_180000_add_repayment_fee.php |
 
 ## Routes
 

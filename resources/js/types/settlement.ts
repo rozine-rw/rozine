@@ -222,6 +222,8 @@ export type ComponentAmounts = {
     principal: Money;
     return: Money;
     late_fees: Money;
+    /** Rozine's repayment fee, sent only on what may be paid now; the total includes it. */
+    rozine_fee?: Money;
     total: Money;
 };
 

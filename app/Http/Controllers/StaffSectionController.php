@@ -260,10 +260,11 @@ class StaffSectionController extends Controller
     /**
      * Finance's figures for whoever may read the ledger: all fee revenue, the primary market's part
      * of it, the fee on investors' earnings and the resale fee, and one row per stream with its rate, who pays it and what the ledger holds for
-     * it, the fee on earnings, the resale fee and the withdrawal fee included. The withdrawal fee is
-     * the founders' (zero while LED-R04 says no fee); there is no loss reserve (GEN-R01).
+     * it, the fee on earnings, the resale, withdrawal and repayment fees included. The withdrawal and
+     * repayment fees are the founders' (zero while LED-R04 and FEE-R01 list none); there is no loss
+     * reserve (GEN-R01).
      *
-     * @param  array{platform_fee: string, audit_partner_share: string, deposit_fees: string, earnings_fee: string, resale_fee: string, withdrawal_fee: string}  $revenue
+     * @param  array{platform_fee: string, audit_partner_share: string, deposit_fees: string, earnings_fee: string, resale_fee: string, withdrawal_fee: string, repayment_fee: string}  $revenue
      * @return array{figures: array<string, array{currency: string, amount: string}>, streams: list<array{key: string, rate: array{key: string, value: string, term?: string}|null, paid_by: string|null, collected: array{currency: string, amount: string}|null}>}
      */
     private static function finance(array $revenue): array
@@ -273,14 +274,15 @@ class StaffSectionController extends Controller
         $rate = fn (string $key): array => array_intersect_key($rules[$key], array_flip(['key', 'value', 'term']));
 
         return ['figures' => ['revenue' => $money((string) BigInteger::of($revenue['platform_fee'])->plus($revenue['deposit_fees'])
-            ->plus($revenue['earnings_fee'])->plus($revenue['resale_fee'])->plus($revenue['withdrawal_fee'])),
+            ->plus($revenue['earnings_fee'])->plus($revenue['resale_fee'])->plus($revenue['withdrawal_fee'])->plus($revenue['repayment_fee'])),
             'primary' => $money($revenue['platform_fee']), 'investor_fees' => $money($revenue['earnings_fee']), 'secondary' => $money($revenue['resale_fee'])],
             'streams' => [['key' => 'platform_fee', 'rate' => $rate('platform_fee'), 'paid_by' => 'business', 'collected' => $money($revenue['platform_fee'])],
                 ['key' => 'audit_partner_share', 'rate' => $rate('cpa_share'), 'paid_by' => 'business', 'collected' => $money($revenue['audit_partner_share'])],
                 ['key' => 'deposit_fees', 'rate' => null, 'paid_by' => 'investor', 'collected' => $money($revenue['deposit_fees'])],
                 ['key' => 'earnings_fee', 'rate' => $rate('earnings_fee'), 'paid_by' => 'investor', 'collected' => $money($revenue['earnings_fee'])],
                 ['key' => 'resale_fee', 'rate' => $rate('resale_fee'), 'paid_by' => 'seller', 'collected' => $money($revenue['resale_fee'])],
-                ['key' => 'withdrawal_fee', 'rate' => $rate('withdrawal_fee'), 'paid_by' => 'investor', 'collected' => $money($revenue['withdrawal_fee'])]]];
+                ['key' => 'withdrawal_fee', 'rate' => $rate('withdrawal_fee'), 'paid_by' => 'investor', 'collected' => $money($revenue['withdrawal_fee'])],
+                ['key' => 'repayment_fee', 'rate' => $rate('repayment_fee'), 'paid_by' => 'business', 'collected' => $money($revenue['repayment_fee'])]]];
     }
 
     /**
@@ -290,13 +292,13 @@ class StaffSectionController extends Controller
      * proposes daily after reconciliation); none is yet, so nothing has been swept and everything
      * earned is awaiting. The Audit Partners' share is theirs, not Rozine's, so it is not swept.
      *
-     * @param  array{platform_fee: string, audit_partner_share: string, deposit_fees: string, earnings_fee: string, resale_fee: string, withdrawal_fee: string}  $revenue
+     * @param  array{platform_fee: string, audit_partner_share: string, deposit_fees: string, earnings_fee: string, resale_fee: string, withdrawal_fee: string, repayment_fee: string}  $revenue
      * @return list<array{key: string, earned: array{currency: string, amount: string}, swept: array{currency: string, amount: string}, awaiting: array{currency: string, amount: string}}>
      */
     private static function sweep(array $revenue): array
     {
         $rows = [];
-        foreach (['platform_fee', 'deposit_fees', 'earnings_fee', 'resale_fee', 'withdrawal_fee'] as $key) {
+        foreach (['platform_fee', 'deposit_fees', 'earnings_fee', 'resale_fee', 'withdrawal_fee', 'repayment_fee'] as $key) {
             $rows[] = ['key' => $key, 'earned' => ['currency' => 'RWF', 'amount' => $revenue[$key]], 'swept' => ['currency' => 'RWF', 'amount' => '0'],
                 'awaiting' => ['currency' => 'RWF', 'amount' => $revenue[$key]]];
         }

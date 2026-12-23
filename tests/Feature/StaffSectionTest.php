@@ -102,7 +102,8 @@ test('Finance shows the fee revenue the ledger holds to whoever may read the led
                 ['key' => 'deposit_fees', 'rate' => null, 'paid_by' => 'investor', 'collected' => $money('0')],
                 ['key' => 'earnings_fee', 'rate' => ['key' => 'earnings_fee', 'value' => '', 'term' => 'none'], 'paid_by' => 'investor', 'collected' => $money('0')],
                 ['key' => 'resale_fee', 'rate' => ['key' => 'resale_fee', 'value' => '2%'], 'paid_by' => 'seller', 'collected' => $money('0')],
-                ['key' => 'withdrawal_fee', 'rate' => ['key' => 'withdrawal_fee', 'value' => '', 'term' => 'none'], 'paid_by' => 'investor', 'collected' => $money('0')]]));
+                ['key' => 'withdrawal_fee', 'rate' => ['key' => 'withdrawal_fee', 'value' => '', 'term' => 'none'], 'paid_by' => 'investor', 'collected' => $money('0')],
+                ['key' => 'repayment_fee', 'rate' => ['key' => 'repayment_fee', 'value' => '0%'], 'paid_by' => 'business', 'collected' => $money('0')]]));
     $this->actingAs(sectionStaff(['analyst']))->get('/admin/finance')->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('section', 'finance')->missing('figures')->missing('streams'));
 });
