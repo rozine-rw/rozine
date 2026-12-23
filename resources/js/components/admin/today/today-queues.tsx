@@ -97,6 +97,7 @@ const ATTENTION_TONE: Record<AttentionKey, Tone> = {
     notes_default_risk: 'red',
     frozen_accounts: 'grey',
     complaints_late: 'red',
+    policy_decisions: 'purple',
 };
 
 const ATTENTION_HOVER: Record<Tone, string> = {
@@ -116,7 +117,13 @@ export function AttentionTiles({ tiles }: { tiles: AttentionTile[] }) {
     const { t } = useTranslation();
 
     return (
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <div
+            className={cn(
+                'mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3',
+                // A founder's seventh tile (policy decisions) keeps the row whole.
+                tiles.length > 6 ? 'lg:grid-cols-7' : 'lg:grid-cols-6',
+            )}
+        >
             {tiles.map((tile) => {
                 const tone = ATTENTION_TONE[tile.key];
                 const body = (

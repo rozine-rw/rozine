@@ -3270,6 +3270,9 @@ const en = {
         'Applies to resale listings made from now on. Open listings now: {count}. Every sale from them keeps their fee.',
     'admin.policy.affects.cooling_off_hours':
         'Applies to commitments made from now on. Raises open now: {count}. Each commitment keeps the review window it was made under.',
+    'admin.policy_changes.stage.propose.body_founder':
+        'Nothing changes yet. Your proposal counts as your approval; the other founder must approve it too before it takes effect.',
+    'admin.today.attention.policy_decisions': 'Policy changes waiting for you',
     'admin.policy.affects.listing_fee':
         'Applies to raises paid out from now on, and the payout each new quote shows. Raises paid out so far: {count}. Each keeps the fees it was paid out under.',
     'admin.policy.affects.application_fee':

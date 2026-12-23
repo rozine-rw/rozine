@@ -825,7 +825,9 @@ export type AttentionKey =
     | 'notes_late'
     | 'notes_default_risk'
     | 'frozen_accounts'
-    | 'complaints_late';
+    | 'complaints_late'
+    /** Founders only: waiting policy changes the viewer has still to decide. */
+    | 'policy_decisions';
 
 export type AttentionTile = {
     key: AttentionKey;
