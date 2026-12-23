@@ -238,6 +238,10 @@ describe('Statement upload on Apply step 1', () => {
     it('reads a verified statement as verified, and says who checks credit history next (#511)', () => {
         const evidence = page().evidence;
         evidence.verified.statements = true;
+        /* Since QA #1157 each verified file is named; the one still being read stays unverified. */
+        evidence.verified.documents = statements().documents.map(
+            (document) => document.id,
+        );
         evidence.eligibility = {
             status: 'ineligible',
             code: 'POLICY_INPUT_REQUIRED',
