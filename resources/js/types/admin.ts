@@ -696,7 +696,7 @@ export type StaffTask = {
               to: number;
           })
         | null;
-    /** More than one where the task stands for the rest of a long queue. */
+    /** How many items it stands for: the rest of a long queue where the id ends in `:more`, else one. */
     count: number;
     opened_at: string | null;
     due_at: string | null;

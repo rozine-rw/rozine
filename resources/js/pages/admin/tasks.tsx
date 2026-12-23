@@ -29,8 +29,8 @@ function useTaskDetail(): (task: StaffTask) => string | null {
     const { t } = useTranslation();
     const value = usePolicyValue();
 
-    return ({ policy, subject, count }) => {
-        if (count > 1) {
+    return ({ id, policy, subject, count }) => {
+        if (id.endsWith(':more')) {
             return t('admin.tasks.more', { count });
         }
 

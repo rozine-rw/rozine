@@ -76,7 +76,7 @@ class StaffTasksResource extends JsonResource
     {
         [$kind, $target] = [$task['kind'], $task['target']];
         $id = Str::after($task['id'], ':');
-        $one = $task['count'] === 1;
+        $one = $id !== 'more';
         $route = fn (string $name, array $query = []): array => ['url' => route($name, $query, false), 'method' => 'get'];
         // An exception's row carries the end of its id as its reference, after a prefix for its kind.
         $exception = fn (string $of, string $prefix): array => $route('staff.exceptions.index', ['kind' => $of, 'q' => $prefix.Str::upper(Str::substr($id, -6))]);
