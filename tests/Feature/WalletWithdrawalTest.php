@@ -320,7 +320,8 @@ it('charges the founders\' withdrawal fee on a paid withdrawal to Rozine\'s fee 
     expect(LedgerLine::query()->where('entry_id', LedgerEntry::query()->where('kind', 'withdrawal_payout')->sole()->id)->count())->toBe(2);
 
     DB::table('policy_settings')->upsert([['key' => 'withdrawal_fee', 'value' => 1000, 'revision' => 2, 'updated_at' => now()]], ['key'], ['value', 'revision']);
-    ['fixture' => $fixture, 'withdrawal' => $paid] = recordedWithdrawal();
+    $fixture = InvestorWalletFixture::funded('500000');
+    $paid = WalletWithdrawal::query()->whereKey((string) InvestorWalletFixture::withdraw($fixture, '100000')['data']['withdrawal_id'])->sole();
     $failed = WalletWithdrawal::query()->whereKey((string) InvestorWalletFixture::withdraw($fixture, '50000')['data']['withdrawal_id'])->sole();
     withdrawalCommits();
 
