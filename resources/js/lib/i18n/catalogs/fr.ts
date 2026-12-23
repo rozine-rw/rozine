@@ -3412,6 +3412,9 @@ const fr: Catalog = {
         'S’applique aux annonces de revente créées à partir de maintenant. Annonces ouvertes : {count}. Chaque vente qui en découle garde leurs frais.',
     'admin.policy.affects.cooling_off_hours':
         'S’applique aux engagements pris à partir de maintenant. Levées ouvertes : {count}. Chaque engagement garde le délai de réflexion sous lequel il a été pris.',
+    'admin.policy.affects.withdrawal_fee':
+        "S'applique aux retraits demandés à partir de maintenant. Retraits jusqu'ici : {count}. Chacun garde les frais qui lui ont été facturés ; un retrait qui échoue rend tout le montant, frais compris.",
+    'investor.wallet.rozine_fee': 'Frais Rozine',
     'admin.policy_changes.stage.propose.body_founder':
         "Rien ne change encore. Votre proposition vaut votre approbation ; l'autre fondateur doit aussi l'approuver avant qu'elle prenne effet.",
     'admin.today.attention.policy_decisions':
@@ -3710,7 +3713,6 @@ const fr: Catalog = {
     'admin.policy.cpa_earnings_share': "Part du CPA sur l'écart · historique",
     'admin.policy.application_fee': 'Frais de dossier',
     'admin.policy.withdrawal_fee': 'Frais de retrait',
-    'admin.policy.loss_reserve': 'Réserve pour pertes',
     'admin.policy.min_rating': 'Note minimale pour lever',
     'admin.policy.revenue_cap': "Levée maximale · part du chiffre d'affaires",
     'admin.policy.kyc_reverify': 'Nouvelle vérification KYC',
@@ -3765,9 +3767,7 @@ const fr: Catalog = {
     'admin.policy.hint.application_fee':
         'Montant fixe que Rozine prélève sur une levée au versement : une entreprise refusée ou jamais financée ne paie rien. 0 signifie aucun.',
     'admin.policy.hint.withdrawal_fee':
-        'Appliqués aux retraits du portefeuille.',
-    'admin.policy.hint.loss_reserve':
-        'Part des frais mise de côté contre les défauts.',
+        "Montant fixe que Rozine prélève sur chaque retrait versé, en plus des frais du prestataire. 0 signifie aucun (LED-R04 aujourd'hui). Prélevé seulement tant que les frais de plateforme sont activés dans App Control.",
     'admin.policy.hint.target_dscr':
         'La levée maximale est plafonnée pour que la trésorerie couvre les remboursements à ce ratio.',
     'admin.policy.hint.listing_audit':
@@ -3904,7 +3904,6 @@ const fr: Catalog = {
     'admin.finance.stream.earnings_fee': 'Frais sur gains',
     'admin.finance.stream.resale_fee': 'Frais de revente',
     'admin.finance.stream.withdrawal_fee': 'Frais de retrait',
-    'admin.finance.stream.loss_reserve': 'Réserve pour pertes',
     'admin.finance.sweep.total': 'Total',
     'admin.finance.sweep.next':
         'Transféré chaque jour après rapprochement, une fois le compte d’exploitation relié',
@@ -4598,7 +4597,7 @@ const fr: Catalog = {
     'admin.features.on.platform_fee':
         "Une levée est versée avec les frais de plateforme de 2 %, dont 40 % pour l'Audit Partner.",
     'admin.features.off.platform_fee':
-        "Une levée est versée sans frais de plateforme : l'entreprise reçoit tout le montant levé.",
+        "Une levée est versée sans frais de plateforme : l'entreprise reçoit tout le montant levé, et les retraits ne portent aucuns frais Rozine.",
     'admin.features.on.resale_market':
         'Les investisseurs peuvent mettre en vente et acheter des billets de trésorerie sur le marché de revente.',
     'admin.features.off.resale_market':

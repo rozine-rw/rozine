@@ -3398,6 +3398,9 @@ const rw: Catalog = {
         'Bikurikizwa ku byamamazwa byo kongera kugurisha bishyirwaho guhera ubu. Ibifunguye ubu: {count}. Buri igurishwa ribikomokaho rigumana amafaranga yabyo.',
     'admin.policy.affects.cooling_off_hours':
         'Bikurikizwa ku mashoramari akozwe guhera ubu. Ubukangurambaga bufunguye ubu: {count}. Buri shoramari rigumana igihe cyo kwisubiraho ryakoreweho.',
+    'admin.policy.affects.withdrawal_fee':
+        "Bireba amafaranga asabwe kubikuzwa guhera ubu. Ayabikujwe kugeza ubu: {count}. Buri kubikuza kugumana amafaranga yaciwe; ukubikuza kunaniranye gusubiza amafaranga yose, harimo n'ayo yaciwe.",
+    'investor.wallet.rozine_fee': 'Amafaranga ya Rozine',
     'admin.policy_changes.stage.propose.body_founder':
         "Nta kirahinduka. Icyifuzo cyawe gifatwa nk'icyemezo cyawe; undi washinze agomba na we kucyemeza mbere y'uko gikurikizwa.",
     'admin.today.attention.policy_decisions':
@@ -3698,7 +3701,6 @@ const rw: Catalog = {
         'Umugabane wa CPA ku kinyuranyo · ibya kera',
     'admin.policy.application_fee': 'Amafaranga yo gusaba',
     'admin.policy.withdrawal_fee': 'Amafaranga yo kubikuza',
-    'admin.policy.loss_reserve': "Ikigega cy'igihombo",
     'admin.policy.min_rating': 'Amanota make yo gukusanya',
     'admin.policy.revenue_cap': 'Ubukusanyamari bunini · ku byinjira',
     'admin.policy.kyc_reverify': 'Kongera kugenzura KYC',
@@ -3752,9 +3754,8 @@ const rw: Catalog = {
         'Yishyurwa kuri buri bwishyu bwa buri kwezi.',
     'admin.policy.hint.application_fee':
         'Amafaranga angana Rozine ifata ku nguzanyo iyo yishyuwe, bityo ikigo cyanzwe cyangwa kitabonye imari nta cyo cyishyura. 0 bivuze nta na kimwe.',
-    'admin.policy.hint.withdrawal_fee': 'Ashyirwa ku kubikuza mu gikapu.',
-    'admin.policy.hint.loss_reserve':
-        "Umugabane w'amafaranga ubikwa mu gihe cyo kunanirwa kwishyura.",
+    'admin.policy.hint.withdrawal_fee':
+        'Amafaranga Rozine ifata kuri buri kubikuza kwishyuwe, hiyongereyeho ayo umutanga serivisi aca. 0 bivuze ntayo (LED-R04 ubu). Acibwa gusa igihe amafaranga ya platform afunguye muri App Control.',
     'admin.policy.hint.target_dscr':
         'Ishakishwa rinini rigarukira aho amafaranga yinjira yishyura ku kigero iki.',
     'admin.policy.hint.listing_audit':
@@ -3894,7 +3895,6 @@ const rw: Catalog = {
     'admin.finance.stream.earnings_fee': 'Amafaranga ku nyungu',
     'admin.finance.stream.resale_fee': 'Amafaranga yo kugurisha',
     'admin.finance.stream.withdrawal_fee': 'Amafaranga yo kubikuza',
-    'admin.finance.stream.loss_reserve': "Ikigega cy'igihombo",
     'admin.finance.sweep.total': 'Igiteranyo',
     'admin.finance.sweep.next':
         "Byimurwa buri munsi nyuma yo guhuza konti, konti y'imikorere imaze guhuzwa",
@@ -4578,7 +4578,7 @@ const rw: Catalog = {
     'admin.features.on.platform_fee':
         'Imari yakusanyijwe yoherezwa havuyemo amafaranga ya serivisi ya 2%, 40% byayo bihabwa Audit Partner.',
     'admin.features.off.platform_fee':
-        'Imari yakusanyijwe yoherezwa nta mafaranga ya serivisi avuyemo: ikigo cyakira amafaranga yose yakusanyijwe.',
+        'Imari yakusanyijwe yoherezwa nta mafaranga ya serivisi avuyemo: ikigo cyakira amafaranga yose yakusanyijwe, kandi kubikuza nta mafaranga ya Rozine bicibwa.',
     'admin.features.on.resale_market':
         "Abashoramari bashobora gushyira ku isoko no kugura inyandiko z'umwenda ku isoko ryo kongera kugurisha.",
     'admin.features.off.resale_market':

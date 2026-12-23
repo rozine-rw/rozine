@@ -431,7 +431,6 @@ const STREAM_GROUP: Record<
     resale_fee: 'trades',
     deposit_fees: 'residual',
     withdrawal_fee: 'residual',
-    loss_reserve: 'residual',
 };
 
 /** The blocks that list engine settings: Engines' tabs and the Ratings scorecard. */

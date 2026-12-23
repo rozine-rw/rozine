@@ -117,9 +117,11 @@ final readonly class JournalEntry
      * A withdrawal movement (LED-R04), of an Investor or a Business wallet: a hold moves the amount
      * from available to withdrawing; a paid withdrawal moves it out to withdrawal clearing; a failed
      * one returns it to available. An Investor withdrawal may instead leave from, and return to, the
-     * Sale proceeds wallet (`investor_sale_proceeds`, LED-R07).
+     * Sale proceeds wallet (`investor_sale_proceeds`, LED-R07). A paid withdrawal sends Rozine's
+     * withdrawal fee, kept on the withdrawal, to fee revenue and the rest out; a zero fee posts no
+     * fee line, and a failed withdrawal returns the whole amount.
      */
-    public static function withdrawal(string $kind, WalletMoney $amount, string $source = 'investor_available'): self
+    public static function withdrawal(string $kind, WalletMoney $amount, string $source = 'investor_available', ?WalletMoney $fee = null): self
     {
         if (! in_array($source, ['investor_available', 'investor_sale_proceeds'], true)) {
             throw new WalletViolation('WALLET_POSTING_KIND_INVALID');
@@ -133,8 +135,16 @@ final readonly class JournalEntry
             'business_withdrawal_return' => ['business_withdrawing', 'business_available'],
             default => throw new WalletViolation('WALLET_POSTING_KIND_INVALID'),
         };
+        $fee ??= WalletMoney::zero();
+        if (! $fee->isZero() && ($to !== 'withdrawal_clearing' || $fee->compareTo($amount) >= 0)) {
+            throw new WalletViolation('WALLET_POSTING_KIND_INVALID');
+        }
+        if ($fee->isZero()) {
+            return new self($kind, [new JournalLine($from, 'debit', $amount), new JournalLine($to, 'credit', $amount)]);
+        }
 
-        return new self($kind, [new JournalLine($from, 'debit', $amount), new JournalLine($to, 'credit', $amount)]);
+        return new self($kind, [new JournalLine($from, 'debit', $amount), new JournalLine($to, 'credit', $amount->minus($fee)),
+            new JournalLine('withdrawal_fee_revenue', 'credit', $fee)]);
     }
 
     /**

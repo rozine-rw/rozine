@@ -12,6 +12,7 @@ use App\Application\Operations\Contracts\CanonicalJson;
 use App\Application\Operations\Contracts\ChangeFeed;
 use App\Application\Operations\Contracts\OperationJournal;
 use App\Application\Operations\Contracts\OperationRecords;
+use App\Application\Operations\Contracts\PlatformFeatures;
 use App\Application\Operations\Contracts\PlatformPauses;
 use App\Application\Operations\Contracts\PolicySettings;
 use App\Application\Primary\Contracts\PrimaryPurchaseIndex;
@@ -28,6 +29,7 @@ use App\Domain\Identity\PartyNoticeKind;
 use App\Domain\Operations\ChangeScope;
 use App\Domain\Operations\CommandRejection;
 use App\Domain\Operations\OperationResult;
+use App\Domain\Operations\PlatformFeature;
 use App\Domain\Operations\PlatformSwitch;
 use App\Domain\Wallet\AccountRestriction;
 use App\Domain\Wallet\DepositOutcome;
@@ -81,7 +83,7 @@ final class EloquentWalletStore implements WalletStore
         private DepositProvider $provider, private SyntheticWalletGuard $guard, private ChangeFeed $changes, private SyntheticDepositAdmission $admission,
         private PartyNotices $notices, private PrimaryPurchaseIndex $purchases, private OperationRecords $operations,
         private WithdrawalProvider $payouts, private CampaignTitles $titles, private AccountFreezes $freezes,
-        private PlatformPauses $pauses, private PolicySettings $policies) {}
+        private PlatformPauses $pauses, private PolicySettings $policies, private PlatformFeatures $features) {}
 
     /**
      * @param  array{currency: string, amount: string}  $amount
@@ -157,7 +159,7 @@ final class EloquentWalletStore implements WalletStore
                     'methods' => $methods->map(fn (InvestorFundingMethod $method): array => $this->method($method))->values()->all(), 'picks' => [],
                     'quote' => $this->quote($policy, $methods->isNotEmpty(), $kind, $query['amount'] ?? null),
                     'withdrawal' => $terms === null ? null : ['version' => $terms->version(), 'minimum' => $terms->minimum()->money(),
-                        'maximum' => $terms->maximum()->money(), 'charge' => $terms->providerCharge->money(), 'source' => $source,
+                        'maximum' => $terms->maximum()->money(), 'charge' => $terms->providerCharge->money(), 'fee' => $terms->rozineFee()->money(), 'source' => $source,
                         'quote' => $kind === 'withdraw' ? $this->withdrawalQuote($terms, $wallet, $methods->isNotEmpty(), $query['amount'] ?? null, self::bucketOf($source)) : null]],
                 'holds' => $this->purchases->activeHolds($partyId), 'deposits' => $deposits,
                 'withdrawals' => $wallet === null ? [] : $this->withdrawals($wallet), 'history' => ['movement' => $movement, 'period' => $period, ...$history],
@@ -846,14 +848,22 @@ final class EloquentWalletStore implements WalletStore
     private function withdrawalTerms(): ?WithdrawalTerms
     {
         // One read for the three limits keeps the wallet page's queries flat.
-        return $this->guard->allowed() ? self::terms($this->payouts->charge(), $this->policies->values()) : null;
+        return $this->guard->allowed() ? $this->terms($this->payouts->charge(), $this->policies->values()) : null;
     }
 
-    /** @param  array<string, int>  $policy */
-    private static function terms(string $charge, array $policy): WithdrawalTerms
+    /**
+     * The terms under the limits in force. Rozine's withdrawal fee is charged only while staff keep
+     * Rozine's fees switched on; during the CMA sandbox they are off, so no fee is charged whatever
+     * the founders set.
+     *
+     * @param  array<string, int>  $policy
+     */
+    private function terms(string $charge, array $policy): WithdrawalTerms
     {
+        $fee = $policy['withdrawal_fee'] > 0 && $this->features->enabled(PlatformFeature::PlatformFee) ? $policy['withdrawal_fee'] : 0;
+
         return new WithdrawalTerms(WalletMoney::of($charge), (string) $policy['withdrawal_min'], (string) $policy['withdrawal_max'],
-            (string) $policy['withdrawal_daily_cap']);
+            (string) $policy['withdrawal_daily_cap'], (string) $fee);
     }
 
     /** What the wallet has asked to withdraw this Kigali day, failed withdrawals left out, for the daily cap (LED-R04). */
@@ -910,9 +920,13 @@ final class EloquentWalletStore implements WalletStore
         if ($cap !== null) {
             $payload['daily_cap'] = $cap->amount();
         }
+        // Rozine's withdrawal fee in force, kept with the withdrawal it is charged on (zero while LED-R04 says no fee).
+        if (! $terms->rozineFee()->isZero()) {
+            $payload['rozine_fee'] = $terms->rozineFee()->amount();
+        }
         $withdrawal->forceFill(['wallet_id' => $wallet->id, 'party_id' => $wallet->party_id, 'method_id' => $method->id, 'operation_id' => $operationId,
             'request_id' => $payload['request_id'], 'terms_version' => $terms->version(), 'amount' => $payload['amount'],
-            'provider_charge' => $payload['provider_charge'], 'received' => $payload['received'], 'currency' => 'RWF', 'provider' => $payload['provider'],
+            'provider_charge' => $payload['provider_charge'], 'rozine_fee' => $terms->rozineFee()->amount(), 'received' => $payload['received'], 'currency' => 'RWF', 'provider' => $payload['provider'],
             'provider_reference' => $reference, 'provider_reference_sha256' => hash('sha256', $reference), 'payload' => $payload, 'source_bucket' => $bucket,
             'sha256' => hash('sha256', $this->json->encode($payload)), 'created_at' => $recordedAt])->save();
         $this->postWithdrawal($withdrawal, 'withdrawal_hold', null);
@@ -924,7 +938,8 @@ final class EloquentWalletStore implements WalletStore
     /** Posts one balanced withdrawal movement of the withdrawal's whole amount and seals it at once. */
     private function postWithdrawal(WalletWithdrawal $withdrawal, string $kind, ?WalletWithdrawalEvent $event): LedgerEntry
     {
-        $journal = JournalEntry::withdrawal($kind, WalletMoney::of($withdrawal->amount), $withdrawal->source_bucket);
+        $journal = JournalEntry::withdrawal($kind, WalletMoney::of($withdrawal->amount), $withdrawal->source_bucket,
+            $kind === 'withdrawal_payout' ? WalletMoney::of($withdrawal->rozine_fee) : null);
         $recordedAt = now('UTC')->toImmutable()->startOfSecond();
         $entry = new LedgerEntry;
         $entry->id = strtolower((string) Str::ulid());
@@ -1178,7 +1193,8 @@ final class EloquentWalletStore implements WalletStore
         }
         $money = WalletMoney::fromInput(ltrim($amount, '0'));
         if ($money === null) {
-            return ['amount' => WalletMoney::zero()->money(), 'charge' => $terms->providerCharge->money(), 'received' => WalletMoney::zero()->money(), 'refusal' => 'VALIDATION_FAILED'];
+            return ['amount' => WalletMoney::zero()->money(), 'charge' => $terms->providerCharge->money(), 'fee' => $terms->rozineFee()->money(),
+                'received' => WalletMoney::zero()->money(), 'refusal' => 'VALIDATION_FAILED'];
         }
         $available = $wallet === null ? WalletMoney::zero() : $this->available($wallet->id, $bucket);
         $refusal = match (true) {
@@ -1189,8 +1205,8 @@ final class EloquentWalletStore implements WalletStore
             default => 'VALIDATION_FAILED',
         };
 
-        return ['amount' => $money->money(), 'charge' => $terms->providerCharge->money(),
-            'received' => ($money->compareTo($terms->providerCharge) > 0 ? $terms->received($money) : WalletMoney::zero())->money(), 'refusal' => $refusal];
+        return ['amount' => $money->money(), 'charge' => $terms->providerCharge->money(), 'fee' => $terms->rozineFee()->money(),
+            'received' => ($money->compareTo($terms->providerCharge->plus($terms->rozineFee())) > 0 ? $terms->received($money) : WalletMoney::zero())->money(), 'refusal' => $refusal];
     }
 
     public function afterCommit(Closure $callback): void

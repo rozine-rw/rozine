@@ -13,12 +13,14 @@ namespace Tests\Support;
  * and the founders' fee rates. Concurrency tests keep their schema between tests, so the next test
  * would start from that older schema. The founders' fee rates come off first and go back last, and
  * their check carries the fee waiver too, so the CMA feature switches table is never dropped while
- * the app still reads it. The founders' listing and application fees wrap them both the same way.
+ * the app still reads it. The founders' listing and application fees wrap them both the same way,
+ * and so does the withdrawal fee, whose ledger account check is built on the v4.1 one.
  */
 final class MoneyModelMigrations implements NumberingMigration
 {
     public function down(): void
     {
+        $this->withdrawalFee()->down();
         $this->founderBusinessFees()->down();
         $this->founderFeeRates()->down();
         $this->moneyModel()->down();
@@ -29,6 +31,7 @@ final class MoneyModelMigrations implements NumberingMigration
         $this->moneyModel()->up();
         $this->founderFeeRates()->up();
         $this->founderBusinessFees()->up();
+        $this->withdrawalFee()->up();
     }
 
     /** @return NumberingMigration */
@@ -54,6 +57,15 @@ final class MoneyModelMigrations implements NumberingMigration
     {
         /** @var NumberingMigration $migration */
         $migration = require database_path('migrations/2026_12_16_120000_allow_founder_business_fees.php');
+
+        return $migration;
+    }
+
+    /** @return NumberingMigration */
+    private function withdrawalFee(): object
+    {
+        /** @var NumberingMigration $migration */
+        $migration = require database_path('migrations/2026_12_23_120000_add_withdrawal_fee.php');
 
         return $migration;
     }

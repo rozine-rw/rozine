@@ -291,10 +291,10 @@ describe('Policies', () => {
                         },
                         {
                             tab: 'fees',
-                            key: 'loss_reserve',
+                            key: 'withdrawal_fee',
                             value: '',
                             term: 'none',
-                            version: 'brs-2.0-gen-r01',
+                            version: 'brs-2.0-led-r04',
                         },
                         {
                             tab: 'kyc',
@@ -324,7 +324,7 @@ describe('Policies', () => {
             'Platform fee · at disbursementTaken from the raise when it is disbursed to the business.3%brs-2.0-fee-r01',
         );
         expect(within(rules).getAllByRole('row')[2]).toHaveTextContent(
-            'Loss reserveShare of fees set aside against defaults.Nonebrs-2.0-gen-r01',
+            "Withdrawal feeFlat amount Rozine takes from each withdrawal that is paid out, on top of the provider's charge. 0 means none (LED-R04 today). Charged only while the platform fee is switched on in App Control.Nonebrs-2.0-led-r04",
         );
         expect(screen.queryByRole('tab')).not.toBeInTheDocument();
         expect(
@@ -387,9 +387,9 @@ describe('Finance', () => {
                             collected: null,
                         },
                         {
-                            key: 'loss_reserve',
+                            key: 'withdrawal_fee',
                             rate: {
-                                key: 'loss_reserve',
+                                key: 'withdrawal_fee',
                                 value: '',
                                 term: 'none',
                             },
@@ -437,7 +437,7 @@ describe('Finance', () => {
             'Deposit fees—InvestorsRWF 150,000',
         );
         expect(within(residual).getAllByRole('row')[2]).toHaveTextContent(
-            'Loss reserveNone——',
+            'Withdrawal feeNone——',
         );
     });
 

@@ -270,13 +270,14 @@ final class EloquentPolicyChangeStore implements PolicyChangeStore
         $disbursed = DB::table('disbursements')->count();
         $quotes = DB::table('business_application_quotes')->count();
         $raising = DB::table('business_campaigns')->where('expires_at', '>', now())->count();
+        $withdrawals = DB::table('wallet_withdrawals')->count() + DB::table('business_withdrawals')->count();
 
         return ['complaint_acknowledge' => $complaints, 'complaint_resolve' => $complaints, 'resale_listing_days' => $listings,
             'cpa_weekly_limit' => DB::table('auditor_profiles')->count(), 'platform_fee' => $disbursed, 'cpa_share' => $disbursed, 'resale_fee' => $listings,
             'raise_days' => $raising,
             'cooling_off_hours' => DB::table('business_campaigns')->where('live_at', '<=', now())->where('expires_at', '>', now())->count(),
             'min_revenue' => $quotes, 'min_rating' => $quotes, 'max_notes' => $raising, 'listing_fee' => $disbursed, 'application_fee' => $disbursed,
-            'withdrawal_daily_cap' => DB::table('wallet_withdrawals')->count() + DB::table('business_withdrawals')->count()];
+            'withdrawal_daily_cap' => $withdrawals, 'withdrawal_fee' => $withdrawals];
     }
 
     /**

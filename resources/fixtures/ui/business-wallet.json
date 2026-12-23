@@ -62,6 +62,10 @@
                     "currency": "RWF",
                     "amount": "0"
                 },
+                "fee": {
+                    "currency": "RWF",
+                    "amount": "0"
+                },
                 "quote": null
             },
             "methods": [

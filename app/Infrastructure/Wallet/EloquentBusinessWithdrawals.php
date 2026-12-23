@@ -9,6 +9,7 @@ use App\Application\Business\WithBusinessAuthority;
 use App\Application\Identity\Contracts\PartyNotices;
 use App\Application\Operations\Contracts\CanonicalJson;
 use App\Application\Operations\Contracts\OperationJournal;
+use App\Application\Operations\Contracts\PlatformFeatures;
 use App\Application\Operations\Contracts\PlatformPauses;
 use App\Application\Operations\Contracts\PolicySettings;
 use App\Application\Wallet\Contracts\BusinessWithdrawals;
@@ -20,6 +21,7 @@ use App\Application\Wallet\WithdrawalInstruction;
 use App\Domain\Identity\PartyNoticeKind;
 use App\Domain\Operations\CommandRejection;
 use App\Domain\Operations\OperationResult;
+use App\Domain\Operations\PlatformFeature;
 use App\Domain\Operations\PlatformSwitch;
 use App\Domain\Wallet\DepositOutcome;
 use App\Domain\Wallet\JournalEntry;
@@ -50,7 +52,8 @@ final class EloquentBusinessWithdrawals implements BusinessWithdrawals
 {
     public function __construct(private WithBusinessAuthority $authority, private OperationJournal $journal, private CanonicalJson $json,
         private WithdrawalProvider $payouts, private SyntheticWalletGuard $guard, private SyntheticDepositAdmission $admission,
-        private PartyNotices $notices, private BusinessNoticeAudience $audience, private PlatformPauses $pauses, private PolicySettings $policies) {}
+        private PartyNotices $notices, private BusinessNoticeAudience $audience, private PlatformPauses $pauses, private PolicySettings $policies,
+        private PlatformFeatures $features) {}
 
     /**
      * @param  array{currency: string, amount: string}  $amount
@@ -115,7 +118,7 @@ final class EloquentBusinessWithdrawals implements BusinessWithdrawals
         $opened = $walletId === null || $receipt === null ? [] : $this->withdrawals($walletId, strtolower($receipt));
 
         return ['withdrawal' => $terms === null ? null : ['version' => $terms->version(), 'minimum' => $terms->minimum()->money(),
-            'maximum' => $terms->maximum()->money(), 'charge' => $terms->providerCharge->money(),
+            'maximum' => $terms->maximum()->money(), 'charge' => $terms->providerCharge->money(), 'fee' => $terms->rozineFee()->money(),
             'quote' => $quoting ? $this->quote($terms, $walletId, $hasMethod, $amount) : null],
             'withdrawals' => $walletId === null ? [] : $this->withdrawals($walletId),
             'pending' => ($walletId === null ? WalletMoney::zero() : $this->bucket($walletId, 'business_withdrawing'))->money(),
@@ -245,14 +248,17 @@ final class EloquentBusinessWithdrawals implements BusinessWithdrawals
     }
 
     /**
-     * The terms under the limits in force, read in one query.
+     * The terms under the limits in force, read in one query. Rozine's withdrawal fee is charged
+     * only while staff keep Rozine's fees switched on; during the CMA sandbox they are off.
      *
      * @param  array<string, int>  $policy
      */
     private function limits(array $policy): WithdrawalTerms
     {
+        $fee = $policy['withdrawal_fee'] > 0 && $this->features->enabled(PlatformFeature::PlatformFee) ? $policy['withdrawal_fee'] : 0;
+
         return new WithdrawalTerms(WalletMoney::of($this->payouts->charge()), (string) $policy['withdrawal_min'], (string) $policy['withdrawal_max'],
-            (string) $policy['withdrawal_daily_cap']);
+            (string) $policy['withdrawal_daily_cap'], (string) $fee);
     }
 
     /** What the wallet has asked to withdraw this Kigali day, failed withdrawals left out, for the daily cap (LED-R04). */
@@ -301,9 +307,13 @@ final class EloquentBusinessWithdrawals implements BusinessWithdrawals
         if ($cap !== null) {
             $payload['daily_cap'] = $cap->amount();
         }
+        // Rozine's withdrawal fee in force, kept with the withdrawal it is charged on (zero while LED-R04 says no fee).
+        if (! $terms->rozineFee()->isZero()) {
+            $payload['rozine_fee'] = $terms->rozineFee()->amount();
+        }
         $withdrawal->forceFill(['wallet_id' => $wallet->id, 'business_id' => $wallet->business_id, 'party_id' => $partyId, 'method_id' => $method->id,
             'operation_id' => $operationId, 'request_id' => $payload['request_id'], 'terms_version' => $terms->version(), 'amount' => $payload['amount'],
-            'provider_charge' => $payload['provider_charge'], 'received' => $payload['received'], 'currency' => 'RWF', 'provider' => $payload['provider'],
+            'provider_charge' => $payload['provider_charge'], 'rozine_fee' => $terms->rozineFee()->amount(), 'received' => $payload['received'], 'currency' => 'RWF', 'provider' => $payload['provider'],
             'provider_reference' => $reference, 'provider_reference_sha256' => hash('sha256', $reference), 'payload' => $payload,
             'sha256' => hash('sha256', $this->json->encode($payload)), 'created_at' => $recordedAt])->save();
         $this->post($withdrawal, 'business_withdrawal_hold', null);
@@ -315,7 +325,8 @@ final class EloquentBusinessWithdrawals implements BusinessWithdrawals
     /** Posts one balanced withdrawal movement of the withdrawal's whole amount and seals it at once. */
     private function post(BusinessWithdrawal $withdrawal, string $kind, ?BusinessWithdrawalEvent $event): LedgerEntry
     {
-        $journal = JournalEntry::withdrawal($kind, WalletMoney::of($withdrawal->amount));
+        $journal = JournalEntry::withdrawal($kind, WalletMoney::of($withdrawal->amount), fee: $kind === 'business_withdrawal_payout'
+            ? WalletMoney::of($withdrawal->rozine_fee) : null);
         $recordedAt = now('UTC')->toImmutable()->startOfSecond();
         $entry = new LedgerEntry;
         $entry->id = strtolower((string) Str::ulid());
@@ -337,10 +348,10 @@ final class EloquentBusinessWithdrawals implements BusinessWithdrawals
         return $entry;
     }
 
-    /** A ledger account's id, created on first use. The Business buckets belong to the wallet; clearing is a platform account. */
+    /** A ledger account's id, created on first use. The Business buckets belong to the wallet; clearing and fee revenue are platform accounts. */
     private function account(string $kind, string $walletId): string
     {
-        $owned = $kind !== 'withdrawal_clearing';
+        $owned = str_starts_with($kind, 'business_');
         DB::insert('INSERT INTO ledger_accounts (id, wallet_id, kind, currency, created_at) VALUES (?, ?, ?, \'RWF\', now())
             ON CONFLICT '.($owned ? '(wallet_id, kind) WHERE wallet_id IS NOT NULL' : '(kind) WHERE wallet_id IS NULL').' DO NOTHING',
             [strtolower((string) Str::ulid()), $owned ? $walletId : null, $kind]);
@@ -445,7 +456,8 @@ final class EloquentBusinessWithdrawals implements BusinessWithdrawals
         }
         $money = WalletMoney::fromInput(ltrim($amount, '0'));
         if ($money === null) {
-            return ['amount' => WalletMoney::zero()->money(), 'charge' => $terms->providerCharge->money(), 'received' => WalletMoney::zero()->money(), 'refusal' => 'VALIDATION_FAILED'];
+            return ['amount' => WalletMoney::zero()->money(), 'charge' => $terms->providerCharge->money(), 'fee' => $terms->rozineFee()->money(),
+                'received' => WalletMoney::zero()->money(), 'refusal' => 'VALIDATION_FAILED'];
         }
         $available = $walletId === null ? WalletMoney::zero() : $this->bucket($walletId, 'business_available');
         $refusal = match (true) {
@@ -455,7 +467,7 @@ final class EloquentBusinessWithdrawals implements BusinessWithdrawals
             default => 'VALIDATION_FAILED',
         };
 
-        return ['amount' => $money->money(), 'charge' => $terms->providerCharge->money(),
-            'received' => ($money->compareTo($terms->providerCharge) > 0 ? $terms->received($money) : WalletMoney::zero())->money(), 'refusal' => $refusal];
+        return ['amount' => $money->money(), 'charge' => $terms->providerCharge->money(), 'fee' => $terms->rozineFee()->money(),
+            'received' => ($money->compareTo($terms->providerCharge->plus($terms->rozineFee())) > 0 ? $terms->received($money) : WalletMoney::zero())->money(), 'refusal' => $refusal];
     }
 }
