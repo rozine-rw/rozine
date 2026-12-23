@@ -3,9 +3,11 @@
 declare(strict_types=1);
 
 use App\Application\Disbursement\Contracts\DisbursementClosingEvidence;
+use App\Application\Identity\ConfigureStaffAccess;
 use App\Application\Operations\ChangePlatformPolicies;
 use App\Application\Operations\Contracts\CanonicalJson;
 use App\Application\Operations\Contracts\PolicyChangeAlerts;
+use App\Application\Operations\Contracts\PolicyChangeStore;
 use App\Application\Operations\Contracts\PolicySettings;
 use App\Application\Primary\GetInvestorCheckout;
 use App\Domain\Auditor\AccreditationProfile;
@@ -22,6 +24,7 @@ use App\Models\BusinessCampaign;
 use App\Models\Disbursement;
 use App\Models\DisbursementClosing;
 use App\Models\Party;
+use App\Models\StaffAccount;
 use App\Models\User;
 use App\Notifications\Staff\PolicyChangeDecided;
 use App\Notifications\Staff\PolicyChangeWaiting;
@@ -627,4 +630,47 @@ test('a policy e-mail that fails is reported, stays owed and goes out on the nex
     sendPolicyNotices($this);
     expect($sent)->toBe([[$robert->id, PolicyChangeWaiting::class], [$erastus->id, PolicyChangeDecided::class]])
         ->and(DB::table('policy_change_notices')->whereNull('sent_at')->where('event', 'waiting')->count())->toBe(1);
+});
+
+test('a policy e-mail still owed is not sent to a founder who lost the role, nor to a proposer whose account was disabled since', function (): void {
+    Exceptions::fake();
+    $erastus = policyStaff(['superadmin', 'founder'], 'Erastus Kirui');
+    $robert = policyStaff(['founder'], 'Robert Mugisha');
+    $aline = policyStaff(['founder'], 'Aline Uwase');
+    $mailbox = new class
+    {
+        public bool $down = true;
+    };
+    $sent = [];
+    Event::listen(NotificationSending::class, function (NotificationSending $sending) use ($mailbox): void {
+        if ($mailbox->down) {
+            throw new RuntimeException('Mailbox unavailable.');
+        }
+    });
+    Event::listen(NotificationSent::class, function (NotificationSent $done) use (&$sent): void {
+        $sent[] = [$done->notifiable->getKey(), $done->notification::class];
+    });
+
+    $this->actingAs($erastus)->post('/admin/policies/changes', proposal('investor_cap_percent', '12'))->assertSessionHasNoErrors();
+    sendPolicyNotices($this);
+    expect(DB::table('policy_change_notices')->whereNull('sent_at')->count())->toBe(2);
+
+    app(ConfigureStaffAccess::class)->handle($robert->id, true, 'Founder role ended.', (string) Str::uuid(), ['compliance']);
+    $mailbox->down = false;
+    sendPolicyNotices($this);
+    expect($sent)->toBe([[$aline->id, PolicyChangeWaiting::class]])
+        ->and(app(PolicyChangeStore::class)->awaiting($robert->id))->toBeNull()
+        ->and(DB::table('policy_change_notices')->whereNull('sent_at')->count())->toBe(0);
+
+    $mailbox->down = true;
+    $change = (string) DB::table('policy_changes')->where('status', 'pending')->value('id');
+    $this->actingAs($aline)->post("/admin/policies/changes/{$change}/approve", decision())->assertSessionHasNoErrors();
+    sendPolicyNotices($this);
+    expect(DB::table('policy_change_notices')->whereNull('sent_at')->pluck('user_id')->all())->toBe([$erastus->id]);
+
+    StaffAccount::query()->where('user_id', $erastus->id)->update(['enabled' => false]);
+    $mailbox->down = false;
+    sendPolicyNotices($this);
+    expect($sent)->toBe([[$aline->id, PolicyChangeWaiting::class]])
+        ->and(DB::table('policy_change_notices')->whereNull('sent_at')->count())->toBe(0);
 });
