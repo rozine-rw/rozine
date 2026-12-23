@@ -274,8 +274,8 @@ it('offers withdrawal on the Business wallet only under the mandate permission, 
     expect($page['allowed_actions'])->toBe(['business.wallet.deposit', 'business.wallet.withdraw'])
         ->and($page['funding']['kind'])->toBe('withdraw')->and($page['funding']['quote'])->toBeNull()
         ->and($page['funding']['withdrawal'])->toBe(['version' => 'LED-R04/2026-10', 'minimum' => ['currency' => 'RWF', 'amount' => '1000'],
-            'maximum' => ['currency' => 'RWF', 'amount' => '2000000'], 'charge' => ['currency' => 'RWF', 'amount' => '0'],
-            'quote' => ['amount' => ['currency' => 'RWF', 'amount' => '20000'], 'charge' => ['currency' => 'RWF', 'amount' => '0'],
+            'maximum' => ['currency' => 'RWF', 'amount' => '2000000'], 'charge' => ['currency' => 'RWF', 'amount' => '0'], 'fee' => ['currency' => 'RWF', 'amount' => '0'],
+            'quote' => ['amount' => ['currency' => 'RWF', 'amount' => '20000'], 'charge' => ['currency' => 'RWF', 'amount' => '0'], 'fee' => ['currency' => 'RWF', 'amount' => '0'],
                 'received' => ['currency' => 'RWF', 'amount' => '20000'], 'refusal' => null]])
         ->and($props($fixture['user'], '60000')['funding']['withdrawal']['quote']['refusal'])->toBe('INSUFFICIENT_AVAILABLE_FUNDS')
         ->and($props($fixture['user'], '500')['funding']['withdrawal']['quote']['refusal'])->toBe('VALIDATION_FAILED')
@@ -420,4 +420,23 @@ it('holds a Business to the founders\' daily cap across its withdrawals, and eac
         ->and(BusinessWithdrawal::query()->whereKey((string) $first['data']['withdrawal_id'])->sole()->payload['daily_cap'])->toBe('150000')
         ->and(businessWithdraw($fixture, '60000')['field_errors'])->toBe(['amount' => ['You can withdraw at most RWF 150,000 a day.']])
         ->and(businessWithdraw($fixture, '50000')['status'])->toBe('completed');
+});
+
+it('charges the founders\' withdrawal fee on a paid Business withdrawal to Rozine\'s fee revenue and returns it on a failure (LED-R04)', function (): void {
+    DB::table('policy_settings')->upsert([['key' => 'withdrawal_fee', 'value' => 1000, 'revision' => 2, 'updated_at' => now()]], ['key'], ['value', 'revision']);
+    $fixture = businessWithdrawalFixture();
+    $paid = BusinessWithdrawal::query()->whereKey((string) businessWithdraw($fixture)['data']['withdrawal_id'])->sole();
+    $failed = BusinessWithdrawal::query()->whereKey((string) businessWithdraw($fixture, '50000')['data']['withdrawal_id'])->sole();
+
+    expect([$paid->rozine_fee, $paid->received, $paid->payload['rozine_fee']])->toBe(['1000', '99000', '1000'])
+        ->and(businessWithdrawalOutcome($paid->id)['settled'])->toBeTrue()
+        ->and(businessWithdrawalOutcome($failed->id, 'failed')['settled'])->toBeTrue();
+    businessWithdrawalCommits();
+
+    $payout = LedgerEntry::query()->where('kind', 'business_withdrawal_payout')->sole();
+    expect(LedgerLine::query()->where('entry_id', $payout->id)->count())->toBe(3)
+        ->and(businessWithdrawalBucket('withdrawal_fee_revenue', null))->toBe(1000)
+        ->and(businessWithdrawalBucket('withdrawal_clearing', null))->toBe(99000)
+        ->and(businessWithdrawalBucket('business_available', $paid->wallet_id))->toBe(400000)
+        ->and(businessWithdrawalBucket('business_withdrawing', $paid->wallet_id))->toBe(0);
 });

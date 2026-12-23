@@ -87,7 +87,7 @@ it('quotes no Business withdrawal for an empty amount and refuses an unreadable 
     expect($withdrawals->view(null, true, true, null, null)['withdrawal']['quote'])->toBeNull()
         ->and($withdrawals->view(null, true, true, '', null)['withdrawal']['quote'])->toBeNull()
         ->and($withdrawals->view(null, true, true, '12x', null)['withdrawal']['quote'])->toBe(['amount' => ['currency' => 'RWF', 'amount' => '0'],
-            'charge' => ['currency' => 'RWF', 'amount' => '0'], 'received' => ['currency' => 'RWF', 'amount' => '0'], 'refusal' => 'VALIDATION_FAILED']);
+            'charge' => ['currency' => 'RWF', 'amount' => '0'], 'fee' => ['currency' => 'RWF', 'amount' => '0'], 'received' => ['currency' => 'RWF', 'amount' => '0'], 'refusal' => 'VALIDATION_FAILED']);
 });
 
 it('refuses to read a Business withdrawal whose sealed facts no longer match its hash', function (): void {
@@ -117,7 +117,7 @@ it('quotes no Investor withdrawal for an absent amount and refuses an unreadable
         ->and($empty['withdrawal']['version'])->toBe('LED-R04/2026-10')->and($empty['withdrawal']['quote'])->toBeNull()
         ->and($page(['kind' => 'withdraw', 'amount' => ''])['withdrawal']['quote'])->toBeNull()
         ->and($page(['kind' => 'withdraw', 'amount' => '12x'])['withdrawal']['quote'])->toBe(['amount' => ['currency' => 'RWF', 'amount' => '0'],
-            'charge' => ['currency' => 'RWF', 'amount' => '0'], 'received' => ['currency' => 'RWF', 'amount' => '0'], 'refusal' => 'VALIDATION_FAILED']);
+            'charge' => ['currency' => 'RWF', 'amount' => '0'], 'fee' => ['currency' => 'RWF', 'amount' => '0'], 'received' => ['currency' => 'RWF', 'amount' => '0'], 'refusal' => 'VALIDATION_FAILED']);
 });
 
 it('refuses an Investor withdrawal outcome for a reference no withdrawal carries, recording nothing', function (): void {

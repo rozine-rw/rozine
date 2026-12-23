@@ -1166,6 +1166,7 @@ facts that would differ between machines, so they are excluded deliberately.
 | `payload` | `text` | no | — |
 | `sha256` | `bpchar` | no | — |
 | `created_at` | `timestamptz` | no | — |
+| `rozine_fee` | `numeric` | no | `0` |
 
 **Indexes:** `business_withdrawals_operation` on (operation_id) — unique; `business_withdrawals_pkey` on (id) — unique; `business_withdrawals_reference` on (provider_reference_sha256) — unique; `business_withdrawals_request` on (wallet_id, party_id, request_id) — unique; `business_withdrawals_wallet_order` on (wallet_id, id)
 
@@ -3444,6 +3445,7 @@ facts that would differ between machines, so they are excluded deliberately.
 | `sha256` | `bpchar` | no | — |
 | `created_at` | `timestamptz` | no | — |
 | `source_bucket` | `varchar` | no | `'investor_available'::character varying` |
+| `rozine_fee` | `numeric` | no | `0` |
 
 **Indexes:** `wallet_withdrawals_operation` on (operation_id) — unique; `wallet_withdrawals_pkey` on (id) — unique; `wallet_withdrawals_reference` on (provider_reference_sha256) — unique; `wallet_withdrawals_request` on (wallet_id, request_id) — unique; `wallet_withdrawals_wallet_order` on (wallet_id, id)
 
@@ -3667,6 +3669,7 @@ Files present in `database/migrations`. Which of these have run is per-environme
 | 2026_12_16_150000_create_legal_text_versions.php |
 | 2026_12_16_200000_allow_discarded_business_application_drafts.php |
 | 2026_12_23_090000_create_policy_change_notices.php |
+| 2026_12_23_120000_add_withdrawal_fee.php |
 
 ## Routes
 

@@ -67,6 +67,26 @@ describe('Wallet withdrawals (LED-R04)', () => {
         );
     });
 
+    it("shows Rozine's withdrawal fee beside the provider's charge only when one is set", () => {
+        const props = wallet();
+        const quote = props.funding.withdrawal!.quote!;
+
+        quote.charge = { currency: 'RWF', amount: '1000' };
+        quote.fee = { currency: 'RWF', amount: '500' };
+        quote.received = { currency: 'RWF', amount: '98500' };
+        const { rerender } = render(<InvestorWallet {...props} />);
+
+        const panel = screen.getByRole('form', { name: 'Withdraw' });
+
+        expect(panel).toHaveTextContent('Processing feeRWF 1,000');
+        expect(panel).toHaveTextContent('Rozine feeRWF 500');
+        expect(panel).toHaveTextContent('You receiveRWF 98,500');
+
+        quote.fee = { currency: 'RWF', amount: '0' };
+        rerender(<InvestorWallet {...structuredClone(props)} />);
+        expect(panel).not.toHaveTextContent('Rozine fee');
+    });
+
     it('quotes a withdrawal to a verified account and records it, paying nothing out yet', async () => {
         vi.useFakeTimers();
         const { rerender } = render(<InvestorWallet {...wallet()} />);

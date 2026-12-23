@@ -1076,6 +1076,18 @@ export function WithdrawPanel<Name extends string = 'wallet.withdraw'>({
                         {quote === null ? '—' : formatRwf(quote.charge)}
                     </dd>
                 </div>
+                {quote !== null &&
+                quote.fee !== undefined &&
+                quote.fee.amount !== '0' ? (
+                    <div className="flex justify-between gap-2.5 border-b border-[#eef2f9] py-[9px] dark:border-rz-divider">
+                        <dt className="text-xs text-rz-secondary">
+                            {t('investor.wallet.rozine_fee')}
+                        </dt>
+                        <dd className="text-xs font-semibold text-rz-ink">
+                            {formatRwf(quote.fee)}
+                        </dd>
+                    </div>
+                ) : null}
                 <div className="flex justify-between gap-2.5 py-[9px]">
                     <dt className="text-xs text-rz-secondary">
                         {t('investor.wallet.result.withdraw')}

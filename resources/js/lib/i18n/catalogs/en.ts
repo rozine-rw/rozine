@@ -3270,6 +3270,9 @@ const en = {
         'Applies to resale listings made from now on. Open listings now: {count}. Every sale from them keeps their fee.',
     'admin.policy.affects.cooling_off_hours':
         'Applies to commitments made from now on. Raises open now: {count}. Each commitment keeps the review window it was made under.',
+    'admin.policy.affects.withdrawal_fee':
+        'Applies to withdrawals asked for from now on. Withdrawals so far: {count}. Each keeps the fee it was charged; a withdrawal that fails returns the whole amount, fee included.',
+    'investor.wallet.rozine_fee': 'Rozine fee',
     'admin.policy_changes.stage.propose.body_founder':
         'Nothing changes yet. Your proposal counts as your approval; the other founder must approve it too before it takes effect.',
     'admin.today.attention.policy_decisions': 'Policy changes waiting for you',
@@ -3560,7 +3563,6 @@ const en = {
     'admin.policy.cpa_earnings_share': 'CPA share of the spread · legacy',
     'admin.policy.application_fee': 'Application fee',
     'admin.policy.withdrawal_fee': 'Withdrawal fee',
-    'admin.policy.loss_reserve': 'Loss reserve',
     'admin.policy.min_rating': 'Minimum rating to raise',
     'admin.policy.revenue_cap': 'Largest raise · share of revenue',
     'admin.policy.kyc_reverify': 'KYC re-verification',
@@ -3608,9 +3610,8 @@ const en = {
     'admin.policy.hint.repayment_fee': 'Charged on each monthly repayment.',
     'admin.policy.hint.application_fee':
         'Flat amount Rozine takes from a raise when it is paid out, so a business that is refused or never funded pays nothing. 0 means none.',
-    'admin.policy.hint.withdrawal_fee': 'Applied to wallet withdrawals.',
-    'admin.policy.hint.loss_reserve':
-        'Share of fees set aside against defaults.',
+    'admin.policy.hint.withdrawal_fee':
+        "Flat amount Rozine takes from each withdrawal that is paid out, on top of the provider's charge. 0 means none (LED-R04 today).",
     'admin.policy.hint.target_dscr':
         'Max raise is capped so cash flow covers repayments at this ratio.',
     'admin.policy.hint.listing_audit':
@@ -3740,7 +3741,6 @@ const en = {
     'admin.finance.stream.earnings_fee': 'Earnings fee',
     'admin.finance.stream.resale_fee': 'Resale fee',
     'admin.finance.stream.withdrawal_fee': 'Withdrawal fee',
-    'admin.finance.stream.loss_reserve': 'Loss reserve',
     'admin.finance.sweep.total': 'Total',
     'admin.finance.sweep.next':
         'Swept daily after reconciliation once the operating account is connected',

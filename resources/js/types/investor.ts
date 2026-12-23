@@ -1138,6 +1138,8 @@ export type WithdrawalTerms = {
     minimum: Money;
     maximum: Money;
     charge: Money;
+    /** Rozine's withdrawal fee in force (zero while LED-R04 says no fee); older payloads omit it. */
+    fee?: Money;
     /** Which wallet the quote reads: the main wallet, or Sale proceeds (LED-R07). */
     source?: 'main' | 'sale_proceeds';
     /** The server's reading of an entered amount; null until one is entered. */
@@ -1153,7 +1155,9 @@ export type WithdrawalRefusal =
 export type WithdrawalQuote = {
     amount: Money;
     charge: Money;
-    /** What reaches the account: the amount less the provider's charge. */
+    /** Rozine's withdrawal fee, when one is in force. */
+    fee?: Money;
+    /** What reaches the account: the amount less the provider's charge and any Rozine fee. */
     received: Money;
     refusal: WithdrawalRefusal | null;
 };

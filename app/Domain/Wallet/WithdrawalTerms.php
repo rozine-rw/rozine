@@ -7,7 +7,9 @@ namespace App\Domain\Wallet;
 /**
  * The withdrawal rule (BRS v2.0 LED-R04): only to the Investor's own verified account, RWF 1,000 to
  * 2,000,000 per withdrawal, and no Rozine fee. The provider's own charge is shown before the request
- * and comes out of what reaches the account. Holding unusual requests for review (OD-17) is not yet
+ * and comes out of what reaches the account. Rozine's withdrawal fee (`withdrawal_fee`, Erastus,
+ * 16 Dec 2026) is a founder-approved flat amount that stays at zero while LED-R04 says no fee; once
+ * set, it is shown beside the provider's charge and also comes out of what reaches the account. Holding unusual requests for review (OD-17) is not yet
  * decided, so nothing here holds one.
  */
 final readonly class WithdrawalTerms
@@ -22,9 +24,16 @@ final readonly class WithdrawalTerms
      * @param  string  $minimumAmount  the smallest withdrawal in force on the Policies page, MINIMUM by default
      * @param  string  $maximumAmount  the largest, MAXIMUM by default
      * @param  string  $dailyCapAmount  the most one account may withdraw in a Kigali day (`withdrawal_daily_cap`); 0 sets no cap
+     * @param  string  $rozineFeeAmount  Rozine's withdrawal fee in force (`withdrawal_fee`); 0 charges none
      */
     public function __construct(public WalletMoney $providerCharge, private string $minimumAmount = self::MINIMUM, private string $maximumAmount = self::MAXIMUM,
-        private string $dailyCapAmount = '0') {}
+        private string $dailyCapAmount = '0', private string $rozineFeeAmount = '0') {}
+
+    /** Rozine's withdrawal fee in force, kept on each withdrawal it is charged on. */
+    public function rozineFee(): WalletMoney
+    {
+        return $this->rozineFeeAmount === '0' ? WalletMoney::zero() : WalletMoney::of($this->rozineFeeAmount);
+    }
 
     /**
      * The terms a withdrawal is recorded under: the rule's version, with the bounds in force appended
@@ -66,8 +75,9 @@ final readonly class WithdrawalTerms
         if ($amount->compareTo($this->maximum()) > 0) {
             return 'Withdraw at most RWF '.$this->maximumAmount.'.';
         }
-        if ($amount->compareTo($this->providerCharge) <= 0) {
-            return 'Withdraw more than the RWF '.$this->providerCharge->amount().' provider charge.';
+        if ($amount->compareTo($this->providerCharge->plus($this->rozineFee())) <= 0) {
+            return $this->rozineFee()->isZero() ? 'Withdraw more than the RWF '.$this->providerCharge->amount().' provider charge.'
+                : 'Withdraw more than the RWF '.$this->providerCharge->amount().' provider charge and the RWF '.$this->rozineFee()->amount().' withdrawal fee.';
         }
         if ($amount->compareTo($available) > 0) {
             return 'Amount exceeds your available balance.';
@@ -80,9 +90,9 @@ final readonly class WithdrawalTerms
         return null;
     }
 
-    /** What reaches the account: the amount less the provider's charge. */
+    /** What reaches the account: the amount less the provider's charge and Rozine's withdrawal fee. */
     public function received(WalletMoney $amount): WalletMoney
     {
-        return $amount->minus($this->providerCharge);
+        return $amount->minus($this->providerCharge)->minus($this->rozineFee());
     }
 }

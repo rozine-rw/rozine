@@ -30,6 +30,8 @@ use Brick\Math\BigInteger;
  * - `minimum_age`: the youngest an Investor may verify at (`InvestorVerificationCase`).
  * - `complaint_acknowledge`, `complaint_resolve`: the hours a complaint is answered and resolved within (`Complaint`).
  * - `withdrawal_min`, `withdrawal_max`: LED-R04's bounds on one withdrawal (`WithdrawalTerms`).
+ * - `withdrawal_fee`: Rozine's flat fee on a withdrawal, zero while LED-R04 says no fee (`WithdrawalTerms`); each
+ *   withdrawal keeps the fee it was asked under, and a paid one posts it to `withdrawal_fee_revenue`.
  * - `resale_listing_days`, `resale_reservation_minutes`: how long a resale listing stays up and a buyer's
  *   reservation holds (`SecondaryListing`).
  * - `cpa_weekly_limit`: the weekly job limit a new Audit Partner starts with (`AccreditationProfile`), within
@@ -96,6 +98,7 @@ final class PolicyChange
         'resale_fee' => ['tab' => 'fees', 'unit' => 'bps', 'min' => 0, 'max' => 1000, 'default' => 200],
         'listing_fee' => ['tab' => 'fees', 'unit' => 'bps', 'min' => 0, 'max' => 1000, 'default' => 0],
         'application_fee' => ['tab' => 'fees', 'unit' => 'rwf', 'min' => 0, 'max' => 500000, 'default' => 0, 'zero' => 'none'],
+        'withdrawal_fee' => ['tab' => 'fees', 'unit' => 'rwf', 'min' => 0, 'max' => 50000, 'default' => 0, 'zero' => 'none'],
         'raise_days' => ['tab' => 'limits', 'unit' => 'days', 'min' => 7, 'max' => 90, 'default' => 30],
         'first_issue_months' => ['tab' => 'business', 'unit' => 'months', 'min' => 12, 'max' => 60, 'default' => 36],
         'repeat_issue_months' => ['tab' => 'business', 'unit' => 'months', 'min' => 12, 'max' => 36, 'default' => 12],
