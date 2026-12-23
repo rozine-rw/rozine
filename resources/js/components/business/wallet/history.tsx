@@ -387,6 +387,14 @@ export function EntryReceiptSheet({
                   ] as [string, string],
               ]
             : []),
+        ...(entry.movement === 'internal' && entry.rozine_fee !== undefined
+            ? [
+                  [
+                      t('business.servicing.repay.part.rozine_fee'),
+                      formatRwf(entry.rozine_fee),
+                  ] as [string, string],
+              ]
+            : []),
         [
             t('business.wallet.detail.when'),
             formatDateTime(entry.receipt.recorded_at, locale),

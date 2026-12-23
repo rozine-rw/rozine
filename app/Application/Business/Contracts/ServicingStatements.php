@@ -17,7 +17,7 @@ use DateTimeImmutable;
  *     status: 'upcoming'|'due'|'overdue'|'processing'|'paid', dpd: int|null, paid_on: string|null, late_fees: list<never>}
  * @phpstan-type Payable array{principal: Money, return: Money, late_fees: Money, rozine_fee: Money, total: Money}
  * @phpstan-type Option array{key: 'due_now'|'next_instalment', amounts: Payable, instalment_indexes: list<int>}
- * @phpstan-type Recent array{id: string, request_id: string, revision: int, note_title: string, amount: Money, applied: Components, rozine_fee: Money, unapplied: Money,
+ * @phpstan-type Recent array{id: string, request_id: string, revision: int, note_title: string, amount: Money, applied: Payable, unapplied: Money,
  *     allocation: 'allocating'|'allocated', investors_paid: int|null, receipt: array<string, mixed>}
  * @phpstan-type Statement array{note: array{id: string, title: string, disbursement_effective_date: string, due_day: int},
  *     servicing: array{note_id: string, revision: int, state: 'current'|'due_today'|'overdue'|'repaid', dpd: int|null,

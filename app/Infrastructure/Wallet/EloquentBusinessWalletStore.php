@@ -522,8 +522,11 @@ final class EloquentBusinessWalletStore implements BusinessWalletStore
         /** @var list<int> $indexes */
         $indexes = $repayment->payload['instalment_indexes'];
 
-        return ['id' => $repayment->id, 'movement' => 'internal', 'kind' => 'repayment', 'direction' => 'out', 'amount' => WalletMoney::of($repayment->amount)->money(),
+        $entry = ['id' => $repayment->id, 'movement' => 'internal', 'kind' => 'repayment', 'direction' => 'out', 'amount' => WalletMoney::of($repayment->amount)->money(),
             'note_title' => $title, 'instalment_indexes' => $indexes, 'occurred_at' => (string) $repayment->payload['recorded_at']];
+
+        // A repayment charged Rozine's repayment fee names it, so its receipt explains the amount; one without keeps its shape.
+        return WalletMoney::of($repayment->rozine_fee)->isZero() ? $entry : [...$entry, 'rozine_fee' => WalletMoney::of($repayment->rozine_fee)->money()];
     }
 
     /**

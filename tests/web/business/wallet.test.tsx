@@ -308,6 +308,23 @@ describe('Business wallet (business-servicing-v1)', () => {
         expect(sheet).toHaveTextContent('Repayment · Fleet Expansion');
         expect(sheet).toHaveTextContent('ReferenceRZ-RPY-1123');
         expect(sheet).not.toHaveTextContent('Provider fee');
+        expect(sheet).not.toHaveTextContent('Rozine fee');
+    });
+
+    it("names Rozine's repayment fee within a repayment receipt's amount when one was charged", () => {
+        const props = wallet(internalReceiptFixture);
+        props.receipt = {
+            ...(props.receipt as Extract<
+                NonNullable<BusinessWalletProps['receipt']>,
+                { movement: 'internal' }
+            >),
+            rozine_fee: { currency: 'RWF', amount: '34050' },
+        };
+        render(<BusinessWallet {...props} />);
+
+        expect(
+            screen.getByRole('dialog', { name: 'Transaction receipt' }),
+        ).toHaveTextContent('Rozine feeRWF 34,050');
     });
 
     it('opens a deposit intent through its intent and credit receipts', () => {

@@ -248,12 +248,15 @@ final readonly class SimulatedNoteServicing implements NoteServicing, ServicingS
         $indexes = $repayment->payload['instalment_indexes'];
         $rows = array_values(array_filter($schedule->instalments, fn (RetainedNoteInstalment $row): bool => in_array($row->index, $indexes, true)));
         $amount = WalletMoney::of($repayment->amount);
-        $fee = WalletMoney::of($repayment->rozine_fee);
+        // What the repayment paid: its instalments and the Rozine fee recorded on it, so the receipt explains its total.
         $applied = self::sum($rows);
+        $applied = ['principal' => $applied['principal'], 'return' => $applied['return'], 'late_fees' => $applied['late_fees'],
+            'rozine_fee' => WalletMoney::of($repayment->rozine_fee)->money(),
+            'total' => WalletMoney::of($applied['total']['amount'])->plus(WalletMoney::of($repayment->rozine_fee))->money()];
 
         return ['id' => $repayment->id, 'request_id' => $repayment->request_id, 'revision' => $repayment->servicing_revision, 'note_title' => $title,
-            'amount' => $amount->money(), 'applied' => $applied, 'rozine_fee' => $fee->money(),
-            'unapplied' => $amount->minus($fee)->minus(WalletMoney::of($applied['total']['amount']))->money(),
+            'amount' => $amount->money(), 'applied' => $applied,
+            'unapplied' => $amount->minus(WalletMoney::of($applied['total']['amount']))->money(),
             'allocation' => $investors === null ? 'allocating' : 'allocated', 'investors_paid' => $investors === null ? null : (int) $investors,
             'receipt' => ['receipt_id' => $repayment->id, 'operation_id' => $repayment->operation_id, 'request_id' => $repayment->request_id,
                 'code' => 'REPAYMENT_RECEIVED', 'recorded_at' => $repayment->payload['recorded_at'], 'amount' => $amount->money(), 'units' => null,

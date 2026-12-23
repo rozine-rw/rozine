@@ -327,8 +327,13 @@ it('adds Rozine\'s repayment fee to what the Business pays, keeps it on the repa
         ->and((string) $payouts->sum(fn (object $row): int => (int) $row->principal + (int) $row->contractual_return))->toBe($first->gross)
         ->and((string) $revenue)->toBe($fee);
     $this->actingAs($note['payer'])->get(route('business.repayments.show', $note['business']))
-        ->assertInertia(fn (Assert $page): Assert => $page->where('recent.0.amount.amount', $total)->where('recent.0.rozine_fee.amount', $fee)
-            ->where('recent.0.unapplied.amount', '0'));
+        ->assertInertia(fn (Assert $page): Assert => $page->where('recent.0.amount.amount', $total)->where('recent.0.applied.rozine_fee.amount', $fee)
+            ->where('recent.0.applied.total.amount', $total)->where('recent.0.unapplied.amount', '0'));
+    // The wallet's receipt of the repayment names the fee within its amount.
+    $repayment = (string) DB::table('business_repayments')->value('id');
+    $this->actingAs($note['payer'])->get(route('business.wallet.show', ['business' => $note['business'], 'receipt' => $repayment]))
+        ->assertInertia(fn (Assert $page): Assert => $page->where('receipt.kind', 'repayment')->where('receipt.amount.amount', $total)
+            ->where('receipt.rozine_fee.amount', $fee)->etc());
 });
 
 it('lets the Business repay its note on UAT at the full rate, pays each holder its share and posts the spread of a note priced under the v4.1 table', function (): void {
@@ -882,7 +887,7 @@ it('lists a repayment in the Business wallet with its receipt, opens it from Rep
     $this->actingAs($note['payer'])->get($receipt)
         ->assertInertia(fn (Assert $page): Assert => $page->where('receipt.kind', 'repayment')->where('receipt.receipt.code', 'REPAYMENT_RECEIVED')
             ->where('receipt.receipt.reference', 'RZR-'.strtoupper(substr($repayment->id, -10)))
-            ->where('receipt.receipt.policy_version', SimulatedServicingPayouts::POLICY_VERSION)->etc());
+            ->where('receipt.receipt.policy_version', SimulatedServicingPayouts::POLICY_VERSION)->missing('receipt.rozine_fee')->etc());
     $this->actingAs($note['payer'])->get(route('business.repayments.show', $note['business']))
         ->assertInertia(fn (Assert $page): Assert => $page->where('recent.0.link.url', $receipt)->where('schedule.0.receipt.url', $receipt)
             ->where('schedule.1.receipt', null)->missing('schedule.0.repayment_id')->etc());

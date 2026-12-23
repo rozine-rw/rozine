@@ -1537,6 +1537,8 @@ export type BusinessWalletEntry =
           kind: 'repayment';
           direction: 'out';
           amount: Money;
+          /** Rozine's repayment fee within `amount`; sent only when one was charged. */
+          rozine_fee?: Money;
           note_title: string;
           instalment_indexes: number[];
           occurred_at: string;
@@ -1761,9 +1763,8 @@ export type RepaymentReceiptView = {
     revision: number;
     note_title: string;
     amount: Money;
+    /** The instalments paid and Rozine's repayment fee charged on them (`rozine_fee`). */
     applied: ComponentAmounts;
-    /** Rozine's repayment fee charged on this repayment; absent on older payloads. */
-    rozine_fee?: Money;
     unapplied: Money;
     allocation: 'allocating' | 'allocated';
     /** Null until allocated. */
