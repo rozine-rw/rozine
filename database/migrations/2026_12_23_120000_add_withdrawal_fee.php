@@ -51,6 +51,7 @@ return new class extends Migration
                     fee numeric;
                     fee_lines integer;
                     fee_credited numeric;
+                    fee_count integer;
                 BEGIN
                     SELECT * INTO entry FROM ledger_entries WHERE id = checked_entry;
                     IF entry.kind IS NULL OR entry.kind NOT IN ('withdrawal_hold', 'withdrawal_payout', 'withdrawal_return') THEN
@@ -76,8 +77,9 @@ return new class extends Migration
                         FROM ledger_lines line JOIN ledger_accounts account ON account.id = line.account_id WHERE line.entry_id = checked_entry;
                     -- A paid withdrawal sends the amount less Rozine's withdrawal fee out, and the fee to fee revenue.
                     fee := CASE entry.kind WHEN 'withdrawal_payout' THEN withdrawal.rozine_fee ELSE 0 END;
-                    IF line_count <> 2 + CASE WHEN fee > 0 THEN 1 ELSE 0 END OR debit_lines <> 1 OR credit_lines <> 1
-                        OR fee_lines <> CASE WHEN fee > 0 THEN 1 ELSE 0 END OR debited <> withdrawal.amount
+                    fee_count := CASE WHEN fee > 0 THEN 1 ELSE 0 END;
+                    IF line_count <> 2 + fee_count OR debit_lines <> 1 OR credit_lines <> 1
+                        OR fee_lines <> fee_count OR debited <> withdrawal.amount
                         OR credited <> withdrawal.amount - fee OR fee_credited <> fee THEN
                         RAISE EXCEPTION 'Withdrawal posting % must move exactly its withdrawal amount between its own buckets', checked_entry USING ERRCODE = '23514';
                     END IF;
@@ -110,6 +112,7 @@ return new class extends Migration
                     fee numeric;
                     fee_lines integer;
                     fee_credited numeric;
+                    fee_count integer;
                 BEGIN
                     SELECT * INTO entry FROM ledger_entries WHERE id = checked_entry;
                     IF entry.kind IS NULL OR entry.kind NOT IN ('business_withdrawal_hold', 'business_withdrawal_payout', 'business_withdrawal_return') THEN
@@ -135,8 +138,9 @@ return new class extends Migration
                         FROM ledger_lines line JOIN ledger_accounts account ON account.id = line.account_id WHERE line.entry_id = checked_entry;
                     -- A paid withdrawal sends the amount less Rozine's withdrawal fee out, and the fee to fee revenue.
                     fee := CASE entry.kind WHEN 'business_withdrawal_payout' THEN withdrawal.rozine_fee ELSE 0 END;
-                    IF line_count <> 2 + CASE WHEN fee > 0 THEN 1 ELSE 0 END OR debit_lines <> 1 OR credit_lines <> 1
-                        OR fee_lines <> CASE WHEN fee > 0 THEN 1 ELSE 0 END OR debited <> withdrawal.amount
+                    fee_count := CASE WHEN fee > 0 THEN 1 ELSE 0 END;
+                    IF line_count <> 2 + fee_count OR debit_lines <> 1 OR credit_lines <> 1
+                        OR fee_lines <> fee_count OR debited <> withdrawal.amount
                         OR credited <> withdrawal.amount - fee OR fee_credited <> fee THEN
                         RAISE EXCEPTION 'Withdrawal posting % must move exactly its withdrawal amount between its own buckets', checked_entry USING ERRCODE = '23514';
                     END IF;
