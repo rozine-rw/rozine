@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $request_id
  * @property string $option
  * @property string $amount
+ * @property string $rozine_fee
  * @property int $servicing_revision
  * @property string $sha256
  * @property array<string, mixed> $payload
@@ -38,6 +39,6 @@ class BusinessRepayment extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['amount' => 'string', 'servicing_revision' => 'integer', 'payload' => 'encrypted:array'];
+        return ['amount' => 'string', 'rozine_fee' => 'string', 'servicing_revision' => 'integer', 'payload' => 'encrypted:array'];
     }
 }

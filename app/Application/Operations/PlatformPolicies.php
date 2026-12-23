@@ -124,7 +124,7 @@ final class PlatformPolicies
         return [['key' => 'platform_fee', 'value' => $percent(self::setting($values, 'platform_fee'))],
             ['key' => 'cpa_share', 'value' => $percent(self::setting($values, 'cpa_share'))],
             ['key' => 'cpa_share_upcountry', 'value' => $percent(self::setting($values, 'cpa_share'))],
-            ['key' => 'listing_fee', 'value' => $percent(self::setting($values, 'listing_fee'))], ['key' => 'repayment_fee', 'value' => '0%'],
+            ['key' => 'listing_fee', 'value' => $percent(self::setting($values, 'listing_fee'))], ['key' => 'repayment_fee', 'value' => $percent(self::setting($values, 'repayment_fee'))],
             ['key' => 'resale_fee', 'value' => $percent(self::setting($values, 'resale_fee'))]];
     }
 

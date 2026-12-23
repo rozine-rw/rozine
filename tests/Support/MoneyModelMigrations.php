@@ -14,12 +14,13 @@ namespace Tests\Support;
  * would start from that older schema. The founders' fee rates come off first and go back last, and
  * their check carries the fee waiver too, so the CMA feature switches table is never dropped while
  * the app still reads it. The founders' listing and application fees wrap them both the same way,
- * and so does the withdrawal fee, whose ledger account check is built on the v4.1 one.
+ * and so do the withdrawal and repayment fees, whose ledger account checks are built on the v4.1 one.
  */
 final class MoneyModelMigrations implements NumberingMigration
 {
     public function down(): void
     {
+        $this->repaymentFee()->down();
         $this->withdrawalFee()->down();
         $this->founderBusinessFees()->down();
         $this->founderFeeRates()->down();
@@ -32,6 +33,7 @@ final class MoneyModelMigrations implements NumberingMigration
         $this->founderFeeRates()->up();
         $this->founderBusinessFees()->up();
         $this->withdrawalFee()->up();
+        $this->repaymentFee()->up();
     }
 
     /** @return NumberingMigration */
@@ -66,6 +68,15 @@ final class MoneyModelMigrations implements NumberingMigration
     {
         /** @var NumberingMigration $migration */
         $migration = require database_path('migrations/2026_12_23_120000_add_withdrawal_fee.php');
+
+        return $migration;
+    }
+
+    /** @return NumberingMigration */
+    private function repaymentFee(): object
+    {
+        /** @var NumberingMigration $migration */
+        $migration = require database_path('migrations/2026_12_23_180000_add_repayment_fee.php');
 
         return $migration;
     }

@@ -3,11 +3,11 @@ import { formatRwf } from '@/lib/rozine/format';
 import { cn } from '@/lib/utils';
 import type { ComponentAmounts } from '@/types/settlement';
 
-const PARTS = ['principal', 'return', 'late_fees'] as const;
+const PARTS = ['principal', 'return', 'late_fees', 'rozine_fee'] as const;
 
 /**
- * The server's split of an amount: principal and return always, late fees only when the server
- * sends them above zero, then the server's total. Nothing is summed here.
+ * The server's split of an amount: principal and return always, late fees and Rozine's repayment
+ * fee only when the server sends them above zero, then the server's total. Nothing is summed here.
  */
 export function ComponentRows({
     amounts,
@@ -17,16 +17,18 @@ export function ComponentRows({
     className?: string;
 }) {
     const { t } = useTranslation();
-    const shown = PARTS.filter(
-        (part) =>
-            part === 'principal' ||
-            part === 'return' ||
-            amounts[part].amount !== '0',
-    );
+    const shown = PARTS.flatMap((part) => {
+        const amount = amounts[part];
+
+        return amount !== undefined &&
+            (part === 'principal' || part === 'return' || amount.amount !== '0')
+            ? [{ part, amount }]
+            : [];
+    });
 
     return (
         <dl className={cn('text-xs', className)}>
-            {shown.map((part) => (
+            {shown.map(({ part, amount }) => (
                 <div key={part} className="flex justify-between gap-3 py-1">
                     <dt className="text-rz-secondary">
                         {t(`business.servicing.repay.part.${part}`)}
@@ -37,7 +39,7 @@ export function ComponentRows({
                             part === 'late_fees' && 'text-rz-danger-text',
                         )}
                     >
-                        {formatRwf(amounts[part])}
+                        {formatRwf(amount)}
                     </dd>
                 </div>
             ))}
