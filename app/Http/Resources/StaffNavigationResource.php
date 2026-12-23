@@ -28,6 +28,8 @@ class StaffNavigationResource extends JsonResource
      */
     private const SECTIONS = [
         'today' => ['permission' => 'admin.open', 'route' => 'staff.dashboard'],
+        // What each staff member and role has waiting (Erastus, 23 Dec 2026), for every staff member.
+        'tasks' => ['permission' => 'admin.open', 'route' => 'staff.tasks.index'],
         'staff' => ['permission' => 'admin.open', 'route' => 'staff.staff.index'],
         'events' => ['permission' => 'activity.view', 'route' => 'staff.events.index'],
         'investors' => ['permission' => 'investors.verify', 'route' => 'staff.investors.index'],

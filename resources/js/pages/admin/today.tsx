@@ -38,7 +38,11 @@ export default function AdminToday(props: AdminTodayProps) {
     ] as const;
 
     return (
-        <AdminFrame section="today" {...props}>
+        <AdminFrame
+            section="today"
+            {...props}
+            badges={{ ...props.badges, tasks: props.tasks_waiting ?? null }}
+        >
             <nav
                 aria-label={t('admin.today.commands')}
                 className="mb-4 flex flex-wrap gap-[9px]"

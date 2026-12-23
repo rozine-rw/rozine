@@ -11,13 +11,13 @@ import {
     Panel,
     ROW_RULE,
 } from '@/components/admin/ui';
+import { usePolicyValue } from '@/hooks/use-policy-value';
 import { useTranslation } from '@/hooks/use-translation';
 import { formatCount } from '@/lib/rozine/format';
 import { cn } from '@/lib/utils';
 import type {
     PolicyChange,
     PolicyChangeBoard,
-    PolicyOption,
     PolicySetting,
     PolicySettingKey,
     StaffViewer,
@@ -61,38 +61,7 @@ export function PolicyChanges({
     const [draft, setDraft] = useState('');
     const [requestId, setRequestId] = useState(() => crypto.randomUUID());
 
-    type Shown = Pick<PolicySetting, 'unit'> &
-        Partial<Pick<PolicySetting, 'key' | 'options' | 'zero'>>;
-    const value = (setting: Shown, amount: number) => {
-        if (setting.unit === 'choice') {
-            return t(
-                `admin.policy.option.${setting.key}.${setting.options?.[amount]}` as `admin.policy.option.${PolicyOption}`,
-            );
-        }
-
-        if (amount === 0 && setting.zero) {
-            return t(`admin.policy.term.${setting.zero}`);
-        }
-
-        switch (setting.unit) {
-            case 'percent':
-                return `${formatCount(amount)}%`;
-            case 'rwf':
-                return `RWF ${formatCount(amount)}`;
-            case 'count':
-                return formatCount(amount);
-            case 'ratio':
-                return `${(amount / 100).toFixed(2)}×`;
-            case 'bps':
-                return `${Number((amount / 100).toFixed(2))}%`;
-            case 'day':
-                return t('admin.policy_changes.day', { day: amount });
-            default:
-                return t(`admin.policy_changes.unit.${setting.unit}`, {
-                    count: amount,
-                });
-        }
-    };
+    const value = usePolicyValue();
     const unitOf = (key: PolicySettingKey) =>
         board.settings.find((setting) => setting.key === key) ?? {
             unit: 'percent' as const,

@@ -77,6 +77,11 @@ final class EloquentPolicyChangeStore implements PolicyChangeStore
             'can_propose' => in_array(self::PROPOSE, $permissions, true), 'can_approve' => in_array(self::APPROVE, $permissions, true)];
     }
 
+    public function decided(string $changeId): array
+    {
+        return array_values(array_map(intval(...), DB::table('policy_change_decisions')->where('policy_change_id', $changeId)->orderBy('id')->pluck('user_id')->all()));
+    }
+
     public function propose(int $actorId, string $key, string $value, string $reason, string $requestId): array
     {
         return $this->command($actorId, self::PROPOSE, 'policy.change.propose', $requestId, $key, $reason, ['key' => $key, 'value' => $value],

@@ -172,6 +172,16 @@ const GLYPHS: Record<AdminFrameSection, ReactNode> = {
             strokeLinejoin="round"
         />
     ),
+    tasks: (
+        <>
+            <path
+                d="M4 6.5l1.5 1.5L8 5M4 12.5 5.5 14 8 11M4 18.5 5.5 20 8 17"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+            />
+            <path d="M12 7h8M12 13h8M12 19h8" strokeLinecap="round" />
+        </>
+    ),
     today: (
         <>
             <rect x="3" y="3" width="8" height="8" rx="2" />
@@ -364,7 +374,7 @@ const GROUPS: {
     group: 'operations' | 'people' | 'money' | 'platform' | null;
     items: AdminFrameSection[];
 }[] = [
-    { group: null, items: ['today'] },
+    { group: null, items: ['today', 'tasks'] },
     {
         group: 'operations',
         items: [
@@ -560,7 +570,9 @@ export function AdminFrame({
                                         ? (badges.applications ?? 0)
                                         : key === 'payments'
                                           ? (badges.disbursements ?? 0)
-                                          : 0;
+                                          : key === 'tasks'
+                                            ? (badges.tasks ?? 0)
+                                            : 0;
 
                                 return (
                                     <Link
