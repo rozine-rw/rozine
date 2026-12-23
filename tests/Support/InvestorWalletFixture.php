@@ -155,10 +155,11 @@ final class InvestorWalletFixture
      * @param  array{user: User, method: InvestorFundingMethod}  $fixture
      * @return array<string, mixed>
      */
-    public static function withdraw(array $fixture, string $amount = '100000', ?string $requestId = null, ?string $methodId = null, int $context = 1): array
+    public static function withdraw(array $fixture, string $amount = '100000', ?string $requestId = null, ?string $methodId = null, int $context = 1,
+        ?string $quotedFee = null): array
     {
         return app(RecordWithdrawal::class)->handle($fixture['user']->id, $context, $requestId ?? (string) Str::uuid(),
-            ['currency' => 'RWF', 'amount' => $amount], $methodId ?? $fixture['method']->id);
+            ['currency' => 'RWF', 'amount' => $amount], $methodId ?? $fixture['method']->id, quotedFee: $quotedFee);
     }
 
     /**

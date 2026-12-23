@@ -985,6 +985,8 @@ export function WithdrawPanel<Name extends string = 'wallet.withdraw'>({
             identity_context_revision: identityRevision,
             amount: quote.amount,
             method_id: method,
+            // The fee the quote showed: the server refuses it if the fee in force has since changed.
+            ...(quote.fee === undefined ? {} : { fee: quote.fee }),
         });
     };
 

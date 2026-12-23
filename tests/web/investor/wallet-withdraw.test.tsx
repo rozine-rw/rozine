@@ -81,6 +81,12 @@ describe('Wallet withdrawals (LED-R04)', () => {
         expect(panel).toHaveTextContent('Processing feeRWF 1,000');
         expect(panel).toHaveTextContent('Rozine feeRWF 500');
         expect(panel).toHaveTextContent('You receiveRWF 98,500');
+        fireEvent.click(within(panel).getByRole('radio', { name: /Airtel/u }));
+        fireEvent.submit(panel);
+        // The confirmation names the fee it was quoted, so a changed fee is refused, never applied.
+        expect(inertia.calls[0]).toMatchObject({
+            body: { fee: { currency: 'RWF', amount: '500' } },
+        });
 
         quote.fee = { currency: 'RWF', amount: '0' };
         rerender(<InvestorWallet {...structuredClone(props)} />);
