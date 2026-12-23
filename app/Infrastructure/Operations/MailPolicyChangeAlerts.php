@@ -44,12 +44,18 @@ final class MailPolicyChangeAlerts implements PolicyChangeAlerts
                 ? new PolicyChangeWaiting($policy, $from, $to, $notice['by'], $notice['reason'], $page)
                 : new PolicyChangeDecided($policy, $from, $to, $notice['by'], $notice['decision'], $notice['outcome'], $notice['reason'], $page));
 
-            return ! $this->withheld;
+            return ! $this->withheld();
         } catch (Throwable $failure) {
             report($failure);
 
             return false;
         }
+    }
+
+    /** Whether the mailer withheld the message just sent (the listener sets it while the notification goes out). */
+    private function withheld(): bool
+    {
+        return $this->withheld;
     }
 
     /**
