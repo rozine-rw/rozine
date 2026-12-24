@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Application\Business\Contracts\AcceptedApplicationStore;
+use App\Infrastructure\Business\EloquentBusinessApplicationStore;
 use App\Models\BusinessCampaign;
 use App\Models\BusinessExposureReservation;
 use App\Models\Disbursement;
@@ -101,3 +103,38 @@ it('refuses a payout off the unit price grid even with no raise to key it to, an
         ->and(fn () => $migration->down())->toThrow(QueryException::class, 'rollback is refused')
         ->and(DB::scalar("SELECT count(*) FROM information_schema.columns WHERE table_name = 'disbursements' AND column_name = 'unit_price'"))->toBe(1);
 });
+
+it('refuses to publish a raise whose quote does not say the unit price it was sized under', function (?array $price): void {
+    PrimaryReservationFixture::campaign(beforeRelease: function () use ($price): void {
+        // The release reads the input as retained; only the publish that follows it sees the altered quote.
+        app()->bind(AcceptedApplicationStore::class, fn () => new class(app(EloquentBusinessApplicationStore::class), $price) implements AcceptedApplicationStore
+        {
+            private int $reads = 0;
+
+            /** @param  array<string, mixed>|null  $price */
+            public function __construct(private AcceptedApplicationStore $retained, private ?array $price) {}
+
+            public function withReleaseInput(string $businessId, string $applicationId, Closure $operation, ?Closure $passedGate = null): mixed
+            {
+                return $this->retained->withReleaseInput($businessId, $applicationId, function (array $input) use ($operation): mixed {
+                    if (++$this->reads > 1) {
+                        $input['quote']['unit_price'] = $this->price;
+                    }
+
+                    return $operation($input);
+                }, $passedGate);
+            }
+
+            public function publicationPrerequisites(string $businessId, string $applicationId): array
+            {
+                return $this->retained->publicationPrerequisites($businessId, $applicationId);
+            }
+        });
+    });
+})->with([
+    'no price' => [null],
+    'a number, not a string' => [['amount' => 5000]],
+    'below RWF 1,000' => [['amount' => '500']],
+    'a leading zero' => [['amount' => '05000']],
+    'past RWF 999,999' => [['amount' => '1000000']],
+])->throws(RuntimeException::class, 'APPLICATION_QUOTE_INTEGRITY_FAILED');
