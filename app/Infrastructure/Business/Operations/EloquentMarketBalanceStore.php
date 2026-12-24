@@ -33,6 +33,7 @@ final class EloquentMarketBalanceStore implements MarketBalanceStore
             // A release is always accepted on a quote; one whose quote is gone is left out rather than counted as nothing.
             if ($quote !== null) {
                 $raises[] = ['business_id' => $release->business_id, 'units' => (int) data_get($quote->payload, 'result.capacity.offer.units', 0),
+                    'unit_price' => (int) $reservation->unit_price,
                     'band' => strtolower((string) data_get($quote->payload, 'result.scorecard.band', '')),
                     'term_months' => $this->term($release->business_application_id),
                     'industry' => (string) (DB::table('business_profiles')->where('id', $release->business_id)->value('profile->industry') ?? ''), 'kind' => 'released'];
@@ -41,9 +42,10 @@ final class EloquentMarketBalanceStore implements MarketBalanceStore
         $waiting = DB::table('scheduled_raises')
             ->whereNotExists(fn (QueryBuilder $query): QueryBuilder => $query->selectRaw('1')->from('scheduled_raise_outcomes')
                 ->whereColumn('scheduled_raise_outcomes.scheduled_raise_id', 'scheduled_raises.id'))
-            ->orderBy('approved_at')->orderBy('id')->get(['business_id', 'business_application_id', 'units', 'band', 'industry']);
+            ->orderBy('approved_at')->orderBy('id')->get(['business_id', 'business_application_id', 'units', 'principal', 'band', 'industry']);
         foreach ($waiting as $raise) {
-            $raises[] = ['business_id' => (string) $raise->business_id, 'units' => (int) $raise->units, 'band' => strtolower((string) $raise->band),
+            $raises[] = ['business_id' => (string) $raise->business_id, 'units' => (int) $raise->units,
+                'unit_price' => intdiv((int) $raise->principal, max(1, (int) $raise->units)), 'band' => strtolower((string) $raise->band),
                 'term_months' => $this->term((string) $raise->business_application_id), 'industry' => (string) $raise->industry, 'kind' => 'scheduled'];
         }
 

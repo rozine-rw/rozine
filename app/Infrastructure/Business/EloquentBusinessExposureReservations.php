@@ -10,6 +10,7 @@ use App\Application\Business\Contracts\ServicingRecord;
 use App\Application\Operations\Contracts\CanonicalJson;
 use App\Domain\Operations\CommandRejection;
 use App\Domain\Underwriting\ExactFinancialValue;
+use App\Domain\Underwriting\LoanCapacity;
 use App\Models\BusinessApplication;
 use App\Models\BusinessApplicationClosure;
 use App\Models\BusinessApplicationQuote;
@@ -84,6 +85,8 @@ final class EloquentBusinessExposureReservations implements BusinessExposureStor
             if (ExactFinancialValue::amount($principal)->toBigRational()->isGreaterThan(BigRational::ofFraction($room['numerator'], $room['denominator']))) {
                 throw new CommandRejection('EXPOSURE_LIMIT', 422, $application->revision);
             }
+            // The raise keeps the unit price its quote was sized under (Erastus, 24 Dec 2026); RWF 5,000 for a quote made before it was kept.
+            $unitPrice = $quote->payload['result']['policy']['unit_price'] ?? LoanCapacity::ISSUANCE_UNIT;
             $record = new BusinessExposureReservation;
             $record->id = $submission->id;
             $payload = ['reservation_id' => $record->id, 'business_id' => $application->business_id,
@@ -91,7 +94,7 @@ final class EloquentBusinessExposureReservations implements BusinessExposureStor
                 'quote_id' => $quote->id, 'quote_sha256' => $quote->sha256, 'principal' => $principal,
                 'accepted_at' => $submission->payload['submitted_at'], 'policy_version' => $quote->payload['policy_version']];
             $record->forceFill(['business_id' => $application->business_id, 'business_application_id' => $application->id,
-                'business_application_submission_id' => $submission->id, 'principal' => $principal, 'payload' => $payload,
+                'business_application_submission_id' => $submission->id, 'principal' => $principal, 'unit_price' => (string) $unitPrice, 'payload' => $payload,
                 'sha256' => hash('sha256', $this->json->encode($payload))])->save();
         });
     }

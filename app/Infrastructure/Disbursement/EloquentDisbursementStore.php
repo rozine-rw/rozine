@@ -416,6 +416,7 @@ final class EloquentDisbursementStore implements DisbursementStore
         $disbursement = new Disbursement;
         $disbursement->forceFill(['business_campaign_id' => $campaign->campaignId, 'business_id' => $campaign->businessId,
             'exposure_reservation_id' => $campaign->exposureReservationId, 'amount' => $campaign->principal, 'currency' => 'RWF',
+            'unit_price' => (string) $campaign->unitPrice(),
             'platform_fee' => (string) $fee->fee, 'audit_partner_fee' => (string) $fee->auditPartnerShare, 'fee_version' => $fee->version,
             'commitments_digest' => $campaign->commitmentsDigest(), 'commitment_count' => count($campaign->commitments),
             'term_months' => $campaign->termMonths, 'funded_at' => $campaign->fundedAt, 'environment' => $this->environment(),

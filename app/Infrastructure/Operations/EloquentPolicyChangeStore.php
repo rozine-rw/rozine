@@ -257,7 +257,8 @@ final class EloquentPolicyChangeStore implements PolicyChangeStore
      * How many records already made keep the value they were made under when a setting changes, for
      * the settings whose records carry it: open complaints keep their deadlines, open resale listings
      * their end time and seller fee, Audit Partners their own weekly limit, and disbursements their
-     * platform fee, Audit Partner share, listing and application fees, and raises not yet past their deadline keep it. Every other setting shows what it
+     * platform fee, Audit Partner share, listing and application fees, and raises not yet past their deadline keep it; every raise
+     * keeps its unit price. Every other setting shows what it
      * affects in words only.
      *
      * @return array<string, int>
@@ -278,7 +279,7 @@ final class EloquentPolicyChangeStore implements PolicyChangeStore
             'cooling_off_hours' => DB::table('business_campaigns')->where('live_at', '<=', now())->where('expires_at', '>', now())->count(),
             'min_revenue' => $quotes, 'min_rating' => $quotes, 'max_notes' => $raising, 'listing_fee' => $disbursed, 'application_fee' => $disbursed,
             'withdrawal_daily_cap' => $withdrawals, 'withdrawal_fee' => $withdrawals,
-            'repayment_fee' => DB::table('business_repayments')->count()];
+            'repayment_fee' => DB::table('business_repayments')->count(), 'unit_price' => DB::table('business_campaigns')->count()];
     }
 
     /**

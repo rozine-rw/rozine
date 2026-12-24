@@ -28,22 +28,24 @@ final class LoanCapacity
     /** Every repeat month must cover its actual instalment at the same 1.50 (UW-R03 applies to the new note alone). */
     public const string REPEAT_MONTHLY_COVERAGE = self::TARGET_COVERAGE;
 
-    /** Offers are whole issuance units of this many RWF (one note). */
+    /** Offers are whole issuance units of this many RWF (one unit of a note, INV-R01); the founders may change it. */
     public const int ISSUANCE_UNIT = 5000;
 
     /** A repeat raise grows to at most this multiple of the last note repaid in full (BRS v3 REP-R05). */
     public const string REPEAT_GROWTH = '3/2';
 
     /**
-     * The constants above are UW-R03's values; the founders may change the coverage and the smallest and
-     * largest principal on the Policies page, and the values in force are passed in here.
+     * The constants above are UW-R03's values; the founders may change the coverage, the smallest and
+     * largest principal and the unit price on the Policies page, and the values in force are passed in here.
      *
      * @param  string  $targetCoverage  the coverage offers are sized to, as an exact ratio ("3/2" is 1.50×)
+     * @param  int  $unit  the unit price, in RWF: every offer is a whole number of these units
      */
     public function __construct(
         private string $targetCoverage = self::TARGET_COVERAGE,
         private int $minimumPrincipal = self::MINIMUM_PRINCIPAL,
         private int $maximumPrincipal = self::MAXIMUM_PRINCIPAL,
+        private int $unit = self::ISSUANCE_UNIT,
     ) {}
 
     /** The policy settings' coverage, kept in hundredths (150 is 1.50×), as the exact ratio this calculator uses. */
@@ -67,6 +69,11 @@ final class LoanCapacity
         return $this->maximumPrincipal;
     }
 
+    public function unit(): int
+    {
+        return $this->unit;
+    }
+
     /**
      * @param  list<BigRational>  $repeatMonthlyCfads  The authorized corresponding-month projection, or [] for first-time.
      * @param  string|null  $lastRepaidPrincipal  The principal of the Business's last note repaid in full, or null when none is.
@@ -82,7 +89,7 @@ final class LoanCapacity
         ?string $acceptedPrincipal = null,
         ?string $lastRepaidPrincipal = null,
     ): array {
-        $requested = ExactFinancialValue::amount($requestedPrincipal)->quotient(self::ISSUANCE_UNIT)->multipliedBy(self::ISSUANCE_UNIT);
+        $requested = ExactFinancialValue::amount($requestedPrincipal)->quotient($this->unit)->multipliedBy($this->unit);
         $original = LoanSchedule::build((string) $requested, $tenor, $rate);
         if ($repeatMonthlyCfads !== [] && count($repeatMonthlyCfads) !== $tenor) {
             throw new UnderwritingViolation('UNDERWRITING_EVIDENCE_REQUIRED');
@@ -142,7 +149,7 @@ final class LoanCapacity
         if (! $guard->isZero()) {
             $reasons[] = 'ROUNDING_GUARD';
         }
-        $quantized = $candidate->quotient(self::ISSUANCE_UNIT)->multipliedBy(self::ISSUANCE_UNIT);
+        $quantized = $candidate->quotient($this->unit)->multipliedBy($this->unit);
         if (! $quantized->isEqualTo($candidate)) {
             $reasons[] = 'ISSUANCE_UNIT_QUANTIZED';
         }
@@ -162,7 +169,7 @@ final class LoanCapacity
 
         if ($acceptedPrincipal !== null) {
             $accepted = ExactFinancialValue::amount($acceptedPrincipal);
-            if ($accepted->isLessThan($this->minimumPrincipal) || $accepted->isGreaterThan($quantized) || ! $accepted->remainder(self::ISSUANCE_UNIT)->isZero()) {
+            if ($accepted->isLessThan($this->minimumPrincipal) || $accepted->isGreaterThan($quantized) || ! $accepted->remainder($this->unit)->isZero()) {
                 throw new UnderwritingViolation('INVALID_ACCEPTED_PRINCIPAL');
             }
             $quantized = $accepted;
@@ -170,7 +177,7 @@ final class LoanCapacity
         $final = LoanSchedule::build((string) $quantized, $tenor, $rate);
         $result['code'] = 'UNDERWRITING_ELIGIBLE';
         $result['eligible'] = true;
-        $result['offer'] = [...$final->toArray(), 'units' => (string) $quantized->quotient(self::ISSUANCE_UNIT)];
+        $result['offer'] = [...$final->toArray(), 'units' => (string) $quantized->quotient($this->unit)];
         $result['final_dscr'] = ExactFinancialValue::ratio($final->dscr($cfads));
         $result['repeat_monthly_dscr'] = array_map(
             fn (BigRational $monthly, BigInteger $instalment): array => ExactFinancialValue::ratio($monthly->dividedBy($instalment)),
@@ -186,11 +193,11 @@ final class LoanCapacity
         if (! $this->passesMonthly(LoanSchedule::build((string) $this->minimumPrincipal, $tenor, $rate), $monthlyCfads)) {
             return BigInteger::zero();
         }
-        $low = intdiv($this->minimumPrincipal + self::ISSUANCE_UNIT - 1, self::ISSUANCE_UNIT);
-        $high = $maximum->quotient(self::ISSUANCE_UNIT)->toInt();
+        $low = intdiv($this->minimumPrincipal + $this->unit - 1, $this->unit);
+        $high = $maximum->quotient($this->unit)->toInt();
         while ($low < $high) {
             $middle = intdiv($low + $high + 1, 2);
-            $schedule = LoanSchedule::build((string) ($middle * self::ISSUANCE_UNIT), $tenor, $rate);
+            $schedule = LoanSchedule::build((string) ($middle * $this->unit), $tenor, $rate);
             if ($this->passesMonthly($schedule, $monthlyCfads)) {
                 $low = $middle;
             } else {
@@ -198,7 +205,7 @@ final class LoanCapacity
             }
         }
 
-        return BigInteger::of($low)->multipliedBy(self::ISSUANCE_UNIT);
+        return BigInteger::of($low)->multipliedBy($this->unit);
     }
 
     /** @param list<BigRational> $monthlyCfads */

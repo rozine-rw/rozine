@@ -20,6 +20,7 @@ final class EloquentAutomaticInvestingStore implements AutomaticInvestingStore
 {
     /** Standby `s` with its unused units, not ended by its investor or a release. */
     private const string STANDBY = "SELECT s.id, s.party_id, s.business_campaign_id, s.settings_id, s.placed_at, s.position,
+            (SELECT c.unit_price FROM business_campaigns c WHERE c.id = s.business_campaign_id) AS unit_price,
             s.units - coalesce((SELECT sum(u.units) FROM automatic_standby_events u WHERE u.standby_id = s.id AND u.kind = 'used'), 0) AS units
         FROM automatic_standby s
         WHERE NOT EXISTS (SELECT 1 FROM automatic_standby_events e WHERE e.standby_id = s.id AND e.kind IN ('released', 'cancelled'))";
@@ -107,14 +108,15 @@ final class EloquentAutomaticInvestingStore implements AutomaticInvestingStore
         $places = [];
         $carried = 0;
         foreach (array_filter($usable, fn (array $slice): bool => $reinvest || $slice['kind'] !== 'servicing_payout') as $slice) {
-            $units = intdiv($carried + $slice['amount'], AutomaticAllocation::UNIT);
-            $carried = ($carried + $slice['amount']) % AutomaticAllocation::UNIT;
+            $units = intdiv($carried + $slice['amount'], AutomaticAllocation::QUEUE_UNIT);
+            $carried = ($carried + $slice['amount']) % AutomaticAllocation::QUEUE_UNIT;
             if ($units > 0) {
                 $places[] = ['owner' => $partyId, 'arrived_at' => $slice['arrived_at'], 'account_since' => $since, 'units' => $units];
             }
         }
         // Standby holds its units out of every other queue, taken from the oldest money as it was placed (INV-R11).
-        $held = array_sum(array_column($this->standby(null, $partyId), 'units'));
+        $held = array_sum(array_map(fn (array $standby): int => intdiv($standby['units'] * $standby['unit_price'], AutomaticAllocation::QUEUE_UNIT),
+            $this->standby(null, $partyId)));
         foreach ($places as $index => $place) {
             $take = min($held, $place['units']);
             $places[$index]['units'] -= $take;
@@ -155,15 +157,15 @@ final class EloquentAutomaticInvestingStore implements AutomaticInvestingStore
 
     public function recent(string $partyId, int $limit): array
     {
-        $rows = DB::select('SELECT a.id, a.business_campaign_id, a.primary_reservation_id, c.id AS commitment_id, a.units, a.share, '.self::STATE.' AS state,
+        $rows = DB::select('SELECT a.id, a.business_campaign_id, a.primary_reservation_id, c.id AS commitment_id, a.units, r.unit_price, a.share, '.self::STATE.' AS state,
                 a.created_at FROM automatic_commitments a JOIN primary_reservations r ON r.id = a.primary_reservation_id
                 LEFT JOIN primary_commitments c ON c.primary_reservation_id = a.primary_reservation_id
             WHERE a.party_id = ? ORDER BY a.created_at DESC, a.id DESC LIMIT ?', [$partyId, $limit]);
-        /** @var list<object{id: string, business_campaign_id: string, primary_reservation_id: string, commitment_id: string|null, units: int|string, share: string, state: string, created_at: string}> $rows */
+        /** @var list<object{id: string, business_campaign_id: string, primary_reservation_id: string, commitment_id: string|null, units: int|string, unit_price: int|string, share: string, state: string, created_at: string}> $rows */
 
         return array_map(fn (object $row): array => ['id' => (string) $row->id, 'campaign_id' => (string) $row->business_campaign_id,
             'reservation_id' => (string) $row->primary_reservation_id, 'commitment_id' => $row->commitment_id === null ? null : (string) $row->commitment_id,
-            'units' => (int) $row->units, 'share' => (string) $row->share, 'state' => (string) $row->state,
+            'units' => (int) $row->units, 'unit_price' => (int) $row->unit_price, 'share' => (string) $row->share, 'state' => (string) $row->state,
             'created_at' => (string) date(DATE_ATOM, (int) strtotime((string) $row->created_at))], $rows);
     }
 
@@ -263,13 +265,14 @@ final class EloquentAutomaticInvestingStore implements AutomaticInvestingStore
 
     /**
      * @param  array<int, object>  $rows
-     * @return list<array{id: string, party_id: string, campaign_id: string, settings_id: string, units: int, placed_at: string}>
+     * @return list<array{id: string, party_id: string, campaign_id: string, settings_id: string, units: int, unit_price: int, placed_at: string}>
      */
     private static function standbyRows(array $rows): array
     {
-        /** @var list<object{id: string, party_id: string, business_campaign_id: string, settings_id: string, units: int|string, placed_at: string}> $rows */
+        /** @var list<object{id: string, party_id: string, business_campaign_id: string, settings_id: string, units: int|string, unit_price: int|string, placed_at: string}> $rows */
         return array_map(fn (object $row): array => ['id' => (string) $row->id, 'party_id' => (string) $row->party_id,
             'campaign_id' => (string) $row->business_campaign_id, 'settings_id' => (string) $row->settings_id, 'units' => max(0, (int) $row->units),
+            'unit_price' => (int) $row->unit_price,
             'placed_at' => (string) date(DATE_ATOM, (int) strtotime((string) $row->placed_at))], $rows);
     }
 

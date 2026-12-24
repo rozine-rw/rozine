@@ -23,7 +23,7 @@ final class EloquentRaiseFlowRecords implements RaiseFlowRecords
             ->leftJoin('primary_campaign_fundings as fundings', 'fundings.business_campaign_id', '=', 'campaigns.id')
             ->where('campaigns.live_at', '>=', $since)
             ->orderBy('campaigns.live_at')->orderBy('campaigns.id')
-            ->selectRaw("campaigns.id, profiles.profile->>'name' AS business, campaigns.principal, campaigns.live_at, scheduled.approved_at,
+            ->selectRaw("campaigns.id, profiles.profile->>'name' AS business, campaigns.principal, campaigns.unit_price, campaigns.live_at, scheduled.approved_at,
                 fundings.created_at AS funded_at, (SELECT min(events.created_at) FROM disbursement_events events
                     JOIN disbursements ON disbursements.id = events.disbursement_id
                     WHERE disbursements.business_campaign_id = campaigns.id AND events.kind = 'succeeded') AS disbursed_at")
@@ -33,7 +33,7 @@ final class EloquentRaiseFlowRecords implements RaiseFlowRecords
         foreach ($rows as $row) {
             $principal = (int) $row->principal;
             $raises[] = ['id' => (string) $row->id, 'business' => is_string($row->business) ? $row->business : 'Business',
-                'principal' => $principal, 'units' => intdiv($principal, 5000), 'live_at' => $this->time($row->live_at),
+                'principal' => $principal, 'units' => intdiv($principal, (int) $row->unit_price), 'live_at' => $this->time($row->live_at),
                 'approved_at' => $this->optional($row->approved_at), 'funded_at' => $this->optional($row->funded_at),
                 'disbursed_at' => $this->optional($row->disbursed_at)];
         }

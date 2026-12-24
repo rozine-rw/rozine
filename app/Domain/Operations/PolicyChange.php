@@ -59,6 +59,9 @@ use Brick\Math\BigInteger;
  *   (`ApplicationUnderwriting`). A quote keeps both.
  * - `max_notes`: REP-R03's notes running at once; a raise keeps the value in force when it opened.
  * - `withdrawal_daily_cap`: LED-R04's daily cap per account; each withdrawal keeps the cap it was made under.
+ * - `unit_price`: INV-R01's RWF 5,000 unit, and so the smallest investment. A quote keeps the unit price it was
+ *   sized under and its raise keeps it, with every reservation, holding and disbursement of that raise; the
+ *   smallest and largest note must be whole units, and a raise holds at most `MOST_UNITS` of them.
  *
  * `tab` is the Policies tab the setting is listed under. `step`, when set, is what a value must be a
  * whole multiple of. A `choice` setting keeps the index of one of its `options`. `zero`, when set,
@@ -68,6 +71,9 @@ final class PolicyChange
 {
     /** Founders who must each approve a change before it takes effect. */
     public const int FOUNDER_APPROVALS = 2;
+
+    /** The most numbered units one raise holds, which its database checks enforce. */
+    public const int MOST_UNITS = 20000;
 
     /** @var array<string, array{tab: string, unit: 'percent'|'bps'|'rwf'|'day'|'count'|'ratio'|'years'|'hours'|'days'|'minutes'|'months'|'choice', min: int, max: int, default: int, step?: int, options?: list<string>, zero?: string}> */
     public const array SETTINGS = [
@@ -82,10 +88,13 @@ final class PolicyChange
         'sandbox_investors' => ['tab' => 'limits', 'unit' => 'count', 'min' => 1, 'max' => 10000, 'default' => 10000],
         'sandbox_principal' => ['tab' => 'limits', 'unit' => 'rwf', 'min' => 1000000, 'max' => 5000000000, 'default' => 5000000000],
         'target_dscr' => ['tab' => 'underwriting', 'unit' => 'ratio', 'min' => 100, 'max' => 300, 'default' => 150],
-        'min_principal' => ['tab' => 'underwriting', 'unit' => 'rwf', 'min' => 1000000, 'max' => 1000000000, 'default' => 3000000, 'step' => 5000],
-        // A raise is sold in at most 20,000 numbered units of RWF 5,000 (the ledger and its database checks are built on that), so
-        // the largest note may be lowered from the BRS's RWF 100,000,000 but not raised above it.
-        'max_principal' => ['tab' => 'underwriting', 'unit' => 'rwf', 'min' => 1000000, 'max' => 100000000, 'default' => 100000000, 'step' => 5000],
+        'min_principal' => ['tab' => 'underwriting', 'unit' => 'rwf', 'min' => 1000000, 'max' => 1000000000, 'default' => 3000000, 'step' => 1000],
+        // A raise is sold in at most 20,000 numbered units (the ledger and its database checks are built on that), so the largest
+        // note may be lowered from the BRS's RWF 100,000,000 but not raised above it, nor above 20,000 units at the unit price.
+        'max_principal' => ['tab' => 'underwriting', 'unit' => 'rwf', 'min' => 1000000, 'max' => 100000000, 'default' => 100000000, 'step' => 1000],
+        // INV-R01: the price of one unit of a note, and so the smallest investment (Erastus, 24 Dec 2026: "Make it editable as well").
+        // Each raise keeps the unit price its quote was sized under; the smallest and largest note must be whole units.
+        'unit_price' => ['tab' => 'underwriting', 'unit' => 'rwf', 'min' => 1000, 'max' => 100000, 'default' => 5000, 'step' => 1000],
         'revenue_cap' => ['tab' => 'underwriting', 'unit' => 'percent', 'min' => 1, 'max' => 100, 'default' => 35],
         'minimum_age' => ['tab' => 'investor', 'unit' => 'years', 'min' => 18, 'max' => 30, 'default' => 18],
         'complaint_acknowledge' => ['tab' => 'penalties', 'unit' => 'hours', 'min' => 1, 'max' => 168, 'default' => 4],
@@ -170,6 +179,17 @@ final class PolicyChange
             $upper = $key === $pair['upper'] ? (int) $value : ($inForce[$pair['upper']] ?? self::SETTINGS[$pair['upper']]['default']);
             if (in_array($key, [$pair['lower'], $pair['upper']], true) && $lower >= $upper) {
                 return ['value' => [$pair['message']]];
+            }
+        }
+        if (in_array($key, ['unit_price', 'min_principal', 'max_principal'], true)) {
+            $sizing = array_map(fn (string $setting): int => $setting === $key ? (int) $value : ($inForce[$setting] ?? self::SETTINGS[$setting]['default']),
+                ['unit_price' => 'unit_price', 'min_principal' => 'min_principal', 'max_principal' => 'max_principal']);
+            if ($sizing['min_principal'] % $sizing['unit_price'] !== 0 || $sizing['max_principal'] % $sizing['unit_price'] !== 0) {
+                return ['value' => [sprintf('The smallest and largest note must be whole units: multiples of the unit price, RWF %s.', number_format($sizing['unit_price']))]];
+            }
+            if ($sizing['max_principal'] > self::MOST_UNITS * $sizing['unit_price']) {
+                return ['value' => [sprintf('A note holds at most %s units, so at a unit price of RWF %s the largest note is RWF %s.',
+                    number_format(self::MOST_UNITS), number_format($sizing['unit_price']), number_format(self::MOST_UNITS * $sizing['unit_price']))]];
             }
         }
         if (in_array($key, self::RATE_TABLE, true)) {

@@ -61,3 +61,11 @@ it('buys Distressed only from ten businesses on and within the style\'s share (I
         ->and(InvestingStyle::limits('strong'))->toBeFalse()->and(InvestingStyle::limits('distressed'))->toBeTrue()
         ->and(array_map(fn (InvestingStyle $style): int => $style->distressedPercent(), InvestingStyle::cases()))->toBe([10, 25, 40]);
 });
+
+it('counts a unit in RWF 1,000 queue pieces and refuses a unit price that is not a whole number of them', function (): void {
+    expect(AutomaticAllocation::pieces(5000))->toBe(5)->and(AutomaticAllocation::pieces(1000))->toBe(1)
+        ->and(AutomaticAllocation::pieces(100000))->toBe(100);
+    foreach ([500, 1500, 0, -1000] as $price) {
+        expect(fn () => AutomaticAllocation::pieces($price))->toThrow(InvalidArgumentException::class, 'A unit price is a whole number of queue pieces.');
+    }
+});

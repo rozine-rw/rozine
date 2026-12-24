@@ -6,7 +6,6 @@ namespace App\Infrastructure\Identity;
 
 use App\Application\Identity\Contracts\InstitutionDirectoryStore;
 use App\Application\Operations\Contracts\PolicySettings;
-use App\Domain\Primary\UnitRights;
 use App\Models\RoleApplication;
 use Brick\Math\BigInteger;
 use Illuminate\Database\Query\Builder;
@@ -68,7 +67,8 @@ final class EloquentInstitutionDirectoryStore implements InstitutionDirectorySto
             ->groupBy('bp.id')->orderByRaw('sum(h.principal) DESC')->orderByRaw("bp.profile->>'name'")
             ->selectRaw("bp.id AS business_id, bp.profile->>'name' AS name, sum(h.principal) AS principal, sum(h.units) AS notes")->get(); // Notes held are units, not raises (QA #1092).
         // The units each raise counts against the Party's cap: its held and confirmed reservations, as checkout counts them.
-        $raises = DB::select("SELECT c.id AS campaign_id, coalesce(bp.profile->>'name', '') AS business, c.principal::text AS raise_amount, sum(r.units)::text AS units
+        $raises = DB::select("SELECT c.id AS campaign_id, coalesce(bp.profile->>'name', '') AS business, c.principal::text AS raise_amount, sum(r.units)::text AS units,
+                sum(r.principal)::text AS amount
             FROM primary_reservations r JOIN business_campaigns c ON c.id = r.business_campaign_id JOIN business_profiles bp ON bp.id = c.business_id
             WHERE r.party_id = ? AND (SELECT v.state FROM primary_reservation_versions v WHERE v.primary_reservation_id = r.id ORDER BY v.revision DESC LIMIT 1) IN ('held', 'confirmed')
             GROUP BY c.id, bp.profile->>'name', c.principal ORDER BY max(r.created_at) DESC, c.id", [$partyId]);
@@ -82,7 +82,7 @@ final class EloquentInstitutionDirectoryStore implements InstitutionDirectorySto
                 'name' => (string) $holding->name, 'principal' => (string) $holding->principal, 'notes' => (int) $holding->notes])->all()),
             'raises' => array_values(array_map(function (object $record) use ($cap): array {
                 $raise = (array) $record;
-                $amount = BigInteger::of((string) $raise['units'])->multipliedBy(UnitRights::UNIT_PRINCIPAL);
+                $amount = BigInteger::of((string) $raise['amount']);
                 $total = BigInteger::of((string) $raise['raise_amount']);
 
                 return ['campaign_id' => (string) $raise['campaign_id'], 'business' => (string) $raise['business'], 'units' => (string) $raise['units'],

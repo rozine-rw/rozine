@@ -25,6 +25,8 @@ it('installs funding behind in-flight command table locks without blocking their
     $withdrawnClaims = require database_path('migrations/2026_11_10_170000_recycle_withdrawn_commitment_claims.php');
     // The later migrations that rebind the ledger kinds come off first, so the platform fee's re-install cannot leave an older ledger behind.
     $ledgerRebinds = [
+        // Each raise's own unit price rewrites the ordinal guard the held claim generations install, so it comes off first and goes back last.
+        require database_path('migrations/2026_12_24_090000_keep_each_raise_unit_price.php'),
         // The sale proceeds wallet rebinds the ledger accounts and sources last, so it comes off first and goes back last.
         // The BRS v4.1 money model rebinds the fee and ledger checks last, so it comes off first and goes back last.
         new MoneyModelMigrations,

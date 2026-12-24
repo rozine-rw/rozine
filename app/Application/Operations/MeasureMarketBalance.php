@@ -66,7 +66,7 @@ final readonly class MeasureMarketBalance
         }
         foreach ($investors as $partyId => $investor) {
             if ($investor['settings']['reinvest']) {
-                $pools[$partyId] = ($pools[$partyId] ?? 0) + intdiv($this->portfolio->payoutsDueBy($investor['user_id'], $until), AutomaticAllocation::UNIT);
+                $pools[$partyId] = ($pools[$partyId] ?? 0) + intdiv($this->portfolio->payoutsDueBy($investor['user_id'], $until), AutomaticAllocation::QUEUE_UNIT);
             }
         }
         $raises = $this->store->approvedRaises();
@@ -79,9 +79,10 @@ final readonly class MeasureMarketBalance
             $pool = $pools[$partyId] ?? 0;
             // Their style's Distressed headroom across raises: the per-business limit is for one raise, so
             // it is lifted here by counting all their money as the wallet it is a share of.
-            $room += $pool === 0 ? 0 : $this->ready->limit($investor, $pool, '', 'distressed', '', $pool * AutomaticAllocation::UNIT * 100, $exposure[$partyId] ?? [], $bands);
+            $room += $pool === 0 ? 0 : $this->ready->limit($investor, $pool, '', 'distressed', '', $pool * AutomaticAllocation::QUEUE_UNIT * 100, $exposure[$partyId] ?? [], $bands,
+                AutomaticAllocation::QUEUE_UNIT);
         }
-        $distressedUnits = array_sum(array_map(fn (array $raise): int => InvestingStyle::limits($raise['band']) ? $raise['units'] : 0, $raises));
+        $distressedUnits = array_sum(array_map(fn (array $raise): int => InvestingStyle::limits($raise['band']) ? self::pieces($raise) : 0, $raises));
         $queueWait = $this->store->queueWaitDays($today);
         $byLabel = [];
         foreach (['strong', 'stable', 'distressed'] as $label) {
@@ -92,12 +93,12 @@ final readonly class MeasureMarketBalance
             $byTerm[(string) $term] = $this->measure(array_values(array_filter($raises, fn (array $raise): bool => $raise['term_months'] === $term)), 0, $investors, $pools, $wallets, $exposure, $bands);
         }
         $figures = ['day' => $today, 'calculated_at' => $now->utc()->toIso8601String(),
-            'balance' => $all, 'ready' => array_sum($pools) * AutomaticAllocation::UNIT, 'investors' => count($investors), 'switched_on' => $this->ready->switchedOn(),
+            'balance' => $all, 'ready' => array_sum($pools) * AutomaticAllocation::QUEUE_UNIT, 'investors' => count($investors), 'switched_on' => $this->ready->switchedOn(),
             'raises' => ['released' => count(array_filter($raises, fn (array $raise): bool => $raise['kind'] === 'released')),
                 'scheduled' => count(array_filter($raises, fn (array $raise): bool => $raise['kind'] === 'scheduled'))],
             'queue_wait' => ['days' => $queueWait, 'status' => MarketBalance::queueStatus($queueWait === null ? null : (string) $queueWait)],
             'idle' => [...$idle, 'status' => MarketBalance::idleStatus($idle['average'])],
-            'distressed' => ['room' => $room * AutomaticAllocation::UNIT, 'scheduled' => $distressedUnits * AutomaticAllocation::UNIT,
+            'distressed' => ['room' => $room * AutomaticAllocation::QUEUE_UNIT, 'scheduled' => $distressedUnits * AutomaticAllocation::QUEUE_UNIT,
                 'status' => MarketBalance::distressedStatus($room, $distressedUnits)],
             'by_label' => $byLabel, 'by_term' => $byTerm];
         // The newest figures kept, today's included, so a second calculation the same day alerts nothing new.
@@ -130,15 +131,15 @@ final readonly class MeasureMarketBalance
         foreach ($investors as $partyId => $investor) {
             $usable += $this->placeable($investor, $subset, $pools[$partyId] ?? 0, $wallets[$partyId] ?? 0, $exposure[$partyId] ?? [], $bands);
         }
-        $approved = array_sum(array_column($subset, 'units'));
+        $approved = array_sum(array_map(self::pieces(...), $subset));
         $balance = MarketBalance::balance($usable, $approved);
 
-        return ['usable' => $usable * AutomaticAllocation::UNIT, 'approved' => $approved * AutomaticAllocation::UNIT, 'balance' => $balance,
+        return ['usable' => $usable * AutomaticAllocation::QUEUE_UNIT, 'approved' => $approved * AutomaticAllocation::QUEUE_UNIT, 'balance' => $balance,
             ...MarketBalance::status($balance, $approved === 0 ? $readyWhenNone : $usable)];
     }
 
     /**
-     * What one investor could actually put into these raises, in units: their money placed against
+     * What one investor could actually put into these raises, in queue pieces: their money placed against
      * each raise in turn, under the opening check's limits, with what they would then hold.
      *
      * @param  Investor  $investor
@@ -154,16 +155,28 @@ final readonly class MeasureMarketBalance
                 break;
             }
             $cap = (int) PolicyChange::capUnits((string) $raise['units'], $this->policies->holdingCapPercent($investor['party_id']));
-            $take = min($pool, $this->ready->limit($investor, $cap, $raise['industry'], $raise['band'], $raise['business_id'], $wallet, $exposure, $bands));
+            $pieces = AutomaticAllocation::pieces($raise['unit_price']);
+            $take = min(intdiv($pool, $pieces), $this->ready->limit($investor, $cap, $raise['industry'], $raise['band'], $raise['business_id'], $wallet, $exposure, $bands,
+                $raise['unit_price']));
             if ($take <= 0) {
                 continue;
             }
-            $pool -= $take;
-            $placed += $take;
-            $exposure[] = ['campaign_id' => 'approved:'.self::label($raise['band']), 'business_id' => $raise['business_id'], 'principal' => $take * AutomaticAllocation::UNIT];
+            $pool -= $take * $pieces;
+            $placed += $take * $pieces;
+            $exposure[] = ['campaign_id' => 'approved:'.self::label($raise['band']), 'business_id' => $raise['business_id'], 'principal' => $take * $raise['unit_price']];
         }
 
         return $placed;
+    }
+
+    /**
+     * The raise's size in queue pieces (RWF 1,000 each), so raises at different unit prices add up.
+     *
+     * @param  ApprovedRaise  $raise
+     */
+    private static function pieces(array $raise): int
+    {
+        return $raise['units'] * AutomaticAllocation::pieces($raise['unit_price']);
     }
 
     /** @return 'strong'|'stable'|'distressed' */

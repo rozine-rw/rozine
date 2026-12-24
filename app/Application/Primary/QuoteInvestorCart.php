@@ -13,7 +13,6 @@ use App\Application\Primary\Contracts\RiskAcknowledgements;
 use App\Domain\Operations\CommandRejection;
 use App\Domain\Primary\EarningsFeeBand;
 use App\Domain\Primary\PrimaryDisclosure;
-use App\Domain\Primary\UnitRights;
 use Brick\Math\BigInteger;
 use Brick\Math\RoundingMode;
 
@@ -114,7 +113,7 @@ final readonly class QuoteInvestorCart
         }
         $total = BigInteger::zero();
         foreach ($cart['lines'] as $line) {
-            $total = $total->plus(BigInteger::of(UnitRights::UNIT_PRINCIPAL)->multipliedBy($line['units']));
+            $total = $total->plus(BigInteger::of($campaigns[$line['campaign_id']]['unit_price'])->multipliedBy($line['units']));
         }
         $active = $total->plus($capital['outstanding_principal']);
         $band = EarningsFeeBand::forActiveCapital($active);
@@ -176,7 +175,7 @@ final readonly class QuoteInvestorCart
      */
     private function line(array $line, array $campaign, array $band): array
     {
-        $principal = BigInteger::of(UnitRights::UNIT_PRINCIPAL)->multipliedBy($line['units']);
+        $principal = BigInteger::of($campaign['unit_price'])->multipliedBy($line['units']);
         $return = GetInvestorCheckout::flatReturn(['rate_pct' => $campaign['rate_pct']], $principal);
         $fee = $return->multipliedBy($band['rate_bps'])->dividedBy(10000, RoundingMode::HalfUp);
         $quoted = ['cart_line_id' => $line['id'], 'campaign_id' => $line['campaign_id'], 'units' => (string) $line['units'],

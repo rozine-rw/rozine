@@ -3382,6 +3382,8 @@ const fr: Catalog = {
         'S’applique aux levées qui ouvrent à partir de maintenant. Les billets déjà levés gardent leur principal.',
     'admin.policy.affects.target_dscr':
         'Dimensionne les nouvelles offres. Les offres déjà faites, les offres signées et les billets en cours gardent la couverture utilisée.',
+    'admin.policy.affects.unit_price':
+        'S’applique aux offres faites à partir de maintenant. Levées à ce jour : {count}. Chacune garde son prix de la part, de même que ses investissements, ses détentions et ses versements. Le plus petit et le plus grand billet doivent être des parts entières.',
     'admin.policy.affects.min_principal':
         'S’applique aux nouvelles offres. Les offres déjà faites et les billets en cours gardent leurs bornes.',
     'admin.policy.affects.max_principal':
@@ -3780,8 +3782,8 @@ const fr: Catalog = {
         'Taux forfaitaire le plus bas qu’un effet de commerce peut porter, tout compris. Fixé par la grille de taux ci-dessus.',
     'admin.policy.hint.max_rate':
         'Taux forfaitaire le plus élevé qu’un effet de commerce peut porter, tout compris. Fixé par la grille de taux ci-dessus.',
-    'admin.policy.hint.note_unit_price':
-        'Fixé à 5 000 RWF. Chaque part déjà vendue, le grand livre et le registre des détenteurs comptent en parts de 5 000 RWF ; un changement réévaluerait des effets déjà détenus.',
+    'admin.policy.hint.unit_price':
+        'Le prix d’une part d’un billet, et donc le plus petit investissement. Chaque levée garde le prix de la part de son offre.',
     'admin.policy.hint.min_term':
         "Durée la plus courte d'un billet de trésorerie.",
     'admin.policy.hint.max_term':
@@ -3818,8 +3820,7 @@ const fr: Catalog = {
     'admin.policy.hint.residency':
         'Fixé au Rwanda : KYC-R02 réserve l’investissement aux résidents du Rwanda pendant le bac à sable. Il s’ouvrira quand la CMA élargira le bac à sable.',
     'admin.policy.hint.minimum_age': "Âge minimum d'un investisseur.",
-    'admin.policy.hint.min_investment':
-        'Une part : suit le prix de la part, qui reste fixe.',
+    'admin.policy.hint.min_investment': 'Une part : suit le prix de la part.',
     'admin.policy.hint.risk_statements':
         'Déclarations qu’un investisseur accepte avant un premier investissement. Suit leur rédaction, qui change lors d’une mise en production.',
     'admin.policy.hint.kyc_investor_id':
@@ -3874,7 +3875,7 @@ const fr: Catalog = {
     'admin.policy.rate_month_step': 'Taux ajouté par mois supplémentaire',
     'admin.policy.min_rate': 'Taux minimum · fixe',
     'admin.policy.max_rate': 'Taux maximum · fixe',
-    'admin.policy.note_unit_price': "Montant minimum d'investissement",
+    'admin.policy.unit_price': 'Prix de la part',
     'admin.policy.min_term': 'Durée minimale · mois',
     'admin.policy.max_term': 'Durée maximale · mois',
     'admin.policy.registration_countries': "Pays d'immatriculation autorisés",
