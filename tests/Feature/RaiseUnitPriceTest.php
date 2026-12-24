@@ -64,7 +64,7 @@ it('keeps a raise quoted before a change at its own unit price, and refuses any 
         WHERE conname IN ('primary_reservation_unit_price', 'primary_reservation_amount', 'primary_holding_unit_price', 'primary_holding_facts',
             'disbursement_facts', 'campaign_exposure_unit_price', 'campaign_principal_grid')"))->pluck('definition', 'conname');
     expect($definitions['primary_reservation_unit_price'])->toBe('FOREIGN KEY (business_campaign_id, unit_price) REFERENCES business_campaigns(id, unit_price) ON DELETE RESTRICT')
-        ->and($definitions['primary_holding_unit_price'])->toBe('FOREIGN KEY (business_campaign_id, unit_price) REFERENCES business_campaigns(id, unit_price) ON DELETE RESTRICT')
+        ->and($definitions['primary_holding_unit_price'])->toBe('FOREIGN KEY (primary_reservation_id, unit_price) REFERENCES primary_reservations(id, unit_price) ON DELETE RESTRICT')
         ->and($definitions['campaign_exposure_unit_price'])
         ->toBe('FOREIGN KEY (exposure_reservation_id, unit_price) REFERENCES business_exposure_reservations(id, unit_price) ON DELETE RESTRICT')
         ->and($definitions['primary_reservation_amount'])->toContain('(principal = ((units)::numeric * unit_price))')
@@ -96,7 +96,7 @@ it('refuses a payout off the unit price grid even with no raise to key it to, an
     foreach ([['unit_price' => 1500], ['unit_price' => 500], ['unit_price' => 200000], ['unit_price' => 1000, 'amount' => '20001000']] as $changes) {
         expect(fn () => DB::transaction(fn () => $orphan($changes)))->toThrow(QueryException::class, 'disbursement_facts');
     }
-    $migration = require database_path('migrations/2026_12_24_090000_keep_each_raise_unit_price.php');
+    $migration = require database_path('migrations/2026_12_24_090100_keep_each_payout_unit_price.php');
     expect(DB::transaction(fn () => $orphan(['unit_price' => 10000])))->toBeTrue()
         ->and(fn () => $migration->down())->toThrow(QueryException::class, 'rollback is refused')
         ->and(DB::scalar("SELECT count(*) FROM information_schema.columns WHERE table_name = 'disbursements' AND column_name = 'unit_price'"))->toBe(1);

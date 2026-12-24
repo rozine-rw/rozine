@@ -2650,7 +2650,7 @@ facts that would differ between machines, so they are excluded deliberately.
 | `ordinal_ranges` | `int8multirange` | no | — |
 | `unit_price` | `numeric` | no | `5000` |
 
-**Indexes:** `primary_campaign_reservations` on (business_campaign_id, id); `primary_ordinal_intersection` on (ordinal_ranges); `primary_party_reservations` on (party_id, id); `primary_reservation_expiry` on (expires_at, id); `primary_reservations_origin_operation_id_unique` on (origin_operation_id) — unique; `primary_reservations_pkey` on (id) — unique
+**Indexes:** `primary_campaign_reservations` on (business_campaign_id, id); `primary_ordinal_intersection` on (ordinal_ranges); `primary_party_reservations` on (party_id, id); `primary_reservation_expiry` on (expires_at, id); `primary_reservation_priced` on (id, unit_price) — unique; `primary_reservations_origin_operation_id_unique` on (origin_operation_id) — unique; `primary_reservations_pkey` on (id) — unique
 
 ### `provider_references`
 
@@ -3678,6 +3678,7 @@ Files present in `database/migrations`. Which of these have run is per-environme
 | 2026_12_23_120000_add_withdrawal_fee.php |
 | 2026_12_23_180000_add_repayment_fee.php |
 | 2026_12_24_090000_keep_each_raise_unit_price.php |
+| 2026_12_24_090100_keep_each_payout_unit_price.php |
 
 ## Routes
 

@@ -153,6 +153,8 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
         'primary_version_outcome_bound', 'primary_version_cash_bound', 'ledger_primary_terminal_bound', 'primary_expiry_outcome_bound');
     // Each raise's own unit price binds campaigns to their exposure reservations and rewrites the ordinal guard, so it comes off
     // once the guards are recorded with it in place, before the money model, and goes back last.
+    $payoutPrices = require database_path('migrations/2026_12_24_090100_keep_each_payout_unit_price.php');
+    $payoutPrices->down();
     $unitPrices = require database_path('migrations/2026_12_24_090000_keep_each_raise_unit_price.php');
     $unitPrices->down();
     // The Sale proceeds wallet references investor wallets and rewrites ledger checks, so it comes off before them (once the
@@ -643,6 +645,7 @@ test('the identity migration can be rolled back and reapplied on PostgreSQL', fu
     $platformPauses->up();
     $featureSwitches->up();
     $unitPrices->up();
+    $payoutPrices->up();
     expect(Schema::hasColumn('business_photos', 'url'))->toBeTrue();
     expect(Schema::hasTable('investor_cart_lines'))->toBeTrue()
         ->and(DB::scalar("SELECT count(*) FROM pg_constraint WHERE conname = 'investor_cart_line_units'"))->toBe(1);

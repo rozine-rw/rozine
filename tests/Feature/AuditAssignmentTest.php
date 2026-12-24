@@ -457,6 +457,8 @@ it('reverses and reapplies only the assignment schema on the isolated test datab
     // The BRS v4.1 money model references Business repayments and audit reports and rebinds the fee and ledger checks, so it comes off first and goes back last.
     // Each raise's own unit price binds campaigns, reservations and holdings and rewrites the ordinal guard, so it comes off
     // once the guards are recorded with it in place, before the money model, and goes back last.
+    $payoutPrices = require database_path('migrations/2026_12_24_090100_keep_each_payout_unit_price.php');
+    $payoutPrices->down();
     $unitPrices = require database_path('migrations/2026_12_24_090000_keep_each_raise_unit_price.php');
     $unitPrices->down();
     $v41MoneyModel = require database_path('migrations/2026_12_07_120000_add_brs_v41_money_model.php');
@@ -615,6 +617,7 @@ it('reverses and reapplies only the assignment schema on the isolated test datab
     $perkClaims->up();
     $v41MoneyModel->up();
     $unitPrices->up();
+    $payoutPrices->up();
     expect(Schema::hasTable('flash_audit_overdue_alerts'))->toBeTrue();
     expect(Schema::hasTable('perk_claims'))->toBeTrue();
     expect(DB::scalar("SELECT count(*) FROM pg_trigger WHERE tgname IN ('primary_issued_closing_complete', 'primary_funded_closing_complete')"))->toBe(2);

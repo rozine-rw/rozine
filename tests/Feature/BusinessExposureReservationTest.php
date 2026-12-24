@@ -169,6 +169,8 @@ it('does not silently backfill pre-C3 submissions when the reservation migration
     // The BRS v4.1 money model references Business repayments and rebinds the fee and ledger checks, so it comes off first and goes back last.
     $v41MoneyModel = require database_path('migrations/2026_12_07_120000_add_brs_v41_money_model.php');
     // Each raise's own unit price rewrites the campaign, reservation, holding and disbursement checks last, so it comes off first and goes back last.
+    $payoutPrices = require database_path('migrations/2026_12_24_090100_keep_each_payout_unit_price.php');
+    $payoutPrices->down();
     $unitPrices = require database_path('migrations/2026_12_24_090000_keep_each_raise_unit_price.php');
     $unitPrices->down();
     $v41MoneyModel->down();
@@ -274,6 +276,7 @@ it('does not silently backfill pre-C3 submissions when the reservation migration
     $scheduledRaises->up();
     $v41MoneyModel->up();
     $unitPrices->up();
+    $payoutPrices->up();
     expect(DB::scalar("SELECT count(*) FROM pg_trigger WHERE tgname IN ('primary_issued_closing_complete', 'primary_funded_closing_complete')"))->toBe(2);
     expect(DB::select($primaryGuardQuery))->toEqual($primaryGuards)
         ->and(DB::select($functionQuery))->toEqual($functions)->and(DB::select($constraintQuery))->toEqual($constraints);

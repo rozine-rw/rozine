@@ -438,7 +438,7 @@ it('declares restricting foreign keys to the retained commitment, funding member
             'primary_holding_confirmation' => 'FOREIGN KEY (confirmation_version_id, primary_reservation_id) REFERENCES primary_reservation_versions(id, primary_reservation_id) ON DELETE RESTRICT',
             'primary_holding_funding_member' => 'FOREIGN KEY (commitment_id) REFERENCES primary_funding_commitments(commitment_id) ON DELETE RESTRICT',
             'primary_holding_reservation' => 'FOREIGN KEY (primary_reservation_id) REFERENCES primary_reservations(id) ON DELETE RESTRICT',
-            'primary_holding_unit_price' => 'FOREIGN KEY (business_campaign_id, unit_price) REFERENCES business_campaigns(id, unit_price) ON DELETE RESTRICT',
+            'primary_holding_unit_price' => 'FOREIGN KEY (primary_reservation_id, unit_price) REFERENCES primary_reservations(id, unit_price) ON DELETE RESTRICT',
             'primary_holdings_disbursement_closing_id_foreign' => 'FOREIGN KEY (disbursement_closing_id) REFERENCES disbursement_closings(id) ON DELETE RESTRICT',
         ]);
     DB::statement('ALTER TABLE primary_holdings DISABLE TRIGGER primary_holdings_protected');
@@ -472,6 +472,9 @@ it('rolls the binding back to the proposed table exactly and refuses either dire
         DB::select("SELECT conname, pg_get_constraintdef(oid) AS definition FROM pg_constraint WHERE conrelid = 'primary_holdings'::regclass ORDER BY conname"),
         DB::select("SELECT column_name, data_type, is_nullable FROM information_schema.columns WHERE table_name = 'primary_holdings' ORDER BY ordinal_position"),
         DB::select("SELECT tgname, pg_get_triggerdef(oid) AS definition FROM pg_trigger WHERE tgrelid = 'primary_holdings'::regclass AND NOT tgisinternal ORDER BY tgname")];
+    // The Holdings below are bought at a raise's own unit price, so their raise is bought while that price is in place.
+    ['campaign' => $campaign, 'commitments' => [$first]] = PrimaryHoldingFixture::committed();
+    $closing = PrimaryHoldingFixture::issuedClosing($campaign);
     $priced = $shape();
     $unitPrices->down();
     $bound = $shape();
@@ -481,12 +484,8 @@ it('rolls the binding back to the proposed table exactly and refuses either dire
     $proposed->up();
     expect($shape())->toEqual($restored)->and($restored)->not->toEqual($bound)
         ->and($restored[0])->not->toContain('primary_commitments')->and($bound[0])->toContain('primary_funding_commitments');
-    // The Holdings below are bought at a raise's own unit price.
-    $unitPrices->up();
 
     // A Holding written against the unbound proposal carries no source pins, so the binding refuses to install over it.
-    ['campaign' => $campaign, 'commitments' => [$first]] = PrimaryHoldingFixture::committed();
-    $closing = PrimaryHoldingFixture::issuedClosing($campaign);
     $unpinned = array_diff_key(PrimaryHoldingFixture::row($first->id, $closing),
         array_flip(['primary_reservation_id', 'reservation_sha256', 'confirmation_version_id', 'confirmation_revision', 'confirmation_sha256']));
     DB::transaction(function () use ($binding, $unpinned): void {
@@ -504,8 +503,7 @@ it('rolls the binding back to the proposed table exactly and refuses either dire
         DB::beginTransaction();
     });
     $binding->up();
-    // The binding writes its Holding facts at RWF 5,000; each raise's own unit price writes them again.
-    $unitPrices->down();
+    // The binding writes its Holding facts at RWF 5,000; each raise's own unit price goes back on last.
     $unitPrices->up();
     expect($shape())->toEqual($priced);
     PrimaryHoldingFixture::insert($first->id, $closing);
