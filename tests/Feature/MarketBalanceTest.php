@@ -178,7 +178,7 @@ it('places each investor\'s money across raises in turn, skipping what their sty
         [...$raise, 'business_id' => 'b3', 'band' => 'stable', 'units' => 100], [...$raise, 'business_id' => 'b4', 'band' => 'strong', 'units' => 100]];
     app()->instance(MarketBalanceStore::class, new readonly class($real, $raises) implements MarketBalanceStore
     {
-        /** @param  list<array{business_id: string, units: int, band: string, term_months: int|null, industry: string, kind: 'released'|'scheduled'}>  $raises */
+        /** @param  list<array{business_id: string, units: int, unit_price: int, band: string, term_months: int, industry: string, kind: 'released'|'scheduled'}>  $raises */
         public function __construct(private MarketBalanceStore $real, private array $raises) {}
 
         public function approvedRaises(): array

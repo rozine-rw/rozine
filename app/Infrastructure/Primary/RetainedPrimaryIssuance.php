@@ -76,6 +76,8 @@ final readonly class RetainedPrimaryIssuance
                 throw new RuntimeException('PRIMARY_ISSUANCE_INTEGRITY_FAILED');
             }
             $purchases = array_column($funding['commitments'], null, 'commitment_id');
+            // Each holding carries the unit price its reservation was sold at, which its key to the campaign checks (24 Dec 2026).
+            $unitPrices = $roots->pluck('unit_price', 'id');
             $certificates = [];
             foreach ($facts as $commitmentId => $purchaseFacts) {
                 $purchase = $purchases[$commitmentId];
@@ -86,7 +88,7 @@ final readonly class RetainedPrimaryIssuance
                 $holding->id = strtolower((string) Str::ulid());
                 $receiptId = strtolower((string) Str::ulid());
                 $payload = PrimaryIssuancePayload::holding($purchaseFacts, $purchase, $closing, $funding['funding_id'], $holding->id, $receiptId, $posting->entryId);
-                $holding->forceFill([...$purchaseFacts, 'disbursement_closing_id' => $closing->closingId, 'schedule' => $payload['schedule'],
+                $holding->forceFill([...$purchaseFacts, 'unit_price' => (string) $unitPrices[$purchaseFacts['primary_reservation_id']], 'disbursement_closing_id' => $closing->closingId, 'schedule' => $payload['schedule'],
                     'issued_at' => $closing->recordedAt, 'disbursement_effective_at' => $closing->effectiveAt, 'effective_date' => $closing->effectiveDate,
                     'receipt_id' => $receiptId, 'payload' => $payload, 'sha256' => hash('sha256', $this->json->encode($payload)),
                     'created_at' => $closing->recordedAt])->save();

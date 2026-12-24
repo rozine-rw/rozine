@@ -42,14 +42,15 @@ final class ApplicationUnderwriting
      * The changeable policy values this calculator sizes under, as a quote keeps them.
      *
      * @return array{target_coverage: string, min_principal: int, max_principal: int, revenue_cap_percent: int, first_issue_months: int, repeat_issue_months: int,
-     *     rate_strong_bps: int, rate_stable_bps: int, rate_distressed_bps: int, rate_month_step_bps: int, min_term_months: int, max_term_months: int, min_revenue: int, min_rating: int}
+     *     rate_strong_bps: int, rate_stable_bps: int, rate_distressed_bps: int, rate_month_step_bps: int, min_term_months: int, max_term_months: int, min_revenue: int, min_rating: int, unit_price: int}
      */
     public function policy(): array
     {
         return ['target_coverage' => $this->capacity->targetCoverage(), 'min_principal' => $this->capacity->minimumPrincipal(),
             'max_principal' => $this->capacity->maximumPrincipal(), 'revenue_cap_percent' => $this->evidence->revenueCapPercent(),
             'first_issue_months' => $this->evidence->firstIssueMonths(), 'repeat_issue_months' => $this->evidence->repeatIssueMonths(),
-            ...$this->pricing->policy(), 'min_revenue' => $this->minimumAnnualRevenue, 'min_rating' => $this->minimumRating];
+            ...$this->pricing->policy(), 'min_revenue' => $this->minimumAnnualRevenue, 'min_rating' => $this->minimumRating,
+            'unit_price' => $this->capacity->unit()];
     }
 
     /**
@@ -57,7 +58,7 @@ final class ApplicationUnderwriting
      * quote made before they were recorded (14 Dec 2026), when those were the only values.
      *
      * @param  array{target_coverage?: string, min_principal?: int, max_principal?: int, revenue_cap_percent?: int, first_issue_months?: int, repeat_issue_months?: int,
-     *     rate_strong_bps?: int, rate_stable_bps?: int, rate_distressed_bps?: int, rate_month_step_bps?: int, min_term_months?: int, max_term_months?: int, min_revenue?: int, min_rating?: int}  $policy
+     *     rate_strong_bps?: int, rate_stable_bps?: int, rate_distressed_bps?: int, rate_month_step_bps?: int, min_term_months?: int, max_term_months?: int, min_revenue?: int, min_rating?: int, unit_price?: int}  $policy
      */
     public static function under(array $policy): self
     {
@@ -67,7 +68,8 @@ final class ApplicationUnderwriting
             $policy['first_issue_months'] ?? UnderwritingObservationWindow::FIRST_ISSUE_MONTHS, $policy['repeat_issue_months'] ?? UnderwritingObservationWindow::REPEAT_ISSUE_MONTHS);
 
         return new self($evidence, new EngineScorecard, FlatReturnPricing::under($policy),
-            new LoanCapacity($policy['target_coverage'] ?? LoanCapacity::TARGET_COVERAGE, $policy['min_principal'] ?? LoanCapacity::MINIMUM_PRINCIPAL, $maximum),
+            new LoanCapacity($policy['target_coverage'] ?? LoanCapacity::TARGET_COVERAGE, $policy['min_principal'] ?? LoanCapacity::MINIMUM_PRINCIPAL, $maximum,
+                $policy['unit_price'] ?? LoanCapacity::ISSUANCE_UNIT),
             $policy['min_revenue'] ?? 0, $policy['min_rating'] ?? 0);
     }
 

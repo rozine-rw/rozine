@@ -3240,6 +3240,8 @@ const en = {
         'Applies to raises that open from now on. Notes already raised keep their principal.',
     'admin.policy.affects.target_dscr':
         'Sizes new quotes from now on. Quotes already made, signed offers and live notes keep the coverage they were sized under.',
+    'admin.policy.affects.unit_price':
+        'Applies to quotes made from now on. Raises so far: {count}. Each keeps its unit price, and so do its investments, holdings and payouts. The smallest and largest note must be whole units.',
     'admin.policy.affects.min_principal':
         'Applies to new quotes. Quotes already made and live notes keep the bounds they were sized under.',
     'admin.policy.affects.max_principal':
@@ -3625,8 +3627,8 @@ const en = {
         'Lowest flat rate a commercial paper can carry, all-in. Set by the rate table above.',
     'admin.policy.hint.max_rate':
         'Highest flat rate a commercial paper can carry, all-in. Set by the rate table above.',
-    'admin.policy.hint.note_unit_price':
-        'Fixed at RWF 5,000. Every unit already sold, the ledger and the holder register count in RWF 5,000 units, so a change would re-price papers investors already hold.',
+    'admin.policy.hint.unit_price':
+        'The price of one unit of a note, and so the smallest investment. Each raise keeps the unit price it was quoted at.',
     'admin.policy.hint.min_term': 'Shortest allowed commercial paper term.',
     'admin.policy.hint.max_term': 'Longest allowed commercial paper term.',
     'admin.policy.hint.min_principal': 'Smallest raise a business may request.',
@@ -3659,8 +3661,7 @@ const en = {
     'admin.policy.hint.residency':
         'Fixed to Rwanda: KYC-R02 limits retail investors to Rwandan residents during the sandbox. It opens up when the CMA widens the sandbox.',
     'admin.policy.hint.minimum_age': 'Youngest an investor may be.',
-    'admin.policy.hint.min_investment':
-        'One unit: follows the unit price, which stays fixed.',
+    'admin.policy.hint.min_investment': 'One unit: follows the unit price.',
     'admin.policy.hint.risk_statements':
         'Statements an investor accepts before a first investment. Follows the statements’ wording, which changes in a release.',
     'admin.policy.hint.kyc_investor_id':
@@ -3714,7 +3715,7 @@ const en = {
     'admin.policy.rate_month_step': 'Rate added per extra month',
     'admin.policy.min_rate': 'Minimum rate · flat',
     'admin.policy.max_rate': 'Maximum rate · flat',
-    'admin.policy.note_unit_price': 'Minimum investment amount',
+    'admin.policy.unit_price': 'Unit price',
     'admin.policy.min_term': 'Minimum term · months',
     'admin.policy.max_term': 'Maximum term · months',
     'admin.policy.registration_countries': 'Allowed countries of registration',

@@ -10,7 +10,6 @@ use App\Domain\Identity\InvestorVerificationCase;
 use App\Domain\Operations\PolicyChange;
 use App\Domain\Primary\EarningsFeeBand;
 use App\Domain\Primary\RiskStatements;
-use App\Domain\Primary\UnitRights;
 use App\Domain\Underwriting\FlatReturnPricing;
 use App\Domain\Underwriting\LoanCapacity;
 use App\Domain\Underwriting\UnderwritingObservationWindow;
@@ -187,7 +186,7 @@ final class PlatformPolicies
                     : ['key' => 'withdrawal_fee', 'value' => self::rwf($setting('withdrawal_fee'))], 'LED-R04')]),
             ...self::tab('underwriting', FlatReturnPricing::POLICY_VERSION, [...array_values(array_filter(self::underwriting($values), fn (array $item): bool => $item['key'] !== 'rate_band')),
                 ['key' => 'min_rate', 'value' => self::rateTable($values)->minimumPercent().'%'], ['key' => 'max_rate', 'value' => self::rateTable($values)->maximumPercent().'%'],
-                ['key' => 'note_unit_price', 'value' => self::rwf(UnitRights::UNIT_PRINCIPAL)],
+                ['key' => 'unit_price', 'value' => self::rwf($setting('unit_price'))],
                 ['key' => 'min_term', 'value' => (string) $setting('min_term')], ['key' => 'max_term', 'value' => (string) $setting('max_term')],
                 ['key' => 'min_principal', 'value' => self::rwf($setting('min_principal'))],
                 ['key' => 'max_principal', 'value' => self::rwf($setting('max_principal'))],
@@ -200,7 +199,7 @@ final class PlatformPolicies
                 self::brs($business[2], 'KYC-R03'), self::brs(['key' => 'bank_signatories', 'value' => '1'], 'KYC-R03'), self::brs($business[3], 'REP-R03')]),
             ...self::tab('investor', null, [self::brs(self::term('residency', 'resident_rwanda'), 'KYC-R02'),
                 ['key' => 'minimum_age', 'value' => (string) $setting('minimum_age')],
-                ['key' => 'min_investment', 'value' => self::rwf(UnitRights::UNIT_PRINCIPAL)],
+                ['key' => 'min_investment', 'value' => self::rwf($setting('unit_price'))],
                 ['key' => 'investor_cap_percent', 'value' => $setting('investor_cap_percent').'%'],
                 ['key' => 'institution_cap_percent', 'value' => $setting('institution_cap_percent').'%'],
                 ['key' => 'institution_min_commitment', 'value' => self::rwf($setting('institution_min_commitment'))],

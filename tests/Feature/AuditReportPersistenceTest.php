@@ -265,6 +265,12 @@ it('rolls the unused report schema back and reapplies it without rewriting legac
     // Ledger corrections rebind the ledger entry sources after the payouts, so they come off first and go back last.
     $ledgerCorrections = require database_path('migrations/2026_12_03_190000_add_ledger_corrections.php');
     // The BRS v4.1 money model references Business repayments and rebinds the fee and ledger checks, so it comes off first and goes back last.
+    // Each raise's own unit price binds campaigns, reservations and holdings and rewrites the ordinal guard, so it comes off
+    // once the guards are recorded with it in place, before the money model, and goes back last.
+    $payoutPrices = require database_path('migrations/2026_12_24_090100_keep_each_payout_unit_price.php');
+    $payoutPrices->down();
+    $unitPrices = require database_path('migrations/2026_12_24_090000_keep_each_raise_unit_price.php');
+    $unitPrices->down();
     $v41MoneyModel = require database_path('migrations/2026_12_07_120000_add_brs_v41_money_model.php');
     $v41MoneyModel->down();
     // Scheduled raises reference business application releases.
@@ -415,6 +421,8 @@ it('rolls the unused report schema back and reapplies it without rewriting legac
     $automaticStandby->up();
     $scheduledRaises->up();
     $v41MoneyModel->up();
+    $unitPrices->up();
+    $payoutPrices->up();
     expect($closingAuthorityShape())->toEqual($originalClosingAuthority);
     expect(DB::scalar("SELECT count(*) FROM pg_trigger WHERE tgname IN ('primary_issued_closing_complete', 'primary_funded_closing_complete')"))->toBe(2);
     expect(DB::select($primaryGuardQuery))->toEqual($primaryGuards)

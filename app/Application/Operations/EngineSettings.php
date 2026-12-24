@@ -45,7 +45,7 @@ final class EngineSettings
             $sizing('repeat_monthly_dscr', $coverage($target)),
             $sizing('min_principal', $rwf($setting('min_principal'))),
             $sizing('max_principal', $rwf($setting('max_principal'))),
-            $sizing('issuance_unit', $rwf(LoanCapacity::ISSUANCE_UNIT)),
+            $sizing('issuance_unit', $rwf($setting('unit_price'))),
             $window('first_issue_months', (string) $setting('first_issue_months')),
             $window('repeat_issue_months', (string) $setting('repeat_issue_months')),
             $pricing('tenors', min($tenors).'–'.max($tenors)),

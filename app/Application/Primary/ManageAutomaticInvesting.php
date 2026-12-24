@@ -182,7 +182,7 @@ final readonly class ManageAutomaticInvesting
     {
         return array_map(fn (array $standby): array => ['id' => $standby['id'], 'campaign_id' => $standby['campaign_id'],
             'business' => $this->catalogue->card($standby['campaign_id'])['name'] ?? null, 'units' => $standby['units'],
-            'amount' => $standby['units'] * 5000, 'placed_at' => $standby['placed_at']], $this->store->standby(null, $partyId));
+            'amount' => $standby['units'] * $standby['unit_price'], 'placed_at' => $standby['placed_at']], $this->store->standby(null, $partyId));
     }
 
     /** @return list<array<string, mixed>> */
@@ -191,7 +191,8 @@ final readonly class ManageAutomaticInvesting
         return array_map(function (array $commitment): array {
             $card = $this->catalogue->card($commitment['campaign_id']);
 
-            return [...$commitment, 'business' => $card['name'] ?? null, 'amount' => $commitment['units'] * 5000];
+            return [...array_diff_key($commitment, ['unit_price' => true]), 'business' => $card['name'] ?? null,
+                'amount' => $commitment['units'] * $commitment['unit_price']];
         }, $this->store->recent($partyId, 10));
     }
 }

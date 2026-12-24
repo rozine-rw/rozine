@@ -162,7 +162,8 @@ final readonly class EloquentPrimaryReservations implements PrimaryReservations
                 $source = new PostingSource('primary_reservation', $id, $originOperationId);
                 $root = new PrimaryReservationRecord;
                 $root->forceFill(['id' => $id, 'business_campaign_id' => $campaign['id'], 'publication_sha256' => $campaign['publication_sha256'],
-                    'party_id' => $partyId, 'origin_operation_id' => $originOperationId, 'units' => $quantity->toInt(), 'principal' => (string) $rights->principal, 'ordinal_ranges' => $this->ordinalRanges($rights->ordinals),
+                    'party_id' => $partyId, 'origin_operation_id' => $originOperationId, 'units' => $quantity->toInt(), 'principal' => (string) $rights->principal,
+                    'unit_price' => $campaign['unit_price'], 'ordinal_ranges' => $this->ordinalRanges($rights->ordinals),
                     'created_at' => $reservation->window->startsAt, 'expires_at' => $reservation->window->expiresAt]);
                 $payload = $this->rootPayload($root, $campaign, $rights);
                 $root->forceFill(['payload' => $payload, 'sha256' => $this->digest($payload)])->save();

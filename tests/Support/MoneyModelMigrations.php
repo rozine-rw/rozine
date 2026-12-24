@@ -15,11 +15,14 @@ namespace Tests\Support;
  * their check carries the fee waiver too, so the CMA feature switches table is never dropped while
  * the app still reads it. The founders' listing and application fees wrap them both the same way,
  * and so do the withdrawal and repayment fees, whose ledger account checks are built on the v4.1 one.
+ * Each payout's own unit price rides on the disbursement columns the platform fee rebuilds, so it
+ * comes off first and goes back last, keeping the columns in their order.
  */
 final class MoneyModelMigrations implements NumberingMigration
 {
     public function down(): void
     {
+        $this->payoutUnitPrice()->down();
         $this->repaymentFee()->down();
         $this->withdrawalFee()->down();
         $this->founderBusinessFees()->down();
@@ -34,6 +37,16 @@ final class MoneyModelMigrations implements NumberingMigration
         $this->founderBusinessFees()->up();
         $this->withdrawalFee()->up();
         $this->repaymentFee()->up();
+        $this->payoutUnitPrice()->up();
+    }
+
+    /** @return NumberingMigration */
+    private function payoutUnitPrice(): object
+    {
+        /** @var NumberingMigration $migration */
+        $migration = require database_path('migrations/2026_12_24_090100_keep_each_payout_unit_price.php');
+
+        return $migration;
     }
 
     /** @return NumberingMigration */

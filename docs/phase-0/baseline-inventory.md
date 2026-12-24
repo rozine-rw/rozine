@@ -756,8 +756,9 @@ facts that would differ between machines, so they are excluded deliberately.
 | `payload` | `text` | no | — |
 | `sha256` | `bpchar` | no | — |
 | `created_at` | `timestamptz` | no | — |
+| `unit_price` | `numeric` | no | `5000` |
 
-**Indexes:** `business_campaigns_business_application_id_unique` on (business_application_id) — unique; `business_campaigns_business_application_release_id_unique` on (business_application_release_id) — unique; `business_campaigns_exposure_reservation_id_unique` on (exposure_reservation_id) — unique; `business_campaigns_pkey` on (id) — unique; `campaign_closure_parent` on (id, business_id, exposure_reservation_id, principal) — unique; `campaign_expiry_sweep` on (expires_at, id); `primary_publication_parent` on (id, sha256) — unique
+**Indexes:** `business_campaigns_business_application_id_unique` on (business_application_id) — unique; `business_campaigns_business_application_release_id_unique` on (business_application_release_id) — unique; `business_campaigns_exposure_reservation_id_unique` on (exposure_reservation_id) — unique; `business_campaigns_pkey` on (id) — unique; `campaign_closure_parent` on (id, business_id, exposure_reservation_id, principal) — unique; `campaign_expiry_sweep` on (expires_at, id); `campaign_unit_price` on (id, unit_price) — unique; `primary_publication_parent` on (id, sha256) — unique
 
 ### `business_contact_versions`
 
@@ -859,8 +860,9 @@ facts that would differ between machines, so they are excluded deliberately.
 | `payload` | `text` | no | — |
 | `sha256` | `bpchar` | no | — |
 | `created_at` | `timestamptz` | no | — |
+| `unit_price` | `numeric` | no | `5000` |
 
-**Indexes:** `business_exposure_reservations_business_application_id_unique` on (business_application_id) — unique; `business_exposure_reservations_business_application_submission_` on (business_application_submission_id) — unique; `business_exposure_reservations_business_id_id_index` on (business_id, id); `business_exposure_reservations_pkey` on (id) — unique; `exposure_release_parent` on (id, business_application_id, business_id) — unique
+**Indexes:** `business_exposure_reservations_business_application_id_unique` on (business_application_id) — unique; `business_exposure_reservations_business_application_submission_` on (business_application_submission_id) — unique; `business_exposure_reservations_business_id_id_index` on (business_id, id); `business_exposure_reservations_pkey` on (id) — unique; `exposure_release_parent` on (id, business_application_id, business_id) — unique; `exposure_unit_price` on (id, unit_price) — unique
 
 ### `business_funding_methods`
 
@@ -1526,6 +1528,7 @@ facts that would differ between machines, so they are excluded deliberately.
 | `platform_fee` | `numeric` | no | — |
 | `audit_partner_fee` | `numeric` | no | — |
 | `fee_version` | `varchar` | yes | — |
+| `unit_price` | `numeric` | no | `5000` |
 
 **Indexes:** `disbursements_business_campaign_id_unique` on (business_campaign_id) — unique; `disbursements_business_id_index` on (business_id); `disbursements_exposure_reservation_id_unique` on (exposure_reservation_id) — unique; `disbursements_pkey` on (id) — unique
 
@@ -2599,6 +2602,7 @@ facts that would differ between machines, so they are excluded deliberately.
 | `confirmation_version_id` | `bpchar` | no | — |
 | `confirmation_revision` | `int4` | no | — |
 | `confirmation_sha256` | `bpchar` | no | — |
+| `unit_price` | `numeric` | no | `5000` |
 
 **Indexes:** `primary_holding_reservation_lookup` on (primary_reservation_id); `primary_holdings_business_campaign_id_index` on (business_campaign_id); `primary_holdings_commitment_id_unique` on (commitment_id) — unique; `primary_holdings_party_id_index` on (party_id); `primary_holdings_pkey` on (id) — unique; `primary_holdings_receipt_id_unique` on (receipt_id) — unique
 
@@ -2644,8 +2648,9 @@ facts that would differ between machines, so they are excluded deliberately.
 | `created_at` | `timestamptz` | no | — |
 | `expires_at` | `timestamptz` | no | — |
 | `ordinal_ranges` | `int8multirange` | no | — |
+| `unit_price` | `numeric` | no | `5000` |
 
-**Indexes:** `primary_campaign_reservations` on (business_campaign_id, id); `primary_ordinal_intersection` on (ordinal_ranges); `primary_party_reservations` on (party_id, id); `primary_reservation_expiry` on (expires_at, id); `primary_reservations_origin_operation_id_unique` on (origin_operation_id) — unique; `primary_reservations_pkey` on (id) — unique
+**Indexes:** `primary_campaign_reservations` on (business_campaign_id, id); `primary_ordinal_intersection` on (ordinal_ranges); `primary_party_reservations` on (party_id, id); `primary_reservation_expiry` on (expires_at, id); `primary_reservation_priced` on (id, unit_price) — unique; `primary_reservations_origin_operation_id_unique` on (origin_operation_id) — unique; `primary_reservations_pkey` on (id) — unique
 
 ### `provider_references`
 
@@ -3672,6 +3677,8 @@ Files present in `database/migrations`. Which of these have run is per-environme
 | 2026_12_23_090000_create_policy_change_notices.php |
 | 2026_12_23_120000_add_withdrawal_fee.php |
 | 2026_12_23_180000_add_repayment_fee.php |
+| 2026_12_24_090000_keep_each_raise_unit_price.php |
+| 2026_12_24_090100_keep_each_payout_unit_price.php |
 
 ## Routes
 

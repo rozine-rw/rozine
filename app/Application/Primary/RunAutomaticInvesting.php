@@ -76,6 +76,7 @@ final readonly class RunAutomaticInvesting
                 continue;
             }
             $businessId = $this->store->businessOf($campaignId);
+            $unitPrice = (int) GetInvestorCheckout::unitPrice($deal);
             // INV-R11: a withdrawal is covered from standby first, in queue order.
             foreach ($this->store->standby($campaignId) as $standby) {
                 $investor = $investors[$standby['party_id']] ?? null;
@@ -87,7 +88,7 @@ final readonly class RunAutomaticInvesting
                 if ($reservationId !== null) {
                     $this->store->useStandby($standby['id'], $reservationId, $units);
                     $available -= $units;
-                    $exposure[$standby['party_id']][] = ['campaign_id' => $campaignId, 'business_id' => $businessId, 'principal' => $units * AutomaticAllocation::UNIT];
+                    $exposure[$standby['party_id']][] = ['campaign_id' => $campaignId, 'business_id' => $businessId, 'principal' => $units * $unitPrice];
                 }
                 $result['commitments'] += $reservationId !== null ? 1 : 0;
                 $result['units'] += $reservationId !== null ? $units : 0;
@@ -103,10 +104,10 @@ final readonly class RunAutomaticInvesting
                 foreach ($investors as $partyId => $investor) {
                     $limits[$partyId] = $this->ready->raiseLimit($investor, $deal, $businessId, $wallets[$partyId], $exposure[$partyId], $bands);
                 }
-                foreach (AutomaticAllocation::allocate($room, $places, $limits) as $partyId => $units) {
+                foreach (AutomaticAllocation::allocate($room, $places, $limits, AutomaticAllocation::pieces($unitPrice)) as $partyId => $units) {
                     $bought = $this->buy($investors[$partyId], $deal, $units, $share) !== null;
                     $exposure[$partyId] = $bought ? [...$exposure[$partyId], ['campaign_id' => $campaignId, 'business_id' => $businessId,
-                        'principal' => $units * AutomaticAllocation::UNIT]] : $exposure[$partyId];
+                        'principal' => $units * $unitPrice]] : $exposure[$partyId];
                     $result['commitments'] += $bought ? 1 : 0;
                     $result['units'] += $bought ? $units : 0;
                     $result['failures'] += $bought ? 0 : 1;
@@ -134,14 +135,15 @@ final readonly class RunAutomaticInvesting
         $campaignId = (string) $deal['campaign_id'];
         $total = (int) $deal['units']['total'];
         $businessId = $this->store->businessOf($campaignId);
+        $unitPrice = (int) GetInvestorCheckout::unitPrice($deal);
         $limits = [];
         foreach ($investors as $partyId => $investor) {
             $facts = $this->facts->forInvestor($investor['user_id'], $campaignId);
             $cap = max(0, (int) PolicyChange::capUnits((string) $total, $facts['cap_percent']) - (int) $facts['campaign_units']);
             $limits[$partyId] = $this->ready->limit($investor, $cap, (string) $deal['industry'], (string) $deal['rating']['band'], $businessId,
-                $wallets[$partyId], $exposure[$partyId], $bands);
+                $wallets[$partyId], $exposure[$partyId], $bands, $unitPrice);
         }
-        $given = AutomaticAllocation::allocate(AutomaticAllocation::standbyUnits($total), $places, $limits);
+        $given = AutomaticAllocation::allocate(AutomaticAllocation::standbyUnits($total), $places, $limits, AutomaticAllocation::pieces($unitPrice));
         if ($given === []) {
             return 0;
         }
@@ -149,7 +151,7 @@ final readonly class RunAutomaticInvesting
             'settings_id' => $investors[$partyId]['settings']['id'], 'units' => $units], array_keys($given), array_values($given)));
         foreach ($given as $partyId => $units) {
             $this->notices->record($partyId, PartyNoticeKind::AutomaticStandby, ['business' => (string) $deal['name'],
-                'amount' => (string) ($units * AutomaticAllocation::UNIT), 'currency' => 'RWF', 'units' => (string) $units, 'campaign_id' => $campaignId],
+                'amount' => (string) ($units * $unitPrice), 'currency' => 'RWF', 'units' => (string) $units, 'campaign_id' => $campaignId],
                 'automatic-standby:'.$campaignId.':'.$partyId);
         }
 
@@ -186,7 +188,7 @@ final readonly class RunAutomaticInvesting
             $this->store->record($investor['party_id'], $campaignId, $reservationId, $investor['settings']['id'], $units, $share);
             $this->notices->record($investor['party_id'], PartyNoticeKind::AutomaticCommitment, ['business' => (string) $deal['name'],
                 'label' => (string) $deal['rating']['band'], 'term_months' => (string) $deal['term_months'], 'rate_pct' => (string) $deal['rate_pct'],
-                'amount' => (string) ($units * AutomaticAllocation::UNIT), 'currency' => 'RWF', 'units' => (string) $units,
+                'amount' => (string) ($units * (int) GetInvestorCheckout::unitPrice($deal)), 'currency' => 'RWF', 'units' => (string) $units,
                 'commitment_id' => (string) $confirmed['data']['commitment_id'], 'campaign_id' => $campaignId],
                 'automatic-commitment:'.$reservationId);
 

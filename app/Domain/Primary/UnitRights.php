@@ -10,7 +10,13 @@ use Brick\Math\RoundingMode;
 /** Undated rights derived from the published total-payment schedule (CFG-02). */
 final readonly class UnitRights
 {
+    /** INV-R01's unit price, which raises quoted before 24 Dec 2026 keep; the founders may change it for new raises. */
     public const UNIT_PRINCIPAL = '5000';
+
+    /** The lowest and highest unit price a raise may be sold at, in RWF; every price is whole thousands. */
+    public const int LOWEST_UNIT_PRICE = 1000;
+
+    public const int HIGHEST_UNIT_PRICE = 100000;
 
     /**
      * @param  list<array{index: int, principal: string, return: string}>  $instalments
@@ -29,8 +35,13 @@ final readonly class UnitRights
     {
         $principal = self::amount($campaignPrincipal);
         $tenor = count($payments);
-        if ($tenor < PrimaryTerms::SHORTEST_TERM_MONTHS || $tenor > PrimaryTerms::LONGEST_TERM_MONTHS || ! array_is_list($payments)
-            || ! $principal->isEqualTo($ordinals->totalUnits->multipliedBy(self::UNIT_PRINCIPAL)) || $ordinals->count->isZero()) {
+        if ($tenor < PrimaryTerms::SHORTEST_TERM_MONTHS || $tenor > PrimaryTerms::LONGEST_TERM_MONTHS || ! array_is_list($payments) || $ordinals->count->isZero()) {
+            throw new PrimaryViolation('INVALID_UNIT_SCHEDULE');
+        }
+        // Each raise is sold at its own unit price (RWF 5,000 until 24 Dec 2026): its principal over its numbered units.
+        [$unitPrice, $remainder] = $principal->quotientAndRemainder($ordinals->totalUnits);
+        if (! $remainder->isZero() || $unitPrice->isLessThan(self::LOWEST_UNIT_PRICE) || $unitPrice->isGreaterThan(self::HIGHEST_UNIT_PRICE)
+            || ! $unitPrice->mod(self::LOWEST_UNIT_PRICE)->isZero()) {
             throw new PrimaryViolation('INVALID_UNIT_SCHEDULE');
         }
         $regularPrincipal = $principal->dividedBy($tenor, RoundingMode::HalfUp);
@@ -52,7 +63,7 @@ final readonly class UnitRights
             $instalments[] = ['index' => $index + 1, 'principal' => (string) $unitPrincipal, 'return' => (string) $unitReturn];
         }
 
-        return new self($ordinals, $ordinals->count->multipliedBy(self::UNIT_PRINCIPAL), $totalReturn, $instalments, $principal, $campaignReturn, $payments);
+        return new self($ordinals, $ordinals->count->multipliedBy($unitPrice), $totalReturn, $instalments, $principal, $campaignReturn, $payments);
     }
 
     /** @return array{0: BigInteger, 1: BigInteger} */

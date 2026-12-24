@@ -3368,6 +3368,8 @@ const rw: Catalog = {
         'Bikurikizwa ku bukusanyirizo bufungurwa guhera ubu. Impapuro zamaze gukusanywa zigumana igishoro cyazo.',
     'admin.policy.affects.target_dscr':
         'Bigena ingano y’ibitekerezo bishya. Ibyamaze gukorwa, ibyasinywe n’impapuro zikora bigumana ubwishingizi byagenweho.',
+    'admin.policy.affects.unit_price':
+        'Bikurikizwa ku bitekerezo bikozwe guhera ubu. Ibyegeranywa kugeza ubu: {count}. Buri kimwe kigumana igiciro cy’igice cyacyo, kimwe n’ishoramari, ibyo bafite n’ibyishyurwa byacyo. Inyandiko nto n’inini zigomba kuba ibice byuzuye.',
     'admin.policy.affects.min_principal':
         'Bikurikizwa ku bitekerezo bishya. Ibyamaze gukorwa n’impapuro zikora bigumana imbibi byagenweho.',
     'admin.policy.affects.max_principal':
@@ -3768,8 +3770,8 @@ const rw: Catalog = {
         "Inyungu ntoya inyandiko y'umwenda ishobora kugira, byose hamwe. Igenwa n'imbonerahamwe y'inyungu iri hejuru.",
     'admin.policy.hint.max_rate':
         "Inyungu nini inyandiko y'umwenda ishobora kugira, byose hamwe. Igenwa n'imbonerahamwe y'inyungu iri hejuru.",
-    'admin.policy.hint.note_unit_price':
-        "Ni RWF 5,000 idahinduka. Buri gice cyagurishijwe, igitabo cy'imari n'igitabo cy'abafite inyandiko bibara mu bice bya RWF 5,000; kuyihindura byahindura igiciro cy'inyandiko abashoramari basanganywe.",
+    'admin.policy.hint.unit_price':
+        'Igiciro cy’igice kimwe cy’inyandiko, bityo n’ishoramari rito rishoboka. Buri kegeranya kagumana igiciro cy’igice cyo ku gitekerezo cyako.',
     'admin.policy.hint.min_term': "Igihe gito cyemewe cy'inyandiko y'umwenda.",
     'admin.policy.hint.max_term':
         "Igihe kinini cyemewe cy'inyandiko y'umwenda.",
@@ -3807,7 +3809,7 @@ const rw: Catalog = {
     'admin.policy.hint.minimum_age':
         'Imyaka mike umushoramari ashobora kugira.',
     'admin.policy.hint.min_investment':
-        "Igice kimwe: bikurikira igiciro cy'igice, kidahinduka.",
+        "Igice kimwe: bikurikira igiciro cy'igice.",
     'admin.policy.hint.risk_statements':
         'Ibyo umushoramari yemera mbere yo gushora bwa mbere. Bikurikira uko byanditse, bihinduka mu isohoka rishya.',
     'admin.policy.hint.kyc_investor_id':
@@ -3863,7 +3865,7 @@ const rw: Catalog = {
     'admin.policy.rate_month_step': 'Inyungu yongerwa buri kwezi',
     'admin.policy.min_rate': 'Inyungu nto · ihamye',
     'admin.policy.max_rate': 'Inyungu nini · ihamye',
-    'admin.policy.note_unit_price': 'Amafaranga make ashobora gushorwa',
+    'admin.policy.unit_price': 'Igiciro cy’igice',
     'admin.policy.min_term': 'Igihe gito · amezi',
     'admin.policy.max_term': 'Igihe kinini · amezi',
     'admin.policy.registration_countries': 'Ibihugu byemewe byo kwandikwamo',

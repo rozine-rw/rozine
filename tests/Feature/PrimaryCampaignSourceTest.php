@@ -173,7 +173,7 @@ it('rejects a retained quote whose investor rate is not two points under the bus
 it('does not return release reasons mandates evidence or operation receipts to Primary', function (): void {
     expect(array_keys($this->source->lock($this->campaign->id)))->toBe([
         'id', 'business_id', 'application_id', 'exposure_reservation_id', 'publication_sha256', 'principal', 'units',
-        'rate_pct', 'term_months', 'policy_version', 'payments', 'business_rate_pct', 'business_payments', 'live_at', 'expires_at',
+        'unit_price', 'rate_pct', 'term_months', 'policy_version', 'payments', 'business_rate_pct', 'business_payments', 'live_at', 'expires_at',
     ]);
 });
 

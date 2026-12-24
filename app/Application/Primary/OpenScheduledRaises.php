@@ -72,7 +72,7 @@ final readonly class OpenScheduledRaises
             $expected = $opens ? $now->toDateString() : ($soonUnits >= $needed ? $now->addMonthNoOverflow()->startOfMonth()->toDateString() : null);
             $this->raises->check($raise['id'], $readyUnits, $position + 1, $expected);
             foreach ($taken as $partyId => $units) {
-                $pools[$partyId] -= $units;
+                $pools[$partyId] -= $units * AutomaticAllocation::pieces(self::unitPrice($raise));
             }
             // OD-30: while staff pause new raises, or this business, the raise keeps its place and opens once resumed.
             if ($opens && $this->pauses->newRaiseRefusal($raise['business_id']) === null && $this->raises->open($raise['id']) !== null) {
@@ -97,7 +97,7 @@ final readonly class OpenScheduledRaises
      *
      * @param  WaitingRaise  $raise
      * @param  array<string, Investor>  $investors
-     * @param  array<string, int>  $pools  units still uncounted, per investor
+     * @param  array<string, int>  $pools  queue pieces still uncounted, per investor
      * @param  array<string, int>  $wallets
      * @param  array<string, list<array{campaign_id: string, business_id: string, principal: int}>>  $exposure
      * @param  array<string, string>  $bands
@@ -108,15 +108,28 @@ final readonly class OpenScheduledRaises
         $now = 0;
         $soon = 0;
         $taken = [];
+        $unitPrice = self::unitPrice($raise);
+        $pieces = AutomaticAllocation::pieces($unitPrice);
         foreach ($investors as $partyId => $investor) {
             $cap = (int) PolicyChange::capUnits((string) $raise['units'], $this->policies->holdingCapPercent($partyId));
-            $limit = $this->ready->limit($investor, $cap, $raise['industry'], $raise['band'], $raise['business_id'], $wallets[$partyId] ?? 0, $exposure[$partyId] ?? [], $bands);
+            $limit = $this->ready->limit($investor, $cap, $raise['industry'], $raise['band'], $raise['business_id'], $wallets[$partyId] ?? 0, $exposure[$partyId] ?? [], $bands,
+                $unitPrice);
             $pool = $pools[$partyId] ?? 0;
-            $taken[$partyId] = min($limit, $pool);
+            $taken[$partyId] = min($limit, intdiv($pool, $pieces));
             $now += $taken[$partyId];
-            $soon += min($limit, $pool + intdiv($investor['settings']['monthly_budget'], AutomaticAllocation::UNIT));
+            $soon += min($limit, intdiv($pool + intdiv($investor['settings']['monthly_budget'], AutomaticAllocation::QUEUE_UNIT), $pieces));
         }
 
         return [$now, $soon, array_filter($taken)];
+    }
+
+    /**
+     * The unit price the waiting raise will be sold at, in RWF: the one its quote was sized under.
+     *
+     * @param  WaitingRaise  $raise
+     */
+    private static function unitPrice(array $raise): int
+    {
+        return intdiv($raise['principal'], max(1, $raise['units']));
     }
 }

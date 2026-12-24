@@ -144,7 +144,7 @@ final class EloquentPrimaryCampaignSource implements PrimaryCampaignSource
 
     /**
      * @param  array<string, mixed>  $publication
-     * @return array{principal: string, units: string, rate_pct: string, term_months: int, policy_version: string, payments: list<string>, business_rate_pct: string, business_payments: list<string>}
+     * @return array{principal: string, units: string, unit_price: string, rate_pct: string, term_months: int, policy_version: string, payments: list<string>, business_rate_pct: string, business_payments: list<string>}
      */
     private function terms(BusinessCampaign $campaign, array $publication): array
     {
@@ -166,18 +166,20 @@ final class EloquentPrimaryCampaignSource implements PrimaryCampaignSource
             || ($payload['result']['eligible'] ?? null) !== true || ($disclosed['status'] ?? null) !== 'ready'
             || ! is_int($tenor) || $tenor < PrimaryTerms::SHORTEST_TERM_MONTHS || $tenor > PrimaryTerms::LONGEST_TERM_MONTHS || ! is_string($rate) || ! preg_match(PrimaryTerms::RATE_PATTERN, $rate)
             || ! is_string($policy) || trim($policy) === '' || ! preg_match('/^[1-9][0-9]{6,8}$/D', $principal)
-            || BigInteger::of($principal)->isLessThan(LoanSchedule::SMALLEST_PRINCIPAL) || BigInteger::of($principal)->isGreaterThan(PolicyChange::SETTINGS['max_principal']['max']) || ! BigInteger::of($principal)->mod(5000)->isZero()) {
+            || BigInteger::of($principal)->isLessThan(LoanSchedule::SMALLEST_PRINCIPAL) || BigInteger::of($principal)->isGreaterThan(PolicyChange::SETTINGS['max_principal']['max'])
+            || preg_match('/^[1-9][0-9]{3,5}$/D', $campaign->unit_price) !== 1 || ! BigInteger::of($principal)->mod($campaign->unit_price)->isZero()) {
             throw new RuntimeException('APPLICATION_QUOTE_INTEGRITY_FAILED');
         }
         $schedule = LoanSchedule::build($principal, $tenor, BigRational::of($rate)->dividedBy(100));
         $money = $schedule->toArray();
         $payments = array_map(strval(...), $schedule->instalments);
         $instalments = array_map(fn (string $amount): array => ['currency' => 'RWF', 'amount' => $amount], $payments);
-        $units = (string) BigInteger::of($principal)->dividedBy(5000);
+        // The raise is sold in units of the price its quote was sized under (24 Dec 2026), RWF 5,000 before then.
+        $units = (string) BigInteger::of($principal)->dividedBy($campaign->unit_price);
         $expected = ['status' => 'ready', 'quote_id' => $quote->id, 'quote_revision' => $quote->revision,
             'policy_version' => $policy, 'principal' => $money['principal'], 'term_months' => $tenor, 'rate_pct' => $rate,
             'interest' => $money['contractual_return'], 'total' => $money['total'], 'units' => $units,
-            'unit_price' => ['currency' => 'RWF', 'amount' => '5000'],
+            'unit_price' => ['currency' => 'RWF', 'amount' => $campaign->unit_price],
             'schedule' => array_map(fn (int $index, array $amount): array => ['instalment' => $index + 1, 'amount' => $amount], array_keys($instalments), $instalments)];
         if ($this->json->encode(array_intersect_key($offer, $money)) !== $this->json->encode($money)
             || ($offer['units'] ?? null) !== $units
@@ -200,7 +202,7 @@ final class EloquentPrimaryCampaignSource implements PrimaryCampaignSource
             $holderPayments = array_map(strval(...), LoanSchedule::build($principal, $tenor, BigRational::of($investorRate)->dividedBy(100))->instalments);
         }
 
-        return ['principal' => $principal, 'units' => $units, 'rate_pct' => $investorRate ?? $rate, 'term_months' => $tenor,
+        return ['principal' => $principal, 'units' => $units, 'unit_price' => $campaign->unit_price, 'rate_pct' => $investorRate ?? $rate, 'term_months' => $tenor,
             'policy_version' => $policy, 'payments' => $holderPayments, 'business_rate_pct' => $rate, 'business_payments' => $payments];
     }
 }

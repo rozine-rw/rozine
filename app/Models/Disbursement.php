@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $business_id
  * @property string $exposure_reservation_id
  * @property string $amount
+ * @property string $unit_price the price of one unit of its raise, in RWF (24 Dec 2026)
  * @property string $currency
  * @property string $platform_fee
  * @property string $audit_partner_fee
@@ -45,6 +46,6 @@ class Disbursement extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['amount' => 'string', 'platform_fee' => 'string', 'audit_partner_fee' => 'string', 'funded_at' => 'immutable_datetime', 'payload' => 'encrypted:array'];
+        return ['amount' => 'string', 'unit_price' => 'string', 'platform_fee' => 'string', 'audit_partner_fee' => 'string', 'funded_at' => 'immutable_datetime', 'payload' => 'encrypted:array'];
     }
 }

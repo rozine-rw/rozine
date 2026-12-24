@@ -21,8 +21,8 @@ use App\Domain\Primary\AutomaticAllocation;
  * @phpstan-type AdoptionInvestor array{party_id: string, institution: bool, since: string}
  * @phpstan-type Revision array{party_id: string, enabled: bool, monthly_budget: int, style: string, reinvest: bool, excluded_sectors: list<string>, saved_at: string}
  * @phpstan-type AutomaticCommitment array{id: string, campaign_id: string, reservation_id: string, commitment_id: string|null,
- *     units: int, share: string, state: string, created_at: string}
- * @phpstan-type Standby array{id: string, party_id: string, campaign_id: string, settings_id: string, units: int, placed_at: string}
+ *     units: int, unit_price: int, share: string, state: string, created_at: string}
+ * @phpstan-type Standby array{id: string, party_id: string, campaign_id: string, settings_id: string, units: int, unit_price: int, placed_at: string}
  */
 interface AutomaticInvestingStore
 {
@@ -55,7 +55,8 @@ interface AutomaticInvestingStore
     /**
      * The money waiting in the Party's main wallet and its queue places: what is available, split by
      * when it arrived, oldest money spent first. Sale proceeds never count (INV-R04); payouts count
-     * only when "Reinvest balance" is on.
+     * only when "Reinvest balance" is on. Places count RWF 1,000 pieces (`AutomaticAllocation::QUEUE_UNIT`),
+     * less what standby holds.
      *
      * @return array{wallet: int, places: list<Place>}
      */
@@ -121,8 +122,8 @@ interface AutomaticInvestingStore
     public function placeStandby(string $campaignId, array $standby): void;
 
     /**
-     * Standby still waiting, with its unused units, in queue order: on one raise, for one Party, or
-     * everywhere. Standby on a raise that funded or closed is no longer waiting: its money is back.
+     * Standby still waiting, with its unused units and its raise's unit price, in queue order: on one
+     * raise, for one Party, or everywhere. Standby on a raise that funded or closed is no longer waiting: its money is back.
      *
      * @return list<Standby>
      */
