@@ -226,7 +226,15 @@ it('keeps the funding port invariants and its synthetic source exclusive and tra
         ->toThrow(DisbursementViolation::class, 'FUNDED_CAMPAIGN_INVALID')
         ->and(fn () => new FundedCampaign('c', 'b', 'B', 'T', 'e', '15000', 'now', 12, [$commitment('a'), $commitment('b')]))
         ->toThrow(DisbursementViolation::class, 'FUNDED_CAMPAIGN_INVALID')
-        // Every commitment of one raise was bought at its one unit price.
+        // A unit costs RWF 1,000 to 100,000 in whole thousands, and every commitment of one raise was bought at its one unit price.
+        ->and(fn () => new FundedCommitment('a', 'p', 'o', 1, [['first' => 1, 'last' => 1]], [], [], '1500', 1500))
+        ->toThrow(DisbursementViolation::class, 'FUNDED_COMMITMENT_INVALID')
+        ->and(fn () => new FundedCommitment('a', 'p', 'o', 1, [['first' => 1, 'last' => 1]], [], [], '500', 500))
+        ->toThrow(DisbursementViolation::class, 'FUNDED_COMMITMENT_INVALID')
+        ->and(fn () => new FundedCommitment('a', 'p', 'o', 1, [['first' => 1, 'last' => 1]], [], [], '101000', 101000))
+        ->toThrow(DisbursementViolation::class, 'FUNDED_COMMITMENT_INVALID')
+        ->and(fn () => new FundedCommitment('a', 'p', 'o', 20001, [['first' => 1, 'last' => 20001]], [], [], '20001000', 1000))
+        ->toThrow(DisbursementViolation::class, 'FUNDED_COMMITMENT_INVALID')
         ->and(fn () => new FundedCampaign('c', 'b', 'B', 'T', 'e', '15000', 'now', 12,
             [$commitment('a'), new FundedCommitment('b', 'p', 'o', 1, [['first' => 2, 'last' => 2]], [], [], '10000', 10000)]))
         ->toThrow(DisbursementViolation::class, 'FUNDED_CAMPAIGN_INVALID')

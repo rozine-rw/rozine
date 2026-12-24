@@ -58,7 +58,8 @@ return new class extends Migration
                 ALTER TABLE disbursements ADD COLUMN unit_price numeric(12, 0) NOT NULL DEFAULT 5000;
                 ALTER TABLE disbursements DROP CONSTRAINT disbursement_facts;
                 ALTER TABLE disbursements ADD CONSTRAINT disbursement_facts CHECK (
-                    currency = 'RWF' AND amount > 0 AND amount % unit_price = 0 AND commitment_count > 0 AND term_months BETWEEN 1 AND 120
+                    currency = 'RWF' AND amount > 0 AND unit_price BETWEEN 1000 AND 100000 AND mod(unit_price, 1000) = 0
+                    AND amount % unit_price = 0 AND amount <= unit_price * 20000 AND commitment_count > 0 AND term_months BETWEEN 1 AND 120
                     AND commitments_digest ~ '^[0-9a-f]{64}$' AND sha256 ~ '^[0-9a-f]{64}$');
                 SQL);
             DB::unprepared($this->ordinalBound('campaign.unit_price'));
@@ -73,7 +74,10 @@ return new class extends Migration
                 DO $$
                 BEGIN
                     IF EXISTS (SELECT 1 FROM business_exposure_reservations WHERE unit_price <> 5000)
-                        OR EXISTS (SELECT 1 FROM business_campaigns WHERE unit_price <> 5000) THEN
+                        OR EXISTS (SELECT 1 FROM business_campaigns WHERE unit_price <> 5000)
+                        OR EXISTS (SELECT 1 FROM primary_reservations WHERE unit_price <> 5000)
+                        OR EXISTS (SELECT 1 FROM primary_holdings WHERE unit_price <> 5000)
+                        OR EXISTS (SELECT 1 FROM disbursements WHERE unit_price <> 5000) THEN
                         RAISE EXCEPTION 'Raises priced at another unit price require a forward migration; rollback is refused' USING ERRCODE = '23514';
                     END IF;
                 END;

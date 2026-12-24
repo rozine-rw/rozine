@@ -39,7 +39,9 @@ final readonly class FundedCommitment
             }
             $covered += $range['last'] - $range['first'] + 1;
         }
-        if ($units < 1 || $covered !== $units || preg_match('/^[1-9][0-9]{0,11}$/D', $principal) !== 1 || $principal !== (string) ($units * $unitPrice)) {
+        // A unit costs RWF 1,000 to 100,000 in whole thousands, and a raise holds at most 20,000 units.
+        if ($unitPrice < 1000 || $unitPrice > 100000 || $unitPrice % 1000 !== 0 || $units < 1 || $units > 20000 || $covered !== $units
+            || preg_match('/^[1-9][0-9]{0,11}$/D', $principal) !== 1 || $principal !== (string) ($units * $unitPrice)) {
             throw new DisbursementViolation('FUNDED_COMMITMENT_INVALID');
         }
     }

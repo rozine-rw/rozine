@@ -10,7 +10,9 @@ use App\Models\PrimaryReservationRecord;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Tests\Support\InvestorWalletFixture;
 use Tests\Support\PrimaryIssuanceFixture;
+use Tests\Support\PrimaryReservationFixture;
 
 /** The founders' unit price in force, as both founders' approval would leave it. */
 function raiseUnitPrice(int $price): void
@@ -38,12 +40,24 @@ it('sells a raise quoted at another unit price in units of that price, from its 
         ->and(Disbursement::query()->where('business_campaign_id', $campaign->id)->value('unit_price'))->toBe('10000');
 });
 
-it('keeps a raise quoted before a change at its own unit price, and refuses any row priced differently from its raise', function (): void {
+it('keeps an issued raise at its own unit price after the founders change it', function (): void {
     ['campaign' => $funded] = PrimaryIssuanceFixture::close(now()->toIso8601String());
     raiseUnitPrice(10000);
-    $campaign = BusinessCampaign::query()->whereKey($funded->campaignId)->sole();
-    expect($campaign->unit_price)->toBe('5000')
-        ->and(PrimaryHolding::query()->where('business_campaign_id', $campaign->id)->pluck('unit_price')->unique()->all())->toBe(['5000']);
+    expect(BusinessCampaign::query()->whereKey($funded->campaignId)->value('unit_price'))->toBe('5000')
+        ->and(PrimaryHolding::query()->where('business_campaign_id', $funded->campaignId)->pluck('unit_price')->unique()->all())->toBe(['5000'])
+        ->and(Disbursement::query()->where('business_campaign_id', $funded->campaignId)->value('unit_price'))->toBe('5000');
+});
+
+it('keeps a raise quoted before a change at its own unit price, and refuses any row priced differently from its raise', function (): void {
+    // Quoted at RWF 5,000; the founders change the price before the raise is released, opened and bought into.
+    $campaign = PrimaryReservationFixture::campaign(beforeRelease: fn () => raiseUnitPrice(10000));
+    InvestorWalletFixture::policy(maximum: null);
+    $investor = PrimaryReservationFixture::investor();
+    $reserved = PrimaryReservationFixture::reserve($campaign, $investor, '200');
+    $reservation = PrimaryReservationRecord::query()->whereKey($reserved['data']['reservation_id'])->sole();
+    expect($campaign->unit_price)->toBe('5000')->and($campaign->payload['quote']['unit_price']['amount'])->toBe('5000')
+        ->and(BusinessExposureReservation::query()->whereKey($campaign->exposure_reservation_id)->value('unit_price'))->toBe('5000')
+        ->and($reservation->unit_price)->toBe('5000')->and($reservation->principal)->toBe('1000000');
 
     // Every unit-priced row is keyed to its raise's unit price, and its amount is whole units of it.
     $definitions = collect(DB::select("SELECT conname, pg_get_constraintdef(oid) AS definition FROM pg_constraint
@@ -69,4 +83,21 @@ it('refuses a unit price the raise is not a whole number of, or one past 20,000 
     expect(fn () => DB::transaction(fn () => $copy(['principal' => '10805000', 'unit_price' => 10000])))->toThrow(QueryException::class, 'exposure_principal_grid')
         ->and(fn () => DB::transaction(fn () => $copy(['principal' => '30000000', 'unit_price' => 1000])))->toThrow(QueryException::class, 'exposure_principal_grid')
         ->and(fn () => DB::transaction(fn () => $copy(['principal' => '10800000', 'unit_price' => 1500])))->toThrow(QueryException::class, 'exposure_principal_grid');
+});
+
+it('refuses a payout off the unit price grid even with no raise to key it to, and a rollback that would lose any price other than RWF 5,000', function (): void {
+    ['campaign' => $funded] = PrimaryIssuanceFixture::close(now()->toIso8601String());
+    $disbursement = Disbursement::query()->where('business_campaign_id', $funded->campaignId)->sole();
+    // A synthetic source pays a raise kept elsewhere, so its payout has no campaign row to key its price to.
+    $orphan = fn (array $changes): bool => DB::table('disbursements')->insert([...collect($disbursement->getAttributes())->except(['id'])->all(),
+        'id' => strtolower((string) Str::ulid()), 'business_campaign_id' => strtolower((string) Str::ulid()),
+        'exposure_reservation_id' => strtolower((string) Str::ulid()), ...$changes]);
+    expect($disbursement->amount)->toBe('10800000');
+    foreach ([['unit_price' => 1500], ['unit_price' => 500], ['unit_price' => 200000], ['unit_price' => 1000, 'amount' => '20001000']] as $changes) {
+        expect(fn () => DB::transaction(fn () => $orphan($changes)))->toThrow(QueryException::class, 'disbursement_facts');
+    }
+    $migration = require database_path('migrations/2026_12_24_090000_keep_each_raise_unit_price.php');
+    expect(DB::transaction(fn () => $orphan(['unit_price' => 10000])))->toBeTrue()
+        ->and(fn () => $migration->down())->toThrow(QueryException::class, 'rollback is refused')
+        ->and(DB::scalar("SELECT count(*) FROM information_schema.columns WHERE table_name = 'disbursements' AND column_name = 'unit_price'"))->toBe(1);
 });
