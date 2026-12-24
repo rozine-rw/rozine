@@ -88,7 +88,7 @@ final class BusinessScoreView
         }
         $counted = array_column($quoted, 'principal', 'id');
         $since = BigInteger::sum(0, ...array_column(array_filter($current, fn (array $commitment): bool => ! array_key_exists($commitment['id'], $counted)), 'principal'));
-        $headroom = BigInteger::max(0, $approved->minus($since))->quotient(LoanCapacity::ISSUANCE_UNIT)->multipliedBy(LoanCapacity::ISSUANCE_UNIT);
+        $headroom = BigInteger::max(0, $approved->minus($since))->quotient($this->capacity->unit())->multipliedBy($this->capacity->unit());
 
         return ['cash_per_month' => ExactFinancialValue::money(ExactFinancialValue::halfUp($cfads)),
             'target_cover' => (string) BigRational::of($this->capacity->targetCoverage())->toScale(2), 'term_months' => $termMonths, 'rate_percent' => $pricing['percent'],

@@ -165,7 +165,7 @@ test('an institution is held to the institution cap and an individual to the ind
 });
 
 test('checkout offers an individual 10% and an institution 25% of a raise, less what each already holds', function (): void {
-    $deal = ['lifecycle' => 'live', 'units' => ['available' => '2000', 'total' => '2160']];
+    $deal = ['lifecycle' => 'live', 'units' => ['available' => '2000', 'total' => '2160'], 'unit_price' => ['currency' => 'RWF', 'amount' => '5000']];
 
     expect(GetInvestorCheckout::capacity($deal, '0', true, 10))->toMatchArray(['max_units' => '216', 'binding' => 'raise_cap'])
         ->and(GetInvestorCheckout::capacity($deal, '16', true, 10)['max_units'])->toBe('200')
@@ -228,7 +228,7 @@ test('every number the engine enforces is a founder-approved setting, listed wit
         ->assertInertia(fn (Assert $page) => $page
             ->where('policy_changes.settings', fn (Collection $settings): bool => $settings->pluck('key')->all() === array_keys(PolicyChange::SETTINGS))
             ->where('policy_changes.settings', fn (Collection $settings): bool => $settings->firstWhere('key', 'target_dscr')['unit'] === 'ratio'
-                && $settings->firstWhere('key', 'target_dscr')['value'] === 150 && $settings->firstWhere('key', 'min_principal')['step'] === 5000
+                && $settings->firstWhere('key', 'target_dscr')['value'] === 150 && $settings->firstWhere('key', 'min_principal')['step'] === 1000
                 && $settings->firstWhere('key', 'complaint_resolve')['tab'] === 'penalties' && $settings->firstWhere('key', 'complaint_resolve')['impact'] === 0
                 && $settings->firstWhere('key', 'cpa_weekly_limit')['impact'] === 0 && $settings->firstWhere('key', 'withdrawal_max')['impact'] === null)
             ->where('rules', fn (Collection $rules): bool => $rules->firstWhere('key', 'target_dscr')['value'] === '1.50×'
@@ -247,7 +247,7 @@ test('once both founders approve, the engine runs on the new value, and the Poli
     $underwriting = app(ApplicationUnderwriting::class);
     expect($underwriting->policy())->toBe(['target_coverage' => '175/100', 'min_principal' => 5000000, 'max_principal' => 100000000, 'revenue_cap_percent' => 30,
         'first_issue_months' => 36, 'repeat_issue_months' => 12, 'rate_strong_bps' => 1100, 'rate_stable_bps' => 1150, 'rate_distressed_bps' => 1250,
-        'rate_month_step_bps' => 50, 'min_term_months' => 3, 'max_term_months' => 6, 'min_revenue' => 30000000, 'min_rating' => 0])
+        'rate_month_step_bps' => 50, 'min_term_months' => 3, 'max_term_months' => 6, 'min_revenue' => 30000000, 'min_rating' => 0, 'unit_price' => 5000])
         ->and(app(LoanCapacity::class)->minimumPrincipal())->toBe(5000000)
         ->and(app(AccreditationProfile::class)->empty()['max_jobs_per_week'])->toBe(6)
         ->and(app(InvestorVerificationCase::class)->save(app(InvestorVerificationCase::class)->empty(), 'draft', 'personal',

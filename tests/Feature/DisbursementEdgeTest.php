@@ -226,6 +226,12 @@ it('keeps the funding port invariants and its synthetic source exclusive and tra
         ->toThrow(DisbursementViolation::class, 'FUNDED_CAMPAIGN_INVALID')
         ->and(fn () => new FundedCampaign('c', 'b', 'B', 'T', 'e', '15000', 'now', 12, [$commitment('a'), $commitment('b')]))
         ->toThrow(DisbursementViolation::class, 'FUNDED_CAMPAIGN_INVALID')
+        // Every commitment of one raise was bought at its one unit price.
+        ->and(fn () => new FundedCampaign('c', 'b', 'B', 'T', 'e', '15000', 'now', 12,
+            [$commitment('a'), new FundedCommitment('b', 'p', 'o', 1, [['first' => 2, 'last' => 2]], [], [], '10000', 10000)]))
+        ->toThrow(DisbursementViolation::class, 'FUNDED_CAMPAIGN_INVALID')
+        ->and((new FundedCampaign('c', 'b', 'B', 'T', 'e', '20000', 'now', 12,
+            [new FundedCommitment('a', 'p', 'o', 2, [['first' => 1, 'last' => 2]], [], [], '20000', 10000)]))->unitPrice())->toBe(10000)
         ->and(fn () => RecheckResult::failed(['weather'], 'v1'))->toThrow(DisbursementViolation::class, 'RECHECK_CAUSE_INVALID')
         ->and(fn () => RecheckResult::unavailable([], 'v1'))->toThrow(DisbursementViolation::class, 'RECHECK_CAUSE_INVALID');
 

@@ -438,6 +438,7 @@ it('declares restricting foreign keys to the retained commitment, funding member
             'primary_holding_confirmation' => 'FOREIGN KEY (confirmation_version_id, primary_reservation_id) REFERENCES primary_reservation_versions(id, primary_reservation_id) ON DELETE RESTRICT',
             'primary_holding_funding_member' => 'FOREIGN KEY (commitment_id) REFERENCES primary_funding_commitments(commitment_id) ON DELETE RESTRICT',
             'primary_holding_reservation' => 'FOREIGN KEY (primary_reservation_id) REFERENCES primary_reservations(id) ON DELETE RESTRICT',
+            'primary_holding_unit_price' => 'FOREIGN KEY (business_campaign_id, unit_price) REFERENCES business_campaigns(id, unit_price) ON DELETE RESTRICT',
             'primary_holdings_disbursement_closing_id_foreign' => 'FOREIGN KEY (disbursement_closing_id) REFERENCES disbursement_closings(id) ON DELETE RESTRICT',
         ]);
     DB::statement('ALTER TABLE primary_holdings DISABLE TRIGGER primary_holdings_protected');
@@ -464,11 +465,15 @@ it('rolls the binding back to the proposed table exactly and refuses either dire
     $binding = require database_path('migrations/2026_09_30_084737_bind_primary_holdings_to_retained_commitments.php');
     // 114217 sits on top of the binding; it has its own round trip in PrimaryHoldingIssueEvidenceTest.
     (require database_path('migrations/2026_09_30_114217_require_issue_evidence_for_primary_holdings.php'))->down();
+    // Each raise's own unit price rewrites the Holding facts last, so it comes off before the binding and goes back on after it.
+    $unitPrices = require database_path('migrations/2026_12_24_090000_keep_each_raise_unit_price.php');
     $proposed = require database_path('migrations/2026_09_29_100100_create_primary_holdings_table.php');
     $shape = fn (): array => [DB::scalar("SELECT pg_get_functiondef('protect_primary_holding()'::regprocedure)"),
         DB::select("SELECT conname, pg_get_constraintdef(oid) AS definition FROM pg_constraint WHERE conrelid = 'primary_holdings'::regclass ORDER BY conname"),
         DB::select("SELECT column_name, data_type, is_nullable FROM information_schema.columns WHERE table_name = 'primary_holdings' ORDER BY ordinal_position"),
         DB::select("SELECT tgname, pg_get_triggerdef(oid) AS definition FROM pg_trigger WHERE tgrelid = 'primary_holdings'::regclass AND NOT tgisinternal ORDER BY tgname")];
+    $priced = $shape();
+    $unitPrices->down();
     $bound = $shape();
     $binding->down();
     $restored = $shape();
@@ -476,6 +481,8 @@ it('rolls the binding back to the proposed table exactly and refuses either dire
     $proposed->up();
     expect($shape())->toEqual($restored)->and($restored)->not->toEqual($bound)
         ->and($restored[0])->not->toContain('primary_commitments')->and($bound[0])->toContain('primary_funding_commitments');
+    // The Holdings below are bought at a raise's own unit price.
+    $unitPrices->up();
 
     // A Holding written against the unbound proposal carries no source pins, so the binding refuses to install over it.
     ['campaign' => $campaign, 'commitments' => [$first]] = PrimaryHoldingFixture::committed();
@@ -497,10 +504,13 @@ it('rolls the binding back to the proposed table exactly and refuses either dire
         DB::beginTransaction();
     });
     $binding->up();
-    expect($shape())->toEqual($bound);
+    // The binding writes its Holding facts at RWF 5,000; each raise's own unit price writes them again.
+    $unitPrices->down();
+    $unitPrices->up();
+    expect($shape())->toEqual($priced);
     PrimaryHoldingFixture::insert($first->id, $closing);
     expect(fn () => $binding->down())->toThrow(QueryException::class, 'ERROR:  Issued Holdings require a forward migration; rollback is refused')
-        ->and($shape())->toEqual($bound);
+        ->and($shape())->toEqual($priced);
 });
 
 /**

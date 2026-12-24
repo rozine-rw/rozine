@@ -8,7 +8,6 @@ use App\Application\Business\Contracts\InvestorDealCatalogue;
 use App\Application\Primary\Contracts\CartCheckouts;
 use App\Application\Primary\Contracts\InvestorCart;
 use App\Application\Primary\Contracts\InvestorCheckoutFacts;
-use App\Domain\Primary\UnitRights;
 use Brick\Math\BigInteger;
 use RuntimeException;
 
@@ -74,7 +73,7 @@ final readonly class GetInvestorCart
         $facts = $filled ? null : $this->facts->forInvestor($userId, $campaignId);
         $capacity = $facts === null ? ['max_units' => '0', 'binding' => 'availability']
             : GetInvestorCheckout::capacity($deal, $facts['campaign_units'], $eligible, $facts['cap_percent']);
-        $return = (string) GetInvestorCheckout::flatReturn($card, BigInteger::of(UnitRights::UNIT_PRINCIPAL));
+        $return = (string) GetInvestorCheckout::flatReturn($card, BigInteger::of(GetInvestorCheckout::unitPrice($card)));
 
         return ['campaign_id' => $campaignId, 'deal' => self::card($card), 'units' => (string) $units,
             'max_units' => $capacity['max_units'], 'binding' => $capacity['binding'], 'filled' => $filled,

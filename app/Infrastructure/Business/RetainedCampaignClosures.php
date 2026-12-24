@@ -86,7 +86,7 @@ final class RetainedCampaignClosures implements CampaignClosureEvidence
                 $evidence = $this->closings->find($closure->id);
                 $commitments = array_map(fn (array $purchase): array => (new FundedCommitment($purchase['commitment_id'], $purchase['party_id'],
                     $purchase['cash']['origin_operation_id'], (int) $purchase['units'], $purchase['ordinals'], $purchase['rights'],
-                    $purchase['terms'], $purchase['principal']))->toArray(), $facts['commitments']);
+                    $purchase['terms'], $purchase['principal'], (int) $campaign->unit_price))->toArray(), $facts['commitments']);
                 usort($commitments, fn (array $left, array $right): int => strcmp($left['id'], $right['id']));
                 if ([$evidence->kind, $evidence->campaignId, $evidence->businessId, $evidence->exposureReservationId, $evidence->amount,
                     $evidence->currency, $evidence->commitmentCount, $evidence->commitmentsDigest, $payload['funding_id'] ?? null]

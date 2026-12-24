@@ -19,7 +19,7 @@ use DateTimeImmutable;
  * locks with no external effects and returns the quote's lines, totals and band; the store gives
  * the quote its id, times and digests and keeps it.
  *
- * @phpstan-type CartCampaign array{publication_sha256: string, rate_pct: string, term_months: int, policy_version: string}
+ * @phpstan-type CartCampaign array{publication_sha256: string, unit_price: string, rate_pct: string, term_months: int, policy_version: string}
  * @phpstan-type QuotedCart array{id: string, revision: int, sha256: string, lines: list<array{id: string, campaign_id: string, units: int}>}
  * @phpstan-type QuoteBody array{lines: list<array<string, mixed>>, principal: array{currency: string, amount: string},
  *     earnings_fee: array{currency: string, amount: string}, net_return: array{currency: string, amount: string}, fee_band: array<string, mixed>}

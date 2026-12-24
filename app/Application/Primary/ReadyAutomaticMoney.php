@@ -66,7 +66,8 @@ final readonly class ReadyAutomaticMoney
         $facts = $this->facts->forInvestor($investor['user_id'], (string) $deal['campaign_id']);
         $cap = (int) GetInvestorCheckout::capacity($deal, $facts['campaign_units'], true, $facts['cap_percent'])['max_units'];
 
-        return $this->limit($investor, $cap, (string) $deal['industry'], (string) $deal['rating']['band'], $businessId, $wallet, $exposure, $bands);
+        return $this->limit($investor, $cap, (string) $deal['industry'], (string) $deal['rating']['band'], $businessId, $wallet, $exposure, $bands,
+            (int) GetInvestorCheckout::unitPrice($deal));
     }
 
     /**
@@ -92,9 +93,10 @@ final readonly class ReadyAutomaticMoney
             foreach ($investors as $partyId => $investor) {
                 $limits[$partyId] = $this->raiseLimit($investor, $open['deal'], $businessId, $wallets[$partyId] ?? 0, $exposure[$partyId] ?? [], $bands);
             }
-            foreach (AutomaticAllocation::allocate($open['room'], $places, $limits) as $partyId => $units) {
+            $unitPrice = (int) GetInvestorCheckout::unitPrice($open['deal']);
+            foreach (AutomaticAllocation::allocate($open['room'], $places, $limits, AutomaticAllocation::pieces($unitPrice)) as $partyId => $units) {
                 $exposure[$partyId] = [...$exposure[$partyId] ?? [], ['campaign_id' => $campaignId, 'business_id' => $businessId,
-                    'principal' => $units * AutomaticAllocation::UNIT]];
+                    'principal' => $units * $unitPrice]];
             }
         }
     }
@@ -158,15 +160,17 @@ final readonly class ReadyAutomaticMoney
      * @param  Investor  $investor
      * @param  list<Exposure>  $exposure
      * @param  array<string, string>  $bands  rating bands already read, by raise
+     * @param  int  $unitPrice  the raise's unit price, in RWF
      */
-    public function limit(array $investor, int $capUnits, string $industry, string $band, string $businessId, int $wallet, array $exposure, array &$bands): int
+    public function limit(array $investor, int $capUnits, string $industry, string $band, string $businessId, int $wallet, array $exposure, array &$bands,
+        int $unitPrice = AutomaticAllocation::UNIT): int
     {
         $settings = $investor['settings'];
         if (in_array($industry, $settings['excluded_sectors'], true)) {
             return 0;
         }
         $inBusiness = array_sum(array_map(fn (array $held): int => $held['business_id'] === $businessId ? $held['principal'] : 0, $exposure));
-        $limit = min($capUnits, AutomaticAllocation::perBusinessUnits($settings['monthly_budget'], $wallet, $inBusiness));
+        $limit = min($capUnits, AutomaticAllocation::perBusinessUnits($settings['monthly_budget'], $wallet, $inBusiness, $unitPrice));
         if ($limit === 0 || ! InvestingStyle::limits($band)) {
             return $limit;
         }
@@ -179,7 +183,7 @@ final readonly class ReadyAutomaticMoney
         }
         $businesses = count(array_unique(array_column($exposure, 'business_id')));
 
-        return min($limit, AutomaticAllocation::styleUnits(InvestingStyle::from($settings['style']), $outstanding, $distressed, $businesses));
+        return min($limit, AutomaticAllocation::styleUnits(InvestingStyle::from($settings['style']), $outstanding, $distressed, $businesses, $unitPrice));
     }
 
     private function walletActive(int $userId): bool

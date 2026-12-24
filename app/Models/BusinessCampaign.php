@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property CarbonImmutable $live_at
  * @property CarbonImmutable $expires_at
  * @property string $principal
+ * @property string $unit_price the price of one unit of its raise, in RWF (24 Dec 2026)
  * @property string $business_application_release_id
  * @property string $business_id
  * @property string $business_application_id
@@ -40,7 +41,7 @@ class BusinessCampaign extends Model
     {
         return [
             'payload' => 'encrypted:array',
-            'principal' => 'string', 'live_at' => 'immutable_datetime', 'expires_at' => 'immutable_datetime',
+            'principal' => 'string', 'unit_price' => 'string', 'live_at' => 'immutable_datetime', 'expires_at' => 'immutable_datetime',
         ];
     }
 }

@@ -8,7 +8,7 @@ namespace App\Application\Operations\Contracts;
  * The raises and records the market balance is read from, and its daily figures (BRS v4.1 ADM-R10).
  * Grants nothing: the caller has checked who reads.
  *
- * @phpstan-type ApprovedRaise array{business_id: string, units: int, band: string, term_months: int, industry: string, kind: 'scheduled'|'released'}
+ * @phpstan-type ApprovedRaise array{business_id: string, units: int, unit_price: int, band: string, term_months: int, industry: string, kind: 'scheduled'|'released'}
  * @phpstan-type Day array{day: string, figures: array<string, mixed>}
  */
 interface MarketBalanceStore

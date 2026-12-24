@@ -24,6 +24,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $disbursement_closing_id
  * @property int $units
  * @property string $principal
+ * @property string $unit_price the price of one unit of its raise, in RWF (24 Dec 2026)
  * @property list<array{first: int, last: int}> $ordinals
  * @property array<string, mixed> $rights
  * @property array<string, mixed> $terms
@@ -50,6 +51,6 @@ class PrimaryHolding extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['principal' => 'string', 'ordinals' => 'array', 'rights' => 'array', 'terms' => 'array', 'schedule' => 'array', 'issued_at' => 'immutable_datetime', 'disbursement_effective_at' => 'immutable_datetime', 'effective_date' => 'immutable_date', 'payload' => 'encrypted:array'];
+        return ['principal' => 'string', 'unit_price' => 'string', 'ordinals' => 'array', 'rights' => 'array', 'terms' => 'array', 'schedule' => 'array', 'issued_at' => 'immutable_datetime', 'disbursement_effective_at' => 'immutable_datetime', 'effective_date' => 'immutable_date', 'payload' => 'encrypted:array'];
     }
 }

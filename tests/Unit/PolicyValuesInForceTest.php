@@ -12,9 +12,12 @@ use App\Domain\Underwriting\LoanCapacity;
 use App\Domain\Underwriting\UnderwritingObservationWindow;
 use App\Domain\Wallet\WalletMoney;
 use App\Domain\Wallet\WithdrawalTerms;
+use Brick\Math\BigRational;
 
 it('refuses a value off its step or one that would pass its pair, whichever of the two changes', function (): void {
-    expect(PolicyChange::problems('min_principal', '3,002,000', 3000000))->toBe(['value' => ['Enter a whole multiple of 5,000.']])
+    expect(PolicyChange::problems('min_principal', '3,002,500', 3000000))->toBe(['value' => ['Enter a whole multiple of 1,000.']])
+        ->and(PolicyChange::problems('min_principal', '3,002,000', 3000000))
+        ->toBe(['value' => ['The smallest and largest note must be whole units: multiples of the unit price, RWF 5,000.']])
         ->and(PolicyChange::problems('min_principal', '100000000', 3000000))->toBe(['value' => ['The smallest note must stay below the largest note.']])
         ->and(PolicyChange::problems('max_principal', '2000000', 100000000))->toBe(['value' => ['The smallest note must stay below the largest note.']])
         ->and(PolicyChange::problems('max_principal', '2000000', 100000000, ['min_principal' => 1000000]))->toBe([])
@@ -34,6 +37,35 @@ it('refuses a value off its step or one that would pass its pair, whichever of t
         ->toBe(['value' => ['Every rate on every term must stay from 5% to 30%: the shortest note at the lowest rate, the longest at the highest.']])
         ->and(PolicyChange::problems('rate_month_step', '100', 50, ['min_term' => 1, 'rate_strong' => 600]))
         ->toBe(['value' => ['Every rate on every term must stay from 5% to 30%: the shortest note at the lowest rate, the longest at the highest.']]);
+});
+
+it('keeps the unit price a whole number of thousands that both note bounds are whole units of, and a note within 20,000 units', function (): void {
+    expect(PolicyChange::SETTINGS['unit_price'])->toMatchArray(['tab' => 'underwriting', 'unit' => 'rwf', 'min' => 1000, 'max' => 100000, 'default' => 5000])
+        ->and(PolicyChange::problems('unit_price', '10,000', 5000))->toBe([])
+        ->and(PolicyChange::problems('unit_price', '2,500', 5000))->toBe(['value' => ['Enter a whole multiple of 1,000.']])
+        ->and(PolicyChange::problems('unit_price', '999', 5000))->toBe(['value' => ['Enter a whole number from 1,000 to 100,000.']])
+        ->and(PolicyChange::problems('unit_price', '7,000', 5000))
+        ->toBe(['value' => ['The smallest and largest note must be whole units: multiples of the unit price, RWF 7,000.']])
+        ->and(PolicyChange::problems('unit_price', '1,000', 5000))
+        ->toBe(['value' => ['A note holds at most 20,000 units, so at a unit price of RWF 1,000 the largest note is RWF 20,000,000.']])
+        ->and(PolicyChange::problems('unit_price', '1,000', 5000, ['max_principal' => 20000000]))->toBe([])
+        // A smaller largest note is refused once it would no longer be whole units of the price in force, and so is one past 20,000 of them.
+        ->and(PolicyChange::problems('max_principal', '50,005,000', 100000000, ['unit_price' => 10000]))
+        ->toBe(['value' => ['The smallest and largest note must be whole units: multiples of the unit price, RWF 10,000.']])
+        ->and(PolicyChange::problems('max_principal', '30,000,000', 20000000, ['unit_price' => 1000]))
+        ->toBe(['value' => ['A note holds at most 20,000 units, so at a unit price of RWF 1,000 the largest note is RWF 20,000,000.']]);
+});
+
+it('sizes offers in whole units of the unit price it is given, RWF 5,000 by default', function (): void {
+    $rate = BigRational::of('121/1000');
+    $cfads = BigRational::of(30000000);
+    $room = BigRational::of(100000000);
+
+    expect((new LoanCapacity)->unit())->toBe(5000)
+        ->and((new LoanCapacity(unit: 10000))->evaluate('12345678', 6, $rate, $cfads, $room)['offer'])
+        ->toMatchArray(['principal' => ['currency' => 'RWF', 'amount' => '12340000'], 'units' => '1234'])
+        ->and((new LoanCapacity)->evaluate('12345678', 6, $rate, $cfads, $room)['offer'])
+        ->toMatchArray(['principal' => ['currency' => 'RWF', 'amount' => '12345000'], 'units' => '2469']);
 });
 
 it('runs the engine on the values passed in, the BRS values by default', function (): void {

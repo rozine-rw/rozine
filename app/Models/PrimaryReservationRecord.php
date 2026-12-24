@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $origin_operation_id
  * @property string $publication_sha256
  * @property string $principal
+ * @property string $unit_price the price of one unit of its raise, in RWF (24 Dec 2026)
  * @property string $ordinal_ranges
  * @property int $units
  * @property CarbonImmutable $expires_at
@@ -43,6 +44,6 @@ class PrimaryReservationRecord extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['principal' => 'string', 'units' => 'integer', 'expires_at' => 'immutable_datetime', 'payload' => 'encrypted:array', 'created_at' => 'immutable_datetime'];
+        return ['principal' => 'string', 'unit_price' => 'string', 'units' => 'integer', 'expires_at' => 'immutable_datetime', 'payload' => 'encrypted:array', 'created_at' => 'immutable_datetime'];
     }
 }

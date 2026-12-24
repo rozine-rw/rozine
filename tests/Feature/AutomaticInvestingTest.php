@@ -367,10 +367,10 @@ it('puts about 5% on standby when a raise reaches 100%, once, notified and shown
         ->and(PartyNotice::query()->where('party_id', $this->party)->where('kind', 'primary.automatic_standby')->sole()->facts)
         ->toMatchArray(['units' => (string) $standby->units, 'amount' => (string) ($standby->units * 5000), 'campaign_id' => $this->campaign->id]);
 
-    // Placed once per raise, and its units are held out of the queue for other raises.
+    // Placed once per raise, and its units are held out of the queue for other raises, in RWF 1,000 queue pieces.
     expect(app(RunAutomaticInvesting::class)->handle()['standby'])->toBe(0)
         ->and(DB::table('automatic_standby')->count())->toBe(1)
-        ->and($queued())->toBe($before - (int) $standby->units);
+        ->and($queued())->toBe($before - intdiv((int) $standby->units * 5000, AutomaticAllocation::QUEUE_UNIT));
     automaticCommand($this, 'primary:auto-invest')->expectsOutputToContain('; 0 units on standby.')->assertSuccessful();
 
     $this->actingAs($this->user)->get(route('investor.profile', ['section' => 'automation']))->assertInertia(fn (Assert $page): Assert => $page

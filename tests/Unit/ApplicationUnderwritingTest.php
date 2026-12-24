@@ -128,7 +128,7 @@ it('keeps the policy values a quote was sized under, and sizes again under them 
     expect($result['policy'])->toBe(['target_coverage' => LoanCapacity::TARGET_COVERAGE, 'min_principal' => LoanCapacity::MINIMUM_PRINCIPAL,
         'max_principal' => LoanCapacity::MAXIMUM_PRINCIPAL, 'revenue_cap_percent' => 35, 'first_issue_months' => 36, 'repeat_issue_months' => 12,
         'rate_strong_bps' => 1100, 'rate_stable_bps' => 1150, 'rate_distressed_bps' => 1250, 'rate_month_step_bps' => 50,
-        'min_term_months' => 3, 'max_term_months' => 6, 'min_revenue' => 0, 'min_rating' => 0])
+        'min_term_months' => 3, 'max_term_months' => 6, 'min_revenue' => 0, 'min_rating' => 0, 'unit_price' => LoanCapacity::ISSUANCE_UNIT])
         // A quote made before the values were kept was sized under the BRS values, which `under([])` restores.
         ->and(ApplicationUnderwriting::under([])->evaluate($inputs))->toBe($result)
         ->and(ApplicationUnderwriting::under($result['policy'])->evaluate($inputs))->toBe($result)

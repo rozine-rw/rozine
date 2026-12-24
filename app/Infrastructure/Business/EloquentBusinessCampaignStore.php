@@ -194,11 +194,29 @@ final class EloquentBusinessCampaignStore implements BusinessCampaignStore, Sche
             'title' => $application->draft['title'], 'quote' => $input['quote'], 'public_evidence' => $input['public_evidence']];
         $campaign->forceFill(['business_id' => $application->business_id, 'business_application_id' => $application->id,
             'business_application_release_id' => $release->id, 'exposure_reservation_id' => $input['reservation_id'], 'actor_user_id' => $userId,
-            'principal' => $input['principal'], 'live_at' => $live, 'expires_at' => $expires,
+            'principal' => $input['principal'], 'unit_price' => self::unitPrice($input), 'live_at' => $live, 'expires_at' => $expires,
             'payload' => $payload, 'sha256' => $this->hash($payload)])->save();
 
         return new OperationResult('LISTING_PUBLISHED', ['application_id' => $application->id, 'business_id' => $application->business_id,
             'campaign_id' => $campaign->id, 'receipt' => $this->receipt($campaign->id, $payload, 'LISTING_PUBLISHED')], $application->revision);
+    }
+
+    /**
+     * The unit price the raise is sold at: the one its quote was sized under and disclosed (24 Dec 2026),
+     * which its exposure records too, so the campaign's key to it refuses any other.
+     *
+     * @param  array<string, mixed>  $input
+     */
+    private static function unitPrice(array $input): string
+    {
+        $quote = is_array($input['quote'] ?? null) ? $input['quote'] : [];
+        $price = is_array($quote['unit_price'] ?? null) ? ($quote['unit_price']['amount'] ?? null) : null;
+
+        if (! is_string($price) || preg_match('/^[1-9][0-9]{3,5}$/D', $price) !== 1) {
+            throw new RuntimeException('APPLICATION_QUOTE_INTEGRITY_FAILED');
+        }
+
+        return $price;
     }
 
     /**

@@ -46,7 +46,7 @@ test('Policies lists the rules the domain enforces under the design tabs, and ot
     $values = array_column($rules, 'value', 'key');
 
     expect($values)->toMatchArray([
-        'target_dscr' => '1.50×', 'min_rate' => '11.0%', 'max_rate' => '14.0%', 'note_unit_price' => 'RWF 5,000', 'min_principal' => 'RWF 3,000,000',
+        'target_dscr' => '1.50×', 'min_rate' => '11.0%', 'max_rate' => '14.0%', 'unit_price' => 'RWF 5,000', 'min_principal' => 'RWF 3,000,000',
         'max_principal' => 'RWF 100,000,000', 'min_term' => '3', 'max_term' => '6', 'first_issue_months' => '36', 'repeat_issue_months' => '12',
         'minimum_age' => '18', 'complaint_resolve' => '48 h', 'withdrawal_max' => 'RWF 2,000,000', 'bank_signatories' => '1'])
         ->and($values)->not->toHaveKeys(['rate_band', 'tenors'])

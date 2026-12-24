@@ -13,6 +13,7 @@ use App\Domain\Disbursement\DisbursementViolation;
  */
 final readonly class FundedCommitment
 {
+    /** INV-R01's unit price, which raises quoted before 24 Dec 2026 keep. A commitment's `unitPrice` is its raise's, in RWF: its principal is exactly its units at that price. */
     public const int UNIT = 5000;
 
     /**
@@ -29,6 +30,7 @@ final readonly class FundedCommitment
         public array $rights,
         public array $terms,
         public string $principal,
+        public int $unitPrice = self::UNIT,
     ) {
         $covered = 0;
         foreach ($ordinals as $range) {
@@ -37,7 +39,7 @@ final readonly class FundedCommitment
             }
             $covered += $range['last'] - $range['first'] + 1;
         }
-        if ($units < 1 || $covered !== $units || preg_match('/^[1-9][0-9]{0,11}$/D', $principal) !== 1 || $principal !== (string) ($units * self::UNIT)) {
+        if ($units < 1 || $covered !== $units || preg_match('/^[1-9][0-9]{0,11}$/D', $principal) !== 1 || $principal !== (string) ($units * $unitPrice)) {
             throw new DisbursementViolation('FUNDED_COMMITMENT_INVALID');
         }
     }

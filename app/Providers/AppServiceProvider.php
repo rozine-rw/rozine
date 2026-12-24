@@ -527,7 +527,8 @@ class AppServiceProvider extends ServiceProvider
         // The engine rules the founders may change on the Policies page (14 Dec 2026), built with the values in force.
         $this->app->bind(LoanCapacity::class, fn ($app): LoanCapacity => new LoanCapacity(
             LoanCapacity::coverage($app->make(PolicySettings::class)->value('target_dscr')),
-            $app->make(PolicySettings::class)->value('min_principal'), $app->make(PolicySettings::class)->value('max_principal')));
+            $app->make(PolicySettings::class)->value('min_principal'), $app->make(PolicySettings::class)->value('max_principal'),
+            $app->make(PolicySettings::class)->value('unit_price')));
         $this->app->bind(CashFlowEvidence::class, fn ($app): CashFlowEvidence => new CashFlowEvidence(new AcceptedExposure,
             $app->make(PolicySettings::class)->value('revenue_cap'), $app->make(PolicySettings::class)->value('max_principal'),
             $app->make(PolicySettings::class)->value('first_issue_months'), $app->make(PolicySettings::class)->value('repeat_issue_months')));

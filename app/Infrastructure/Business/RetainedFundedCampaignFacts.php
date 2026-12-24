@@ -56,14 +56,14 @@ final class RetainedFundedCampaignFacts
         if ($actualIds !== $expectedIds) {
             throw new RuntimeException('PRIMARY_FUNDING_INTEGRITY_FAILED');
         }
-        $commitments = array_map(function (array $purchase) use ($campaignId, $termMonths, $facts): FundedCommitment {
+        $commitments = array_map(function (array $purchase) use ($campaign, $campaignId, $termMonths, $facts): FundedCommitment {
             if (($purchase['terms']['term_months'] ?? null) !== $termMonths) {
                 throw new RuntimeException('PRIMARY_FUNDING_INTEGRITY_FAILED');
             }
             $this->requireAcknowledgedPurchase($campaignId, $purchase, $facts[$purchase['commitment_id']]);
 
             return new FundedCommitment($purchase['commitment_id'], $purchase['party_id'], $purchase['cash']['origin_operation_id'],
-                (int) $purchase['units'], $purchase['ordinals'], $purchase['rights'], $purchase['terms'], $purchase['principal']);
+                (int) $purchase['units'], $purchase['ordinals'], $purchase['rights'], $purchase['terms'], $purchase['principal'], (int) $campaign->unit_price);
         }, $funding['commitments']);
         usort($commitments, fn (FundedCommitment $left, FundedCommitment $right): int => strcmp($left->id, $right->id));
         $business = BusinessProfile::query()->whereKey($funding['business_id'])->sole();
