@@ -8278,6 +8278,8 @@ const en = {
         'Typing your name confirms you are signing yourself. Your verified account, not this name, is what signs.',
     'business.apply.review.waiting':
         'Waiting for {names} to sign. The application is submitted once every required signature is in.',
+    'business.apply.review.signed':
+        'Every required signature is in, so your application is submitted.',
     'business.apply.review.cannot_sign':
         "Only a signatory on the company's verified mandate can sign this application.",
     'business.apply.review.agreement_unavailable':

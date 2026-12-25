@@ -693,15 +693,23 @@ export function StepReview({
                 >
                     <span className="flex size-[34px] shrink-0 items-center justify-center rounded-xl bg-rz-accent-soft text-base">
                         <Icon
-                            name={pending.length > 0 ? 'hourglass' : 'lock'}
+                            name={
+                                acceptance.signatures_complete
+                                    ? 'check-badge'
+                                    : pending.length > 0
+                                      ? 'hourglass'
+                                      : 'lock'
+                            }
                         />
                     </span>
                     <p className="flex-1 text-xs leading-[1.55] text-rz-secondary">
-                        {pending.length > 0
-                            ? t('business.apply.review.waiting', {
-                                  names: pending.join(', '),
-                              })
-                            : t('business.apply.review.cannot_sign')}
+                        {acceptance.signatures_complete
+                            ? t('business.apply.review.signed')
+                            : pending.length > 0
+                              ? t('business.apply.review.waiting', {
+                                    names: pending.join(', '),
+                                })
+                              : t('business.apply.review.cannot_sign')}
                     </p>
                 </div>
             )}
