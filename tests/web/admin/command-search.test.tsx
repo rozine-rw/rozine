@@ -421,6 +421,66 @@ describe('console search', () => {
         expect(options()).toEqual(['KezaUsers']);
     });
 
+    it('offers nothing drawn from the last answer until the new one comes', async () => {
+        let answer: (value: unknown) => void = () => undefined;
+        const later = () => new Promise((resolve) => (answer = resolve));
+        await open('kivu', [answers(found([KIVU])), later]);
+        await type('umucyo controls');
+        expect(options()).toEqual([]);
+        fireEvent.keyDown(box(), { key: 'Enter' });
+        expect(inertia.visits).toEqual([]);
+        const umucyo = record({
+            kind: 'business',
+            id: 'b2',
+            title: 'Umucyo Ltd',
+        });
+        await act(async () => answer(found([umucyo])));
+        expect(options()[0]).toBe('ControlsBusinesses›Umucyo Ltd');
+
+        // A name put right for one search is not offered for the next.
+        inertia.queue = [answers(found([KIVU], 'kivu')), later];
+        await type('kivvu');
+        expect(options()).toEqual([
+            'Kivu Harvest LtdBusinesses·RDB 110294817 · Farming, Rubavu',
+        ]);
+        await type('umucyo');
+        expect(options()).toEqual([]);
+        expect(
+            screen.queryByText(/Showing results for/),
+        ).not.toBeInTheDocument();
+
+        // What still matches the new words stays while they are searched.
+        await act(async () => answer(found([umucyo])));
+        inertia.queue = [later];
+        await type('umucyo ltd');
+        expect(options()).toEqual(['Umucyo LtdBusinesses']);
+    });
+
+    it('keeps no amount, email or reference with a recent result', async () => {
+        await open('keza', [
+            answers(
+                found([
+                    record({
+                        kind: 'withdrawal',
+                        id: 'w1',
+                        title: 'Keza',
+                        reference: 'WDR-ABC123',
+                        detail: 'keza@example.test',
+                        amount: { currency: 'RWF', amount: '450000' },
+                        status: 'pending',
+                    }),
+                ]),
+            ),
+        ]);
+        expect(options()[0]).toContain('450,000');
+        fireEvent.keyDown(box(), { key: 'Enter' });
+        const kept = window.sessionStorage.getItem(
+            `rozine.console.recent.${page().viewer.id}`,
+        );
+        expect(kept).toContain('withdrawal:w1');
+        expect(kept).not.toMatch(/450|example\.test|WDR-ABC123|meta|Pending/u);
+    });
+
     it('offers only what the viewer’s menu links to', async () => {
         await open(
             '',

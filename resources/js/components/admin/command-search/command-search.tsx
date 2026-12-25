@@ -333,7 +333,8 @@ export function CommandSearch({
             : parts.length > 0
               ? rest.join(' ')
               : query.trim().slice(0, 120);
-    const { settings, result, loading, failed, retry } = useConsoleSearch(term);
+    const { settings, result, current, loading, failed, retry } =
+        useConsoleSearch(term);
 
     useEffect(() => {
         input.current?.focus({ preventScroll: true });
@@ -346,13 +347,16 @@ export function CommandSearch({
         const opened = new Set(recent.map((entry) => entry.id));
         const here = rank(index, words, opened);
         const found = recordEntries(result?.records ?? [], t);
-        const corrected = result?.corrected ?? null;
-        const businesses = found.filter((entry) => entry.kind === 'business');
+        // The last answer's correction and business tabs belong to the last words, so they wait too.
+        const corrected = current ? (result?.corrected ?? null) : null;
+        const businesses = current
+            ? found.filter((entry) => entry.kind === 'business')
+            : [];
         const records = indexEntries([
             // Until the new answer comes, the last one's records stay only where they still match.
-            ...(loading
-                ? found.map((entry) => ({ ...entry, base: undefined }))
-                : found),
+            ...(current
+                ? found
+                : found.map((entry) => ({ ...entry, base: undefined }))),
             ...partEntries(businesses.slice(0, PER_GROUP), parts, t),
         ]);
 

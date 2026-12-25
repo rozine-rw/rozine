@@ -15,8 +15,9 @@ type Answer = { term: string; result: ConsoleSearchResult | null };
  */
 export function useConsoleSearch(term: string): {
     settings: ConsoleSearchSettings | null;
-    /** The latest answer, which may be to an earlier term while `loading`. */
+    /** The latest answer, which is to an earlier term unless `current`. */
     result: ConsoleSearchResult | null;
+    current: boolean;
     loading: boolean;
     failed: boolean;
     retry: () => void;
@@ -81,6 +82,7 @@ export function useConsoleSearch(term: string): {
     return {
         settings: typeof values === 'string' ? null : values,
         result: term === '' ? null : answer.result,
+        current: !waiting,
         loading: waiting || values === 'loading',
         failed:
             values === 'failed' ||
