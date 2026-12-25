@@ -129,6 +129,7 @@ use App\Application\Operations\Contracts\Broadcasts;
 use App\Application\Operations\Contracts\CanonicalJson;
 use App\Application\Operations\Contracts\ChangeFeed;
 use App\Application\Operations\Contracts\CmaAlerts;
+use App\Application\Operations\Contracts\ConsoleRecords;
 use App\Application\Operations\Contracts\ExceptionActions;
 use App\Application\Operations\Contracts\HolderRegisterStore;
 use App\Application\Operations\Contracts\LedgerCorrections;
@@ -343,6 +344,7 @@ use App\Infrastructure\Operations\EloquentAccountHolds;
 use App\Infrastructure\Operations\EloquentActivityTrailStore;
 use App\Infrastructure\Operations\EloquentBroadcasts;
 use App\Infrastructure\Operations\EloquentCmaAlerts;
+use App\Infrastructure\Operations\EloquentConsoleRecords;
 use App\Infrastructure\Operations\EloquentExceptionActions;
 use App\Infrastructure\Operations\EloquentHolderRegisterStore;
 use App\Infrastructure\Operations\EloquentLedgerJournal;
@@ -626,6 +628,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(AuthoritativeClearingStatements::class, UnavailableClearingStatements::class);
         $this->app->bind(ReconciliationVariances::class, EloquentReconciliationVariances::class);
         $this->app->bind(ReconciliationVarianceAlerts::class, MailReconciliationVarianceAlerts::class);
+        $this->app->bind(ConsoleRecords::class, EloquentConsoleRecords::class);
         $this->app->bind(LedgerJournal::class, EloquentLedgerJournal::class);
         $this->app->bind(LedgerCorrections::class, EloquentLedgerCorrections::class);
         $this->app->bind(AccountHolds::class, EloquentAccountHolds::class);
@@ -771,6 +774,7 @@ class AppServiceProvider extends ServiceProvider
         $this->recognizeSignInDevices();
         Auth::provider('open-accounts', fn (Application $app, array $config): OpenAccountUserProvider => new OpenAccountUserProvider($app->make(Hasher::class), $config['model']));
         RateLimiter::for('changes', fn (Request $request): Limit => Limit::perMinute(30)->by('changes:'.$request->user()?->getAuthIdentifier()));
+        RateLimiter::for('console-search', fn (Request $request): Limit => Limit::perMinute(180)->by('console-search:'.$request->user()?->getAuthIdentifier()));
         RateLimiter::for('audit-step-up', fn (Request $request): array => [
             Limit::perMinute(5)->by('account:'.$request->user()?->getAuthIdentifier()),
             Limit::perMinute(20)->by('ip:'.$request->ip()),

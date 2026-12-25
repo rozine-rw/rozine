@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { useState } from 'react';
 import { AdminFrame } from '@/components/admin/admin-frame';
+import { automationName } from '@/components/admin/automation-name';
 import { BroadcastPanel } from '@/components/admin/broadcast-panel';
 import { formatTimestamp } from '@/components/admin/format';
 import type { DesignColumn } from '@/components/admin/section-designs';
@@ -45,20 +46,6 @@ const AUDIENCES: readonly MessageAudience[] = [
     'auditor',
     'everyone',
 ];
-
-/** Rules the design names differently from the notice the party reads (Admin.dc.html L4020–4050). */
-const DESIGN_RULE_NAMES: Partial<
-    Record<
-        string,
-        | 'admin.messaging.rule.funds_disbursed'
-        | 'admin.messaging.rule.verification_approved'
-        | 'admin.messaging.rule.raise_fully_funded'
-    >
-> = {
-    'business.disbursement_sent': 'admin.messaging.rule.funds_disbursed',
-    'verification.approved': 'admin.messaging.rule.verification_approved',
-    'business.raise_funded': 'admin.messaging.rule.raise_fully_funded',
-};
 
 const RULE_GRID =
     'grid grid-cols-[minmax(0,1.15fr)_minmax(0,1.25fr)_minmax(0,1.5fr)_56px] items-center gap-4';
@@ -320,6 +307,7 @@ function Automations({
                             {rules.map((rule) => (
                                 <div
                                     key={rule.kind}
+                                    data-find={`${audience}-${rule.kind}`}
                                     role="row"
                                     className={cn(
                                         RULE_GRID,
@@ -335,10 +323,7 @@ function Automations({
                                             className="size-[7px] shrink-0 rounded-full bg-[#1d9e75]"
                                         />
                                         <span className="truncate text-[13px] font-bold text-rz-ink">
-                                            {t(
-                                                DESIGN_RULE_NAMES[rule.kind] ??
-                                                    `investor.notices.${rule.kind}.title`,
-                                            )}
+                                            {t(automationName(rule.kind))}
                                         </span>
                                     </span>
                                     <span
@@ -463,6 +448,7 @@ function CatalogueTable({
                 {rows.map((row) => (
                     <div
                         key={row.key}
+                        data-find={row.key}
                         role="row"
                         className={cn(
                             'grid items-center gap-3 px-5 py-3',

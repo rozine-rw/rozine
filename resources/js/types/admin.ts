@@ -3801,3 +3801,55 @@ export type AdminMapPerksProps = AdminFrameShellProps & {
         costs: MapPerksCost[];
     };
 };
+
+/** A kind of record the console search finds (`staff-search-v1`). */
+export type ConsoleRecordKind =
+    | 'user'
+    | 'business'
+    | 'institution'
+    | 'auditor'
+    | 'staff'
+    | 'note'
+    | 'application'
+    | 'withdrawal'
+    | 'disbursement'
+    | 'complaint'
+    | 'data_request'
+    | 'audit'
+    | 'exception'
+    | 'ledger';
+
+export type ConsoleRecord = {
+    kind: ConsoleRecordKind;
+    id: string;
+    title: string;
+    reference: string | null;
+    status: string | null;
+    detail: string | null;
+    amount: Money | null;
+    link: RouteLink;
+};
+
+/** The records a console search found; `corrected` is the search with its mistyped names put right. */
+export type ConsoleSearchResult = {
+    contract_version: 'staff-search-v1';
+    query: string;
+    corrected: string | null;
+    records: ConsoleRecord[];
+};
+
+/** What the console's settings are set to now, each part only for a viewer whose page shows it. */
+export type ConsoleSearchSettings = {
+    contract_version: 'staff-search-settings-v1';
+    policies: PolicyRule[];
+    engines: EngineRow[];
+    ratings: EngineRow[];
+    pauses: {
+        key: Exclude<PlatformSwitchKey, 'business'>;
+        paused: boolean;
+    }[];
+    features: { key: PlatformFeatureKey; enabled: boolean }[];
+    legal: boolean;
+    automations: MessageAutomation[];
+    templates: MessageTemplate[];
+};

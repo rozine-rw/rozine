@@ -153,6 +153,7 @@
         "resources/js/actions/App/Http/Controllers/StaffRoleApplicationController.ts",
         "resources/js/actions/App/Http/Controllers/StaffSandboxMeasuresController.ts",
         "resources/js/actions/App/Http/Controllers/StaffScreeningMatchController.ts",
+        "resources/js/actions/App/Http/Controllers/StaffSearchController.ts",
         "resources/js/actions/App/Http/Controllers/StaffSecondaryMarketController.ts",
         "resources/js/actions/App/Http/Controllers/StaffSectionController.ts",
         "resources/js/actions/App/Http/Controllers/StaffServicingController.ts",
@@ -454,6 +455,7 @@
         "resources/js/routes/staff/reports/index.ts",
         "resources/js/routes/staff/role-applications/index.ts",
         "resources/js/routes/staff/sandbox-measures/index.ts",
+        "resources/js/routes/staff/search/index.ts",
         "resources/js/routes/staff/secondary/index.ts",
         "resources/js/routes/staff/secondary/listings/index.ts",
         "resources/js/routes/staff/sections/index.ts",
@@ -505,7 +507,14 @@
         "resources/js/components/admin/applications/release-panel.tsx",
         "resources/js/components/admin/applications/review-drawer.tsx",
         "resources/js/components/admin/automatic-adoption.tsx",
+        "resources/js/components/admin/automation-name.ts",
         "resources/js/components/admin/broadcast-panel.tsx",
+        "resources/js/components/admin/command-search/command-search.tsx",
+        "resources/js/components/admin/command-search/entries.ts",
+        "resources/js/components/admin/command-search/match.ts",
+        "resources/js/components/admin/command-search/recent.ts",
+        "resources/js/components/admin/command-search/use-console-search.ts",
+        "resources/js/components/admin/command-search/words.ts",
         "resources/js/components/admin/disbursements/command-stage.tsx",
         "resources/js/components/admin/disbursements/disbursement-drawer.tsx",
         "resources/js/components/admin/disbursements/disbursement-status.tsx",
@@ -519,6 +528,7 @@
         "resources/js/components/admin/ledger/correct-panel.tsx",
         "resources/js/components/admin/ledger/entry-drawer.tsx",
         "resources/js/components/admin/market-oversight.tsx",
+        "resources/js/components/admin/navigation.tsx",
         "resources/js/components/admin/parties/action-log.tsx",
         "resources/js/components/admin/parties/business-audit.tsx",
         "resources/js/components/admin/parties/business-monitors.tsx",
@@ -857,6 +867,7 @@
         "resources/js/hooks/use-change-beacon.ts",
         "resources/js/hooks/use-clipboard.ts",
         "resources/js/hooks/use-current-url.ts",
+        "resources/js/hooks/use-find-anchor.ts",
         "resources/js/hooks/use-flash-toast.ts",
         "resources/js/hooks/use-initials.tsx",
         "resources/js/hooks/use-mobile-navigation.ts",
@@ -1016,10 +1027,10 @@
         "resources/js/pages/welcome.tsx"
     ],
     "counts": {
-        "totalTrackedSources": 985,
-        "generated": 445,
+        "totalTrackedSources": 996,
+        "generated": 447,
         "declarationOnly": 24,
-        "authoredExecutable": 516
+        "authoredExecutable": 525
     },
-    "coverageSetSha256": "9e4033e39cc35e6ff3b4b7c1a97f54c4935c8ad7ed4b4ccad80a54b2f0a5f11b"
+    "coverageSetSha256": "c4b02fcd1155f51dfef178386241bae62d20bc34c0095f8a4206663df85b37f9"
 }

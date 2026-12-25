@@ -148,7 +148,10 @@ export function PolicyChanges({
             {sections.map((section) => (
                 <div key={section.group ?? 'other'} className="mt-3">
                     {section.group !== null && (
-                        <h3 className="text-[12px] font-bold tracking-[.05em] text-rz-muted uppercase">
+                        <h3
+                            data-find={`block-${section.group}`}
+                            className="text-[12px] font-bold tracking-[.05em] text-rz-muted uppercase"
+                        >
                             {t(`admin.design.policies.tab.${section.group}`)}
                         </h3>
                     )}
@@ -164,6 +167,7 @@ export function PolicyChanges({
                             return (
                                 <li
                                     key={setting.key}
+                                    data-find={setting.key}
                                     className={cn(
                                         'flex flex-wrap items-start justify-between gap-3 py-3 last:border-b-0',
                                         ROW_RULE,

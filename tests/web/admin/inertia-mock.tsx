@@ -227,7 +227,7 @@ export function useHttp() {
         },
         submit: async (
             route: { url: string; method: string },
-            options: HttpOptions,
+            options: HttpOptions = {},
         ) => {
             inertia.calls.push({
                 url: route.url,
