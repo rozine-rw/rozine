@@ -4,6 +4,7 @@ import disbursements from './disbursements'
 import applications from './applications'
 import notes from './notes'
 import tasks from './tasks'
+import search from './search'
 import audits from './audits'
 import reports from './reports'
 import policies from './policies'
@@ -128,6 +129,7 @@ const staffNamespace = {
     applications: Object.assign(applications, applications),
     notes: Object.assign(notes, notes),
     tasks: Object.assign(tasks, tasks),
+    search: Object.assign(search, search),
     audits: Object.assign(audits, audits),
     reports: Object.assign(reports, reports),
     policies: Object.assign(policies, policies),

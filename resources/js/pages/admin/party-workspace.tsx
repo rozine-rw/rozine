@@ -109,6 +109,7 @@ export default function AdminPartyWorkspace(props: AdminPartyWorkspaceProps) {
                 <div className="flex min-w-0 flex-col gap-5">
                     <section
                         aria-label={t('admin.parties.tab.overview')}
+                        data-find="overview"
                         className={CARD}
                     >
                         <h2 className={cn(HEADING, 'mb-3.5')}>
@@ -118,6 +119,7 @@ export default function AdminPartyWorkspace(props: AdminPartyWorkspaceProps) {
                     </section>
                     <section
                         aria-label={t('admin.parties.tab.controls')}
+                        data-find="controls"
                         className={CARD}
                     >
                         <h2 className={cn(HEADING, 'mb-3.5')}>
@@ -133,6 +135,7 @@ export default function AdminPartyWorkspace(props: AdminPartyWorkspaceProps) {
                 </div>
                 <aside
                     aria-label={t('admin.parties.tab.activity')}
+                    data-find="activity"
                     className={CARD}
                 >
                     <TrailList

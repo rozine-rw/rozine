@@ -635,7 +635,7 @@ function Block({
 
     return (
         <div>
-            <div className="mb-3.5">
+            <div data-find={`block-${block.key}`} className="mb-3.5">
                 <CardTitle>{title}</CardTitle>
                 {block.sub !== undefined && (
                     <p className={cn('mt-1 text-[12.5px]', CAPTION)}>
@@ -670,6 +670,7 @@ function Block({
                     {rows.map((row) => (
                         <div
                             key={row.key}
+                            data-find={row.key}
                             role="row"
                             className={cn(
                                 'grid items-center gap-3 px-5 py-3.5',

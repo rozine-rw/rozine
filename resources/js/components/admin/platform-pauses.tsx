@@ -136,6 +136,7 @@ export function PlatformPauses({
                     {board.switches.map((row) => (
                         <li
                             key={row.key}
+                            data-find={`pause-${row.key}`}
                             className={cn(
                                 'flex flex-wrap items-start justify-between gap-3 py-3',
                                 ROW_RULE,
@@ -221,7 +222,10 @@ export function PlatformPauses({
                         </li>
                     ))}
                 </ul>
-                <div className="mt-3 flex flex-wrap items-end gap-3">
+                <div
+                    data-find="pause-business"
+                    className="mt-3 flex flex-wrap items-end gap-3"
+                >
                     <label className="min-w-[220px] flex-1 text-[12px] font-semibold text-rz-ink">
                         {t('admin.pauses.business.choose')}
                         <select
@@ -468,6 +472,7 @@ export function PlatformFeatures({
                     {board.features.map((row) => (
                         <li
                             key={row.feature}
+                            data-find={`feature-${row.feature}`}
                             className={cn(
                                 'flex flex-wrap items-start justify-between gap-3 py-3',
                                 ROW_RULE,
@@ -686,6 +691,7 @@ export function LegalTextsBoard({
                 {board.texts.map((row) => (
                     <li
                         key={row.key}
+                        data-find={`legal-${row.key}`}
                         className={cn(
                             'flex flex-wrap items-start justify-between gap-3 py-3',
                             ROW_RULE,
