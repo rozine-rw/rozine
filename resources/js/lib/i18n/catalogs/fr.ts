@@ -8562,6 +8562,8 @@ const fr: Catalog = {
         "Saisir votre nom confirme que vous signez vous-même. C'est votre compte vérifié, et non ce nom, qui signe.",
     'business.apply.review.waiting':
         'En attente de la signature de {names}. La demande est soumise dès que toutes les signatures requises sont réunies.',
+    'business.apply.review.signed':
+        'Toutes les signatures requises sont là : votre demande est soumise.',
     'business.apply.review.cannot_sign':
         'Seul un signataire du mandat vérifié de la société peut signer cette demande.',
     'business.apply.review.agreement_unavailable':
