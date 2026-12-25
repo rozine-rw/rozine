@@ -253,9 +253,9 @@ function Result({
                     )}
                 </span>
             </span>
-            {entry.value !== undefined && (
+            {entry.tone !== undefined && (
                 <Chip
-                    tone={entry.tone ?? 'grey'}
+                    tone={entry.tone}
                     className="block max-w-[112px] shrink-0 truncate text-[11.5px] font-semibold lg:max-w-[190px]"
                 >
                     {entry.value}

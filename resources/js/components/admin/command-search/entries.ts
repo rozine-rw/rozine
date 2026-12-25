@@ -45,6 +45,7 @@ export type SearchEntry = {
     url: string;
     /** What it is set to, or the state it is in. */
     value?: string;
+    /** The colour `value` is shown in; there whenever a value is. */
     tone?: Tone;
     /** A reference, an email or an amount beside the path. */
     meta?: string;
@@ -161,7 +162,7 @@ export function consoleEntries(
                 section,
                 url,
                 hint: t(`admin.section.${section}.subtitle`),
-                keywords: `${PAGE_WORDS[section] ?? ''} ${english(`admin.nav.${section}`)}`,
+                keywords: `${PAGE_WORDS[section]} ${english(`admin.nav.${section}`)}`,
             });
         }
     };
@@ -710,6 +711,7 @@ export function partEntries(
             path: [...business.path, business.title],
             url: `${business.url}#find-${part}`,
             value: undefined,
+            tone: undefined,
             meta: undefined,
             keywords: BUSINESS_PARTS[part].join(' '),
             boost: 6,

@@ -44,7 +44,9 @@ export function useConsoleSearch(term: string): {
             .then((read) => {
                 if (open) {
                     setValues(
-                        (read as ConsoleSearchSettings | undefined) ?? 'failed',
+                        read === undefined
+                            ? 'failed'
+                            : (read as ConsoleSearchSettings),
                     );
                 }
             })
@@ -69,7 +71,11 @@ export function useConsoleSearch(term: string): {
             submit
                 .current(records({ query: { q: term } }))
                 .then((found) =>
-                    settle((found as ConsoleSearchResult | undefined) ?? null),
+                    settle(
+                        found === undefined
+                            ? null
+                            : (found as ConsoleSearchResult),
+                    ),
                 )
                 .catch(() => settle(null));
         }, RECORDS_PAUSE_MS);

@@ -6,7 +6,7 @@ import type { AdminFrameSection } from '@/types/admin';
  */
 
 /** Other words for each page. */
-export const PAGE_WORDS: Partial<Record<AdminFrameSection, string>> = {
+export const PAGE_WORDS: Record<AdminFrameSection, string> = {
     today: 'home overview start today',
     tasks: 'todo to do my work waiting',
     applications: 'raise requests underwriting',

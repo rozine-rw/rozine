@@ -499,6 +499,12 @@ describe('console search', () => {
         await type('fees');
         fireEvent.keyDown(box(), { key: 'Enter' });
 
+        // Opening the same page again keeps it once.
+        inertia.queue = [answers(SETTINGS), answers(found([]))];
+        fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+        await type('fees');
+        fireEvent.keyDown(box(), { key: 'Enter' });
+
         // Only the page's id reaches the browser's storage, and the earlier format is gone.
         expect({ ...window.sessionStorage }).toEqual({
             [`rozine.console.recent-ids.${viewer}`]:
@@ -575,6 +581,43 @@ describe('console search', () => {
         expect(options()).toContain('Withdrawal feePolicies›FeesNone');
         await type('drawal');
         expect(options()).toContain('Withdrawal feePolicies›FeesNone');
+    });
+
+    it('keeps the results here when the server only has another spelling', async () => {
+        await open('fees', [answers(found([KIVU], 'kivu'))]);
+        expect(options()[0]).toBe('FeesPolicies');
+        expect(options().join()).not.toContain('Kivu');
+        expect(
+            screen.queryByText(/Showing results for/),
+        ).not.toBeInTheDocument();
+    });
+
+    it('offers a value on a tab it does not know under its page alone, and no switches or texts the viewer may not see', async () => {
+        window.sessionStorage.setItem(
+            `rozine.console.recent-ids.${page().viewer.id}`,
+            '{}',
+        );
+        const [fee] = SETTINGS.policies;
+        const [size] = SETTINGS.engines;
+        await open(
+            'platform fee',
+            undefined,
+            undefined,
+            answers({
+                ...SETTINGS,
+                policies: [{ ...fee, tab: 'later' }],
+                engines: [{ ...size, tab: 'later' }],
+                pauses: [],
+                features: [],
+                legal: false,
+            }),
+        );
+        expect(options()[0]).toBe('Platform fee · at disbursementPolicies2%');
+        inertia.queue = [answers(found([])), answers(found([]))];
+        await type('dscr');
+        expect(options()[0]).toMatch(/Engines1\.50×$/u);
+        await type('pause');
+        expect(options().join()).not.toMatch(/Running|Paused/u);
     });
 
     it('works without storage, and without the settings', async () => {
