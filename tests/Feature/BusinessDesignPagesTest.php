@@ -7,6 +7,7 @@ use App\Application\Identity\LegalDocuments;
 use App\Domain\Auditor\AuditEngagementState;
 use App\Domain\Operations\CommandRejection;
 use App\Domain\Underwriting\EngineScorecard;
+use App\Domain\Underwriting\LoanCapacity;
 use App\Domain\Wallet\PayoutAccount;
 use App\Models\AuditAssignment;
 use App\Models\AuditAssignmentVersion;
@@ -199,7 +200,8 @@ it('opens Rating over the real Home: pending before a published rating, then the
         // The engine's own offer at that ceiling, in whole issuance units; the quote never counted its own raise, so headroom is what that leaves.
         ->and(BigInteger::of($sizing['approved']['amount'])->isLessThanOrEqualTo($ceiling))->toBeTrue()
         ->and(BigInteger::of($sizing['approved']['amount'])->isGreaterThan($ceiling->minus(5000)))->toBeTrue()
-        ->and($sizing['headroom']['amount'])->toBe((string) BigInteger::max(0, BigInteger::of($sizing['approved']['amount'])->minus($result['capacity']['offer']['principal']['amount'])))
+        ->and($sizing['headroom']['amount'])->toBe((string) (static fn (BigInteger $left): BigInteger => $left->isLessThan(LoanCapacity::MINIMUM_PRINCIPAL) ? BigInteger::zero() : $left)(
+            BigInteger::max(0, BigInteger::of($sizing['approved']['amount'])->minus($result['capacity']['offer']['principal']['amount']))))
         ->and($published['home']['headroom'])->toBe($sizing['headroom']);
 });
 

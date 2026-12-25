@@ -55,8 +55,10 @@ final class BusinessScoreView
      * left under the exposure limit, and the policy maximum; the smallest binds. Capacity is the
      * engine's offer at that amount. The quote already counted the commitments accepted before it
      * in its committed exposure, so headroom deducts only those accepted since: its own raise and
-     * any later one. A quoted commitment released since, such as a note repaid in full, is no longer
-     * owed, so it leaves the committed exposure and its room comes back, as a new quote would count it.
+     * any later one. They use up the cash flow and exposure room, not the per-note limits (1.5 times
+     * the last repaid note, the policy maximum), and headroom below the minimum raise is none. A
+     * quoted commitment released since, such as a note repaid in full, is no longer owed, so it
+     * leaves the committed exposure and its room comes back, as a new quote would count it.
      *
      * @param  array{cfads: Ratio, exposure_limit: Ratio, committed_exposure: Ratio, remaining_room: Ratio, repeat_projections: list<array{cfads: Ratio}>}  $cashFlow
      * @param  array{percent: string, fraction: Ratio}  $pricing
@@ -88,7 +90,14 @@ final class BusinessScoreView
         }
         $counted = array_column($quoted, 'principal', 'id');
         $since = BigInteger::sum(0, ...array_column(array_filter($current, fn (array $commitment): bool => ! array_key_exists($commitment['id'], $counted)), 'principal'));
-        $headroom = BigInteger::max(0, $approved->minus($since))->quotient($this->capacity->unit())->multipliedBy($this->capacity->unit());
+        // Commitments accepted since the quote use up its cash flow and exposure room, but not the per-note limits: 1.5 times
+        // the last repaid note and the policy maximum cap each note, whatever else is outstanding (REP-R05, QA #1219).
+        $flow = in_array($binding, ['repeat_growth', 'policy_max'], true) ? BigInteger::min($limits['cash_flow'], $limits['exposure']) : $approved;
+        $headroom = BigInteger::min($approved, BigInteger::max(0, $flow->minus($since)))->quotient($this->capacity->unit())->multipliedBy($this->capacity->unit());
+        // A raise below the minimum cannot be made, so no headroom is shown rather than an amount the raise form refuses.
+        if ($headroom->isLessThan($this->capacity->minimumPrincipal())) {
+            $headroom = BigInteger::zero();
+        }
 
         return ['cash_per_month' => ExactFinancialValue::money(ExactFinancialValue::halfUp($cfads)),
             'target_cover' => (string) BigRational::of($this->capacity->targetCoverage())->toScale(2), 'term_months' => $termMonths, 'rate_percent' => $pricing['percent'],

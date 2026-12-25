@@ -1350,6 +1350,8 @@ const fr: Catalog = {
     'business.grow.headroom': 'Marge disponible',
     'business.grow.headroom_body':
         'Vous pouvez encore lever ce montant maintenant.',
+    'business.grow.headroom_body_none':
+        'Aucune nouvelle levée n’est encore possible : le montant restant est inférieur à la levée minimale.',
     'business.grow.headroom_body_waiting':
         'Le maximum de votre prochaine levée, dès son ouverture.',
     'business.grow.apply': 'Demander une levée',
@@ -6306,6 +6308,8 @@ const fr: Catalog = {
     'business.rating.headroom': 'Marge disponible',
     'business.rating.headroom_note':
         'Vous pouvez encore lever ce montant maintenant.',
+    'business.rating.headroom_note_none':
+        'Aucune nouvelle levée n’est encore possible : le montant restant est inférieur à la levée minimale.',
     'business.rating.headroom_note_waiting':
         'Le maximum de votre prochaine levée, dès qu’elle sera possible. Votre page d’accueil indique quand.',
     'business.rating.raise': 'Lever',

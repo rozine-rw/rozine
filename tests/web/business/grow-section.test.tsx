@@ -122,6 +122,25 @@ describe('Home — starting a raise', () => {
         ).not.toBeInTheDocument();
     });
 
+    it('says no new raise is possible when the headroom is below the minimum raise (QA #1219)', () => {
+        render(
+            <GrowSection
+                headroom={{ currency: 'RWF', amount: '0' }}
+                links={{ rating: link('/rating'), apply: null }}
+                createApplication={null}
+            />,
+        );
+
+        expect(
+            screen.getByText(
+                'No new raise is possible yet: what is left is below the minimum raise.',
+            ),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByText('You can raise this much more now.'),
+        ).not.toBeInTheDocument();
+    });
+
     it('does not say the headroom can be raised now while the next raise must wait', () => {
         const { rerender } = render(
             <GrowSection
