@@ -2612,6 +2612,24 @@ describe('Apply — step 3, review & sign', () => {
         ).toBeInTheDocument();
     });
 
+    it('says the application is submitted once every signature is in, not that the person may not sign (QA #1223)', () => {
+        const page = props(cosignStep);
+
+        page.acceptance.signers = page.acceptance.signers.map((signer) => ({
+            ...signer,
+            state: 'signed' as const,
+        }));
+        page.acceptance.signatures_complete = true;
+        render(<BusinessApply {...page} />);
+
+        expect(screen.getByRole('status')).toHaveTextContent(
+            'Every required signature is in, so your application is submitted.',
+        );
+        expect(
+            screen.queryByText(/^Only a signatory/u),
+        ).not.toBeInTheDocument();
+    });
+
     it('cannot sign without an offer to accept', async () => {
         const user = userEvent.setup();
         const page = props(reviewStep);
