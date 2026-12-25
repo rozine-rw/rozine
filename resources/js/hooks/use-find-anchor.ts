@@ -6,6 +6,9 @@ const PREFIX = '#find-';
 const EVERY_MS = 60;
 const TRIES = 30;
 
+/** The share of the window's height past which a row no longer fits in its middle. */
+const TALL = 0.7;
+
 /** How long the row stays marked. */
 const MARKED_MS = 2800;
 
@@ -40,7 +43,13 @@ export function useFindAnchor(): void {
                 return;
             }
 
-            row.scrollIntoView({ block: 'center' });
+            // One taller than the window is shown from its heading, not from its middle.
+            row.scrollIntoView({
+                block:
+                    row.offsetHeight > window.innerHeight * TALL
+                        ? 'start'
+                        : 'center',
+            });
             row.dataset.found = '';
             timer = setTimeout(() => delete row.dataset.found, MARKED_MS);
         };

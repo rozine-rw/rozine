@@ -78,7 +78,7 @@ final readonly class SearchConsole
             return ['records' => [], 'ledger' => [], 'corrected' => null, 'permissions' => $permissions];
         }
         $kinds = array_keys(array_filter(self::KINDS, fn (array $kind): bool => in_array($kind[0], $permissions, true)));
-        $records = $this->find($kinds, $words);
+        $records = $this->find($kinds, $words, trim($query));
         $digits = self::phone($query);
         if ($digits !== null && in_array('businesses.verify', $permissions, true) && in_array('businesses.view', $permissions, true)) {
             $records = self::add($records, 'business', $this->records->businesses($this->records->businessesByPhone($digits)));
@@ -91,7 +91,7 @@ final readonly class SearchConsole
         $corrected = null;
         if ($records === [] && $ledger === []) {
             $corrected = $this->corrected($kinds, $words);
-            $records = $corrected === null ? [] : $this->find($kinds, $corrected);
+            $records = $corrected === null ? [] : $this->find($kinds, $corrected, implode(' ', $corrected));
         }
 
         return ['records' => $records, 'ledger' => $ledger, 'corrected' => $records === [] || $corrected === null ? null : implode(' ', $corrected),
@@ -152,18 +152,19 @@ final readonly class SearchConsole
 
     /**
      * Every kind's records holding the words, leaving out the words that name the kind itself: in
-     * "aline complaint" the complaint is looked for by "aline".
+     * "aline complaint" the complaint is looked for by "aline". A record that does hold those words,
+     * such as a person called "QA Investor", still comes first (QA #1229).
      *
      * @param  list<key-of<self::KINDS>>  $kinds
      * @param  non-empty-list<string>  $words
      * @return list<array{kind: string, found: list<Found>}>
      */
-    private function find(array $kinds, array $words): array
+    private function find(array $kinds, array $words, string $query): array
     {
         $records = [];
         foreach ($kinds as $kind) {
             $own = array_values(array_diff($words, self::KINDS[$kind][1]));
-            $found = $this->records->find($kind, $own === [] ? $words : $own, self::LIMIT);
+            $found = $this->records->find($kind, $own === [] ? $words : $own, $words, $query, self::LIMIT);
             $records = self::add($records, $kind, $kind === 'note' ? array_map($this->matured(...), $found) : $found);
         }
 

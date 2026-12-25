@@ -426,6 +426,44 @@ describe('console search', () => {
         expect(options()).toEqual(['KezaUsers']);
     });
 
+    it('puts the person whose email was typed first, over others it is close to (QA #1229)', async () => {
+        const people = [
+            ['u5', 'Walk Five', 'qa-walk5@rozine.test'],
+            ['u66', 'QA Investor', 'qa-investor@rozine.test'],
+        ].map(([id, title, detail]) =>
+            record({ kind: 'user', id, title, detail }),
+        );
+        const complaint = record({
+            kind: 'complaint',
+            id: 'c1',
+            title: 'QA Investor',
+            reference: 'CMP-AG79DTY9',
+        });
+        await open('qa-investor@rozine.test', [
+            answers(found([...people, complaint])),
+            answers(found([...people, complaint])),
+        ]);
+        expect(options()[0]).toBe('QA InvestorUsers·qa-investor@rozine.test');
+        await type('qa-investor');
+        expect(options()[0]).toBe('QA InvestorUsers·qa-investor@rozine.test');
+    });
+
+    it('tells apart two people of one name whose emails differ by a dot (QA #1229)', async () => {
+        const twins = [
+            'controls.qa@rozine.test',
+            'controls-qa@rozine.test',
+        ].map((detail) =>
+            record({ kind: 'user', id: detail, title: 'QA Twin', detail }),
+        );
+        await open('controls.qa@rozine.test', [
+            answers(found(twins)),
+            answers(found(twins)),
+        ]);
+        expect(options()[0]).toContain('controls.qa@rozine.test');
+        await type(' Controls-QA@rozine.test ');
+        expect(options()[0]).toContain('controls-qa@rozine.test');
+    });
+
     it('offers nothing drawn from the last answer until the new one comes', async () => {
         let answer: (value: unknown) => void = () => undefined;
         const later = () => new Promise((resolve) => (answer = resolve));
@@ -650,10 +688,11 @@ describe('console search', () => {
 });
 
 describe('landing on a found row', () => {
-    const land = async (key: string) => {
+    const land = async (key: string, height = 40) => {
         window.history.replaceState(null, '', `/#find-${key}`);
         const row = document.createElement('div');
         row.dataset.find = 'withdrawal_fee';
+        Object.defineProperty(row, 'offsetHeight', { value: height });
         document.body.append(row);
         render(
             <AdminFrame section="today" {...page()}>
@@ -671,6 +710,12 @@ describe('landing on a found row', () => {
         expect(row).toHaveAttribute('data-found');
         await act(async () => vi.advanceTimersByTimeAsync(3000));
         expect(row).not.toHaveAttribute('data-found');
+        row.remove();
+    });
+
+    it('shows one taller than the window from its heading', async () => {
+        const row = await land('withdrawal_fee', 2000);
+        expect(row.scrollIntoView).toHaveBeenCalledWith({ block: 'start' });
         row.remove();
     });
 
