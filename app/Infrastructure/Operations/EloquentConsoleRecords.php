@@ -29,27 +29,30 @@ final class EloquentConsoleRecords implements ConsoleRecords
 
     private const string EMAIL = '(SELECT u.email FROM users u WHERE u.party_id = %s AND u.closed_at IS NULL ORDER BY u.id LIMIT 1)';
 
-    public function find(string $kind, array $words, int $limit): array
+    public function find(string $kind, array $words, array $typed, string $query, int $limit): array
     {
         $rows = $this->plain($kind);
         // A word of three letters or fewer has to start a word, so "ali" finds Aline and not Rosalia.
-        $holds = function (Builder $each) use ($words): void {
+        $like = fn (string $word): string => (strlen($word) > 3 ? '%' : '% ').$word.'%';
+        $holds = function (Builder $each) use ($words, $like): void {
             foreach ($words as $word) {
-                $each->whereRaw("(' ' || plain) LIKE ?", [(strlen($word) > 3 ? '%' : '% ').$word.'%']);
+                $each->whereRaw("(' ' || plain) LIKE ?", [$like($word)]);
             }
         };
         $joined = implode('', $words);
         $phrase = implode(' ', $words);
         $rows->where(function (Builder $match) use ($holds, $joined): void {
             $match->where($holds);
-            // A reference or code typed with its spaces or dashes in other places is still the same one.
-            if (strlen($joined) > 4 && preg_match('/\d/', $joined) === 1) {
+            // A reference or code typed with its spaces or dashes in other places is still the same one, even one that ends in letters alone.
+            if (strlen($joined) > 4 && preg_match('/\d|^(aud|cmp|dsb|nte|pdr|rse|rzx|wdr)/', $joined) === 1) {
                 $match->orWhereRaw("replace(plain, ' ', '') LIKE ?", ['%'.$joined.'%']);
             }
         });
 
-        return self::found($rows->orderByRaw("CASE WHEN plain_title = ? THEN 0 WHEN plain_title LIKE ? THEN 1 WHEN (' ' || plain_title) LIKE ? THEN 2 ELSE 3 END",
-            [$phrase, $phrase.'%', '% '.$phrase.'%'])->orderByDesc('at')->orderBy('id')->limit($limit));
+        // An email or code is compared as it is kept, since two emails can differ by punctuation alone.
+        return self::found($rows->orderByRaw("CASE WHEN lower(?) = ANY (string_to_array(lower(words), ' ')) THEN 0 WHEN (' ' || plain || ' ') LIKE ? THEN 1 WHEN (' ' || plain) LIKE ALL (string_to_array(?, '|')) THEN 2 ELSE 3 END",
+            [$query, '% '.implode(' ', $typed).' %', implode('|', array_map($like, $typed))])->orderByRaw("CASE WHEN plain_title = ? THEN 0 WHEN plain_title LIKE ? THEN 1 WHEN (' ' || plain_title) LIKE ? THEN 2 ELSE 3 END",
+                [$phrase, $phrase.'%', '% '.$phrase.'%'])->orderByDesc('at')->orderBy('id')->limit($limit));
     }
 
     public function businessesByPhone(string $digits): array
@@ -210,7 +213,7 @@ final class EloquentConsoleRecords implements ConsoleRecords
     {
         return DB::table($table.' AS w')->whereNotExists(fn (Builder $done) => $done->selectRaw('1')->from('ledger_entries AS e')->whereColumn('e.source_id', 'w.id')
             ->where('e.source_type', $source)->whereIn('e.kind', ['withdrawal_payout', 'withdrawal_return', 'business_withdrawal_payout', 'business_withdrawal_return']))
-            ->selectRaw("w.id::text AS id, {$name} AS title, concat_ws(' ', 'WDR-' || right(w.id, 6), w.id) AS words, 'WDR-' || upper(right(w.id, 6)) AS reference,
+            ->selectRaw("w.id::text AS id, {$name} AS title, concat_ws(' ', 'WDR-' || right(w.id, 6), 'RZX-' || right(w.id, 10), w.id) AS words, 'WDR-' || upper(right(w.id, 6)) AS reference,
                 CASE WHEN (SELECT ev.state FROM {$source}_events ev WHERE ev.withdrawal_id = w.id AND ev.disposition = 'applied' ORDER BY ev.created_at DESC, ev.id DESC LIMIT 1) = 'unknown'
                     THEN 'unknown' ELSE 'pending' END AS status, w.amount::text AS amount, NULL AS detail, NULL AS extra, w.created_at AS at");
     }
