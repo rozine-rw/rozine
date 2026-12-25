@@ -549,6 +549,28 @@
  * entrances, spinners, pulses or transitions. Every page loads this stylesheet through app.css, so
  * the rule also covers the Pulse and Auditor keyframes.
  */
+/* The row a console search result opened, tinted a little past its edges for a moment. */
+[data-found] {
+    --rz-found: rgba(30, 58, 255, 0.09);
+
+    border-radius: 6px;
+    background-color: var(--rz-found);
+    box-shadow: 0 0 0 8px var(--rz-found);
+    animation: rz-found 2.8s ease-out;
+}
+
+.dark [data-found] {
+    --rz-found: rgba(99, 120, 255, 0.18);
+}
+
+@keyframes rz-found {
+    0%,
+    55% {
+        background-color: rgba(30, 58, 255, 0.2);
+        box-shadow: 0 0 0 8px rgba(30, 58, 255, 0.2);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

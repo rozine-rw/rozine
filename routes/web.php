@@ -114,6 +114,7 @@ use App\Http\Controllers\StaffRepaymentsController;
 use App\Http\Controllers\StaffRoleApplicationController;
 use App\Http\Controllers\StaffSandboxMeasuresController;
 use App\Http\Controllers\StaffScreeningMatchController;
+use App\Http\Controllers\StaffSearchController;
 use App\Http\Controllers\StaffSecondaryMarketController;
 use App\Http\Controllers\StaffSectionController;
 use App\Http\Controllers\StaffServicingController;
@@ -441,6 +442,12 @@ Route::get('admin/notes', StaffNotesController::class)
 
 Route::get('admin/tasks', StaffTaskController::class)
     ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.tasks.index');
+
+// The console's Command+K search asks as staff type, so it keeps its own allowance (25 Dec 2026).
+Route::middleware(['auth', 'throttle:console-search', 'cache.headers:private;no_store'])->prefix('admin/search')->name('staff.search.')->group(function (): void {
+    Route::get('/', [StaffSearchController::class, 'records'])->name('records');
+    Route::get('settings', [StaffSearchController::class, 'settings'])->name('settings');
+});
 
 Route::get('admin/audits', StaffAuditOperationsController::class)
     ->middleware(['auth', 'throttle:60,1', 'cache.headers:private;no_store'])->name('staff.audits.index');

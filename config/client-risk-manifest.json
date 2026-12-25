@@ -15,8 +15,8 @@
         }
     },
     "nonCriticalApprovals": {},
-    "sourceManifestSha256": "17ade8b6ae2927a694192436ee1cfeb88894ea06ffda0e654afb9d1dca1ff66b",
-    "coverageSetSha256": "9e4033e39cc35e6ff3b4b7c1a97f54c4935c8ad7ed4b4ccad80a54b2f0a5f11b",
+    "sourceManifestSha256": "1de7bb29596e26512fd1d0b4516789e40f3dd16105e6a7838b945006311c69c3",
+    "coverageSetSha256": "c4b02fcd1155f51dfef178386241bae62d20bc34c0095f8a4206663df85b37f9",
     "thresholds": {
         "critical": {
             "global": {
@@ -55,7 +55,14 @@
         "resources/js/components/admin/applications/release-panel.tsx",
         "resources/js/components/admin/applications/review-drawer.tsx",
         "resources/js/components/admin/automatic-adoption.tsx",
+        "resources/js/components/admin/automation-name.ts",
         "resources/js/components/admin/broadcast-panel.tsx",
+        "resources/js/components/admin/command-search/command-search.tsx",
+        "resources/js/components/admin/command-search/entries.ts",
+        "resources/js/components/admin/command-search/match.ts",
+        "resources/js/components/admin/command-search/recent.ts",
+        "resources/js/components/admin/command-search/use-console-search.ts",
+        "resources/js/components/admin/command-search/words.ts",
         "resources/js/components/admin/disbursements/command-stage.tsx",
         "resources/js/components/admin/disbursements/disbursement-drawer.tsx",
         "resources/js/components/admin/disbursements/disbursement-status.tsx",
@@ -69,6 +76,7 @@
         "resources/js/components/admin/ledger/correct-panel.tsx",
         "resources/js/components/admin/ledger/entry-drawer.tsx",
         "resources/js/components/admin/market-oversight.tsx",
+        "resources/js/components/admin/navigation.tsx",
         "resources/js/components/admin/parties/action-log.tsx",
         "resources/js/components/admin/parties/business-audit.tsx",
         "resources/js/components/admin/parties/business-monitors.tsx",
@@ -407,6 +415,7 @@
         "resources/js/hooks/use-change-beacon.ts",
         "resources/js/hooks/use-clipboard.ts",
         "resources/js/hooks/use-current-url.ts",
+        "resources/js/hooks/use-find-anchor.ts",
         "resources/js/hooks/use-flash-toast.ts",
         "resources/js/hooks/use-initials.tsx",
         "resources/js/hooks/use-mobile-navigation.ts",
