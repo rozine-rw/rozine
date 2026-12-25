@@ -19,6 +19,7 @@ import type { Hit } from '@/components/admin/command-search/match';
 import {
     keepRecent,
     readRecent,
+    recentEntries,
 } from '@/components/admin/command-search/recent';
 import { useConsoleSearch } from '@/components/admin/command-search/use-console-search';
 import { GLYPHS } from '@/components/admin/navigation';
@@ -321,9 +322,7 @@ export function CommandSearch({
     const [scope, setScope] = useState<Scope | 'all'>('all');
     /** The result picked with the keyboard or pointer; the first one until then. */
     const [picked, setPicked] = useState<string | null>(null);
-    const [recent] = useState(() =>
-        readRecent(viewer.id).filter((entry) => nav[entry.section] != null),
-    );
+    const [kept] = useState(() => readRecent(viewer.id));
     const words = searchWords(query);
     const typed = words.length > 0;
     const { parts, rest } = businessParts(words);
@@ -341,6 +340,9 @@ export function CommandSearch({
     }, []);
 
     const entries = consoleEntries(nav, settings, t);
+    const recent = recentEntries(kept, entries).filter(
+        (entry) => nav[entry.section] != null,
+    );
 
     const search = (): Search => {
         const index = indexEntries(entries);
@@ -499,7 +501,11 @@ export function CommandSearch({
         input.current?.focus({ preventScroll: true });
     };
     const open = (entry: SearchEntry, newTab: boolean) => {
-        keepRecent(viewer.id, entry);
+        keepRecent(
+            viewer.id,
+            entry,
+            entries.every((item) => item.id !== entry.id),
+        );
 
         if (newTab) {
             window.open(entry.url, '_blank', 'noopener');

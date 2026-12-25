@@ -49,6 +49,9 @@ const EVERY_PAGE: AdminFrameSection[] = [
     'messaging',
 ];
 
+/** Each test is a different operator, as what one opened is remembered until a reload. */
+let operator = 0;
+
 const page = (sections: AdminFrameSection[] = EVERY_PAGE) => {
     const frame = structuredClone(coverageFixture.props) as unknown as Record<
         string,
@@ -66,6 +69,7 @@ const page = (sections: AdminFrameSection[] = EVERY_PAGE) => {
                 sections.map((key) => [key, link(`/admin/${key}`)]),
             ),
         },
+        viewer: { ...(frame.viewer as object), id: `operator-${operator}` },
         search: '',
     } as unknown as AdminFrameShellProps;
 };
@@ -188,6 +192,7 @@ const scopes = () =>
         .map((button) => button.textContent);
 
 beforeEach(() => {
+    operator += 1;
     resetInertia();
     window.sessionStorage.clear();
     vi.useFakeTimers();
@@ -456,14 +461,29 @@ describe('console search', () => {
         expect(options()).toEqual(['Umucyo LtdBusinesses']);
     });
 
-    it('keeps no amount, email or reference with a recent result', async () => {
+    it('remembers a record only until a reload, and never stores what it is called', async () => {
+        const viewer = page().viewer.id;
+        const before = `rozine.console.recent.${viewer}`;
+        window.sessionStorage.setItem(
+            before,
+            JSON.stringify([
+                {
+                    id: 'user:u9',
+                    title: 'Mutesi Test',
+                    meta: 'mutesi@example.test',
+                    section: 'users',
+                    path: [],
+                    url: '/admin/users',
+                },
+            ]),
+        );
         await open('keza', [
             answers(
                 found([
                     record({
                         kind: 'withdrawal',
                         id: 'w1',
-                        title: 'Keza',
+                        title: 'Keza Test',
                         reference: 'WDR-ABC123',
                         detail: 'keza@example.test',
                         amount: { currency: 'RWF', amount: '450000' },
@@ -474,11 +494,25 @@ describe('console search', () => {
         ]);
         expect(options()[0]).toContain('450,000');
         fireEvent.keyDown(box(), { key: 'Enter' });
-        const kept = window.sessionStorage.getItem(
-            `rozine.console.recent.${page().viewer.id}`,
-        );
-        expect(kept).toContain('withdrawal:w1');
-        expect(kept).not.toMatch(/450|example\.test|WDR-ABC123|meta|Pending/u);
+        inertia.queue = [answers(SETTINGS), answers(found([]))];
+        fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+        await type('fees');
+        fireEvent.keyDown(box(), { key: 'Enter' });
+
+        // Only the page's id reaches the browser's storage, and the earlier format is gone.
+        expect({ ...window.sessionStorage }).toEqual({
+            [`rozine.console.recent-ids.${viewer}`]:
+                expect.stringMatching(/^\["[a-z_:]+"\]$/u),
+        });
+
+        inertia.queue = [answers(SETTINGS)];
+        fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+        await act(async () => vi.advanceTimersByTimeAsync(0));
+        expect(
+            within(screen.getByRole('group', { name: 'Recent' }))
+                .getAllByRole('option')
+                .map((option) => option.textContent),
+        ).toEqual(['FeesPolicies', 'Keza TestPayments›Withdrawals']);
     });
 
     it('offers only what the viewer’s menu links to', async () => {
@@ -517,17 +551,8 @@ describe('console search', () => {
 
     it('puts right swapped letters here and a name on the server together, a recent result first', async () => {
         window.sessionStorage.setItem(
-            `rozine.console.recent.${page().viewer.id}`,
-            JSON.stringify([
-                {
-                    id: 'policy:withdrawal_fee',
-                    kind: 'setting',
-                    title: 'Withdrawal fee',
-                    path: ['Policies', 'Fees'],
-                    section: 'policies',
-                    url: '/admin/policies#find-withdrawal_fee',
-                },
-            ]),
+            `rozine.console.recent-ids.${page().viewer.id}`,
+            JSON.stringify(['policy:withdrawal_fee', 7]),
         );
         await open('wihtdrawal', [
             answers(
