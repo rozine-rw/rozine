@@ -8584,6 +8584,8 @@ const rw: Catalog = {
         'Kwandika izina ryawe byemeza ko ari wowe usinya. Konti yawe yagenzuwe, si iri zina, ni yo isinya.',
     'business.apply.review.waiting':
         'Hategerejwe ko {names} asinya. Ubusabe bwoherezwa iyo imikono yose isabwa yabonetse.',
+    'business.apply.review.signed':
+        'Imikono yose isabwa yabonetse, bityo ubusabe bwawe bwoherejwe.',
     'business.apply.review.cannot_sign':
         "Umusinyi uri ku bubasha bw'ikigo bwagenzuwe ni we wenyine ushobora gusinya ubu busabe.",
     'business.apply.review.agreement_unavailable': 'Amasezerano ntararaboneka.',
