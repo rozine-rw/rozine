@@ -640,11 +640,17 @@ const RECORDS: Record<
 /** What a record the server found scores at least, before its place in the server's own order. */
 const FOUND = 6;
 
+/** Puts the person whose email was typed in full above everything else. */
+const EXACT = 40;
+
 /** The server's records as results. Their order within a kind is the server's. */
 export function recordEntries(
     records: readonly ConsoleRecord[],
+    query: string,
     t: Translate,
 ): SearchEntry[] {
+    const email = query.includes('@') ? query.trim().toLowerCase() : null;
+
     return records.map((record, order) => {
         const { kind, section, path, states } = RECORDS[record.kind];
         const [label, tone]: [MessageCode | undefined, Tone] =
@@ -667,7 +673,10 @@ export function recordEntries(
             ...(label !== undefined && { value: t(label), tone }),
             ...(meta.length > 0 && { meta: meta.join(' · ') }),
             base: FOUND,
-            boost: -order / 100,
+            // Compared with its dots and dashes, which the words leave out.
+            boost:
+                (record.detail?.toLowerCase() === email ? EXACT : 0) -
+                order / 100,
         };
     });
 }

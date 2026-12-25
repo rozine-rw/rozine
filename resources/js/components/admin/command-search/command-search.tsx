@@ -325,7 +325,8 @@ export function CommandSearch({
     const [kept] = useState(() => readRecent(viewer.id));
     const words = searchWords(query);
     const typed = words.length > 0;
-    const { parts, rest } = businessParts(words);
+    // An email is searched whole, even one like activity@ that starts with the name of a tab.
+    const { parts, rest } = businessParts(query.includes('@') ? [] : words);
     const term =
         words.join('').length < 2
             ? ''
@@ -348,7 +349,7 @@ export function CommandSearch({
         const index = indexEntries(entries);
         const opened = new Set(recent.map((entry) => entry.id));
         const here = rank(index, words, opened);
-        const found = recordEntries(result?.records ?? [], t);
+        const found = recordEntries(result?.records ?? [], query, t);
         // The last answer's correction and business tabs belong to the last words, so they wait too.
         const corrected = current ? (result?.corrected ?? null) : null;
         const businesses = current

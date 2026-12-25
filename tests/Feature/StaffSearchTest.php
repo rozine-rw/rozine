@@ -91,8 +91,15 @@ it('puts who holds every word first, even a word that also names the kind (QA #1
     }
     User::factory()->create(['name' => 'QA Investor', 'email' => 'old-qa-investor@example.test.invalid']);
 
+    // Emails that differ by punctuation alone, under one name, are still different people.
+    foreach (range(1, 9) as $number) {
+        User::factory()->create(['name' => 'QA Investor', 'email' => str_repeat('.', $number % 2).'qa.investor@example'.str_repeat('-', $number).'test']);
+    }
+    $dotted = User::factory()->create(['name' => 'QA Investor', 'email' => 'qa.investor@example.test', 'created_at' => now()->subYears(2)]);
+
     expect(titlesOf($staff, 'qa-investor')[0])->toBe('QA Investor')
         ->and(searched($staff, 'qa-investor@example.test')['records'][0]['id'])->toBe((string) $investor->id)
+        ->and(searched($staff, 'QA.Investor@example.test')['records'][0]['id'])->toBe((string) $dotted->id)
         ->and(titlesOf($staff, 'qa investor'))->toHaveCount(8);
 });
 
@@ -195,7 +202,7 @@ it('finds audits, auditors, institutions, complaints, data requests and withdraw
     $withdrawal = (string) InvestorWalletFixture::withdraw($investor, '20000')['data']['withdrawal_id'];
     actingAs($investor['user'])->post(route('investor.complaints.store'), ['request_id' => (string) Str::uuid(), 'body' => 'I was charged twice.'])->assertSessionHasNoErrors();
     $complaint = Complaint::query()->sole();
-    $request = strtolower((string) Str::ulid());
+    $request = substr(strtolower((string) Str::ulid()), 0, -8).'qwertygh';
     DB::table('personal_data_requests')->insert(['id' => $request, 'user_id' => $investor['user']->id, 'kind' => 'export', 'channel' => 'in_app', 'request_id' => (string) Str::uuid(),
         'due_at' => now()->addDays(30), 'created_at' => now()]);
     $found = firstOfEach($admin, 'claudine');
@@ -205,6 +212,9 @@ it('finds audits, auditors, institutions, complaints, data requests and withdraw
         ->and($found['complaint'])->toMatchArray(['reference' => $complaint->reference, 'status' => 'awaiting', 'link' => ['url' => '/admin/complaints?complaint='.$complaint->id, 'method' => 'get']])
         ->and($found['data_request'])->toMatchArray(['reference' => 'PDR-'.strtoupper(substr($request, -8)), 'status' => 'received'])
         ->and(firstOfEach($admin, 'claudine complaint')['complaint']['id'])->toBe($complaint->id);
+
+    // Some references happen to hold no digit, and are found without their dash all the same.
+    expect(firstOfEach($admin, 'pdrqwertygh')['data_request']['id'])->toBe($request);
 
     // The references on the person's own receipts find it too, on Payments and on the Ledger (QA #1228).
     $entry = (string) DB::table('ledger_entries')->where('source_id', $withdrawal)->value('id');

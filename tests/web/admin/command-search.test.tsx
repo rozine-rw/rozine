@@ -448,6 +448,22 @@ describe('console search', () => {
         expect(options()[0]).toBe('QA InvestorUsers·qa-investor@rozine.test');
     });
 
+    it('tells apart two people of one name whose emails differ by a dot (QA #1229)', async () => {
+        const twins = [
+            'controls.qa@rozine.test',
+            'controls-qa@rozine.test',
+        ].map((detail) =>
+            record({ kind: 'user', id: detail, title: 'QA Twin', detail }),
+        );
+        await open('controls.qa@rozine.test', [
+            answers(found(twins)),
+            answers(found(twins)),
+        ]);
+        expect(options()[0]).toContain('controls.qa@rozine.test');
+        await type(' Controls-QA@rozine.test ');
+        expect(options()[0]).toContain('controls-qa@rozine.test');
+    });
+
     it('offers nothing drawn from the last answer until the new one comes', async () => {
         let answer: (value: unknown) => void = () => undefined;
         const later = () => new Promise((resolve) => (answer = resolve));
