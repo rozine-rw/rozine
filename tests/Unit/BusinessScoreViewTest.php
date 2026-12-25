@@ -27,7 +27,8 @@ it('sizes capacity on the engine offer at the lowest limit, less commitments acc
             ['key' => 'exposure', 'value' => $money('8000000'), 'binding' => false, 'limit' => $money('10000000'), 'committed' => $money('2000000'),
                 'other_debts' => $money('2000000')],
             ['key' => 'policy_max', 'value' => $money('100000000'), 'binding' => false]],
-        'approved' => $money('3535000'), 'headroom' => $money('2535000')]);
+        // RWF 2,535,000 is left, below the RWF 3M minimum raise, so no headroom is shown (QA #1219).
+        'approved' => $money('3535000'), 'headroom' => $money('0')]);
 });
 
 it('offers nothing below the minimum principal, and never a negative limit', function () use ($ratio, $money): void {
@@ -82,6 +83,20 @@ it('names 1.5 times the last repaid note as a limit, and sizes to it when it is 
     expect($sizing['limits'][2])->toBe(['key' => 'repeat_growth', 'value' => $money('9000000'), 'binding' => true, 'last' => $money('6000000')])
         ->and(array_column($sizing['limits'], 'binding'))->toBe([false, false, true, false])
         ->and($sizing['approved'])->toBe($money('9000000'))->and($sizing['headroom'])->toBe($money('9000000'));
+});
+
+it('caps headroom at 1.5 times the last repaid note without deducting the notes outstanding, which use up only the room (QA #1219)', function () use ($ratio, $money): void {
+    $sizing = fn (string $room): array => (new BusinessScoreView(new LoanCapacity))->sizing(['cfads' => $ratio('10000000'), 'exposure_limit' => $ratio($room),
+        'committed_exposure' => $ratio('0'), 'remaining_room' => $ratio($room), 'repeat_projections' => []],
+        ['percent' => '13.0', 'fraction' => $ratio('13', '100')], $ratio('50000000'), 6, [], [['id' => 'repaying', 'principal' => '3000000']], '3000000');
+    $roomy = $sizing('20000000');
+    $tight = $sizing('6000000');
+
+    // A RWF 3M note is repaying: the next note may still be RWF 4.5M, as a new quote would offer.
+    expect($roomy['limits'][2])->toMatchArray(['key' => 'repeat_growth', 'value' => $money('4500000'), 'binding' => true])
+        ->and($roomy['approved'])->toBe($money('4500000'))->and($roomy['headroom'])->toBe($money('4500000'))
+        // Only RWF 3M of the RWF 6M exposure room is left once that note is counted.
+        ->and($tight['approved'])->toBe($money('4500000'))->and($tight['headroom'])->toBe($money('3000000'));
 });
 
 it('tells other loans on the verified evidence apart from a repaid note, which is no longer owed (QA #672)', function () use ($ratio, $money): void {

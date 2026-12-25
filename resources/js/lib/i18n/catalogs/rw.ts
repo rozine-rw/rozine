@@ -1347,6 +1347,8 @@ const rw: Catalog = {
     'business.grow.headroom': 'Ubushobozi busigaye',
     'business.grow.headroom_body':
         'Ushobora gushaka aya mafaranga yiyongera ubu.',
+    'business.grow.headroom_body_none':
+        'Nta gishoro gishya gishoboka ubu: ayasigaye ari munsi y’igishoro gito cyemewe.',
     'business.grow.headroom_body_waiting':
         'Ayo ushobora gushaka menshi mu gishoro gikurikira, nikimara gufungura.',
     'business.grow.apply': 'Saba igishoro',
@@ -6283,6 +6285,8 @@ const rw: Catalog = {
     'business.rating.lift': 'Kugira ngo kizamuke — {how}',
     'business.rating.headroom': 'Umwanya usigaye',
     'business.rating.headroom_note': 'Ushobora gukusanya aya yiyongera ubu.',
+    'business.rating.headroom_note_none':
+        'Nta gishoro gishya gishoboka ubu: ayasigaye ari munsi y’igishoro gito cyemewe.',
     'business.rating.headroom_note_waiting':
         'Igishoro gikurikira cyawe gishobora kugera kuri aya mafaranga, nigifungura. Ahabanza hawe herekana igihe.',
     'business.rating.raise': 'Kusanya',

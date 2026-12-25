@@ -6,6 +6,7 @@ use App\Application\Business\Contracts\BusinessCampaignStore;
 use App\Application\Business\GetApplicationLifecycle;
 use App\Application\Primary\Contracts\PrimaryCheckout;
 use App\Application\Primary\Contracts\PrimaryFunding;
+use App\Domain\Underwriting\LoanCapacity;
 use App\Models\BusinessApplicationQuote;
 use App\Models\BusinessApplicationSubmission;
 use App\Models\BusinessCampaign;
@@ -68,7 +69,7 @@ it('offers a released application for publication before anything is listed', fu
     expect($sizing['priced_on'])->toBe(CarbonImmutable::parse(BusinessApplicationQuote::query()->whereKey($quoteId)->value('created_at'))
         ->setTimezone('Africa/Kigali')->toDateString());
     expect($props['headroom'])->toBe($sizing['headroom'])
-        ->and($sizing['headroom']['amount'])->toBe((string) max(0, intdiv((int) $sizing['approved']['amount'] - (int) $principal, 5000) * 5000));
+        ->and($sizing['headroom']['amount'])->toBe((string) headroomLeft((int) $sizing['approved']['amount'] - (int) $principal));
     expect($props)->toMatchArray(['live_raise' => null, 'notes' => [], 'unread_notifications' => 2,
         'wallet' => ['available' => ['currency' => 'RWF', 'amount' => '0']], 'create_application' => null,
         'today' => [['kind' => 'application_approved', 'title' => $application->refresh()->draft['title'], 'fee' => ['currency' => 'RWF', 'amount' => '0'],
@@ -201,7 +202,7 @@ it('shows the live raise, then funded capital, from retained publication and fun
 
     // Headroom is the engine's capacity less the funded note, in whole issuance units.
     $approved = $this->actingAs($user)->get(route('business.rating', ['business' => $campaign->business_id]))->viewData('page')['props']['sizing']['approved']['amount'];
-    expect($funded['headroom'])->toBe(['currency' => 'RWF', 'amount' => (string) max(0, intdiv((int) $approved - (int) $campaign->payload['principal'], 5000) * 5000)]);
+    expect($funded['headroom'])->toBe(['currency' => 'RWF', 'amount' => (string) headroomLeft((int) $approved - (int) $campaign->payload['principal'])]);
 });
 
 it('keeps a cancelled raise as a failed note and leaves no live raise', function (): void {
@@ -324,3 +325,11 @@ it('asks every signatory to sign again once a new consent release replaces the a
         ->and($signing($users[0]))->toHaveCount(1)->and($signing($users[0])[0])->toMatchArray(['kind' => 'application_signature', 'pending' => $pending])
         ->and($signing($users[1])[0])->toMatchArray(['kind' => 'application_signature', 'pending' => $pending]);
 });
+
+/** What is left in whole issuance units, or none when it is below the minimum raise (QA #1219). */
+function headroomLeft(int $left): int
+{
+    $units = max(0, intdiv($left, 5000) * 5000);
+
+    return $units < LoanCapacity::MINIMUM_PRINCIPAL ? 0 : $units;
+}

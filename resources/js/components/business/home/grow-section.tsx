@@ -143,9 +143,11 @@ export function GrowSection({
                         </span>
                         <span className="mt-px block text-[11.5px] text-rz-secondary">
                             {t(
-                                repeatWait === null
-                                    ? 'business.grow.headroom_body'
-                                    : 'business.grow.headroom_body_waiting',
+                                headroom.amount === '0'
+                                    ? 'business.grow.headroom_body_none'
+                                    : repeatWait === null
+                                      ? 'business.grow.headroom_body'
+                                      : 'business.grow.headroom_body_waiting',
                             )}
                         </span>
                     </span>

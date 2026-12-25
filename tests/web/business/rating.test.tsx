@@ -57,6 +57,25 @@ describe('Financial health', () => {
         ).toBeInTheDocument();
     });
 
+    it('says no new raise is possible when the headroom is below the minimum raise (QA #1219)', () => {
+        const page = props(ratingFixture);
+        page.sizing = {
+            ...(page.sizing as CapacitySizing),
+            headroom: { currency: 'RWF', amount: '0' },
+        };
+        render(<BusinessRating {...page} />);
+
+        const sheet = within(healthSheet());
+        expect(
+            sheet.getByText(
+                'No new raise is possible yet: what is left is below the minimum raise.',
+            ),
+        ).toBeInTheDocument();
+        expect(
+            sheet.queryByText('You can raise this much more now.'),
+        ).not.toBeInTheDocument();
+    });
+
     it('says the headroom is for once the next raise opens while a paper is repaid (QA #1160)', () => {
         const page = props(ratingFixture);
         page.home.repeat_wait = {
