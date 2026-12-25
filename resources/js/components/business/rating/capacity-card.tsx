@@ -185,9 +185,11 @@ export function CapacityCard({
                         </p>
                         <p className="text-[11px] text-rz-accent-app-text">
                             {t(
-                                waiting
-                                    ? 'business.rating.headroom_note_waiting'
-                                    : 'business.rating.headroom_note',
+                                sizing.headroom.amount === '0'
+                                    ? 'business.rating.headroom_note_none'
+                                    : waiting
+                                      ? 'business.rating.headroom_note_waiting'
+                                      : 'business.rating.headroom_note',
                             )}
                         </p>
                     </div>

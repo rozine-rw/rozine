@@ -1312,6 +1312,8 @@ const en = {
     'business.grow.subtitle': "Raise more when you're ready.",
     'business.grow.headroom': 'Headroom available',
     'business.grow.headroom_body': 'You can raise this much more now.',
+    'business.grow.headroom_body_none':
+        'No new raise is possible yet: what is left is below the minimum raise.',
     'business.grow.headroom_body_waiting':
         'The most your next raise could be, once it opens.',
     'business.grow.apply': 'Apply for a raise',
@@ -6083,6 +6085,8 @@ const en = {
     'business.rating.lift': 'To raise it — {how}',
     'business.rating.headroom': 'Headroom available',
     'business.rating.headroom_note': 'You can raise this much more now.',
+    'business.rating.headroom_note_none':
+        'No new raise is possible yet: what is left is below the minimum raise.',
     'business.rating.headroom_note_waiting':
         'The most your next raise could be, once it opens. Your Home page says when.',
     'business.rating.raise': 'Raise',
