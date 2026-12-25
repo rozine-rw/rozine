@@ -743,9 +743,7 @@ export function CommandSearch({
                         {t('admin.command.key.new_tab')}
                     </span>
                     <span className="ml-auto truncate">
-                        {t('admin.command.role', {
-                            role: t(`admin.role.${viewer.role}`),
-                        })}
+                        {t('admin.command.role')}
                     </span>
                 </div>
             </div>

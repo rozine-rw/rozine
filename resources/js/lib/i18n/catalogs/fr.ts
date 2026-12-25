@@ -3264,7 +3264,7 @@ const fr: Catalog = {
     'admin.command.key.move': 'naviguer',
     'admin.command.key.open': 'ouvrir',
     'admin.command.key.new_tab': 'nouvel onglet',
-    'admin.command.role': 'Selon les droits de votre rôle : {role}',
+    'admin.command.role': 'Affiche uniquement ce que vous pouvez ouvrir',
     'admin.command.state.active': 'Actif',
     'admin.command.state.frozen': 'Gelé',
     'admin.command.state.deleted': 'Supprimé',

@@ -3123,7 +3123,7 @@ const en = {
     'admin.command.key.move': 'move',
     'admin.command.key.open': 'open',
     'admin.command.key.new_tab': 'new tab',
-    'admin.command.role': 'Shows what your role can open: {role}',
+    'admin.command.role': 'Shows only what you can open',
     'admin.command.state.active': 'Active',
     'admin.command.state.frozen': 'Frozen',
     'admin.command.state.deleted': 'Deleted',

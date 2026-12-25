@@ -152,7 +152,8 @@ final readonly class SearchConsole
 
     /**
      * Every kind's records holding the words, leaving out the words that name the kind itself: in
-     * "aline complaint" the complaint is looked for by "aline".
+     * "aline complaint" the complaint is looked for by "aline". A record that does hold those words,
+     * such as a person called "QA Investor", still comes first (QA #1229).
      *
      * @param  list<key-of<self::KINDS>>  $kinds
      * @param  non-empty-list<string>  $words
@@ -163,7 +164,7 @@ final readonly class SearchConsole
         $records = [];
         foreach ($kinds as $kind) {
             $own = array_values(array_diff($words, self::KINDS[$kind][1]));
-            $found = $this->records->find($kind, $own === [] ? $words : $own, self::LIMIT);
+            $found = $this->records->find($kind, $own === [] ? $words : $own, $words, self::LIMIT);
             $records = self::add($records, $kind, $kind === 'note' ? array_map($this->matured(...), $found) : $found);
         }
 

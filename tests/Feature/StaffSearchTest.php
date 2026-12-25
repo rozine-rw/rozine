@@ -7,6 +7,7 @@ use App\Application\Business\Contracts\ServicingRecord;
 use App\Application\Identity\Contracts\ScreeningCases;
 use App\Application\Operations\Contracts\UnpaidFundedRaises;
 use App\Application\Primary\Contracts\CartCheckouts;
+use App\Http\Resources\StaffViewerResource;
 use App\Models\Complaint;
 use App\Models\Party;
 use App\Models\User;
@@ -82,6 +83,19 @@ it('finds a person by any part of their name in any order, without accents, and 
     expect(titlesOf($staff, 'aline uwase'))->toBe(['Aline Uwase', 'Marie Uwase Aline']);
 });
 
+it('puts who holds every word first, even a word that also names the kind (QA #1229)', function (): void {
+    $staff = searchStaff(['compliance']);
+    $investor = User::factory()->create(['name' => 'QA Investor', 'email' => 'qa-investor@example.test', 'created_at' => now()->subYear()]);
+    foreach (range(1, 9) as $number) {
+        User::factory()->create(['name' => 'QA Walk '.$number, 'email' => "qa-walk{$number}@example.test"]);
+    }
+    User::factory()->create(['name' => 'QA Investor', 'email' => 'old-qa-investor@example.test.invalid']);
+
+    expect(titlesOf($staff, 'qa-investor')[0])->toBe('QA Investor')
+        ->and(searched($staff, 'qa-investor@example.test')['records'][0]['id'])->toBe((string) $investor->id)
+        ->and(titlesOf($staff, 'qa investor'))->toHaveCount(8);
+});
+
 it('puts a mistyped name right, but never turns it into a name that is not close', function (): void {
     $staff = searchStaff(['compliance']);
     User::factory()->create(['name' => 'Mukamana Keza', 'email' => 'keza@example.test']);
@@ -134,6 +148,25 @@ it('finds a business and everything recorded about its raise, each opening its o
     expect(firstOfEach($admin, 'nte '.$end($note->campaignId))['note']['status'])->toBe('matured');
 });
 
+it('gives each role only the kinds it may read, and every result it gives opens', function (): void {
+    $note = PrimaryIssuanceFixture::close()['campaign'];
+    $name = (string) DB::table('business_profiles')->where('id', $note->businessId)->selectRaw("profile->>'name' AS name")->value('name');
+    User::factory()->create(['name' => $name.' Owner']);
+    $needs = ['user' => 'investors.verify', 'business' => 'businesses.view', 'note' => 'primary.view', 'application' => 'applications.review', 'disbursement' => 'disbursements.view',
+        'ledger' => 'ledger.view', 'audit' => 'audit.reports.view'];
+
+    foreach (StaffViewerResource::ROLES as $role) {
+        $viewer = searchStaff([$role], 'Viewer '.$role);
+        $permissions = StaffFixture::permissions([$role]);
+        $found = firstOfEach($viewer, $name);
+
+        expect(array_keys($found))->toEqualCanonicalizing(array_keys(array_filter($needs, fn (string $permission): bool => in_array($permission, $permissions, true))), $role);
+        foreach ($found as $kind => $record) {
+            expect(actingAs($viewer)->get($record['link']['url'])->status())->toBe(200, "{$role} opens {$kind}");
+        }
+    }
+});
+
 it('finds a business by the phone number on file, for whoever verifies businesses', function (): void {
     $business = AuditAssignmentFixture::make(1)['business'];
     app(BusinessContacts::class)->adopt($business, (string) User::query()->whereNotNull('party_id')->value('party_id'), ['province' => 'Kigali City', 'district' => 'Gasabo',
@@ -172,6 +205,16 @@ it('finds audits, auditors, institutions, complaints, data requests and withdraw
         ->and($found['complaint'])->toMatchArray(['reference' => $complaint->reference, 'status' => 'awaiting', 'link' => ['url' => '/admin/complaints?complaint='.$complaint->id, 'method' => 'get']])
         ->and($found['data_request'])->toMatchArray(['reference' => 'PDR-'.strtoupper(substr($request, -8)), 'status' => 'received'])
         ->and(firstOfEach($admin, 'claudine complaint')['complaint']['id'])->toBe($complaint->id);
+
+    // The references on the person's own receipts find it too, on Payments and on the Ledger (QA #1228).
+    $entry = (string) DB::table('ledger_entries')->where('source_id', $withdrawal)->value('id');
+    $receipt = fn (string $prefix, string $id): string => $prefix.strtoupper(substr($id, -10));
+    expect(firstOfEach($admin, $receipt('RZX-', $withdrawal)))->toHaveKeys(['withdrawal', 'ledger'])
+        ->and(firstOfEach($admin, $receipt('RZX-', $withdrawal))['ledger']['id'])->toBe($entry)
+        ->and(firstOfEach($admin, $receipt('rzw ', $entry))['ledger']['id'])->toBe($entry)
+        ->and(firstOfEach($admin, substr($receipt('RZX-', $withdrawal), 0, 10))['ledger']['id'])->toBe($entry)
+        ->and(firstOfEach($admin, (string) $found['ledger']['reference'])['ledger']['id'])->toBe($entry)
+        ->and(searched($admin, 'RZX-0000000000')['records'])->toBe([]);
 
     $party = Party::factory()->verified()->create();
     User::factory()->for($party)->create(['name' => 'Olivier Habimana']);

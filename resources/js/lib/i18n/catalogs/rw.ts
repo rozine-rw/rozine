@@ -3251,7 +3251,7 @@ const rw: Catalog = {
     'admin.command.key.move': 'himuka',
     'admin.command.key.open': 'fungura',
     'admin.command.key.new_tab': 'urupapuro rushya',
-    'admin.command.role': 'Byerekana ibyo uruhare rwawe rwemerewe: {role}',
+    'admin.command.role': 'Byerekana gusa ibyo wemerewe gufungura',
     'admin.command.state.active': 'Arakora',
     'admin.command.state.frozen': 'Yarafunzwe',
     'admin.command.state.deleted': 'Yarasibwe',

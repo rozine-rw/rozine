@@ -16,13 +16,15 @@ namespace App\Application\Operations\Contracts;
 interface ConsoleRecords
 {
     /**
-     * The records of one kind that hold every word, the closest name first and then the newest.
+     * The records of one kind that hold every word: first the one whose email or code the search is,
+     * then those that hold the search as it was typed, then those that hold all of its words, then the closest name and the newest.
      *
      * @param  Kind  $kind
      * @param  non-empty-list<string>  $words  lower-case letters and digits only
+     * @param  non-empty-list<string>  $typed  every word of the search, with those that `words` leaves out as naming the kind
      * @return list<Found>
      */
-    public function find(string $kind, array $words, int $limit): array;
+    public function find(string $kind, array $words, array $typed, int $limit): array;
 
     /**
      * The Businesses whose contact phone on file holds these digits.

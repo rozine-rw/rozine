@@ -549,6 +549,17 @@
  * entrances, spinners, pulses or transitions. Every page loads this stylesheet through app.css, so
  * the rule also covers the Pulse and Auditor keyframes.
  */
+/* Clear of the sticky top bar, which wraps to two lines on a phone. */
+[data-find] {
+    scroll-margin-top: 120px;
+}
+
+@media (min-width: 1024px) {
+    [data-find] {
+        scroll-margin-top: 76px;
+    }
+}
+
 /* The row a console search result opened, tinted a little past its edges for a moment. */
 [data-found] {
     --rz-found: rgba(30, 58, 255, 0.09);

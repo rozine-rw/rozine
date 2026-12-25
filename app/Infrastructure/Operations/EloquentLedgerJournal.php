@@ -19,7 +19,7 @@ use stdClass;
  * Business behind a primary reservation, commitment, repayment, disbursement closing, servicing
  * payout or resale reservation. A disbursement closing is also found by its payout's bank reference,
  * masked bank destination or its disbursement's `DSB-` reference, and any entry by an amount one of
- * its lines moved.
+ * its lines moved. A receipt's reference finds the entries of the money it was given for.
  *
  * @phpstan-import-type Entry from LedgerJournal
  * @phpstan-import-type Line from LedgerJournal
@@ -120,6 +120,10 @@ final readonly class EloquentLedgerJournal implements LedgerJournal
                 ->orWhereRaw('lower(('.sprintf(self::OWNER, 'ledger_entries.wallet_id').')) like ?', [$like])
                 // The disbursement's own reference as staff read it on Disbursements, e.g. "DSB-B5JG30PJ" (QA #663).
                 ->orWhereRaw("('dsb-' || lower(right((".sprintf(self::PAYOUT, 'disbursement_closings.disbursement_id').'), 8))) = ?', [$term])
+                // The reference on a person's own receipt, e.g. "RZX-6RA21D8YF0": the end of the id of the payment, the entry or the operation (QA #1228).
+                ->when(preg_match('/^rz[a-z][\s-]?([0-9a-z]{4,10})$/', $term, $receipt) === 1, fn (Builder $ends) => $ends->orWhereRaw(
+                    '? = ANY (ARRAY[left(right(lower(ledger_entries.source_id), 10), ?), left(right(lower(ledger_entries.id), 10), ?), left(right(lower(ledger_entries.origin_operation_id), 10), ?)])',
+                    [$receipt[1] ?? '', ...array_fill(0, 3, strlen($receipt[1] ?? ''))]))
                 // An amount, as staff type it ("5,820,000", "RWF 5820000"), finds every entry with a line of exactly that.
                 ->when(preg_match('/^(rwf\s*)?\d[\d,\s]*$/', $term) === 1, fn (Builder $amount) => $amount->orWhereExists(fn (Builder $line) => $line
                     ->selectRaw('1')->from('ledger_lines')->whereColumn('ledger_lines.entry_id', 'ledger_entries.id')
