@@ -89,8 +89,8 @@ test('rows come from the identity log and the command journal, newest first, wit
             ->where('events.5.changes', [['field' => 'status', 'before' => 'pending', 'after' => 'active']])
             ->where('events', fn (Collection $events): bool => $events->pluck('action.code')->doesntContain('bookmark.save')));
 
-    $this->actingAs($officer)->get(route('staff.events.index', ['q' => 'eric']))->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->where('total', 3)->where('search', 'eric')->where('filters.q', 'eric'));
+    $this->actingAs($officer)->get(route('staff.events.index', ['q' => 'ndoli']))->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('total', 3)->where('search', 'ndoli')->where('filters.q', 'ndoli'));
     $this->actingAs($officer)->get(route('staff.events.index', ['q' => 'membership']))->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('total', 1));
     $this->actingAs($officer)->get(route('staff.events.index', ['q' => 'aline uwase']))->assertOk()
