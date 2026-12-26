@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\Primary;
 
 use App\Application\Primary\Contracts\AutomaticInvestingStore;
+use App\Application\Wallet\Contracts\NoteRepayments;
 use App\Domain\Primary\AutomaticAllocation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -31,6 +32,11 @@ final class EloquentAutomaticInvestingStore implements AutomaticInvestingStore
 
     /** The newest version's state of reservation `r`. */
     private const string STATE = '(SELECT v.state FROM primary_reservation_versions v WHERE v.primary_reservation_id = r.id ORDER BY v.revision DESC LIMIT 1)';
+
+    /** @var array<string, bool> whether each note is repaid in full, read once per engine pass */
+    private array $repaid = [];
+
+    public function __construct(private NoteRepayments $notes) {}
 
     public function partyOf(int $userId): ?string
     {
@@ -132,9 +138,11 @@ final class EloquentAutomaticInvestingStore implements AutomaticInvestingStore
             FROM primary_reservations r JOIN business_campaigns c ON c.id = r.business_campaign_id
             WHERE r.party_id = ? AND '.self::STATE." IN ('held', 'confirmed') GROUP BY r.business_campaign_id, c.business_id ORDER BY r.business_campaign_id", [$partyId]);
         /** @var list<object{business_campaign_id: string, business_id: string, principal: string}> $rows */
+        // A paper repaid in full is no longer held in the business, so it uses none of its limits (QA #1240).
+        $rows = array_filter($rows, fn (object $row): bool => ! ($this->repaid[(string) $row->business_campaign_id] ??= $this->notes->repaid((string) $row->business_campaign_id)));
 
-        return array_map(fn (object $row): array => ['campaign_id' => (string) $row->business_campaign_id, 'business_id' => (string) $row->business_id,
-            'principal' => (int) $row->principal], $rows);
+        return array_values(array_map(fn (object $row): array => ['campaign_id' => (string) $row->business_campaign_id, 'business_id' => (string) $row->business_id,
+            'principal' => (int) $row->principal], $rows));
     }
 
     public function businessOf(string $campaignId): string

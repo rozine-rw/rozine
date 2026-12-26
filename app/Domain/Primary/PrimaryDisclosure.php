@@ -14,14 +14,19 @@ final class PrimaryDisclosure
 
     /**
      * A quote that still carries a legacy earnings fee keeps the fee point, so the disclosure never
-     * says "no fee" over a quote that charges one.
+     * says "no fee" over a quote that charges one. The principal of each paper is the raise's unit price.
      *
      * @return list<string>
      */
-    public static function points(string $businessName, int $units, int $termMonths, string $ratePercent, bool $chargesEarningsFee = false): array
+    public static function points(string $businessName, int $units, int $termMonths, string $ratePercent, string $unitPrice, bool $chargesEarningsFee = false): array
     {
+        // Each paper's principal is the raise's own unit price, which the founders set (QA #1238).
+        $principal = 'RWF '.number_format((int) $unitPrice);
+
         return [
-            sprintf('You buy %d note %s of RWF 5,000 principal in %s, repaid monthly over %d months.', $units, $units === 1 ? 'unit' : 'units', $businessName, $termMonths),
+            $units === 1
+                ? sprintf('You buy 1 commercial paper of %s principal in %s, repaid monthly over %d months.', $principal, $businessName, $termMonths)
+                : sprintf('You buy %d commercial papers of %s principal each in %s, repaid monthly over %d months.', $units, $principal, $businessName, $termMonths),
             sprintf('The %s%% return is flat over the whole term, not annualised, and is projected, not guaranteed.', $ratePercent),
             $chargesEarningsFee
                 ? 'A fee on earnings is taken from the return in each payout, never from your principal, at the rate shown; there is no purchase fee.'
