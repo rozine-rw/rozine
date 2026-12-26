@@ -1709,7 +1709,7 @@ describe('Fee sweep and Audit Partner pay', () => {
         expect(screen.getByText('Showing 3 of 51 charges')).toBeVisible();
         expect(
             screen.queryByRole('button', { name: 'Back to newest' }),
-        ).toBeNull();
+        ).not.toBeInTheDocument();
         fireEvent.click(screen.getByRole('button', { name: 'Older charges' }));
         expect(inertia.reload.at(-1)).toEqual({
             data: { before: '01third' },
@@ -1730,7 +1730,7 @@ describe('Fee sweep and Audit Partner pay', () => {
         );
         expect(
             screen.queryByRole('button', { name: 'Older charges' }),
-        ).toBeNull();
+        ).not.toBeInTheDocument();
         fireEvent.click(screen.getByRole('button', { name: 'Back to newest' }));
         expect(inertia.reload.at(-1)?.data).toEqual({ before: null });
     });
