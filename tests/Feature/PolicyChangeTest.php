@@ -636,7 +636,8 @@ test('a policy e-mail that fails is reported, stays owed and goes out on the nex
     $this->actingAs($erastus)->post('/admin/policies/changes', proposal('institution_cap_percent', '30'))->assertSessionHasNoErrors();
     sendPolicyNotices($this);
     $mailbox->down = false;
-    $late = (string) DB::table('policy_changes')->where('status', 'pending')->value('id');
+    // The first change still waits on Robert too, so the late one is picked by its setting.
+    $late = (string) DB::table('policy_changes')->where('status', 'pending')->where('setting_key', 'institution_cap_percent')->sole()->id;
     $this->actingAs($robert)->post("/admin/policies/changes/{$late}/approve", decision())->assertSessionHasNoErrors();
     sendPolicyNotices($this);
     expect($sent)->toBe([[$robert->id, PolicyChangeWaiting::class], [$erastus->id, PolicyChangeDecided::class]])
