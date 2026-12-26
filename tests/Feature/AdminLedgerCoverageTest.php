@@ -125,6 +125,8 @@ it('still counts a spread whose policy version Finance does not know, with no ra
     $revenue = $ledger->revenue($this->staff->id);
 
     expect([$revenue['amounts']['spread'], $revenue['amounts']['audit_partner_spread_share'], $revenue['charged']])->toBe(['750', '250', []])
+        // The partner's share is still known to be of the whole spread.
+        ->and($revenue['unrated'])->toBe(['audit_partner_spread_share' => ['amount' => '250', 'charged_on' => '1000']])
         ->and($ledger->charges($this->staff->id)['charges'][0])->toMatchArray(['stream' => 'spread', 'rate' => null, 'partner_rate' => null,
             'fee' => '1000', 'rozine' => '750', 'partner' => '250']);
 });
@@ -151,4 +153,27 @@ it('adds raises up by the fee they paid, charges the Audit Partner share on the 
             $revenue['raises']))->toBe([['3%', '40%', 2, '10000000', '300000', '180000', '120000'], ['2%', '40%', 2, '3000000', '60000', '36000', '24000'],
                 ['4%', '40%', 1, '2000000', '105000', '73000', '32000'], ['before_fees', null, 1, '1000000', '0', '0', '0'],
                 ['switched_off', null, 1, '4000000', '0', '0', '0']]);
+});
+
+it('keeps the amount an older repayment fee was charged on beside the rated ones, with no rate worked out for it', function (): void {
+    $line = fn (?string $terms, string $amount, ?string $chargedOn): array => ['account' => 'repayment_fee_revenue', 'entry_kind' => 'business_repayment_debit',
+        'terms' => $terms, 'amount' => $amount, 'charged_on' => $chargedOn];
+    $none = array_fill_keys(['platform_fee_revenue', 'spread_revenue', 'deposit_fee_revenue', 'earnings_fee_revenue', 'secondary_fee_revenue', 'withdrawal_fee_revenue',
+        'audit_partner_fee_payable'], '0');
+    $charge = fn (string $id, ?string $terms, string $amount, ?string $chargedOn): array => ['id' => $id, 'entry_kind' => 'business_repayment_debit',
+        'at' => '2026-12-26T05:00:00+00:00', 'payer' => 'Kivu Harvest', 'business' => 'Kivu Harvest', 'charged_on' => $chargedOn, 'terms' => $terms,
+        'amounts' => [...$none, 'repayment_fee_revenue' => $amount]];
+    // The last of the francs came from an entry that records neither a rate nor an amount.
+    mock(LedgerJournal::class)->allows(['raises' => [], 'creditsByTerms' => [$line('100', '33', '3333'), $line(null, '100', '10000'), $line(null, '7', null)],
+        'charges' => ['charges' => [$charge('01k00000000000000000000003', '100', '33', '3333'), $charge('01k00000000000000000000002', null, '100', '10000'),
+            $charge('01k00000000000000000000001', null, '7', null)], 'total' => 3, 'next' => null]]);
+    $ledger = app(BrowseLedger::class);
+    $revenue = $ledger->revenue($this->staff->id);
+    $charges = $ledger->charges($this->staff->id)['charges'];
+
+    expect($revenue['amounts']['repayment_fee'])->toBe('140')
+        ->and($revenue['charged']['repayment_fee'])->toBe([['unit' => 'percent', 'value' => '1%', 'listing_fee' => null, 'application_fee' => null, 'amount' => '33', 'charged_on' => '3333']])
+        ->and($revenue['unrated'])->toBe(['repayment_fee' => ['amount' => '100', 'charged_on' => '10000']])
+        ->and(array_sum(array_column($charges, 'charged_on')))->toBe(13333)->and(array_column($charges, 'rate'))->toBe([
+            ['unit' => 'percent', 'value' => '1%', 'listing_fee' => null, 'application_fee' => null], null, null]);
 });

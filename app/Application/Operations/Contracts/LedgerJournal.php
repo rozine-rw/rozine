@@ -48,8 +48,8 @@ interface LedgerJournal
      * listing's terms version, the flat fee of the withdrawal, or the repayment's fee rate in basis
      * points. Never today's settings: changing a policy leaves every line here as it was. An account
      * with no posting has no line, and an entry with no such record (a deposit) has null terms.
-     * `charged_on` adds up the amounts those transactions were charged on, null where they record
-     * none. Given a window, only the entries posted from `$from` and before `$before` (UTC ISO 8601)
+     * `charged_on` adds up the amounts those transactions were charged on; the ones that record none
+     * have a line of their own with null, so a base is known even where the terms are not. Given a window, only the entries posted from `$from` and before `$before` (UTC ISO 8601)
      * count.
      *
      * @param  list<string>  $kinds
@@ -60,8 +60,9 @@ interface LedgerJournal
     /**
      * Every raise paid out to its Business, whether it paid a fee or not, by the fee version its
      * disbursement recorded and the amount raised: how many there were, and the whole fee and the
-     * Audit Partner's share of it they add up to. A raise belongs to the window its fee was posted
-     * in, or, when it paid none, the one it was paid out in. Null terms predate the platform fee.
+     * Audit Partner's share of it they add up to. A raise belongs to the window it was booked in, as
+     * every posting does: when its fee was posted, or, when it paid none, when its closing was
+     * recorded. That can be later than the date the bank paid it. Null terms predate the platform fee.
      *
      * @return list<PaidRaises>
      */

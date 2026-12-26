@@ -100,7 +100,7 @@ test('Finance shows the fee revenue the ledger holds to whoever may read the led
 
     $percent = fn (string $value, string $amount, string $chargedOn): array => ['unit' => 'percent', 'value' => $value, 'listing_fee' => null, 'application_fee' => null,
         'collected' => $money($amount), 'charged_on' => $money($chargedOn)];
-    $stream = fn (string $key, ?array $rate, array $charged, string $paidBy, string $amount): array => ['key' => $key, 'rate' => $rate, 'charged' => $charged,
+    $stream = fn (string $key, ?array $rate, array $charged, string $paidBy, string $amount): array => ['key' => $key, 'rate' => $rate, 'charged' => $charged, 'unrated' => null,
         'off' => false, 'paid_by' => $paidBy, 'collected' => $money($amount)];
 
     $this->actingAs(sectionStaff(['treasury']))->get('/admin/finance')->assertOk()
@@ -139,8 +139,16 @@ test('Finance still lists a raise paid out while the fee was switched off, as on
     config(['app.cma_held_features_on' => false]);
     PrimaryIssuanceFixture::close('2026-10-09T22:30:00+00:00');
     $money = fn (string $amount): array => ['currency' => 'RWF', 'amount' => $amount];
+    $closing = DB::table('disbursement_closings')->sole();
+    $booked = CarbonImmutable::parse((string) $closing->created_at)->setTimezone('Africa/Kigali')->toDateString();
+    $treasury = sectionStaff(['treasury']);
 
-    $this->actingAs(sectionStaff(['treasury']))->get('/admin/finance')->assertInertia(fn (Assert $page) => $page
+    // It counts on the Kigali day it was booked, as every fee does, not on the earlier day the bank paid it.
+    expect($closing->effective_date)->not->toBe($booked);
+    $this->actingAs($treasury)->get('/admin/finance?from='.$booked.'&to='.$booked)->assertInertia(fn (Assert $page) => $page->has('raises', 1)->etc());
+    $this->get('/admin/finance?from='.$closing->effective_date.'&to='.$closing->effective_date)->assertInertia(fn (Assert $page) => $page->where('raises', [])->etc());
+
+    $this->get('/admin/finance')->assertInertia(fn (Assert $page) => $page
         ->where('raises', [['rate' => null, 'no_fee' => 'switched_off', 'partner_rate' => null, 'count' => 1, 'raised' => $money('10800000'), 'fee' => $money('0'),
             'rozine' => $money('0'), 'partner' => $money('0')]])->where('streams.0.charged', [])->where('figures.revenue.amount', '0')->etc());
 });

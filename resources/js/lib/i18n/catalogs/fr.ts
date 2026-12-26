@@ -3973,7 +3973,7 @@ const fr: Catalog = {
     'admin.design.col.raises': 'Levées',
     'admin.design.finance.money_raised.title': 'Fonds levés',
     'admin.design.finance.money_raised.sub':
-        'Chaque levée versée à une entreprise, selon les frais de plateforme en vigueur à ce moment-là. Les levées sans frais y figurent aussi.',
+        'Chaque levée versée à une entreprise, selon les frais de plateforme en vigueur à ce moment-là. Les levées sans frais y figurent aussi. Chacune compte au jour où son versement a été comptabilisé, comme tous les frais ici.',
     'admin.design.finance.money_raised.empty':
         'Aucune levée versée sur cette période.',
     'admin.finance.raised.no_fee': 'Sans frais',
@@ -3988,6 +3988,7 @@ const fr: Catalog = {
     'admin.finance.charged_on.spread': 'La totalité de la marge',
     'admin.finance.charged_on.unrecorded': 'Montant non enregistré',
     'admin.finance.charged_on.at': '{amount} à {rate}',
+    'admin.finance.charged_on.unrated': '{amount} sans taux enregistré',
     'admin.finance.charged_on.rest':
         'Montant non enregistré pour {amount} de frais',
     'admin.finance.stream.spread': 'Marge · part Rozine',

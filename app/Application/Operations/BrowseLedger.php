@@ -94,11 +94,14 @@ final readonly class BrowseLedger
      * fee, that fee for the Audit Partner's share of it, and the whole spread for their share of that.
      * A later policy change never touches them (Erastus, 26 Dec 2026).
      *
-     * `raises` lists every raise paid out in the window by the fee it paid, the ones that paid none too.
+     * `unrated` is what came in with a recorded amount but no recorded rate, such as a repayment fee
+     * from before its rate was kept: the amount is still known, and no rate is worked out for it.
+     *
+     * `raises` lists every raise booked in the window by the fee it paid, the ones that paid none too.
      *
      * @param  string|null  $from  the first Kigali date `Y-m-d`, or null for the ledger's start
      * @param  string|null  $to  the last Kigali date `Y-m-d`, or null for now
-     * @return array{amounts: LedgerStreams, charged: array<string, list<Charged>>, raises: list<RaisedAt>}
+     * @return array{amounts: LedgerStreams, charged: array<string, list<Charged>>, unrated: array<string, array{amount: string, charged_on: string}>, raises: list<RaisedAt>}
      */
     public function revenue(int $actorId, ?string $from = null, ?string $to = null): array
     {
@@ -108,30 +111,31 @@ final readonly class BrowseLedger
         $amounts = ['platform_fee' => '0', 'audit_partner_share' => '0', 'spread' => '0', 'audit_partner_spread_share' => '0', 'deposit_fees' => '0',
             'earnings_fee' => '0', 'resale_fee' => '0', 'withdrawal_fee' => '0', 'repayment_fee' => '0'];
         $charged = [];
+        $unrated = [];
         $raises = $this->journal->raises($start, $end);
         $lines = $this->journal->creditsByTerms([...array_values(self::REVENUE_ACCOUNTS), self::PARTNER_PAYABLE], $start, $end);
         foreach ($lines as $line) {
             $stream = $streams[$line['account']] ?? ($line['entry_kind'] === 'servicing_spread' ? 'audit_partner_spread_share' : 'audit_partner_share');
             $amounts[$stream] = (string) BigInteger::of($amounts[$stream])->plus($line['amount']);
-            if ($line['terms'] !== null) {
-                $rate = self::charge($stream, $line['terms']);
-                if ($rate === null) {
-                    continue;
-                }
+            $chargedOn = match ($stream) {
+                'audit_partner_share' => $line['terms'] === null ? null : self::platformFees($raises, $line['terms']),
+                'audit_partner_spread_share' => (string) BigInteger::sum('0', ...array_column(array_filter($lines,
+                    fn (array $part): bool => $part['entry_kind'] === $line['entry_kind'] && $part['terms'] === $line['terms']), 'amount')),
+                default => $line['charged_on'],
+            };
+            $rate = $line['terms'] === null ? null : self::charge($stream, $line['terms']);
+            if ($rate !== null) {
                 // Two terms can carry one rate, as the BRS's 2% and a founders' 2% with another Audit Partner share do.
                 $key = json_encode($rate, JSON_THROW_ON_ERROR);
-                $chargedOn = match ($stream) {
-                    'audit_partner_share' => self::platformFees($raises, $line['terms']),
-                    'audit_partner_spread_share' => (string) BigInteger::sum('0', ...array_column(array_filter($lines,
-                        fn (array $part): bool => $part['entry_kind'] === $line['entry_kind'] && $part['terms'] === $line['terms']), 'amount')),
-                    default => $line['charged_on'],
-                };
                 $charged[$stream][$key] = [...$rate, 'amount' => (string) BigInteger::of($charged[$stream][$key]['amount'] ?? '0')->plus($line['amount']),
                     'charged_on' => $chargedOn === null ? null : (string) BigInteger::of($charged[$stream][$key]['charged_on'] ?? '0')->plus($chargedOn)];
+            } elseif ($chargedOn !== null) {
+                $unrated[$stream] = ['amount' => (string) BigInteger::of($unrated[$stream]['amount'] ?? '0')->plus($line['amount']),
+                    'charged_on' => (string) BigInteger::of($unrated[$stream]['charged_on'] ?? '0')->plus($chargedOn)];
             }
         }
 
-        return ['amounts' => $amounts, 'charged' => array_map(array_values(...), $charged), 'raises' => self::raised($raises)];
+        return ['amounts' => $amounts, 'charged' => array_map(array_values(...), $charged), 'unrated' => $unrated, 'raises' => self::raised($raises)];
     }
 
     /**

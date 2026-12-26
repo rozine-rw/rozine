@@ -214,7 +214,7 @@ final readonly class EloquentLedgerJournal implements LedgerJournal
         $charges = $this->postings($kinds, $from, $before)->groupBy('ledger_entries.id', 'ledger_accounts.kind')
             ->selectRaw('ledger_accounts.kind AS account, ledger_entries.kind AS entry_kind, ('.self::TERMS.') AS terms, ('.self::CHARGED_ON.') AS charged_on, '
                 .self::BALANCE.' AS balance');
-        $rows = DB::query()->fromSub($charges, 'charges')->groupByRaw('1, 2, 3')->orderByRaw('1, 2, 3')
+        $rows = DB::query()->fromSub($charges, 'charges')->groupByRaw('1, 2, 3, charged_on IS NULL')->orderByRaw('1, 2, 3, charged_on IS NULL')
             ->selectRaw('account, entry_kind, terms, SUM(balance::numeric)::text AS amount, SUM(charged_on)::text AS charged_on')->get()->all();
 
         return array_values(array_map(fn (stdClass $row): array => ['account' => (string) $row->account, 'entry_kind' => (string) $row->entry_kind,

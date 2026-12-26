@@ -3812,7 +3812,7 @@ const en = {
     'admin.design.col.raises': 'Raises',
     'admin.design.finance.money_raised.title': 'Money raised',
     'admin.design.finance.money_raised.sub':
-        'Every raise paid out to a business, by the platform fee in force at the time. Raises that paid no fee are listed too.',
+        'Every raise paid out to a business, by the platform fee in force at the time. Raises that paid no fee are listed too. Each counts on the day its payout was booked, as every fee here does.',
     'admin.design.finance.money_raised.empty':
         'No raises paid out in this period.',
     'admin.finance.raised.no_fee': 'No fee',
@@ -3826,6 +3826,7 @@ const en = {
     'admin.finance.charged_on.spread': 'The whole spread',
     'admin.finance.charged_on.unrecorded': 'No amount recorded',
     'admin.finance.charged_on.at': '{amount} at {rate}',
+    'admin.finance.charged_on.unrated': '{amount} with no rate recorded',
     'admin.finance.charged_on.rest': 'No amount recorded for {amount} of fees',
     'admin.finance.stream.spread': 'Spread · Rozine share',
     'admin.finance.stream.spread.hint':

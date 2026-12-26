@@ -280,10 +280,10 @@ class StaffSectionController extends Controller
      * `raises` lists every raise paid out by the fee it paid, so the total raised and the raises that
      * paid no fee are both in view.
      *
-     * @param  array{amounts: LedgerStreams, charged: array<string, list<Charged>>, raises: list<RaisedAt>}  $revenue
+     * @param  array{amounts: LedgerStreams, charged: array<string, list<Charged>>, unrated: array<string, array{amount: string, charged_on: string}>, raises: list<RaisedAt>}  $revenue
      * @param  array<string, int>  $policies  the settings in force
      * @param  array{platform_fee: bool, resale_market: bool}  $off  the App Control features switched off now
-     * @return array{figures: array<string, array{currency: string, amount: string}>, streams: list<array{key: string, rate: array{key: string, value: string, term?: string}|null, charged: list<array<string, mixed>>, off: bool, paid_by: string|null, collected: array{currency: string, amount: string}|null}>, raises: list<array<string, mixed>>}
+     * @return array{figures: array<string, array{currency: string, amount: string}>, streams: list<array{key: string, rate: array{key: string, value: string, term?: string}|null, charged: list<array<string, mixed>>, unrated: array<string, mixed>|null, off: bool, paid_by: string|null, collected: array{currency: string, amount: string}|null}>, raises: list<array<string, mixed>>}
      */
     private static function finance(array $revenue, array $policies, array $off): array
     {
@@ -291,7 +291,9 @@ class StaffSectionController extends Controller
         $rules = array_column(PlatformPolicies::rules($policies), null, 'key');
         $stream = fn (string $key, ?string $rate, bool $isOff, string $paidBy): array => ['key' => $key,
             'rate' => $rate === null ? null : array_intersect_key($rules[$rate], array_flip(['key', 'value', 'term'])),
-            'charged' => array_map(self::charged(...), $revenue['charged'][$key] ?? []), 'off' => $isOff, 'paid_by' => $paidBy, 'collected' => self::rwf($amounts[$key])];
+            'charged' => array_map(self::charged(...), $revenue['charged'][$key] ?? []),
+            'unrated' => isset($revenue['unrated'][$key]) ? ['collected' => self::rwf($revenue['unrated'][$key]['amount']), 'charged_on' => self::rwf($revenue['unrated'][$key]['charged_on'])] : null,
+            'off' => $isOff, 'paid_by' => $paidBy, 'collected' => self::rwf($amounts[$key])];
 
         return ['figures' => ['revenue' => self::rwf(self::earned($amounts)), 'primary' => self::rwf((string) BigInteger::of($amounts['platform_fee'])->plus($amounts['spread'])),
             'investor_fees' => self::rwf($amounts['earnings_fee']), 'secondary' => self::rwf($amounts['resale_fee'])],

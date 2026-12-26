@@ -633,8 +633,27 @@ function chargedOn(
     const known = stream.charged.flatMap((rate) =>
         rate.charged_on === null
             ? []
-            : [{ ...rate, charged_on: rate.charged_on }],
+            : [
+                  {
+                      collected: rate.collected,
+                      charged_on: rate.charged_on,
+                      text: t('admin.finance.charged_on.at', {
+                          amount: formatRwf(rate.charged_on),
+                          rate: rateText(rate, t),
+                      }),
+                  },
+              ],
     );
+
+    if (stream.unrated !== null) {
+        known.push({
+            ...stream.unrated,
+            text: t('admin.finance.charged_on.unrated', {
+                amount: formatRwf(stream.unrated.charged_on),
+            }),
+        });
+    }
+
     const unrecorded =
         BigInt(stream.collected?.amount ?? '0') -
         BigInt(sum(known.map((rate) => rate.collected)).amount);
@@ -652,14 +671,7 @@ function chargedOn(
     const share = SHARE_OF[stream.key as keyof typeof SHARE_OF];
     const parts = [
         ...(share === undefined ? [] : [t(share)]),
-        ...(known.length > 1
-            ? known.map((rate) =>
-                  t('admin.finance.charged_on.at', {
-                      amount: formatRwf(rate.charged_on),
-                      rate: rateText(rate, t),
-                  }),
-              )
-            : []),
+        ...(known.length > 1 ? known.map((rate) => rate.text) : []),
         ...(unrecorded > 0n
             ? [
                   t('admin.finance.charged_on.rest', {

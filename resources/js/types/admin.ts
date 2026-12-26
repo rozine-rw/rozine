@@ -583,6 +583,8 @@ export type FinanceStream = {
      * amount it was charged on; null when the transactions record none, as a spread's do not.
      */
     charged: (FeeRate & { collected: Money; charged_on: Money | null })[];
+    /** What came in with a recorded amount but no recorded rate; null when nothing did. */
+    unrated: { collected: Money; charged_on: Money } | null;
     /** App Control has it switched off, so nothing new is charged. */
     off: boolean;
     /** Null when nobody pays it: the fee or reserve does not exist. */

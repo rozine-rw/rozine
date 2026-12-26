@@ -3966,7 +3966,7 @@ const rw: Catalog = {
     'admin.design.col.raises': 'Ubukusanya',
     'admin.design.finance.money_raised.title': 'Amafaranga yakusanyijwe',
     'admin.design.finance.money_raised.sub':
-        'Ubukusanya bwose bwishyuwe ikigo, hakurikijwe amafaranga ya platform yakurikizwaga icyo gihe. N’ubutarishyuye amafaranga burimo.',
+        'Ubukusanya bwose bwishyuwe ikigo, hakurikijwe amafaranga ya platform yakurikizwaga icyo gihe. N’ubutarishyuye amafaranga burimo. Buri bukusanya bubarwa ku munsi ubwishyu bwabwo bwanditsweho, nk’andi mafaranga yose hano.',
     'admin.design.finance.money_raised.empty':
         'Nta bukusanya bwishyuwe muri iki gihe.',
     'admin.finance.raised.no_fee': 'Nta mafaranga',
@@ -3980,6 +3980,7 @@ const rw: Catalog = {
     'admin.finance.charged_on.spread': 'Ikinyuranyo cyose',
     'admin.finance.charged_on.unrecorded': 'Nta mubare wanditswe',
     'admin.finance.charged_on.at': '{amount} kuri {rate}',
+    'admin.finance.charged_on.unrated': '{amount} nta gipimo cyanditswe',
     'admin.finance.charged_on.rest':
         'Nta mubare wanditswe ku mafaranga {amount}',
     'admin.finance.stream.spread': 'Ikinyuranyo · umugabane wa Rozine',

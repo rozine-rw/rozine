@@ -401,6 +401,7 @@ describe('Finance', () => {
                                     },
                                 },
                             ],
+                            unrated: null,
                             off: true,
                             paid_by: 'business',
                             collected: { currency: 'RWF', amount: '1800000' },
@@ -421,6 +422,7 @@ describe('Finance', () => {
                                     charged_on: null,
                                 },
                             ],
+                            unrated: null,
                             off: false,
                             paid_by: 'business',
                             collected: { currency: 'RWF', amount: '45000' },
@@ -429,6 +431,7 @@ describe('Finance', () => {
                             key: 'deposit_fees',
                             rate: null,
                             charged: [],
+                            unrated: null,
                             off: false,
                             paid_by: 'investor',
                             collected: { currency: 'RWF', amount: '150000' },
@@ -437,6 +440,7 @@ describe('Finance', () => {
                             key: 'resale_fee',
                             rate: { key: 'resale_fee', value: '2%' },
                             charged: [],
+                            unrated: null,
                             off: false,
                             paid_by: 'seller',
                             collected: null,
@@ -464,6 +468,7 @@ describe('Finance', () => {
                                     },
                                 },
                             ],
+                            unrated: null,
                             off: false,
                             paid_by: null,
                             collected: null,
@@ -541,9 +546,16 @@ describe('Finance', () => {
                                     },
                                 },
                             ],
+                            unrated: {
+                                collected: { currency: 'RWF', amount: '100' },
+                                charged_on: {
+                                    currency: 'RWF',
+                                    amount: '10000',
+                                },
+                            },
                             off: false,
                             paid_by: 'business',
-                            collected: { currency: 'RWF', amount: '133' },
+                            collected: { currency: 'RWF', amount: '140' },
                         },
                     ],
                 })}
@@ -553,7 +565,7 @@ describe('Finance', () => {
         expect(
             screen.getByRole('row', { name: /^Repayment fee/ }),
         ).toHaveTextContent(
-            'Repayment feeRWF 3,300No amount recorded for RWF 100 of fees1% (RWF 33), No rate recorded (RWF 100)1%',
+            'Repayment feeRWF 13,300RWF 3,300 at 1% · RWF 10,000 with no rate recorded · No amount recorded for RWF 7 of fees1% (RWF 33), No rate recorded (RWF 107)1%',
         );
     });
 
@@ -591,6 +603,7 @@ describe('Finance', () => {
                                     charged_on: rwf('300000'),
                                 },
                             ],
+                            unrated: null,
                             off: false,
                             paid_by: 'business',
                             collected: rwf('120000'),
