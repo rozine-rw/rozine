@@ -6,7 +6,8 @@ namespace App\Application\Auditor\Contracts;
 
 /**
  * What Rozine owes each Audit Partner and Treasury's hold on it (#824; BRS FEE-R02, plan matrix).
- * A partner is owed every platform fee share credited to them (`audit_partner_credits`); no ledger
+ * A partner is owed every platform fee share credited to them (`audit_partner_credits`) and their
+ * share of the spread on older papers (`servicing_spreads`); no ledger
  * entry pays the pooled `audit_partner_fee_payable` account out yet, so nothing is paid and all of
  * it is owed. Treasury and Super-admins (`partners.pay.hold`) put a partner's pay on hold with a
  * written reason and release it with another; both are recorded and neither is ever changed. Until

@@ -34,7 +34,8 @@ export const PAGE_WORDS: Record<AdminFrameSection, string> = {
     reconciliation: 'bank statement breaks variance',
     coverage: 'districts partners map',
     complaints: 'support tickets sla',
-    finance: 'revenue income earnings fees',
+    finance:
+        'revenue income earnings fees spread monthly by business charges commission',
     messaging: 'email notifications sms broadcast',
     academies: 'lessons courses training quiz',
     app_control: 'switches features toggles settings pause',

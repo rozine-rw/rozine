@@ -33,6 +33,11 @@ use Inertia\Response;
  * rating scorecard, Ratings lists every rated Business to whoever may view Businesses, Secondary Market shows Compliance
  * the halts in force and open listings with their halt, lift and cancel commands, and App
  * Control shows how much of the sandbox's limits is used, which app features are built and the largest Businesses.
+ *
+ * @phpstan-import-type LedgerStreams from BrowseLedger
+ * @phpstan-import-type RevenueStreams from BrowseLedger
+ * @phpstan-import-type Charged from BrowseLedger
+ * @phpstan-import-type FeeCharge from BrowseLedger
  */
 class StaffSectionController extends Controller
 {
@@ -86,13 +91,18 @@ class StaffSectionController extends Controller
             return to_route('staff.messaging.index');
         }
         $name = (string) $request->user()?->name;
-        /** @var array{from?: string|null, to?: string|null} $period */
+        /** @var array{from?: string|null, to?: string|null, before?: string|null} $period */
         $period = $section === 'finance' ? $request->validate(['from' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
-            'to' => ['sometimes', 'nullable', 'date_format:Y-m-d', 'after_or_equal:from']]) : [];
+            'to' => ['sometimes', 'nullable', 'date_format:Y-m-d', 'after_or_equal:from'], 'before' => ['sometimes', 'nullable', 'ulid']]) : [];
+        $before = $period['before'] ?? null;
         $period = ['from' => $period['from'] ?? null, 'to' => $period['to'] ?? null];
         $finance = $section === 'finance' && in_array('ledger.view', $permissions, true)
-            ? [...self::finance($ledger->revenue((int) $request->user()?->getAuthIdentifier(), $period['from'], $period['to'])), 'period' => $period,
-                'sweep' => self::sweep($ledger->revenue((int) $request->user()?->getAuthIdentifier())),
+            ? [...self::finance($ledger->revenue((int) $request->user()?->getAuthIdentifier(), $period['from'], $period['to']), $policies->values(),
+                ['platform_fee' => ! $features->isOn('platform_fee'), 'resale_market' => ! $features->isOn('resale_market')]), 'period' => $period,
+                'months' => self::earnedByMonth($ledger->revenueByMonth((int) $request->user()?->getAuthIdentifier(), $period['from'], $period['to'])),
+                'businesses' => self::earnedByBusiness($ledger->revenueByBusiness((int) $request->user()?->getAuthIdentifier(), $period['from'], $period['to'])),
+                'charges' => self::charges($ledger->charges((int) $request->user()?->getAuthIdentifier(), $period['from'], $period['to'], $before), $before),
+                'sweep' => self::sweep($ledger->revenue((int) $request->user()?->getAuthIdentifier())['amounts']),
                 'partner_pay' => self::partnerPay($pay->book((int) $request->user()?->getAuthIdentifier()), in_array('partners.pay.hold', $permissions, true))] : [];
         $underwriter = in_array('applications.review', $permissions, true);
         $content = $section === 'app-control' && in_array('businesses.view', $permissions, true)
@@ -258,31 +268,115 @@ class StaffSectionController extends Controller
     }
 
     /**
-     * Finance's figures for whoever may read the ledger: all fee revenue, the primary market's part
-     * of it, the fee on investors' earnings and the resale fee, and one row per stream with its rate, who pays it and what the ledger holds for
-     * it, the fee on earnings, the resale, withdrawal and repayment fees included. The withdrawal and
-     * repayment fees are the founders' (zero while LED-R04 and FEE-R01 list none); there is no loss
-     * reserve (GEN-R01).
+     * Finance's figures for whoever may read the ledger: everything Rozine earned, the primary market's
+     * part of it (the platform fee and the spread on older papers), the fee on investors' earnings and
+     * the resale fee, and one row per stream: what the ledger holds for it, the rates its transactions
+     * were charged at when they happened with what came in at each, the rate the founders have in
+     * force now, whether App Control has it switched off and who pays it. New papers carry no spread,
+     * so it has no rate now. The withdrawal and repayment fees are the founders'
+     * (zero while LED-R04 and FEE-R01 list none); there is no loss reserve (GEN-R01).
      *
-     * @param  array{platform_fee: string, audit_partner_share: string, deposit_fees: string, earnings_fee: string, resale_fee: string, withdrawal_fee: string, repayment_fee: string}  $revenue
-     * @return array{figures: array<string, array{currency: string, amount: string}>, streams: list<array{key: string, rate: array{key: string, value: string, term?: string}|null, paid_by: string|null, collected: array{currency: string, amount: string}|null}>}
+     * @param  array{amounts: LedgerStreams, charged: array<string, list<Charged>>}  $revenue
+     * @param  array<string, int>  $policies  the settings in force
+     * @param  array{platform_fee: bool, resale_market: bool}  $off  the App Control features switched off now
+     * @return array{figures: array<string, array{currency: string, amount: string}>, streams: list<array{key: string, rate: array{key: string, value: string, term?: string}|null, charged: list<array<string, mixed>>, off: bool, paid_by: string|null, collected: array{currency: string, amount: string}|null}>}
      */
-    private static function finance(array $revenue): array
+    private static function finance(array $revenue, array $policies, array $off): array
     {
-        $money = fn (string $amount): array => ['currency' => 'RWF', 'amount' => $amount];
-        $rules = array_column(PlatformPolicies::rules(), null, 'key');
-        $rate = fn (string $key): array => array_intersect_key($rules[$key], array_flip(['key', 'value', 'term']));
+        $amounts = $revenue['amounts'];
+        $rules = array_column(PlatformPolicies::rules($policies), null, 'key');
+        $stream = fn (string $key, ?string $rate, bool $isOff, string $paidBy): array => ['key' => $key,
+            'rate' => $rate === null ? null : array_intersect_key($rules[$rate], array_flip(['key', 'value', 'term'])),
+            'charged' => array_map(self::charged(...), $revenue['charged'][$key] ?? []), 'off' => $isOff, 'paid_by' => $paidBy, 'collected' => self::rwf($amounts[$key])];
 
-        return ['figures' => ['revenue' => $money((string) BigInteger::of($revenue['platform_fee'])->plus($revenue['deposit_fees'])
-            ->plus($revenue['earnings_fee'])->plus($revenue['resale_fee'])->plus($revenue['withdrawal_fee'])->plus($revenue['repayment_fee'])),
-            'primary' => $money($revenue['platform_fee']), 'investor_fees' => $money($revenue['earnings_fee']), 'secondary' => $money($revenue['resale_fee'])],
-            'streams' => [['key' => 'platform_fee', 'rate' => $rate('platform_fee'), 'paid_by' => 'business', 'collected' => $money($revenue['platform_fee'])],
-                ['key' => 'audit_partner_share', 'rate' => $rate('cpa_share'), 'paid_by' => 'business', 'collected' => $money($revenue['audit_partner_share'])],
-                ['key' => 'deposit_fees', 'rate' => null, 'paid_by' => 'investor', 'collected' => $money($revenue['deposit_fees'])],
-                ['key' => 'earnings_fee', 'rate' => $rate('earnings_fee'), 'paid_by' => 'investor', 'collected' => $money($revenue['earnings_fee'])],
-                ['key' => 'resale_fee', 'rate' => $rate('resale_fee'), 'paid_by' => 'seller', 'collected' => $money($revenue['resale_fee'])],
-                ['key' => 'withdrawal_fee', 'rate' => $rate('withdrawal_fee'), 'paid_by' => 'investor', 'collected' => $money($revenue['withdrawal_fee'])],
-                ['key' => 'repayment_fee', 'rate' => $rate('repayment_fee'), 'paid_by' => 'business', 'collected' => $money($revenue['repayment_fee'])]]];
+        return ['figures' => ['revenue' => self::rwf(self::earned($amounts)), 'primary' => self::rwf((string) BigInteger::of($amounts['platform_fee'])->plus($amounts['spread'])),
+            'investor_fees' => self::rwf($amounts['earnings_fee']), 'secondary' => self::rwf($amounts['resale_fee'])],
+            'streams' => [$stream('platform_fee', 'platform_fee', $off['platform_fee'], 'business'),
+                $stream('audit_partner_share', 'cpa_share', $off['platform_fee'], 'business'),
+                $stream('spread', null, false, 'business'),
+                $stream('audit_partner_spread_share', null, false, 'business'),
+                $stream('deposit_fees', null, false, 'investor'),
+                $stream('earnings_fee', 'earnings_fee', false, 'investor'),
+                $stream('resale_fee', 'resale_fee', $off['resale_market'], 'seller'),
+                $stream('withdrawal_fee', 'withdrawal_fee', $off['platform_fee'], 'investor'),
+                $stream('repayment_fee', 'repayment_fee', $off['platform_fee'], 'business')]];
+    }
+
+    /**
+     * A rate transactions were charged at, and what came in at it.
+     *
+     * @param  Charged  $charged
+     * @return array<string, mixed>
+     */
+    private static function charged(array $charged): array
+    {
+        return ['unit' => $charged['unit'], 'value' => $charged['value'], 'listing_fee' => $charged['listing_fee'], 'application_fee' => $charged['application_fee'],
+            'collected' => self::rwf($charged['amount'])];
+    }
+
+    /**
+     * Finance's list of charges, each with the ledger entry that holds its lines. `before` is the
+     * page's own cursor, so the page can offer the way back to the newest.
+     *
+     * @param  array{charges: list<FeeCharge>, total: int, next: string|null}  $page
+     * @return array<string, mixed>
+     */
+    private static function charges(array $page, ?string $before): array
+    {
+        return ['rows' => array_map(fn (array $row): array => [...$row, 'charged_on' => $row['charged_on'] === null ? null : self::rwf($row['charged_on']),
+            'fee' => self::rwf($row['fee']), 'rozine' => self::rwf($row['rozine']), 'partner' => self::rwf($row['partner']),
+            'url' => route('staff.ledger.index', ['entry' => $row['id']], false)], $page['charges']),
+            'total' => $page['total'], 'next' => $page['next'], 'before' => $before];
+    }
+
+    /** @return array{currency: string, amount: string} */
+    private static function rwf(string $amount): array
+    {
+        return ['currency' => 'RWF', 'amount' => $amount];
+    }
+
+    /**
+     * What Rozine keeps: every stream but the Audit Partners' shares.
+     *
+     * @param  RevenueStreams  $streams
+     */
+    private static function earned(array $streams): string
+    {
+        return (string) BigInteger::sum($streams['platform_fee'], $streams['spread'], $streams['deposit_fees'], $streams['earnings_fee'], $streams['resale_fee'],
+            $streams['withdrawal_fee'], $streams['repayment_fee']);
+    }
+
+    /**
+     * One row of Finance's month and Business tables: the main streams, the small ones (deposit,
+     * withdrawal and repayment fees) together, and what they add up to.
+     *
+     * @param  RevenueStreams  $streams
+     * @return array<string, array{currency: string, amount: string}>
+     */
+    private static function split(array $streams): array
+    {
+        return ['platform_fee' => self::rwf($streams['platform_fee']), 'spread' => self::rwf($streams['spread']), 'earnings_fee' => self::rwf($streams['earnings_fee']),
+            'resale_fee' => self::rwf($streams['resale_fee']),
+            'other' => self::rwf((string) BigInteger::sum($streams['deposit_fees'], $streams['withdrawal_fee'], $streams['repayment_fee'])),
+            'total' => self::rwf(self::earned($streams))];
+    }
+
+    /**
+     * @param  list<array{month: string, streams: RevenueStreams}>  $months
+     * @return list<array<string, mixed>>
+     */
+    private static function earnedByMonth(array $months): array
+    {
+        return array_map(fn (array $row): array => ['month' => $row['month'], ...self::split($row['streams'])], $months);
+    }
+
+    /**
+     * @param  list<array{business_id: string|null, name: string|null, streams: RevenueStreams}>  $businesses
+     * @return list<array<string, mixed>>
+     */
+    private static function earnedByBusiness(array $businesses): array
+    {
+        return array_map(fn (array $row): array => ['business_id' => $row['business_id'], 'name' => $row['name'], ...self::split($row['streams'])], $businesses);
     }
 
     /**
@@ -292,13 +386,13 @@ class StaffSectionController extends Controller
      * proposes daily after reconciliation); none is yet, so nothing has been swept and everything
      * earned is awaiting. The Audit Partners' share is theirs, not Rozine's, so it is not swept.
      *
-     * @param  array{platform_fee: string, audit_partner_share: string, deposit_fees: string, earnings_fee: string, resale_fee: string, withdrawal_fee: string, repayment_fee: string}  $revenue
+     * @param  LedgerStreams  $revenue
      * @return list<array{key: string, earned: array{currency: string, amount: string}, swept: array{currency: string, amount: string}, awaiting: array{currency: string, amount: string}}>
      */
     private static function sweep(array $revenue): array
     {
         $rows = [];
-        foreach (['platform_fee', 'deposit_fees', 'earnings_fee', 'resale_fee', 'withdrawal_fee', 'repayment_fee'] as $key) {
+        foreach (['platform_fee', 'spread', 'deposit_fees', 'earnings_fee', 'resale_fee', 'withdrawal_fee', 'repayment_fee'] as $key) {
             $rows[] = ['key' => $key, 'earned' => ['currency' => 'RWF', 'amount' => $revenue[$key]], 'swept' => ['currency' => 'RWF', 'amount' => '0'],
                 'awaiting' => ['currency' => 'RWF', 'amount' => $revenue[$key]]];
         }

@@ -1,8 +1,9 @@
-import { router, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { AdminAcademies } from '@/components/admin/academies';
 import { AdminFrame } from '@/components/admin/admin-frame';
+import { formatTimestamp } from '@/components/admin/format';
 import {
     MarketOversight,
     TradeActivity,
@@ -39,15 +40,20 @@ import { useTranslation } from '@/hooks/use-translation';
 import {
     formatCount,
     formatDate,
+    formatMonthYear,
     formatRwf,
     formatRwfShort,
 } from '@/lib/rozine/format';
 import { cn } from '@/lib/utils';
+import type { Money } from '@/types';
 import type {
     AdminPendingSectionProps,
     AppContentRow,
     AppStatus,
+    EarnedSplit,
     EngineRow,
+    FeeCharge,
+    FeeRate,
     FeeSweepRow,
     FinanceStream,
     PolicyRule,
@@ -75,7 +81,7 @@ export default function AdminPendingSection(props: AdminPendingSectionProps) {
 }
 
 function DesignedSection(props: AdminPendingSectionProps) {
-    const { t } = useTranslation();
+    const { t, locale } = useTranslation();
     const design = SECTION_DESIGNS[props.section];
     const tabs = design?.tabs?.filter((item) => tabShows(item.key, props));
     const [tab, setTab] = useState(() => openingTab(tabs));
@@ -214,7 +220,7 @@ function DesignedSection(props: AdminPendingSectionProps) {
                                 <Block
                                     key={block.key}
                                     block={block}
-                                    rows={rowsOf(block, tab, props, t)}
+                                    rows={rowsOf(block, tab, props, t, locale)}
                                     chart={
                                         block.key === 'activity' &&
                                         (props.market_oversight?.activity
@@ -224,6 +230,19 @@ function DesignedSection(props: AdminPendingSectionProps) {
                                                     props.market_oversight
                                                         ?.activity ?? []
                                                 }
+                                            />
+                                        ) : block.key === 'trend' &&
+                                          (props.months?.length ?? 0) > 0 ? (
+                                            <EarningsTrend
+                                                months={props.months ?? []}
+                                            />
+                                        ) : undefined
+                                    }
+                                    footer={
+                                        block.key === 'charges' &&
+                                        props.charges !== undefined ? (
+                                            <ChargePages
+                                                charges={props.charges}
                                             />
                                         ) : undefined
                                     }
@@ -302,8 +321,21 @@ function FinancePeriod({
     const today = kigaliDay(serverTime);
     const reload = (next: { from: string | null; to: string | null }) =>
         router.reload({
-            data: { from: next.from || null, to: next.to || null },
-            only: ['figures', 'streams', 'period', 'errors'],
+            // A new window starts its list of charges from the newest again.
+            data: {
+                from: next.from || null,
+                to: next.to || null,
+                before: null,
+            },
+            only: [
+                'figures',
+                'streams',
+                'charges',
+                'months',
+                'businesses',
+                'period',
+                'errors',
+            ],
         });
     const presetOf = (days: (typeof PERIOD_PRESETS)[number]) =>
         days === null
@@ -420,6 +452,190 @@ function figureOf(props: AdminPendingSectionProps, label: string): string {
     return figure === undefined ? NO_FIGURE : formatRwfShort(figure);
 }
 
+/** What Rozine earned each month as bars, one series, each with its amount and its month. */
+function EarningsTrend({
+    months,
+}: {
+    months: NonNullable<AdminPendingSectionProps['months']>;
+}) {
+    const { t, locale } = useTranslation();
+    const highest = Math.max(
+        ...months.map((month) => Number(month.total.amount)),
+        1,
+    );
+
+    return (
+        <ul
+            aria-label={t('admin.design.finance.trend.title')}
+            className="flex h-[200px] items-end gap-2 overflow-x-auto px-5 pt-5 pb-4"
+        >
+            {months.map((month) => {
+                const label = formatMonthYear(monthDay(month.month), locale);
+
+                return (
+                    <li
+                        key={month.month}
+                        aria-label={t('admin.finance.trend.month', {
+                            month: label,
+                            value: formatRwf(month.total),
+                        })}
+                        className="flex h-full min-w-[72px] flex-1 flex-col items-center justify-end gap-1.5"
+                    >
+                        <span className="text-[11px] font-semibold whitespace-nowrap text-rz-ink tabular-nums">
+                            {formatRwfShort(month.total)}
+                        </span>
+                        <span
+                            aria-hidden
+                            className="w-full max-w-[44px] rounded-t-md bg-rz-accent-fill"
+                            style={{
+                                height: `${Math.max(2, (Number(month.total.amount) / highest) * 124)}px`,
+                            }}
+                        />
+                        <span className="text-[11px] whitespace-nowrap text-rz-muted">
+                            {label}
+                        </span>
+                    </li>
+                );
+            })}
+        </ul>
+    );
+}
+
+/** The middle of a Kigali month `Y-m`, so no time zone moves it into the next. */
+const monthDay = (month: string): string => `${month}-15T12:00:00+02:00`;
+
+const PAGE_BUTTON =
+    'rounded-lg border border-rz-hairline bg-rz-surface px-3 py-1.5 text-[12px] font-semibold text-rz-slate';
+
+/** How many of the window's charges are listed, and the way to the older ones and back to the newest. */
+function ChargePages({
+    charges,
+}: {
+    charges: NonNullable<AdminPendingSectionProps['charges']>;
+}) {
+    const { t } = useTranslation();
+    const open = (before: string | null) =>
+        router.reload({ data: { before }, only: ['charges'] });
+
+    return (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <p className={cn('text-[12.5px]', CAPTION)}>
+                {t('admin.finance.charges.shown', {
+                    shown: formatCount(charges.rows.length),
+                    total: formatCount(charges.total),
+                })}
+            </p>
+            <div className="flex gap-2">
+                {charges.before !== null && (
+                    <button
+                        type="button"
+                        onClick={() => open(null)}
+                        className={PAGE_BUTTON}
+                    >
+                        {t('admin.finance.charges.newest')}
+                    </button>
+                )}
+                {charges.next !== null && (
+                    <button
+                        type="button"
+                        onClick={() => open(charges.next)}
+                        className={PAGE_BUTTON}
+                    >
+                        {t('admin.finance.charges.older')}
+                    </button>
+                )}
+            </div>
+        </div>
+    );
+}
+
+/** A recorded rate as staff read it: "2%", "2 points" or "RWF 500 each", with any fee taken beside it. */
+function rateText(
+    rate: FeeRate,
+    t: ReturnType<typeof useTranslation>['t'],
+): string {
+    const francs = (amount: string): string =>
+        formatRwf({ currency: 'RWF', amount });
+
+    return [
+        rate.unit === 'points'
+            ? t('admin.finance.rate.points', { count: Number(rate.value) })
+            : rate.unit === 'flat'
+              ? t('admin.finance.rate.flat', { amount: francs(rate.value) })
+              : rate.value,
+        ...(rate.listing_fee === null
+            ? []
+            : [t('admin.finance.rate.listing', { rate: rate.listing_fee })]),
+        ...(rate.application_fee === null
+            ? []
+            : [
+                  t('admin.finance.rate.application', {
+                      amount: francs(rate.application_fee),
+                  }),
+              ]),
+    ].join(' + ');
+}
+
+/** Every rate a stream was charged at: alone when there is one, else each with what came in at it. */
+function chargedText(
+    stream: FinanceStream,
+    t: ReturnType<typeof useTranslation>['t'],
+): string {
+    if (stream.charged.length > 1) {
+        return stream.charged
+            .map(
+                (rate) => `${rateText(rate, t)} (${formatRwf(rate.collected)})`,
+            )
+            .join(', ');
+    }
+
+    return stream.charged.length === 1
+        ? rateText(stream.charged[0], t)
+        : NO_FIGURE;
+}
+
+const EARNED = [
+    'platform_fee',
+    'spread',
+    'earnings_fee',
+    'resale_fee',
+    'other',
+    'total',
+] as const satisfies (keyof EarnedSplit)[];
+
+/** The rows of a month or Business table, then what they add up to. */
+function earnedRows<Row extends EarnedSplit>(
+    rows: Row[],
+    name: (row: Row) => { key: string; label: string },
+    t: ReturnType<typeof useTranslation>['t'],
+): BlockRow[] {
+    const sum = (key: (typeof EARNED)[number]): Money => ({
+        currency: 'RWF',
+        amount: rows
+            .reduce((total, row) => total + BigInt(row[key].amount), 0n)
+            .toString(),
+    });
+
+    return rows.length === 0
+        ? []
+        : [
+              ...rows.map((row) => ({
+                  key: name(row).key,
+                  cells: [
+                      name(row).label,
+                      ...EARNED.map((key) => formatRwf(row[key])),
+                  ],
+              })),
+              {
+                  key: 'total',
+                  cells: [
+                      t('admin.finance.sweep.total'),
+                      ...EARNED.map((key) => formatRwf(sum(key))),
+                  ],
+              },
+          ];
+}
+
 /** The design's Finance group each revenue stream sits in. */
 const STREAM_GROUP: Record<
     FinanceStream['key'],
@@ -427,6 +643,8 @@ const STREAM_GROUP: Record<
 > = {
     platform_fee: 'raise',
     audit_partner_share: 'raise',
+    spread: 'raise',
+    audit_partner_spread_share: 'raise',
     earnings_fee: 'earnings',
     resale_fee: 'trades',
     deposit_fees: 'residual',
@@ -439,7 +657,7 @@ const ENGINE_BLOCKS = new Set(['sizing', 'cpa', 'weights', 'bands', 'movers']);
 
 /**
  * The rows the server read for a block, as cell text: Policies' rules under the selected tab,
- * Finance's fee streams, App Control's sandbox limits, and the engine settings Engines and Ratings
+ * Finance's fee streams, charges, months and Businesses, App Control's sandbox limits, and the engine settings Engines and Ratings
  * list for underwriters. Every other block has none and keeps its empty state.
  */
 function rowsOf(
@@ -447,6 +665,7 @@ function rowsOf(
     tab: string | undefined,
     props: AdminPendingSectionProps,
     t: ReturnType<typeof useTranslation>['t'],
+    locale: string,
 ): BlockRow[] {
     if (props.section === 'policies') {
         /* A value the founders may change is listed, with its change, in the card above the tables. */
@@ -584,6 +803,65 @@ function rowsOf(
               ];
     }
 
+    if (block.key === 'charges') {
+        return (props.charges?.rows ?? []).map((charge: FeeCharge) => ({
+            key: charge.id,
+            href: { url: charge.url, method: 'get' },
+            cells: [
+                formatTimestamp(charge.at),
+                t(`admin.finance.charge.${charge.stream}`),
+                charge.payer ?? NO_FIGURE,
+                charge.charged_on === null
+                    ? NO_FIGURE
+                    : formatRwf(charge.charged_on),
+                charge.rate === null ? NO_FIGURE : rateText(charge.rate, t),
+                formatRwf(charge.fee),
+                formatRwf(charge.rozine),
+                charge.partner_rate === null
+                    ? NO_FIGURE
+                    : formatRwf(charge.partner),
+            ],
+            notes: {
+                ...(charge.business !== null &&
+                    charge.business !== charge.payer && {
+                        2: t('admin.finance.charges.on', {
+                            business: charge.business,
+                        }),
+                    }),
+                ...(charge.partner_rate !== null && {
+                    7: t('admin.finance.charges.partner_share', {
+                        rate: charge.partner_rate,
+                    }),
+                }),
+            },
+        }));
+    }
+
+    if (block.key === 'months') {
+        return earnedRows(
+            (props.months ?? []).toReversed(),
+            (row) => ({
+                key: row.month,
+                label: formatMonthYear(monthDay(row.month), locale),
+            }),
+            t,
+        );
+    }
+
+    if (block.key === 'businesses') {
+        return earnedRows(
+            props.businesses ?? [],
+            (row) => ({
+                key: row.business_id ?? 'investors',
+                label:
+                    row.business_id === null
+                        ? t('admin.finance.businesses.investors')
+                        : (row.name ?? NO_FIGURE),
+            }),
+            t,
+        );
+    }
+
     if (props.section === 'finance' && block.tab === 'streams') {
         return (props.streams ?? [])
             .filter(
@@ -592,11 +870,26 @@ function rowsOf(
             )
             .map((stream: FinanceStream) => ({
                 key: stream.key,
+                hint:
+                    stream.key === 'spread'
+                        ? t('admin.finance.stream.spread.hint')
+                        : undefined,
+                notes: {
+                    ...(stream.off &&
+                        stream.rate !== null && {
+                            2: t('admin.finance.rate.once_on', {
+                                rate: policyValue(stream.rate, t),
+                            }),
+                        }),
+                },
                 cells: [
                     t(`admin.finance.stream.${stream.key}`),
-                    stream.rate === null
-                        ? NO_FIGURE
-                        : policyValue(stream.rate, t),
+                    chargedText(stream, t),
+                    stream.off
+                        ? t('admin.finance.rate.off')
+                        : stream.rate === null
+                          ? NO_FIGURE
+                          : policyValue(stream.rate, t),
                     stream.paid_by === null
                         ? NO_FIGURE
                         : t(`admin.finance.paid_by.${stream.paid_by}`),
@@ -612,18 +905,32 @@ function rowsOf(
     return [];
 }
 
-/** A table row as cell text, with an optional line under its first cell saying what it means. */
-type BlockRow = { key: string; cells: string[]; hint?: string };
+/**
+ * A table row as cell text, with an optional line under its first cell saying what it means, a line
+ * under any other cell by its place, and the page its first cell opens.
+ */
+type BlockRow = {
+    key: string;
+    cells: string[];
+    hint?: string;
+    notes?: Partial<Record<number, string>>;
+    href?: { url: string; method: 'get' };
+};
+
+const noteOf = (row: BlockRow, index: number): string | undefined =>
+    index === 0 ? row.hint : row.notes?.[index];
 
 /** One designed panel: its title and caption over a chart's or a table's rows or empty state. */
 function Block({
     block,
     rows,
     chart,
+    footer,
 }: {
     block: DesignBlock;
     rows: BlockRow[];
     chart?: ReactNode;
+    footer?: ReactNode;
 }) {
     const { t } = useTranslation();
     const title = t(block.title);
@@ -653,7 +960,9 @@ function Block({
             ) : (
                 <TableCard
                     label={title}
-                    minWidth="min-w-[720px]"
+                    minWidth={
+                        columns.length > 6 ? 'min-w-[1080px]' : 'min-w-[720px]'
+                    }
                     empty={rows.length === 0 ? empty : undefined}
                 >
                     <div
@@ -689,15 +998,24 @@ function Block({
                                             : 'font-medium',
                                     )}
                                 >
-                                    {cell}
-                                    {index === 0 && row.hint !== undefined && (
+                                    {index === 0 && row.href !== undefined ? (
+                                        <Link
+                                            href={row.href}
+                                            className="text-rz-accent-app-text underline-offset-2 hover:underline"
+                                        >
+                                            {cell}
+                                        </Link>
+                                    ) : (
+                                        cell
+                                    )}
+                                    {noteOf(row, index) !== undefined && (
                                         <span
                                             className={cn(
                                                 'mt-0.5 block text-[12px] font-normal',
                                                 CAPTION,
                                             )}
                                         >
-                                            {row.hint}
+                                            {noteOf(row, index)}
                                         </span>
                                     )}
                                 </span>
@@ -706,6 +1024,7 @@ function Block({
                     ))}
                 </TableCard>
             )}
+            {footer}
         </div>
     );
 }
