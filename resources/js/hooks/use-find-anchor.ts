@@ -13,6 +13,28 @@ const TALL = 0.7;
 const MARKED_MS = 2800;
 
 /**
+ * Scrolls a row into view. Where the page's content scrolls inside a fixed frame, only the content
+ * moves: the browser would also scroll the frame and the window, pushing the menu out of sight.
+ */
+function show(row: HTMLElement): void {
+    const main = row.closest('main');
+    const frame: [Element, number][] = [];
+
+    if (main !== null && getComputedStyle(main).overflowY === 'auto') {
+        for (let at = main.parentElement; at !== null; at = at.parentElement) {
+            frame.push([at, at.scrollTop]);
+        }
+    }
+
+    // One taller than the window is shown from its heading, not from its middle.
+    row.scrollIntoView({
+        block:
+            row.offsetHeight > window.innerHeight * TALL ? 'start' : 'center',
+    });
+    frame.forEach(([element, top]) => (element.scrollTop = top));
+}
+
+/**
  * Lands on the row a console search result names (`#find-{key}`): the first element whose
  * `data-find` is that key is scrolled to and marked for a moment. The first look waits for the
  * visit's own scroll reset, and later ones for rows that arrive after the page does.
@@ -43,13 +65,7 @@ export function useFindAnchor(): void {
                 return;
             }
 
-            // One taller than the window is shown from its heading, not from its middle.
-            row.scrollIntoView({
-                block:
-                    row.offsetHeight > window.innerHeight * TALL
-                        ? 'start'
-                        : 'center',
-            });
+            show(row);
             row.dataset.found = '';
             timer = setTimeout(() => delete row.dataset.found, MARKED_MS);
         };
