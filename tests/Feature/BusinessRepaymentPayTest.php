@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Application\Business\Contracts\NoteServicing;
 use App\Application\Business\ServicingQuote;
+use App\Application\Operations\BrowseLedger;
 use App\Application\Wallet\ApplyBusinessProviderOutcome;
 use App\Application\Wallet\Contracts\SyntheticEventSigner;
 use App\Application\Wallet\RecordBusinessDeposit;
@@ -18,10 +19,13 @@ use App\Models\CommandOperation;
 use App\Models\DepositPolicy;
 use App\Models\LedgerEntry;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Tests\Support\BusinessAuthorityFixture;
+use Tests\Support\StaffFixture;
 
 /** A test-only servicing note: one quote, and every applied repayment recorded. */
 final class FakeNoteServicing implements NoteServicing
@@ -75,11 +79,17 @@ function repaymentPayFixture(string $funded = '200000'): array
         'note' => strtolower((string) Str::ulid())];
 }
 
-function repaymentPayServicing(string $note, string $dueNow = '112500', int $revision = 3, ?string $fee = null): FakeNoteServicing
+function repaymentPayServicing(string $note, string $dueNow = '112500', int $revision = 3, ?string $fee = null, ?int $feeBps = 100): FakeNoteServicing
 {
     $option = ['total' => WalletMoney::of($dueNow), 'instalment_indexes' => [2]];
+    if ($fee !== null) {
+        $option['fee'] = WalletMoney::of($fee);
+        if ($feeBps !== null) {
+            $option['fee_bps'] = $feeBps;
+        }
+    }
     $fake = new FakeNoteServicing(new ServicingQuote($note, 'Synthetic equipment purchase', $revision,
-        ['due_now' => $fee === null ? $option : [...$option, 'fee' => WalletMoney::of($fee)]]));
+        ['due_now' => $option]));
     app()->instance(NoteServicing::class, $fake);
 
     return $fake;
@@ -147,9 +157,44 @@ it('debits the instalments and Rozine\'s repayment fee, sending the instalments 
         ->orderBy('ledger_accounts.kind')->get(['ledger_accounts.kind', 'ledger_lines.direction', 'ledger_lines.amount'])
         ->map(fn (object $line): array => [(string) $line->kind, (string) $line->direction, (string) $line->amount])->all();
 
-    expect([$repayment->amount, $repayment->rozine_fee, $repayment->payload['rozine_fee']])->toBe(['113625', '1125', '1125'])
+    expect([$repayment->amount, $repayment->rozine_fee, $repayment->rozine_fee_bps, $repayment->payload['rozine_fee'], $repayment->payload['rozine_fee_bps']])
+        ->toBe(['113625', '1125', 100, '1125', 100])
         ->and($lines)->toBe([['business_available', 'debit', '113625'], ['repayment_clearing', 'credit', '112500'], ['repayment_fee_revenue', 'credit', '1125']])
         ->and(repaymentPayAvailable($fixture['business']->id))->toBe('86375');
+});
+
+it('keeps the exact rate of a repayment fee rounded to the franc, whatever the founders set later', function (): void {
+    $fixture = repaymentPayFixture();
+    // 1% of RWF 3,333 rounds to RWF 33, which read back as a rate would be 0.99%.
+    repaymentPayServicing($fixture['note'], '3366', 3, '33');
+    $this->actingAs($fixture['payer'])->postJson(route('business.repayments.pay', $fixture['business']->id), repaymentPayBody($fixture['note'], '3366'))->assertOk();
+    DB::table('policy_settings')->upsert([['key' => 'repayment_fee', 'value' => 300, 'revision' => 2, 'updated_at' => now()]], ['key'], ['value', 'revision']);
+    $treasury = User::factory()->withTwoFactor()->create();
+    StaffFixture::provision($treasury, ['treasury'], 'Finance review.');
+    $rate = ['unit' => 'percent', 'value' => '1%', 'listing_fee' => null, 'application_fee' => null];
+
+    expect(app(BrowseLedger::class)->revenue($treasury->id)['charged']['repayment_fee'])->toBe([[...$rate, 'amount' => '33']])
+        ->and(app(BrowseLedger::class)->charges($treasury->id)['charges'])->toHaveCount(1)
+        ->and(app(BrowseLedger::class)->charges($treasury->id)['charges'][0])->toMatchArray(['stream' => 'repayment_fee', 'charged_on' => '3333', 'rate' => $rate, 'fee' => '33']);
+});
+
+it('refuses a repayment fee without the rate it was charged at, and a rollback once a rate is kept', function (): void {
+    $fixture = repaymentPayFixture();
+    $migration = require database_path('migrations/2026_12_26_090000_keep_each_repayment_fee_rate.php');
+    $migration->down();
+    expect(Schema::hasColumn('business_repayments', 'rozine_fee_bps'))->toBeFalse();
+    $migration->up();
+
+    repaymentPayServicing($fixture['note'], '3366', 3, '33', null);
+    $pay = fn () => $this->withoutExceptionHandling()->actingAs($fixture['payer'])
+        ->postJson(route('business.repayments.pay', $fixture['business']->id), repaymentPayBody($fixture['note'], '3366'));
+    expect(fn () => DB::transaction($pay))->toThrow(QueryException::class, 'business_repayment_fee_rate')
+        ->and(BusinessRepayment::query()->count())->toBe(0);
+
+    repaymentPayServicing($fixture['note'], '3366', 3, '33');
+    $pay()->assertOk();
+    DB::statement('SET CONSTRAINTS ALL IMMEDIATE');
+    expect(fn () => DB::transaction(fn () => $migration->down()))->toThrow(QueryException::class, 'Repayments with a recorded fee rate require a forward migration');
 });
 
 it('keeps an unpaid repayment fee off the payload and posts no fee line', function (): void {

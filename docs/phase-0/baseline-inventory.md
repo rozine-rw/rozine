@@ -1050,6 +1050,7 @@ facts that would differ between machines, so they are excluded deliberately.
 | `sha256` | `bpchar` | no | — |
 | `created_at` | `timestamptz` | no | — |
 | `rozine_fee` | `numeric` | no | `0` |
+| `rozine_fee_bps` | `int4` | yes | — |
 
 **Indexes:** `business_repayments_note` on (note_id, id); `business_repayments_operation` on (operation_id) — unique; `business_repayments_pkey` on (id) — unique; `business_repayments_request` on (wallet_id, request_id) — unique; `business_repayments_wallet_order` on (wallet_id, id)
 
@@ -3679,6 +3680,7 @@ Files present in `database/migrations`. Which of these have run is per-environme
 | 2026_12_23_180000_add_repayment_fee.php |
 | 2026_12_24_090000_keep_each_raise_unit_price.php |
 | 2026_12_24_090100_keep_each_payout_unit_price.php |
+| 2026_12_26_090000_keep_each_repayment_fee_rate.php |
 
 ## Routes
 

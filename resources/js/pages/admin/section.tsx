@@ -576,22 +576,35 @@ function rateText(
     ].join(' + ');
 }
 
-/** Every rate a stream was charged at: alone when there is one, else each with what came in at it. */
+/**
+ * Every rate a stream was charged at: alone when it covers all that came in, else each with its own
+ * amount. What came in with no recorded rate is named, never left to read as charged at the others.
+ */
 function chargedText(
     stream: FinanceStream,
     t: ReturnType<typeof useTranslation>['t'],
 ): string {
-    if (stream.charged.length > 1) {
-        return stream.charged
-            .map(
-                (rate) => `${rateText(rate, t)} (${formatRwf(rate.collected)})`,
-            )
-            .join(', ');
+    const unrecorded = stream.charged.reduce(
+        (rest, rate) => rest - BigInt(rate.collected.amount),
+        BigInt(stream.collected?.amount ?? '0'),
+    );
+    const rates = stream.charged.map((rate) => ({
+        text: rateText(rate, t),
+        collected: rate.collected,
+    }));
+
+    if (unrecorded > 0n) {
+        rates.push({
+            text: t('admin.finance.rate.unrecorded'),
+            collected: { currency: 'RWF', amount: unrecorded.toString() },
+        });
     }
 
-    return stream.charged.length === 1
-        ? rateText(stream.charged[0], t)
-        : NO_FIGURE;
+    return rates.length > 1
+        ? rates
+              .map((rate) => `${rate.text} (${formatRwf(rate.collected)})`)
+              .join(', ')
+        : (rates[0]?.text ?? NO_FIGURE);
 }
 
 const EARNED = [
