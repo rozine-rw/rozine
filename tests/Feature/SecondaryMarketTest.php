@@ -231,7 +231,7 @@ it('keeps each sale in Finance at the fee it was listed under when the founders 
     $ledger = app(BrowseLedger::class);
     $charged = collect($ledger->revenue($treasury->id)['charged']['resale_fee'])->sortBy('value')->values()->all();
     $sales = array_values(array_filter($ledger->charges($treasury->id)['charges'], fn (array $charge): bool => $charge['stream'] === 'resale_fee'));
-    expect($charged)->toBe([[...$rate('1%'), 'amount' => '108'], [...$rate('2%'), 'amount' => '216']])
+    expect($charged)->toBe([[...$rate('1%'), 'amount' => '108', 'charged_on' => '10800'], [...$rate('2%'), 'amount' => '216', 'charged_on' => '10800']])
         ->and(array_column($sales, 'charged_on'))->toBe(['10800', '10800'])->and(array_column($sales, 'fee'))->toBe(['108', '216'])
         ->and(array_column($sales, 'rate'))->toBe([$rate('1%'), $rate('2%')])->and(array_column($sales, 'payer'))->toBe([$this->seller->name, $this->seller->name]);
 });

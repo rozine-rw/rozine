@@ -210,11 +210,33 @@ final readonly class EloquentLedgerJournal implements LedgerJournal
 
     public function creditsByTerms(array $kinds, ?string $from = null, ?string $before = null): array
     {
-        $rows = $this->postings($kinds, $from, $before)->groupByRaw('1, 2, 3')->orderByRaw('1, 2, 3')
-            ->selectRaw('ledger_accounts.kind AS account, ledger_entries.kind AS entry_kind, ('.self::TERMS.') AS terms, '.self::BALANCE.' AS amount')->get()->all();
+        // One row an entry and account first, so an amount charged on counts once however many lines the entry has.
+        $charges = $this->postings($kinds, $from, $before)->groupBy('ledger_entries.id', 'ledger_accounts.kind')
+            ->selectRaw('ledger_accounts.kind AS account, ledger_entries.kind AS entry_kind, ('.self::TERMS.') AS terms, ('.self::CHARGED_ON.') AS charged_on, '
+                .self::BALANCE.' AS balance');
+        $rows = DB::query()->fromSub($charges, 'charges')->groupByRaw('1, 2, 3, charged_on IS NULL')->orderByRaw('1, 2, 3, charged_on IS NULL')
+            ->selectRaw('account, entry_kind, terms, SUM(balance::numeric)::text AS amount, SUM(charged_on)::text AS charged_on')->get()->all();
 
         return array_values(array_map(fn (stdClass $row): array => ['account' => (string) $row->account, 'entry_kind' => (string) $row->entry_kind,
-            'terms' => $row->terms === null ? null : (string) $row->terms, 'amount' => (string) $row->amount], $rows));
+            'terms' => $row->terms === null ? null : (string) $row->terms, 'amount' => (string) $row->amount,
+            'charged_on' => $row->charged_on === null ? null : (string) $row->charged_on], $rows));
+    }
+
+    public function raises(?string $from = null, ?string $before = null): array
+    {
+        $paidAt = 'COALESCE(ledger_entries.created_at, disbursement_closings.created_at)';
+        $rows = DB::table('disbursement_closings')->join('disbursements', 'disbursements.id', '=', 'disbursement_closings.disbursement_id')
+            ->leftJoin('ledger_entries', fn (JoinClause $join): JoinClause => $join->on('ledger_entries.source_id', '=', 'disbursement_closings.id')
+                ->where('ledger_entries.source_type', 'disbursement_closing')->where('ledger_entries.kind', 'disbursement_platform_fee'))
+            ->where('disbursement_closings.kind', 'issued')
+            ->when($from !== null, fn (Builder $query): Builder => $query->whereRaw($paidAt.' >= ?', [$from]))
+            ->when($before !== null, fn (Builder $query): Builder => $query->whereRaw($paidAt.' < ?', [$before]))
+            ->groupBy('disbursements.fee_version', 'disbursements.amount')->orderBy('disbursements.fee_version')->orderBy('disbursements.amount')
+            ->selectRaw('disbursements.fee_version AS terms, disbursements.amount::text AS amount, COUNT(*) AS count, SUM(disbursements.platform_fee)::text AS fee,
+                SUM(disbursements.audit_partner_fee)::text AS partner')->get()->all();
+
+        return array_values(array_map(fn (stdClass $row): array => ['terms' => $row->terms === null ? null : (string) $row->terms, 'amount' => (string) $row->amount,
+            'count' => (int) $row->count, 'fee' => (string) $row->fee, 'partner' => (string) $row->partner], $rows));
     }
 
     public function creditsByMonth(array $kinds, string $zone, int $limit, ?string $from = null, ?string $before = null): array

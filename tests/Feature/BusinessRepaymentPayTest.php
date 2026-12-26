@@ -173,7 +173,7 @@ it('keeps the exact rate of a repayment fee rounded to the franc, whatever the f
     StaffFixture::provision($treasury, ['treasury'], 'Finance review.');
     $rate = ['unit' => 'percent', 'value' => '1%', 'listing_fee' => null, 'application_fee' => null];
 
-    expect(app(BrowseLedger::class)->revenue($treasury->id)['charged']['repayment_fee'])->toBe([[...$rate, 'amount' => '33']])
+    expect(app(BrowseLedger::class)->revenue($treasury->id)['charged']['repayment_fee'])->toBe([[...$rate, 'amount' => '33', 'charged_on' => '3333']])
         ->and(app(BrowseLedger::class)->charges($treasury->id)['charges'])->toHaveCount(1)
         ->and(app(BrowseLedger::class)->charges($treasury->id)['charges'][0])->toMatchArray(['stream' => 'repayment_fee', 'charged_on' => '3333', 'rate' => $rate, 'fee' => '33']);
 });

@@ -343,7 +343,7 @@ it('adds Rozine\'s repayment fee to what the Business pays, keeps it on the repa
     StaffFixture::provision($treasury, ['treasury'], 'Finance review.');
     $rate = ['unit' => 'percent', 'value' => '1%', 'listing_fee' => null, 'application_fee' => null];
     $ledger = app(BrowseLedger::class);
-    expect($ledger->revenue($treasury->id)['charged']['repayment_fee'])->toBe([[...$rate, 'amount' => $fee]])
+    expect($ledger->revenue($treasury->id)['charged']['repayment_fee'])->toBe([[...$rate, 'amount' => $fee, 'charged_on' => (string) ((int) $total - (int) $fee)]])
         ->and(collect($ledger->charges($treasury->id)['charges'])->firstWhere('stream', 'repayment_fee'))
         ->toMatchArray(['charged_on' => (string) ((int) $total - (int) $fee), 'rate' => $rate, 'fee' => $fee, 'partner_rate' => null]);
 });
@@ -411,8 +411,11 @@ it('lets the Business repay its note on UAT at the full rate, pays each holder i
             // The spread counts, split as its posting was: Rozine's part as revenue, the partner's as owed to them.
             ->where('streams.2.key', 'spread')->where('streams.2.collected.amount', (string) $spread->rozine_share)
             ->where('streams.2.charged', [['unit' => 'points', 'value' => '2', 'listing_fee' => null, 'application_fee' => null,
-                'collected' => ['currency' => 'RWF', 'amount' => (string) $spread->rozine_share]]])
+                'collected' => ['currency' => 'RWF', 'amount' => (string) $spread->rozine_share], 'charged_on' => null]])
             ->where('streams.3.collected.amount', (string) $spread->audit_partner_share)->where('streams.3.charged.0.value', '25%')
+            // The partner's share is of the whole spread, and the earnings fee is on what the investors earned.
+            ->where('streams.3.charged.0.charged_on.amount', (string) $spread->spread)
+            ->where('streams.5.charged.0.charged_on.amount', (string) $payouts->sum(fn (object $row): int => (int) $row->contractual_return))
             ->where('figures.primary.amount', fn (string $amount): bool => (int) $amount === (int) $page->toArray()['props']['streams'][0]['collected']['amount'] + (int) $spread->rozine_share)
             ->where('figures.revenue.amount', fn (string $amount): bool => (int) $amount === (int) $page->toArray()['props']['figures']['primary']['amount'] + (int) $fees)
             ->where('sweep.1.key', 'spread')->where('sweep.1.awaiting.amount', (string) $spread->rozine_share)
