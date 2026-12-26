@@ -63,7 +63,7 @@ interface AutomaticInvestingStore
     public function places(string $partyId, string $accountSince, bool $reinvest): array;
 
     /**
-     * What the Party holds or has committed, per raise, with the raise's Business.
+     * What the Party holds or has committed, per raise, with the raise's Business; a paper repaid in full holds nothing.
      *
      * @return list<Exposure>
      */
