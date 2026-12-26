@@ -3833,6 +3833,7 @@ const en = {
     'admin.finance.rate.flat': '{amount} each',
     'admin.finance.rate.listing': '{rate} listing fee',
     'admin.finance.rate.application': '{amount} application fee',
+    'admin.finance.rate.unrecorded': 'No rate recorded',
     'admin.finance.rate.off': 'Switched off',
     'admin.finance.rate.once_on': '{rate} once switched on',
     'admin.finance.trend.month': '{month}: {value}',
