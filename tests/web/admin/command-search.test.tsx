@@ -1,4 +1,11 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import {
+    act,
+    fireEvent,
+    render,
+    renderHook,
+    screen,
+    within,
+} from '@testing-library/react';
 import {
     afterEach,
     beforeEach,
@@ -8,6 +15,7 @@ import {
     vi,
 } from 'vite-plus/test';
 import { AdminFrame } from '@/components/admin/admin-frame';
+import { useFindAnchor } from '@/hooks/use-find-anchor';
 import type {
     AdminFrameSection,
     AdminFrameShellProps,
@@ -717,6 +725,35 @@ describe('landing on a found row', () => {
         const row = await land('withdrawal_fee', 2000);
         expect(row.scrollIntoView).toHaveBeenCalledWith({ block: 'start' });
         row.remove();
+    });
+
+    it('moves only the content, never the frame around it', async () => {
+        const frame = document.createElement('div');
+        const main = document.createElement('main');
+        frame.append(main);
+        document.body.append(frame);
+        const row = document.createElement('div');
+        row.dataset.find = 'controls';
+        main.append(row);
+        // As a browser does: every box that can scroll is scrolled, the frame too.
+        row.scrollIntoView = () => {
+            main.scrollTop = 386;
+            frame.scrollTop = 54;
+        };
+        window.history.replaceState(null, '', '#find-controls');
+
+        for (const [overflow, shifted] of [
+            ['auto', 0],
+            ['visible', 54],
+        ] as const) {
+            main.style.overflowY = overflow;
+            const { unmount } = renderHook(() => useFindAnchor());
+            await act(async () => vi.advanceTimersByTimeAsync(100));
+            expect([main.scrollTop, frame.scrollTop]).toEqual([386, shifted]);
+            unmount();
+        }
+
+        frame.remove();
     });
 
     it('gives up on a row the page never shows', async () => {
