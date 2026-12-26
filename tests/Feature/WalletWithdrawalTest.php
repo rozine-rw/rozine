@@ -361,7 +361,7 @@ it('charges the founders\' withdrawal fee on a paid withdrawal to Rozine\'s fee 
     StaffFixture::provision($treasury, ['treasury'], 'Finance review.');
     $rate = ['unit' => 'flat', 'value' => '1000', 'listing_fee' => null, 'application_fee' => null];
     $ledger = app(BrowseLedger::class);
-    expect($ledger->revenue($treasury->id)['charged'])->toBe(['withdrawal_fee' => [[...$rate, 'amount' => '1000']]])
+    expect($ledger->revenue($treasury->id)['charged'])->toBe(['withdrawal_fee' => [[...$rate, 'amount' => '1000', 'charged_on' => '100000']]])
         ->and($ledger->charges($treasury->id)['charges'])->toHaveCount(1)
         ->and($ledger->charges($treasury->id)['charges'][0])->toMatchArray(['id' => $payout->id, 'stream' => 'withdrawal_fee', 'business' => null,
             'charged_on' => '100000', 'rate' => $rate, 'partner_rate' => null, 'fee' => '1000', 'rozine' => '1000', 'partner' => '0'])

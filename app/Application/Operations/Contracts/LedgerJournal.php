@@ -28,6 +28,7 @@ namespace App\Application\Operations\Contracts;
  *     id: string, entry_kind: string, at: string, payer: string|null, business: string|null, charged_on: string|null,
  *     terms: string|null, amounts: array<string, string>
  * }
+ * @phpstan-type PaidRaises array{terms: string|null, amount: string, count: int, fee: string, partner: string}
  */
 interface LedgerJournal
 {
@@ -44,16 +45,27 @@ interface LedgerJournal
      * What each named platform account took in whole RWF, its credits less its debits, by the kind of
      * entry and by the terms each transaction recorded when it happened: the disbursement's fee
      * version, the spread's policy version, the payout's earnings rate in basis points, the resale
-     * listing's terms version, or the flat fee of the withdrawal. A repayment records its fee in
-     * francs, so its terms are the basis points that fee was of its instalments. Never today's
-     * settings: changing a policy leaves every line here as it was. An account with no posting has
-     * no line, and an entry with no such record (a deposit) has null terms. Given a window, only the
-     * entries posted from `$from` and before `$before` (UTC ISO 8601) count.
+     * listing's terms version, the flat fee of the withdrawal, or the repayment's fee rate in basis
+     * points. Never today's settings: changing a policy leaves every line here as it was. An account
+     * with no posting has no line, and an entry with no such record (a deposit) has null terms.
+     * `charged_on` adds up the amounts those transactions were charged on, null where they record
+     * none. Given a window, only the entries posted from `$from` and before `$before` (UTC ISO 8601)
+     * count.
      *
      * @param  list<string>  $kinds
-     * @return list<array{account: string, entry_kind: string, terms: string|null, amount: string}>
+     * @return list<array{account: string, entry_kind: string, terms: string|null, amount: string, charged_on: string|null}>
      */
     public function creditsByTerms(array $kinds, ?string $from = null, ?string $before = null): array;
+
+    /**
+     * Every raise paid out to its Business, whether it paid a fee or not, by the fee version its
+     * disbursement recorded and the amount raised: how many there were, and the whole fee and the
+     * Audit Partner's share of it they add up to. A raise belongs to the window its fee was posted
+     * in, or, when it paid none, the one it was paid out in. Null terms predate the platform fee.
+     *
+     * @return list<PaidRaises>
+     */
+    public function raises(?string $from = null, ?string $before = null): array;
 
     /**
      * Each account's balance, its credits less its debits, for each calendar month of the time zone that

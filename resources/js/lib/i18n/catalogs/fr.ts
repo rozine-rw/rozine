@@ -3970,6 +3970,26 @@ const fr: Catalog = {
     'admin.design.finance.businesses.sub':
         'Ce que Rozine a conservé sur les billets de trésorerie de chaque entreprise, après la part des partenaires d’audit, du plus élevé au plus bas. Affiche jusqu’à 50 entreprises.',
     'admin.design.finance.businesses.empty': 'Rien de gagné sur cette période.',
+    'admin.design.col.raises': 'Levées',
+    'admin.design.finance.money_raised.title': 'Fonds levés',
+    'admin.design.finance.money_raised.sub':
+        'Chaque levée versée à une entreprise, selon les frais de plateforme en vigueur à ce moment-là. Les levées sans frais y figurent aussi.',
+    'admin.design.finance.money_raised.empty':
+        'Aucune levée versée sur cette période.',
+    'admin.finance.raised.no_fee': 'Sans frais',
+    'admin.finance.raised.switched_off':
+        'Versée pendant que les frais de Rozine étaient désactivés',
+    'admin.finance.raised.before_fees':
+        'Versée avant l’entrée en vigueur des frais de plateforme',
+    'admin.finance.raised.partner_share': '{rate} des frais de plateforme',
+    'admin.finance.raised.free': 'dont {amount} sans frais',
+    'admin.finance.charged_on.platform_fee':
+        'La totalité des frais de plateforme',
+    'admin.finance.charged_on.spread': 'La totalité de la marge',
+    'admin.finance.charged_on.unrecorded': 'Montant non enregistré',
+    'admin.finance.charged_on.at': '{amount} à {rate}',
+    'admin.finance.charged_on.rest':
+        'Montant non enregistré pour {amount} de frais',
     'admin.finance.stream.spread': 'Marge · part Rozine',
     'admin.finance.stream.spread.hint':
         'Anciens billets uniquement. Les billets tarifés depuis le 14 déc. 2026 n’ont pas de marge.',

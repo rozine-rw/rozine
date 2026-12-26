@@ -126,6 +126,8 @@ export type AdminPendingSectionProps = AdminFrameShellProps & {
     figures?: Partial<Record<string, Money>>;
     /** Finance only, for whoever may read the ledger: each fee stream and who pays it. */
     streams?: FinanceStream[];
+    /** Finance only: every raise paid out, by the fee it paid, the ones that paid none last. */
+    raises?: RaisedAt[];
     /** Finance only: the window of Kigali dates `Y-m-d` every figure covers; null ends are open. */
     period?: { from: string | null; to: string | null };
     /** Finance only: what Rozine earned each month, oldest first, the latest twelve at most. */
@@ -548,6 +550,21 @@ export type FeeCharge = {
     url: string;
 };
 
+/** The raises paid out at one recorded fee, or with none. */
+export type RaisedAt = {
+    /** Null when they paid no fee. */
+    rate: FeeRate | null;
+    /** Why they paid none: the fee was switched off, or not charged yet. */
+    no_fee: 'switched_off' | 'before_fees' | null;
+    /** The Audit Partner's share of the platform fee, such as "40%". */
+    partner_rate: string | null;
+    count: number;
+    raised: Money;
+    fee: Money;
+    rozine: Money;
+    partner: Money;
+};
+
 export type FinanceStream = {
     key:
         | 'platform_fee'
@@ -561,8 +578,11 @@ export type FinanceStream = {
         | 'repayment_fee';
     /** The rule in force now, as Policies shows it; null when no rate applies to new transactions. */
     rate: PolicyItem | null;
-    /** Each rate past transactions were charged at when they happened, and what came in at it. */
-    charged: (FeeRate & { collected: Money })[];
+    /**
+     * Each rate past transactions were charged at when they happened, what came in at it and the
+     * amount it was charged on; null when the transactions record none, as a spread's do not.
+     */
+    charged: (FeeRate & { collected: Money; charged_on: Money | null })[];
     /** App Control has it switched off, so nothing new is charged. */
     off: boolean;
     /** Null when nobody pays it: the fee or reserve does not exist. */

@@ -3809,6 +3809,24 @@ const en = {
     'admin.design.finance.businesses.sub':
         'What Rozine kept from each business’s commercial papers, after the Audit Partners’ share, highest first. Shows up to 50 businesses.',
     'admin.design.finance.businesses.empty': 'Nothing earned in this period.',
+    'admin.design.col.raises': 'Raises',
+    'admin.design.finance.money_raised.title': 'Money raised',
+    'admin.design.finance.money_raised.sub':
+        'Every raise paid out to a business, by the platform fee in force at the time. Raises that paid no fee are listed too.',
+    'admin.design.finance.money_raised.empty':
+        'No raises paid out in this period.',
+    'admin.finance.raised.no_fee': 'No fee',
+    'admin.finance.raised.switched_off':
+        'Paid out while Rozine’s fee was switched off',
+    'admin.finance.raised.before_fees':
+        'Paid out before the platform fee began',
+    'admin.finance.raised.partner_share': '{rate} of the platform fee',
+    'admin.finance.raised.free': '{amount} of it paid no fee',
+    'admin.finance.charged_on.platform_fee': 'The whole platform fee',
+    'admin.finance.charged_on.spread': 'The whole spread',
+    'admin.finance.charged_on.unrecorded': 'No amount recorded',
+    'admin.finance.charged_on.at': '{amount} at {rate}',
+    'admin.finance.charged_on.rest': 'No amount recorded for {amount} of fees',
     'admin.finance.stream.spread': 'Spread · Rozine share',
     'admin.finance.stream.spread.hint':
         'Older papers only. Papers priced since 14 Dec 2026 have no spread.',

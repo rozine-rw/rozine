@@ -3963,6 +3963,25 @@ const rw: Catalog = {
         "Ibyo Rozine yasigaranye ku nyandiko z'umwenda za buri kigo, havuyemo umugabane w'abagenzuzi, uhereye ku byinshi. Herekanwa ibigo bitarenze 50.",
     'admin.design.finance.businesses.empty':
         'Nta mafaranga yinjijwe muri iki gihe.',
+    'admin.design.col.raises': 'Ubukusanya',
+    'admin.design.finance.money_raised.title': 'Amafaranga yakusanyijwe',
+    'admin.design.finance.money_raised.sub':
+        'Ubukusanya bwose bwishyuwe ikigo, hakurikijwe amafaranga ya platform yakurikizwaga icyo gihe. N’ubutarishyuye amafaranga burimo.',
+    'admin.design.finance.money_raised.empty':
+        'Nta bukusanya bwishyuwe muri iki gihe.',
+    'admin.finance.raised.no_fee': 'Nta mafaranga',
+    'admin.finance.raised.switched_off':
+        'Bwishyuwe igihe amafaranga ya Rozine yari yazimijwe',
+    'admin.finance.raised.before_fees':
+        'Bwishyuwe mbere y’uko amafaranga ya platform atangira',
+    'admin.finance.raised.partner_share': '{rate} by’amafaranga ya platform',
+    'admin.finance.raised.free': '{amount} muri yo ntiyishyuye amafaranga',
+    'admin.finance.charged_on.platform_fee': 'Amafaranga ya platform yose',
+    'admin.finance.charged_on.spread': 'Ikinyuranyo cyose',
+    'admin.finance.charged_on.unrecorded': 'Nta mubare wanditswe',
+    'admin.finance.charged_on.at': '{amount} kuri {rate}',
+    'admin.finance.charged_on.rest':
+        'Nta mubare wanditswe ku mafaranga {amount}',
     'admin.finance.stream.spread': 'Ikinyuranyo · umugabane wa Rozine',
     'admin.finance.stream.spread.hint':
         'Inyandiko za kera gusa. Izashyiriweho igiciro kuva ku wa 14 Ukuboza 2026 nta kinyuranyo zigira.',

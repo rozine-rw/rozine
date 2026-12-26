@@ -98,15 +98,16 @@ test('Finance shows the fee revenue the ledger holds to whoever may read the led
     PrimaryIssuanceFixture::close('2026-10-09T22:30:00+00:00');
     $money = fn (string $amount): array => ['currency' => 'RWF', 'amount' => $amount];
 
-    $percent = fn (string $value, string $amount): array => ['unit' => 'percent', 'value' => $value, 'listing_fee' => null, 'application_fee' => null, 'collected' => $money($amount)];
+    $percent = fn (string $value, string $amount, string $chargedOn): array => ['unit' => 'percent', 'value' => $value, 'listing_fee' => null, 'application_fee' => null,
+        'collected' => $money($amount), 'charged_on' => $money($chargedOn)];
     $stream = fn (string $key, ?array $rate, array $charged, string $paidBy, string $amount): array => ['key' => $key, 'rate' => $rate, 'charged' => $charged,
         'off' => false, 'paid_by' => $paidBy, 'collected' => $money($amount)];
 
     $this->actingAs(sectionStaff(['treasury']))->get('/admin/finance')->assertOk()
         ->assertInertia(fn (Assert $page) => $page->component('admin/section')->where('section', 'finance')->where('nav.finance.url', '/admin/finance')
             ->where('figures', ['revenue' => $money('129600'), 'primary' => $money('129600'), 'investor_fees' => $money('0'), 'secondary' => $money('0')])
-            ->where('streams', [$stream('platform_fee', ['key' => 'platform_fee', 'value' => '2%'], [$percent('2%', '129600')], 'business', '129600'),
-                $stream('audit_partner_share', ['key' => 'cpa_share', 'value' => '40%'], [$percent('40%', '86400')], 'business', '86400'),
+            ->where('streams', [$stream('platform_fee', ['key' => 'platform_fee', 'value' => '2%'], [$percent('2%', '129600', '10800000')], 'business', '129600'),
+                $stream('audit_partner_share', ['key' => 'cpa_share', 'value' => '40%'], [$percent('40%', '86400', '216000')], 'business', '86400'),
                 $stream('spread', null, [], 'business', '0'),
                 $stream('audit_partner_spread_share', null, [], 'business', '0'),
                 $stream('deposit_fees', null, [], 'investor', '0'),
@@ -116,6 +117,32 @@ test('Finance shows the fee revenue the ledger holds to whoever may read the led
                 $stream('repayment_fee', ['key' => 'repayment_fee', 'value' => '0%'], [], 'business', '0')]));
     $this->actingAs(sectionStaff(['analyst']))->get('/admin/finance')->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('section', 'finance')->missing('figures')->missing('streams')->missing('months')->missing('businesses'));
+});
+
+test('Finance shows how much was raised, at each fee and at none, within the chosen dates', function (): void {
+    PrimaryIssuanceFixture::close('2026-10-09T22:30:00+00:00');
+    $posted = CarbonImmutable::parse((string) DB::table('ledger_entries')->where('kind', 'disbursement_platform_fee')->value('created_at'))->setTimezone('Africa/Kigali');
+    $money = fn (string $amount): array => ['currency' => 'RWF', 'amount' => $amount];
+    $paid = ['rate' => ['unit' => 'percent', 'value' => '2%', 'listing_fee' => null, 'application_fee' => null], 'no_fee' => null, 'partner_rate' => '40%', 'count' => 1,
+        'raised' => $money('10800000'), 'fee' => $money('216000'), 'rozine' => $money('129600'), 'partner' => $money('86400')];
+    $treasury = sectionStaff(['treasury']);
+
+    $this->actingAs($treasury)->get('/admin/finance')->assertInertia(fn (Assert $page) => $page->where('raises', [$paid])->etc());
+    $day = $posted->toDateString();
+    $this->get('/admin/finance?from='.$day.'&to='.$day)->assertInertia(fn (Assert $page) => $page->where('raises', [$paid])->etc());
+    $this->get('/admin/finance?from='.$posted->addDay()->toDateString())->assertInertia(fn (Assert $page) => $page->where('raises', [])->etc());
+    $this->get('/admin/finance?to='.$posted->subDay()->toDateString())->assertInertia(fn (Assert $page) => $page->where('raises', [])->etc());
+    $this->actingAs(sectionStaff(['analyst']))->get('/admin/finance')->assertInertia(fn (Assert $page) => $page->missing('raises')->etc());
+});
+
+test('Finance still lists a raise paid out while the fee was switched off, as one that paid none', function (): void {
+    config(['app.cma_held_features_on' => false]);
+    PrimaryIssuanceFixture::close('2026-10-09T22:30:00+00:00');
+    $money = fn (string $amount): array => ['currency' => 'RWF', 'amount' => $amount];
+
+    $this->actingAs(sectionStaff(['treasury']))->get('/admin/finance')->assertInertia(fn (Assert $page) => $page
+        ->where('raises', [['rate' => null, 'no_fee' => 'switched_off', 'partner_rate' => null, 'count' => 1, 'raised' => $money('10800000'), 'fee' => $money('0'),
+            'rozine' => $money('0'), 'partner' => $money('0')]])->where('streams.0.charged', [])->where('figures.revenue.amount', '0')->etc());
 });
 
 test('a founders\' later rate changes what Finance says is charged now, never what past transactions were charged', function (): void {

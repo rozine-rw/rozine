@@ -26,6 +26,7 @@ use Carbon\CarbonImmutable;
  *
  * @phpstan-import-type Entry from LedgerJournal
  * @phpstan-import-type Line from LedgerJournal
+ * @phpstan-import-type PaidRaises from LedgerJournal
  * @phpstan-import-type CorrectionLinks from LedgerCorrections
  *
  * @phpstan-type Origin array{actor: string, at: string}
@@ -35,7 +36,8 @@ use Carbon\CarbonImmutable;
  * }
  * @phpstan-type LedgerStreams array{platform_fee: string, audit_partner_share: string, spread: string, audit_partner_spread_share: string, deposit_fees: string, earnings_fee: string, resale_fee: string, withdrawal_fee: string, repayment_fee: string}
  * @phpstan-type ChargedRate array{unit: 'percent'|'points'|'flat', value: string, listing_fee: string|null, application_fee: string|null}
- * @phpstan-type Charged array{unit: 'percent'|'points'|'flat', value: string, listing_fee: string|null, application_fee: string|null, amount: string}
+ * @phpstan-type Charged array{unit: 'percent'|'points'|'flat', value: string, listing_fee: string|null, application_fee: string|null, amount: string, charged_on: string|null}
+ * @phpstan-type RaisedAt array{rate: ChargedRate|null, no_fee: 'switched_off'|'before_fees'|null, partner_rate: string|null, count: int, raised: string, fee: string, rozine: string, partner: string}
  * @phpstan-type FeeCharge array{id: string, at: string, stream: key-of<RevenueStreams>, payer: string|null, business: string|null, charged_on: string|null, rate: ChargedRate|null, partner_rate: string|null, fee: string, rozine: string, partner: string}
  * @phpstan-type RevenueStreams array{platform_fee: string, spread: string, deposit_fees: string, earnings_fee: string, resale_fee: string, withdrawal_fee: string, repayment_fee: string}
  */
@@ -88,11 +90,15 @@ final readonly class BrowseLedger
      * from the first day through the last counts.
      *
      * Each stream says what it was charged at: the terms every transaction recorded when it happened,
-     * with what was collected under each. A later policy change never touches them (Erastus, 26 Dec 2026).
+     * with what was collected under each and the amounts it was charged on: the raises for the platform
+     * fee, that fee for the Audit Partner's share of it, and the whole spread for their share of that.
+     * A later policy change never touches them (Erastus, 26 Dec 2026).
+     *
+     * `raises` lists every raise paid out in the window by the fee it paid, the ones that paid none too.
      *
      * @param  string|null  $from  the first Kigali date `Y-m-d`, or null for the ledger's start
      * @param  string|null  $to  the last Kigali date `Y-m-d`, or null for now
-     * @return array{amounts: LedgerStreams, charged: array<string, list<Charged>>}
+     * @return array{amounts: LedgerStreams, charged: array<string, list<Charged>>, raises: list<RaisedAt>}
      */
     public function revenue(int $actorId, ?string $from = null, ?string $to = null): array
     {
@@ -102,7 +108,9 @@ final readonly class BrowseLedger
         $amounts = ['platform_fee' => '0', 'audit_partner_share' => '0', 'spread' => '0', 'audit_partner_spread_share' => '0', 'deposit_fees' => '0',
             'earnings_fee' => '0', 'resale_fee' => '0', 'withdrawal_fee' => '0', 'repayment_fee' => '0'];
         $charged = [];
-        foreach ($this->journal->creditsByTerms([...array_values(self::REVENUE_ACCOUNTS), self::PARTNER_PAYABLE], $start, $end) as $line) {
+        $raises = $this->journal->raises($start, $end);
+        $lines = $this->journal->creditsByTerms([...array_values(self::REVENUE_ACCOUNTS), self::PARTNER_PAYABLE], $start, $end);
+        foreach ($lines as $line) {
             $stream = $streams[$line['account']] ?? ($line['entry_kind'] === 'servicing_spread' ? 'audit_partner_spread_share' : 'audit_partner_share');
             $amounts[$stream] = (string) BigInteger::of($amounts[$stream])->plus($line['amount']);
             if ($line['terms'] !== null) {
@@ -112,11 +120,65 @@ final readonly class BrowseLedger
                 }
                 // Two terms can carry one rate, as the BRS's 2% and a founders' 2% with another Audit Partner share do.
                 $key = json_encode($rate, JSON_THROW_ON_ERROR);
-                $charged[$stream][$key] = [...$rate, 'amount' => (string) BigInteger::of($charged[$stream][$key]['amount'] ?? '0')->plus($line['amount'])];
+                $chargedOn = match ($stream) {
+                    'audit_partner_share' => self::platformFees($raises, $line['terms']),
+                    'audit_partner_spread_share' => (string) BigInteger::sum('0', ...array_column(array_filter($lines,
+                        fn (array $part): bool => $part['entry_kind'] === $line['entry_kind'] && $part['terms'] === $line['terms']), 'amount')),
+                    default => $line['charged_on'],
+                };
+                $charged[$stream][$key] = [...$rate, 'amount' => (string) BigInteger::of($charged[$stream][$key]['amount'] ?? '0')->plus($line['amount']),
+                    'charged_on' => $chargedOn === null ? null : (string) BigInteger::of($charged[$stream][$key]['charged_on'] ?? '0')->plus($chargedOn)];
             }
         }
 
-        return ['amounts' => $amounts, 'charged' => array_map(array_values(...), $charged)];
+        return ['amounts' => $amounts, 'charged' => array_map(array_values(...), $charged), 'raises' => self::raised($raises)];
+    }
+
+    /**
+     * The platform fees the raises under these terms paid, without the listing and application fees, which no Audit Partner shares.
+     *
+     * @param  list<PaidRaises>  $raises
+     */
+    private static function platformFees(array $raises, string $terms): string
+    {
+        $total = BigInteger::zero();
+        foreach ($raises as $raise) {
+            if ($raise['terms'] === $terms) {
+                $fee = PlatformFee::of($raise['amount'], $terms);
+                $total = $total->plus($fee->fee->minus($fee->listingFee)->minus($fee->applicationFee)->multipliedBy($raise['count']));
+            }
+        }
+
+        return (string) $total;
+    }
+
+    /**
+     * The raises added up by the fee they paid, those that paid none last.
+     *
+     * @param  list<PaidRaises>  $raises
+     * @return list<RaisedAt>
+     */
+    private static function raised(array $raises): array
+    {
+        $rows = [];
+        foreach ($raises as $raise) {
+            $noFee = match ($raise['terms']) {
+                null => 'before_fees', PlatformFee::WAIVED_VERSION => 'switched_off', default => null
+            };
+            $free = $raise['terms'] === null || $noFee !== null;
+            $rate = $free ? null : self::charge('platform_fee', $raise['terms']);
+            $partnerRate = $free ? null : self::percent(PlatformFee::rates($raise['terms'])[1]);
+            $key = json_encode([$noFee, $rate, $partnerRate], JSON_THROW_ON_ERROR);
+            $row = $rows[$key] ?? ['rate' => $rate, 'no_fee' => $noFee, 'partner_rate' => $partnerRate, 'count' => 0, 'raised' => '0', 'fee' => '0', 'rozine' => '0', 'partner' => '0'];
+            $rows[$key] = [...$row, 'count' => $row['count'] + $raise['count'],
+                'raised' => (string) BigInteger::of($raise['amount'])->multipliedBy($raise['count'])->plus($row['raised']),
+                'fee' => (string) BigInteger::of($row['fee'])->plus($raise['fee']),
+                'rozine' => (string) BigInteger::of($row['rozine'])->plus($raise['fee'])->minus($raise['partner']),
+                'partner' => (string) BigInteger::of($row['partner'])->plus($raise['partner'])];
+        }
+
+        return [...array_values(array_filter($rows, fn (array $row): bool => $row['no_fee'] === null)),
+            ...array_values(array_filter($rows, fn (array $row): bool => $row['no_fee'] !== null))];
     }
 
     /**
