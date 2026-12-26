@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Application\Operations\BrowseLedger;
 use App\Application\Wallet\ApplyWithdrawalOutcome;
 use App\Application\Wallet\Contracts\SyntheticEventSigner;
 use App\Application\Wallet\Contracts\SyntheticWalletFixtures;
@@ -12,6 +13,7 @@ use App\Models\LedgerAccount;
 use App\Models\LedgerEntry;
 use App\Models\LedgerLine;
 use App\Models\PartyNotice;
+use App\Models\User;
 use App\Models\WalletWithdrawal;
 use App\Models\WalletWithdrawalDispatch;
 use App\Models\WalletWithdrawalEvent;
@@ -23,6 +25,7 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Tests\Support\InvestorWalletFixture;
+use Tests\Support\StaffFixture;
 
 /** A bucket's balance: credits less debits for a wallet's account, or debits less credits for a platform account. */
 function withdrawalBucket(string $kind, ?string $walletId): int
@@ -351,4 +354,16 @@ it('charges the founders\' withdrawal fee on a paid withdrawal to Rozine\'s fee 
         ->and(withdrawalBucket('withdrawal_clearing', null))->toBe(100000 + 99000)
         ->and(withdrawalBucket('investor_available', $paid->wallet_id))->toBe(390000)
         ->and(withdrawalBucket('investor_withdrawing', $paid->wallet_id))->toBe(10000);
+
+    // Finance keeps it at the RWF 1,000 it was charged at, whatever the founders set next, and names no Business.
+    DB::table('policy_settings')->where('key', 'withdrawal_fee')->update(['value' => 2500]);
+    $treasury = User::factory()->withTwoFactor()->create();
+    StaffFixture::provision($treasury, ['treasury'], 'Finance review.');
+    $rate = ['unit' => 'flat', 'value' => '1000', 'listing_fee' => null, 'application_fee' => null];
+    $ledger = app(BrowseLedger::class);
+    expect($ledger->revenue($treasury->id)['charged'])->toBe(['withdrawal_fee' => [[...$rate, 'amount' => '1000']]])
+        ->and($ledger->charges($treasury->id)['charges'])->toHaveCount(1)
+        ->and($ledger->charges($treasury->id)['charges'][0])->toMatchArray(['id' => $payout->id, 'stream' => 'withdrawal_fee', 'business' => null,
+            'charged_on' => '100000', 'rate' => $rate, 'partner_rate' => null, 'fee' => '1000', 'rozine' => '1000', 'partner' => '0'])
+        ->and(array_column($ledger->revenueByBusiness($treasury->id), 'business_id'))->toBe([null]);
 });
