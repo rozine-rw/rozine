@@ -10,7 +10,11 @@ namespace App\Domain\Primary;
  */
 final class PrimaryDisclosure
 {
-    public const string VERSION = 'primary-disclosure-2026-12-08';
+    /**
+     * Bumped when the wording changes (QA #1238: the paper's principal is the raise's unit price). A hold
+     * reserved under an earlier version is requoted at confirm and needs a fresh acknowledgement.
+     */
+    public const string VERSION = 'primary-disclosure-2026-12-26';
 
     /**
      * A quote that still carries a legacy earnings fee keeps the fee point, so the disclosure never

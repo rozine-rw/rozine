@@ -17,3 +17,7 @@ it('states each paper at the raise\'s own unit price (QA #1238)', function (): v
         ->and(PrimaryDisclosure::points('Kivu Harvest Ltd', 1, 6, '13.5', '5000')[0])
         ->toBe('You buy 1 commercial paper of RWF 5,000 principal in Kivu Harvest Ltd, repaid monthly over 6 months.');
 });
+
+it('carries a new version for the unit-price wording, so holds reserved under the old one are requoted (QA #1238)', function (): void {
+    expect(PrimaryDisclosure::VERSION)->toBe('primary-disclosure-2026-12-26');
+});
