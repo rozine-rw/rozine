@@ -463,7 +463,7 @@ describe('Finance', () => {
         const region = screen.getByRole('region', {
             name: 'Finance Dashboard',
         });
-        expect(within(region).getAllByText('—')).toHaveLength(8);
+        expect(within(region).getAllByText('—')).toHaveLength(7);
         expect(within(region).getAllByText('Not tracked yet')).toHaveLength(1);
         expect(region).toHaveTextContent('All revenueRWF 2M');
         expect(region).toHaveTextContent(
@@ -496,11 +496,46 @@ describe('Finance', () => {
             screen.getByText('Small lines. Forecast nothing from them.'),
         ).toBeVisible();
         expect(within(residual).getAllByRole('row')[1]).toHaveTextContent(
-            'Deposit fees——InvestorsRWF 150,000',
+            'Deposit feesNo rate recorded—InvestorsRWF 150,000',
         );
         expect(within(residual).getAllByRole('row')[2]).toHaveTextContent(
             'Withdrawal feeRWF 500 eachNone——',
         );
+    });
+
+    it('names what came in with no recorded rate beside a known rate, never as charged at it', () => {
+        render(
+            <AdminPendingSection
+                {...props({
+                    section: 'finance',
+                    streams: [
+                        {
+                            key: 'repayment_fee',
+                            rate: { key: 'repayment_fee', value: '1%' },
+                            charged: [
+                                {
+                                    unit: 'percent',
+                                    value: '1%',
+                                    listing_fee: null,
+                                    application_fee: null,
+                                    collected: {
+                                        currency: 'RWF',
+                                        amount: '33',
+                                    },
+                                },
+                            ],
+                            off: false,
+                            paid_by: 'business',
+                            collected: { currency: 'RWF', amount: '133' },
+                        },
+                    ],
+                })}
+            />,
+        );
+
+        expect(
+            screen.getByRole('row', { name: /^Repayment fee/ }),
+        ).toHaveTextContent('1% (RWF 33), No rate recorded (RWF 100)1%');
     });
 
     it('filters every figure by a window of Kigali dates, from a quick window or two dates', () => {

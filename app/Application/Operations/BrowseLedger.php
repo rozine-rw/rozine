@@ -107,6 +107,9 @@ final readonly class BrowseLedger
             $amounts[$stream] = (string) BigInteger::of($amounts[$stream])->plus($line['amount']);
             if ($line['terms'] !== null) {
                 $rate = self::charge($stream, $line['terms']);
+                if ($rate === null) {
+                    continue;
+                }
                 // Two terms can carry one rate, as the BRS's 2% and a founders' 2% with another Audit Partner share do.
                 $key = json_encode($rate, JSON_THROW_ON_ERROR);
                 $charged[$stream][$key] = [...$rate, 'amount' => (string) BigInteger::of($charged[$stream][$key]['amount'] ?? '0')->plus($line['amount'])];
@@ -118,11 +121,11 @@ final readonly class BrowseLedger
 
     /**
      * The rate a transaction's own recorded terms charged on a stream. The listing and application fees Rozine takes with the platform fee are
-     * named beside it when the terms carry them.
+     * named beside it when the terms carry them. A spread version this page does not know gives null: its money still counts, with no rate.
      *
-     * @return ChargedRate
+     * @return ChargedRate|null
      */
-    private static function charge(string $stream, string $terms): array
+    private static function charge(string $stream, string $terms): ?array
     {
         $percent = fn (int $basisPoints): array => ['unit' => 'percent', 'value' => self::percent($basisPoints), 'listing_fee' => null, 'application_fee' => null];
         if ($stream === 'platform_fee') {
@@ -134,8 +137,8 @@ final readonly class BrowseLedger
 
         return match ($stream) {
             'audit_partner_share' => $percent(PlatformFee::rates($terms)[1]),
-            'spread' => ['unit' => 'points', 'value' => (string) self::SPREADS[$terms]['points'], 'listing_fee' => null, 'application_fee' => null],
-            'audit_partner_spread_share' => $percent(self::SPREADS[$terms]['audit_partner_bps']),
+            'spread' => isset(self::SPREADS[$terms]) ? ['unit' => 'points', 'value' => (string) self::SPREADS[$terms]['points'], 'listing_fee' => null, 'application_fee' => null] : null,
+            'audit_partner_spread_share' => isset(self::SPREADS[$terms]) ? $percent(self::SPREADS[$terms]['audit_partner_bps']) : null,
             'earnings_fee', 'repayment_fee' => $percent((int) $terms),
             'resale_fee' => $percent(SecondaryTerms::sellerFeeBps($terms)),
             // The withdrawal fee: a deposit fee, the only other stream, records no terms.
@@ -212,7 +215,7 @@ final readonly class BrowseLedger
 
             return ['id' => $charge['id'], 'at' => $charge['at'], 'stream' => $stream, 'payer' => $charge['payer'], 'business' => $charge['business'],
                 'charged_on' => $charge['charged_on'], 'rate' => $charge['terms'] === null ? null : self::charge($stream, $charge['terms']),
-                'partner_rate' => $share === null || $charge['terms'] === null ? null : self::charge($share, $charge['terms'])['value'],
+                'partner_rate' => $share === null || $charge['terms'] === null ? null : self::charge($share, $charge['terms'])['value'] ?? null,
                 'fee' => (string) BigInteger::of($rozine)->plus($partner), 'rozine' => $rozine, 'partner' => $partner];
         }, $page['charges'])];
     }

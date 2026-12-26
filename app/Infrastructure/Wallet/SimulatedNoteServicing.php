@@ -67,8 +67,9 @@ final readonly class SimulatedNoteServicing implements NoteServicing, ServicingS
         self::lockNote((string) $campaignId);
         $paid = $this->paid($noteId);
         $options = [];
-        foreach ($this->options($schedule, $paid) as $option) {
-            $options[$option['key']] = ['total' => WalletMoney::of($option['amounts']['total']['amount']), 'fee' => WalletMoney::of($option['amounts']['rozine_fee']['amount']),
+        $rate = $this->feeRate();
+        foreach ($this->options($schedule, $paid, $rate) as $option) {
+            $options[$option['key']] = ['total' => WalletMoney::of($option['amounts']['total']['amount']), 'fee' => WalletMoney::of($option['amounts']['rozine_fee']['amount']), 'fee_bps' => $rate,
                 'instalment_indexes' => $option['instalment_indexes']];
         }
 
@@ -167,7 +168,7 @@ final readonly class SimulatedNoteServicing implements NoteServicing, ServicingS
         }
 
         $total = WalletMoney::of($schedule->businessGross);
-        $options = $this->options($schedule, $paid);
+        $options = $this->options($schedule, $paid, $this->feeRate());
         $dueNow = array_values(array_filter($options, fn (array $option): bool => $option['key'] === 'due_now'))[0]['amounts'] ?? null;
         $next = array_values(array_filter($rows, fn (array $row): bool => $row['status'] !== 'paid' && $row['status'] !== 'processing'))[0] ?? null;
         $state = match (true) {
@@ -199,13 +200,12 @@ final readonly class SimulatedNoteServicing implements NoteServicing, ServicingS
      * @param  array<int, string>  $paid
      * @return list<array{key: 'due_now'|'next_instalment', amounts: Payable, instalment_indexes: list<int>}>
      */
-    private function options(RetainedNoteSchedule $schedule, array $paid): array
+    private function options(RetainedNoteSchedule $schedule, array $paid, int $rate): array
     {
         $today = self::today();
         $unpaid = array_values(array_filter($schedule->instalments, fn (RetainedNoteInstalment $row): bool => ! isset($paid[$row->index])));
         $due = array_values(array_filter($unpaid, fn (RetainedNoteInstalment $row): bool => substr($row->dueDate, 0, 10) <= $today));
         $ahead = array_values(array_filter($unpaid, fn (RetainedNoteInstalment $row): bool => substr($row->dueDate, 0, 10) > $today))[0] ?? null;
-        $rate = $this->features->enabled(PlatformFeature::PlatformFee) ? $this->policies->value('repayment_fee') : 0;
         $options = [];
         if ($due !== []) {
             $options[] = ['key' => 'due_now', 'amounts' => self::payable(self::sum($due), $rate), 'instalment_indexes' => array_map(fn (RetainedNoteInstalment $row): int => $row->index, $due)];
@@ -215,6 +215,12 @@ final readonly class SimulatedNoteServicing implements NoteServicing, ServicingS
         }
 
         return $options;
+    }
+
+    /** Rozine's repayment fee in force, in basis points: none while its fees are switched off. */
+    private function feeRate(): int
+    {
+        return $this->features->enabled(PlatformFeature::PlatformFee) ? $this->policies->value('repayment_fee') : 0;
     }
 
     /**
