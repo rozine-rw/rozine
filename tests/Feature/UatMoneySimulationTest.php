@@ -19,6 +19,8 @@ use App\Application\Disbursement\SyntheticDisbursementGuard;
 use App\Application\Environment\EnvironmentIsolation;
 use App\Application\Environment\UatMoneySimulation;
 use App\Application\Identity\Contracts\InvestorDirectoryStore;
+use App\Application\Operations\BrowseLedger;
+use App\Application\Operations\Contracts\LedgerJournal;
 use App\Application\Primary\Contracts\CampaignFundingEvidence;
 use App\Application\Primary\Contracts\HeldNoteCapital;
 use App\Application\Primary\Contracts\PrimaryFunding;
@@ -334,6 +336,16 @@ it('adds Rozine\'s repayment fee to what the Business pays, keeps it on the repa
     $this->actingAs($note['payer'])->get(route('business.wallet.show', ['business' => $note['business'], 'receipt' => $repayment]))
         ->assertInertia(fn (Assert $page): Assert => $page->where('receipt.kind', 'repayment')->where('receipt.amount.amount', $total)
             ->where('receipt.rozine_fee.amount', $fee)->etc());
+
+    // Finance keeps the rate the fee was charged at, on the instalments it was charged on, when the founders change it.
+    DB::table('policy_settings')->where('key', 'repayment_fee')->update(['value' => 300]);
+    $treasury = User::factory()->withTwoFactor()->create();
+    StaffFixture::provision($treasury, ['treasury'], 'Finance review.');
+    $rate = ['unit' => 'percent', 'value' => '1%', 'listing_fee' => null, 'application_fee' => null];
+    $ledger = app(BrowseLedger::class);
+    expect($ledger->revenue($treasury->id)['charged']['repayment_fee'])->toBe([[...$rate, 'amount' => $fee]])
+        ->and(collect($ledger->charges($treasury->id)['charges'])->firstWhere('stream', 'repayment_fee'))
+        ->toMatchArray(['charged_on' => (string) ((int) $total - (int) $fee), 'rate' => $rate, 'fee' => $fee, 'partner_rate' => null]);
 });
 
 it('lets the Business repay its note on UAT at the full rate, pays each holder its share and posts the spread of a note priced under the v4.1 table', function (): void {
@@ -394,8 +406,37 @@ it('lets the Business repay its note on UAT at the full rate, pays each holder i
     StaffFixture::provision($treasury, ['treasury'], 'Finance review.');
     $fees = (string) $payouts->sum(fn (object $row): int => (int) $row->fee);
     $this->actingAs($treasury)->get('/admin/finance')
-        ->assertInertia(fn (Assert $page): Assert => $page->where('streams.3.key', 'earnings_fee')->where('streams.3.collected.amount', $fees)
-            ->where('figures.investor_fees.amount', $fees)->where('figures.revenue.amount', fn (string $amount): bool => (int) $amount >= (int) $fees)->etc());
+        ->assertInertia(fn (Assert $page): Assert => $page->where('streams.5.key', 'earnings_fee')->where('streams.5.collected.amount', $fees)
+            ->where('figures.investor_fees.amount', $fees)
+            // The spread counts, split as its posting was: Rozine's part as revenue, the partner's as owed to them.
+            ->where('streams.2.key', 'spread')->where('streams.2.collected.amount', (string) $spread->rozine_share)
+            ->where('streams.2.charged', [['unit' => 'points', 'value' => '2', 'listing_fee' => null, 'application_fee' => null,
+                'collected' => ['currency' => 'RWF', 'amount' => (string) $spread->rozine_share]]])
+            ->where('streams.3.collected.amount', (string) $spread->audit_partner_share)->where('streams.3.charged.0.value', '25%')
+            ->where('figures.primary.amount', fn (string $amount): bool => (int) $amount === (int) $page->toArray()['props']['streams'][0]['collected']['amount'] + (int) $spread->rozine_share)
+            ->where('figures.revenue.amount', fn (string $amount): bool => (int) $amount === (int) $page->toArray()['props']['figures']['primary']['amount'] + (int) $fees)
+            ->where('sweep.1.key', 'spread')->where('sweep.1.awaiting.amount', (string) $spread->rozine_share)
+            ->where('businesses.0.business_id', $note['business'])->where('businesses.0.spread.amount', (string) $spread->rozine_share)
+            ->where('businesses.0.earnings_fee.amount', $fees)
+            ->where('partner_pay.0.owed.amount', (string) ((int) DB::table('audit_partner_credits')->sum('amount') + (int) $spread->audit_partner_share))
+            ->where('partner_pay.0.credits', 2)
+            // Every charge is listed with its own terms, and together they are the page's figures.
+            ->where('charges.total', count($page->toArray()['props']['charges']['rows']))
+            ->where('charges.rows', function (Collection $rows) use ($spread, $payouts, $page): bool {
+                $spreadRow = $rows->firstWhere('stream', 'spread');
+                $payout = $payouts->first(fn (object $row): bool => (int) $row->fee > 0);
+
+                return $rows->sum(fn (array $row): int => (int) $row['rozine']['amount']) === (int) $page->toArray()['props']['figures']['revenue']['amount']
+                    && $rows->every(fn (array $row): bool => (int) $row['fee']['amount'] === (int) $row['rozine']['amount'] + (int) $row['partner']['amount'])
+                    && $spreadRow['fee']['amount'] === (string) $spread->spread && $spreadRow['partner_rate'] === '25%' && $spreadRow['charged_on'] === null
+                    && $rows->contains(fn (array $row): bool => $row['stream'] === 'earnings_fee' && $row['charged_on']['amount'] === (string) $payout->contractual_return
+                        && $row['fee']['amount'] === (string) $payout->fee && $row['payer'] !== $row['business'] && $row['partner_rate'] === null);
+            })->etc());
+    // A page of one names where the next starts, and the pages never repeat a charge.
+    $kinds = ['platform_fee_revenue', 'spread_revenue', 'earnings_fee_revenue'];
+    $one = app(LedgerJournal::class)->charges($kinds, 1);
+    $two = app(LedgerJournal::class)->charges($kinds, 1, null, null, $one['next']);
+    expect($one['next'])->toBe($one['charges'][0]['id'])->and($two['charges'][0]['id'])->toBeLessThan($one['charges'][0]['id']);
     $entry = DB::table('ledger_entries')->where('kind', 'servicing_payout')->value('id');
     // A payout is found by its Business's name and by the word staff read in its Type column.
     $business = (string) DB::table('business_profiles')->whereIn('id', DB::table('business_repayments')->select('business_id'))->value('profile->name');

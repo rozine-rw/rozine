@@ -188,17 +188,17 @@ describe('A designed section that is not wired yet', () => {
         expect(screen.getByText('No raise fees to show yet.')).toBeVisible();
 
         fireEvent.click(
-            within(tabs).getByRole('tab', { name: 'Ledger & payouts' }),
+            within(tabs).getByRole('tab', { name: 'Every charge' }),
         );
 
         expect(
-            within(tabs).getByRole('tab', { name: 'Ledger & payouts' }),
+            within(tabs).getByRole('tab', { name: 'Every charge' }),
         ).toHaveAttribute('aria-selected', 'true');
         expect(
             within(tabs).getByRole('tab', { name: 'Revenue streams' }),
         ).toHaveAttribute('aria-selected', 'false');
         expect(
-            screen.getByText('No ledger entries to show yet.'),
+            screen.getByText('No fees were charged in this period.'),
         ).toBeVisible();
         expect(
             screen.queryByText('No raise fees to show yet.'),
@@ -370,19 +370,65 @@ describe('Finance', () => {
                     streams: [
                         {
                             key: 'platform_fee',
-                            rate: { key: 'platform_fee', value: '3%' },
+                            rate: { key: 'platform_fee', value: '4%' },
+                            charged: [
+                                {
+                                    unit: 'percent',
+                                    value: '2%',
+                                    listing_fee: null,
+                                    application_fee: null,
+                                    collected: {
+                                        currency: 'RWF',
+                                        amount: '1200000',
+                                    },
+                                },
+                                {
+                                    unit: 'percent',
+                                    value: '3%',
+                                    listing_fee: '1%',
+                                    application_fee: '5000',
+                                    collected: {
+                                        currency: 'RWF',
+                                        amount: '600000',
+                                    },
+                                },
+                            ],
+                            off: true,
                             paid_by: 'business',
                             collected: { currency: 'RWF', amount: '1800000' },
                         },
                         {
+                            key: 'spread',
+                            rate: null,
+                            charged: [
+                                {
+                                    unit: 'points',
+                                    value: '2',
+                                    listing_fee: null,
+                                    application_fee: null,
+                                    collected: {
+                                        currency: 'RWF',
+                                        amount: '45000',
+                                    },
+                                },
+                            ],
+                            off: false,
+                            paid_by: 'business',
+                            collected: { currency: 'RWF', amount: '45000' },
+                        },
+                        {
                             key: 'deposit_fees',
                             rate: null,
+                            charged: [],
+                            off: false,
                             paid_by: 'investor',
                             collected: { currency: 'RWF', amount: '150000' },
                         },
                         {
                             key: 'resale_fee',
                             rate: { key: 'resale_fee', value: '2%' },
+                            charged: [],
+                            off: false,
                             paid_by: 'seller',
                             collected: null,
                         },
@@ -393,6 +439,19 @@ describe('Finance', () => {
                                 value: '',
                                 term: 'none',
                             },
+                            charged: [
+                                {
+                                    unit: 'flat',
+                                    value: '500',
+                                    listing_fee: null,
+                                    application_fee: null,
+                                    collected: {
+                                        currency: 'RWF',
+                                        amount: '1000',
+                                    },
+                                },
+                            ],
+                            off: false,
                             paid_by: null,
                             collected: null,
                         },
@@ -404,20 +463,23 @@ describe('Finance', () => {
         const region = screen.getByRole('region', {
             name: 'Finance Dashboard',
         });
-        expect(within(region).getAllByText('—')).toHaveLength(5);
+        expect(within(region).getAllByText('—')).toHaveLength(8);
         expect(within(region).getAllByText('Not tracked yet')).toHaveLength(1);
         expect(region).toHaveTextContent('All revenueRWF 2M');
         expect(region).toHaveTextContent(
-            'Primary marketRWF 1.8MPlatform fee, Rozine share',
+            'Primary marketRWF 1.8MPlatform fee and spread, Rozine share',
         );
 
         const raise = screen.getByRole('table', { name: 'Primary market' });
         expect(
             screen.getByText('What businesses pay to raise money'),
         ).toBeVisible();
-        expect(within(raise).getAllByRole('row')).toHaveLength(2);
+        expect(within(raise).getAllByRole('row')).toHaveLength(3);
+        expect(within(raise).getAllByRole('row')[2]).toHaveTextContent(
+            'Spread · Rozine shareOlder papers only. Papers priced since 14 Dec 2026 have no spread.2 points—BusinessesRWF 45,000',
+        );
         expect(within(raise).getAllByRole('row')[1]).toHaveTextContent(
-            'Platform fee · Rozine share3%BusinessesRWF 1,800,000',
+            'Platform fee · Rozine share2% (RWF 1,200,000), 3% + 1% listing fee + RWF 5,000 application fee (RWF 600,000)Switched off4% once switched onBusinessesRWF 1,800,000',
         );
         expect(screen.getByText('No earnings fees to show yet.')).toBeVisible();
         expect(
@@ -426,7 +488,7 @@ describe('Finance', () => {
                     name: 'Secondary market',
                 }),
             ).getAllByRole('row')[1],
-        ).toHaveTextContent('Resale fee2%SellerNot tracked yet');
+        ).toHaveTextContent('Resale fee—2%SellerNot tracked yet');
         const residual = screen.getByRole('table', {
             name: 'Cost recovery and residuals',
         });
@@ -434,10 +496,10 @@ describe('Finance', () => {
             screen.getByText('Small lines. Forecast nothing from them.'),
         ).toBeVisible();
         expect(within(residual).getAllByRole('row')[1]).toHaveTextContent(
-            'Deposit fees—InvestorsRWF 150,000',
+            'Deposit fees——InvestorsRWF 150,000',
         );
         expect(within(residual).getAllByRole('row')[2]).toHaveTextContent(
-            'Withdrawal feeNone——',
+            'Withdrawal feeRWF 500 eachNone——',
         );
     });
 
@@ -466,13 +528,16 @@ describe('Finance', () => {
             target: { value: '2026-09-01' },
         });
         expect(inertia.reload.map((options) => options.data)).toEqual([
-            { from: '2026-09-17', to: '2026-09-23' },
-            { from: '2025-09-24', to: '2026-09-23' },
-            { from: '2026-09-01', to: null },
+            { from: '2026-09-17', to: '2026-09-23', before: null },
+            { from: '2025-09-24', to: '2026-09-23', before: null },
+            { from: '2026-09-01', to: null, before: null },
         ]);
         expect(inertia.reload[0].only).toEqual([
             'figures',
             'streams',
+            'charges',
+            'months',
+            'businesses',
             'period',
             'errors',
         ]);
@@ -496,8 +561,8 @@ describe('Finance', () => {
         });
         expect(inertia.reload.slice(-2).map((options) => options.data)).toEqual(
             [
-                { from: null, to: null },
-                { from: null, to: '2026-09-23' },
+                { from: null, to: null, before: null },
+                { from: null, to: '2026-09-23', before: null },
             ],
         );
 
@@ -516,6 +581,7 @@ describe('Finance', () => {
         expect(inertia.reload.at(-1)?.data).toEqual({
             from: '2026-09-01',
             to: '2026-09-10',
+            before: null,
         });
 
         rerender(
@@ -1455,6 +1521,219 @@ describe('Fee sweep and Audit Partner pay', () => {
         props({ section: 'finance', ...overrides });
     const openTab = (name: string) =>
         fireEvent.click(screen.getByRole('tab', { name }));
+
+    const NONE = {
+        platform_fee: money('0'),
+        spread: money('0'),
+        earnings_fee: money('0'),
+        resale_fee: money('0'),
+        other: money('0'),
+        total: money('0'),
+    };
+
+    it('charts what each month earned and lists it newest first, with the total', () => {
+        render(
+            <AdminPendingSection
+                {...finance({
+                    months: [
+                        {
+                            ...NONE,
+                            month: '2026-10',
+                            platform_fee: money('216000'),
+                            total: money('216000'),
+                        },
+                        {
+                            ...NONE,
+                            month: '2026-11',
+                            spread: money('45000'),
+                            total: money('45000'),
+                        },
+                    ],
+                })}
+            />,
+        );
+        openTab('By month');
+
+        const chart = screen.getByRole('list', { name: 'Earned each month' });
+        expect(
+            within(chart)
+                .getAllByRole('listitem')
+                .map((bar) => bar.getAttribute('aria-label')),
+        ).toEqual(['Oct 2026: RWF 216,000', 'Nov 2026: RWF 45,000']);
+        const rows = within(
+            screen.getByRole('table', { name: 'Month by month' }),
+        ).getAllByRole('row');
+        expect(rows).toHaveLength(4);
+        expect(rows[1]).toHaveTextContent(
+            'Nov 2026RWF 0RWF 45,000RWF 0RWF 0RWF 0RWF 45,000',
+        );
+        expect(rows[3]).toHaveTextContent(
+            'TotalRWF 216,000RWF 45,000RWF 0RWF 0RWF 0RWF 261,000',
+        );
+    });
+
+    it('lists what each business earned Rozine, naming what investors paid directly', () => {
+        render(
+            <AdminPendingSection
+                {...finance({
+                    businesses: [
+                        {
+                            ...NONE,
+                            business_id: null,
+                            name: null,
+                            other: money('500'),
+                            total: money('500'),
+                        },
+                        {
+                            ...NONE,
+                            business_id: '01kivu',
+                            name: 'Kivu Harvest',
+                            platform_fee: money('216000'),
+                            total: money('216000'),
+                        },
+                        { ...NONE, business_id: '01unnamed', name: null },
+                    ],
+                })}
+            />,
+        );
+        openTab('By business');
+
+        const rows = within(
+            screen.getByRole('table', { name: 'Business by business' }),
+        ).getAllByRole('row');
+        expect(rows[1]).toHaveTextContent(
+            'Investors’ own deposits and withdrawals',
+        );
+        expect(rows[2]).toHaveTextContent('Kivu HarvestRWF 216,000');
+        expect(rows[3]).toHaveTextContent('—RWF 0');
+        expect(rows[4]).toHaveTextContent('RWF 216,500');
+    });
+
+    it('says when a period earned nothing', () => {
+        render(
+            <AdminPendingSection
+                {...finance({ months: [], businesses: [] })}
+            />,
+        );
+        openTab('By month');
+        expect(
+            screen.getAllByText('Nothing earned in this period.'),
+        ).toHaveLength(2);
+        openTab('By business');
+        expect(
+            screen.getByText('Nothing earned in this period.'),
+        ).toBeVisible();
+        openTab('Every charge');
+        expect(
+            screen.getByText('No fees were charged in this period.'),
+        ).toBeVisible();
+    });
+
+    it('lists every charge with its amount, recorded rate and split, and pages through them', () => {
+        const charge = {
+            at: '2026-10-10T08:00:00Z',
+            payer: 'Kivu Harvest',
+            business: 'Kivu Harvest',
+            url: '/admin/ledger?entry=01first',
+        };
+        const { rerender } = render(
+            <AdminPendingSection
+                {...finance({
+                    charges: {
+                        rows: [
+                            {
+                                ...charge,
+                                id: '01first',
+                                stream: 'platform_fee',
+                                charged_on: money('10800000'),
+                                rate: {
+                                    unit: 'percent',
+                                    value: '2%',
+                                    listing_fee: null,
+                                    application_fee: null,
+                                },
+                                partner_rate: '40%',
+                                fee: money('216000'),
+                                rozine: money('129600'),
+                                partner: money('86400'),
+                            },
+                            {
+                                ...charge,
+                                id: '01second',
+                                stream: 'earnings_fee',
+                                payer: 'Aline Investor',
+                                charged_on: null,
+                                rate: null,
+                                partner_rate: null,
+                                fee: money('900'),
+                                rozine: money('900'),
+                                partner: money('0'),
+                            },
+                            {
+                                ...charge,
+                                id: '01third',
+                                stream: 'withdrawal_fee',
+                                payer: null,
+                                business: null,
+                                charged_on: money('1000'),
+                                rate: null,
+                                partner_rate: null,
+                                fee: money('10'),
+                                rozine: money('10'),
+                                partner: money('0'),
+                            },
+                        ],
+                        total: 51,
+                        next: '01third',
+                        before: null,
+                    },
+                })}
+            />,
+        );
+        openTab('Every charge');
+
+        const rows = within(
+            screen.getByRole('table', { name: 'Every charge' }),
+        ).getAllByRole('row');
+        expect(rows[1]).toHaveTextContent(
+            '2026-10-10 10:00:00 CATPlatform feeKivu HarvestRWF 10,800,0002%RWF 216,000RWF 129,600RWF 86,40040% of the fee',
+        );
+        expect(within(rows[1]).getByRole('link')).toHaveAttribute(
+            'href',
+            '/admin/ledger?entry=01first',
+        );
+        expect(rows[2]).toHaveTextContent(
+            'Earnings feeAline InvestorOn Kivu Harvest——RWF 900RWF 900—',
+        );
+        expect(rows[3]).toHaveTextContent('Withdrawal fee—RWF 1,000');
+        expect(screen.getByText('Showing 3 of 51 charges')).toBeVisible();
+        expect(
+            screen.queryByRole('button', { name: 'Back to newest' }),
+        ).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Older charges' }));
+        expect(inertia.reload.at(-1)).toEqual({
+            data: { before: '01third' },
+            only: ['charges'],
+        });
+
+        rerender(
+            <AdminPendingSection
+                {...finance({
+                    charges: {
+                        rows: [],
+                        total: 51,
+                        next: null,
+                        before: '01third',
+                    },
+                })}
+            />,
+        );
+        expect(
+            screen.queryByRole('button', { name: 'Older charges' }),
+        ).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Back to newest' }));
+        expect(inertia.reload.at(-1)?.data).toEqual({ before: null });
+    });
 
     it('shows each stream earned, swept and awaiting the sweep, with the total', () => {
         render(

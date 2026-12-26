@@ -84,6 +84,16 @@ const health = codes('system_health');
 
 const ENGINE_COLUMNS: DesignColumn[] = ['input', 'value', 'source'];
 
+/** What Rozine kept, split by stream: Finance's month and Business tables. */
+const EARNED_COLUMNS: DesignColumn[] = [
+    'platform_fee',
+    'spread',
+    'earnings_fee',
+    'resale_fee',
+    'other_fees',
+    'total',
+];
+
 /** Finance's revenue streams, grouped as the design groups them: by who pays and why. */
 export const FINANCE_GROUPS = [
     'raise',
@@ -327,18 +337,51 @@ export const SECTION_DESIGNS: Record<
         ],
         tabs: [
             finance.tab('streams'),
+            finance.tab('charges'),
+            finance.tab('months'),
+            finance.tab('businesses'),
             finance.tab('sweep'),
             finance.tab('partner_pay'),
-            finance.tab('ledger'),
         ],
         blocks: [
             ...FINANCE_GROUPS.map((key) =>
                 finance.block(key, {
                     tab: 'streams',
                     sub: finance.sub(key),
-                    columns: ['stream', 'rate', 'paid_by', 'collected'],
+                    columns: [
+                        'stream',
+                        'rate_charged',
+                        'rate_now',
+                        'paid_by',
+                        'collected',
+                    ],
                 }),
             ),
+            finance.block('charges', {
+                tab: 'charges',
+                sub: finance.sub('charges'),
+                columns: [
+                    'posted',
+                    'stream',
+                    'paid_by',
+                    'charged_on',
+                    'rate_charged',
+                    'fee',
+                    'rozine_keeps',
+                    'partner',
+                ],
+            }),
+            finance.block('trend', { tab: 'months', chart: true }),
+            finance.block('months', {
+                tab: 'months',
+                sub: finance.sub('months'),
+                columns: ['month', ...EARNED_COLUMNS],
+            }),
+            finance.block('businesses', {
+                tab: 'businesses',
+                sub: finance.sub('businesses'),
+                columns: ['business', ...EARNED_COLUMNS],
+            }),
             finance.block('sweep', {
                 tab: 'sweep',
                 sub: finance.sub('sweep'),
@@ -347,10 +390,6 @@ export const SECTION_DESIGNS: Record<
             finance.block('partner_pay', {
                 tab: 'partner_pay',
                 sub: finance.sub('partner_pay'),
-            }),
-            finance.block('ledger', {
-                tab: 'ledger',
-                columns: ['entry', 'account', 'debit', 'credit', 'posted'],
             }),
         ],
     },

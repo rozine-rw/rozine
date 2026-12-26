@@ -24,6 +24,10 @@ namespace App\Application\Operations\Contracts;
  * @phpstan-type Entry array{
  *     id: string, kind: string, at: string, reference: string|null, operation_id: string|null, lines: list<Line>
  * }
+ * @phpstan-type Charge array{
+ *     id: string, entry_kind: string, at: string, payer: string|null, business: string|null, charged_on: string|null,
+ *     terms: string|null, amounts: array<string, string>
+ * }
  */
 interface LedgerJournal
 {
@@ -37,12 +41,48 @@ interface LedgerJournal
     public function entry(string $id): ?array;
 
     /**
-     * Each named platform account's balance in whole RWF: its credits less its debits, so revenue
-     * and payables read positive. An account with no posting reads "0". Given a window, only the
+     * What each named platform account took in whole RWF, its credits less its debits, by the kind of
+     * entry and by the terms each transaction recorded when it happened: the disbursement's fee
+     * version, the spread's policy version, the payout's earnings rate in basis points, the resale
+     * listing's terms version, or the flat fee of the withdrawal. A repayment records its fee in
+     * francs, so its terms are the basis points that fee was of its instalments. Never today's
+     * settings: changing a policy leaves every line here as it was. An account with no posting has
+     * no line, and an entry with no such record (a deposit) has null terms. Given a window, only the
      * entries posted from `$from` and before `$before` (UTC ISO 8601) count.
      *
      * @param  list<string>  $kinds
-     * @return array<string, string>
+     * @return list<array{account: string, entry_kind: string, terms: string|null, amount: string}>
      */
-    public function credits(array $kinds, ?string $from = null, ?string $before = null): array;
+    public function creditsByTerms(array $kinds, ?string $from = null, ?string $before = null): array;
+
+    /**
+     * Each account's balance, its credits less its debits, for each calendar month of the time zone that
+     * has a posting, oldest first, for the latest `$limit` of those months. No posting reads "0".
+     *
+     * @param  list<string>  $kinds
+     * @return list<array{month: string, amounts: array<string, string>}> each month as `Y-m`
+     */
+    public function creditsByMonth(array $kinds, string $zone, int $limit, ?string $from = null, ?string $before = null): array;
+
+    /**
+     * The same balances for each Business the money came from, the highest total first, at most
+     * `$limit` of them. What no Business paid (an Investor's own deposit or withdrawal fee) comes
+     * first of all, with a null id and name.
+     *
+     * @param  list<string>  $kinds
+     * @return list<array{business_id: string|null, name: string|null, amounts: array<string, string>}>
+     */
+    public function creditsByBusiness(array $kinds, int $limit, ?string $from = null, ?string $before = null): array;
+
+    /**
+     * Each entry that moved money on the named platform accounts, newest first, at most `$limit`: who
+     * paid (the wallet's owner), the Business it was earned on, the amount the fee was charged on
+     * where the transaction records one, its recorded terms as `creditsByTerms` reads them, and what
+     * each account took. `total` counts every such entry in the window. `$after` pages back from an
+     * entry id, and `next` names the entry the next older page starts after (null on the last page).
+     *
+     * @param  list<string>  $kinds
+     * @return array{charges: list<Charge>, total: int, next: string|null}
+     */
+    public function charges(array $kinds, int $limit, ?string $from = null, ?string $before = null, ?string $after = null): array;
 }

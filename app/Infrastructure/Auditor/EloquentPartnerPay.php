@@ -10,11 +10,13 @@ use App\Application\Operations\Contracts\OperationJournal;
 use App\Domain\Operations\CommandRejection;
 use App\Domain\Operations\OperationResult;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * Partners' pay from `audit_partner_credits` and Treasury's holds from `partner_pay_holds`,
+ * Partners' pay from `audit_partner_credits` (platform fee shares) and `servicing_spreads` (their
+ * share of the spread on older papers), and Treasury's holds from `partner_pay_holds`,
  * journalled as `partner_pay.hold` and `partner_pay.release` on the Party so the Activity trail and
  * replays of one request id see one effect. A partner's pay is on hold while its latest row is a
  * hold. Only a Party with a credit can be held: there is nothing else to hold.
@@ -40,10 +42,10 @@ final readonly class EloquentPartnerPay implements PartnerPay
     public function book(int $actorId): array
     {
         $this->staff->check($actorId, 'ledger.view');
-        $owed = DB::table('audit_partner_credits')->whereNotNull('auditor_party_id')->groupBy('auditor_party_id')
+        $owed = DB::query()->fromSub($this->credits(), 'credits')->groupBy('auditor_party_id')
             ->orderByRaw('SUM(amount) DESC')->orderBy('auditor_party_id')
             ->get(['auditor_party_id', DB::raw('COUNT(*) AS credits'), DB::raw('SUM(amount)::text AS owed'),
-                DB::raw('(SELECT u.name FROM users u WHERE u.party_id = audit_partner_credits.auditor_party_id ORDER BY u.closed_at NULLS FIRST, u.id LIMIT 1) AS name')]);
+                DB::raw('(SELECT u.name FROM users u WHERE u.party_id = credits.auditor_party_id ORDER BY u.closed_at NULLS FIRST, u.id LIMIT 1) AS name')]);
         $holds = $this->holds(array_values(array_map(strval(...), $owed->pluck('auditor_party_id')->all())));
         $book = [];
         foreach ($owed as $row) {
@@ -53,6 +55,14 @@ final readonly class EloquentPartnerPay implements PartnerPay
         }
 
         return $book;
+    }
+
+    /** Every amount credited to a partner: each platform fee share and each spread share. */
+    private function credits(): Builder
+    {
+        return DB::table('audit_partner_credits')->whereNotNull('auditor_party_id')->select(['auditor_party_id', 'amount'])
+            ->unionAll(DB::table('servicing_spreads')->whereNotNull('auditor_party_id')->where('audit_partner_share', '>', 0)
+                ->select(['auditor_party_id', 'audit_partner_share']));
     }
 
     /**
@@ -99,7 +109,7 @@ final readonly class EloquentPartnerPay implements PartnerPay
             throw new CommandRejection('REASON_REQUIRED', 422);
         }
         if (! DB::table('parties')->where('id', $partyId)->lockForUpdate()->exists()
-            || ! DB::table('audit_partner_credits')->where('auditor_party_id', $partyId)->exists()) {
+            || ! DB::query()->fromSub($this->credits(), 'credits')->where('auditor_party_id', $partyId)->exists()) {
             throw new CommandRejection('PARTNER_NOT_OWED', 404);
         }
         $held = DB::table('partner_pay_holds')->where('party_id', $partyId)->orderByDesc('created_at')->orderByDesc('id')->value('action') === 'hold';

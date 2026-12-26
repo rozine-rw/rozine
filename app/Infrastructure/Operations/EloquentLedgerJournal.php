@@ -7,6 +7,7 @@ namespace App\Infrastructure\Operations;
 use App\Application\Operations\Contracts\LedgerJournal;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use stdClass;
@@ -23,6 +24,7 @@ use stdClass;
  *
  * @phpstan-import-type Entry from LedgerJournal
  * @phpstan-import-type Line from LedgerJournal
+ * @phpstan-import-type Charge from LedgerJournal
  */
 final readonly class EloquentLedgerJournal implements LedgerJournal
 {
@@ -75,6 +77,57 @@ final readonly class EloquentLedgerJournal implements LedgerJournal
                 LEFT JOIN business_funding_methods ON business_funding_methods.id = disbursement_intents.destination_id
                 WHERE disbursement_closings.id = ledger_entries.source_id)
         END
+        SQL;
+
+    /** The SQL summing an account's credits less its debits. */
+    private const string BALANCE = "SUM(CASE WHEN ledger_lines.direction = 'credit' THEN ledger_lines.amount ELSE -ledger_lines.amount END)::text";
+
+    /** The SQL reading the fee terms an entry's transaction recorded when it happened. */
+    private const string TERMS = <<<'SQL'
+        CASE ledger_entries.source_type
+            WHEN 'disbursement_closing' THEN (SELECT disbursements.fee_version FROM disbursement_closings
+                JOIN disbursements ON disbursements.id = disbursement_closings.disbursement_id WHERE disbursement_closings.id = ledger_entries.source_id)
+            WHEN 'servicing_spread' THEN (SELECT policy_version FROM servicing_spreads WHERE id = ledger_entries.source_id)
+            WHEN 'servicing_payout' THEN (SELECT rate_bps::text FROM servicing_payouts WHERE id = ledger_entries.source_id)
+            WHEN 'secondary_reservation' THEN (SELECT secondary_listings.terms_version FROM secondary_reservations
+                JOIN secondary_listings ON secondary_listings.id = secondary_reservations.listing_id WHERE secondary_reservations.id = ledger_entries.source_id)
+            WHEN 'wallet_withdrawal' THEN (SELECT rozine_fee::text FROM wallet_withdrawals WHERE id = ledger_entries.source_id)
+            WHEN 'business_withdrawal' THEN (SELECT rozine_fee::text FROM business_withdrawals WHERE id = ledger_entries.source_id)
+            WHEN 'business_repayment' THEN (SELECT round(rozine_fee * 10000 / (amount - rozine_fee))::text FROM business_repayments WHERE id = ledger_entries.source_id)
+        END
+        SQL;
+
+    /**
+     * The SQL reading the amount an entry's fee was charged on: the raise, the investor's return, the
+     * sale, the withdrawal or the instalments repaid. A spread is taken as instalments are repaid and
+     * a deposit fee is the provider's, so neither records one.
+     */
+    private const string CHARGED_ON = <<<'SQL'
+        CASE ledger_entries.source_type
+            WHEN 'disbursement_closing' THEN (SELECT disbursements.amount FROM disbursement_closings
+                JOIN disbursements ON disbursements.id = disbursement_closings.disbursement_id WHERE disbursement_closings.id = ledger_entries.source_id)
+            WHEN 'servicing_payout' THEN (SELECT contractual_return FROM servicing_payouts WHERE id = ledger_entries.source_id)
+            WHEN 'secondary_reservation' THEN (SELECT gross FROM secondary_transfers WHERE reservation_id = ledger_entries.source_id)
+            WHEN 'wallet_withdrawal' THEN (SELECT amount FROM wallet_withdrawals WHERE id = ledger_entries.source_id)
+            WHEN 'business_withdrawal' THEN (SELECT amount FROM business_withdrawals WHERE id = ledger_entries.source_id)
+            WHEN 'business_repayment' THEN (SELECT amount - rozine_fee FROM business_repayments WHERE id = ledger_entries.source_id)
+        END
+        SQL;
+
+    /**
+     * The SQL finding the Business an entry's money came from: the one that owns the wallet it was
+     * posted on, else the one behind an Investor's payout or resale. Null for an Investor's own
+     * deposit or withdrawal.
+     */
+    private const string BUSINESS_ID = <<<'SQL'
+        COALESCE((SELECT business_wallets.business_id FROM business_wallets WHERE business_wallets.id = ledger_entries.wallet_id),
+            CASE ledger_entries.source_type
+                WHEN 'servicing_payout' THEN (SELECT business_repayments.business_id FROM servicing_payouts
+                    JOIN business_repayments ON business_repayments.id = servicing_payouts.repayment_id WHERE servicing_payouts.id = ledger_entries.source_id)
+                WHEN 'secondary_reservation' THEN (SELECT business_campaigns.business_id FROM secondary_reservations
+                    JOIN secondary_listings ON secondary_listings.id = secondary_reservations.listing_id
+                    JOIN business_campaigns ON business_campaigns.id = secondary_listings.business_campaign_id WHERE secondary_reservations.id = ledger_entries.source_id)
+            END)
         SQL;
 
     /** The SQL naming a wallet's owner. */
@@ -155,17 +208,87 @@ final readonly class EloquentLedgerJournal implements LedgerJournal
         return $this->shape($this->select(DB::table('ledger_entries')->where('ledger_entries.id', $id))->get()->all())[0] ?? null;
     }
 
-    public function credits(array $kinds, ?string $from = null, ?string $before = null): array
+    public function creditsByTerms(array $kinds, ?string $from = null, ?string $before = null): array
     {
-        $sums = DB::table('ledger_lines')->join('ledger_accounts', 'ledger_accounts.id', '=', 'ledger_lines.account_id')
-            ->when($from !== null || $before !== null, fn (Builder $query): Builder => $query->join('ledger_entries', 'ledger_entries.id', '=', 'ledger_lines.entry_id')
-                ->when($from !== null, fn (Builder $query): Builder => $query->where('ledger_entries.created_at', '>=', $from))
-                ->when($before !== null, fn (Builder $query): Builder => $query->where('ledger_entries.created_at', '<', $before)))
-            ->whereNull('ledger_accounts.wallet_id')->whereIn('ledger_accounts.kind', $kinds)->groupBy('ledger_accounts.kind')
-            ->selectRaw("ledger_accounts.kind, SUM(CASE WHEN ledger_lines.direction = 'credit' THEN ledger_lines.amount ELSE -ledger_lines.amount END)::text AS balance")
-            ->pluck('balance', 'kind')->all();
+        $rows = $this->postings($kinds, $from, $before)->groupByRaw('1, 2, 3')->orderByRaw('1, 2, 3')
+            ->selectRaw('ledger_accounts.kind AS account, ledger_entries.kind AS entry_kind, ('.self::TERMS.') AS terms, '.self::BALANCE.' AS amount')->get()->all();
 
-        return array_combine($kinds, array_map(fn (string $kind): string => (string) ($sums[$kind] ?? '0'), $kinds));
+        return array_values(array_map(fn (stdClass $row): array => ['account' => (string) $row->account, 'entry_kind' => (string) $row->entry_kind,
+            'terms' => $row->terms === null ? null : (string) $row->terms, 'amount' => (string) $row->amount], $rows));
+    }
+
+    public function creditsByMonth(array $kinds, string $zone, int $limit, ?string $from = null, ?string $before = null): array
+    {
+        $balances = $this->postings($kinds, $from, $before)->groupByRaw('1, 2')
+            ->selectRaw("to_char(ledger_entries.created_at AT TIME ZONE ?, 'YYYY-MM') AS month, ledger_accounts.kind, ".self::BALANCE.' AS balance', [$zone]);
+        $months = DB::query()->fromSub($balances, 'balances')->groupBy('month')->orderByDesc('month')->limit(max(1, $limit))
+            ->selectRaw('month, json_object_agg(kind, balance) AS amounts')->get()->reverse()->all();
+
+        return array_values(array_map(fn (stdClass $row): array => ['month' => (string) $row->month,
+            'amounts' => self::amounts($kinds, (array) json_decode((string) $row->amounts, true))], $months));
+    }
+
+    public function creditsByBusiness(array $kinds, int $limit, ?string $from = null, ?string $before = null): array
+    {
+        $balances = $this->postings($kinds, $from, $before)->groupByRaw('1, 2')
+            ->selectRaw('('.self::BUSINESS_ID.') AS business_id, ledger_accounts.kind, '.self::BALANCE.' AS balance');
+        $rows = DB::query()->fromSub($balances, 'balances')->leftJoin('business_profiles', 'business_profiles.id', '=', 'balances.business_id')
+            ->groupBy('balances.business_id', 'business_profiles.id')
+            ->orderByRaw('balances.business_id IS NOT NULL, SUM(balances.balance::numeric) DESC, balances.business_id')->limit(max(1, $limit) + 1)
+            ->selectRaw("balances.business_id, business_profiles.profile->>'name' AS name, json_object_agg(balances.kind, balances.balance) AS amounts")->get()->all();
+        $shaped = array_values(array_map(fn (stdClass $row): array => ['business_id' => $row->business_id === null ? null : (string) $row->business_id,
+            'name' => $row->name === null ? null : (string) $row->name, 'amounts' => self::amounts($kinds, (array) json_decode((string) $row->amounts, true))], $rows));
+
+        return array_slice($shaped, 0, max(1, $limit) + ($shaped !== [] && $shaped[0]['business_id'] === null ? 1 : 0));
+    }
+
+    public function charges(array $kinds, int $limit, ?string $from = null, ?string $before = null, ?string $after = null): array
+    {
+        $limit = max(1, $limit);
+        $page = $this->postings($kinds, $from, $before)->when($after !== null, fn (Builder $query): Builder => $query->where('ledger_entries.id', '<', $after))
+            ->distinct()->orderByDesc('ledger_entries.id')->limit($limit + 1)->pluck('ledger_entries.id')->all();
+        $balances = $this->postings($kinds, null, null)->whereIn('ledger_entries.id', array_slice($page, 0, $limit))->groupByRaw('1, 2')
+            ->selectRaw('ledger_entries.id AS entry_id, ledger_accounts.kind, '.self::BALANCE.' AS balance');
+        $amounts = DB::query()->fromSub($balances, 'balances')->groupBy('entry_id')->selectRaw('entry_id, json_object_agg(kind, balance) AS amounts');
+        $rows = DB::table('ledger_entries')->joinSub($amounts, 'charged', 'charged.entry_id', '=', 'ledger_entries.id')
+            ->leftJoin('business_profiles', fn (JoinClause $join): JoinClause => $join->whereRaw('business_profiles.id = ('.self::BUSINESS_ID.')'))
+            ->orderByDesc('ledger_entries.id')->select(['ledger_entries.id', 'ledger_entries.kind', 'ledger_entries.created_at', 'charged.amounts'])
+            ->selectRaw("business_profiles.profile->>'name' AS business")->selectRaw('('.sprintf(self::OWNER, 'ledger_entries.wallet_id').') AS payer')
+            ->selectRaw('('.self::CHARGED_ON.')::text AS charged_on')->selectRaw('('.self::TERMS.') AS terms')->get()->all();
+        $text = fn (mixed $value): ?string => is_string($value) ? $value : null;
+
+        return ['charges' => array_values(array_map(fn (stdClass $row): array => ['id' => (string) $row->id, 'entry_kind' => (string) $row->kind,
+            'at' => CarbonImmutable::parse((string) $row->created_at)->utc()->toIso8601String(), 'payer' => $text($row->payer), 'business' => $text($row->business),
+            'charged_on' => $text($row->charged_on), 'terms' => $text($row->terms),
+            'amounts' => self::amounts($kinds, (array) json_decode((string) $row->amounts, true))], $rows)),
+            'total' => $this->postings($kinds, $from, $before)->distinct()->count('ledger_entries.id'),
+            'next' => count($page) > $limit ? $text($page[$limit - 1]) : null];
+    }
+
+    /**
+     * The lines on these platform accounts, with their entries, posted within the window.
+     *
+     * @param  list<string>  $kinds
+     */
+    private function postings(array $kinds, ?string $from, ?string $before): Builder
+    {
+        return DB::table('ledger_lines')->join('ledger_accounts', 'ledger_accounts.id', '=', 'ledger_lines.account_id')
+            ->join('ledger_entries', 'ledger_entries.id', '=', 'ledger_lines.entry_id')
+            ->whereNull('ledger_accounts.wallet_id')->whereIn('ledger_accounts.kind', $kinds)
+            ->when($from !== null, fn (Builder $query): Builder => $query->where('ledger_entries.created_at', '>=', $from))
+            ->when($before !== null, fn (Builder $query): Builder => $query->where('ledger_entries.created_at', '<', $before));
+    }
+
+    /**
+     * Every kind with its balance, "0" where nothing was posted.
+     *
+     * @param  list<string>  $kinds
+     * @param  array<array-key, mixed>  $sums
+     * @return array<string, string>
+     */
+    private static function amounts(array $kinds, array $sums): array
+    {
+        return array_combine($kinds, array_map(fn (string $kind): string => is_string($sums[$kind] ?? null) ? $sums[$kind] : '0', $kinds));
     }
 
     private function select(Builder $query): Builder
