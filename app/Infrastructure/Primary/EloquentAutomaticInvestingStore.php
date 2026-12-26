@@ -138,11 +138,11 @@ final class EloquentAutomaticInvestingStore implements AutomaticInvestingStore
             FROM primary_reservations r JOIN business_campaigns c ON c.id = r.business_campaign_id
             WHERE r.party_id = ? AND '.self::STATE." IN ('held', 'confirmed') GROUP BY r.business_campaign_id, c.business_id ORDER BY r.business_campaign_id", [$partyId]);
         /** @var list<object{business_campaign_id: string, business_id: string, principal: string}> $rows */
-        // A paper repaid in full is no longer held in the business, so it uses none of its limits (QA #1240).
-        $rows = array_filter($rows, fn (object $row): bool => ! ($this->repaid[(string) $row->business_campaign_id] ??= $this->notes->repaid((string) $row->business_campaign_id)));
+        $exposure = array_map(fn (object $row): array => ['campaign_id' => (string) $row->business_campaign_id, 'business_id' => (string) $row->business_id,
+            'principal' => (int) $row->principal], $rows);
 
-        return array_values(array_map(fn (object $row): array => ['campaign_id' => (string) $row->business_campaign_id, 'business_id' => (string) $row->business_id,
-            'principal' => (int) $row->principal], $rows));
+        // A paper repaid in full is no longer held in the business, so it uses none of its limits (QA #1240).
+        return array_values(array_filter($exposure, fn (array $held): bool => ! ($this->repaid[$held['campaign_id']] ??= $this->notes->repaid($held['campaign_id']))));
     }
 
     public function businessOf(string $campaignId): string

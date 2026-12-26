@@ -185,8 +185,15 @@ it('stops counting a paper against its business once it is repaid in full (QA #1
     ($this->settings)()->assertSessionHasNoErrors();
     app(RunAutomaticInvesting::class)->handle();
     $held = app(AutomaticInvestingStore::class)->exposure($this->party);
-    $repaid = Mockery::mock(NoteRepayments::class);
-    $repaid->shouldReceive('repaid')->andReturnUsing(fn (string $campaignId): bool => $campaignId === $this->campaign->id);
+    $repaid = new readonly class((string) $this->campaign->id) implements NoteRepayments
+    {
+        public function __construct(private string $repaidCampaignId) {}
+
+        public function repaid(string $campaignId): bool
+        {
+            return $campaignId === $this->repaidCampaignId;
+        }
+    };
 
     expect($held)->toHaveCount(1)->and($held[0]['campaign_id'])->toBe($this->campaign->id)->and($held[0]['principal'])->toBeGreaterThan(0)
         ->and((new EloquentAutomaticInvestingStore($repaid))->exposure($this->party))->toBe([]);
