@@ -55,9 +55,24 @@ beforeEach(function (): void {
                 return $id === $this->entry['id'] ? $this->entry : null;
             }
 
-            public function credits(array $kinds, ?string $from = null, ?string $before = null): array
+            public function creditsByTerms(array $kinds, ?string $from = null, ?string $before = null): array
             {
-                return array_fill_keys($kinds, '0');
+                return [];
+            }
+
+            public function creditsByMonth(array $kinds, string $zone, int $limit, ?string $from = null, ?string $before = null): array
+            {
+                return [];
+            }
+
+            public function creditsByBusiness(array $kinds, int $limit, ?string $from = null, ?string $before = null): array
+            {
+                return [];
+            }
+
+            public function charges(array $kinds, int $limit, ?string $from = null, ?string $before = null, ?string $after = null): array
+            {
+                return ['charges' => [], 'total' => 0, 'next' => null];
             }
         });
 

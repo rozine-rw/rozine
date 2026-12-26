@@ -2774,12 +2774,11 @@ const fr: Catalog = {
     'admin.finance.period.since': 'Depuis le {from}',
     'admin.finance.period.until': 'Jusqu’au {to}',
     'admin.design.finance.kpi.primary.sub':
-        'Frais de plateforme, part de Rozine',
+        'Frais de plateforme et marge, part de Rozine',
     'admin.design.finance.kpi.investor_fees.sub':
-        'Tranches des frais sur les gains',
+        'Frais sur les gains des investisseurs',
     'admin.design.finance.kpi.secondary.sub': 'Frais de revente',
     'admin.design.finance.tab.streams': 'Sources de revenus',
-    'admin.design.finance.tab.ledger': 'Grand livre et versements',
     'admin.design.finance.raise.title': 'Marché primaire',
     'admin.design.finance.raise.sub':
         'Ce que les entreprises paient pour lever des fonds',
@@ -2797,9 +2796,6 @@ const fr: Catalog = {
     'admin.design.finance.residual.sub': "Petites lignes. N'en prévoyez rien.",
     'admin.design.finance.residual.empty':
         'Aucune ligne résiduelle à afficher.',
-    'admin.design.finance.ledger.title': 'Grand livre et versements',
-    'admin.design.finance.ledger.empty':
-        'Aucune écriture à afficher pour le moment.',
     'admin.design.finance.tab.sweep': 'Transfert des frais',
     'admin.design.finance.tab.partner_pay':
         'Rémunération des partenaires d’audit',
@@ -2810,7 +2806,7 @@ const fr: Catalog = {
     'admin.design.finance.partner_pay.title':
         'Rémunération des partenaires d’audit',
     'admin.design.finance.partner_pay.sub':
-        'Chaque partenaire gagne 40 % des frais de plateforme sur les billets de trésorerie qu’il vérifie. Les paiements ne fonctionnent pas encore, donc tout ce qui est crédité reste dû. Une suspension retient la rémunération d’un partenaire jusqu’à ce que la Trésorerie la lève.',
+        'Chaque partenaire gagne une part des frais de plateforme sur les billets de trésorerie qu’il vérifie, au taux en vigueur lors du financement, et 25 % de la marge sur les anciens billets. Les paiements ne fonctionnent pas encore, donc tout ce qui est crédité reste dû. Une suspension retient la rémunération d’un partenaire jusqu’à ce que la Trésorerie la lève.',
     'admin.design.finance.partner_pay.empty':
         'Aucun partenaire d’audit n’a encore été crédité.',
     'admin.design.messaging.tab.automations': 'Automatisations',
@@ -3945,6 +3941,64 @@ const fr: Catalog = {
     'admin.policy.term.late_from_due': "Aucun · en retard dès l'échéance",
     'admin.policy.term.day_31': 'Jour 31 sans paiement',
     'admin.policy.term.late_schedule': '5 % à D, J7 et J30 · plafond 15 %',
+    'admin.design.col.rate_charged': 'Taux appliqué',
+    'admin.design.col.rate_now': 'Taux actuel',
+    'admin.design.col.charged_on': 'Calculé sur',
+    'admin.design.col.fee': 'Frais',
+    'admin.design.col.rozine_keeps': 'Part de Rozine',
+    'admin.design.col.month': 'Mois',
+    'admin.design.col.platform_fee': 'Frais de plateforme',
+    'admin.design.col.earnings_fee': 'Frais sur gains',
+    'admin.design.col.resale_fee': 'Frais de revente',
+    'admin.design.col.other_fees': 'Autres frais',
+    'admin.design.col.total': 'Total',
+    'admin.design.finance.tab.charges': 'Tous les frais',
+    'admin.design.finance.tab.months': 'Par mois',
+    'admin.design.finance.tab.businesses': 'Par entreprise',
+    'admin.design.finance.charges.title': 'Tous les frais',
+    'admin.design.finance.charges.sub':
+        'Chaque frais tel qu’il a été prélevé, du plus récent au plus ancien. Le taux est celui en vigueur au moment de la transaction ; un changement de règle ultérieur ne le modifie jamais. Ouvrez une date pour voir l’écriture.',
+    'admin.design.finance.charges.empty':
+        'Aucun frais prélevé sur cette période.',
+    'admin.design.finance.trend.title': 'Gagné chaque mois',
+    'admin.design.finance.trend.empty': 'Rien de gagné sur cette période.',
+    'admin.design.finance.months.title': 'Mois par mois',
+    'admin.design.finance.months.sub':
+        'Ce que Rozine a conservé, après la part des partenaires d’audit. Affiche les 12 derniers mois de la période. Les autres frais sont ceux de dépôt, de retrait et de remboursement.',
+    'admin.design.finance.months.empty': 'Rien de gagné sur cette période.',
+    'admin.design.finance.businesses.title': 'Entreprise par entreprise',
+    'admin.design.finance.businesses.sub':
+        'Ce que Rozine a conservé sur les billets de trésorerie de chaque entreprise, après la part des partenaires d’audit, du plus élevé au plus bas. Affiche jusqu’à 50 entreprises.',
+    'admin.design.finance.businesses.empty': 'Rien de gagné sur cette période.',
+    'admin.finance.stream.spread': 'Marge · part Rozine',
+    'admin.finance.stream.spread.hint':
+        'Anciens billets uniquement. Les billets tarifés depuis le 14 déc. 2026 n’ont pas de marge.',
+    'admin.finance.stream.audit_partner_spread_share':
+        'Marge · part Audit Partner (à payer)',
+    'admin.finance.charge.platform_fee': 'Frais de plateforme',
+    'admin.finance.charge.spread': 'Marge',
+    'admin.finance.charge.deposit_fees': 'Frais de dépôt',
+    'admin.finance.charge.earnings_fee': 'Frais sur gains',
+    'admin.finance.charge.resale_fee': 'Frais de revente',
+    'admin.finance.charge.withdrawal_fee': 'Frais de retrait',
+    'admin.finance.charge.repayment_fee': 'Frais de remboursement',
+    'admin.finance.charges.shown': '{shown} frais affichés sur {total}',
+    'admin.finance.charges.newest': 'Revenir aux plus récents',
+    'admin.finance.charges.older': 'Frais plus anciens',
+    'admin.finance.charges.on': 'Sur {business}',
+    'admin.finance.charges.partner_share': '{rate} des frais',
+    'admin.finance.rate.points': {
+        one: '{count} point',
+        other: '{count} points',
+    },
+    'admin.finance.rate.flat': '{amount} par opération',
+    'admin.finance.rate.listing': '{rate} de frais de publication',
+    'admin.finance.rate.application': '{amount} de frais de dossier',
+    'admin.finance.rate.off': 'Désactivé',
+    'admin.finance.rate.once_on': '{rate} une fois activé',
+    'admin.finance.trend.month': '{month} : {value}',
+    'admin.finance.businesses.investors':
+        'Dépôts et retraits des investisseurs',
     'admin.finance.stream.platform_fee': 'Frais de plateforme · part Rozine',
     'admin.finance.stream.audit_partner_share':
         'Frais de plateforme · part Audit Partner (à payer)',

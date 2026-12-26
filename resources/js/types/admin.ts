@@ -128,6 +128,20 @@ export type AdminPendingSectionProps = AdminFrameShellProps & {
     streams?: FinanceStream[];
     /** Finance only: the window of Kigali dates `Y-m-d` every figure covers; null ends are open. */
     period?: { from: string | null; to: string | null };
+    /** Finance only: what Rozine earned each month, oldest first, the latest twelve at most. */
+    months?: (EarnedSplit & { month: string })[];
+    /** Finance only: what Rozine earned from each Business; a null id is what Investors paid directly. */
+    businesses?: (EarnedSplit & {
+        business_id: string | null;
+        name: string | null;
+    })[];
+    /** Finance only: one page of every charge behind the figures, newest first. */
+    charges?: {
+        rows: FeeCharge[];
+        total: number;
+        next: string | null;
+        before: string | null;
+    };
     /** Finance only: each fee stream Rozine earned, swept and still awaiting the sweep, all time. */
     sweep?: FeeSweepRow[];
     /** Finance only: what Rozine owes each Audit Partner, and Treasury's hold on it. */
@@ -468,6 +482,7 @@ export type SandboxUsage = {
 export type FeeSweepRow = {
     key:
         | 'platform_fee'
+        | 'spread'
         | 'deposit_fees'
         | 'earnings_fee'
         | 'resale_fee'
@@ -492,17 +507,64 @@ export type PartnerPayRow = {
     actions: Partial<Record<'hold' | 'release', RouteAction>>;
 };
 
+/** The rate a transaction recorded when it happened, with the listing and application fees taken beside it. */
+export type FeeRate = {
+    unit: 'percent' | 'points' | 'flat';
+    value: string;
+    /** A percentage, such as "1%"; null when none was charged. */
+    listing_fee: string | null;
+    /** Whole francs; null when none was charged. */
+    application_fee: string | null;
+};
+
+/** What Rozine kept in one Kigali month `Y-m`, or from one Business, by stream. */
+export type EarnedSplit = Record<
+    | 'platform_fee'
+    | 'spread'
+    | 'earnings_fee'
+    | 'resale_fee'
+    | 'other'
+    | 'total',
+    Money
+>;
+
+/** One fee as it was charged: on what, at which rate, and how it was split. */
+export type FeeCharge = {
+    id: string;
+    at: string;
+    stream: FeeSweepRow['key'];
+    payer: string | null;
+    /** The Business whose commercial paper it was earned on; null for an Investor's own withdrawal. */
+    business: string | null;
+    /** Null when the transaction records no amount for it, as a spread's does not. */
+    charged_on: Money | null;
+    rate: FeeRate | null;
+    /** The Audit Partner's share of the fee, such as "40%"; null when they have none in it. */
+    partner_rate: string | null;
+    fee: Money;
+    rozine: Money;
+    partner: Money;
+    /** The ledger entry that holds its lines. */
+    url: string;
+};
+
 export type FinanceStream = {
     key:
         | 'platform_fee'
         | 'audit_partner_share'
+        | 'spread'
+        | 'audit_partner_spread_share'
         | 'deposit_fees'
         | 'earnings_fee'
         | 'resale_fee'
         | 'withdrawal_fee'
         | 'repayment_fee';
-    /** The rule that sets it, as Policies shows it; null when no rate applies. */
+    /** The rule in force now, as Policies shows it; null when no rate applies to new transactions. */
     rate: PolicyItem | null;
+    /** Each rate past transactions were charged at when they happened, and what came in at it. */
+    charged: (FeeRate & { collected: Money })[];
+    /** App Control has it switched off, so nothing new is charged. */
+    off: boolean;
     /** Null when nobody pays it: the fee or reserve does not exist. */
     paid_by: 'business' | 'investor' | 'seller' | null;
     /** Null when no ledger account takes it yet. */

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Application\Operations\BrowseLedger;
 use App\Application\Secondary\Contracts\NoteUnitHolders;
 use App\Application\Secondary\Contracts\SecondaryMarket;
 use App\Application\Secondary\Contracts\SecondaryNotes;
@@ -210,6 +211,29 @@ it('settles in one step: cash and the lowest ordinals swap, and the seller pays 
         ->and(($this->list)('4', '2700', $bought->id, $this->buyer['user'])['code'])->toBe('SECONDARY_LISTED')
         ->and($this->market->settle($this->buyer['user']->id, 1, $listing['listing_id'], $reservation['reservation_id'], (string) Str::uuid())['code'])
         ->toBe('RESERVATION_NOT_OPEN');
+});
+
+it('keeps each sale in Finance at the fee it was listed under when the founders change the resale fee', function (): void {
+    $sell = function (): void {
+        $listing = ($this->list)('4', '2700')['data']['listing'];
+        $reservation = ($this->reserve)($listing['listing_id'], '4')['data']['reservation'];
+        expect($this->market->settle($this->buyer['user']->id, 1, $listing['listing_id'], $reservation['reservation_id'], (string) Str::uuid())['code'])->toBe('SECONDARY_SETTLED');
+        ($this->flush)();
+    };
+    $sell();
+    DB::table('policy_settings')->insert(['key' => 'resale_fee', 'value' => 100, 'updated_at' => now()]);
+    $this->market = app()->make(EloquentSecondaryMarket::class);
+    $sell();
+    $treasury = User::factory()->withTwoFactor()->create();
+    StaffFixture::provision($treasury, ['treasury'], 'Finance review.');
+
+    $rate = fn (string $value): array => ['unit' => 'percent', 'value' => $value, 'listing_fee' => null, 'application_fee' => null];
+    $ledger = app(BrowseLedger::class);
+    $charged = collect($ledger->revenue($treasury->id)['charged']['resale_fee'])->sortBy('value')->values()->all();
+    $sales = array_values(array_filter($ledger->charges($treasury->id)['charges'], fn (array $charge): bool => $charge['stream'] === 'resale_fee'));
+    expect($charged)->toBe([[...$rate('1%'), 'amount' => '108'], [...$rate('2%'), 'amount' => '216']])
+        ->and(array_column($sales, 'charged_on'))->toBe(['10800', '10800'])->and(array_column($sales, 'fee'))->toBe(['108', '216'])
+        ->and(array_column($sales, 'rate'))->toBe([$rate('1%'), $rate('2%')])->and(array_column($sales, 'payer'))->toBe([$this->seller->name, $this->seller->name]);
 });
 
 it('sells the listing out when every unit is bought', function (): void {

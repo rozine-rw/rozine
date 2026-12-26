@@ -2763,12 +2763,11 @@ const rw: Catalog = {
     'admin.finance.period.since': 'Kuva {from}',
     'admin.finance.period.until': 'Kugeza {to}',
     'admin.design.finance.kpi.primary.sub':
-        "Amafaranga y'urubuga, umugabane wa Rozine",
+        "Amafaranga y'urubuga n'ikinyuranyo, umugabane wa Rozine",
     'admin.design.finance.kpi.investor_fees.sub':
-        "Ibyiciro by'amafaranga ku nyungu",
+        "Amafaranga ku nyungu z'abashoramari",
     'admin.design.finance.kpi.secondary.sub': 'Amafaranga yo kongera kugurisha',
     'admin.design.finance.tab.streams': "Inkomoko z'amafaranga",
-    'admin.design.finance.tab.ledger': "Igitabo cy'imari n'ubwishyu",
     'admin.design.finance.raise.title': "Isoko ry'ibanze",
     'admin.design.finance.raise.sub':
         'Icyo ibigo byishyura kugira ngo bishake imari',
@@ -2788,9 +2787,6 @@ const rw: Catalog = {
         'Imirongo mito. Ntugire icyo uteganya kuri yo.',
     'admin.design.finance.residual.empty':
         'Nta mirongo isigaye yo kwerekana ubu.',
-    'admin.design.finance.ledger.title': "Igitabo cy'imari n'ubwishyu",
-    'admin.design.finance.ledger.empty':
-        "Nta nyandiko z'ibaruramari zo kwerekana ubu.",
     'admin.design.finance.tab.sweep': "Kwimura amafaranga y'serivisi",
     'admin.design.finance.tab.partner_pay': "Igihembo cy'abagenzuzi",
     'admin.design.finance.sweep.title': "Kwimura amafaranga y'serivisi",
@@ -2799,7 +2795,7 @@ const rw: Catalog = {
     'admin.design.finance.sweep.empty': 'Nta mafaranga arinjizwa.',
     'admin.design.finance.partner_pay.title': "Igihembo cy'abagenzuzi",
     'admin.design.finance.partner_pay.sub':
-        "Buri mugenzuzi ahabwa 40% by'amafaranga y'urubuga ku nyandiko z'umwenda agenzura. Kwishyura ntikuratangira, bityo ibyo yahawe byose aracyabibereyemo. Guhagarika bigumana igihembo cy'umugenzuzi kugeza Ishami ry'Imari rikuyeho ihagarikwa.",
+        "Buri mugenzuzi ahabwa umugabane w'amafaranga y'urubuga ku nyandiko z'umwenda agenzura, ku gipimo cyakoreshwaga igihe zahabwaga amafaranga, na 25% by'ikinyuranyo ku nyandiko za kera. Kwishyura ntikuratangira, bityo ibyo yahawe byose aracyabibereyemo. Guhagarika bigumana igihembo cy'umugenzuzi kugeza Ishami ry'Imari rikuyeho ihagarikwa.",
     'admin.design.finance.partner_pay.empty':
         'Nta mugenzuzi urahabwa igihembo.',
     'admin.design.messaging.tab.automations': 'Ibikora ubwabyo',
@@ -3936,6 +3932,65 @@ const rw: Catalog = {
     'admin.policy.term.day_31': 'Umunsi wa 31 utishyuwe',
     'admin.policy.term.late_schedule':
         "5% kuri D, umunsi wa 7 n'uwa 30 · ntirenga 15%",
+    'admin.design.col.rate_charged': 'Igipimo cyakoreshejwe',
+    'admin.design.col.rate_now': 'Igipimo cy’ubu',
+    'admin.design.col.charged_on': 'Cyabariwe kuri',
+    'admin.design.col.fee': 'Amafaranga ya serivisi',
+    'admin.design.col.rozine_keeps': 'Ibyo Rozine isigarana',
+    'admin.design.col.month': 'Ukwezi',
+    'admin.design.col.platform_fee': "Amafaranga y'urubuga",
+    'admin.design.col.earnings_fee': 'Amafaranga ku nyungu',
+    'admin.design.col.resale_fee': 'Amafaranga yo kugurisha',
+    'admin.design.col.other_fees': 'Andi mafaranga',
+    'admin.design.col.total': 'Igiteranyo',
+    'admin.design.finance.tab.charges': 'Amafaranga yose yakaswe',
+    'admin.design.finance.tab.months': 'Ku kwezi',
+    'admin.design.finance.tab.businesses': 'Ku kigo',
+    'admin.design.finance.charges.title': 'Amafaranga yose yakaswe',
+    'admin.design.finance.charges.sub':
+        "Buri mafaranga nk'uko yakaswe, ayaheruka abanza. Igipimo ni icyakoreshwaga igihe igikorwa cyabaga; guhindura amabwiriza nyuma ntibigihindura. Fungura itariki urebe inyandiko y'ibaruramari.",
+    'admin.design.finance.charges.empty':
+        'Nta mafaranga yakaswe muri iki gihe.',
+    'admin.design.finance.trend.title': 'Ayinjijwe buri kwezi',
+    'admin.design.finance.trend.empty': 'Nta mafaranga yinjijwe muri iki gihe.',
+    'admin.design.finance.months.title': 'Ukwezi ku kundi',
+    'admin.design.finance.months.sub':
+        "Ibyo Rozine yasigaranye, havuyemo umugabane w'abagenzuzi. Herekanwa amezi 12 aheruka y'iki gihe. Andi mafaranga ni ayo kubitsa, kubikuza no kwishyura.",
+    'admin.design.finance.months.empty':
+        'Nta mafaranga yinjijwe muri iki gihe.',
+    'admin.design.finance.businesses.title': 'Ikigo ku kindi',
+    'admin.design.finance.businesses.sub':
+        "Ibyo Rozine yasigaranye ku nyandiko z'umwenda za buri kigo, havuyemo umugabane w'abagenzuzi, uhereye ku byinshi. Herekanwa ibigo bitarenze 50.",
+    'admin.design.finance.businesses.empty':
+        'Nta mafaranga yinjijwe muri iki gihe.',
+    'admin.finance.stream.spread': 'Ikinyuranyo · umugabane wa Rozine',
+    'admin.finance.stream.spread.hint':
+        'Inyandiko za kera gusa. Izashyiriweho igiciro kuva ku wa 14 Ukuboza 2026 nta kinyuranyo zigira.',
+    'admin.finance.stream.audit_partner_spread_share':
+        "Ikinyuranyo · umugabane w'Audit Partner (ugomba kwishyurwa)",
+    'admin.finance.charge.platform_fee': "Amafaranga y'urubuga",
+    'admin.finance.charge.spread': 'Ikinyuranyo',
+    'admin.finance.charge.deposit_fees': 'Amafaranga yo kubitsa',
+    'admin.finance.charge.earnings_fee': 'Amafaranga ku nyungu',
+    'admin.finance.charge.resale_fee': 'Amafaranga yo kugurisha',
+    'admin.finance.charge.withdrawal_fee': 'Amafaranga yo kubikuza',
+    'admin.finance.charge.repayment_fee': 'Amafaranga yo kwishyura',
+    'admin.finance.charges.shown': 'Herekanwa {shown} kuri {total}',
+    'admin.finance.charges.newest': 'Subira ku biheruka',
+    'admin.finance.charges.older': 'Ibya kera',
+    'admin.finance.charges.on': 'Kuri {business}',
+    'admin.finance.charges.partner_share': "{rate} by'aya mafaranga",
+    'admin.finance.rate.points': {
+        one: 'inota {count}',
+        other: 'amanota {count}',
+    },
+    'admin.finance.rate.flat': '{amount} kuri buri gikorwa',
+    'admin.finance.rate.listing': "{rate} y'amafaranga yo gutangaza",
+    'admin.finance.rate.application': "{amount} y'amafaranga y'ubusabe",
+    'admin.finance.rate.off': 'Byazimijwe',
+    'admin.finance.rate.once_on': '{rate} nibyongera gufungurwa',
+    'admin.finance.trend.month': '{month}: {value}',
+    'admin.finance.businesses.investors': "Kubitsa no kubikuza by'abashoramari",
     'admin.finance.stream.platform_fee':
         'Amafaranga ya platform · umugabane wa Rozine',
     'admin.finance.stream.audit_partner_share':
