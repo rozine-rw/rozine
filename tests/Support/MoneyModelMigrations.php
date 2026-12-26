@@ -16,12 +16,14 @@ namespace Tests\Support;
  * the app still reads it. The founders' listing and application fees wrap them both the same way,
  * and so do the withdrawal and repayment fees, whose ledger account checks are built on the v4.1 one.
  * Each payout's own unit price rides on the disbursement columns the platform fee rebuilds, so it
- * comes off first and goes back last, keeping the columns in their order.
+ * comes off first and goes back last, keeping the columns in their order. The rate kept on each
+ * repayment is checked against its fee, so it wraps the repayment fee.
  */
 final class MoneyModelMigrations implements NumberingMigration
 {
     public function down(): void
     {
+        $this->repaymentFeeRate()->down();
         $this->payoutUnitPrice()->down();
         $this->repaymentFee()->down();
         $this->withdrawalFee()->down();
@@ -38,6 +40,7 @@ final class MoneyModelMigrations implements NumberingMigration
         $this->withdrawalFee()->up();
         $this->repaymentFee()->up();
         $this->payoutUnitPrice()->up();
+        $this->repaymentFeeRate()->up();
     }
 
     /** @return NumberingMigration */
@@ -45,6 +48,15 @@ final class MoneyModelMigrations implements NumberingMigration
     {
         /** @var NumberingMigration $migration */
         $migration = require database_path('migrations/2026_12_24_090100_keep_each_payout_unit_price.php');
+
+        return $migration;
+    }
+
+    /** @return NumberingMigration */
+    private function repaymentFeeRate(): object
+    {
+        /** @var NumberingMigration $migration */
+        $migration = require database_path('migrations/2026_12_26_090000_keep_each_repayment_fee_rate.php');
 
         return $migration;
     }

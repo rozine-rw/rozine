@@ -3994,6 +3994,7 @@ const fr: Catalog = {
     'admin.finance.rate.flat': '{amount} par opération',
     'admin.finance.rate.listing': '{rate} de frais de publication',
     'admin.finance.rate.application': '{amount} de frais de dossier',
+    'admin.finance.rate.unrecorded': 'Taux non enregistré',
     'admin.finance.rate.off': 'Désactivé',
     'admin.finance.rate.once_on': '{rate} une fois activé',
     'admin.finance.trend.month': '{month} : {value}',

@@ -3987,6 +3987,7 @@ const rw: Catalog = {
     'admin.finance.rate.flat': '{amount} kuri buri gikorwa',
     'admin.finance.rate.listing': "{rate} y'amafaranga yo gutangaza",
     'admin.finance.rate.application': "{amount} y'amafaranga y'ubusabe",
+    'admin.finance.rate.unrecorded': 'Igipimo nticyanditswe',
     'admin.finance.rate.off': 'Byazimijwe',
     'admin.finance.rate.once_on': '{rate} nibyongera gufungurwa',
     'admin.finance.trend.month': '{month}: {value}',
