@@ -381,6 +381,10 @@ describe('Finance', () => {
                                         currency: 'RWF',
                                         amount: '1200000',
                                     },
+                                    charged_on: {
+                                        currency: 'RWF',
+                                        amount: '100000000',
+                                    },
                                 },
                                 {
                                     unit: 'percent',
@@ -391,8 +395,13 @@ describe('Finance', () => {
                                         currency: 'RWF',
                                         amount: '600000',
                                     },
+                                    charged_on: {
+                                        currency: 'RWF',
+                                        amount: '20000000',
+                                    },
                                 },
                             ],
+                            unrated: null,
                             off: true,
                             paid_by: 'business',
                             collected: { currency: 'RWF', amount: '1800000' },
@@ -410,8 +419,10 @@ describe('Finance', () => {
                                         currency: 'RWF',
                                         amount: '45000',
                                     },
+                                    charged_on: null,
                                 },
                             ],
+                            unrated: null,
                             off: false,
                             paid_by: 'business',
                             collected: { currency: 'RWF', amount: '45000' },
@@ -420,6 +431,7 @@ describe('Finance', () => {
                             key: 'deposit_fees',
                             rate: null,
                             charged: [],
+                            unrated: null,
                             off: false,
                             paid_by: 'investor',
                             collected: { currency: 'RWF', amount: '150000' },
@@ -428,6 +440,7 @@ describe('Finance', () => {
                             key: 'resale_fee',
                             rate: { key: 'resale_fee', value: '2%' },
                             charged: [],
+                            unrated: null,
                             off: false,
                             paid_by: 'seller',
                             collected: null,
@@ -449,8 +462,13 @@ describe('Finance', () => {
                                         currency: 'RWF',
                                         amount: '1000',
                                     },
+                                    charged_on: {
+                                        currency: 'RWF',
+                                        amount: '100000',
+                                    },
                                 },
                             ],
+                            unrated: null,
                             off: false,
                             paid_by: null,
                             collected: null,
@@ -463,7 +481,7 @@ describe('Finance', () => {
         const region = screen.getByRole('region', {
             name: 'Finance Dashboard',
         });
-        expect(within(region).getAllByText('—')).toHaveLength(7);
+        expect(within(region).getAllByText('—')).toHaveLength(8);
         expect(within(region).getAllByText('Not tracked yet')).toHaveLength(1);
         expect(region).toHaveTextContent('All revenueRWF 2M');
         expect(region).toHaveTextContent(
@@ -476,10 +494,10 @@ describe('Finance', () => {
         ).toBeVisible();
         expect(within(raise).getAllByRole('row')).toHaveLength(3);
         expect(within(raise).getAllByRole('row')[2]).toHaveTextContent(
-            'Spread · Rozine shareOlder papers only. Papers priced since 14 Dec 2026 have no spread.2 points—BusinessesRWF 45,000',
+            'Spread · Rozine shareOlder papers only. Papers priced since 14 Dec 2026 have no spread.No amount recorded2 points—BusinessesRWF 45,000',
         );
         expect(within(raise).getAllByRole('row')[1]).toHaveTextContent(
-            'Platform fee · Rozine share2% (RWF 1,200,000), 3% + 1% listing fee + RWF 5,000 application fee (RWF 600,000)Switched off4% once switched onBusinessesRWF 1,800,000',
+            'Platform fee · Rozine shareRWF 120,000,000RWF 100,000,000 at 2% · RWF 20,000,000 at 3% + 1% listing fee + RWF 5,000 application fee2% (RWF 1,200,000), 3% + 1% listing fee + RWF 5,000 application fee (RWF 600,000)Switched off4% once switched onBusinessesRWF 1,800,000',
         );
         expect(screen.getByText('No earnings fees to show yet.')).toBeVisible();
         expect(
@@ -488,7 +506,7 @@ describe('Finance', () => {
                     name: 'Secondary market',
                 }),
             ).getAllByRole('row')[1],
-        ).toHaveTextContent('Resale fee—2%SellerNot tracked yet');
+        ).toHaveTextContent('Resale fee——2%SellerNot tracked yet');
         const residual = screen.getByRole('table', {
             name: 'Cost recovery and residuals',
         });
@@ -496,10 +514,10 @@ describe('Finance', () => {
             screen.getByText('Small lines. Forecast nothing from them.'),
         ).toBeVisible();
         expect(within(residual).getAllByRole('row')[1]).toHaveTextContent(
-            'Deposit feesNo rate recorded—InvestorsRWF 150,000',
+            'Deposit feesNo amount recordedNo rate recorded—InvestorsRWF 150,000',
         );
         expect(within(residual).getAllByRole('row')[2]).toHaveTextContent(
-            'Withdrawal feeRWF 500 eachNone——',
+            'Withdrawal feeRWF 100,000RWF 500 eachNone——',
         );
     });
 
@@ -522,11 +540,22 @@ describe('Finance', () => {
                                         currency: 'RWF',
                                         amount: '33',
                                     },
+                                    charged_on: {
+                                        currency: 'RWF',
+                                        amount: '3300',
+                                    },
                                 },
                             ],
+                            unrated: {
+                                collected: { currency: 'RWF', amount: '100' },
+                                charged_on: {
+                                    currency: 'RWF',
+                                    amount: '10000',
+                                },
+                            },
                             off: false,
                             paid_by: 'business',
-                            collected: { currency: 'RWF', amount: '133' },
+                            collected: { currency: 'RWF', amount: '140' },
                         },
                     ],
                 })}
@@ -535,7 +564,93 @@ describe('Finance', () => {
 
         expect(
             screen.getByRole('row', { name: /^Repayment fee/ }),
-        ).toHaveTextContent('1% (RWF 33), No rate recorded (RWF 100)1%');
+        ).toHaveTextContent(
+            'Repayment feeRWF 13,300RWF 3,300 at 1% · RWF 10,000 with no rate recorded · No amount recorded for RWF 7 of fees1% (RWF 33), No rate recorded (RWF 107)1%',
+        );
+    });
+
+    it('says how much was raised at each fee and how much paid none, and that a share is charged on the whole fee', () => {
+        const rwf = (amount: string) => ({ currency: 'RWF' as const, amount });
+        const percent = (value: string) => ({
+            unit: 'percent' as const,
+            value,
+            listing_fee: null,
+            application_fee: null,
+        });
+        const paid = {
+            rate: percent('3%'),
+            no_fee: null,
+            partner_rate: '40%',
+            count: 2,
+            raised: rwf('10000000'),
+            fee: rwf('300000'),
+            rozine: rwf('180000'),
+            partner: rwf('120000'),
+        };
+        const page = (raises: AdminPendingSectionProps['raises']) => (
+            <AdminPendingSection
+                {...props({
+                    section: 'finance',
+                    raises,
+                    streams: [
+                        {
+                            key: 'audit_partner_share',
+                            rate: null,
+                            charged: [
+                                {
+                                    ...percent('40%'),
+                                    collected: rwf('120000'),
+                                    charged_on: rwf('300000'),
+                                },
+                            ],
+                            unrated: null,
+                            off: false,
+                            paid_by: 'business',
+                            collected: rwf('120000'),
+                        },
+                    ],
+                })}
+            />
+        );
+        const { rerender } = render(
+            page([
+                paid,
+                {
+                    rate: null,
+                    no_fee: 'switched_off',
+                    partner_rate: null,
+                    count: 1,
+                    raised: rwf('4000000'),
+                    fee: rwf('0'),
+                    rozine: rwf('0'),
+                    partner: rwf('0'),
+                },
+            ]),
+        );
+        const rows = () =>
+            within(screen.getByRole('table', { name: 'Money raised' }))
+                .getAllByRole('row')
+                .map((row) => row.textContent);
+
+        expect(rows()).toEqual([
+            'Rate chargedRaisesRaisedFeeRozine keepsAudit Partner',
+            '3%2RWF 10,000,000RWF 300,000RWF 180,000RWF 120,00040% of the platform fee',
+            'No feePaid out while Rozine’s fee was switched off1RWF 4,000,000RWF 0RWF 0RWF 0',
+            'Total3RWF 14,000,000RWF 4,000,000 of it paid no feeRWF 300,000RWF 180,000RWF 120,000',
+        ]);
+        expect(
+            screen.getByRole('row', { name: /RWF 300,000The whole/ }),
+        ).toHaveTextContent('RWF 300,000The whole platform fee40%');
+
+        rerender(page([paid]));
+        expect(rows()[2]).toBe(
+            'Total2RWF 10,000,000RWF 300,000RWF 180,000RWF 120,000',
+        );
+
+        rerender(page([]));
+        expect(
+            screen.getByText('No raises paid out in this period.'),
+        ).toBeVisible();
     });
 
     it('filters every figure by a window of Kigali dates, from a quick window or two dates', () => {
@@ -570,6 +685,7 @@ describe('Finance', () => {
         expect(inertia.reload[0].only).toEqual([
             'figures',
             'streams',
+            'raises',
             'charges',
             'months',
             'businesses',

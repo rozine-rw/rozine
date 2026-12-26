@@ -37,6 +37,7 @@ import {
     policyValue,
 } from '@/components/admin/ui';
 import { useTranslation } from '@/hooks/use-translation';
+import type { MessageCode } from '@/lib/i18n/types';
 import {
     formatCount,
     formatDate,
@@ -57,6 +58,7 @@ import type {
     FeeSweepRow,
     FinanceStream,
     PolicyRule,
+    RaisedAt,
     RatingBookRow,
     SandboxUsage,
 } from '@/types/admin';
@@ -330,6 +332,7 @@ function FinancePeriod({
             only: [
                 'figures',
                 'streams',
+                'raises',
                 'charges',
                 'months',
                 'businesses',
@@ -607,6 +610,155 @@ function chargedText(
         : (rates[0]?.text ?? NO_FIGURE);
 }
 
+/** The streams that are a share of another fee, and so are charged on that fee. */
+const SHARE_OF = {
+    audit_partner_share: 'admin.finance.charged_on.platform_fee',
+    audit_partner_spread_share: 'admin.finance.charged_on.spread',
+} as const satisfies Partial<Record<FinanceStream['key'], MessageCode>>;
+
+/**
+ * The amount a stream was charged on, all of it, over what each rate was charged on when there were
+ * several. What came in with no recorded amount is named, never left to read as part of the total.
+ */
+function chargedOn(
+    stream: FinanceStream,
+    t: ReturnType<typeof useTranslation>['t'],
+): { text: string; note: string | undefined } {
+    const sum = (amounts: Money[]): Money => ({
+        currency: 'RWF',
+        amount: amounts
+            .reduce((total, money) => total + BigInt(money.amount), 0n)
+            .toString(),
+    });
+    const known = stream.charged.flatMap((rate) =>
+        rate.charged_on === null
+            ? []
+            : [
+                  {
+                      collected: rate.collected,
+                      charged_on: rate.charged_on,
+                      text: t('admin.finance.charged_on.at', {
+                          amount: formatRwf(rate.charged_on),
+                          rate: rateText(rate, t),
+                      }),
+                  },
+              ],
+    );
+
+    if (stream.unrated !== null) {
+        known.push({
+            ...stream.unrated,
+            text: t('admin.finance.charged_on.unrated', {
+                amount: formatRwf(stream.unrated.charged_on),
+            }),
+        });
+    }
+
+    const unrecorded =
+        BigInt(stream.collected?.amount ?? '0') -
+        BigInt(sum(known.map((rate) => rate.collected)).amount);
+
+    if (known.length === 0) {
+        return {
+            text:
+                unrecorded > 0n
+                    ? t('admin.finance.charged_on.unrecorded')
+                    : NO_FIGURE,
+            note: undefined,
+        };
+    }
+
+    const share = SHARE_OF[stream.key as keyof typeof SHARE_OF];
+    const parts = [
+        ...(share === undefined ? [] : [t(share)]),
+        ...(known.length > 1 ? known.map((rate) => rate.text) : []),
+        ...(unrecorded > 0n
+            ? [
+                  t('admin.finance.charged_on.rest', {
+                      amount: formatRwf({
+                          currency: 'RWF',
+                          amount: unrecorded.toString(),
+                      }),
+                  }),
+              ]
+            : []),
+    ];
+
+    return {
+        text: formatRwf(sum(known.map((rate) => rate.charged_on))),
+        note: parts.length === 0 ? undefined : parts.join(' · '),
+    };
+}
+
+/** The raises paid out by the fee they paid, then all of them with how much of it paid none. */
+function raisedRows(
+    rows: RaisedAt[],
+    t: ReturnType<typeof useTranslation>['t'],
+): BlockRow[] {
+    const sum = (
+        from: RaisedAt[],
+        key: 'raised' | 'fee' | 'rozine' | 'partner',
+    ): string =>
+        formatRwf({
+            currency: 'RWF',
+            amount: from
+                .reduce((total, row) => total + BigInt(row[key].amount), 0n)
+                .toString(),
+        });
+    const free = rows.filter((row) => row.no_fee !== null);
+
+    return rows.length === 0
+        ? []
+        : [
+              ...rows.map((row, index) => ({
+                  key: `raised-${index}`,
+                  hint:
+                      row.no_fee === null
+                          ? undefined
+                          : t(`admin.finance.raised.${row.no_fee}`),
+                  notes:
+                      row.partner_rate === null
+                          ? undefined
+                          : {
+                                5: t('admin.finance.raised.partner_share', {
+                                    rate: row.partner_rate,
+                                }),
+                            },
+                  cells: [
+                      row.rate === null
+                          ? t('admin.finance.raised.no_fee')
+                          : rateText(row.rate, t),
+                      formatCount(row.count),
+                      formatRwf(row.raised),
+                      formatRwf(row.fee),
+                      formatRwf(row.rozine),
+                      formatRwf(row.partner),
+                  ],
+              })),
+              {
+                  key: 'total',
+                  notes:
+                      free.length === 0
+                          ? undefined
+                          : {
+                                2: t('admin.finance.raised.free', {
+                                    amount: sum(free, 'raised'),
+                                }),
+                            },
+                  cells: [
+                      t('admin.finance.sweep.total'),
+                      formatCount(
+                          rows.reduce((total, row) => total + row.count, 0),
+                      ),
+                      sum(rows, 'raised'),
+                      sum(rows, 'fee'),
+                      sum(rows, 'rozine'),
+                      sum(rows, 'partner'),
+                  ],
+              },
+          ];
+}
+
 const EARNED = [
     'platform_fee',
     'spread',
@@ -875,6 +1027,10 @@ function rowsOf(
         );
     }
 
+    if (block.key === 'money_raised') {
+        return raisedRows(props.raises ?? [], t);
+    }
+
     if (props.section === 'finance' && block.tab === 'streams') {
         return (props.streams ?? [])
             .filter(
@@ -888,15 +1044,17 @@ function rowsOf(
                         ? t('admin.finance.stream.spread.hint')
                         : undefined,
                 notes: {
+                    1: chargedOn(stream, t).note,
                     ...(stream.off &&
                         stream.rate !== null && {
-                            2: t('admin.finance.rate.once_on', {
+                            3: t('admin.finance.rate.once_on', {
                                 rate: policyValue(stream.rate, t),
                             }),
                         }),
                 },
                 cells: [
                     t(`admin.finance.stream.${stream.key}`),
+                    chargedOn(stream, t).text,
                     chargedText(stream, t),
                     stream.off
                         ? t('admin.finance.rate.off')

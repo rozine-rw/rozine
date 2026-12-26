@@ -344,12 +344,25 @@ export const SECTION_DESIGNS: Record<
             finance.tab('partner_pay'),
         ],
         blocks: [
+            finance.block('money_raised', {
+                tab: 'streams',
+                sub: finance.sub('money_raised'),
+                columns: [
+                    'rate_charged',
+                    'raises',
+                    'raised',
+                    'fee',
+                    'rozine_keeps',
+                    'partner',
+                ],
+            }),
             ...FINANCE_GROUPS.map((key) =>
                 finance.block(key, {
                     tab: 'streams',
                     sub: finance.sub(key),
                     columns: [
                         'stream',
+                        'charged_on',
                         'rate_charged',
                         'rate_now',
                         'paid_by',
