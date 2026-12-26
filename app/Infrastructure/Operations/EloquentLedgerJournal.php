@@ -93,7 +93,7 @@ final readonly class EloquentLedgerJournal implements LedgerJournal
                 JOIN secondary_listings ON secondary_listings.id = secondary_reservations.listing_id WHERE secondary_reservations.id = ledger_entries.source_id)
             WHEN 'wallet_withdrawal' THEN (SELECT rozine_fee::text FROM wallet_withdrawals WHERE id = ledger_entries.source_id)
             WHEN 'business_withdrawal' THEN (SELECT rozine_fee::text FROM business_withdrawals WHERE id = ledger_entries.source_id)
-            WHEN 'business_repayment' THEN (SELECT round(rozine_fee * 10000 / (amount - rozine_fee))::text FROM business_repayments WHERE id = ledger_entries.source_id)
+            WHEN 'business_repayment' THEN (SELECT rozine_fee_bps::text FROM business_repayments WHERE id = ledger_entries.source_id)
         END
         SQL;
 
