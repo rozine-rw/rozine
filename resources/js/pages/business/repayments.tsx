@@ -21,8 +21,10 @@ import { useBoundedPoll } from '@/hooks/use-bounded-poll';
 import { useC3Command } from '@/hooks/use-c3-command';
 import { reloadPreservingState } from '@/hooks/use-operation-command';
 import { useTranslation } from '@/hooks/use-translation';
+import { formatDate } from '@/lib/rozine/format';
 import { cn } from '@/lib/utils';
 import type {
+    BusinessRepayingNote,
     BusinessRepaymentsEmptyProps,
     BusinessRepaymentsPageProps,
     BusinessRepaymentsProps,
@@ -32,6 +34,8 @@ import type {
 /** What a refresh, an allocation poll or a settled command reloads: the facts and the actions. */
 const RELOADS = [
     'server_time',
+    // Each repaying note's state moves with a payment too (QA #1248).
+    'notes',
     'allowed_actions',
     'servicing',
     'schedule',
@@ -223,6 +227,7 @@ function ServicingSheet(props: BusinessRepaymentsProps) {
                         </span>
                     </p>
                 </SheetHeading>
+                <NotePicker notes={props.notes ?? []} />
                 <C3Notice command={command} className="mt-4" />
                 {props.receipt !== null && (
                     <RepaymentReceipt
@@ -253,5 +258,70 @@ function ServicingSheet(props: BusinessRepaymentsProps) {
                 <RecentRepayments recent={props.recent} />
             </div>
         </DetailSheet>
+    );
+}
+
+/**
+ * With two or more notes repaying (#1143), each opens its own sheet, so the Business can pay
+ * either one, early or when due (QA #1248). With one, the picker shows only when another sheet is
+ * open, such as a note just repaid, so the note still to pay stays a tap away.
+ */
+function NotePicker({ notes }: { notes: BusinessRepayingNote[] }) {
+    const { t, locale } = useTranslation();
+
+    if (notes.length === 0 || (notes.length === 1 && notes[0].selected)) {
+        return null;
+    }
+
+    return (
+        <nav aria-label={t('business.repayments.notes.label')} className="mt-4">
+            <p className="text-xs font-semibold text-rz-secondary">
+                {t('business.repayments.notes.label')}
+            </p>
+            <ul className="mt-2 flex flex-col gap-2">
+                {notes.map((note) => (
+                    <li key={note.id}>
+                        <Link
+                            href={note.link}
+                            aria-current={note.selected ? 'page' : undefined}
+                            className={cn(
+                                'flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left',
+                                note.selected
+                                    ? 'border-rz-accent-fill bg-rz-accent-soft'
+                                    : 'border-rz-border bg-rz-surface',
+                            )}
+                        >
+                            <span className="min-w-0">
+                                <span className="block truncate text-[13.5px] font-semibold text-rz-ink">
+                                    {note.title}
+                                </span>
+                                {note.next_due_on !== null && (
+                                    <span className="block text-xs text-rz-secondary">
+                                        {t('business.servicing.repay.due_on', {
+                                            date: formatDate(
+                                                note.next_due_on,
+                                                locale,
+                                            ),
+                                        })}
+                                    </span>
+                                )}
+                            </span>
+                            <span
+                                className={cn(
+                                    'shrink-0 text-xs font-semibold',
+                                    note.state === 'overdue'
+                                        ? 'text-rz-danger-text'
+                                        : 'text-rz-accent-app-text',
+                                )}
+                            >
+                                {t(
+                                    `business.servicing.repay.state.${note.state}`,
+                                )}
+                            </span>
+                        </Link>
+                    </li>
+                ))}
+            </ul>
+        </nav>
     );
 }

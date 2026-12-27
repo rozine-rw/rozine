@@ -6219,6 +6219,7 @@ const en = {
     'business.rating.financial.margin': 'Net margin',
     'business.rating.financial.outstanding': 'Outstanding',
     'business.repayments.title': 'Repayments',
+    'business.repayments.notes.label': 'Your repaying papers',
     'business.repayments.progress': 'Repayment progress',
     'business.repayments.payments': '{made} / {total} payments',
     'business.repayments.remaining': 'Remaining',

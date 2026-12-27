@@ -18,6 +18,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * issued Note's schedule as it was issued (principal and return per instalment, no paid amounts,
  * fees or current claim), so the Business sees what it will repay before servicing opens.
  * `visit_ready` is the D−14 visit-ready checklist for the next instalment (BRS v3 VIS-R03), or null.
+ * `notes` lists each note the Business is still repaying, with its state, next due date and the link
+ * that opens its sheet, so a Business servicing two notes can pay either (QA #1248).
  */
 class BusinessRepaymentsResource extends JsonResource
 {
@@ -39,7 +41,13 @@ class BusinessRepaymentsResource extends JsonResource
         $servicing = $statement === null ? ['allowed_actions' => [], 'note' => null, 'servicing' => null, 'schedule' => [], 'ladder' => null, 'pay' => null, 'recent' => [], 'pay_action' => null]
             : self::servicing($statement, (array) $data['wallet']['available'], route('business.repayments.pay', ['business' => $business], false), $lookup);
 
-        return ['contract_version' => 'business-servicing-v1', 'identity_context_revision' => $data['identity_context_revision'], 'server_time' => now()->toIso8601String(),
+        $open = $statement === null ? null : strtolower((string) $statement['note']['id']);
+        /** @var list<array{id: string, title: string, state: string, next_due_on: string|null}> $repaying */
+        $repaying = $data['repaying'] ?? [];
+        $notes = array_map(fn (array $note): array => [...$note, 'selected' => strtolower($note['id']) === $open,
+            'link' => ['url' => route('business.repayments.show', ['business' => $business, 'note' => strtolower($note['id'])], false), 'method' => 'get']], $repaying);
+
+        return ['contract_version' => 'business-servicing-v1', 'notes' => $notes, 'identity_context_revision' => $data['identity_context_revision'], 'server_time' => now()->toIso8601String(),
             'allowed_actions' => $servicing['allowed_actions'], 'note' => $servicing['note'], 'servicing' => $servicing['servicing'], 'schedule' => $servicing['schedule'],
             'ladder' => null, 'pay' => $servicing['pay'], 'receipt' => null, 'recent' => $servicing['recent'],
             'issued' => $data['issued'] ?? [], 'visit_ready' => isset($data['visit_ready'])
