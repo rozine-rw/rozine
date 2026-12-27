@@ -16,6 +16,6 @@ class ShowBusinessHomeRequest extends FormRequest
     /** @return array<string, list<string>> */
     public function rules(): array
     {
-        return ['identity_context_revision' => ['sometimes', 'integer', 'min:0']];
+        return ['identity_context_revision' => ['sometimes', 'integer', 'min:0'], 'note' => ['sometimes', 'string', 'ulid']];
     }
 }

@@ -26,14 +26,16 @@ class BusinessRepaymentController extends Controller
     /**
      * The Repayments sheet over Home (web only). No servicing domain is bound yet, so no note of
      * this Business is servicing: the sheet opens on its empty state over the real Home, with each
-     * issued Note's schedule as it was issued.
+     * issued Note's schedule as it was issued. `note` opens one of the Business's repaying notes
+     * (QA #1248); without it, the sheet opens on its current note.
      */
     public function show(ShowBusinessHomeRequest $request, AuthorizeActiveRole $identity, GetBusinessRepayments $repayments): Response
     {
         $userId = (int) $request->user()?->getAuthIdentifier();
         $revision = $request->validated('identity_context_revision') ?? $identity->context($userId, 'business')['context_revision'];
 
-        return Inertia::render('business/repayments', (new BusinessRepaymentsResource($repayments->handle($userId, (int) $revision, (string) $request->route('business'))))->resolve($request));
+        return Inertia::render('business/repayments', (new BusinessRepaymentsResource($repayments->handle($userId, (int) $revision, (string) $request->route('business'),
+            $request->validated('note') === null ? null : (string) $request->validated('note'))))->resolve($request));
     }
 
     /**

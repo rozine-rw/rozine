@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\BusinessRepaymentController::tick
-* @see app/Http/Controllers/BusinessRepaymentController.php:43
+* @see app/Http/Controllers/BusinessRepaymentController.php:45
 * @route '/business/{business}/repayments/visit-ready'
 */
 export const tick = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ tick.definition = {
 
 /**
 * @see \App\Http\Controllers\BusinessRepaymentController::tick
-* @see app/Http/Controllers/BusinessRepaymentController.php:43
+* @see app/Http/Controllers/BusinessRepaymentController.php:45
 * @route '/business/{business}/repayments/visit-ready'
 */
 tick.url = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ tick.url = (args: { business: string | number } | [business: string | number ] |
 
 /**
 * @see \App\Http\Controllers\BusinessRepaymentController::tick
-* @see app/Http/Controllers/BusinessRepaymentController.php:43
+* @see app/Http/Controllers/BusinessRepaymentController.php:45
 * @route '/business/{business}/repayments/visit-ready'
 */
 tick.post = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ tick.post = (args: { business: string | number } | [business: string | number ] 
 
 /**
 * @see \App\Http\Controllers\BusinessRepaymentController::tick
-* @see app/Http/Controllers/BusinessRepaymentController.php:43
+* @see app/Http/Controllers/BusinessRepaymentController.php:45
 * @route '/business/{business}/repayments/visit-ready'
 */
 const tickForm = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const tickForm = (args: { business: string | number } | [business: string | numb
 
 /**
 * @see \App\Http\Controllers\BusinessRepaymentController::tick
-* @see app/Http/Controllers/BusinessRepaymentController.php:43
+* @see app/Http/Controllers/BusinessRepaymentController.php:45
 * @route '/business/{business}/repayments/visit-ready'
 */
 tickForm.post = (args: { business: string | number } | [business: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
