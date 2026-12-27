@@ -112,7 +112,7 @@ it('puts the next instalment and the open visit-ready checklist on Home\'s Today
     $first = $instruction->dueDates[0];
     $schedule = DB::transaction(fn () => app(GetRetainedNoteSchedule::class)->find($campaign->campaignId));
     $due = ['kind' => 'repayment_due', 'amount' => ['currency' => 'RWF', 'amount' => $schedule->instalments[0]->businessGross], 'note_title' => $publication->payload['title'],
-        'due_on' => $first, 'link' => $repayments];
+        'due_on' => $first, 'link' => ['url' => route('business.repayments.show', ['business' => $campaign->businessId, 'note' => strtolower($campaign->campaignId)], false), 'method' => 'get']];
     $kigali = fn (int $days): CarbonImmutable => CarbonImmutable::parse($first, 'Africa/Kigali')->addDays($days)->setTime(9, 0);
 
     // Before D−14 Today names the next instalment only, and never reads "all caught up".

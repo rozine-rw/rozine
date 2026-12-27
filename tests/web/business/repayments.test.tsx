@@ -63,6 +63,70 @@ afterEach(() => {
 });
 
 describe('Business repayments (business-servicing-v1)', () => {
+    it('lists every repaying note once there are two, each opening its own sheet, and the open one marked (QA #1248)', () => {
+        const page = props();
+        const link = (id: string) => ({
+            url: `/business/b/repayments?note=${id}`,
+            method: 'get' as const,
+        });
+        page.notes = [
+            {
+                id: page.note.id,
+                title: 'QA Dec 21: payout timing',
+                state: 'current',
+                next_due_on: '2027-01-21',
+                selected: true,
+                link: link(page.note.id),
+            },
+            {
+                id: 'n2',
+                title: 'QA test: RWF 10,000 unit price',
+                state: 'overdue',
+                next_due_on: null,
+                selected: false,
+                link: link('n2'),
+            },
+        ];
+        render(<BusinessRepayments {...page} />);
+
+        const picker = within(sheet()).getByRole('navigation', {
+            name: 'Your repaying papers',
+        });
+        const open = within(picker).getByRole('link', {
+            name: /QA Dec 21: payout timing/,
+        });
+        const other = within(picker).getByRole('link', {
+            name: /QA test: RWF 10,000 unit price/,
+        });
+        expect(open).toHaveAttribute('aria-current', 'page');
+        expect(open).toHaveTextContent('Current');
+        expect(other).not.toHaveAttribute('aria-current');
+        expect(other).toHaveAttribute('href', '/business/b/repayments?note=n2');
+        expect(other).toHaveTextContent('Overdue');
+        expect(other).not.toHaveTextContent('Due');
+    });
+
+    it('shows no note picker with one repaying note', () => {
+        const page = props();
+        page.notes = [
+            {
+                id: page.note.id,
+                title: 'Only paper',
+                state: 'current',
+                next_due_on: '2027-01-21',
+                selected: true,
+                link: { url: '/x', method: 'get' },
+            },
+        ];
+        render(<BusinessRepayments {...page} />);
+
+        expect(
+            within(sheet()).queryByRole('navigation', {
+                name: 'Your repaying papers',
+            }),
+        ).not.toBeInTheDocument();
+    });
+
     it('shows progress, the next instalment and its automatic collection, and offers paying it early', () => {
         render(<BusinessRepayments {...props()} />);
 

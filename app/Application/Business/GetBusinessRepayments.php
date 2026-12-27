@@ -27,6 +27,10 @@ use Carbon\CarbonImmutable;
  * with the items the Business has ticked as ready. Certificates the CPA already holds, valid on the
  * day the visit is sealed by, are not asked for again.
  *
+ * A Business may service more than one note at once (#1143). `repaying` lists each one not yet
+ * repaid, with its state and next due date, and `note` picks which one `statement` is (QA #1248):
+ * an issued note of this Business, or else the Business's current statement.
+ *
  * @phpstan-type Money array{currency: 'RWF', amount: string}
  * @phpstan-type IssuedInstalment array{index: int, due_on: string, principal: Money, return: Money, total: Money}
  * @phpstan-type IssuedSchedule array{note_id: string, title: string, effective_date: string|null, principal: Money, return: Money, total: Money, instalments: list<IssuedInstalment>}
@@ -37,7 +41,7 @@ final readonly class GetBusinessRepayments
         private HeldVisitDocuments $held, private ServicingStatements $statements, private NoteInstalmentPayments $payments) {}
 
     /** @return array<string, mixed> */
-    public function handle(int $userId, int $contextRevision, string $businessId): array
+    public function handle(int $userId, int $contextRevision, string $businessId, ?string $noteId = null): array
     {
         $home = $this->home->handle($userId, $contextRevision, $businessId);
         $issued = [];
@@ -67,7 +71,19 @@ final readonly class GetBusinessRepayments
             $visitReady['ticked'] = $this->ticks->ticked($business, $visitReady['due_on']);
         }
 
-        return [...$home, 'issued' => $issued, 'paid_instalments' => $paid, 'visit_ready' => $visitReady, 'statement' => $this->statements->current($business)];
+        $statements = [];
+        foreach ($issued as $schedule) {
+            $statement = $this->statements->forNote($business, $schedule['note_id'], CarbonImmutable::now('Africa/Kigali'));
+            if ($statement !== null) {
+                $statements[strtolower($schedule['note_id'])] = $statement;
+            }
+        }
+        $repaying = array_values(array_map(fn (array $statement): array => ['id' => $statement['note']['id'], 'title' => $statement['note']['title'],
+            'state' => $statement['servicing']['state'], 'next_due_on' => $statement['servicing']['next']['due_on'] ?? null],
+            array_filter($statements, fn (array $statement): bool => $statement['servicing']['state'] !== 'repaid')));
+
+        return [...$home, 'issued' => $issued, 'paid_instalments' => $paid, 'visit_ready' => $visitReady, 'repaying' => $repaying,
+            'statement' => $statements[strtolower($noteId ?? '')] ?? $this->statements->current($business)];
     }
 
     /** @return array{currency: 'RWF', amount: string} */

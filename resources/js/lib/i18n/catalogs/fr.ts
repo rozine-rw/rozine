@@ -6444,6 +6444,7 @@ const fr: Catalog = {
     'business.rating.financial.outstanding': 'Encours',
 
     'business.repayments.title': 'Remboursements',
+    'business.repayments.notes.label': 'Vos titres en remboursement',
     'business.repayments.progress': 'Avancement des remboursements',
     'business.repayments.payments': '{made} / {total} paiements',
     'business.repayments.remaining': 'Restant',

@@ -1779,7 +1779,20 @@ export type RepaymentReceiptView = {
  * and mobile-money sources, deferral and manual review are Phase 2. `repayment.pay` carries the
  * total on screen as `quoted_total`; a different server total is refused `VERSION_CONFLICT`.
  */
+/** A note the Business is still repaying, and the link that opens its sheet (QA #1248). */
+export type BusinessRepayingNote = {
+    id: string;
+    title: string;
+    state: BusinessServicing['state'];
+    next_due_on: KigaliDate | null;
+    /** The note whose sheet is open. */
+    selected: boolean;
+    link: RouteLink;
+};
+
 export type BusinessRepaymentsProps = BusinessServicingPageContract & {
+    /** Every note still repaying; a picker shows once there are two or more. Absent in older payloads. */
+    notes?: BusinessRepayingNote[];
     note: {
         id: string;
         title: string;

@@ -6421,6 +6421,7 @@ const rw: Catalog = {
     'business.rating.financial.outstanding': 'Ibitarishyurwa',
 
     'business.repayments.title': 'Kwishyura',
+    'business.repayments.notes.label': 'Impapuro zawe ziri kwishyurwa',
     'business.repayments.progress': 'Aho kwishyura bigeze',
     'business.repayments.payments': 'Ubwishyu {made} / {total}',
     'business.repayments.remaining': 'Ibisigaye',

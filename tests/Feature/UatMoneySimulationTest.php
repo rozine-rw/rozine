@@ -845,6 +845,52 @@ it('does not show a repaid note\'s instalment as upcoming once the servicing sta
             && ! $today->contains('kind', 'visit_ready'))->etc());
 });
 
+it('opens the repaying note the Business picks, lists each one with its own link, and links Home\'s next payment to its note (QA #1248)', function (): void {
+    $note = simulatedIssuedNote('20000000');
+    $id = strtolower($note['campaign']);
+    $schedule = app(RetainedNoteSchedules::class)->find($note['campaign']);
+    // The Business's current statement follows another note, as it does for the older of two repaying notes.
+    $real = app(ServicingStatements::class);
+    app()->instance(ServicingStatements::class, new readonly class($real) implements ServicingStatements
+    {
+        public function __construct(private ServicingStatements $real) {}
+
+        public function current(string $businessId): ?array
+        {
+            return null;
+        }
+
+        public function forNote(string $businessId, string $noteId, DateTimeImmutable $asOf): ?array
+        {
+            return $this->real->forNote($businessId, $noteId, $asOf);
+        }
+    });
+    $link = ['url' => route('business.repayments.show', ['business' => $note['business'], 'note' => $id], false), 'method' => 'get'];
+
+    $this->actingAs($note['payer'])->get(route('business.repayments.show', $note['business']))->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page->where('servicing', null)->where('notes.0.id', $id)->where('notes.0.selected', false)
+            ->where('notes.0.link', $link)->where('notes.0.next_due_on', substr($schedule->instalments[0]->dueDate, 0, 10))->count('notes', 1)->etc());
+    $this->actingAs($note['payer'])->get(route('business.repayments.show', ['business' => $note['business'], 'note' => $id]))->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page->where('note.id', $id)->where('servicing.state', 'current')->where('notes.0.selected', true)
+            ->where('notes.0.state', 'current')->where('actions.pay.method', 'post')->etc());
+    // A note that is not this Business's opens nothing of it: the sheet stays on its current note.
+    $this->actingAs($note['payer'])->get(route('business.repayments.show', ['business' => $note['business'], 'note' => strtolower((string) Str::ulid())]))->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page->where('servicing', null)->where('notes.0.selected', false)->etc());
+    $this->actingAs($note['payer'])->get(route('business.repayments.show', ['business' => $note['business'], 'note' => 'not-a-note']))->assertSessionHasErrors('note');
+    $this->actingAs($note['payer'])->get(route('business.show', $note['business']))->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page->where('today', fn (Collection $today): bool => $today->contains(fn (array $item): bool => $item['kind'] === 'repayment_due'
+            && $item['link'] === $link))->etc());
+
+    // Once repaid, the note leaves the list.
+    foreach ($schedule->instalments as $offset => $instalment) {
+        $this->actingAs($note['payer'])->postJson(route('business.repayments.pay', $note['business']),
+            ['request_id' => (string) Str::uuid(), 'identity_context_revision' => 1, 'note_id' => $note['campaign'], 'option' => 'next_instalment',
+                'expected_servicing_revision' => $offset + 1, 'quoted_total' => ['currency' => 'RWF', 'amount' => $instalment->businessGross]])->assertOk();
+    }
+    $this->actingAs($note['payer'])->get(route('business.repayments.show', ['business' => $note['business'], 'note' => $id]))->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page->where('servicing.state', 'repaid')->where('notes', [])->etc());
+});
+
 it('lets the Business apply again on the Repayments page once its last instalment is paid early (QA #1024)', function (): void {
     $note = simulatedIssuedNote('20000000');
     $schedule = app(RetainedNoteSchedules::class)->find($note['campaign']);

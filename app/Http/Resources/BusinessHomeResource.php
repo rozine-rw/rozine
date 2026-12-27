@@ -61,7 +61,8 @@ class BusinessHomeResource extends JsonResource
         $blocked = $entry['draft_blocked'] ?? null;
         $waiting = $blocked === null || $draft === null ? [] : [['kind' => 'application_blocked', 'title' => ($entry['draft_title'] ?? '') === '' ? null : $entry['draft_title'], 'code' => $blocked,
             'link' => self::link($request, 'business.applications.show', ['business' => $business, 'application' => $draft])]];
-        $repayments = fn (): array => self::link($request, 'business.repayments.show', ['business' => $business]);
+        $repayments = fn (?string $note = null): array => self::link($request, 'business.repayments.show',
+            $note === null ? ['business' => $business] : ['business' => $business, 'note' => strtolower($note)]);
         $issued = $request->routeIs('api.*') ? [] : $data['issued'] ?? [];
         $today = CarbonImmutable::now('Africa/Kigali')->toDateString();
         $visit = $request->routeIs('api.*') ? null : $data['visit_ready'] ?? null;
@@ -75,7 +76,9 @@ class BusinessHomeResource extends JsonResource
             $settled = [...$paid[strtolower((string) $schedule['note_id'])] ?? [], ...$data['paid_instalments'][$schedule['note_id']] ?? []];
             $next = array_find($schedule['instalments'], fn (array $row): bool => $row['due_on'] >= $today && ! in_array($row['index'], $settled, true));
             if ($next !== null) {
-                $due[] = ['kind' => 'repayment_due', 'amount' => $next['total'], 'note_title' => $schedule['title'], 'due_on' => $next['due_on'], 'link' => $repayments()];
+                $due[] = ['kind' => 'repayment_due', 'amount' => $next['total'], 'note_title' => $schedule['title'], 'due_on' => $next['due_on'],
+                    // Each paper's payment opens its own sheet (QA #1248).
+                    'link' => $repayments((string) $schedule['note_id'])];
             }
         }
         usort($due, fn (array $left, array $right): int => strcmp($left['due_on'], $right['due_on']));
