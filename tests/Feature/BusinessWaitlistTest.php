@@ -137,7 +137,7 @@ it('releases the waitlist in joining order once onboarding resumes, and redates 
     queueWait(1);
     Artisan::call('onboarding:pace');
     expect(Artisan::output())->toContain('Onboarding open; released 4; 2 still waiting.')
-        ->and(PartyNotice::query()->where('kind', 'business.waitlist_released')->pluck('facts')->pluck('business_id')->all())
+        ->and(PartyNotice::query()->where('kind', 'business.waitlist_released')->orderBy('id')->pluck('facts')->pluck('business_id')->all())
         ->toBe(array_slice($businesses, 0, 4))
         ->and(app(BusinessWaitlist::class)->find($businesses[4])['position'] ?? null)->toBe(1)
         ->and(app(BusinessWaitlist::class)->find($businesses[4])['entry']['expected_start_on'] ?? null)->toBe(now('Africa/Kigali')->toDateString())
