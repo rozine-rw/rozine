@@ -127,6 +127,30 @@ describe('Business repayments (business-servicing-v1)', () => {
         ).not.toBeInTheDocument();
     });
 
+    it('keeps the one note still repaying a tap away while another note’s sheet is open, as once a note is repaid (QA #1248)', () => {
+        const page = props(repaidFixture);
+        page.notes = [
+            {
+                id: 'n2',
+                title: 'QA test: RWF 10,000 unit price',
+                state: 'current',
+                next_due_on: '2027-01-26',
+                selected: false,
+                link: { url: '/business/b/repayments?note=n2', method: 'get' },
+            },
+        ];
+        render(<BusinessRepayments {...page} />);
+
+        const picker = within(sheet()).getByRole('navigation', {
+            name: 'Your repaying papers',
+        });
+        expect(
+            within(picker).getByRole('link', {
+                name: /QA test: RWF 10,000 unit price/,
+            }),
+        ).toHaveAttribute('href', '/business/b/repayments?note=n2');
+    });
+
     it('shows progress, the next instalment and its automatic collection, and offers paying it early', () => {
         render(<BusinessRepayments {...props()} />);
 

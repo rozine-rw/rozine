@@ -263,12 +263,13 @@ function ServicingSheet(props: BusinessRepaymentsProps) {
 
 /**
  * With two or more notes repaying (#1143), each opens its own sheet, so the Business can pay
- * either one, early or when due (QA #1248). With one, there is nothing to choose.
+ * either one, early or when due (QA #1248). With one, the picker shows only when another sheet is
+ * open, such as a note just repaid, so the note still to pay stays a tap away.
  */
 function NotePicker({ notes }: { notes: BusinessRepayingNote[] }) {
     const { t, locale } = useTranslation();
 
-    if (notes.length < 2) {
+    if (notes.length === 0 || (notes.length === 1 && notes[0].selected)) {
         return null;
     }
 
